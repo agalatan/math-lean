@@ -8,6 +8,23 @@ Start with the successive conjugates and the growth of the Joint outputs. Keep t
 use separate numbering. All tests are in the ordinary group unless a quotient is specified.
 The proposed directions below carry no priority claim.
 
+## Independent fifth Engel target · [#87](https://github.com/agalatan/math-lean/issues/87) and [#80](https://github.com/agalatan/math-lean/issues/80)
+
+1. Write $d=xv x^{-1}v^{-1}$ and $W=E_5(x,d)$ with $x,v$ independent.
+   Use [the two covers](notes/ORBITS.md) to constrain an exact recursion.
+   In particular $W=E_4((d^x)^{-1}d,d)$, but powers inside this smaller
+   alphabet alone cannot suffice. Reserve at least three roots outside
+   each character kernel. First try cancellations connecting the
+   translated rows in the two covers.
+2. Count the abelian directions of any proposed factors. The rank
+   tests exclude seven or fewer factors. The next cases include
+   zero-vector roots and split lines. Keep their degree-eleven
+   contributions when testing width eight.
+3. For any proposed recursion require an explicit decreasing measure
+   and check all base cases by free reduction. The packet's finite
+   example rules out forcing a collision for independent $P,g$.
+   Use the dependence through $d$. No nilpotent stopping rule is known.
+
 ## Force a collision · [#84](https://github.com/agalatan/math-lean/issues/84)
 
 1. Use [the 405 comparisons](notes/RANGE.md) with $g=[b,P,P,P]$.

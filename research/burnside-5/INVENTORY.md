@@ -2,6 +2,15 @@
 
 The active proof tree uses the current modular versions of the Burnside reductions, the five-direction calculation and the shear identities. It omits duplicate snapshots, scratch probes, alternative root lists for superseded bounds, and the large inline compact certificate. The 24-root dense calculation remains in [Width24.lean](Burnside5/Core/Width24.lean). Earlier variants are discussed in the [manuscripts](MANUSCRIPTS.md).
 
+## Orbits source package
+
+[Burnside-FourOrbits.tex](sources/Burnside-FourOrbits.tex) preserves the
+new manuscript under a name distinct from Burnside-orbits.tex.
+The [manifest](code/orbits/original.tsv) covers all 21 archive entries.
+The [guide](code/orbits/README.md) describes the shared data, reconstructs
+the integral certificates in scratch space and separates exact search
+bounds from the heuristic runs.
+
 ## Range source package
 
 [Burnside-Range.tex](sources/Burnside-Range.tex) and the original index

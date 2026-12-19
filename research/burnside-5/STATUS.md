@@ -245,6 +245,14 @@ The growth conclusions below include a paper application of Shalom–Tao.
 | M32 | P and C, research | Of 465 indexed pairs on 31 inputs, 405 individually detect finiteness. The other 60 occupy twelve offsets. Under infinitude at most two offsets occur. The two middle-power cancellations use 95 and 106 lines. | codex-8e3d / count cross-checked in-session, exact replay | [Proof](notes/RANGE.md), [checks](code/range/README.md) |
 | M33 | P, author only | For fixed $T$, polynomial lists need only give two hits in each of two rows on an inverse-polynomial fraction of positive words of unbounded lengths. Uses M31 and Shalom–Tao. | codex-8e3d | [Block walk argument](notes/RANGE.md) |
 
+## Four orbits and the independent target · [#87](https://github.com/agalatan/math-lean/issues/87)
+
+| ID | Status | Statement | Author / checker | Evidence |
+|---|---|---|---|---|
+| M34 | P and C | The 208-letter comparison is a conjugate of $E_5(x,d)$, with $d=x x^y x^{-1}(x^y)^{-1}$. On independent $P,g$ the marked table separates all 21 outputs. For the marked target the first two restricted degree ceilings are 19 and 20. A product of 76 fifth powers agrees through degree 21. | supplied Orbits / codex-8e3d | [Source](sources/Burnside-FourOrbits.tex), [replay](code/orbits/README.md) |
+| M35 | C | No shortening within the page 9 moves and slack six on either target. Counts 79,373 and 164,885 cyclic states. The separate capped search is heuristic. | supplied Orbits / codex-8e3d | [Basin](code/orbits/Basin.cpp) |
+| M36 | P and C, research | With independent $x,v$ the cyclic target has length 112. For roots in an index-five character kernel the highest attainable degrees are 13 if the character is nonzero on $x$, 14 otherwise. Every exact product has at least three roots outside each line and at least eight roots in total. Uses the marked restricted quotient. | codex-8e3d / in-session rederivation and local replay | [Proof](notes/ORBITS.md), [cover](code/orbits/Boundary.mjs), [ranks](code/orbits/Width.mjs) |
+
 ## Open problems
 
 1. **Open.** Decide whether $B$ is finite. B3 and B4 reduce this to explicit group equalities. No product in the actual free group is supplied for any of the finiteness targets.
@@ -289,6 +297,8 @@ The growth conclusions below include a paper application of Shalom–Tao.
 32. **Open.** Establish either factorization in M27 and the centralizations it uses in the ordinary group, or separate one in the ordinary group. M28 applies to an auxiliary presentation.
 
 33. **Open.** Prove any one of the 405 sufficient ordinary equalities of M32 or obtain the frequency bound of M33. Separately decide the two remaining twists and four centralizer types. Excluding more overlaps under infinitude does not supply a collision.
+
+34. **Open.** Decompose the 112-letter target of M36 exactly into fifth powers or prove it nontrivial. The marked lift in M34 and a construction at every finite degree would still leave the ordinary equality open.
 
 ## Refuted ideas
 
