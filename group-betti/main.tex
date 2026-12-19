@@ -1,0 +1,1260 @@
+% group-betti/main.tex
+% Agent-ID: codex-7185
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Random mixed words, girth and regular cohomology}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{7pt plus 1pt}
+\setlength{\belowdisplayskip}{7pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.06}\raggedbottom
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem*{kernelcor}{Corollary (A common restriction kernel)}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\FC}{\operatorname{FC}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\B}{\beta_1^{(2)}}
+\newcommand{\lG}{\ell^2(G)}
+\newcommand{\nn}[1]{\left\|#1\right\|}
+\newcommand{\HH}{\overline H^1}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\la}{\lambda}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\supp}{\operatorname{supp}}
+\pagestyle{myheadings}
+\markright{\small Random mixed words, girth and regular cohomology}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Random mixed words, girth}\\[3pt]
+{\LARGE\bfseries and regular cohomology}\\[9pt]
+{\small 19 December 2026}
+\end{center}
+\begin{abstract}
+Let $G$ be finitely generated with positive first $\ell^2$-Betti number.
+Modulo its finite FC-centre, independent $n$-step random walks simultaneously
+avoid every reduced mixed equation with up to $e^{cn}$ variable letters
+and coefficients in the ball of radius $cn$, except with probability
+$O(e^{-cn})$. Even the number of walks can be exponential. This gives
+exponential girth for ordinary words, logarithmic bounds for individual
+mixed equations and a linear bound for simultaneous non-solutions.
+It also implies invariant subalgebra rigidity in the ICC case.
+The proof uses a regular cocycle to shorten a putative relation along
+a subpath. A variant for reduced regular $\ell^p$-cohomology implies
+vanishing in degree one for all finitely generated groups satisfying
+a nontrivial law, for every $1<p<\infty$.
+\end{abstract}
+
+\section{The main result}
+A torsion group need not have vanishing first $\ell^2$-Betti number.
+Osin~\cite{O} gave examples, and L\"uck and Osin~\cite[Theorem 4.1]{LO}
+obtained residually finite torsion groups with all orders powers of a
+prescribed prime. How much freedom can one still see in the absence
+of a free subgroup?
+
+Let $\mu$ be a finitely supported probability measure whose support generates
+$G$ as a group. Symmetry and laziness are optional. A walk is the right
+product $X_n=S_1\cdots S_n$ of independent $\mu$-steps.
+Write $F=\FC(G)$ for the subgroup of elements with finite conjugacy class
+and $H=G/F$. Use the word metric from the support and its inverses,
+also on $H$. For $k$ independent walks let $W_i=X_n^{(i)}F$. Recall that ICC means every nonidentity element
+has infinite conjugacy class.
+
+\begin{thm}\label{headline}
+Suppose $\B(G)>0$. Then $F$ is finite and $H$ is ICC.
+There exist $a,c,C>0$ such that for $1\le k\le e^{an}$, with probability
+at least $1-Ce^{-cn}$, \emph{every} reduced word
+\begin{equation}\label{word}
+ w=c_0 x_{i_1}^{\eps_1} c_1\cdots x_{i_d}^{\eps_d} c_d
+       \in H*\FF_k,\qquad 1\le d\le e^{an},\qquad |c_j|\le an,
+\end{equation}
+satisfies $w(W_1,\ldots,W_k)\ne1$. Here $\eps_j=\pm1$ and
+reduction means $c_j\ne1$ whenever the two adjacent variable letters
+are mutually inverse.
+\end{thm}
+
+The bound $an$ applies separately to each coefficient. It cannot be
+replaced by $n$, since $x_1W_1^{-1}$ would then be allowed. Taking
+all coefficients trivial gives exponential girth even for torsion
+groups. The same ordinary relations are excluded upstairs in $G$.
+
+\paragraph{Three consequences.}
+For a two-generator torsion $5$-group with positive $\B$, we will
+give explicit \emph{generating triples} of exponential girth
+(Corollary~\ref{primegirth}). In the opposite direction, every
+finitely generated group satisfying a nontrivial ordinary law has
+zero reduced regular cohomology in degree one for $1<p<\infty$
+(Corollary~\ref{laws}). Finally every countable group with positive $\B$
+is mixed-identity-free modulo its FC-centre (Theorem~\ref{countable}).
+This yields relative invariant subalgebra rigidity in the ICC case
+(Corollary~\ref{isr}).
+
+\newpage
+
+\section{A finite set of coefficients}
+Write $\la_p$ for the left regular action on $\ell^p(G)$ and take
+reduced cohomology in the topology of convergence on finite sets.
+The result below is the quantitative form we prove. For $p=2$
+the equivalence $\HH(G,\la_2)\ne0\iff\B(G)>0$ is classical
+\cite{BV,Bekka}. Infinite amenable groups have vanishing first
+$\ell^2$-Betti number \cite{CG}.
+
+\begin{thm}\label{main}
+Let $G$ be finitely generated, not virtually nilpotent, and assume
+$\HH(G,\la_p)\ne0$ for some $1\le p<\infty$. Put
+\[
+ \theta=1\ \text{if $G$ is nonamenable},\qquad
+ \theta=1/3\ \text{otherwise}.
+\]
+Then $F$ is finite, $H$ is ICC, and there are constants $C,c>0$ with
+the following property. For any finite $A\subset H$ containing $1$, set
+$T=\max_{h\in A}|h|$. For $k,D,n\ge1$ let $\mathcal R$ be the event
+that \emph{some} reduced word of the form~\eqref{word}, now with
+$1\le d\le D$ and all $c_j\in A$, evaluates to $1$. Then
+\begin{equation}\label{poly}
+ \boxed{\quad\PP(\mathcal R)\le C(2+n+k+D+|A|+T)^C
+                                  \exp(-c n^\theta).\quad}
+\end{equation}
+The constants depend only on the group, the walk and the chosen
+cohomology data.
+\end{thm}
+
+Theorem~\ref{headline} follows on taking $A$ to be a ball of radius
+$an$ and choosing $a$ small. The crucial feature of~\eqref{poly} is its
+polynomial dependence on the number of available coefficients and
+letters. Counting possible words would lose this conclusion.
+
+\begin{cor}\label{atoms}
+For a reduced mixed word involving variables and of total length at most
+$m$ in the generators of $H$ and the free letters,
+\[
+ \sup_{t\in H}\PP\big(w(W_1,\ldots,W_k)=t\big)
+           \le C(2+m)^C\exp(-c n^\theta).
+\]
+\end{cor}
+\begin{proof}
+Discard unused variables. An attainable $t$ has $|t|\le m(n+1)$.
+Apply Theorem~\ref{main} to $wt^{-1}$ with its at most $m+1$ coefficient
+values and the identity. Absorb powers of $n$ into the exponential.
+\end{proof}
+
+A group $H$ is mixed-identity-free (MIF) if every nonidentity element of
+$H*\langle x\rangle$ has a non-solution in $H$. A nontrivial constant
+is automatic. Thus $H$ in Theorem~\ref{main} is MIF. Bradford and
+Sisto~\cite{BS} obtain optimal scales for acylindrically hyperbolic groups
+with trivial finite radical, and Avni and Gelander~\cite{AG} treat
+linear MIF groups. Our hypothesis includes torsion examples to which
+the acylindrical argument does not apply.
+
+\paragraph{Strategy.}
+A cocycle has many large coordinates along a typical path. Few can be
+covered by a translate of an independent path or a nonidentity
+translate of the same path.
+In a putative relation a distant term must then cancel part of the
+cocycle. Its position gives a shortcut. Choosing a shortest suitable
+subpath at the outset makes a single shortcut a contradiction.
+
+\section{Preparing a harmonic cocycle}
+For background on harmonic functions and reduced regular cohomology
+see Gournay~\cite{Gou}. We give details also for the general $p$ case. For the Hilbert space
+application one may start directly with a nonzero harmonic regular
+cocycle and exponential decay of the largest walk atom. Throughout,
+positive constants $C,c$ may change from line to line.
+
+\begin{lem}\label{heat}
+Under the assumptions of Theorem~\ref{main},
+$\sup_x\PP(X_n=x)\le C\exp(-c n^\theta)$. For every finite $r>p$
+there is a nonzero real cocycle $b:G\to\ell^r(G)$ satisfying
+\[
+ b(gh)=b(g)+\la(g)b(h),\qquad
+ (\la(g)f)(x)=f(g^{-1}x),\qquad \sum_s\mu(s)b(s)=0.
+\]
+\end{lem}
+\begin{proof}
+Put $P=\sum\mu(s)\la(s)$, $Q=(I+P)/2$, $f_j=Q^j\delta_1$ and
+$u_j=\|f_j\|_2^2$. Expanding the variance of the convex combination
+$Qf$ of translates gives
+\[
+ u_j-u_{j+1}\ \ge\ \tfrac14\sum_s\mu(s)\|f_j-\la(s)f_j\|_2^2.
+\]
+If $G$ is nonamenable, this is at least $c u_j$. Indeed, failure would supply
+almost invariant unit vectors which would, by squaring absolute values,
+give almost invariant probability densities and hence an invariant mean.
+For general $G$, if $|B(R)|\ge 2/u_j$, some $h\in B(R)$ has
+$\langle f_j,\la(h)f_j\rangle\le u_j/2$ since the sum over $h$ is one.
+Telescoping a shortest word gives
+\[
+ u_j\le\|f_j-\la(h)f_j\|_2^2\le C R^2(u_j-u_{j+1}).
+\]
+By the weak polynomial growth theorem \cite[Corollary 1.6]{Kleiner},
+$|B(R)|\ge c_b R^b$ for every $b>0$. Taking $R\le C_b u_j^{-1/b}$
+gives $u_j\le C_b(1+j)^{-b/2}$ by taking differences of $u_j^{-2/b}$.
+In all cases this transfers to the original walk by positivity,
+\[
+ a_n:=\|\mu^{*n}\|_\infty\le (2n+1)\|Q^{2n}\delta_1\|_\infty
+                                \le(2n+1)\sqrt{u_{2n}},
+\]
+using the central binomial term. Thus $a_n$ decays faster than any power,
+and exponentially in the nonamenable case.
+
+Choose a real cocycle $b_0$ representing a nonzero reduced class
+and put $v_0=\sum\mu(s)b_0(s)$. Interpolation of vector norms gives
+\[
+ \|P^j v_0\|_r\le a_j^{1/p-1/r}\|v_0\|_p,
+\]
+since $\|P^j v_0\|_\infty\le a_j^{1/p}\|v_0\|_p$ by H\"older.
+Thus $v=\sum_{j\ge0}P^jv_0$ belongs to $\ell^r$ and
+$b(g)=b_0(g)-(I-\la(g))v$ is harmonic. If $b=0$, truncate $v$
+by $v_\epsilon=\operatorname{sgn}(v)(|v|-\epsilon)_+$.
+These vectors have finite support. Their differences at each generator
+are dominated pointwise by $|b_0(s)|$, since the scalar truncation is
+$1$-Lipschitz. Dominated convergence would make $b_0$ reduced-trivial.
+This proves the assertion about $b$.
+
+We justify the remaining heat estimate without assuming exponential
+growth. Fix $y$ with $b(s)(y)\ne0$ for some step $s$ and put
+$L=\max_{s\in\supp\mu}\|b(s)\|_r$. At any fixed coordinate $x$,
+the martingale $b(X_n)(x)$ has increments satisfying
+\begin{equation}\label{inc}
+ \E|b(S_{i+1})(X_i^{-1}x)|^r\le L^r a_i .
+\end{equation}
+This follows by conditioning on the last step. By Minkowski the
+martingales are uniformly bounded in $L^r$, since $\sum a_i^{1/r}<\infty$.
+Consequently the laws of $X_n$ and of $X_n$ conditional on $S_1=s$
+have total variation distance bounded below uniformly for $n\ge1$.
+Indeed the expectations of $b(X_n)(y)$ differ by $b(s)(y)$ by
+harmonicity, and the two $r$-moments are uniformly bounded. Truncate
+at a fixed large level to retain half the difference.
+Writing $\mathcal H$ for Shannon entropy in nats, Pinsker's inequality
+now gives
+\[
+ \mathcal H(X_n)-\mathcal H(X_{n-1})
+     =I(S_1;X_n)\ge 2\mu(s)\,
+       \|\mathcal L(X_n\mid S_1=s)-\mathcal L(X_n)\|_{\rm TV}^2\ge c.
+\]
+Hence $\log|B(n)|\ge cn$. We can therefore take
+$R\le C\log(2/u_j)$ above. For $v_j'=\log(2/u_j)$ the inequality
+$v_{j+1}'-v_j'\ge c/(v_j')^2$ gives $(v_j')^3\ge c j$.
+This proves the asserted stretched exponential bound.
+\end{proof}
+
+\begin{lem}\label{fc}
+The cocycle vanishes on $F$, and descends to a nonzero harmonic
+cocycle in $\ell^r(H)$. The group $F$ is finite and $H$ is ICC.
+\end{lem}
+\begin{proof}
+For a finite conjugacy class $J$ average $b(hg)=b(g(g^{-1}hg))$
+over $h\in J$. With $z$ and $P_J$ the respective averages of
+$b(h)$ and $\la(h)$, this gives $(I-P_J)b(g)=(I-\la(g))z$.
+Harmonicity implies $Pz=z$, hence $z=0$ by strict convexity and
+infinitude. Again by strict convexity all $h\in J$ fix every $b(g)$.
+The translation stabilizer of a nonzero $\ell^r$ vector is finite,
+as it preserves a nonempty finite level set. Thus $F$ is finite and
+$b|_F$ is an additive homomorphism, necessarily zero. Identify
+$F$-fixed vectors with $\ell^r(H)$ by multiplying their fibre values
+by $|F|^{1/r}$. A finite conjugacy class downstairs lifts to a finite
+conjugation-invariant set, proving the ICC assertion.
+\end{proof}
+
+Henceforth we work on $H$, keeping the notation $\mu,b,X_j,a_j,L$ for
+the projected data. The atom bound changes by at most $|F|$.
+We use $\|b(g)\|_r\le L|g|$ throughout.
+
+\section{Many coordinates survive to the end of the walk}
+For $z\in H$ write $D_z=I-\la(z)$, and put $D_\star=I$ for a separate
+symbol $\star$. The second coordinate in $D_z$ is important when no
+spectral gap for conjugation has been assumed.
+
+\begin{prop}\label{vis}
+There are constants $\delta,\rho,c,C>0$ and a finite $Y\subset H$
+with the following property. For $z\in(H\setminus\{1\})\cup\{\star\}$
+there are indices $1\le j\le n/2$ and coordinates $x_j=X_j y_j$,
+$y_j\in Y$ determined by the prefix through $j$, such that for any
+fixed function $f:H\to\R$,
+\[
+ \PP\left(\#\{j: |(D_z b(X_n)-f)(x_j)|>\delta\}<\rho n\right)
+                    \le C e^{-c n^\theta}.
+\]
+In the case $\star$ we take a single fixed $y_j=y$. The count is of
+indices, allowing repeated coordinates. The assertion holds as well
+for an independent random $f$.
+\end{prop}
+\begin{proof}
+\emph{Uniform separation in a block.}
+Let $K$ be the common stabilizer under left translation of the
+vectors $b(u)$ for positive support words $u$. This is a finite
+subgroup as some step has nonzero value. For a support element $s$,
+$b(su)-b(s)=\la(s)b(u)$ implies $s^{-1}Ks\subset K$.
+Finiteness and generation give normality, so $K=1$ by ICC.
+
+For each $h\ne1$, some positive word $u$ and some coordinate $y_h$
+satisfy $D_h b(u)(y_h)\ne0$. Finitely many such pairs suffice with a
+uniform lower bound $\epsilon>0$ on absolute value. Indeed a single
+nonzero step coordinate works off a finite set of $h$ since its
+translate tends to zero there. Include a pair for $\star$ and let
+$Y$ collect the coordinates. For every $k$ at least the longest of
+these word lengths, the random variable $Z=D_h b(X_k)(y_h)$ is
+centred and has uniformly bounded $r$-moment by~\eqref{inc}.
+Conditional on the chosen initial word its mean has absolute value
+at least $\epsilon$. Thus $\E|Z|$ is uniformly bounded below. Both
+$\E Z_+$ and $\E Z_-$ equal $\E|Z|/2$. By H\"older there are
+$\delta,p_0>0$, independent of $k,h$, such that
+\begin{equation}\label{miss}
+                 \inf_{t\in\R}\PP(|Z-t|>2\delta)\ge p_0.
+\end{equation}
+
+\emph{Tests.}
+Choose a large constant $k$ below. Take $M=\lfloor n/(2k)\rfloor$
+and $j=1,1+k,\ldots,1+(M-1)k$. At $j$ choose
+$h=X_j^{-1}zX_j$ or $\star$, and $y_j=y_h$.
+For any remaining product $U$, the cocycle identity gives
+\[
+  (D_z b(X_jU))(x_j)=(D_z b(X_j))(x_j)+(D_h b(U))(y_j).
+\]
+Call a test a miss if the discrepancy from $f(x_j)$ exceeds
+$2\delta$ at time $j+k$. Its conditional probability is at least
+$p_0$ by~\eqref{miss}. If $N$ counts misses, successive conditioning
+gives $\E e^{-N}\le(1-p_0(1-e^{-1}))^M$, whence
+\[
+ \PP(N<p_0M/2)\le\exp(-p_0(1/2-e^{-1})M).
+\]
+
+\emph{Later corrections.}
+If a miss has discrepancy at most $\delta$ at time $n$, there exists
+$i\ge k$, $j+i+1\le n$, such that for $U_i=S_{j+1}\cdots S_{j+i}$,
+\[
+ |(D_h\la(U_i)b(S_{j+i+1}))(y_j)|>\delta/(2(i+1)^2).
+\]
+Otherwise summing the remaining increments gives less than $\delta$.
+Given the history through $j$ the probability of this witness on
+$(j,j+i+1]$ is bounded by
+$d_i=C(i+1)^{2r}\exp(-c i^\theta)$ by~\eqref{inc}, uniformly in
+the two coordinates. For deterministic disjoint intervals the joint
+bound is the product of the $d_i$ by conditioning in chronological
+order. This distinction matters since the tested coordinates depend
+on the past.
+
+If at least $p_0 M/4$ misses are corrected, choose a witness at each,
+then retain the earliest start, drop all starts strictly before its
+end, and repeat. The disjoint retained intervals have total length
+$V\ge p_0M/4$ since $[j,j+i+1)$ covers the starts discarded with $j$
+as well as $j$ itself. On other outcomes take the empty family.
+For $s=\epsilon_0 n^{\theta-1}$, expand
+$e^{sV}=\prod(1+(e^{s(i+1)}-1))$ over the retained family. Each
+term is indexed by a disjoint subfamily of witnessed intervals.
+Summing over all possible such subfamilies, applying the joint bound,
+and only then dropping disjointness gives
+\[
+ \E e^{sV}\le
+ \left(1+\sum_{i=k}^{n-1} d_i(e^{s(i+1)}-1)\right)^M
+ \le \exp\left(sM\sum_{i\ge k}d_i(i+1)e^{\epsilon_0(i+1)^\theta}\right).
+\]
+Here $s(i+1)\le\epsilon_0(i+1)^\theta$ in the finite sum.
+Choose $\epsilon_0$ small, then $k$ so large that the last series is
+below $p_0/8$. Markov's inequality bounds the correction event by
+$e^{-sp_0M/8}$. This leaves at least $p_0M/4$ discrepancies with the
+required probability. Reduce $\rho$ and enlarge $C$ for small $n$.
+\end{proof}
+
+\begin{cor}\label{conj}
+Uniformly for $h\ne1$ and $z\in H$ one has
+\[
+ \PP(X_n h X_n^{-1}=z)\le C(1+|h|)^r e^{-c n^\theta}.
+\]
+\end{cor}
+\begin{proof}
+We may assume $z\ne1$. On the event in question, $X_n h=zX_n$ gives
+$D_z b(X_n)-b(z)=-\la(X_n)b(h)$.
+Use Proposition~\ref{vis} with $f=b(z)$. Conditional on a test prefix,
+the last term at $x_j$ is $-b(h)(U^{-1}y_j)$ for an independent
+suffix $U$ of length at least $n/2$. The set where $|b(h)|>\delta$
+has at most $(L|h|/\delta)^r$ elements. The atom estimate and a
+union bound over tests finish the proof.
+\end{proof}
+
+\section{Intersections with translates of a path}
+We write $P_i=S_1\cdots S_i$ for one walk, $P_0=1$, and fix the
+coordinate $y$ from Proposition~\ref{vis} for $\star$. The next lemma
+is uniform over all translates. In particular a translate may be
+chosen \emph{after} observing the entire path.
+
+\begin{lem}\label{overlap}
+Fix finite sets $E,D_0\subset H$, an integer $t\ge1$ and $B\ge1$.
+Outside an event of probability at most
+\[
+ C(2+n+|E|+|D_0|+B)^C e^{-c t^\theta},
+\]
+both conclusions hold.
+\begin{enumerate}
+\item Every left translate of $E$ contains $P_j y$ for at most $t$
+indices $0\le j\le n$. Here $E$ may also be random and independent of
+the path, with a deterministic size bound.
+\item For every $g\ne1$ with $|g|\le B$, there are at most $2(4t+1)$
+indices $j$ for which
+\begin{equation}\label{hit}
+          P_j y=gP_i a\qquad (0\le i\le n,\ a\in D_0).
+\end{equation}
+\end{enumerate}
+\end{lem}
+\begin{proof}
+Two hits in a translate of $E$ at $j<k$ require
+$P_j^{-1}P_k\in y E^{-1}E y^{-1}$. A union bound over $k-j\ge t$
+proves the first assertion by Lemma~\ref{heat}.
+
+For two hits in~\eqref{hit} at $j<k$ with $k-j>4t$, fix witness
+indices $i,l$ and labels $a,b\in D_0$. Equality of the translates gives
+\begin{equation}\label{pairs}
+ g=P_j y a^{-1}P_i^{-1}=P_k y b^{-1}P_l^{-1},\qquad
+ P_j^{-1}P_k= y a^{-1}(P_i^{-1}P_l)b y^{-1}.
+\end{equation}
+Consider the intervals of steps between $j,k$ and between $i,l$,
+the latter possibly read backwards. If a contiguous stretch of $t$
+steps belongs to only one interval, fix such a stretch from the indices,
+and condition on its complement. Its product or inverse occurs once
+in the second equality, so that equality costs at most $Ce^{-ct^\theta}$.
+
+Otherwise the intervals overlap, and their left endpoints differ by
+less than $t$, as do their right endpoints. Indeed a gap at either end
+of size $t$ gives an unmatched stretch, and disjointness would leave
+the first interval unmatched. If $i<l$ put
+\[
+ u=\max(i,j),\qquad v=\min(k,l),\qquad M=P_u^{-1}P_v .
+\]
+Then $v-u>2t$. Conjugating the two expressions for $g$ in~\eqref{pairs}
+gives
+\[
+ \underbrace{(P_u^{-1}P_j)y a^{-1}(P_i^{-1}P_u)}_{A_0}
+       =M\underbrace{(P_v^{-1}P_k)y b^{-1}(P_l^{-1}P_v)}_{A_1}M^{-1}.
+\]
+Both $A_0,A_1$ are fixed upon conditioning outside $(u,v]$.
+For a hit of interest $A_1=P_v^{-1}gP_v\ne1$ and $|A_1|\le B+2n$.
+Discard other outside data. Corollary~\ref{conj} now gives the required
+bound for this configuration. No length bound on the labels themselves
+was used.
+
+A union over at most $(n+1)^4|D_0|^2$ choices leaves only the
+reversed case $i>l$, where $|i-k|<t$. Three hits of one translate
+at pairwise distances greater than $4t$ are impossible. Fixing the
+first witness $i$ would put it within $t$ of both later indices.
+Greedily choosing the earliest remaining hit therefore covers all hits
+by at most two intervals of $4t+1$ indices each.
+\end{proof}
+
+\section{The shortcut argument}\label{shortcut}
+We prove Theorem~\ref{main}. Write $P_{u,i}$ for the prefix of length
+$i$ in the walk $W_u$. Set
+\[
+ B=(D+1)(n+T+1),\qquad \tau=\frac{\delta}{4(D+1)},\qquad
+ \mathcal D=\bigcup_{s\in\supp\mu\,\cup\, A}
+                   \{a: |b(s)(a)|>\tau/n\}.
+\]
+A bridge is a single closing edge with label in the following set.
+\[
+ \mathcal B=\{1\}\cup
+ \{y a^{-1},a y^{-1}: a\in\mathcal D,\ |y a^{-1}|\le B\}.
+\]
+For $s\in A\cup\mathcal B$ put $E_s=\{a:|b(s)(a)|>\tau\}$.
+All three types of sets have size bounded by a fixed polynomial in
+$U=2+n+k+D+|A|+T$. Indeed
+\[
+ |\mathcal D|\le (|\supp\mu|+|A|)(nL(1+T)/\tau)^r,\quad
+ |\mathcal B|\le1+2|\mathcal D|,\quad |E_s|\le (LB/\tau)^r.
+\]
+The length filter on $\mathcal B$ is essential for the last estimate.
+A large coordinate of a step vector may itself have arbitrarily large
+word length.
+
+\paragraph{One good event for all words.}
+Take $t=\lfloor\epsilon n\rfloor$ with $\epsilon>0$ small enough that
+$5\cdot 2(4t+1)<\rho n$ for large $n$. Impose the following conditions.
+\begin{enumerate}
+\item Each $W_u$ lies outside $A\cup A^{-1}$. At least $\rho n$
+indices $1\le j<n$ have $|b(W_u)(P_{u,j}y)|>\delta$.
+\item For every $u$, the first conclusion of Lemma~\ref{overlap}
+holds for all $E_s$, and also for
+$\bigcup_{i=0}^n P_{v,i}\mathcal D$ for every $v\ne u$.
+\item For every $u$, the second conclusion of Lemma~\ref{overlap}
+holds with $D_0=\mathcal D$ and the indicated $B$.
+\end{enumerate}
+The first condition costs at most $C U^C e^{-cn^\theta}$ in failure
+probability by Lemma~\ref{heat} and Proposition~\ref{vis} with $f=0$.
+The same is true of the other conditions by independence between walks,
+Lemma~\ref{overlap} and polynomially many choices of sets. We shall
+deduce the conclusion deterministically on this event.
+
+\paragraph{Paths and their orientations.}
+Suppose a reduced word as in Theorem~\ref{main} evaluates to $1$.
+Read it as a closed path based at $1$ in $H$. A coefficient is one
+edge, even when long. Expand a variable occurrence into $n$ edges.
+It visits $gP_{u,0},\ldots,gP_{u,n}$ in this order or in reverse,
+where $g$ is the vertex at the positive beginning of the occurrence.
+For a positive occurrence its cocycle contribution is
+\[
+ \la(g)b(W_u)=\sum_{i=0}^{n-1}
+       \la(gP_{u,i})b(S_{u,i+1}).
+\]
+For a negative occurrence it is the negative of this sum, by the
+cocycle identity for inverses. A partial occurrence uses the corresponding
+signed subsum. In particular every summand is based at a vertex of the
+actual subpath, in either orientation.
+
+Consecutive occurrences of the same variable have distinct positive
+beginnings. For opposite signs, equality would require the intervening
+coefficient to be $1$, contrary to reduction. For equal signs, equality
+would require that coefficient to be $W_u^{-1}$ or $W_u$, excluded by
+condition 1. In these statements consecutive means there is no intervening
+variable, and we use the linear order of the word.
+
+\paragraph{A minimal subpath.}
+Consider all contiguous subpaths of this expanded path, without wrapping
+around its ends, that contain a full variable occurrence and have
+endpoints $p,q$ with $p^{-1}q\in\mathcal B$. The entire path qualifies.
+Choose one with the fewest full occurrences. Close it by the single edge
+$q\to p$ with label $q^{-1}p\in\mathcal B$. The sum of the cocycle
+contributions is zero, since an oriented edge from $v$ to $vs$
+contributes $\la(v)b(s)=b(vs)-b(v)$.
+
+Mark any full occurrence in this subpath, with variable $u$ and
+positive beginning $g$. Its contribution at $gP_{u,j}y$ exceeds
+$\delta$ in absolute value for at least $\rho n$ interior indices $j$.
+Group every other occurrence, even a partial one, into a single
+contribution. Besides the marked one there are at most $2D+1$
+contributions, including the closing edge. Thus at every such $j$
+some other contribution exceeds $\tau$ in absolute value, since
+$(2D+1)\tau<\delta$.
+
+\paragraph{Eliminating nearby contributions.}
+Ignore the closing edge and, on either side of the mark, the immediately
+neighboring coefficient and the next variable occurrence if present.
+These are at most five contributions. Each can exceed $\tau$ on at
+most $2(4t+1)$ tested indices. For a coefficient or bridge this is
+condition 2 applied to a translate of $E_s$. For an occurrence of
+variable $v$ with positive beginning $g'$, a contribution exceeding
+$\tau$ requires
+\begin{equation}\label{bridge}
+        gP_{u,j}y=g'P_{v,i}a,\qquad a\in\mathcal D,
+\end{equation}
+since one step exceeds $\tau/n$. For $v\ne u$ use condition 2.
+For $v=u$ use condition 3 with $g^{-1}g'\ne1$ as just proved, and
+$|g^{-1}g'|\le B$ by the length of the original path. This includes
+a reversed or truncated neighboring occurrence.
+
+\begin{center}
+\setlength{\unitlength}{0.94pt}
+\begin{picture}(430,95)
+\small
+\put(6,54){\line(1,0){418}}
+\put(6,54){\circle*{3}}\put(424,54){\circle*{3}}
+\put(14,64){\makebox(0,0){$p$}}\put(416,64){\makebox(0,0){$q$}}
+\put(6,54){\line(0,1){30}}\put(424,54){\line(0,1){30}}
+\put(6,84){\line(1,0){162}}\put(262,84){\line(1,0){162}}
+\put(215,84){\makebox(0,0){original bridge}}
+\put(36,49){\line(0,1){10}}\put(142,49){\line(0,1){10}}
+\put(36,54){\line(1,0){106}}
+\put(89,66){\makebox(0,0){marked letter}}
+\put(184,49){\line(0,1){10}}\put(303,49){\line(0,1){10}}
+\put(163,65){\makebox(0,0){$c_i$}}
+\put(243,66){\makebox(0,0){next variable}}
+\put(323,65){\makebox(0,0){$c_{i+1}$}}
+\put(343,49){\line(0,1){10}}
+\put(380,66){\makebox(0,0){later term}}
+\put(92,54){\circle*{5}}\put(366,54){\circle*{5}}
+\put(80,40){\makebox(0,0){$p'$}}\put(378,40){\makebox(0,0){$q'$}}
+\put(92,12){\line(0,1){42}}\put(366,12){\line(0,1){42}}
+\put(92,12){\line(1,0){95}}\put(271,12){\line(1,0){95}}
+\put(229,12){\makebox(0,0){new bridge}}
+\linethickness{1.3pt}
+\put(92,54){\line(1,0){274}}
+\end{picture}
+
+\parbox{0.94\linewidth}{\small\emph{The cut when the contributing term lies to the right.}
+The thick segment contains the next variable in full and only part
+of the mark. The two vertical cuts indicate positions along the path,
+independently of coincidences in the group.}
+\end{center}
+
+\paragraph{Cutting the path.}
+By the choice of $t$, at least one tested index requires a contribution
+outside the ignored list. There is therefore a vertex $q'$ of that
+contributing edge or occurrence such that, with $p'=gP_{u,j}$,
+\[
+                 p'y=q'a,\qquad a\in\mathcal D .
+\]
+For a variable use~\eqref{bridge} and the signed expansion. For a
+coefficient use its initial vertex. In the linear order between $p'$
+and $q'$ there is at least one full intervening variable occurrence,
+since the nearest coefficient and variable on each side were ignored.
+In particular a partial occurrence at an endpoint cannot be an
+intervening one. Also $|(p')^{-1}q'|\le B$ along the original path.
+Thus $(p')^{-1}q'=y a^{-1}\in\mathcal B$, with the inverse allowed
+if the order is reversed. Positions refer to the parametrized path, so even coincident group
+vertices cause no difficulty since $1\in\mathcal B$.
+The intervening subpath qualifies but
+contains fewer full occurrences, since $p'$ is strictly inside the
+mark. This contradiction proves~\eqref{poly}, enlarging $C$ for the
+finitely many small $n$. \hfill$\square$
+
+\section{Laws, girth and generating sets}
+
+\begin{cor}\label{laws}
+If a finitely generated group satisfies a nontrivial law, then
+$\HH(G,\la_p)=0$ for every $1<p<\infty$.
+For groups that are not virtually nilpotent, the same conclusion
+includes $p=1$ and holds already if some nontrivial ordinary word
+equals $1$ with positive limsup probability on independent copies
+of a finitely supported generating walk.
+\end{cor}
+\begin{proof}
+A law descends to every quotient. More generally the probability of
+an ordinary word being trivial can only increase on projection.
+Corollary~\ref{atoms} gives the assertion outside the virtually
+nilpotent case.
+
+A finite group has vanishing cohomology by averaging. Otherwise take
+an infinite nilpotent finite-index subgroup $K$. Its centre is infinite.
+Indeed if the centre is finite, each successive upper central term is
+finite by induction, since the commutators with a finite generating
+set determine an element modulo the centre. Take distinct central
+$z_i\in K$. For any cocycle $b$ let $v_N=N^{-1}\sum_{i=1}^N b(z_i)$.
+Commutation gives, for $h\in K$,
+\[
+ (I-\la(h))v_N=b(h)-N^{-1}\sum_{i=1}^N\la(z_i)b(h)\longrightarrow b(h).
+\]
+The average tends to zero first on point masses by $p>1$, then by
+density. The $v_N$ are approximate fixed points for
+$\alpha(g)v=b(g)+\la(g)v$ on $K$. Averaging $\alpha(t)v_N$ over a
+fixed transversal for the left cosets $tK$ gives approximate fixed
+points on $G$, by writing $gt=t'h$ with $h\in K$.
+\end{proof}
+
+This applies to $B(2,5)$ and to every finitely generated group of
+bounded exponent, independently of finiteness. It concerns reduced
+regular cohomology. It does not imply property (T). In the nonamenable
+case coboundaries are closed, since almost invariant $\ell^p$ unit
+vectors would give almost invariant probability densities by taking
+absolute $p$th powers.
+
+For context on probabilistic laws see~\cite{ABGK}. The examples of
+Goffer, Greenfeld and Olshanskii~\cite{GGO} containing a nonabelian
+free subgroup but satisfying a Burnside law asymptotically for every
+lazy nondegenerate walk have vanishing regular $H^1$ for every
+$1<p<\infty$, by choosing one lazy finite generating walk.
+
+An infinite finitely generated torsion group cannot be virtually
+nilpotent, since a finitely generated nilpotent torsion group is finite
+by its lower central series. With nonzero reduced regular cohomology,
+Theorem~\ref{main} gives, for some $a,c,C>0$,
+\[
+ \PP(\ord(X_nF)\le e^{a n^\theta})\le C e^{-c n^\theta}
+\]
+by taking $A=\{1\}$ and all powers up to the indicated cutoff.
+Consequently $\log\ord(X_nF)\ge a n^\theta$ eventually almost surely
+by Borel--Cantelli. The same lower scale follows for the logarithm of
+the maximum order in \emph{every}
+sufficiently large ball. For positive $\B$ the maximum order thus grows at least exponentially.
+
+\begin{cor}\label{scales}
+Under Theorem~\ref{main}, each nontrivial mixed equation of length at
+most $m$ has a non-solution of length $O((\log(2+m))^{1/\theta})$
+in each variable. For fixed $k$, all nontrivial equations of total
+length at most $m$ in $H*\FF_k$ have a common non-solution of length
+$O(m^{1/\theta})$ per variable. In particular, when $\theta=1$ the
+group $H$ is sharply MIF and is $O(m^2)$-selfless in the group sense
+of~\cite[Section 3]{BS}.
+\end{cor}
+\begin{proof}
+Use Corollary~\ref{atoms} for the first assertion and~\eqref{poly}
+with $D=m$, $A=B_H(m)$ for the second. Constants alone cause no
+exceptions. Use a common non-solution for radius $2m$ as the images
+of the free letters. The resulting retraction $H*\FF_k\to H$ is
+injective on the radius $m$ ball by taking differences, and maps
+that ball inside the ball of radius $O(m^{1+1/\theta})$.
+\end{proof}
+
+The linear simultaneous scale for $\theta=1$ is optimal in order since
+the equations $xg^{-1}$ for $|g|\le m-1$ exclude the whole smaller
+ball. The logarithmic lower bound for worst individual equations is
+recalled in~\cite[Section 1.1]{BS}.
+
+\subsection*{Requiring the tuple to generate}
+The girth of a tuple is the least length of a nonempty freely reduced
+relation in its formal letters, or $\infty$ if none exists.
+Independent samples need not generate $G$. A change of generators
+makes the distinction explicit.
+
+\begin{prop}\label{generators}
+Under Theorem~\ref{main} there are generating tuples of $G$ of size
+$O(n^\theta)$ inside $B_G(Cn)$ with girth at least $\exp(c n^\theta)$.
+For every fixed $b>0$ there is also a fixed tuple size, depending on
+$b$, giving generating tuples in $B_G(R)$ of girth at least $R^b$
+for every sufficiently large $R$.
+\end{prop}
+\begin{proof}
+Choose generators $s_1,\ldots,s_l$ with distinct nontrivial images
+in $H$. We may take $l$ to be the minimum number of generators of $G$.
+Indeed, if an image equals $1$ or repeats another, the remaining
+images generate $H$. Multiply that generator on the right by a word
+in the others to give it a fresh nontrivial image. This preserves
+generation upstairs. Repeat until all images have the stated property.
+
+For integers $m\ge1$ and $N\ge2$ choose $m$ walk endpoints
+$Y_1,\ldots,Y_m$ of length $n$ in $G$. Put
+\[
+ h_1=Y_1,\qquad h_j=Y_jY_{j-1}^{N}\quad(2\le j\le m),\qquad
+ z_i=s_i Y_m^{iN}\quad(1\le i\le l).
+\]
+The $h_j,z_i$ generate since they recover all $Y_j$ and then all $s_i$.
+First reason formally in $H*\FF_m$ with $Y_j$ free and $s_i$
+projected. The $h_j$ form a free basis by triangular inversion.
+In this basis $Y_m=q_m$, where $q_1=h_1$ and
+$q_j=h_j q_{j-1}^{-N}$. These words are cyclically reduced and
+$|q_m|_h=1+N+\cdots+N^{m-1}$.
+
+A nonempty freely reduced word of length $<N^m$ in the output letters
+remains nontrivial formally. For a word involving $z$-letters inspect
+successive ones with intervening $h$-word $V$. Between their $H$-letters
+the free factors for signs $++$, $--$, $+-$ and $-+$ are respectively
+\[
+ q_m^{iN}V,\qquad Vq_m^{-jN},\qquad
+ q_m^{iN}Vq_m^{-jN},\qquad V .
+\]
+The first three are nonempty after reduction by the length bound
+and free reduction of the input. In the last case an empty $V$
+combines two coefficients to $s_i^{-1}s_j\ne1$, and such pairs
+are disjoint. Thus the free product normal form is nontrivial.
+A word without $z$-letters is covered by the basis property.
+
+In the original free letters this expression uses at most
+$(lN+N+1)N^m$ letters and coefficients from a fixed finite set
+(the $s_i^{\pm1}$, the products just described and $1$).
+Indeed changing free basis preserves nontrivial free blocks.
+By~\eqref{poly} the desired simultaneous choice exists whenever
+$(m+1)\log N\le c_0 n^\theta$ for sufficiently small fixed $c_0$
+and large $n$. The output lengths are at most $C N n$.
+Take $N=2$ and $m$ a small multiple of $n^\theta$ for the first
+claim. For the second fix an integer $m>b$, take
+$n=\lceil C_m(\log N)^{1/\theta}\rceil$, and then
+$N=\lfloor c_m R/(\log R)^{1/\theta}\rfloor$ with $c_m$ small.
+The resulting girth is at least $N^m\ge R^b$ eventually.
+\end{proof}
+
+\begin{cor}\label{primegirth}
+Under Theorem~\ref{main}, assume $G$ is torsion and there is an integer $q>l$ coprime to the order
+of every element of $G$, where $l$ is its minimum number of generators.
+Then $l+1$ generators suffice for girth $\exp(c n^\theta)$ inside
+$B_G(C n)$. In particular this holds for a torsion group whose element
+orders involve only finitely many primes.
+\end{cor}
+\begin{proof}
+With $s_i$ as above choose a single walk endpoint $Y$ of length $n$.
+Take
+\[
+             Y^q,\quad s_1 Y,\quad s_2 Y^2,\quad\ldots,\quad s_l Y^l .
+\]
+They generate since $Y$ is a power of $Y^q$. Formally in
+$H*\langle t\rangle$ these expressions with $t$ in place of $Y$
+freely generate. Indeed in a reduced word, between the coefficients of
+successive signed letters $s_i t^i$ and $s_j t^j$ with intervening
+power $(t^q)^v$, the four exponents are
+\[
+              i+qv,\quad qv-j,\quad i-j+qv,\quad qv
+\]
+in the sign order used above. The first two never vanish. Vanishing
+of the third would cancel adjacent inverse letters. Vanishing of
+the fourth combines two coefficients to $s_i^{-1}s_j\ne1$.
+Thus every nonempty reduced input gives a nontrivial normal form.
+An input of length $D$ needs at most $qD$ variable letters and only
+the same fixed coefficient set as before. Apply~\eqref{poly} with
+$D$ of size $\exp(c n^\theta)$ and small $c$.
+\end{proof}
+
+For the two-generator torsion $5$-groups of~\cite{LO} with $\B>0$
+we can take $q=3$. For fixed suitable generators $a,b$ the concrete
+triple
+\[
+                    \boxed{\quad Y^3,\quad aY,\quad bY^2\quad}
+\]
+always generates. Its girth is at least $e^{cn}$ except with probability
+$O(e^{-c'n})$. The argument uses the order restriction only to
+recover $Y$ inside the generated subgroup. For a group of exponent
+five the girth of any tuple is at most five, so the positive Betti
+hypothesis cannot simply be dropped.
+
+\section{Countable groups and invariant subalgebras}
+The qualitative result has no finite generation requirement in the
+Hilbert case. We give the reduction because the constants in a mixed
+identity can lie outside an initially chosen finitely generated subgroup.
+
+\begin{thm}\label{countable}
+For any countable group $G$ with $\B(G)>0$, $F$ is finite and $G/F$
+is MIF. In particular any countable group satisfying a nontrivial
+ordinary law has $\B=0$.
+\end{thm}
+\begin{proof}
+Tucker-Drob~\cite[Corollary 6]{TD} excludes an atomless
+conjugation-invariant mean on $G$. Uniform measures on a sequence of
+distinct finite conjugacy classes would have such a weak-star cluster
+point, proving finiteness of $F$. There exists a finite set $S\subset G$
+whose generated subgroup has no finite orbit on $G\setminus F$ under
+conjugation. Otherwise exhaust $G$ by finite sets and take a cluster
+point of uniform measures on the corresponding finite orbits outside
+$F$. The result is invariant and gives each singleton mass zero because
+all the full orbits there are infinite.
+
+By~\cite{CG,PT} the group is nonamenable and has a regular cocycle
+which is not a coboundary. Enlarge $S$ to contain $F$ and generate a
+nonamenable subgroup (amenability passes to directed unions).
+Enlarge it once more so that the cocycle remains non-inner on
+$\langle S\rangle$. Indeed if inner on every finitely generated
+overgroup, the implementing vectors agree by uniqueness on the
+infinite base subgroup. This would give a single global implementer.
+
+Every finitely generated $K$ containing $S$ has $\FC(K)=F$ and
+$\B(K)>0$. For the latter, $\la_G|_K$ is a direct sum of copies of
+$\la_K$. If every component of the restriction were inner, its
+implementers would be square summable by the regular spectral gap
+on a fixed finite generating set of $K$. Summing them contradicts
+the choice of $S$. A non-inner component gives nonzero reduced
+cohomology by the same gap. Take $K$ containing lifts of the finitely
+many coefficients of a proposed mixed identity in $G/F$. It stays
+nontrivial over $K/F$, contradicting Theorem~\ref{headline}.
+\end{proof}
+
+\begin{cor}\label{isr}
+Let $G$ be countable ICC with $\B(G)>0$. If $K\lhd G$ is nontrivial
+and $N\subset L(G)$ is a unital von Neumann subalgebra normalized
+by the canonical unitaries of $K$, then $N=L(\Lambda)$ for a subgroup
+$\Lambda$ normalized by $K$. In particular for $K=G$ this subgroup
+is normal in $G$.
+\end{cor}
+
+This is the relative ISR conclusion of Amrutam, Klisse and
+Pagliero~\cite[Corollary 6.5]{AKP} for MIF groups applied to
+Theorem~\ref{countable}. It gives the conclusion anticipated after
+Theorem B in Chifan, Das and Sun~\cite{CDS}, including the torsion
+case. The MIF theorem of Amrutam, Glasner, Hartman and
+Jiang~\cite{AGHJ} also gives the random version. A conjugation-invariant
+random von Neumann subalgebra of $L(G)$ is almost surely a subgroup
+algebra. We include a direct Fourier argument for the deterministic
+assertion to separate it from the use of these results.
+
+\begin{proof}[Direct proof of Corollary~\ref{isr}]
+Identify group elements with their unitaries. Choose $t_n\in G$
+so that substitution of $t_n$ for $t$ eventually preserves
+nontriviality of each nontrivial word in $G*\langle t\rangle$.
+For any finite list this is possible by the finitely generated
+subgroup argument above and simultaneous avoidance. Then use
+countability. For $1\ne k\in K$, the sequence
+$u_n=(t_n k t_n^{-1})(t_n^2 k t_n^{-2})$ lies in $K$ and has the
+same property. Indeed the three groups $t^i Gt^{-i}$ for $i=0,1,2$
+form their free product by normal forms, and the product of the
+two indicated conjugates of $k$ has infinite order in the last
+two factors. Thus it generates a free factor relative to $G$
+in the subgroup they generate together.
+
+Let $\tau$ be the canonical trace and $E_N$ the trace-preserving expectation. Take $a\in N$ with
+trace zero, and $g\ne1$ with Fourier coefficient $a_g\ne0$. Set
+$w_n=u_n g u_n^{-1}g^{-1}\in K$ and $b_n=E_N(w_n)$.
+Then $\|b_n\|_\infty\le1$ and $b_n$ commutes with $w_n$ by equivariance.
+For $h,l\ne1$ with $(h,l)\ne(g,g)$, its coefficient at
+$u_n h u_n^{-1}l^{-1}$ tends to zero. Indeed in $G*\langle u\rangle$
+the conjugates of $u h u^{-1}l^{-1}$ by powers of $u g u^{-1}g^{-1}$
+are all distinct. Commuting with a positive power would equate two
+reduced strings of four-syllable blocks, forcing $h=l=g$ by their
+first blocks. Every fixed number of conjugates therefore stays distinct
+eventually, and the equal coefficients have squared sum at most one.
+
+Now $f_n=u_n a u_n^{-1}a^*\in N$, so
+$\tau(b_n^*f_n)=\tau(w_n^*f_n)$. Expanding both sides gives
+\[
+ |a_g|^2\,\overline{\tau(w_n^* b_n)}+o(1)=|a_g|^2+o(1).
+\]
+Indeed this follows first for the pairings with a finite Fourier
+truncation of $a$ containing $g$, by the preceding orbit argument
+and eventual distinctness. The products approximate $f_n$ uniformly
+in $L^1$ by Cauchy--Schwarz. Hence $\|b_n-w_n\|_2\to0$.
+Finally $b_n^* u_n a u_n^{-1}\in N$ converges weakly in $L^2$
+to $a_g g$. Replacing $b_n$ by $w_n$ costs $o(1)$ in $L^2$, and
+$g u_n(g^{-1}a)u_n^{-1}$ has this weak limit by finite Fourier
+approximation and the defining property of $u_n$. Thus $g\in N$.
+Taking $\Lambda=\{g:g\in N\}$ and using Fourier support proves the claim.
+\end{proof}
+
+\subsection*{Random unitaries}
+For $H$ as in Theorem~\ref{main} and fixed $k$, almost surely the
+canonical unitaries of the $W_i$ converge jointly in $*$-moments
+with the fixed group algebra to free Haar unitaries free from it.
+In fact the trace of each group word is eventually exactly its
+free product trace, by Borel--Cantelli on a countable set.
+
+There is also a norm statement under rapid decay. Suppose
+$\|f\|_{C_r^*(H)}\le C(1+R)^s\|f\|_2$ on the radius $R$ ball.
+For $A\in\mathbb C[H*\FF_k]$ of support radius $m$ let $A_n$ denote
+substitution. Almost surely the substitution is eventually injective
+on the ball of radius $a n^\theta$ for sufficiently small $a$, by
+Theorem~\ref{main} applied at twice this radius. Choose
+$j=\lfloor a n^\theta/(2m+2)\rfloor$. Then
+\[
+ \|A_n\|^{2j}\le C(1+2jmn)^s\|(A_n^*A_n)^j\|_2
+   = C(1+2jmn)^s\|(A^*A)^j\|_2
+   \le C(1+2jmn)^s\|A\|^{2j}.
+\]
+All operator norms here are reduced norms in the respective groups.
+Taking roots yields the upper limit. The lower limit follows from
+fixed moments and faithfulness of the free product trace. Thus these
+particular random substitutions give strong convergence under rapid
+decay. For structural results on selflessness of reduced group
+$C^*$-algebras under rapid decay see~\cite{ACW}.
+
+\section{An explicit rate for element orders}
+This section retains the sharper single-element information available
+from averaging all powers together. Assume Theorem~\ref{main} with
+$G$ nonamenable. Work on $H$ and again denote the projected measure
+by $\mu$. For any probability measure $\sigma$ on $H$ put
+\[
+ M_j(\sigma)=\sup_{\substack{h\in H\setminus\{1\}\\z\in H}}
+    \PP(Z_j h Z_j^{-1}=z),\qquad
+ \kappa(\sigma)=\limsup_{j\to\infty}M_j(\sigma)^{1/j},
+\]
+where $Z_j$ is a $\sigma$-walk.
+
+\begin{lem}\label{mov}
+One has $0<\kappa(\mu)<1$.
+\end{lem}
+\begin{proof}
+We first exclude an atomless conjugation-invariant mean $m$ on $G$.
+For $p=2$ this follows from~\cite{TD}. Here is a direct argument for
+general $p$. Take a nonzero reduced class with cocycle $b_0$ in
+$\ell^p(G)$, and let $v_R(x)$ be the radial truncation of $b_0(x)$
+to radius $R$. This map on vectors is $2$-Lipschitz by the triangle
+inequality. The identity
+\[
+ b_0(sxs^{-1})=\la(s)b_0(x)+(I-\la(sxs^{-1}))b_0(s)
+\]
+bounds $\|v_R(sxs^{-1})-\la(s)v_R(x)\|_p$ by $4\|b_0(s)\|_p$.
+If $m(\|b_0(x)\|_p>R)$ does not tend to zero, the positive functionals
+\[
+ f\longmapsto m_x\sum_y f(y)|v_R(x)(y)/R|^p
+\]
+have masses bounded below and are asymptotically left invariant.
+Indeed the $\ell^1$ difference of absolute $p$th powers on the unit
+ball is at most $2p$ times the $\ell^p$ distance, by H\"older.
+A normalized cluster point contradicts nonamenability.
+
+Thus these tails tend to zero. Set $w_R(y)=m_x v_R(x)(y)$.
+Taking finite coordinate sets gives $\|w_R\|_p\le R$ by convexity.
+The translated term $\la(sxs^{-1})b_0(s)$ has zero coordinatewise
+mean since $b_0(s)\in c_0(G)$ and $m$ is atomless. Truncation does
+not affect the displayed identity if
+$\|b_0(x)\|_p\le R-2\|b_0(s)\|_p$, and the error elsewhere is at most
+$6\|b_0(s)\|_p$. Taking means first on finite coordinate sets gives
+\[
+ \|(I-\la(s))w_R-b_0(s)\|_p\le
+  6\|b_0(s)\|_p\,m(\|b_0(x)\|_p>R-2\|b_0(s)\|_p)\to0,
+\]
+contradicting the choice of class.
+
+Any invariant mean on $H\setminus\{1\}$ is atomless by ICC and lifts
+to such a mean on $G$ by finite fibre averaging. Let $Q$ be convolution
+for the conjugation action on $\ell^2(H\setminus\{1\})$ with law $\mu$.
+Then $q=\|(Q+Q^*)/2\|<1$. Otherwise positivity of the entries gives
+nonnegative unit vectors with Rayleigh quotient tending to one.
+They are almost invariant under every support element by expanding
+squared differences. Squaring these vectors gives almost invariant
+probability densities, a contradiction as before.
+For complex unit vectors $f$,
+$|\langle Qf,f\rangle|\le\langle Q|f|,|f|\rangle\le q$.
+The spectral radius is at most the numerical radius, so the spectral
+radius formula gives $\kappa(\mu)\le q$. Repeating a fixed step gives
+the positive lower bound.
+\end{proof}
+
+\begin{thm}\label{period}
+For each $c>0$ satisfying
+\[
+              2(p-1)c<\log(1/\kappa(\mu))
+\]
+one has $\PP(\ord(X_n)\le e^{cn})\le C e^{-\eta n}$ on $H$ for
+some $C,\eta>0$. Moreover if $a=\mu^{*d}(1)>0$ for an integer $d\ge1$
+and $\mu^{*d}=a\delta_1+(1-a)\nu$, the estimate holds whenever
+\[
+              2(p-1)c<\frac{1-a}{d}\log(1/\kappa(\nu)).
+\]
+The right hand side strictly increases compared with the first bound. If no such $d$ exists, every
+nonempty positive support word has infinite order.
+\end{thm}
+\begin{proof}
+Take $r>p$ so close to $p$, and $\sigma_0>\kappa(\mu)$ so close to
+$\kappa(\mu)$, that $2(r-1)c<\log(1/\sigma_0)$. Then
+$M_j(\mu)\le C\sigma_0^j$. The same bound holds for the reflected
+law by transposing the conjugation kernel. Split the walk as
+$W=UV^{-1}$ with independent $U,V$ of lengths $m=\lfloor n/2\rfloor$
+and $l=n-m$, the second using the reflected law.
+Set $K=e^{cn}$ and $E=\{\ord(W)\le K\}$. On $E$, with $R=\ord(W)$,
+\begin{equation}\label{tel}
+ \sum_{i=0}^{R-1}\la(W^i)(b(U)-b(V))=0,
+\end{equation}
+since $b(U)=b(W)+\la(W)b(V)$ and $W^R=1$.
+
+Condition on $U$ and count the expected multiplicities of $h$ among
+$W^i$ for $1\le i<R$ on $E$, taking the counts zero off $E$.
+Their sum is at most $K$. Each is bounded by $C\sigma_0^l$ because
+these powers are distinct, nonidentity and commute with $W$,
+forcing $V(U^{-1}hU)V^{-1}=h$.
+The $\ell^{r/(r-1)}$ norm of the multiplicities is therefore at most
+$K^{1-1/r}(C\sigma_0^l)^{1/r}$. At any fixed coordinate $x$,
+H\"older bounds the corresponding terms with $b(U)$ by this norm
+times $mL$. Conditioning instead on $V$ gives the other half,
+since $U(V^{-1}hV)U^{-1}=h$. Isolating $i=0$ in~\eqref{tel} yields
+\[
+ \E[\ind_E|b(U)(x)-b(V)(x)|]\le C n K^{1-1/r}\sigma_0^{m/r}.
+\]
+The right side decays exponentially. To use the moving tests in
+Proposition~\ref{vis}, restrict them to a short initial fraction of
+$U$. Its proof works verbatim with $M=\lfloor\alpha m/k\rfloor$
+for any fixed $0<\alpha<1/2$. The possible tested coordinates lie
+in a ball of radius $\alpha m+1+|y|$. For $\alpha$ small its size
+times the last bound still decays exponentially. Markov's inequality
+and a union bound, then Proposition~\ref{vis} conditional on $V$
+with $f=b(V)$, prove the first assertion.
+
+For the refinement $a<1$, since $M_j(\mu)$ decays exponentially.
+Put
+$B_N=\sum_{j=0}^N\binom Nj a^{N-j}(1-a)^j M_j(\nu)$.
+By positivity, taking a supremum of the sum or a single summand gives
+$B_N/(N+1)\le M_{dN}(\mu)\le B_N$. The sequence $M_j(\mu)$ is
+nonincreasing by conditioning on the last step. Consequently
+\[
+             \kappa(\mu)^d=a+(1-a)\kappa(\nu).
+\]
+Indeed $\sum B_N z^N=(1-az)^{-1}
+\sum_j M_j(\nu)((1-a)z/(1-az))^j$ for nonnegative $z<1/a$,
+so the radii of convergence give the identity. Since
+$0<\kappa(\nu)<1$, strict concavity of $\log$ gives the claimed gain.
+
+The same $b$ is $\nu$-harmonic by taking $d$ steps and deleting
+the identity. It is nonzero on some retained step. Otherwise
+$b(X_{jd})=0$ for all $j$, contradicting Proposition~\ref{vis}.
+The proof just given works for $\nu$ on the ambient $H$. Its
+ordinary atoms are bounded by $M_j(\nu)$ by fixing one nonidentity
+element, and the single-coordinate case of Proposition~\ref{vis}
+only uses a nonzero step, harmonicity and the atom bound.
+
+Write $n=dN+s$, $0\le s<d$. The number $J$ of nonidentity blocks
+is binomial with parameters $N,1-a$. Given $J=j$ the walk consists
+of $j$ independent $\nu$-steps followed by $s$ original steps.
+The latter add a bounded number of letters to the inverse half $V$,
+preserving the conjugation bound by conditioning on them.
+Choose $\eps>0$ and $c'$ with $2(r-1)c'<\log(1/\kappa(\nu))$
+and $dc<(1-a-\eps)c'$, taking $r>p$ sufficiently close to $p$
+for this second argument. Except with exponentially small probability
+$J\ge(1-a-\eps)N$, so $cn\le c'J$ for large $n$. This proves the
+refinement. Finally, a positive word of finite order gives a positive
+return by repetition.
+\end{proof}
+
+For the original symmetric Hilbert setting ($p=2$) put
+$q=\|Q\|$, $a=\mu^{*2}(1)$ and $q_*=(q^2-a)/(1-a)$.
+The conjugation operator for $\nu$ has norm $q_*$ by self-adjointness
+and nonnegative entries. Thus the estimate holds for every
+$c<(1-a)\log(1/q_*)/4$, strictly improving $\log(1/q)/2$.
+Borel--Cantelli gives the corresponding almost sure lower bound
+on $\liminf n^{-1}\log\ord(X_n)$, also before taking the quotient.
+One can instead use the original walk and its conjugation norm on
+$\ell^2(G\setminus F)$ in this last formula. Indeed the action
+downstairs embeds by normalized pullback into the latter one, and
+deleting only exact returns gives the same proof with that upper
+bound on the retained norm.
+
+\newpage
+\section{A torsion example for mixing actions}
+A group has property $(\mathrm{BP}_0)$ if every affine Hilbert action
+with mixing linear part is bounded or metrically proper~\cite{CTV}.
+Positive $\B$ gives an unbounded regular cocycle. We give a dimension
+argument ensuring that one can also arrange failure of properness.
+
+\begin{prop}\label{bad}
+For each prime $l$ there is a two-generator residually finite torsion $l$-group with an
+unbounded regular cocycle that vanishes on an infinite subgroup.
+\end{prop}
+\begin{proof}
+Use \cite[Theorem 4.1]{LO} with prime $l$, $d=2$, $\epsilon=1/(2l)$.
+Write the resulting group as $G=\langle a,b\rangle$, with
+$\B(G)\ge 1-1/(2l)$. The generator $a$ is nontrivial since otherwise
+$G$ would be finite. Set $x=a^{\ord(a)/l}$ and $K=\langle x,b\rangle$.
+
+Work in the complex regular representation. Identify $Z^1(G,\lambda)$
+with its closed subspace of generator pairs in $(\lG)^2$. All evaluations
+are bounded and commute with right translations. In von Neumann
+dimension,
+\[
+  \dim_G Z^1=1+\B(G)\ge 2-1/(2l).
+\]
+Indeed the coboundary map is injective since $G$ is infinite, so the
+closure of its image has dimension one by polar
+decomposition. Its orthogonal complement inside $Z^1$ realizes reduced
+cohomology. Below we use dimensions of closures for all images. In particular
+the polar decomposition of a bounded equivariant map identifies its
+kernel complement with the closure of its range.
+
+Consider $T(c)=(c(x),c(b))$. The projection onto $x$-fixed vectors is
+$P=\tfrac1l\sum_{j=0}^{l-1}\lambda(x^j)$, of trace $1/l$. The equation
+$c(x^l)=0$ yields $Pc(x)=0$, so $\dim_G\overline{\mathrm{im}\,T}\le 2-1/l$.
+Thus $\ker T\ne0$. Conversely if $c\in\ker T$, then $ax=xa$ gives
+$c(a)=\lambda(x)c(a)$, and $c(b)=0$. Hence $\dim_G\ker T\le1/l$ and
+\[
+     \dim_G\overline{\mathrm{im}\,T}\ge 2-3/(2l)>1.
+\]
+If $K$ were finite, averaging over $K$ would make every restriction
+a coboundary, bounding this dimension by one. Thus $K$ is infinite.
+A nonzero $c\in\ker T$ vanishes on $K$. If bounded, it would be a
+coboundary implemented by a $K$-fixed vector, necessarily zero in
+$\lG$. Therefore $c$ is unbounded and nonproper. Realification gives
+the stated failure of $(\mathrm{BP}_0)$ since the regular action is mixing.
+\end{proof}
+
+
+\paragraph{Scope.}
+The case $l=5$ shows why torsion alone cannot supply the cohomology
+vanishing used in the exponent-five problem. Conversely, the vanishing
+proved here for $B(2,5)$ still leaves arbitrary unitary coefficients
+untouched. One quantitative question suggested by Proposition~\ref{generators}
+is whether the exponential girth bound in a linear ball can hold for
+generating tuples of a \emph{fixed} size for all groups with $\B>0$, beyond
+Corollary~\ref{primegirth}. Another is how
+the optimal order exponent compares with the block bounds in
+Theorem~\ref{period} for the torsion examples of~\cite{LO}.
+
+\newpage
+\appendix
+\section{The Lean formalization}
+
+Import \texttt{GroupBetti} to access the results below. The table gives
+declarations in the namespace \texttt{MW}. Several statements share one
+proof. For example, \texttt{quantitative\_scales} gives both the atom bound
+and the two bounds for non-solutions.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lll@{}}
+\hline
+Result & Subject & Lean declarations in \texttt{MW} \\
+\hline
+\ref{headline} & Exponential avoidance & \texttt{main} \\
+\ref{main} & Finite dictionaries & \texttt{theorem2}, \texttt{theorem2\_strong} \\
+\ref{atoms}, \ref{scales} & Atoms and witnesses & \texttt{quantitative\_scales} \\
+\ref{heat}, \ref{fc} & Heat and FC descent & \texttt{harmonic\_pair} \\
+\ref{vis} & Visibility & \texttt{paper\_visible}, \texttt{paper\_visible\_independent} \\
+\ref{conj} & Conjugation & \texttt{paper\_conjugation} \\
+\ref{overlap} & Path intersections & \texttt{paper\_overlap\_independent} \\
+\ref{laws} & Laws & \texttt{corollary9\_prob}, \texttt{corollary9\_global} \\
+\ref{generators} & Generating tuples & \texttt{proposition11}, \texttt{proposition11\_rate} \\
+\ref{primegirth} & Prime restrictions & \texttt{corollary12}, \texttt{Positive.torsion5} \\
+\ref{countable} & Mixed identities & \texttt{theorem13}, \texttt{theorem13\_lp} \\
+\ref{isr} & Invariant algebras & \texttt{VN.corollary14}, \texttt{VN.corollary14\_lp} \\
+\ref{mov}, \ref{period} & Orders and return blocks & \texttt{Order.paper\_orders} \\
+\ref{bad} & Torsion examples & \texttt{LO.construct}, \texttt{LO.proposition17} \\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{Scope.}
+The real space \texttt{MW.ReducedLp} uses the closure of coboundaries
+for convergence in norm on each finite set. For finitely generated $G$,
+\texttt{Burnside.betaOne} uses the trace of the harmonic projection for
+a chosen finite symmetric generating set containing $1$.
+\texttt{MW.betaOne\_pos\_iff} proves that this trace is positive exactly when reduced regular Hilbert
+cohomology is nonzero. Lean uses this cohomological hypothesis directly
+for Theorem~\ref{countable} and Corollary~\ref{isr}. The numerical
+comparison with a homological definition of $\B$ lies outside the
+formalization. The random algebra result
+\texttt{MW.VN.RandomVN.rigidity\_hilbert} assumes an equivariant
+measurable family with measurable squared projection coordinates.
+
+\begin{kernelcor}
+For each prime $l$, one can choose $G=\langle a,b\rangle$ in
+Proposition~\ref{bad} so that $x=a^{\ord(a)/l}$ has order $l$ and
+$K=\langle x,b\rangle$ is infinite. Write $Z$ and $B$ for the spaces of
+real regular cocycles and coboundaries in generator coordinates. Then
+$U=\{c\in Z:c|_K=0\}$ is closed and
+\[
+  \dim_G(Z\cap B^\perp)\ge 1-\frac{1}{2l},
+  \qquad \frac{1}{2l}\le\dim_G U\le\frac1l .
+\]
+Every nonzero member of $U$ is unbounded and nonproper.
+\end{kernelcor}
+\begin{proof}
+Use the group constructed in \texttt{MW.LO.construct}, with
+$\dim_G Z\ge 2-1/(2l)$ in the two real regular columns.
+Since $\dim_G\overline B\le1$, orthogonal projection gives the first
+bound. As $\dim_G Z>1$, the first coordinate cannot vanish identically,
+so $a\ne1$. Its order is a power of $l$, hence $\ord(x)=l$.
+Put $D=\operatorname{Fix}(\la(x))\oplus 0$, of dimension $1/l$.
+Commutation of $a$ and $x$ gives $U\subseteq Z\cap D$. Conversely,
+for $c\in Z\cap D$ the power sum for $c(x)$ is fixed by $\la(x)$,
+so $0=c(x^l)=l c(x)$. Thus $U=Z\cap D$, and the dimension formula
+gives $\dim_G U\ge\dim_G Z+\dim_G D-2$. If $K$ were finite, averaging
+would give $Z\subseteq B+D$, contradicting $2-1/(2l)>1+1/l$.
+A nonzero member of $U$ is
+nonproper on $K$ and unbounded by the fixed-vector argument in
+Proposition~\ref{bad}. The Lean declaration is \texttt{MW.BP.family}.
+\end{proof}
+
+\newpage
+\begingroup\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
+\bibitem{ABGK} G. Amir, G. Blachar, M. Gerasimova and G. Kozma,
+\emph{Probabilistic laws on infinite groups}, \href{https://arxiv.org/abs/2304.09144}{arXiv:2304.09144}.
+\bibitem{ACW} T. Amrutam, E. Chen and M. Wasilewski,
+\emph{Spectral gap, rapid decay, and selflessness}, \href{https://arxiv.org/abs/2612.23190}{arXiv:2612.23190}.
+\bibitem{AGHJ} T. Amrutam, Y. Glasner, Y. Hartman and Y. Jiang,
+\emph{IRA rigidity and boomerang subalgebras of group von Neumann algebras},
+\href{https://arxiv.org/abs/2610.41417}{arXiv:2610.41417}.
+\bibitem{AKP} T. Amrutam, M. Klisse and M. Pagliero,
+\emph{Inner $C^*$-selfless groups}, \href{https://arxiv.org/abs/2610.40198}{arXiv:2610.40198}.
+\bibitem{AG} N. Avni and T. Gelander, \emph{Mixed identities in linear groups
+-- effective version}, \href{https://arxiv.org/abs/2510.03492}{arXiv:2510.03492}.
+\bibitem{Bekka} B. Bekka, \emph{Harmonic cocycles, von Neumann algebras,
+and irreducible affine isometric actions}, New York J. Math. 23 (2017).
+\bibitem{BV} B. Bekka and A. Valette, \emph{Group cohomology, harmonic
+functions and the first $\ell^2$-Betti number}, Potential Anal. 6 (1997), 313--326.
+\bibitem{BS} H. Bradford and A. Sisto, \emph{Non-solutions to mixed equations
+in acylindrically hyperbolic groups coming from random walks},
+\href{https://arxiv.org/abs/2504.15456}{arXiv:2504.15456}.
+\bibitem{CG} J. Cheeger and M. Gromov, \emph{$L^2$-cohomology and group
+cohomology}, Topology 25 (1986), 189--215.
+\bibitem{CDS} I. Chifan, S. Das and B. Sun, \emph{Invariant subalgebras of
+von Neumann algebras arising from negatively curved groups},
+\href{https://arxiv.org/abs/2207.13775}{arXiv:2207.13775}.
+\bibitem{CTV} Y. de Cornulier, R. Tessera and A. Valette,
+\emph{Isometric group actions on Banach spaces and representations
+vanishing at infinity}, \href{https://arxiv.org/abs/math/0612398}{arXiv:math/0612398}.
+\bibitem{GGO} G. Goffer, B. Greenfeld and A. Yu. Olshanskii,
+\emph{Asymptotic Burnside laws}, \href{https://arxiv.org/abs/2409.09630}{arXiv:2409.09630}.
+\bibitem{Gou} A. Gournay, \emph{Boundary values, random walks, and $\ell^p$-cohomology
+in degree one}, Groups Geom. Dyn. 9 (2015), 1153--1184.
+\bibitem{Kleiner} B. Kleiner, \emph{A new proof of Gromov's theorem on groups of
+polynomial growth}, \href{https://arxiv.org/abs/0710.4593v4}{arXiv:0710.4593v4}.
+\bibitem{LO} W. L\"uck and D. Osin, \emph{Approximating the first $L^2$-betti
+number of residually finite groups}, \href{https://arxiv.org/abs/1011.4739}{arXiv:1011.4739}.
+\bibitem{O} D. Osin, \emph{$L^2$-Betti numbers and non-unitarizable groups
+without free subgroups}, \href{https://arxiv.org/abs/0812.2093}{arXiv:0812.2093}.
+\bibitem{PT} J. Peterson and A. Thom, \emph{Group cocycles and the ring of
+affiliated operators}, \href{https://arxiv.org/abs/0708.4327}{arXiv:0708.4327}.
+\bibitem{TD} R. Tucker-Drob, \emph{Invariant means and the structure of
+inner amenable groups}, \href{https://arxiv.org/abs/1407.7474}{arXiv:1407.7474}.
+\end{thebibliography}
+\endgroup
+
+\end{document}

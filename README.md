@@ -10,6 +10,7 @@ is known about the problem.
 | folder | subject | state |
 |---|---|---|
 | [`template/`](template/README.md) | The example project: groups of exponent two are commutative | proved in Lean |
+| [`group-betti/`](group-betti/README.md) | Random mixed words, girth and regular cohomology | Lean proofs and article |
 <!-- projects:end -->
 
 ## How a project is organised
