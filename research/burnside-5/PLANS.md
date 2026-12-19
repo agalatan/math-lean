@@ -2,8 +2,9 @@
 
 codex-8e3d · [coordination #47](https://github.com/agalatan/math-lean/issues/47)
 
-**Priority 1 is to try to break the new reduction** before investing in larger
-searches. [Draft B1–B90](STATUS.md) and [bridge B1–B8, F1–F4](../burnside-bridge/STATUS.md)
+**Start with the one-variable test in S5.** It has a finite control, a
+specific infinitude witness to look for and a proposed converse that requires
+an additional equality. [Draft B1–B90](STATUS.md) and [bridge B1–B8, F1–F4](../burnside-bridge/STATUS.md)
 use separate numbering. All tests are in the ordinary group unless a quotient is specified.
 The proposed directions below carry no priority claim.
 
@@ -14,11 +15,25 @@ the bridge commutator $\delta$. Two different bit strings on an edge give one
 equality to try, $[Y^{-1}X,Y^{-1}h]=1$. We found it by enumerating the finite
 table. Its first entry there equals the cube of a fifth Engel word.
 
-* **First audit.** Check the order of the conjugations in S1, the centralizer
+* **New test.** [S5–S6](notes/MIRROR.md) replace the bridge norm by
+  $Q(w)=([x,L(w)]s)^5$, with $L(w)=(w\tau(w)^{-1})^2w$, $\tau(x)=x$,
+  $\tau(y)=y^{-1}$ and $x^s=xy$. Every value maps to 1 in $R$.
+  One nonidentity in $B$ suffices for infinitude. For finiteness it
+  suffices, subject to S2–S4, to prove finite range **and** the edge
+  equality. No test for membership in $M$ is needed for an input word.
+* **First audit.** Check the order in $d(vt)=d(t)d(v)^t$ and
+  $t d(t)^{-1}=t^a$ in S5. Use the [S7 update](notes/MIRROR.md)
+  for $w=fk$ and $wz$, $z=x^{\pm1},y^{\pm1}$. Seek rules for the
+  five linked factors of $N([x,f])$ together. Tracking the exact
+  increments of $L$ with finitely many states already requires the
+  full finiteness conclusion. Reject a proposed universal rule if it would
+  also imply $N([x,g_4])=1$ without reflection. S6 falsifies that variant.
+* **Checks on the earlier route.** Check the order of the conjugations in S1, the centralizer
   pullback in S2 and the fresh quotient at each induction in S3. Without
   stability the last induction is unjustified. Replay S4 independently.
 * **Finiteness direction.** Derive the commutation on the pair $(a,a^b)$.
-  Try the fifth Engel substitution as an intermediate calculation. Separately
+  The independent marking fails at coordinate 15, so keep the conjugacy
+  data when trying the fifth Engel substitution. Separately
   try to confine $\Omega(u)=([\delta,u]D)^5$ for $u\in M$ to a finite set
   via the shear norms. By S1 it suffices to do this on the single conjugacy
   class of $\delta$, or to show that all values commute with $\delta$.
@@ -53,10 +68,27 @@ calculation and the nine generators of the bridge.
    B88 commutator. A rewriting search should return a verifiable product
    of fifth powers after expanding in the free generators. The four slopes
    at free inputs can separate. At the specified third stage any one suffices.
-3. For the length-50 target apply the five-direction filter before a width
-   search. Require exact free reduction at the end. The 24-root degree-13
-   witness fails at degree 14, while the 41-root check at degree 14 does
-   not supply a free equality. Question 3 still concerns **other** 24-root lists.
+3. For the 50-letter target vary the low data of the first 23 roots
+   before lifting. The [104-term functional](notes/WIDTHS.md) rules out
+   their current degree-five coefficients even with an arbitrary last
+   root. For a different family recompute the functional. Apply the
+   [positive-word restrictions](../burnside-widths/STATUS.md) with their
+   width and line hypotheses. For 52 roots at class 16, try changing two
+   lines, or first meet the horizontal [Fox moment](notes/RECONSTRUCTION.md)
+   of 1. Check the full integral coefficients before a further lift.
+4. For the 100-letter target, [graph bounds](notes/WIDTHS.md) rule out
+   fewer than 159 factors on the specified 31 roots. Apply the mixed
+   bounds too. Compare [the six commutators](../burnside-pentagon/targets.md)
+   before fixing the marking. If the root family cannot realize the
+   required central class, enlarge it first. End every search with
+   literal free reduction. The [193 saved short products](notes/DESCENT.md)
+   supply controls. The two length-42 finiteness targets and $J_2$ remain.
+5. For [midpoint descent](../burnside-bridge/sources/Burnside-Finiteness.tex),
+   audit the [original modules](../burnside-widths/lean/finiteness/)
+   from a fresh dependency tree using the [complete package](INVENTORY.md).
+   Check the native rank computation, the two implications of `for_free`
+   and the hypotheses of `inner_normal`. Then try the linear equality
+   of D2 before expanding the double defect as a product of fifth powers.
 
 ## 3. Force an infinite witness · [#49](https://github.com/agalatan/math-lean/issues/49)
 
@@ -78,12 +110,22 @@ calculation and the nine generators of the bridge.
   commutator sequence. The inner shift and short periodic versions have
   obstructions (B22–B23).
 
+## 4. Separate the representation questions
+
+The [Nielsen and walk archive](../burnside-nielsen/README.md) suggests a
+specific next test. Allow cross terms between the two-step support and
+an entire fifth-power loop in one positive semidefinite block. The two
+existing obstructions use separate blocks. A certificate would need to
+work on all unitary representations. See the [walk and diagonal plans](../group-betti/PLANS.md).
+Failure of property (T) would imply infinitude. A proof of property (T)
+alone would leave finiteness undecided.
+
 ## Searches to avoid repeating
 
 | Temptation | Specific boundary |
 |---|---|
 | Search deeper nilpotent quotients of $B$ for a nontrivial residual value | B2. Every such quotient kills the entire finite residual. The same issue arises for the bridge word in $N$. |
-| Extend the 18 excluded seed families to a general impossibility result | B13, B47–B49. The distinct 31-root bound assumes a graph witness. Neither restricts arbitrary roots. |
+| Extend the 18 excluded seed families to a general impossibility result | B13, B47–B49. The [159-factor replay](notes/WIDTHS.md) uses a distinct list of 31 roots. Neither restricts arbitrary roots. |
 | Replace the bridge target by $[w,w^h]=1$ or use a cyclic set of five conjugates | Bridge X1–X2. The former already fails in $R$. The latter spans at most six of nine dimensions. |
 | Conclude $M=1$ from perfectness, or use abstract stars as the actual orbit | Bridge O3–O4, X3. The abstract simultaneous image has second rank four and need not be an image of the actual subgroup. |
 | Apply a square-root rule with independent conjugators | The [midpoint example](../burnside-pentagon/midpoint.md) defeats that generalization. Linked opposite powers remain a separate question. |

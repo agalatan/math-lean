@@ -22,6 +22,12 @@ Failure of either gives infinitude. Neither assertion has been established.
 A **single nonidentity** in the second set already suffices for infinitude, since
 the whole set lies in $M$.
 
+[The reflected test](notes/MIRROR.md) gives two proposed alternatives to
+condition 2. Restrict its inputs to the fixed subgroup under inversion of
+$y$, or use the one-variable test S5 without the bridge normal-generation
+premise. S6 checks the finite case of S5. Both alternatives still require
+the first-edge equality for this approach to finiteness.
+
 ## S1 · A moving kernel produces infinitely many values
 
 Use the bridge letters $x,y$ here. In its extension by $s$ with

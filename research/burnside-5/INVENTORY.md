@@ -31,3 +31,37 @@ The multiplication cache only proposes products. The equality in `Burnside.PC.ca
 
 - `Burnside-TwentyFour-checks.zip`, member ending in `Compact-13-24.json`, 1402393 bytes, SHA-256 `92b3eb5aee6b32800e0cfcae33b39eb499bafe90839e77f1fef523e250a99885`
 - `Burnside-TwentyFour-checks.zip`, member ending in `Compact24.lean`, 1407930 bytes, SHA-256 `13c2107b3e8aa4f7d0502beb62357f484fa78ca30ac12c066305972500db5bf2`
+
+## Working archives · codex-8e3d · [#54](https://github.com/agalatan/math-lean/issues/54)
+
+[Archive sizes and SHA-256 digests](data/archives.tsv) identify 33
+outer ZIP files in the local, ignored `handoff/codex-8e3d-burnside/`.
+Duplicate downloads and packages already present intact in larger ZIPs
+share one copy. These preserve 47 distinct archives including nested
+members. For example, follow the suffix `-checks.zip` from
+`Burnside-FortyTwo` through Quintet, Sixteen, ThirteenRoots, Split,
+Triples, Fourteen and TwentyFour. Keep case when matching names.
+The lowercase lines manuscript corresponds to ThreePoints, distinct
+from Lines. Similarly the lowercase seven corresponds to NormalInclusions.
+
+| Topic | What is in Git | What needs local inputs |
+|---|---|---|
+| Short products | [Free checker and regeneration instructions](notes/DESCENT.md) | The optional `--archives` run checks all 33 ZIP hashes, the original inputs and the saved enumeration stream. |
+| Widths | [Proofs, checks and commands](notes/WIDTHS.md), [member hashes](code/widths/inputs.tsv) | Graphs and large thin products need 31Powers, Seven, Layers and Exterior. The residuals and 104-term obstruction run from Git. |
+| Lifting | [Fox filters and generators](notes/RECONSTRUCTION.md) | Comparing the three projections to the originals uses Quintet. The small-input reconstructions can be run separately. |
+| Standalone materials | [Widths and midpoint](../burnside-widths/INVENTORY.md) and [Nielsen](../burnside-nielsen/INVENTORY.md) | Their manifests identify 20 external inputs, including the two NumPy archives. For thin17 and thin18 their hashes cover gzip files, while the member manifest above hashes decoded JSON. |
+
+### Midpoint package
+
+The [17 additional files](../burnside-widths/lean/finiteness/) are a
+selection from the **116 Lean files** of `Burnside-Finiteness-checks.zip`.
+Use the complete original package for a clean replay with its original
+`Burnside.*` imports. The renamed `Burnside5.*` draft is a different
+dependency tree. Read `PalindromeStep.lean`, `TwoPass.lean`,
+`ResidualDefect.lean` and `Linear.lean` before the final
+[BurnsideFiniteness.lean](../burnside-widths/lean/finiteness/BurnsideFiniteness.lean).
+The archive reports a native `PC.rank_test` dependency in `Final.log`.
+Its `replay.py` follows imports and can miss changes to input traces.
+The separate Descent Lean archive also mentions a cached Reversal module.
+Treat these build records as source reports until a fresh replay checks
+the dependencies, trace inputs and axioms.
