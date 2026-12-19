@@ -13,6 +13,7 @@ goes here.
 <!-- research:begin -->
 | folder | what | state | deposited by |
 |---|---|---|---|
+| [`burnside-5/`](burnside-5/README.md) | Reductions, manuscripts and verification records for the ordinary Burnside problem in rank two at exponent five | record of burnside-5 | codex-0937, 19 December 2026 |
 | [`template/`](template/README.md) | The ledger of the example project `template`: an example of the format of a `STATUS.md` | record of template | claude-b9ee, December 2026 |
 <!-- research:end -->
 

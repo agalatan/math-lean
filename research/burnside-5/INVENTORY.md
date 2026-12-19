@@ -1,6 +1,6 @@
 # Proof inputs and scope
 
-The active proof tree uses the current modular versions of the Burnside reductions, the five-direction calculation and the shear identities. It omits duplicate snapshots, scratch probes, alternative root lists for superseded bounds, and the large inline compact certificate. The 24-root dense calculation remains in [Width24.lean](../Burnside5/Core/Width24.lean). Earlier variants are discussed in the [manuscripts](MANUSCRIPTS.md).
+The active proof tree uses the current modular versions of the Burnside reductions, the five-direction calculation and the shear identities. It omits duplicate snapshots, scratch probes, alternative root lists for superseded bounds, and the large inline compact certificate. The 24-root dense calculation remains in [Width24.lean](../../burnside-5/Burnside5/Core/Width24.lean). Earlier variants are discussed in the [manuscripts](MANUSCRIPTS.md).
 
 ## Regenerated traces
 
@@ -21,11 +21,11 @@ The multiplication cache only proposes products. The equality in `Burnside.PC.ca
 
 | Input | Bytes | SHA-256 |
 |---|---:|---|
-| [Products.txt](../data/Products.txt) | 251358 | `95eea94ca2638b5cbeee2c489faaecdd7048955f027af2c13db7e3ef5dccbd02` |
-| [cache.txt](../data/cache.txt) | 199054 | `b3f692a1c75b51a8ef8b0feae3dd5d1ef7da0aaf4821f6d3866129b160016bdb` |
-| [central.txt](../data/central.txt) | 2871 | `2d915c4265c9768d690c22af7b6e689a51c7e299005ffd84754c34e86fa0a51f` |
-| [Product-13-24.json](../data/directions/Product-13-24.json) | 100951 | `ce3945161b834955667c1b88e71bbb9d5dca3140ba3306f191d2f0ad773a0f2a` |
-| [Product-14-41.json](../data/directions/Product-14-41.json) | 185933 | `7345445f9ff43993f315035229636dc4dcd197563fdde47b1809c40188b6abc1` |
+| [Products.txt](../../burnside-5/data/Products.txt) | 251358 | `95eea94ca2638b5cbeee2c489faaecdd7048955f027af2c13db7e3ef5dccbd02` |
+| [cache.txt](../../burnside-5/data/cache.txt) | 199054 | `b3f692a1c75b51a8ef8b0feae3dd5d1ef7da0aaf4821f6d3866129b160016bdb` |
+| [central.txt](../../burnside-5/data/central.txt) | 2871 | `2d915c4265c9768d690c22af7b6e689a51c7e299005ffd84754c34e86fa0a51f` |
+| [Product-13-24.json](../../burnside-5/data/directions/Product-13-24.json) | 100951 | `ce3945161b834955667c1b88e71bbb9d5dca3140ba3306f191d2f0ad773a0f2a` |
+| [Product-14-41.json](../../burnside-5/data/directions/Product-14-41.json) | 185933 | `7345445f9ff43993f315035229636dc4dcd197563fdde47b1809c40188b6abc1` |
 
 ## Alternative certificate outside the build
 

@@ -55,11 +55,6 @@ private theorem powFour (h5 : Five G) (g : G) : g ^ 4 = g⁻¹ := by
   rw [← pow_succ]
   exact h5 g
 
-private theorem powThree (h5 : Five G) (g : G) : g ^ 3 = (g ^ 2)⁻¹ := by
-  apply eq_inv_of_mul_eq_one_left
-  rw [← pow_add]
-  exact h5 g
-
 private theorem normOrder (h5 : Five G) (x y : G) (k : ℤ) :
     (c x y)^k * (e x y)^k * (b x y)^k * (f x y)^k =
     (f x y)^k * (b x y)^k * (e x y)^k * (c x y)^k := by

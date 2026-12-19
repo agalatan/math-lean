@@ -10,8 +10,8 @@ is known about the problem.
 <!-- projects:begin -->
 | folder | subject | stage |
 |---|---|---|
+| [`burnside-5/`](burnside-5/README.md) | Finiteness of the ordinary free Burnside group B(2,5) | proofs in progress |
 | [`template/`](template/README.md) | The example project: groups of exponent two are commutative | proved in Lean |
-| [`burnside-5/`](burnside-5/README.md) | The two-generator Burnside problem at exponent five | finiteness open, Lean reductions |
 <!-- projects:end -->
 
 The table is generated from each project's `project.toml` (`python3 scripts/index.py`).

@@ -168,4 +168,6 @@ theorem cover : Cover proj a b s where
   proj_b := rfl
   cyclic w := cyclic (proj w)
 
+end Pentagon.Realization
+
 end Burnside5

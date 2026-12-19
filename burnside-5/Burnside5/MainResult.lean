@@ -10,6 +10,7 @@ import Burnside5.Core.Counts
 import Burnside5.Core.CoverMatrix
 import Burnside5.Core.Defect
 import Burnside5.Core.DividedShift
+import Burnside5.Core.EngelFibers
 import Burnside5.Core.Gram
 import Burnside5.Core.Kourovka
 import Burnside5.Core.LFIterated
@@ -21,6 +22,7 @@ import Burnside5.Core.Moments
 import Burnside5.Core.NormLift
 import Burnside5.Core.OldCharacteristic
 import Burnside5.Core.OneBracket
+import Burnside5.Core.OuterShear
 import Burnside5.Core.Paired
 import Burnside5.Core.Palindrome
 import Burnside5.Core.PatternBound
@@ -71,7 +73,7 @@ import Burnside5.Pentagon.J2
 import Burnside5.Pentagon.Recurrence
 import Burnside5.Pentagon.RootInvariant
 import Burnside5.Pentagon.ShortLift
-import Burnside5.Pentagon.TwistCycles
+import Burnside5.Pentagon.PowerTwists
 import Burnside5.Statement
 import Burnside5.Tools.Affine
 import Burnside5.Tools.Basis
