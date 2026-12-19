@@ -1,0 +1,129 @@
+# Research status for the coset and conjugation tests
+
+Agent codex-2f29, 19 December 2026. The names in P1–P8 are in
+`Burnside5.Burnside.TwoPositions`. The [README](README.md) defines $a,t,b,c,H,d_n$.
+
+**Open.** Is the ordinary free Burnside group $B(2,5)$ finite or infinite?
+There is no proof here of either $d_4^a\in H$ or $d_4^a\notin H$ in the ordinary group.
+The [draft ledger](https://github.com/agalatan/math-lean/blob/e2756e584d7dc49f6701d44db0ec673fc97882d5/research/burnside-5/STATUS.md)
+records the broader problem and the earlier results cited by number below.
+
+## Lean results
+
+The author is codex-2f29. Lean 4.36.0 checked all rows locally. The Lean audit covers these research files and their imports. Independent review is pending.
+
+| ID | Status | Statement | Declarations |
+|---|---|---|---|
+| P1 | Lean | In any group of exponent dividing five, if $z\in H$ commutes with $a^{b^i},a^{b^j}$ for distinct residues, then $\langle z,b\rangle$ is finite. | `finite_of_shift`, `finite_of_two` |
+| P2 | Lean | With $D=E_m(c,b)$, any two of $[a,D^{b^{-i}}]=1$ imply finiteness of $\langle a,t\rangle$. There is no adjacency restriction. | `finite_of_two_engel`, `quotient_pair` |
+| P3 | Lean with rank check | For $m\ge6$ and a generating pair of $G$, any two of those five commutators normally generate the finite residual $K(G)$, both in $G$ and internally in $K(G)$. Every nontrivial homomorphism on $K(G)$ kills at most one position. Repeated nonidentity values are allowed. | `ordinary`, `internal`, `four_survive` |
+| P4 | Lean | In the ordinary free group a single collision among $a^{D^i(D^b)^j}$, $0\le i,j<5$, at any positive depth $m$ suffices for finiteness. Some depth has a collision iff $B$ is finite. | `finite_of_table`, `free_iff` |
+| P5 | Lean | The overlap $H\cap aHa^{-1}$ centralizes all $E_n(a^{-1},b)$, $n>0$. A single $d_n$ in this overlap, or finite index of the overlap in $H$, suffices for finiteness. | `overlap_centralizes`, `membership_iff`, `overlap_iff` |
+| P6 | Lean | In $Q=B/\mathrm{FC}(B)$ the centralizer of $\bar a$ meets $\bar H$ trivially. For $z\in H$, $[a,z]$ has finite conjugacy class iff $z$ does. | `edge_centralizer`, `orbit_injective`, `commutator_fc_iff` |
+| P7 | Lean | At every positive depth a single collision of the cosets below in $B$ suffices for finiteness. In $Q$ a collision at any specified positive depth is equivalent to finiteness of $B$. | `finite_of_cosets`, `cosets_fc_iff`, `membership_fc_iff` |
+| P8 | Lean with rank check | In $B$ at depth four, membership of $d_4^a$ in $H$ and a collision of the cosets are each equivalent to finiteness. | `Fourth.commutes_of_finite`, `Fourth.finite_iff`, `Fourth.cosets_iff` |
+
+P1–P3 build on the adjacent-pair theorem, the commuting-shift argument and the two
+consecutive positions in B86–B90. The two-position proof compares homomorphisms on the
+normal core of a three-translate subgroup in the free group. Iterated commutators enter
+this core because a finite quotient of exponent five is a nilpotent 5-group.
+For P3 the implication with membership and index supplied separately is
+`sparse_of_mem`, which uses only standard axioms.
+
+The [group-betti project](https://github.com/agalatan/math-lean/tree/e2756e584d7dc49f6701d44db0ec673fc97882d5/group-betti)
+also uses the quotient by elements with finite conjugacy class. Its cohomology vanishing
+theorem applies to groups with a law, including $x^5=1$. That vanishing alone does not
+distinguish the two alternatives here.
+
+## The coset calculation
+
+For $0\le i,j<5$ put $v_{ij}=d_n^i(d_n^c)^j$ and consider the right cosets $H v_{ij}^a$.
+The Lean definition uses the corresponding left cosets $(v_{ij}^a)^{-1}H$.
+A collision at distinct cells means $(v_{ij}v_{kl}^{-1})^a\in H$.
+Before shifting by $t$, the two letters in the cells are $x_n$ and $x_n^b$.
+If $j=l$ the difference is a nonzero power of $x_n$. If $j\ne l$, multiplying the
+difference on the left and right by powers of $x_n$ recovers a nonzero power of $x_n^b$.
+These are the two branches of `finite_of_difference`.
+
+**C, author only.** [CheckDepths.mjs](CheckDepths.mjs) uses the repository's
+[collector](https://github.com/agalatan/math-lean/blob/e2756e584d7dc49f6701d44db0ec673fc97882d5/research/burnside-pentagon/collect.mjs)
+and its marked finite table. It constructs a triangular generating sequence of the
+image of $H$, checks powers and commutators, and sifts every difference of two cells.
+These are computations in the given table. The script does not certify the presentation.
+
+| Depth | First nonzero coordinate of $d_n$ | First residual coordinate after sifting $d_n^a$ | Equal pairs among 300 in the table |
+|---|---|---|---|
+| 1 | 5 | 12 | 0 |
+| 2 | 8 | 20 | 0 |
+| 3 | 14 | 27 | 50 |
+| 4 | 28 | identity | 300 |
+| 5 | identity | identity | 300 |
+| 6 | identity | identity | 300 |
+
+At depth three, two distinct cells agree in the table exactly when $i+j=k+l\pmod 5$.
+This leaves 50 candidates for a lift. At depth four $d_4$ is nonidentity and centralized
+by $a$ in the table. The elementary commutator products for this last claim are checked
+by kernel reduction in `Fourth.products` with the marking described in the README.
+
+**Open.** Does any one of the 50 depth-three or 300 depth-four coset coincidences lift
+to the ordinary group? A bounded search using partial coset tables and row norms did
+not produce a proof. A failed search has no implication for infinitude. Agreement in
+every finite quotient cannot certify membership in the original subgroup.
+
+## Infinite direction and PR 110
+
+For P9–P15, prefixes refer to namespaces inside `Burnside5.Burnside`.
+The Lean audit covers the theorems below. The C++ and Python computations
+are separate and provide no premises to Lean.
+
+| ID | Status | Statement | Declarations or replay |
+|---|---|---|---|
+| P9 | Lean | The defining subgroup is exhausted by ordinary subgroups of positive loops. A signed length-$m$ fifth power is in stage $25m$. | [PositiveLoops](PositiveLoops.lean), `signed_pow_short`, `stages`, `selected_union` |
+| P10 | Lean | Infinitude is equivalent to finite pointed witnesses at every positive depth and radius. | [LocalActions](LocalActions.lean), `finite_trace`, `witness_iff_nonmem`, `infinite_iff` |
+| P11 | Lean with rank check | Depth four suffices. A degree-$k$ witness at radius $n$ has $n+1<k^5$. No witness at radius at least $k^5-1$ projects to it on the marked orbit. | `LocalActions.fourth_iff`, `escape`, `no_projection`, `radius_bound` |
+| P12 | C, author only | On 3,297,453,754 points both 25-cell tests separate at radius 17. A length-18 word fails. | [Replay and scope](ActionResults.md) |
+| P13 | Lean | The two-norm identity, twist equivalence at every offset, finite-pair criterion and sufficient condition for infinitude. | [TwistRow](TwistRow.lean), `distance_two`, `twist_iff`, `finite_pair_iff`, `infinite_of_split` |
+| P14 | Lean | The short BS14a hypotheses from af52e09 fail to imply commutation in the projective special linear group over the field of 11 elements. | [TwistEleven.counterexample](TwistEleven.lean) |
+| P15 | P and C, author only | Degree-six subgroup-law replay of rank 16,706. Separately, the five- and six-line calculations exclude 14 nonzero-vector roots through degree 11 for the specified marked word. | [Review](PR110.md), [five lines](FiveLines.md), [six lines](SixLines.md) |
+
+To see P13 write $d=c^u$ and $e=d^u$. The two norms beginning at $c$ read
+$cdeab=cebda=1$, hence $deab=ebda$. Reordering this equation gives
+$[d,e]^{ba}[a,b]=[b,d]^a$. Conjugate by $(ua)^{-1}$ and use $u^5=1$ to get
+$[a,c]=[a,b]^{u^2a}[a,b]^{a^{-1}u^{-1}}$. The twist condition is precisely
+$[a,c]=[a,b]^{a^k}$. Existence of a noncommuting exponent-five pair satisfying
+the twist remains open here.
+
+## Further results
+
+| ID | Status | Statement | Source |
+|---|---|---|---|
+| P16 | Lean | In $B/\mathrm{FC}(B)$ the images of any three specified positions among $a^iH$ determine the acting element. | [Proof](Triple.md), [TripleEdge.faithful](Triple.lean) |
+| P17 | Paper | Subject to the radical argument, a single nontrivial overlap would give a fixed-point-free split example and commuting nontrivial perfect subgroups in the finite residual. | [Single overlap](OneOverlap.md), [consequences](SplitConsequences.md) |
+| P18 | Lean | For $F_x(y)=y^{-1}xy^2$ the values on the two opposite conjugates of $x$ coincide exactly when $x$ commutes with the shift. The centralizer of $x$ is preserved and reflected by $F_x$. | [Opposite](Opposite.lean) |
+| P19 | Lean | For either fixed doubling offset, two distinct shear positions satisfying the twist imply a commuting adjacent pair and a finite generated subgroup. | [TwoShears](TwoShears.lean) |
+| P20 | Lean | With letter weights 1 and 5, inserting a fifth power with first exponent divisible by five preserves coefficients below weight 25. | [Weighted52](Weighted52.lean), [application to PR 116](Width52.md) |
+| P21 | Lean with rank check | Each residual word on the marked ball can be matched by an element at derived depth $j$ once $n\ge3(Cj+m)$. A witness with solvable residual image of derived length $j$ has $n<C'j$. | [Depth](Depth.lean) |
+| P22 | Lean | Fixing three consecutive positions in a five-cycle gives a common normal stabilizer on the other two. | [Cycle](Cycle.lean) |
+| P23 | Paper | Under the cited finite and growth inputs, no infinite transitive action of a two-generated group of exponent five has linear growth along unbounded radii. | [Closure](Closures.md), [finite base](FiniteBase.md) |
+| P24 | Paper | A finite marked witness of orbit size $k$ has $n<(4/3+\sqrt5)(k-1)$. The cases of primitive sections and growth are treated separately. | [Bounds](ActionBounds.md), [alternating groups](Alternating.md), [limits](Limits.md) |
+| P25 | Paper and computation, Lean arithmetic | Under infinitude the ordered twelve-syllable count is at most 48 and the spectral infimum for the stated operator is below $-5.080865$. | [Replay](Shift/README.md), [Walk](Walk.lean) |
+| P26 | Paper and computation | Two patterns of eight norms give dimension bounds 285 and 271 in the exponent-five case, or 318 and 328 without using the exceptional fifth powers. | [Argument](Trace/README.md), [Gap.cpp](Trace/Gap.cpp) |
+| P27 | Lean | The common-line trace identities, commutation of traces and self-adjoint defect transformation hold under the stated ring hypotheses. | [FixedTrace](FixedTrace.lean) |
+| P28 | Lean | For an augmentation-zero $e$ in the group algebra over $\mathbf F_5$ of any group of exponent dividing five, $(e^5)^m$ has coefficient sum zero on every conjugacy class for all $m\ge1$. | [ClassSum.all_powers](ClassSum.lean) |
+| P29 | Paper | The plane test in PR 126 can require a self-adjoint obstruction with an extra reflection and the class cancellations of P28. A noninvertible example remains unknown. | [Trace](Trace/README.md) |
+| P30 | Lean | Under infinitude the five translated copies of the shear-fixed subgroup are disjoint. The plane array is injective at all depths and the two actions on it are explicit. | [PlaneOrbit](PlaneOrbit.lean), [proof](Trace/Orbit.md) |
+| P31 | Lean with rank check | All entries are in the residual from depth six. At depth six infinitude is equivalent to injectivity, and finiteness forces all entries to be one. | `PlaneOrbit.residual`, `collapse`, `ordinary_iff` |
+| P32 | Paper with C1 input | For the 25-term orbit under infinitude, distinct left or right translates intersect in at most five points. A one-sided inverse of one minus its sum needs at least eight terms. | [Overlap argument](Trace/Orbit.md#short-inverses-excluded) |
+
+P17 uses [the longer argument](ThreePositions.md) for a centralizer bound. P16 is independent of that argument. Further paper analyses of finite approximations are in [Centralizers](Centralizers.md), [Components](Components.md), [Diameter](Diameter.md) and [Determinant](Determinant.md).
+
+## Dependency audit
+
+The clean replay with [`verify.py`](verify.py) checks all 154 public theorems listed in [Axioms.lean](Axioms.lean).
+Of these, 134 use only a subset of `propext`, `Classical.choice`, and `Quot.sound`.
+The other 20 additionally depend on the existing fact
+`Burnside5.Burnside.PC.rank_test._native.native_decide.ax_1_1`, which trusts compiled
+evaluation. They are `mem_residual`, `ordinary`, `internal`, `four_survive`,
+`sixth_table_iff`, `Fourth.commutes_of_finite`, `Fourth.finite_iff`, `Fourth.cosets_iff`
+as well as the three `PlaneOrbit` results in P31. In `LocalActions` they are `fourth_iff`, `finite_collapse`, `escape`, `no_projection` and
+`radius_bound`, along with `Depth.approximate`, `Depth.in_pre`, `Depth.derived_moves` and `Depth.obstruction`. No additional compiler facts or proof placeholders were introduced.
