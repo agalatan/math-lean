@@ -94,6 +94,11 @@ handoff/  resources/                     git-ignored: local archives; third-part
 the statement, the proofs that the article's results use, the ledger, the tools that generate its data. A
 development that the stated results do not need does not belong in it, however much work it holds: it goes to
 `research/`. A reviewer asks of every file "which result of the article needs this?".
+`python3 scripts/make_arxiv.py <project>` assembles that upload (`<project>/arxiv.zip`, git-ignored): the article's
+sources at the top, every other tracked file of the project under `anc/`, with the licence and the commit of the
+Lean package. Its `--check` form runs with the script tests on every push, so a project that could not be
+uploaded (the article inputs a file that is not tracked, a stale `main.pdf`, a tracked build product) fails the
+check. Writing the archive publishes nothing; the upload is the user's (§13).
 
 **`research/` is where work is deposited so that it is not lost** ([`research/README.md`](research/README.md)):
 explorations, proof attempts, side developments, drafts, one sub-folder `research/<name>/` per body of work,
@@ -111,10 +116,13 @@ and scripts).
 ```
 <project>/
   README.md                what the problem is and what is proved today; how to build
+  project.toml             title, one-line subject and stage: the project's row in the index (scripts/index.py)
   lakefile.toml  lean-toolchain  lake-manifest.json      its own Lean package and pins
   <Lib>.lean               the root module (imports every module); <Lib> is the folder name in CamelCase
-  <Lib>/Statement.lean     definitions and statements only, minimal imports: what is claimed
-  <Lib>/...                the proofs; <Lib>/MainResult.lean holds the main theorems
+  <Lib>/Statement.lean     definitions and statements only; imports only Mathlib (and <Lib>/Statement/*)
+  <Lib>/MainResult.lean    the main theorems: every theorem of axioms/required.txt is declared here
+  <Lib>/...                the proofs: exactly the modules that MainResult imports, directly or through others
+  <Lib>/ForMathlib/        general lemmas on their way to Mathlib (§9), in Mathlib's namespaces
   Axioms.lean              one `#print axioms` line per claimed theorem
   axioms/required.txt      the main results (must be in Axioms.lean)
   axioms/native.txt        only if the project uses `native_decide`: the accepted facts (§9)
@@ -123,6 +131,11 @@ and scripts).
   research/notes/  research/code/  research/sources/     notes, replayable scripts, verbatim source material
   tools/  data/            generators of Lean files, and their inputs (§9)
 ```
+
+**The index of projects** in the top-level README is generated from each `project.toml` by
+`python3 scripts/index.py`; never edit the table by hand, and resolve a conflict on it by running the script.
+The stage is `statement` (no `MainResult.lean` yet), `proving`, `proved` (the main results of the article are
+theorems of `MainResult.lean`) or `published` (with the arXiv identifier, which only the user can provide, §13).
 
 **Start a project** with `python3 scripts/new_project.py <name> "<Title>"` (lower-case words joined by hyphens),
 then `scripts/setup_github.sh` for its label.
@@ -262,9 +275,16 @@ head.
 - **Forbidden:** `sorry`, `admit`, `axiom`, `implemented_by`, `extern`, `unsafe`, `debug.skipKernelTC`,
   `Task.spawn`, and `set_option` of anything but performance limits and linters (`scripts/check_sources.py`; CI
   refuses them). The build is warning-free (`--wfail`).
-- **Statement first.** `<Lib>/Statement.lean` holds the definitions and nothing else, with minimal imports, so that
-  a mathematician can check what is claimed without reading a proof. Prefer Mathlib's definitions to new ones, and
-  when a new definition is needed, prove that it agrees with the standard one.
+- **Statement first.** `<Lib>/Statement.lean` holds the definitions and nothing else, so that a mathematician can
+  check what is claimed without reading a proof. It imports only Mathlib (a long statement may be split into
+  modules under `<Lib>/Statement/`). Prefer Mathlib's definitions to new ones, and when a new definition is
+  needed, prove that it agrees with the standard one.
+- **The layout check enforces the structure** (`scripts/check_projects.py`, on every push): the statement's
+  imports; every module is used by `<Lib>.MainResult` (the rest belongs in `research/`, §4); every declaration is
+  in the namespace `<Lib>`, except under `<Lib>/ForMathlib/`; `#print axioms` appears only in `Axioms.lean`; the
+  theorems of `axioms/required.txt` are declared in `MainResult.lean`. It also prints notes that do not fail:
+  modules above 500 lines, and names taken from a paper's numbering (`theorem2`, `paper_lemma_3`) instead of from
+  what the statement says.
 - **Say up front what a theorem assumes.** A hypothesis that carries a fact which should be proved (a certified
   computation, a cited theorem not in Mathlib) is acceptable only as a labelled first version: the README and the
   ledger name it as an assumption, and an issue tracks its removal.

@@ -31,7 +31,7 @@ class RouteTests(unittest.TestCase):
             self.assertEqual(route(f"template/{rel}"), ([], ["template"]), rel)
 
     def test_notes_start_nothing(self):
-        self.assertEqual(route("template/README.md", "template/research/STATUS.md", "template/research/code/scan.py",
+        self.assertEqual(route("template/README.md", "template/project.toml", "template/research/STATUS.md", "template/research/code/scan.py",
                                "template/research/notes/draft.tex", "README.md", "AGENTS.md", "docs/RESEARCH.md"),
                          ([], []))
 
