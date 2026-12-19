@@ -13,22 +13,23 @@ namespace GroupBetti.MW.VN
 open Filter MeasureTheory Fourier
 open scoped ENNReal Classical Topology lp
 variable {G Ω : Type*} [Group G] [Countable G] [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] (B : RandomVN G P)
+    [IsProbabilityMeasure P] {K : Subgroup G} [K.Normal] (B : RandomVN G P K)
 
-theorem RandomVN.rigidity
+theorem RandomVN.rigidity (hk : K ≠ ⊥)
+    (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite)
     (ha : ∀ (I : Type) [Fintype I] (A : Finset G) (M : ℕ), ∃ X : I → G, Avoid X A M) :
     ∀ᵐ ω ∂P, ∃! H : Subgroup G, B.N ω = groupVN H := by
-  obtain ⟨Y,hy⟩ := exists_sparse ha
+  obtain ⟨Y,hy,hY⟩ := exists_sparse hk hicc ha
   have hoff : ∀ᵐ ω ∂P, ∀ g h l : G, g ≠ 1 → h ≠ 1 → l ≠ 1 → (h,l) ≠ (g,g) →
       ∀ i : ∀ n, Ed n, Tendsto (fun n =>
         prj (B.N ω) (pair (diffAt Y n (i n)) g g) (pair (diffAt Y n (i n)) h l))
         atTop (𝓝 0) := by
     refine ae_all_iff.mpr fun g => ae_all_iff.mpr fun h => ae_all_iff.mpr fun l => ?_
     by_cases H : g ≠ 1 ∧ h ≠ 1 ∧ l ≠ 1 ∧ (h,l) ≠ (g,g)
-    · exact (B.off hy g h l H.1 H.2.1 H.2.2.1 H.2.2.2).mono fun _ hh _ _ _ _ => hh
+    · exact (B.off hy hY g h l H.1 H.2.1 H.2.2.1 H.2.2.2).mono fun _ hh _ _ _ _ => hh
     exact Eventually.of_forall fun _ h1 h2 h3 h4 => (H ⟨h1,h2,h3,h4⟩).elim
 
-  filter_upwards [B.approx Y,hoff] with ω hr ho
+  filter_upwards [B.approx (fun n i => ⟨Y n i,hY n i⟩),hoff] with ω hr ho
   let N := B.N ω
   have hs : Standard N := fun a hm => standard_groupVN ⊤ a (B.sub ω hm)
   have hext (a : Op G) (ha : a ∈ N) (g : G) (hag : vec a g ≠ 0) : lhs g ∈ N := by
@@ -59,11 +60,11 @@ theorem RandomVN.rigidity
   have hh : N = groupVN H := eq_groupVN hs H hext (fun _ hx => hx)
   exact ⟨H,hh,fun J hJ => groupVN_injective (hJ.symm.trans hh)⟩
 
-theorem RandomVN.rigidity_lp {p : ℝ≥0∞} [Fact (1 ≤ p)]
+theorem RandomVN.rigidity_lp (hk : K ≠ ⊥) {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hp : 1 < p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite) :
     ∀ᵐ ω ∂P, ∃! H : Subgroup G, B.N ω = groupVN H :=
-  B.rigidity (fun I _ A M => ((hasLpClass_iff hp.le).mpr hne).avoid_icc hp hicc I A M)
+  B.rigidity hk hicc (fun I _ A M => ((hasLpClass_iff hp.le).mpr hne).avoid_icc hp hicc I A M)
 
 
 end GroupBetti.MW.VN

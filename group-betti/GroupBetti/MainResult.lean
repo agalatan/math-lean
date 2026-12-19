@@ -10,7 +10,7 @@ import GroupBetti.OrderBall
 import GroupBetti.OrderEndpoints
 import GroupBetti.PathIntersections
 import GroupBetti.Persistence
-import GroupBetti.RandomISR
+import GroupBetti.RandomCommutant
 
 /-! # Mixed words, regular cohomology and their consequences
 
@@ -231,13 +231,27 @@ theorem relative_rigidity {K : Subgroup G} [K.Normal] {N : VonNeumannAlgebra (V 
   exact relative_rigidity_of_lp hl hc hicc hs hK hk
 
 theorem RandomVN.rigidity_of_regular_class [Countable G] {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] (B : RandomVN G P)
+    {P : Measure Ω} [IsProbabilityMeasure P] {K : Subgroup G} [K.Normal]
+    (B : RandomVN G P K) (hk : K ≠ ⊥)
     (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
     (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite) :
     ∀ᵐ ω ∂P, ∃! H : Subgroup G, B.N ω = groupVN H := by
   obtain ⟨_,_,hl,hc⟩ := above_one hp hne hn
-  exact B.rigidity_lp hl hc hicc
+  exact B.rigidity_lp hk hl hc hicc
+
+/-- Almost surely, a nonscalar sample has scalar commutant inside the ambient group algebra. -/
+theorem RandomVN.irreducible_of_regular_class [Countable G] {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {K : Subgroup G} [K.Normal]
+    (B : RandomVN G P K) (hk : K ≠ ⊥)
+    (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+    (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
+    (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite) :
+    ∀ᵐ ω ∂P, B.N ω ≠ groupVN (⊥ : Subgroup G) →
+      ∀ a ∈ groupVN (⊤ : Subgroup G), a ∈ (B.N ω).commutant → a ∈ groupVN (⊥ : Subgroup G) := by
+  obtain ⟨_,_,hl,hc⟩ := above_one hp hne hn
+  exact B.relative_commutant hk hicc
+    (fun I _ A M => ((hasLpClass_iff hl.le).mpr hc).avoid_icc hl hicc I A M)
 
 end VN
 

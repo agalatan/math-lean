@@ -1,5 +1,19 @@
 # Random mixed words, girth and regular cohomology
 
+The [paper](main.pdf) starts with three applications.
+
+- **Theorem A.** A two-generator residually finite torsion $5$-group admits generating
+  triples $(y^3,ay,by^2)$ of exponential girth in balls of linear radius.
+- **Theorem B.** One nontrivial law forces vanishing of first reduced regular cohomology
+  for $1<p<\infty$. At $p=1$ all torsion groups have vanishing, even with no uniform order bound.
+- **Theorem C.** For countable ICC groups with positive first $\ell^2$-Betti number,
+  invariant von Neumann subalgebras come from subgroups. The result also holds almost surely
+  for random subalgebras equivariant under any nontrivial normal subgroup. A nonscalar sample
+  has scalar relative commutant. The Lean results use reduced regular cohomology, with the
+  Betti-number comparison supplied by the literature.
+
+## The common estimate
+
 Take independent endpoints of a finitely supported generating walk on a group $G$.
 Project them to the quotient by the elements with finite conjugacy class.
 When the first reduced regular cohomology is nonzero for some $1\le p\le2$
@@ -29,6 +43,13 @@ Here $V_p(G)$ denotes first reduced cohomology with real regular coefficients. O
   law, excluding only infinite virtually cyclic groups at one. For bounded exponent the exception drops out
   (`MW.bounded_exponent_zero`). In particular, `GroupBetti.burnside` proves
   vanishing for the full $B(2,5)$ for every finite $p\ge1$ with real regular coefficients.
+- `MW.VN.relative_rigidity` proves the deterministic classification. For countable ICC
+  $G$ with $V_p(G)\ne0$ and the same exclusion at one, `MW.VN.RandomVN.rigidity_of_regular_class`
+  and `MW.VN.RandomVN.irreducible_of_regular_class` prove the random classification and
+  the relative commutant assertion. The probability-preserving action and equivariance
+  are required only for $1\ne K\triangleleft G$. The field has the two measurability
+  hypotheses in §9.3. Section 9.4 derives a free Haar limit inside each nonscalar sample
+  on a conull set. That last deduction from returning conjugates is a paper proof.
 - For a homomorphism whose kernel has bounded exponent, `MW.Order.rates_of_bounded_kernel`
   proves equality of the lower and upper exponential order rates with their respective images
   along every sequence, allowing infinite orders. `MW.Order.rates_mod_fc` applies this to

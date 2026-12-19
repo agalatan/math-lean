@@ -32,14 +32,15 @@ def prj (N : VonNeumannAlgebra (V G)) (w : G) : V G := by
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-structure RandomVN (G : Type*) [Group G] (P : Measure Ω) where
+/-- The acting subgroup need not be the whole ambient group. -/
+structure RandomVN (G : Type*) [Group G] (P : Measure Ω) (K : Subgroup G) where
   N : Ω → VonNeumannAlgebra (V G)
   sub : ∀ ω, N ω ≤ groupVN (⊤ : Subgroup G)
-  T : G → Ω → Ω
+  T : K → Ω → Ω
   one : ∀ ω, T 1 ω = ω
   mul : ∀ x y ω, T (x*y) ω = T x (T y ω)
   mp : ∀ x, MeasurePreserving (T x) P P
-  equiv : ∀ x ω a, a ∈ N ω → translate x a ∈ N (T x ω)
+  equiv : ∀ x ω a, a ∈ N ω → translate (x : G) a ∈ N (T x ω)
   hits : ∀ (k : ℕ) (U : Set (V G)), IsOpen U →
     MeasurableSet {ω | ∃ a ∈ N ω, ‖a‖ ≤ k ∧ vec a ∈ U}
   measurable : ∀ w z, Measurable (fun ω => ‖prj (N ω) w z‖ ^ 2)

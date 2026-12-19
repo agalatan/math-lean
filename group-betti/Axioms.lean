@@ -27,7 +27,10 @@ import GroupBetti
 #print axioms GroupBetti.MW.Order.symmetric_both
 #print axioms GroupBetti.MW.Order.torsion_orders
 #print axioms GroupBetti.MW.Positive.torsion5
+#print axioms GroupBetti.MW.VN.RandomVN.alternating_returns
+#print axioms GroupBetti.MW.VN.RandomVN.irreducible_of_regular_class
 #print axioms GroupBetti.MW.VN.RandomVN.rigidity_of_regular_class
+#print axioms GroupBetti.MW.VN.RandomVN.unitary_event
 #print axioms GroupBetti.MW.VN.relative_rigidity
 #print axioms GroupBetti.MW.Visible.UniformTests.joint
 #print axioms GroupBetti.MW.Visible.uniform_visible
