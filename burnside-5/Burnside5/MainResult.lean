@@ -15,6 +15,7 @@ import Burnside5.Core.DiagonalRow
 import Burnside5.Core.EdgeOrbit
 import Burnside5.Core.SecondFortyTwo
 import Burnside5.Core.FirstResidual
+import Burnside5.Core.FixedDescent
 import Burnside5.Core.FinitePartners
 import Burnside5.Core.Gram
 import Burnside5.Core.Kourovka

@@ -756,3 +756,17 @@ import Burnside5
 #print axioms Burnside5.Burnside.Fibers.generator
 #print axioms Burnside5.Burnside.JI.ambient_iff_internal
 #print axioms Burnside5.Burnside.Triple.pure_index
+#print axioms Burnside5.Burnside.FixedDescent.stage_of_conjugate
+#print axioms Burnside5.Burnside.FixedDescent.finite_stage
+#print axioms Burnside5.Burnside.FixedDescent.increasing
+#print axioms Burnside5.Burnside.FixedDescent.maps
+#print axioms Burnside5.Burnside.FixedDescent.trivial_stages
+#print axioms Burnside5.Burnside.FixedDescent.quotient_fixed
+#print axioms Burnside5.Burnside.FixedDescent.free_iff
+#print axioms Burnside5.Burnside.FixedDescent.infinite_of_fifth
+#print axioms Burnside5.Burnside.SecondLift.products
+#print axioms Burnside5.Burnside.SecondLift.formula
+#print axioms Burnside5.Burnside.SecondLift.finite_mark
+#print axioms Burnside5.Burnside.SecondLift.conjugate
+#print axioms Burnside5.Burnside.SecondLift.fixed_iff
+#print axioms Burnside5.Burnside.SecondLift.test
