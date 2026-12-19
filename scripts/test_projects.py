@@ -46,6 +46,17 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(projects.route([".github/workflows/check.yml"], NAMES, lambda p: p == "template"),
                          (NAMES, ["template"]))
 
+    def test_the_research_folder_is_not_a_project_and_starts_nothing(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            for name in ("odd-order", "research", "research/attempt"):
+                (root / name).mkdir(parents=True)
+                (root / name / "lakefile.toml").write_text('name = "x"\n')
+            self.assertEqual(projects.projects(root), ["odd-order"])
+        self.assertEqual(route("research/README.md", "research/attempt/Attempt/Basic.lean",
+                               "research/attempt/lakefile.toml", "research/attempt/draft.tex"), ([], []))
+
     def test_names(self):
         for good in ("odd-order", "p3", "burnside-2-generator"):
             self.assertTrue(projects.NAME.match(good), good)

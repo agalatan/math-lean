@@ -15,6 +15,10 @@ its own Lake package (own Lean and Mathlib pins), with its article (`main.tex`) 
 (`research/STATUS.md`). There is no root Lean package and no project imports another. `template/` is the worked
 example. The top-level `README.md` is the index.
 
+A project folder holds only what its article and statement need (think: the arXiv upload). Everything else worth
+keeping (explorations, side developments, drafts, Lean with `sorry`) goes to the top-level `research/<name>/` with
+a `README.md`; CI ignores it and nothing there is a claim (`research/README.md`).
+
 ## Start of a session
 
 1. Pick an agent ID (`claude-xxxx`, four hex digits: `printf 'claude-%04x\n' $RANDOM`), say it in the first reply,

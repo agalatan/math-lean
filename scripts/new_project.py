@@ -98,7 +98,7 @@ def main():
         sys.exit("the name must be lower-case words joined by hyphens, e.g. odd-order")
     if (ROOT / name).exists():
         sys.exit(f"{name}/ exists already")
-    if name in ("scripts", "docs", "handoff", "resources") or not title:
+    if name in ("scripts", "docs", "handoff", "resources", "research") or not title:
         sys.exit("choose another name, and give a title")
     lib = camel(name)
     for rel, content in files(name, title, lib).items():
