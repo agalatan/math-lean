@@ -40,6 +40,9 @@ The labels follow [the research rules](../../docs/RESEARCH.md). Project proofs a
 | B30 | Restrictions on marked kernels under the pair map, elementary changes and powers. For a hypothetical infinite two-generator simple group $P$ of exponent five in which all proper two-generator subgroups are finite, $P^{160}$ is two-generated. This holds for all finite powers if the outer automorphism group is finite or some proper subgroup is infinite. | R | Project | Paper argument | [Article](../../burnside-5/main.tex) |
 | B31 | Supporting product, residual, moment and coefficient results are described with their separate hypotheses and individual Lean names in the article. Native uses are listed in the axiom audit. | Lean, some native | Project | Lean | [Article](../../burnside-5/main.tex), [audit](../../burnside-5/Axioms.lean) |
 | B32 | For an infinite pair, the return times of $T$ up to conjugation by any ambient element are exactly the multiples of twenty. The same holds for a generating pair with nontrivial second entry. In either case all equivariant twists have least period twenty or one hundred. | Lean | Project | Lean | `Burnside5.Pentagon.Period.finite_of_four_conj`, `inner_period`, `twisted_periods` |
+| B33 | $T^4(x,y)=D_d(x,y)$ exactly if $d$ commutes with $d^x$ and $y=Y_x(d)$, the explicit inverse substitution in the article. The marked subgroup has order at most 625. A five-dimensional example attains 625. | Lean | Project | Lean | `Burnside5.Pentagon.Period.fourth_return_iff`, `card_of_four_conj`, `sharp_example` |
+| B34 | For nonidentity second entry, the fourth-return triples have three isomorphism types inside the groups they generate, obtained by truncating the module in B33. | R | Project | Argument on paper | [Article](../../burnside-5/main.tex) |
+| B35 | A pair $x,y$ generates a finite subgroup iff $T^4(x,E_4(y,x))$ is conjugate to $(x,E_4(y,x))$ by some simultaneous conjugator. One can prescribe the conjugator as $(E_3(y,x)^{-1})^{x^{-2}}$. Infinitude is equivalent to exact period 20 modulo conjugation on this transformed pair. | Lean, native | Project | Lean | `Burnside5.Pentagon.Period.engel_four`, `finite_iff_return`, `infinite_iff_twenty`, `free_four_iff` |
 
 ## Open problems
 
@@ -52,6 +55,8 @@ The labels follow [the research rules](../../docs/RESEARCH.md). Project proofs a
 7. **Open.** Decide whether the interchange element $e$ commutes with $e^P$. The ten factors from the two norms alone miss this conjugate even in the finite image.
 
 8. **Open.** Decide whether a nonidentity element can have finite centralizer in an infinite two-generator group of exponent five. B29 restricts such a group. The direct-power theorem assumes a simple group with the stated restriction on proper subgroups. No such example is known here.
+9. **Open.** Decide whether the specific pair in B35 returns at step four in the ordinary group. The test allows a search over all conjugators. Checking the prescribed conjugator by B33 alone recovers the earlier commutation obstruction, since conjugation by a power of $x$ and inversion preserve the condition $[d,d^x]=1$. A separate proof must use the structure of the Engel pair or give a genuinely infinite witness.
+10. **Open.** Test the first-coordinate equation at the end of the four-step section. If it forces finiteness for arbitrary inputs, the second coordinate can be dropped from the prescribed test in B35. It would still be necessary to prove the equation at the specified input. Preliminary coset enumerations on two generators and on the five translates of the second letter reached their search limits. They provide no order bound.
 
 ## Refuted ideas
 

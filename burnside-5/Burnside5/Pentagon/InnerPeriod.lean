@@ -53,8 +53,10 @@ private theorem act_shear (r : B) :
   rw [em_act,map_mul,map_mul,map_inv,C,tr,tr,← incl_beta,MulAut.conj_apply]
   group
 
-theorem finite_of_four_conj (h : Five G) (p : G × G) (d : G) (e : T^[4] p = byConj d p) :
-    Finite (closure ({p.1,p.2} : Set G)) := by
+theorem four_shear (h : Five G) (p : G × G) (d : G) (e : T^[4] p = byConj d p) :
+    ∃ (f : B →* G) (t : G), Burnside.cj (f x) t = f x * f y ∧
+      Burnside.cj (f y) t = f y ∧ f x = (rev p).1 ∧ f marked = (rev p).2 ∧
+      closure ({p.1,p.2} : Set G) ≤ closure ({f x,f y} : Set G) := by
   obtain ⟨v,hv⟩ := to_inner h p d e
   let r := ev h (rev p)
   let f := r.comp transport.toMonoidHom
@@ -75,11 +77,19 @@ theorem finite_of_four_conj (h : Five G) (p : G × G) (d : G) (e : T^[4] p = byC
     exact beta.injective (by rw [← MulAut.mul_apply,mul_inv_cancel,MulAut.one_apply,U])
   have Y : beta⁻¹ y = y := beta.injective (by
     rw [← MulAut.mul_apply,mul_inv_cancel,MulAut.one_apply,beta_y])
-  have Fin := Burnside.ShearRestriction.finite_of_inner h t
-    (a := f x) (b := f y) (by rw [A,X,map_mul]) (by rw [A,Y])
+  refine ⟨f,t,by rw [A,X,map_mul],by rw [A,Y],?_,?_,?_⟩
+  · have tx : transport x = x := by
+      rw [transport,pow_two,MulAut.mul_apply,MulAut.mul_apply,MulAut.conj_apply,
+        mul_inv_cancel_right,Pi_x,Pi_x]
+    change r (transport x) = _
+    rw [tx]
+    exact ev_x h _
+  · change r (transport marked) = _
+    rw [transport_marked]
+    exact ev_y h _
   have range : f.range = closure ({f x,f y} : Set G) := by
     rw [← Subgroup.map_top,← generated,MonoidHom.map_closure,Set.image_pair]
-  rw [← range] at Fin
+  rw [← range]
   have le : closure ({p.1,p.2} : Set G) ≤ f.range := by
     have L (w : B) : r w ∈ f.range := by
       obtain ⟨u,hu⟩ := transport.surjective w
@@ -90,6 +100,12 @@ theorem finite_of_four_conj (h : Five G) (p : G × G) (d : G) (e : T^[4] p = byC
     exact (closure_le _).mpr (Set.pair_subset_iff.mpr
       ⟨f.range.mul_mem (f.range.mul_mem ly lx) (f.range.inv_mem ly),
         f.range.inv_mem (f.range.pow_mem ly 2)⟩)
+  exact le
+
+theorem finite_of_four_conj (h : Five G) (p : G × G) (d : G) (e : T^[4] p = byConj d p) :
+    Finite (closure ({p.1,p.2} : Set G)) := by
+  obtain ⟨f,t,A,Y,_,_,le⟩ := four_shear h p d e
+  have := Burnside.ShearRestriction.finite_of_inner h t A Y
   exact Finite.of_injective _ (inclusion_injective le)
 
 private theorem generated_four (h : Five G) (p : G × G)

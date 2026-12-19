@@ -37,11 +37,11 @@ private theorem eq_of_coords {a b : W} (r : a.r = b.r) (c : a.c = b.c)
   cases a; cases b
   simp_all
 
-private theorem mul_eq (a b : W) : a*b =
+theorem mul_eq (a b : W) : a*b =
     ⟨a.r + b.r, a.c + b.c, a.d + b.r*a.c + b.d,
      a.t + b.t + a.c*b.d - (a.d + b.r*a.c)*b.c⟩ := rfl
-private theorem one_eq : (1 : W) = ⟨0,0,0,0⟩ := rfl
-private theorem inv_eq (a : W) : a⁻¹ = ⟨-a.r,-a.c,-a.d + a.r*a.c,-a.t⟩ := rfl
+theorem one_eq : (1 : W) = ⟨0,0,0,0⟩ := rfl
+theorem inv_eq (a : W) : a⁻¹ = ⟨-a.r,-a.c,-a.d + a.r*a.c,-a.t⟩ := rfl
 
 instance : Group W where
   mul_assoc := by

@@ -66,13 +66,14 @@ import Burnside5.Magnus.UniformProduct
 import Burnside5.Pentagon.Conceptual
 import Burnside5.Pentagon.Criterion
 import Burnside5.Pentagon.Dichotomy
+import Burnside5.Pentagon.EngelReturn
 import Burnside5.Pentagon.FinitePeriod
 import Burnside5.Pentagon.Intersection
 import Burnside5.Pentagon.J2
 import Burnside5.Pentagon.Recurrence
 import Burnside5.Pentagon.RootInvariant
+import Burnside5.Pentagon.Sharp
 import Burnside5.Pentagon.ShortLift
-import Burnside5.Pentagon.InnerPeriod
 import Burnside5.Statement
 import Burnside5.Tools.Affine
 import Burnside5.Tools.Basis
