@@ -1,25 +1,55 @@
-\documentclass[11pt]{amsart}
+% The model article of the repository: every project's main.tex has these parts, in this order (AGENTS.md).
+\documentclass[11pt,reqno]{amsart}
 \usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage[letterpaper,hmargin=1.07in,vmargin=1.1in]{geometry}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
+% A Lean declaration, by its full name. The layout check requires that every name cited with this macro has a
+% `#print axioms` line in Axioms.lean, and that every main result (axioms/required.txt) is cited.
+% (\nolinkurl, from hyperref, prints the name in typewriter type and lets a long one break at its dots.)
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\setlength{\emergencystretch}{2em}
 
 \title{Groups of exponent two are commutative}
+% The author line is the user's to set (never an e-mail address in this repository).
+\author{Author Name}
+\date{December 2026}
+\hypersetup{pdftitle={Groups of exponent two are commutative}}
 
 \begin{document}
 
 \begin{abstract}
-The template project of the repository \texttt{math-lean}: a one-page article beside a Lean proof of its theorem,
-to show how the two are kept together.
+A group in which every element squares to the identity is commutative. This classical exercise is the example
+article of the repository \code{math-lean}: it shows the parts that every article there has, and how the text
+and the Lean proof are kept together. Lean~4 verifies the theorem.
 \end{abstract}
 
 \maketitle
 
-\section{The theorem}
+\section{Introduction}
+
+\subsection{The result}
+Let $G$ be a group. We say that $G$ has \emph{exponent two} if $g^2 = 1$ for every $g \in G$.
+
+\begin{theorem}\label{thm:main}
+A group of exponent two is commutative.
+\end{theorem}
+
+\subsection{Relation to earlier work}
+The statement is a standard exercise of a first course in group theory. Nothing here is new.
+
+\subsection{Formal verification}
+The accompanying Lean~4 package proves Theorem~\ref{thm:main} and Lemma~\ref{lem:inv} without hypotheses
+(Appendix~\ref{app:lean}). The remark after Lemma~\ref{lem:inv} is formalized as well.
+
+\section{The proof}
 
 \begin{lemma}\label{lem:inv}
-Let $G$ be a group with $g^2 = 1$ for every $g \in G$. Then $g^{-1} = g$ for every $g \in G$.
+Let $G$ be a group of exponent two. Then $g^{-1} = g$ for every $g \in G$.
 \end{lemma}
 \begin{proof}
 From $g \cdot g = 1$, the element $g$ is a right inverse of $g$, and inverses in a group are unique.
@@ -27,23 +57,63 @@ From $g \cdot g = 1$, the element $g$ is a right inverse of $g$, and inverses in
 
 The converse also holds: if $g^{-1} = g$ for every $g \in G$, then $g \cdot g = g^{-1} g = 1$.
 
-\begin{theorem}\label{thm:main}
-Let $G$ be a group with $g^2 = 1$ for every $g \in G$. Then $G$ is commutative.
-\end{theorem}
-\begin{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
 For $a, b \in G$, Lemma~\ref{lem:inv} applied to $ab$, to $b$ and to $a$ gives
 $ab = (ab)^{-1} = b^{-1} a^{-1} = ba$.
 \end{proof}
 
-\section{The Lean proof}
+\appendix
 
-The definitions are in \texttt{Template/Statement.lean}; the proofs depend only on Lean's standard axioms.
+\section{The Lean formalization}\label{app:lean}
+
+The ancillary directory \code{anc/} is a self-contained Lean~4 package with a pinned toolchain
+(Lean \code{v4.36.0}) and Mathlib \code{v4.36.0}~\cite{Mathlib}. It proves Theorem~\ref{thm:main} without
+hypotheses.
+
+\subsection{The statement}
+The file \code{Template/Statement.lean} imports only Mathlib and contains the two definitions needed to read the
+result: \code{Template.ExponentTwo}~$G$ ($g \cdot g = 1$ for every $g$) and \code{Template.Commutative}~$G$
+($ab = ba$ for all $a$, $b$), for a type $G$ with Mathlib's \code{Group} structure. The main theorem, in
+\code{Template/MainResult.lean}, is
+\begin{quote}\raggedright\footnotesize\ttfamily
+theorem commutative\_of\_exponentTwo (h : ExponentTwo G) :\\
+\hspace*{2em}Commutative G
+\end{quote}
+
+\subsection{The results in Lean}
 \begin{itemize}
-\item The hypothesis is \texttt{Template.ExponentTwo}.
-\item The conclusion is \texttt{Template.Commutative}.
-\item Lemma~\ref{lem:inv} is \texttt{Template.inv\_eq\_self}.
-\item Its converse is \texttt{Template.exponentTwo\_of\_inv\_eq\_self}.
-\item Theorem~\ref{thm:main} is \texttt{Template.commutative\_of\_exponentTwo}.
+\item Theorem~\ref{thm:main} is \lean{Template.commutative_of_exponentTwo}.
+\item Lemma~\ref{lem:inv} is \lean{Template.inv_eq_self}.
+\item The converse of Lemma~\ref{lem:inv} is \lean{Template.exponentTwo_of_inv_eq_self}.
+\item The two together are \lean{Template.exponentTwo_iff_inv_eq_self}.
 \end{itemize}
+
+\subsection{What is trusted}
+Lean's kernel checks every proof. Inside \code{anc/}, the commands
+\begin{quote}\footnotesize\ttfamily
+lake exe cache get\\
+lake build -{}-wfail\\
+lake env lean Axioms.lean
+\end{quote}
+fetch the compiled Mathlib, build every module with warnings treated as errors, and print the axioms on which
+each theorem listed above depends. The only axioms are \code{propext}, \code{Classical.choice} and
+\code{Quot.sound}. No result of \code{native_decide} is used.
+
+\subsection{Differences between the paper and the formalization}
+The proofs are the same. The paper writes $g^2$; the formal hypothesis is $g \cdot g = 1$, which avoids the
+power operation. \emph{Scope.} The comparison with the literature in the introduction is not part of the
+formal proof.
+
+\section*{Use of AI tools}
+This article and its Lean formalization were written by AI systems (Claude, of Anthropic) working under the
+author's direction. Lean~4 with Mathlib verifies Theorem~\ref{thm:main} and the statements listed in
+Appendix~\ref{app:lean}, which also says how to check the proofs and audit their axioms. The correspondence
+between those formal statements and the prose is not machine-checked. AI systems are not authors of this
+article; the author takes full responsibility for its content.
+
+\begin{thebibliography}{9}
+\bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library}, Proceedings of the 9th ACM
+SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), 367--381.
+\end{thebibliography}
 
 \end{document}

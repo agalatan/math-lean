@@ -138,6 +138,27 @@ notes, scripts and source material (docs/RESEARCH.md). The layout check refuses 
 The stage is `statement` (no `MainResult.lean` yet), `proving`, `proved` (the main results of the article are
 theorems of `MainResult.lean`) or `published` (with the arXiv identifier, which only the user can provide, §13).
 
+**Every article has the same parts**, in the order of `template/main.tex` (the model; the layout check requires
+them):
+
+1. title, author and an abstract whose last sentence says what Lean verifies;
+2. an introduction with the result, the relation to earlier work (what was known, with references, and what is
+   new) and a paragraph on the formal verification that points to the appendix;
+3. the mathematics;
+4. the appendix **"The Lean formalization"** (label `app:lean`), with four subsections: **"The statement"** (the
+   definitions of `Statement.lean` and the main theorems as Lean states them), **"The results in Lean"** (each
+   result of the paper with its declaration, written `\lean{Full.Name}`), **"What is trusted"** (the commands
+   that check the proofs, the three axioms, each `native_decide` fact and what it checks, the pinned versions)
+   and **"Differences between the paper and the formalization"**, which ends with the scope: what in the paper
+   is *not* part of the formal proof;
+5. the section **"Use of AI tools"**: which systems were used and for what, what Lean verifies and what is not
+   machine-checked (the correspondence between the formal statements and the prose never is), and that AI
+   systems are not authors and the author takes full responsibility;
+6. the bibliography.
+
+A name cited with `\lean{…}` must have a `#print axioms` line in `Axioms.lean`, and every main result
+(`axioms/required.txt`) must be cited. The author line is the user's (§13); no e-mail address (§3).
+
 **Start a project** with `python3 scripts/new_project.py <name> "<Title>"` (lower-case words joined by hyphens),
 then `scripts/setup_github.sh` for its label.
 
