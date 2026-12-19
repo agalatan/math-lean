@@ -1,5 +1,7 @@
 -- group-betti/GroupBetti/HaarMoments.lean
 import GroupBetti.Statement.FreeHaar
+import GroupBetti.FreeFactors
+import GroupBetti.MovingLower
 import GroupBetti.HaarEmbed
 import GroupBetti.HaarReturns
 import GroupBetti.VApprox
@@ -89,8 +91,11 @@ private theorem multiply_column (i : G →* H) (hi : Function.Injective i) (σ :
 private theorem copy_lift (i : G →* H) (hi : Function.Injective i) :
     GroupCopy i (liftHom i hi) := by
   refine ⟨liftHom_injective i hi, liftOp_lhs i hi, fun a =>
-    ⟨(mem_groupVN_iff _).mpr ⟨?_,liftOp_support i hi a.val⟩,liftOp_vec i hi a.val⟩⟩
-  exact liftOp_inLG i hi (standard_groupVN ⊤ _ a.property)
+    ⟨(mem_groupVN_iff _).mpr ⟨?_,liftOp_support i hi a.val⟩,liftOp_vec i hi a.val⟩, ?_⟩
+  · exact liftOp_inLG i hi (standard_groupVN ⊤ _ a.property)
+  intro b hb
+  obtain ⟨a, ha, he⟩ := liftHom_onto i hi b hb
+  exact ⟨⟨a, ha⟩, he⟩
 
 private theorem free_power (G : Type*) [Group G] (i : I) (m : ℤ) (hm : m ≠ 0) :
     vec (lhs ((inr (FreeGroup.of i) : FP G I) ^ m)) 1 = 0 := by
@@ -133,13 +138,56 @@ theorem coordinate_limit (hX : Mixed.Separates X) (w : List (Token G I)) (x : FP
         letterOp,vec,mul_apply_eq_comp,Bool.false_eq_true,↓reduceIte,lhs_star,lhs_apply,
         symb,subst,Monoid.Coprod.lift_apply_inr,FreeGroup.lift_apply_of] using h
 
+private theorem word_inLG (j : Op G → Op H) (hj : ∀ a : Coeff G, InLG (j a.val))
+    (Y : I → H) (w : List (Token G I)) : InLG (wordOp j Y w) := by
+  induction w with
+  | nil =>
+    simp only [wordOp, List.map_nil, List.prod_nil]
+    rw [← lhs_one]
+    exact lhs_inLG _
+  | cons t w ih =>
+    rw [wordOp, List.map_cons, List.prod_cons]
+    refine InLG.mul ?_ ih
+    rcases t with a | ⟨i, b⟩
+    · exact hj a
+    · cases b
+      · exact (lhs_inLG (Y i)).star
+      · exact lhs_inLG _
+
+/-- All matrix entries converge when both indices follow the substitution,
+including for finite linear combinations with arbitrary L(G) coefficients. -/
+theorem matrix_limit (hX : Mixed.Separates X) (P : PolynomialWords G I) (x y : FP G I) :
+    Tendsto (fun n => polyOp id (X n) P (e (subst (X n) y)) (subst (X n) x)) atTop
+      (𝓝 (polyOp (liftOp inl inl_injective) (fun i => inr (FreeGroup.of i)) P (e y) x)) := by
+  induction P with
+  | nil =>
+    simp only [polyOp, List.map_nil, List.sum_nil, _root_.zero_apply, lp.coeFn_zero,
+      Pi.zero_apply]
+    exact tendsto_const_nhds
+  | cons t P ih =>
+    have hw (n : ℕ) := word_inLG id (fun a : Coeff G => standard_groupVN ⊤ _ a.property)
+      (X n) t.2
+    have hu := word_inLG (liftOp (inl : G →* FP G I) inl_injective)
+      (fun a : Coeff G => liftOp_inLG _ _ (standard_groupVN ⊤ _ a.property))
+      (fun i => inr (FreeGroup.of i)) t.2
+    have ht := coordinate_limit hX t.2 (x * y⁻¹)
+    simp only [map_mul, map_inv] at ht
+    simp only [polyOp, List.map_cons, List.sum_cons, _root_.add_apply, _root_.smul_apply,
+      lp.coeFn_add, lp.coeFn_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+      fun n => hw n (subst (X n) y) (subst (X n) x), hu y x]
+    exact (ht.const_mul t.1).add ih
+
 /-- A separating sequence has the full joint *-moments of the free generators
 with coefficients in the copy of L(G) inside L(G ∗ F(I)). -/
 theorem free_moments (hX : Mixed.Separates X) : FreeMoments X := by
-  refine ⟨liftHom inl inl_injective,copy_lift _ _,free_power G,fun w => ?_⟩
-  have h := coordinate_limit hX w 1
-  simp only [map_one] at h
-  exact h
+  refine ⟨liftHom inl inl_injective,copy_lift _ _,
+    ⟨liftHom inr inr_injective, copy_lift _ _⟩, free_factors G (FreeGroup I),
+    free_power G, fun P => ?_⟩
+  constructor
+  · have h := matrix_limit hX P 1 1
+    simp only [map_one] at h
+    exact h
+  · exact moving_lower (fun n => subst (X n)) hX.inj _ _ (matrix_limit hX P)
 
 /-- Two returning conjugates give a single sequence witnessing all joint moments. -/
 theorem haar_of_returns [Countable G] {N : VonNeumannAlgebra (V G)}

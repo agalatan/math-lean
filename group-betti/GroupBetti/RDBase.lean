@@ -1,4 +1,5 @@
 -- group-betti/GroupBetti/RDBase.lean
+import GroupBetti.Statement.Decay
 import GroupBetti.VAlgebra
 
 /-! Finite group algebra elements under substitution in regular representations. -/
@@ -7,13 +8,6 @@ namespace GroupBetti.MW.RD
 open MW.VN Finset
 open scoped Classical ComplexInnerProductSpace
 variable {D G : Type*} [Group D] [Group G]
-
-def eval (φ : D →* G) (T : Finset D) (f : D → ℂ) : Op G :=
-  ∑ x ∈ T, f x • lhs (φ x)
-
-def RapidDecay (len : G → ℕ) (C s : ℝ) : Prop :=
-  ∀ (R : ℕ) (T : Finset G) (f : G → ℂ), (∀ x ∈ T, len x ≤ R) →
-    ‖eval (MonoidHom.id G) T f‖ ≤ C * (1+(R:ℝ))^s * ‖vec (eval (MonoidHom.id G) T f)‖
 
 theorem vec_eval (φ : D →* G) (T : Finset D) (f : D → ℂ) :
     vec (eval φ T f) = ∑ x ∈ T, f x • e (φ x) := by
