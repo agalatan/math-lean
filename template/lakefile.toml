@@ -1,0 +1,21 @@
+# The template project
+#
+# A self-contained Lake package that depends only on Mathlib. It has its own lakefile, lean-toolchain and
+# lake-manifest.json, so nothing done here touches another project of the repository.
+#
+#   ../scripts/packages.sh template                 # once per worktree: link the shared Mathlib
+#   lake build --wfail                              # every module of the library below, warnings are errors
+#   lake env lean Axioms.lean | python3 ../scripts/check_axioms.py template
+name = "template"
+defaultTargets = ["Template"]
+allowNonModules = true
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Template"
+globs = ["Template", "Template.+"]

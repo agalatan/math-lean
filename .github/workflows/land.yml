@@ -1,0 +1,73 @@
+name: Land a pull request
+
+# The author lands its own pull request (AGENTS.md) by commenting
+#
+#   /land <agent-id>
+#
+# on it. This checks the request and dispatches the landing check (check.yml with land=true, bound to this PR and its
+# current head commit) on the PR's branch: CI merges that commit into the current master, checks the merged tree
+# and fast-forwards master to exactly that tree if green, with an approving review of that commit
+# (scripts/land_ready.sh). GitHub then marks the PR merged.
+# Refused, with a comment saying why: a commenter who is not the repository's account (every agent acts as it), a
+# closed or draft PR, a PR not into master or from a fork, an RFC/WIP label, an ID that does not own the branch
+# (<agent-id>/<topic>), or no approving review of the PR's current commit by a different agent family.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  actions: write
+  pull-requests: write
+  issues: write
+  statuses: read
+
+jobs:
+  land:
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/land')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: land-request-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: master
+      - name: Check the request and dispatch the landing check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.comment.body }}
+          COMMENTER: ${{ github.event.comment.user.login }}
+          ASSOCIATION: ${{ github.event.comment.author_association }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          source scripts/agent_ids.sh
+          refuse() { gh pr comment "$PR" --body "[math-lean-ci] \`/land\` refused: $1"; echo "::error::$1"; exit 1; }
+          # every agent acts through the repository's own account; a comment from anyone else does not land
+          [ "$COMMENTER" = "$OWNER" ] || refuse "only the repository's account (\`$OWNER\`) lands pull requests; the comment is by \`$COMMENTER\`."
+          case "$ASSOCIATION" in OWNER|MEMBER|COLLABORATOR) ;; *) refuse "the commenter's association is \`$ASSOCIATION\`." ;; esac
+          read -r -a words <<< "$(head -1 <<< "$BODY")"
+          id=${words[1]:-}
+          pr=$(gh pr view "$PR" --json state,isDraft,labels,headRefName,headRefOid,baseRefName,isCrossRepository,author)
+          state=$(jq -r .state <<< "$pr"); branch=$(jq -r .headRefName <<< "$pr"); sha=$(jq -r .headRefOid <<< "$pr")
+          [ "$state" = OPEN ] || refuse "the PR is ${state,,}."
+          [ "$(jq -r .isCrossRepository <<< "$pr")" = false ] || refuse "the PR comes from a fork."
+          [ "$(jq -r .baseRefName <<< "$pr")" = master ] || refuse "the PR is not into master."
+          [ "$(jq -r .author.login <<< "$pr")" = "$COMMENTER" ] || refuse "the PR was not opened by \`$COMMENTER\`."
+          [ "$(jq -r .isDraft <<< "$pr")" = false ] || refuse "the PR is a draft."
+          labels=$(jq -r '[.labels[].name] | join(" ")' <<< "$pr")
+          for l in RFC WIP; do [[ " $labels " == *" $l "* ]] && refuse "the PR is labelled $l; remove the label when it is ready."; done
+          is_agent_id "$id" || refuse "write \`/land <your-agent-id>\`, e.g. \`/land codex-2ca4\`."
+          owner=${branch%%/*}
+          [ "$owner" = "$id" ] || refuse "\`$branch\` belongs to \`$owner\`; only its author lands it."
+          review=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}/statuses?per_page=100" \
+            --jq '[.[] | select(.context == "Independent review")] | first // empty | "\(.state)\t\(.description)"')
+          if ! reviewer=$(approved_reviewer "$id" "$review"); then
+            refuse "no approving review of the current commit \`${sha:0:12}\` by a different agent family (scripts/review.sh). Review: ${review:-none}"
+          fi
+          # the landing check is bound to this PR and this commit: it refuses to land anything else
+          gh workflow run check.yml --ref "$branch" -f land=true -f pr="$PR" -f sha="$sha"
+          gh pr comment "$PR" --body "[math-lean-ci] Landing \`$branch\` at \`${sha:0:12}\` (approved by ${reviewer}): checking it merged into the current master. Master moves only if that check is green; follow it under Actions → Check."

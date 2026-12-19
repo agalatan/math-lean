@@ -1,0 +1,10 @@
+# Line lists that concurrent pull requests extend: union-merge keeps both sides' lines, so they never conflict.
+# Their order and repeated lines do not matter to the checks (scripts/check_axioms.py). Limit: if both sides edit
+# the SAME line, both versions are kept; delete the stale one by hand.
+*/Axioms.lean merge=union
+*/axioms/*.txt merge=union
+
+# The article's PDF is built and committed by CI on master (.github/workflows/check.yml, job "article"); agents
+# never commit it. A merge keeps the current side's copy instead of conflicting (needs
+# `git config merge.ours.driver true`: CI and scripts/sync_master.sh set it).
+*/main.pdf binary merge=ours

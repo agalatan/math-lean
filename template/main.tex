@@ -1,0 +1,42 @@
+\documentclass[11pt]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\title{Groups of exponent two are commutative}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The template project of the repository \texttt{math-lean}: a one-page article beside a Lean proof of its theorem,
+to show how the two are kept together.
+\end{abstract}
+
+\section{The theorem}
+
+\begin{lemma}\label{lem:inv}
+Let $G$ be a group with $g^2 = 1$ for every $g \in G$. Then $g^{-1} = g$ for every $g \in G$.
+\end{lemma}
+\begin{proof}
+From $g \cdot g = 1$, the element $g$ is a right inverse of $g$, and inverses in a group are unique.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a group with $g^2 = 1$ for every $g \in G$. Then $G$ is commutative.
+\end{theorem}
+\begin{proof}
+For $a, b \in G$, Lemma~\ref{lem:inv} applied to $ab$, to $b$ and to $a$ gives
+$ab = (ab)^{-1} = b^{-1} a^{-1} = ba$.
+\end{proof}
+
+\section{The Lean proof}
+
+Lemma~\ref{lem:inv} is \texttt{Template.inv\_eq\_self} and Theorem~\ref{thm:main} is
+\texttt{Template.commutative\_of\_exponentTwo}; the hypothesis and the conclusion are the definitions
+\texttt{Template.ExponentTwo} and \texttt{Template.Commutative} of \texttt{Template/Statement.lean}. Both proofs
+depend only on Lean's standard axioms.
+
+\end{document}

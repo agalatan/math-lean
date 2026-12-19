@@ -1,0 +1,27 @@
+# Lean build output and packages (each project has its own .lake/)
+.lake/
+# LaTeX: build directory of scripts/build_pdf.sh and stray auxiliary files
+.tex-build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
+main.log
+# Python
+__pycache__/
+*.pyc
+.venv/
+# Local-only material: research archives and third-party books and papers are never committed
+handoff/
+resources/
+# Agent worktrees of sub-agents, logs, process ids
+.claude/worktrees/
+.claude/scheduled_tasks.lock
+.claude/settings.local.json
+*.log
+job.pid
+.DS_Store

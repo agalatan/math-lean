@@ -1,0 +1,330 @@
+name: Check
+
+# The one check of this repository. Every push runs it, and a landing (`/land`, land.yml) runs it on the branch
+# merged into the current master. It builds ONLY the projects that the change touches:
+#
+# * route (seconds): which projects does the change concern (scripts/projects.py)? A project is a top-level folder
+#   with a lakefile.toml. Lean sources, lake files, Axioms.lean and axioms/ start that project's Lean check; .tex
+#   files start its article check; notes (research/, *.md) start nothing. A change of this workflow or of the
+#   scripts it runs concerns every project.
+# * repo (seconds): the script tests, the layout of every project, the Markdown links.
+# * lean (one job per touched project, in parallel): forbidden constructs, `lake build --wfail`, the axiom report.
+#   It restores master's build of that project, so only what the change touches is compiled; ONLY master saves
+#   that cache (a cached proof is not re-checked, so nothing but master's own green check may write it), one per
+#   project, and prunes the older ones.
+# * tex (one job per touched article): compiles main.tex; on master it commits the rebuilt main.pdf.
+# * finish (landing runs only): if every job is green, fast-forwards master to exactly the checked merge
+#   (scripts/land_ready.sh).
+#
+# Landing (AGENTS.md): the author comments `/land <agent-id>` on its pull request; land.yml checks the request and
+# dispatches this workflow on the branch with land=true. The route job merges the requested commit into the
+# CURRENT master and pins both; every other job recreates exactly that merge and checks it.
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+    inputs:
+      land:
+        description: "land: check the branch merged into master and fast-forward master if green (land.yml sets this)"
+        type: boolean
+        default: false
+      pr:
+        description: "landing: the pull request number the author asked to land (land.yml sets this)"
+        default: ''
+      sha:
+        description: "landing: the head commit the author asked to land; the run refuses any other (land.yml sets this)"
+        default: ''
+      before:
+        description: "master: the commit to compare with (the landing script sets it to the master it replaced)"
+        default: ''
+      all:
+        description: "check every project, whatever changed"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Branches: one check at a time per branch, the newest commit's (a new push cancels the older check). Master: one
+# run per commit, never cancelled (it writes the caches). Landing runs: one group per branch, never cancelled.
+concurrency:
+  group: >-
+    ${{ inputs.land && format('land-{0}', github.ref_name)
+        || (github.ref_name == 'master' && format('master-{0}-{1}', github.sha, github.run_id))
+        || format('check-{0}', github.ref_name) }}
+  cancel-in-progress: ${{ github.ref_name != 'master' && !inputs.land }}
+
+jobs:
+  route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write          # a merge conflict of a landing is reported on the PR and its issues
+      pull-requests: write
+    outputs:
+      lean: ${{ steps.scope.outputs.lean }}
+      tex: ${{ steps.scope.outputs.tex }}
+      base: ${{ steps.merge.outputs.base }}
+      tree: ${{ steps.merge.outputs.tree }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Merge the requested commit into the current master (landing run)
+        id: merge
+        if: inputs.land
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ inputs.sha }}
+          PR: ${{ inputs.pr }}
+          BRANCH: ${{ github.ref_name }}
+        run: scripts/ci_merge.sh
+
+      - name: Which projects does the change concern?
+        id: scope
+        env:
+          BEFORE_PUSH: ${{ github.event.before }}
+          BEFORE_INPUT: ${{ inputs.before }}
+          LAND_BASE: ${{ steps.merge.outputs.base }}
+          ALL: ${{ inputs.all }}
+        run: |
+          set -euo pipefail
+          git fetch -q origin master
+          if [ -n "$LAND_BASE" ]; then
+            base=$LAND_BASE                                   # the merged tree against the pinned master
+          elif [ "$GITHUB_REF_NAME" = master ]; then
+            base=${BEFORE_INPUT:-$BEFORE_PUSH}                # what this push, or this landing, changed
+            # a commit that is not an ancestor (a rewritten master, a wrong input) is no base: check everything
+            git merge-base --is-ancestor "$base" HEAD 2>/dev/null || base=
+          else
+            base=$(git merge-base origin/master HEAD 2>/dev/null || true)   # everything the branch changes
+          fi
+          flag=; [ "$ALL" != true ] || flag=--all
+          python3 scripts/projects.py route --base "$base" $flag | tee -a "$GITHUB_OUTPUT"
+          { echo "### Scope"; echo; echo "Compared with \`${base:-nothing: every project is checked}\`."; echo
+            grep -E '^(lean|tex)=' "$GITHUB_OUTPUT" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+
+  repo:
+    needs: route
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Recreate the checked merge (landing run)
+        if: inputs.land
+        env:
+          SHA: ${{ inputs.sha }}
+          PR: ${{ inputs.pr }}
+          BRANCH: ${{ github.ref_name }}
+          BASE: ${{ needs.route.outputs.base }}
+          EXPECT_TREE: ${{ needs.route.outputs.tree }}
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci_merge.sh
+      - name: Script tests
+        run: |
+          set -e
+          for t in scripts/test_*.py; do echo "== $t"; python3 "$t"; done
+      - name: Layout of every project
+        run: python3 scripts/check_projects.py
+      - name: Markdown links
+        run: python3 scripts/check_md_links.py
+
+  lean:
+    needs: route
+    if: needs.route.outputs.lean != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.route.outputs.lean) }}
+    name: lean (${{ matrix.project }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      actions: write          # master prunes the project's older caches
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: ${{ inputs.land && '0' || '1' }}
+
+      - name: Recreate the checked merge (landing run)
+        if: inputs.land
+        env:
+          SHA: ${{ inputs.sha }}
+          PR: ${{ inputs.pr }}
+          BRANCH: ${{ github.ref_name }}
+          BASE: ${{ needs.route.outputs.base }}
+          EXPECT_TREE: ${{ needs.route.outputs.tree }}
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci_merge.sh
+
+      - name: No sorry, axiom or unchecked code
+        run: python3 scripts/check_sources.py "${{ matrix.project }}"
+
+      - name: Lean toolchain and Mathlib
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: ${{ matrix.project }}
+          use-mathlib-cache: auto
+          use-github-cache: false
+          build: false
+
+      - name: Cache key of this project's build
+        id: key
+        run: |
+          cd "${{ matrix.project }}"
+          echo "pins=$(cat lean-toolchain lake-manifest.json lakefile.toml | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "tree=$(git rev-parse HEAD:"${{ matrix.project }}")" >> "$GITHUB_OUTPUT"
+
+      - name: Restore master's build of this project
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ matrix.project }}/.lake/build
+          key: build-${{ matrix.project }}-${{ steps.key.outputs.pins }}-${{ steps.key.outputs.tree }}
+          restore-keys: |
+            build-${{ matrix.project }}-${{ steps.key.outputs.pins }}-
+
+      - name: Build every module, warnings are errors
+        working-directory: ${{ matrix.project }}
+        run: lake build --wfail
+
+      - name: Axiom report
+        working-directory: ${{ matrix.project }}
+        run: |
+          set -o pipefail
+          lake env lean Axioms.lean | tee "$RUNNER_TEMP/axioms.txt"
+          python3 ../scripts/check_axioms.py "${{ matrix.project }}" "$RUNNER_TEMP/axioms.txt"
+
+      - name: Save the build for later checks (master only)
+        id: save
+        if: github.ref_name == 'master' && !inputs.land
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ matrix.project }}/.lake/build
+          key: build-${{ matrix.project }}-${{ steps.key.outputs.pins }}-${{ steps.key.outputs.tree }}
+        continue-on-error: true   # the same tree was saved before: nothing to do
+
+      - name: Keep only the newest cache of this project
+        if: github.ref_name == 'master' && !inputs.land
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/actions/caches?ref=refs/heads/master&key=build-${{ matrix.project }}-&sort=created_at&direction=desc&per_page=100" \
+            --jq '.actions_caches[1:][] | .id' | while read -r id; do
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}" >/dev/null && echo "deleted cache ${id}" || true
+          done
+
+  tex:
+    needs: route
+    if: needs.route.outputs.tex != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 1          # on master each job commits its PDF: one at a time
+      matrix:
+        project: ${{ fromJSON(needs.route.outputs.tex) }}
+    name: article (${{ matrix.project }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write          # master commits the rebuilt main.pdf
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.MERGE_TOKEN || github.token }}
+
+      - name: Recreate the checked merge (landing run)
+        if: inputs.land
+        env:
+          SHA: ${{ inputs.sha }}
+          PR: ${{ inputs.pr }}
+          BRANCH: ${{ github.ref_name }}
+          BASE: ${{ needs.route.outputs.base }}
+          EXPECT_TREE: ${{ needs.route.outputs.tree }}
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci_merge.sh
+
+      - name: LaTeX
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends latexmk texlive-latex-base texlive-latex-recommended \
+            texlive-latex-extra texlive-fonts-recommended texlive-science texlive-pictures texlive-bibtex-extra \
+            lmodern > /dev/null
+
+      - name: Compile the article
+        if: github.ref_name != 'master' || inputs.land
+        run: scripts/build_pdf.sh "${{ matrix.project }}"
+
+      - uses: actions/upload-artifact@v4
+        if: github.ref_name != 'master' || inputs.land
+        with:
+          name: article-${{ matrix.project }}
+          path: ${{ matrix.project }}/main.pdf
+          retention-days: 7
+
+      - name: Compile and commit main.pdf (master; retry if master moves)
+        if: github.ref_name == 'master' && !inputs.land
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: |
+          git config user.name "math-lean-ci"; git config user.email "math-lean-ci@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin master
+            git checkout -q -B pdf origin/master
+            [ -f "$PROJECT/main.tex" ] || { echo "$PROJECT has no main.tex on master any more"; exit 0; }
+            scripts/build_pdf.sh "$PROJECT"
+            git add -f "$PROJECT/main.pdf"
+            if git diff --cached --quiet; then echo "$PROJECT/main.pdf is current"; exit 0; fi
+            git commit -q -m "[ci] Rebuild $PROJECT/main.pdf from its sources"
+            if git push -q origin pdf:master; then echo "committed $PROJECT/main.pdf as $(git rev-parse --short HEAD)"; exit 0; fi
+            echo "master moved: rebuilding on the new master (attempt ${attempt})"
+          done
+          echo "::error::master kept moving; dispatch this workflow again with all=true"; exit 1
+
+  finish:
+    needs: [route, repo, lean, tex]
+    if: ${{ always() && inputs.land }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write          # fast-forwards master, deletes the landed branch
+      pull-requests: write
+      issues: write
+      statuses: write
+      actions: write           # dispatches master's check and the conflict sweep
+    steps:
+      - name: Every job of the landing check is green
+        env:
+          ROUTE: ${{ needs.route.result }}
+          REPO: ${{ needs.repo.result }}
+          LEAN: ${{ needs.lean.result }}
+          TEX: ${{ needs.tex.result }}
+        run: |
+          echo "route=$ROUTE repo=$REPO lean=$LEAN tex=$TEX"
+          [ "$ROUTE" = success ] && [ "$REPO" = success ] || { echo "::error::the landing check failed: not landed"; exit 1; }
+          for r in "$LEAN" "$TEX"; do   # skipped = the change concerns no project of that kind
+            [ "$r" = success ] || [ "$r" = skipped ] || { echo "::error::the landing check failed: not landed"; exit 1; }
+          done
+
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          # MERGE_TOKEN (optional repository secret: a fine-grained token with Contents and Workflows read and
+          # write) lets CI land deliveries that change .github/workflows; the default token is refused for those
+          token: ${{ secrets.MERGE_TOKEN || github.token }}
+
+      - name: "Land the checked merge: bound to the requested PR and commit, approved by another agent family"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          PR: ${{ inputs.pr }}
+          SHA: ${{ inputs.sha }}
+          BASE: ${{ needs.route.outputs.base }}
+          TREE: ${{ needs.route.outputs.tree }}
+          CHECK_RUN: ${{ github.run_id }}
+        run: scripts/land_ready.sh

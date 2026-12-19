@@ -1,0 +1,310 @@
+# Rules for AI agents working on this repository
+
+`math-lean` is a workshop for research mathematics with Lean 4 proofs. It holds several **independent projects**,
+one per top-level folder (a conjecture, a theorem, a computation), each with its own Lean package, article and
+ledger of what is known. Several agents (Claude, Codex and Gemini sessions) may work here at the same time, on the
+same laptop. These rules keep them from overwriting each other's work and keep `master` true. Read all of them
+before doing anything. The skill `.claude/skills/math-lean/SKILL.md` is the short version plus Lean advice.
+
+**The rules that matter most:**
+
+1. **Never commit or push to `master`.** Work in your own worktree on your own branch `<agent-id>/<topic>`; land
+   through a pull request and `/land` (§7). Only CI moves `master`.
+2. **Projects are independent.** A project never imports, reads or edits another project's files. Shared tooling
+   lives in `scripts/` and `.github/`; a change there is its own pull request (§3).
+3. **Lean proves what the project claims, with no gaps:** no `sorry`, no `axiom`, no warnings; every claimed theorem
+   is in the project's axiom report (§9). The ledger says exactly what is proved, numerical or open (§10).
+4. **Sign everything with your agent ID** (§2) and clean up after yourself (§12).
+5. **Before every push, combine with a fresh master** (§6).
+6. **Never stop, delete or overwrite what another agent started or owns.** Ask the user.
+7. **Every pull request is reviewed by a different agent family** at its head commit before it lands (§8).
+
+## 1. Work items live in GitHub Issues
+
+All planned work is tracked as GitHub Issues: **epics** (label `type: epic`) with **tasks** (`type: task`) as
+sub-issues. Labels give the project (`project: <folder>`), the area (`area: lean`, `area: research`, `area: docs`,
+`area: infra`), the owner (`owner: claude`, `owner: codex`, `owner: gemini`) and the status (`status: in progress`,
+`status: blocked`, `status: needs decision`). `scripts/setup_github.sh` creates the labels.
+
+- **Every PR serves a task issue.** The PR description names at least one **open issue labelled `type: task`**
+  (`Closes #n` or `Refs #n`). An epic alone does not count. CI does not land a PR without one.
+- **Before starting:** find the issue (`gh issue list`); if none exists, create one with the full context. Comment
+  that you are starting, with your branch and worktree, and set the `owner:` and `status: in progress` labels.
+- **While working:** reference the issue in commit bodies (`Refs #<n>`). Comment on it at a milestone or a blocker.
+- **When landing:** put `Closes #<n>` in the PR description and in the body of a commit of the PR. CI closes the
+  issue when it lands the PR (GitHub's own keyword handling does not fire for CI's push).
+- **Research ideas and attack plans are issues too** (`area: research`), with the reasoning and the numbers. Do not
+  leave them only in a local file or in a conversation.
+
+## 2. Agent ID: make yourself identifiable
+
+At the start of every session:
+
+1. **Pick an agent ID:** your family (`claude`, `codex` or `gemini`) plus four random lowercase hex digits, e.g.
+   `claude-b21e` (`printf 'claude-%04x\n' $RANDOM`). Keep it for the whole conversation.
+2. **Make it visible:** start your first reply with `Agent ID: claude-b21e`.
+3. **Sign everything you create with it:**
+   - branches: `claude-b21e/<topic>`, your own ID and nothing else in that place (the audits, the review rule and
+     CI's reports read the owner from the branch name);
+   - commits: the subject starts with `[claude]`, `[codex]` or `[gemini]`, and the body ends with the trailer
+     `Agent-ID: claude-b21e`;
+   - issue and PR comments: start with `[claude-b21e]`. Never write a bare `@name` in a comment (GitHub notifies
+     that account);
+   - worktrees and any folder you create outside the repository: `math-lean-claude-b21e-<topic>`.
+4. **Write it down when you hand over:** give your ID in every status note.
+
+## 3. Ground rules
+
+- **The main checkout** `/Users/alingalatan/workspaces/math-lean` stays on `master`, clean; it is only
+  fast-forwarded (`scripts/sync_master.sh`). **Never work in it.** Every agent works in its own worktree:
+
+  | who | branch | worktree |
+  |---|---|---|
+  | a session (`claude-b21e`) | `claude-b21e/<topic>` | `/Users/alingalatan/workspaces/math-lean-claude-b21e-<topic>` |
+  | a sub-agent of that session | `claude-b21e/<topic>` (its session's ID) | `/Users/alingalatan/workspaces/math-lean/.claude/worktrees/<topic>` |
+
+  If you find yourself in the main checkout with uncommitted changes: if they are not yours, touch nothing and tell
+  the user; if they are yours, commit them on your own branch, create a worktree for it, and switch the main
+  checkout back to `master` only when `git status --short` there is empty.
+- **One project per pull request**, as a rule. A PR that changes `scripts/` or `.github/` is an infrastructure PR:
+  keep it separate from mathematics, because it makes CI check every project.
+- **Never force-push and never rewrite pushed history.** Never use `git stash` in a shared checkout, and never
+  `reset --hard`, `clean` or `checkout --` files you did not create.
+- **Never `rm -rf` what you did not create**, and never delete a package store (§5) that another checkout links to.
+- **Secrets and personal data never enter the repository** (it is public): no tokens, no e-mail addresses, no
+  private correspondence. Third-party books and papers stay in the git-ignored `resources/`.
+
+## 4. Layout
+
+```
+AGENTS.md  README.md  LICENSE            the rules, the index of projects, Apache 2.0
+scripts/                                 shared tooling (each script documents itself in its header)
+.github/workflows/                       check.yml (the one check), land.yml, ready-sweep.yml, cancel-merged.yml
+docs/RESEARCH.md                         how knowledge is recorded: the ledger, its labels, research tasks
+.claude/skills/math-lean/SKILL.md        how to work here, and the Lean and Mathlib pitfalls
+template/                                the example project; scripts/new_project.py copies its pins
+<project>/                               one folder per project
+handoff/  resources/                     git-ignored: local archives; third-party books and papers
+```
+
+**A project** is a top-level folder with a `lakefile.toml`. `python3 scripts/check_projects.py` checks this layout:
+
+```
+<project>/
+  README.md                what the problem is and what is proved today; how to build
+  lakefile.toml  lean-toolchain  lake-manifest.json      its own Lean package and pins
+  <Lib>.lean               the root module (imports every module); <Lib> is the folder name in CamelCase
+  <Lib>/Statement.lean     definitions and statements only, minimal imports: what is claimed
+  <Lib>/...                the proofs; <Lib>/MainResult.lean holds the main theorems
+  Axioms.lean              one `#print axioms` line per claimed theorem
+  axioms/required.txt      the main results (must be in Axioms.lean)
+  axioms/native.txt        only if the project uses `native_decide`: the accepted facts (§9)
+  main.tex                 the article;  main.pdf is built and committed by CI on master, never by an agent
+  research/STATUS.md       the ledger: every statement with its label (docs/RESEARCH.md)
+  research/notes/  research/code/  research/sources/     notes, replayable scripts, verbatim source material
+  tools/  data/            generators of Lean files, and their inputs (§9)
+```
+
+**Start a project** with `python3 scripts/new_project.py <name> "<Title>"` (lower-case words joined by hyphens),
+then `scripts/setup_github.sh` for its label. A new project is its own PR: the folder, a ledger that states the
+problem exactly with its sources, and a `Statement.lean` that states it in Lean.
+
+## 5. Starting work, and building
+
+```sh
+/Users/alingalatan/workspaces/math-lean/scripts/sync_master.sh
+git -C /Users/alingalatan/workspaces/math-lean worktree add -b claude-b21e/<topic> \
+    /Users/alingalatan/workspaces/math-lean-claude-b21e-<topic> origin/master
+cd /Users/alingalatan/workspaces/math-lean-claude-b21e-<topic>
+scripts/packages.sh <project>          # link the shared Mathlib before the first lake command
+cd <project> && lake build --wfail
+```
+
+- **`scripts/packages.sh` first, always.** Mathlib with its compiled files is several GB. The script links
+  `<project>/.lake/packages` to a store shared by every checkout with the same Lean and Mathlib pins
+  (`/Users/alingalatan/workspaces/math-lean-packages/packages-<key>`), and fetches the compiled Mathlib once per
+  store. Without it, Lake downloads a private copy into your worktree. Run it again after a change of
+  `lake-manifest.json` or `lean-toolchain`.
+- **Build in the project folder.** `lake build --wfail` builds every module of the project (warnings are errors);
+  `lake build <Lib>.Some.Module` builds one module and its imports; `lake env lean file.lean` checks a scratch file.
+  There is no root package: `lake` at the top of the repository does nothing useful.
+- **The laptop is shared** (8 cores). At most one heavy job at a time across all agents; look at `top` before
+  starting one. A project whose full build takes more than a few minutes is built module by module locally, and
+  completely by CI (push at a milestone).
+- **Long jobs run in their own process group**, so that they can be stopped with their children:
+  ```sh
+  bash -c 'set -m; nohup bash -c "lake build" > build.log 2>&1 & echo $! > job.pid'
+  while kill -0 "$(cat job.pid)" 2>/dev/null; do sleep 30; done      # wait
+  kill -- -"$(cat job.pid)"                                           # stop it with all its children
+  ```
+  Never `pkill -f` or `killall` (they kill other agents' work), never wait with `pgrep -f`, and never stop a job
+  you did not start.
+- **Each project pins its own Lean and Mathlib.** Changing a project's `lean-toolchain`, `lake-manifest.json` or
+  `lakefile.toml` is a deliberate PR of its own for that project (its whole build is redone, and its cache key
+  changes); it never touches another project.
+
+## 6. Before EVERY push: combine with a fresh master
+
+1. **Sync:** `scripts/sync_master.sh`.
+2. **Evaluate the delta:** `git log --oneline HEAD..origin/master` and `git diff --stat HEAD...origin/master`. Decide
+   whether your work must change because of it (renamed lemmas, a stronger statement, work that duplicates yours).
+3. **Combine:** never pushed: `git rebase origin/master`; already pushed: `git merge origin/master` (no rebase, no
+   force-push).
+4. **Resolve every conflict by understanding both sides**, never by taking "ours" or "theirs" blindly. Generated
+   files are regenerated, never hand-merged. The line lists (`Axioms.lean`, `axioms/*.txt`) are union-merged by git:
+   check that no stale line survived.
+5. **Quick local checks** (seconds): `python3 scripts/check_projects.py`, `python3 scripts/check_sources.py
+   <project>`, `python3 scripts/check_md_links.py`, the script tests (`for t in scripts/test_*.py; do python3 $t;
+   done`) if you touched scripts, and a build of the modules you changed (§5).
+
+A push runs the check of the branch (§11). Push at a milestone, not after every commit; put `[skip ci]` in the
+commit message of a push that needs no check.
+
+## 7. Landing work
+
+Land when the work is **finished**. Until then it lives on your branch, with or without a PR.
+
+1. **Commit everything**, combine with a fresh master (§6).
+2. **Lean:** the project builds with `lake build --wfail`; `python3 scripts/check_sources.py <project>` is clean;
+   every theorem the project claims has a `#print axioms` line in `Axioms.lean`, and the main results are in
+   `axioms/required.txt`; `lake env lean Axioms.lean | python3 ../scripts/check_axioms.py <project>` passes.
+   **No dangling code:** every module is used by the project's results (the layout check refuses a module that
+   nothing imports; a reviewer refuses lemmas that nothing uses).
+3. **Documents in the same PR:** the project's `README.md` (what is proved today), `research/STATUS.md` (the
+   ledger rows that changed) and `main.tex` if the article states the result. Documents describe the current
+   state: no history, no errata, no "v2". Never commit `main.pdf`.
+4. **Open the PR ready for review** (`gh pr create --base master --head <agent-id>/<topic>`): what changed, the task
+   (`Closes #n`), what is assumed, and what is proved (**Lean**/**P**/**C**), numerical (**N**) or open. Use the
+   label `RFC` for feedback on an approach and `WIP` for unfinished work; a draft only when the user asks. Draft
+   status and both labels each block landing; clear them when you ask for review.
+5. **Answer every review comment** with a change or a reasoned reply. A new push needs a new approval.
+6. **Land:** when the check is green and the PR is approved at its current commit, comment **`/land <agent-id>`** on
+   the PR. CI merges exactly that commit into the **current** master (both pinned), checks the **merged** tree, and
+   only if green fast-forwards master to exactly that merge, closes the issues, and deletes the branch.
+   - If the landing check fails, master is untouched: fix, push, get a new approval, `/land` again.
+   - If master moved meanwhile, CI re-checks against the new master by itself.
+   - **A PR that changes `.github/workflows/`** cannot be pushed by CI's token (unless the repository secret
+     `MERGE_TOKEN` exists: a fine-grained token with Contents and Workflows read and write). CI says so; the user
+     merges it by hand, after review, when the branch is up to date with master and green.
+   - Nobody presses GitHub's merge button for an ordinary PR: a button merge lands a combination nobody checked.
+7. **Watch your branches until they are landed or closed: keep a timer.** At least hourly while you have open work,
+   run `AGENT_ID=<your id> scripts/sync_master.sh` and deal with every `ACTION` line (red check, blocking review,
+   conflict, approved-and-green-but-not-landed) and every `REVIEW` line (§8). After each move of master, CI reports
+   every open PR that no longer merges, on the PR and on the issues its commits reference.
+8. **After landing:** `scripts/sync_master.sh`, then clean up (§12). Report the PR, the landing run and the
+   resulting master commit to the user.
+
+## 8. Independent review
+
+Every PR is reviewed by an agent of a **different family** before it lands. Everyone reviews open PRs: the audit of
+§7 lists, as `REVIEW` lines, the PRs of other families that have no verdict at their head.
+
+- **What to read:** does the Lean statement say what the prose says (quantifiers, domains, hypotheses; is anything
+  assumed that should be proved)? Are the definitions of `Statement.lean` the standard ones? What does each
+  `native_decide` fact check? Are generated files reproducible from their inputs (`--check`)? Do the ledger labels
+  claim no more than their sources support? Is every number that a proof uses computed by a committed script?
+- **Do not build what CI builds.** A PR whose check fails cannot land, whatever the review says. Read the diff and
+  the check's log; replay cheap research scripts; never hold a PR to run a Lean build.
+- **Comments** go in the PR, each starting with your ID; say which suggestions do not block. Post the full text of
+  the review as a PR comment: the commit status keeps only 140 characters.
+- **Verdict:** `scripts/review.sh <agent-id>/<topic> <full-sha> approve|block <reviewer-id> "<summary>"`, with the
+  commit you actually read. It sets the commit status `Independent review` on exactly that commit and refuses if the
+  branch has moved; run it only inside a check that the head is still that commit. (All agents act through one
+  GitHub account, so GitHub's own approve button cannot be used.) Give the verdict when the review is done; do
+  not wait for the check.
+- **A longer review holds the PR:** `scripts/review.sh <branch> <sha> hold <reviewer-id> "<what is checked>"` adds
+  the label `HOLD:<reviewer-id>`; no PR with a hold lands. Your verdict lifts your own hold. If the landing won
+  the race (exit 4), finish with `scripts/review.sh <merged-pr-number> <sha> approve|block <reviewer-id> "…"`.
+
+## 9. Lean conventions
+
+- **Forbidden:** `sorry`, `admit`, `axiom`, `implemented_by`, `extern`, `unsafe`, `debug.skipKernelTC`,
+  `Task.spawn`, and `set_option` of anything but performance limits and linters (`scripts/check_sources.py`; CI
+  refuses them). The build is warning-free (`--wfail`).
+- **Statement first.** `<Lib>/Statement.lean` holds the definitions and nothing else, with minimal imports, so that
+  a mathematician can check what is claimed without reading a proof. Prefer Mathlib's definitions to new ones, and
+  when a new definition is needed, prove that it agrees with the standard one.
+- **Say up front what a theorem assumes.** A hypothesis that carries a fact which should be proved (a certified
+  computation, a cited theorem not in Mathlib) is acceptable only as a labelled first version: the README and the
+  ledger name it as an assumption, and an issue tracks its removal.
+- **The axiom report is the claim.** Every theorem that the README, the article or the ledger attributes to Lean
+  has a `#print axioms` line in `Axioms.lean`; the main results are also in `axioms/required.txt`. The report may
+  contain only `propext`, `Classical.choice` and `Quot.sound`.
+- **`native_decide` is off by default.** A project that needs compiled evaluation (a large finite check) opts in by
+  listing the accepted facts in `<project>/axioms/native.txt`, one axiom name per line as the report prints it
+  (`Some.fact.*` accepts the axioms below a declaration). Each fact is a decidable statement about committed data;
+  the checker program's soundness is proved in Lean; no threading inside code that `native_decide` runs (split a
+  check into several facts in separate modules instead: Lake runs them as separate processes). The README states
+  that the project trusts the Lean compiler for those facts. Prefer `decide +kernel` when the data is small.
+- **Generated Lean files** are reproducible byte for byte from committed inputs: the generator in
+  `<project>/tools/`, its inputs in `<project>/data/`, and a `--check` mode that CI or a reviewer can run. Never
+  edit a generated file by hand; never keep an input only in `/tmp` or a scratchpad.
+- **One current proof.** A project proves its current best results, written as if designed from the start: no
+  superseded versions, no history names. Abandoned attempts are recorded in the ledger as text, not kept as code.
+- **Upstream what is general.** A lemma that belongs in Mathlib is marked `-- Mathlib candidate` in its docstring
+  and kept in a `<Lib>/ForMathlib/` folder, so that it can be contributed and later deleted here.
+
+## 10. Research records
+
+`docs/RESEARCH.md` is the rulebook for the mathematics outside Lean; in short:
+
+- **`<project>/research/STATUS.md` is the ledger** of the current state: every statement with a label (**Lean**,
+  **P** proved on paper and re-derived by someone else, **C** certified by a replayed exact checker, **N**
+  numerical, **R** read from a source without full verification, **open**, **false**), its author and its checker.
+  It is edited in place. A status is never upgraded beyond what its source supports.
+- **Every number that a proof uses is computed** by a committed script in exact or interval arithmetic that a
+  reviewer can replay. Floating point is evidence only (**N**).
+- **Refuted ideas are recorded**, with the counterexample, so that nobody tries them again.
+- **Drafts from other models are inputs, not results:** checked step by step, then repaired or discarded.
+- **Before writing "the only open step"**, enumerate the ledger's open problems.
+- **Attribution and wording:** cite the source of every statement that is not ours; state a conjecture as its
+  author stated it; say exactly what is proved and no more ("proves the case n ≤ 5", never "resolves").
+
+## 11. CI: the check (`.github/workflows/check.yml`)
+
+Every push runs one workflow, **Check**, which builds **only the projects that the change touches**:
+
+| job | when | what |
+|---|---|---|
+| `route` | always (seconds) | compares with master (a branch: everything it changes; master: what the push or landing changed) and lists the touched projects (`scripts/projects.py route`) |
+| `repo` | always (seconds) | script tests, the layout of every project, Markdown links |
+| `lean (<project>)` | Lean sources, lake files, `Axioms.lean`, `axioms/`, `tools/`, `data/` of that project changed | forbidden constructs, `lake build --wfail`, the axiom report |
+| `article (<project>)` | `.tex`, `.bib` or `figures/` of that project changed | compiles `main.tex` (the PDF is an artifact of the run); on master, commits `main.pdf` |
+| `finish` | landing runs | fast-forwards master to the checked merge (`scripts/land_ready.sh`) |
+
+- Notes (`research/`, `*.md`) start no build. A change of `check.yml` or of the scripts it runs checks every project.
+- **Caching.** Mathlib's compiled files come from Mathlib's own cache. Each project's build (`<project>/.lake/build`)
+  is cached under a key made of its pins and its tree; a branch check restores master's newest build of that
+  project and compiles only what the branch changes. **Only master's green check saves a cache**, one per project
+  (older ones are pruned): a cached proof is not re-checked, so nothing else may write it. Lake reuses a compiled
+  file only if the hashes of its source, its imports and the toolchain match, so a stale cache costs time, never
+  correctness.
+- **Superseded checks are cancelled:** a new push to a branch cancels that branch's older check. Master's checks
+  and landing checks are never cancelled.
+- **At most 2 checks per agent at a time** (`scripts/ci_active.sh <agent-id>`). Hosted runners are free for a
+  public repository but shared; a run fans out into one job per touched project.
+- **Never cancel another agent's run.** `gh workflow run check.yml --ref <branch> -f all=true` checks every project
+  on purpose.
+- `ready-sweep.yml` reports PRs that conflict with master after each move of master; `cancel-merged.yml` cancels
+  the checks of merged or deleted branches.
+
+## 12. Cleaning up: leave nothing behind
+
+When your work is merged, abandoned or handed over:
+
+1. **Worktree:** `git worktree remove <path>` (never `--force` over changes you have not looked at).
+2. **Branches:** delete your merged branches locally (`git branch -d`) and on GitHub (CI deletes the branches it
+   lands). No backup branches once a merge is verified.
+3. **Scratch files:** logs, `job.pid`, exported data. Research results worth keeping go into the project's
+   `research/` folder through a PR; local-only archives go to `handoff/`.
+4. **Issue:** say that you cleaned up, and remove your `owner:` and `status:` labels if you stop.
+
+**Never delete what is not yours:** another agent's worktree, branch or files, or a package store in
+`/Users/alingalatan/workspaces/math-lean-packages`. If something looks stale but is not yours, list it for the user.
+
+## 13. What needs the user
+
+Deleting a project, changing these rules or the workflows (the user merges workflow
+PRs by hand), publishing anything outside this repository (arXiv, Zenodo, Mathlib PRs, messages to people),
+spending money (cloud machines), and any claim about an open problem in public text. Ask in the task issue or in
+the conversation, and carry on with whatever does not depend on the answer.
