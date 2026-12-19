@@ -17,7 +17,9 @@ example. The top-level `README.md` is the index.
 
 A project folder holds only what its article and statement need (think: the arXiv upload). Everything else worth
 keeping (explorations, side developments, drafts, Lean with `sorry`) goes to the top-level `research/<name>/` with
-a `README.md`; CI ignores it and nothing there is a claim (`research/README.md`).
+a `README.md` (`python3 scripts/new_research.py <name> "<what it is>" <agent-id>` writes it; then `git add` and
+`python3 scripts/check_research.py --write` for the index). CI builds nothing there and nothing there is a claim
+(`research/README.md`).
 `python3 scripts/make_arxiv.py --check <project>` says whether the folder could be uploaded as it is; without
 `--check` it writes `<project>/arxiv.zip` (article at the top, the rest under `anc/`). Uploading is the user's.
 
@@ -110,6 +112,7 @@ master's cached build of the project; only master saves caches. `gh run list --w
    is still the commit you read, plus the full review as a PR comment. A push after an approval voids it: before
    pushing to an approved PR, check whether you should land it instead.
 3. The author comments `/land <id>`. CI merges into the current master, checks the merged tree, fast-forwards.
+   Agents never use the merge button or `gh pr merge`; only the user merges by hand, to expedite.
 4. A PR that changes `.github/workflows/` is merged by the user by hand.
 5. After landing: remove the worktree and the branches, say so on the issue.
 
