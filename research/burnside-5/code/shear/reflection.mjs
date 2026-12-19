@@ -69,6 +69,29 @@ for (const [v,j] of [[x,5],[basis(6),22]]) {
   assert.notDeepEqual(bracket(norm(v),y),one)
 }
 assert.equal(first(norm(bracket(x,basis(4)))),22)
+// S7. The projected prefix alone cannot predict the next projection.
+const k = mul(inv(x),y,x)
+assert.deepEqual(lift(k),one)
+assert.deepEqual(lift(y),one)
+assert.equal(first(lift(mul(k,y))),5)
+for (const v of [one,x,y,k,mul(k,y),mul(x,y,k),...tail]) {
+  const f = lift(v)
+  const p = pow(mul(inv(flip(v)),v),3)
+  assert.deepEqual(mul(f,p),v)
+  assert.deepEqual(flip(p),inv(p))
+  for (const t of [x,inv(x)]) {
+    assert.deepEqual(lift(mul(v,t)),mul(f,t))
+    assert.deepEqual(mul(f,t,inv(t),p,t),mul(v,t))
+  }
+  for (const t of [y,inv(y)]) {
+    const e = mul(p,pow(mul(t,t,p,p),2),t)
+    const next = pow(mul(t,p,p,t),3)
+    assert.deepEqual(lift(mul(v,t)),mul(f,e))
+    assert.deepEqual(mul(f,e,next),mul(v,t))
+    assert.equal(first(e) === -1,first(bracket(p,t)) === -1)
+  }
+}
+console.log("Prefix updates passed on sample inputs. Appending y separates 1 and y^x.")
 console.log("Fixed derived pivots:",pivots.join(","))
 console.log(checks,"evaluations cover 5^16 fixed elements by abelian-tail linearity.")
 console.log("Norm one in R. Without one of the two conditions x and g6 fail.")

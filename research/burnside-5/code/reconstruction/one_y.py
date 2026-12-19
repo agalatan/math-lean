@@ -140,6 +140,12 @@ def check(c, n, rows):
     pairs = [evaluate(dy, 0, m, c) for m in range(5)] + [evaluate(dx, 1, 0, c)]
     residues = [(a % 5, b % 5) for a, b in pairs]
     require(residues == EXPECTED[c, n], f"wrong residues: {c}, {n}")
+    # Catch transcription errors as well as errors in the expected residues.
+    note = HERE.parents[1] / 'notes' / 'RECONSTRUCTION.md'
+    prefix = f"| {c} | {n} | "
+    row = prefix + " | ".join(f"{r}{s}" for r, s in residues) + " |"
+    require([line for line in note.read_text(encoding="utf-8").splitlines()
+             if line.startswith(prefix)] == [row], f"table should read {row}")
     print(f"c={c}, {n} roots. [X^{c}Y] = {pairs[0][0]}.  {residues}")
     if c in (15, 16):
         require(sum(a % 5 != 0 for a, b in vectors) == 45, "wrong off-line count")

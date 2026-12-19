@@ -22,10 +22,11 @@ table. Its first entry there equals the cube of a fifth Engel word.
   suffices, subject to S2–S4, to prove finite range **and** the edge
   equality. No test for membership in $M$ is needed for an input word.
 * **First audit.** Check the order in $d(vt)=d(t)d(v)^t$ and
-  $t d(t)^{-1}=t^a$ in S5. If the argument works, expand the five linked
-  factors for $wz$ with $z=x^{\pm1},y^{\pm1}$. Seek a finite set of
-  transition rules for arbitrary prefixes, keeping the correction to
-  multiplicativity of $L$. Reject a proposed universal rule if it would
+  $t d(t)^{-1}=t^a$ in S5. Use the [S7 update](notes/MIRROR.md)
+  for $w=fk$ and $wz$, $z=x^{\pm1},y^{\pm1}$. Seek rules for the
+  five linked factors of $N([x,f])$ together. Tracking the exact
+  increments of $L$ with finitely many states already requires the
+  full finiteness conclusion. Reject a proposed universal rule if it would
   also imply $N([x,g_4])=1$ without reflection. S6 falsifies that variant.
 * **Checks on the earlier route.** Check the order of the conjugations in S1, the centralizer
   pullback in S2 and the fresh quotient at each induction in S3. Without
