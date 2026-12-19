@@ -21,7 +21,7 @@ $$
   finite group. The largest finite quotient $R$ of $B$ already
   violates the law. This question concerns the quotient imposing it.
 
-Both questions remain open. The first calculation below rules out
+[S71](SHIFTCOVER.md#s71-independent-and-marked-consequences) settles the independent law problem. The marked question remains open. The first calculation below rules out
 a deduction of either of the [S60](ALTERNATING.md#s60-four-normal-generators-in-the-ambient-group)
 laws from the independent law by arbitrary substitutions, even in
 finite groups. A separate five-shift argument removes the outer
@@ -192,8 +192,8 @@ $$
  \quad\Longleftrightarrow\quad [N_W,B]\le N_E.
 $$
 The forward direction uses $N_E K=U_1$. For the reverse direction
-$K\le[N_W,B]$ suffices. Even a positive solution here would leave
-the marked S4 problem open.
+$K\le[N_W,B]$ suffices. S71 gives this inclusion without settling
+the marked S4 problem.
 
 ## S65. Removing the outer commutator with five shifts
 
@@ -274,9 +274,8 @@ $$
 $$
 Use the generating pairs $(a^i,t)$ and $(c^i,t^{-1})$ in $J$.
 Their conjugate pairs are precisely $(a^i,c^i)$ and $(c^i,a^i)$.
-By adjacency $m,n$ must generate an infinite group. Proving that
-these eight equations force this pair finite would settle the
-independent law question. No such deduction is claimed.
+By adjacency $m,n$ must generate an infinite group. [S69](SHIFTCOVER.md#s69-the-shifted-relation-under-either-pair)
+rules this out using just two of the eight equations.
 
 For the marked question, on an edge $t=a^b$ the shifts $a^i t$
 with $i\ne0$ are **not** conjugates of $a$ in $B$, already by

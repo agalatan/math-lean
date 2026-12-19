@@ -14,7 +14,8 @@ This $B$ denotes a word value. Since $m^{m^2 n}=m_1$, $S$ is the
 [S59](ALTERNATING.md#s59-the-alternating-relation) test with shifted
 second generator. The question is whether $I=1$ implies $S=1$.
 One can also assume all eight [S65 equations](EDGELAW.md#constraint-on-a-putative-infinite-model).
-**Neither implication is proved here.** The shift in $S$ changes
+[S69](SHIFTCOVER.md#s69-the-shifted-relation-under-either-pair)
+settles the eight-equation case. The single equation remains open. The shift in $S$ changes
 the second generator inside S59. It does not supply the missing
 outer shifts of the marked first edge.
 
@@ -240,14 +241,11 @@ by this finite normal subgroup the pair is still infinite, but the
 nonzero triple meets the identity there, a contradiction. The finite
 bound follows by counting the at most 24 nonidentity values in each row.
 
-### What would finish this route
+### Scope after the paired covers
 
-It would suffice to find an actual first-coordinate collision in
-the eight-equation quotient, or to show that the displayed fixed
-subgroup has trivial image in some nontrivial quotient of $K$ under
-the assumption $K\ne1$. No such collision or quotient is known here.
-Either result would rule out the infinite adjacent pair needed by
-the independent first-edge law. The marked S4 question would remain.
+[S69](SHIFTCOVER.md#s69-the-shifted-relation-under-either-pair)
+forces finiteness of both universal quotients above. For the
+forward equation by itself the 125 paired comparisons still apply.
 
 ## Replay and scope
 

@@ -235,26 +235,21 @@ table. Its first entry there equals the cube of a fifth Engel word.
   the common freedom in the six degree-six columns. A linear fit
   permits more combinations than an actual product. Require an
   explicit free reduction for a positive result.
-* **Shifted relation.** [S66–S68](notes/SHIFTED.md)
-  ([#138](https://github.com/agalatan/math-lean/issues/138)) reduce
-  the eight-equation quotient to finding one collision among 621
-  first coordinates. Try to make a nonidentity probe from the
-  $r=0$ row centralize $g^n$ as well as $g$, or prove the fixed
-  subgroup $C_K(g)\cap\operatorname{Fix}(\sigma)$ has trivial image in a nontrivial
-  quotient of $K$. With just the forward inner equation try
-  $[A,A^n]=1$. The signed cases cover $AB^{-1}\in\langle g\rangle$.
-  The desired $AB=1$ remains open.
-* **First-edge law.** [S63–S65](notes/EDGELAW.md)
-  ([#133](https://github.com/agalatan/math-lean/issues/133)) separate
-  the two input regimes. On independent inputs try to force a finite
-  subgroup from the eight S65 equations on $m,n$. Use the additional
-  equations on their adjacent descendants, since a direct coset scan
-  of the eight equations has not closed. A second target is to put
-  $[N_W,B]$ inside the verbal subgroup for $E$. The degree-seven
-  calculation rules out deriving the full $W$ or $F$ law. For the
-  marked question seek substitute conjugators for the missing shifts,
-  or an argument using only $t=a^b$. Do not import the independent
-  law into this step.
+* **Three marked shifts.** [S69–S71](notes/SHIFTCOVER.md)
+  ([#141](https://github.com/agalatan/math-lean/issues/141)) prove
+  the paired inner equations sufficient in the ordinary group and
+  settle the independent law problem. For $t=a^b$, $c=a^t$ seek
+  finite conjugacy of $I(a,c)$ or three of the five outer equalities
+  $E(a,a^j t)=1$. Both $I(a,c)$ and $S(a,c)$ are nontrivial in the
+  finite marking. For two shifts only one ratio is available. To
+  reduce three to two, try to obtain a second centralization of
+  a conjugate of that ratio using the original edge. The triple
+  argument requires both. Do not assume the independent law here.
+* **Single shifted relation.** [S66–S68](notes/SHIFTED.md)
+  ([#138](https://github.com/agalatan/math-lean/issues/138)) leave
+  the forward equation $I(m,n)=1$ alone. Try $[A,A^n]=1$ or a
+  collision of the 125 paired outputs. The larger subgroup used in
+  the inverse cover requires the extra centralization of $B$.
 * **Alternating commutator and first edge.** [S59–S62](notes/ALTERNATING.md)
   ([#131](https://github.com/agalatan/math-lean/issues/131)) give two
   approaches. On $t=a^b$, $c=a^t$, $d=a^c$ try to show that $[a,d]$
