@@ -1,0 +1,184 @@
+% burnside-5/research/sources/Free-Length.tex — Burnside project manuscript, collected 2026-12-19
+% Free-Length.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={Length in the lower central series}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Length in the lower central series}
+\fancyhead[R]{\small\color{navy}Free groups}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{2.8pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\nc}[2]{\langle\!\langle #1\rangle\!\rangle_{#2}}
+\newcommand{\EE}{E}
+\newcommand{\sect}[1]{\par\vspace{1.5ex}\noindent{\large\sffamily\bfseries\color{navy}#1}\par}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\renewcommand{\labelitemi}{$\bullet$}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{blue}\sffamily\bfseries RESEARCH NOTE \hfill 18 DECEMBER 2026}\par
+\vspace{2mm}\hrule\vspace{4mm}
+\noindent{\sffamily\bfseries\color{navy}\fontsize{24.88}{28}\selectfont
+Length in the lower central series\par}
+\vspace{4mm}
+\noindent
+Let \(F\) be a free group with a fixed basis. Write
+\(\gamma_1(F)=F\) and \(\gamma_{k+1}(F)=[\gamma_k(F),F]\),
+using \([x,y]=x^{-1}y^{-1}xy\).
+Length counts basis letters and their inverses. A syllable is
+a maximal block of the same generator, recorded as a nonzero
+power, and ends are joined in cyclic syllable expressions.
+
+\section{A divisibility bound}
+Keren's unipotent trace argument \cite{Keren} gives at least
+\(2k\) cyclic syllables for a nontrivial word in \(\gamma_k\)
+of a free group. We impose an additional divisibility constraint.
+
+\begin{theorem}
+Let \(1\ne w\in\gamma_k\) of a free group in any rank, with
+\(k\ge2\). Write \(a_1,\ldots,a_h\) for the nonzero exponents
+in a cyclically reduced syllable expression. Then
+\[
+ h\ge2k,\qquad h+2\sum_i v_2(a_i)\ge4k-4,\qquad
+ |w|_{\rm cyc}\ge 3k-2+(k\bmod 2).
+\]
+\end{theorem}
+\begin{proof}
+Use distinct indeterminates \(z_j\) for the basis letters and put
+\[
+ P_j=(1,z_j)^\top(-z_j,1),\qquad x_j\mapsto I+tP_j.
+\]
+Write \(M(t)\) for the resulting determinant-one matrix of the
+word. All entries of \(M-I\) are divisible by \(t^k\), since orders
+add upon commutation. Thus \(\operatorname{tr}M-2=-\det(M-I)\)
+is divisible by \(t^{2k}\). Its coefficient at \(t^h\) is
+\[
+ \left(\prod_i a_i\right)\prod_i(z_{j_{i+1}}-z_{j_i})
+\]
+with cyclic indices \(j_i\) of the successive generators, by
+\(P_j^2=0\) and rank-one multiplication. The word uses at least
+two generators by its zero exponent sums, so this coefficient is
+nonzero. This proves \(h\ge2k\).
+
+Now set \(t=\pi T\), \(\pi=1+i\), working over
+\(\mathbb Z[i][T,z_1,\ldots,z_r]\) for the finite set of letters
+used. Reduction modulo \(\pi\) gives a polynomial ring over
+\(\mathbb F_2\). The commutator difference \(AB-BA\) of any two
+traceless two-by-two matrices over that ring is scalar, by direct
+multiplication.
+
+We claim that for \(k\ge2\) every image \(g\) of \(\gamma_k\)
+has \(g=I+\pi^{2k-2}A\), where \(A\) is scalar modulo \(\pi\).
+Such conditions define a normal subgroup in the image group,
+by multiplication and inversion. For \(k=2\), write two group
+elements as \(I+\pi B,I+\pi C\). Both \(B,C\) are traceless
+modulo \(\pi\) by the determinant formula. Their group
+commutator minus the identity is \(\pi^2(BC-CB)\) modulo
+\(\pi^3\), as needed. For the induction write
+\(A=aI+\pi B\). Since \(\operatorname{tr}A\) is divisible by
+\(\pi^{2k-2}\) and \(2a\) by \(\pi^2\), the matrix \(B\)
+is traceless modulo \(\pi\). For \(u=I+\pi C\) as above,
+\[
+ [g,u]-I=g^{-1}u^{-1}(gu-ug)
+              =\pi^{2k}g^{-1}u^{-1}(BC-CB).
+\]
+This proves the induction. In particular
+\(\pi^{4k-4}\mid\operatorname{tr}M(\pi T)-2\).
+The product of differences in the leading coefficient stays
+nonzero modulo \(\pi\), so its coefficient at \(T^h\) has
+valuation \(h+2\sum_i v_2(a_i)\). Hence
+\[
+ |w|_{\rm cyc}\ge h+\sum_i v_2(a_i)
+ \ge h/2+2k-2\ge3k-2.
+\]
+The cyclic length is even by the exponent sums.
+\end{proof}
+
+\section{The equality case}
+\begin{corollary}\label{transition}
+Suppose \(|w|_{\rm cyc}=3k-2+(k\bmod 2)\).
+Then \(h=2k\) or \(h=2k+2\), with the latter possibility
+only for odd \(k\). In cyclic order, the number of transitions
+between any two distinct basis generators is even, counting
+both directions together and ignoring signs. In particular
+one odd transition count improves the lower bound by two.
+\end{corollary}
+\begin{proof}
+Put \(v=\sum_i v_2(a_i)\) and \(d=h+2v-(4k-4)\).
+The proof gives \(h\ge2k,\ d\ge0\), and
+\[
+ h+d\le 2|w|_{\rm cyc}-(4k-4)=2k+2(k\bmod 2).
+\]
+Use \(M(\pi T)=I+\pi^{2k-2}A\) and \(A=aI+\pi B\)
+as in the proof. Then
+\[
+ \frac{\operatorname{tr}M(\pi T)-2}{\pi^{4k-4}}
+ =-\det A\equiv -a^2\pmod{\pi^2},
+\]
+since \(\pi\mid\operatorname{tr}B\). Modulo \(\pi^2\) every
+square has coefficients in \(\F_2\) and all variable exponents
+even. The coefficient of \(T^h\) has valuation \(d\), so
+\(d=1\) is impossible. For \(d=0\) the product of differences
+in the proof is a square modulo two. Unique factorization
+gives the transition assertion, since each unordered pair
+contributes a distinct irreducible linear factor.
+
+It remains to treat \(d=2\), forcing \(k\) odd, \(h=2k\)
+and \(v=k-1\). Let \(C_k\) be the coefficient of \(t^k\)
+in the original \(M(t)\). It is an integral sum of left-normed
+Lie brackets of \(k\) matrices \(P_j\). Indeed, taking the
+degree-\(r\) term of an element of \(\gamma_r\) is additive
+and commuting with a generator brackets that term with \(P_j\).
+For traceless two-by-two matrices one has
+\[
+ [[D,E],H]=2\bigl(\operatorname{tr}(EH)D-
+                       \operatorname{tr}(DH)E\bigr),
+\]
+by polarizing the determinant identity, or by multiplication.
+As \(\operatorname{tr}(P_iP_j)=-(z_i-z_j)^2\), iteration
+shows \(C_k/2^{(k-1)/2}\) is integral and reduces modulo two to
+\(\sum_i f_i^2 P_i\) for suitable polynomials \(f_i\).
+Its determinant is a square modulo two, since it is then
+\(\sum_{i<j} f_i^2 f_j^2 (z_i-z_j)^2\).
+Now the coefficient of \(t^{2k}\) in \(\operatorname{tr}M-2\)
+is \(-\det C_k\), also the leading coefficient. Dividing by
+\(2^{k-1}\) and reducing modulo two again makes the product of
+differences a square. Finally the cyclic length is even, so
+failure of the equality conditions costs at least two letters.
+\end{proof}
+
+
+
+\paragraph{Consequences.}
+The bound gives cyclic lengths at least \(4,8,10,14,16,20\)
+in weights two through seven, respectively. If
+\(|w|_{\rm cyc}=3k-2\), then \(h=2k\) and exactly \(k-2\)
+syllables have absolute exponent two. All others have absolute
+exponent one, since \(|a|-1>v_2(a)\) for \(|a|\ge3\).
+The bound is attained in weights two and three by \([x,y]\)
+and \([[x,y],y]\) respectively, as one sees by free reduction.
+
+If two words of combined length at most \(L\) agree modulo
+\(\gamma_{n+1}(F)\) with \(n\ge1\) and
+\[
+ L<3n+1+((n+1)\bmod 2),
+\]
+they are equal in \(F\). Indeed their quotient would otherwise be
+a nonidentity word contradicting the theorem at \(k=n+1\).
+
+\begin{thebibliography}{1}
+\bibitem{Keren} D.~Keren, \emph{A unipotent witness: vanishing orders of word maps on \(SU(2)\) and lengths in the lower central series}, \href{https://arxiv.org/abs/2611.28382}{arXiv:2611.28382} (2026).
+\end{thebibliography}
+\end{document}
