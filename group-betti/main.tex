@@ -124,7 +124,7 @@ torsion $\ell$-group with $V_q(G)\ne0$ for \emph{every} $2\le q<\infty$.
 Thus every countable group satisfying a law has $\B(G)=0$
 (Section~\ref{rigidity}). The law $x^5=1$ gives $V_p(B(2,5))=0$ for all
 finite $p\ge1$, and every group of bounded exponent satisfies the
-mixing Hilbert dichotomy $(\mathrm{BP}_0)$, with sharp displacement
+mixing Hilbert dichotomy $(\mathrm{BP}_0)$, with sharp squared displacement
 ratio $(5+\sqrt5)/4$ at exponent five (Section~\ref{example}).
 In the example of Theorem~\ref{introA}, by comparison,
 a typical walk endpoint has order at least $e^{cn}$. A space of
@@ -2314,8 +2314,8 @@ and
 \[
   4\|b(g)\|^2\le (5+\sqrt5)\,C^2\qquad(g\in G).
 \]
-Equality is attained in the left regular representation of the countable
-direct sum $\bigoplus_{\mathbb N}C_5$, with $\{h:\|b(h)\|=C\}$ cofinite.
+Equality is attained at a nonidentity element in the left regular representation
+of the countable direct sum $\bigoplus_{\mathbb N}C_5$, with $\{h:\|b(h)\|=C\}$ cofinite.
 \end{prop}
 
 \begin{proof}
@@ -2332,8 +2332,10 @@ $\langle\pi(g^i)v,v\rangle\ge-\eps$ for all $i$. On the other hand,
 $\sum_{i=0}^{m-1}\pi(g^i)b(g)=b(g^m)=0$ implies
 $\sum_{i=0}^{m-1}\langle\pi(g^i)v,v\rangle\le mC\|v\|$. Picking such $g$
 forces $\|v\|^2-(m-1)\eps\le mC\|v\|$, whence $\|b(a)\|\le\max(2,m)C$.
-By completeness, the closed convex hull of the affine orbit has a point
-of minimal norm, which is fixed; thus $b$ is inner.
+The bounded orbit $b(G)$ has a unique circumcenter $v$ in $E$,
+by completeness and the parallelogram law. Each affine isometry
+$w\mapsto b(g)+\pi(g)w$ permutes the orbit and therefore fixes $v$.
+Thus $b(g)=v-\pi(g)v$ for every $g$.
 
 For $m=5$ write $b(g)=v-\pi(g)v$. Mixing gives $\|b(h)\|\to\sqrt2\|v\|$
 along the cofinite filter, so $\sqrt2\|v\|\le C$. Setting $x=b(g)$,

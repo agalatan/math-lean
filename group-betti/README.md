@@ -87,9 +87,11 @@ Here $V_p(G)$ denotes first reduced cohomology with real regular coefficients. O
   and sub-$\exp(a n^{\theta(G)})$ growth kills $V_p(G)$ for all $1\le p<\infty$
   (`MW.Order.vanishing_of_substretched_orders`).
 - `Hilbert.bounded_or_proper` and `MW.BP.bpzero_of_exponent` prove property $(\mathrm{BP}_0)$
-  for every group of bounded exponent (including $B(d,m)$ via `MW.BP.bpzero_burnside`), with
-  the sharp exponent-five golden-ratio bound $4\|b(g)\|^2\le(5+\sqrt5)C^2$ (`Hilbert.sharp_five`)
-  attained cofinitely on $\bigoplus_{\mathbb N}C_5$ (`Hilbert.golden_sharp_example`). By contrast,
+  for every group of bounded exponent (including $B(d,m)$ via `MW.BP.bpzero_burnside`).
+  At exponent five, if a mixing Hilbert cocycle satisfies $\|b(h)\|\le C$ for infinitely many $h$,
+  then $4\|b(g)\|^2\le(5+\sqrt5)C^2$ for every $g$ (`Hilbert.sharp_five`).
+  On $\bigoplus_{\mathbb N}C_5$ equality holds for some $g$, while $\|b(h)\|=C$ for all but
+  finitely many $h$ (`Hilbert.golden_sharp_example`). By contrast,
   `MW.torsion_profile` constructs, for each prime $\ell$, a two-generator residually finite
   torsion $\ell$-group failing $(\mathrm{BP}_0)$, with $V_q(G)\ne0$ for all finite $q\ge2$ and an infinite subgroup $K$. In the real two-column regular model
   the space $U$ of cocycle pairs vanishing on $K$ satisfies
