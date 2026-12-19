@@ -40,8 +40,8 @@ Here $V_p(G)$ denotes first reduced cohomology with real regular coefficients. O
 | Start here | Contents |
 |---|---|
 | [Statement](GroupBetti/Statement.lean) | The five claims and their definitions, independent of the proof modules |
-| [Main results](GroupBetti/MainResult.lean) | Proofs of the five public propositions |
-| [Root module](GroupBetti.lean) | All proofs, including consequences and examples |
+| [Main results](GroupBetti/MainResult.lean) | The five public propositions and all required consequences, with proofs |
+| [Root module](GroupBetti.lean) | Imports MainResult and its proof dependencies |
 | [Article](main.pdf) and [TeX source](main.tex) | The manuscript and an appendix matching results to Lean |
 | [Research ledger](research/STATUS.md) | Formal claims, hypotheses, scope and open questions |
 | [Axiom report](Axioms.lean) | All reported theorems and the [required main results](axioms/required.txt) |
@@ -53,6 +53,7 @@ From the repository root, use the pinned Lean and Mathlib versions. The PDF chec
 ```sh
 scripts/packages.sh group-betti
 scripts/build_pdf.sh --check group-betti
+python3 scripts/make_arxiv.py --check group-betti
 cd group-betti
 lake build --wfail
 lake env lean Axioms.lean | python3 ../scripts/check_axioms.py group-betti

@@ -110,20 +110,4 @@ theorem UniformTests.joint [MeasurableSpace Ω] [MeasurableSingletonClass Ω]
 
 end Visible
 
-variable {G Ω : Type*} [Group G] [Fintype Ω] [DecidableEq G]
-    [MeasurableSpace Ω] [MeasurableSingletonClass Ω]
-    {μ : Overlap.Law Ω} {step : Ω → G} {p : ℝ≥0∞} [Fact (1 ≤ p)] {r : ℝ}
-
-/-- Proposition 6 with the actual joint event and independent target. -/
-theorem independent_target_visibility (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
-    (hr : p.toReal < r) :
-    ∃ b : Q G → Q G → ℝ, HeatTransfer.RegularCocycle b ∧
-      (∀ x, ∑ i, μ.w i * b (proj G (step i)) x = 0) ∧
-      (∀ g, Memℓp (b g) (ENNReal.ofReal r)) ∧
-      (∃ i x, 0 < μ.w i ∧ b (proj G (step i)) x ≠ 0) ∧
-      Visible.JointTests μ (proj G ∘ step) b (theta G) := by
-  obtain ⟨b,hb,hc,hm,hn',ht⟩ := fixed_target_visibility hp hne hg hn hr
-  exact ⟨b,hb,hc,hm,hn',ht.joint⟩
-
 end GroupBetti.MW

@@ -16,18 +16,6 @@ open Finset
 open scoped ENNReal Classical lp
 variable {G : Type*} [Group G] {p q : ℝ≥0∞}
 
-/-- No cardinality, generation or uniform order bound is required. -/
-theorem torsion_one_zero (ht : IsMulTorsion G) : Subsingleton (ReducedLp G 1) := by
-  apply (reducedLp_subsingleton_iff (by norm_num)).mpr
-  intro hc
-  obtain ⟨T,hT⟩ := hc.local_detection (by norm_num)
-  let H := Subgroup.closure (T : Set G)
-  have : Group.FG H := (Group.fg_iff_subgroup_fg _).mpr
-    ((Subgroup.fg_iff _).mpr ⟨_,rfl,T.finite_toSet⟩)
-  obtain ⟨_,hi,hj,ha⟩ := (hT H (fun x hx => Subgroup.subset_closure hx)).one_cut
-  obtain ⟨_,_,_,_,t,ht',x,hx,hn⟩ := Ends.Cut.nest ha hi hj
-  exact Ends.crossing_infinite ht' hx hn (ht.subgroup H t)
-
 variable [Fact (1 ≤ p)]
 
 /-- Symmetric heat replacement in exponent two forces expansion. -/
@@ -123,5 +111,15 @@ theorem hilbert_of_le_two (hp : 1 ≤ p.toReal) (h2 : p.toReal ≤ 2)
     subst p
     exact hne
   exact persistence_le_two hp h2 hne hn (by simpa using hl)
+
+/-- Use the Hilbert exponent only when the conjugacy averaging estimate
+at the original exponent would fail. -/
+theorem above_one (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+    (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) :
+    ∃ (q : ℝ≥0∞) (_ : Fact (1 ≤ q)), 1 < q.toReal ∧ Nontrivial (ReducedLp G q) := by
+  rcases hp.eq_or_lt with he | hl
+  · exact ⟨2,inferInstance,by norm_num,
+      persistence_le_two hp (by linarith) hne hn (by norm_num; linarith)⟩
+  exact ⟨p,inferInstance,hl,hne⟩
 
 end GroupBetti.MW

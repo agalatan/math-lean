@@ -184,27 +184,6 @@ theorem beta_stretched [Group.FG G] (h : 0 < Burnside.betaOne G)
   obtain ⟨hf,hi,len,B,hl,hs,hb,hr,_⟩ := exponential_of_trace h hg hw
   exact stretched ⟨hf,hi,len,B,hl,hs,hb,hr⟩ zero_lt_one
 
-/-- The order remark in one statement. The same scale works in the
-one-time estimate, for every coupling, and in every sufficiently large
-word ball. The exponent is one in the nonamenable case and 1/3 otherwise. -/
-theorem torsion_orders (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i) (htor : ∀ x : G, IsOfFinOrder x) :
-    ∃ a c C : ℝ, 0 < a ∧ 0 < c ∧ 0 < C ∧
-      (∀ n : ℕ, (μ.iid (Fin n)).pr (fun ω =>
-        Short (exp (a * (n:ℝ)^(theta G))) (FC.proj G (endpt step n ω))) ≤
-          C * exp (-(c * (n:ℝ)^(theta G)))) ∧
-      (∀ (P : OuterMeasure T) (W : ℕ → T → G), Marginals μ step P W →
-        ∀ᵐ x ∂P, ∀ᶠ n : ℕ in atTop, a * (n:ℝ)^(theta G) < log (orderOf (FC.proj G (W n x))) ∧
-          log (orderOf (FC.proj G (W n x))) ≤ log (orderOf (W n x))) ∧
-      (∀ᶠ n : ℕ in atTop, ∃ m M : ℕ,
-        IsGreatest ((fun g => orderOf (FC.proj G g)) '' wordBall step n) m ∧
-        IsGreatest (orderOf '' wordBall step n) M ∧
-        a*(n:ℝ)^(theta G) < log m ∧ m ≤ M) := by
-  obtain ⟨a,c,ha,hc,h⟩ := torsion_stretched hp hne hg hw htor
-  obtain ⟨C,hC,hb⟩ := h.all_times (theta_pos G) hc
-  exact ⟨a,c,C,ha,hc,hC,hb,fun _ _ => h.ae_log (theta_pos G) hc htor,
-    h.maxima hc hg hw htor⟩
-
 theorem beta_maxima [Group.FG G] (h : 0 < Burnside.betaOne G)
     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i) (htor : ∀ x : G, IsOfFinOrder x) :
     ∃ a : ℝ, 0 < a ∧ ∀ᶠ n : ℕ in atTop, ∃ M : ℕ,

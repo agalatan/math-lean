@@ -10,6 +10,8 @@ the consequences for laws, generating tuples, invariant subalgebras, element ord
 All local Lean names below are relative to the namespace `GroupBetti` unless already qualified.
 The five public propositions live in [Statement.lean](../GroupBetti/Statement.lean).
 Its [imports](../GroupBetti/Statement/) depend only on Mathlib and each other.
+[MainResult.lean](../GroupBetti/MainResult.lean) contains the proofs of all
+[required results](../axioms/required.txt). The other reported declarations occur in its proof modules or in that file.
 
 Write $F=\operatorname{FC}(G)$ for the subgroup of elements with finite conjugacy class and $H=G/F$.
 The walk $X_n$ is a right product of independent steps with a common finitely supported law $\mu$ whose

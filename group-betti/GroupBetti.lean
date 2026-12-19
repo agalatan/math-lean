@@ -1,10 +1,5 @@
 -- group-betti/GroupBetti.lean
 import GroupBetti.MainResult
-import GroupBetti.Independent
-import GroupBetti.OrderBall
-import GroupBetti.GeneratingTuples
-import GroupBetti.HarmonicPair
-import GroupBetti.PathIntersections
 
 /-! # Random mixed words, girth and regular cohomology
 

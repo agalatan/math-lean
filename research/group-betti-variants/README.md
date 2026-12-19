@@ -17,12 +17,12 @@ The archive has no separate CI check and makes no mathematical claims.
 
 ## Replay
 
-From the repository root at the commit depositing this directory, reconstruct the earlier Lean
-sources in a temporary directory. The copied files retain their original project path headers.
+From the repository root, reconstruct the earlier Lean sources in a temporary directory.
+Use the pinned tree below because the patch applies to that arrangement of the modules. The copied files retain their original project path headers.
 
 ```sh
 scratch=$(mktemp -d)
-git archive HEAD group-betti | tar -x -C "$scratch"
+git archive e8d049fc8fd37a17dcb65dc6442340a6a17b72b3 group-betti | tar -x -C "$scratch"
 cp -R research/group-betti-variants/GroupBetti "$scratch/group-betti/"
 (cd "$scratch" && git apply -p1) < research/group-betti-variants/restore.patch
 ```

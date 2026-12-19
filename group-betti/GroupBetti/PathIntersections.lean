@@ -52,7 +52,6 @@ def PathBound (μ : Law Ω) (step : Ω → G) (θ C c : ℝ) :=
     (μ.iid (Fin n)).pr (fun ω => Crowded (walk step ω) step n t B y E D) ≤
       C * ((2+n+E.card+D.card+B:ℕ):ℝ)^C * exp (-(c*(t:ℝ)^θ))
 
-
 private theorem prefactor {K : ℝ} (hK : 0 < K) (n i j B d : ℕ) :
     let C : ℝ := 2*K*2^d + (6+d:ℕ)
     (((n:ℝ)+1)^2 * (i:ℝ)^2 + ((n:ℝ)+1)^4 * (j:ℝ)^2) *
@@ -85,7 +84,6 @@ private theorem prefactor {K : ℝ} (hK : 0 < K) (n i j B d : ℕ) :
       rw [← Real.rpow_natCast X (6+d)]
       exact mul_le_mul h₁ (Real.rpow_le_rpow_of_exponent_le hX h₂)
         (Real.rpow_nonneg hx _) hC.le
-
 
 theorem path_bound (hr : PolynomialRisk μ step L θ) (ht : 0 < θ)
     (hl : Length L) (hs : ∀ i, L (step i) ≤ 1) :
@@ -164,31 +162,3 @@ theorem PathBound.independent [Countable G] (h : PathBound μ step θ C c)
   exact (tsum_le_tsum (g := fun A => L * ρ (F A)) hu).trans_eq (by rw [ENNReal.tsum_mul_left,hf,mul_one])
 
 end GroupBetti.MW.Overlap
-
-namespace GroupBetti.MW
-open Real MeasureTheory FC Overlap
-open scoped ENNReal Classical
-variable {G Ω Λ : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G}
-  {p : ℝ≥0∞} [DecidableEq G] [Fact (1 ≤ p)]
-
-/-- The same constants work for every independent random finite label set
-of deterministically bounded size, without a metric bound on the labels. -/
-theorem independent_set_overlap (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
-    (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) :
-    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ PathBound μ (proj G ∘ step) (theta G) C c ∧
-    ∀ (Λ : Type*) [MeasurableSpace Λ] (ρ : Measure Λ) [IsProbabilityMeasure ρ]
-      (n t B K : ℕ), 1 ≤ t → ∀ (y : Q G) (D : Finset (Q G))
-      (X : Λ → Fin n → Ω) (E : Λ → Finset (Q G)),
-      IndependentLabels ρ μ X E → (∀ x, (E x).card ≤ K) →
-      ρ {x | Crowded (walk (proj G ∘ step) (X x)) (proj G ∘ step) n t B y (E x) D} ≤
-        ENNReal.ofReal (C * ((2+n+K+D.card+B:ℕ):ℝ)^C * exp (-(c*(t:ℝ)^(theta G)))) := by
-  obtain ⟨C,c,hC,hc,h⟩ := fixed_set_overlap hp hne hg hw hn
-  have : Group.FG G := Group.fg_iff'.mpr ⟨_,(HeatTransfer.push μ step).S,rfl,hg⟩
-  have : Countable G := fg_countable G
-  have : Countable (Q G) := FC.onto.countable
-  refine ⟨C,c,hC,hc,h,?_⟩
-  intro Λ _ ρ _ n t B K ht y D X E hi hk
-  exact h.independent hC ht y D hi hk
-
-end GroupBetti.MW

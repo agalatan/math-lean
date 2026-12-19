@@ -130,13 +130,6 @@ theorem harmonicTrace_pos_iff (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
   by_contra hn
   exact h.ne' ((harmonicTrace_eq_zero_iff hsym hgen).mpr (not_nontrivial_iff_subsingleton.mp hn))
 
-/-- Only positivity enters the walk theorem. It is independent of the marking. -/
-theorem harmonicTrace_pos_independent {T : Finset G}
-    (hs : ∀ s ∈ S, s⁻¹ ∈ S) (hg : Subgroup.closure (S : Set G) = ⊤)
-    (ht : ∀ t ∈ T, t⁻¹ ∈ T) (hk : Subgroup.closure (T : Set G) = ⊤) :
-    0 < harmonicTrace S ↔ 0 < harmonicTrace T :=
-  (harmonicTrace_pos_iff hs hg).trans (harmonicTrace_pos_iff ht hk).symm
-
 theorem betaOne_eq_zero_iff [Group.FG G] :
     betaOne G = 0 ↔ Subsingleton (ReducedH1 (regular G)) := by
   obtain ⟨_,hsym,hgen⟩ := (exists_symmetric_generators G).choose_spec
