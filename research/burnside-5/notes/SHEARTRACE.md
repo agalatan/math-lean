@@ -85,7 +85,7 @@ the resulting group action has finite index in $H$. Each generator
 of that kernel differs from the identity by a finite-rank map.
 Take a finite generating set and let $W$ be the sum of the images
 of those differences. It is finite-dimensional, invariant, and the
-action modulo $W$ is trivial. On $W$ the image is finite. The
+action modulo $W$ is trivial. On $W$ the image is finite. In the image on $T$, the
 subgroup acting trivially on both layers is again finitely generated
 and embeds in the additive group of maps $T/W\to W$ via subtraction
 of the identity. It is therefore finite. This contradicts infinite

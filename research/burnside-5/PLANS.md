@@ -235,6 +235,18 @@ table. Its first entry there equals the cube of a fifth Engel word.
   the common freedom in the six degree-six columns. A linear fit
   permits more combinations than an actual product. Require an
   explicit free reduction for a positive result.
+* **The commuting plane.** For [S50–S53](notes/PLANE.md) from
+  [#125](https://github.com/agalatan/math-lean/issues/125) take
+  $E=\langle s,y\rangle$ in the shear extension. Restrict the input
+  to scaling averages of representatives on full $E$-orbits in $K$.
+  Look for a left inverse of $1-\operatorname{Tr}_E(r)$ of the form
+  $1+\operatorname{Tr}_E(a)$. Both trace parts use only full orbits,
+  and $a$ can also be averaged. Derive multiplication rules by
+  grouping the 25 relative positions of two representatives. Test
+  coefficients involving one and two scaling orbits first. A proof
+  of inversion for **all** inputs would imply finiteness. To show
+  infinitude instead, exhibit a normalized scalar function annihilating
+  one of the resulting principal left ideals.
 * **One shear or four simultaneous recurrences.** Use
   [S46–S49](notes/SHEARTRACE.md) from [#123](https://github.com/agalatan/math-lean/issues/123).
   For finiteness it suffices to prove left inversion for the single
