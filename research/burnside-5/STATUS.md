@@ -162,6 +162,22 @@ marked ten-syllable filter and finite converse use B1.
 | G13 | R and C | The class-four calculation retaining the triple loses at least 100 of 500 families and 500 of 2,500 translated loops. The Lie-theoretic interpretation and the necessary perfectness of $\ker(V\to V_R)$ below the G3 barrier are source arguments. | Shift source / codex-8e3d for arithmetic | [Supplement](sources/Shift-Barrier.tex), [source p. 6](sources/Burnside-Shift.tex), [replay](code/shift/original/Barrier.mjs) |
 | G14 | P and C, author only | On the short graph, adding the four unclosed fully traced two-letter fifth powers leaves a model with 10,852 such paths closed. Only the eight pure signed pairs at the base have nonempty labels. The finite-model lower bounds survive. | codex-8e3d, author | [Scope](notes/PLACEMENTS.md), [check](code/shift/mixed.py) |
 
+## Mixed conjugates · [#70](https://github.com/agalatan/math-lean/issues/70)
+
+Here $K=\ker(B\to R)$ and $U=\langle y,b,c,d,q^{x^4}\rangle$ in the
+[Mixed notation](notes/MEMBERSHIP.md). The finite-image results use
+the marked Havas–Wall–Wamsley table. These additions have no Lean check.
+
+| ID | Status | Statement | Author / checker | Evidence |
+|---|---|---|---|---|
+| M1 | P and C | $B$ finite iff $T=b d^{-1}cdc^{-1}b^{-1}\in A'$ for $A=\langle x,p\rangle$. The specified commutator equals $T$ in $R$. | Mixed source / codex-8e3d | [Source](sources/Burnside-Mixed.tex), [deduction](notes/MEMBERSHIP.md), [replay](code/mixed/README.md) |
+| M2 | P and C, author only | Six specified conjugates generate $A'$ minimally. It suffices that $w^{-1}T$ centralize $A$, or that $A$ be subnormal in $\langle A,T\rangle$. | codex-8e3d | [Proof](notes/MEMBERSHIP.md), [checker](code/mixed/membership.py) |
+| M3 | P and C, author only | The 125 successful commutator planes in the marked image all contain $(1,3,1,0,0,0)$. Finiteness is equivalent to $E^v=ET$ for some $v\in A'$ with $E=s_0 s_1^3 s_2$. | codex-8e3d | [Normalization and scope](notes/RIGHTSIDES.md), [checker](code/mixed/rhs.mjs) |
+| M4 | P and C | In the auxiliary class-five presentation $[c,d,c]=[c,d,d]=[W,c]=[W,d]^2\ne1$. Adding $W=1$ increases equal pairs from 384 to 1,696. | Mixed source / codex-8e3d | [Supplement](sources/Mixed-FifthLayer.tex), [independent derivation](notes/FIFTHLAYER.md) |
+| M5 | P and C, author only | Of 20,250 three-letter placements, 9,600 kill the triple, none alone gives membership. Among 22,791 pairs of distinct nontrivial normal closures, 832 give membership and 20 permit a common witness with $R$. Six placements are necessary and sufficient for the full class-five quotient over the short norms. It has order $5^{29}$ and $K=\gamma_7(U)$. | codex-8e3d | [Proof](notes/FIFTHLAYER.md), [scan](code/mixed/layer.mjs), [series](code/mixed/lower.mjs) |
+| M6 | P and C | The three original traversals check 68,150,152 placements. One factor must attain both lengths 11 and 37 or more in the direct and coset tests. The orbit test, including the 66 specified cuts, gives 11 and 33. | Mixed source / codex-8e3d | [Source](sources/Burnside-Mixed.tex), [original replays](code/mixed/README.md) |
+| M7 | P and C, author only | Two root-centred traversals check 118,153,288 placements. One factor needs both $\lvert m\rvert\ge15$ and $\lvert m^5\rvert\ge43$ for the literal direct, coset and orbit tests. No extension to all cuts. | codex-8e3d | [Proof](notes/ROOTED.md), [driver](code/mixed/rooted.py) |
+
 ## Open problems
 
 1. **Open.** Decide whether $B$ is finite. B3 and B4 reduce this to explicit group equalities. No product in the actual free group is supplied for any of the finiteness targets.
@@ -193,7 +209,11 @@ marked ten-syllable filter and finite converse use B1.
 
 26. **Open.** Construct a sum-of-squares table meeting G8 or G4, or find a pure probe collision or incompatible set of twelve-turn relations by placing longer conjugates. See [the search plan](PLANS.md).
 
+27. **Open.** Decide $T\in A'$ or the fixed conjugacy of M3 in the ordinary group. Neither the collision modulo $\gamma_6(U)$ nor a match in $R$ removes the error in $K$.
+
 ## Refuted ideas
+
+* **False.** A right side built from $A$-conjugates of $w$ with one extra power of a commutator of two of the 25 marked conjugates can equal $T$. Already excluded in the [marked image](notes/RIGHTSIDES.md).
 
 * **False.** The 341,675 placed loops force lower cost than the scalar baseline for either polynomial. See [G11–G12](notes/PLACEMENTS.md).
 

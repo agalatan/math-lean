@@ -1,0 +1,430 @@
+% Source Burnside-Mixed/Burnside-Mixed.tex supplied 2026-12-19, recorded by codex-8e3d for #70.
+% Burnside-Mixed/Burnside-Mixed.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=24mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{123657}
+\definecolor{blue}{HTML}{195678}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}The ordinary Burnside problem}
+\fancyhead[R]{\small\color{navy}Mixed conjugates}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\hd}[1]{\par\medskip{\bfseries\color{blue}#1}\par}
+\newcommand{\titlep}[1]{{\LARGE\bfseries\color{navy}#1\par}\medskip}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\F}{\mathbb F}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\begin{document}
+\thispagestyle{empty}
+{\small\bfseries\color{blue} RESEARCH NOTE \hfill ORDINARY EXPONENT FIVE}
+\vspace{1em}
+
+\titlep{Mixed conjugates and the 681 probes}
+{\large An explicit pair, a six-letter membership test and a lower bound}
+
+Write $B=B(2,5)=\gen{x,y}$, $g^h=h^{-1}gh$ and $[g,h]=g^{-1}g^h$.
+Let $R$ be its largest finite quotient. Put
+\[
+ \begin{gathered}
+ p=[y,x],\quad q=[p,x],\quad q_i=q^{x^i},\quad
+ (a,b,c,d,e)=(y,[p,y],q_2,q_3,q_4),\\
+ A=\gen{x,p}=\gen{x,x^y},\qquad U=\gen{a,b,c,d,e},\qquad V=\gen{c,d}.
+ \end{gathered}
+\]
+The probes are the $681=1+2(4+4^2+4^3+4^4)$ formal normal forms
+of at most four syllables in $C_5*C_5$, evaluated on $c,d$.
+Any equality between distinct probes in $B$ would prove finiteness.
+\textbf{The ordinary equality remains open.}
+
+\hd{One explicit pair}
+Take $P=d^{-1}c^{-1}dc^{-1}$ and $Q=c^{-1}d^{-1}c^{-1}d$.
+Free cancellation gives $PQ^{-1}=[c,d,c]$. In the auxiliary class-five
+group defined on page 2, this difference is nontrivial and is
+\emph{exactly} $[W,c]$, where $W$ represents $(y^2 y^x x^2)^5$.
+Adding that one mixed norm proves $P=Q$ modulo $\gamma_6(U)$.
+The important information is the individual norm and the obstruction
+before adding it. Equality in every finite quotient of $B$ was already
+known from $R$. In fact $U$ has finite index and $U/\gamma_6(U)$ is
+finite, so taking the core of $\gamma_6(U)$ in $B$ suffices for that
+conclusion. It does not imply $PQ^{-1}\in\gamma_4(V)$.
+
+\hd{A smaller target}
+For a different pair of probes there is an exact equivalence
+\[
+ \boxed{\quad B\text{ finite}\quad\Longleftrightarrow\quad
+          b\,d^{-1}c d c^{-1}\,b^{-1}\in A'.\quad}
+\]
+Here the two probes differ even in $R$. We ask only for equality of their
+right cosets starting at $Ab$. Page 3 gives one commutator in $A'$ that
+realizes the target in $R$ and explains the implication in $B$.
+
+\hd{A restriction on every proof by fifth powers}
+In the free group on $x,y$ with the literal lifts on page 4, every
+factorization of $PQ^{-1}$ for \emph{any} two distinct probes as
+$\prod m_i^5$ has an index $i$ with \emph{both}
+\[
+                         |m_i|\ge11,\qquad |m_i^5|\ge37
+\]
+after free reduction. This is a lower bound on individual factors,
+irrespective of their number. Pages 4--5 give the stronger placement
+statement. The checks use exact finite arithmetic and graph traversal.
+
+\newpage
+\titlep{Which mixed equation changes the pair?}
+\hd{Two alphabets}
+The row letters $\mathtt{abcde}$ denote $y_j=y^{x^j}$ in order.
+Capitals mean inverses. Write $\sigma(y_j)=y_{j+1}$ with indices in
+$\F_5$. Every row word $v$ gives norms
+\[
+ N(v,k)=\prod_{i=0}^4\sigma^{ik}(v)=(vx^{-k})^5=1
+ \qquad(k\in\F_5).
+\]
+Use the five representatives $t_i=1,\mathtt E,\mathtt D,\mathtt d,\mathtt B$.
+The edge $5i+j+1$ spells $t_i y_j t_{i+j}^{-1}$, going from $i$ to $i+j$.
+An inverse goes backwards. The tree edges $10,14,4,22$ are trivial.
+The marker generators $26,\ldots,30$ denote $a,b,c,d,e$ in the notation
+of page 1. Their paths from zero are the row strings
+$\mathtt{a},\mathtt{BAba},\mathtt{DcDe},\mathtt{EdEa},\mathtt{AeAb}$.
+In particular $\mathtt b$ in a row is different from the marker $b$.
+
+In the auxiliary group impose these tree and marker equations,
+the exponent-five law, and the loops $N(v,k)$ for all freely reduced
+row words of lengths one and two, all steps and all starts. This gives
+$100\cdot5\cdot5=2500$ norm equations. The labelled scans in
+\code{Index25.mjs} express each edge as a marker word, using only
+these equations. The scans simultaneously compute $[B:U]=25$.
+Indeed $Y=\gen{y_i}$ has index five, and the five states of $U$ in $Y$
+are separated by the coordinate of $[y,x]$ in the class-two quotient.
+
+\hd{The class-five comparison}
+In the universal class-at-most-five quotient of this presentation put
+$W=N(\mathtt{aab},3)$ at start zero. Appendix A computes
+\[
+ [c,d,c]=[c,d,d]=[W,c]=[W,d]^2\ne1 .
+\]
+Thus before adding $W$, the pair subgroup has order $625$. After adding
+$W$ it is the Heisenberg group of order $125$, since it has class at most
+two and its commutator survives. The last assertion also follows from
+the leading degree-three pivot of $[c,d]$ after reduction.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Evaluation of the probes & Distinct images & Equal unordered pairs\\
+\midrule
+Auxiliary class five, 2,500 norms &363&384\\
+After the single extra loop $W$ &125&1,696\\
+Images in $R$ &125&1,696\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the first line take $c e_j=e_{j+1}$ and
+$d e_j=\zeta^{3j^2+3j}e_{j+1}$ for a primitive fifth root $\zeta$.
+The diagonal phases of $c^{-1}d,[c,d],[c,d,c]$ are $3j^2+3j,-j-1,-1$.
+These realize the relations and order of Appendix A.
+\code{Census.mjs} counts with residues only. Thus $W$ accounts for
+$1,312$ further equalities at this level.
+
+\newpage
+\titlep{Six marker letters and a commutator}
+Put $w=d^{-1}c d c^{-1}$ and $T=bwb^{-1}$. In the finite image
+$w\ne1$, yet the following identity holds there:
+\[
+ \boxed{\quad T=\big[q^2\,q^{p^{-1}x},\,q^{p^{-2}x^{-1}}\big]\quad
+                 \text{in } R .\quad}                                      \tag{1}
+\]
+The superscript on the first $q$ is a power. The other two superscripts
+are conjugators. In the Havas--Wall--Wamsley coordinates $x=g_1,y=g_2$,
+\code{Witness.mjs} collects both sides to
+$g_{19}^3 g_{23}^2 g_{24} g_{25} g_{29} g_{30}^3 g_{32}^3$.
+In particular $w^{-1}T=g_{32}^{-1}g_{34}$, so simply removing $b$ changes
+the target. This computation uses the supplied presentation for $R$.
+
+\hd{Proof of the membership criterion}
+If $B$ is finite, then $B=R$, and (1) puts $T$ in $A''$ since
+$q\in A'$. Conversely it suffices to have $T\in A$. This is precisely
+\[
+             Ab\,d^{-1}c=Ab\,c d^{-1}.
+\]
+As $p^y=pb$ and $p\in A$, this is the coset criterion of Appendix B.
+Here is the central step. Set $g_i=(p^{x^i})^y$. The shear
+$y\mapsto x^i y$, $x\mapsto x$ fixes $A$ pointwise. It sends
+$g_0 w g_0^{-1}\in A$ to $g_i w g_i^{-1}$. Thus $w$ centralizes
+$g_0^{-1}g_i$ for every $i$, hence also $g_i^{-1}g_{i+1}=q_i^y$.
+The radical argument of Appendix B places $w$ in the locally finite
+radical of $\gen{q_0,\dots,q_4}$. The short relation in the quotient
+then gives finiteness. Finally $T\in\gamma_3(B)$ and
+$A\cap\gamma_3(B)=A'$, since in the class-two Heisenberg quotient the
+commuting images of $x,p$ are independent. This proves the equivalence.
+In particular even (1) itself is equivalent to finiteness when asked in $B$.
+
+\hd{How to vary the right side}
+One can search all of $A'$ using $q^{p^j x^i}$, $i,j\in\F_5$.
+Indeed use coset representatives $x^i p^j$ for $A'$ in $A$.
+The $p$ edges are trivial. The $x$ edges have labels
+$x^{i+1}((pq)^j p^{-j})x^{-i-1}$ since $p^x=pq$.
+The middle word is the ordered product of $p^\ell q p^{-\ell}$ for
+$1\le\ell\le j$. This proves generation by Schreier rewriting.
+The criterion allows any such word in place of the right side of (1)
+for the sufficiency direction. The finite computation supplies no
+ordinary equality.
+\newpage
+\titlep{A lower bound with arbitrary products}
+Work in $F=F(x,y)$ with the displayed definitions of $p,q,b,c,d$
+read literally, using $x^{-2} q x^2$ and $x^{-3} q x^3$ for $c,d$.
+In this section \emph{no exponent law is imposed on $F$}.
+For each of two tests form a list of words as follows.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Test & Distinguished words $C,D$ & Additional words $E$\\
+\midrule
+Direct & $c,d$ & none\\
+Coset & $bcb^{-1},bdb^{-1}$ & $x,p$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Let $J=\gen{C,D,E}$ and let $\mathcal P$ consist of $J$ times all
+prefixes of these literal words and their inverses, including the empty
+prefix. Admit the following set $\mathcal L$ of fifth powers.
+\begin{enumerate}
+\item All $F$-conjugates of $x^5,y^5$ and their inverses.
+\item $h u^5h^{-1}$ if the normal form of $u$ in
+$\gen{x,y\mid x^5=y^5=1}$ uses both generators, has letter length $k$
+with exponents written as $\pm1,\pm2$, and $h$ has distance at most
+$r(k)$ from $\mathcal P$ in the right Cayley graph of $F$.
+\end{enumerate}
+\[
+\begin{array}{c|rrrrrrrrr}
+ k&2&3&4&5&6&7&8&9&10\\\hline
+ r(k)&13&10&8&6&6&1&1&0&0
+\end{array}
+\]
+\hd{Separation theorem}
+Put $H=\gen{J,\mathcal L}\le F$. For each test,
+\[
+ \boxed{\quad H/\gen{E,\mathcal L,\{h^5:h\in H\}}^{H}
+                 \ \simeq\ B(2,5)\quad}
+\]
+where the denominator means normal closure in $H$, and $C,D$ correspond
+to free Burnside generators. Indeed the action on page 5 provides the
+map to $B(2,5)$. The universal property supplies its inverse.
+In particular no difference $P(C,D)Q(C,D)^{-1}$ of distinct probes
+belongs to that normal closure. To see the separation directly, evaluate
+the formal pair at $1+X,1+Y$ in the free associative algebra over
+$\F_5$ truncated after degree four. These units generate an exponent-five
+group, and \code{Census.mjs} checks all 681 coefficient lists are distinct.
+
+\hd{Free lengths}
+Cyclically reduce a nontrivial $m$ in $F$ as $m=huh^{-1}$. Then
+$|m|=2|h|+|u|$ and $|m^5|=2|h|+5|u|$. If either $|m|\le10$ or
+$|m^5|\le36$, the table covers its placement since $k\le |u|$ and
+$1\in\mathcal P$. If the normal form is pure or empty, its fifth power
+is already in the normal closure of $x^5,y^5$ in $F$.
+Thus every factorization needs a factor exceeding both limits.
+For the coset test one may even intersperse arbitrary words of $\gen{x,p}$.
+
+\newpage
+\titlep{Replaying the separation theorem}
+\hd{The action}
+Take an arbitrary group $K$ of exponent five and elements $s,t$ of $K$.
+Over each vertex $i$ put a copy of $K$. A directed edge
+$i\xrightarrow{g,z} j$ for $g\in\{x,x^{-1},y,y^{-1}\}$ acts on the right
+by $(v,i)g=(v z(s,t),j)$, where $z$ is a word on two formal letters.
+Use the root vertex $1$. Require $C,D$ to be loops with products $s,t$
+and $E$ to be loops with identity product. In the coset test $b$ leads
+with identity product to a second vertex carrying the $c,d$ loops.
+
+\code{Placement.cpp} and \code{CosetCover.cpp} build partial graphs.
+The proof uses their final verification passes. Each pass checks all
+inverse edges and every defined run of five equal letters, which must
+close with identity product. Thus each incomplete chain has at most
+four edges and can be completed to a five-cycle on new vertices, with
+inverse accumulated product on the last edge. Any direction still unused
+on new vertices acts by the identity. This defines an action of $F$ with
+$x^5=y^5=1$ everywhere. In the checks, label products reduce by the
+order-five laws for $s,t$. Any nonempty residual must become a literal
+fifth power after stripping inverse endpoints.
+
+\hd{Why this covers all placements}
+The verification retraces the distinguished words and all prefixes,
+then uses breadth-first search in all four directions to the prescribed
+radii. It requires every step used to exist. Every word in $J$ returns
+to the root vertex, so these searches cover the images of the full
+neighbourhoods of $\mathcal P$. For each length $k$ enumerate all strings
+with no adjacent inverses or runs of three equal letters, keeping one of
+each inverse pair. For every mixed string at every required vertex,
+its fifth power must return with identity label. Hence each element of
+$\mathcal L$ fixes the root fibre pointwise. Elements of $H$ preserve
+that fibre, acting there by right multiplication. Taking $K=B(2,5)$
+and $s,t$ free generators proves the assertion.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Final verification & Direct & Coset\\
+\midrule
+Live vertices & 66,571,654 & 78,257,566\\
+Initial prefix vertices &14&19\\
+Vertices at distance at most 13 &4,627,347&5,438,159\\
+Mixed powers replayed &26,810,348&31,626,212\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both programs take parameters \code{36 10}. The final verification
+does not rely on the order of the folds. No claim is made for arbitrary
+$F$-conjugates of the mixed fifth powers. That distinction is essential
+to the proof.
+
+\newpage
+\titlep{Closing the four open paths}
+\hd{The original mixed search}
+The earlier graph placed the short translated loops on a distinguished
+space and its one-generator translates. It also used a certified mixed
+relation, replayed by \code{CheckSOS.mjs} on \code{link.json}.
+On 152,159 vertices and 383,092 directed edges, four defined two-letter
+fifth-power paths had failed to return. They came in reverse pairs.
+Using signed edge indices in traversal order, the two identifications
+are as follows, in the dense numbering exported by \code{Fold.mjs}.
+\[
+ \begin{array}{ccc}
+ \text{root of power}&\text{first vertex}&\text{last vertex}\\\hline
+ (-21,-5)&48982&84506\\
+ (-11,-3)&62557&73787
+ \end{array}
+\]
+Both paths carry the empty label. We imposed both identifications,
+folded the graph, filled paths with one missing edge, and repeated
+the check with longer roots. For this scan the edge convention is
+$g T_i=T_j z$, so a row relation is traversed from right to left.
+This is the opposite multiplication convention to the action on page 5.
+
+\hd{What survived}
+The scan included the rotations and inverses of translated row norms
+through four row letters, after free and cyclic cancellation, together
+with the marker, power and mixed equations. It also scanned powers with
+roots of up to four edge or marker letters, omitting adjacent inverses,
+runs of three and inverse endpoints. The final pass in \code{Diff.cpp}
+reports the following counts.
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Live vertices / directed edges &150,900 / 457,932\\
+Distinct rotated strings in the trie &155,150\\
+Completed walks for those equations &2,066,838\\
+Root paths tested / completed fifth powers &125,646,628 / 500,040\\
+Distinct nonempty cyclic labels up to inversion &13\\
+Labels other than literal fifth powers &0\\
+\bottomrule
+\end{tabular}
+\end{center}
+This records the outcome of that search. The lower bound on pages 4--5
+is independent of this scan and uses the original alphabet $x,y$.
+
+\hd{A separate coset search}
+\code{OrbitSearch.cpp} tested 400 choices of starting coset and marked
+pair with 61 fifth-power roots, allocating six million coset names.
+All 681 endpoints remained separate in each test. Distinct names give
+no proof of distinct cosets. A next search can vary the right side of
+(1) while allowing mixed powers outside the placement table, or seek
+a proof of the centralization in Appendix B directly.
+
+\newpage
+\titlep{Why a single collision would suffice}
+\hd{Short relations}
+The difference of two distinct formal probes is nonempty after reduction
+and has at most eight syllables. Cyclic reduction leaves one syllable
+or an even number. In the first case one generator is trivial. In the
+second case \code{Syllable8.mjs} checks the $1,6,31,311$ cases of lengths
+$2,4,6,8$ up to rotation, inversion, exchange and rescaling of the
+generators. It forces at most $15,625$ right cosets of the first cyclic
+group in each case. Each fresh coset name denotes a possible endpoint,
+and a missing edge of a relator or a coincidence between its endpoints
+is forced in the actual group. Completeness therefore gives an upper
+bound. Hence the pair group has order at most $5^7$.
+
+\hd{Adjacent pairs, recalled from the Engel argument}
+In an exponent-five group $G=\gen{v,t}$, put $v_i=v^{t^i}$ and
+$N=\gen{v_i}$. We first recall why $\gamma_3(N)$ lies in any three
+distinct positions. Reindex affinely to write the five positions as
+$a,b,c,d,e$ with the first three selected. Put $D=\gen{a,b,c}$,
+$E=\gen{b,d,e}$ and $I=D\cap E$. The row norms give
+$P_j=e^jd^j=(c^jb^ja^j)^{-1}$ and $e^jb^jd^j=(a^jc^j)^{-1}$ in $I$.
+Thus $(ed)^{d^j}=P_j^{-1}P_{j+1}$ and $(b^{d^j})^j=P_j^{-1}e^jb^jd^j$
+lie in $I$. Hence $I$ contains the normal closure in $E$ of $ed,b$,
+whose quotient is cyclic. Thus $I\lhd E$. Reindexing by $i\mapsto4+2i$
+exchanges $D,E$, so $I\lhd N$.
+
+In $N/I$ the row is $(a,1,a^{-1},d,d^{-1})$ in image notation.
+The five translates of $[[a,d],c]$ and of $[[a,e],d]$ are each trivial
+there except possibly at position zero, by substitution. The norm
+forces the remaining entry to vanish. Thus $[a,d]$ commutes with $a$
+and $d$, giving the claim. In particular $\gamma_3(N)$ has finite
+index in $G$ since $N$ is finitely generated.
+
+Let $H=\gen{v,v^t}$ and $L=\gamma_3(N)$. If $z$ centralizes $H$,
+the evaluations of the free Burnside pair at $(v,t)$ and $(v,tz)$
+agree on the three positions $-1,0,1$. They agree on the source
+third lower central subgroup above and its shift. Consequently
+$z$ centralizes $L$. This applies in every quotient. Put
+$M_i$ equal to the normal closure in $G$ of $\gamma_i(H)$.
+Then $[M_i,L]\le M_{i+1}$. Also $M_2=N'$ by the commuting row argument
+of Appendix B. Hence $\gamma_j(L)\le M_{j+1}$ by induction. If $H$
+is finite it is nilpotent, so $L$ is nilpotent and finite by finite
+generation and bounded exponent. This proves $G$ finite.
+Since $\gen{[v,t],t}=\gen{t,t^v}$, descent from $V$ through
+$\gen{q,x},\gen{p,x}$ gives the claim for $B$.
+
+\newpage
+\titlep{The conjugation test and its 66 cuts}
+Put $t=d^y$, and keep $w=d^{-1}c d c^{-1}$. In $R$, the probes
+$d^{-1}c$ and $cd^{-1}$ act identically by conjugation on $t$.
+The difference $w$ centralizes $t$. Appendix B shows why this would
+suffice in $B$. Even this weaker test has a placement obstruction.
+
+\hd{Three independent symbols}
+Repeat pages 4--5 with three distinguished words $c,d,t$ and no
+additional words. Use the same literal lifts, so $t=y^{-1}dy$.
+Use the radii
+\[
+\begin{array}{c|rrrrrrrrr}
+ k&2&3&4&5&6&7&8&9&10\\\hline
+ r(k)&11&8&6&6&6&1&1&0&0 .
+\end{array}
+\]
+The graph in \code{OrbitCover.cpp} assigns an independent third label
+to the $t$ loop. With parameters \code{32 10}, it gives 29,797,292 live
+vertices and replays 9,713,592 mixed powers. By the same proof the
+resulting quotient of $H$ is the free exponent-five group on three
+generators.
+
+In that quotient, \emph{all} 681 conjugates $t^P$ are distinct. To see
+this, send $c,d,t$ to $1+X,1+Y,1+Z$ in the free tensor algebra through
+degree five modulo the symmetric degree-five sums of Appendix A.
+For distinct probes the leading term $f$ of $PQ^{-1}-1$ is a nonzero
+binary form of degree at most four by \code{Census.mjs}. The leading
+term of $[PQ^{-1},t]-1$ is $fZ-Zf$. Even in degree five this survives.
+For any monomial $u$ with nonzero coefficient in $f$, the coefficients
+of $uZ$ and $Zu$ are opposite nonzero residues. A symmetric sum would
+give equal coefficients. In particular these placements cannot impose
+any of the 8,976 orbit equalities seen in $R$.
+
+\hd{A specific word in the ambient generators}
+In $C_5*C_5$, with capitals for inverses, $[w,t]$ reduces to the following
+66 letters, read across the line break.
+\[
+ \begin{gathered}
+ \mathtt{xxYxyXYXyXYxyxxYXyXYxyXYXYxyxYXyy}\\
+ \mathtt{xYXyxYxyXXYXyxYxyxYXyXXYxYxyXYXyy}
+ \end{gathered}
+\]
+For every rotation $s$, \code{Rotate.mjs} checks $[w,t]=h s h^{-1}$ in
+that free product with $h\in\mathcal P$. It finds 64 cuts among prefixes
+of the literal commutator. For the other two it takes a product of whole
+distinguished words and inverses followed by the first four letters of $d$.
+Thus a factorization of $s$ by fifth powers with each factor satisfying $|m|\le10$ or
+$|m^5|\le32$ would put $[w,t]$ in the kernel on the root fibre, by
+conjugating each factor by $h$. This is impossible. The same applies
+to the inverse rotations.
+\end{document}
