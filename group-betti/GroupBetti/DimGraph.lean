@@ -63,10 +63,5 @@ theorem S_energy (T : Op G) (n : ℕ) (v : E G) :
     ‖S T n v‖^2 + ‖(n:ℝ) • T (S T n v)‖^2 = ⟪(n:ℝ) • T (S T n v),v⟫ := by
   rw [real_inner_comm,← S_identity,real_inner_self_eq_norm_sq,real_inner_self_eq_norm_sq]
 
-theorem S_bound (T : Op G) (n : ℕ) (v : E G) : ‖S T n v‖ ≤ ‖v‖ := by
-  have h := sq_nonneg ‖(n:ℝ) • T (S T n v) - v‖
-  rw [norm_sub_sq_real] at h
-  nlinarith [S_energy T n v, norm_nonneg v, sq_nonneg ‖(n:ℝ) • T (S T n v)‖]
-
 end
 end GroupBetti.MW.BP

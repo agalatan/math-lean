@@ -2,13 +2,7 @@
 import GroupBetti.ChainWord
 import Mathlib.GroupTheory.FreeGroup.Reduce
 
-/-!
-# Consequences of simultaneous avoidance
-
-The mixed-word normal forms above imply bounds for ordinary word girth
-and the kernel of the canonical map from the free group. These results
-also apply upstairs whenever the avoidance is known in a quotient.
--/
+/-! # Ordinary girth and laws from simultaneous avoidance -/
 namespace GroupBetti.MW
 variable {G H I : Type*} [Group G] [Group H]
 
@@ -87,24 +81,5 @@ theorem lawless_of_avoidance (π : G →* H) {A : Set H} (h1 : 1 ∈ A)
   classical
   obtain ⟨X,hX⟩ := h w.toWord.length
   exact ⟨X, (hX.upstairs h1).free hne le_rfl⟩
-
-/-- Use a single-variable no-chain bound to give generating tuples with a
-girth guarantee in the original group. In particular q = 3, l = 2 gives
-the triple (Y³, s₀ Y, s₁ Y²) whenever Y has order prime to 3. -/
-theorem shifted_of_no_chain (π : G →* H) {q l n D : ℕ} (s : Fin l → G)
-    (hgen : Subgroup.closure (Set.range s) = ⊤)
-    (hne : ∀ i, (π ∘ s) i ≠ 1) (hinj : Function.Injective (π ∘ s))
-    (h : l < q) (Y : G) (hc : Nat.Coprime q (orderOf Y))
-    (P : Unit → ℕ → H) (hP : ∀ i, P i 0 = 1) (hY : π Y = P () n)
-    (A : Finset H) (ha : Girth.dictionary (π ∘ s) ⊆ A)
-    (havoid : ∀ i, P i n ∉ A ∧ (P i n)⁻¹ ∉ A)
-    (hno : ∀ d : ℕ, 1 ≤ d → d ≤ q * D → Chain P A n d → False) :
-    Subgroup.closure (Set.range (Girth.shifted s Y q)) = ⊤ ∧
-      Girth.GirthGT (Girth.shifted s Y q) D := by
-  refine Girth.coprime_girth π s hgen hne hinj h Y hc D ?_
-  rw [hY]
-  intro w z hw hl hr hcoeff hz
-  exact girthAvoid_of_no_chain P hP havoid hno w z hw hl hr
-    (fun x hx => ha (hcoeff x hx)) (ha hz)
 
 end GroupBetti.MW

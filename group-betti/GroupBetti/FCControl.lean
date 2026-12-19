@@ -16,20 +16,6 @@ theorem closure_image_top {U : Set G} {φ : G →* H}
     Subgroup.closure (φ '' U) = ⊤ := by
   rw [← MonoidHom.map_closure, hgen, Subgroup.map_top_of_surjective φ hφ]
 
-/-- Merging all weights over each fibre preserves the generating condition. -/
-theorem push_generates {μ : StepMeasure G} {φ : G →* H} (hφ : Function.Surjective φ)
-    (hgen : SupportGenerates μ) : SupportGenerates (push μ φ) := by
-  classical
-  unfold SupportGenerates at hgen ⊢
-  apply top_unique
-  rw [← closure_image_top hφ hgen]
-  apply Subgroup.closure_mono
-  rintro _ ⟨s, ⟨hs, hp⟩, rfl⟩
-  refine ⟨mem_image_of_mem φ hs, ?_⟩
-  change 0 < ∑ t ∈ μ.S with φ t = φ s, μ.w t
-  exact hp.trans_le (single_le_sum (f := μ.w) (fun t ht => μ.pos t (mem_filter.mp ht).1)
-    (mem_filter.mpr ⟨hs, rfl⟩))
-
 variable {S : Finset G} {b : Q G → Q G → ℝ}
 
 theorem projected_generators [DecidableEq (Q G)] (h1 : (1 : G) ∈ S)
@@ -72,34 +58,5 @@ theorem quotient_control (h1 : (1 : G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     have hu := (Burnside.lp_sum_sq_le (v g) F).trans
       (pow_le_pow_left₀ (norm_nonneg _) (hbound g v hv L hL hsL) 2)
     simpa only [Real.norm_eq_abs] using hu
-
-/-- A nonzero cocycle is detected by a single letter before projection. -/
-theorem nonzero_step (h1 : (1 : G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
-    (hgen : Subgroup.closure (S : Set G) = ⊤)
-    (hb : RegularCocycle b) (hn : ∃ g x, b g x ≠ 0) :
-    ∃ s ∈ S, ∃ x, b (proj G s) x ≠ 0 := by
-  classical
-  by_contra! hzero
-  obtain ⟨_, _, hg'⟩ := projected_generators h1 hsym hgen
-  have hv : ∀ x, b 1 x = 0 := by
-    intro x
-    simpa using hzero 1 h1 x
-  have hall (g : Q G) : ∀ x, b g x = 0 := by
-    have hg : g ∈ Subgroup.closure (S.image (proj G) : Set (Q G)) := by
-      rw [hg']
-      exact Subgroup.mem_top g
-    induction hg using Subgroup.closure_induction with
-    | mem g h =>
-      obtain ⟨s, hs, rfl⟩ := mem_image.mp h
-      exact hzero s hs
-    | one => exact hv
-    | mul u v _ _ hu hv' => intro x; rw [hb, hu, hv', add_zero]
-    | inv u _ hu =>
-      intro x
-      have hh := hb u⁻¹ u x
-      rw [inv_mul_cancel, hv, hu, add_zero] at hh
-      exact hh.symm
-  obtain ⟨g, x, hn⟩ := hn
-  exact hn (hall g x)
 
 end GroupBetti.MW.FC

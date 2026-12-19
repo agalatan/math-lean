@@ -45,14 +45,6 @@ theorem Tests.avoidance (h : Tests P A n M (radius n M T) t len f y ε D E J)
     Avoid (fun u => P u n) A M :=
   avoid_of_no_chain P h.start hne (h.no_chain hl ha hs)
 
-theorem Tests.order (h : Tests P A n M (radius n M T) t len f y ε D E J)
-    (hl : Length len) (ha : ∀ a ∈ A, len a ≤ T)
-    (hs : ∀ u i, i < n → len ((P u i)⁻¹ * P u (i+1)) ≤ 1)
-    (hne : ∀ i, P i n ∉ A ∧ (P i n)⁻¹ ∉ A)
-    (h1 : 1 ∈ A) (u : I) (hfinite : IsOfFinOrder (P u n)) :
-    M < orderOf (P u n) :=
-  ((h.avoidance hl ha hs hne).ordinary h1).order_gt u hfinite
-
 /-- Scalar regular cocycles have a canonical potential, without summability
 of the potential. -/
 theorem potential {b : G → G → ℝ} (hb : HeatTransfer.RegularCocycle b) :

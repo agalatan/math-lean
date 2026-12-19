@@ -98,32 +98,5 @@ theorem visibility_of_energy (f : G → ℝ) (y : G)
         (show (n:ℝ) ≤ ((2*k:ℕ):ℝ) by exact_mod_cast (le_of_not_ge hn)) hθ.le) hb.le
       linarith [one_le_exp (show 0 ≤ b * ((2*k:ℕ):ℝ)^θ + -(b * (n:ℝ)^θ) by linarith)]
 
-/-- The unshifted case of Proposition 6 for harmonic real potentials,
-with the endpoint atom estimate as the sole probabilistic input. -/
-theorem visibility_star (f : G → ℝ) (y : G)
-    {C A c θ : ℝ} (hA : 0 ≤ A) (hc : 0 < c) (hθ : 0 < θ) (hθ1 : θ ≤ 1)
-    (hmean : ∀ z, expect μ (fun x => signal f (step x) z) = 0)
-    (hfirst : 0 < expect μ (fun x => |signal f (step x) y|))
-    (hC : ∀ x (B : Finset G), ∑ z ∈ B, (signal f (step x) z)^2 ≤ C)
-    (hatom : ∀ i z, (μ.iid (Fin i)).pr (fun ω => walk step ω i = z) ≤
-      A * exp (-c * (i:ℝ)^θ)) :
-    ∃ δ ρ b K : ℝ, 0 < δ ∧ 0 < ρ ∧ 0 < b ∧ 0 < K ∧
-      ∀ (n : ℕ) (u : G → ℝ), (μ.iid (Fin n)).pr (fun ω =>
-        (((Icc 1 (n/2)).filter (fun j =>
-           δ < |signal f (walk step ω n) (walk step ω j * y) - u (walk step ω j * y)|)).card : ℝ)
-             < ρ * n) ≤ K * exp (-(b * (n:ℝ)^θ)) := by
-  have hC0 : 0 ≤ C := by
-    by_cases h : Nonempty Ω
-    · simpa using hC (Classical.choice h) ∅
-    · have : IsEmpty Ω := not_nonempty_iff.mp h
-      simp [expect] at hfirst
-  refine visibility_of_energy μ step f y hA hc hθ hθ1 hmean hfirst hC0 ?_
-  intro n j i hi
-  refine variance_bound μ step f y hC j i (by positivity) ?_
-  intro z
-  rw [block_law μ step (show j ≤ j+i by omega) hi.le (fun x => x = z),
-    Nat.add_sub_cancel_left]
-  exact hatom _ _
-
 end
 end GroupBetti.MW.Visible

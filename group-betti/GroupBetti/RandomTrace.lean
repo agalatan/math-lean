@@ -1,8 +1,7 @@
 -- group-betti/GroupBetti/RandomTrace.lean
 import GroupBetti.RandomMoments
 import GroupBetti.RDBase
-import GroupBetti.Volume
-import GroupBetti.ReducedLp
+import GroupBetti.General
 
 /-! # Exact almost sure moments of the regular unitaries -/
 noncomputable section
@@ -45,29 +44,5 @@ theorem LpConclusion.exactTrace (h : LpConclusion μ step θ) (ht : 0 < θ)
     simpa using hh.trans hB
   filter_upwards [ae_separates hr ht hp hb hl hs hy] with ω hω
   exact ⟨hω.regular,hω.moments⟩
-
-variable [DecidableEq G]
-
-theorem beta_trace [Group.FG G] (h : 0 < Burnside.betaOne G)
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
-    (hy : Coupled P μ (FC.proj G ∘ step) Y) :
-    ∀ᵐ ω ∂P, ExactTrace (Y ω) := by
-  obtain ⟨hf,hi,len,B,hl,hs,hb,hr,_⟩ := exponential_of_trace h hg hw
-  exact LpConclusion.exactTrace (θ:=1) (step:=step) ⟨hf,hi,len,B,hl,hs,hb,hr⟩ zero_lt_one hy
-
-variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
-
-theorem reduced_trace (hp : 1 < p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
-    (hy : Coupled P μ (FC.proj G ∘ step) Y) :
-    ∀ᵐ ω ∂P, ExactTrace (Y ω) :=
-  (risk_of_lp_class ((hasLpClass_iff hp.le).mpr hne) hp hg hw).exactTrace (by norm_num) hy
-
-theorem growth_trace (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
-    (hv : HeatTransfer.FastGrowth (HeatTransfer.push μ step).S)
-    (hy : Coupled P μ (FC.proj G ∘ step) Y) :
-    ∀ᵐ ω ∂P, ExactTrace (Y ω) :=
-  (risk_of_growth ((hasLpClass_iff hp).mpr hne) hp hg hw hv).exactTrace (by norm_num) hy
 
 end GroupBetti.MW

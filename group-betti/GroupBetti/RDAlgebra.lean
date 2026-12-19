@@ -1,4 +1,5 @@
 -- group-betti/GroupBetti/RDAlgebra.lean
+import GroupBetti.Avoidance
 import GroupBetti.RDBase
 
 /-! # Exact algebra of finite sums under substitution

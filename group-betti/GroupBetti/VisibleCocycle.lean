@@ -51,16 +51,5 @@ theorem visibility_cocycle (B : G → G → ℝ) (hB : HeatTransfer.RegularCocyc
       (single_le_sum (f := E) (fun z _ => he' z) (mem_univ x))
   exact ⟨y, visibility_power μ step f y hp hA hc hθ hθ1 hmean hf hC hatom⟩
 
-omit [Group G] in
-/-- Average any uniform estimate against an independent finite random target. -/
-theorem independent_target {X Y : Type*} [Fintype X] [Fintype Y]
-    (ν : Overlap.Law X) (η : Overlap.Law Y) (F : Y → G → ℝ)
-    (Bad : (G → ℝ) → X → Prop) {v : ℝ}
-    (hv : ∀ u, ν.pr (Bad u) ≤ v) :
-    ∑ y, η.w y * ν.pr (Bad (F y)) ≤ v := by
-  calc
-    _ ≤ ∑ y, η.w y * v := sum_le_sum fun y _ => mul_le_mul_of_nonneg_left (hv _) (η.pos y)
-    _ = _ := by rw [← sum_mul,η.total,one_mul]
-
 end
 end GroupBetti.MW.Visible

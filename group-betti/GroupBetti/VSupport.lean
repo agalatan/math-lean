@@ -115,13 +115,6 @@ theorem groupVN_injective : Function.Injective (groupVN (G:=G)) := by
   intro H J he
   exact le_antisymm (groupVN_le_iff.mp he.le) (groupVN_le_iff.mp he.ge)
 
-theorem mem_groupVN_inf_iff (H J : Subgroup G) {a : Op G} :
-    a ∈ groupVN (H ⊓ J) ↔ a ∈ groupVN H ∧ a ∈ groupVN J := by
-  simp only [mem_groupVN_iff,Subgroup.mem_inf]
-  exact ⟨fun h => ⟨⟨h.1,fun x hx => (h.2 x hx).1⟩,
-    ⟨h.1,fun x hx => (h.2 x hx).2⟩⟩,
-    fun h => ⟨h.1.1,fun x hx => ⟨h.1.2 x hx,h.2.2 x hx⟩⟩⟩
-
 theorem stable_groupVN_iff (K H : Subgroup G) :
     Stable K (groupVN H) ↔ K ≤ Subgroup.normalizer (H : Set G) := by
   constructor

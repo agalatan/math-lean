@@ -61,51 +61,6 @@ theorem HasClass.harmonic (h : HasClass G) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
 
 open FC Overlap
 
-theorem scalar {b : G → ℓ²(G,ℝ)} (hb : Cocycle (regular G) b) :
-    HeatTransfer.RegularCocycle (fun g x => b g x) := by
-  intro g h x
-  exact congrArg (fun v : ℓ²(G,ℝ) => v x) (hb g h)
-
-def unif (S : Finset G) (hS : S.Nonempty) : HeatTransfer.StepMeasure G where
-  S := S
-  w _ := (S.card:ℝ)⁻¹
-  pos _ _ := by positivity
-  mass := by
-    have hc : (0:ℝ) < S.card := Nat.cast_pos.mpr (card_pos.mpr hS)
-    simp [hc.ne']
-
-theorem project_harmonic (h1 : 1 ∈ S) (hgen : Subgroup.closure (S : Set G) = ⊤)
-    {b : G → ℓ²(G,ℝ)} (hb : Cocycle (regular G) b) (hh : ∑ s ∈ S, b s = 0)
-    (hn : ∃ g, b g ≠ 0) :
-    (centre G : Set G).Finite ∧ (∀ x : Q G, x ≠ 1 → (orbit x).Infinite) ∧
-    ∃ B : Q G → Q G → ℝ, HeatTransfer.RegularCocycle B ∧
-      (∀ x, ∑ s : S, (uniform S ⟨1,h1⟩).w s * B (proj G s.val) x = 0) ∧
-      (∀ g, Memℓp (B g) 2) ∧ ∃ g x, B g x ≠ 0 := by
-  let ν := unif S ⟨1,h1⟩
-  have hc : (0:ℝ) < S.card := Nat.cast_pos.mpr (card_pos.mpr ⟨1,h1⟩)
-  have hg : SupportGenerates ν := by
-    simpa [SupportGenerates,ν,unif,inv_pos,hc] using hgen
-  have ha : HeatTransfer.Harmonic ν (fun g x => b g x) := by
-    intro x
-    have ht := congrArg (fun v : ℓ²(G,ℝ) => v x) hh
-    simp only [lp.coeFn_sum,Finset.sum_apply,lp.coeFn_zero, Pi.zero_apply] at ht
-    change ∑ s ∈ S, (S.card : ℝ)⁻¹ * b s x = 0
-    rw [← mul_sum,ht,mul_zero]
-  have hn' : ∃ g x, b g x ≠ 0 := by
-    obtain ⟨g,hg⟩ := hn
-    by_contra! hz
-    exact hg (lp.ext (funext (hz g)))
-  obtain ⟨hf,hi,hb',ha',hm,hn',_⟩ :=
-    descent_of_generates (r := 2) (by norm_num) hg (scalar hb) ha (fun g => (b g).2) hn'
-  refine ⟨hf,hi,_,hb',?_,hm,hn'⟩
-  intro x
-  have h := ha' x
-  rw [push_sum ν _ (fun g => down (fun g x => b g x) g x)] at h
-  change ∑ s : S, (S.card : ℝ)⁻¹ * down (fun g x => b g x) (proj G s.val) x = 0
-  rw [← sum_coe_sort ν.S] at h
-  exact h
-
-
 variable {Ω : Type*} [Fintype Ω] {μ : Law Ω} {step : Ω → G}
 
 /-- Simultaneous uniform and quantitative conclusions for a walk lifted
@@ -115,19 +70,6 @@ def Conclusion (μ : Law Ω) (step : Ω → G) :=
   (centre G : Set G).Finite ∧ (∀ x : Q G, x ≠ 1 → (orbit x).Infinite) ∧
   ∃ (len : Q G → ℕ) (D : ℕ), Length len ∧ (∀ a, len (proj G (step a)) ≤ 1) ∧
     Balls len D ∧ PolynomialRisk μ (proj G ∘ step) len 1 ∧ ExponentialRisk μ (proj G ∘ step) len
-
-theorem Conclusion.mif (h : Conclusion μ step) : Mixed.MIF (Q G) := by
-  obtain ⟨_,_,_,_,_,_,_,_,hw⟩ := h
-  exact hw.mif
-
-theorem Conclusion.lawless (h : Conclusion μ step) (I : Type*) [Fintype I]
-    (w : FreeGroup I) (hw : w ≠ 1) : ∃ X : I → G, FreeGroup.lift X w ≠ 1 := by
-  obtain ⟨_,_,_,_,_,_,_,_,hh⟩ := h
-  refine lawless_of_avoidance (proj G) (A := ↑({1} : Finset (Q G))) (by simp) ?_ hw
-  intro N
-  obtain ⟨U,hU⟩ := hh.finite_avoid I {1} N
-  refine ⟨rep G ∘ U,?_⟩
-  rwa [show proj G ∘ (rep G ∘ U) = U by funext i; exact proj_rep _]
 
 theorem assemble (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     (hgen : Subgroup.closure (S : Set G) = ⊤)
@@ -161,28 +103,5 @@ theorem assemble (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     he hu hl hs' (fun x => mem_image_of_mem _ (hstep x))
   exact ⟨hf,hi,len,S.card,hl,fun a => hs _ (hstep a),hballs,hr,
     hr.exponential_risk (Finset.card_pos.mpr ⟨1,h1⟩) hballs⟩
-
-theorem harmonic_uniform [DecidableEq G] (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
-    (hgen : Subgroup.closure (S : Set G) = ⊤)
-    {b : G → ℓ²(G,ℝ)} (hb : Cocycle (regular G) b) (hh : ∑ s ∈ S, b s = 0)
-    (hn : ∃ g, b g ≠ 0) : Conclusion (uniform S ⟨1,h1⟩) Subtype.val := by
-  have he : Expands S := by
-    by_contra hf
-    obtain ⟨g,hg⟩ := hn
-    exact hg (folner_regular S h1 hsym hgen hf b hb hh g)
-  have hc := harmonic_conj_expands h1 hsym hgen hb hh hn
-  obtain ⟨hf,hi,B,hB,hH,hm,hN⟩ := project_harmonic h1 hgen hb hh hn
-  obtain ⟨s,hs,x,hx⟩ := nonzero_step h1 hsym hgen hB hN
-  obtain ⟨K,c,hK,hc,hdis⟩ := quotient_heat h1 he hc hf
-  have hp : (0:ℝ) < S.card := Nat.cast_pos.mpr (card_pos.mpr ⟨1,h1⟩)
-  refine assemble h1 hsym hgen (fun x => x.property) hf hi hB hH hm
-    ⟨⟨s,hs⟩,x,inv_pos.mpr hp,hx⟩ hK hc ?_
-  simpa only [Disperses,Real.rpow_one,Function.comp_def] using hdis
-
-theorem HasClass.uniform [DecidableEq G] (h : HasClass G) (h1 : 1 ∈ S)
-    (hsym : ∀ s ∈ S, s⁻¹ ∈ S) (hgen : Subgroup.closure (S : Set G) = ⊤) :
-    Conclusion (Overlap.uniform S ⟨1,h1⟩) Subtype.val := by
-  obtain ⟨b,hb,hh,hn⟩ := h.harmonic hsym hgen
-  exact harmonic_uniform h1 hsym hgen hb hh hn
 
 end GroupBetti.MW

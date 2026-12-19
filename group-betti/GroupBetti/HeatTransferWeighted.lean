@@ -226,7 +226,6 @@ private theorem delazy_middle (f : G → ℝ) (hf : ∀ x, 0 ≤ f x) (j : ℕ) 
     _ ≤ _ := mul_le_mul_of_nonneg_left hd (Nat.cast_nonneg (2*j+1))
     _ = _ := mul_left_comm _ _ _
 
-
 include ha h1 in
 private theorem propagate (hf : Function.support f ⊆ ↑A)
     (hB : ∀ s ∈ symmetric ν, ∀ x ∈ A, a s⁻¹ x ∈ B) :
@@ -404,20 +403,5 @@ theorem weighted_decay_on (P : G → Prop)
       (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right
         (neg_le_neg (min_le_right _ _)) (Nat.cast_nonneg _)))
       (Real.exp_pos _).le (hK.le.trans (le_max_left _ _))
-
-/-- Arbitrary finite laws, with no symmetry, aperiodicity, or lower bound
-on their individual probabilities. Expansion is tested on the symmetric
-closure of the positive support with the identity adjoined. -/
-theorem weighted_decay
-    (he : Burnside.Expands (symmetric (push μ step)))
-    (hc : Burnside.ConjExpands (symmetric (push μ step)) (fun x => x ≠ 1)) :
-    ∃ K c : ℝ, 0 < K ∧ 0 < c ∧ MW.Disperses μ step K c 1 := by
-  have hi : ∀ s ∈ symmetric (push μ step), ∀ x : G, x ≠ 1 → s*x*s⁻¹ ≠ 1 := by
-    intro s _ x hx heq
-    apply hx
-    calc x = s⁻¹ * (s*x*s⁻¹) * s := by group
-         _ = 1 := by simp [heq]
-  obtain ⟨K,c,hK,hc,h⟩ := weighted_decay_on μ step _ he hc hi
-  exact ⟨K,c,hK,hc,by simpa only [MW.Disperses, Real.rpow_one] using h⟩
 
 end GroupBetti.MW.HeatTransfer

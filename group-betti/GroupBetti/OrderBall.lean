@@ -3,8 +3,6 @@ import GroupBetti.DictionaryEstimates
 import GroupBetti.OrderAlmostSure
 import GroupBetti.ChainWordConsequences
 import Mathlib.Analysis.PSeries
-import Mathlib.GroupTheory.Schreier
-import Mathlib.GroupTheory.FiniteAbelian.Basic
 
 /-! # Stretched-exponential orders and maxima on word balls
 The order event is tested on the FC quotient. All the upper bounds on
@@ -207,15 +205,6 @@ theorem torsion_orders (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
   exact ⟨a,c,C,ha,hc,hC,hb,fun _ _ => h.ae_log (theta_pos G) hc htor,
     h.maxima hc hg hw htor⟩
 
-/-- Under positive harmonic trace the lower bound is exponential,
-allowing infinite-order witnesses. -/
-theorem beta_witness [Group.FG G] (h : 0 < Burnside.betaOne G)
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i) :
-    ∃ a : ℝ, 0 < a ∧ ∀ᶠ n : ℕ in atTop, ∃ g ∈ wordBall step n,
-      ¬Short (exp (a*n)) (FC.proj G g) ∧ ¬Short (exp (a*n)) g := by
-  obtain ⟨a,c,ha,hc,hs⟩ := beta_stretched h hg hw
-  exact ⟨a,ha,by simpa only [Real.rpow_one] using hs.witness hc hg hw⟩
-
 theorem beta_maxima [Group.FG G] (h : 0 < Burnside.betaOne G)
     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i) (htor : ∀ x : G, IsOfFinOrder x) :
     ∃ a : ℝ, 0 < a ∧ ∀ᶠ n : ℕ in atTop, ∃ M : ℕ,
@@ -232,34 +221,5 @@ theorem beta_maxima [Group.FG G] (h : 0 < Burnside.betaOne G)
   · rw [hm,Nat.cast_zero,log_zero] at hl
     exact (hl.not_ge (by positivity)).elim
   exact hl.trans_le (log_le_log (by positivity) (Nat.cast_le.mpr hmm))
-
-end GroupBetti.MW.Order
-
-namespace GroupBetti.MW.Order
-open Subgroup
-
-/-- A finitely generated nilpotent torsion group is finite. Quotienting by
-its centre reduces the class. The centre then has finite index and inherits
-finite generation by Schreier, so the abelian structure theorem applies. -/
-theorem finite_of_nilpotent_torsion {G : Type*} [Group G] [Group.FG G]
-    [Group.IsNilpotent G] (htor : IsMulTorsion G) : Finite G := by
-  refine Group.nilpotent_center_quotient_ind
-    (P := fun H _ _ => Group.FG H → IsMulTorsion H → Finite H) G ?_ ?_ inferInstance htor
-  · intro H _ _ _ _
-    infer_instance
-  · intro H _ _ ih hfg h
-    have hq : Finite (H ⧸ center H) := ih inferInstance (IsMulTorsion.of_surjective
-      (f := QuotientGroup.mk' (center H)) QuotientGroup.mk_surjective h)
-    have hi : (center H).FiniteIndex := finiteIndex_iff_finite_quotient.mpr hq
-    let : CommGroup (center H) := { (inferInstance : Group (center H)) with
-      mul_comm := fun x y => Subtype.ext ((mem_center_iff.mp y.property) x) }
-    exact (finite_iff_finite_and_finiteIndex (center H)).mpr
-      ⟨CommGroup.finite_of_fg_isMulTorsion _ (h.subgroup (center H)),hi⟩
-
-theorem finite_of_virtually_nilpotent_torsion {G : Type*} [Group G] [Group.FG G]
-    (hv : Group.IsVirtuallyNilpotent G) (htor : IsMulTorsion G) : Finite G := by
-  obtain ⟨H,_,hi⟩ := hv
-  exact (finite_iff_finite_and_finiteIndex H).mpr
-    ⟨finite_of_nilpotent_torsion (htor.subgroup H),hi⟩
 
 end GroupBetti.MW.Order

@@ -120,22 +120,5 @@ theorem SymmetricStep.symmetric (hs : SymmetricStep μ X) (v w : Space G) :
   simp_rw [h]
   exact (hs (fun g => ⟪v,conjugate g w⟫)).symm
 
-theorem SymmetricStep.deleted (hs : SymmetricStep μ X) {a : ℝ} (ha : a < 1)
-    (h : Deleted μ X ν Y 2 a) : SymmetricStep ν Y := by
-  intro F
-  have ht : avg μ X 2 F = avg μ X 2 (fun z => F z⁻¹) := by
-    rw [avg_add μ X 1 1,avg_add μ X 1 1]
-    have h₁ (x : G) : avg μ X 1 (fun y => F (x*y)) =
-        avg μ X 1 (fun y => F (x*y⁻¹)) := by
-      rw [avg_one,avg_one]
-      exact hs (fun y => F (x*y))
-    simp_rw [h₁]
-    rw [avg_one,hs (fun x => avg μ X 1 (fun y => F (x*y⁻¹)))]
-    simp only [avg_one,Visible.expect,mul_inv_rev,mul_sum]
-    rw [sum_comm]
-    simp only [mul_left_comm]
-  rw [h,h,inv_one,avg_one,avg_one] at ht
-  exact mul_left_cancel₀ (by linarith : 1-a ≠ 0) (add_left_cancel ht)
-
 end
 end GroupBetti.MW.Order

@@ -2,7 +2,7 @@
 import GroupBetti.Ends
 import GroupBetti.FolnerCriterion
 import GroupBetti.RandomUnitaries
-import GroupBetti.WordAtomsBeta
+import GroupBetti.WordAtomsScales
 import GroupBetti.OrderTheorem
 
 /-! # The finite-dictionary theorem and applications for the full range of p

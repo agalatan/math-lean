@@ -1,7 +1,7 @@
 -- group-betti/GroupBetti/Burnside/Heat.lean
 import GroupBetti.Burnside.Walk
 
-/-! # Vertex expansion and heat kernel decay -/
+/-! # The energy inequality for a single averaging step -/
 
 noncomputable section
 
@@ -113,34 +113,6 @@ theorem energy_step (hs : S.Nonempty) {δ : ℝ} (hd : 0 < δ)
   have hz := mul_nonneg (show 0 ≤ δ + δ^2 by positivity) hvp
   rw [sub_mul, one_mul, ← mul_div_right_comm, le_sub_comm, div_le_iff₀ (by positivity)]
   linarith
-
-/-- Exponential decay of the collision probability of the averageStep under
-vertex expansion. No symmetry of the step set is needed. -/
-theorem heat_decay (h1 : (1 : G) ∈ S) (he : Expands S) :
-    ∃ ρ : ℝ, 0 ≤ ρ ∧ ρ < 1 ∧ ∀ n : ℕ,
-      (∑ᶠ y : G, (((averageStep S)^[n] deltaOne) y)^2) ≤ ρ^n := by
-  obtain ⟨ε, hε, he⟩ := he
-  let δ := ε / 2
-  have hd : 0 < δ := by dsimp [δ]; positivity
-  have he' : ∀ A : Finset G, (1+2*δ) * (A.card : ℝ) ≤ ((S * A).card : ℝ) := by
-    rwa [show 1+2*δ = 1+ε by dsimp [δ]; ring]
-  let ρ := max 0 (1 - δ^2 / ((1+δ) * (S.card : ℝ)))
-  have hs : S.Nonempty := ⟨1, h1⟩
-  have hc : (0 : ℝ) < S.card := by exact_mod_cast Finset.card_pos.mpr hs
-  have hr : 0 ≤ ρ := le_max_left _ _
-  have hr' : ρ < 1 := max_lt zero_lt_one (sub_lt_self 1 (by positivity))
-  refine ⟨ρ, hr, hr', fun n => ?_⟩
-  rw [finsum_eq_sum_of_support_subset (s := S^n)]
-  · induction n with
-    | zero =>
-      simp [deltaOne]
-    | succ n ih =>
-      rw [Function.iterate_succ_apply', pow_succ', pow_succ' ρ n]
-      refine (energy_step hs hd he' _ (walk_support S n)).trans ?_
-      exact mul_le_mul (le_max_right _ _) ih (Finset.sum_nonneg fun _ _ => sq_nonneg _) hr
-  · intro y hy
-    apply walk_support S n
-    exact fun h => hy (by simp [h])
 
 end GroupBetti.Burnside
 

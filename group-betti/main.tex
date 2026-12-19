@@ -549,7 +549,7 @@ and every fixed function $f:H\to\R$,
                     \le C e^{-c n^\theta}.
 \]
 Repeated coordinates count with their indices. The same bound holds
-for a random $f$ independent of the walk.
+for a measurable random $f$ independent of the walk.
 \end{prop}
 \begin{proof}
 \emph{Uniform separation.}
@@ -2017,8 +2017,8 @@ Result & Subject & Lean declaration \\
 \ref{overlap} & Path intersections & \texttt{MW.independent\_set\_overlap} \\
 \ref{laws} & Ordinary laws & \texttt{vanishing\_of\_law} \\
 \ref{laws} & Probabilistic laws & \texttt{MW.vanishing\_of\_probabilistic\_law} \\
-\ref{generators} & Growing generating tuples & \texttt{MW.growing\_girth} \\
-\ref{generators} & Fixed size & \texttt{MW.fixed\_size\_girth} \\
+\ref{generators} & Growing and fixed sizes & \texttt{MW.growing\_girth} \\
+\ref{generators} & Random tuple estimate & \texttt{MW.fixed\_size\_girth} \\
 \ref{primegirth} & Prime restrictions & \texttt{MW.coprime\_girth} \\
 \ref{countable} & Mixed identities & \texttt{MW.mixed\_discrimination} \\
 \ref{isr} & Invariant algebras & \texttt{MW.VN.relative\_rigidity} \\
@@ -2054,15 +2054,21 @@ The last is an injectivity statement on the actual quotient spaces.
 The cut criterion is \texttt{reduced\_one\_cut\_iff}.
 The bounded-exponent and free Burnside statements are
 \texttt{MW.bounded\_exponent\_zero} and \texttt{GroupBetti.burnside}.
+In \texttt{Burnside.FreeBurnside}, the results \texttt{pow\_eq\_one}
+and \texttt{universal} verify the exponent law and the universal
+property of the full quotient.
 For random unitaries see \texttt{MW.trace\_stabilization} and \texttt{MW.strong\_convergence}.
 The almost sure order estimates are \texttt{MW.Order.period\_ae},
 \texttt{MW.Order.period\_ae\_projected} and \texttt{MW.Order.one\_ae}.
-For the symmetric return improvement see \texttt{MW.Order.symmetric\_both}.\par\endgroup
+For symmetric walks, \texttt{MW.Order.kappa\_operator} identifies the
+norm when $\kappa<1$, and \texttt{MW.Order.symmetric\_both} gives the
+two return improvements.\par\endgroup
 
 \paragraph{Preparation and verification.}
 ChatGPT and Codex assisted in developing the arguments, writing this
-manuscript and implementing the Lean proofs. The axiom report lists
-the formal results checked by Lean. The exposition, historical
+manuscript and implementing the Lean proofs. The research ledger matches the claims to the declarations in the
+axiom report. The repository includes the article source and the
+corresponding PDF. The exposition, historical
 attributions and comparisons with the literature are separate from
 that check.
 

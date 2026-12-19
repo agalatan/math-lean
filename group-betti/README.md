@@ -42,18 +42,20 @@ Here $V_p(G)$ denotes first reduced cohomology with real regular coefficients. O
 | [Statement](GroupBetti/Statement.lean) | The five claims and their definitions, independent of the proof modules |
 | [Main results](GroupBetti/MainResult.lean) | Proofs of the five public propositions |
 | [Root module](GroupBetti.lean) | All proofs, including consequences and examples |
-| [Manuscript](main.tex) | The article and an appendix matching results to Lean |
-| [Research ledger](research/STATUS.md) | Full theorem index, variants, scope and open questions |
+| [Article](main.pdf) and [TeX source](main.tex) | The manuscript and an appendix matching results to Lean |
+| [Research ledger](research/STATUS.md) | Formal claims, hypotheses, scope and open questions |
 | [Axiom report](Axioms.lean) | All reported theorems and the [required main results](axioms/required.txt) |
 
 ## Build
 
-From the repository root, with the pinned Lean and Mathlib versions, run
+From the repository root, use the pinned Lean and Mathlib versions. The PDF check recompiles the article and verifies that the committed [main.pdf](main.pdf) carries the current source hash.
 
 ```sh
 scripts/packages.sh group-betti
-scripts/build_pdf.sh group-betti
+scripts/build_pdf.sh --check group-betti
 cd group-betti
 lake build --wfail
 lake env lean Axioms.lean | python3 ../scripts/check_axioms.py group-betti
 ```
+
+After editing the article, run `scripts/build_pdf.sh group-betti` from the repository root and commit `main.pdf` with the source.

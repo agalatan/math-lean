@@ -5,8 +5,7 @@ import GroupBetti.LpOrbit
 
 The finite-class and subgroup-restriction arguments combine with the
 finitely generated quantitative theorem. All real exponents 1 < p < ∞
-are allowed. Countability is only needed to obtain a single discriminating
-sequence from the finite-family conclusions.
+are allowed. The proof treats one finite family at a time.
 -/
 
 namespace GroupBetti.MW
@@ -61,11 +60,6 @@ theorem HasLpClass.discriminate_global (h : HasLpClass G p) (hp : 1 < p.toReal)
     (I : Type*) [Fintype I] (F : Finset (Mixed.FP (Q G) I)) :
     ∃ X : I → Q G, ∀ u ∈ F, u ≠ 1 → Mixed.subst X u ≠ 1 :=
   Mixed.discriminate (fun A _ M => h.finite_avoid_global hp I A M) F
-
-theorem HasLpClass.separates_global [Countable G] (h : HasLpClass G p)
-    (hp : 1 < p.toReal) (I : Type*) [Fintype I] :
-    ∃ X : ℕ → I → Q G, Mixed.Separates X :=
-  Mixed.sequence_of_avoid (fun A _ M => h.finite_avoid_global hp I A M)
 
 /-- Strengthening of Theorem 13 to all finite real exponents above one
 and arbitrary groups. -/

@@ -136,12 +136,4 @@ theorem Avoid.girth {A : Set G} {N : ℕ} {Y : G}
     exact hxy.imp_right Or.inr
   · exact (read_unit Y z w).trans he
 
-theorem girthAvoid_of_no_chain (P : Unit → ℕ → G) {n N : ℕ} {A : Finset G}
-    (hP : ∀ i, P i 0 = 1) (hne : ∀ i, P i n ∉ A ∧ (P i n)⁻¹ ∉ A)
-    (hno : ∀ d : ℕ, 1 ≤ d → d ≤ N → Chain P A n d → False) :
-    Girth.SingleAvoid (P () n) (↑A) N := by
-  apply Avoid.girth
-  have h := avoid_of_no_chain P hP hne hno
-  exact h
-
 end GroupBetti.MW

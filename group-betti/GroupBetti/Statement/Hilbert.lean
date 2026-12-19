@@ -51,10 +51,6 @@ finite set by a coboundary. -/
 def AlmostInner (π : Rep G E) (b : G → E) : Prop :=
   ∀ K : Finset G, ∀ ε : ℝ, 0 < ε → ∃ v : E, ∀ g ∈ K, ‖b g - (v - π g v)‖ < ε
 
-/-- A test coefficient may have its own exponent of summability. -/
-def FiniteMoment (π : Rep G E) (ξ : E) : Prop :=
-  ∃ q : ℕ, Summable (fun g : G => |⟪π g ξ, ξ⟫| ^ (q + 1))
-
 end GroupBetti.Burnside
 
 /-! ## Reduced cohomology -/

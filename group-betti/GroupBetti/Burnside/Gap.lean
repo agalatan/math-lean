@@ -2,11 +2,9 @@
 import GroupBetti.Burnside.Heat
 import GroupBetti.Burnside.Regular
 
-/-! # Expansion and closedness of regular coboundaries -/
+/-! # Vertex expansion gives a spectral gap for regular coefficients -/
 
 noncomputable section
-
-/-! Spectral gap and closedness of regular coboundaries from vertex expansion. -/
 
 namespace GroupBetti.Burnside
 open scoped ENNReal lp Topology Pointwise
@@ -86,57 +84,6 @@ theorem regular_gap (hs : S.Nonempty) (hexp : Expands S) :
   rw [mul_assoc]
   apply mul_le_mul_of_nonneg_left _ hc.le
   linarith [norm_le_norm_sub_add f (M f)]
-
-omit [DecidableEq G] in
-/-- Uniform displacement on a finite set upgrades all almost inner cocycles to
-inner ones. The approximants are indexed by finite tests and accuracy. -/
-theorem inner_of_gap [CompleteSpace E] {π : Rep G E} {b : G → E}
-    (hgap : ∃ κ : ℝ, 0 < κ ∧ ∀ f : E, κ * ‖f‖ ≤ ∑ s ∈ S, ‖f - π s f‖)
-    (ha : AlmostInner π b) : IsInner π b := by
-  classical
-  obtain ⟨κ, hκ, hgap⟩ := hgap
-  let δ := fun n : ℕ => 1 / ((n : ℝ) + 1)
-  have hd : Tendsto δ atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
-  choose v hv using fun i : Finset G × ℕ => ha i.1 (δ i.2) (by dsimp [δ]; positivity)
-  have hvC : CauchySeq v := by
-    refine Metric.cauchySeq_iff.mpr (fun ε hε => ?_)
-    have ht : Tendsto (fun n => (S.card : ℝ) * (δ n + δ n)) atTop (𝓝 0) := by
-      simpa using (hd.add hd).const_mul (S.card : ℝ)
-    obtain ⟨N, hN⟩ := eventually_atTop.1 (ht.eventually (gt_mem_nhds (mul_pos hκ hε)))
-    refine ⟨(S, N), fun i hi j hj => ?_⟩
-    rw [dist_eq_norm]
-    apply lt_of_mul_lt_mul_left _ hκ.le
-    refine (hgap _).trans_lt ?_
-    have hstep (s : G) (hs : s ∈ S) :
-        ‖(v i - v j) - π s (v i - v j)‖ ≤ δ i.2 + δ j.2 := by
-      have h := norm_sub_le (b s - (v i - π s (v i))) (b s - (v j - π s (v j)))
-      rw [← norm_neg, map_sub, show -(v i - v j - (π s (v i) - π s (v j))) =
-        (b s - (v i - π s (v i))) - (b s - (v j - π s (v j))) by abel]
-      exact h.trans (add_le_add (hv i s (hi.1 hs)).le (hv j s (hj.1 hs)).le)
-    refine (Finset.sum_le_sum hstep).trans_lt ?_
-    rw [sum_const, nsmul_eq_mul]
-    linarith [hN i.2 hi.2, hN j.2 hj.2]
-  obtain ⟨p, hp⟩ := cauchySeq_tendsto_of_complete hvC
-  refine ⟨p, fun g => ?_⟩
-  have hb : Tendsto (fun i => v i - π g (v i)) atTop (𝓝 (b g)) := by
-    refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-    obtain ⟨N, hN⟩ := eventually_atTop.1 (hd.eventually (gt_mem_nhds hε))
-    refine eventually_atTop.2 ⟨({g}, N), fun i hi => ?_⟩
-    rw [dist_comm, dist_eq_norm]
-    exact (hv i g (hi.1 (Finset.mem_singleton_self g))).trans (hN i.2 hi.2)
-  exact tendsto_nhds_unique hb (hp.sub (((π g).continuous.tendsto p).comp hp))
-
-/-- Expansion closes the space of coboundaries for every Hilbert multiplicity. -/
-theorem expanding_inner [CompleteSpace E] (he : Expands S)
-    {b : G → ℓ²(G,E)} (ha : AlmostInner (leftRegular G E) b) :
-    IsInner (leftRegular G E) b := by
-  have hs : S.Nonempty := by
-    by_contra hn
-    obtain ⟨ε, hε, h⟩ := he
-    have hz := h {1}
-    simp [Finset.not_nonempty_iff_eq_empty.mp hn] at hz
-    linarith
-  exact inner_of_gap (regular_gap hs he) ha
 
 end GroupBetti.Burnside
 

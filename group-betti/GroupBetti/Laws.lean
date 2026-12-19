@@ -40,7 +40,6 @@ theorem LpConclusion.ordinary (h : LpConclusion μ step θ) (hθ : 0 < θ)
     simpa using hgood
   exact (hproj.upstairs (by simp)).free hw le_rfl hω
 
-
 theorem LpConclusion.limit (h : LpConclusion μ step θ) (hθ : 0 < θ)
     {w : FreeGroup (Fin k)} (hw : w ≠ 1) :
     Tendsto (lawProbability μ step w) atTop (𝓝 0) := by
@@ -53,22 +52,5 @@ theorem LpConclusion.limit (h : LpConclusion μ step θ) (hθ : 0 < θ)
   exact Eventually.of_forall fun _ => Law.nonneg _ _
 
 variable [DecidableEq G] [Fact (1 ≤ p)]
-
-theorem positive_limsup_fast (hg : Generates μ step) (hw : ∀ a, 0 < μ.w a)
-    (hv : HeatTransfer.FastGrowth (HeatTransfer.push μ step).S) (hp : 1 ≤ p.toReal)
-    {w : FreeGroup (Fin k)} (hne : w ≠ 1)
-    (hl : 0 < limsup (lawProbability μ step w) atTop) :
-    Subsingleton (ReducedLp G p) := by
-  refine (reducedLp_subsingleton_iff hp).mpr fun h => ?_
-  have hlim := (risk_of_growth h hp hg hw hv).limit (by norm_num) hne
-  exact hl.ne (hlim.limsup_eq.symm)
-
-theorem positive_limsup (hg : Generates μ step) (hw : ∀ a, 0 < μ.w a)
-    (hp : 1 < p.toReal) {w : FreeGroup (Fin k)} (hne : w ≠ 1)
-    (hl : 0 < limsup (lawProbability μ step w) atTop) :
-    Subsingleton (ReducedLp G p) := by
-  refine (reducedLp_subsingleton_iff hp.le).mpr fun h => ?_
-  have hlim := (risk_of_lp_class h hp hg hw).limit (by norm_num) hne
-  exact hl.ne (hlim.limsup_eq.symm)
 
 end GroupBetti.MW

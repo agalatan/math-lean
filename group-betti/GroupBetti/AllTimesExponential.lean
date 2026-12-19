@@ -3,7 +3,6 @@ import GroupBetti.LpLocal
 import GroupBetti.Statement
 import GroupBetti.Laws
 import GroupBetti.Global
-import GroupBetti.WordAtomsBeta
 
 /-! # The main statements with all constants and groups exposed -/
 noncomputable section

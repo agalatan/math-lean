@@ -203,20 +203,6 @@ theorem chain_rate (φ : G →* H) (h : Supply μ (φ ∘ step) θ) (hθ : 0 < �
         rw [Nat.add_mul B]; exact Nat.add_le_add_right (Nat.le_mul_of_pos_right _ hn') _))
     hscale.2.2
 
-/-- For walks satisfying ExponentialRisk, change the output marking by the
-triangular formula with N = 2. The rank is l + 1 + floor(α n / 4). -/
-theorem growing_girth (φ : G →* H) (h : ExponentialRisk μ (φ ∘ step) len)
-    (hl : Length L) (hs : ∀ x, L (step x) ≤ 1) (s : Fin l → G)
-    (hg : Subgroup.closure (Set.range s) = ⊤)
-    (hn : ∀ i, (φ ∘ s) i ≠ 1) (hi : Function.Injective (φ ∘ s)) :
-    ∃ B : ℕ, ∃ α : ℝ, 0 < α ∧ ∃ b : ℝ, 0 < b ∧ ∃ c : ℝ, 0 < c ∧
-    ∀ᶠ n : ℕ in atTop,
-      ((μ.iid (Fin n)).iid (Fin (extra α 1 n + 1))).pr (fun ω =>
-      ¬Good L (B*n) (exp (b*n))
-        (Girth.Triangle.chain s (fun i => walk step (ω i) n) 2)) ≤ exp (-(c*n)) := by
-  simpa only [Real.rpow_one] using
-    chain_rate φ (supply_of_exponential_risk h) zero_lt_one hl hs s hg hn hi
-
 /-- Single-walk form of Corollary 12. -/
 theorem coprime_girth (φ : G →* H) (h : ExponentialRisk μ (φ ∘ step) len)
     (hl : Length L) (hs : ∀ x, L (step x) ≤ 1) (s : Fin l → G)
@@ -388,28 +374,5 @@ theorem growing_rank [Infinite H] (φ : G →* H) (hφ : Function.Surjective φ)
   have hf : (extra α θ n:ℝ) ≤ α*(n:ℝ)^θ/4 := Nat.floor_le (by positivity)
   push_cast
   linarith
-
-/-- Finitely many primes among all element orders. The condition also
-forces torsion since orderOf is zero on elements of infinite order.
-The exponent q is chosen once, before the sampling time is chosen. -/
-theorem finite_primes [Infinite H] (φ : G →* H) (hφ : Function.Surjective φ)
-    (h : Supply μ (φ ∘ step) θ) (hθ : 0 < θ)
-    (hl : Length L) (hs : ∀ x, L (step x) ≤ 1) (s : Fin l → G)
-    (hg : Subgroup.closure (Set.range s) = ⊤)
-    (hp : {p : ℕ | Nat.Prime p ∧ ∃ x : G, p ∣ orderOf x}.Finite) :
-    ∃ (s' : Fin l → G) (q B : ℕ) (b c : ℝ), l < q ∧ Nat.Prime q ∧
-      0 < b ∧ 0 < c ∧ ∀ᶠ n : ℕ in atTop,
-      (μ.iid (Fin n)).pr (fun ω => ¬Good L (B*n) (exp (b*(n:ℝ)^θ))
-        (Girth.shifted s' (walk step ω n) q)) ≤ exp (-(c*(n:ℝ)^θ)) := by
-  obtain ⟨s',hg',hn,hi⟩ := Girth.choose_generators φ hφ s hg
-  obtain ⟨q,hq,hprime⟩ := Nat.exists_infinite_primes (l + hp.toFinset.sup id + 1)
-  have hc (Y : G) : Nat.Coprime q (orderOf Y) := by
-    refine hprime.coprime_iff_not_dvd.mpr ?_
-    intro hqY
-    have hu : q ∈ hp.toFinset := (hp.mem_toFinset).mpr ⟨hprime,Y,hqY⟩
-    have hv : q ≤ hp.toFinset.sup id := Finset.le_sup (f:=id) hu
-    omega
-  obtain ⟨B,b,hb,c,hc',h⟩ := shifted_rate φ h hθ hl hs s' hg' hn hi (by omega : l < q) hc
-  exact ⟨s',q,B,b,c,by omega,hprime,hb,hc',h⟩
 
 end GroupBetti.MW.Marking

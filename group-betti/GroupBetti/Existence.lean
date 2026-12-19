@@ -2,7 +2,6 @@
 import GroupBetti.LOColumn
 import GroupBetti.LOGroup
 import GroupBetti.LOPositive
-import GroupBetti.WordAtomsBeta
 
 /-! # Torsion groups with large spaces of regular cocycles
 All finite models, dimension estimates and the limiting group are constructed here
@@ -33,11 +32,6 @@ theorem construct (hp : l.Prime) :
   apply ge_of_tendsto' ((ht.comp hk.tendsto_atTop).add hs)
   intro n
   exact (sub_le_sub_left (hcost (j (k n))) 2).trans (hdim _)
-
-/-- The existence statement used by the dimension argument, in its real model. -/
-theorem input (hp : l.Prime) : LuckOsinInput.{0} l := by
-  obtain ⟨G,inst,hr,hg,_,x,y,hgen,hd⟩ := construct hp
-  exact ⟨G,inst,hr,hg,x,y,canonical G,hgen,hd⟩
 
 /-- Proposition 17, together with the quantitative generator-pair bound,
 the positivity of the harmonic trace and the failure of BP₀. -/

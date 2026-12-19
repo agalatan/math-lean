@@ -1,4 +1,5 @@
 -- group-betti/GroupBetti/Persistence.lean
+import GroupBetti.Coset
 import GroupBetti.OneGlobal
 import GroupBetti.HarmonicReplacement
 import GroupBetti.SymmetricRate

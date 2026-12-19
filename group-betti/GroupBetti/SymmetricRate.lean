@@ -1,5 +1,6 @@
 -- group-betti/GroupBetti/SymmetricRate.lean
 import GroupBetti.DictionaryEstimates
+import GroupBetti.LpGlobal
 import GroupBetti.OrderUp
 import GroupBetti.OrderAlmostSure
 
@@ -114,7 +115,9 @@ theorem symmetric_both (h : Nontrivial (ReducedH1 (regular G))) (hg : Generates 
     intro ω hω
     have hh : endpt (proj G ∘ X) 2 ω = proj G (endpt X 2 ω) := (map_walk (proj G) X ω 2).symm
     rw [hh,hω,map_one]
-  rw [← norm_down_eq_up μ X hc.finite_centre,← kappa_operator hs.projected hk]
+  have h₂ := (hasLpClass_iff (G:=G) (p:=2) (by norm_num)).mpr (reduced_two_iff.mp h)
+  have hf := (h₂.stabilization (by norm_num)).1
+  rw [← norm_down_eq_up μ X hf,← kappa_operator hs.projected hk]
   exact ⟨improved_rate hc hg (retained_law μ _ 2 hm) hs.projected.return_pos hm,
     improved_rate hc hg (project_delete μ X 2 hu) hs.return_pos hu⟩
 

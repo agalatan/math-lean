@@ -60,11 +60,6 @@ def Riso (x : G) : E G ≃ₗᵢ[ℝ] E G where
 
 theorem Riso_apply (x : G) (v : E G) : Riso x v = R x v := rfl
 
-theorem Riso_symm_apply (x : G) (v : E G) : (Riso x).symm v = R x⁻¹ v := rfl
-
-theorem R_sub (x : G) (v w : E G) : R x (v-w) = R x v - R x w :=
-  map_sub (Riso x) v w
-
 theorem Inv.closure {U : Sub G} (h : Inv U) : Inv U.topologicalClosure := by
   intro x
   have hm : Set.MapsTo (Riso x) (U : Set (E G)) U := fun _ hv => h x hv

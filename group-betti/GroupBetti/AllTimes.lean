@@ -11,7 +11,7 @@ namespace GroupBetti.MW
 open Burnside Finset Overlap Filter Real
 open scoped ENNReal Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G}
-    {len : G → ℕ} {θ : ℝ} {p : ℝ≥0∞}
+    {len : G → ℕ} {θ : ℝ}
 
 theorem PolynomialRisk.all_times (h : PolynomialRisk μ step len θ) (ht : 0 ≤ θ)
     (hl : Length len) (hs : ∀ a, len (step a) ≤ 1) : DictionaryEstimate μ step θ := by
@@ -40,7 +40,6 @@ theorem PolynomialRisk.all_times (h : PolynomialRisk μ step len θ) (ht : 0 ≤
     rw [Real.exp_neg,← div_eq_mul_inv, le_div_iff₀ (exp_pos _),one_mul]
     exact hle.trans (le_mul_of_one_le_right hL.le (Real.one_le_rpow hB hL.le))
 
-
 def UniformResult (μ : Law Ω) (step : Ω → G) (θ : ℝ) :=
   (FC.centre G : Set G).Finite ∧ (∀ x : FC.Q G, x ≠ 1 → (FC.orbit x).Infinite) ∧
   DictionaryEstimate μ (FC.proj G ∘ step) θ
@@ -49,23 +48,5 @@ theorem LpConclusion.uniform (h : LpConclusion μ step θ) (ht : 0 ≤ θ) :
     UniformResult μ step θ := by
   obtain ⟨hf,hi,_,_,hl,hs,_,hr⟩ := h
   exact ⟨hf,hi,hr.all_times ht hl hs⟩
-
-variable [DecidableEq G] [Fact (1 ≤ p)]
-open HeatTransfer (FastGrowth symmetric)
-
-theorem all_times_lp (hp : 1 < p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ a : Ω, 0 < μ.w a) : UniformResult μ step (1/3) :=
-  (risk_of_lp_class ((hasLpClass_iff hp.le).mpr hne) hp hg hw).uniform (by norm_num)
-
-
-theorem all_times_growth (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ a : Ω, 0 < μ.w a)
-    (hv : FastGrowth (HeatTransfer.push μ step).S) : UniformResult μ step (1/3) :=
-  (risk_of_growth ((hasLpClass_iff hp).mpr hne) hp hg hw hv).uniform (by norm_num)
-
-theorem all_times_expansion (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ a : Ω, 0 < μ.w a)
-    (he : Burnside.Expands (symmetric (HeatTransfer.push μ step))) : UniformResult μ step 1 :=
-  (risk_of_expansion ((hasLpClass_iff hp).mpr hne) hp hg hw he).uniform zero_le_one
 
 end GroupBetti.MW

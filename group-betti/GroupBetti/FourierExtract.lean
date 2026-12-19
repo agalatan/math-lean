@@ -116,27 +116,5 @@ theorem product_limit {C : ℝ} (ha : Energy a C)
     exact H
   simpa only [sub_add_cancel,zero_add] using ht.add he
 
-/-- Relative extraction with explicit analytic inputs. The hypotheses on b
-are precisely the finite Bessel bounds, conjugation invariance, and the
-truncated trace estimate. No rate of approximation is assumed. -/
-theorem relative_extraction {K : Subgroup G} [K.Normal] {k : G} (hk : k ∈ K) (hk' : k ≠ 1)
-    {t : ι → G} (ht : Separates t) (hu : ∀ n, u n = conj (t n) k)
-    (hg : g ≠ 1) {C : ℝ} (ha : Energy a C) (hag : a g ≠ 0)
-    (hb : ∀ n, Bessel (b n)) (hi : ∀ n, Invariant (b n) (pair (u n) g g))
-    (htr : Truncation u g a b) :
-    (∀ n, u n ∈ K ∧ pair (u n) g g ∈ K) ∧
-    ∀ x, Tendsto (fun n => product a (b n) (u n) x) atTop
-      (𝓝 (if x = g then a g else 0)) := by
-  have hu' (n : ι) : u n ∈ K := by
-    rw [hu]
-    exact Subgroup.Normal.conj_mem k hk (t n)
-  have hu₀ : Alternates u := by rw [funext hu]; exact ht.alternates hk'
-  have hu₁ : Alternates (fun n => (u n)⁻¹) := by
-    simpa [hu,conj,mul_assoc] using ht.alternates (inv_ne_one.mpr hk')
-  refine ⟨fun n => ⟨hu' n, ?_⟩, product_limit ha hu₁ hb
-    (diagonal hu₀ hu₁ hg hb hi hag htr)⟩
-  have h := Subgroup.Normal.conj_mem (u n)⁻¹ (K.inv_mem (hu' n)) g
-  simpa [pair,conj,mul_assoc] using K.mul_mem (hu' n) h
-
 end
 end GroupBetti.MW.Fourier

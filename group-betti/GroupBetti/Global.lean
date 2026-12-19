@@ -1,15 +1,36 @@
 -- group-betti/GroupBetti/Global.lean
-import GroupBetti.LocalGap
 import GroupBetti.Hilbert
 import GroupBetti.ChainWordSequence
 
-/-! # The finite-witness theorem for arbitrary groups
+/-! # Restriction to subgroups and embeddings of FC quotients -/
 
-No countability assumption is needed for simultaneous avoidance, mixed
-identity freeness of the FC quotient, or absence of ordinary laws upstairs.
-The key point is exact restriction of the FC-centre to each sufficiently
-large finitely generated subgroup.
--/
+namespace GroupBetti.Burnside
+open Filter Finset
+open scoped lp Topology
+
+variable {G E : Type*} [Group G] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {π : Rep G E} {b : G → E}
+
+/-- The quotient definition implies the finite approximation definition. -/
+theorem almostInner_of_class_zero (hb : Cocycle π b)
+    (hz : (Submodule.Quotient.mk (⟨b,hb⟩ : cocycles π) : ReducedH1 π) = 0) :
+    AlmostInner π b := by
+  let c : cocycles π := ⟨b,hb⟩
+  have hc : c ∈ closure (LinearMap.range (coboundary π) : Set (cocycles π)) :=
+    (Submodule.Quotient.mk_eq_zero _).mp hz
+  intro T ε hε
+  have hf : ∀ᶠ u in 𝓝 c, ∀ t ∈ T, ‖b t - u.val t‖ < ε := by
+    refine (Finset.eventually_all T).mpr ?_
+    intro t _
+    have ht : Continuous (fun u : cocycles π => u.val t) :=
+      (continuous_apply t).comp continuous_subtype_val
+    apply ((tendsto_const_nhds (x:=b t)).sub (ht.tendsto c)).norm.eventually_lt_const
+    change ‖b t - b t‖ < ε
+    simpa
+  obtain ⟨u,⟨v,rfl⟩,hu⟩ := ((mem_closure_iff_frequently.mp hc).and_eventually hf).exists
+  exact ⟨v,hu⟩
+
+end GroupBetti.Burnside
 
 namespace GroupBetti.MW
 open Burnside Finset FC
@@ -91,64 +112,5 @@ theorem HasClass.reduced (h : HasClass G) : Nontrivial (ReducedH1 (regular G)) :
   refine ⟨(Submodule.Quotient.mk (⟨b,hb⟩ : cocycles (regular G)) :
     ReducedH1 (regular G)),0,fun h => ?_⟩
   exact hn (almostInner_of_class_zero hb h)
-
-/-- An arbitrary finite dictionary is contained in an embedded FC quotient
-of a finitely generated subgroup satisfying the full uniform walk theorem. -/
-theorem HasClass.local_model (h : HasClass G) (A : Finset (Q G)) :
-    ∃ (T : Finset G) (h1 : 1 ∈ inside T) (φ : Q (generated T) →* Q G),
-      Function.Injective φ ∧ (∀ x ∈ A, x ∈ Set.range φ) ∧
-      (∀ x : generated T, φ (proj (generated T) x) = proj G x) ∧
-      Conclusion (Overlap.uniform (inside T) ⟨1,h1⟩) Subtype.val := by
-  obtain ⟨_,S,h1,_,_,hall⟩ := global_gap (E:=ℝ) h.reduced
-  obtain ⟨T,ht,_,hsym⟩ := symmetric_superset (S ∪ A.image (rep G))
-  have hs : S ⊆ T := subset_union_left.trans ht
-  obtain ⟨_,hfc,_,c,hc,hh,hne⟩ := hall T hs hsym
-  obtain ⟨φ,hi,he⟩ := fc_embedding (generated T) hfc
-  have ht1 : 1 ∈ inside T := mem_inside.mpr (hs h1)
-  refine ⟨T,ht1,φ,hi,?_,he,harmonic_uniform ht1 (inside_sym hsym) (inside_gen T) hc hh hne⟩
-  intro x hx
-  have hg : rep G x ∈ T := ht (mem_union_right _ (mem_image_of_mem _ hx))
-  refine ⟨proj (generated T) ⟨rep G x, Subgroup.subset_closure hg⟩,?_⟩
-  rw [he]
-  exact proj_rep _
-
-/-- All reduced words on any fixed finite alphabet up to any cutoff and
-with coefficients in a prescribed finite dictionary. -/
-theorem HasClass.finite_avoid (h : HasClass G) (I : Type*) [Fintype I] (A : Finset (Q G))
-    (M : ℕ) : ∃ X : I → Q G, Avoid X A M := by
-  obtain ⟨_,_,φ,hi,ha,_,_,_,_,_,_,_,_,_,hh⟩ := h.local_model A
-  exact avoid_of_embedding φ hi A ha (fun B => hh.finite_avoid I B M)
-
-theorem HasClass.finite_centre (h : HasClass G) : (centre G : Set G).Finite :=
-  (global_gap (E:=ℝ) h.reduced).1
-
-theorem HasClass.mif (h : HasClass G) : Mixed.MIF (Q G) :=
-  Mixed.mif_of_avoid (fun A _ M => h.finite_avoid Unit A M)
-
-/-- Simultaneous discrimination in the actual free product, for arbitrarily
-many variables provided that the alphabet is finite. -/
-theorem HasClass.discriminate (h : HasClass G) (I : Type*) [Fintype I]
-    (F : Finset (Mixed.FP (Q G) I)) :
-    ∃ X : I → Q G, ∀ u ∈ F, u ≠ 1 → Mixed.subst X u ≠ 1 :=
-  Mixed.discriminate (fun A _ M => h.finite_avoid I A M) F
-
-theorem HasClass.separates [Countable G] (h : HasClass G) (I : Type*) [Fintype I] :
-    ∃ X : ℕ → I → Q G, Mixed.Separates X :=
-  Mixed.sequence_of_avoid (fun A _ M => h.finite_avoid I A M)
-
-theorem HasClass.lawless (h : HasClass G) (I : Type*) [Fintype I]
-    (w : FreeGroup I) (hw : w ≠ 1) : ∃ X : I → G, FreeGroup.lift X w ≠ 1 := by
-  refine lawless_of_avoidance (proj G) (A := ↑({1} : Finset (Q G))) (by simp) ?_ hw
-  intro N
-  obtain ⟨U,hU⟩ := h.finite_avoid I {1} N
-  refine ⟨rep G ∘ U,?_⟩
-  rwa [show proj G ∘ (rep G ∘ U) = U by funext i; exact proj_rep _]
-
-theorem reduced_zero_of_law (I : Type*) [Fintype I] {w : FreeGroup I}
-    (hne : w ≠ 1) (hlaw : ∀ X : I → G, FreeGroup.lift X w = 1) :
-    Subsingleton (ReducedH1 (regular G)) := by
-  by_contra hn
-  obtain ⟨X,hX⟩ := (class_of_reduced (not_subsingleton_iff_nontrivial.mp hn)).lawless I w hne
-  exact hX (hlaw X)
 
 end GroupBetti.MW

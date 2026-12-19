@@ -1,4 +1,5 @@
 -- group-betti/GroupBetti/RDPolynomial.lean
+import GroupBetti.ChainWordSequence
 import GroupBetti.RDBase
 
 /-! # The reduced operator of an actual group algebra element -/

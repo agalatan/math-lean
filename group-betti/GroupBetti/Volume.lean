@@ -37,7 +37,6 @@ theorem lazy_bound (U : Finset G) (hu : U.Nonempty) (n : ℕ) :
   rw [card_range] at final
   exact (card_le_card (hsub n)).trans final
 
-
 theorem fast_of_symmetric (ν : HeatTransfer.StepMeasure G) (hg : FastGrowth (symmetric ν)) :
     FastGrowth ν.S := by
   let U := ν.S ∪ ν.S⁻¹
@@ -72,7 +71,6 @@ theorem HasLpClass.exponential (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
   obtain ⟨b,hb,hm,hn⟩ := h
   exact expGrowth_of_reduced _ (push_pos μ step) hv hg hp hb hm hn
 
-
 /-- For p>1 the existence of the reduced class itself forces fast growth.
 This avoids any structural theorem on groups of polynomial growth. -/
 theorem HasLpClass.fast (h : HasLpClass G p) (hp : 1 < p.toReal)
@@ -84,11 +82,6 @@ theorem HasLpClass.fast (h : HasLpClass G p) (hp : 1 < p.toReal)
   have hn' : p ≠ ⊤ := by rintro rfl; norm_num at hp
   have : Fact (1 ≤ p) := ⟨(ENNReal.toReal_le_toReal (by simp) hn').mp (by simpa using hp.le)⟩
   exact hn (controlled_folner h1 hs hgen hv hp hb hm)
-
-/-- In particular, subexponential growth precludes such a class. -/
-theorem HasLpClass.exp_volume (h : HasLpClass G p) (hp : 1 < p.toReal)
-    (hg : Generates μ step) : ExpGrowth (HeatTransfer.push μ step).S :=
-  h.exponential hp.le hg (h.fast hp hg)
 
 theorem risk_of_growth (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
     (hg : Generates μ step) (hw : ∀ a, 0 < μ.w a)
@@ -108,7 +101,6 @@ theorem risk_of_lp_class (h : HasLpClass G p) (hp : 1 < p.toReal)
     (hg : Generates μ step) (hw : ∀ a, 0 < μ.w a) : LpConclusion μ step (1/3) :=
   risk_of_growth h hp.le hg hw (h.fast hp hg)
 
-
 theorem HasLpClass.mixed [Group.FG G] (h : HasLpClass G p) (hp : 1 < p.toReal) :
     (FC.centre G : Set G).Finite ∧ Mixed.MIF (FC.Q G) ∧
     ∀ (I : Type*) [Fintype I] (w : FreeGroup I), w ≠ 1 → ∃ X : I → G, FreeGroup.lift X w ≠ 1 := by
@@ -125,13 +117,4 @@ theorem HasLpClass.mixed [Group.FG G] (h : HasLpClass G p) (hp : 1 < p.toReal) :
   exact ⟨H.1,Mixed.mif_of_avoid (fun A _ N => H.finite_avoid (by norm_num) Unit A N),
     fun I _ w hw => H.lawless (by norm_num) I w hw⟩
 
-omit [DecidableEq G] in
-theorem law_vanishing [Group.FG G] (hp : 1 < p.toReal) {I : Type*} [Fintype I]
-    {w : FreeGroup I} (hne : w ≠ 1) (hlaw : ∀ X : I → G, FreeGroup.lift X w = 1)
-    {b : G → G → ℝ} (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p) : AlmostInner p b := by
-  classical
-  by_contra hn
-  have h : HasLpClass G p := ⟨b,hb,hm,hn⟩
-  obtain ⟨X,hX⟩ := (h.mixed hp).2.2 I w hne
-  exact hX (hlaw X)
 end GroupBetti.MW

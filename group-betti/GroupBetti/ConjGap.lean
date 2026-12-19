@@ -74,22 +74,4 @@ theorem harmonic_conj_expands (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
   obtain ⟨_,hk⟩ := harmonic_conj_off h1 hsym hgen hb hh hne
   exact conj_expands_of_off h1 hsym hgen hk
 
-/-- Formulated directly in terms of the topological quotient by the
-closure of the coboundaries. -/
-theorem nonzero_reduced_conj_expands [CompleteSpace E]
-    (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
-    (hgen : Subgroup.closure (S : Set G) = ⊤)
-    (hne : Nontrivial (ReducedH1 (leftRegular G E))) :
-    ConjExpands S (fun g => (Set.range fun s : G => s*g*s⁻¹).Infinite) := by
-  by_contra hn
-  have hz : Subsingleton (ReducedH1 (leftRegular G E)) := by
-    apply reducedH1_zero
-    intro b hb
-    refine almostInner_of_harmonic S hsym hgen ?_ hb
-    intro c hc hh g
-    by_contra hg
-    exact hn (harmonic_conj_expands h1 hsym hgen hc hh ⟨g,hg⟩)
-  obtain ⟨u,v,huv⟩ := hne
-  exact huv (hz.elim _ _)
-
 end GroupBetti.Burnside

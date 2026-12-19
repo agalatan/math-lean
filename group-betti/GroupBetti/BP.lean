@@ -1,9 +1,11 @@
 -- group-betti/GroupBetti/BP.lean
 import GroupBetti.BPSpaces
 
-/-! A regular affine action on a two-generator torsion group that is
-unbounded and not metrically proper. The quantitative input and the
-dimension rules used in Proposition 17 are explicit hypotheses. -/
+/-! # A mixing affine action from a lower bound on the space of cocycle pairs
+
+The regular cocycle constructed here is unbounded and vanishes on an
+infinite subgroup. The trace model in Dimension supplies the dimension rules.
+-/
 noncomputable section
 namespace GroupBetti.MW.BP
 open Burnside Finset Filter
@@ -171,24 +173,5 @@ theorem large_pair (hp : l.Prime) (hg : IsPGroup l G)
   refine ⟨K,c.val,hK,hc,regular_mixing G,hz,no_bound hc hzero ⟨a,hca⟩,?_⟩
   intro h
   exact hzero ((h 0).subset (fun g hg => by simp [show c.val g = 0 from hg]))
-
-/-- The two-generator numerical input of Lück–Osin for epsilon = 1/(2l),
-expressed in the generator-pair model. The real regular dimension is
-the parameter in this formulation. The existence of the dimension
-calculus itself is part of the input. -/
-def LuckOsinInput (l : ℕ) : Prop :=
-  ∃ (G : Type u) (_ : Group G), Group.ResiduallyFinite G ∧ IsPGroup l G ∧
-    ∃ (a b : G) (D : Dimension G), Subgroup.closure ({a,b} : Set G) = ⊤ ∧
-      2 - 1 / (2 * (l:ℝ)) ≤ D.dim (Z a b)
-
-/-- Proposition 17 conditional on the explicit Lück–Osin and dimension input. -/
-theorem torsion_counterexample (hp : l.Prime) (hlo : LuckOsinInput.{u} l) :
-    ∃ (G : Type u) (_ : Group G), Group.ResiduallyFinite G ∧ IsPGroup l G ∧
-      (∃ a b : G, Subgroup.closure ({a,b} : Set G) = ⊤) ∧ BadRegular G ∧ ¬BPzero G := by
-  obtain ⟨G,inst,hr,hg,a,b,D,hgen,hd⟩ := hlo
-  have hl : 0 < (l:ℝ) := by exact_mod_cast hp.pos
-  have hh : 1 / (2 * (l:ℝ)) < 1 / (l:ℝ) := one_div_lt_one_div_of_lt hl (by linarith)
-  have hc := large_pair D hp hg hgen (by linarith)
-  exact ⟨G,inst,hr,hg,⟨a,b,hgen⟩,hc,hc.not_BPzero⟩
 
 end GroupBetti.MW.BP

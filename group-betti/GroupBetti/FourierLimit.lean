@@ -1,10 +1,11 @@
 -- group-betti/GroupBetti/FourierLimit.lean
 import GroupBetti.Fourier
 
-/-! # The finite Fourier truncation argument
-The analytic input at this stage is a uniform finite truncation estimate
-for the trace pairing. Convergence of the distinguished coefficient follows
-from the group geometry and finite Bessel estimates. -/
+/-! # Bessel bounds for the conjugation orbit
+
+Off-diagonal coefficients are controlled by distinct translates of the orbit.
+The summand for the product pairing is recorded for rectangular truncations.
+-/
 namespace GroupBetti.MW.Fourier
 open Filter Finset
 open scoped Classical Topology
@@ -66,51 +67,6 @@ so that b itself occurs without a star. -/
 def term (a b : G → ℂ) (u g : G) (p : G × G) : ℂ :=
   (star (a p.1) * a p.2) *
     (b (pair u p.1 p.2) - if pair u p.1 p.2 = pair u g g then 1 else 0)
-
-def Truncation (u : ι → G) (g : G) (a : G → ℂ) (b : ι → G → ℂ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ E : Finset G, g ∈ E ∧ 1 ∉ E ∧
-    ∀ n, ‖∑ p ∈ E ×ˢ E, term a (b n) (u n) g p‖ ≤ ε
-
-theorem negligible (hu : Alternates u) (hv : Alternates (fun n => (u n)⁻¹))
-    (hg : g ≠ 1) (hb : ∀ n, Bessel (b n))
-    (hi : ∀ n, Invariant (b n) (pair (u n) g g)) (a : G → ℂ)
-    {E : Finset G} (hE : 1 ∉ E) :
-    Tendsto (fun n => ∑ p ∈ (E ×ˢ E).erase (g,g), term a (b n) (u n) g p) atTop (𝓝 0) := by
-  have ht (p : G × G) (hp : p ∈ (E ×ˢ E).erase (g,g)) :
-      Tendsto (fun n => term a (b n) (u n) g p) atTop (𝓝 0) := by
-    obtain ⟨hne,hp⟩ := mem_erase.mp hp
-    obtain ⟨hh,hl⟩ := mem_product.mp hp
-    have hc := offdiag hu hv hg (show p.1 ≠ 1 from fun e => hE (e ▸ hh))
-      (show p.2 ≠ 1 from fun e => hE (e ▸ hl)) hne hb hi
-    have hc' := hc.const_mul (star (a p.1) * a p.2)
-    rw [mul_zero] at hc'
-    apply hc'.congr'
-    filter_upwards [distinct (h:=p.1) (l:=p.2) hu hne] with n hn
-    simp [term,hn]
-  simpa using tendsto_finsetSum _ ht
-
-theorem diagonal (hu : Alternates u) (hv : Alternates (fun n => (u n)⁻¹))
-    (hg : g ≠ 1) (hb : ∀ n, Bessel (b n))
-    (hi : ∀ n, Invariant (b n) (pair (u n) g g)) (ha : a g ≠ 0)
-    (ht : Truncation u g a b) :
-    Tendsto (fun n => b n (pair (u n) g g)) atTop (𝓝 1) := by
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  let c := star (a g) * a g
-  have hc : 0 < ‖c‖ := norm_pos_iff.mpr (mul_ne_zero (star_ne_zero.mpr ha) ha)
-  have hd : 0 < ‖c‖ * ε / 2 := by positivity
-  obtain ⟨E,hgE,hE,hbound⟩ := ht _ hd
-  filter_upwards [(Metric.tendsto_nhds.mp (negligible hu hv hg hb hi a hE)) _ hd] with n hn
-  rw [dist_zero_right] at hn
-  have he : (g,g) ∈ E ×ˢ E := mem_product.mpr (And.intro hgE hgE)
-  have heq : term a (b n) (u n) g (g,g) =
-      (∑ p ∈ E ×ˢ E, term a (b n) (u n) g p) -
-        ∑ p ∈ (E ×ˢ E).erase (g,g), term a (b n) (u n) g p :=
-    eq_sub_iff_add_eq.mpr (add_sum_erase _ _ he)
-  have h := (norm_sub_le _ _).trans_lt (add_lt_add_of_le_of_lt (hbound n) hn)
-  rw [← heq, term, ite_eq_left rfl, norm_mul] at h
-  rw [dist_eq_norm]
-  exact lt_of_mul_lt_mul_left (by convert h using 1; ring) hc.le
 
 end
 end GroupBetti.MW.Fourier

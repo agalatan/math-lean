@@ -18,23 +18,6 @@ def Separates (t : ι → G) : Prop :=
   ∀ (w : List (Letter G Unit)) (z : G), w ≠ [] → w.IsChain Linked →
     ∀ᶠ n in atTop, read (fun _ => t n) z w ≠ 1
 
-theorem sequence [Countable G]
-    (h : ∀ (A : Finset G), 1 ∈ A → ∀ N : ℕ, ∃ X : Unit → G, Avoid X A N) :
-    ∃ t : ℕ → G, Separates t := by
-  obtain ⟨f,hf⟩ := exists_surjective_nat G
-  let A := fun n => insert (1:G) ((range n).image f)
-  choose X hX using fun n => h (A n) (by simp [A]) n
-  refine ⟨fun n => X n (), ?_⟩
-  intro w z hw hc
-  have ha (a : G) : ∀ᶠ n in atTop, a ∈ A n := by
-    obtain ⟨i,rfl⟩ := hf a
-    filter_upwards [eventually_ge_atTop (i+1)] with n hn
-    exact mem_insert_of_mem (mem_image.mpr ⟨i,mem_range.mpr hn,rfl⟩)
-  have he : ∀ᶠ n in atTop, ∀ a ∈ w.toFinset, a.1 ∈ A n :=
-    (Finset.eventually_all _).mpr (fun a _ => ha _)
-  filter_upwards [he,ha z,eventually_ge_atTop w.length] with n hn hz hl
-  exact hX n w z hw hl hc (fun a h => hn a (List.mem_toFinset.mpr h)) hz
-
 /-- Finite dictionaries ordered by inclusion, with an independent length budget. -/
 theorem net
     (h : ∀ (A : Finset G), 1 ∈ A → ∀ N : ℕ, ∃ X : Unit → G, Avoid X A N) :

@@ -390,19 +390,6 @@ theorem dictionary_size (s : Fin l → H) :
       · exact ⟨(some i,some j),rfl⟩
   · exact Finset.card_image_le.trans (by simp)
 
-theorem dictionary_radius {s : Fin l → H} {M : ℕ} (L : H → ℕ)
-    (h1 : L 1 = 0) (hinv : ∀ a, L a⁻¹ = L a) (hmul : ∀ a b, L (a*b) ≤ L a + L b)
-    (hs : ∀ i, L (s i) ≤ M) :
-    ∀ a ∈ dictionary s, L a ≤ M + M := by
-  rintro a (rfl | ⟨i,rfl⟩ | ⟨i,rfl⟩ | ⟨i,j,rfl⟩)
-  · omega
-  · exact (hs i).trans (Nat.le_add_right _ _)
-  · rw [hinv]
-    exact (hs i).trans (Nat.le_add_right _ _)
-  · refine (hmul _ _).trans ?_
-    rw [hinv]
-    exact Nat.add_le_add (hs i) (hs j)
-
 theorem shifted_radius {s : Fin l → G} {M n : ℕ} {Y : G} (L : G → ℕ)
     (h1 : L 1 = 0) (hmul : ∀ a b, L (a*b) ≤ L a + L b)
     (hs : ∀ i, L (s i) ≤ M) (hY : L Y ≤ n) (h : l < q) :
@@ -422,42 +409,9 @@ def pair (a b : G) (i : Fin 2) := if i = 0 then a else b
 
 def triple (a b Y : G) : Option (Fin 2) → G := shifted (pair a b) Y 3
 
-@[simp] theorem triple_none (a b Y : G) : triple a b Y none = Y ^ 3 := rfl
-@[simp] theorem triple_zero (a b Y : G) : triple a b Y (some 0) = a * Y := by
-  simp [triple, shifted, pair]
-@[simp] theorem triple_one (a b Y : G) : triple a b Y (some 1) = b * Y ^ 2 := by
-  simp [triple, shifted, pair]
-
-theorem triple_range (a b Y : G) :
-    Set.range (triple a b Y) = {Y^3, a*Y, b*Y^2} := by
-  ext x
-  simp [Set.mem_range, Option.exists, Fin.exists_fin_two, eq_comm]
-
 omit [Group G] in
 theorem pair_range (a b : G) : Set.range (pair a b) = {a,b} := by
   ext x
   simp [Set.mem_range, Fin.exists_fin_two, pair, eq_comm]
-
-/-- Concrete torsion-5 application. The finite order of Y is *not* bounded
-by 5. The order can be any power of five (or divide any such power). -/
-theorem torsion5_triple (π : G →* H) (a b Y : G)
-    (hab : Subgroup.closure ({a,b} : Set G) = ⊤)
-    (hY : ∃ n : ℕ, Y ^ (5 ^ n : ℕ) = 1)
-    (ha : π a ≠ 1) (hb : π b ≠ 1) (hne : π a ≠ π b) (D : ℕ)
-    (havoid : SingleAvoid (π Y) (dictionary (π ∘ pair a b)) (3*D)) :
-    Subgroup.closure ({Y^3, a*Y, b*Y^2} : Set G) = ⊤ ∧ GirthGT (triple a b Y) D := by
-  obtain ⟨n,hn⟩ := hY
-  have hc : Nat.Coprime 3 (orderOf Y) :=
-    Nat.Coprime.of_dvd_right (orderOf_dvd_iff_pow_eq_one.mpr hn)
-      ((show Nat.Coprime 3 5 from by decide).pow_right n)
-  have gen : Subgroup.closure (Set.range (pair a b)) = ⊤ := by rwa [pair_range]
-  have himg : ∀ i, (π ∘ pair a b) i ≠ 1 := by
-    simp [Fin.forall_fin_two, pair, ha, hb]
-  have hinj : Function.Injective (π ∘ pair a b) := by
-    unfold Function.Injective
-    simp [Fin.forall_fin_two, pair, hne, hne.symm]
-  rw [← triple_range]
-  exact coprime_girth π (pair a b) gen himg hinj (by decide : 2 < 3) Y hc D havoid
-
 
 end GroupBetti.MW.Girth

@@ -3,7 +3,7 @@ import GroupBetti.Rates
 import GroupBetti.ChainWordFree
 import GroupBetti.ChainWordSequence
 
-/-! # From a polynomial prefactor to exponential mixed girth and MIF -/
+/-! # From a polynomial prefactor to exponential mixed girth -/
 noncomputable section
 namespace GroupBetti.MW
 open Finset Overlap Real Filter
@@ -71,13 +71,5 @@ theorem Avoid.reindex {I J : Type*} {X : I → G} {A : Set G} {M : ℕ}
   unfold read at *
   rw [List.map_map] at hw
   exact hw
-
-theorem ExponentialRisk.finite_avoid (h : ExponentialRisk μ step len) (I : Type*) [Fintype I]
-    (A : Finset G) (M : ℕ) : ∃ X : I → G, Avoid X A M := by
-  obtain ⟨X,hX⟩ := h.exists_avoid A (Fintype.card I) M
-  exact ⟨_,hX.reindex (Fintype.equivFin I).toEmbedding⟩
-
-theorem ExponentialRisk.mif (h : ExponentialRisk μ step len) : Mixed.MIF G :=
-  Mixed.mif_of_avoid fun A _ M => h.finite_avoid Unit A M
 
 end GroupBetti.MW

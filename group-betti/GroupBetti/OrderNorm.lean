@@ -125,36 +125,5 @@ theorem kappa_operator [Nontrivial G] (hs : SymmetricStep μ X) (hk : kappa μ X
     exact le_of_tendsto_of_tendsto hh.norm (ht.norm.const_mul (kappa μ X))
       (Eventually.of_forall (fun E => finite_upper hs hk E v))
 
-/-- The two-step formula for a symmetric original law. The retained operator
-is on exactly the same nonidentity conjugation space. -/
-theorem symmetric_return [Nontrivial G] (hs : SymmetricStep μ X)
-    (hk : kappa μ X < 1) (ha : 0 < returnMass μ X 2) :
-    let a := returnMass μ X 2
-    let q := ‖operator μ X‖
-    let q' := (q^2-a)/(1-a)
-    ∃ hm : a < 1,
-      ‖operator (retained μ X 2 hm) (endpt X 2)‖ = q' ∧
-        0 < q' ∧ q' < 1 ∧ log (1/q)/2 < (1-a)*log (1/q')/4 := by
-  have hm := return_lt (by decide : 0 < 2) hk
-  have h := retained_law μ X 2 hm
-  have hu := h.strict (by decide) ha hm hk
-  have he := h.identity (by decide) ha.le hm
-  let k := kappa (retained μ X 2 hm) (endpt X 2)
-  have he' : (‖operator μ X‖^2 - returnMass μ X 2)/(1-returnMass μ X 2) = k := by
-    rw [←kappa_operator hs hk, he,add_sub_cancel_left,mul_div_cancel_left₀ _ (by linarith)]
-  refine ⟨hm,?_,?_,?_,?_⟩
-  · rw [he']
-    exact (kappa_operator (hs.deleted hm h) hu.1).symm
-  · rw [he']
-    exact kappa_pos _ _
-  · rw [he']
-    exact hu.1
-  · rw [he',←kappa_operator hs hk]
-    have he := hu.2
-    norm_num at he
-    unfold k
-    simp only [one_div,log_inv]
-    linarith
-
 end
 end GroupBetti.MW.Order

@@ -83,22 +83,6 @@ theorem uniform_visible (hB : HeatTransfer.RegularCocycle B)
       exact weaken (min_le_right _ _) (min_le_right _ _) (min_le_right _ _)
         (le_max_right _ _) hC (h a hu n u)
 
-/-- The probability for an independent target is the integral of the
-fixed-target probability against its law. We allow any probability space. -/
-theorem UniformTests.random (h : UniformTests μ step B θ) :
-    ∃ (Y : Finset G) (y : Option G → G → G) (δ ρ c C : ℝ),
-      (∀ z, z ≠ some 1 → ∀ g, y z g ∈ Y) ∧ (∀ g, y none g = y none 1) ∧
-      0 < δ ∧ 0 < ρ ∧ 0 < c ∧ 0 < C ∧
-      ∀ z, z ≠ some 1 → ∀ n : ℕ, ∀ {Λ : Type*} [MeasurableSpace Λ]
-        (P : Measure Λ) [IsProbabilityMeasure P] (u : Λ → G → ℝ),
-        (∫⁻ ω, ENNReal.ofReal (miss μ step B z (y z) δ ρ n (u ω)) ∂P) ≤
-          ENNReal.ofReal (C * exp (-(c * (n:ℝ)^θ))) := by
-  obtain ⟨Y,y,δ,ρ,c,C,hy,hy',hδ,hρ,hc,hC,h⟩ := h
-  refine ⟨Y,y,δ,ρ,c,C,hy,hy',hδ,hρ,hc,hC,?_⟩
-  intro z hz n Λ _ P _ u
-  refine (lintegral_mono (fun ω => ENNReal.ofReal_le_ofReal (h z hz n (u ω)))).trans ?_
-  simp
-
 end Visible
 
 variable {G Ω : Type*} [Group G] [Fintype Ω] [DecidableEq G]

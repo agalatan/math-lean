@@ -39,31 +39,4 @@ theorem LpConclusion.joint (h : LpConclusion μ step θ) (ht : 0 < θ)
   filter_upwards [h.strong ht hy hD hRD hC hS, h.exactTrace ht hy] with ω hs hω
   exact hs.joint hω
 
-variable [DecidableEq G] {p : ℝ≥0∞} [Fact (1 ≤ p)]
-
-theorem random_unitaries (hp : 1 < p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
-    (hy : Coupled P μ (FC.proj G ∘ step) Y)
-    (hD : Length D) (hRD : RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
-    ∀ᵐ ω ∂P, Joint (Y ω) :=
-  (risk_of_lp_class ((hasLpClass_iff hp.le).mpr hne) hp hg hw).joint
-    (by norm_num) hy hD hRD hC hS
-
-theorem random_unitaries_beta [Group.FG G] (h : 0 < Burnside.betaOne G)
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
-    (hy : Coupled P μ (FC.proj G ∘ step) Y)
-    (hD : Length D) (hRD : RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
-    ∀ᵐ ω ∂P, Joint (Y ω) := by
-  filter_upwards [beta_strong h hg hw hy hD hRD hC hS, beta_trace h hg hw hy] with ω hs hω
-  exact hs.joint hω
-
-theorem random_unitaries_growth (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
-    (hv : HeatTransfer.FastGrowth (HeatTransfer.push μ step).S)
-    (hy : Coupled P μ (FC.proj G ∘ step) Y)
-    (hD : Length D) (hRD : RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
-    ∀ᵐ ω ∂P, Joint (Y ω) :=
-  (risk_of_growth ((hasLpClass_iff hp).mpr hne) hp hg hw hv).joint
-    (by norm_num) hy hD hRD hC hS
-
 end GroupBetti.MW

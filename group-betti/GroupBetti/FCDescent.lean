@@ -3,13 +3,11 @@ import GroupBetti.HeatTransfer
 import GroupBetti.Statement.Groups
 import Mathlib.GroupTheory.Finiteness
 
-/-! # Harmonic regular cocycles descend through the FC-centre
+/-! # Descent of regular cocycles through the FC-centre
 
-The law is arbitrary and can be nonsymmetric. The proof of vanishing
-on the FC-centre uses the heat bound already needed for harmonic
-replacement. Averaging the cocycle identity expresses each value as an
-average of translates of conjugate values. Jensen iteration dominates
-their powers by the heat flow of a summable function.
+The diagonal identity is used by the finite maximum principle in FCMaximum.
+Vanishing on the FC-centre makes the cocycle descend in both variables,
+and the projected step law preserves harmonicity.
 -/
 
 open Filter Finset GroupBetti.MW.HeatTransfer
@@ -60,46 +58,6 @@ theorem diagonal (hb : RegularCocycle b) (hh : Harmonic μ b) (h x : G) :
   unfold Harmonic at hh
   simp only [he, mul_sub, mul_add, sum_sub_distrib, sum_add_distrib,
     ← sum_mul, μ.mass, one_mul, hh, add_zero, sub_zero]
-
-/-- Every element with a finite conjugacy class is killed by a harmonic
-regular cocycle, once the largest transition atom tends to zero. -/
-theorem zero_on_centre (hr : 1 ≤ r.toReal) (hb : RegularCocycle b) (hh : Harmonic μ b)
-    (hm : ∀ g, Memℓp (b g) r) {a : ℕ → ℝ}
-    (hk : ∀ n x y, kernel μ n x y ≤ a n) (ha : Tendsto a atTop (𝓝 0))
-    (h : G) (hfin : h ∈ centre G) (x : G) : b h x = 0 := by
-  classical
-  have hr0 : 0 < r.toReal := by linarith
-  change (orbit h).Finite at hfin
-  let f (z : G) := ∑ k ∈ hfin.toFinset, ‖b k z‖ ^ r.toReal
-  have hf : Summable f := summable_sum fun k _ => (hm k).summable hr0
-  have hf0 : ∀ z, 0 ≤ f z := fun z =>
-    sum_nonneg fun _ _ => Real.rpow_nonneg (norm_nonneg _) _
-  have bound (n : ℕ) (u : G) (hu : u ∈ orbit h) (z : G) :
-      ‖b u z‖ ^ r.toReal ≤ ((P μ)^[n] f) z := by
-    induction n generalizing u z with
-    | zero =>
-      exact single_le_sum (f := fun k => ‖b k z‖ ^ r.toReal)
-        (fun _ _ => Real.rpow_nonneg (norm_nonneg _) _) (hfin.mem_toFinset.mpr hu)
-    | succ n ih =>
-      rw [diagonal hb hh u z, Function.iterate_succ_apply']
-      let v := fun s => b (s⁻¹ * u * s) (s⁻¹ * z)
-      have hv : ‖∑ s ∈ μ.S, μ.w s * v s‖ ≤ ∑ s ∈ μ.S, μ.w s * ‖v s‖ := by
-        refine (norm_sum_le _ _).trans (sum_le_sum ?_)
-        intro s hs
-        rw [norm_mul, Real.norm_of_nonneg (μ.pos s hs)]
-      refine (Real.rpow_le_rpow (norm_nonneg _) hv hr0.le).trans ?_
-      refine (Real.rpow_arith_mean_le_arith_mean_rpow μ.S μ.w (fun s => ‖v s‖)
-        μ.pos μ.mass (fun _ _ => norm_nonneg _) hr).trans ?_
-      refine sum_le_sum fun s hs => mul_le_mul_of_nonneg_left ?_ (μ.pos s hs)
-      exact ih _ (by simpa using conj_orbit hu s⁻¹) _
-  have hz : ‖b h x‖ ^ r.toReal ≤ 0 := by
-    have ht := ha.mul_const (∑' z, f z)
-    rw [zero_mul] at ht
-    apply ge_of_tendsto ht
-    exact Eventually.of_forall fun n =>
-      (bound n h (mem_orbit h) x).trans (mean_bound μ (hk n) hf hf0 x)
-  exact norm_eq_zero.mp ((Real.rpow_eq_zero (norm_nonneg _) hr0.ne').mp
-    (le_antisymm hz (Real.rpow_nonneg (norm_nonneg _) _)))
 
 theorem fixed_of_zero (hb : RegularCocycle b)
     (hz : ∀ h ∈ centre G, ∀ x, b h x = 0)
@@ -196,102 +154,5 @@ theorem down_harmonic (hb : RegularCocycle b) (hh : Harmonic μ b)
   rw [push_sum μ _ (fun g => down b g (proj G x))]
   simp only [down_apply hb hz]
   exact hh x
-
-/-- Full FC descent, with the original law pushed forward by summing
-the weights in each fibre. -/
-theorem descent (hr : 1 ≤ r.toReal) (hb : RegularCocycle b) (hh : Harmonic μ b)
-    (hm : ∀ g, Memℓp (b g) r) (hn : ∃ g x, b g x ≠ 0)
-    {a : ℕ → ℝ} (hk : ∀ n x y, kernel μ n x y ≤ a n)
-    (ha : Tendsto a atTop (𝓝 0)) :
-    (centre G : Set G).Finite ∧ (∀ x : Q G, x ≠ 1 → (orbit x).Infinite) ∧
-    RegularCocycle (down b) ∧ Harmonic (push μ (proj G)) (down b) ∧
-    (∀ g, Memℓp (down b g) r) ∧ (∃ g x, down b g x ≠ 0) ∧
-    (∀ g x, down b (proj G g) (proj G x) = b g x) := by
-  have hr0 : 0 < r.toReal := by linarith
-  have hz := zero_on_centre hr hb hh hm hk ha
-  have hf := finite_of_zero hr0 hb hm hn hz
-  refine ⟨hf, icc hf, down_cocycle hb hz, down_harmonic hb hh hz, down_mem hr0 hm, ?_,
-    down_apply hb hz⟩
-  obtain ⟨g, x, h⟩ := hn
-  exact ⟨proj G g, proj G x, by rwa [down_apply hb hz]⟩
-
-/-- The probability operator intertwines pullback from the quotient. -/
-theorem push_iterate [Group H] (μ : StepMeasure G) (f : G →* H) (u : H → ℝ) (n : ℕ) (x : G) :
-    ((P (push μ f))^[n] u) (f x) = ((P μ)^[n] (u ∘ f)) x := by
-  induction n generalizing x with
-  | zero => rfl
-  | succ n ih =>
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', P, P,
-      push_sum μ f (fun g => ((P (push μ f))^[n] u) (g⁻¹ * f x))]
-    exact sum_congr rfl fun s _ => by rw [← map_inv, ← map_mul, ih]
-
-/-- Passing to the quotient costs at most the size of one fibre in the
-uniform transition bound. -/
-theorem push_kernel (hf : (centre G : Set G).Finite) {a : ℕ → ℝ}
-    (hk : ∀ n x y, kernel μ n x y ≤ a n) (n : ℕ) (x y : Q G) :
-    kernel (push μ (proj G)) n x y ≤ a n * hf.toFinset.card := by
-  classical
-  obtain ⟨x, rfl⟩ := onto x
-  obtain ⟨y, rfl⟩ := onto y
-  let f (z : Q G) := if proj G y = z then (1:ℝ) else 0
-  let E := hf.toFinset.image (fun g => y * g)
-  have he (z : G) : z ∈ E ↔ proj G y = proj G z := by
-    change z ∈ hf.toFinset.image _ ↔ _
-    rw [mem_image]
-    constructor
-    · rintro ⟨g, hg, rfl⟩
-      apply QuotientGroup.eq.mpr
-      simpa using hf.mem_toFinset.mp hg
-    · intro hg
-      exact ⟨y⁻¹ * z, hf.mem_toFinset.mpr (QuotientGroup.eq.mp hg), by simp⟩
-  have supp (z : G) (hz : z ∉ E) : (f ∘ proj G) z = 0 := by
-    simp [f, mt (he z).mpr hz]
-  have mass : (∑' z, (f ∘ proj G) z) = hf.toFinset.card := by
-    rw [tsum_eq_sum supp]
-    calc
-      _ = ∑ _ ∈ E, (1:ℝ) := sum_congr rfl fun z hz => by simp [f, (he z).mp hz]
-      _ = _ := by
-        have hcard : E.card = hf.toFinset.card :=
-          card_image_of_injective _ (fun _ _ h => mul_left_cancel h)
-        simp [hcard]
-  have hu : ∀ z, 0 ≤ (f ∘ proj G) z := by
-    intro z; simp [f]; split <;> norm_num
-  have heq : kernel (push μ (proj G)) n (proj G x) (proj G y) =
-      ((P (push μ (proj G)))^[n] f) (proj G x) := by
-    unfold kernel f
-    refine congrArg (fun u => ((P (push μ (proj G)))^[n] u) (proj G x)) ?_
-    funext z
-    by_cases h : proj G y = z <;> simp [h]
-  rw [heq]
-  rw [push_iterate]
-  have ht := mean_bound μ (hk n) (summable_of_ne_finset_zero supp) hu x
-  rwa [mass] at ht
-
-/-- The actual composition of the heat-kernel hypothesis, harmonic
-replacement, and FC descent with a quantitative bound on quotient atoms. -/
-theorem from_reduced {p : ℝ≥0∞}
-    (hp : 1 ≤ p.toReal) (hr : p.toReal < r.toReal)
-    {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
-    (hk : ∀ n x y, kernel μ n x y ≤ a n)
-    (hs : Summable fun n => a n ^ (1 / p.toReal - 1 / r.toReal))
-    (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p) (hn : ¬ AlmostInner p b) :
-    ∃ hf : (centre G : Set G).Finite,
-      (∀ x : Q G, x ≠ 1 → (orbit x).Infinite) ∧
-      (∀ n x y, kernel (push μ (proj G)) n x y ≤ a n * hf.toFinset.card) ∧
-      ∃ (v : G → ℝ) (c : Q G → Q G → ℝ), Memℓp v r ∧
-        RegularCocycle c ∧ Harmonic (push μ (proj G)) c ∧
-        (∀ g, Memℓp (c g) r) ∧ (∃ g x, c g x ≠ 0) ∧
-        ∀ g x, c (proj G g) (proj G x) = b g x - (v x - v (g⁻¹ * x)) := by
-  have hp0 : 0 < p.toReal := by linarith
-  let t := 1 / p.toReal - 1 / r.toReal
-  have ht : 0 < t := sub_pos.mpr (one_div_lt_one_div_of_lt hp0 hr)
-  have ha0 : Tendsto a atTop (𝓝 0) := by
-    have hu := (Real.continuous_rpow_const (inv_nonneg.mpr ht.le)).continuousAt.tendsto.comp
-      hs.tendsto_atTop_zero
-    rw [Real.zero_rpow (inv_ne_zero ht.ne')] at hu
-    exact hu.congr (fun i => Real.rpow_rpow_inv (ha i) ht.ne')
-  obtain ⟨v,hv,he,hh,hmem,hne⟩ := harmonic_replacement μ hp hr ha hk hs hb hm hn
-  obtain ⟨hf,hi,hc,hd,hm',ho,heq⟩ := descent (hp.trans hr.le) he hh hmem hne hk ha0
-  exact ⟨hf,hi,push_kernel hf hk,v,down (center b v),hv,hc,hd,hm',ho,heq⟩
 
 end GroupBetti.MW.FC

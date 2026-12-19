@@ -50,7 +50,6 @@ theorem extract_zero [K.Normal] (hs : Standard N) (hK : Stable K N)
   apply (lhs_mem_iff hs g).mpr
   simpa [smul_smul,hag] using (space N).smul_mem (vec a g)⁻¹ hm
 
-
 theorem extract [K.Normal] (hs : Standard N) (hK : Stable K N)
     {k : G} (hk : k ∈ K) (hk' : k ≠ 1) {t : ι → G} (ht : Separates t)
     {a : Op G} (ha : a ∈ N) {g : G} (hag : vec a g ≠ 0) : lhs g ∈ N := by
@@ -63,7 +62,6 @@ theorem extract [K.Normal] (hs : Standard N) (hK : Stable K N)
     change (vec a - (vec a 1) • vec (lhs (1:G))) x = _
     rw [vec_lhs,lp.coeFn_sub,Pi.sub_apply,lp.coeFn_smul,Pi.smul_apply,e_apply,smul_eq_mul]
   exact extract_zero hs hK hk hk' ht hc (by simp [he]) hg (by simpa [he,hg] using hag)
-
 
 theorem rigidity [K.Normal] (hs : N ≤ groupVN (⊤ : Subgroup G)) (hK : Stable K N)
     (hne : K ≠ ⊥) {t : ι → G} (ht : Separates t) :
@@ -89,7 +87,6 @@ theorem rigidity [K.Normal] (hs : N ≤ groupVN (⊤ : Subgroup G)) (hK : Stable
   apply existsUnique_groupVN hK
   exact ⟨H,eq_groupVN h H (fun _ ha _ hg => extract h hK hk hk' ht ha hg) (fun _ hg => hg)⟩
 
-
 open scoped ENNReal
 open Burnside
 
@@ -101,21 +98,5 @@ theorem relative_rigidity_of_lp [K.Normal] {p : ℝ≥0∞} [Fact (1 ≤ p)]
   obtain ⟨t,ht⟩ := Fourier.net (G:=G) (fun A _ M =>
     ((hasLpClass_iff hp.le).mpr hne).avoid_icc hp hicc Unit A M)
   exact rigidity hs hK hk ht
-
-theorem full (hc : Nontrivial (ReducedH1 (regular G)))
-    (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite)
-    (hs : N ≤ groupVN (⊤ : Subgroup G)) (hK : Stable ⊤ N) :
-    ∃! H : Subgroup G, H.Normal ∧ N = groupVN H := by
-  have : Nontrivial G := by
-    obtain ⟨b,hb,hb'⟩ := class_of_reduced hc
-    by_contra! h
-    apply hb'
-    have hzero : b = 0 := funext (fun x => by
-      rw [Subsingleton.elim x 1]; exact cocycle_one hb)
-    rw [hzero]
-    intro K ε hε
-    exact ⟨0,fun g _ => by simpa using hε⟩
-  simpa only [top_le_iff,Subgroup.normalizer_eq_top_iff] using
-    (relative_rigidity_of_lp (p := 2) (by norm_num) hc hicc hs hK top_ne_bot)
 
 end GroupBetti.MW.VN

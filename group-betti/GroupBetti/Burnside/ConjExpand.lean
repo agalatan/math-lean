@@ -7,14 +7,10 @@ import GroupBetti.Burnside.Regular
 
 noncomputable section
 
-/-! ## A proper regular cocycle transfers expansion to conjugation
-
-Normalize the cocycle outside its zero set. Translation of a normalized vector
-is close to the vector indexed by the corresponding conjugate. For a finite
-set of indices, the sum of the pointwise squared norms is a nonnegative
-scalar density. Its expansion under left translation forces expansion of the
-indices under conjugation, up to a finite exceptional set.
--/
+/-! Normalize a regular cocycle where its norm is large. Translation of a
+normalized vector is close to the vector indexed by the corresponding
+conjugate. The sum of the pointwise squared norms gives a nonnegative
+density whose expansion forces growth under conjugation. -/
 
 namespace GroupBetti.Burnside
 open scoped Pointwise lp ENNReal Topology
@@ -178,37 +174,6 @@ theorem cocycle_conj_off (h1 : 1 ∈ S) (he : Expands S)
   exact (direction_approx hb s g).trans ((mul_le_mul_of_nonneg_left (hr s hs)
     (by norm_num : (0:ℝ) ≤ 4)).trans ((div_lt_iff₀ ht).mp (ha g hg)).le)
 
-/-- Conjugation expands away from a fixed finite set. -/
-theorem proper_conj_off (h1 : 1 ∈ S) (he : Expands S)
-    {b : G → ℓ²(G,E)} (hb : Cocycle (leftRegular G E) b) (hp : Proper b) :
-    ∃ K : Finset G, ConjExpands S (fun g => g ∉ K) := by
-  obtain ⟨ε, hε, he⟩ := he
-  let δ := ε/3
-  have hd : 0 < δ := by dsimp [δ]; positivity
-  have he' : ∀ F : Finset G, (1+3*δ) * (F.card : ℝ) ≤ ((S * F).card : ℝ) := by
-    rwa [show 1+3*δ = 1+ε by dsimp [δ]; ring]
-  have hc : (0 : ℝ) < S.card := Nat.cast_pos.mpr (card_pos.mpr ⟨1, h1⟩)
-  let t := Real.sqrt (δ^2/((1+δ)*S.card))
-  have ht : 0 < t := by unfold t; positivity
-  have ht' : (1+δ)*S.card*t^2 = δ^2 := by
-    rw [show t^2 = _ from Real.sq_sqrt (by positivity : 0 ≤ δ^2/((1+δ)*S.card)),
-      mul_div_cancel₀ _ (by positivity)]
-  obtain ⟨r, _, hr⟩ := S.exists_max_image (fun s => ‖b s‖) ⟨1,h1⟩
-  let C := 4 * ‖b r‖ / t
-  let K := (hp C).toFinset
-  refine ⟨K, δ/(1+δ), by positivity, fun A hA => ?_⟩
-  have ha (g : G) (hg : g ∈ A) : C < ‖b g‖ := by
-    by_contra! h
-    exact hA g hg ((hp C).mem_toFinset.mpr h)
-  have hg' (g : G) (hg : g ∈ A) : 0 < ‖b g‖ :=
-    lt_of_le_of_lt (by unfold C; positivity) (ha g hg)
-  refine density_expansion hd he' A (fun g => direction (b g))
-    (fun g => norm_direction_le _) (fun g hg => norm_direction (hg' g hg)) ht' ?_
-  intro s hs g hg
-  apply le_of_mul_le_mul_left _ (hg' g hg)
-  exact (direction_approx hb s g).trans ((mul_le_mul_of_nonneg_left (hr s hs)
-    (by norm_num : (0:ℝ) ≤ 4)).trans ((div_lt_iff₀ ht).mp (ha g hg)).le)
-
 /-- A finite nonempty subset of infinite conjugacy classes strictly grows
 under a symmetric generating set containing the identity. -/
 theorem conjSet_grows (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
@@ -244,33 +209,6 @@ theorem conjSet_grows (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
   apply (finite_toSet A).subset
   rintro _ ⟨s, rfl⟩
   exact (hall s (by rw [hgen]; exact Subgroup.mem_top _) g hg).1
-
-/-- The finite exceptional set can be discarded on all infinite conjugacy
-orbits at once. The proof uses strict growth to absorb its contribution. -/
-theorem proper_conj_expands (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
-    (hgen : Subgroup.closure (S : Set G) = ⊤)
-    (he : Expands S) {b : G → ℓ²(G,E)} (hb : Cocycle (leftRegular G E) b)
-    (hp : Proper b) :
-    ConjExpands S (fun g => (Set.range fun s : G => s*g*s⁻¹).Infinite) := by
-  obtain ⟨K, δ, hd, hx⟩ := proper_conj_off h1 he hb hp
-  refine ⟨δ / (1 + (1+δ) * K.card), by positivity, fun A hA => ?_⟩
-  rcases A.eq_empty_or_nonempty with h|ha
-  · rw [h, card_empty, Nat.cast_zero, mul_zero]; positivity
-  have high : (A.card : ℝ) + 1 ≤ (conjSet S A).card := by
-    exact_mod_cast conjSet_grows h1 hsym hgen A ha hA
-  have hsub : conjSet S (A \ K) ⊆ conjSet S A := by
-    intro x h
-    obtain ⟨s, hs, hmem⟩ := mem_biUnion.mp h
-    obtain ⟨y, hy, rfl⟩ := mem_image.mp hmem
-    exact mem_biUnion.mpr ⟨s, hs, mem_image.mpr ⟨y, (mem_sdiff.mp hy).1, rfl⟩⟩
-  have h1' : (1+δ) * ((A \ K).card : ℝ) ≤ (conjSet S A).card :=
-    (hx _ fun g hg => (mem_sdiff.mp hg).2).trans (Nat.cast_le.mpr (card_le_card hsub))
-  have hcard : (A.card : ℝ) ≤ (A \ K).card + (K.card : ℝ) := by
-    exact_mod_cast (show A.card ≤ (A \ K).card + K.card from card_le_card_sdiff_add_card)
-  rw [add_mul, one_mul, div_mul_eq_mul_div, ← le_sub_iff_add_le', div_le_iff₀ (by positivity)]
-  have h' := mul_le_mul_of_nonneg_left hcard (by positivity : 0 ≤ 1+δ)
-  have h'' := mul_le_mul_of_nonneg_right high (by positivity : 0 ≤ (1+δ)*(K.card : ℝ))
-  linarith
 
 end GroupBetti.Burnside
 

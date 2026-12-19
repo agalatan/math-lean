@@ -1,5 +1,5 @@
 -- group-betti/GroupBetti/VBase.lean
-import GroupBetti.FourierSubgroup
+import GroupBetti.FourierExtract
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 
 /-! # The standard representation. -/

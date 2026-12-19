@@ -214,12 +214,4 @@ theorem lp_conj_off_real (h1 : (1:G) ∈ S) (he : Burnside.Expands S)
   exact (close_units hp0 hb hm s g).trans ((mul_le_mul_of_nonneg_left (hr s hs)
     (by norm_num : (0:ℝ) ≤ 4)).trans ((div_lt_iff₀ ht).mp (ha g hg)).le)
 
-/-- The natural-exponent form, including q=1. -/
-theorem lp_conj_off (h1 : (1:G) ∈ S) (he : Burnside.Expands S)
-    {q : ℕ} (hq : 1 ≤ q) {b : G → G → ℝ} (hb : MW.HeatTransfer.RegularCocycle b)
-    (hm : ∀ g, Memℓp (b g) (q:ℝ≥0∞)) :
-    ∃ C : ℝ, 0 < C ∧ Burnside.ConjExpands S (fun g =>
-      C < ‖(⟨b g,hm g⟩ : Seq G (q:ℝ≥0∞))‖) :=
-  lp_conj_off_real h1 he (by simp [hq]) hb hm
-
 end GroupBetti.MW.HeatTransfer

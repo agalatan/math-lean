@@ -4,9 +4,10 @@ import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 import Mathlib.MeasureTheory.Measure.Basic
 import Mathlib.Analysis.PSeries
 
-/-! # Almost sure freeness under arbitrary coupling across times
+/-! # Almost sure separation under arbitrary coupling across times
+
 Only the one-time joint laws are prescribed. A single event of full measure
-works for every complex group-ring element, without a separability argument.
+works for every finite set of words.
 -/
 noncomputable section
 namespace GroupBetti.MW
@@ -106,16 +107,5 @@ theorem ae_separates (h : PolynomialRisk μ step len θ) (ht : 0 < θ)
     apply Nat.le_floor
     rw [mul_comm]; exact (div_le_iff₀ ha).mp hmn
   exact havoid _ (hn.1.mono (fun g hg => (hA g hg).trans hle) hle)
-
-
-/-- Almost surely all group-ring moments agree eventually with the canonical
-free product trace. The cutoff may depend on the polynomial and moment. -/
-theorem ae_moments (h : PolynomialRisk μ step len θ) (ht : 0 < θ)
-    (hB : 1 ≤ B) (hb : Balls len B) (hl : Length len)
-    (hs : ∀ i, len (step i) ≤ 1) (hx : Coupled P μ step X) :
-    ∀ᵐ ω ∂P, ∀ (A : MonoidAlgebra ℂ (Mixed.FP G (Fin k))) (j : ℕ),
-      ∀ᶠ n in atTop, ((Mixed.push ℂ (X ω n) A)^j).coeff 1 = (A^j).coeff 1 := by
-  filter_upwards [ae_separates h ht hB hb hl hs hx] with ω hω
-  exact hω.moments
 
 end GroupBetti.MW

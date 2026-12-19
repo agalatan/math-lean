@@ -123,10 +123,4 @@ theorem exponential (hg : Subgroup.closure (S : Set G) = ⊤)
   exact ⟨_,_,exp_pos _,div_pos (log_pos (by norm_num)) (Nat.cast_pos.mpr hpos),
     comparison hpos hu hvol⟩
 
-theorem tree (hg : Subgroup.closure (S : Set G) = ⊤)
-    {A : Set G} (hne : A.Nonempty) (s t : G)
-    (hs : ∀ x ∈ A, x*s ∈ A) (ht : ∀ x ∈ A, x*t ∈ A)
-    (hd : ∀ x ∈ A, ∀ y ∈ A, x*s ≠ y*t) : FastGrowth S :=
-  (exponential hg hne s t hs ht hd).fast
-
 end GroupBetti.MW.Ends

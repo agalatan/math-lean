@@ -2,7 +2,7 @@
 import GroupBetti.BoundedExponent
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
-/-! # Absorbing polynomial losses in stretched exponential and power tails -/
+/-! # Absorbing polynomial losses in stretched exponential bounds -/
 namespace GroupBetti.MW
 open Filter Real
 
@@ -33,31 +33,5 @@ theorem absorb_stretched (d : ℕ) {K R c θ : ℝ} (hK : 0 ≤ K) (hθ : 0 < θ
       rw [show -(R * (n:ℝ)^θ) = -(R-c) * (n:ℝ)^θ + -(c * (n:ℝ)^θ) by ring, exp_add]
       ring
     _ ≤ _ := mul_le_of_le_one_left (exp_pos _).le h
-
-theorem absorb_exp (d : ℕ) {K R : ℝ} (hK : 0 ≤ K) (hR : 0 < R) :
-    ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
-      K * ((n:ℝ)+1)^d * exp (-(R * n)) ≤ exp (-(c * n)) := by
-  refine ⟨R/2, by positivity, ?_⟩
-  simpa only [Real.rpow_one] using
-    absorb_stretched d hK zero_lt_one (half_lt_self hR)
-
-/-- A polynomial prefactor of degree d loses at most d plus an
-arbitrarily small positive amount from the power exponent. -/
-theorem absorb_rpow (d : ℕ) {K R c : ℝ} (hK : 0 ≤ K) (hc : (d:ℝ)+c < R) :
-    ∀ᶠ n : ℕ in atTop, K * ((n:ℝ)+1)^d * (n:ℝ)^(-R) ≤ (n:ℝ)^(-c) := by
-  have ht := (tendsto_rpow_atTop (sub_pos.mpr hc)).comp tendsto_natCast_atTop_atTop
-  filter_upwards [eventually_ge_atTop (1:ℕ), ht.eventually (eventually_ge_atTop (K*2^d))]
-    with n hn h
-  change K * 2^d ≤ (n:ℝ)^(R-((d:ℝ)+c)) at h
-  have hp : (0:ℝ) < n := by exact_mod_cast hn
-  calc
-    _ ≤ K * 2^d * (n:ℝ)^d * (n:ℝ)^(-R) :=
-      mul_le_mul_of_nonneg_right (poly_loss d hK hn) (by positivity)
-    _ ≤ (n:ℝ)^(R-((d:ℝ)+c)) * (n:ℝ)^d * (n:ℝ)^(-R) :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h (by positivity)) (by positivity)
-    _ = _ := by
-      rw [← Real.rpow_natCast, ← Real.rpow_add hp, ← Real.rpow_add hp]
-      congr 1
-      ring
 
 end GroupBetti.MW

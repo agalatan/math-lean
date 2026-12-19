@@ -1,4 +1,5 @@
 -- group-betti/GroupBetti/Endpoint.lean
+import GroupBetti.Applications
 import GroupBetti.Persistence
 import GroupBetti.Family
 import GroupBetti.RandomISR

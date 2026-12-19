@@ -1,4 +1,6 @@
 -- group-betti/GroupBetti/Applications.lean
+import GroupBetti.BetaIff
+import GroupBetti.WordAtomsBeta
 import GroupBetti.AllTimesExponential
 import GroupBetti.Persistence
 import GroupBetti.Existence
@@ -20,6 +22,11 @@ theorem bounded_exponent_zero (hp : 1 ≤ p.toReal) {m : ℕ} (hm : 0 < m)
     subst p
     exact torsion_one_zero (fun g => isOfFinOrder_iff_pow_eq_one.mpr ⟨m,hm,hexp g⟩)
   exact vanishing_of_exponent_gt_one hlt hm hexp
+
+/-- At the Hilbert exponent the vanishing theorem also kills the harmonic trace. -/
+theorem betaOne_zero [Group.FG G] {m : ℕ} (hm : 0 < m)
+    (hexp : ∀ g : G, g ^ m = 1) : betaOne G = 0 :=
+  betaOne_eq_zero_iff.mpr (bounded_exponent_zero (p := 2) (by norm_num) hm hexp)
 
 /-- The same group and pair work for every finitely supported generating walk. -/
 theorem unbounded_five :

@@ -20,9 +20,6 @@ def permute (p : Equiv.Perm G) (v : V G) : V G :=
   ⟨fun x => v (p x), memℓp_gen (((lp.memℓp v).summable ht).comp_injective p.injective)⟩
 
 omit [Group G] in
-theorem permute_apply (p : Equiv.Perm G) (v : V G) (x : G) : permute p v x = v (p x) := rfl
-
-omit [Group G] in
 theorem permute_sub (p : Equiv.Perm G) (v w : V G) :
     permute p (v-w) = permute p v - permute p w := by apply lp.ext; rfl
 

@@ -45,7 +45,6 @@ theorem distinct_prefixes {b : G → G → ℝ} (hb : RegularCocycle b)
       rw [hb, sum_insert hn,add_comm (f _)]
       exact (norm_add_le _ _).trans (add_le_add (ht x) (hf s hs' _))
 
-
 omit [Group G] in
 theorem finite_tail {f : G → ℝ} {p η : ℝ} (hf : ∀ x, 0 ≤ f x)
     (hs : Summable (fun x => f x ^ p)) (he : 0 < η) :
@@ -142,7 +141,6 @@ theorem convolution_bound {f : G → ℝ} {p η : ℝ} (hp : 1 < p)
     rw [rpow_sub_one hnn.ne']
     exact le_of_eq (by field_simp)
 
-
 /-- In fact the estimate only needs a finite step alphabet. -/
 theorem sublinear_any (S : Finset G) {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hp : 1 < p.toReal) {b : G → G → ℝ} (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p) :
@@ -186,12 +184,5 @@ theorem sublinear_any (S : Finset G) {p : ℝ≥0∞} [Fact (1 ≤ p)]
   rw [Real.mul_rpow he.le hn0.le,heq]
   change (n:ℝ)*C + _ ≤ _
   linarith
-
-theorem sublinear (S : Finset G) (_h1 : (1:G) ∈ S) (_hsym : ∀ s ∈ S,s⁻¹∈S)
-    {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : 1 < p.toReal) {b : G → G → ℝ}
-    (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p) :
-    ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∀ g ∈ S^n,
-      ‖(⟨b g,hm g⟩ : lp (fun _ : G => ℝ) p)‖ ≤ ε*n :=
-  sublinear_any S hp hb hm
 
 end GroupBetti.MW.HeatTransfer

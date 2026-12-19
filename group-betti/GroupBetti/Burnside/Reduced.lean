@@ -132,14 +132,6 @@ theorem exists_harmonic [CompleteSpace E] (S : Finset G)
     obtain ⟨n, hn⟩ := ht.exists
     exact ⟨v n, hn⟩
 
-/-- If every harmonic cocycle vanishes, then reduced first cohomology vanishes. -/
-theorem almostInner_of_harmonic [CompleteSpace E] (S : Finset G)
-    (hsym : ∀ s ∈ S, s⁻¹ ∈ S) (hgen : Subgroup.closure (S : Set G) = ⊤)
-    (hvan : ∀ c : G → E, Cocycle π c → ∑ s ∈ S, c s = 0 → ∀ g, c g = 0)
-    (hb : Cocycle π b) : AlmostInner π b := by
-  obtain ⟨c, hc, hsum, ha⟩ := exists_harmonic S hsym hgen hb
-  have he : c = 0 := funext (hvan c hc hsum)
-  rwa [he, sub_zero] at ha
 end GroupBetti.Burnside
 
 /-! The quotient in the topology of pointwise norm convergence. -/

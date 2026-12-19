@@ -2,8 +2,7 @@
 import GroupBetti.RandomMoments
 import GroupBetti.RDStrong
 import GroupBetti.RDMetrics
-import GroupBetti.Volume
-import GroupBetti.ReducedLp
+import GroupBetti.General
 
 /-! # Strong convergence of randomly substituted finite sums
 A single conull event works for all finite sums and all complex
@@ -42,8 +41,7 @@ theorem ae_strong (h : PolynomialRisk μ step len θ) (ht : 0 < θ)
 
 section Quotient
 
-variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
-    {Y : Λ → ℕ → Fin k → FC.Q G} {D : FC.Q G → ℕ}
+variable {Y : Λ → ℕ → Fin k → FC.Q G} {D : FC.Q G → ℕ}
 
 theorem LpConclusion.strong (h : LpConclusion μ step θ) (ht : 0 < θ)
     (hy : Coupled P μ (FC.proj G ∘ step) Y)
@@ -51,37 +49,6 @@ theorem LpConclusion.strong (h : LpConclusion μ step θ) (ht : 0 < θ)
     ∀ᵐ ω ∂P, Strong (Y ω) := by
   obtain ⟨_,_,len,B,hl,hs,hb,hr⟩ := h
   exact ae_strong hr ht hb hl hs hy hD hRD hC hS
-
-variable [DecidableEq G]
-
-/-- Every nonzero reduced regular class at a finite real p > 1 suffices.
-Rapid decay is required only on the FC quotient and may be given
-relative to an arbitrary length, independent of the generating law. -/
-theorem reduced_strong (hp : 1 < p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
-    (hy : Coupled P μ (FC.proj G ∘ step) Y)
-    (hD : Length D) (hRD : RD.RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
-    ∀ᵐ ω ∂P, Strong (Y ω) :=
-  (risk_of_lp_class ((hasLpClass_iff hp.le).mpr hne) hp hg hw).strong
-    (by norm_num) hy hD hRD hC hS
-
-/-- The version including p = 1 assumes the superpolynomial growth hypothesis. -/
-theorem growth_strong (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
-    (hv : HeatTransfer.FastGrowth (HeatTransfer.push μ step).S)
-    (hy : Coupled P μ (FC.proj G ∘ step) Y)
-    (hD : Length D) (hRD : RD.RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
-    ∀ᵐ ω ∂P, Strong (Y ω) :=
-  (risk_of_growth ((hasLpClass_iff hp).mpr hne) hp hg hw hv).strong
-    (by norm_num) hy hD hRD hC hS
-
-theorem beta_strong [Group.FG G] (h : 0 < Burnside.betaOne G)
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
-    (hy : Coupled P μ (FC.proj G ∘ step) Y)
-    (hD : Length D) (hRD : RD.RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
-    ∀ᵐ ω ∂P, Strong (Y ω) := by
-  obtain ⟨_,_,len,B,hl,hs,hb,hr,_⟩ := exponential_of_trace h hg hw
-  exact ae_strong hr zero_lt_one hb hl hs hy hD hRD hC hS
 
 end Quotient
 end GroupBetti.MW

@@ -12,10 +12,6 @@ variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {X : Ω → G} {d :
 def returnMass (μ : Law Ω) (X : Ω → G) (d : ℕ) :=
   (μ.iid (Fin d)).pr (fun ω => endpt X d ω = 1)
 
-theorem return_le (μ : Law Ω) (X : Ω → G) (d : ℕ) : returnMass μ X d ≤ 1 := by
-  apply le_trans ((μ.iid (Fin d)).mono (C:=fun _ => True) (by simp))
-  simp [Law.pr,Law.total]
-
 theorem return_product (μ : Law Ω) (X : Ω → G) (n m : ℕ) :
     returnMass μ X n * returnMass μ X m ≤ returnMass μ X (n+m) := by
   unfold returnMass
