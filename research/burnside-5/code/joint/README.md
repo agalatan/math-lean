@@ -50,13 +50,17 @@ cd research/burnside-5
 lake build --wfail Burnside5.Core.FC Burnside5.Core.ShiftCentralizer Mathlib.GroupTheory.PGroup
 lake env lean -j1 -DwarningAsError=true code/orbit/Ascent.lean
 lake env lean -j1 -DwarningAsError=true code/joint/Compare.lean
+lake env lean -j1 -DwarningAsError=true code/joint/Four.lean
 ```
 
 [Ascent.lean](../orbit/Ascent.lean) proves the adjacent FC-centre formula.
 [Compare.lean](Compare.lean) proves the cancellation, comparison and
 [marked sufficiency](../../notes/COMPARISON.md) for arbitrary correction
-and common conjugator. The ten printed axiom reports use only
-`propext`, `Classical.choice` and `Quot.sound`. The two files are local
+and common conjugator. [Four.lean](Four.lean) proves the
+[single-function test](../../notes/FOUR.md), the counting bound for
+finite output lists and the exact transition and suffix tests.
+The printed axiom reports use only
+`propext`, `Classical.choice` and `Quot.sound`. These files are local
 research checks outside the package root imports. Research CI does not
 run them. The converse via the marked group, the finite computations and
 the cubic length proof have no new Lean verification.

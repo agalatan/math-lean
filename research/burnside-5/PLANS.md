@@ -10,6 +10,14 @@ The proposed directions below carry no priority claim.
 
 ## Growth of the Joint outputs · [#80](https://github.com/agalatan/math-lean/issues/80)
 
+Start with [the single function](notes/FOUR.md) at $T=1$.
+Use words on $g,g^P$ with $g=[b,P,P]$. Track $c(w)=P^wP^{-1}$
+by the [exact transition](code/joint/Four.lean) and count the
+cosets $C_Y(P)c(w)$ reached by length $r$. The four evaluations
+separate inputs modulo the FC-centre. To merge states after appending a
+suffix $t$ one must also test the rotated centralizer $C_Y(P^{t^{-1}})$.
+A count of final outputs need not give a deterministic update rule.
+
 1. **Count outputs without prescribing them.** For the two-column
    [growth test](notes/GRID.md) take $n=3$, $T=1$ first and then the
    19-letter correction. Use the two generators $a,a^P$ defined there.

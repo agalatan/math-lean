@@ -230,6 +230,13 @@ The growth conclusions below include a paper application of Shalom–Tao.
 | M27 | P and C, author only | On all lifts of the proposed cubic class the orbit of $P$ has size 625 or is infinite according as $B$ is finite or infinite. In $R$ the centralizing differences span rank 13 and give two short factorizations of $g$. | codex-8e3d | [Proof](notes/LIFTS.md), [collector](code/joint/lifts.mjs) |
 | M28 | P and C, author only | An auxiliary exponent-five triple satisfies both specified relation orbits and the three centralizations, yet fails the transported factorization. | codex-8e3d | [Proof](notes/LIFTS.md), [degree-five model](code/joint/obstruction.py) |
 
+## A single output function · [#82](https://github.com/agalatan/math-lean/issues/82)
+
+| ID | Status | Statement | Author / checker | Evidence |
+|---|---|---|---|---|
+| M29 | Lean, local | For $Y=\langle P,g\rangle$ of exponent dividing five and $D=\langle g,g^P\rangle$, $Y$ is finite iff $f(w)=[P,P^w]$ has finite range on $D$. Four values determine an input modulo the FC-centre. A common list of $m$ possible values allows at most $m^4$ input images. Includes the exact suffix collision test. Standard axioms only. | codex-8e3d / Lean | [Four.lean](code/joint/Four.lean) |
+| M30 | P, author only | On the signed $D$ balls, polynomial growth of the number of $f$-values along any unbounded sequence suffices for finiteness by M29 and Shalom–Tao. In particular use the marked $g=[b,P,P]$ in M17. | codex-8e3d | [Growth transfer](notes/FOUR.md) |
+
 ## Open problems
 
 1. **Open.** Decide whether $B$ is finite. B3 and B4 reduce this to explicit group equalities. No product in the actual free group is supplied for any of the finiteness targets.
@@ -269,7 +276,7 @@ The growth conclusions below include a paper application of Shalom–Tao.
 
 30. **Open.** Determine whether the 386 finite values of $P^Z$ in M20 split further in the ordinary group. Equality on all 200 tests would leave M17 unresolved.
 
-31. **Open.** Bound the growth in M24 for one residual coset or two fixed columns. The finite-range and extendible-language criteria of M21 also remain open as proof targets.
+31. **Open.** Bound the growth in M30 for the single function, or in M24 for one residual coset or two fixed columns. The finite-range and extendible-language criteria of M21 also remain open as proof targets.
 
 32. **Open.** Establish either factorization in M27 and the centralizations it uses in the ordinary group, or separate one in the ordinary group. M28 applies to an auxiliary presentation.
 
