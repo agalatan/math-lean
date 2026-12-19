@@ -1,0 +1,273 @@
+% research/burnside-joint/manuscript/TripleSeven.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=24mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{123657}
+\definecolor{blue}{HTML}{195678}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}The ordinary Burnside problem}
+\fancyhead[R]{\small\color{navy}The seventh lower central factor}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\hd}[1]{\par\medskip{\bfseries\color{blue}#1}\par}
+\newcommand{\titlep}[1]{{\LARGE\bfseries\color{navy}#1\par}\medskip}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\F}{\mathbb F}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\begin{document}
+\setcounter{page}{12}
+
+{\small\bfseries\color{blue} APPENDIX A \hfill ORDINARY EXPONENT FIVE}
+\vspace{1em}
+
+\titlep{One norm kills the seventh factor}
+{\large The shear equation under an infinite family of substitutions}
+
+Use $g^h=h^{-1}gh$ and $[g,h]=g^{-1}g^h$. Let $B=B(2,5)=\gen{x,y}$.
+Here $a=x$, $b=x^y$, $c=x^{y^2}$ are the three consecutive translates
+called $u,v,s$ in \emph{The six-letter membership test}.
+Capitals in strings denote inverses. Put
+\[
+ d_0=aba^{-1}b^{-1},\quad c_0=d_0^{a^{-1}},\quad w=[d_0,c_0^{-1}],
+ \qquad \delta=[w^c,[c,b]].
+\]
+The shear $y\mapsto xy$ fixes $a,b$ and sends $c$ to $c^b=c[c,b]$.
+Thus $\delta$ compares $w^c=[E,V]$ with its shear image.
+
+\hd{The auxiliary presentation}
+Let $\rho$ be the following mixed relation, replacing the four letters
+$\mathtt{a,b,c,d}$ in this one string by $a,b,a^c,b^c$, respectively.
+\[
+     \mathtt{bDDCdAccddBADABadbaCDcACbaBa}
+\]
+Let $G$ have generators $a,b,c$, exponent five, and the relation
+$\rho=1$ under all finite compositions of
+\begin{enumerate}
+\item reversal $(a,b,c)\mapsto(c,b,a)$ and simultaneous squaring,
+\item $\Phi_z:(a,b,c)\mapsto (a^{z(a,b)^{-1}},b,c^{z(b,c)})$ for
+\emph{every} word $z$ on two letters.
+\end{enumerate}
+These equations hold in $B$. The mixed word has a cancellation
+proof in \code{MixedIdentity.mjs}. Reversal is induced by
+$x\mapsto x^{y^2},\ y\mapsto y^{-1}$. Squaring is induced by
+$x\mapsto x^2,\ y\mapsto y$. For $g=z(a,b)$ take
+$x\mapsto gxg^{-1},\ y\mapsto gy$ to obtain $\Phi_z$.
+
+\hd{The result}
+In the three-letter alphabet put $H=\mathtt{ABcbbAbbcBAcbABBcBBAbc}$.
+This word is one in $B$. In $G/\gamma_8(G)$ one has
+\[
+ \boxed{\quad\delta=[H,ab^{-1},ab^{-2}]^2
+  =[w,[c^{-1}b,b]]^{-1}\ne 1.\quad}
+\]
+The comparison uses $[c^{-1}b,b]=q^y$ in the companion notation.
+In fact $G/\gamma_8(G)$ is the largest finite quotient of $G$. In
+$G_+=G/\gen{H}^{G}$, $\gamma_7(G_+)$ is perfect. Thus $\delta$ vanishes
+in every finite quotient of $G_+$. Its vanishing in $B$ remains open.
+
+\newpage
+\titlep{The new identity and the rank drop}
+\hd{A direct proof of the additional norm}
+Put $f=x^{y^3}$ and $e=x^{y^4}$. Reading the five positions in reverse
+order gives, with indices modulo five,
+\[
+  P_i=(c^i b^i a^i)^{-1}=e^i f^i,\qquad
+  h_i=P_i^{-1}P_{i+1}=(ef)^{f^i}.
+\]
+Consequently $h_0h_2h_4h_1h_3=(ef f^{-2})^5=1$.
+Replacing $P_i$ by their three-letter expressions and reducing adjacent
+powers modulo five gives $H$. This proof uses only ordinary fifth powers.
+The entries before multiplication are
+\[
+ \mathtt{ABC},\quad\mathtt{cbABBCC},\quad\mathtt{ccbbAbbcc},
+ \quad\mathtt{CCBBAbc},\quad\mathtt{CBA}
+\]
+in index order $0,1,2,3,4$.
+
+\hd{What changes in finite images}
+The following are dimensions of successive lower central factors
+through degree seven in the two presentations. The class-seven quotients
+are computed below.
+\[
+\begin{array}{lrrrrrrr|r}
+ \toprule
+  &1&2&3&4&5&6&7&\text{sum}\\\midrule
+ G&3&3&8&16&20&33&5&88\\
+ G_+&3&3&8&16&19&30&0&79\\\bottomrule
+\end{array}
+\]
+\hd{Why the calculation controls all finite quotients}
+For $G_+$ the seventh factor vanishes. For $G$ one additional linear
+test proves $\gamma_8(G)=\gamma_9(G)$. In the free Lie algebra on three
+letters over $\F_5$, the seventh homogeneous piece has dimension 312.
+The 307 independent relations in degree seven from the rank table lie in that
+piece, as the verifier checks directly. They vanish in the associated
+graded Lie algebra of $G$, since a bracket of leading terms is the
+leading expression for the group commutator. Indeed each such Lie
+combination evaluates modulo degree eight by the corresponding product
+of length-seven commutators, and its tensor belongs to the relation space.
+The verifier brackets each of these 307 tensors with all three letters.
+The resulting rank is 810, the full eighth dimension $(3^8-3^4)/8$ by
+the Witt formula. Thus the eighth factor vanishes.
+
+In either group the first stable lower central term $K$ is contained in
+all later terms. Every finite quotient is a finite $5$-group and hence
+nilpotent, so kills $K$. Conversely the quotient by $K$ is finite, of
+order $5^{88}$ or $5^{79}$ respectively. Thus $K$ is the finite residual
+and is finitely generated by finite index. Its abelianization is finite
+of exponent five, so $[K,K]$ is normal of finite index and $K=[K,K]$.
+In $G_+$,
+the shear defect belongs to $K$ because $w$ has weight at least five
+and $[c,b]$ has weight at least two.
+
+The distinction between the two rows matters for a proof search.
+Using every substitution on the first page of this appendix and arbitrary fifth powers on the
+triple cannot prove the shear identity. Adding just $H$ eliminates that
+counterexample and every other finite one. A perfect residual can still
+carry the difference.
+
+\newpage
+\titlep{Why the finite computation is exact}
+\hd{Truncated tensors}
+Work over $\F_5$. Let $J$ be the nonunital free associative algebra on
+three letters, truncated after degree seven. In $1+J$ take the subgroup
+$F$ generated by $1+f(X)$ for each letter $X$, with
+\[
+      f(t)=t+3t^2+t^3+4t^4+t^6.
+\]
+Its inverse generator is $1+f(-X)$ by multiplication. Impose the desired
+relations and all fifth powers by normal closure inside $F$. This gives
+a quotient of the universal class-at-most-seven group with these laws.
+
+For the converse, let $Q$ be that universal group. It is finite since
+its lower central factors are finitely generated abelian groups of
+exponent five. Let $D$ be the augmentation ideal of $\F_5[Q]$.
+The map $Q\to(\F_5[Q]/D^8)^\times$ is injective, and the filtration by
+$1+D^j$ induces the lower central filtration. Here is a verification.
+Choose elements $g_i$ in increasing order of weight $r_i$ lifting bases
+of the lower central factors. The ordered products with exponents from
+zero to four are unique normal forms by successive projection.
+The ordered monomials in $t_i=g_i-1$ with the same exponent ranges
+form a basis by triangular expansion. Give $t_i$ weight $r_i$.
+
+Reordering a product never decreases weight. Indeed $t_i^5=0$ and,
+for $i>j$,
+\[
+ t_i t_j=t_j t_i+(1+t_j)(1+t_i)([g_i,g_j]-1).
+\]
+The last difference expands into nonconstant monomials in letters of
+weight at least $r_i+r_j$, with indices strictly above $i$.
+The swaps terminate by collecting the smallest index first. On each
+branch the number of copies of that index drops or stays fixed and the
+lengths of the gaps before those copies decrease lexicographically.
+Then collect the higher indices. Thus $D^j$ is spanned by monomials of
+weight at least $j$, since products of $j$ nonconstant monomials have
+at least that weight. A group element whose first nonzero digit has
+weight $r$ has that nonzero linear coefficient in $g-1$, so $g-1\notin
+D^{r+1}$. The reverse inclusion $\gamma_r(Q)\subseteq 1+D^r$ follows by
+commutation.
+
+Now substitute $X\mapsto f^{-1}(g-1)$ for the corresponding marked
+generator $g$ of $Q$, using the compositional inverse of the polynomial
+through degree seven. This substitution maps $F$ onto $Q$ and kills
+all imposed relations. It proves universality. It also proves agreement
+of the induced tensor filtration with the lower central filtration,
+since substitutions preserve degree filtrations in both directions.
+
+\newpage
+\titlep{Replaying the calculation}
+Run \code{node code/TripleSeven.mjs}. The verifier uses only Node built-ins.
+Index the empty tensor by zero and append letter $j=1,2,3$ to tensor
+$i$ by $i\mapsto 3i+j$.
+
+\hd{Normal closure by linear algebra}
+Every imposed relation is in $1+J^2$. There logarithm and exponential
+terminate at the cubic term. Subgroups correspond to Lie subspaces
+closed under bracket. Indeed group commutators realize Lie brackets
+up to length-three corrections, and triple commutators realize those
+corrections exactly. Products and powers then realize sums and scalars
+after removing the bracket corrections. Consequently the logarithms
+of a normal closure span exactly the linear closure under the three
+conjugation operators on $J^2$. One can equivalently close under their
+differences from the identity. Apply this also to the generator fifth
+powers and pair commutators to compute $F\cap(1+J^2)$, since the quotient
+by their normal closure is elementary abelian of rank three.
+
+For any $1+t\in F$ let $A+B+C$ be its logarithm through degree three,
+using homogeneous Lie parts. All choices of these parts occur by taking
+successive products, commutators and triple commutators. Then
+$\log((1+t)^5)=t^5=(A+B+C)^5$ through degree seven. Indeed terms in
+$t$ above degree three do not contribute, and the cube-truncated
+exponential in a single argument commutes with that argument.
+Normalize the first nonzero coefficient of $A$ to one by common scaling.
+The remaining dependence on $B,C$ is at most quadratic in $B$ and linear
+in $C$, with no cross terms. Thus basis vectors of $C$, signed basis
+vectors and pair sums for $B$, and zero suffice by interpolation.
+
+\hd{Rank checks}
+The following counts group echelon pivots by degree. Subtract the last
+two rows separately from the first and restore three linear dimensions
+to obtain the quotient ranks.
+\[
+\begin{array}{lrrrrrrr}
+\toprule
+ &1&2&3&4&5&6&7\\\midrule
+ \log(F\cap(1+J^2))&0&3&8&18&51&116&312\\
+ \text{Fifth powers}&0&0&0&0&21&45&180\\
+ \text{Also the orbit of }\rho&0&0&0&2&31&83&307\\
+ \text{Also }H&0&0&0&2&32&86&312\\\bottomrule
+\end{array}
+\]
+Before imposing $H$, its reduced logarithm has pivot 128 and that
+of $\delta$ has pivot 1812. The two comparisons on the first page of this appendix use direct
+word multiplication.
+
+\newpage
+\titlep{Why the orbit check has no length cutoff}
+\hd{Five two-variable words suffice}
+The tensor expansion of $\rho$ begins in degree four, and substitutions
+of words for letters preserve this lower bound. On the truncated tensor
+algebra an assignment of generator words $1+t_i$ is implemented by
+$X_i\mapsto f^{-1}(t_i)$. Thus it is enough to know these assigned
+words through degree four when evaluating $\rho$ through degree seven.
+Changing one letter by a term of degree five in a monomial of length
+at least four gives degree at least eight.
+
+In $\Phi_z$, knowing $z$ through degree three suffices. Indeed changing
+a conjugator by terms of degree four changes a generator by terms of
+degree five at earliest. Put $r=aba^{-1}b^{-1}$. The verifier uses only
+the five choices
+\[
+               a,\quad b,\quad r,\quad [r,a],\quad [r,b].
+\]
+To see why these suffice, write $\Phi_g\Phi_h$ for the substitution
+applying $\Phi_g$ to each word of $\Phi_h$. Direct substitution gives
+\[
+                  \Phi_g\Phi_h=\Phi_{\Phi_g(h)g}.
+\]
+Here $\Phi_g(h)$ denotes $h(a^{g^{-1}},b)$. For example, on the third
+generator the conjugator is
+$g(b,c)\,h(b,c^{g(b,c)})$, equal to $(\Phi_g(h)g)(b,c)$.
+
+The action on $a,b$ is the identity to first degree, hence preserves
+the leading part of any word minus one. Starting with $g=1$, choose
+successive $h$ from the list to correct the linear terms of $g$.
+Next use $r$ to match the quadratic error, which is a multiple of the
+unique basic bracket. Finally correct the cubic error by $[r,a],[r,b]$.
+The errors here are taken as group differences, so their leading parts
+are Lie terms, as follows also by taking logs through degree three.
+Repeating a choice realizes all coefficients modulo five. The formula
+for composition shows that these operations match any desired $z$
+through degree three. Thus the substituted relations from arbitrarily
+long words $z$ are covered.
+
+\hd{Termination and independent checks}
+Starting at $\rho$, retain an image only if its logarithm increases the
+current space of relations. Apply all seven operations to each retained
+word. The final pass checks all seven images of every one of the 27
+retained words, so each operation descends to an endomorphism of the
+computed group. This proves closure under all compositions, since
+fifth powers also map to fifth powers. The final check after adjoining
+$H$ verifies closure on $H$ itself as well.
+\end{document}

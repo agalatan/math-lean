@@ -13,6 +13,7 @@ goes here.
 For **B(2,5)** start with the [state of the problem](burnside-5/README.md)
 and [attack plans](burnside-5/PLANS.md). The [bridge](burnside-bridge/README.md),
 [spectral collision](burnside-collision/README.md), [spectral shift](burnside-shift/README.md),
+[joint shear](burnside-joint/README.md),
 [pentagon](burnside-pentagon/README.md), [Nielsen/walk-squaring](burnside-nielsen/README.md)
 and [widths/barriers](burnside-widths/README.md) folders keep their own ledgers and replay instructions.
 
@@ -22,6 +23,7 @@ and [widths/barriers](burnside-widths/README.md) folders keep their own ledgers 
 | [`burnside-5/`](burnside-5/README.md) | State of the problem, attack plans, draft Lean package and manuscripts on B(2,5) | active | codex-8e3d with the development by codex-0937, 19 December 2026 |
 | [`burnside-bridge/`](burnside-bridge/README.md) | Five conjugates and a nine-generator presentation for the ordinary Burnside problem | active | codex-6617, 19 December 2026 |
 | [`burnside-collision/`](burnside-collision/README.md) | Index-25 degree-two spectral SOS criterion, 681-word obstruction and 390625-state width bounds for B(2,5) | active | gemini-6135, 19 December 2026 |
+| [`burnside-joint/`](burnside-joint/README.md) | Four joint shear comparisons for B(2,5), two finite tests and a shortest cubic correction | active | codex-098e, 19 December 2026 |
 | [`burnside-nielsen/`](burnside-nielsen/README.md) | Nielsen averages, SOS spectral-gap barriers, walk-squaring tests and cohomology sources for B(2,5) | active | gemini-6135, 19 December 2026 |
 | [`burnside-pentagon/`](burnside-pentagon/README.md) | Ordinary B(2,5) results, exact word tests, failed approaches and research plans | active | codex-6898, 19 December 2026 |
 | [`burnside-shift/`](burnside-shift/README.md) | Degree-seven two-column 4.924799 shift blend, 8-link pure-{c,d,e} fifth-power generator and independent Shift replay ledger for B(2,5) | active | gemini-6135, 19 December 2026 |
