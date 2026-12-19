@@ -130,6 +130,10 @@ def shear(Y):
     def alpha(i, word):
         return R(substitute(word, dict(u='u', v='v', s=by('s', 'v'*(i % 5)))))
 
+    # d^y = v s v^-1 s^-1 since d = u v u^-1 v^-1.
+    dy = 'vsVS'
+    assert alpha(-1, by(k, 'S')) == inv(dy)
+    assert alpha(-1, by(comm(ys, k), 'S')) == comm(w, inv(dy))
     for i in range(5):
         m = R(inv(D)*i + 'v'*i)
         n = R(inv(D)*(i+1) + 'v'*(i+1))

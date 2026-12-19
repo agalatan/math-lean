@@ -177,6 +177,28 @@ $w=d^{-1}d^{c^{-1}}$. The [adjacent-pair theorem](../Burnside5/Core/Single.lean)
 gives finiteness successively for $\langle c,d\rangle$,
 $\langle q,x\rangle$, $\langle p,x\rangle$ and the whole quotient.
 
+### Which earlier word does the joint test give?
+
+There is an exact change of variables, even before imposing the
+mixed relation on the three row letters. Write $d=uvu^{-1}v^{-1}$,
+so $d^y=vsv^{-1}s^{-1}$. Since $k=[s,v]$,
+$$
+ k^{s^{-1}}=v^{-1}s v s^{-1},\qquad
+ \alpha_{-1}(k^{s^{-1}})=s v s^{-1}v^{-1}=(d^y)^{-1}.
+$$
+Here $\alpha_{-1}$ fixes $u,v$ and sends $s$ to $v s v^{-1}$.
+Consequently
+$$
+ \boxed{\alpha_{-1}\big(\Delta^{s^{-1}}\big)
+              =[w,(d^y)^{-1}].}
+$$
+This identifies the joint target with the earlier
+[Mixed orbit test](ROOTED.md) up to a shear, conjugation and reversal
+of one argument. The new block decompositions give a way to work on
+the same word using $A,L$. The change does not preserve the lengths
+of conjugated roots, so the length bounds still require the specified
+literal representatives.
+
 ### Two discrepancies in arbitrary quotients
 
 The identity $m_{i+1}m_i^{-1}=k^{D^i}$ yields

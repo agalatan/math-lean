@@ -14,7 +14,10 @@ The proposed directions below carry no priority claim.
    $C=x^s$, $D=v^s$ and $Y=w^s$. The [joint formula](notes/JOINT.md)
    uses one twelve-block word $V$ to give
    $Y=[V^{C^{-1}}V^{C^2},V]$. Apply the mixed relation and its
-   shear simultaneously. Test $\Delta=[Y,D^{-1}v]=1$ or place
+   shear simultaneously. The exact substitution in the note returns
+   the earlier orbit commutator with the second argument inverted.
+   Look for deductions using the new blocks before expanding them back
+   into the orbit word. Test $\Delta=[Y,D^{-1}v]=1$ or place
    $\Delta$ in the locally finite radical of $N$. The discrepancy
    already lies in the finite residual. The [series](notes/STRUCTURE.md)
    explain why another nilpotent layer of $N$ cannot settle this.
