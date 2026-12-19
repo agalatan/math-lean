@@ -4409,6 +4409,420 @@ individual images, by varying the coordinate of \(k_j\)
 above arbitrarily. Each factor admits an epimorphism to
 \(C_5\).
 
+\subsection{Consequences of one of the first forty-eight identities}
+Fix \(n\) and \(r\ne0\), and suppose that in all groups of exponent
+dividing five we have
+\[
+ [y,H(x,y)]=1,\qquad
+ H(x,y)=W_n((y^b)^r,(y^{b^2})^{2r}),\qquad b=y^x .
+\]
+Here superscripts by group elements denote right conjugation.
+This covers either of the first two rows, including the changes of marking.
+
+\begin{theorem}
+Under this hypothesis, if some infinite group of exponent five
+has a self-centralizing cyclic subgroup of order five, then there
+are continuum many pairwise nonisomorphic infinite two-generated
+simple groups of exponent five with such a subgroup. All finite
+direct powers of each of these simple groups are two-generated.
+Moreover there is a nontrivial two-generated group \(F=\langle a,p\rangle\)
+of exponent five with an isomorphism
+\[
+       F\longrightarrow F\times F,
+       \qquad a\longmapsto(a,a),\quad
+              p\longmapsto(a^p,a^{p^2}).
+\]
+\end{theorem}
+\begin{proof}
+We first record consequences inside an arbitrary group of exponent
+five. If \(C(y)=\langle y\rangle\) has order five then
+\[
+ H(x,y)=1\quad\text{if }[x,y]=1,
+ \qquad H(x,y)\in\langle y\rangle\setminus\{1\}\quad\text{otherwise}.
+ \tag{C1}
+\]
+Indeed a finite subgroup containing \(y\) has a central element of
+order five, making \(y\) central there, hence lies in \(\langle y\rangle\).
+For an infinite pair \(H\ne1\) by the companion theorem.
+In particular two noncommuting self-centralizing elements generate
+an infinite simple group. For every nontrivial element of a normal
+subgroup, either it is a power of the first generator or (C1) puts a
+nontrivial power of that generator in the subgroup, since \(H(1,y)=1\).
+Then the same argument gives the other generator.
+
+Fix such an element \(a\) and write \(S=a^G\), \(S_i=\{v^i:v\in S\}\)
+for \(i\in\mathbb F_5^*\), and \(D=\bigcup_{i\ne0}S_i\).
+The four classes are disjoint, since no element of order five
+acts nontrivially on a cyclic group of order five by conjugation.
+In particular distinct members of \(S\) do not commute.
+For \(p,d\) distinct members of any one class \(S_i\), (C1) gives
+\[
+ W_n(p^r,(p^d)^{2r})\in
+       \langle p^{d^{-1}}\rangle\setminus\{1\}
+ \tag{C2}
+\]
+by using \(p^{d^{-1}}\) in place of \(y\), and choosing the conjugator
+to take this element to \(d\).
+
+We claim
+\[
+            uv^{-1}\notin D\qquad (u,v\in S_i).
+ \tag{C3}
+\]
+If \(uv^{-1}=a_0^k\) for \(a_0\in S\), put \(p=a_0^i\).
+Neither \(u\) nor \(v\) can equal \(p\), by disjointness of the
+power classes. Now \(p^u=p^v\), so (C2) gives
+\(p^{u^{-1}}=p^{v^{-1}}\), again by disjointness.
+Consequently \(uv^{-1}\) centralizes both \(p\) and
+\(p^{u^{-1}}\), which are distinct members of \(S_i\).
+This contradicts their self-centralizing property.
+
+Call \(q\) a neighbor of \(a\) if \(q=a^{d^k}\) for
+\(d\in S\setminus\{a\}\) and \(k\ne0\).
+For every such neighbor,
+\[
+      a^i q^j\notin D\qquad(i,j\ne0,\ i\ne j).
+ \tag{C4}
+\]
+Indeed apply (C2) with \(p=a^k\) and conjugator \(d^k\), so
+\(P=a^{kr}, Q=q^{2kr}\) and \(W_n(P,Q)\in D\).
+All rotations are conjugate. The block factorizations for rotations
+zero and four express the word as a conjugate of a product of two
+conjugates of \(T,T^{-1}\), respectively of \(U,U^{-1}\),
+where \(T=PQ^{-1}, U=P^2Q^{-2}\).
+By (C3) neither \(T\) nor \(U\) belongs to \(D\).
+Inverting and cyclically permuting gives (C4) when \(j/i=-2\).
+Interchange \(a,q\), using \(a=q^{d^{-k}}\), for \(j/i=-1/2\).
+The remaining ratio \(-1\) is (C3).
+
+For distinct \(a,d\in S\), let \(A=\langle a,d\rangle\).
+It is simple by (C1), and
+\[
+             \langle a,a^{d^k}\rangle=A\qquad(k\ne0).
+ \tag{C5}
+\]
+Indeed with \(a_j=a^{d^{kj}}\), (C2) expresses a nontrivial power of
+\(a_{j-1}\) in \(\langle a_j,a_{j+1}\rangle\), by using
+\(p=a_j^k\) and conjugator \(d^k\). Hence two adjacent entries
+generate the entire row, a nontrivial normal subgroup of \(A\).
+
+For neighbors \(p,q\) of \(a\) we now have
+\[
+      a^{p^i}=a^{q^j},\quad i,j\in\{1,2\}
+       \quad\Longrightarrow\quad i=j,\ p=q .
+ \tag{C6}
+\]
+Otherwise \(p^i q^{-j}=a^l\). For nonzero \(l\) the two equations
+\(p^i=a^l q^j\) and \(q^j=a^{-l}p^i\) force \(l=j\) and
+\(-l=i\) by (C4), impossible. For \(l=0\) use the disjoint power classes.
+
+Start with an infinite group as in the theorem and take
+\(d\in S\setminus\{a\}\). The group \(A\) in (C5) has a generating
+pair of conjugate self-centralizing elements, namely \(a,a^d\).
+Consider marked groups on two generators as normal subgroups of
+the free group, using the product topology on their characteristic
+functions. The marked groups of exponent dividing five form a
+compact space. The maps
+\[
+      f_i:(a,p)\longmapsto (a,a^{p^i})\qquad (i=1,2)
+\]
+are continuous, with the displayed pair marking the subgroup
+it generates. By (C5) both maps preserve the abstract group on
+the forward orbit of our initial pair.
+Let \(X\) be the closure of this orbit, and set
+\[
+ Y=\bigcap_{m\ge0}\ \bigcup_{|s|=m}f_s(X),
+\]
+where \(s\) ranges over binary strings and \(f_s\) denotes composition.
+These compact sets are nested and nonempty. Compactness gives
+\(Y=f_1(Y)\cup f_2(Y)\).
+
+Every point of \(X\) is marked by noncommuting self-centralizing
+elements. These conditions are closed because for each word, commutation
+with a generator implies equality with one of its five powers.
+Thus every marked group is infinite simple by (C1).
+Every arrow between points of \(Y\) preserves the abstract group.
+In fact the source itself has a predecessor in \(Y\), so its two
+generators are conjugate in that predecessor. Apply (C5) in the
+predecessor to these generators. Hence in every marked group of
+\(Y\) its second generator is a neighbor of the first inside
+the group, by taking two successive predecessors.
+Now (C6) makes \(f_1,f_2\) injective with disjoint images on \(Y\).
+In particular all binary strings of a given length give disjoint
+images. Nested intersections give continuum many different marked
+groups. Each countable group has only countably many markings,
+proving the isomorphism-type assertion. For any one of these groups
+its forward orbit gives arbitrarily many distinct kernels of
+epimorphisms onto it, proving the direct-power claim by the
+subdirect-product lemma for nonabelian simple groups.
+
+We give the patching argument for the last
+assertion. There is a group term \(M(x,y)\) returning \(y\) if
+\([x,y]\ne1\), and \(1\) otherwise, whenever \(y\) is self-centralizing
+of order five. On \(\langle y\rangle=\mathbb F_5\) use
+\(f(t)\) defined by \(H(x,y^t)=y^{f(t)}\).
+If \(x\) commutes with \(y\) then \(f=0\). Otherwise
+\(f(0)=0\) and \(f(t)\ne0\) whenever \(t\ne0\), by applying
+(C1) to the nonidentity powers of \(y\). Start at \(v=y\)
+and perform the six replacements
+\[
+             v\longleftarrow H(x,v)v^r,
+                  \qquad r=1,1,2,1,4,3
+\]
+in order. Return \(M(x,y)=yv\). For \(f=0\) this gives
+\(y^{1+24}=1\). For every one of the \(4^4\) functions
+in the other case the six updates
+\(t\leftarrow f(t)+rt\) send \(1\) to \(0\) in
+\(\mathbb F_5\), so the output is \(y\). This finite check
+uses kernel reduction in \lean{Burnside5.Burnside.Selector.zero}.
+The passage to a group term is formalized in
+\lean{Burnside5.Burnside.Selector.evaluate} and
+\lean{Burnside5.Burnside.Selector.selector}.
+
+On \(Y\), the predicates \([v,a]\ne1\) and \([v,p]\ne1\)
+therefore have word indicators taking the value \(a\) or \(1\),
+using \(M(v,a)\) and \(M(M(v,p),a)\).
+They detect \(v\ne1\) by taking their disjunction.
+For two indicators \(r,s\) negation is \(ar^{-1}\) and
+disjunction is \(M(M(rs,p),a)\). This gives indicators for every
+clopen subset of \(Y\) by compactness, since the basic sets
+test finitely many word equalities. There are also indicators
+taking the values \(p,1\), obtained by applying \(M(-,p)\).
+Substitution of the two indicators for the two generators thus
+restricts any word to any clopen subset, setting it to one elsewhere.
+
+Finally let \(F\) be the group of word functions on \(Y\), namely
+the free group modulo the intersection of all the indicated kernels.
+Pullback along \(f_1,f_2\) gives the displayed homomorphism
+\(F\to F^2\), injective since the images cover \(Y\).
+On either image the inverse marking is locally given by words. Indeed at any point choose a word in the image generators representing
+the second generator of the preimage, possible by (C5).
+Equality persists on a relatively clopen neighborhood of the
+preimage, and each map is a homeomorphism onto its clopen image.
+Take a finite clopen partition and use the indicators to patch the
+chosen words. Hence arbitrary word functions on the two copies of
+\(Y\) pull back from one word function on their disjoint union.
+This proves surjectivity.
+\end{proof}
+
+\subsection{How many conjugate products force a collision?}
+
+Here we return to the exceptional finite number of orbits,
+without assuming a commutation law. These deductions are on paper.
+
+Suppose \(P\) is infinite simple of exponent five, with all
+proper subgroups finite and each nonidentity element in a
+unique maximal proper subgroup. Denote the latter by \(M_a\)
+for \(a\ne1\). Two different maximal subgroups intersect
+trivially. Call \((a,b)\) mixed when \(M_a,M_b\) are not
+conjugate. Write \(x\sim y\) for conjugacy in \(P\).
+
+\begin{lemma}
+For any nonidentity \(a,b\) with \(M_a,M_b\) not conjugate,
+there are \(u,v\) conjugate to nonzero powers of \(a,b\),
+respectively, with
+\[
+                      uv\not\sim u,\qquad uv\not\sim v.
+\]
+\end{lemma}
+\begin{proof}
+Let \(X,Y\) be the unions of the conjugacy classes of the
+nonzero powers of \(a,b\), respectively. They are disjoint.
+Suppose every product across them is conjugate to one of
+its factors. Since \(uv\sim vu\), after interchanging
+\(X,Y\) if needed, we can choose \(u\in X\) with
+\[
+               S_u=\{v\in Y:uv\sim u\}\ne\varnothing.
+\]
+For \(v\in S_u\), all its nonzero powers are in \(S_u\).
+Indeed if \(uv^i\sim u\) and \(1\le i\le3\), the product
+\((uv^i)v\) is conjugate to \(u\) or \(v\), while \(uv^{i+1}\)
+is conjugate to \(u\) or \(v^{i+1}\). Nonidentity elements
+cannot be conjugate to a different power of themselves,
+since the conjugating element has order dividing five.
+
+We claim \(S_u\subseteq S_{uv}\) whenever \(v\in S_u\).
+Take \(w\in S_u\). If \(w\not\sim v\), then
+\((uv)w\) is conjugate to \(u\) or \(w\), while the cyclic
+rotation \((wu)v\) is conjugate to \(u\) or \(v\).
+Hence \(w\in S_{uv}\). If \(w\sim v\), first use the
+preceding case with \(v^2\) in place of \(v\). Both \(w\)
+and \(v^{-1}\) belong to \(S_{uv^2}\), and they are not
+conjugate. The preceding case with \(uv^2\) in place of
+\(u\) now gives \(w\in S_{uv^2v^{-1}}=S_{uv}\).
+This establishes the claim.
+
+The inclusion reverses by using \(v^{-1}\in S_{uv}\).
+Thus \(S_{uv}=S_u\). Iterating, we obtain \(ug\sim u\)
+for every \(g\in\langle S_u\rangle\). But \(u\) normalizes
+\(S_u\) and \(\langle u,v\rangle=P\) for any \(v\in S_u\).
+Hence \(\langle S_u\rangle=P\) by simplicity, a contradiction.
+\end{proof}
+
+Now assume the number \(m\) of automorphism orbits on
+generating pairs is finite, as in the exceptional case.
+All orbit counts below are under simultaneous automorphisms.
+Let \(r\) count generating pairs \((a,b)\) up to automorphisms
+with \(a\sim b\), and let \(d\) count mixed pairs.
+Let \(t\) count the first kind of pairs for which
+\(a^{-1}b\) belongs to some conjugate of \(M_a\).
+Let \(s\) count mixed pairs \((a,g)\) with
+\(ag\not\sim a\) and \(ag\not\sim g\).
+
+\begin{proposition}
+One has
+\[
+             2t=2r-d+s,\qquad 0<s\le d\le r.
+\]
+Thus a strict majority of the conjugate generating pair
+orbits have their difference inside the union of the
+corresponding conjugate maximal subgroups.
+\end{proposition}
+\begin{proof}
+For each representative \(a\) of a nonidentity element
+orbit write \(m_a\) for the number of orbits of
+\(\operatorname{Aut}(P)_a\) on \(P\setminus M_a\). We have
+\[
+        r=\sum_a \frac{m_a}{|C_P(a)|},\qquad
+        d=\sum_a \frac{m_a}{|M_a|}.
+\]
+The first formula follows from \(x\mapsto a^x\). For the
+second, compare the maps from \(P\setminus M_a\) given by
+\(x\mapsto M_a^x\) and, on the subset of elements lying in
+conjugates of \(M_a\), by \(x\mapsto M_x\).
+The target stabilizer in \(\operatorname{Aut}(P)_a\)
+can be checked using two maps. The fibers at any one
+target have sizes \(|M_a|\) and \(|M_a|-1\), respectively.
+The target stabilizer acts freely on both fibers, since
+each source point generates \(P\) with \(a\). Its order
+therefore divides both consecutive integers and is one.
+Subtract the resulting orbit counts. This gives
+\(0<d\le r\), and the lemma gives \(s>0\).
+
+Finally \((a,b)\mapsto(a,a^{-1}b)\) identifies the orbits
+counted by \(r-t\) with mixed pair orbits for which
+\(ag\sim a\). Swapping the letters counts exactly as many
+for \(ag\sim g\), and the two events are disjoint.
+Thus \(d=2(r-t)+s\), as asserted.
+\end{proof}
+
+\paragraph{A full four-by-four array.}
+In fact there is a generating conjugate pair \(a,b\) such
+that
+\[
+              a^i b^j\in\bigcup_{g\in P}M_a^g
+                    \qquad(1\le i,j\le4).
+\]
+We give a separate counting argument. Write
+\(E_a=\bigcup_g M_a^g\).
+For \(k\in\mathbb F_5^\times\) let \(n_k\) count orbits
+of generating conjugate pairs with \(a^{-1}b^k\notin E_a\).
+By the map \((a,b)\mapsto(a,a^{-1}b^k)\), this is exactly
+the number of mixed pair orbits \((a,g)\) with
+\(ag\sim a^k\). The four such conditions are disjoint,
+as are the four analogous conditions with \(ag\sim g^k\).
+The two families are disjoint from one another. Swapping
+the letters therefore gives
+\[
+                       2\sum_k n_k\le d\le r.
+\]
+Each generating conjugate pair has sixteen entries in the
+array. Passing to simultaneous nonzero powers of the pair
+permutes the orbits. Thus the total number of entries
+outside \(E_a\), summed over the \(r\) orbits, is
+\(4\sum_k n_k\le2r\).
+Escaping entries occur in pairs of opposite indices,
+by inversion and conjugacy.
+
+If the assertion fails, every array must therefore have
+exactly one opposite pair of escaping entries, and all
+mixed products \(ag\) must be conjugate to a nonzero power
+of one of their factors.
+Take a mixed pair \(a,g\) with \(ag\sim a^k\), interchanging
+the factors if necessary. Write \(ag=b^k\) with \(b\sim a\).
+The pair \(a,b\) generates, since its subgroup contains
+\(g\). Its escaping entry \(a^{-1}b^k=g\) forces
+\[
+                     a^i g\in E_a\quad (i\ne0),
+\]
+by using the same column \(k\) in the array.
+In general, if any product \(a^i g^j\) with both
+indices nonzero is conjugate to a power of \(a\), then
+the entire column on \(g^j\) belongs to \(E_a\) by the
+same argument. Similarly an entry conjugate to a power
+of \(g\) forces its entire row into \(E_g\).
+These two types cannot coexist since the row and column
+would intersect. Hence every \(a g^j\) is conjugate to
+a nonzero power of \(a\).
+
+For each \(j\ne0\), write \(a g^j=b_j^{k_j}\)
+with \(b_j\sim a\). Now \(a^{-1}b_j^{k_j}\) escapes,
+so the doubled indices must give an entry of \(E_a\).
+Thus
+\[
+           (g^a)^j g^j=a^{-2}(a g^j)^2\in E_a.
+\]
+But \(g^a,g\) form a generating conjugate pair by
+adjacency. The four displayed entries lie outside
+\(E_g\), contradicting that pair's two-entry bound.
+
+This gives twenty-five distinct permutations in the
+coset action with pairwise agreement, namely the right
+translations by
+\[
+                      a^i b^j\qquad(i,j\in\mathbb F_5).
+\]
+Distinctness follows from
+\(\langle a\rangle\cap\langle b\rangle=1\).
+The right quotient of two such words is conjugate to
+\(a^{i-k}b^{j-\ell}\), with \((k,\ell)\) the second pair
+of indices, so it fixes exactly one point when the words
+are distinct. There is no common point of agreement, since
+the family includes the identity and the two generators.
+In the Tarski case the point stabilizer has only five
+elements. Thus the forced family exceeds that size by a
+factor of five. We have no upper bound excluding such
+families in this infinite action.
+
+\paragraph{Distinct stabilizers in the cyclic case.}
+If \(M_a\) is cyclic, the sixteen off-axis words
+\(a^i b^j\) in the full array fix sixteen distinct cosets.
+None is fixed by either generator. Here is a short check
+using only the exponent and adjacency.
+
+First, the relation \(x^r y^s=yx\) forces finiteness of
+\(\langle x,y\rangle\) for arbitrary exponents \(r,s\).
+A zero exponent makes the group cyclic. If \(r=1\), then
+\(x y^s x^{-1}=y\), giving commutation since conjugacy
+of distinct nonidentity powers is impossible. If \(r=-1\),
+then \((x^{-1}y^s)^2=y^{s+1}\), again giving commutation
+since squaring is bijective. The same cases for \(s\)
+follow by inverting and exchanging letters.
+For \(r=s=2\) put \(z=xy\), \(z_i=z^{x^i}\).
+Then \(z_{-1}z_0=z_1\), and the norm
+\(z_0 z_1 z_2 z_3 z_4=1\) reduces to \(z_2 z_4^2=1\).
+Adjacency gives finiteness. For \(r=s=-2\), inversion gives
+\(y^2 x^2=(yx)^{-1}\), hence \((yx)(xy)(yx)=1\). Thus \(yx\) is conjugate to
+its inverse square and is trivial. For \(r=-2,s=2\), the cyclic
+rotation \(y^2 x^{-1}y^{-1}x^{-2}=1\) gives the case
+\(r=s=2\) on \(y,x^2\). The other mixed choice again
+follows by inversion and exchange.
+
+If two off-axis words fix the same point, set
+\(x=a^i,y=b^j\) so that one is \(xy\). The other must
+be \(x^r y^s=(xy)^k\) for some nonzero \(k\), by
+cyclicity of the point stabilizer. The case \(k=1\) forces
+identical indices. For \(k=2\) cancel the outer letters to
+get \(x^{r-1}y^{s-1}=yx\). The choice \(k=-2\) reduces to
+\(k=2\) by exchanging the two off-axis words, since
+\((-2)^{-1}=2\) modulo five. For \(k=-1\) we have
+\(x^r y^s=y^{-1}x^{-1}\), so the preceding finiteness
+argument applies to the letters \(x^{-1},y^{-1}\).
+All three cases contradict generation of \(P\).
+Finally a common fixed point with either generator would
+put both generators in the same point stabilizer, also
+impossible.
+
 \section{Simple normal subgroups of the acting group}
 
 The following consequences of the action criterion are on paper.
@@ -4552,6 +4966,223 @@ Every element of the subgroup generated by the five
 exponent sum. If it centralizes \(y\) it is eventually trivial
 by the test. This gives the required action, with the
 semidirect product realized inside the sequence group.
+
+\subsection{How many simple factors are needed?}
+
+Count letters in the alphabet of \(x^{y^i}\) and their inverses,
+\(0\le i<5\). Write \(P_d(x,y)\) for the condition
+\[
+  [w,y]=1\quad\Longrightarrow\quad w=1
+   \qquad\text{for all products of at most \(d\) such letters.}
+\]
+Moving powers of \(y\) to one end converts a word of length
+\(d\) with zero \(y\)-sum modulo five into such a product.
+Conversely the ordinary length is at most \(5d\), using
+the representatives \(0,\pm1,\pm2\). Thus the change preserves
+the unbounded-radius criterion.
+
+\begin{theorem}
+For every \(v\in B\) the following are equivalent.
+\begin{enumerate}
+\item \(v\in L_i\) for some finite \(i\).
+\item There exists a finite \(d\) such that every homomorphism
+\(q\) from \(B\) satisfying \(P_d(qx,qy)\) kills \(v\).
+\end{enumerate}
+In particular the test \(P_d\) can be passed in groups of exponent
+five with nontrivial first entry for arbitrarily large \(d\)
+if and only if a nontrivial fixed-point-free splitting action exists.
+\end{theorem}
+\begin{proof}
+The elements satisfying the second condition form a normal
+subgroup. For a product use the larger of the two radii.
+Suppose this subgroup contains \(L_i\). For \(w\in N\)
+with \([w,y]\in L_i\), take a radius forcing \([w,y]\)
+to vanish and increase it to include some spelling of \(w\)
+in the translate alphabet. Now \(P_d\) forces \(w\) to vanish.
+This gives the induction step. Conversely the quotient by
+\(L_\omega\) passes all the tests simultaneously.
+\end{proof}
+See \lean{Burnside5.Burnside.SupportDescent.cost_iff},
+\lean{Burnside5.Burnside.SupportDescent.Cost.map},
+\lean{Burnside5.Burnside.SupportDescent.killed_iff} and
+\lean{Burnside5.Burnside.SupportDescent.radius_iff}.
+
+\begin{theorem}
+Let the group of exponent dividing five containing \(x\ne1,y\)
+embed by maps \(q_i\) in a product of \(s\) groups. Fix
+\(d\ge1\), \(k\ge0\), and set \(m=1+10+\cdots+10^d\).
+If
+\[
+          P_{d(2d)^k}(x,y)\qquad\text{and}\qquad
+                   s(m-1)^k<m^k ,
+\]
+then there is a word \(z\) of translate length at most \((2d)^k\)
+and a coordinate \(i\) with \(q_i z\ne1\) and
+\(P_d(q_i z,q_i y)\).
+\end{theorem}
+\begin{proof}
+The support of an element is the set of coordinates where it
+is nontrivial. Start with \(t=x\). If none of the coordinates
+in its support passes the test on \(q_i t,q_i y\), at least
+a \(1/m\) fraction of them fail on the same formal word \(w\)
+of translate length at most \(d\). Replace
+\[
+                        t\longleftarrow [w(t,y),y].
+\]
+The word inside the bracket is nontrivial in some coordinate,
+so the long test makes the new \(t\) nontrivial. This costs
+at most a factor \(2d\) in translate length, since a shift by
+\(y\) permutes the alphabet. The new support is contained in
+the old one and omits all the coordinates just counted.
+After \(k\) failures there would be a nonempty support of size
+at most \(s(1-1/m)^k<1\).
+\end{proof}
+
+The general version for a list of tests in Lean is
+\lean{Burnside5.Burnside.SupportDescent.extract}, using
+\lean{Burnside5.Burnside.SupportDescent.Cost.subst} and
+\lean{Burnside5.Burnside.SupportDescent.Cost.kill}.
+The signed list implementation and the theorem are
+\lean{Burnside5.Burnside.SupportDescent.word_count},
+\lean{Burnside5.Burnside.SupportDescent.mem_words},
+\lean{Burnside5.Burnside.SupportDescent.read_cost},
+\lean{Burnside5.Burnside.SupportDescent.realize} and
+\lean{Burnside5.Burnside.SupportDescent.localize}.
+
+\paragraph{Consequences for the approximation criterion.}
+In the following one-factor test allow a group
+\(S\le Q=\langle b,y\rangle\le\operatorname{Aut}(S)\)
+of exponent five for an infinite nonabelian simple group \(S\).
+Test the pair \(z,y\) with \(1\ne z\in Q\). The extra freedom
+that \(z\) need not generate \(Q\) with \(y\) is important.
+Every coordinate projection in the preceding approximation
+criterion has the required ambient form.
+
+If the number of factors along some unbounded sequence of
+radii is bounded, or even grows more slowly than every
+positive power of the radius, these one-factor tests are
+possible at every radius. Indeed if they fail at \(d\), any
+such product passing \(P_R\) with nontrivial first entry must have
+at least
+\[
+       \left(\frac{m}{m-1}\right)^{\lfloor\log_{2d}(R/d)\rfloor}
+                          \qquad(R\ge d)
+\]
+factors. The exponent in the resulting polynomial lower bound
+is small but strictly positive. Conversely one-factor tests of
+unbounded radius yield a splitting action by the theorem on
+\(L_\omega\). We do not obtain a bound on the number of factors
+in the original construction.
+
+\paragraph{Normal subgroups if one factor never suffices.}
+Suppose a fixed-point-free splitting action exists, but for
+some \(d\) even the relaxed one-factor test above is impossible.
+Take any two-generator witness
+\(G=\langle x,y\rangle=N\rtimes\langle y\rangle\)
+with \(1\ne x\in N\). Then every nontrivial normal subgroup
+\(U\) of \(G\) contained in \(N\) contains two nontrivial
+normal subgroups of \(G\) with trivial intersection.
+
+Indeed choose \(1\ne z\in U\). Consider the finitely many
+normal closures in \(G\) of the nontrivial elements
+\([w(z,y),y]\) at radius \(d\ge1\). They lie in \(U\), and there
+is at least one, using \(w=z\). If they had a common
+nonidentity element \(c\), all would contain the nonidentity
+element \(E_6(c,y)\). Take a maximal normal subgroup avoiding
+this one element. In the quotient every nontrivial normal
+subgroup contains its image. The argument in the marked
+approximation criterion excludes locally finite normal
+subgroups, hence gives just one simple factor. The images of
+all the indicated commutators survive, so \(z,y\) pass the
+test there and \(z\) survives. This is a contradiction.
+Choose a minimal subfamily with trivial intersection and
+separate one member from the intersection of the others.
+
+Iterating gives a countable family of nontrivial normal
+subgroups of \(G\) forming a restricted direct product inside
+the finite residual. Start in \(K(G)\) and retain one child
+at each split, splitting the other child next. Each retained
+subgroup intersects the product of all later ones trivially
+and commutes with it. Each is infinite and itself supports
+the fixed-point-free action. Thus under the stated hypotheses
+even \(K(G)\) contains an elementary abelian group of countably
+infinite rank and \(G\) has continuum many distinct normal
+subgroups, by taking subproducts.
+
+There must also be a nontrivial \(V\trianglelefteq G\) inside
+\(U\) and a word \(u=w(z,y)\) at radius \(d\) inducing on
+\(V\) a nontrivial outer automorphism commuting with the action
+of \(y\). To see this, start with the normal closure of \(z\)
+and process the finite list of commutators in turn. At each
+step intersect the current subgroup with the normal closure
+of the next commutator if the intersection is nontrivial.
+Call the final subgroup \(V\). For each skipped commutator
+its normal closure centralizes \(V\). If all the corresponding
+words \(w(z,y)\) also centralized \(V\), take
+\(1\ne c\in V\) and choose a maximal normal subgroup
+containing \(C_G(V)\) and missing \(E_6(c,y)\).
+This is possible since \(Z(V)=1\) by the absence of locally
+finite normal subgroups. As before the quotient is of the
+one-factor form. The image of \(z\) survives, the skipped
+words die and all retained commutators survive, a contradiction.
+Thus one skipped word acts nontrivially. Its action commutes
+with that of \(y\), hence cannot be inner since \(V\) is
+centerless and \(C_V(y)=1\).
+
+\subsection{Lifting fixed points from simple quotients}
+Let \(D\) be a finitely generated perfect group, let
+\(\mathcal M\) denote its maximal proper normal subgroups
+and put \(J=\bigcap_{M\in\mathcal M}M\).
+Assume \(\mathcal M\) is compact in the topology of pointwise
+membership. Let \(T\) be an automorphism preserving each \(M\).
+
+\begin{proposition}
+Each fixed point of \(T\) on any \(D/M\) lifts to a fixed
+point on \(D/J\). If every \(D/M\) has a nonidentity fixed
+point, there is a single normal generator \(u\) of \(D\)
+with \(u^{-1}T(u)\in J\).
+\end{proposition}
+\begin{proof}
+For a closed subset \(A\) of \(\mathcal M\) put
+\(I(A)=\bigcap_{P\in A}P\). If \(M\notin A\), then
+\(M I(A)=D\). Indeed for every \(P\in A\) choose
+\(p\in P\setminus M\). Membership of \(p\) defines an open
+neighborhood of \(P\), so finitely many choices suffice.
+The intersection of their normal closures lies in \(I(A)\)
+and maps onto \(D/M\), by taking successive commutators
+and using perfection. For the empty set use \(D\).
+For a clopen partition \(A,A^c\) this gives
+\(I(A)I(A^c)=D\), since a proper normal subgroup would lie in
+a maximal one by finite generation. Thus one can prescribe
+two representatives on the two parts by the Chinese remainder
+argument, and likewise on any finite clopen partition.
+
+For a representative \(a\) of a fixed residue at \(M\),
+use \(a\) where \(a^{-1}T(a)\in P\) and \(1\) elsewhere.
+This gives the first assertion. For the second, the clopen
+sets where a given representative is fixed and nonidentity
+cover \(\mathcal M\). Take a finite subcover, refine to a
+partition and glue the representatives. The result belongs
+to no maximal proper normal subgroup.
+\end{proof}
+
+Apply this with \(D=K(G)\) for a two-generator splitting
+witness as above and \(T\) conjugation by \(y\).
+Finite generation, perfection and invariance follow from the
+finite residual and maximal normal subgroup theorems.
+Compactness is an extra assumption. If also \(J=1\),
+the action is fixed-point-free on \emph{every} \(D/M\).
+These quotients are finitely generated infinite simple groups,
+and adjoining the acting generator still gives exponent five
+by passage to the quotient. More generally, if there is no
+such simple example and the space is compact, a normal
+generator of the residual has a nontrivial commutator with
+\(y\) lying in \(J\). The abstract lifting assertions are
+\lean{Burnside5.Burnside.Fibers.patch_fixed},
+\lean{Burnside5.Burnside.Fibers.fixed_generator} and
+\lean{Burnside5.Burnside.Fibers.fixed_free}.
+The applications to simple groups and the branching argument
+above are on paper.
 
 \section{Exact products and restrictions on the roots}
 

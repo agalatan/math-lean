@@ -15,6 +15,10 @@ import Burnside5.Core.DividedShift
 import Burnside5.Core.DiagonalRow
 import Burnside5.Core.EdgeOrbit
 import Burnside5.Core.SecondFortyTwo
+import Burnside5.Core.FixedSpectrum
+import Burnside5.Core.Selector
+import Burnside5.Core.SupportLimit
+import Burnside5.Core.SupportWords
 import Burnside5.Core.FirstResidual
 import Burnside5.Core.FixedDescent
 import Burnside5.Core.FixedImage
