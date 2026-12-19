@@ -2,6 +2,8 @@
 import Burnside5.Core.LiftGenerating
 import Burnside5.Core.DiagonalLift
 
+namespace Burnside5
+
 /-!
 Gaschütz lifting in rank two for a quotient by the union of finite normal
 subgroups of a group of exponent five. The elementary abelian step uses
@@ -120,3 +122,5 @@ theorem lift_generators (five : Five B) (gen : closure ({x,y} : Set B) = ⊤)
       ← Subgroup.comap_map_eq, eq, Subgroup.comap_top]
 
 end Burnside.FC
+
+end Burnside5

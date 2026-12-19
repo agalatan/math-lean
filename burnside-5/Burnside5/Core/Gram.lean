@@ -1,6 +1,8 @@
 -- Burnside5/Core/Gram.lean
 import Burnside5.Core.Support
 
+namespace Burnside5
+
 namespace Burnside.Gram
 open Burnside.Support
 local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
@@ -45,3 +47,5 @@ theorem isotropic (p q r s a b c d x y z w : K)
   exact ⟨sub_eq_zero.mp h.1, sub_eq_zero.mp h.2.1, sub_eq_zero.mp h.2.2⟩
 
 end Burnside.Gram
+
+end Burnside5

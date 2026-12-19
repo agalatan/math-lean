@@ -1,5 +1,8 @@
 -- Burnside5/Core/Generate.lean
 import Burnside5.Core.SquareIndex
+
+namespace Burnside5
+
 namespace Burnside.Generate
 open Square.Certificate
 set_option maxHeartbeats 9000000 in
@@ -406,3 +409,5 @@ theorem recover {G : Type*} [Group G] (five : Five G) (x y : G) (H : Subgroup G)
   · convert w3 using 1; simp only [cj, pow_two, inv_inv, mul_inv_rev, mul_assoc]
   · convert w4 using 1; simp only [cj, inv_inv, mul_assoc]
 end Burnside.Generate
+
+end Burnside5

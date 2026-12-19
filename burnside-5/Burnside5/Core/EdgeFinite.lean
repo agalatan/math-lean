@@ -1,6 +1,8 @@
 -- Burnside5/Core/EdgeFinite.lean
 import Burnside5.Core.EngelCriterion
 
+namespace Burnside5
+
 /-! A concrete equality between opposite subgroups in every finite group of exponent five. -/
 namespace Burnside.Edge
 open PC Engel
@@ -85,4 +87,5 @@ theorem finite_equality [Finite G] (h : Five G) (x y : G) :
     seq y x 5 = cj (other x y) (y^2) := (finite_data h x y).1
 
 end Burnside.Edge
-#print axioms Burnside.Edge.finite_equality
+
+end Burnside5

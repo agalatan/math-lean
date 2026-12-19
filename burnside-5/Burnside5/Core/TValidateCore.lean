@@ -1,6 +1,8 @@
 -- Burnside5/Core/TValidateCore.lean
 import Burnside5.Core.TWords
 
+namespace Burnside5
+
 /-!
 Semantic validation of the relators used by a coset certificate. Words are
 evaluated in the group directly. Cancellation, fifth-power shortening,
@@ -172,3 +174,5 @@ theorem allowed_sound (five : Five G) (f : ℕ → G) {s : Bool} {base : List Wo
     · exact ev_rotations f (by rw [ev_inv,h',inv_one]) h₂
 
 end Burnside.TC.Validation
+
+end Burnside5

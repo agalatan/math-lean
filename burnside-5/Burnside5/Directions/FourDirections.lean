@@ -1,6 +1,8 @@
 -- Burnside5/Directions/FourDirections.lean
 import Burnside5.Directions.CoreMagnus
 
+namespace Burnside5
+
 namespace Burnside.FourDirections
 open Burnside.Product
 
@@ -96,3 +98,5 @@ theorem weighted_diagonal : ∀ u w : K, w ≠ 0 →
     3*(w*u)*(w*u)*w^3 - 3*(w*u) = w*(3*u*(u-1)) := by native_decide
 
 end Burnside.FourDirections
+
+end Burnside5

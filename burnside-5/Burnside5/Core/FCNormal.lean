@@ -1,6 +1,8 @@
 -- Burnside5/Core/FCNormal.lean
 import Burnside5.Core.Residual
 
+namespace Burnside5
+
 /-!
 For a torsion group, a finite family of elements having finite conjugacy
 classes lies in a finite normal subgroup. Only the characterization by the
@@ -83,3 +85,5 @@ theorem finite_normalClosure_of_subset_C [(K B).FiniteIndex] (five : Five B)
   FC.finite_normalClosure (torsion_of_five five) hs (fun _ hx => mem_C_iff_finiteIndex.mp (h hx))
 
 end Burnside.Residual
+
+end Burnside5

@@ -2,6 +2,8 @@
 import Burnside5.Core.LogChecks
 import Mathlib.Algebra.Group.TypeTags.Basic
 
+namespace Burnside5
+
 /-!
 Weight balance on every projective line for an arbitrary number of fifth powers.
 The projection uses only the six monomials with a single switch of letter.
@@ -159,3 +161,5 @@ theorem balancedThrough {l : List (FreeGroup Bool)} {x y : FreeGroup Bool}
   balanced (x := x) (y := y) ((⊤ : Subgroup (FreeGroup Bool)).lowerCentralSeries_antitone hd h)
 
 end Burnside.TruncLog.Path
+
+end Burnside5

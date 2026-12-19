@@ -3,6 +3,8 @@ import Burnside5.Pentagon.Cycles
 import Burnside5.Pentagon.FirstNorm
 import Burnside5.Pentagon.SecondNorm
 
+namespace Burnside5
+
 /-! Two norm representatives are exchanged in one step by R.
 This proves exact invariance even if the obstruction has a central part. -/
 
@@ -81,6 +83,6 @@ theorem T_invariant (h : Five G) (p : G × G) :
     exact e
   rw [E, root_invariant h]
 
-#print axioms root_fixed
-#print axioms T_invariant
 end Pentagon.Period
+
+end Burnside5

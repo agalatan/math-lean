@@ -3,6 +3,9 @@ import Burnside5.Core.Words
 import Burnside5.Core.Mid
 import Burnside5.Core.Input
 import Burnside5.Core.Normalizer
+
+namespace Burnside5
+
 namespace Burnside.Split
 open Burnside.Words
 variable {G : Type*} [Group G]
@@ -243,3 +246,5 @@ theorem pairs (h : Five G) (t : Conditions G) (x y : G) :
     apply eq_inv_of_mul_eq_one_left; rw [← pow_succ]; exact h x]
   exact ⟨opp h t x y k, w⟩
 end Burnside.Split
+
+end Burnside5

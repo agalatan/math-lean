@@ -4,6 +4,8 @@ import Burnside5.Core.TCheck
 import Burnside5.Core.TLocal
 import Burnside5.Core.LocalRow
 
+namespace Burnside5
+
 namespace Burnside.TC
 open Subgroup
 
@@ -29,3 +31,5 @@ theorem endpoints (G : Type*) [Group G] : Local.EndpointCheck G :=
   endpoints_of_test local_pass
 
 end Burnside.TC
+
+end Burnside5

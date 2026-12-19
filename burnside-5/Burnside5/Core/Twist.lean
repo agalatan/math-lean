@@ -2,6 +2,8 @@
 import Burnside5.Core.Collect
 import Burnside5.Core.Residual
 
+namespace Burnside5
+
 namespace Burnside.PC
 open Subgroup
 variable {G : Type*} [Group G]
@@ -147,3 +149,5 @@ theorem Correct.row (h : Correct g e) {ps : List (ℕ × ℕ)}
   · rfl
 
 end Burnside.PC
+
+end Burnside5

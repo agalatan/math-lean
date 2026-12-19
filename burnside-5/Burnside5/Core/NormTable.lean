@@ -1,6 +1,8 @@
 -- Burnside5/Core/NormTable.lean
 import Burnside5.Core.SquareIndex
 
+namespace Burnside5
+
 /-!
 Right-coset proof of the normalizer subgroup bound. Each Edge is an
 actual subgroup membership proof, independently of the final table.
@@ -730,3 +732,5 @@ theorem table (h5 : Five G) (H : Subgroup G) (x a b c f e : G)
   · exact ⟨21,24,9,9,24,e498.forward,e517,e100.forward,e440,e513⟩
 
 end Burnside.NormTable
+
+end Burnside5

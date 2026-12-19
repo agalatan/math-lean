@@ -1,6 +1,9 @@
 -- Burnside5/Core/Cache.lean
 import Burnside5.Core.Collect
 import Burnside5.Core.TDecode
+
+namespace Burnside5
+
 namespace Burnside.PC
 
 def pairs : List W → List (W × W)
@@ -50,3 +53,5 @@ def cacheMul : W → W → W := cached (prepare ks) (positions ks)
 theorem cache_eq (a b : W) : cacheMul a b = pcMul a b :=
   cached_eq _ _ _ _
 end Burnside.PC
+
+end Burnside5

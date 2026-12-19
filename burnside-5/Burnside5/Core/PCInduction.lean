@@ -2,6 +2,8 @@
 import Burnside5.Core.FiniteWord
 import Mathlib.GroupTheory.PGroup
 
+namespace Burnside5
+
 /-! Reduction of the table identities on all finite groups to a single
 lifting assertion for the quotient by the center. -/
 namespace Burnside.PC
@@ -67,3 +69,5 @@ theorem in_residual_of_step (step : Step) : Words.omega x y ∈ K B := by
   exact (QuotientGroup.eq_one_iff _).mp e
 
 end Burnside.PC
+
+end Burnside5

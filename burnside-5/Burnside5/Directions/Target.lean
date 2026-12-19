@@ -1,6 +1,8 @@
 -- Burnside5/Directions/Target.lean
 import Burnside5.Directions.ThreeSupports
 
+namespace Burnside5
+
 /-! A verified recurrence for the target part of the three support certificates.
 For each queried word we track its suffix coefficients, with the empty suffix
 included. A negative letter uses the already updated entry for the next suffix. -/
@@ -106,4 +108,4 @@ theorem targetOK (p : Positive.Weights) (h : targetTest p = true) :
 
 end Burnside.FiniteTest
 
-#print axioms Burnside.FiniteTest.targetOK
+end Burnside5

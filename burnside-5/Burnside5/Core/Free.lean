@@ -2,6 +2,8 @@
 import Burnside5.Core.Residual
 import Mathlib.GroupTheory.FreeGroup.Basic
 
+namespace Burnside5
+
 /-!
 The actual free Burnside group B(2,5).
 The two generators of the free group are indexed by false and true.
@@ -129,3 +131,5 @@ theorem free : ∀ a b : B, ∃ f : B →* B, f x = a ∧ f y = b :=
   fun a b => (universal five a b).exists
 
 end Burnside.Free
+
+end Burnside5

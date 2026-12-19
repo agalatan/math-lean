@@ -3,6 +3,8 @@ import Burnside5.Core.Triangle
 import Mathlib.GroupTheory.Subgroup.Center
 import Mathlib.Algebra.Group.TypeTags.Basic
 
+namespace Burnside5
+
 namespace Burnside.Triangle
 variable {G : Type*} [Group G] {a b c d t : G}
 
@@ -277,3 +279,5 @@ theorem Square.class_three {e : G} (h : Square a b d e) (five : Five G)
   exact congrArg (fun r : Additive (Subgroup.center G) => (r.toMul : G)) z
 
 end Burnside.Triangle
+
+end Burnside5

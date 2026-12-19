@@ -1,6 +1,8 @@
 -- Burnside5/Core/BracketVectors.lean
 import Std
 
+namespace Burnside5
+
 /-! A second check of the final addition test. The 186 columns are
 computed externally. Each vector has twelve base-five digits, packed
 with the first coordinate in the units place. -/
@@ -46,3 +48,5 @@ theorem fourWork :
   native_decide
 
 end Burnside.BracketVectors
+
+end Burnside5

@@ -2,6 +2,8 @@
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Card
 
+namespace Burnside5
+
 /-! Counting the nonzero directions in the projective line over the field of
 five elements. Direction 0 denotes the distinguished direction y. -/
 namespace Burnside.Counts
@@ -92,3 +94,5 @@ theorem eleven (z : ℕ) (c : Fin 6 → ℕ)
     omega
 
 end Burnside.Counts
+
+end Burnside5

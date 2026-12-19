@@ -1,5 +1,8 @@
 -- Burnside5/Directions/CostGrid.lean
 import Burnside5.Directions.MagnusRing
+
+namespace Burnside5
+
 /-! Filtration proof of the cost bound and interpolation on all ordered
 subsequences. Each digit occurrence receives its own binary variable. -/
 namespace Burnside.CostGrid
@@ -173,4 +176,5 @@ theorem signed_grid {B : Type*} [AddCommGroup B] {s : List (ℕ × R)} {a : R} {
   · intro v hv h
     exact grid v (by simpa [costs] using hv) (by omega)
 end Burnside.CostGrid
-#print axioms Burnside.CostGrid.signed_grid
+
+end Burnside5

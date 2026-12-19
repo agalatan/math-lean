@@ -6,6 +6,8 @@ import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Abel
 
+namespace Burnside5
+
 namespace Burnside.Propagation
 
 section Systems
@@ -201,3 +203,5 @@ theorem phaseCount : Fintype.card {p : K × K × K × K // phases p} = 25 := by
   rw [← Fintype.card_congr phaseEquiv, Fintype.card_prod, ZMod.card]
 
 end Burnside.Propagation
+
+end Burnside5

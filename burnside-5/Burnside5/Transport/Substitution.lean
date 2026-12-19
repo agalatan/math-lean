@@ -2,6 +2,8 @@
 import Burnside5.Transport.Adjusted
 import Mathlib.GroupTheory.Commutator.Basic
 
+namespace Burnside5
+
 /-! A substitution that is the identity modulo a subgroup N lifts a correction
 modulo the commutator of M to a correction modulo the third derived subgroup
 of the ambient group. No finiteness or exponent hypotheses are needed. -/
@@ -115,9 +117,4 @@ theorem correction_list_mem [N.Normal] (ρ : M →* F) (zs cs : List M)
 
 end Burnside.Substitution
 
-#print axioms Burnside.Substitution.substitution
-#print axioms Burnside.Substitution.substitution_ambient
-#print axioms Burnside.Substitution.split_defect
-#print axioms Burnside.Substitution.correction_list
-
-#print axioms Burnside.Substitution.correction_list_mem
+end Burnside5

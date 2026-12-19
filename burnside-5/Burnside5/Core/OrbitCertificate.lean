@@ -1,6 +1,8 @@
 -- Burnside5/Core/OrbitCertificate.lean
 import Burnside5.Core.OrbitSearch
 
+namespace Burnside5
+
 /-!
 A finite equality certificate for the orbit criterion. Only equalities of
 conjugates of the marked word occur. The certificate requires no proofs
@@ -56,3 +58,5 @@ theorem finite_iff_certificate : Finite B ↔ ∃ reps, Certificate reps :=
   ⟨certificate_of_finite,fun ⟨_,h⟩ => finite_of_certificate h⟩
 
 end Burnside.OrbitSearch
+
+end Burnside5

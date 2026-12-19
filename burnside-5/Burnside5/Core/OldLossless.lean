@@ -2,6 +2,8 @@
 import Burnside5.Core.OldWords
 import Burnside5.Core.GenFinish
 
+namespace Burnside5
+
 /-!
 The two involution steps in the earlier two-relator test are reversible.
 An elementary five-cycle argument proves [v,t,t] = v → v = 1.
@@ -205,3 +207,5 @@ theorem lossless (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
   lossless_of_basis h gen (fun p => lift _ _ (basis_generates h gen p)) e
 
 end Burnside.Old
+
+end Burnside5

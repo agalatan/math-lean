@@ -2,6 +2,8 @@
 import Burnside5.Pentagon.RootInvariant
 import Burnside5.Pentagon.Braid
 
+namespace Burnside5
+
 /-! A one-letter test on the original pair map, including central obstructions. -/
 namespace Pentagon.Period
 open Realization Primitive Commuting Function
@@ -276,9 +278,6 @@ theorem twist_four (h : Five G) (p : G × G) (e : twist^[4] p = p) : p.2 = 1 := 
   rw [← H, marked, MulAut.conj_apply, pow_two, MulAut.mul_apply, P_y]
   simp [Primitive.p,y0]
 
-#print axioms twist_four
-#print axioms twist20
-#print axioms walk100
-#print axioms walk20
-#print axioms walk_all
 end Pentagon.Period
+
+end Burnside5

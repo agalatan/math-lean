@@ -1,6 +1,8 @@
 -- Burnside5/Pentagon/Criterion.lean
 import Burnside5.Pentagon.ZLiteral
 
+namespace Burnside5
+
 /-! The 5-fold product criterion for the signed commuting pair. -/
 namespace Pentagon.Primitive
 open Realization Commuting Commuting.Letters
@@ -155,7 +157,6 @@ theorem centered_criterion : pal40214 a s ^ 5 = 1 ↔ productCriterion = 1 := by
   rw [←criterion,←reduce_g cover,←map_pow]
   exact (map_eq_one_iff _ (MulAut.conj (v a s)⁻¹).injective).symm
 
-#print axioms criterion
-#print axioms criterion_z
-#print axioms centered_criterion
 end Pentagon.Primitive
+
+end Burnside5

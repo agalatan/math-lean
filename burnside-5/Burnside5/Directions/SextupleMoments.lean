@@ -1,6 +1,8 @@
 -- Burnside5/Directions/SextupleMoments.lean
 import Std
 
+namespace Burnside5
+
 set_option synthInstance.maxSize 4096
 set_option maxHeartbeats 1000000
 namespace Burnside.SextupleMoments
@@ -45,3 +47,5 @@ theorem normalized : ∀ a b c : K, a ≠ b → a ≠ c → b ≠ c →
     (x=(c-a)*(b-c)^3 ∧ y=(a-b)*(b-c)^3 ∧ x ≠ 0 ∧ y ≠ 0) := by native_decide
 
 end Burnside.SextupleMoments
+
+end Burnside5

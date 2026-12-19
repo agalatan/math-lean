@@ -1,6 +1,8 @@
 -- Burnside5/Core/RadicalEq.lean
 import Burnside5.Core.LFOrbit
 
+namespace Burnside5
+
 /-!
 Comparison between the FC-centre, the centralizer of the finite residual,
 the upper central series, and the locally finite radical.
@@ -90,3 +92,5 @@ theorem centralizer_eq_hypercentre [Group.FG G] [(K G).FiniteIndex] (h : Five G)
   exact ((finite_normal_upper n h M he.le).trans (le_iSup _ n)) hm
 
 end Burnside.RadicalEq
+
+end Burnside5

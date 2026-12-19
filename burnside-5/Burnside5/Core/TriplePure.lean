@@ -2,6 +2,8 @@
 import Burnside5.Core.Triple
 import Burnside5.Core.FibonacciOrbit
 
+namespace Burnside5
+
 /-! An elementary proof of finite index, independent of the finite coset table. -/
 namespace Burnside.Triple
 open Subgroup
@@ -326,3 +328,5 @@ theorem pure_shift {G : Type*} [Group G] {x y : G} (h : Five G)
   simpa only [triple,cj,pow_add,pow_one,mul_inv_rev,mul_assoc] using pure_index h g
 
 end Burnside.Triple
+
+end Burnside5

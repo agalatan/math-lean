@@ -1,6 +1,8 @@
 -- Burnside5/Magnus/LogPair.lean
 import Std
 
+namespace Burnside5
+
 /-! Two universal identities in the ring of binary series over F5
 modulo words of length five. -/
 namespace Burnside.LogPair
@@ -94,3 +96,5 @@ theorem image_eq_sums (t : List (G → Prop)) (ht : ∀ S ∈ t, Stable L S) (z 
       exact ⟨_,⟨_,_,hS a i ha,st b j hb,rfl⟩,h⟩
 end Abstract
 end Burnside.LogPair
+
+end Burnside5

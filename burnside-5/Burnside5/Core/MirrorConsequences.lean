@@ -3,6 +3,8 @@ import Burnside5.Core.MirrorFinite
 import Burnside5.Core.MirrorFixed
 import Burnside5.Core.MirrorTower
 
+namespace Burnside5
+
 /-! No assumption that the ambient group is finite. -/
 namespace Burnside.Mirror
 open Subgroup Residual
@@ -64,8 +66,6 @@ theorem fixed_free (hInf : Infinite Free.B) (f : Free.B →* Free.B) (hf : Funct
   have := (PC.residual_bound_of_step PC.step Free.five Free.generated).1
   exact fixed_in_K Free.five f hf
 
-#print axioms E4_universal
-#print axioms W_universal
-#print axioms fixed_in_K
-#print axioms fixed_free
 end Burnside.Mirror
+
+end Burnside5

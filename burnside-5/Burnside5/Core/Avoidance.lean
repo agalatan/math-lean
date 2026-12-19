@@ -3,6 +3,8 @@ import Burnside5.Core.FiberCRT
 import Burnside5.Core.SubnormalKernel
 import Burnside5.Core.FiberImage
 
+namespace Burnside5
+
 namespace Burnside.Fibers
 open Subgroup Residual JI LF
 variable {G : Type} [Group G]
@@ -59,3 +61,5 @@ theorem avoid [Group.FG G] [(K G).FiniteIndex] (h : Five G)
   exact (QuotientGroup.eq.mpr (le i bad)).trans ((compatible _ (kd i) _ _ e).symm)
 
 end Burnside.Fibers
+
+end Burnside5

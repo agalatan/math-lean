@@ -2,6 +2,8 @@
 import Burnside5.Pentagon.Identity
 import Burnside5.Pentagon.Plane
 
+namespace Burnside5
+
 /-! Two norm equations force the commutator of the two residual generators
 to be central in every quotient which kills the three generators of K. -/
 namespace Pentagon.Plane
@@ -77,5 +79,6 @@ theorem class_two (h : Cover π a b s) (f : U a s →* H)
   have W := congrArg f E
   rwa [rel_map,tD,tR,← tQ,map_one] at W
 
-#print axioms class_two
 end Pentagon.Plane
+
+end Burnside5

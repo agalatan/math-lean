@@ -3,6 +3,8 @@ import Burnside5.Core.OldOrbit
 import Burnside5.Core.Normalizer
 import Burnside5.Core.SquareIndex
 
+namespace Burnside5
+
 /-!
 Right-coset certificate for the older orbit subgroup. Every edge below is a proof
 of membership in H, and all input words follow from the five-power law
@@ -1333,3 +1335,5 @@ theorem table {x y : G} (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
   exact isFiniteRelIndex_top_iff.mp ((relative h H hT ho).1.trans hi)
 
 end Burnside.Old
+
+end Burnside5

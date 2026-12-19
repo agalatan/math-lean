@@ -2,6 +2,8 @@
 import Burnside5.Core.Short
 import Burnside5.Core.AxisClass
 
+namespace Burnside5
+
 /-! A six-letter reversal in the first two Engel terms. -/
 namespace Burnside.Reversal
 open Subgroup Residual Engel
@@ -59,3 +61,5 @@ theorem rev_finite {H : Type} [Group H] [Finite H] (h : Five H) (x y : H) :
   simpa only [Rev, PC.vcons, show PC.value g [] = 1 from rfl, mul_one,one_mul,mul_assoc] using t
 
 end Burnside.Reversal
+
+end Burnside5

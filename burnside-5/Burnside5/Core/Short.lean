@@ -1,6 +1,8 @@
 -- Burnside5/Core/Short.lean
 import Burnside5.Core.EngelCriterion
 
+namespace Burnside5
+
 /-! A 50-letter cyclically reduced normal generator of the finite residual. -/
 namespace Burnside.Short
 open Subgroup Residual Engel
@@ -205,3 +207,5 @@ theorem free_finite_iff :
 end Small
 
 end Burnside.Short
+
+end Burnside5

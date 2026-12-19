@@ -2,6 +2,8 @@
 import Burnside5.Core.EngelSix
 import Burnside5.Core.Single
 
+namespace Burnside5
+
 /-! If an Engel sequence ever reaches one, the generating pair is finite.
 In particular one relation suffices, with the commutator taken in a
 single specified order at the given pair. -/
@@ -110,3 +112,5 @@ theorem free_finite_iff :
 
 end Small
 end Burnside.Engel
+
+end Burnside5

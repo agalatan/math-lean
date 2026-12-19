@@ -1,6 +1,8 @@
 -- Burnside5/Pentagon/Identity.lean
 import Burnside5.Pentagon.Realization
 
+namespace Burnside5
+
 namespace Pentagon
 variable {G K : Type*} [Group G] [Group K] {π : G →* K} {a b s : G}
 
@@ -77,6 +79,7 @@ theorem concrete : J1 x y = 1 := by
 theorem J1_all (h : Five G) (v w : G) : J1 v w = 1 := by
   simpa only [J1,map_mul,map_inv,map_one,lift_x,lift_y] using congrArg (lift h v w) concrete
 
-#print axioms J1_all
 end Realization
 end Pentagon
+
+end Burnside5

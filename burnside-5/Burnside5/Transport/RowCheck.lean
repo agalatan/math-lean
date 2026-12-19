@@ -1,6 +1,8 @@
 -- burnside-5/Burnside5/Transport/RowCheck.lean
 import Burnside5.Transport.Transport
 
+namespace Burnside5
+
 namespace Burnside.Transport
 open PC Engel
 variable {G : Type} [Group G]
@@ -50,3 +52,5 @@ theorem moves :
   decide +kernel
 
 end Burnside.Transport
+
+end Burnside5

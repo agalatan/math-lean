@@ -1,5 +1,8 @@
 -- Burnside5/Core/MirrorDepth.lean
 import Burnside5.Core.MirrorNorm
+
+namespace Burnside5
+
 /-! Control of the transformed word by the fourth Engel word. -/
 namespace Burnside.Mirror
 open Subgroup
@@ -89,5 +92,6 @@ theorem W_follows (h : Five G) (x y : G) : Follows 4 (W x y) (Engel.seq y⁻¹ (
   intro N hn hl he
   exact M_normal h ((Q_follows h x y).bracket (E_depth ..) (T x y) N hn hl he)
 
-#print axioms W_follows
 end Burnside.Mirror
+
+end Burnside5

@@ -2,6 +2,8 @@
 import Burnside5.Core.FC
 import Burnside5.Core.LiftGenerating
 
+namespace Burnside5
+
 /-!
 For a finitely generated group, surjectivity modulo the union of finite
 normal subgroups guarantees finite index. In exponent five, finite
@@ -59,3 +61,5 @@ theorem lift_subgroup (five : Five B) {H : Subgroup B}
   exact t
 
 end Burnside.FC
+
+end Burnside5

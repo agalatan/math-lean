@@ -1,6 +1,8 @@
 -- Burnside5/Pentagon/Coefficient.lean
 import Burnside5.Pentagon.PalAction
 
+namespace Burnside5
+
 /-! The coefficient of c = g h² and its norm under right conjugation by c. -/
 namespace Pentagon.Primitive
 open Realization Commuting
@@ -26,6 +28,6 @@ theorem stepNorm :
   rw [norm_expand,stepCoeff_eq,←MulAut.conj_apply,←map_pow,inv_pow,cover.torsion,
       inv_one,map_one,one_mul,c_five]
 
-#print axioms stepCoeff_eq
-#print axioms stepNorm
 end Pentagon.Primitive
+
+end Burnside5

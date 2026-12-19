@@ -1,6 +1,8 @@
 -- Burnside5/Core/UniversalColoring.lean
 import Burnside5.Core.FiniteColoring
 
+namespace Burnside5
+
 namespace Burnside.Fibers
 open Subgroup Residual Free
 variable {I : Type}
@@ -37,3 +39,5 @@ theorem universal_pattern (I : Type) [Fintype I] :
   exact ⟨i,pairs_transfer f sur c i hi⟩
 
 end Burnside.Fibers
+
+end Burnside5

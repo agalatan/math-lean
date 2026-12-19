@@ -1,6 +1,8 @@
 -- Burnside5/Core/Separation.lean
 import Burnside5.Core.Towers
 
+namespace Burnside5
+
 namespace Burnside.Edge
 open Subgroup Residual Engel
 variable {G D : Type} [Group G] [Group D] {x y u : G}
@@ -60,5 +62,5 @@ theorem free_test (n : ℕ) : Finite Free.B ↔
   branched Free.five Free.generated Free.free n
 
 end Burnside.Edge
-#print axioms Burnside.Edge.separation_fc
-#print axioms Burnside.Edge.free_test
+
+end Burnside5

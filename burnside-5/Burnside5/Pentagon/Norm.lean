@@ -1,6 +1,8 @@
 -- Burnside5/Pentagon/Norm.lean
 import Mathlib.Tactic.Group
 
+namespace Burnside5
+
 /-! Reduction of the J₂ fifth power to two triple commutators.
 All identities here concern arbitrary groups. -/
 namespace PentagonNorm
@@ -94,7 +96,7 @@ theorem reduce (h x : G) (hh : h^5 = 1) (hp : (x*h)^5 = 1)
     rw [ht]
     group
 
-#print axioms factor
-#print axioms reduce
 
 end PentagonNorm
+
+end Burnside5

@@ -2,6 +2,8 @@
 import Burnside5.Core.Chain
 import Burnside5.Core.OldForty
 
+namespace Burnside5
+
 namespace Burnside.TwoRows
 open Subgroup Residual LF Descent Words
 variable {G : Type} [Group G] {x y : G}
@@ -93,3 +95,5 @@ theorem normal_generation (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
   exact K_le P
 
 end Burnside.TwoRows
+
+end Burnside5

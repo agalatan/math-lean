@@ -1,6 +1,8 @@
 -- Burnside5/Core/FortyTwo.lean
 import Burnside5.Core.Reversal
 
+namespace Burnside5
+
 /-! The free-group target, including internal normal generation. -/
 namespace Burnside.FortyTwo
 open Subgroup Residual Reversal
@@ -208,10 +210,5 @@ theorem finite_iff_list :
   exact FortyTwo.free_finite_iff.trans word_iff_list
 
 end Burnside.Power42
-#print axioms Burnside.Power42.eq_relations
-#print axioms Burnside.Power42.word_iff_list
-#print axioms Burnside.Power42.finite_of_list
-#print axioms Burnside.Power42.finite_iff_list
-#print axioms Burnside.FortyTwo.free_internal
-#print axioms Burnside.FortyTwo.reversal_iff
-#print axioms Burnside.Reversal.products
+
+end Burnside5

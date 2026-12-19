@@ -4,6 +4,8 @@ import Burnside5.Core.Diagonal
 import Burnside5.Core.GenLaw
 import Burnside5.Core.FCLift
 
+namespace Burnside5
+
 /-!
 Test the conjugacy classes of the single word only on generating pairs.
 Pass first to the quotient by the union of finite normal subgroups.
@@ -143,3 +145,5 @@ theorem finitePairs_iff_local_finite_orbits (five : Five G) :
     exact Set.Finite.of_finite_image h' (T.subtype_injective.injOn)
 
 end Burnside.GenLaw
+
+end Burnside5

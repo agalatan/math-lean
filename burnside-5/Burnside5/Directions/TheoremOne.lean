@@ -2,6 +2,8 @@
 import Burnside5.Directions.Projective
 import Burnside5.Directions.Close
 
+namespace Burnside5
+
 namespace Burnside.Directions
 open Burnside.Magnus
 
@@ -49,6 +51,4 @@ theorem exact_product (l : List G) (h : FreeBridge.powers l = FreeBridge.target)
 
 end Burnside.Directions
 
-#print axioms Burnside.Directions.theorem_one
-#print axioms Burnside.Directions.higher
-#print axioms Burnside.Directions.exact_product
+end Burnside5

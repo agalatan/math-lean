@@ -1,6 +1,8 @@
 -- Burnside5/Pentagon/ZLiteral.lean
 import Burnside5.Pentagon.Primitive
 
+namespace Burnside5
+
 /-! Literal witnesses in the alphabet a,b,A,B. Only adjacent inverse pairs
 and the fifth powers of the individual generators are reduced in the
 finite computations below. -/
@@ -151,8 +153,7 @@ theorem z0 : character z = 1 := by
   rw [←z_eq,char_value]
   decide +kernel
 
-#print axioms literal_commutation
-#print axioms literal_target
-#print axioms z0
 end Literal
 end Pentagon.Primitive
+
+end Burnside5

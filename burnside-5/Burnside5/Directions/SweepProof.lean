@@ -1,6 +1,8 @@
 -- Burnside5/Directions/SweepProof.lean
 import Burnside5.Directions.Sweep
 
+namespace Burnside5
+
 namespace Burnside.Sweep
 open Burnside.Lanes
 
@@ -84,4 +86,5 @@ theorem sound (law : Law C) (T : Tree) (P : Planes) (ok : check T P = true)
   unfold test at t
   exact allZero_spec _ _ _ (plane_ok law o m q e) (List.all_eq_true.mp t q hq)
 end Burnside.Sweep
-#print axioms Burnside.Sweep.sound
+
+end Burnside5

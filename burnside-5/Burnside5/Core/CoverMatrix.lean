@@ -1,6 +1,8 @@
 -- Burnside5/Core/CoverMatrix.lean
 import Std
 
+namespace Burnside5
+
 /-! The finite calculation in the cyclic-cover obstruction to short
 products. Coordinates of UT(4,5) are listed in the order 12,23,34,13,24,14.
 The group-theoretic passage to these matrices is in the paper. -/
@@ -54,3 +56,5 @@ set_option maxRecDepth 16384 in
 theorem all_cases : ∀ t d e f : K, test t d e f = true := by decide +kernel
 
 end Burnside.CoverMatrix
+
+end Burnside5

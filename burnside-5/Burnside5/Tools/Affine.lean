@@ -1,6 +1,8 @@
 -- Burnside5/Tools/Affine.lean
 import Mathlib.Algebra.GroupWithZero.Action.Basic
 
+namespace Burnside5
+
 /-! Affine edge identities. The convention for the commutator is x⁻¹ y⁻¹ x y.
 The action on points is v ↦ f g + g • v. No order or metric assumptions are needed. -/
 namespace Burnside.Affine
@@ -103,7 +105,6 @@ theorem edge (hf : Cocycle f) (hx : f x = 0) (hy : f y = w - y • w)
   exact ⟨(conjugate_iff_fixed hf hx).mp hxy, a, b,
          (edge_iff_commutator hf hx hy).mp ⟨hxy,hyx⟩⟩
 
-#print axioms edge
-#print axioms edge_iff_commutator
-#print axioms edge_iff_mixed
 end Burnside.Affine
+
+end Burnside5

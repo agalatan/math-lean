@@ -3,6 +3,8 @@ import Mathlib.Tactic.Group
 import Mathlib.GroupTheory.Subgroup.Centralizer
 import Mathlib.Algebra.Group.Commute.Hom
 
+namespace Burnside5
+
 /-! The pentagon in a group carrying the shear. Conjugation by s on the left
 takes a to a b⁻¹, so right conjugation takes a to a b. -/
 namespace Pentagon
@@ -190,7 +192,6 @@ theorem J1_shear (h : Cover π a b s) : (fp a s 0 * u a s 2) ^ 5 = 1 := by
     (Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
 
 
-#print axioms inner
-#print axioms family
-#print axioms J1_shear
 end Pentagon
+
+end Burnside5

@@ -3,6 +3,8 @@ import Burnside5.Core.OldWords
 import Burnside5.Core.OldTables
 import Burnside5.Core.GenFinish
 
+namespace Burnside5
+
 /-!
 The three earlier identities imply W = 1 in a rigid group with the
 generating-pair substitution property. The two index bounds used below
@@ -190,3 +192,5 @@ theorem three (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
   three_of_basis h gen (fun p => lift _ _ (basis_generates h gen p)) rig e
 
 end Burnside.Old
+
+end Burnside5

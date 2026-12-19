@@ -1,6 +1,9 @@
 -- Burnside5/Pentagon/Bridge.lean
 import Burnside5.Pentagon.Period
 import Burnside5.Pentagon.PalAction
+
+namespace Burnside5
+
 namespace Pentagon.Period
 open Realization Primitive
 variable {G : Type*} [Group G]
@@ -76,6 +79,6 @@ theorem twentieth (h : Five G) (p : G × G) :
 
 theorem hundredth (h : Five G) (p : G × G) : T^[100] p = p := orbit h p _ (F5 h _)
 
-#print axioms hundredth
-#print axioms twentieth
 end Pentagon.Period
+
+end Burnside5

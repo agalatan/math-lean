@@ -1,6 +1,8 @@
 -- Burnside5/Core/Mirror.lean
 import Burnside5.Core.EngelCriterion
 
+namespace Burnside5
+
 /-! Transformations of finite pairs in exponent five. -/
 namespace Burnside.Mirror
 open Subgroup
@@ -175,6 +177,6 @@ theorem M_vanish (h : Five G) {a b : G} (e : Commute a b) : M a b = 1 := by
 theorem D_vanish {a b : G} (e : Commute a b) : D a b = 1 := by
   rw [D,Triangle.cj_fix e,Triangle.cj_fix e.inv_right,inv_mul_cancel]
 
-#print axioms W_finite
-#print axioms W_symm
 end Burnside.Mirror
+
+end Burnside5

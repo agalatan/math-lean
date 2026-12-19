@@ -1,6 +1,8 @@
 -- Burnside5/Core/LocalWidth.lean
 import Burnside5.Core.Support
 
+namespace Burnside5
+
 namespace Burnside.LocalWidth
 open Burnside.Support
 local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
@@ -50,6 +52,4 @@ theorem budget (rows extra : ℕ) (h : rows ≥ 3+2*6+extra)
     (h16 : rows ≤ 16) : extra ≤ 1 := by omega
 end Burnside.LocalWidth
 
-#print axioms Burnside.LocalWidth.split
-#print axioms Burnside.LocalWidth.translated
-#print axioms Burnside.LocalWidth.scalar_classes
+end Burnside5

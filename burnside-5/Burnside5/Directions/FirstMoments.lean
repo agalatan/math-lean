@@ -1,6 +1,8 @@
 -- Burnside5/Directions/FirstMoments.lean
 import Burnside5.Directions.ActiveMinor
 
+namespace Burnside5
+
 namespace Burnside.FirstMoments
 open Burnside.Product
 open Burnside.ActiveMinor (K tab coords)
@@ -97,3 +99,5 @@ theorem cancel (s i : Fin 6) (l : List (K × Digits))
   exact linmom _ _ _ h
 
 end Burnside.FirstMoments
+
+end Burnside5

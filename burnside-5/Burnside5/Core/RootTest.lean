@@ -2,6 +2,8 @@
 import Burnside5.Core.SolvableLift
 import Mathlib.GroupTheory.Perm.Basic
 
+namespace Burnside5
+
 namespace Burnside.RootTest
 open SolvableLift Subgroup
 abbrev F := FreeGroup Bool
@@ -121,3 +123,5 @@ theorem length_bound (k m h v : ℕ) (even : m % 2 = 0)
     3*k + k%2 ≤ m + 2 := by omega
 
 end Burnside.RootTest
+
+end Burnside5

@@ -1,6 +1,8 @@
 -- Burnside5/Magnus/Product41.lean
 import Burnside5.Directions.CoreMagnus
 
+namespace Burnside5
+
 namespace Burnside.Product41
 open Burnside.Product
 
@@ -12,3 +14,5 @@ theorem through14 : product (2^15) fullList = word (2^15) target := by
   native_decide
 
 end Burnside.Product41
+
+end Burnside5

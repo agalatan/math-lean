@@ -1,6 +1,8 @@
 -- Burnside5/Core/OneDifference.lean
 import Burnside5.Core.UniversalColoring
 
+namespace Burnside5
+
 namespace Burnside.Fibers
 open Subgroup Residual LF JI
 variable {G : Type} [Group G] {x y : G}
@@ -52,3 +54,5 @@ theorem new_kernel (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
   exact ⟨k,hk,A,ha,fun m => out A m e,e,out⟩
 
 end Burnside.Fibers
+
+end Burnside5

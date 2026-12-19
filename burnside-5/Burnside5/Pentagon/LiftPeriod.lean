@@ -1,6 +1,9 @@
 -- Burnside5/Pentagon/LiftPeriod.lean
 import Burnside5.Pentagon.Bridge
 import Burnside5.Pentagon.Coefficient
+
+namespace Burnside5
+
 namespace Pentagon.Period
 open Realization Primitive Commuting
 variable {G : Type*} [Group G]
@@ -70,6 +73,6 @@ theorem all_lifts :
   rintro h ⟨p,v⟩
   rw [exact_at,target.mpr h,map_one]
 
-#print axioms liftF25
-#print axioms all_lifts
 end Pentagon.Period
+
+end Burnside5

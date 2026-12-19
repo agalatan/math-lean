@@ -3,6 +3,8 @@ import Burnside5.Pentagon.Commuting
 import Burnside5.Pentagon.Identity
 import Burnside5.Pentagon.Witness
 
+namespace Burnside5
+
 /-! Any four rotated verbal subgroups detect the same intersection.
 The signed pair supplies a specific element in this intersection. -/
 namespace Pentagon.Intersection
@@ -162,7 +164,6 @@ theorem signed_common : g a s ^ 5 ∈ common := by
   · exact concrete_membership 3 0 (by decide +kernel)
   · exact concrete_membership 4 3 (by decide +kernel)
 
-#print axioms verbal
-#print axioms four
-#print axioms signed_common
 end Pentagon.Intersection
+
+end Burnside5

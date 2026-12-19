@@ -1,6 +1,8 @@
 -- Burnside5/Directions/Vanishing.lean
 import Burnside5.Directions.Witness
 
+namespace Burnside5
+
 namespace Burnside.Witness
 open Sweep
 
@@ -14,4 +16,5 @@ set_option maxRecDepth 8192 in
 theorem vanishing : ∀ a : Fin 3, check (tree a) (lines a) = true := by native_decide
 
 end Burnside.Witness
-#print axioms Burnside.Witness.vanishing
+
+end Burnside5

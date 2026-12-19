@@ -2,6 +2,8 @@
 import Burnside5.Directions.Leading
 import Burnside5.Directions.PowerDivided
 
+namespace Burnside5
+
 namespace Burnside.Magnus
 open SignedLog
 variable {d : ℕ}
@@ -82,5 +84,5 @@ theorem divided_equations (lo : 9 ≤ d) (hi : d ≤ 14) (l : List G) (h : rel d
     simpa only [List.map_map,Function.comp_def] using t
 
 end Burnside.Magnus
-#print axioms Burnside.Magnus.power_reweight
-#print axioms Burnside.Magnus.divided_equations
+
+end Burnside5

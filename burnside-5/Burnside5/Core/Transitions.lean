@@ -6,6 +6,8 @@ import Burnside5.Core.Triangle
 import Burnside5.Core.Input
 import Burnside5.Core.Row
 
+namespace Burnside5
+
 /-!
 Substitutions on the centralizer quotient. Every generating pair lifts to
 an endomorphism. The x ↦ xV substitution is justified by proving that the
@@ -270,3 +272,5 @@ theorem finite_of_L_and_F [Group.FG B] [(K B).FiniteIndex] (five : Five B)
   exact finite_of_correction five gen lift (seed ha ha') kill hf bridge
 
 end Burnside.Residual
+
+end Burnside5

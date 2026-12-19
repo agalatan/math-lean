@@ -1,5 +1,8 @@
 -- Burnside5/Directions/Positive.lean
 import Burnside5.Directions.MagnusRing
+
+namespace Burnside5
+
 /-! An alternative certificate principle with no normal form. Left differences
 on the free group reduce verification to positive words, including the identity. -/
 namespace Burnside.Positive
@@ -304,6 +307,5 @@ theorem exclude (U : List (K × K)) (p : Weights) (ok : passed U p)
     rw [adjusted,total,value_add,ih (fun x hx => support x (List.mem_cons_of_mem _ hx)),add_zero]
     exact all_roots U p ok _ ⟨q,hq,(lin_adjust q g l).trans e⟩
 end Burnside.Positive
-#print axioms Burnside.Positive.test
-#print axioms Burnside.Positive.all_roots
-#print axioms Burnside.Positive.exclude
+
+end Burnside5

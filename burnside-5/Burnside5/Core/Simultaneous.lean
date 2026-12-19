@@ -1,6 +1,8 @@
 -- Burnside5/Core/Simultaneous.lean
 import Burnside5.Core.Product
 
+namespace Burnside5
+
 /-! Second list, given as an ordered straight-line program with x and y at 0 and 1.
 The comparison is over the integers up to degree thirteen. -/
 namespace Burnside.Simultaneous
@@ -50,3 +52,5 @@ theorem throughThirteen : evaluate (2^14) rowsSLP indices = some (word (2^14) ta
   native_decide
 
 end Burnside.Simultaneous
+
+end Burnside5

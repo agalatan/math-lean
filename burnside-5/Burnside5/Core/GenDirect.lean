@@ -3,6 +3,8 @@ import Burnside5.Core.DiagonalLift
 import Burnside5.Core.GenLaw
 import Burnside5.Core.GenFinish
 
+namespace Burnside5
+
 /-! A direct proof needing only the modified lift through the FC quotient. -/
 namespace Burnside.GenLaw
 open Subgroup Residual FC
@@ -80,3 +82,5 @@ theorem generated_law_direct (five : Five G) (gen : closure ({x,y} : Set G) = ‚ä
   exact Finite.of_surjective (coordinate p) (onto p)
 
 end Burnside.GenLaw
+
+end Burnside5

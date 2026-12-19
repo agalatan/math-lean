@@ -1,6 +1,8 @@
 -- Burnside5/Core/RadicalEqQuotient.lean
 import Burnside5.Core.RadicalEqSharp
 
+namespace Burnside5
+
 /-!
 The sharp class bound modulo the centre of the residual. Any failure of
 the bound upstairs has its last nontrivial commutator in that centre.
@@ -52,3 +54,5 @@ theorem sharp_mod_center {H : Type} [Group H] {x y : H} (h : Five H)
     (QuotientGroup.ker_mk' _)
 
 end Burnside.RadicalEq
+
+end Burnside5

@@ -1,6 +1,8 @@
 -- Burnside5/Magnus/Boundary.lean
 import Std
 
+namespace Burnside5
+
 namespace Burnside.Boundary
 abbrev K := Fin 5
 
@@ -73,3 +75,5 @@ theorem distribution : ([5,20,25].map fun n =>
   native_decide
 
 end Burnside.Boundary
+
+end Burnside5

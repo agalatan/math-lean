@@ -1,6 +1,8 @@
 -- Burnside5/Pentagon/Commuting.lean
 import Burnside5.Pentagon.Phi
 
+namespace Burnside5
+
 /-! A direct kernel-checkable fifth-power certificate in the free group.
 No presentation of a finite quotient is involved. -/
 namespace Pentagon.Commuting.Letters
@@ -97,7 +99,6 @@ theorem raw_one (h : Cover π x y s) : eval x y raw = 1 := by
   have t := congrArg (eval x y) check
   rwa [eval_run,eval_reduce,eval_nil,er,mul_one,mul_one] at t
 
-#print axioms raw_one
 end Pentagon.Commuting.Letters
 
 namespace Pentagon.Commuting
@@ -209,9 +210,6 @@ theorem mixed (h : Cover π a b s) (i : ℕ) :
   rw [((commutation h).pow_right i).mul_pow,pow_right_comm (k a s) i 5,
     k_five h,one_pow,mul_one]
 
-#print axioms commutation
-#print axioms pal_commutation
-#print axioms mixed
 end Pentagon.Commuting
 
 namespace Pentagon.Realization
@@ -219,5 +217,6 @@ open Commuting
 theorem signed_pair : Commute (g a s) (k a s) := commutation cover
 theorem centered_pair : Commute (pal40214 a s) (pal01144 a s) := pal_commutation cover
 
-#print axioms centered_pair
 end Pentagon.Realization
+
+end Burnside5

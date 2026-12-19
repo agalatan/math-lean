@@ -3,6 +3,8 @@ import Burnside5.Core.LFOrbit
 import Burnside5.Core.Detection
 import Mathlib.GroupTheory.IsSubnormal
 
+namespace Burnside5
+
 /-!
 Arbitrarily deep left-normed commutators starting with Ω. The remaining
 entries may be restricted to any subnormal subgroup of K containing Ω.
@@ -141,3 +143,5 @@ theorem finite_iff_inner (n : ℕ) :
   finite_iff_local _ (inferInstance : U.Normal).isSubnormal wU.property n
 
 end Burnside.Iterated
+
+end Burnside5

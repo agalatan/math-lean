@@ -1,6 +1,8 @@
 -- burnside-5/Burnside5/Pentagon/FirstNorm.lean
 import Burnside5.Pentagon.LiftPeriod
 
+namespace Burnside5
+
 /-! A short correction for the central ambiguity. -/
 namespace Pentagon.Period
 open Realization Primitive Commuting
@@ -94,5 +96,6 @@ theorem u_cancel : (uWord a (k a s) * c⁻¹)^5 = 1 := by
   have t : vertex 2 ^ 5 = 1 := u_torsion cover.toShear 2
   rw [t,inv_one,map_one,map_one,map_one]
 
-#print axioms u_cancel
 end Pentagon.Period
+
+end Burnside5

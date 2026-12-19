@@ -4,6 +4,8 @@ import Burnside5.Core.BasisLifts
 import Burnside5.Core.GenLaw
 import Burnside5.Core.SquareProof
 
+namespace Burnside5
+
 /-!
 The final step needs the lifts of basis substitutions and the single
 additional shear. No hypothesis of relative freeness is needed.
@@ -87,3 +89,5 @@ theorem generated_fc_criterion (hk : (K Free.B).FiniteIndex)
   generated_FC_iff hk criterionC five gen
 
 end Burnside.GenLaw
+
+end Burnside5

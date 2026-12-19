@@ -1,5 +1,8 @@
 -- Burnside5/Tools/SeedCover.lean
 import Init
+
+namespace Burnside5
+
 set_option maxHeartbeats 0
 namespace SeedCover
 inductive Letter where | x | y | X | Y deriving DecidableEq
@@ -238,7 +241,6 @@ theorem covered (w : Word) (h : w ∈ patterns ∨ w ∈ silent) : ∃ v, make v
     exact ⟨v,hv⟩
   · obtain ⟨v,_,hv⟩ := List.mem_map.mp hb
     exact ⟨v,hv⟩
-#print axioms covered
 abbrev Table := Letter → Nat
 structure Transport where
  q : Nat
@@ -275,5 +277,6 @@ theorem negative (w : Word) (h : w ∈ xp.flatMap bad) : detects w = true := by
   apply List.all_eq_true.mp _ w h
   simp only [xp,List.flatMap_cons,List.flatMap_nil,List.all_append,List.all_nil,
     negativeX,negativeXX,negativeI,negativeII,Bool.true_and]
-#print axioms negative
 end SeedCover
+
+end Burnside5

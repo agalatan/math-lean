@@ -1,6 +1,8 @@
 -- Burnside5/Pentagon/Witness.lean
 import Burnside5.Pentagon.Wreath
 
+namespace Burnside5
+
 /-! The wreath model detects all 125 elements of the Heisenberg quotient. -/
 namespace Pentagon.Wreath
 open Realization
@@ -179,8 +181,7 @@ theorem kernel_eq : pick.ker = (K a s).subgroupOf (U a s) := by
   rw [map_one]
   exact hw
 
-#print axioms exact_index
-#print axioms heisenbergIso
-#print axioms kernel_eq
 end
 end Pentagon.Wreath
+
+end Burnside5

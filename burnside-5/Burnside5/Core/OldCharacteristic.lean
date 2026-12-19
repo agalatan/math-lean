@@ -1,6 +1,8 @@
 -- Burnside5/Core/OldCharacteristic.lean
 import Burnside5.Core.OldDiagonal
 
+namespace Burnside5
+
 namespace Burnside.Old
 open Subgroup Residual Free
 
@@ -68,3 +70,5 @@ theorem characteristic_generation (s : Set B) (e : s = rels₂ ∨ s = rels₃) 
   exact K_le_comap α.toMonoidHom he
 
 end Burnside.Old
+
+end Burnside5

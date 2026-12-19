@@ -4,6 +4,8 @@ import Burnside5.Core.LocalProof
 import Burnside5.Core.DConclusion
 import Burnside5.Core.RowConclusion
 
+namespace Burnside5
+
 namespace Burnside
 open Subgroup Residual Recover Words
 universe u
@@ -52,3 +54,5 @@ theorem rigid_collapse (idx : Square.ThreeIndices.{u})
   exact Square.finish (lift.square gen) hS hac (rigid (closure (Square.six x y)))
 
 end Burnside
+
+end Burnside5

@@ -3,6 +3,8 @@ import Burnside5.Core.Row
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring
 
+namespace Burnside5
+
 /-! A four-coordinate witness for the two local coset generators. -/
 namespace Burnside.Local
 
@@ -155,3 +157,5 @@ theorem triples_of_check (check : EndpointCheck (G × W)) (h : Five G)
   exact hh
 
 end Burnside.Local
+
+end Burnside5

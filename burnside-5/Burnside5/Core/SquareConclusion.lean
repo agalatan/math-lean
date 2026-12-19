@@ -3,6 +3,8 @@ import Burnside5.Core.SquareIndex
 import Burnside5.Core.Transitions
 import Burnside5.Core.Free
 
+namespace Burnside5
+
 /-! Application of the three-square argument to the centralizer quotient. -/
 
 namespace Burnside.Square
@@ -34,3 +36,5 @@ theorem finite_free (_hk : (K Free.B).FiniteIndex)
   exact finite_of_square Free.five gen (lift.square gen) hS hA
 
 end Burnside.Square
+
+end Burnside5

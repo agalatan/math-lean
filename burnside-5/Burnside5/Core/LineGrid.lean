@@ -4,6 +4,7 @@ import Mathlib.GroupTheory.Index
 import Mathlib.GroupTheory.Subgroup.Centralizer
 import Mathlib.Basic.Finite.Prod
 
+namespace Burnside5
 
 /-! A certificate for the three line directions D, E, ED
 in the Heisenberg group of order 125. -/
@@ -372,3 +373,5 @@ theorem squareIndex (h : Five G) {a b d e : G}
     · rw [f]; exact B.mul_left s.abe.second
 
 end Burnside.LineGrid
+
+end Burnside5

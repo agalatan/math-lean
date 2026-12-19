@@ -2,6 +2,8 @@
 import Burnside5.Core.Evaluate
 import Burnside5.Core.Law
 
+namespace Burnside5
+
 namespace Burnside.PC
 
 def finiteWord : W := (omega ⟨[1]⟩ ⟨[2]⟩).word
@@ -30,3 +32,5 @@ theorem in_residual (hyp : HWW) : Words.omega x y ∈ K B := by
   have e := word_on_table g (five_of_surjective five _ (QuotientGroup.mk'_surjective _)) m
   rwa [gx,gy,← Law.map_omega,QuotientGroup.mk'_apply,QuotientGroup.eq_one_iff] at e
 end Burnside.PC
+
+end Burnside5

@@ -1,5 +1,8 @@
 -- Burnside5/Core/MirrorNorm.lean
 import Burnside5.Core.Mirror
+
+namespace Burnside5
+
 /-! An elementary four-commutation test via the norm. -/
 namespace Burnside.Mirror
 open Subgroup
@@ -147,5 +150,6 @@ theorem finite_free_of_test (e : test (W x Free.y) (T x Free.y) Free.y = 1) : Fi
   rw [generated] at fin
   exact Finite.of_surjective (⊤ : Subgroup B).subtype (fun g => ⟨⟨g,mem_top g⟩,rfl⟩)
 
-#print axioms finite_free_of_test
 end Burnside.Mirror
+
+end Burnside5

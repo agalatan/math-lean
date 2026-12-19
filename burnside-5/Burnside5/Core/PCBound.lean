@@ -1,6 +1,8 @@
 -- Burnside5/Core/PCBound.lean
 import Burnside5.Core.PCInduction
 
+namespace Burnside5
+
 /-!
 The triangular table gives a uniform bound of 5^34 on the orders of finite
 two-generated quotients. The maximum is attained by a quotient whose kernel
@@ -187,3 +189,5 @@ theorem hww_of_step (step : Step) : HWW := by
   exact ⟨g,gx,gy,m⟩
 
 end Burnside.PC
+
+end Burnside5

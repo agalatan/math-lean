@@ -1,6 +1,8 @@
 -- burnside-5/Burnside5/Transport/FiniteWitness.lean
 import Init
 
+namespace Burnside5
+
 /- Standalone check with Lean 4.36.0, using only kernel reduction.
    The four constants have one 15-bit block per q, least significant
    block first. A block stores the new q (7 bits), slope (4 bits)
@@ -496,5 +498,6 @@ theorem noProduct (L : List Word) (h : ∀ w ∈ L, Valid w) :
     obtain ⟨c,r,s,hr,rfl⟩ := h w (by simp)
     exact .trans (Derives.context [] tail.flatten (killFactor c r s hr))
       (ih (fun u hu => h u (List.mem_cons_of_mem _ hu)))
-#print axioms noProduct
 end FiniteWitness
+
+end Burnside5

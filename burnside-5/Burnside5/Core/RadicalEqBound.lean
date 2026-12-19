@@ -1,6 +1,8 @@
 -- Burnside5/Core/RadicalEqBound.lean
 import Burnside5.Core.RadicalEq
 
+namespace Burnside5
+
 namespace Burnside.RadicalEq
 open Subgroup Residual
 open scoped commutatorElement
@@ -107,3 +109,5 @@ theorem two_generator {D : Type} [Group D] {x y : D}
     (upperCentralSeries_mono D (Nat.add_le_add_right hb _))
 
 end Burnside.RadicalEq
+
+end Burnside5

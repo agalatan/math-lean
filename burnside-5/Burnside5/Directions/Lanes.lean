@@ -1,6 +1,8 @@
 -- Burnside5/Directions/Lanes.lean
 import Std
 
+namespace Burnside5
+
 /-! Parallel arithmetic in Fin 5 with one field element per bit position.
 There is no bound on the number of lanes. Every operation below is
 pointwise by the testBit equations, including on all 64 possible pairs
@@ -119,3 +121,5 @@ theorem allZero_spec (mask : Nat) (v : V) (i : Nat) (hm : mask.testBit i = true)
   rfl
 
 end Burnside.Lanes
+
+end Burnside5

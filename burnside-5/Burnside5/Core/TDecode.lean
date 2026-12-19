@@ -1,6 +1,8 @@
 -- Burnside5/Core/TDecode.lean
 import Burnside5.Core.TWords
 
+namespace Burnside5
+
 /-!
 Compact ASCII trace decoder. This code only recovers candidate data.
 The mathematical checks on every entry belong to the separate verifier.
@@ -90,3 +92,5 @@ def decode (localMode : Bool) (s : String) : Data :=
     ⟨reps,rels,sub.toList,steps,[],live,edges⟩
 
 end Burnside.TC
+
+end Burnside5

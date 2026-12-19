@@ -2,6 +2,8 @@
 import Burnside5.Core.Cache
 import Burnside5.Core.Words
 
+namespace Burnside5
+
 namespace Burnside.PC
 structure E where
   word : W
@@ -140,3 +142,5 @@ theorem v_omega (x y : E) : v g (omega x y) = Words.omega (v g x) (v g y) := by
   simp only [omega, Words.omega, vmul h m, v_X h m, v_Y h m, v_Z h m]
 end
 end Burnside.PC
+
+end Burnside5

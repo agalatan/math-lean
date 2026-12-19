@@ -4,6 +4,8 @@ import Burnside5.Core.TCover
 import Burnside5.Core.TLocal
 import Burnside5.Core.Residual
 
+namespace Burnside5
+
 /-!
 Three consecutive conjugates of one generator by powers of the other
 generate a subgroup of index at most 125. The certificate uses only
@@ -152,3 +154,5 @@ theorem affine (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
   exact r
 
 end Burnside.Triple
+
+end Burnside5

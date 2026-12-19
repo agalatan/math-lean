@@ -3,6 +3,8 @@ import Burnside5.Core.Twist
 import Burnside5.Core.Gauss
 import Burnside5.Core.PCLifts
 
+namespace Burnside5
+
 namespace Burnside.PC
 
 def relations : List (W × W) :=
@@ -41,3 +43,5 @@ theorem omega_mem : Words.omega Free.x Free.y ∈ Residual.K Free.B :=
   in_residual_of_step step
 
 end Burnside.PC
+
+end Burnside5

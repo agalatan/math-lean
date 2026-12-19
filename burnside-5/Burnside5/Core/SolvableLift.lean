@@ -1,6 +1,8 @@
 -- Burnside5/Core/SolvableLift.lean
 import Burnside5.Core.Short
 
+namespace Burnside5
+
 namespace Burnside.SolvableLift
 open Engel
 variable {G : Type*} [Group G]
@@ -87,3 +89,5 @@ theorem mirror (r : List G) (u : G) :
     group
 
 end Burnside.SolvableLift
+
+end Burnside5

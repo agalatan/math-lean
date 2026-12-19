@@ -2,6 +2,8 @@
 import Burnside5.Core.GenFinish
 import Burnside5.Core.FC
 
+namespace Burnside5
+
 /-! A restricted set of substitutions. The extra shear may occur at most once.
 The diagonal over a basis orbit has all basis substitutions as endomorphisms. -/
 namespace Burnside.SingleShear
@@ -306,3 +308,5 @@ theorem autTests_generate_residual (hw : Words.omega Free.x Free.y ∈ K B) :
 
 end FreeGroup
 end Burnside.SingleShear
+
+end Burnside5

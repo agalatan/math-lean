@@ -1,6 +1,8 @@
 -- Burnside5/Core/LogSupport.lean
 import Burnside5.Core.LogTarget
 
+namespace Burnside5
+
 namespace Burnside.TruncLog
 
 section Normalize
@@ -125,3 +127,5 @@ theorem twoActive {l : List F}
 
 end Path
 end Burnside.TruncLog
+
+end Burnside5

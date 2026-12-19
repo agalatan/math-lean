@@ -3,6 +3,8 @@ import Burnside5.Core.Basepoint
 import Burnside5.Core.SmallClasses
 import Burnside5.Core.UniversalColoring
 
+namespace Burnside5
+
 namespace Burnside.Fibers
 open Subgroup Residual
 variable {G : Type} [Group G] {E : Set G} {r d : ℕ}
@@ -37,3 +39,5 @@ theorem finite_of_small_pattern [(K G).FiniteIndex]
   omega
 
 end Burnside.Fibers
+
+end Burnside5

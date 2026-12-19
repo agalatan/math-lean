@@ -2,6 +2,8 @@
 import Burnside5.Core.TLocal
 import Burnside5.Core.DIndex
 
+namespace Burnside5
+
 /-!
 Semantic validation for the square certificates. The numbering of the three
 subgroups is 0 for (a,b), 1 for (a,d), and 2 for (a,e). The four square
@@ -120,3 +122,5 @@ theorem squareOK_sound {which : ℕ} {rels : Array Word} {sub : List Word}
   simpa using hw
 
 end Burnside.TC
+
+end Burnside5

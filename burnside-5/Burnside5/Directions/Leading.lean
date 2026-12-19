@@ -2,6 +2,8 @@
 import Burnside5.Directions.MagnusRing
 import Burnside5.Directions.Divided
 
+namespace Burnside5
+
 namespace Burnside.Magnus
 open SignedLog
 variable {K : Type*} [CommRing K] {d : ℕ}
@@ -125,4 +127,5 @@ theorem charge_actual (lo : 9 ≤ d) (hi : d ≤ 14) :
   · rw [(target_jet lo hi).vanish w (by omega)]; simp [onlyNine,h]
 
 end Burnside.Magnus
-#print axioms Burnside.Magnus.charge_actual
+
+end Burnside5

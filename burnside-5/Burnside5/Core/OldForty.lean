@@ -2,6 +2,8 @@
 import Burnside5.Core.OldSixty
 import Burnside5.Core.OldAxes
 
+namespace Burnside5
+
 namespace Burnside.Old
 open Subgroup Residual
 
@@ -46,3 +48,5 @@ theorem finite_iff_forty (h : Five G) (gen : closure ({x,y} : Set G) = ⊤) :
   exact ⟨pass_samples h ta,pass_samples h tb⟩
 
 end Burnside.Old
+
+end Burnside5

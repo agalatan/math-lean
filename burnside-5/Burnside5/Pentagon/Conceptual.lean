@@ -2,6 +2,8 @@
 import Burnside5.Pentagon.Identity
 import Burnside5.Pentagon.Commuting
 
+namespace Burnside5
+
 /-! A structural reduction to an ordered product of five conjugates.
 All conjugations in the notation below are on the right. -/
 namespace Pentagon.Edges
@@ -161,8 +163,6 @@ theorem criterion (h : Cover π a b s) :
   rw [exact_reduction h]
   exact map_eq_one_iff _ (MulAut.conj (tail a s)).injective
 
-#print axioms general
-#print axioms exact_reduction
 end Pentagon.Edges
 namespace Pentagon.Edges
 open Realization Commuting
@@ -192,6 +192,6 @@ theorem iff_universal : g a s ^ 5 = 1 ↔
   · intro H T _; exact universal H
   · intro H; exact both_orders.mp (H B five x y)
 
-#print axioms both_orders
-#print axioms iff_universal
 end Pentagon.Edges
+
+end Burnside5

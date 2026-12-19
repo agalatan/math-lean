@@ -1,6 +1,8 @@
 -- Burnside5/Core/UniformTests.lean
 import Burnside5.Core.SingleShear
 
+namespace Burnside5
+
 /-!
 A finite family of words drawn from the one-shear set works simultaneously
 for all marked two-generator groups of exponent dividing five. This is an
@@ -84,3 +86,5 @@ theorem uniform_finite_tests :
   exact incl (subset_closure ⟨i,j,q,rfl⟩)
 
 end Burnside.SingleShear
+
+end Burnside5

@@ -4,6 +4,8 @@ import Burnside5.Core.FibonacciJI
 import Burnside5.Core.JIWord
 import Mathlib.GroupTheory.PGroup
 
+namespace Burnside5
+
 /-! Single ordinary normal generation, including inside the finite residual. -/
 namespace Burnside.Single
 open Subgroup Residual Fibonacci
@@ -95,3 +97,5 @@ theorem free_internal :
   internal Free.five Free.generated
 
 end Burnside.Single
+
+end Burnside5

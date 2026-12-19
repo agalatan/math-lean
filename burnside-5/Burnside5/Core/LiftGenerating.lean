@@ -3,6 +3,8 @@ import Burnside5.Core.Residual
 import Burnside5.Core.Transitions
 import Mathlib.GroupTheory.Nilpotent
 
+namespace Burnside5
+
 /-!
 Lifting generating sets from the quotient by the centralizer of the finite
 residual. All groups here have exponent dividing five. Only the finite
@@ -152,3 +154,5 @@ theorem modified_generates_lift (five : Five B) (gen : closure ({x,y} : Set B) =
 end GeneratingPairs
 
 end Burnside.Residual
+
+end Burnside5

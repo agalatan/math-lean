@@ -2,6 +2,8 @@
 import Burnside5.Core.PCStep
 import Burnside5.Core.OldWords
 
+namespace Burnside5
+
 namespace Burnside.PC.Short
 structure E where
   word : W
@@ -109,3 +111,5 @@ theorem v_M (x y : E) (i : ℕ) : v g (M x y i) = Old.M (v g x) (v g y) i := by
   simp only [M, Old.M, vpow h m, vcm h m, vcj h m, v_Q h m]
 end
 end Burnside.PC.Short
+
+end Burnside5

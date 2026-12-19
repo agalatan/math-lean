@@ -1,6 +1,8 @@
 -- Burnside5/Directions/EllBridge.lean
 import Burnside5.Directions.ThreeSupports
 
+namespace Burnside5
+
 /-! The two powers suffice for every coefficient, including the empty word.
 Left multiplication by a positive generator gives the subsequence recursion. -/
 namespace Burnside.FiniteTest
@@ -52,7 +54,5 @@ theorem linear_word (w : W) (b : Bool) :
       simp [Positive.c, Positive.ρ, X, Series.trunc, E, h, h2, add_comm]
 
 end Burnside.FiniteTest
-#print axioms Burnside.FiniteTest.ell_equation
-#print axioms Burnside.FiniteTest.letter_step
-#print axioms Burnside.FiniteTest.repeat_word
-#print axioms Burnside.FiniteTest.linear_word
+
+end Burnside5

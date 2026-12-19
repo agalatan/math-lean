@@ -1,6 +1,8 @@
 -- Burnside5/Core/Cascade.lean
 import Burnside5.Core.EngelCriterion
 
+namespace Burnside5
+
 /-! One pair inside the residual stays infinite in every nontrivial quotient
 of the residual. In particular it witnesses the failure of the Engel property
 in every such quotient. -/
@@ -103,3 +105,5 @@ theorem one_difference (h : Five G) (gen : closure ({x,y} : Set G) = ⊤) :
   exact (JI.single_relation h _).mp (finiteIndex_iff_finite_quotient.mp (finiteIndex_of_le le))
 
 end Burnside.Cascade
+
+end Burnside5

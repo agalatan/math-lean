@@ -2,6 +2,8 @@
 import Burnside5.Directions.WordFilter
 import Mathlib.Data.ZMod.Basic
 
+namespace Burnside5
+
 /-! Noncommutative truncated series with coefficients indexed by binary words. -/
 namespace Burnside.Magnus
 abbrev W := List Bool
@@ -265,5 +267,5 @@ theorem integral (hd : d ≤ 14) (l : List G) (h : rel d l) :
   simpa only [← map_mul, mul_inv_cancel_left,mul_one] using f.symm
 
 end Burnside.Magnus
-#print axioms Burnside.Magnus.signed
-#print axioms Burnside.Magnus.integral
+
+end Burnside5

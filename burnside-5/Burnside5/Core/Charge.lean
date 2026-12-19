@@ -3,6 +3,8 @@ import Burnside5.Core.RootTest
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
 
+namespace Burnside5
+
 namespace Burnside.Charge
 open Finset
 
@@ -35,3 +37,5 @@ theorem lengths (m n : ℕ) (x : 2040000 ≤ (m : ℤ)*100005)
     22 ≤ m ∧ 20 ≤ n ∧ 42 ≤ m+n := by omega
 
 end Burnside.Charge
+
+end Burnside5

@@ -1,6 +1,8 @@
 -- Burnside5/Core/FiberCRT.lean
 import Burnside5.Core.JIBijection
 
+namespace Burnside5
+
 /-!
 For a perfect group, the simultaneous projection to the simple quotients
 by any finite set of distinct maximal normal subgroups is surjective.
@@ -68,3 +70,5 @@ theorem crt (s : Finset (Subgroup R)) (mx : ∀ M ∈ s, JI.MaxNormal M)
     · exact P.mul_mem (hk P hp) (P.inv_mem (incl P hp hd))
 
 end Burnside.Fibers
+
+end Burnside5

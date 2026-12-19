@@ -1,6 +1,8 @@
 -- Burnside5/Core/SubnormalKernel.lean
 import Burnside5.Core.FiberFinite
 
+namespace Burnside5
+
 namespace Burnside.JI
 open Subgroup Residual
 variable {G : Type} [Group G] [Group.FG G] [(K G).FiniteIndex]
@@ -42,3 +44,5 @@ theorem subnormal_index (h : Five G) {H : Subgroup G} (sub : H.IsSubnormal) :
   exact hd.2.1 (finiteIndex_of_le (H := normalClosure (H : Set G)) (normalClosure_le_normal le))
 
 end Burnside.JI
+
+end Burnside5

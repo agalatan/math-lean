@@ -2,6 +2,8 @@
 import Burnside5.Core.RowCosets
 import Burnside5.Core.Residual
 
+namespace Burnside5
+
 namespace Burnside.Row
 open Subgroup
 variable {G : Type*} [Group G]
@@ -68,3 +70,5 @@ theorem kill_of_quotient {B : Type*} [Group B] [Group.FG B] [(K B).FiniteIndex]
     (centralizes_finiteIndex five)
 
 end Burnside.Row
+
+end Burnside5

@@ -2,6 +2,8 @@
 import Burnside5.Core.Base
 import Mathlib.GroupTheory.Finiteness
 
+namespace Burnside5
+
 namespace Burnside.Fibers
 open Subgroup
 variable {R : Type} [Group R] {s : Set R}
@@ -47,3 +49,5 @@ theorem finite_support [Group.FG R] (hs : normalClosure s = ⊤) :
   exact ⟨t,ht,ft,top_unique (gen.ge.trans ((closure_le _).mpr ha))⟩
 
 end Burnside.Fibers
+
+end Burnside5

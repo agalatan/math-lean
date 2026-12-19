@@ -1,5 +1,8 @@
 -- Burnside5/Pentagon/Period.lean
 import Burnside5.Pentagon.Primitive
+
+namespace Burnside5
+
 namespace Pentagon.Period
 open Realization Primitive
 variable {G : Type*} [Group G]
@@ -104,3 +107,5 @@ theorem orbit (h : Five G) (p : G × G) (u : G)
         (T_conj _).iterate_left 20 p,T20 h p u hu,byConj_mul,pow_succ (u^2) n]
   rw [show (100:ℕ) = 20*5 by rfl,e,h,byConj_one]
 end Pentagon.Period
+
+end Burnside5

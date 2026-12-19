@@ -1,6 +1,8 @@
 -- Burnside5/Core/Kourovka.lean
 import Burnside5.Core.Short
 
+namespace Burnside5
+
 /-! Product of fifth powers in the ordinary free group.
 The existential proposition below is Kostrikin's question, Kourovka 11.48. -/
 namespace Burnside.Kourovka
@@ -74,3 +76,5 @@ theorem short_iff : Product5 z50 ↔ Product5 e6 := by
   exact Short.free_finite_iff.symm
 
 end Burnside.Kourovka
+
+end Burnside5

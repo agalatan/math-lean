@@ -1,6 +1,8 @@
 -- Burnside5/Directions/HorizontalMinor.lean
 import Burnside5.Directions.CoreMagnus
 
+namespace Burnside5
+
 namespace Burnside.HorizontalMinor
 open Burnside.Product (Dense Sparse zeros sparse accumulate basis rightMul index word)
 
@@ -57,3 +59,5 @@ theorem horizontal (a aa aaa ab ac b c d e f : Int)
   omega
 
 end Burnside.HorizontalMinor
+
+end Burnside5

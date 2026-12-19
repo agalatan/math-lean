@@ -4,6 +4,8 @@ import Mathlib.Data.Matrix.Mul
 import Mathlib.GroupTheory.FreeGroup.Basic
 import Mathlib.Data.ZMod.Basic
 
+namespace Burnside5
+
 /-!
 For a word w of length n ≤ 14, represent each letter by 1 plus the
 superdiagonal supported on its positions. The top right entry selects
@@ -197,3 +199,5 @@ theorem shortCoefficient (w : Fin n → α) (hn : n ≤ 14)
   rfl
 
 end Burnside.TruncLog.Path
+
+end Burnside5

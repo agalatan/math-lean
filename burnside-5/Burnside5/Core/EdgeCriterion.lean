@@ -2,6 +2,8 @@
 import Burnside5.Core.Edge
 import Burnside5.Core.EdgeFinite
 
+namespace Burnside5
+
 namespace Burnside.Edge
 open Subgroup Residual Engel
 variable {G : Type} [Group G] {x y : G}
@@ -98,7 +100,5 @@ theorem free_comm : Finite Free.B ↔
   single Free.five Free.generated freeShears
 
 end Burnside.Edge
-#print axioms Burnside.Edge.finite_from_cross
-#print axioms Burnside.Edge.free_mem
-#print axioms Burnside.Edge.free_eq
-#print axioms Burnside.Edge.free_comm
+
+end Burnside5

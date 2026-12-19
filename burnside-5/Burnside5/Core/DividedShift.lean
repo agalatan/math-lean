@@ -3,6 +3,8 @@ import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Tactic.Ring
 import Mathlib.Data.ZMod.Basic
 
+namespace Burnside5
+
 /-!
 Recovering smaller shifts from a single coefficient table.
 All indices start at zero. An index shifted below zero contributes zero.
@@ -182,3 +184,5 @@ theorem noDivided {I : Type*} (s : Finset I) (a : I → K) (B Q : I → ℕ → 
   exact hc (neg_eq_zero.mp ((divided s a B Q h c).symm.trans hz))
 
 end Burnside.DividedShift
+
+end Burnside5

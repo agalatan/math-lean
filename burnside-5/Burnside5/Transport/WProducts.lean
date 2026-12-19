@@ -1,6 +1,8 @@
 -- burnside-5/Burnside5/Transport/WProducts.lean
 import Burnside5.Transport.WCheck
 
+namespace Burnside5
+
 namespace Burnside.Transport
 
 /-- Literal transporter defect, with uppercase inverse letters. -/
@@ -40,5 +42,4 @@ theorem free_W_products : Finite Free.B ↔
 
 end Burnside.Transport
 
-#print axioms Burnside.Transport.literal
-#print axioms Burnside.Transport.free_W_products
+end Burnside5

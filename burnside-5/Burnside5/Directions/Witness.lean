@@ -1,6 +1,8 @@
 -- Burnside5/Directions/Witness.lean
 import Burnside5.Directions.Sweep
 
+namespace Burnside5
+
 namespace Burnside.Witness
 open Sweep
 
@@ -23,3 +25,5 @@ def tree2 := (unpack 14 "0.00000302.....00001......000221.......000043......0.00
 def tree (a : Fin 3) : Tree := if a = 0 then tree0 else if a = 1 then tree1 else tree2
 
 end Burnside.Witness
+
+end Burnside5

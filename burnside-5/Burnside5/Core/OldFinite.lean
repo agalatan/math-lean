@@ -1,6 +1,8 @@
 -- Burnside5/Core/OldFinite.lean
 import Burnside5.Core.OldEvaluate
 
+namespace Burnside5
+
 namespace Burnside.PC.Short
 def test (x y : E) : Bool :=
   (A (x^2) y).word == (A x y).word &&
@@ -33,3 +35,5 @@ theorem finite {G : Type} [Group G] [Finite G] (h : Five G) (x y : G) :
   simpa only [v,value,List.map_cons,List.map_nil,List.prod_cons,List.prod_nil,mul_one] using e
 
 end Burnside.PC.Short
+
+end Burnside5

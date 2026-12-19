@@ -1,6 +1,8 @@
 -- Burnside5/Core/Defect.lean
 import Std
 
+namespace Burnside5
+
 /-! Exact checks for the two-bracket error. The matrix elimination producing
 the four-parameter form is outside Lean. -/
 namespace Burnside.Defect
@@ -65,6 +67,5 @@ theorem obstruction (u : List Bool → Int) :
   simp only [h,k,Int.zero_mul,Int.mul_zero,Int.sub_zero,Int.zero_add,v_value]
 
 end Burnside.Defect
-#print axioms Burnside.Defect.minimal
-#print axioms Burnside.Defect.sharp
-#print axioms Burnside.Defect.obstruction
+
+end Burnside5

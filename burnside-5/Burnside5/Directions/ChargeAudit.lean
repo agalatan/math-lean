@@ -1,6 +1,8 @@
 -- Burnside5/Directions/ChargeAudit.lean
 import Burnside5.Directions.CoreMagnus
 
+namespace Burnside5
+
 namespace Burnside.ChargeAudit
 open Burnside.Product
 
@@ -80,3 +82,5 @@ theorem target_charge : hasCharge (word cutoff target) 1 = true := by native_dec
 theorem six_grids : check = true := by native_decide
 
 end Burnside.ChargeAudit
+
+end Burnside5

@@ -4,6 +4,8 @@ import Burnside5.Core.Transitions
 import Mathlib.GroupTheory.Nilpotent
 import Burnside5.Core.SquareFinite
 
+namespace Burnside5
+
 /-!
 Class bound from the first two columns of the HWW table.
 A generator at height n+1 commutes modulo the nth upper central term
@@ -180,3 +182,5 @@ theorem stabilized [Group.FG G] {n : ℕ}
   exact lowerCentralSeries_antitone _ hk
 
 end Burnside.PC
+
+end Burnside5

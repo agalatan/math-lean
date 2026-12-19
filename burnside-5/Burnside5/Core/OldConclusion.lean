@@ -7,6 +7,8 @@ import Burnside5.Core.OldTransfer
 import Burnside5.Core.OldFinite
 import Burnside5.Core.OldSamples
 
+namespace Burnside5
+
 namespace Burnside.Old
 open Free Residual Subgroup
 
@@ -37,3 +39,5 @@ theorem finite_iff_W : Finite B ↔ (conjugatesOf (W x y)).Finite := by
     simpa only [W,Words.T,Words.D,Words.c,cm,cj,map_mul,map_inv] using eq
   exact FC.finite_of_trivial (FC.trivial_of_commute rig gen (finish h gen lift rig he))
 end Burnside.Old
+
+end Burnside5

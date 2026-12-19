@@ -1,6 +1,8 @@
 -- Burnside5/Directions/QuartetShape.lean
 import Std
 
+namespace Burnside5
+
 set_option synthInstance.maxSize 4096
 set_option maxHeartbeats 1000000
 
@@ -81,3 +83,5 @@ theorem pair_products : ∀ r x y z X Y Z : K, r ≠ 0 →
        (4*r*r)^3 * diff r x X * diff r y Y * diff r z Z := by native_decide
 
 end Burnside.QuartetShape
+
+end Burnside5

@@ -3,6 +3,8 @@ import Burnside5.Directions.Connect
 import Burnside5.Directions.Vanishing
 import Burnside5.Directions.Assemble
 
+namespace Burnside5
+
 namespace Burnside.FiniteTest
 open Burnside.Positive Magnus
 
@@ -41,6 +43,5 @@ theorem reduction {H : Type} {D : Data H} {Z : H} (P : Presentation D Z)
     (l : List H) (h : D.value l = Z) (w : l.length ≤ 24) : Conclusions D l :=
   assembled P weights certificates F plane elim l h w
 end Burnside.BoundaryReduction.Connection
-#print axioms Burnside.FiniteTest.certificates
-#print axioms Burnside.FiniteTest.five
-#print axioms Burnside.BoundaryReduction.Connection.reduction
+
+end Burnside5

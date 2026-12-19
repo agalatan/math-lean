@@ -3,6 +3,8 @@ import Burnside5.Core.LFOrbit
 import Burnside5.Core.OldConclusion
 import Mathlib.GroupTheory.IsSubnormal
 
+namespace Burnside5
+
 namespace Burnside.Descent
 open Subgroup Residual LF
 variable {G : Type*} [Group G]
@@ -120,3 +122,5 @@ theorem finite_iff_T_local : Finite B ↔ Words.T x y ∈ radical B := by
     (radical_normal.conj_mem' _ ht _)
 
 end Burnside.Descent
+
+end Burnside5

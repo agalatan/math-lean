@@ -1,6 +1,8 @@
 -- Burnside5/Core/FourTests.lean
 import Burnside5.Core.Escape
 
+namespace Burnside5
+
 /-! No assumption that the shear descends to a marked quotient. -/
 namespace Burnside.Edge
 open Residual Subgroup Engel
@@ -97,6 +99,5 @@ theorem internal_four (h : Five G) (gen : closure ({x,y} : Set G) = ⊤) :
   exact quotient_four h gen
 
 end Burnside.Edge
-#print axioms Burnside.Edge.finite_four
-#print axioms Burnside.Edge.ordinary_four
-#print axioms Burnside.Edge.internal_four
+
+end Burnside5

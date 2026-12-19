@@ -1,6 +1,8 @@
 -- Burnside5/Directions/PathCoefficient.lean
 import Lean.Data.Json
 
+namespace Burnside5
+
 /-! Read the two certificates themselves. In dimension 15, color the
 superdiagonal by the desired monomial. The (0,14) entry of a series
 then reads just the coefficient of that word. All arithmetic is in ℤ. -/
@@ -108,3 +110,5 @@ theorem modular_failure :
 theorem agrees : discrepancy product41 41 13 = some 0 ∧
                  discrepancy product41 41 12 = some 0 := by native_decide
 end Burnside.PathCoefficient
+
+end Burnside5

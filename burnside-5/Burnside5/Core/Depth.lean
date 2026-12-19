@@ -2,6 +2,8 @@
 import Burnside5.Core.OldWords
 import Burnside5.Core.Main
 
+namespace Burnside5
+
 /-!
 For Mathlib's zero-based lower central series, a weight-n element lies
 in term n−1. The estimates below work for every group.
@@ -102,3 +104,5 @@ theorem T_comm (x y h : G) (hh : h ∈ normalClosure ({Words.T x y} : Set G)) :
   exact ((t_aux x y).conj_self hm).descend (j:=12) (by decide)
 
 end Burnside.Depth
+
+end Burnside5

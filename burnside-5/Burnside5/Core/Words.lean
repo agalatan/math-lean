@@ -1,6 +1,8 @@
 -- Burnside5/Core/Words.lean
 import Burnside5.Core.Base
 
+namespace Burnside5
+
 namespace Burnside.Words
 variable {G : Type*} [Group G]
 
@@ -40,3 +42,5 @@ def Y (x y : G) := U1 x y * V1 x y * U1 x y
 def Z (x y : G) := (M x y)⁻¹ * M x⁻¹ y
 def omega (x y : G) := X x y * Y x y * Z x y
 end Burnside.Words
+
+end Burnside5

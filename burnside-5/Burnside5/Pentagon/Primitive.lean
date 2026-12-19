@@ -2,6 +2,8 @@
 import Burnside5.Pentagon.Commuting
 import Burnside5.Pentagon.Identity
 
+namespace Burnside5
+
 /-! The second signed word is primitive. Transport its commuting fifth
 power to the centralizer of the second free generator. -/
 namespace Pentagon.Primitive
@@ -123,7 +125,6 @@ theorem target : z = 1 ↔ g a s ^ 5 = 1 := by
 theorem transported : z = ((P⁻¹)^2) (x * (g a s ^ 5).left * x⁻¹) := by
   rw [norm_eq,z,transport,MulAut.mul_apply,MulAut.conj_apply,incl,SemidirectProduct.left_inl]
 
-#print axioms marked_eq
-#print axioms centralizes
-#print axioms target
 end Pentagon.Primitive
+
+end Burnside5

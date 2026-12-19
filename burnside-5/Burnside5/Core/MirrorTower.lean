@@ -1,6 +1,8 @@
 -- Burnside5/Core/MirrorTower.lean
 import Burnside5.Core.MirrorDepth
 
+namespace Burnside5
+
 /-! Explicit fixed normal generators at arbitrary depth. -/
 namespace Burnside.Mirror
 open Subgroup Residual
@@ -99,8 +101,7 @@ theorem thirteen (h : Five H) (gen : closure ({x,y} : Set H) = ⊤)
     normalClosure ({⟨tower x y 13,tower_mem h gen (by decide)⟩} : Set (K H)) = ⊤ :=
   ⟨tower_fixed h fx fy _ (by decide), tower_internal h gen (by decide)⟩
 
-#print axioms tower_depth
-#print axioms tower_quotient
-#print axioms thirteen
 end Small
 end Burnside.Mirror
+
+end Burnside5

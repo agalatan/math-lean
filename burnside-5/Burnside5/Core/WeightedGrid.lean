@@ -4,6 +4,8 @@ import Mathlib.Algebra.BigOperators.Group.List.Basic
 import Mathlib.Algebra.Ring.Basic
 import Mathlib.Tactic.Abel
 
+namespace Burnside5
+
 /-!
 A finite-difference proof of the weighted grid test for ordered products.
 No commutativity of the ambient algebra is assumed.
@@ -212,3 +214,5 @@ theorem fifth_grid (z : ι → A) (hz : ∀ i, z i - 1 ∈ F.part (w i))
   exact test t (le.trans hs) ht
 
 end Burnside.Grid
+
+end Burnside5

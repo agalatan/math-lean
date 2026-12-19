@@ -1,6 +1,8 @@
 -- burnside-5/Burnside5/Pentagon/ShortLift.lean
 import Burnside5.Pentagon.LiftPeriod
 
+namespace Burnside5
+
 /-! A commutator of length eight detects the exceptional power
 in the lifted substitution. -/
 namespace Pentagon.Period
@@ -148,6 +150,6 @@ theorem short_all :
   rintro h ⟨p,v⟩
   rw [short_at five,target.mpr h,map_one]
 
-#print axioms shortLift25
-#print axioms short_all
 end Pentagon.Period
+
+end Burnside5

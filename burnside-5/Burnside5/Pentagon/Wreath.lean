@@ -4,6 +4,8 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.DeriveFintype
 
+namespace Burnside5
+
 /-! A class-two Heisenberg group and a subgroup of its cyclic wreath product
 in which the fifth-power law holds. Central coordinates are doubled. -/
 namespace Pentagon.Wreath
@@ -142,5 +144,6 @@ def Base : Subgroup W where
     exact ok_mul (ok_mul (ok_mul hg hg) hg) hg
 
 theorem base_five : Five Base := fun g => Subtype.ext (ok_five g.property)
-#print axioms base_five
 end Pentagon.Wreath
+
+end Burnside5

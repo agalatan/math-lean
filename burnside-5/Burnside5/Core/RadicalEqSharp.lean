@@ -1,6 +1,8 @@
 -- Burnside5/Core/RadicalEqSharp.lean
 import Burnside5.Core.RadicalEqBound
 
+namespace Burnside5
+
 /-!
 Sharp comparisons when the residual has trivial centre.
 The locally finite radical comparison reduces exactly to the residual.
@@ -83,3 +85,5 @@ theorem two_generator_of_simple {D : Type} [Group D] [IsSimpleGroup (K D)] {x y 
   exact sharp_of_simple h (residual_gamma h gen)
 
 end Burnside.RadicalEq
+
+end Burnside5

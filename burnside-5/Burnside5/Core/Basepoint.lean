@@ -1,6 +1,8 @@
 -- Burnside5/Core/Basepoint.lean
 import Burnside5.Core.FiniteColoring
 
+namespace Burnside5
+
 namespace Burnside.Fibers
 open Residual Subgroup
 
@@ -49,3 +51,5 @@ theorem basepoint {G I : Type} [Group G] {E : Set G}
   exact mul_mem (inv_mem (mem p ((eq p).mpr ⟨hp,cp⟩))) (mem q ((eq q).mpr ⟨hq,cq⟩))
 
 end Burnside.Fibers
+
+end Burnside5

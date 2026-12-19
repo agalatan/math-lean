@@ -1,6 +1,8 @@
 -- Burnside5/Core/OldCorner.lean
 import Burnside5.Core.SquareIndex
 
+namespace Burnside5
+
 /-! A six-generator subgroup contains the missing corner. Every edge
 is a membership proof using a fifth power or one of the six generators. -/
 namespace Burnside.Old
@@ -219,3 +221,5 @@ theorem corner {G : Type*} [Group G] {x y : G}
   exact k
 
 end Burnside.Old
+
+end Burnside5

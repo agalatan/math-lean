@@ -2,6 +2,8 @@
 import Burnside5.Directions.Lanes
 import Burnside5.Directions.Masks
 
+namespace Burnside5
+
 /-! A coefficient engine for binary words. Every bit position is one evaluation.
 The tree stores a coefficient at a word w and two subtrees for xw and yw.
 The row at w stores its Magnus coefficient on each suffix of a repeated word. -/
@@ -138,3 +140,5 @@ theorem Good.step_ok (law : Law C) (h : Good C i w r u)
       cases a <;> cases b <;> simp [m.1.1,m.1.2]
 
 end Burnside.Sweep
+
+end Burnside5

@@ -3,6 +3,8 @@ import Burnside5.Core.Residual
 import Burnside5.Core.Triangle
 import Burnside5.Core.Square
 
+namespace Burnside5
+
 /-!
 Square finiteness from three finite-index centralizer conditions. We pass
 to a common normal subgroup of finite index and show it is solvable. This
@@ -223,3 +225,5 @@ theorem finite_of_edges {a b d e : G} (five : Five G)
     ⟨finite_of_solvable ((Residual.torsion_of_five five).subgroup N) hs, hn⟩
 
 end Burnside.Square
+
+end Burnside5

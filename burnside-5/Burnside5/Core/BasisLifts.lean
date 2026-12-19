@@ -1,6 +1,8 @@
 -- Burnside5/Core/BasisLifts.lean
 import Burnside5.Core.LiftGenerating
 
+namespace Burnside5
+
 /-!
 Only the generating-pair universal property is required in the original group
 to obtain the lifts of the changes of basis and of the additional shear.
@@ -65,3 +67,5 @@ theorem PairLifts.quotient_modified (lift : PairLifts x y) (five : Five B)
   exact ⟨f,by simpa only [V, Words.c, cm, cj, map_inv, map_mul] using hx,hy'⟩
 
 end Burnside.Residual
+
+end Burnside5

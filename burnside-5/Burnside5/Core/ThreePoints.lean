@@ -3,6 +3,8 @@ import Burnside5.Core.Base
 import Mathlib.Data.Fin.Basic
 import Mathlib.Algebra.Group.Subgroup.Ker
 
+namespace Burnside5
+
 namespace Burnside.ThreePoints
 variable {S G Q : Type*} [Group S] [Group G] [Group Q]
 variable (f g : S →* G)
@@ -207,3 +209,5 @@ theorem generate (h : Five S) (q : S →* Q) (t : S) (ht : q t = 1)
     simpa using (closure D).mul_mem ((closure D).inv_mem (all a rfl)) p
 
 end Burnside.ThreePoints
+
+end Burnside5

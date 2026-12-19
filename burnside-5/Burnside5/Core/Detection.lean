@@ -3,6 +3,8 @@ import Burnside5.Core.NormalWord
 import Burnside5.Core.SimpleSection
 import Burnside5.Core.SimpleResidual
 
+namespace Burnside5
+
 namespace Burnside.Detection
 open Free Residual Subgroup
 
@@ -197,3 +199,5 @@ theorem finite_iff_commuting_conjugates :
   rw [top_unique central]
   infer_instance
 end Burnside.Detection
+
+end Burnside5

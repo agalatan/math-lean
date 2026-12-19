@@ -3,6 +3,8 @@ import Burnside5.Core.Base
 import Mathlib.Algebra.Group.Hom.End
 import Mathlib.Tactic.NoncommRing
 
+namespace Burnside5
+
 namespace Burnside.NormLift
 
 section Operators
@@ -231,3 +233,5 @@ theorem totalImage (l : List (G × G)) (S : G → Prop) (π : G → A)
 
 end Products
 end Burnside.NormLift
+
+end Burnside5

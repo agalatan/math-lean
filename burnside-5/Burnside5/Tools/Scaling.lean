@@ -3,6 +3,9 @@ import Mathlib.Combinatorics.Pigeonhole
 import Mathlib.Algebra.Group.Pointwise.Set.BigOperators
 import Mathlib.RingTheory.Ideal.Operations
 import Mathlib.Tactic.Ring
+
+namespace Burnside5
+
 open scoped Pointwise
 
 /-! Augmentation scaling for an elementary abelian group of exponent five.
@@ -121,6 +124,6 @@ theorem relative_scaling (z : Fin r → R) (h : ∀ i, (1+z i)^5 = 1)
   | succ k ih =>
     rw [Nat.mul_succ, ← Nat.add_assoc, step _ (by omega), ih, pow_succ', mul_smul]
 
-#print axioms scaling
-#print axioms relative_scaling
 end Burnside.Scaling
+
+end Burnside5

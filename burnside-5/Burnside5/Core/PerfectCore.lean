@@ -3,6 +3,8 @@ import Burnside5.Core.Base
 import Mathlib.GroupTheory.IsPerfect
 import Mathlib.GroupTheory.IsSubnormal
 
+namespace Burnside5
+
 /-!
 Perfect subnormal subgroups are normal in exponent five. For the two-step
 argument enlarge a normal subgroup K avoiding D by adjoining translates
@@ -165,3 +167,5 @@ theorem normal (five : Five G) (sub : D.IsSubnormal) : D.Normal :=
   normal_of_subnormal five sub le_rfl le_normalizer
 
 end Burnside.PerfectCore
+
+end Burnside5

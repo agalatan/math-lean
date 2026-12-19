@@ -2,6 +2,8 @@
 import Burnside5.Core.Free
 import Burnside5.Core.Input
 
+namespace Burnside5
+
 /-!
 Endomorphic values of the single word. The hypotheses on the largest finite
 quotient and on finiteness of the quotient by word values are kept explicit.
@@ -231,3 +233,5 @@ theorem law_iff (hK : (K B).FiniteIndex) (hw : Words.omega x y ∈ K B)
   law_iff_pairs hw (finite_J_quotient hK criterion) h
 
 end Burnside.Law
+
+end Burnside5

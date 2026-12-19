@@ -1,6 +1,8 @@
 -- Burnside5/Core/Centered.lean
 import Burnside5.Core.FortyTwo
 
+namespace Burnside5
+
 /-! A single mixed Engel equation at a marked pair forces class at most four. -/
 namespace Burnside.Centered
 open Subgroup Reversal FortyTwo
@@ -97,6 +99,4 @@ theorem criterion (h : Five H) (x y : H) :
 
 end Burnside.Centered
 
-#print axioms Burnside.Centered.transform
-#print axioms Burnside.Centered.class_four
-#print axioms Burnside.Centered.criterion
+end Burnside5

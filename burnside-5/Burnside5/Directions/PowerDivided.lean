@@ -1,6 +1,8 @@
 -- Burnside5/Directions/PowerDivided.lean
 import Burnside5.Directions.Divided
 
+namespace Burnside5
+
 namespace Burnside.Divided
 
 theorem conv_scale (s : Int) (a b : A) (w : W) :
@@ -92,4 +94,5 @@ theorem normalized (a : A) (ha : a [] = 0) (k : Nat) :
   rw [repeats,fifth_pow,iterates,Nat.mul_comm]
 
 end Burnside.Divided
-#print axioms Burnside.Divided.normalized
+
+end Burnside5

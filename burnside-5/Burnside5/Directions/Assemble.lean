@@ -1,5 +1,8 @@
 -- Burnside5/Directions/Assemble.lean
 import Burnside5.Directions.ThreeSupports
+
+namespace Burnside5
+
 namespace Burnside.BoundaryReduction
 open Magnus
 namespace Connection
@@ -86,4 +89,5 @@ theorem assembled (P : Presentation D Z) (p : Fin 3 → Positive.Weights)
   theorem_two D Z F (degree_twelve P p ok) plane elim l h w
 end Connection
 end Burnside.BoundaryReduction
-#print axioms Burnside.BoundaryReduction.Connection.assembled
+
+end Burnside5

@@ -2,6 +2,8 @@
 import Burnside5.Transport.Calc
 import Burnside5.Core.Centered
 
+namespace Burnside5
+
 namespace Burnside.Transport
 open Subgroup Residual Engel Edge
 variable {G : Type} [Group G] {x y : G}
@@ -178,5 +180,4 @@ theorem free_fourth :
 
 end Burnside.Transport
 
-#print axioms Burnside.Transport.free_short
-#print axioms Burnside.Transport.free_fourth
+end Burnside5

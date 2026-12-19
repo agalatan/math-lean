@@ -2,6 +2,8 @@
 import Burnside5.Core.Main
 import Mathlib.Order.Zorn
 
+namespace Burnside5
+
 /-!
 Every infinite finitely generated group has a just-infinite quotient.
 In a chain of infinite-index subgroups, a finite-index union would itself
@@ -85,3 +87,5 @@ theorem exists_just_infinite (hi : ¬ Finite Free.B) :
   exists_just_infinite_of_fg hi
 
 end Burnside
+
+end Burnside5

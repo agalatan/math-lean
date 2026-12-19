@@ -2,6 +2,8 @@
 import Burnside5.Core.Collect
 import Mathlib.GroupTheory.Subgroup.Center
 
+namespace Burnside5
+
 /-!
 Verified sparse elimination of equations in central elements of exponent five.
 The computation may discard unusable rows. The final test independently checks
@@ -289,3 +291,5 @@ theorem fullRank_sound {G : Type*} [Group G] {e : ℕ → G} {rs : List (W × W)
     omega
 
 end Burnside.PC
+
+end Burnside5

@@ -2,6 +2,8 @@
 import Burnside5.Core.FibonacciOrbit
 import Burnside5.Core.Depth
 
+namespace Burnside5
+
 /-!
 The recursion (a,b) ↦ ([a,b],a) adds lower central weights.
 The fifth first-coordinate word therefore belongs to the finite
@@ -105,3 +107,5 @@ theorem obstruction (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
   exact ⟨_,_,ii,ff,cc⟩
 
 end Burnside.Fibonacci
+
+end Burnside5

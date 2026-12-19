@@ -1,5 +1,8 @@
 -- Burnside5/Pentagon/Recurrence.lean
 import Burnside5.Pentagon.Cycles
+
+namespace Burnside5
+
 namespace Pentagon.Period
 open Realization Primitive Function
 variable {G : Type*} [Group G]
@@ -49,6 +52,6 @@ theorem step25 (h : Five G) (x y : G) : (step y)^[25] x = x := by
   rw [step_iter,q,show (25:ℕ) = 5*5 by rfl,pow_mul,h,byConj_one] at H
   exact congrArg Prod.fst H
 
-#print axioms step5
-#print axioms step25
 end Pentagon.Period
+
+end Burnside5

@@ -2,6 +2,8 @@
 import Burnside5.Core.Single
 import Burnside5.Core.FC
 
+namespace Burnside5
+
 /-! A cyclic action on the centralizer of the shear translates. -/
 namespace Burnside.Edge
 open Subgroup
@@ -117,3 +119,5 @@ theorem diff {x y : G} (hu : u ∈ C (cj x y) (cj (cj x y) y) r)
   exact g
 
 end Burnside.Edge
+
+end Burnside5

@@ -1,6 +1,8 @@
 -- Burnside5/Core/FiberFinite.lean
 import Burnside5.Core.Fibers
 
+namespace Burnside5
+
 namespace Burnside.Fibers
 open Subgroup Residual LF
 variable {G : Type} [Group G]
@@ -172,3 +174,5 @@ theorem mixed_internal [Group.FG G] [(K G).FiniteIndex] (h : Five G)
   exact finiteIndex_iff_finite_quotient.mp inferInstance
 
 end Burnside.Fibers
+
+end Burnside5

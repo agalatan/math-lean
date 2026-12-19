@@ -3,6 +3,8 @@ import Burnside5.Core.GenSplit
 import Burnside5.Core.Bridge
 import Burnside5.Core.SquareProof
 
+namespace Burnside5
+
 /-! The row argument using only changes of basis. -/
 namespace Burnside.GenLaw
 open Subgroup Words Residual Recover
@@ -118,3 +120,5 @@ theorem rigid_collapse {a b : G} (five : Five G) (gen : closure ({a,b} : Set G) 
   exact Square.finish (lift.square gen) hS hac (rigid (closure (Square.six a b)))
 
 end Burnside.GenLaw
+
+end Burnside5

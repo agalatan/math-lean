@@ -2,6 +2,8 @@
 import Burnside5.Core.Descent
 import Burnside5.Core.Depth
 
+namespace Burnside5
+
 namespace Burnside.Descent
 open Subgroup Residual LF
 variable {G : Type*} [Group G]
@@ -97,3 +99,5 @@ theorem finite_iff_termination :
   exact ne n (e.symm ▸ (radical B).one_mem)
 
 end Burnside.Descent
+
+end Burnside5

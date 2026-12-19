@@ -1,6 +1,8 @@
 -- Burnside5/Core/TCover.lean
 import Burnside5.Core.TWords
 
+namespace Burnside5
+
 /-!
 Right-coset coverage for a four-generator table. No distinctness or normality
 of cosets is required. In exponent five, positive edges suffice for inverses.
@@ -134,3 +136,5 @@ theorem cover_transfer (f : ℕ → G) (H : Subgroup G) (r : ℕ → Word)
   (cover_bound f H r live edges base sound ok five).1
 
 end Burnside.TC
+
+end Burnside5

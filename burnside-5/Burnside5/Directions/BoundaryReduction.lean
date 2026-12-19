@@ -1,6 +1,8 @@
 -- Burnside5/Directions/BoundaryReduction.lean
 import Std
 
+namespace Burnside5
+
 /-! Conditional reduction of the length-24 problem.  The finite elimination
 tables, three translated exclusion tests, degree-five tensor equations
 and width-independent plane restrictions enter as explicit hypotheses.
@@ -597,9 +599,6 @@ theorem theorem_two (low : DegreeTwelve D Z) (plane : PlaneRestrictions D Z F)
     have := hm.1
     omega
 
-#print axioms Burnside.BoundaryReduction.Data.line_mass
-#print axioms Burnside.BoundaryReduction.Data.two_at
-#print axioms Burnside.BoundaryReduction.support
-#print axioms Burnside.BoundaryReduction.no_short_split
-#print axioms Burnside.BoundaryReduction.theorem_two
 end Burnside.BoundaryReduction
+
+end Burnside5

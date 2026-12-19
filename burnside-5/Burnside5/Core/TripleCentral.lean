@@ -3,6 +3,8 @@ import Burnside5.Core.TriplePure
 import Burnside5.Core.Free
 import Burnside5.Core.Mid
 
+namespace Burnside5
+
 /-!
 For a generating pair a,y, an element z commuting with a and a^y
 produces a second evaluation of the free Burnside group by replacing
@@ -186,3 +188,5 @@ theorem ji_central [Group.FG G] (h : Five G) (gen : closure ({a,y} : Set G) = ‚ä
   exact hi (Nat.finite_of_card_ne_zero nn)
 
 end Burnside.Triple
+
+end Burnside5

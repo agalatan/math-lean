@@ -2,6 +2,8 @@
 import Burnside5.Core.CompactCRT
 import Burnside5.Core.OneDifference
 
+namespace Burnside5
+
 /-!
 When the maximal normal subgroups of the finite residual form a compact
 space for pointwise membership, one commutator [x,x^k] normally generates
@@ -69,3 +71,5 @@ theorem compact_one_difference (h : Five G) (gen : closure ({x,y} : Set G) = ⊤
     (normalClosure_le_normal (Set.singleton_subset_iff.mpr (detector x k).property)) (K_le _)⟩
 
 end Burnside.Fibers
+
+end Burnside5

@@ -1,6 +1,8 @@
 -- Burnside5/Core/Coloring.lean
 import Burnside5.Core.FiberCover
 
+namespace Burnside5
+
 namespace Burnside.Fibers
 open Subgroup Residual LF
 variable {G : Type} [Group G] {I : Type} [Fintype I] {u v : G}
@@ -45,3 +47,5 @@ theorem monochromatic [Group.FG G] [(K G).FiniteIndex] (h : Five G)
   exact ⟨i,(JI.ambient_iff_internal h _).mp (finiteIndex_iff_finite_quotient.mp fi)⟩
 
 end Burnside.Fibers
+
+end Burnside5

@@ -1,6 +1,8 @@
 -- Burnside5/Core/EngelSix.lean
 import Burnside5.Core.PCStep
 
+namespace Burnside5
+
 namespace Burnside.Engel
 open Subgroup Residual
 
@@ -72,3 +74,5 @@ theorem six_mem {G : Type} [Group G] {x y : G} (h : Five G)
     seq x y 6 ∈ K G := six_mem_any h x y
 
 end Burnside.Engel
+
+end Burnside5

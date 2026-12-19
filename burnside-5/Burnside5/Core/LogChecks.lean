@@ -1,6 +1,8 @@
 -- Burnside5/Core/LogChecks.lean
 import Burnside5.Core.MagnusPath
 
+namespace Burnside5
+
 /-! A nonzero bracket and both orders of the two-factor identity at X^5 Y^5. -/
 namespace Burnside.TruncLog.Path
 
@@ -68,3 +70,5 @@ theorem reversed : m.sumLog (adjusted [Y,X]) 0 (Fin.last 10) = 2 := by
 
 end Tests
 end Burnside.TruncLog.Path
+
+end Burnside5

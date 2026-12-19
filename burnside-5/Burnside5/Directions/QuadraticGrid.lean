@@ -1,6 +1,8 @@
 -- Burnside5/Directions/QuadraticGrid.lean
 import Std
 
+namespace Burnside5
+
 namespace Burnside.QuadraticGrid
 
 abbrev K := Fin 5
@@ -91,3 +93,5 @@ theorem quadratic_vanish (n : Nat) (f : List K → K) (h : Quad n f)
       exact (by decide : ∀ b : K, 0 + b*0 + b*b*0 = 0) x
 
 end Burnside.QuadraticGrid
+
+end Burnside5

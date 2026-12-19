@@ -2,6 +2,8 @@
 import Burnside5.Core.ShearSecond
 import Burnside5.Core.Triple
 
+namespace Burnside5
+
 /-! A triple of consecutive conjugates has trivial centralizer in each
 just-infinite marked quotient. It kills each successive obstruction. -/
 namespace Burnside.Row
@@ -106,3 +108,5 @@ theorem finite_marked {H : Type} [Group H] {x t : H}
   exact inf (Fibonacci.finite_marked hh gg (cyc.collapse hh gg tc))
 
 end Burnside.Row
+
+end Burnside5

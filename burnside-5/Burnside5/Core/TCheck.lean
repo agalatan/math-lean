@@ -1,6 +1,9 @@
 -- Burnside5/Core/TCheck.lean
 import Burnside5.Core.TWords
 import Burnside5.Core.TDecode
+
+namespace Burnside5
+
 /-!
 A trace is untrusted. We check right coset deductions in order.
 An invalid instruction inserts a harmless reflexive edge. Only checked
@@ -199,3 +202,5 @@ theorem targets_sound {D : Data} (p : Premises D f H) :
     simpa only [Edge,p.base,show eval f [] = 1 by rfl,one_mul,inv_one,mul_one] using hv
 
 end Burnside.TC
+
+end Burnside5

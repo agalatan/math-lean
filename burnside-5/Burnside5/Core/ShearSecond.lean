@@ -1,6 +1,8 @@
 -- Burnside5/Core/ShearSecond.lean
 import Burnside5.Core.ShearEdges
 
+namespace Burnside5
+
 /-! The second change of shift, from y to y b, fixes the first two
 entries and three edges. Comparing the two product identities gives
 the change in the opposite edge. -/
@@ -112,3 +114,5 @@ theorem Cycle.second_b (r : Cycle a b c d e y) (h : Five G)
   (r.second_data h ht).2.2
 
 end Burnside.Row
+
+end Burnside5

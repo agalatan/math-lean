@@ -3,6 +3,8 @@ import Burnside5.Core.PCStep
 import Burnside5.Pentagon.Cycles
 import Burnside5.Pentagon.ZLiteral
 
+namespace Burnside5
+
 /-! The finite case of the period dichotomy. Collect the 84-letter word
 before the change of marking. The change of marking acts on the source
 of a homomorphism, so no change of coordinates on the target is needed. -/
@@ -121,3 +123,5 @@ theorem infinite_of_hundred (h : Realization.Five G) (p : G × G)
   exact absurd d (by decide)
 
 end Pentagon.Period
+
+end Burnside5

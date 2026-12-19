@@ -1,5 +1,8 @@
 -- Burnside5/Core/OldWords.lean
 import Burnside5.Core.Recover
+
+namespace Burnside5
+
 namespace Burnside.Old
 variable {G : Type*} [Group G]
 def W (x y : G) := cm (Words.T x y) (cj (Words.c x y) y * (Words.c x y)⁻¹)
@@ -29,3 +32,5 @@ def Two (x y : G) : Prop :=
 theorem map_L {J : Type*} [Group J] (f : G →* J) (x y : G) : f (L x y) = L (f x) (f y) := by
   simp only [L,Z,V,a1,a2,W0,W,t1,t2,Words.T,Words.c,Words.D,cj,cm,map_mul,map_inv,map_pow]
 end Burnside.Old
+
+end Burnside5

@@ -1,6 +1,8 @@
 -- Burnside5/Magnus/UniformProduct.lean
 import Burnside5.Directions.CoreMagnus
 
+namespace Burnside5
+
 namespace Burnside.Uniform
 open Burnside.Product hiding rows
 
@@ -105,3 +107,5 @@ theorem original14 :
   native_decide
 
 end Burnside.Uniform
+
+end Burnside5

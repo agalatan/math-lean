@@ -2,6 +2,8 @@
 import Burnside5.Core.OldSamples
 import Burnside5.Core.OldCorner
 
+namespace Burnside5
+
 namespace Burnside.Old
 open Subgroup Residual
 
@@ -72,3 +74,5 @@ theorem finite_iff_sixty (h : Five G) (gen : closure ({x,y} : Set G) = ⊤) :
   exact ⟨pass_samples h ta,pass_samples h tb,by simpa only [map_mul] using pass_samples h tc⟩
 
 end Burnside.Old
+
+end Burnside5

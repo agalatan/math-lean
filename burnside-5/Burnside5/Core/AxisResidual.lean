@@ -3,6 +3,8 @@ import Burnside5.Core.AxisClass
 import Burnside5.Core.TwoRows
 import Burnside5.Core.JIWord
 
+namespace Burnside5
+
 namespace Burnside.Axis
 open Subgroup Residual LF TwoRows
 open scoped commutatorElement
@@ -93,3 +95,5 @@ theorem finite_mod (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
   exact errors_quotient s m (fun _ hz => subset_normalClosure hz) h
 
 end Burnside.Axis
+
+end Burnside5

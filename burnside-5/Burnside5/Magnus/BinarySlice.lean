@@ -1,6 +1,8 @@
 -- Burnside5/Magnus/BinarySlice.lean
 import Std
 
+namespace Burnside5
+
 namespace Burnside.BinarySlice
 
 /-- Two points in one coordinate, before and after the change of weight. -/
@@ -67,3 +69,5 @@ theorem slice :
   native_decide
 
 end Burnside.BinarySlice
+
+end Burnside5

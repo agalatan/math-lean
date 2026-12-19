@@ -2,6 +2,8 @@
 import Burnside5.Pentagon.ZLiteral
 import Mathlib.Data.Fintype.Basic
 
+namespace Burnside5
+
 namespace Pentagon.Primitive
 open Realization Commuting Literal
 set_option maxRecDepth 8192
@@ -91,6 +93,6 @@ noncomputable def axes_iso (ng : g a s ^ 5 ≠ 1) :
   rw [←axes_range]
   exact MonoidHom.ofInjective (axes_injective ng)
 
-#print axioms independent
-#print axioms axes_iso
 end Pentagon.Primitive
+
+end Burnside5

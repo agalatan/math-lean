@@ -1,6 +1,8 @@
 -- Burnside5/Directions/Masks.lean
 import Std
 
+namespace Burnside5
+
 /-! Masks for evaluating every binary word of a fixed length in parallel.
     Bit i records the word whose binary digits spell i, most significant first.
     Passing from n to n+1 doubles each column, prepending a separator column. -/
@@ -91,5 +93,5 @@ theorem covers (w : List Bool) :
           simp [ones, Nat.testBit_two_pow_sub_one]
         simp [hn, Nat.testBit_shiftLeft, hi]
 end Burnside.Masks
-#print axioms Burnside.Masks.covers
-#print axioms Burnside.Masks.copies
+
+end Burnside5

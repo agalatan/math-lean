@@ -3,6 +3,8 @@ import Burnside5.Core.SolvableLift
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring
 
+namespace Burnside5
+
 namespace Burnside.Cubic
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1600000
@@ -43,3 +45,5 @@ theorem cancellation :
   decide
 
 end Burnside.Cubic
+
+end Burnside5

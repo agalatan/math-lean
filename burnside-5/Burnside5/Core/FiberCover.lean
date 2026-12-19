@@ -1,6 +1,8 @@
 -- Burnside5/Core/FiberCover.lean
 import Burnside5.Core.Avoidance
 
+namespace Burnside5
+
 namespace Burnside.Fibers
 open Subgroup Residual LF
 variable {G : Type} [Group G] {x y u v : G} {I : Type} [Fintype I]
@@ -62,3 +64,5 @@ theorem self_cover (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
   simpa only [mul_one,residual_gamma h gen] using cov
 
 end Burnside.Fibers
+
+end Burnside5

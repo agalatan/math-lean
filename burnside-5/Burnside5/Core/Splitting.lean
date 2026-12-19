@@ -1,6 +1,8 @@
 -- Burnside5/Core/Splitting.lean
 import Burnside5.Core.JISimple
 
+namespace Burnside5
+
 /-!
 A hypothetical infinite group of exponent five on two generators has a
 just-infinite quotient acting faithfully on its infinite simple residual.
@@ -145,3 +147,5 @@ theorem obstruction_iff :
     exact infinite_actions inf a b inner (Finite.of_surjective _ sur)
 
 end Burnside.Splitting
+
+end Burnside5

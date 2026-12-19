@@ -10,6 +10,8 @@ import Mathlib.Algebra.BigOperators.Group.List.Basic
 import Mathlib.Algebra.Group.Conj
 import Mathlib.Tactic.Group
 
+namespace Burnside5
+
 /-!
 The two changes of root used to remove pure fifth-power coordinates.
 These are identities in arbitrary groups, with integer shifts of either sign.
@@ -278,11 +280,5 @@ theorem totals :
       57396240234375) := by decide
 
 end Burnside.Rigidity
-#print axioms Burnside.Rigidity.transfer
-#print axioms Burnside.Rigidity.interpolation
-#print axioms Burnside.Rigidity.flat_table
-#print axioms Burnside.Rigidity.project
-#print axioms Burnside.Rigidity.kernel_shift
-#print axioms Burnside.Rigidity.kernel_iff
-#print axioms Burnside.Rigidity.quartic_unique
-#print axioms Burnside.Rigidity.closest
+
+end Burnside5

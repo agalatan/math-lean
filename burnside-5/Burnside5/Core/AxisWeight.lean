@@ -3,6 +3,8 @@ import Burnside5.Core.AxisTrace
 import Burnside5.Core.Depth
 import Mathlib.Tactic.Abel
 
+namespace Burnside5
+
 /-!
 The two axis words vanish modulo the fourth lower central subgroup.
 Express the words in conjugates of c = [x,y]. In class at most three,
@@ -116,3 +118,5 @@ theorem weight (h : Five G) (i : Bool) (x y : G) :
   simpa only [cm,cj,map_mul,map_inv] using eq
 
 end Burnside.Axis
+
+end Burnside5

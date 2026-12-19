@@ -2,6 +2,8 @@
 import Burnside5.Core.Mirror
 import Mathlib.GroupTheory.CosetCover
 
+namespace Burnside5
+
 /-! No involution of a nontrivial perfect group of exponent five
     without proper finite-index subgroups can have finite fixed group. -/
 namespace Burnside.Mirror
@@ -115,5 +117,6 @@ theorem residual_fixed [Group.FG G] [(K G).FiniteIndex] [Nontrivial (K G)] (h : 
   have : Group.IsPerfect (K G) := perfect h
   exact infinite_fixed (fun g => Subtype.ext (h g.val)) (fun H _ => finiteIndex_eq_top H) f hf
 
-#print axioms residual_fixed
 end Burnside.Mirror
+
+end Burnside5

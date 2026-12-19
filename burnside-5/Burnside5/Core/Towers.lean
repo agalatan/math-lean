@@ -1,6 +1,8 @@
 -- Burnside5/Core/Towers.lean
 import Burnside5.Core.EdgeCriterion
 
+namespace Burnside5
+
 /-! Iterated commutators with two generators. The left edge uses the inverse
 of its second generator, so the two inward derivatives agree at a common point. -/
 namespace Burnside.Edge
@@ -120,4 +122,5 @@ theorem separation (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
       (cm_eq_one_iff.mp (e.trans v)).symm
 
 end Burnside.Edge
-#print axioms Burnside.Edge.separation
+
+end Burnside5

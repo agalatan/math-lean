@@ -2,6 +2,8 @@
 import Burnside5.Directions.Positive
 import Burnside5.Directions.Tensor
 
+namespace Burnside5
+
 namespace Burnside.Positive
 open Magnus
 abbrev Xg : G := FreeGroup.of false
@@ -113,4 +115,5 @@ theorem five_directions (p : Fin 3 → Weights) (ok : Certificates p)
   exact of_decide_eq_true eq
 
 end Burnside.Positive
-#print axioms Burnside.Positive.five_directions
+
+end Burnside5

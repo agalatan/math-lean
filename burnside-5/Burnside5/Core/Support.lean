@@ -2,6 +2,8 @@
 import Burnside5.Core.Fiber
 import Mathlib.Tactic.LinearCombination
 
+namespace Burnside5
+
 namespace Burnside.Support
 abbrev K := ZMod 5
 local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
@@ -75,8 +77,4 @@ theorem four_mixed (p q r s a b c d x y z w i j k l : K)
 
 end Burnside.Support
 
-#print axioms Burnside.Support.triple_mixed
-#print axioms Burnside.Support.four_mixed
-#print axioms Burnside.Support.three
-#print axioms Burnside.Support.four
-#print axioms Burnside.Support.midpoint
+end Burnside5

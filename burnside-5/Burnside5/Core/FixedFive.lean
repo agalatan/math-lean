@@ -1,6 +1,8 @@
 -- Burnside5/Core/FixedFive.lean
 import Burnside5.Core.Single
 
+namespace Burnside5
+
 namespace Burnside.Edge
 open Burnside.Residual
 variable {G : Type} [Group G]
@@ -99,3 +101,5 @@ theorem fixedFive (h : Five G) (t : G) (A : Subgroup G)
   exact (cm_eq_one_iff.mp e).symm
 
 end Burnside.Edge
+
+end Burnside5

@@ -1,6 +1,8 @@
 -- Burnside5/Pentagon/Phi.lean
 import Burnside5.Pentagon.Realization
 
+namespace Burnside5
+
 namespace Pentagon
 section
 variable {G K : Type*} [Group G] [Group K] {π : G →* K} {a b s : G}
@@ -169,10 +171,6 @@ theorem Phi_b : Phi b = D a b := (SemidirectProduct.lift_inl F H compat y).trans
 theorem Phi_s : Phi s = fp a s 0 := (phi_sec t).trans H_t
 theorem Phi_degree (w : S) : proj (Phi w) = proj w := proj_phi w
 
-#print axioms Phi
-#print axioms Phi_a
-#print axioms Phi_b
-#print axioms Phi_s
 
 end Realization
 
@@ -232,6 +230,7 @@ theorem Phi_two : Phi (u a s 2) = fp a s 4 := by
 theorem Phi_three : Phi (u a s 3) = fm a s 1 := by
   rw [show (3:ℤ)=2+1 by rfl,Phi_succ,Phi_two,A_conj3 cover]
 
-#print axioms Phi_three
 end Realization
 end Pentagon
+
+end Burnside5

@@ -1,6 +1,8 @@
 -- Burnside5/Pentagon/PalAction.lean
 import Burnside5.Pentagon.ZLiteral
 
+namespace Burnside5
+
 /-! The conjugation action in the primitive marking (x, marked). -/
 namespace Pentagon.Primitive
 open Realization Commuting Commuting.Letters
@@ -103,7 +105,6 @@ theorem action_x : c⁻¹ * incl x * c =
             rw [mul_assoc, mul_assoc _ (marked^2),t,PalProof.a3]
             simp only [pow_two]; group
 
-#print axioms g_action
-#print axioms action_h
-#print axioms action_x
 end Pentagon.Primitive
+
+end Burnside5

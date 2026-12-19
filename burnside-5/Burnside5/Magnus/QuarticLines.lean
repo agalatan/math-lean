@@ -1,6 +1,8 @@
 -- Burnside5/Magnus/QuarticLines.lean
 import Std
 
+namespace Burnside5
+
 namespace Burnside.QuarticLines
 
 abbrev K := Fin 5
@@ -50,3 +52,5 @@ theorem supportCounts :
       [0,0,0,160,100,240] := by native_decide
 
 end Burnside.QuarticLines
+
+end Burnside5

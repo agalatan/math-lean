@@ -4,6 +4,8 @@ import Burnside5.Core.Recover
 import Burnside5.Core.OldTable
 import Burnside5.Core.OldWords
 
+namespace Burnside5
+
 /-!
 For the earlier centralizer word, only swap, inversion of the first
 generator and ordinary shear are needed. Their composites preserve
@@ -111,3 +113,5 @@ theorem finish (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
   finish_of_lifts h gen (lift.square gen) rig e
 
 end Burnside.Old
+
+end Burnside5

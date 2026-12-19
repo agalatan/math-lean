@@ -2,6 +2,8 @@
 import Burnside5.Core.OldBridge
 import Burnside5.Core.FC
 
+namespace Burnside5
+
 /-!
 Eighty explicit evaluations of W suffice for a fixed marking,
 without any universal property of the marked group. The result uses
@@ -143,3 +145,5 @@ theorem finite_iff_eighty (h : Five G) (gen : closure ({x,y} : Set G) = ⊤) :
     by simpa only [map_mul,map_inv] using pass td⟩
 
 end Burnside.Old
+
+end Burnside5

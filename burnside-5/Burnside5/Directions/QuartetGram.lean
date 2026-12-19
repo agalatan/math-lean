@@ -1,6 +1,8 @@
 -- Burnside5/Directions/QuartetGram.lean
 import Std
 
+namespace Burnside5
+
 namespace Burnside.QuartetGram
 
 abbrev K := Fin 5
@@ -24,3 +26,5 @@ theorem second_can_survive :
     (1+4+1+4 : K) = 0 ∧ (1+4 : K) = 0 ∧ (1+4*4 : K) = 2 := by decide
 
 end Burnside.QuartetGram
+
+end Burnside5

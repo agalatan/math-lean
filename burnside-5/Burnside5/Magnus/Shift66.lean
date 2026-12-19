@@ -1,6 +1,8 @@
 -- Burnside5/Magnus/Shift66.lean
 import Std
 
+namespace Burnside5
+
 /-! The external elimination exports the target profiles, the offsets
 of the 15065 affine images, and their common row basis. This file
 checks the target filter and proves its necessity on those images. -/
@@ -96,3 +98,5 @@ theorem necessary (r p : Nat) (hr : r ∈ offsets) (hp : p ∈ profiles)
   exact ⟨hm,hs⟩
 
 end Burnside.Shift66
+
+end Burnside5

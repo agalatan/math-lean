@@ -1,6 +1,8 @@
 -- Burnside5/Core/GenSplit.lean
 import Burnside5.Core.Recover
 
+namespace Burnside5
+
 /-!
 Localized splitting, with the law assumed only in the orbit of the marked pair.
 -/
@@ -150,3 +152,5 @@ theorem recurrence (h : Five G)
   unfold cj; group
 
 end Burnside.GenLaw
+
+end Burnside5

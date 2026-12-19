@@ -2,6 +2,8 @@
 import Burnside5.Core.ShearFirst
 import Burnside5.Core.Triangle
 
+namespace Burnside5
+
 /-! The two signs of the first change of shift control the commutators
 of neighboring edges. The second identity below compares the two edges
 one step beyond a common vertex. -/
@@ -52,3 +54,5 @@ theorem Cycle.near (r : Cycle a b c d e y) (h : Five G)
   exact outside eq (Triangle.cm_one_iff.mp (inv_eq_one.mp z))
 
 end Burnside.Row
+
+end Burnside5

@@ -3,6 +3,8 @@ import Burnside5.Core.Base
 import Mathlib.Algebra.Group.Commute.Basic
 import Mathlib.Tactic.Abel
 
+namespace Burnside5
+
 /-!
 The local triangle and the square of conjugates. All commutators use
 the convention [x,y] = x⁻¹ y⁻¹ x y.
@@ -531,3 +533,5 @@ theorem Orbit.multilinear (H : Orbit x y) (five : Five G) (F : Fourth G L) :
 
 end WeightFour
 end Burnside.Triangle
+
+end Burnside5

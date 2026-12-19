@@ -7,6 +7,8 @@ import Burnside5.Core.UniformTests
 import Burnside5.Core.GenUniform
 import Burnside5.Core.Bridge
 
+namespace Burnside5
+
 /-! The conclusions below have no finite-quotient hypotheses. -/
 namespace Burnside
 open Free Residual Subgroup
@@ -65,3 +67,5 @@ theorem law_iff_pairs {G : Type*} [Group G] (h : Five G) :
   Law.law_iff_pairs PC.omega_mem finite_verbal h
 
 end Burnside
+
+end Burnside5

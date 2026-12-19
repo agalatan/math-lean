@@ -4,6 +4,8 @@ import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Algebra.Group.Hom.Basic
 
+namespace Burnside5
+
 namespace Burnside.SignedLog
 variable {R : Type*} [Ring R] {G : Type*} [Group G]
 
@@ -180,6 +182,5 @@ theorem unchanged (F : Filtration R) (ρ : G →* R) (h : ∀ g, F.mem 1 (aug ρ
   exact z
 
 end Burnside.SignedLog
-#print axioms Burnside.SignedLog.target_sum
-#print axioms Burnside.SignedLog.ell_power
-#print axioms Burnside.SignedLog.unchanged
+
+end Burnside5

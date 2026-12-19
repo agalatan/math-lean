@@ -2,6 +2,8 @@
 import Burnside5.Pentagon.ShortLift
 import Burnside5.Pentagon.Cycles
 
+namespace Burnside5
+
 /-! A two-step orbit in the shear extension has fifth power one. -/
 namespace Pentagon.Period
 open Realization Primitive Commuting
@@ -115,6 +117,6 @@ theorem orbit_cancel : ((a * (k a s)⁻¹ * c) * (a⁻¹ * (k a s) * c)) ^ 5 = 1
   unfold v at P
   rw [P,map_one]
 
-#print axioms orbit_conj
-#print axioms orbit_cancel
 end Pentagon.Period
+
+end Burnside5

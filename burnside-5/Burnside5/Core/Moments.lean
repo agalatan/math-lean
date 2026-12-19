@@ -1,6 +1,8 @@
 -- Burnside5/Core/Moments.lean
 import Burnside5.Core.Charge
 
+namespace Burnside5
+
 namespace Burnside.Moments
 
 abbrev K := Fin 5
@@ -44,3 +46,5 @@ theorem zero (t a b : K) (ht : t ≠ 0) (hz : t*(a-b) = 0) :
   simp [pair]
 
 end Burnside.Moments
+
+end Burnside5

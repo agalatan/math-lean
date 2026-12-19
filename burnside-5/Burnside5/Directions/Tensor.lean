@@ -3,6 +3,8 @@ import Burnside5.Directions.Leading
 import Burnside5.Directions.BoundaryReduction
 import Burnside5.Directions.CostGrid
 
+namespace Burnside5
+
 /-! Recover the six degree-five tensor equations from the group relation. -/
 namespace Burnside.Magnus
 open SignedLog
@@ -84,8 +86,6 @@ theorem lift_tensor {H : Type} (D : Data H) (lift : H → G)
   exact tensor lo hi _ h j hj
 
 end Burnside.Magnus
-#print axioms Burnside.Magnus.tensor
-#print axioms Burnside.Magnus.lift_tensor
 
 namespace Burnside.Magnus
 open CostGrid SignedLog
@@ -152,4 +152,5 @@ theorem obstruction (L : L12) (target : L (aug M12 FreeBridge.target) ≠ 0)
     · rw [deep_vanish e,map_zero]
     · exact e.elim grid_vanish
 end Burnside.Magnus
-#print axioms Burnside.Magnus.obstruction
+
+end Burnside5

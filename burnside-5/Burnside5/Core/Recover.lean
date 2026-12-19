@@ -4,6 +4,8 @@ import Burnside5.Core.Split
 import Burnside5.Core.Transitions
 import Burnside5.Core.Law
 
+namespace Burnside5
+
 namespace Burnside.Recover
 open Subgroup Words Residual
 variable {G : Type*} [Group G]
@@ -94,3 +96,5 @@ theorem on_quotient {B : Type*} [Group B] {x y : B} (free : ∀ a b : B, ∃ f :
   rwa [Law.map_omega,MonoidHom.comp_apply,MonoidHom.comp_apply,fx,fy,map_one] at e
 
 end Burnside.Recover
+
+end Burnside5

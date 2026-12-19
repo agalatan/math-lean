@@ -2,6 +2,8 @@
 import Burnside5.Core.AxisResidual
 import Burnside5.Core.AxisWeight
 
+namespace Burnside5
+
 namespace Burnside.Axis
 open Subgroup Residual LF TwoRows
 variable {G : Type} [Group G] {x y : G}
@@ -52,3 +54,5 @@ theorem test (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
   exact (e a ha).symm ▸ (radical G).one_mem
 
 end Burnside.Axis
+
+end Burnside5

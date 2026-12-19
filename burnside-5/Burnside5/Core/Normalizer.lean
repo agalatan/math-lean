@@ -6,6 +6,8 @@ import Mathlib.GroupTheory.Subgroup.Centralizer
 import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.Tactic.IntervalCases
 
+namespace Burnside5
+
 /-!
 The orbit argument. Once all four paired differences fix each member of the
 five-element orbit, the stabilizer already has finite index in the subgroup
@@ -388,3 +390,5 @@ theorem centralizer_index_le (h5 : Five G) (x y d : G)
     ((aux nfin jfin).trans (Nat.mul_le_mul jb nb)))
 
 end Burnside.Normalizer
+
+end Burnside5

@@ -3,6 +3,8 @@ import Burnside5.Core.Fibonacci
 import Burnside5.Core.JIBijection
 import Burnside5.Core.JustInfinite
 
+namespace Burnside5
+
 /-!
 The obstruction can be taken to be a just-infinite quotient, after
 changing the generating pair to the last infinite stage. The resulting
@@ -115,3 +117,5 @@ theorem ordinary_of_ji (test : ∀ D : Subgroup Free.B, ∀ _ : D.Normal, JI.Ker
   exact K_le _
 
 end Burnside.Fibonacci
+
+end Burnside5

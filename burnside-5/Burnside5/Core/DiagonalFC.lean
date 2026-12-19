@@ -1,6 +1,8 @@
 -- Burnside5/Core/DiagonalFC.lean
 import Burnside5.Core.Diagonal
 
+namespace Burnside5
+
 /-!
 The diagonal construction also transports a law modulo the centralizer
 of the finite residual. This yields a criterion using finite conjugacy
@@ -75,3 +77,5 @@ theorem generated_FC_iff {x y : G} (hK : (K Free.B).FiniteIndex)
       (K_le (centralizer ({Words.omega a b} : Set G)) hz)).eq
 
 end Burnside.GenLaw
+
+end Burnside5

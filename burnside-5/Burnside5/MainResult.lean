@@ -1,16 +1,109 @@
 -- burnside-5/Burnside5/MainResult.lean
-import Burnside5.Statement
-import Burnside5.Directions.TheoremOne
-import Burnside5.Pentagon.FinitePeriod
-import Burnside5.Pentagon.RootInvariant
-import Burnside5.Pentagon.ShortLift
 import Burnside5.Core.Backwards
 import Burnside5.Core.BackwardsFour
 import Burnside5.Core.BackwardsNorm
+import Burnside5.Core.BracketVectors
+import Burnside5.Core.Cascade
+import Burnside5.Core.CentralTest
+import Burnside5.Core.CompactDetector
+import Burnside5.Core.Counts
+import Burnside5.Core.CoverMatrix
+import Burnside5.Core.Defect
+import Burnside5.Core.DividedShift
+import Burnside5.Core.Gram
+import Burnside5.Core.Kourovka
+import Burnside5.Core.LFIterated
+import Burnside5.Core.LineGrid
+import Burnside5.Core.LocalWidth
+import Burnside5.Core.LogSupport
+import Burnside5.Core.MirrorConsequences
+import Burnside5.Core.Moments
+import Burnside5.Core.NormLift
+import Burnside5.Core.OldCharacteristic
+import Burnside5.Core.OneBracket
+import Burnside5.Core.Paired
+import Burnside5.Core.Palindrome
+import Burnside5.Core.PatternBound
+import Burnside5.Core.PerfectCore
+import Burnside5.Core.Products
+import Burnside5.Core.Propagation
+import Burnside5.Core.RadicalEqQuotient
+import Burnside5.Core.Rigidity
+import Burnside5.Core.ShearConclusion
+import Burnside5.Core.Simultaneous
+import Burnside5.Core.Splitting
+import Burnside5.Core.SquareConclusion
+import Burnside5.Core.ThreePoints
+import Burnside5.Core.WeightedGrid
+import Burnside5.Core.Width24
+import Burnside5.Core.Width26
+import Burnside5.Directions.FirstMoments
+import Burnside5.Directions.FourDirections
+import Burnside5.Directions.GridDivided
+import Burnside5.Directions.HorizontalMinor
+import Burnside5.Directions.Linked
+import Burnside5.Directions.NewtonSupport
+import Burnside5.Directions.PathCoefficient
+import Burnside5.Directions.ProjectiveCount
+import Burnside5.Directions.QuadraticGrid
+import Burnside5.Directions.QuartetGram
+import Burnside5.Directions.QuartetMoment
+import Burnside5.Directions.QuartetShape
+import Burnside5.Directions.SextupleMoments
+import Burnside5.Directions.ShuffleSupport
+import Burnside5.Directions.TheoremOne
+import Burnside5.Magnus.BinarySlice
+import Burnside5.Magnus.Boundary
+import Burnside5.Magnus.Conic
+import Burnside5.Magnus.LogPair
+import Burnside5.Magnus.Product41
+import Burnside5.Magnus.QuarticLines
+import Burnside5.Magnus.Rank15
+import Burnside5.Magnus.Shift66
+import Burnside5.Magnus.Triple65
+import Burnside5.Magnus.UniformProduct
+import Burnside5.Pentagon.Conceptual
+import Burnside5.Pentagon.Criterion
+import Burnside5.Pentagon.Dichotomy
+import Burnside5.Pentagon.FinitePeriod
+import Burnside5.Pentagon.Intersection
+import Burnside5.Pentagon.J2
+import Burnside5.Pentagon.Recurrence
+import Burnside5.Pentagon.RootInvariant
+import Burnside5.Pentagon.ShortLift
 import Burnside5.Pentagon.TwistCycles
+import Burnside5.Statement
+import Burnside5.Tools.Affine
+import Burnside5.Tools.Basis
+import Burnside5.Tools.Exterior
+import Burnside5.Tools.J1
+import Burnside5.Tools.J1Ten
+import Burnside5.Tools.Scaling
+import Burnside5.Tools.SeedCover
+import Burnside5.Transport.FiniteWitness
+import Burnside5.Transport.Substitution
+import Burnside5.Transport.WidthBound
 
 /-! The exact reductions and a separate dynamical consequence. -/
 namespace Burnside5
+
+/-- Unfold the question directly into Mathlib's quotient of the ordinary free group. -/
+theorem finiteness_iff_quotient :
+    Finiteness ↔ Finite (FreeGroup Bool ⧸
+      Subgroup.normalClosure (Set.range fun w : FreeGroup Bool => w ^ 5)) :=
+  Iff.rfl
+
+/-- The factor list lives in the ordinary free group. There is no quotient in this test. -/
+theorem exactProduct_iff_list :
+    ExactProduct ↔ ∃ roots : List (FreeGroup Bool),
+      (roots.map (fun v => v ^ 5)).prod = (targetText.toList.map readLetter).prod :=
+  Iff.rfl
+
+/-- The fallback branch of the letter reader is used only for the inverse of y. -/
+theorem target_alphabet :
+    targetText.toList.length = 50 ∧
+      targetText.toList.all (fun c => ['x', 'y', 'X', 'Y'].contains c) = true := by
+  decide +kernel
 
 theorem finite_iff_exact : Finiteness ↔ ExactProduct :=
   Burnside.FreeBridge.finite_iff_list
@@ -57,5 +150,29 @@ theorem infinite_iff_reverse :
       ∃ u : ℕ → H, Burnside.Backwards.Chain u ∧ u 0 ≠ 1 ∧
         Subgroup.closure (Set.range u) = ⊤ :=
   Burnside.Backwards.simple_criterion
+
+theorem finite_iff_42 :
+    Finiteness ↔ ∃ roots : List F, factors roots = Burnside.Power42.target :=
+  Burnside.Power42.finite_iff_list
+
+theorem finite_iff_84 :
+    Finiteness ↔ ∃ roots : List F, factors roots = Burnside.Transport.powerTarget :=
+  Burnside.Transport.free_W_products
+
+theorem finite_iff_100 :
+    Finiteness ↔ ∃ roots : List F, factors roots = Burnside.Transport.oneTarget :=
+  Burnside.Transport.freeOne_products
+
+theorem step_bound {G : Type*} [Group G] (h : ∀ a : G, a ^ 5 = 1) (p : G × G) :
+    step^[100] p = p :=
+  Pentagon.Period.hundredth h p
+
+theorem lift_bound {G : Type*} [Group G] (h : ∀ a : G, a ^ 5 = 1) (p : (G × G) × G) :
+    liftedStep^[100] p = p :=
+  Pentagon.Period.walk100 h p
+
+theorem twist_period {G : Type*} [Group G] (h : ∀ a : G, a ^ 5 = 1)
+    (p : G × G) (hp : p.2 ≠ 1) : Function.minimalPeriod twistStep p = 20 :=
+  Pentagon.Period.twist_cycles h p hp
 
 end Burnside5

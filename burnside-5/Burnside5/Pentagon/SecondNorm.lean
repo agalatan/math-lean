@@ -1,6 +1,8 @@
 -- burnside-5/Burnside5/Pentagon/SecondNorm.lean
 import Burnside5.Pentagon.LiftPeriod
 
+namespace Burnside5
+
 /-! The second coefficient in the primitive marking.
 After cancellation its signed word lies in a vertex centralizer up to conjugacy. -/
 namespace Pentagon.Period
@@ -64,5 +66,6 @@ theorem v_cancel : (vWord a (k a s) * c⁻¹)^5=1 := by
   have W := centralizer_five proj cover.ker (u_torsion t 4) cyc (central_word e40 e34.symm)
   rw [coefficient,k,h2,g,first_two e01 e12 e34,last_three e23,←map_pow,W,map_one]
 
-#print axioms v_cancel
 end Pentagon.Period
+
+end Burnside5

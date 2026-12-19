@@ -4,6 +4,8 @@ import Mathlib.Algebra.Group.Subgroup.Basic
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Algebra.BigOperators.Group.List.Basic
 
+namespace Burnside5
+
 /-!
 The degree-14 product-to-sum identity.  D i means filtration order at least i.
 Only the augmentation of a product of fifth powers needs order five.
@@ -305,3 +307,5 @@ theorem target {z : G} {l : List G} (hz : m.p z ∈ m.D 9) (he : m.ρ (fifths l)
 
 end Model
 end Burnside.TruncLog
+
+end Burnside5

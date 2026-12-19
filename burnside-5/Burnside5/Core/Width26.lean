@@ -1,6 +1,8 @@
 -- Burnside5/Core/Width26.lean
 import Burnside5.Core.Product
 
+namespace Burnside5
+
 namespace Burnside.Width26
 open Burnside.Product
 
@@ -11,3 +13,5 @@ theorem throughThirteen : product (2^14) roots = word (2^14) target := by
   native_decide
 
 end Burnside.Width26
+
+end Burnside5

@@ -2,6 +2,8 @@
 import Burnside5.Core.AxisTrace
 import Burnside5.Core.Main
 
+namespace Burnside5
+
 namespace Burnside.Axis
 open TC TC.Validation Subgroup Residual
 variable {G : Type*} [Group G]
@@ -90,3 +92,5 @@ theorem finite (h : Five G) {i : Bool} {x y : G}
   exact (finite_iff_finite_and_finiteIndex (⊥ : Subgroup G)).mpr ⟨inferInstance,hi⟩
 
 end Burnside.Axis
+
+end Burnside5

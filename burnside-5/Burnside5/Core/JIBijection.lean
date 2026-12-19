@@ -1,6 +1,8 @@
 -- Burnside5/Core/JIBijection.lean
 import Burnside5.Core.JISimple
 
+namespace Burnside5
+
 /-!
 For a finitely generated group of exponent dividing five whose finite
 residual has finite index, the kernels of just-infinite quotients correspond
@@ -146,3 +148,5 @@ theorem kernel_iff (D : Subgroup G) [hd : D.Normal] :
     exact e ▸ (inferInstance : ((E.map q).comap q).FiniteIndex)
 
 end Burnside.JI
+
+end Burnside5

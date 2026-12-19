@@ -3,6 +3,8 @@ import Burnside5.Core.Triangle
 import Mathlib.GroupTheory.Index
 import Mathlib.GroupTheory.Subgroup.Centralizer
 
+namespace Burnside5
+
 /-!
 The precise finite-index inputs needed from the three coset computations.
 The centralizer inclusions are proved here from the four triangles.
@@ -43,3 +45,5 @@ theorem Square.centralizer_indices (h : Square a b d e) (idx : Tables a b d e) :
    finiteIndex_commutator h.abe.last_two h.ade.last_two idx.third⟩
 
 end Burnside.Triangle
+
+end Burnside5

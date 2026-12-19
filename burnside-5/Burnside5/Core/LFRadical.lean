@@ -1,6 +1,8 @@
 -- Burnside5/Core/LFRadical.lean
 import Mathlib.GroupTheory.Schreier
 
+namespace Burnside5
+
 /-!
 The locally finite radical of a group. No exponent or finite generation
 assumption is needed. The key extension argument uses Schreier's lemma
@@ -165,3 +167,5 @@ theorem quotient (G : Type*) [Group G] : radical (G ⧸ radical G) = ⊥ := by
   exact e.trans ((Subgroup.map_eq_bot_iff _).mpr ker.symm.le)
 
 end Burnside.LF
+
+end Burnside5

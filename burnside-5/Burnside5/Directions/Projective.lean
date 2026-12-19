@@ -1,6 +1,8 @@
 -- Burnside5/Directions/Projective.lean
 import Burnside5.Directions.ThreeSupports
 
+namespace Burnside5
+
 /-! A concrete statement in the class-twelve quotient. The coordinates here
 are the exponent sums of the two generators, reduced modulo five. -/
 namespace Burnside.Directions
@@ -119,4 +121,5 @@ theorem from_unique
   omega
 
 end Burnside.Directions
-#print axioms Burnside.Directions.from_unique
+
+end Burnside5

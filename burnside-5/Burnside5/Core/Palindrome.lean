@@ -1,6 +1,8 @@
 -- Burnside5/Core/Palindrome.lean
 import Burnside5.Core.FortyTwo
 
+namespace Burnside5
+
 /-! A fixed-point equation on a twelve-letter palindrome. -/
 namespace Burnside.Palindrome
 open Subgroup Residual
@@ -119,10 +121,6 @@ theorem free_iff_list : Finite B ↔
   rw [← he,Power42.eq_relations]
   exact QuotientGroup.eq_one_iff _
 
-#print axioms rotation
-#print axioms finite_of_equation
-#print axioms finite_pair_iff
-#print axioms fixed_iff
-#print axioms internal
-#print axioms free_iff_list
 end Burnside.Palindrome
+
+end Burnside5

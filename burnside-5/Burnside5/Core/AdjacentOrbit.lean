@@ -1,6 +1,8 @@
 -- Burnside5/Core/AdjacentOrbit.lean
 import Burnside5.Core.Single
 
+namespace Burnside5
+
 /-! A subgroup commuting with one adjacent translate has class at most two. -/
 namespace Burnside.Edge
 open Residual
@@ -58,3 +60,5 @@ theorem classTwo (h : Five G) (y : G) (A : Subgroup G)
   rwa [e] at c
 
 end Burnside.Edge
+
+end Burnside5

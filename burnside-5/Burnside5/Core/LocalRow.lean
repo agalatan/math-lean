@@ -1,6 +1,8 @@
 -- Burnside5/Core/LocalRow.lean
 import Burnside5.Core.LocalWitness
 
+namespace Burnside5
+
 /-!
 Derivation of the class-two row from 25 right coset membership tests.
 The remaining input is precisely Local.EndpointCheck.
@@ -102,3 +104,5 @@ theorem local_row (check : EndpointCheck (G × W)) (h : Five G) (x y : G)
     exact ha₂
 
 end Burnside.Local
+
+end Burnside5

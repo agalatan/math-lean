@@ -2,6 +2,8 @@
 import Burnside5.Core.OldWords
 import Burnside5.Core.GenFinish
 
+namespace Burnside5
+
 /-!
 The four nonzero translates of y induce the same cyclic shift on
 the five conjugates of m by powers of the first translate. The fifth
@@ -280,3 +282,5 @@ theorem two (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
   two_of_basis h gen (fun p => lift _ _ (basis_generates h gen p)) rig e
 
 end Burnside.Old
+
+end Burnside5

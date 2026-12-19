@@ -2,6 +2,8 @@
 import Burnside5.Pentagon.OrbitProduct
 import Mathlib.Dynamics.PeriodicPts.Defs
 
+namespace Burnside5
+
 /-! Exact period of the twist from the exclusion of four-cycles. -/
 namespace Pentagon.Period
 open Realization Primitive Function
@@ -58,5 +60,6 @@ theorem twist_cycles (h : Five G) (p : G × G) (ne : p.2 ≠ 1)
       i.val = 20 := by decide
   exact small ⟨_,Nat.lt_succ_of_le (Nat.le_of_dvd (by decide : 0 < 20) H)⟩ H H4 H10
 
-#print axioms twist_cycles
 end Pentagon.Period
+
+end Burnside5

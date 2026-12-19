@@ -2,6 +2,8 @@
 import Burnside5.Core.Words
 import Burnside5.Core.Mid
 
+namespace Burnside5
+
 namespace Burnside.Input
 open Burnside.Words
 variable {G : Type*} [Group G]
@@ -354,3 +356,5 @@ theorem L_iff_A (h : Five G) (x y : G)
     exact L_of_A h x y e es
 
 end Burnside.Input
+
+end Burnside5

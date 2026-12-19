@@ -1,6 +1,8 @@
 -- Burnside5/Core/Products.lean
 import Mathlib.GroupTheory.FreeGroup.Reduce
 
+namespace Burnside5
+
 /-! A direct free group certificate for the 192 terminal words. -/
 namespace ShortPowers
 
@@ -48,6 +50,6 @@ theorem products {w : String} {l : List String} (h : (w,l) ∈ data) :
   · have := t.1.1.2
     omega
 
-#print axioms expansion
-#print axioms products
 end ShortPowers
+
+end Burnside5

@@ -1,6 +1,8 @@
 -- Burnside5/Core/FibonacciOrbit.lean
 import Burnside5.Core.Recover
 
+namespace Burnside5
+
 /-!
 A short norm calculation. When two adjacent translates commute,
 all five translates commute. This proof needs no coset certificate.
@@ -109,3 +111,5 @@ theorem finite_pair (h : Five G) (adj : Commute x (cj x y)) :
   exact finite_marked (fun g => Subtype.ext (h g.val)) gen (Subtype.ext adj.eq)
 
 end Burnside.Fibonacci
+
+end Burnside5

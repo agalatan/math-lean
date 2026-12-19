@@ -2,6 +2,8 @@
 import Burnside5.Directions.FreeBridge
 import Burnside5.Directions.SignedLog
 
+namespace Burnside5
+
 /-! The actual fifty-letter word and the lower central filtration. -/
 namespace Burnside.WordFilter
 open SignedLog Engel
@@ -115,5 +117,5 @@ theorem necessary (c : ℕ) (kill : ∀ a : R, F.mem (c+1) a → a = 0)
   simpa only [← map_mul, mul_inv_cancel_left, mul_one, f] using m.symm
 
 end Burnside.WordFilter
-#print axioms Burnside.WordFilter.necessary
-#print axioms Burnside.WordFilter.shear
+
+end Burnside5

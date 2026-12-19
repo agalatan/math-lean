@@ -1,6 +1,8 @@
 -- Burnside5/Core/ShearFirst.lean
 import Burnside5.Core.FibonacciJI
 
+namespace Burnside5
+
 namespace Burnside.Row
 
 structure Cycle {G : Type*} [Group G] (a b c d e y : G) : Prop where
@@ -157,3 +159,5 @@ theorem Cycle.first (r : Cycle a b c d e y) (h : Five G) :
   simpa only [mul_inv_rev,inv_inv] using neg.2.inv_left
 
 end Burnside.Row
+
+end Burnside5

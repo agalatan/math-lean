@@ -1,6 +1,8 @@
 -- Burnside5/Tools/Basis.lean
 import Init
 
+namespace Burnside5
+
 /- Standalone kernel check. Each table encodes one affine transformation
    on each of 125 fibers. The q-th 15-bit block, least significant
    first, stores the next fiber (7 bits), slope and intercept (4 each).
@@ -726,7 +728,6 @@ theorem obstruction : ¬ Derives target [] := by
 theorem everyObstruction {g} (h : Basis g) : ¬ Derives (target.flatMap g) [] := by
   obtain ⟨p,ne⟩ := allTargets h
   exact fun d => ne (sound d p)
-#print axioms everyObstruction
 def inverse : Word → Word
  | [] => []
  | l :: w => inverse w ++ [back l]
@@ -763,5 +764,6 @@ theorem noProduct (L : List Word) (h : ∀ w ∈ L, Valid w) :
     obtain ⟨c,r,s,hr,rfl⟩ := h w (by simp)
     exact .trans (Derives.context [] tail.flatten (killFactor c r s hr))
       (ih (fun u hu => h u (List.mem_cons_of_mem _ hu)))
-#print axioms noProduct
 end Schreier
+
+end Burnside5

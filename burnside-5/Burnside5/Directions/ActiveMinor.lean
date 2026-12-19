@@ -1,6 +1,8 @@
 -- Burnside5/Directions/ActiveMinor.lean
 import Burnside5.Directions.CoreMagnus
 
+namespace Burnside5
+
 namespace Burnside.ActiveMinor
 open Burnside.Product (Dense zeros sparse accumulate basis rightMul signedPow index)
 
@@ -112,3 +114,5 @@ theorem pair (a b : K) (x y : Digits) (ha : a ≠ 0)
   simp_all
 
 end Burnside.ActiveMinor
+
+end Burnside5

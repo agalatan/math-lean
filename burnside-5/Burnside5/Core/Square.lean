@@ -2,6 +2,8 @@
 import Burnside5.Core.Base
 import Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
+namespace Burnside5
+
 /-! The three overlapping squares and the successive centralizers of
     [[c,c^x],c^y], [c,c^x], and c.  The ambient group here is B/C. -/
 
@@ -259,3 +261,5 @@ theorem finish (lifts : Lifts x y) (hS : (squareSubgroup x y).lowerCentralSeries
   third_step lifts (second_step lifts (cm_eq_one.mp hA) (first_step lifts hS hcent) hcent) hcent
 
 end Burnside.Square
+
+end Burnside5

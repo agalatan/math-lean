@@ -8,6 +8,8 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.BigOperators.Fin
 
+namespace Burnside5
+
 namespace Burnside.Fiber
 abbrev K := ZMod 5
 local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
@@ -232,5 +234,6 @@ theorem binomial_obstruction (w b d f : Col)
     (by rw [← Mzero, bf 0 (by decide)]) (by rw [← Mone, bf 1 (by decide)])
     hs' hbb habb hbbf hd had hdf hbdf
 
-#print axioms binomial_obstruction
 end Burnside.Fiber
+
+end Burnside5

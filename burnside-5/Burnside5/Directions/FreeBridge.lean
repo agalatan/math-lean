@@ -1,6 +1,8 @@
 -- Burnside5/Directions/FreeBridge.lean
 import Burnside5.Core.Short
 
+namespace Burnside5
+
 namespace Burnside.FreeBridge
 open Subgroup
 
@@ -72,7 +74,5 @@ theorem finite_iff_list :
   exact Short.free_finite_iff.trans word_iff_list
 
 end Burnside.FreeBridge
-#print axioms Burnside.FreeBridge.eq_relations
-#print axioms Burnside.FreeBridge.word_iff_list
-#print axioms Burnside.FreeBridge.finite_of_list
-#print axioms Burnside.FreeBridge.finite_iff_list
+
+end Burnside5

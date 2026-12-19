@@ -1,6 +1,8 @@
 -- Burnside5/Core/GenUniform.lean
 import Burnside5.Core.GenDirect
 
+namespace Burnside5
+
 /-!
 A finite universal marked quotient for the law on generating pairs.
 The predicate is inherited by subdirect products, which supplies a
@@ -95,3 +97,5 @@ theorem N_eq_K_iff : N = K B ↔ Words.omega x y ∈ K B := by
     exact mem_N.mp hw' H (fun a b _ => Law.law_of_pairs hw f (fun _ _ => inferInstance) a b)
 
 end Burnside.GenLaw
+
+end Burnside5

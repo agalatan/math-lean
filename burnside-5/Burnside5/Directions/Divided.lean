@@ -1,6 +1,8 @@
 -- Burnside5/Directions/Divided.lean
 import Std
 
+namespace Burnside5
+
 /-! Divided equations for arbitrary integral Magnus augmentations.
     False denotes X and true denotes Y. -/
 namespace Burnside.Divided
@@ -278,6 +280,4 @@ theorem power_scaling (a b : A) (ha : a [] = 0) (hb : b [] = 0) (k : Nat)
 
 end Burnside.Divided
 
-#print axioms Burnside.Divided.divided_zero
-#print axioms Burnside.Divided.charge_target
-#print axioms Burnside.Divided.power_scaling
+end Burnside5

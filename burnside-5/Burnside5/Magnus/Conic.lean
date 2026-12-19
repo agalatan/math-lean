@@ -1,6 +1,8 @@
 -- Burnside5/Magnus/Conic.lean
 import Std
 
+namespace Burnside5
+
 namespace Burnside.Conic
 
 abbrev K := Fin 5
@@ -46,3 +48,5 @@ theorem mixed_independent : ∀ a b x y : K, b ≠ 0 →
   native_decide
 
 end Burnside.Conic
+
+end Burnside5

@@ -1,6 +1,8 @@
 -- Burnside5/Core/PCLifts.lean
 import Burnside5.Core.PCInduction
 
+namespace Burnside5
+
 /-!
 Choose lifts of the two marked elements. For every other index in the
 table, take the commutator of arbitrary lifts of its two parents.
@@ -142,3 +144,5 @@ theorem step_of_liftTest : LiftTest → Step := by
     (basisLift_exact x y l (fun i => (e i).trans (hl i).symm))
 
 end Burnside.PC
+
+end Burnside5

@@ -3,6 +3,8 @@ import Burnside5.Core.Main
 import Mathlib.GroupTheory.Subgroup.Simple
 import Mathlib.Order.Zorn
 
+namespace Burnside5
+
 /-!
 A finitely generated nontrivial group without proper subgroups of finite
 index has an infinite simple quotient. The argument works in particular for
@@ -64,3 +66,5 @@ theorem simple_quotient [Group.FG H] [Nontrivial H]
   · exact Or.inl (comap_injective sur (hM.trans ker.symm))
 
 end Burnside
+
+end Burnside5

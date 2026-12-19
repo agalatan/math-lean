@@ -1,6 +1,8 @@
 -- burnside-5/Burnside5/Transport/Transport.lean
 import Burnside5.Core.FourTests
 
+namespace Burnside5
+
 /-! A transporter test obtained by applying opposite shears to a point on one edge. -/
 namespace Burnside.Transport
 open Subgroup Residual Engel Edge
@@ -93,4 +95,5 @@ theorem finite_from_mem (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
     Finite G := finite_from_follows h gen sh n (in_follows e)
 
 end Burnside.Transport
-#print axioms Burnside.Transport.finite_from_mem
+
+end Burnside5

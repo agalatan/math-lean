@@ -3,6 +3,8 @@ import Burnside5.Core.Square
 import Burnside5.Core.Fourth
 import Mathlib.GroupTheory.Nilpotent
 
+namespace Burnside5
+
 /-!
 Pass from a finite square to its class-four quotient. Vanishing of fourth
 commutators in this quotient gives equality of two consecutive terms of
@@ -194,3 +196,5 @@ theorem marked_class {x y : G} (five : Five G)
   class_three_of_finite five sq fin
 
 end Burnside.Square
+
+end Burnside5

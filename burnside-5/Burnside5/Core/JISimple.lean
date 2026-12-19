@@ -3,6 +3,8 @@ import Burnside5.Core.JustInfinite
 import Burnside5.Core.SimpleSection
 import Burnside5.Core.SimpleResidual
 
+namespace Burnside5
+
 /-!
 The finite residual of a just-infinite finitely generated group of exponent
 dividing five is simple whenever it has finite index. The norm calculation
@@ -87,3 +89,5 @@ theorem residual_le_of_simple [IsSimpleGroup (K H)] (tc : C H = ⊥)
     exact (ne (bot_unique (h.trans tc.le))).elim
   · exact subgroupOf_eq_top.mp e
 end Burnside
+
+end Burnside5

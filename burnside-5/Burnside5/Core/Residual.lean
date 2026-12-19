@@ -4,6 +4,8 @@ import Mathlib.GroupTheory.IsPerfect
 import Mathlib.GroupTheory.Schreier
 import Mathlib.GroupTheory.FiniteAbelian.Basic
 
+namespace Burnside5
+
 /-!
 The finite residual and its centralizer.
 
@@ -290,3 +292,5 @@ theorem finite_of_cm_eq_one [Group.FG B] [(K B).FiniteIndex] (five : Five B)
   exact fun z => hg (mem_top z)
 
 end Burnside.Residual
+
+end Burnside5

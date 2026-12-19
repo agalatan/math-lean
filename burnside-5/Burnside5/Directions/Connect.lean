@@ -4,6 +4,8 @@ import Burnside5.Directions.EllBridge
 import Burnside5.Directions.Target
 import Burnside5.Directions.Witness
 
+namespace Burnside5
+
 namespace Burnside.FiniteTest
 open Burnside.Positive Magnus
 
@@ -48,4 +50,5 @@ theorem pass_of_check (T : Sweep.Tree) (P : Sweep.Planes) (ok : Sweep.check T P 
 def weights (a : Fin 3) : Weights := Sweep.entries (Witness.tree a) []
 
 end Burnside.FiniteTest
-#print axioms Burnside.FiniteTest.pass_of_check
+
+end Burnside5

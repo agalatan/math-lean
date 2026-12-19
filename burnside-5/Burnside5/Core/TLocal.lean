@@ -2,6 +2,8 @@
 import Burnside5.Core.TValidateCore
 import Burnside5.Core.LocalWitness
 
+namespace Burnside5
+
 /-! Local relators, subgroup words and the 25 specified endpoints. -/
 namespace Burnside.TC
 open Validation Subgroup
@@ -90,3 +92,5 @@ theorem localOK_sound {rels : Array Word} {sub targets : List Word}
   · exact fun i j => ⟨targetW i.val j.val,mem_targetW i j,ev_targetW five x a _ _⟩
 
 end Burnside.TC
+
+end Burnside5

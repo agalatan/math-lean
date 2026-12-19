@@ -1,6 +1,8 @@
 -- Burnside5/Directions/QuartetMoment.lean
 import Std
 
+namespace Burnside5
+
 namespace Burnside.QuartetMoment
 
 abbrev K := Fin 5
@@ -30,3 +32,5 @@ theorem all_pure : ∀ a b : K, ∀ i j : Fin 5, i.val+j.val ≤ 4 →
       if j.val = 4 then 4-a else if j.val = 3 then 4*binom i.val b else 0 := by native_decide
 
 end Burnside.QuartetMoment
+
+end Burnside5

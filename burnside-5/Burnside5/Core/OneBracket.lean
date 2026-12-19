@@ -1,6 +1,8 @@
 -- Burnside5/Core/OneBracket.lean
 import Burnside5.Core.Product
 
+namespace Burnside5
+
 /-! Integer coefficient certificate for the changed-label product.
 The group computations and the homogeneous correction use separate brackets.
 Only native_decide is used to evaluate the concrete assertions. -/
@@ -51,3 +53,5 @@ theorem discrepancy : product size roots ≠ word size target := by
   exact nonzero
 
 end Burnside.OneBracket
+
+end Burnside5

@@ -5,6 +5,8 @@ import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.GroupTheory.FreeGroup.Basic
 import Mathlib.GroupTheory.QuotientGroup.Basic
 
+namespace Burnside5
+
 /-! A concrete shear extension of the two-generator free group of exponent five.
 The construction of B and its universal property follow Burnside/Free.lean. -/
 namespace Pentagon.Realization
@@ -165,3 +167,5 @@ theorem cover : Cover proj a b s where
   proj_a := rfl
   proj_b := rfl
   cyclic w := cyclic (proj w)
+
+end Burnside5

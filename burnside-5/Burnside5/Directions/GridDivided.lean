@@ -2,6 +2,8 @@
 import Burnside5.Directions.Divided
 import Burnside5.Directions.ChargeAudit
 
+namespace Burnside5
+
 namespace Burnside.Divided
 open Burnside.Product
 
@@ -58,7 +60,5 @@ def chargeGrid : Bool := Id.run do
 theorem checked : chargeGrid = true := by native_decide
 
 end Burnside.Divided
-#print axioms Burnside.Divided.necessary_charge
-#print axioms Burnside.Divided.checked
 
-#print axioms Burnside.Divided.necessary_low
+end Burnside5

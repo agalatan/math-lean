@@ -1,6 +1,8 @@
 -- Burnside5/Core/OrbitSearch.lean
 import Burnside5.Core.FCTransfer
 
+namespace Burnside5
+
 /-!
 A finite family of equality tests for each radius. If the exponent-five free
 group is infinite, every successive radius gives a new conjugate of Ω.
@@ -117,3 +119,5 @@ theorem infinite_strict_growth (hi : ¬ Finite B) (n : ℕ) :
     (fun h => hi (GenLaw.free_finite_iff_marked_finite_orbit.mpr h)) n
 
 end Burnside.OrbitSearch
+
+end Burnside5

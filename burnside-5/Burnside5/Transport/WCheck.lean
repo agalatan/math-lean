@@ -1,6 +1,8 @@
 -- burnside-5/Burnside5/Transport/WCheck.lean
 import Burnside5.Transport.Detector
 
+namespace Burnside5
+
 namespace Burnside.Transport
 
 open Subgroup
@@ -95,4 +97,4 @@ theorem free_W : Finite Free.B ↔
 
 end Burnside.Transport
 
-#print axioms Burnside.Transport.free_W
+end Burnside5

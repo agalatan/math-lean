@@ -1,6 +1,8 @@
 -- burnside-5/Burnside5/Transport/Adjusted.lean
 import Burnside5.Transport.WProducts
 
+namespace Burnside5
+
 namespace Burnside.Transport
 open Subgroup Residual Engel Edge Direct
 variable {G : Type} [Group G] {x y : G}
@@ -153,5 +155,4 @@ theorem freeOne_products : Finite Free.B ↔
 
 end Burnside.Transport
 
-#print axioms Burnside.Transport.literalOne
-#print axioms Burnside.Transport.freeOne_products
+end Burnside5

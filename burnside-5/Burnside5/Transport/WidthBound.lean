@@ -1,6 +1,8 @@
 -- burnside-5/Burnside5/Transport/WidthBound.lean
 import Burnside5.Transport.Adjusted
 
+namespace Burnside5
+
 /-! A conditional edge integral bound on the number of signed conjugates of
 the 31 chosen relators. The integer certificate is checked outside Lean. -/
 namespace Burnside.WidthBound
@@ -241,7 +243,4 @@ theorem width132 {o : V} (h : Witness G o) (l : List F)
 
 end Burnside.WidthBound
 
-#print axioms Burnside.WidthBound.width132_mod
-#print axioms Burnside.WidthBound.width132
-
-#print axioms Burnside.WidthBound.witness_of_scan
+end Burnside5

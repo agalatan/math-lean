@@ -1,6 +1,8 @@
 -- Burnside5/Directions/ShuffleSupport.lean
 import Std
 
+namespace Burnside5
+
 /-! A triangular certificate for the primitive leading tensors used in the
     two-generator Magnus calculation. Words are binary, coded with a leading
     1. The proof of uniqueness below is over the shuffle equations directly. -/
@@ -94,3 +96,5 @@ theorem separates (f : Nat → Nat) (res : ∀ i, f i < 5)
     exact cancel _ _ (res i) nz E
 
 end Burnside.ShuffleSupport
+
+end Burnside5

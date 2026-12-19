@@ -3,6 +3,8 @@ import Burnside5.Core.Cubic
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic.Group
 
+namespace Burnside5
+
 namespace Burnside.Paired
 open SolvableLift
 variable {G : Type*} [Group G]
@@ -80,3 +82,5 @@ theorem left_change (h a : G) :
   group
 
 end Burnside.Paired
+
+end Burnside5

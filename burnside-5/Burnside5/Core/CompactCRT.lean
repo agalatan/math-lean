@@ -3,6 +3,8 @@ import Burnside5.Core.FiberCRT
 import Mathlib.Topology.Compactness.Compact
 import Mathlib.Topology.Clopen
 
+namespace Burnside5
+
 /-!
 The space of maximal normal subgroups carries the topology of pointwise
 membership. For a finitely generated perfect group, compactness of this
@@ -181,3 +183,5 @@ theorem compact_avoidance (hc : CompactSpace (Spectrum R)) (f : R → R)
   simpa only [mul_inv_rev,inv_inv,mul_inv_cancel_left] using M.mul_mem fail (M.inv_mem eq)
 
 end Burnside.Fibers
+
+end Burnside5

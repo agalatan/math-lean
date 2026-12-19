@@ -1,6 +1,8 @@
 -- burnside-5/Burnside5/Core/BackwardsFour.lean
 import Burnside5.Core.Base
 
+namespace Burnside5
+
 /-! Four consecutive forward letters cannot multiply to one in a
 nontrivial reverse commutator orbit. -/
 namespace Burnside.Backwards
@@ -49,3 +51,5 @@ theorem four_collapse (h : Five G) (b c d e : G)
   exact fibonacci_inner h b c (c*d) p q
 
 end Burnside.Backwards
+
+end Burnside5

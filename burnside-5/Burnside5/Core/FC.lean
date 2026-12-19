@@ -2,6 +2,8 @@
 import Burnside5.Core.Recover
 import Burnside5.Core.FCNormal
 
+namespace Burnside5
+
 /-!
 For a finitely generated group of exponent five, the union of its finite
 normal subgroups has a quotient with trivial FC-centre. Indeed, if an element
@@ -217,3 +219,5 @@ theorem transfer {x y : B} (five : Five B) (gen : closure ({x,y} : Set B) = ⊤)
   exact finite_of_trivial (trivial_of_commute h fg hc)
 
 end Burnside.FC
+
+end Burnside5

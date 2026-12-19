@@ -2,6 +2,8 @@
 import Burnside5.Core.Main
 import Burnside5.Core.OldWords
 
+namespace Burnside5
+
 namespace Burnside.Old
 open Subgroup Free Residual
 variable {G D' : Type*} [Group G] [Group D'] {u v : G}
@@ -33,3 +35,5 @@ theorem lift_test (s : ∀ {H : Type} [Group H] {a b : H}, Five H →
     (s h gen lift rig (e.imp (two_image f) (three_image f))))
 
 end Burnside.Old
+
+end Burnside5

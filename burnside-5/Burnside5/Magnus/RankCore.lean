@@ -1,6 +1,8 @@
 -- Burnside5/Magnus/RankCore.lean
 import Std
 
+namespace Burnside5
+
 namespace Burnside.Rank
 
 -- Fifteen base-16 digits, each in {0,...,4}. A digitwise sum is at most 8.
@@ -66,3 +68,5 @@ def test (s equations : String) : Bool := Id.run do
   return true
 
 end Burnside.Rank
+
+end Burnside5

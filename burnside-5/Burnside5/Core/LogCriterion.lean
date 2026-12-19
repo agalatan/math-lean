@@ -3,6 +3,8 @@ import Burnside5.Core.TruncLog
 import Burnside5.Core.Short
 import Mathlib.GroupTheory.Nilpotent
 
+namespace Burnside5
+
 /-!
 Applying the product-to-sum identity to the literal 50-letter word.
 Mathlib indexes the lower central series starting with the group at 0.
@@ -85,3 +87,5 @@ theorem classFourteen {l : List G} {x y : G}
   m.shortCriterion (fun _ h => m.cutoff h) he
 
 end Burnside.TruncLog.Model
+
+end Burnside5

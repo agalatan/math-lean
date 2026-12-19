@@ -3,6 +3,8 @@ import Mathlib.Data.Set.Card
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Fintype.EquivFin
 
+namespace Burnside5
+
 namespace Burnside.Fibers
 
 /-- Split a finite set into r color classes of size at most d by embedding
@@ -33,3 +35,5 @@ theorem small_classes {G : Type*} {E : Set G} (fe : E.Finite) {r d : ℕ}
   simpa only [Fintype.card_coe,Fintype.card_fin] using Fintype.card_le_of_injective _ inj
 
 end Burnside.Fibers
+
+end Burnside5

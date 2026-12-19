@@ -4,6 +4,9 @@ import Burnside5.Core.TCheck
 import Burnside5.Core.TCover
 import Burnside5.Core.TValidate
 import Burnside5.Core.DConclusion
+
+namespace Burnside5
+
 namespace Burnside.TC
 open Subgroup
 
@@ -38,3 +41,5 @@ theorem indices : Square.ThreeIndices.{u} := by
   exact ⟨(index_of_test b_pass five gen sq).1,(index_of_test d_pass five gen sq).1,
     (index_of_test e_pass five gen sq).1⟩
 end Burnside.TC
+
+end Burnside5

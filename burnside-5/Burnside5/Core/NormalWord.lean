@@ -1,6 +1,8 @@
 -- Burnside5/Core/NormalWord.lean
 import Burnside5.Core.Main
 
+namespace Burnside5
+
 namespace Burnside.NormalWord
 open Free Residual Subgroup
 
@@ -51,3 +53,5 @@ theorem maps_onto_residual {H : Type} [Group H] {u v : H}
   exact ⟨⟨w,hw⟩,Subtype.ext he⟩
 
 end Burnside.NormalWord
+
+end Burnside5

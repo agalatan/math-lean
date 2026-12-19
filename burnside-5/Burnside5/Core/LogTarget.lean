@@ -2,6 +2,8 @@
 import Burnside5.Core.LogWeights
 import Burnside5.Core.Depth
 
+namespace Burnside5
+
 /-! Locating the 50-letter word in the lower central series by an explicit coefficient. -/
 namespace Burnside.TruncLog
 set_option maxHeartbeats 150000
@@ -147,3 +149,5 @@ theorem exactDepth :
 
 end Path
 end Burnside.TruncLog
+
+end Burnside5

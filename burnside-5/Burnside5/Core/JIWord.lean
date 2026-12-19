@@ -2,6 +2,8 @@
 import Burnside5.Core.JIBijection
 import Burnside5.Core.Detection
 
+namespace Burnside5
+
 /-!
 For a set of elements of the residual, killing its ambient conjugates
 gives a finite quotient exactly when its conjugates by the residual
@@ -72,3 +74,5 @@ theorem omega_ordinary_iff_detected :
   quotient_finite_iff_detected _
 
 end Burnside.JI
+
+end Burnside5

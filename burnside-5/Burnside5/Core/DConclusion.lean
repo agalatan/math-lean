@@ -3,6 +3,8 @@ import Burnside5.Core.SquareFinite
 import Burnside5.Core.SquareNil
 import Burnside5.Core.DIndex
 
+namespace Burnside5
+
 /-!
 The finite-index hypotheses concern the four-generator subgroup, even
 when its ambient exponent-five group is infinite.
@@ -46,3 +48,5 @@ theorem class_of_tables (idx : ThreeIndices.{u}) (five : Five G)
   exact marked_class five sq (finite_subsquare idx five sq)
 
 end Burnside.Square
+
+end Burnside5

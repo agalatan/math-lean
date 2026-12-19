@@ -1,6 +1,8 @@
 -- burnside-5/Burnside5/Pentagon/Braid.lean
 import Burnside5.Pentagon.Order
 
+namespace Burnside5
+
 /-! A central correction to the length-three braid relation forces
 the distinguished generator to vanish. -/
 namespace Pentagon.Period
@@ -62,6 +64,6 @@ theorem braid_obstruction (h : Five G) (X Y : G) :
   have g : Y^5 = Y := by rw [show (5:ℕ)=2*2+1 by rfl,pow_succ,pow_mul,f,one_pow,one_mul]
   exact g.symm.trans (h Y)
 
-#print axioms braid_eq
-#print axioms braid_obstruction
 end Pentagon.Period
+
+end Burnside5

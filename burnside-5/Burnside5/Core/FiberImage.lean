@@ -1,6 +1,8 @@
 -- Burnside5/Core/FiberImage.lean
 import Burnside5.Core.FiberFinite
 
+namespace Burnside5
+
 namespace Burnside.Fibers
 open Subgroup Residual
 variable {G : Type} [Group G] {x y : G}
@@ -29,3 +31,5 @@ theorem infinite_image (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
   exact fun fin => hi (finiteIndex_iff_finite_quotient.mpr fin)
 
 end Burnside.Fibers
+
+end Burnside5

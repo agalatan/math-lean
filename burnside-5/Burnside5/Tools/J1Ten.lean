@@ -1,6 +1,8 @@
 -- Burnside5/Tools/J1Ten.lean
 import Mathlib.GroupTheory.FreeGroup.Basic
 
+namespace Burnside5
+
 /-! A direct kernel-checkable fifth-power certificate in the free group.
 No presentation of a finite quotient is involved. -/
 namespace J1TenCertificate
@@ -135,9 +137,6 @@ theorem exponent_five {G : Type*} [Group G] (h : ∀ g : G, g ^ 5 = 1) (x y : G)
     eval x y target = 1 :=
   (power_identity x y).symm.trans (trivial x y h roots)
 
-#print axioms spelling
-#print axioms size
-#print axioms checked
-#print axioms in_free_group
-#print axioms exponent_five
 end J1TenCertificate
+
+end Burnside5

@@ -1,6 +1,8 @@
 -- burnside-5/Burnside5/Core/TraceInput.lean
 import Lean.Elab.Term
 
+namespace Burnside5
+
 /-!
 The coset enumeration produces a *candidate* certificate, never Lean source.
 Use one of six fixed arguments, without a shell or a network dependency. The
@@ -22,3 +24,5 @@ elab "tcTrace% " key:str : term => do
   return mkStrLit result.stdout
 
 end Burnside.TC
+
+end Burnside5

@@ -1,6 +1,8 @@
 -- Burnside5/Core/Mid.lean
 import Burnside5.Core.Base
 
+namespace Burnside5
+
 namespace Burnside
 variable {G : Type*} [Group G]
 
@@ -61,3 +63,5 @@ theorem mid_cj (h : Five G) (a b : G) (e : mid a (cj a b) = 1) : a = 1 :=
   inv_cj h _ _ ((mid_one h _ _).mp e)
 
 end Burnside
+
+end Burnside5

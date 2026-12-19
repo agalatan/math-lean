@@ -3,6 +3,8 @@ import Burnside5.Core.Coloring
 import Burnside5.Core.FiniteSupport
 import Mathlib.Topology.Compactness.Compact
 
+namespace Burnside5
+
 namespace Burnside.Fibers
 open Subgroup Residual LF
 variable {G : Type} [Group G] {I : Type} [Fintype I] {u v : G}
@@ -81,3 +83,5 @@ theorem self_pattern (h : Five G) {x y : G} (gen : closure ({x,y} : Set G) = ⊤
     finite_pattern h (generator h gen) (generator h gen) 1 I
 
 end Burnside.Fibers
+
+end Burnside5

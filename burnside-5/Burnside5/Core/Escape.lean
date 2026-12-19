@@ -1,6 +1,8 @@
 -- Burnside5/Core/Escape.lean
 import Burnside5.Core.Separation
 
+namespace Burnside5
+
 namespace Burnside.Edge
 open Residual Subgroup Engel
 variable {G : Type} [Group G] {a b x y u : G}
@@ -75,4 +77,5 @@ theorem infinite_branch (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
     rcases step (n+1) with q|q <;> rw [q] <;> exact go _
 
 end Burnside.Edge
-#print axioms Burnside.Edge.infinite_branch
+
+end Burnside5

@@ -1,6 +1,8 @@
 -- Burnside5/Directions/NewtonSupport.lean
 import Std
 
+namespace Burnside5
+
 namespace Burnside.NewtonSupport
 
 /- A finite Newton expansion, with the constant term already removed.
@@ -74,3 +76,5 @@ theorem missing_digit (p q l a b c c' : K) (hp : p ≠ q)
   exact h₃.symm.trans g₃
 
 end Burnside.NewtonSupport
+
+end Burnside5

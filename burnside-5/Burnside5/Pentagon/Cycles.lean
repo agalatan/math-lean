@@ -1,6 +1,9 @@
 -- Burnside5/Pentagon/Cycles.lean
 import Burnside5.Pentagon.LiftPeriod
 import Mathlib.Dynamics.PeriodicPts.Defs
+
+namespace Burnside5
+
 namespace Pentagon.Period
 set_option maxHeartbeats 1500000
 open Realization Primitive Function
@@ -98,5 +101,6 @@ theorem cycles (h : Five G) (p : G × G) (ne : p.2 ≠ 1) :
     rw [d,one_pow] at u
     exact (ne (inv_eq_one.mp u.symm)).elim
 
-#print axioms cycles
 end Pentagon.Period
+
+end Burnside5

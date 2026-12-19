@@ -1,5 +1,8 @@
 -- Burnside5/Core/MirrorFinite.lean
 import Burnside5.Core.MirrorDepth
+
+namespace Burnside5
+
 /-! An upper bound from one HWW row and the definition of its parents. -/
 namespace Burnside.Mirror
 open Subgroup
@@ -117,8 +120,8 @@ open Free in
 theorem free_iff : Finite B ↔ test (W x y) (T x y) y = 1 :=
   free_iff_of_step PC.step
 
-#print axioms free_iff_of_step
-#print axioms free_iff
 
 end Small
 end Burnside.Mirror
+
+end Burnside5

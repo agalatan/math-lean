@@ -1,6 +1,8 @@
 -- Burnside5/Core/AxisDifferences.lean
 import Burnside5.Core.AxisConclusion
 
+namespace Burnside5
+
 namespace Burnside.Axis
 open Subgroup Residual LF JI
 variable {G : Type} [Group G]
@@ -63,3 +65,5 @@ theorem differences_generate (h : Five G) {x y : G} (gen : closure ({x,y} : Set 
   exact (QuotientGroup.eq_one_iff _).mpr (mem _)
 
 end Burnside.Axis
+
+end Burnside5

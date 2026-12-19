@@ -1,6 +1,8 @@
 -- Burnside5/Core/Product.lean
 import Std
 
+namespace Burnside5
+
 /-! Independent integer verification of signed Lyndon lists.
 The constant coefficient 1 is implicit. Codes are a leading 1 and one
 bit per letter, 0 for X and 1 for Y. No finite-field reduction is used.
@@ -162,3 +164,5 @@ theorem throughThirteen : product (2^14) rows = word (2^14) target := by
   native_decide
 
 end Burnside.Product
+
+end Burnside5

@@ -1,6 +1,8 @@
 -- Burnside5/Magnus/Triple65.lean
 import Std
 
+namespace Burnside5
+
 /-! Coordinate 9 is the second moment of 2h+i. Coordinates 0 to 8
 are its residual pairings against the nine weight-six coordinates.
 The reduction from the group equations to these rows is external. -/
@@ -119,3 +121,5 @@ theorem excludesListed (r : Row) (hr : r ∈ data) (v : Vec)
     takeOut a x (J₁ i), takeOut b x (J₂ i), takeOut c x (J₃ i), timesSum] at H
   exact det x _ _ _ tau H
 end Burnside.Triple65
+
+end Burnside5

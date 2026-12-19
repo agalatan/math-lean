@@ -1,6 +1,8 @@
 -- Burnside5/Core/SimpleResidual.lean
 import Burnside5.Core.Residual
 
+namespace Burnside5
+
 /-!
 A normal subgroup H that is perfect cannot have its nonabelian simple
 quotient kernels permuted nontrivially by conjugation in an exponent-five
@@ -105,3 +107,5 @@ theorem maximal_normal_lifts (five : Five G) (H : Subgroup G) [H.Normal]
   exact ⟨fun z hz g => stable g z hz⟩
 
 end Burnside
+
+end Burnside5

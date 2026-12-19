@@ -2,6 +2,8 @@
 import Burnside5.Core.SquareIndex
 import Burnside5.Core.Mid
 
+namespace Burnside5
+
 /-!
 Two right-coset certificates over the exponent-five law.
 The numbered edges are proved from membership in H, multiplication,
@@ -437,3 +439,5 @@ theorem a_index {x y : G} (five : Five G) (gen : closure ({x,y} : Set G) = ⊤)
   · exact ⟨2,4,e30,e60.forward⟩
 
 end Burnside.Old.Tables
+
+end Burnside5

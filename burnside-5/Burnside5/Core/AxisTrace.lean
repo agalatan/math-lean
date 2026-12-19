@@ -2,6 +2,8 @@
 import Burnside5.Core.TraceInput
 import Burnside5.Core.LocalProof
 
+namespace Burnside5
+
 namespace Burnside.Axis
 open TC TC.Validation Subgroup
 
@@ -32,3 +34,5 @@ theorem cert (i : Bool) : ∃ D, check i D = true := by
   · exact ⟨_,passB⟩
 
 end Burnside.Axis
+
+end Burnside5

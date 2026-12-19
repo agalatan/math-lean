@@ -4,6 +4,8 @@ import Burnside5.Core.FixedFive
 import Burnside5.Core.AdjacentOrbit
 import Burnside5.Core.EngelCriterion
 
+namespace Burnside5
+
 namespace Burnside.Edge
 open Subgroup Residual
 variable {G : Type} [Group G] {x y u : G} {r : ℤ}
@@ -144,4 +146,5 @@ theorem disjoint (h : Five G) (gen : closure ({x,y} : Set G) = ⊤)
   fun _ hu => cross h gen sh hu.1 (overlap sh hu.1 hu.2)
 
 end Burnside.Edge
-#print axioms Burnside.Edge.disjoint
+
+end Burnside5

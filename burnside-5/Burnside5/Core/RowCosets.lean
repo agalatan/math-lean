@@ -3,6 +3,8 @@ import Burnside5.Core.Row
 import Burnside5.Core.Normalizer
 import Burnside5.Core.SquareIndex
 
+namespace Burnside5
+
 /-!
 Right-coset certificate for the row subgroup. Every edge below is a proof
 of membership in H, and all input words follow from the five-power law
@@ -772,3 +774,5 @@ theorem table (five : Five G) (H : Subgroup G) (a b c f e y : G)
   · exact ⟨21,21,8,10,8,z368,z369,z370,z372,z371⟩
 end Table
 end Burnside.Row
+
+end Burnside5

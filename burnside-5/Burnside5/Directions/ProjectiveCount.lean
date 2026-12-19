@@ -1,6 +1,8 @@
 -- Burnside5/Directions/ProjectiveCount.lean
 import Std
 
+namespace Burnside5
+
 /-! Counting common zeros by projective linear combinations over the field of five elements. -/
 namespace Burnside.ProjectiveCount
 
@@ -79,3 +81,5 @@ theorem square_completion : ∀ d v w : K, d ≠ 0 →
     d*(v+d^3*w)^2-d^3*w^2 = d*v^2+2*v*w := by decide
 
 end Burnside.ProjectiveCount
+
+end Burnside5

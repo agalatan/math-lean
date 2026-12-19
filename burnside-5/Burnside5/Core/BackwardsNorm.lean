@@ -1,6 +1,8 @@
 -- burnside-5/Burnside5/Core/BackwardsNorm.lean
 import Burnside5.Core.Base
 
+namespace Burnside5
+
 /-! Two opposite norm identities cannot both close a nontrivial reverse
 commutator window. The obstruction uses only two of the three internal
 commutator relations. -/
@@ -82,3 +84,5 @@ theorem no_inner (h : Five G) (u t : G)
       _ = _ := by rw [h,h,inv_one,one_mul]
 
 end Burnside.Backwards
+
+end Burnside5

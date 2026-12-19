@@ -1,5 +1,8 @@
 -- Burnside5/Core/HWWData.lean
 import Burnside5.Core.Base
+
+namespace Burnside5
+
 -- Havas, Wall and Wamsley (1974), pp. 465–468. Recovered by one-embed/HWW.mjs.
 namespace Burnside.PC
 
@@ -158,3 +161,5 @@ def table : List ((ℕ × ℕ) × List ℕ) := [
 ]
 
 end Burnside.PC
+
+end Burnside5

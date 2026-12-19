@@ -1,6 +1,8 @@
 -- burnside-5/Burnside5/Transport/Calc.lean
 import Burnside5.Transport.RowCheck
 
+namespace Burnside5
+
 namespace Burnside.Transport
 open PC Engel Edge
 variable {G : Type} [Group G]
@@ -56,4 +58,5 @@ theorem collected [Finite G] (h : Five G) (x y : G) :
   simp only [pow_succ,pow_zero,one_mul,and_self]
 
 end Burnside.Transport
-#print axioms Burnside.Transport.collected
+
+end Burnside5

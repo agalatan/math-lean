@@ -3,6 +3,8 @@ import Burnside5.Pentagon.Heisenberg
 import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.SetTheory.Cardinal.Finite
 
+namespace Burnside5
+
 namespace Pentagon.Plane
 open Subgroup
 variable {G L H : Type*} [Group G] [Group L] [Group H] {π : G →* L} {a b s : G}
@@ -120,5 +122,6 @@ theorem index_bound (h : Cover π a b s) :
   let := K_normal h
   exact card_bound h (QuotientGroup.mk' _) (by rw [QuotientGroup.ker_mk']) (QuotientGroup.mk'_surjective _)
 
-#print axioms index_bound
 end Pentagon.Plane
+
+end Burnside5

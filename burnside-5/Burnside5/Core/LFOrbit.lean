@@ -4,6 +4,8 @@ import Burnside5.Core.GenDirect
 import Burnside5.Core.Main
 import Mathlib.GroupTheory.GroupAction.ConjAct
 
+namespace Burnside5
+
 /-!
 The marked word and the locally finite radical.
 
@@ -207,3 +209,5 @@ theorem finite_iff_K_differences :
   exact finite_iff_differences _
 
 end Burnside.LF
+
+end Burnside5

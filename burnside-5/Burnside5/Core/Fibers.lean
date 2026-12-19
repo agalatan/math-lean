@@ -1,6 +1,8 @@
 -- Burnside5/Core/Fibers.lean
 import Burnside5.Core.AxisDifferences
 
+namespace Burnside5
+
 namespace Burnside.Fibers
 open Subgroup Residual LF Axis
 variable {G : Type} [Group G]
@@ -68,3 +70,5 @@ theorem mixed {u v : G} (hu : differences u (K G) = K G)
   simpa only [cm,cj,map_inv,map_mul] using h
 
 end Burnside.Fibers
+
+end Burnside5

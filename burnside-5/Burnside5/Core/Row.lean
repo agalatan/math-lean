@@ -5,6 +5,8 @@ import Burnside5.Core.Words
 import Burnside5.Core.Triangle
 import Mathlib.Algebra.Group.Subgroup.Basic
 
+namespace Burnside5
+
 namespace Burnside.Row
 open Burnside.Words
 open Burnside.Triangle
@@ -398,3 +400,5 @@ theorem final (h : Five G) (x y : G) (R : ClassTwo x y)
     _ = 1 := by rw [e]; simp [cj]
 
 end Burnside.Row
+
+end Burnside5

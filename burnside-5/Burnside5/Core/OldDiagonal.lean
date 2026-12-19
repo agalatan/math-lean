@@ -1,6 +1,8 @@
 -- Burnside5/Core/OldDiagonal.lean
 import Burnside5.Core.OldConclusion
 
+namespace Burnside5
+
 namespace Burnside.Old
 open Subgroup Residual Triangle GenLaw SingleShear
 
@@ -69,3 +71,5 @@ theorem finite_of_basis (h : Five G) (gen : closure ({a,b} : Set G) = ⊤)
     exact three_image f (ht q)
 
 end Burnside.Old
+
+end Burnside5

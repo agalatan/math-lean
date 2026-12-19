@@ -1,6 +1,8 @@
 -- Burnside5/Core/Collect.lean
 import Burnside5.Core.HWWData
 
+namespace Burnside5
+
 namespace Burnside.PC
 abbrev W := List ℕ
 abbrev Rules := ℕ → ℕ → W
@@ -79,3 +81,5 @@ theorem pcMul_ok {g : ℕ → G} (five : Five G) (m : Matches g entry) (a b : W)
   rw [pcMul,collect_ok five m,List.reverse_reverse]
 
 end Burnside.PC
+
+end Burnside5

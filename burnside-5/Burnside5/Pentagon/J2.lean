@@ -3,6 +3,8 @@ import Burnside5.Pentagon.Identity
 import Burnside5.Pentagon.Plane
 import Burnside5.Pentagon.Norm
 
+namespace Burnside5
+
 namespace Pentagon.Literal
 open PentagonNorm
 variable {G K : Type*} [Group G] [Group K] {π : G →* K} {a b s : G}
@@ -140,5 +142,6 @@ theorem literal_J2_iff :
     J2 x y = 1 ↔ equality (u (incl x) s 4 * u (incl x) s 2) (incl y)⁻¹ := by
   rw [← map_eq_one_iff incl (show Function.Injective incl from SemidirectProduct.inl_injective)]
   simpa only [J2,map_mul,map_inv] using J2_cover cover
-#print axioms literal_J2_iff
 end Pentagon.Realization
+
+end Burnside5

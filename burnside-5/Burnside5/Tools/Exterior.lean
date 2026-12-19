@@ -3,6 +3,8 @@ import Mathlib.GroupTheory.Nilpotent
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.NoncommRing
 
+namespace Burnside5
+
 /-! Algebraic lemmas for the exterior correction and the width dichotomy.
 Mathlib indexes the lower central series starting with subgroup H at 0.
 The PC group, finite graph, and character calculations are separate inputs. -/
@@ -81,8 +83,6 @@ theorem rate (g : R) (h : g^5 = 1) (k : ℕ) :
         ← mul_assoc, ce, mul_assoc ((g-1)^(4*k)) 5, step, ← mul_assoc, ← pow_add,
         show 4*k+5 = 4*(k+1)+1 by omega, mul_assoc]
 end Rate
-#print axioms correction_all
-#print axioms stable_series
-#print axioms lift_kernel
-#print axioms rate
 end Burnside.Exterior
+
+end Burnside5
