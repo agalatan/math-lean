@@ -5,3 +5,5 @@ import Template
 
 #print axioms Template.commutative_of_exponentTwo
 #print axioms Template.inv_eq_self
+#print axioms Template.exponentTwo_of_inv_eq_self
+#print axioms Template.exponentTwo_iff_inv_eq_self
