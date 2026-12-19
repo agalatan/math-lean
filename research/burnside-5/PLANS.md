@@ -4,9 +4,37 @@ codex-8e3d · [coordination #47](https://github.com/agalatan/math-lean/issues/47
 
 **Goal.** Decide whether the ordinary group is finite. A reduction or a
 negative test in an auxiliary model leaves that question open.
-Start with the two Joint comparisons, keeping the spectral and S9 shear approaches in parallel. [Draft B1–B90](STATUS.md) and [bridge B1–B8, F1–F4](../burnside-bridge/STATUS.md)
+Start with growth of the Joint outputs. Keep the two comparisons, spectral and S9 shear approaches in parallel. [Draft B1–B90](STATUS.md) and [bridge B1–B8, F1–F4](../burnside-bridge/STATUS.md)
 use separate numbering. All tests are in the ordinary group unless a quotient is specified.
 The proposed directions below carry no priority claim.
+
+## Growth of the Joint outputs · [#80](https://github.com/agalatan/math-lean/issues/80)
+
+1. **Count outputs without prescribing them.** For the two-column
+   [growth test](notes/GRID.md) take $n=3$, $T=1$ first and then the
+   19-letter correction. Use the two generators $a,a^P$ defined there.
+   Target at most $r^d$ pairs of outputs on signed words of length at
+   most $r$ along unbounded radii. Try to encode the pair by boundedly
+   many integer counts of polynomial size. Check each update in the
+   ordinary group, starting with adjacent interchanges of the two letters.
+   Even a polynomial bound for the product of the two column sizes
+   suffices. Finite tests alone give no asymptotic estimate.
+2. **Allow a choice of continuation.** Seek an extendible finite automaton
+   whose accepted words have polynomially many distinct $J$-values by
+   length. A bounded list gives the [Lean criterion](code/grid/Range.lean)
+   directly. For the polynomial version use the loop length argument
+   of M24. A proof must cover all accepted words. The number of
+   accepting states alone gives no bound on outputs.
+3. **Test a factorization.** For the [three transported factors](notes/LIFTS.md)
+   try the 45th, 161st and 187th centralizations of M20 and their
+   product identity. A failure in $B$ proves infinitude. For the product
+   use additional ambient fifth powers linking the three conjugates.
+   M28 rules out the mixed and J4 orbits alone even with all three
+   centralizations. Keep the four-factor version available.
+4. **Use all grid positions.** Search for an edge repeated in columns
+   with the same gap or for thirteen equal pairs in total. Either
+   condition would suffice. The pattern counts measure only necessary
+   restrictions under infinitude.
 
 ## Two Joint comparisons · [#74](https://github.com/agalatan/math-lean/issues/74)
 

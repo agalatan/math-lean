@@ -2,6 +2,13 @@
 
 The active proof tree uses the current modular versions of the Burnside reductions, the five-direction calculation and the shear identities. It omits duplicate snapshots, scratch probes, alternative root lists for superseded bounds, and the large inline compact certificate. The 24-root dense calculation remains in [Width24.lean](Burnside5/Core/Width24.lean). Earlier variants are discussed in the [manuscripts](MANUSCRIPTS.md).
 
+## Grid source package
+
+[Burnside-Grid.tex](sources/Burnside-Grid.tex) is preserved as supplied.
+The [manifest](code/grid/original.tsv) covers all 13 files of the source
+ZIP. The [replay guide](code/grid/README.md) maps the shared inputs,
+describes the optional grid restriction and lists the local Lean checks.
+
 ## Membership source package
 
 The local archive `handoff/codex-8e3d-burnside/Burnside-Membership.zip`

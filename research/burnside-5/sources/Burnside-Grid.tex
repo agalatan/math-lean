@@ -1,0 +1,582 @@
+% Burnside-Grid/Burnside-Grid.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{123657}
+\definecolor{teal}{HTML}{006565}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}The ordinary Burnside problem}
+\fancyhead[R]{\small\color{navy}Values of the joint shear map}
+\fancyfoot[R]{\small\thepage}
+\linespread{1.06}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\hd}[1]{\par\medskip{\bfseries\color{teal}#1}\par}
+\newcommand{\titlep}[1]{{\LARGE\bfseries\color{navy}#1\par}\medskip}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\F}{\mathbb F}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\cl}[1]{\mathcal C_{#1}}
+\renewcommand{\labelitemi}{$\bullet$}
+\begin{document}
+\thispagestyle{empty}
+{\small\bfseries\color{teal} RESEARCH NOTE \hfill ORDINARY EXPONENT FIVE}
+\vspace{1em}
+
+\titlep{Infinite variation on every residual coset}
+{\large A dichotomy for the joint shear map in $B(2,5)$}
+
+Use $a^t=t^{-1}at$, $[a,t]=a^{-1}a^t$ and left-nested longer brackets.
+Let $B$ be the ordinary free exponent-five group on $x,y$ and
+$K$ its finite residual, the kernel of the map onto its marked largest
+finite quotient $R$. Write
+\[
+\begin{gathered}
+u=x,\quad v=x^y,\quad s=x^{y^2},\quad M=\gen{u,v,s},\quad h=[s,v],\\
+d=uvu^{-1}v^{-1},\quad c=udu^{-1},\quad z=c^{-1}sh,\quad b=x^z,\\
+E=d^s,\quad V=E^{-1}(c^{-1})^s,\quad W=[E,V],\\
+E_1=E^h,\qquad V_1=V^h,\qquad P=E_1^{V_1}=d^z,\qquad
+J(t)=[E_1,V_1[P,t]].
+\end{gathered}
+\]
+The shear $x\mapsto x,\ y\mapsto xy$ sends $W$ to $[E_1,V_1]$.
+The equation $W=[E_1,V_1]$ remains open.
+
+\hd{Theorem 1}
+For every $T\in B$, the set $J(KT)=\{J(kT):k\in K\}$ satisfies
+\[
+\boxed{\quad |J(KT)|=
+\begin{cases}
+1 & B\text{ finite},\\
+\aleph_0 & B\text{ infinite}.
+\end{cases}\quad}
+\]
+Thus finite range on \emph{one} coset suffices. Under infinitude every
+value in this set agrees modulo $K$ with every other, yet the set is
+infinite. The proof gives an explicit lower bound on growth in a fixed
+alphabet of five elements. It persists in every nontrivial quotient
+of $K$ after normalizing the outputs (page 9).
+
+\hd{The particular correction}
+In the string $T_*=\mathtt{AABAACCaBcAAbcbcBCb}$ use
+$\mathtt{a,b,c}=u,v,s$ and capitals for inverses. The two auxiliary tests
+of \emph{The joint shear and a rigid correction} both give $J(T_*)=W$.
+We prove that if $B$ is infinite, already a specified family of inputs
+obtained by changing $T_*$ in weights at least seven has infinite range
+in $B$. Each of these inputs still gives $W$ in both tests.
+
+The calculations and group arguments here are research results on paper,
+with exact replays for the finite parts. The inputs and limitations are
+listed on the last page. No ordinary vanishing or new Lean proof is claimed.
+
+
+\newpage
+\titlep{A coset bound for a normal set of generators}
+
+Let $H$ have exponent dividing $m$, with $m\ge2$. Suppose $S$ generates
+$H$ and $S^H=S$. For a subgroup $U\le H$ we call the right coset $Us$
+the color of $s\in S$. The subgroup $U$ need not be normal.
+
+\hd{Lemma 2}
+If $S$ has $k$ colors and $F=\{f_1,\ldots,f_k\}\subset S$ represents them,
+then every right coset of $U$ has a representative
+\[
+             f_1^{e_1}f_2^{e_2}\cdots f_k^{e_k},
+             \qquad 0\le e_i<m .
+\]
+In particular $[H:U]\le m^k$. For an elementary abelian group of prime
+exponent $m$ with $S$ a basis and $U=1$, equality holds.
+
+\hd{Proof}
+Every element has a positive expression on $S$, since $s^{-1}=s^{m-1}$.
+Any such expression can be replaced in its coset by an $F$-word of
+the same length. Start from the right. If the suffix $v$ has been written
+as $u q$, with $u\in U$ and $q$ an $F$-word, then the next letter $s$
+gives
+\[
+           s v=u\,s^u q\in U f_i q
+\]
+for some $i$, since $s^u\in S$. This proves the replacement rule.
+
+Fix a coset and take a shortest positive $F$-word representing it.
+Among all such words take the one lexicographically largest when
+the indices are read \emph{from the right}. If an adjacent pair
+$f_j f_i$ with $j>i$ occurs, replace it by
+\[
+                   (f_j f_i f_j^{-1})\, f_j .
+\]
+The parenthesized element lies in $S$. Use the replacement rule
+only on the prefix up to and including this element. The suffix to
+its right is unchanged, so the first changed index seen from the right
+has increased from $i$ to $j$. This contradicts maximality.
+The resulting ordered word has no $m$ equal consecutive letters by
+minimality, proving the lemma. \hfill$\square$
+
+\hd{Why the subgroup matters}
+For fixed $a$, two letters $s,t$ have $a^s=a^t$ exactly when
+$st^{-1}$ centralizes $a$. Thus counting values on a conjugacy class
+bounds the full index of a centralizer in the group that class generates.
+The replacement rule is what permits passage from single letters to
+products when a centralizer is not normal.
+
+\newpage
+\titlep{Four columns must have infinite range}
+
+Work in any group of exponent dividing five. Take $P,g,T$ arbitrary,
+$Y=\gen{P,g}$, $P_i=P^{g^i}$ and $H=\gen{P_i:i\in\F_5}$.
+This is the normal closure of $P$ in $Y$, of index at most five.
+With $P=E_1^{V_1}$ we have
+\[
+ E_1J(t)=P^{[P,t]}=P^{P^t}.
+\]
+Thus we can work with $P^{P^t}$ alone, making no assumption on $E_1,V_1$.
+
+\hd{External centralizers}
+If a set in the ambient group centralizes $a,a^t$, it centralizes a
+common finite-index subgroup of $\gen{a,t}$. Here is the precise extension
+of the triple argument used below. In the free exponent-five group on
+$X,Y_0$, the subgroup
+$D=\gen{X^{Y_0^{-1}},X,X^{Y_0}}$ has finite index by the
+three-conjugate theorem. For each such centralizing element $w$, the
+evaluations $f=(a,t)$ and $f_w=(a,tw)$ agree on $D$. For
+$v\in D\cap D^{Y_0}$ they agree both on $v$ and on $v^{Y_0^{-1}}$.
+Cancelling $t$ gives $[w,f(v)]=1$. The subgroup $f(D\cap D^{Y_0})$
+has finite index and is independent of $w$.
+
+\hd{Proposition 3}
+If $Y$ is infinite, at least four of the five sets below are infinite.
+\[
+       \cl{j}=\{J(l T g^{-j}):l\in Y\},\qquad j\in\F_5 .
+\]
+Indeed for $s=P^l$ the value of $E_1 J(l T g^{-j})$, conjugated by $g^j$,
+is $P_j^{s^T}$. The values in column $j$ are therefore in bijection with
+the colors of $S=P^Y$ for $U_j=H\cap C_G(P_j^{T^{-1}})$, where $G$
+is the ambient group. By Lemma 2 a finite column makes $U_j$ finite index
+in $H$.
+
+If columns $j,k$ are finite for $j\ne k$, put $V=U_j\cap U_k$.
+Then $V^T$ centralizes $P_j,P_k$. Apply the external observation with
+$a=P_j$ and $t=g^{k-j}$ to get $U\le Y$ of finite index with $[U,V^T]=1$.
+Hence $D_0=U\cap V$ has finite index in $Y$ and $[D_0,D_0^T]=1$.
+The commuting-shift argument on the next page makes $D_0$ finite,
+contradicting infinitude of $Y$. \hfill$\square$
+
+\newpage
+\titlep{Descent to the marked group}
+
+\hd{Commuting conjugate subgroups}
+Suppose $[D,D^t]=1$. The map $F(d)=d^{t^2}d^{t^3}$ on $D$ is a
+homomorphism into the ambient group because consecutive conjugates of
+$D$ commute elementwise. In the norm
+$\prod_{i=0}^4 d^{t^i}=(dt^{-1})^5t^5=1$ move $d^t$ past $d$. This gives
+\[
+             d F(d)=(d^t)^{-1}(d^{t^4})^{-1}\in C_G(D).
+\]
+Thus $F(d)$ acts on $D$ by conjugation by $d^{-1}$. Comparing the actions
+of $F(de)$ and $F(d)F(e)$ shows that $D/Z(D)$ is abelian. A finitely
+generated such $D$ is finite, since its derived group is generated by
+finitely many central commutators and its abelianization is finite.
+In Proposition 3 finite generation follows by Schreier's lemma.
+
+\hd{Proof of Theorem 1}
+For $n\ge2$ write $g_n=[b,{}_n P]$, using $n$ copies of $P$.
+Set $g=g_n$ and $Y=\gen{P,g}$. Then
+\[
+           g_n\in\gamma_{1+2n}(M),\qquad
+           Y\text{ finite}\quad\Longleftrightarrow\quad B\text{ finite}.
+\]
+Indeed $P\in\gamma_2(M)$. The adjacent-pair theorem says that finiteness
+of $\gen{a,a^t}$ implies finiteness of $\gen{a,t}$. Since
+$\gen{[a,t],t}=\gen{t,t^a}$, undoing the $n$ brackets gives finiteness
+of $\gen{b,P}$, conjugate to $\gen{x,d}$. Use
+$d=q^{x^3}$, $q=[p,x]$, $p=[y,x]$ and undo twice more.
+
+The marked image of $M$ in $R$ has class six (page 7). Take $n\ge3$,
+so $N=\gamma_{1+2n}(M)\le K$. Write each $l\in Y$ as $P^a e$ with $e\in N$.
+Since $J(P^a t)=J(t)$, the columns of Proposition 3 use only values
+\[
+                J(eTg^{-j}),\qquad eTg^{-j}\in KT.
+\]
+Here $K$ is normal in $B$. For $T\in M$ even $eTg^{-j}\in NT$.
+If $B$ is infinite, four columns already have infinite range and $B$
+is countable. If $B$ is finite then $K=1$. \hfill$\square$
+
+Consequently for $T\in M$ one can prescribe \emph{any} depth $r\ge1$
+and obtain infinite range on $\gamma_r(M)T$ under infinitude, by taking
+$1+2n\ge r$. In particular the variation persists arbitrarily deep in
+the lower central series.
+\newpage
+\titlep{An explicit radius for new values}
+
+\hd{Proposition 4}
+Use signed word length $|\cdot|$ on $H$ for $A=\{P_i:i\in\F_5\}$.
+If $Y$ is infinite, in at least four fixed columns and for every $k\ge1$,
+one obtains at least $k+1$ values by taking $l=g^i h$ with $i\in\F_5$
+and $|h|\le R_k$, where
+\[
+ B_0=0,\quad B_1=1,\quad B_{k+1}=3B_k+2B_{k-1}+1,\qquad
+ R_k=2(B_k+B_{k-1}).
+\]
+The first four radii are $2,10,38,138$.
+
+\hd{Proof}
+Take $U=U_j$ of infinite index in $H$. Choose ordered representatives
+$f_i=a_i^{h_i}$ of $k$ distinct colors in $S=A^H$, with $a_i\in A$.
+Put $w_i=|h_i|+1$ and $b_j=\sum_{i\le j}w_i$. Call a word good if
+it is sorted in increasing index with multiplicities at most four.
+Let $D$ consist of $A$ and all $f_i^v$ for which $f_i v$ is good.
+
+Suppose $U a^h$ is represented for every $a\in A$, $|h|\le 2(b_k+b_{k-1})$.
+For any good $q$ and $d\in D$, we can write
+\[
+                   U q d=U d^{q^{-1}} q=U f_i q .
+\]
+Indeed $|f_i^m|\le2w_i$ and $|h_i f_i^m|=|a_i^m h_i|\le2w_i$ for all
+$m$. For $d=f_j^v$ the conjugator is $h_j v q^{-1}$. The final blocks
+of $f_k$ in $v$ and $q$ combine into one power costing at most $2w_k$,
+and smaller blocks cost at most $4b_{k-1}$ in total, including $h_j$
+by the second estimate. For $d\in A$ only $q^{-1}$ is needed.
+
+We show $Uqd$ has a good representative of at most one more letter than
+$q$, lexicographically larger from the right if length increases. Induct
+on the letter count of $q$, and for ties process larger reversed words
+first. Write $q=c_1\cdots c_m t$ with $c_j$ of index below $i$ and
+$t$ the remaining suffix. Start at $f_i t$, cancelling five equal letters
+if needed. Insert $c_m,\ldots,c_1$ successively after $f_i$ by right
+multiplication by $c_j^{c_{j+1}\cdots c_m t}\in D$, using induction
+after each multiplication. These products reconstruct $f_i q$ in its
+coset. Before each insertion the current good word is shorter than $q$
+or, at equal length, larger from the right, since $f_i t$ exceeded $q$
+from the right and every length increase preserves this advantage.
+Any cancellation or failed increase keeps subsequent counts strictly below their maxima.
+This proves the induction, including $m=0$.
+
+Thus finitely many cosets are closed under $A$, impossible. Starting with
+$a_1\in A$ and $h_1=1$, add one new color at each step. The new weight is
+at most $2(b_k+b_{k-1})+1$, giving $b_k\le B_k$ by induction. \hfill$\square$
+\newpage
+\titlep{A finite grid of comparisons}
+
+Write $J_{ij}=J(g^i T g^{-j})$ for $i,j\in\F_5$. An edge $\{i,k\}$
+occurs in column $j$ if $i\ne k$ and $J_{ij}=J_{kj}$. By page 3 this means
+\[
+           [P_j,R_{ik}^{\,T}]=1,\qquad R_{ik}=P_iP_k^{-1}.
+\]
+Edges are parallel if their differences agree up to sign.
+
+\hd{Proposition 5}
+For $Y$ infinite the following three restrictions hold.
+
+\textbf{1.} An edge cannot occur in both endpoint columns.
+Otherwise $R_{ik}^T$ centralizes both $P_k$ and $R_{ik}$. By the
+commuting-conjugate centralizer theorem,
+$\gen{R_{ik},P_k}=\gen{P_i,P_k}$ is finite. Adjacency with shift
+$g^{i-k}$ gives finiteness of $Y$.
+
+\textbf{2.} At most one column contains a parallel pair.
+Put $L=\gen{g,g^{P^{-1}}}$, infinite by adjacency. Orient a parallel
+pair with common difference $d$. The formula
+\[
+ R_{k+d,k}=\big(g^{-d}(g^{P^{-1}})^d\big)^{g^k}
+\]
+shows that the two elements are conjugate by a nonzero power of $g$
+and either generates $L$ together with that power. Hence $P_j$ for
+such a column centralizes $V_j^T$ for $V_j$ of finite index in $L$, by
+the external observation on page 3. For two such columns, intersect
+the $V_j$ to obtain $V$. Then $V^T$ centralizes both corresponding
+$P_j$, hence a finite-index subgroup $U$ of $Y$. Now $U\cap V$ has
+finite index in $L$ and commutes with its $T$-conjugate. Page 4 gives
+a contradiction.
+
+\textbf{3.} Edges occurring in multiple columns are disjoint and have
+distinct gaps. Indeed $R_{ik}^T$ for such an edge centralizes a
+finite-index subgroup of $Y$. This latter property defines an equivalence
+relation on vertices, by intersection and $R_{ik}R_{km}=R_{im}$.
+Two parallel edges in the relation give a common finite-index subgroup
+of $Y$ centralizing both translates. Page 3 then gives a finite-index
+subgroup of $L^T$ that it centralizes, impossible as in part 2.
+Every triangle has parallel edges. \hfill$\square$
+
+\hd{Consequences}
+Enumerating the $52$ partitions per column leaves $4\,979\,336$ ordered
+grids under these restrictions. There are at most $16$ equal pairs
+within columns in total, at most $7$ off-diagonal entries matching
+their column diagonal, and at least $14$ distinct values counted
+separately by column. These bounds concern the restrictions alone.
+
+The exceptional column in part 2 and a finite column on page 3 cannot
+be distinct. Indeed the latter's $P_j$ also centralizes a finite-index subgroup
+of $L^T$, since $U_j$ has finite index in $Y$. Thus four fixed infinite
+columns start with at least three colors each, since any triple of equal
+entries gives parallel edges. Start page 5 with three representatives
+in $A$, weights one. With $B_2=2,B_3=3$ the same recurrence gives
+$3,4,5,6$ values by radii $0,10,34,126$, respectively.
+\newpage
+\titlep{What the finite tests distinguish}
+
+Let $M_R$ be the image of $M$ in $R$. We use the elementary central
+cover $\widehat R=\mathcal F/[I,\mathcal F]I^5$, for $\mathcal F$ free
+on $x,y$ and $I=\ker(\mathcal F\to R)$, and the mixed class-seven group
+$G_7$ of order $5^{88}$ from Appendix A of the joint shear note,
+before adding the 22-letter norm. Use word lifts in the cover.
+Neither test can be substituted for $B$.
+
+\hd{Proposition 6}
+For arbitrary triple words $S,Z$ put $e=SZ^{-1}$ in $M$. Then
+\[
+\begin{aligned}
+ J(S)K=J(Z)K &\iff e\in\gen P\gamma_3(M),\\
+ J(S)=J(Z)\text{ in both tests} &\iff e\in\gen P\gamma_4(M).
+\end{aligned}
+\]
+The numbers of outputs in $R,\widehat R,G_7$ and jointly are respectively
+$5^5,5^8,5^{10},5^{13}$.
+
+\hd{Proof}
+Successive lower central subgroups of $M_R$ have base-five logarithms of
+orders $31,28,25,17,9,4,0$ by triangular collection. Thus the first
+three layers have dimensions $3,3,8$, attaining the free bounds. The
+class-three quotient is free of exponent five in that class, in both
+$M$ and $M_R$.
+
+If $e$ has weight at least $i$, the difference $J(Z)^{-1}J(eZ)$
+is $[P,[P,e]]$ modulo weight $i+5$, by $E_1J(t)=P^{P^t}$.
+Indeed the inner ratio is $(P^e P^{-1})^Z$ and agrees with $[P,e]$
+modulo weight $i+3$. In the marked coordinates, taking columns for
+$u,v,s$ on rows $19,24,33$ of layer five and for $[u,v],[u,s],[v,s]$
+on rows $29,32,34$ of layer six gives
+\[
+ \begin{pmatrix}3&2&1\\1&3&0\\0&0&3\end{pmatrix},
+ \qquad
+ \begin{pmatrix}0&2&2\\0&0&3\\0&0&3\end{pmatrix}.
+\]
+Thus equality in $R$ forces zero linear part and quadratic part on
+the line of $P$. Strip a left power of $P$. Weight three then suffices
+in class six. Both tests project to $M_R$ on the triple. In the tests triple fifth powers are central or trivial,
+so they can be discarded in the input. On the remaining cubic layer
+the two central weight-seven maps have ranks $3,5$, jointly $8$.
+This proves the equivalences and counts by successive layers. \hfill$\square$
+\newpage
+\titlep{A restriction on an adjacency proof}
+
+\hd{Corollary 7}
+Let $T'$ be any triple word with $J(T')=W$ in both tests.
+No two elements conjugate in $B$ generate $\gen{P,T'}$.
+In fact any two elements of this subgroup conjugate in $B$ agree in
+the subgroup's own abelianization.
+
+\hd{Proof}
+By Proposition 6, $T'$ agrees with $P^kT_*$ modulo $\gamma_4(M)$.
+Work in $R$, writing $N_i=\gamma_i(M_R)$ and $a_i$ for the marked
+generators of the Havas--Wall--Wamsley presentation. The following
+data are checked in \code{Fibers.mjs}.
+\begin{itemize}
+\item $N_3,N_4$ are normal in $R$. The subgroup
+$H_0=\gen{u,v,s,a_8,a_{14}}$ has index five, excludes $y$, and
+centralizes $N_3/N_4$.
+\item $P,[P,y]\notin N_3$ and $[P,H_0]\le N_3$.
+The homomorphism $h\mapsto[P,h]N_4$ on $H_0$ has rank four.
+Its image excludes $T_*N_4$, which lies in $N_3/N_4$.
+\end{itemize}
+The homomorphism assertion follows from the trivial action of $H_0$
+on $N_3/N_4$. Its rank is obtained by adjoining the five commutators
+to $N_4$, raising the base-five logarithm of the order from $17$ to $21$.
+
+In $R/N_4$ the plane $\gen{P,T_*}$ has order $25$. Suppose that
+$A=P^i T_*^j$ and $A^H$ both lie in this plane. If $i=0$ then both
+lie on its intersection with $N_3/N_4$, the line of $T_*$. Conjugation
+cannot act nontrivially on a line it preserves since $5$ is coprime to
+$4$. If $i\ne0$, reduction modulo $N_3$ similarly shows $H$ centralizes
+$PN_3$, so $H\in H_0$. Then $[A,H]=[P,H]^i$ modulo $N_4$ is both
+on the line of $T_*$ and in the rank-four image above, hence trivial.
+The plane realizes the full abelianization of the ordinary two-generator
+subgroup. This proves the assertion. \hfill$\square$
+
+\hd{Why this matters}
+With $g=T'P(T')^{-1}$ and $Q=P^{T'}$, the single equation
+$J(gT')=J(T')$ says $[P,P^{Q^{-1}}]=1$ by cancellation. Adjacency
+twice would make $\gen{P,T'}$ finite. The corollary excludes continuing
+directly by expressing this entire subgroup as an adjacent pair.
+It leaves open the use of proper subgroups.
+\newpage
+\titlep{Every nontrivial quotient of the residual}
+
+For $T\in B$ write $D_T(e)=J(T)^{-1}J(eT)\in K$ for $e\in K$.
+This normalization allows us to ask about quotients of $K$ on which
+the ambient group need not act.
+
+\hd{Theorem 8}
+For every proper normal subgroup $N$ of $K$ and every $T\in B$,
+the image of $D_T(K)$ in $K/N$ is infinite. For $T\in M$ the same holds
+with $K$ in the argument replaced by any $\gamma_r(M)$, $r\ge7$.
+The radius bound of Proposition 4 holds for these normalized values in
+$K/N$, using $n\ge3$ with $1+2n\ge r$ in the latter case.
+
+\hd{Proof}
+Since $K$ has finite index in $B$, it is finitely generated. It has no
+nontrivial finite quotients, since a proper subgroup of finite index would
+have a core in $B$ of finite index strictly smaller than $K$. Extend $N$
+to a maximal proper normal subgroup $D$ of $K$. This is possible by finite
+generation, since a chain of proper normal subgroups cannot cover $K$.
+Thus $K/D$ is infinite simple, in particular perfect.
+
+We recall the norm argument proving $D\lhd B$. Otherwise some $t\in B$
+gives five distinct maximal normal subgroups $D^{t^i}$ of $K$.
+Each for $1\le i\le4$ maps onto $K/D$. Their left-nested commutator
+subgroup also maps onto $K/D$ by perfectness, and lies in their
+intersection. Choose $a$ there with $a\notin D$. Then every $a^{t^i}$
+for $1\le i\le4$ belongs to $D$, contradicting
+$\prod_{i=0}^4 a^{t^i}=1$.
+
+Now $B/D$ is an infinite exponent-five group generated by the marked
+images of $x,y$. The descent on page 4 applies verbatim to its marked
+pair, so the image of $Y$ there is infinite. Apply Propositions 3 and 4
+in $B/D$. All effective inputs have the form $eT$ as on page 4.
+Left multiplication by $J(T)^{-1}$ preserves distinctness. Distinct
+images in $K/D$ remain distinct in $K/N$, proving the theorem.
+\hfill$\square$
+
+\hd{Normal generation}
+For fixed $n\ge2$ and $T\in B$ the two ratios
+$J_{00}^{-1}J_{10},J_{01}^{-1}J_{11}$ normally generate $K$ inside $K$.
+They belong to $K$ since $[P,g_n]$ has weight at least seven. If both
+belonged to a proper normal subgroup, pass to $B/D$ as above. The edge
+$\{0,1\}$ would occur in both endpoint columns, contrary to Proposition 5.
+\newpage
+\titlep{One conjugacy class detects the centralizer}
+
+The preceding arguments identify which elements have finite range if
+we vary the outer operand freely. In this statement $K$ is the finite
+residual of $B$ as before.
+
+\hd{Theorem 9}
+Take any $a,T\in B$, put $S_T=\{P^{eT}: e\in K\}$, and write
+$a^{S_T}=\{a^s:s\in S_T\}$. Then
+\[
+  \gen{S_T}=\gen{K,P^T},\qquad
+  |a^{S_T}|<\infty\quad\Longleftrightarrow\quad [a,K]=1
+  \quad\Longleftrightarrow\quad |a^{S_T}|=1 .
+\]
+Thus one can detect the elements of $B$ having finite conjugacy
+class by testing conjugation only by members of $S_T$.
+
+\hd{Proof}
+Take $g=g_3\in K$. The element $r=P^gP^{-1}$ normally generates $K$
+inside $K$. Indeed, if it belonged to a proper normal subgroup of $K$,
+take $D$ as on page 9. In $B/D$ the two marked elements $P,g$ would
+commute, contradicting page 4 because $B/D$ is infinite.
+
+Now $\gen{P^K}$ is normalized by $K$ and contains $r$. It therefore
+contains all of $K$. Conjugate the equality $\gen{P^K}=\gen{P,K}$
+by $T$ to obtain the first assertion. In particular $S_T$ is a normal
+set of generators of $H_T=\gen{K,P^T}$, since it is the $K$-class of
+$P^T$ and $K$ is normal in $B$.
+
+If $a^{S_T}$ is finite, Lemma 2 gives finite index of $C_{H_T}(a)$
+in $H_T$. Thus $C_K(a)$ has finite index in $K$ and must equal $K$.
+Conversely all elements of $S_T$ agree modulo $K$, so if $[a,K]=1$
+then all conjugations of $a$ by these elements coincide. Finally $K$
+has finite index in $B$, and every finite-index subgroup of $B$ contains
+$K$. This identifies $C_B(K)$ with the elements of finite conjugacy
+class. \hfill$\square$
+
+\hd{A second proof of Theorem 1}
+Apply Theorem 9 to $a=P$. If $J(KT)$ is finite then $[P,K]=1$, so
+$P$ commutes with $g_3$. The marked descent forces finiteness of $B$.
+This proof gives the dichotomy directly from one conjugacy class.
+Propositions 3 and 4 give the additional control on the word lengths.
+\newpage
+\titlep{The two remaining comparisons}
+
+Take $g=g_2$ and $T=T_*$. The marked equivalence
+\[
+  \boxed{\quad J(gT)=J(T),\qquad J(gTg^{-1})=J(Tg^{-1})\quad}
+  \qquad\Longleftrightarrow\qquad |B|<\infty
+\]
+holds by pages 4 and 6. Proving the two equalities together remains open.
+This reduction of the original four comparisons was also observed
+by codex-8e3d in the review of
+\href{https://github.com/agalatan/math-lean/pull/76}{\textcolor{teal}{PR 76}}.
+More generally, for any $n\ge2$ all $25$ marked cells coincide if $B$
+is finite since then $g_n$ has weight at least five in a class-six group
+$M$ and commutes with every $P^T$ for $T\in M$. Thus for $T\in M$ even
+$17$ equal pairs counted within columns would suffice, by page 6.
+
+Both auxiliary tests give $W$ on the whole grid for $T_*$ and on the
+extended columns. Indeed after removing an initial power of $P$ all
+changes in the input have weight at least five, so give the same output
+in class seven by page 7. Use the specified triple words for this
+calculation. No homomorphism from $B$ to either test is assumed.
+
+\hd{Why the marking is essential}
+With independent $P,g,T$ put $r_i=P_iP^{-1}$ and $C_{ij}=[P_j,r_i^T]$
+for $i=1,2$ and $j=0,1$. Every subset of these four equations
+$C_{ij}=1$ is realized exactly in a finite exponent-five group of class
+at most six. In particular neither of the two equations in the box
+implies the other for independent parameters.
+
+To check this, truncate the positive ideal in the free associative algebra
+on three letters over $\F_5$ after degree five or six. Use the three
+units one plus a letter. Factor by the ideal generated by all fifth
+powers of positive elements and the chosen $C_{ij}-1$. The group of
+units with constant term one has exponent dividing five. In degree at
+most six a fifth power has form
+\[
+                  L^5+\sum_{i=0}^4 L^i Q L^{4-i}
+\]
+for linear $L$ and quadratic $Q$. For each subset \code{Independent.mjs}
+supplies a linear functional annihilating the formal coefficients,
+their required left and right multiples, and all contexts of the chosen
+relations. It detects every omitted relation for that subset. For the empty subset truncate at degree three, where $C_{ij}-1$ has coefficient $i$ on the word $PPG$ in the three formal letters. This leaves the special
+dependence of $P,g,T$ on $x,y$ as a possible source of a proof.
+\newpage
+\titlep{Inputs, checks and scope}
+
+\hd{Group-theoretic inputs}
+The reference snapshot is
+\href{https://github.com/agalatan/math-lean/tree/e2cac5c0c091cba930b7c2090321c76ed5691084/research}{\textcolor{teal}{\code{agalatan/math-lean}, research at \code{e2cac5c0c091}}}.
+
+We use three results for exponent five from \code{burnside-5/Burnside5/Core/}.
+\begin{itemize}
+\item \code{TriplePure.lean}, \code{pure\_index}. Three consecutive
+conjugates of $a$ by powers of $t$ generate a subgroup of finite index in
+$\gen{a,t}$. Shifting the three indices by $-1$ gives the version on page 3.
+\item \code{Single.lean}, \code{Single.adjacent}. Finiteness of
+$\gen{a,a^t}$ implies finiteness of $\gen{a,t}$.
+\item \code{ShiftCentralizer.lean}, \code{ShiftCentralizer.finite}.
+If $a^t$ commutes with $a$ and $b$, then $\gen{a,b}$ is finite.
+\end{itemize}
+The residual argument on page 9 is a direct version of the maximal
+normal subgroup step behind \code{JIWord.lean}. For the marked largest
+finite quotient we use the Havas--Wall--Wamsley presentation of $R$
+of order $5^{34}$, with its specified marking, as an input.
+
+\hd{Finite computations}
+The accompanying source bundle includes the relevant collectors and
+tables. From its directory, run the following using Node.js.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Command & Calculation\\\midrule
+\code{node Free.mjs} & Free cancellations and insertion examples\\
+\code{node Grid.mjs} & Column partitions and the bounds on page 6\\
+\code{node Fibers.mjs} & Lower layers and ambient conjugacy on pp. 7--8\\
+\code{node TripleSeven.mjs} & Cover and mixed model, cubic ranks and correction\\
+\code{node Independent.mjs} & All sixteen sets of comparison laws\\
+\bottomrule
+\end{tabular}
+\end{center}
+The collector closes triangular generating lists under commutators.
+For successive lower central subgroups it takes all pairwise brackets of
+the two lists and checks normalization by $u,v,s$. Thus the quotient
+kills all the required brackets and only elements of the desired
+subgroup are inserted. The marked coordinate conventions, cover and
+mixed model are those of \code{burnside-joint/manuscript/}, especially
+\code{Burnside-Joint.tex} and \code{TripleSeven.tex}. The mixed group
+maps to $M_R$ because the mixed relations hold in $B$ and $M_R$ has
+class six. The cover projects to $R$ by definition.
+
+These checks do not decide whether the two comparisons hold in the
+ordinary group. A direct proof of either the required equalities or
+finite range on one residual coset would settle the finiteness question.
+\end{document}

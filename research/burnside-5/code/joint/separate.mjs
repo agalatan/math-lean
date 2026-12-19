@@ -53,7 +53,7 @@ for (const pair of vals.values())if(pair.length===2){
  assert.ok(word)
  roots.add(word)
 }
-const tests=[]
+export const tests=[]
 for(const [u,...rest] of distinct.values())for(const v of rest)tests.push([u,v])
 assert.deepEqual(histogram(distinct),{1:232,2:110,3:42,4:2})
 assert.equal(tests.length,200)

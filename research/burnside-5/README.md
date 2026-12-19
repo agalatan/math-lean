@@ -19,19 +19,29 @@ invisible to both searches. The draft identifies it with $\gamma_{13}(B)$.
 
 | Question | Read | Scope |
 |---|---|---|
-| What exactly has been tried? | [Ledger](STATUS.md), [50 manuscripts](MANUSCRIPTS.md), [inputs](INVENTORY.md) | Draft B1–B90, 25 numbered questions and failed shortcuts |
+| What exactly has been tried? | [Ledger](STATUS.md), [51 manuscripts](MANUSCRIPTS.md), [inputs](INVENTORY.md) | Draft B1–B90, 32 numbered questions and failed shortcuts |
 | Which assertions have formal statements? | [Draft overview and build](DEVELOPMENT.md), [statement](Burnside5/Statement.lean), [principal results](Burnside5/MainResult.lean), [axiom report](Axioms.lean) | 19 principal declarations. Nine use only standard Lean axioms according to the source audit. The others also use compiler decisions. |
 | Can a smaller presentation suffice? | [Bridge guide](../burnside-bridge/README.md) and [ledger](../burnside-bridge/STATUS.md) | Separate B1–B8, F1–F4 and O1–O4. Its two commutator tests use the adjacent-pair input and finite calculations. |
 | What can a failed identity prove? | [Pentagon guide](../burnside-pentagon/README.md) and [ledger](../burnside-pentagon/STATUS.md) | Shear, substitution action, inversion tests and midpoint obstruction. Check the revision cited there when comparing B numbers. |
 | Which downloaded certificates can we replay? | [Free products](notes/DESCENT.md), [graph and degree obstructions](notes/WIDTHS.md), [one-line changes](notes/RECONSTRUCTION.md) | 193 of 196 short representatives, two restricted width tests and a Fox derivative test |
 | Where are the other sources? | [Width and midpoint archive](../burnside-widths/README.md), [Nielsen and walks](../burnside-nielsen/README.md), [cohomology plans](../group-betti/PLANS.md) | Additional manuscripts, scripts and standalone Lean fragments |
-| What should we try next? | [Attack plans](PLANS.md), [shear and edge collision](SHEAR.md), [marked limits](LIMITS.md) | Start with [six generators](notes/MEMBERSHIP.md), [right sides](notes/RIGHTSIDES.md) and [the length obstruction](notes/ROOTED.md). The test in the ordinary group is open. |
+| What should we try next? | [Attack plans](PLANS.md), [shear and edge collision](SHEAR.md), [marked limits](LIMITS.md) | Start with [Joint growth](notes/GRID.md), [six generators](notes/MEMBERSHIP.md), [right sides](notes/RIGHTSIDES.md) and [the length obstruction](notes/ROOTED.md). The test in the ordinary group is open. |
 
 The B numbers below refer to **this** [draft ledger](STATUS.md) unless marked
 “bridge”. Sources and qualifications there apply throughout. Research CI checks
 the deposit's layout. It does not certify the mathematics or build this Lean package.
 
 ## Current focus
+
+**[How fast do the Joint outputs grow?](notes/GRID.md)** A polynomial
+bound even along a subsequence of radii on a single residual coset would
+prove finiteness. There is also a test using only two columns over a
+two-generator subgroup. The upper bound is open. The
+[Lean proofs](code/grid/Range.lean) cover finite range, simultaneous
+coset avoidance and the separation argument used for growth.
+The [full growth implication](notes/GRID.md) is a paper argument.
+See [trust and replay details](code/grid/README.md) and the
+[all-lifts test](notes/LIFTS.md).
 
 **[Two comparisons](notes/COMPARISON.md) suffice for any correction $Z$.**
 In the [Joint notation](../burnside-joint/README.md) try
