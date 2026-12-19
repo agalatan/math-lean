@@ -27,12 +27,13 @@ class RouteTests(unittest.TestCase):
             self.assertEqual(route(f"template/{rel}"), (["template"], []), rel)
 
     def test_article_sources_start_the_article_only(self):
-        for rel in ("main.tex", "sections/intro.tex", "refs.bib", "figures/cayley.pdf"):
+        for rel in ("main.tex", "sections/intro.tex", "refs.bib", "figures/cayley.pdf", "main.pdf"):
             self.assertEqual(route(f"template/{rel}"), ([], ["template"]), rel)
 
     def test_notes_start_nothing(self):
         self.assertEqual(route("template/README.md", "template/research/STATUS.md", "template/research/code/scan.py",
-                               "template/main.pdf", "README.md", "AGENTS.md", "docs/RESEARCH.md"), ([], []))
+                               "template/research/notes/draft.tex", "README.md", "AGENTS.md", "docs/RESEARCH.md"),
+                         ([], []))
 
     def test_shared_files_concern_every_project(self):
         self.assertEqual(route(".github/workflows/check.yml"), (NAMES, NAMES))
@@ -45,6 +46,17 @@ class RouteTests(unittest.TestCase):
     def test_projects_without_an_article_are_not_listed_for_tex(self):
         self.assertEqual(projects.route([".github/workflows/check.yml"], NAMES, lambda p: p == "template"),
                          (NAMES, ["template"]))
+
+    def test_the_research_folder_is_not_a_project_and_starts_nothing(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            for name in ("odd-order", "research", "research/attempt"):
+                (root / name).mkdir(parents=True)
+                (root / name / "lakefile.toml").write_text('name = "x"\n')
+            self.assertEqual(projects.projects(root), ["odd-order"])
+        self.assertEqual(route("research/README.md", "research/attempt/Attempt/Basic.lean",
+                               "research/attempt/lakefile.toml", "research/attempt/draft.tex"), ([], []))
 
     def test_names(self):
         for good in ("odd-order", "p3", "burnside-2-generator"):

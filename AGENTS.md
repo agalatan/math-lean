@@ -10,7 +10,8 @@ before doing anything. The skill `.claude/skills/math-lean/SKILL.md` is the shor
 
 1. **Never commit or push to `master`.** Work in your own worktree on your own branch `<agent-id>/<topic>`; land
    through a pull request and `/land` (§7). Only CI moves `master`.
-2. **Projects are independent.** A project never imports, reads or edits another project's files. Shared tooling
+2. **Projects are independent, and hold only what their article needs.** A project never imports, reads or edits
+   another project's files, nor anything under `research/`, where work in progress is deposited (§4). Shared tooling
    lives in `scripts/` and `.github/`; a change there is its own pull request (§3).
 3. **Lean proves what the project claims, with no gaps:** no `sorry`, no `axiom`, no warnings; every claimed theorem
    is in the project's axiom report (§9). The ledger says exactly what is proved, numerical or open (§10).
@@ -82,10 +83,28 @@ scripts/                                 shared tooling (each script documents i
 .github/workflows/                       check.yml (the one check), land.yml, ready-sweep.yml, cancel-merged.yml
 docs/RESEARCH.md                         how knowledge is recorded: the ledger, its labels, research tasks
 .claude/skills/math-lean/SKILL.md        how to work here, and the Lean and Mathlib pitfalls
+.agents/skills/math-lean/SKILL.md        the same file for Codex and other tools (a test keeps them identical)
 template/                                the example project; scripts/new_project.py copies its pins
-<project>/                               one folder per project
+<project>/                               one folder per project: only what its article and statement need
+research/                                work in progress that is not a project, one sub-folder per body of work
 handoff/  resources/                     git-ignored: local archives; third-party books and papers
 ```
+
+**A project folder is what would be published.** Imagine uploading it to arXiv more or less whole: the article,
+the statement, the proofs that the article's results use, the ledger, the tools that generate its data. A
+development that the stated results do not need does not belong in it, however much work it holds: it goes to
+`research/`. A reviewer asks of every file "which result of the article needs this?".
+
+**`research/` is where work is deposited so that it is not lost** ([`research/README.md`](research/README.md)):
+explorations, proof attempts, side developments, drafts, one sub-folder `research/<name>/` per body of work,
+each with a `README.md` (what it is, whose, its state, how to build it). The rules there are deliberately few:
+any layout, any Lean pins, `sorry` allowed. In exchange nothing in it is a claim: CI does not build or check it,
+no project imports from it, and no public text cites it as a proof. What remains forbidden: secrets and personal
+data, third-party texts, binaries, build products and files above 300 KB. It arrives by pull request with a task
+issue (`area: research`); the review checks only these rules. When part of it is ready, it becomes a project:
+the modules that the results need are copied into the project and cleaned there, and deleted from `research/`.
+Do not confuse it with `<project>/research/`, which is the record of one project's problem (its ledger, notes
+and scripts).
 
 **A project** is a top-level folder with a `lakefile.toml`. `python3 scripts/check_projects.py` checks this layout:
 
@@ -99,7 +118,7 @@ handoff/  resources/                     git-ignored: local archives; third-part
   Axioms.lean              one `#print axioms` line per claimed theorem
   axioms/required.txt      the main results (must be in Axioms.lean)
   axioms/native.txt        only if the project uses `native_decide`: the accepted facts (§9)
-  main.tex                 the article;  main.pdf is built and committed by CI on master, never by an agent
+  main.tex  main.pdf       the article and its PDF, built by the author with scripts/build_pdf.sh (§7)
   research/STATUS.md       the ledger: every statement with its label (docs/RESEARCH.md)
   research/notes/  research/code/  research/sources/     notes, replayable scripts, verbatim source material
   tools/  data/            generators of Lean files, and their inputs (§9)
@@ -158,11 +177,12 @@ cd <project> && lake build --wfail
 3. **Combine:** never pushed: `git rebase origin/master`; already pushed: `git merge origin/master` (no rebase, no
    force-push).
 4. **Resolve every conflict by understanding both sides**, never by taking "ours" or "theirs" blindly. Generated
-   files are regenerated, never hand-merged. The line lists (`Axioms.lean`, `axioms/*.txt`) are union-merged by git:
-   check that no stale line survived.
+   files are regenerated, never hand-merged; so is `main.pdf` (`scripts/build_pdf.sh <project>`). The line lists
+   (`Axioms.lean`, `axioms/*.txt`) are union-merged by git: check that no stale line survived.
 5. **Quick local checks** (seconds): `python3 scripts/check_projects.py`, `python3 scripts/check_sources.py
    <project>`, `python3 scripts/check_md_links.py`, the script tests (`for t in scripts/test_*.py; do python3 $t;
-   done`) if you touched scripts, and a build of the modules you changed (§5).
+   done`) if you touched scripts, a build of the modules you changed (§5), and `scripts/build_pdf.sh <project>`
+   if you touched its article (§7, step 3).
 
 A push runs the check of the branch (§11). Push at a milestone, not after every commit; put `[skip ci]` in the
 commit message of a push that needs no check.
@@ -179,7 +199,14 @@ Land when the work is **finished**. Until then it lives on your branch, with or 
    nothing imports; a reviewer refuses lemmas that nothing uses).
 3. **Documents in the same PR:** the project's `README.md` (what is proved today), `research/STATUS.md` (the
    ledger rows that changed) and `main.tex` if the article states the result. Documents describe the current
-   state: no history, no errata, no "v2". Never commit `main.pdf`.
+   state: no history, no errata, no "v2".
+   **The article's PDF is yours to build and commit.** After any change of the article's sources (`.tex`, `.bib`,
+   style files, `figures/`), run `scripts/build_pdf.sh <project>` from the repository root. It compiles from
+   scratch and fails on any warning (LaTeX, package, class, undefined reference or citation), overfull box or
+   missing character: repair the source until it prints `clean build`, read the PDF, and commit `main.pdf` in the
+   same commit as the source. Never copy a PDF from anywhere else: the script stamps it with a hash of the
+   sources, and CI refuses a PDF that was not built from the committed sources (`scripts/build_pdf.sh --check`).
+   After merging master into a branch that changed the same article, rebuild.
 4. **Open the PR ready for review** (`gh pr create --base master --head <agent-id>/<topic>`): what changed, the task
    (`Closes #n`), what is assumed, and what is proved (**Lean**/**P**/**C**), numerical (**N**) or open. Use the
    label `RFC` for feedback on an approach and `WIP` for unfinished work; a draft only when the user asks. Draft
@@ -212,7 +239,8 @@ line in `scripts/agent_ids.sh`: `agent`, the default, or `family`, which accepts
 reviews open PRs: the audit of §7 lists, as `REVIEW` lines, the PRs of other agents that have no verdict at their
 head.
 
-- **What to read:** does the Lean statement say what the prose says (quantifiers, domains, hypotheses; is anything
+- **What to read:** is every file of the project needed by a result of its article (the rest belongs in
+  `research/`, §4)? Does the Lean statement say what the prose says (quantifiers, domains, hypotheses; is anything
   assumed that should be proved)? Are the definitions of `Statement.lean` the standard ones? What does each
   `native_decide` fact check? Are generated files reproducible from their inputs (`--check`)? Do the ledger labels
   claim no more than their sources support? Is every number that a proof uses computed by a committed script?
@@ -282,10 +310,10 @@ Every push runs one workflow, **Check**, which builds **only the projects that t
 | `route` | always (seconds) | compares with master (a branch: everything it changes; master: what the push or landing changed) and lists the touched projects (`scripts/projects.py route`) |
 | `repo` | always (seconds) | script tests, the layout of every project, Markdown links |
 | `lean (<project>)` | Lean sources, lake files, `Axioms.lean`, `axioms/`, `tools/`, `data/` of that project changed | forbidden constructs, `lake build --wfail`, the axiom report |
-| `article (<project>)` | `.tex`, `.bib` or `figures/` of that project changed | compiles `main.tex` (the PDF is an artifact of the run); on master, commits `main.pdf` |
+| `article (<project>)` | `.tex`, `.bib`, `figures/` or `main.pdf` of that project changed | `scripts/build_pdf.sh --check`: compiles `main.tex` with no warning and no overfull box, and checks that the committed `main.pdf` was built from the committed sources |
 | `finish` | landing runs | fast-forwards master to the checked merge (`scripts/land_ready.sh`) |
 
-- Notes (`research/`, `*.md`) start no build. A change of `check.yml` or of the scripts it runs checks every project.
+- Notes (`<project>/research/`, `*.md`) and the top-level `research/` start no build. A change of `check.yml` or of the scripts it runs checks every project.
 - **Caching.** Mathlib's compiled files come from Mathlib's own cache. Each project's build (`<project>/.lake/build`)
   is cached under a key made of its pins and its tree; a branch check restores master's newest build of that
   project and compiles only what the branch changes. **Only master's green check saves a cache**, one per project

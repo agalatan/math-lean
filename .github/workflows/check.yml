@@ -5,14 +5,16 @@ name: Check
 #
 # * route (seconds): which projects does the change concern (scripts/projects.py)? A project is a top-level folder
 #   with a lakefile.toml. Lean sources, lake files, Axioms.lean and axioms/ start that project's Lean check; .tex
-#   files start its article check; notes (research/, *.md) start nothing. A change of this workflow or of the
-#   scripts it runs concerns every project.
+#   files and main.pdf start its article check; notes (research/, *.md) start nothing. A change of this workflow or
+#   of the scripts it runs concerns every project.
 # * repo (seconds): the script tests, the layout of every project, the Markdown links.
 # * lean (one job per touched project, in parallel): forbidden constructs, `lake build --wfail`, the axiom report.
 #   It restores master's build of that project, so only what the change touches is compiled; ONLY master saves
 #   that cache (a cached proof is not re-checked, so nothing but master's own green check may write it), one per
 #   project, and prunes the older ones.
-# * tex (one job per touched article): compiles main.tex; on master it commits the rebuilt main.pdf.
+# * tex (one job per touched article): compiles main.tex strictly (no warning, no overfull box) and checks that the
+#   committed main.pdf was built from the committed sources (scripts/build_pdf.sh --check). The author builds and
+#   commits the PDF; CI never does.
 # * finish (landing runs only): if every job is green, fast-forwards master to exactly the checked merge
 #   (scripts/land_ready.sh).
 #
@@ -224,19 +226,15 @@ jobs:
     if: needs.route.outputs.tex != '[]'
     strategy:
       fail-fast: false
-      max-parallel: 1          # on master each job commits its PDF: one at a time
       matrix:
         project: ${{ fromJSON(needs.route.outputs.tex) }}
     name: article (${{ matrix.project }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    permissions:
-      contents: write          # master commits the rebuilt main.pdf
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0
-          token: ${{ secrets.MERGE_TOKEN || github.token }}
+          fetch-depth: ${{ inputs.land && '0' || '1' }}
 
       - name: Recreate the checked merge (landing run)
         if: inputs.land
@@ -256,35 +254,8 @@ jobs:
             texlive-latex-extra texlive-fonts-recommended texlive-science texlive-pictures texlive-bibtex-extra \
             lmodern > /dev/null
 
-      - name: Compile the article
-        if: github.ref_name != 'master' || inputs.land
-        run: scripts/build_pdf.sh "${{ matrix.project }}"
-
-      - uses: actions/upload-artifact@v4
-        if: github.ref_name != 'master' || inputs.land
-        with:
-          name: article-${{ matrix.project }}
-          path: ${{ matrix.project }}/main.pdf
-          retention-days: 7
-
-      - name: Compile and commit main.pdf (master; retry if master moves)
-        if: github.ref_name == 'master' && !inputs.land
-        env:
-          PROJECT: ${{ matrix.project }}
-        run: |
-          git config user.name "math-lean-ci"; git config user.email "math-lean-ci@users.noreply.github.com"
-          for attempt in 1 2 3 4 5; do
-            git fetch -q origin master
-            git checkout -q -B pdf origin/master
-            [ -f "$PROJECT/main.tex" ] || { echo "$PROJECT has no main.tex on master any more"; exit 0; }
-            scripts/build_pdf.sh "$PROJECT"
-            git add -f "$PROJECT/main.pdf"
-            if git diff --cached --quiet; then echo "$PROJECT/main.pdf is current"; exit 0; fi
-            git commit -q -m "[ci] Rebuild $PROJECT/main.pdf from its sources"
-            if git push -q origin pdf:master; then echo "committed $PROJECT/main.pdf as $(git rev-parse --short HEAD)"; exit 0; fi
-            echo "master moved: rebuilding on the new master (attempt ${attempt})"
-          done
-          echo "::error::master kept moving; dispatch this workflow again with all=true"; exit 1
+      - name: The article compiles without warnings, and the committed main.pdf was built from these sources
+        run: scripts/build_pdf.sh --check "${{ matrix.project }}"
 
   finish:
     needs: [route, repo, lean, tex]

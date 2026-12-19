@@ -16,8 +16,8 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
-# records of past work: kept as they were received, links included
-ARCHIVES = ("handoff/", "resources/")
+# records of past work and deposited work in progress (the top-level research/): kept as received, links included
+ARCHIVES = ("handoff/", "resources/", "research/")
 ARCHIVE_PARTS = ("/sources/",)
 
 LINK = re.compile(r"(?<!\\)\[(?:[^\]\\]|\\.)*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")

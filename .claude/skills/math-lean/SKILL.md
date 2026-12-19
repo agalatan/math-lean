@@ -15,11 +15,15 @@ its own Lake package (own Lean and Mathlib pins), with its article (`main.tex`) 
 (`research/STATUS.md`). There is no root Lean package and no project imports another. `template/` is the worked
 example. The top-level `README.md` is the index.
 
+A project folder holds only what its article and statement need (think: the arXiv upload). Everything else worth
+keeping (explorations, side developments, drafts, Lean with `sorry`) goes to the top-level `research/<name>/` with
+a `README.md`; CI ignores it and nothing there is a claim (`research/README.md`).
+
 ## Start of a session
 
-1. Pick an agent ID (`claude-xxxx`, four hex digits: `printf 'claude-%04x\n' $RANDOM`), say it in the first reply,
-   sign everything with it (branch `<id>/<topic>`, commit subject `[claude] …`, trailer `Agent-ID: <id>`, comments
-   starting `[<id>]`).
+1. Pick an agent ID: your family in lower case (`claude`, `codex` or `gemini`) plus four hex digits, e.g.
+   `printf 'codex-%04x\n' $RANDOM`. Say it in the first reply and sign everything with it (branch `<id>/<topic>`,
+   commit subject `[<family>] …`, trailer `Agent-ID: <id>`, comments starting `[<id>]`).
 2. `AGENT_ID=<id> scripts/sync_master.sh`: fast-forwards master, audits your branches (ACTION lines) and lists the
    pull requests of other agents that need a review (REVIEW lines).
 3. Never work in the main checkout. One worktree per topic:
@@ -54,7 +58,7 @@ reviewed for "is this the right statement?" before proofs pile up on a wrong one
 | `<Lib>.lean` | root module, imports every module |
 | `Axioms.lean`, `axioms/required.txt` | `#print axioms` for every claimed theorem; the main results |
 | `axioms/native.txt` | present only if the project accepts `native_decide` facts |
-| `main.tex` | the article; `main.pdf` is CI's (never commit it) |
+| `main.tex`, `main.pdf` | the article and its PDF: after a change, `scripts/build_pdf.sh <project>` until it prints `clean build`, then commit both |
 | `research/STATUS.md` | the ledger; `research/notes/`, `research/code/`, `research/sources/` |
 | `tools/`, `data/` | generators of Lean files and their inputs |
 
@@ -78,6 +82,7 @@ scripts/sync_master.sh && git merge origin/master      # rebase only if the bran
 python3 scripts/check_projects.py                      # layout, dangling modules, README index
 python3 scripts/check_sources.py <project>             # no sorry / axiom / unchecked code
 python3 scripts/check_md_links.py                      # relative links of the Markdown documents
+scripts/build_pdf.sh <project>                         # if the article changed: clean build, then commit main.pdf
 (cd <project> && lake build --wfail && lake env lean Axioms.lean | python3 ../scripts/check_axioms.py <project>)
 for t in scripts/test_*.py; do python3 "$t"; done      # only if you touched scripts
 scripts/ci_active.sh <id>                              # at most 2 checks per agent at a time
@@ -162,5 +167,6 @@ here.
 
 - Commit or push to `master`; work in the main checkout; force-push; `git stash` in a shared checkout.
 - Edit another project while working on one, or shared scripts inside a mathematics PR.
-- Commit `main.pdf`, a `.lake/` folder, anything from `resources/`, or personal data.
+- Commit a `main.pdf` that `scripts/build_pdf.sh` did not just build from the committed sources, a `.lake/` folder,
+  anything from `resources/`, or personal data.
 - Claim in a README, article or ledger more than Lean (or the stated label) supports.

@@ -4,7 +4,6 @@
 */Axioms.lean merge=union
 */axioms/*.txt merge=union
 
-# The article's PDF is built and committed by CI on master (.github/workflows/check.yml, job "article"); agents
-# never commit it. A merge keeps the current side's copy instead of conflicting (needs
-# `git config merge.ours.driver true`: CI and scripts/sync_master.sh set it).
-*/main.pdf binary merge=ours
+# The article's PDF is built by its author with scripts/build_pdf.sh and committed with the source. It is binary:
+# two branches that change the same article conflict on it, and the later one rebuilds it after merging.
+*/main.pdf binary
