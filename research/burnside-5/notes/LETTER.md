@@ -176,6 +176,10 @@ $r^{-1}$. Conjugate back to get the second bound.
 
 ## Scope
 
+[S14–S17](FIXED.md) treat the increment hypothesis directly, without
+the first-edge equality. The following implication using the edge
+still applies to the double conjugation test.
+
 Together with the [S2–S4 paper argument](../SHEAR.md), either finite-range
 hypothesis and the ordinary first-edge equality would imply finiteness.
 Conversely all the ranges are finite in a finite group, and S4 uses the

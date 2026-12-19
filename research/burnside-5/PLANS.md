@@ -209,11 +209,13 @@ the bridge commutator $\delta$. Two different bit strings on an edge give one
 equality to try, $[Y^{-1}X,Y^{-1}h]=1$. We found it by enumerating the finite
 table. Its first entry there equals the cube of a fifth Engel word.
 
-* **One letter.** Try to bound [the increment for $y$](notes/LETTER.md)
-  on the inverted part of the residual. This would eliminate the moving
-  case. Under that bound an infinite simple section would have an
-  infinite proper centralizer commensurated by the indicated conjugates.
-  Try to exclude such a centralizer, or prove the independent S4 equality.
+* **One letter.** Try to bound [the increment for $y$](notes/FIXED.md)
+  on the inverted part of the residual. S16 removes S4 from this route.
+  Alternatively bound $[y,y^h]$ or $L(y^h y)$ on fixed residual inputs
+  outside finitely many infinite-index cosets. Try to make the two
+  generator conjugation tuples in the short proof take finitely many
+  values. For a finite test, force any two of $L(k^j y)$ in S17 to agree.
+  Use $v(y f^{-1})v^{-1}=f y$ for $f=L(vy)$ to compare the five rows.
 * **Direct criterion.** [S8–S9](notes/RETURNS.md) reduce the full problem
   to a finite acceptor for commutation with the shear. Start with the
   coset reader for $M$. A proposed proof must handle the entire loop

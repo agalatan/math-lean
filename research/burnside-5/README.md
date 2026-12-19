@@ -119,6 +119,11 @@ One nontrivial value in $B$ would prove infinitude. The paper argument
 would give finiteness from a finite range of values together with the
 [first-edge equality](SHEAR.md). Both conditions are open.
 
+[One increment](notes/FIXED.md) gives a separate route. Finite range of
+$L(vy)$ on inverted $v$ in $M$ would suffice by S16. S17 gives five
+explicit values where a single equality would suffice. Both targets are
+open. The generic commutation step S14 checks locally in Lean.
+
 [S8–S9](notes/RETURNS.md) give a separate equivalence checked locally in
 Lean. A finite machine must accept every literal backtrack and every
 accepted value must commute with its shear. This bypasses the edge
