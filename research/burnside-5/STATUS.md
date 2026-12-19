@@ -141,6 +141,9 @@ separate the regular representation, finite quotients and property (T).
 | S15 | P and C, research | An inverted abelian subgroup normalized by the fixed subgroup lies in the locally finite radical. With trivial radical the fixed subgroup has trivial FC-centre. Uses Sanov and Traustason. | ThreePoints / codex-8e3d | [Derivation](notes/FIXED.md), [pair scan](code/shear/FixedPair.cpp) |
 | S16 | P and C, author only | Finite range of $e_y$ on inverted residual inputs alone would suffice. Under infinitude both $L(y^h y)$ and $[y,y^h]$ on $\tau$-fixed residual inputs have infinite image in every nontrivial quotient of the residual even off finitely many infinite-index cosets. Uses S14–S15. | codex-8e3d | [Argument](notes/FIXED.md) |
 | S17 | P, author only | On the displayed residual cyclic subgroup the five increments are all trivial or all distinct according as the ordinary group is finite or infinite. Conditional on the draft’s B2 (native computation) and adjacent-pair theorem. No ordinary collision is known. | codex-8e3d | [Five inputs](notes/FIXED.md) |
+| S18 | Lean, local, native | Put $T_y(h)=m(yhy^{-1},y^{-1}hy)$ and $P_y=T_y\circ T_{y^2}$. The return $P_y(y^x)=y^x$, a 45-letter identity and an exact list of fifth powers for it each detect finiteness. The word normally generates the finite residual internally. Uses the two axis checks and the rank test. | codex-8e3d / Lean | [Midpoint.lean](code/shear/Midpoint.lean), [replay](notes/MIDPOINT.md) |
+| S19 | P and C, author only | The fixed set of $P_y$ in the marked finite quotient is exactly the index-five subgroup with zero $x$-sum. An S8 automaton with predicate $P_y(h)=h$ needs exactly five states in the finite case and cannot exist in the infinite case. | codex-8e3d | [Argument](notes/MIDPOINT.md), [58,125 evaluations](code/shear/midpoint.mjs) |
+| S20 | P and C, author only | Every exact product for S18 needs at least three roots with nonzero $x$-sum modulo five. S17 reaches the residual at $h_3$ by finite collection. The S16 range test persists on the nested fixed subgroups from then on, with its stated dependencies. | codex-8e3d | [Cover and subgroup arguments](notes/MIDPOINT.md#restrictions-and-smaller-domains) |
 
 ## Spectral tests for the ordinary pair · [#60](https://github.com/agalatan/math-lean/issues/60)
 
@@ -304,6 +307,8 @@ The growth conclusions below include a paper application of Shalom–Tao.
 
 34. **Open.** Decompose the 112-letter target of M36 exactly into fifth powers or prove it nontrivial. The marked lift in M34 and a construction at every finite degree would still leave the ordinary equality open.
 
+35. **Open.** Prove or disprove $P_y(y^x)=y^x$ in S18. The five-state rule from S19 is verified only in finite quotients. No exact product for the 45-letter word is known here.
+
 ## Refuted ideas
 
 * The three-factor equality does not follow from the two triple relation orbits with the corresponding centralizations. See [M28](notes/LIFTS.md).
@@ -318,6 +323,7 @@ The growth conclusions below include a paper application of Shalom–Tao.
 
 - **False.** S4 holds for independent $a,t$. In $R$ at $a=g_1,t=g_2$ its commutator starts at $g_{15}^2 g_{16}$. The finite equality uses $t=a^b$. See [both markings](code/shear/markings.py).
 - **False.** S6 holds on all fixed inputs or all derived inputs. The norms of $x$ and $g_6$ start at coordinates 5 and 22 in $R$. Dropping the projection in S5 already fails at $w=g_4$. See [replay](code/shear/reflection.mjs).
+- **False.** The two midpoint steps in S18 cancel on all inputs. Already $P_y(x)\ne x$ in $R$. At $h=y^x$ changing only the second argument of the edge comparison from $y$ to $y^2$ fails at coordinate 28. See [the marked tests](code/shear/midpoint.mjs).
 
 - **False.** The 24-root degree-thirteen witness automatically gives the next degree. Its next coefficient has a nonzero discrepancy, checked by `Burnside5.Burnside.PathCoefficient.failure`. This is a counterexample for that particular witness.
 - **R.** The [period manuscript](sources/Burnside-Period.tex) gives a counterexample to closing a norm equation under the proposed square root with independent conjugators. Opposite powers of the same conjugator are a stronger hypothesis.

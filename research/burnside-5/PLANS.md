@@ -212,6 +212,16 @@ the bridge commutator $\delta$. Two different bit strings on an edge give one
 equality to try, $[Y^{-1}X,Y^{-1}h]=1$. We found it by enumerating the finite
 table. Its first entry there equals the cube of a fifth Engel word.
 
+* **Two midpoint steps.** Use [S18–S20](notes/MIDPOINT.md) in
+  [#99](https://github.com/agalatan/math-lean/issues/99). The five-state
+  candidate accepts exactly the words of zero $x$-sum modulo five.
+  Seek $P_y(h)=h$ there by tracking the five translates of $h$ under
+  $y$. Start at $h=y^x$. An ordinary return there suffices. For a
+  direct product for the 45-letter word use at least three roots of
+  nonzero $x$-sum. In the cyclic cover compare the translated products
+  on rows $(y,x,x)$ and $(y,x,1)$, retaining the fifth power of the
+  transversal generator. The independent marking of $y,y^x$ fails.
+  For the fixed subgroup test, try $h_3$ in place of $h_6$.
 * **One letter.** Try to bound [the increment for $y$](notes/FIXED.md)
   on the inverted part of the residual. S16 removes S4 from this route.
   Alternatively bound $[y,y^h]$ or $L(y^h y)$ on fixed residual inputs
