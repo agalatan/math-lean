@@ -1,0 +1,154 @@
+% Working manuscript (Layers-Checks.zip: Layers-Checks/list/Eighteen.tex), 19 December 2026. Deposited by gemini-6135.
+% Eighteen.tex
+\section{An explicit class-eighteen product}
+
+Let \(F=F(x,y)\) and write \(X=x^{-1}\), \(Y=y^{-1}\).
+The target \(T\) is the same 100-letter word. The file
+\texttt{thin18.json} specifies an ordered product \(P_{18}\)
+of 167,320 fifth powers of conjugates of the 31 short roots or
+their inverses, with the same signed multiplicities as before.
+It satisfies
+\[
+ P_{18}^{-1}T\in\gamma_{19}(F)\setminus\gamma_{20}(F).
+\]
+In particular this is a finite nilpotent approximation.
+The first omitted degree already detects a failure of exact equality.
+
+\paragraph{Search.}
+Use the filtration with coefficient weight \(d+4v_5(a)\)
+in binary degree \(d\), working over \(\mathbb Z_{(5)}\).
+Write \(J_i\) locally for the ideal of series of weight at least \(i\).
+Let \(R\) denote the ordered product of the initial 32 fifth powers, in the indicated
+root order with the prescribed signs. Set
+\(A_i=h_i s_i^5 h_i^{-1}s_i^{-5}\).
+In \(J_6/J_{19}\) every fourfold product vanishes. Thus
+\[
+ L(1+u)=u-u^2/2+u^3/3,\qquad
+ a\star b=a+b+\tfrac12[a,b]+\tfrac1{12}[a-b,[a,b]]
+\]
+give the logarithm and the induced multiplication law. Here brackets
+are \(ab-ba\), the Lie brackets in the associative algebra. Write
+\(a_i=L(A_i)\) and \(t=L(R^{-1}T)\).
+
+The search uses 40,912 pair columns \(a_i\), 14,407 columns
+\([a_i,a_j]\), and 90 columns \([a_i,[a_j,a_k]]\).
+The last group uses the six independent weight-six directions
+and their 15 unordered pairs. For each binary Lyndon word of
+degree \(2\le d\le18\), divide its coefficient by
+\(\delta_d=5\) for \(d\le5\), and by \(\delta_d=1\) otherwise.
+The resulting row modulus is
+\(5^{1+\lfloor(18-d)/4\rfloor}/\delta_d\).
+The row counts are
+\[
+\begin{array}{c|rrrr}
+\text{modulus}&625&125&25&5\\\hline
+\text{rows}&10&214&2312&28504
+\end{array}
+\]
+First consider the 2,536 rows above modulus five. Process the
+largest current modulus, pivot on a unit, and subtract multiples
+of the pivot to clear its column below it. A row divisible by five
+is divided by five together with its modulus. The cumulative pivot
+counts were \(6,189,2524,2536\). The resulting triangular system
+reduced modulo five was stacked with the remaining rows. The
+search reported rank 31,040 for this last matrix with 55,409
+columns. Back substitution in the triangular system recovered the
+higher digits of pivot variables. These are diagnostics of the
+search. The product verification below does not depend on these
+rank calculations.
+
+\paragraph{From logarithms to words.}
+Let \(r_i\) be the coefficients of the single pair columns in the
+linear solution and put \(P=\prod_i A_i^{r_i}\) in that order.
+The sum of their absolute values was 46,620.
+After recomputing \(L(P)\) by the displayed multiplication law,
+the search solved the remaining double and triple bracket system
+for \(t-L(P)\). Its final elimination reported rank 13,425.
+
+To realize the double bracket coefficients \(b_{ij}\), put
+\[
+ H_i=\prod_j A_j^{b_{ij}},\qquad
+ B=\prod_i A_iH_iA_i^{-1}H_i^{-1}.
+\]
+Let \(q_i=L(H_i)\) and \(u_i=[a_i,q_i]\). Since the logarithms
+of the factors of \(B\) lie in \(J_{12}\), the factors commute
+modulo \(J_{19}\). Direct use of the multiplication law gives
+\[
+ L(PB)=L(P)+\sum_i
+ \left(u_i+\tfrac12[a_i+q_i+L(P),u_i]\right).
+\]
+This retains both the ordering of the \(A_j\) in \(H_i\)
+and the correction from multiplying by \(P\).
+The residual \(t-L(PB)\) was solved again on the 90 triple
+columns alone. This system had rank 70 and the balanced
+coefficients had absolute sum 78. Write \(K(A,B)=ABA^{-1}B^{-1}\).
+The triple correction \(c[a_i,[a_j,a_k]]\) is realized by
+\(K(A_i^c,K(A_j,A_k))\), since every term of higher bracket
+length vanishes. These corrections are central among the pair
+increments.
+
+This gave 83,684 signed pair occurrences before adjacent
+cancellations and 83,644 afterwards. Each pair expands into two
+allowed fifth powers, and the 32 initial factors bring the total
+to 167,320. The integral lifting procedure changes only the
+conjugators of the initial \(X^5,Y^5\). At each degree \(d\)
+it divides the homogeneous discrepancy by five, decomposes
+the result into a sum of left-normed Lie brackets, and modifies
+the conjugator indexed by the last letter of each bracket.
+A conjugator correction of degree \(d-1\) cannot affect earlier
+degrees. The terminal step used 65,536 bracket terms.
+
+\paragraph{Exact check.}
+For a JSON entry \([s,[[w_1,n_1],\ldots,[w_m,n_m]]]\),
+let \(g=\prod_i c(w_i)^{n_i}\) where \(c(w)\) is the left-normed
+group bracket with convention \([a,b]=a^{-1}b^{-1}ab\). A
+single letter is its own bracket. The entry denotes \(gs^5g^{-1}\).
+The checker \texttt{Check18.py} verifies the signed multiplicities
+and evaluates the product in the integer Magnus algebra through
+degree eighteen. For each of the first two conjugators the part
+in degree eighteen cancels against its inverse, so only degrees
+through seventeen are needed. All its initial bracket terms of
+length at least nine have increments whose pairwise products
+vanish through degree seventeen.
+
+For \(p=1+u\), \(s=1+Z\), and \(1+v=[p,s]\) one has
+\[
+ (1+Z)(1+u)v=uZ-Zu.
+\]
+The verifier computes each prefix bracket of length nine from
+this identity with checked integer arithmetic. From bracket length
+\(k=10\) onwards the term \(uv\) has degree at least
+\(2k-1\ge19\). Thus the remaining letters act linearly by
+\(u\mapsto(1+Z)^{-1}(uZ-Zu)\) at the needed precision.
+The routine \texttt{Upper18.cpp} combines prefixes with the
+same remaining suffix, weighting them by the given decimal
+exponents with arbitrary precision before applying these linear
+operators. Shorter brackets and their powers are multiplied
+in the order specified in the file.
+
+The remaining ordinary word is cut into six consecutive pieces.
+For right multiplication by \(1+Z\), update each coefficient
+whose word ends in \(Z\) by adding its prefix coefficient, in
+descending order of degree. For \((1+Z)^{-1}\), subtract the
+updated prefix in ascending order. The routine \texttt{tiled.cpp}
+groups entries by their first six letters and checks signed
+128-bit overflow at every update. The pieces are combined
+with arbitrary-precision arithmetic. The comparison verifies
+all \(2^{19}-1=524287\) integral coefficients, including the
+constant. The integral Magnus dimension theorem gives membership
+in \(\gamma_{19}(F)\).
+
+Finally \texttt{NextThin.mjs} uses
+\[
+ x\mapsto\begin{pmatrix}1+t&0\\0&1\end{pmatrix},
+ \qquad y\mapsto\begin{pmatrix}1&1\\0&1\end{pmatrix}.
+\]
+The coefficient of \(t^{18}\) in the upper-right entry of
+\(T-P_{18}\) equals the Magnus coefficient of
+\((x-1)^{18}(y-1)\), namely
+\[
+ 46900647129496970900394676393832822688988.
+\]
+It is nonzero. This also witnesses the stated exclusion from
+\(\gamma_{20}(F)\).
+

@@ -1,0 +1,647 @@
+% Working manuscript (Burnside-Cocycles.tex), 19 December 2026. Deposited by gemini-6135.
+% Burnside-Cocycles.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={First cohomology of groups of bounded exponent}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{7pt plus 1pt}
+\setlength{\belowdisplayskip}{7pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.13}\raggedbottom
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\HH}{\overline H^1}
+\newcommand{\nn}[1]{\left\|#1\right\|}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\FC}{\operatorname{FC}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\pagestyle{myheadings}
+\markright{\small First cohomology of groups of bounded exponent}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries First cohomology of groups of bounded exponent}\\[6pt]
+{\large Regular coefficients, mixing actions and the first $\ell^2$-Betti number}\\[8pt]
+{\small Research manuscript with Lean 4 proofs \quad$\cdot$\quad 19 December 2026}
+\end{center}
+\begin{abstract}
+Let $G$ be a discrete group of bounded exponent. We prove that every
+cocycle with values in any Hilbert multiple of the regular representation
+is a limit of coboundaries, uniformly on finite sets. In particular
+$\beta^{(2)}_1(G)=0$ for every finitely generated such group. The
+argument uses a cyclic identity stopped at the first power with finite
+conjugacy class. A proper regular cocycle transfers expansion from
+translation to conjugation, which bounds the mass of each remaining
+power fiber. We also prove the bounded-or-proper dichotomy for all mixing
+Hilbert representations, with a sharp quantitative estimate at exponent
+five. The proofs include the ordinary free Burnside groups of all finite ranks.
+\end{abstract}
+
+\section{Statements and context}
+Fix $m\ge1$ with $g^m=1$ for every $g\in G$. We work over the reals.
+A representation $\pi$ acts by surjective linear isometries on a Hilbert
+space $H$. A cocycle satisfies $b(gh)=b(g)+\pi(g)b(h)$. A coboundary
+has the form $\partial v(g)=v-\pi(g)v$, precisely the condition that
+$v$ is fixed by the affine action $x\mapsto b(g)+\pi(g)x$. Put
+\[
+  \HH(G,\pi)=Z^1(G,\pi)/\overline{\partial H},
+  \qquad (\lambda_E(g)f)(x)=f(g^{-1}x),\quad f\in\ell^2(G,E).
+\]
+Here closure means pointwise norm convergence. We write
+$\lambda=\lambda_{\R}$.
+
+\begin{thm}[Regular vanishing]\label{main}
+For every real Hilbert space $E$, one has $\HH(G,\lambda_E)=0$.
+Explicitly, given a cocycle $b$, a finite $K\subseteq G$ and $\epsilon>0$,
+some $v\in\ell^2(G,E)$ satisfies
+\[
+  \nn{b(g)-v+\lambda_E(g)v}<\epsilon \qquad(g\in K).
+\]
+If a finite set $S\subseteq G$ satisfies
+$|SA|\ge(1+\varepsilon)|A|$ for some $\varepsilon>0$ and all finite
+$A\subseteq G$, then every such $b$ is a coboundary.
+\end{thm}
+
+\begin{cor}\label{numeric}
+Every finitely generated group of bounded exponent has
+$\beta^{(2)}_1(G)=0$. In particular $\beta^{(2)}_1(B(d,m))=0$ for
+all finite $d$ and $m\ge1$, including $B(2,5)$.
+\end{cor}
+
+There is no countability assumption in Theorem~\ref{main}. The trace
+formula used for Corollary~\ref{numeric} is given in Section~\ref{trace}.
+The proof also covers complex-valued functions by taking $E=\mathbb C$ as a real Hilbert space.
+
+\newpage
+We call $\pi$ mixing if all its matrix coefficients tend to zero off
+finite subsets of $G$. A cocycle is proper if each set
+$D_C=\{g:\|b(g)\|\le C\}$ is finite.
+
+\begin{thm}[Mixing dichotomy]\label{bp}
+Every cocycle for a mixing representation of $G$ is a coboundary or
+is proper. If $D_C$ is infinite and $m=5$, then
+\begin{equation}\label{sharp}
+       4\|b(g)\|^2\le (5+\sqrt5)C^2\qquad(g\in G).
+\end{equation}
+Equality with $C>0$ occurs even with $D_C$ cofinite on an infinite group.
+\end{thm}
+
+This is property $(\mathrm{BP}_0)$ in the sense of de Cornulier,
+Tessera and Valette~\cite{CTV}. For the first $\ell^2$-Betti number,
+Feldkamp and Kionke~\cite[Theorem 0.1 and Corollary 0.2]{FK} obtained
+the bound $2p-2$ at prime exponent $p$, and vanishing for free
+Burnside groups of sufficiently large prime exponent. Donoso-Echenique
+and Silva~\cite{DS} proved cost one for free Burnside groups of
+large odd exponent, which also implies vanishing in that range.
+Our argument applies directly to the exponent law. It makes no
+assertion about cost.
+
+\paragraph{The issue with composite exponents.}
+If $1\le i<p$ and $p$ is prime, the map $w\mapsto w^i$ on a group
+of exponent $p$ has an inverse given by another power. In composite
+exponent its fibers can be infinite. The proof uses two facts in sequence.
+First, a harmonic cocycle ignores the part of a cyclic orbit after the
+first return to $\FC(G)$, the set of elements with finite conjugacy
+class. Second, if $w^i=h$ before this return, $w$ centralizes $h$.
+A random walk estimate on the conjugacy class of $h$ therefore controls
+the entire fiber at once. The estimate must be uniform in $h$.
+Section~\ref{transfer} obtains precisely this uniformity from properness.
+Theorem~\ref{bp} supplies properness for a hypothetical nonzero
+harmonic regular cocycle.
+
+\section{A commutation argument for mixing actions}\label{mix}
+Suppose $D_C$ is infinite, so $C\ge0$. Fix $a\in G$, set $v=b(a)$
+and put $D=\{g:\|b(g)-v\|\le C\}$. This set contains $aD_C$.
+We first prove
+\begin{equation}\label{rough}
+                  \|v\|\le\max(2,m)C.
+\end{equation}
+Suppose to the contrary that $\|v\|>\max(2,m)C$.
+For any $h$ with $\ip{\pi(h)v}{v}<0$, put $z=b(h)+\pi(h)v-v$.
+If $gh=hg$ and $g\in D$, then
+\[
+  \pi(g)b(h)-z=(\pi(h)-I)(b(g)-v),\qquad
+  \|\pi(g)b(h)-z\|\le 2C.
+\]
+But $\|b(h)\|^2+\|z\|^2\ge\tfrac12\|\pi(h)v-v\|^2>
+\|v\|^2>4C^2$. Mixing makes the left-hand squared norm converge to
+$\|b(h)\|^2+\|z\|^2$ as $g$ leaves finite sets. Only finitely many
+$g\in D$ can commute with this $h$.
+
+\newpage
+For $\epsilon>0$ only finitely many $h$ have
+$\ip{\pi(h)v}{v}\le-\epsilon$. Choose $g\in D$ outside the
+corresponding finite union of exceptional sets. Since $g$ commutes
+with every $g^i$, all $\ip{\pi(g^i)v}{v}$ are at least $-\epsilon$.
+The identity $\sum_{i=0}^{m-1}\pi(g^i)b(g)=b(g^m)=0$ now gives
+\[
+ \|v\|^2-m\epsilon\le
+ \sum_{i=0}^{m-1}\ip{\pi(g^i)v}{v}
+ =\sum_{i=0}^{m-1}\ip{\pi(g^i)(v-b(g))}{v}
+ \le mC\|v\|.
+\]
+Letting $\epsilon$ decrease to zero contradicts the choice of $v$.
+This proves~\eqref{rough}.
+
+\paragraph{From a bounded orbit to a fixed point.}
+For a bounded orbit $O=\{b(g):g\in G\}$ let
+$R(x)=\sup_{y\in O}\|x-y\|^2$ and $r=\inf_x R(x)$. By the
+parallelogram identity,
+\[
+ r\le R((x+x')/2)\le\tfrac12(R(x)+R(x'))-\tfrac14\|x-x'\|^2 .
+\]
+A minimizing sequence is Cauchy. Its limit $u$ attains the infimum
+by passing to the limit for each $y$. The same inequality gives
+uniqueness. Every affine group element permutes $O$ isometrically,
+so it fixes $u$. This proves the dichotomy. Moreover, mixing gives
+$\|\partial u(g)\|^2\to2\|u\|^2$, hence $2\|u\|^2\le C^2$.
+
+\paragraph{The sharp constant.}
+Assume $g^5=1$ and write $U=\pi(g)$, $x=b(g)$, $y=Ux$, $z=Uy$,
+$D=\|x\|^2$ and $F=\|b(g^2)\|^2$. Then $\|x+y\|^2=\|y+z\|^2
+=\|x+y+z\|^2=F$ since $g^3=g^{-2}$. Consequently
+\[
+ 0\le\|x+y+z+t y\|^2=(1+2t)F+(t^2-2t)D.
+\]
+Taking $t=(-1\pm\sqrt5)/2$ proves
+$\tfrac{3-\sqrt5}{2}D\le F\le\tfrac{3+\sqrt5}{2}D$.
+For $x=u-Uu$ and $\varphi=(1+\sqrt5)/2$, expand
+$\|u+U^2u+\varphi Uu\|^2\ge0$ to obtain
+\[
+ 2\varphi D+F\le (2+\varphi)^2\|u\|^2.
+\]
+The lower bound on $F$ implies $D\le(2+\varphi)\|u\|^2$,
+which gives~\eqref{sharp}.
+
+Take $G=\bigoplus_{\mathbb N}C_5$, $g\ne1$, $U=\lambda(g)$ and
+\[
+ u=\delta_1-\varphi\delta_g+\varphi\delta_{g^2}-\delta_{g^3},
+ \qquad b=\partial u,\qquad C=\sqrt2\,\|u\|.
+\]
+One checks $u+\varphi Uu+U^2u=0$. Pairing with $Uu$ gives
+$\|b(g)\|^2=(2+\varphi)\|u\|^2$. Off a finite set the supports of
+$u$ and $\lambda(h)u$ are disjoint, hence $\|b(h)\|=C$.
+This proves Theorem~\ref{bp}, including sharpness.
+
+\newpage
+\section{Harmonic representatives and the boundary argument}\label{harm}
+For now let $G$ have a finite symmetric generating set $S\ni1$, and put
+$d=|S|$. A cocycle is harmonic if $\sum_{s\in S} b(s)=0$.
+
+\begin{lem}\label{harmlemma}
+Each class in $\HH(G,\pi)$ contains exactly one harmonic cocycle.
+\end{lem}
+\begin{proof}
+In the Hilbert space $H^S$ project $(b(s))_{s\in S}$ onto the closure
+of the range of $u\mapsto(\partial u(s))_{s\in S}$. Choose
+$\partial u_n|_S$ converging to the projection. The cocycles
+$b-\partial u_n$ converge on $S$, hence on every group element by
+the product and inverse rules. Their limit $c$ is a cocycle in the
+class of $b$. Since $\pi(s)^{-1}c(s)=-c(s^{-1})$,
+\[
+ \sum_{s\in S}\ip{\partial u(s)}{c(s)}
+   =2\left\langle u,\sum_{s\in S}c(s)\right\rangle .
+\]
+Thus $c$ is harmonic. A harmonic limit of coboundaries is perpendicular
+to itself on $S$ and vanishes on all of $G$. Apply this to differences.
+\end{proof}
+
+\begin{prop}\label{fol}
+If $S$ admits no expansion constant as in Theorem~\ref{main}, every
+harmonic $\lambda_E$-cocycle vanishes, with no exponent hypothesis.
+\end{prop}
+\begin{proof}
+For $v\in E$ put $f(y)=\ip{b(y^{-1})(1)}{v}$ and
+$D_s f(y)=f(s^{-1}y)-f(y)$. The cocycle law gives
+$D_s f(y)=\ip{b(s)(y)}{v}$. Hence $\sum_sD_s f=0$ and
+$\sum_y|D_s f(y)|^2\le C_s=\|b(s)\|^2\|v\|^2$.
+
+Let $A$ be finite, $B=SA\setminus A$. Any real harmonic $k$ vanishing on
+$B$ has zero differences on $A$. Indeed, by expanding the squares,
+\[
+ \sum_{x\in A,s\in S}|D_s k(x)|^2
+  =\sum_{s\in S}\left(\sum_{y\in s^{-1}A}k(y)^2-\sum_{y\in A}k(y)^2\right)
+  \le0 .
+\]
+For $z\in G$ consider the harmonic functions $f_j(x)=f(xj^{-1}z)$,
+$j\in A$. The matrix $M_{ij}=D_s f_j(i)$ on $A$ has rank at most $|B|$,
+since the difference map on their span factors through restriction to
+$B$. Its diagonal is the constant $D_s f(z)$ and its columns have
+squared norm at most $C_s$. For an orthonormal basis $(w_l)$ of their
+span, Cauchy--Schwarz gives
+$|M_{ii}|^2\le C_s\sum_l|w_l(i)|^2$. Therefore
+\[
+ |A|\,|D_s f(z)|^2\le C_s\operatorname{rank}M
+                   \le C_s(|SA|-|A|).
+\]
+Nonempty $A$ with arbitrarily small relative boundary force every
+$D_s f(z)$ to vanish. Varying $v$ gives $b(s)=0$, hence $b=0$.
+\end{proof}
+
+\newpage
+\section{Expansion for the conjugation action}\label{transfer}
+Suppose from now on that $|SA|\ge(1+3\delta)|A|$ for all finite $A$
+and some $\delta>0$. Write $X=G\setminus\FC(G)$ and
+$N A=\{shs^{-1}:s\in S,\ h\in A\}$.
+
+\begin{prop}\label{uniform}
+If there exists a proper $\lambda_E$-cocycle, there is a constant
+$\gamma>0$ with $|NA|\ge(1+\gamma)|A|$ for \emph{every} finite
+$A\subseteq X$. No exponent assumption is needed.
+\end{prop}
+\begin{proof}
+We will use the following elementary consequence of expansion. For
+permutations $T_s$ with $|\bigcup_s T_s A|\ge c|A|$, nonnegative
+summable functions $F,H$ satisfying $F(x)\le H(T_s x)$ for all $s,x$
+satisfy $c\sum F\le\sum H$. Apply the cardinality bound to
+$\{F>t\}$ for $t>0$ and integrate in $t$. Equivalently one can subtract
+successive minimum values on a finite set and then exhaust the sums.
+
+For a proper cocycle $b$, put $u_h=b(h)/\|b(h)\|$ when $b(h)\ne0$ and
+$u_h=0$ otherwise. With $h'=shs^{-1}$,
+\[
+ \lambda_E(s)b(h)-b(h')=\lambda_E(h')b(s)-b(s),\qquad
+ \|b(h)\|\,\|\lambda_E(s)u_h-u_{h'}\|\le4\|b(s)\|.
+\]
+The second inequality follows by bounding the change of norm by the
+norm of the difference. With $t=\delta/\sqrt{(1+\delta)d}$, there is
+a finite $K$ outside which $\|u_h\|=1$ and the error in equivariance
+is at most $t$ simultaneously for $s\in S$.
+
+Take finite $A$ disjoint from $K$. Define
+\[
+ F_A(x)=\sum_{h\in A}\|u_h(x)\|^2,\qquad
+ D(x)=\sum_{r\in S,h\in A}\|u_h(r^{-1}x)-u_{rhr^{-1}}(x)\|^2 .
+\]
+Then $\sum F_A=|A|$, $\sum F_{NA}\le|NA|$ and
+$\sum D\le d|A|t^2$. The inequality
+$\delta\|a\|^2\le\delta(1+\delta)\|c\|^2+(1+\delta)\|a-c\|^2$
+and injectivity of conjugation by $s$ give
+\[
+ \delta F_A(x)\le\delta(1+\delta) F_{NA}(sx)+(1+\delta)D(sx).
+\]
+Apply the preceding summation argument to left translations to find
+\[
+ \delta(1+3\delta)|A|\le\delta(1+\delta)|NA|+\delta^2|A|.
+\]
+Thus $|NA|\ge(1+\eta)|A|$ with $\eta=\delta/(1+\delta)$ away from $K$.
+
+For arbitrary nonempty finite $A\subseteq X$, we have $|NA|\ge|A|+1$.
+Equality $NA=A$ would make $A$ invariant under all conjugations.
+Also $|NA|\ge(1+\eta)(|A|-|K|)$ by applying the previous estimate
+to $A\setminus K$. Adding $(1+\eta)|K|$ times the first inequality
+to the second gives $\gamma=\eta/(1+(1+\eta)|K|)$.
+\end{proof}
+
+\newpage
+\section{Decay and a stopped cyclic identity}
+Let $U_n$ be the product of $n$ independent uniform steps from $S$,
+starting at $1$. These are finite probability spaces. Write
+$L=\max_{s\in S}\|b(s)\|$. For any harmonic cocycle, induction using
+the cocycle law gives
+\begin{equation}\label{centered}
+           \E b(U_n)=0,\qquad \|b(U_n)\|\le nL .
+\end{equation}
+
+\begin{lem}\label{heat}
+Under the hypotheses of Proposition~\ref{uniform}, there exists
+$0\le t<1$ such that
+$\Pr(U_n h U_n^{-1}=y)\le t^n$ for every $h\in X$, $y\in G$ and $n\ge0$.
+The analogous assertion for the law of $U_n$ needs only translation
+expansion.
+\end{lem}
+\begin{proof}
+For either action let $T_s$ be its step permutations, with expansion
+$1+2\alpha$, $\alpha>0$. On finitely supported real functions put
+\[
+ Pf(y)=d^{-1}\sum_s f(T_s^{-1}y),\qquad
+ V(y)=\sum_s(f(T_s^{-1}y)-Pf(y))^2.
+\]
+We have $\sum V=d(\|f\|_2^2-\|Pf\|_2^2)$. At $y=T_s x$ the elementary
+inequality in the preceding proof bounds $\alpha f(x)^2$ by
+$\alpha(1+\alpha)Pf(y)^2+(1+\alpha)V(y)$. Summing by level sets,
+\[
+ \alpha(1+2\alpha)\|f\|_2^2
+ \le\alpha(1+\alpha)\|Pf\|_2^2+
+       (1+\alpha)d(\|f\|_2^2-\|Pf\|_2^2).
+\]
+As $\|Pf\|_2\le\|f\|_2$, this yields
+$\|Pf\|_2^2\le\rho\|f\|_2^2$ with
+$\rho=\max(0,1-\alpha^2/((1+\alpha)d))<1$.
+Iterate from a point mass and take $t=\sqrt\rho$.
+\end{proof}
+
+\begin{lem}\label{fc}
+For a harmonic cocycle in any representation, $\pi(h)b(g)=b(g)$
+whenever $h\in\FC(G)$. If $h$ also has finite order then $b(h)=0$.
+\end{lem}
+\begin{proof}
+Let $D$ be the conjugacy class of $h$ and $z=\sum_{k\in D}b(k)$.
+Expanding $b(kg)=b(g(g^{-1}kg))$ and summing gives
+\[
+        \sum_{k\in D}(I-\pi(k))b(g)=z-\pi(g)z.
+\]
+Sum over $g\in S$. The left side vanishes. Pairing the right side
+with $z$ shows $\sum_{s\in S}\|z-\pi(s)z\|^2=0$, so $z$ is fixed by
+all of $G$. Now pair the original equation with $b(g)$ to see that
+each $k\in D$ fixes $b(g)$. If $h^l=1$, $l>0$, then
+$0=b(h^l)=l b(h)$.
+\end{proof}
+
+\newpage
+Restore the exponent law. For $w=uv^{-1}$ set
+\[
+       r(w)=\min\{j>0:w^j\in\FC(G)\},\qquad 1\le r(w)\le m .
+\]
+The formula $b(u)=b(w)+\pi(w)b(v)$ telescopes to
+\[
+ \sum_{i=0}^{k-1}\pi(w^i)(b(u)-b(v))
+       = b(w^k)+(\pi(w^k)-I)b(v).
+\]
+Lemma~\ref{fc} kills both terms on the right at $k=r(w)$. We obtain
+\begin{equation}\label{split}
+ \boxed{\displaystyle\sum_{i=0}^{r(w)-1}\pi(w^i)(b(u)-b(v))=0.}
+\end{equation}
+All powers with $0<i<r(w)$ lie in $X$. This is where bounded
+exponent enters the averaging argument.
+
+\section{The two independent factors}\label{avg}
+Let $b$ be a harmonic regular cocycle. By Proposition~\ref{fol}
+we may assume expansion. The representation $\lambda_E$ is mixing.
+Indeed each $\ell^2$ vector tends to zero off finite sets, so testing
+against a finitely supported vector suffices by approximation. If
+$b\ne0$, Lemma~\ref{harmlemma} and Theorem~\ref{bp} force properness.
+We can therefore use Lemma~\ref{heat}.
+
+Fix $a,x\in G$, $v\in E$ and $\xi=\delta_x v$. Take independent $U,V$
+of law $U_{2n}$. Put $W=aUV^{-1}$ and define for $0\le i<m$
+\[
+         Z_i=\one_{\{i<r(W)\}}\lambda_E(W^{-i})\xi .
+\]
+We claim for $1\le i<m$ that
+\begin{equation}\label{conditional}
+   \|\E(Z_i\mid U)\|\le t^n\|v\|,
+       \qquad \|\E(Z_i\mid V)\|\le t^n\|v\|.
+\end{equation}
+To see this, condition on one factor. For any specified $h$, the event
+$i<r(W),\ W^i=h$ is empty unless $h\in X$. On this event $W$ commutes
+with $h$. If $V$ is fixed, this forces
+\[
+   U(V^{-1}hV)U^{-1}=a^{-1}ha .
+\]
+If $U$ is fixed, it forces $V((aU)^{-1}h(aU))V^{-1}=h$.
+Each equation has conditional probability at most $t^{2n}$. This
+bounds the individual masses $p_h$ of the restricted law of $W^i$.
+The points $h^{-1}x$ are distinct as $h$ varies, and
+$\sum_h p_h\le1$. Consequently the squared norm of either conditional
+mean is $\|v\|^2\sum_h p_h^2\le t^{2n}\|v\|^2$.
+
+\newpage
+Now substitute $(aU,V)$ in~\eqref{split}, pair with $\xi$, and average.
+The zero-index term is $\ip{b(a)}{\xi}$ by~\eqref{centered}. For the
+term with $b(aU)$ condition on $U$, and for the one with $b(V)$
+condition on $V$. This choice is essential because the same two
+random variables occur in the vector and the operator. Equations
+\eqref{centered} and~\eqref{conditional} imply
+\[
+  |\ip{b(a)}{\xi}|\le m\big(\|b(a)\|+4nL\big)t^n\|v\| .
+\]
+The right side tends to zero. Since $x,v$ are arbitrary, $b(a)=0$.
+This contradicts $b\ne0$, proving harmonic vanishing. By
+Lemma~\ref{harmlemma} the reduced cohomology vanishes when $G$ is
+finitely generated.
+
+\paragraph{Closed range under expansion.}
+For a finitely supported $f\in\ell^2(G,E)$ the pointwise norm of
+$P_E f=d^{-1}\sum_s\lambda_E(s)f$ is bounded by the scalar average
+$P(\|f(\cdot)\|)$. The proof of Lemma~\ref{heat} for translations
+and density therefore give $\|P_E f\|\le\sqrt\rho\,\|f\|$ for all $f$.
+It follows that
+\[
+ d(1-\sqrt\rho)\|f\|\le\sum_{s\in S}\|f-\lambda_E(s)f\| .
+\]
+This estimate uses only expansion of the finite set $S$. Neither
+symmetry nor generation is required. Whenever a net of coboundaries
+converges on all of $G$, the implementing vectors are Cauchy by the
+estimate on $S$. Their limit implements the cocycle everywhere. Thus,
+once reduced vanishing is proved, any such expanding set gives ordinary
+vanishing.
+
+\paragraph{Removing finite generation.}
+Fix a finite test set $K\subseteq G$ and put $J=\langle K\rangle$.
+Take a harmonic representative $c$ of $b|_J$ for a symmetric
+generating set of $J$ containing $1$. Its values still lie in
+$\ell^2(G,E)$. For every $t\in G$ the contraction
+\[
+ L_t:\ell^2(G,E)\longrightarrow\ell^2(J,E),\qquad (L_t f)(j)=f(jt)
+\]
+intertwines the restricted action with the regular action of $J$.
+Thus $L_tc$ is harmonic and vanishes by the finitely generated case,
+since $J$ inherits the exponent law. Evaluation at $j=1$ gives
+$c(h)(t)=0$ for every $h\in J$ and $t\in G$. So $b|_J$ is a limit
+of coboundaries with implementing vectors in the original Hilbert
+space. This gives the approximation on $K$.
+
+To spell out the passage to the quotient, take one approximant for
+each pair $(K,n)$ with tolerance $1/(n+1)$, ordered by inclusion and
+the usual order on $\mathbb N$. The net of coboundaries converges
+in the subspace topology on $Z^1$. Thus every coset of the closed
+coboundary space is zero. This completes Theorem~\ref{main}.
+
+\newpage
+\section{The numerical invariant and free Burnside groups}\label{trace}
+Let $G$ be finitely generated, with $S$ as in Section~\ref{harm}.
+Inside $\ell^2(G,\R)^S$ let $P_S$ be orthogonal projection onto the
+closed linear span of the tuples
+\[
+ \left\{(b(s))_{s\in S}:\ b\in Z^1(G,\lambda),\
+                            \sum_{s\in S} b(s)=0\right\}.
+\]
+This set of tuples is already a closed linear subspace. Indeed a
+convergent sequence of tuples converges on every word by the
+cocycle equations, and its limit is harmonic. Right translation on
+each coordinate preserves the subspace and its orthogonal complement.
+Thus $P_S$ commutes with diagonal right translation.
+
+For the first $\ell^2$-Betti number we use the harmonic formula
+of Bekka and Valette~\cite{BV,Bekka}. With $e_s$ equal to $\delta_1$
+in coordinate $s$ and zero elsewhere, this formula is
+\begin{equation}\label{beta}
+  \beta_1^{(2)}(G)=\sum_{s\in S}\ip{P_S e_s}{e_s}.
+\end{equation}
+The right side is the matrix trace of the projection using the
+canonical group trace on the diagonal entries. The matrix trace here
+is unnormalized. Real and complex versions agree, since a complex
+harmonic tuple is precisely a real harmonic tuple plus $i$ times another
+one, and the complex projection acts componentwise.
+
+The proof above gives $P_S=0$ for every allowed $S$. This proves
+Corollary~\ref{numeric}. In Lean, \code{harmonicTrace} is the right
+side of~\eqref{beta} and \code{betaOne} chooses a symmetric finite
+generating set containing $1$. We prove zero for \emph{every} such
+set before taking this choice. The identification with other definitions
+of $\ell^2$-Betti numbers is a literature reference. No comparison
+theorem or abstract von Neumann dimension theory is needed to evaluate
+the displayed formula.
+
+\paragraph{The actual quotient.}
+Let $F_d$ be the free group on $\{0,\ldots,d-1\}$. Define
+\[
+ B(d,m)=F_d/\langle\!\langle w^m:w\in F_d\rangle\!\rangle .
+\]
+Lifting each element to $F_d$ proves the exponent law. Every assignment
+of the generators in a group satisfying that law extends uniquely, by
+the free group property and the fact that its kernel contains the
+defining normal closure. Mapping each generator to $1\in\mathbb Z/m$
+shows that each has order exactly $m$, so for $d>0$ the exponent is
+exactly $m$. Applying the preceding results to this quotient gives
+\[
+ \HH(B(2,5),\lambda)=0,\qquad \beta_1^{(2)}(B(2,5))=0,
+ \qquad B(2,5)\text{ has }(\mathrm{BP}_0).
+\]
+No assumption about finite quotients or residual finiteness occurs.
+
+\paragraph{Countable groups.}
+As a consequence using external results, $\beta_1^{(2)}(G)=0$ holds
+for countable $G$ of bounded exponent as well. In the nonamenable
+case use the F{\o}lner criterion, Theorem~\ref{main} and
+\cite[Corollary 2.4]{PT}. In the amenable case use the classical
+vanishing theorem recalled in \cite[proof of Theorem 2.5]{PT}.
+This last comparison is outside the formalization.
+
+\newpage
+\section{Tests for other representations}\label{tests}
+Let $S$ again be a symmetric finite generating set containing $1$.
+We give two consequences for coefficients beyond the regular case.
+
+\begin{prop}[A single row]\label{row}
+Let $b$ be a harmonic cocycle in $\pi$, and let $\xi\in H$.
+If $x\mapsto\ip{\pi(x)\xi}{b(s)}$ belongs to $\ell^2(G)$ for
+every $s\in S$, then $\ip{\pi(x)\xi}{b(g)}=0$ for all $g,x\in G$.
+\end{prop}
+\begin{proof}
+Put $c(g)(x)=\ip{\pi(x)\xi}{b(g)}$. The cocycle law gives
+$c(gh)(x)=c(g)(x)+c(h)(g^{-1}x)$.
+By generation, $c(g)\in\ell^2(G)$ for every $g$. It is a regular
+harmonic cocycle, so the proof of Theorem~\ref{main} gives $c=0$.
+\end{proof}
+
+\begin{prop}[Summable diagonal tests]\label{mom}
+Suppose $m=p$ is prime and $S$ has positive expansion. If the vectors
+$\xi$ for which
+\[
+        \sum_{x\in G}|\ip{\pi(x)\xi}{\xi}|^q<\infty
+        \quad\text{for some integer }q\ge1
+\]
+form a total set, then $\HH(G,\pi)=0$. The exponent $q$ may depend
+on the test vector.
+\end{prop}
+\begin{proof}
+Fix a harmonic cocycle $b$, a test $\xi$, and let $M$ be the sum
+above. If $U$ has law $U_n$ with weights $p_u$, then
+$\sum p_u^2\le\rho^n$ by the translation estimate in
+Lemma~\ref{heat}. Set $r=\rho^{1/(4q)}$ and $\epsilon=r^{2n}$.
+In particular $p_u\le\epsilon^q$. For any injection $f:G\to G$,
+\[
+  \nn{\E\pi(f(U))\xi}^2\le(1+M)\epsilon .
+\]
+Indeed expand the square, fixing one index $v$. With
+$z_u=|\ip{\pi(f(v)^{-1}f(u))\xi}{\xi}|$ one has
+$p_u z_u\le p_u\epsilon+\epsilon z_u^q$ by separating
+$z_u\le\epsilon$ and $z_u>\epsilon$. Sum over $u$, using injectivity,
+and average over $v$.
+
+Take independent $U,V$ of this law and $W=aUV^{-1}$. In the cyclic
+sum take the full length $p$, which works since $W^p=1$. For
+$1\le i<p$, the map $w\mapsto w^i$ is bijective by modular inversion.
+Thus $W^{-i}$ is injective in each factor separately. The two
+conditional averages in Section~\ref{avg} now have norm at most
+$\sqrt{1+M}\,r^n$. The same calculation gives
+\[
+ |\ip{b(a)}{\xi}|\le p(\|b(a)\|+2nL)\sqrt{1+M}\,r^n .
+\]
+Let $n\to\infty$ and use totality and Lemma~\ref{harmlemma}.
+\end{proof}
+
+\newpage
+\linespread{1.01}\selectfont
+\section{Scope and formal verification}
+Property (T) for $B(2,5)$ would require fixed points for \emph{all}
+affine isometric Hilbert actions. The mixing dichotomy still permits
+proper actions. Proposition~\ref{mom} needs expansion and a total family
+of summable tests. Proposition~\ref{row} imposes a restriction on a
+possible counterexample even without expansion. In the closed span
+of a nonzero harmonic cocycle's values, every nonzero $\xi$ must have
+at least one generator $s$ for which its corresponding row fails to be
+square summable. The results here settle neither property (T) nor
+finiteness for $B(2,5)$.
+
+\paragraph{Proof guide.}
+The accompanying Lean 4 project uses the namespace \code{Burnside}.
+Its definitions use the actual space $\ell^2(G,E)$, the product
+topology on cochains, the quotient by the closure of the
+coboundaries, and the orthogonal projection
+of Section~\ref{trace}. All Hilbert space proofs are over $\R$.
+The table lists entry points for inspection.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Assertion & Lean declaration\\
+\midrule
+Theorem~\ref{main}, quotient & \code{regular_reduced_zero}\\
+Finite-set approximation & \code{regular_approximation}\\
+Ordinary vanishing with expansion & \code{regular_inner_of_finite_expansion}\\
+Theorem~\ref{bp} and sharpness & \code{bounded_or_proper}, \code{sharp_five}, \code{golden_sharp_example}\\
+Harmonic representatives & \code{existsUnique_harmonic}\\
+Boundary argument & \code{folner_leftRegular}\\
+Expansion transfer and decay & \code{proper_conj_expands}, \code{conj_heat_decay}\\
+Stopped sum and averaging & \code{harmonic_split_sum}, \code{rectangle_bound}\\
+Corollary~\ref{numeric} & \code{harmonicTrace_zero}, \code{betaOne_zero}, \code{betaOne_free}\\
+Ordinary free quotient & \code{FreeBurnside.universal}, \code{FreeBurnside.exponent_eq}\\
+The case $B(2,5)$ & \code{betaOne_B25}, \code{regular_reduced_B25}, \code{mixing_B25}\\
+Propositions~\ref{row} and~\ref{mom} & \code{square_row_zero}, \code{prime_reduced_zero}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The project pins Lean 4.36.0 and mathlib revision \code{fc4f59e577fe}.
+After fetching the dependencies, \code{lake env node Verify.mjs}
+rebuilds the proof modules, checks transitive axiom dependencies and
+replays the project declarations over the imported library. The audit
+allows only \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+The replay uses the same Lean kernel. Neither check verifies the
+bibliographic identification of different conventions for~\eqref{beta}.
+
+\begingroup\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
+\bibitem{Bekka} B. Bekka, \emph{Harmonic cocycles, von Neumann algebras,
+and irreducible affine isometric actions}, New York J. Math. 23 (2017).
+\href{https://nyjm.albany.edu/j/2017/23-52.html}{Journal version}.
+\bibitem{BV} B. Bekka and A. Valette, \emph{Group cohomology, harmonic
+functions and the first $\ell^2$-Betti number}, Potential Anal. 6 (1997),
+313--326, Proposition 2.
+\bibitem{CTV} Y. de Cornulier, R. Tessera and A. Valette,
+\emph{Isometric group actions on Banach spaces and representations
+vanishing at infinity}, \href{https://arxiv.org/abs/math/0612398}{arXiv:math/0612398}.
+\bibitem{DS} M. Donoso-Echenique and E. Silva,
+\emph{Free Burnside groups of large odd exponent have cost 1},
+\href{https://arxiv.org/abs/2608.20472}{arXiv:2608.20472}.
+\bibitem{FK} C. Feldkamp and S. Kionke, \emph{On upper bounds for the
+first $\ell^2$-Betti number}, \href{https://arxiv.org/abs/2202.01688}{arXiv:2202.01688}.
+\bibitem{PT} J. Peterson and A. Thom, \emph{Group cocycles and the ring
+of affiliated operators}, Invent. Math. 185 (2011), 561--592.
+\end{thebibliography}
+\endgroup
+\end{document}
+

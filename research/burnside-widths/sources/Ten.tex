@@ -1,0 +1,248 @@
+% Working manuscript (Seven-Checks.zip: Seven-Checks/ten/Ten.tex), 19 December 2026. Deposited by gemini-6135.
+% Ten.tex
+\section{An obstruction in characteristic eleven}\label{ten-obstruction}
+
+Number the roots \(s_i\) from 1 through 31 in the displayed order.
+The first ten fifth powers alone impose \((x^a y^b)^5=1\)
+for all integers \(a,b\), by cyclic permutation, inversion and
+reduction of exponents. The following restriction applies to
+equality in the free group.
+
+\begin{theorem}\label{ten-width}
+Every product for \(T\) uses at least twenty-two factors with indices
+\(11,\ldots,31\). Moreover at least five factors have indices in
+\[
+                   \{20,21,23,24,25,26,27,28,29,31\}.
+\]
+\end{theorem}
+
+\paragraph{Signed counts.}
+For clarity we justify why the signed multiplicities modulo five
+in the nilpotent construction of \emph{The 100-letter word and 31
+short roots} are necessary for every exact product. Use the same
+666 power and interchange slots of the marked presentation of \(P\).
+Give each rewrite an independent central additive correction, with
+values in the free vector space on the slots over \(\mathbb F_5\).
+Factor this vector space by the 8400 differences from the two
+reductions of each critical overlap, and by the 34 defining slots.
+Call the resulting vector space \(Z\).
+
+These central corrections really give an extension of \(P\) with
+kernel \(Z\). In fact collection terminates on the underlying words
+as before. Disjoint rewrites commute also in their corrections,
+overlaps of a power with itself add the same slot, and all other
+critical pairs join with identical corrections by construction.
+Thus the corrected normal forms are unique. Concatenation and
+addition followed by collection give a group, since each fifth
+power of a letter is central and invertible. In particular the
+central coordinates inject, with no further relations required.
+
+The integral elimination in \texttt{Lift.mjs} of that note gives
+\(\mathbb Z^2\oplus(\mathbb Z/5)^{29}\) on the first 8434 rows,
+so \(\dim Z=31\). Its checked integral identities express every
+slot via those rows and the 31 traces of the \(s_i^5\).
+Consequently those traces give a basis of \(Z\). The trace for
+\(T\) in this basis has coordinates on indices 11 through 31
+given by the reductions modulo five of
+\[
+  (-2,1,-2,-2,1,-2,0,0,-2,0,0,0,0,0,0,0,0,0,0,-2,0).
+\]
+Since these fifth powers are central in the extension, this vector
+is forced for every expression for \(T\), regardless of conjugators.
+Its least possible unsigned cost is fourteen.
+
+\paragraph{Independent finite witnesses.}
+The six characters came from the class-six calculation with only
+the first ten relations, in the quotient killing \([g_5,g_4]\).
+The following direct verification uses just letter permutations.
+On \(q=a+5b+25c\), with coordinates in \(\mathbb F_5\), use
+\[
+ x:(a,b,c)\mapsto(a+1,b,c+b),\qquad
+ y:(a,b,c)\mapsto(a,b+1,c).
+\]
+Each record in \texttt{proof.json} gives an exponent \(e\in\mathbb F_5\)
+and a vector \(v\in\mathbb F_{11}^{m}\) on each positive edge, in
+increasing order of \(2q+\mathbf1_{z=y}\). A letter moves the
+vertex and acts on supplementary coordinates by
+\[
+                (t,u)\longmapsto(t+e,u+3^t v).
+\]
+Here \(t\in\mathbb F_5\) and \(3\) has order five modulo eleven.
+A negative step applies the inverse rule. This defines permutations
+and hence a right action of the free group.
+
+For every start vertex, the 31 relators and \(T\) return to it
+with total exponent zero. Write \(V_q(w)\) for their vector
+increments at \(t=0\). The first ten relators give zero at every
+start, whereas the \(V_q(T)\) span the full \(m\)-space for each
+record. Thus these actions alone disprove membership in the normal
+closure of the first ten. The file \texttt{CheckTen.mjs} also
+checks that for each individual extra root there is a record on
+which its vectors do not span.
+
+\paragraph{Keeping the same conjugator at five vertices.}
+Each group of four records uses exponent arrays \(e,2e,3e,4e\).
+Use one coordinate of \(u\) simultaneously in these four actions
+and at five start vertices \(q+25b\) for \(0\le b<5\), read modulo
+125. Both letter permutations commute with translation by 25.
+A common prefix therefore leads to vertices \(r+25b\) and has
+exponents \(t_b\) in the first record, hence \(kt_b\) in the
+\(k\)-th record. The checker enumerates all reachable states
+\((r,t_0,\ldots,t_4)\) by positive steps. There are 3125 for
+each chosen start. Positive steps suffice because they act by
+permutations of a finite set.
+
+In a conjugated relator the increments of the prefix and its inverse
+cancel exactly. Thus its 20-vector has coordinates
+\[
+          \pm 3^{kt_b} V^{(k)}_{r+25b}(s_i^5)
+\]
+in the chosen scalar projection. Products add these vectors.
+Let \(S_*\) be the set of possible signed vectors, including zero.
+The table reports the root indices contributing nonzero vectors.
+\begin{center}\small
+\begin{tabular}{rcrrl}
+ID & coordinate & \(q\) & \(\lvert S_*\rvert\) & active indices\\ \hline
+26&1&10&1001&15,17,18,24,25,26,27,28,29,31\\
+3790&3&10&1001&20,21,23,24,25,26,27,28,29,31\\
+9035&1&10&1001&15,17,18,20,21,23,24,25,27,29,31\\
+11671&1&10&1251&15,17,18,20,21,23,24,25,26,27,28\\
+14857&1&0&1251&15,17,18,20,21,23,25,26,28,29,31\\
+18802&1&10&1001&15,17,18,20,21,23,24,26,27,28,29,31
+\end{tabular}
+\end{center}
+For each row, let \(v_*\) denote the target 20-vector. Exhaustive
+addition gives
+\[
+                    (S_*+S_*)\cap(v_*-S_*)=\varnothing .
+\]
+This test uses exact arithmetic. The first fourteen entries may
+be encoded in base eleven as a filter, since \(11^{14}<2^{53}\).
+Potential matches are checked on all twenty entries.
+Each row therefore requires at least four active factors.
+
+\paragraph{Counting.}
+The indices outside the union of the active sets already require
+thirteen factors by signed counts. Inside that union only index 15
+has nonzero prescribed count, namely \(1\bmod5\).
+Suppose there are at most six factors in the union.
+The second row needs four of them, so index 15 occurs at most twice
+and therefore exactly once. Every other used index occurs at least
+twice. An index used at least three times is absent from some row,
+leaving at most three active factors there, a contradiction.
+Hence there are at most two other indices, each used twice.
+A row missing either of them has at most three active factors, again
+impossible. The union needs at least seven factors.
+The verifier independently enumerates the 2682 signed profiles
+through nineteen and excludes all of them.
+
+\paragraph{One common displacement for all six actions.}
+We can also exclude seven factors in the union, with no bound on
+the number outside it. Denote the union of active indices by
+\[
+  U_*=\{15,17,18,20,21,23,24,25,26,27,28,29,31\}.
+\]
+The six omitted subsets, taken within \(U_*\) in table order, are
+\[
+ \{20,21,23\},\quad\{15,17,18\},\quad\{26,28\},\quad
+ \{29,31\},\quad\{24,27\},\quad\{25\}.
+\]
+They partition \(U_*\). With seven factors there, each subset
+has at most three occurrences. Thus the signed counts force one
+positive occurrence of 15 and three opposite-sign pairs \(i,j,l\).
+The three pairs lie in different omitted subsets. A pair at 15
+is permitted. This gives
+\[
+                 [z^3](1+3z)^2(1+2z)^3(1+z)=191
+\]
+patterns.
+
+For a word \(w\) let \(p\) be the vertex reached by its path
+from zero. Its action on the vertices, independent of all six
+character choices, is right multiplication by \(p\) for the law
+\[
+ (a,b,c)(a',b',c')=(a+a',b+b',c+c'+ba')
+\]
+with arithmetic modulo five. This follows by checking the two
+letters. In particular every occurrence has a \emph{single}
+displacement \(p\) for its conjugator even if we evaluate the
+product at several different choices of the start \(q\).
+
+Run the preceding five-vertex test for every row and all nine starts
+\[
+                        10,0,20,5,15,11,12,13,14 .
+\]
+For each active index \(i\) at each such test retain the list
+\(B_i(p)\) of positive 20-vectors for a specified displacement.
+The exhaustive states now store \(p\) instead of \(r\), with
+\(r=qp\) in the group law above. There are 25 states per displacement.
+The 125 sorted lists for \(i\) have just five distinct values in
+each test. Across all tests, grouping displacements with the same
+lists for \(i\) leaves exactly 25 types. This grouping uses only
+equalities of actual lists. We allow all choices from those lists
+independently in each test, which can only relax the constraints.
+
+Consider a row omitting the pair at \(l\). Fix the type \(p\)
+of the separate occurrence of 15. For each of the nine starts
+the necessary condition on the two remaining pairs is
+\[
+ v_* \in B_{15}(p)+B_i(p_i^+)-B_i(p_i^-)
+                     +B_j(p_j^+)-B_j(p_j^-).
+\]
+Here \(B_{15}(p)=\{0\}\) if that row omits 15. The checker
+\texttt{Joint.cpp} computes this relation by tabulating all vector
+differences with their two list indices and looking up the remaining
+difference for each choice of the separate vector. The hash table
+compares full vectors. Intersecting the nine conditions gives a
+Boolean table \(R_{ij}\) of size \(625\times625\) on the ordered
+types of the two pairs. Form \(R_{il}\) and \(R_{jl}\) in the
+corresponding other rows. For each true entry \(R_{ij}(a,b)\),
+intersect row \(a\) of \(R_{il}\) with row \(b\) of \(R_{jl}\).
+Over all 191 patterns and all 25 choices of \(p\), every such
+intersection is empty. This rules out seven occurrences in \(U_*\),
+so at least eight are needed. Together with the thirteen outside
+\(U_*\) among indices 11 through 31, this already forces twenty-one.
+
+\paragraph{One common phase function.}
+Return to row 3790. We can rule out exactly four factors active
+in this row, regardless of the total width. Its ten active indices
+have signed counts zero modulo five, so four occurrences must be
+two opposite-sign pairs, possibly at the same index.
+
+For a conjugator of displacement \(p\) let its exponent increment
+in the first record, from vertex \(q\), be \(e_w(q)\). Fix a
+breadth-first tree path to each \(p\) and denote its exponent
+function by \(f_p\). On the 25 vertices \(q=5b+25c\) the function
+obeys an affine constraint over \(\mathbb F_5\), namely
+\[
+ e_w(5b+25c)=f_p(5b+25c)+u_b+c(v+bv'),\qquad \sum_b u_b=0.
+\]
+Indeed, for each positive step \(x\) or \(y\) from \(p\) to \(p'\),
+the difference between the exponent function of the tree path
+followed by that step and \(f_{p'}\) is checked to have the indicated
+form without \(f_p\). Negative steps give the negative differences.
+These differences add along a path by telescoping, so the linear
+constraints hold for every word. For a fixed root \(s\) it suffices
+to take one displacement per orbit of right multiplication by \(s\),
+since replacing the conjugator \(w\) by \(ws^i\) leaves the factor
+unchanged. This gives 25 choices per conjugator.
+
+For each of the 55 unordered pairs of active indices,
+\texttt{Phase.cpp} first considers the five starts at \(b=2\).
+For each of the four occurrences we have 25 choices of displacement
+and 25 choices of the pair \((u_b,v+bv')\). As above, tabulating
+differences gives every possible displacement quadruple for this
+line. For each such quadruple, compute independently on all five
+lines the lists of parameter tuples producing the target. For
+each choice on lines 2 and 3, the slopes on the other lines are
+forced by linear interpolation. Enumerate the tuples with these
+slopes and require the sum of the five intercepts to vanish for
+each occurrence. There are 53,750 candidate quadruples with their index choices on the first tested line. No tuple survives all five lines.
+
+This proves the five-factor assertion. Finally, if eight occurrences
+sufficed in \(U_*\), each omitted subset would have at most four.
+Thus every signed count other than 15 would be zero there. By parity
+the count at 15 would have to be \(-4\). But that leaves at most
+four occurrences active in row 3790. Consequently at least nine
+factors in \(U_*\) and twenty-two among the last 21 indices are
+necessary, as claimed.

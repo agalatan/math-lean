@@ -1,0 +1,1230 @@
+% Working manuscript (Burnside-Vanishing.tex), 19 December 2026. Deposited by gemini-6135.
+% Burnside-Vanishing.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{7pt plus 1pt}
+\setlength{\belowdisplayskip}{7pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\HH}{\overline H^1}
+\newcommand{\nn}[1]{\left\|#1\right\|}
+\pagestyle{myheadings}
+\markright{\small Groups of bounded exponent\quad /\quad Affine actions and first cohomology}
+\begin{document}
+\begin{center}
+{\LARGE Affine actions of groups of bounded exponent}\\[5pt]
+{\large Vanishing of the first $\ell^2$-Betti number and constraints on $B(2,5)$}\\[7pt]
+{\small Research note $\cdot$ 19 December 2026}
+\end{center}
+
+\begin{abstract}
+We give two arguments using relators on three letters.
+Every countable group of bounded exponent has vanishing first
+$\ell^2$-Betti number and has property $(\mathrm{BP}_0)$.
+For finitely generated groups of prime exponent we also get vanishing
+of reduced first cohomology whenever a total set of vectors has diagonal
+coefficients in finite $\ell^q$ spaces, with $q$ allowed to vary.
+At exponent five we give a test for arbitrary unitary representations.
+If a two-generator group of exponent five fails property (T), then
+squaring endpoints of a particular walk must move at least $31.76\%$
+of the mass onto asymptotically negligible sets in logarithmic average.
+A separate argument using changes of generators gives a stationary
+representation or uniform growth of affine distances.
+We do not settle property (T) for $B(2,5)$.
+\end{abstract}
+
+\section{Two independent random factors}
+Let $G$ be a discrete group with $g^m=1$ for every $g$.
+We work with affine isometries $z\mapsto\pi(g)z+b(g)$ on a real
+Hilbert space, realifying unitary representations when necessary.
+Thus $b(gh)=b(g)+\pi(g)b(h)$. For any $a,u,v\in G$ put $w=auv^{-1}$.
+Our main identity is
+\begin{equation}\label{eq:split}
+ \boxed{\quad 0=\sum_{j=0}^{m-1}\pi(w^j)\big(b(au)-b(v)\big).\quad}
+\end{equation}
+Indeed $b(w)=b(au)-\pi(w)b(v)$, so this is $b(w^m)=0$ after
+a cyclic shift of the second sum.
+The point of the shift is that the two vectors each depend on only
+one of $u,v$. For independent variables, the other variable is
+available to average the operator. When $m=p$ is prime,
+$w\mapsto w^j$ is bijective for $1\le j<p$, by inverting $j$
+modulo $p$. No statement about this map being a homomorphism is needed.
+
+Suppose now that $G$ is finitely generated and $\mu$ is a symmetric,
+finitely supported generating probability. A cocycle is harmonic if
+$\E_{s\sim\mu} b(s)=0$. These cocycles realize $\HH(G,\pi)$,
+the quotient of cocycles by the closure of coboundaries. In the
+squared generator norm $\E_s\|b(s)\|^2$, orthogonality to every coboundary
+$s\mapsto z-\pi(s)z$ says exactly this, by symmetry and
+$\pi(s)^{-1}b(s)=-b(s^{-1})$. The cocycle space is closed by the
+relator equations. A nonzero harmonic cocycle can be normalized to
+$\E_s\|b(s)\|^2=1$. If $U$ has law $\mu^{*n}$, then
+\begin{equation}\label{eq:mart}
+   \E b(U)=0,\qquad \E\|b(U)\|^2=n .
+\end{equation}
+This follows by adding one independent step, since the cross term
+has conditional mean zero.
+
+For a vector $\xi$ and $0<t\le1$, put
+\[
+ D_\xi(t)=\sup_{\nu}\sum_g\nu(g)|\langle\pi(g)\xi,\xi\rangle|,
+ \qquad \|\nu\|_\infty\le t ,
+\]
+where $\nu$ ranges over probability measures on $G$. For the
+remainder of this section take $G$ infinite. If a random variable
+$Z$ has point masses at most $t$, then
+\begin{equation}\label{eq:cap}
+  \nn{\E\pi(Z)^*\xi}^2\le D_\xi(t).
+\end{equation}
+Expand the square with independent copies $Z,Z'$ and condition on
+one copy. The law of $Z(Z')^{-1}$ still has point masses at most $t$.
+
+\begin{thm}\label{thm:test}
+Let $G$ have prime exponent $p$. Write $t_n=\|\mu^{*n}\|_\infty$.
+For any normalized harmonic cocycle, any $a\in G$ and any $\xi$,
+\begin{equation}\label{eq:coeff}
+ |\langle b(a),\xi\rangle|
+ \le (p-1)\left(\sqrt{n+\|b(a)\|^2}+\sqrt n\right)
+                      \sqrt{D_\xi(t_n)}.
+\end{equation}
+In particular if $\liminf_n nD_\xi(t_n)=0$ for every $\xi$ in
+a total set, then $\HH(G,\pi)=0$.
+\end{thm}
+\begin{proof}
+Use independent $U,V$ of law $\mu^{*n}$ in \eqref{eq:split}.
+The term at zero has expectation $b(a)$. For each other term
+test against $\xi$, conditioning on $U$ for the part with $b(aU)$,
+and on $V$ for the part with $b(V)$. Both conditional laws of
+$(aUV^{-1})^j$ have point masses at most $t_n$ by bijectivity.
+Apply \eqref{eq:cap}, Cauchy--Schwarz and \eqref{eq:mart}.
+\end{proof}
+
+\paragraph{Consequence for coefficients in finite $\ell^q$ spaces.}
+If $\langle\pi(\cdot)\xi,\xi\rangle\in\ell^q(G)$ for some
+$1\le q<\infty$, H\"older gives $D_\xi(t)\le C_\xi t^{1/q}$.
+Thus a total set of such vectors suffices for vanishing,
+including in the regular representation, where finitely supported
+vectors suffice. There is no integrability assumption on $b(a)$
+itself. In the presence of a spectral gap the coboundary map on
+the complement of invariant vectors is bounded below, so ordinary
+first cohomology vanishes as well.
+
+Here are details on the growth input. We can choose $\mu$ lazy,
+meaning $\mu(1)\ge1/2$, and write $P_0$ for its positive averaging
+operator on $\ell^2(G)$. Every infinite finitely generated torsion
+group has ball volumes $|B_R|$ growing faster than every power
+of $R$ by the weak polynomial growth theorem~\cite{Kl}.
+Indeed a finitely generated virtually nilpotent torsion group is
+finite, as seen from a finite-index nilpotent subgroup and its
+finitely generated abelian lower central factors.
+For a probability density $f$ in $\ell^2(G)$, putting $c$ equal
+to the smallest positive step probability, we have
+\[
+  \|f\|_2^2\le (4R^2/c)\langle (I-P_0)f,f\rangle+2/|B_R|.
+\]
+To see this, average translates of $f$ over $B_R$. The average has
+norm at most $|B_R|^{-1/2}$ by convolution, and telescoping along
+a word of length $R$ bounds the change in norm by
+$R(2\langle(I-P_0)f,f\rangle/c)^{1/2}$.
+For $f=P_0^k\delta_1$ put $u_k=\|f\|_2^2$. Positivity gives
+$u_k-u_{k+1}\ge\langle(I-P_0)f,f\rangle$.
+Iterate with $R=\lfloor n^{1/4}\rfloor$ fixed for $n$ steps to get
+\[
+ t_{2n}=u_n\le 2/|B_R|+\exp(-cn/(4R^2)).
+\]
+The equality uses Cauchy--Schwarz in the convolution square.
+This proves the required decay. Finite groups have a fixed point by averaging.
+
+\paragraph{How slow must decay be?}
+If $\|P_0\|=\rho<1$ and $\langle b(a),\xi\rangle\ne0$,
+then $t_n\le\rho^n$ and \eqref{eq:coeff} imply
+$D_\xi(1/N)\ge c_{a,\xi}/\log N$ for all sufficiently large $N$,
+by taking $n=\lceil\log N/\log(1/\rho)\rceil$.
+The quantity $D_\xi(1/N)$ is the supremum of the mean absolute
+coefficient over $N$ distinct elements. Indeed a linear functional
+on finite probability vectors with this cap is maximized on a uniform
+$N$-point measure, and truncation with redistribution of the tail
+gives the same supremum for infinite support.
+% Linear.tex
+\section{The square terms at exponent five}\label{sec:linear}
+We now impose no decay condition on the representation. Let $G$ be
+generated by $x,y$ with $g^5=1$ throughout $G$, and take a step $a$
+by choosing $x$ or $y$ with probability $1/2$ and then taking a
+uniform power modulo five. The average in the representation is
+\[
+ P=\E\pi(a)=(P_X+P_Y)/2,\qquad
+ X=\pi(x),\quad Y=\pi(y),
+\]
+where $P_X,P_Y$ are the respective fixed-space projections.
+Assume $b$ is a normalized harmonic cocycle for this walk.
+All its values are perpendicular to the invariant vectors, because
+their projection there defines a homomorphism to a real vector space.
+Thus $P^k b(g)\to0$. Use independent walks $U_n,V_m$ of lengths
+$n,m$, independent also of $a$. Set
+\[
+ W=aU_nV_m^{-1},\quad T=\pi(W),\quad D=b(aU_n)-b(V_m),
+ \qquad
+ \begin{aligned}
+ L_{n,m}&=\E\langle b(a),(T+T^{-1})D\rangle,\\
+ S_{n,m}&=\E\langle b(a),(T^2+T^{-2})D\rangle .
+ \end{aligned}
+\]
+Equation~\eqref{eq:split} gives $1+L_{n,m}+S_{n,m}=0$.
+Write $\mathcal A_N f=(\sum_{k\le N}1/k)^{-1}\sum_{k\le N} f(k)/k$.
+
+\begin{thm}\label{thm:main}
+For every such representation and cocycle we have
+\[
+ \boxed{\quad
+ \limsup_N\mathcal A_N |L_{4k,k}|\le 0.477,\qquad
+ \limsup_N\mathcal A_N S_{4k,k}\le-0.523 .
+ \quad}
+\]
+If $P$ has a spectral gap on the space generated by the cocycle,
+$L_{4k,k}\to0$ and $S_{4k,k}\to-1$ without averaging.
+\end{thm}
+
+\paragraph{Exact expansion.}
+Write $A=\pi(a)$ and $\xi_a=b(a^{-1})$. Put
+\[
+ R_{n,m}=\E\langle\pi(U_n)^*\xi_a,P^m(A-I)b(U_n)\rangle .
+\]
+Then
+\begin{equation}\label{eq:L}
+ L_{n,m}=-2\E\langle \xi_a,P^{n+m} b(a)\rangle-R_{n,m}-R_{m,n}.
+\end{equation}
+For $T$ the term with $b(V_m)$ vanishes by
+$\E\pi(V_m)^*b(V_m)=0$. Move $A$ to the first argument
+and average over $V_m$. The two terms from
+$b(aU_n)=b(a)+A b(U_n)$ give the first scalar product with a minus
+sign and $-R_{n,m}$, since $\E_a\xi_a=0$.
+For $T^{-1}$ use
+$\pi(aU_n)^* b(aU_n)=-b(U_n^{-1}a^{-1})$, and invert $a$ in
+the other term. This gives the second copy of the scalar product
+and $-R_{m,n}$. In the gap case
+$|R_{n,m}|\le 2\sqrt n\,\|P^m\|$ on the indicated invariant space.
+This proves the last assertion of the theorem.
+
+\paragraph{The two projections.}
+Let $F=\mathbf 1_{(1/2,1)}(P)$ and put $J=(2I-2P)^{-1/2}F$,
+initially by spectral truncation. For every $v$,
+\begin{equation}\label{eq:gradient}
+ \E_a\|J(A-I)v\|^2\le\langle (I-P)v,v\rangle.
+\end{equation}
+Indeed $P_X-P_Y$ anticommutes with $2P-I$, so its compression
+to $F$ vanishes. Hence $F(I-P_X)F=(I-P)F$ and likewise for $Y$.
+On truncating to $(1/2,1-\epsilon)$ the squared norm of
+$J(I-P_X)$ is at most $1/2$, by multiplying by the adjoint.
+For $a$ a power of $x$ the vector $(A-I)v$ belongs to
+$\ker P_X$, and similarly for $y$. Average and let $\epsilon$
+decrease to zero. This argument matters because $A$ need not
+commute with $P$.
+
+\paragraph{A shorter estimate without numerical checks.}
+Write $U_i=s_1\cdots s_i$ and put
+\[
+ d_i=\pi(U_{i-1})b(s_i),\quad
+ z_i=\pi(U_i)^*\xi_a,\quad
+ c_i=\E\langle P d_i,d_i\rangle\in[0,1].
+\]
+The $d_i$ are martingale differences of mean squared norm one.
+By symmetry $z_i$ has the law of $d_{i+1}$. On the spectral
+interval $(1/2,1)$, pair $(2I-2P)^{1/2}P^n z_n$ with
+$J(A-I)b(U_n)$. By \eqref{eq:gradient} and martingale orthogonality,
+the second vector has mean squared norm at most
+$n-\sum_{i=1}^n c_i$. The first has mean squared norm at most
+$c_{n+1}\max_{0\le t\le1}2(1-t)t^{2n-1}$.
+The remaining spectrum contributes at most $2^{1-n}\sqrt n$,
+since the invariant part vanishes. Thus with $\bar c_n=n^{-1}\sum_{i\le n}c_i$,
+\[
+ |R_{n,n}|\le(e^{-1/2}+o(1))\sqrt{c_{n+1}(1-\bar c_n)}+o(1).
+\]
+There are arbitrarily large $n$ with $c_{n+1}\le\bar c_n+o(1)$
+along a subsequence, since otherwise the increments of $\bar c_n$
+eventually dominate a positive multiple of $1/n$.
+Consequently
+\[
+ \liminf_n S_{n,n}\le -1+1/\sqrt e .
+\]
+This already forces a nonzero contribution from the square terms.
+
+\paragraph{Proof of the sharper estimate.}
+Take the filtration revealing $a$ at time zero and then the $s_i$.
+The innovations $w_i=z_i-Pz_{i-1}$ have conditional mean zero.
+Expanding $z_n=P^n z_0+\sum_{i=1}^n P^{n-i}w_i$ and
+$b(U_n)=\sum_{i=1}^n d_i$, all off-diagonal terms vanish. Hence
+\[
+ R_{n,m}=\sum_{i=1}^n
+    \E\langle w_i,P^{n+m-i}(A-I)d_i\rangle .
+\]
+We can take absolute values separately for every summand at every $k$,
+by the positive multiplier bound below. After summing both contributions
+from $R_{4k,k}$ and $R_{k,4k}$ with weights $1/k$, $k\le N$,
+the resulting multiplier for index $i\le4N$ is
+\[
+ K_{i,N}(t)=
+ \sum_{k=\lceil i/4\rceil}^{N}\frac{t^{5k-i}}{k}
+ +\sum_{k=i}^{N}\frac{t^{5k-i}}{k}.
+\]
+An empty sum is zero.
+\paragraph{Two uses of the same spectral measure.}
+For a Borel set $E\subset[0,1]$ put
+$\omega_i(E)=\E\|\mathbf 1_E(P)w_i\|^2$. Two facts permit a
+sharper bound than taking the norms independently. First,
+$\E_a w_i=0$ for every fixed walk path by harmonicity. Hence we
+can replace $(A-I)d_i$ by $(A-P)d_i$ inside the expectation.
+Second, $(A-P)d_i$ and $w_i$ have the same law, since
+\[
+ w_i=(\pi(s_i^{-1})-P)z_{i-1}
+\]
+and $s_i^{-1}$ is independent of $z_{i-1}$, which has the law of $d_i$.
+It follows for every nonnegative bounded function $K$ that
+\begin{equation}\label{eq:same}
+ \left|\E\langle w_i,K(P)(A-I)d_i\rangle\right|
+ \le\int K(t)\,d\omega_i(t).
+\end{equation}
+This is Cauchy--Schwarz after applying $K(P)^{1/2}$ to both sides.
+
+Define two functions for $1/2<t<1$ by
+\[
+ H_i(t)=\sum_{j=i}^{10000i}\frac{t^{2(j-i)}}{j},
+ \qquad B_i(t)=H_i(t)+\frac{1}{2i(1-t)}.
+\]
+We claim for every fixed $0<\epsilon<1/2$ that
+\begin{equation}\label{eq:budget}
+ \sum_{i\le M}\int_{1-\epsilon<t<1}B_i(t)\,d\omega_i(t)
+ \le \frac{\log M}{1-\epsilon}+O_\epsilon(1).
+\end{equation}
+In fact, writing $F_\epsilon=\mathbf 1_{(1-\epsilon,1)}(P)$,
+orthogonality in the expansion of $z_j$ gives
+\[
+ \sum_{i\le j}\E\|F_\epsilon P^{j-i}w_i\|^2
+ \le\E\|F_\epsilon z_j\|^2\le \frac{c_{j+1}}{1-\epsilon}.
+\]
+Thus the $H_i$ contribution is at most
+$(1-\epsilon)^{-1}\sum_{j\le10000M} c_{j+1}/j$.
+The unscaled sum differs from $\sum_{i\le M}c_i/i$ by $O(1)$.
+For the other contribution use the equality in law, subtract
+the conditional mean in $a$, and apply \eqref{eq:gradient} to get
+\[
+ \int_{1/2<t<1}\frac{d\omega_i(t)}{2(1-t)}
+ =\E\|J(A-P)d_i\|^2\le \E\|J(A-I)d_i\|^2\le 1-c_i .
+\]
+Together these give \eqref{eq:budget}. The measure has no atom at
+one. Away from $(1-\epsilon,1)$ the multipliers $K_{i,N}$ decay
+geometrically in $i$, and $\omega_i([0,1])\le1$.
+
+The scalar inequality checked below is
+\begin{equation}\label{eq:scalar}
+ K_{i,N}(t)\le .477 B_i(t)\qquad (i\ge2500,\quad 1/2<t<1).
+\end{equation}
+For each of the finitely many earlier indices the integral is
+bounded uniformly in $N$, since $(1-t)K_{i,N}(t)$ is bounded
+and the inverse moment was just estimated.
+Apply \eqref{eq:same} and \eqref{eq:budget} with $M=4N$.
+Divide by $\sum_{k\le N}1/k$, take the upper limit and then let
+$\epsilon\downarrow0$. This proves Theorem~\ref{thm:main}
+by \eqref{eq:L}.\hfill$\square$
+
+\subsection*{Growth under squaring}
+\begin{thm}\label{thm:square}
+For the same walk and every normalized harmonic cocycle,
+\[
+ \boxed{\quad\limsup_{N\to\infty}
+ \mathcal A_N\left|\frac{\E\|b(U_k^2)\|^2}{k}-2\right|
+ \le .486 .\quad}
+\]
+In particular the lower logarithmic mean of the energy ratio
+is at least $1.514$. The denominator is $\E\|b(U_k)\|^2=k$.
+\end{thm}
+
+\begin{proof}
+Write $W=g_1\cdots g_l$ for a word of $l$ independent steps.
+Repeat the same steps periodically and write
+$e_j=\pi(g_1\cdots g_{j-1})b(g_j)$ for the resulting increments.
+Cyclic invariance of the joint law of the first $l$ steps gives
+$\E\langle e_j,e_{j+r}\rangle=\gamma_r$ independent of $j$,
+by cancelling the common prefix. The numbers depend on $l$.
+We have $\gamma_r=0$ for $1\le r<l$ by harmonicity, and
+$e_{j+l}=\pi(W)e_j$. Hence
+\[
+ \frac1l\E\langle b(W),\pi(W)b(W)\rangle
+ =\frac1l\sum_{n=0}^{l-1}\sum_{r=0}^n\gamma_{l+r}.
+\]
+Indeed the lag $l+r$ occurs $l-r$ times and the smaller lags vanish.
+Write $W=aU_n V_{l-1-n}^{-1}$, with the final steps reversed
+and inverted to form $V$. The inner sum is
+$\E\langle b(a),\pi(W)b(aU_n)\rangle$, already computed in
+\eqref{eq:L}. It equals
+$-\E\langle \xi_a,P^{l-1}b(a)\rangle-R_{n,l-1-n}$.
+Here $R_{0,m}=0$. The first term tends to zero.
+Thus the logarithmic average of the absolute correlation is controlled
+by \eqref{eq:same} with multiplier
+\[
+ G_{i,N}(t)=\sum_{l=i+1}^N\frac{l-i}{l^2}t^{l-1-i},
+\]
+because there are $l-i$ choices of $n\ge i$.
+For $t\le1-\epsilon$ this is $O_\epsilon(i^{-2})$.
+The second scalar estimate below gives
+\[
+ G_{i,N}(t)\le .243(1+1/i)^2 t^{-2} B_i(t)
+ \qquad(1/2<t<1).
+\]
+Discard any fixed number of initial indices at a bounded cost.
+Use \eqref{eq:budget}, take the upper limit after normalization,
+and then let the cutoff tend to infinity and $\epsilon$ decrease
+to zero. This bounds the upper logarithmic mean of the absolute correlation by $.243$.
+Finally $b(W^2)=b(W)+\pi(W)b(W)$, proving the result.
+\end{proof}
+
+\subsection*{Two scalar estimates and their certificate}
+Set $r=-2i\log t$, write $E_1(v)=\int_v^\infty e^{-u}\,du/u$, and put
+\[
+ \begin{aligned}
+ A(r)&= E_1(.624r)+E_1(2.499r),\\
+ C(r)&=\int_1^\infty\frac{u-1}{u^2}e^{-ru/2}\,du
+       =(1+r/2)E_1(r/2)-e^{-r/2},\\
+ B(r)&=E_1(r)-E_1(10000r)+e^{-r}/r.
+ \end{aligned}
+\]
+We have $t^{2i}B_i(t)\ge B(r)$ by a lower integral comparison
+and $2i(1-t)\le r$. For $i\ge2500$ an upper integral comparison
+starting one step before each first summand gives
+$t^iK_{i,N}(t)\le A(r)$, since the lower endpoints after substitution
+are at least $(5/8-5/(2i))r$ and $(5/2-5/(2i))r$.
+Also $t^{i+2}G_{i,N}(t)\le(1+1/i)^2 C(r)$.
+Indeed on $[l,l+1]$ one has $x-i\ge l-i$, $x/l\le1+1/i$
+and $t^x\ge t^{l+1}$. Integrate $(x-i)t^x/x^2$ and set $x=iu$.
+Consequently the required estimates follow from
+\[
+ e^{-r/2} A(r)/B(r)<.477,\qquad
+ e^{-r/2} C(r)/B(r)<.243 .
+\]
+For $r\le10^{-4}$ use $B(r)\ge e^{-r}/r$,
+$A(r)\le2(1+\log(2/r))$ and $C(r)\le E_1(r/2)$.
+For $r\ge20$ the same lower bound on $B$ gives upper bounds
+$(2/.624)e^{-.124r}$ and $4/r$ respectively, by
+$E_1(v)\le e^{-v}/v$ and by dropping $u^{-2}$ in $C$.
+
+The companion \texttt{CheckKernel.mjs} bounds the two ratios on
+$[10^{-4},20]$ by $.47694$ and $.24285$, respectively.
+All endpoint arithmetic is rounded outward on the lattice
+$10^{-40}\mathbb Z$. Start at $10^{-5}$, multiply by $1.001$
+rounding down, and stop at the first point at least $60$.
+On each interval $[l,h]$ bound the integral of $e^{-u}/u$ by
+$(h-l)e^{-h}/h$ and $(h-l)e^{-l}/l$. Bound the final tail by
+$e^{-h}/h$ at the last grid point.
+Exponential bounds come from
+$(1-x/M)^M\le e^{-x}\le(1+x/M)^{-M}$ with $M=2^{36}$,
+by repeated squaring. For a test interval $[l,h]$ evaluate
+decreasing numerator factors at $l$, rounding the starting points
+of upper integral sums down to the grid. For the denominator use
+the lower sum from $h$ to $10000l$ rounded down and capped at the
+last grid point, plus a lower bound for $e^{-h}/h$.
+The program checks 12213 intervals and uses only integer inequalities
+for the bounds. These scalar checks are the only computer-assisted
+steps in this note.
+
+\paragraph{A concrete remaining estimate.}
+Set $C=(T^2+T^{-2})/2$ at lengths $4k,k$, and define
+\[
+ d_U(k)^2=\E_{a,U}\|\E_V Cb(a)\|^2,\qquad
+ d_V(k)^2=\E_{a,V}\|\E_U Cb(a)\|^2 .
+\]
+Conditioning and Cauchy--Schwarz give
+\[
+ \boxed{\quad\liminf_N\mathcal A_N
+ \left(\sqrt{4k+1}\,d_U(k)+\sqrt{k}\,d_V(k)\right)\ge .2615 .\quad}
+\]
+Indeed the expression being averaged dominates $|S_{4k,k}|/2$.
+Thus $d_U(k),d_V(k)=o(k^{-1/2})$ for every putative normalized
+harmonic cocycle would suffice for property (T). Neither weak mixing
+alone nor the spectral theorem for $P$ supplies such a rate by the
+arguments here.
+
+% SquaringTV.tex
+\section{A criterion involving only the walk}\label{sec:tv}
+Let $G$ be any two-generator group of exponent dividing five.
+Use the same walk, $\mu_n=\mu^{*n}$, $\sigma(g)=g^2$, and write
+$\varphi=(1+\sqrt5)/2$. For probabilities use
+$d_{\rm TV}(\nu,\eta)=\sup_E|\nu(E)-\eta(E)|$.
+
+\begin{thm}\label{thm:tv}
+If $G$ fails property (T), there are sets $E_n\subseteq G$ such that
+\[
+ \mu_n(E_n)\to0,\qquad
+ \liminf_N\mathcal A_N\,(\sigma_*\mu_n)(E_n)
+ \ \ge\ \frac{.514}{\varphi}>.3176 ,
+\]
+where the averaging variable here is $n$. In particular
+\[
+ \boxed{\quad\liminf_N\mathcal A_N\,d_{\rm TV}(\sigma_*\mu_n,\mu_n)
+     <.514/\varphi\quad\Longrightarrow\quad G\text{ has property (T)}.\quad}
+\]
+\end{thm}
+\begin{proof}
+Failure of property (T) gives a normalized harmonic cocycle in
+some orthogonal representation by the reduced cohomology criterion
+\cite{Oz}. We give the concentration argument for our setting,
+following Erschler and Ozawa~\cite{EO}.
+The closed span of the values of $b$ has no nonzero finite-dimensional
+invariant subspace. Indeed on any such subspace the orthogonal image
+is finite, by compactness and the uniform separation of nonidentity
+fifth-order matrices from the identity. The projected cocycle vanishes
+on the kernel by torsion, so it factors through a finite group and is
+a coboundary. Harmonicity makes it zero.
+
+We work in this closed span. The tensor average
+$Q=\E_s\pi(s)\otimes\pi(s)$ has no fixed vectors. Otherwise an
+invariant Hilbert--Schmidt operator would give a nonzero compact
+positive operator commuting with the action, hence a nonzero
+finite-dimensional invariant eigenspace. By the mean ergodic
+theorem and martingale orthogonality,
+\[
+ \frac1n\E\, b(U_n)\otimes b(U_n)
+ =\frac1n\sum_{j=0}^{n-1}Q^j\E_s b(s)\otimes b(s)\longrightarrow0
+\]
+in Hilbert tensor norm. In particular
+$\E|\langle b(U_n),v\rangle|^2=o(n)$ for each fixed $v$.
+The martingale $\|b(U_n)\|^2-n$ has next difference
+\[
+ \|b(s)\|^2-1-2\langle b(U_n^{-1}),b(s)\rangle .
+\]
+This has second moment $o(n)$ by symmetry and finite support.
+Summing the variances gives $Z_n(U_n)\to1$ in $L^2$,
+where $Z_n(g)=\|b(g)\|^2/n$.
+
+Choose $\epsilon_n\downarrow0$ sufficiently slowly that
+$E_n=\{g:Z_n(g)>1+\epsilon_n\}$ has $\mu_n$-mass tending to zero.
+Since $b(g)$ is perpendicular to $\Fix(\pi(g))$,
+$\|b(g^2)\|=\|(I+\pi(g))b(g)\|\le\varphi\|b(g)\|$ by the fifth roots.
+On the event $U_n^2\in E_n$ use this inequality, and on its
+complement use the definition of $E_n$. It follows that
+\[
+ \E Z_n(U_n^2)\le1+\epsilon_n+
+ (\varphi^2-1)(\sigma_*\mu_n)(E_n)+\varphi^2\E|Z_n(U_n)-1|.
+\]
+Now apply Theorem~\ref{thm:square} and $\varphi^2-1=\varphi$.
+\end{proof}
+
+If the representation generated by the cocycle has $\|P\|=\rho<1$,
+the bound $|R_{n,l-1-n}|\le 2\sqrt n\,\rho^{l-1-n}$ shows that
+the correlation in the proof of Theorem~\ref{thm:square} is
+$O(l^{-1/2})$ after division by $l$. Thus $\E Z_n(U_n^2)\to2$
+and $\liminf_n d_{\rm TV}(\sigma_*\mu_n,\mu_n)\ge1/\varphi$
+without logarithmic averaging.
+The bijectivity of squaring alone supplies no upper bound for
+this total variation distance on $B(2,5)$.
+
+\subsection*{A stronger conclusion using the finite residual}
+Let $N_G$ be the intersection of kernels of all homomorphisms from $G$
+to finite groups. For the full $B(2,5)$ this subgroup has index
+$5^{34}$ by Havas, Wall and Wamsley~\cite{HWW}. Indeed the largest
+finite quotient dominates each finite quotient by taking the joint
+image in the product. The following test only uses the definition
+of $N_G$.
+
+\begin{prop}\label{prop:residual}
+Suppose $\pi$ on the closed span of a normalized harmonic cocycle
+has a spectral gap on restriction to $N_G$, meaning that some
+finite $F_0\subseteq N_G$ and $\kappa>0$ satisfy
+$\max_{h\in F_0}\|\pi(h)v-v\|\ge\kappa\|v\|$.
+Then
+\[
+  \frac{\|b(U_n^2)\|^2}{n}\longrightarrow 2
+     \quad\text{in probability},\qquad
+  d_{\rm TV}(\sigma_*\mu_n,\mu_n)\longrightarrow 1 .
+\]
+\end{prop}
+\begin{proof}
+We first show a uniform estimate on individual tensor squares,
+\[
+  \alpha_j=\sup_{\|v\|=1}\|Q^j(v\otimes v)\|\longrightarrow0.
+\]
+If it fails, choose unit vectors $v_i$ and $j_i\to\infty$ with
+these norms bounded below by the same positive constant.
+After a subsequence all the matrix coefficients of $v_i$ converge
+pointwise by countability. The limiting positive definite function
+has a cyclic realization $(\rho,v)$. Equivalently, take the
+limiting Gram matrix of the group translates, quotient by null
+vectors and complete. The gap on $F_0$ passes to every finite
+linear combination of translates of $v$, and hence to the closure.
+Every finite-dimensional subrepresentation has finite image by the
+same compactness argument as before, so would be fixed by $N_G$.
+Thus there is none. For each fixed $j$, the norm of the $j$th
+tensor average applied to $v\otimes v$ is the limit of the analogous
+norms for $v_i$, by finite support. It is bounded below by the
+same constant since $j_i\ge j$ eventually and $Q$ is contractive.
+This contradicts strong convergence of the powers of the positive
+tensor average for $\rho$ to zero, by the spectral theorem and
+absence of invariant Hilbert--Schmidt operators.
+
+Write $U_n=RS$ with independent pieces of lengths
+$j=\lfloor\sqrt n\rfloor$ and $n-j$. After division by $\sqrt n$,
+the two vectors $b(U_n),b(U_n^{-1})$ differ from
+$\pi(R)b(S),b(S^{-1})$ respectively by terms tending to zero in
+mean square. All four rescaled vectors have bounded second moments.
+For fixed $S$, the conditional second moment of
+$\langle\pi(R)b(S),b(S^{-1})\rangle/n$ is at most
+$\alpha_j\|b(S)\|^4/n^2$ by the tensor estimate. Its expectation
+tends to zero by the $L^2$ concentration proved above.
+It follows by Cauchy--Schwarz that
+$\langle b(U_n),b(U_n^{-1})\rangle/n\to0$ in $L^1$.
+Now use
+\[
+ \|b(g^2)\|^2=2\|b(g)\|^2-2\langle b(g^{-1}),b(g)\rangle .
+\]
+The two measures are separated by $\{g:Z_n(g)>3/2\}$.
+\end{proof}
+
+In particular if the total variation distances fail to tend to one,
+every nonzero harmonic cocycle generates a representation with almost
+$N_G$-invariant unit vectors. That conclusion does not by itself
+give an invariant vector.
+% BP.tex
+\section{Bounded or proper for mixing coefficients}
+An averaging argument without a trace works for mixing linear
+parts. We use property $(\mathrm{BP}_0)$ in the sense of de
+Cornulier, Tessera and Valette~\cite[Definition~1.2]{CTV}.
+
+\par\noindent\refstepcounter{thm}\textbf{Theorem \thethm.}
+Every countable group $G$ of bounded exponent has property
+$(\mathrm{BP}_0)$. More explicitly, let $\pi$ be an orthogonal
+representation all of whose matrix coefficients vanish at infinity.
+Every affine isometric action with linear part $\pi$ either fixes
+a point or is metrically proper.
+
+\paragraph{Proof.}
+Write $b$ for the cocycle and choose $m$ such that $g^m=1$ for every
+$g$. Assume the action is not proper. There is a sequence of distinct
+$g_i$ with $b(g_i)$ bounded. We first change the origin so that
+some sequence $d_i$ of distinct elements satisfies
+\[
+    b(d_i)\rightharpoonup0,\qquad b(d_i^{-1})\rightharpoonup0.
+\]
+Indeed pass to weak limits $v,w$ of $b(g_i),b(g_i^{-1})$ respectively.
+In the iterated limit first $j\to\infty$ then $i\to\infty$,
+both $b(g_i^{-1}g_j)$ and $b(g_j^{-1}g_i)$ tend weakly to $w$.
+For the first expression the inner limit is
+$b(g_i^{-1})+\pi(g_i^{-1})v$ and for the second it is $w$.
+Take a diagonal sequence of distinct differences, possible by
+separability of the closed span of the cocycle values and boundedness
+of these differences. Replace $b(g)$ by $b(g)+(\pi(g)-1)w$.
+Mixing gives the desired limits.
+
+Put $H=\{h:b(h)=0\}$, a subgroup. We show $b(a)=0$ for every $a$.
+First suppose $H$ is infinite. Take distinct
+$t_i\in H$ and $u_i=at_i$. Pass to a subsequence so each of the
+finitely many $u_i^j$, $0\le j<m$, is either constant or escapes
+every finite set. For each constant power $h$ the identity
+$hu_i=u_i h$ implies $\pi(h)b(a)=b(a)$. Indeed
+$b(u_i)=b(a)$ and $b(u_i^{-1})=-\pi(u_i^{-1})b(a)$ tends weakly
+to zero. Commuting $h$ with $u_i^{-1}$ and taking weak limits first
+gives $b(h)=0$, then commuting with $u_i$ gives the assertion.
+Now
+\[
+                  0=b(u_i^m)=\sum_{j=0}^{m-1}\pi(u_i^j)b(a).
+\]
+The weak limit is a positive integer multiple of $b(a)$, since
+$j=0$ gives a constant power. This proves the claim in this case.
+
+If any point has infinite stabilizer, use that point as origin in the previous argument. We may therefore assume every affine point stabilizer is finite. Fix $a\in G$. For $i<k$ put $u_{ik}=a d_i d_k$.
+After thinning the sequence, for each $0\le j<m$ the array
+$h_{ik}=u_{ik}^j$ is either constant, or has pairwise distinct
+entries within each row and within each column.
+
+Here are the details. Apply the infinite Ramsey theorem to triples
+$i<k<l$ with the two Boolean colors
+$h_{ik}=h_{il}$ and $h_{il}=h_{kl}$, for all $j$ at once.
+If both equalities are false we have the second alternative.
+If rows are constant, with values $h_i$, then $h_i$ commutes
+with $u_{ik}^{-1}$ for every $k>i$. As $k\to\infty$ with $i$
+fixed, $b(u_{ik}^{-1})\rightharpoonup0$, and so $b(h_i)=0$.
+The values lie in the finite subgroup $H$, and we can make them
+constant by thinning. If columns are constant with values $h_l$,
+these values also range over a finite set. Otherwise pass to
+distinct values escaping to infinity, with
+$b(h_l)\rightharpoonup z$ along a subsequence. The weak limit
+exists after extraction since the cocycles of the $u_{il}$ and
+their first $m$ powers are bounded. For each fixed $i$, the
+element
+\[
+   r_i=a d_i d_1^{-1}a^{-1}=u_{il}u_{1l}^{-1}
+\]
+commutes with $h_l$ for all sufficiently large $l$. Passing to
+weak limits in the commuting identity gives
+$b(r_i)=(1-\pi(r_i))z$. The distinct $r_i$ would all fix the
+affine point $z$, a contradiction. This proves the alternatives,
+since only finitely many arrays are involved.
+
+By mixing, for each fixed
+$\xi$ the norm of $n^{-1}\sum_{r=1}^n\pi(t_r)^{-1}\xi$ tends
+to zero uniformly over distinct $t_1,\ldots,t_n$. Indeed, expand
+the squared norm. Outside $t_r t_s^{-1}$ in a fixed finite set
+$K$ the matrix coefficients can be made arbitrarily small, and
+at most $n|K|$ pairs remain.
+
+Now the cocycle identity and $u_{ik}^m=1$ give
+\[
+ 0=\sum_{j=0}^{m-1}\pi(u_{ik}^j)
+                  \bigl(b(a d_i)-b(d_k^{-1})\bigr).
+\]
+Here $b(u_{ik})=b(a d_i)-\pi(u_{ik})b(d_k^{-1})$, and the second
+sum was cyclically reindexed. Pair with $\xi=b(a)$ and average
+over $1\le i\le n<k\le2n$. For an array injective in each row and column
+the contribution tends to zero. For the first term average the
+operators applied inversely to $\xi$ along each row, and for
+the second do so along each column, using boundedness of the
+other vectors. If the array is constant with value $h$, then
+$b(h)=0$ as in the row argument. Commuting $h$ with $u_{ik}$
+now shows that $\pi(h)b(u_{ik})=b(u_{ik})$. Letting $k$ tend to
+infinity and then $i$ gives $\pi(h)\xi=\xi$.
+The constant array therefore contributes $\|\xi\|^2$ in the limit.
+Since the zeroth power gives at least one such array,
+$\xi=0$. As $a$ was arbitrary, this proves the theorem.
+\hfill$\square$
+
+For $B(2,5)$ the array argument simplifies. Every nonzero power
+modulo five is a bijection of the group, so all four corresponding
+arrays are automatically injective within rows and within columns.
+Indeed in this prime-exponent case one can dispense with Ramsey
+theory, the stabilizer argument and the weak centering. If
+$b(d_i)$ is bounded on distinct $d_i$, pass to weak limits
+$b(d_i)\rightharpoonup v$ and $b(d_i^{-1})\rightharpoonup w$.
+The same rectangular average, tested against an arbitrary fixed
+vector, leaves only $b(a)+\pi(a)v-w=0$. Taking $a=1$ gives $v=w$,
+and this is a fixed point.
+
+The conclusion leaves two cases for a fixed-point-free affine
+action. Its linear part could fail to be mixing, or the action
+could be metrically proper. Neither case is excluded here.
+% \bibitem{CTV} Y. de Cornulier, R. Tessera and A. Valette,
+% \emph{Isometric group actions on Banach spaces and representations
+% vanishing at infinity}, Transform. Groups 13 (2008), 125--147.
+% Vanishing.tex
+\section{Vanishing at bounded exponent}
+\label{sect:bounded}
+
+\par\noindent\refstepcounter{thm}\textbf{Theorem \thethm.}
+If a countable group $G$ satisfies $g^m=1$ for every $g\in G$ and
+some fixed integer $m\ge1$, then $\beta_1^{(2)}(G)=0$.
+
+In particular this holds for the ordinary $B(2,5)$ and for each
+of its subgroups and quotients. The proof uses the cycle formula
+of Feldkamp and Kionke~\cite[Lemma~1.8]{FK}. Their two-letter loops
+give a uniform bound at prime exponent. A third letter makes the
+interior of the average small enough for vanishing.
+
+\paragraph{Reduction.}
+Finite groups have vanishing first $\ell^2$-Betti number.
+For countable groups it suffices to prove the assertion for
+finitely generated subgroups, by \cite[Remark~1.6]{FK}.
+Suppose $G$ is infinite and finitely generated.
+Every finite subset of $F$, the subgroup of elements with
+finite conjugacy class, is contained in a finite normal subgroup.
+Generate a subgroup by the finitely many conjugates of elements of that finite subset. This gives a finitely generated normal
+subgroup. Its center has finite index by intersecting the
+centralizers of the generators. Hence the center is finitely
+generated abelian of bounded exponent and so finite.
+
+For any finite normal subgroup $J$, a cocycle into the regular
+representation may be made zero on $J$ by averaging the origin.
+Its values are then $J$-fixed since $\lambda(j)b(g)=b(jg)=b(g)$ for $j\in J$.
+For a fixed finite generating set $S_0$, the normalized cocycles
+therefore form a closed right submodule of $(\ell^2(G)^J)^{S_0}$,
+of dimension at most $|S_0|/|J|$ by the trace of the averaging
+projection. This bounds the dimension of reduced cohomology since
+orthogonal projection onto the reduced cohomology model maps the normalized
+space surjectively onto it. Thus infinite $F$ gives the result.
+For finite $F$ take $J=F$. These normalized cocycles descend to the quotient
+$G/F$ with coefficients in $\ell^2(G)^F\cong\ell^2(G/F)$.
+Approximation by coboundaries downstairs pulls back upstairs.
+Thus we may assume that every nontrivial conjugacy class is infinite,
+since the preimage of a finite class in $G/F$ would be finite.
+
+\paragraph{Uniform avoidance.}
+After this reduction, let $A$ be a symmetric finite generating set without
+the identity. Use the equally weighted mixture of the point mass
+at one and uniform probability on $A$. The mass of a translate
+$u C_G(h) v$, with $h\ne1$, after $t$ steps is a transition probability on the
+conjugacy class of $h$, from $v^{-1}hv$ to $uhu^{-1}$.
+Let $P$ denote the lazy walk operator on this orbit, and
+$f=P^t\delta_z$ a distribution from any point $z$.
+Since $0\le P\le1$, we have
+\[
+ \frac1{4|A|}\sum_y\sum_{s\in A}
+       |f(sys^{-1})-f(y)|^2
+  =\langle(1-P)f,f\rangle\le\frac1{2t+1}
+\]
+where $y$ runs over the whole orbit.
+Here $x^{2t}(1-x)\le1/(2t+1)$ on $[0,1]$.
+From any vertex take a simple path of length $r$, possible since
+the orbit is infinite, connected and locally finite. At some vertex
+on this path $f\le1/(r+1)$, since $\|f\|_1=1$. Cauchy--Schwarz
+along the path bounds $f$ at the starting point by
+$1/(r+1)+\sqrt{4|A|r/(2t+1)}$.
+This tends uniformly to zero on choosing $r=\lfloor t^{1/3}\rfloor$,
+which also gives a uniform bound tending to zero on all point masses.
+
+\paragraph{Choosing labels.}
+Enlarge a fixed finite generating set $S_0$ without identity or
+inverse pairs of distinct elements by $N\ge3$ labels $d_i$ sampled independently as endpoints
+of the walk at time $t$. Write $S$ for the resulting generating list.
+At any target $a$ from the resulting set, consider words $w=abc$
+where $b,c$ are signed labels $d_j^{\pm1}$ of distinct indices,
+excluding the index of $a$ if present.
+Interpret signs formally, even for involutions. For fixed $N$,
+we may choose distinct nonidentity new labels
+avoiding $S_0$ and all inverse coincidences across labels, with
+the following property. At a fixed target, if two words $w,w'$
+have different unordered index sets for $b,c$, they have no
+nonidentity power in common.
+
+Indeed, index the targets formally before imposing any exclusions
+on sampled values. Choose an index used by $w$ but absent from
+$w'$ and $a$, and
+condition on all other samples. For $1\le k<m$ such that
+$h=(w')^k\ne1$, a collision with any power of $w$ requires
+$w\in C_G(h)$. Its conditional probability tends uniformly to zero
+by the preceding bound, since the selected letter occurs just once
+and the law is symmetric. A union bound over the finitely many
+choices and the unwanted single-point equalities proves existence
+as $t\to\infty$.
+
+\paragraph{Cycles of variable length.}
+Use the Hilbert space with orthonormal basis $e(g,s)$ for
+$g\in G$, $s\in S$. Traversing the edge from $g$ to $gs$ contributes
+$e(g,s)$, and traversing it backwards contributes $-e(g,s)$.
+Write $\mathcal Z$ for the closed span of finite cycles and
+$e_a=e(1,a)$. The cycle formula for infinite $G$ is
+\[
+  1+\beta_1^{(2)}(G)=\sum_{a\in S}
+  \operatorname{dist}(e_a,\mathcal Z)^2.
+\]
+This formula permits redundant generators. Equivalently, attach
+two-cells along all relation loops. The closure of the second
+boundary image is $\mathcal Z$, the first boundary has dense image
+since $G$ is infinite and the graph is connected, and the sum
+computes the von Neumann trace of $1-P_{\mathcal Z}$.
+
+With $n=N$ or $N-1$ available indices at a target, average
+$w^{\operatorname{ord}(w)}$ over the $D=4n(n-1)$ ordered signed
+choices. The first edge is $e_a$.
+Even for an involution $d$ the two formal signs for the second
+edge give distinct coordinates $(a,d),(ad^{-1},d)$ in
+$\ell^2(G)^S$, and the final coordinates are $(d^{-1},d),(1,d)$.
+
+These four coordinates are distinct since $a\ne1$ and $d\notin\{1,a,a^{-1}\}$.
+The second and final slots are each uniform on $2n$ signed
+traversals. Thus their combined squared norm is $1/n$.
+
+Group the other contributions by slot and power index, putting zeros
+where the walk has ended. For $r=\operatorname{ord}(w)$ the remaining
+$a$-slots start at $w^k$, the remaining $b$-slots start at $w^ka$,
+and the remaining $c$-slots end at $w^k$, in each case
+$1\le k<r$. Thus a coordinate and the traversal sign determine a
+nonidentity power and hence the unordered pair of indices. There
+are only eight choices of order and signs for that pair.
+Each slot therefore has maximum absolute coefficient at most $16/D$
+and $\ell^1$ norm at most one. These slots are absent for $r=1$.
+
+Each interior average has squared norm at most $16/D$, and
+there are at most $3(m-1)$ such averages. By the triangle inequality
+\[
+ \operatorname{dist}(e_a,\mathcal Z)
+ \le n^{-1/2}+12(m-1)D^{-1/2}.
+\]
+Squaring, summing over $N+|S_0|$ targets and sending $N$ to
+infinity gives $1+\beta_1^{(2)}(G)\le1$ by the cycle formula.\hfill$\square$
+
+\paragraph{Elementary shortcut for prime exponent.}
+For $B(2,5)$ one can dispense entirely with the quotient and the
+random walk. In an infinite finitely generated group of prime
+exponent $p$, append $d_i$ successively without identities,
+repetitions or inverse pairs. Avoid any equality between a signed
+two-letter product of distinct indices involving the new index
+and such a product from earlier steps. Each equation forbids
+just one value. A given product now has at most four
+representations, since the largest index is fixed and its
+position and sign determine the other letter. For any interior
+position the basis index and sign determine $w^k$, $1\le k<p$,
+hence $w$ by inverting $k$ modulo $p$. Thus they determine $bc$
+and leave at most four trials. This gives the same cycle estimate
+directly in place of the unordered-pair condition.
+% Burnside-Network/Network.tex
+\section{A trace-free identity on the space of cohomology classes}
+\label{sec:network}
+Here $B=B(2,5)$, the free group of rank two in the variety of
+groups of exponent dividing five. Automorphisms compose right to left.
+We give an identity for an arbitrary orthogonal representation $\pi$
+of $B$ and its reduced cohomology $\mathcal H=\overline H^1(B,\pi)$.
+The identity is pointwise in the current generating pair. In particular
+it does not require the five changes of marking to have the same
+singular values.
+
+For a marked pair $(x,y)$ write $X=\pi(x)$, $Y=\pi(y)$, and
+$P_X,P_Y$ for the orthogonal projections onto their fixed spaces.
+For a cocycle class let $h$ be the shortest vector in the closure of
+the differences $q-p$ with $p$ fixed by the affine $x$ and $q$ fixed
+by the affine $y$. Let $v$ be the shortest vector in the closure
+of the displacements $yp-p$ with $p$ fixed by $x$. These are
+linear coordinates on $\mathcal H$, with respective norms $\delta$
+and $d$. To see this, first arrange $p=0$. The possible displacement
+vectors differ by elements of $(1-Y)\operatorname{ran}P_X$,
+and difference vectors by elements of
+$\operatorname{ran}P_X+\operatorname{ran}P_Y$. Take orthogonal
+projections off the closures of these subspaces. In particular
+\[
+ v=P_M(1-Y)h,\qquad
+ h=P_N(1-Y)^{-1}v ,
+\]
+where $M,N$ are the respective images of the displacement and
+difference coordinates and projections initially mean projections
+onto their closures. Inverses of $1-Y$ and its analogues are
+taken on the complement of the fixed space and set to zero there.
+Here $M$ is closed by the cocycle equations with $b(x)=0$ followed
+by removal of the closed coboundary space. The displayed mutually
+inverse formulas show that $N$ is closed as well. If $h_i\to h$,
+then $v_i\to v=P_M(1-Y)h\in M$ and $h=P_N(1-Y)^{-1}v$ is
+the coordinate of the class with displacement coordinate $v$.
+
+Fix \emph{one} continuous real linear functional $\ell$ on
+$\mathcal H$. At every mark denote by $u=u(x,y)\in M$ and
+$\eta=\eta(x,y)\in N$ its Riesz representatives in these coordinates,
+so that $\ell([b])=\langle u,v\rangle=\langle\eta,h\rangle$.
+Write $Q(x,y)=\|\eta\|^2$. The value of $Q$ is unchanged by powering
+either generator by a unit modulo five or interchanging the generators.
+Indeed the fixed spaces are unchanged under powering, and the difference
+coordinate changes sign upon interchange. The norm is also unchanged by
+simultaneous conjugation, which transports both fixed sets isometrically.
+
+For $j=1,2$ and $0\le k<5$, put
+\[
+ u_j=u(x,y^j),\qquad
+ \eta_{jk}=\eta(x,y^j x^k),\qquad Z_{jk}=Y^jX^k.
+\]
+The following is an exact decomposition.
+\[
+\boxed{\begin{aligned}
+ Q(x,y)-\frac1{10}\sum_{j,k}Q(x,y^jx^k)
+ &=\sum_{j=1}^2
+   \left(\|(1-Y^{-j})^{-1}\eta-u_j\|^2+\|P_Xu_j\|^2\right)\\
+ &\quad+\frac1{10}\sum_{j,k}
+   \|(1-Z_{jk}^{-1})u_j-\eta_{jk}\|^2 .
+\end{aligned}}
+\]
+It also holds for a single affine action, with $Q=\delta^{-2}$,
+$u=v/d^2$, $\eta=h/\delta^2$, provided $\delta>0$.
+This follows by restricting $\mathcal H$ to the line spanned by the
+class, taking $M,N$ to be its one-dimensional images and $\ell$ to
+take the value one on the class.
+
+\paragraph{Proof.}
+For all $k$ the displacement coordinate at $(x,y^jx^k)$
+equals the one at $(x,y^j)$, since the base points are fixed by $x$.
+Taking adjoints in the two coordinate formulas shows that $u_j$
+is the orthogonal projection of $(1-Y^{-j})^{-1}\eta$ onto the
+displacement image, and $\eta_{jk}$ the orthogonal projection of
+$(1-Z_{jk}^{-1})u_j$ onto the corresponding difference image.
+For a nonidentity fifth root $z$ one has
+$|1-z|^{-2}+|1-z^2|^{-2}=1$. Thus the squared norms of the first
+two test vectors add to $Q$. Also $P_XY^{-j}u_j=P_Xu_j$ by
+orthogonality to coboundaries. Consequently
+\[
+ \frac15\sum_k\|(1-Z_{jk}^{-1})u_j\|^2
+     =2\|u_j\|^2-2\|P_Xu_j\|^2 .
+\]
+Two applications of Pythagoras give the formula.
+
+\paragraph{A quantitative consequence on every orbit.}
+Fix $x$ and assume $\ell\ne0$. At some reachable marks the
+right side is at most $(1/10+\varepsilon)Q$ for any prescribed
+$\varepsilon>0$. More precisely, for $n\ge1$ a mark within $n+1$
+moves suffices with the bound
+\[
+  \left(\frac12-\frac25\cos\frac{\pi}{n+1}\right)Q .
+\]
+This estimate uses all three squared errors at once.
+
+Here is a proof that avoids assumptions about relations among the
+marking operations. Pull $Q$ back to the edges of an infinite
+five-regular tree. Start with an edge marked $y$ and give its two
+endpoints the lists $y x^k$ and $y^2 x^k$ respectively. Traversing an
+edge with representative $z$ from such a list, use $z^2x^k$ at
+the new endpoint. The starting edge in each new list corresponds
+to $k=0$. At the old endpoint the list of $z x^k$ agrees with
+the old list up to permutation. For a fourth power of the original
+root mark one also uses inversion, which leaves $Q$ unchanged after
+simultaneous conjugation by a power of $x$.
+Indeed $Q(x,z^{-1}x^k)=Q(x,zx^{-k})$.
+Thus the averaging operator in the box lifts to
+$(Pq)(e)=\frac1{10}\sum_{s\in e}\sum_{e'\ni s}q(e')$
+on edge functions, with $q(e)$ the positive lifted $Q$.
+
+Write $B_0$ for the unsigned incidence operator from edges to vertices.
+Then $P=B_0^*B_0/10$ and $B_0B_0^*=5I+\mathcal A$ for tree
+adjacency $\mathcal A$. Choose the forward subtree at one endpoint
+of the initial edge, with four children per vertex. On levels
+$r=0,\ldots,n-1$ put
+$t_r=2^{-r}\sin((r+1)\pi/(n+1))$, extending by zero elsewhere.
+Direct summation gives
+$\langle t,\mathcal A t\rangle=4\cos(\pi/(n+1))\|t\|^2$.
+The Rayleigh quotient of $B_0^*t$ for $P$ is therefore at least
+$(5+4\cos(\pi/(n+1)))/10$ by Cauchy--Schwarz.
+For any finitely supported real $b$ one has
+\[
+ \sum_e b(e)^2\frac{Pq(e)}{q(e)}-\langle b,Pb\rangle
+  =\frac12\sum_{e,e'} P_{ee'}q(e)q(e')
+       \left(\frac{b(e)}{q(e)}-\frac{b(e')}{q(e')}\right)^2\ge0 .
+\]
+Taking $b=B_0^*t$ proves the assertion. Repetitions of a group mark
+on different tree edges do not affect the argument.
+% Burnside-Network/Stationary.tex
+\subsection*{A stationary state or uniform exponential growth}
+Let $K$ be the group of 32 interchanges and independent nonzero
+powerings, let $a$ send $y$ to $yx$ and fix $x$, and put
+$\Gamma=\langle K,a\rangle\le\operatorname{Aut}(B)$.
+A step $s$ is a product $\kappa a^k\lambda$ with the three
+factors chosen independently and uniformly from $K,\langle a\rangle,K$.
+We keep the triple when a product has more than one spelling.
+Use right steps on the markings $m\in\Gamma$.
+This law is symmetric under inversion and generates $\Gamma$.
+
+If there is any affine action with $\delta>0$, then at least one of
+the following assertions holds.
+\begin{enumerate}
+\item For some $n\ge1$ and $0<r<1$, every such action at every
+marking satisfies
+\[
+ \mathbb E\,\delta(ms_1\cdots s_{jn})^{-2}
+     \le r^j \delta(m)^{-2} \qquad(j\ge1).
+\]
+In particular, with probability at least $1-r^{j/2}$ the distance
+between the new affine fixed spaces is at least
+$r^{-j/4}\delta(m)$.
+\item There is an orthogonal representation $\pi_0$ of $B$ with
+cyclic unit vector $\xi$ and a representation $U$ of $\Gamma$ by
+bounded invertible operators on the same real Hilbert space, satisfying
+\[
+ \begin{gathered}
+ U_s\pi_0(g)U_s^{-1}=\pi_0(s(g)),\qquad
+ \mathbb E_s U_s^*U_s=I,\qquad U_\kappa^*U_\kappa=I\quad(\kappa\in K),\\
+ U_\kappa\xi=\epsilon(\kappa)\xi,\qquad
+ U_{a^k}\xi=(1-X^{-k}Y^{-1})(1-Y^{-1})^{-1}\xi .
+ \end{gathered}
+\]
+Here $\epsilon$ is the sign of the permutation of the two generators,
+$X=\pi_0(x)$ and $Y=\pi_0(y)$. The vector satisfies
+\[
+ P_X\xi=P_Y\xi=0,\qquad P_X(1-Y^{-1})^{-1}\xi=0 .
+\]
+Moreover $b(x)=0$, $b(y)=(1-Y)\xi$ defines a cocycle on $B$ with
+fixed-space distance one. For each inner automorphism
+$g\mapsto hgh^{-1}$ belonging to $\Gamma$ one has
+$U_{\mathrm{Ad}(h)}=\pi_0(h)$.
+\end{enumerate}
+The second assertion uses no trace. A trace would still help with
+one precise issue, namely whether the operator $U_a$ is unitary.
+
+\paragraph{Proof.}
+Use the one-dimensional version of the preceding identity.
+For a fixed affine action write $Q_m=\delta(m)^{-2}$,
+$\eta_m=h_m/\delta(m)^2$ and $\pi_m=\pi\circ m$.
+Let $P$ denote the random walk operator for the new step law.
+Then $PQ\le Q$. Indeed the first $K$ randomizes the orientation
+and the powers, and the last $K$ leaves $Q$ unchanged.
+For each orientation the average over the four powers of the second
+generator is the mean of the boxed identities for the two choices
+$y,y^{-1}$. A nonzero power of $x$ only permutes the five shears.
+
+If the first assertion fails, then for every $n$ we can choose an
+action and starting mark such that, after rescaling, $Q_0=1$ and
+$\mathbb E Q_n\ge1-1/n$. Otherwise, for some $n$ the supremum of
+this ratio is less than one and iteration gives the first assertion.
+Its probability estimate follows from Markov's inequality.
+Take expectations over the random walk at a uniformly chosen time
+$i\in\{0,\ldots,n-1\}$, using a fresh action for each $n$. Denote
+this expectation by $\mathbb E_n$, and write $m$ for the current mark.
+Then
+\[
+ \mathbb E_n Q_m\to1,\qquad
+ \mathbb E_n(Q_m-PQ_m)\to0.
+\]
+The same vanishing holds after any fixed finite sequence of prescribed
+steps. Indeed a prescribed sequence has positive probability
+and the defect is nonnegative. For times beyond $n$ the unconditional
+expected defect is bounded by $\mathbb E Q_i\le1$, and only a bounded
+number of times need to be added to the Ces\`aro sum.
+
+In the real group algebra set
+\[
+ C_{a^k}=(1-x^{-k}y^{-1})(1-y^{-1})^{-1},\qquad
+ C_\kappa=\epsilon(\kappa)1,\qquad
+ C_{st}=s(C_t)C_s .
+\]
+The inverse notation denotes the polynomial on the fifth roots with
+value zero at one. Use the recursion on words for now.
+Exactly, $\eta_{m\kappa}=\epsilon(\kappa)\eta_m$.
+For $a^k$ the squared error between $\eta_{ma^k}$ and
+$\pi_m(C_{a^k})\eta_m$ is bounded by twice the corresponding last
+squared error in the boxed identity plus eight times the first squared
+error for $j=1$, since $\|1-X^{-k}Y^{-1}\|\le2$.
+All these terms occur with positive weights in $Q_m-PQ_m$.
+It follows by induction, using the bound on prescribed sequences and
+the uniform norm bounds for each fixed polynomial, that
+\[
+ \mathbb E_n\|\eta_{ms}-\pi_m(C_s)\eta_m\|^2\longrightarrow0
+ \quad\text{for every fixed word }s.
+\]
+
+Pass to a common subsequence of all the countably many moments
+\[
+ t(g)=\lim_n\mathbb E_n\langle\eta_m,\pi_m(g)\eta_m\rangle.
+\]
+This is a normalized real positive definite function. Take its cyclic
+representation $(\pi_0,\xi)$. Telescoping the Ces\`aro averages,
+then using the squared error estimate and Cauchy--Schwarz, gives
+\[
+ t(b)=\mathbb E_s\, t\big(C_s^*s(b)C_s\big)
+       \qquad(b\in\mathbb R[B]).
+\]
+Thus on the dense space $\pi_0(\mathbb R[B])\xi$ the formula
+$U_s\pi_0(b)\xi=\pi_0(s(b)C_s)\xi$ is well defined and bounded
+for each elementary step. In fact applying the identity to $b^*b$
+bounds the squared norm of each image by the reciprocal of its step
+probability times the original squared norm. This also proves the
+averaged operator identity. The recursion gives the representation
+law on words. If two words give the same automorphism, their transported
+vectors agree in the limit by the squared error estimate, so the two
+operators agree on the dense space. In particular all inverses act
+as inverses. For $K$ the squared error is identically zero, and
+$K$-invariance of the limiting state follows from the uniform last
+factor at every positive time. This gives unitarity on $K$.
+For an inner automorphism, conjugating the two affine fixed spaces
+transports their shortest difference vector by $\pi_m(h)$, proving
+the last claim on the cyclic vector and hence on the entire space.
+
+Finally each $\eta_m$ is perpendicular to both linear fixed spaces.
+The first squared error and $\|P_Xu_1\|^2$ in the identity give the
+additional projection equation in the limit. The cocycle relations for
+the pair of values $0,(1-Y)\eta_m$ at the current marking hold exactly.
+Take a sequence of affine fixed point differences approaching the
+minimum, change the origin to the first point, and rescale.
+Each relator is a finite linear equation in the two values and hence
+persists in the cyclic limit. For the resulting affine action, zero
+is fixed by $x$ and $\xi$ by $y$. Orthogonality to both fixed spaces
+makes their distance exactly one.
+
+\paragraph{How close is the stationary model to isometry?}
+In this model every individual step satisfies $\|U_s\xi\|=1$.
+Indeed a powering of $x$ conjugates $a$ to $a^j$ for each
+$1\le j\le4$. Such powerings act unitarily and fix $\xi$, so
+the four squared norms agree. Their mean together with the identity
+is one by stationarity and unitarity on $K$.
+
+There is also a trace-free equality test. Write $T_s=U_s^*U_s$.
+Symmetry of the step law and the averaged operator identity give
+\[
+ \mathbb E_s U_s U_s^*-I
+   =\mathbb E_s(T_s+T_s^{-1}-2I)
+   =\mathbb E_s(T_s-I)T_s^{-1}(T_s-I)\ \ge0 .
+\]
+Each $T_s$ commutes with $\pi_0(B)$ by covariance. Consequently
+\[
+ \boxed{\quad U\text{ is unitary }
+   \quad\Longleftrightarrow\quad
+      \mathbb E_s\|U_s^*\xi\|^2\le1 .\quad}
+\]
+Indeed equality on the cyclic vector forces $T_s\xi=\xi$ separately,
+and then $T_s=I$. In particular unitarity follows if $\pi_0(B)$
+acts irreducibly, since each self-adjoint $T_s$ must then be scalar.
+It follows also if the commutant admits a faithful finite trace
+invariant under conjugation by the unitary parts of all the $U_s$.
+Those unitaries normalize the commutant, and the trace of the left
+side of the operator identity then vanishes.
+
+In general the averaged norm identity alone does not give the
+adjoint inequality. Nor has the exponential growth alternative
+been excluded. This isolates two separate obstacles to getting
+isometric changes of marking from the stationary model.
+% Burnside-Network/Example.tex
+\paragraph{A limitation of a pure averaging argument.}
+Here is an abstract example showing why the adjoint check matters,
+even for uniformly bounded operators of finite order generating the
+representation. It is not a representation of the Burnside group.
+Use $\Lambda=C_5*C_2$ with generators $t,r$ of orders $5,2$,
+and steps $s=r^i t^k r^j$ with independent uniform exponents.
+The tree with vertices $\langle t\rangle g$ and edges
+$\langle r\rangle g$ joining $\langle t\rangle g$ to
+$\langle t\rangle rg$ is five-regular by the free product normal form.
+Remove the identity edge and distinguish its two sides by signs.
+On a vertex at distance $n$ from the root of its side put
+\[
+ h(v)=\pm(1-\tfrac25 4^{-n}).
+\]
+The mean of the five neighboring values is $h(v)$, including at the
+two roots. Put $q(g)=1+(h(v)+h(w))/4$, using the endpoints
+of the edge of $g$. Thus $1/2\le q\le3/2$ and
+$\mathbb E_s q(sg)=q(g)$, since the step chooses an endpoint and
+then an incident edge uniformly.
+
+On $\ell^2(\Lambda)$ put
+$U_s e_g=\sqrt{q(sg)/q(g)}\,e_{sg}$ for $s\in\Lambda$.
+This representation has $\sup_s\|U_s\|\le\sqrt3$,
+$U_r$ unitary, and $\mathbb E_s U_s^*U_s=I$ for the step law.
+For $\xi=(e_1+e_r)/\sqrt2$ one has $U_r\xi=\xi$ and
+$\|U_s\xi\|=1$ separately for every step.
+The two images use edges at the same depth on opposite sides, or
+both use the identity edge. But $q(t)\ne q(1)$ and $U_t$ fails
+to be unitary. Any argument using the stationary construction has
+additional information available, in particular the Burnside cocycle
+equations and covariance on its cyclic representation.
+% End.tex
+\section{What remains for the full group}
+These arguments give two distinct tests for an obstruction to property (T).
+Theorem~\ref{thm:tv} asks for a comparison of the original walk and its
+square under the group power map. For instance, if along a sequence
+of logarithmic averages the mass transported onto sets of vanishing
+original probability is less than $.514/\varphi$ uniformly over such
+sequences of sets, there is no obstruction. The estimate uses the
+whole group. Verifying convergence to uniform measure on each fixed
+finite quotient does not bound this transport on $B(2,5)$.
+
+The marking argument instead controls changes of the distance between
+two affine fixed spaces. It leaves the exponential growth alternative
+and an adjoint estimate. Even if isometry is obtained, one must still
+exclude the resulting covariant cocycle. The vanishing result for
+regular coefficients alone cannot do this.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{CTV} Y. de Cornulier, R. Tessera and A. Valette,
+\href{https://arxiv.org/abs/math/0612398}{Isometric group actions on
+Banach spaces and representations vanishing at infinity}, Definition 1.2.
+\bibitem{EO} A. Erschler and N. Ozawa,
+\href{https://arxiv.org/abs/1609.08585}{Finite-dimensional representations
+constructed from random walks}.
+\bibitem{FK} C. Feldkamp and S. Kionke,
+\href{https://arxiv.org/abs/2202.01688}{On upper bounds for the first
+$\ell^2$-Betti number}, Remark 1.6 and Lemma 1.8.
+\bibitem{HWW} G. Havas, G. E. Wall and J. W. Wamsley,
+\href{https://doi.org/10.1017/S0004972700041137}{The two generator
+restricted Burnside group of exponent five},
+Bull. Austral. Math. Soc. \textbf{10} (1974), 459--470.
+\bibitem{Kl} B. Kleiner,
+\href{https://arxiv.org/abs/0710.4593}{A new proof of Gromov's theorem
+on groups of polynomial growth}.
+\bibitem{Oz} N. Ozawa,
+\href{https://arxiv.org/abs/1510.04223}{A functional analysis proof of
+Gromov's polynomial growth theorem}, Appendix.
+\end{thebibliography}
+\end{document}

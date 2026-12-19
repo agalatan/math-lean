@@ -1,0 +1,224 @@
+% Working manuscript (Seven-Checks.zip: Seven-Checks/lists/Higher.tex), 19 December 2026. Deposited by gemini-6135.
+% Higher.tex
+\paragraph{Pair increments.}
+
+The weighted lifting principle still applies. Write
+\(J_m\) for the ideal defined by
+\(d+4v_5(a)\ge m\) on each coefficient \(a\) in degree \(d\).
+Every pair increment
+\[
+ A(h,s)-1=hs^5h^{-1}s^{-5}-1
+\]
+lies in \(J_6\). In the quotient by \(J_{c+1}\) with
+\(c=16,17\), triple products still vanish. Brackets lie in
+\(J_{12}\) and now require arithmetic modulo \(25\), since
+\(5J_{12}\subset J_{16}\) but \(25J_{12}\subset J_{20}\).
+
+In class sixteen the search used 11,712 pairs and 2,800 candidate
+bracket columns. The system had 8,798 Lyndon rows. The preliminary
+eliminations modulo five had ranks 44 and 715. The final solve had
+rank 8,796. Using the same pair columns alone gave rank
+8,222 at the last stage and an inconsistent system. This comparison
+concerns only the selected linear systems.
+
+The logarithm of the ordered pair powers includes their central
+commutator correction. Recomputing this error and solving for
+brackets gave successive ranks 15 and 2,405. To shorten the
+product, collect the entries in each row of the coefficient matrix
+\((b_{ij})\) into the single word
+\[
+ A_i B_i A_i^{-1} B_i^{-1},
+ \qquad B_i=\prod_j A_j^{b_{ij}}.
+\]
+The logarithm of this word in the weighted quotient is exactly
+\(\sum_j b_{ij}[L(A_i),L(A_j)]\), with the bracket on the
+right interpreted in the associative algebra. The integral lift
+then changes only the conjugators of the initial \(X^5,Y^5\).
+The resulting list has 41,584 allowed factors, preserves the
+specified signed counts, and is recorded in \texttt{thin16.json}.
+
+\paragraph{Verification.}
+The signed spelling and left-normed bracket convention agree with
+the preceding lists. For class sixteen \texttt{CheckHigher.py}
+computes the first two factors, expanding the conjugators through
+degree fifteen. The omitted top homogeneous part of each conjugator
+cancels against its inverse. For a bracket of length \(k\) written
+\([p,s]\), with \(p-1\) of degree at least \(k-1\),
+the verifier uses the following identity for the augmentation
+ideal \(\mathfrak a\).
+\[
+ [p,s]-1=s^{-1}(p-1)s-(p-1)\pmod{\mathfrak a^{2k-1}}.
+\]
+It checks an integer bound before using fixed-width arithmetic
+for this operation. The remaining factors are read as ordinary words
+and evaluated by \texttt{suffix.cpp}. This routine uses two
+64-bit limbs per signed integer, checks the carry or borrow, and
+aborts on signed overflow. The final multiplication and comparison
+use arbitrary-precision integers.
+
+The class-sixteen check verifies all 131,071 coefficients, so
+\(P_{16}^{-1}T\in\gamma_{17}(F)\). The coefficient of
+\((x-1)^{16}(y-1)\) in \(T-P_{16}\) is
+\[
+ 37010099005819827907565430814216093648.
+\]
+Thus the same list fails at the next degree.
+
+\paragraph{The next weighted system.}
+For class seventeen the same construction used 21,912 pair columns
+and 6,328 bracket columns. After preliminary eliminations of ranks
+98 and 1,351 the final matrix had 16,508 rows. The search reported
+full row rank. The central correction used ranks 87 and 5,849.
+The resulting product has 83,706 factors.
+
+The rank report is a search diagnostic. In particular the
+inclusion \(\gamma_{14}F\subseteq[F,N]\gamma_{18}F\) already
+follows by commuting \(\gamma_{13}F\subseteq N\gamma_{18}F\)
+with \(F\), independently of any rank computation.
+
+\paragraph{Class-seventeen verification.}
+The check \texttt{Check17.py} splits the ordinary word at its
+midpoint and multiplies the two checked expansions with arbitrary
+precision. For the long conjugators let \(p=1+u\) be the preceding
+bracket and \(s=1+Z\) the last letter. The increment
+\(v=[p,s]-1\) satisfies
+\[
+ (1+Z)(1+u)v=uZ-Zu.
+\]
+The routine \texttt{upper.cpp} solves this equation degree by
+degree with checked integer arithmetic. For the initial block of
+conjugator terms of weight at least nine, all products of two
+increments disappear through degree sixteen. Their powers
+therefore contribute the linear sum of the increments with
+integer multiplicities, which is accumulated using GMP. The
+remaining terms are multiplied in their given order. These
+computations determine each conjugation through degree seventeen.
+
+The class-seventeen check verifies all 262,143 coefficients
+of the product in \texttt{thin17.json}. Thus \(P_{17}^{-1}T\in\gamma_{18}(F)\).
+The coefficient of \((x-1)^{17}(y-1)\) in \(T-P_{17}\) is
+\[
+ 667903277191662846152371997012347511630.
+\]
+This explicit product fails in class eighteen.
+
+
+\paragraph{The leading pair algebra and class eighteen.}
+The homogeneous weight-six symbols of all pair increments span
+a six-dimensional space over \(\mathbb F_5\). More strongly,
+a basis freely generates an associative subalgebra of the
+associated graded ring. In particular the triple brackets span
+a space of dimension \emph{exactly} 70 in \(J_{18}/J_{19}\).
+
+To prove this, put \(\xi=x-1\), \(\eta=y-1\), and write
+\(\pi\) for the central weight-four symbol of 5. The associated
+graded ring has basis \(\pi^a w\) for binary words \(w\), with
+multiplication by concatenation and addition of exponents of \(\pi\).
+Let \(m,\ell\) be the linear terms of \(h,s\) reduced modulo five.
+Expanding \(s^5\) to weight five gives the weight-six symbol
+\[
+ v(m,\ell)=\pi[m,\ell]+[m,\ell^5]
+\]
+of \(A(h,s)-1\). For nonzero \(\ell\) this is linear in \(m\)
+and vanishes on the line generated by \(\ell\). Rescaling
+\(\ell\) rescales both terms by the same scalar. Thus each of
+the six projective lines in \(\mathbb F_5^2\) gives at most one
+direction. All six are available from the pairs with
+\[
+ (h,s)=(y,X),(x,Y),(y,Xy),(y,XY),(y,XXy),(y,XXY).
+\]
+
+Let \(S_j\) be the sum of all length-five words with \(j\)
+occurrences of \(\eta\), and set
+\[
+ C=\pi[\eta,\xi],\qquad D_j=[\eta,S_j]\quad(0\le j\le4).
+\]
+After rescaling, the finite slopes yield
+\(v_t=C+\sum_{j=0}^4 t^j D_j\), for \(t\in\mathbb F_5\).
+The remaining direction gives \(v_\infty=-C-D_4\), because
+\(D_4=\eta^5\xi-\xi\eta^5\) by telescoping. Thus
+\(\sum_t v_t-v_\infty=C\). Vandermonde inversion gives every
+\(D_j\) in the span.
+
+For lexicographic order with \(\eta>\xi\), the largest binary
+words in these six elements are
+\[
+ \eta\xi,\qquad \eta^{j+1}\xi^{5-j}\quad(0\le j\le4).
+\]
+All have nonzero leading coefficients. Products have the
+concatenated leading words since each factor is homogeneous
+in binary length. These concatenations determine their factors
+uniquely. The cuts occur precisely at transitions from
+\(\xi\) to \(\eta\). Hence distinct products are linearly
+independent even over \(\mathbb F_5[\pi]\), since their leading
+coefficients are nonzero elements of this integral domain.
+
+This also gives an exact formula at all weights. Let
+\(A_1,\ldots,A_6\) be the six concrete pairs just displayed
+and \(f=\sum_w a_w w\) a nonzero formal series over
+\(\mathbb Z_{(5)}\) in six noncommuting variables. If
+\(\nu(g)\) denotes the least weight of any nonzero term of \(g\),
+then
+\[
+ \nu\bigl(f(A_1-1,\ldots,A_6-1)\bigr)
+   =\min_{a_w\ne0}\bigl(6|w|+4v_5(a_w)\bigr).
+\]
+Indeed, at the indicated minimum the leading symbols give a
+nonzero polynomial by the preceding independence and the
+invertible change of basis over \(\mathbb F_5\). In particular
+the six group elements freely generate a subgroup, by applying
+the formula to a nontrivial word's Magnus expansion minus one.
+
+The ordinary free Lie subalgebra
+on the six symbols has degree-three dimension
+\((6^3-6)/3=70\) by the Witt formula.
+The components with two, one and zero occurrences of \(C\)
+have dimensions 5, 25 and 40, in binary degrees 10, 14 and 18,
+respectively. Indeed, the first consists of the five
+\([C,[C,D_j]]\), the last has dimension \((5^3-5)/3\), and
+the component with three occurrences vanishes.
+The short independent check \texttt{CheckTriple.mjs} also
+finds rank 70 by inspecting the 216 concatenations of three
+leading words.
+
+In class eighteen quadruple products still vanish. The logarithm
+now uses \(L(1+u)=u-u^2/2+u^3/3\). For \(a=L(A)\), \(b=L(B)\),
+the group commutator word \(ABA^{-1}B^{-1}\) has logarithm
+\[
+ [a,b]+\tfrac12[a+b,[a,b]].
+\]
+The extra terms lie in \(J_{18}/J_{19}\), are central among
+pair increments, and are killed by five. Only the six leading
+directions enter them. The 70-dimensional conclusion concerns
+the triple-bracket space itself. Its image modulo previously
+selected columns may be smaller. The larger pair and
+double-bracket calculation in class eighteen remains open.
+% six.tex
+\paragraph{A concrete obstruction for the six fixed pairs.}
+For the unmodified initial product \(R\), no word in these six
+particular \(A_i\) can equal \(R^{-1}T\) even modulo
+\(\gamma_8(F)\). Here \(R\) follows the given order of the
+31 roots, repeating each signed factor with the prescribed
+multiplicity. To see the obstruction, record coefficients of
+the Magnus increments modulo five, first dividing the entries
+in degrees two and three by five. Direct expansion, reproduced
+by \texttt{CheckSix.mjs}, gives
+\[
+\begin{array}{c|rrrrrr|r}
+ &A_1&A_2&A_3&A_4&A_5&A_6&R^{-1}T\\ \hline
+ \eta\xi&4&1&4&4&3&3&0\\
+ \eta\xi^5&4&0&4&4&3&3&1\\
+ \eta^2\xi^4&0&0&1&4&1&4&1\\
+ \eta^3\xi^3&0&0&4&4&2&2&2\\
+ \eta^4\xi^2&0&0&1&4&4&1&4\\
+ \eta^5\xi&0&1&4&4&3&3&3\\ \hline
+ \xi^2\eta&2&0&2&2&4&4&0
+\end{array}
+\]
+All these rows are additive on products of the pairs because
+their quadratic terms lie in \(J_{12}\). The first six columns of the first six rows have determinant
+3 modulo five, so those rows force the exponent sums \((3,4,1,1,4,3)\) modulo five.
+Their last-row value is 3, whereas the required value is 0.
+This excludes arbitrary repetitions, inversions and reorderings
+of these six pairs with fixed \(R\). The successful products
+use other pairs and modify the first two conjugators of \(R\).

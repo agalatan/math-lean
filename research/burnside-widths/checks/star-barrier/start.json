@@ -1,0 +1,42 @@
+[
+  {
+    "w": "aBAAcdCEADCaD",
+    "u": "AAbABABaaBBaBaBaBabaBAABabaBaabbAbbABBAbABBABBABBABAbbAbaBabbaBBaBBaabbaababaBabaBAAbaBBababbabbabbaBabbaBBaBBAAbABAbbaBBababbabb",
+    "h": "AbABBaBaBAbbAbabaBAbbaabaBBAbbABBAbAbbabaBaabbAbbABBAbABaBBaBAbbaBAbbABaBabbaBBabbABAABBabABAbabbaababaBBaaB"
+  },
+  {
+    "w": "aBBCBBdcEBAeD",
+    "u": "AAbABABaaBBaBaBaBBaaBBaBaBabbaBabbaBBaBBaBBaaBBaBaBaBBaaBBaBabbABBABAbbABAbbAbbABBAbABBabbaababaBBaaBBaBaBaBabaBaaBABAABBAbaBBababbabb",
+    "h": "BABBAbbabaBAbbaabaBABBABAbbAbaBabbaBBabbABAABBABabaBAABabaBAABBaaBAbbaBAABabaBaabbAbbABBAbAbbaBabAABBaBBa"
+  },
+  {
+    "w": "aBcAeedeeCDbe",
+    "u": "bABABaaBBaBabAbbABBAbAbbabaBaaBABAABBAABABAABBAABBABBABAbbABABABAABBAABABAABBAbbaBabbaBBaBBabaBBababbaBBAbAbbAAbbABABAABBa",
+    "h": "BABBABBabbaabaBBAbbABBAbABBaabABBabAABaBabbaBBabABBABAbbAbbaaBBaBaBAAbABAbaabABAbABABAABBabABAbaabABAbbaBBa"
+  },
+  {
+    "w": "aCCBcEcAECDAe",
+    "u": "bABABBaBabbaBBaBBabbaBabbaBBaBBaBBaaBBaBabAbbABBAbABBabbaabaBBAbbABBAbAbbabaBAbbaabababbaBabbaBBaBBabaBBababbabbaBabaBaaBABAABBa",
+    "h": "AbbAbabaBAABBaaBAbAbbaBBababbaBAbbABBABBabAbbABBabaBAABabaBAbbaababAAbABABBaBabbaBBaBBAAbABAbbaBBaBAbbaB"
+  },
+  {
+    "w": "acebd",
+    "u": "bABAbAbbAbbABBAbABBABABAABBAAbAbAbbAAbbABBABBABAbbABaa",
+    "h": "BaBBabAbABababABBABaBabAABabbabAbbABaabABA"
+  },
+  {
+    "w": "adbec",
+    "u": "bABAbABBABBABAbbABAbAbAbbAAbbABABAABBAAbbAbbABBAbABBaa",
+    "h": "babbabbAbAABABAbAbbAbaabbABBAbaBabbABABBAbbAbbABAA"
+  },
+  {
+    "w": "abcde",
+    "u": "bABAbAbAbAbbAAbbAbbAbbABBAbABBABBABBABAbbABABABAABBa",
+    "h": ""
+  },
+  {
+    "w": "aedcb",
+    "u": "bABAbABABAABBAABBABBABAbbABAbbAbbABBAbABBAbAbAbbAAbbaa",
+    "h": "bbabbabAbbAbbaBBabAbAbbaBabAAbbaabABAbABABAABBA"
+  }
+]
