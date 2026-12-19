@@ -7,6 +7,7 @@ import Burnside5.Core.BracketVectors
 import Burnside5.Core.Cascade
 import Burnside5.Core.CentralTest
 import Burnside5.Core.CompactDetector
+import Burnside5.Core.Companions
 import Burnside5.Core.Counts
 import Burnside5.Core.CoverMatrix
 import Burnside5.Core.Defect
@@ -16,6 +17,7 @@ import Burnside5.Core.EdgeOrbit
 import Burnside5.Core.SecondFortyTwo
 import Burnside5.Core.FirstResidual
 import Burnside5.Core.FixedDescent
+import Burnside5.Core.FixedImage
 import Burnside5.Core.FinitePartners
 import Burnside5.Core.Gram
 import Burnside5.Core.Kourovka

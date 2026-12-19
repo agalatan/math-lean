@@ -3892,6 +3892,523 @@ abelian and normalized by \(g_1,g_4\), and it contains
 and all \(i,n\). It does not show that \([h,a]=1\) alone
 is sufficient.
 
+\paragraph{Pairing the sixty shortest lifts.}
+Write \(W_n(P,Q)\) for the rotation of \(P Q P^{-2} Q P Q^{-2}\)
+through \(n\) syllables, with indices modulo six. Then
+\[
+ W_{n+3}(P,Q)=W_n(Q,P),\qquad
+ W_n(P^{-1},Q^{-1})=W_{5-n}(P,Q)^{-1}.
+\]
+The fifteen representatives can therefore be written in a symmetric form.
+\[
+\begin{array}{c|c|c|c}
+ i&r&s&n\\\hline
+ 1&-2&1&0,1,2,3,4,5\\
+ 1&1&2&0,1,2,3,4,5\\
+ 2&1&-1&0,1,2
+\end{array}
+\]
+For the last row, replacing \(y\) by \(y^{-1}\) interchanges
+\(P,Q\), since \(a_j\) is sent to \(a_{-j}^{-1}\).
+Taking this replacement also in the first two rows, and either
+choice of \(x^{\pm1}\), gives exactly thirty pairs of the
+sixty words up to inversion. The two words in each pair are
+\(H=W_n(P,Q)\) and \(H_*=W_{n+3}(P,Q)\). In the last row the
+replacement of \(y\) is the pairing itself.
+
+\begin{theorem}
+For each of these thirty pairs in every group of exponent dividing five,
+\[
+ |\langle x,y\rangle|<\infty
+ \iff |\langle H,H_*\rangle|<\infty
+ \iff [H,H_*]=1.
+\]
+\end{theorem}
+\begin{proof}
+Put \(T=P Q^{-1}\) and \(S=P^2Q^{-2}\). Write \(W_n=CD\)
+where \(C\) consists of the first three syllables, so \(W_{n+3}=DC=W_n^C\).
+The adjacent-pair theorem gives
+\[
+ |\langle H,H_*\rangle|<\infty\iff |\langle C,D\rangle|<\infty.
+\]
+Interchanging \(H,H_*\) if needed, take \(n=0,2,4\).
+The table gives simultaneous conjugations of the two three-syllable blocks:
+\[
+\begin{array}{c|c|c|c|c|c}
+ n&C&D&g&C^g&D^g\\\hline
+ 0&PQP^{-2}&QPQ^{-2}&P&T^{-1}&T^{Q^{-1}P}\\
+ 2&P^{-2}QP&Q^{-2}PQ&P^{-2}&T^{-1}&T^{S^{-1}}\\
+ 4&PQ^{-2}P&QP^{-2}Q&P^{-1}&S&(S^{-1})^{T^{-1}}
+\end{array}
+\]
+In the first row \(Q^{-1}P=T^P\). In the last two,
+\(S=T^{P^{-1}}T\). Thus two more applications of the
+adjacent-pair theorem give equivalence to finiteness of
+\(\langle T,P\rangle=\langle P,Q\rangle\), hence of \(\langle x,y\rangle\).
+For the final equivalence, in the finite case the pair subgroup on
+\(P,Q\) is metabelian, as proved above, and both rotations belong to
+its derived subgroup. Conversely commuting elements of exponent
+dividing five generate a finite subgroup.
+\end{proof}
+
+Lean checks the argument for the blocks in
+\lean{Burnside5.Burnside.Companions.rotate},
+\lean{Burnside5.Burnside.Companions.reduce} and
+\lean{Burnside5.Burnside.Companions.test}.
+The last statement allows \emph{any} pair \(P,Q\) generating
+\(\langle e,y\rangle\) with \(e=[[x,y],y]\).
+To apply it here, simultaneously conjugate \(P,Q\) into such
+a pair. In fact, after undoing the shift by \(b^i\) their
+subgroup is \(\langle y,y^{p^{-1}}\rangle\) with \(p=[x,y]\).
+Conjugating by \(p\) gives \(\langle y^p,y\rangle
+=\langle e,y\rangle\). Use the corresponding inverted generators
+when the marking has been inverted. This last identification and
+the finite matching are outside Lean.
+
+The metabelian statement in the argument above is proved in
+\lean{Burnside5.Burnside.SecondDerived.rows},
+\lean{Burnside5.Burnside.SecondDerived.finite_mark} and
+\lean{Burnside5.Burnside.SecondDerived.finite_pair}.
+In the same generality, with \(P,Q\) generating
+\(\langle e,y\rangle\), commutation of \([P,Q]\)
+with \([P,Q]^Q\) is itself equivalent to finiteness of
+\(\langle x,y\rangle\). Necessity follows from metabelianity,
+and sufficiency by the adjacent-pair theorem. This is
+\lean{Burnside5.Burnside.SecondDerived.generating_test}.
+
+\paragraph{An obstruction to the single-coordinate equations.}
+Suppose \(\langle x,y\rangle\) is infinite and \(C_G(y)\)
+has no infinite two-generator subgroup. In each pair of shortest
+lifts at most one can commute with \(y\).
+Consequently at most thirty of the sixty can commute at this marking.
+
+If any single equation \([H,y]=1\) from the last row holds in
+the ordinary free group, it holds universally. Substitution of
+\(y^{-1}\) gives the companion equation automatically.
+The same conclusion holds if both equations from one of the
+first two rows are identities. In either case, in every group
+of exponent dividing five, the centralizer of either member
+of an infinite pair contains another infinite pair.
+In particular no infinite group of exponent five can then have
+an element with finite centralizer, by the finite-partner bound.
+
+More explicitly, if there exists an infinite pair with centralizer
+of one member containing no infinite pair, the twelve last-row
+individual identities are impossible. In each of the six remaining
+pairs of representatives at most one identity can hold. Thus at
+most twenty-four of the original sixty can be ordinary identities
+under this hypothesis.
+
+Under either universal hypothesis yielding both equations, take
+an infinite pair \(x_0,y_0\) and recursively set
+\((x_{j+1},y_{j+1})=(H(x_j,y_j),H_*(x_j,y_j))\).
+Then \(G_j=\langle x_j,y_j\rangle\) is infinite and
+\(G_{j+1}\le C_{G_j}(y_j)\). This inclusion in \(G_j\) has
+infinite index. Otherwise \(y_j\) has only finitely many conjugates
+in \(G_j\). The subgroup generated by these conjugates is finitely
+generated with a center of finite index, hence finite by bounded
+exponent, and the remaining quotient is cyclic.
+Moreover \(y_j\) does not belong to the group generated by
+\(y_0,\ldots,y_{j-1}\), since those elements centralize \(G_j\)
+while \(y_j\) cannot. They therefore generate an elementary abelian
+subgroup of countably infinite rank. Every finite quotient of
+\(G_0\) sends \(G_1\) into an abelian subgroup, so
+\(G_2\le K(G_0)\). Thus even the finite residual contains such
+an elementary abelian subgroup, each finite subset of which has
+an infinite two-generator subgroup in its centralizer inside
+the residual.
+These are conditional deductions. Whether the two centralizer
+equations force finiteness is open.
+
+\subsection{Which fixed elements must lift?}
+
+Let \(I\) be the image of \(C_N(y)\) in the largest finite
+quotient \(R\), where \(N\) is taken in the ordinary group.
+Let \(V\) be the fixed tail in \(R\), the eight-dimensional
+space in the shortest-word calculation. Thus \(I\le V\).
+Computing \(V\) does not determine \(I\). The following
+restrictions use substitutions in the ordinary group.
+
+\begin{theorem}
+If \(x\in L_5(B)\), at least one of the two words
+\[
+           g_{16}g_{33}^{-2},\qquad
+           g_{26}g_{31}^{-2}g_{33}^{-1}
+\]
+belongs to \(I\). In this case \(\dim I\ge5\).
+If even one of the \(76\) shortest words commutes with \(y\)
+in the ordinary group, then \(I=V\). In particular the map
+\(C_B(y)\to C_R(y)\) is then onto.
+\end{theorem}
+
+\begin{proof}
+First, if \(x\in L_5(B)\), some \(h\in I\) satisfies
+\[
+               h_{11}+h_{16}\ne0\quad\text{or}\quad h_{26}\ne0.
+\]
+To prove this refinement of the triple test suppose otherwise.
+Let \(J\) be the normal closure in \(R\) of the subspace of
+\(V\) on which these two linear forms vanish. All elements of
+\(J\) have coordinate \(26\) zero. Here is a small verification.
+Modulo indices above \(26\) the space is spanned by the
+fixed vectors at pivots \(23,25\) and the difference of the
+fixed vectors at \(11,16\). The first two are central modulo
+the cutoff. For the difference one may discard its last terms
+on the central coordinates \(24,25\) modulo the cutoff.
+Starting with \(g_{11}g_{16}^{-1}\), the only nonempty strings
+of right brackets by \(g_1,g_2\) giving nonzero vectors are
+\[
+                         2,\ 21,\ 22,\ 211,\ 212,\ 221.
+\]
+None of these gives a term at \(26\). This checks the
+assertion by linearity on the abelian tail.
+
+In \(R/J\) the early coordinate comparisons for fixed elements
+are unchanged. For representatives of fixed elements we still
+have \(2h_6=0\) by comparing the defect at \(26\).
+The four-dimensional shift quotient survives, so stage four
+still misses \(x\). Since \(L_1(B)\) maps to the identity
+in \(R/J\), this proves the refinement.
+
+For the rest of the proof use additive notation in \(V\).
+The following basis is given by coefficient rows in the
+previous echelon basis, whose pivot order was
+\(11,16,23,25,26,29,32,34\).
+\[
+\begin{array}{c|c@{\qquad}c|c}
+ A&14030303&B_0&01040413\\
+ C_0&00001002&L&00100323\\
+ M&00010140&R_0&00000132\\
+ S&00000012&T&00000001
+\end{array}
+\]
+The three coefficients on \(A,B_0,C_0\) are
+\(a=h_{11}, b=h_{11}+h_{16}, c=h_{26}\).
+
+Use the substitutions fixing \(y\) and sending \(x\),
+respectively, to \(x^2,xy,x[[x,y],x]\). They preserve the
+image \(I\), since a word representing an element of
+\(C_N(y)\) has zero exponent sum modulo five in both
+generators, as seen already in the finite marking. The finite
+residual is fully invariant, so the substitutions act on \(R\).
+Write \(\sigma\) for the first operator and \(U,P\)
+for the other two operators minus the identity.
+On the ordered basis \(A,B_0,C_0,L,M,R_0,S,T\)
+the operator \(\sigma\) is diagonal with entries
+\((4,3,2,3,1,1,2,4)\).
+The nonzero columns of \(U,P\) are as follows.
+\[
+\begin{array}{c|cc}
+     & U & P\\ \hline
+ A   &0& L+M+2R_0+S+T\\
+ B_0 &L+M+S&3M+3S\\
+ C_0 &2L+2M+2S&3T\\
+ M   &2L+2S&S+2T
+\end{array}
+\]
+The script \code{tools/FixedImage.mjs} checks these tables
+by constructing the image of each successive group generator
+as a commutator of two earlier images.
+
+Projection onto any eigenspace of \(\sigma\) preserves \(I\)
+by polynomial interpolation. If \(b\ne0\) or \(c\ne0\),
+project first onto the corresponding eigenspace and then
+apply \(U\). This gives a nonzero multiple of \(L+M+S\).
+Projecting again separates all three terms. Since \(P M=S+2T\)
+we also have \(T\). Thus \(L,M,S,T\) all lie in \(I\).
+The initial projection now supplies \(B_0\) if \(b\ne0\),
+and \(C_0\) if \(c\ne0\). Since
+\(B_0\) differs from the original second basis vector by
+\(4M+3T\), and \(C_0\) differs from the fifth by \(2T\),
+this proves the first assertion.
+
+If \(a,b,c\) are all nonzero the eigenvalue four also
+gives \(A\) after removing the term in \(T\), and \(P A\)
+then gives \(R_0\). This proves \(I=V\).
+For a shortest word use \(x\) or \(x^{-1}\) as first
+generator so that it begins with the inverse first letter,
+and remove the total \(y\)-exponent by multiplying on the
+right by a power of \(y\). The search checks
+\(h_{11}=h_{16}=-h_{26}\ne0\) for every resulting word.
+This puts us in the case just proved.
+Finally \(C_R(y)=\langle y\rangle V\).
+\end{proof}
+
+The linear argument for the displayed operators is formalized
+in \lean{Burnside5.Burnside.FixedImage.part_mem},
+\lean{Burnside5.Burnside.FixedImage.lifts} and
+\lean{Burnside5.Burnside.FixedImage.full}. The identification
+of the operators and the application to the ordinary group are
+on paper.
+
+\paragraph{A common normal closure in the ordinary group.}
+Take one of the \(76\) words, use the same choice of \(x\)
+as in the last paragraph and write \(h\) for the normalized
+word with \(y\)-exponent zero. Then in \(B\)
+\[
+                 \langle\!\langle h\rangle\!\rangle
+                    =\langle\!\langle E_4(x,y)\rangle\!\rangle.
+\]
+Thus a positive answer to even one of the shortest commutation
+tests puts \(x\) in \(L_5(B)\), including the sixty cases for
+which sufficiency for finiteness is unknown.
+
+Indeed both individual quotients are finite. Killing the fourth
+Engel word suffices by Engel descent. Killing \(h\) suffices
+for the sixteen by their commutation tests, and for the sixty
+by the pairing theorem, since the surviving companion alone
+generates a finite cyclic subgroup. Thus it suffices to compare
+the two normal closures in \(R\). Write \(Z\) for the normal
+closure there of \(z=E_4(x,y)\). On the abelian tail,
+\code{tools/FixedImage.mjs} checks that \(Z\) has dimension
+thirteen and \([Z,R]\) has dimension twelve and contains
+\(L,M,R_0,S,T\). For this check start with \(z\), respectively
+\([z,x],[z,y]\), and close the linear span under right
+brackets by \(x,y\), using row reduction.
+
+By \eqref{eq:fixed-lift}, \(D\) generates \(Z\) normally.
+The triples of \(D\) and \(h\) are nonzero proportional vectors.
+Both elements are fixed, so \(h\) differs from a nonzero power
+of \(D\) by an element of \(\langle L,M,R_0,S,T\rangle\).
+It follows that \(Z=\langle h\rangle[Z,R]\). Modulo the normal
+closure of \(h\) the image of \(Z\) therefore equals its own
+commutator with the ambient group. Nilpotence makes this image
+trivial, proving equality of the normal closures. If \(h\)
+commutes with \(y\) then \(h\in L_1\) and the equality puts
+\(z\) there too, proving the last assertion.
+
+\subsection{Two normal generators for the first stage}
+
+Write \(\pi:B\to R\), \(K=\ker\pi\), \(L=L_1(B)\) and
+\(J=\pi^{-1}L_1(R)\). Let \(v^*=v(x^{-1},y)\).
+
+\begin{proposition}
+The index of \(J\) in \(B\) is \(5^{17}\), and
+\[
+              J=\langle\!\langle v,v^*
+                      \rangle\!\rangle_B
+\]
+for \(v=E_4(x,y)\) and separately for every normalized
+shortest lift. No single element normally generates \(J\)
+in \(B\). These conclusions hold without any commutation
+hypothesis on the lifts.
+\end{proposition}
+
+\begin{proof}
+In the finite marking \(x=g_2,y=g_1\), let \(D_0\) denote the
+elementary abelian subgroup on the indices
+\[
+     11,15,16,19,20,21,23,24,25,26,27,29,30,31,32,33,34 .
+\]
+It contains the eight fixed vectors above and is normal,
+since the table rows \([g_j,g_i]\) for these \(j\) and
+\(i=1,2\) have support on this list. The quotient of \(D_0\)
+by \([D_0,R]\) has coordinates
+\[
+                \lambda(w)=(w_{11},w_{16}+2w_{15}).
+\]
+Indeed these vanish on the indicated rows, which generate
+a normal subspace of rank fifteen by the same two-bracket
+calculation as before. Thus any elements of \(D_0\) spanning
+the two displayed coordinates normally generate \(D_0\) in
+\(R\), again by nilpotence. In particular the first two
+fixed vectors in echelon order give \(L_1(R)=D_0\).
+For \(E_4\) and its star, collection gives \((3,3),(3,1)\).
+These checks are included in \code{tools/FixedImage.mjs}.
+
+Finally the normal closure of \(E_4\) already contains \(K\)
+by the Engel criterion. The two independent coordinates prove
+the claim upstairs and rule out a single normal generator.
+For the normalized shortest words apply the preceding equality
+of normal closures and its image under the star automorphism.
+\end{proof}
+
+\paragraph{Consequences for the actual first stage.}
+Surjectivity of \(C_B(y)\to C_R(y)\) implies \(LK=J\),
+since one can read the exponent sums modulo five in \(R\).
+More precisely \(LK=J\) is equivalent to the image \(I\)
+spanning the first two echelon coordinates, by \(\lambda\).
+This already implies \(\dim I\ge7\), since the projection
+argument gives \(A,B_0,L,M,R_0,S,T\) as soon as the first
+two coefficients \(a,b\) are nonzero on some vector.
+
+If \(LK=J\) the following are equivalent.
+\[
+ [B:L]<\infty
+ \quad\Longleftrightarrow\quad K\le L
+ \quad\Longleftrightarrow\quad L=J
+ \quad\Longleftrightarrow\quad E_4(x,y)\in L .
+\]
+For the last implication use invariance under the star
+operation. If even one of the \(76\) commutation laws holds
+in \(B\), both corresponding normal generators belong to
+\(L\), so \(L=J\) with no further hypothesis. In this case
+\(B/L\) has order exactly \(5^{17}\), and
+\[
+              L_i(B)=\pi^{-1}L_i(R)\qquad(i\ge1).
+\]
+Indeed once equality holds at a given stage, the commutator
+condition defining the next one is precisely the pullback
+of the finite condition on \(N\), and the normal closure still
+contains \(K\). The assertion does not make \(K\) itself
+trivial.
+
+\paragraph{The alternative if \(LK=J\) but \(L\ne J\).}
+The infinite group \(B/L\) has an improved test on every
+pair with the distinguished second letter. For every quotient
+\(Q\) of \(B/L\) write \(b\) for the image of \(y\).
+For every \(a\in Q\), let \(H=\langle a,b\rangle\).
+Then
+\[
+  |H/K(H)|\le 5^{17},\qquad
+  K(H)=\langle\!\langle E_4(a,b)\rangle\!\rangle_H,
+  \qquad
+  |H|<\infty\ \Longleftrightarrow\ E_4(a,b)=1 .
+\]
+Indeed \(C_N(y)=C_B(y)\cap B'\), since the two exponent
+sums vanish modulo five on \(C_R(y)\cap\pi(N)\).
+Any substitution fixing \(y\) preserves \(B'\) and
+\(C_B(y)\), hence \(L\). Thus \(H\) is itself a marked
+quotient of \(B/L\). Its finite quotients factor through
+\(B/LK=B/J\), and killing the fourth Engel word makes it finite.
+This assertion uses a distinguished second letter throughout.
+
+\subsection{An obstruction to the sixty commutation laws}
+
+For any of the sixty zero-sum shortest lifts \(h\), suppose
+\([h(x,y),y]=1\) holds in \(B\), and thus universally in groups
+of exponent dividing five. In this argument we use the
+six-syllable form of \(h\) and the pairing theorem. The hypothesis on this particular word
+is stronger than surjectivity of the primitive centralizer map.
+
+\begin{theorem}
+Under this hypothesis, if \(P\) is an infinite two-generator
+simple group of exponent five in which every proper
+two-generator subgroup is finite, then all finite direct
+powers of \(P\) are two-generated.
+\end{theorem}
+
+\begin{proof}
+Suppose there are only finitely many kernels of epimorphisms
+from \(B\) to \(P\). By the exceptional finite-orbit case
+above, all proper subgroups are finite and each nonidentity
+element belongs to a unique maximal proper subgroup. In
+particular distinct maximal proper subgroups intersect
+trivially. Each is its own normalizer, by simplicity.
+
+Choose a maximal proper subgroup \(M\) and
+\(1\ne a\in Z(M)\). Put \(C=a^P\) and
+\(\mathcal A=\operatorname{Aut}(P)_a\).
+We have \(C_P(a)=M\), \(C\cap M=\{a\}\), and
+each conjugate of \(M\) contains exactly one point of \(C\).
+Indeed if \(a^g\in M\), then \(M^g=M\), so \(g\in M\).
+Every pair \(a,x\) with \(x\notin M\) generates \(P\).
+
+We first show that there are \(b\in C\setminus\{a\}\)
+and \(1\ne m\in M\) with \(mb\in C\).
+Let \(r\) count the \(\mathcal A\)-orbits on
+\(C\setminus\{a\}\). This is finite. The map
+\(x\mapsto a^x\) on \(P\setminus M\) has fibers of size
+\(|M|\) and the stabilizers of target points are trivial,
+so the domain has \(r|M|\) orbits. Set
+\[
+             D=P\setminus\bigcup_{g\in P}M^g.
+\]
+Mapping a point of \(P\setminus(M\cup D)\) to the unique
+member of \(C\) in its conjugate of \(M\) gives another
+equivariant map with fibers of size \(|M|-1\).
+Hence \(D\) has exactly \(r\) orbits.
+
+If the claimed pair did not exist, the quotient of any
+two distinct points of \(C\) would belong to \(D\).
+Indeed conjugate the quotient into \(M\) if possible and
+write it as \(c b^{-1}=m\). Neither \(b\) nor \(c\)
+can belong to \(M\), since otherwise both would equal
+\(a\). Thus
+\(a^{-1}(C\setminus\{a\})\subseteq D\).
+This is an equivariant injection between sets with the
+same finite orbit count, so it is onto.
+Conjugation invariance gives
+\[
+             c^{-1}C=D\cup\{1\}\qquad(c\in C).
+\]
+Consequently the left stabilizer of \(D\cup\{1\}\)
+contains all differences of members of \(C\). It is a
+nontrivial normal subgroup of \(P\), impossible since
+\(D\cup\{1\}\) is nonempty and proper. This proves the claim.
+
+Write \(b'=mb\) and \(A=a^b=a^{b'}\). By replacing
+the free letters by their inverses if necessary, the
+six-syllable form gives a word \(F\) and \(i=1\) or \(2\)
+such that for every conjugate pair \(v,t\), the element
+\[
+            F(v^{t^i},v^{t^{i+1}})
+\]
+commutes with \(v\), and is nonidentity if
+\(\langle v,t\rangle\) is infinite. Indeed take
+\(t=v^x\) in the description of the sixty lifts. Vanishing would make the pair of rotations cyclic,
+forcing finiteness of \(\langle x,v\rangle\).
+
+Apply this first with \((v,t)=(a^{b^{-i}},b)\), then
+with \((a^{(b')^{-i}},b')\). The pair in each case
+generates \(P\) because \(b,b'\notin M\). Thus the same
+nonidentity element \(F(a,A)\) commutes with both indicated
+origins. Their centralizers \(M^{b^{-i}}\) and
+\(M^{(b')^{-i}}\) coincide. Equivalently
+\[
+                 b^{-i}(mb)^i\in M .
+\]
+For \(i=1\) this puts \(m^b\in M\), impossible.
+For \(i=2\) it puts \(m^{b^2}m^b\in M\).
+Write \(m_j=m^{b^j}\).
+Since \(m_2m_1\in M\), the reverse norm
+\(m_4m_3m_2m_1m_0=1\) gives \(m_4m_3\in M\).
+But shifting the same inclusion by two gives
+\(m_4m_3\in M^{b^2}\). Thus \(m_4m_3=1\), impossible
+since these nonidentity elements belong to distinct
+conjugates of \(M\).
+
+This contradiction proves that the number of kernels is
+infinite. The simultaneous simple quotient argument gives
+the stated conclusion.
+\end{proof}
+
+\paragraph{The primitive centralizer in the residual.}
+Continue to assume the chosen commutation law in \(B\).
+Write \(K=K(B)\) and set
+\[
+             V_h=\langle h(k,y): k\in K\rangle.
+\]
+Since \(h(1,y)=1\), we have \(V_h\le C_K(y)\).
+If \(K\) has \(n\) distinct maximal proper normal subgroups,
+\(V_h\) has a section isomorphic to \(C_5^n\).
+
+Indeed let \(K\to S_j\) be the simple quotients, for
+\(1\le j\le n\). The kernels \(U_j\) are normal in \(B\)
+and the simultaneous map from \(K\) is onto.
+Write \(e=E_6(x,y)\). In every \(B/U_j\) the pair
+\(e,y\) generates an infinite subgroup, by six applications
+of adjacency. Thus \(h(e,y)\) survives modulo every \(U_j\)
+by the pairing theorem. In particular it normally generates
+\(K\) internally, since \(K\) is finitely generated.
+Take \(k_j\in K\) with image that of \(e\) in coordinate
+\(j\) and identity elsewhere. Then \(h(k_j,y)\) is supported
+on coordinate \(j\) and is nontrivial there. Their images
+generate the asserted elementary abelian group.
+
+In the situation of the theorem we may choose arbitrarily
+many distinct epimorphisms \(B\to P\) up to automorphisms
+of \(P\), and the restrictions to \(K\) have distinct kernels.
+Hence \(C_K(y)\) must be infinite. If every proper subgroup
+of \(P\) is finite, then \(V_h\) even has infinite-dimensional
+abelianization over \(\mathbb F_5\).
+Indeed in each such simple coordinate its image lies in a
+finite centralizer and is a nontrivial finite \(5\)-group.
+The simultaneous image of \(V_h\) is the full product of its
+individual images, by varying the coordinate of \(k_j\)
+above arbitrarily. Each factor admits an epimorphism to
+\(C_5\).
+
 \section{Simple normal subgroups of the acting group}
 
 The following consequences of the action criterion are on paper.
@@ -4777,7 +5294,9 @@ Engel construction, the sharp orders for weighted products, the
 finite image of the first-coordinate equation and the obstruction
 to direct changes of generators are outside this formalization.
 So are the exclusion at stage four, the shortest-lift enumeration,
-the classification of its words and the simple factor reduction. The article
+the classification of its words, the group interpretation of the
+fixed image operators, the common normal closure argument and
+the simple factor reduction. The article
 distinguishes the native checks from independent computations.
 No Lean declaration asserts that \(B\) is finite or infinite.
 

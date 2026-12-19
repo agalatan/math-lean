@@ -770,3 +770,13 @@ import Burnside5
 #print axioms Burnside5.Burnside.SecondLift.conjugate
 #print axioms Burnside5.Burnside.SecondLift.fixed_iff
 #print axioms Burnside5.Burnside.SecondLift.test
+#print axioms Burnside5.Burnside.FixedImage.part_mem
+#print axioms Burnside5.Burnside.FixedImage.lifts
+#print axioms Burnside5.Burnside.FixedImage.full
+#print axioms Burnside5.Burnside.SecondDerived.rows
+#print axioms Burnside5.Burnside.SecondDerived.finite_mark
+#print axioms Burnside5.Burnside.SecondDerived.finite_pair
+#print axioms Burnside5.Burnside.SecondDerived.generating_test
+#print axioms Burnside5.Burnside.Companions.rotate
+#print axioms Burnside5.Burnside.Companions.reduce
+#print axioms Burnside5.Burnside.Companions.test

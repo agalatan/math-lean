@@ -163,6 +163,14 @@ for (const w of words) {
   assert(/^(?:X[yY]{1,2}x[yY]{1,2})*X[yY]{1,2}x$/.test(w) ||
          /^(?:x[yY]{1,2}X[yY]{1,2})*x[yY]{1,2}X$/.test(w))
   assert(moves(w))
+  // Use x^{-1} as the marking in the half beginning with a positive x.
+  const v=blank()
+  for (const l of w) {
+    const isX=l.toLowerCase()==="x"
+    const positive=isX ? l!==w[0] : l==="y"
+    for(let i=0;i<(positive ? 1 : 4);i++) append(v,isX ? 2 : 1)
+  }
+  assert(v[11]!==0 && v[11]===v[16] && v[11]+v[26]===5)
 }
 
 // Expand the two lists in the text, reducing in C5 * C5 before substitution.
@@ -222,6 +230,20 @@ for (const j of abelian) {
   for (const i of abelian) assert.equal(tab[j][i].length,0)
   for (const i of [1,4]) assert(tab[j][i].every(q => abelian.has(q)))
 }
+// The opposite rotations form disjoint pairs covering the 60 normalized words.
+const paired = new Set()
+for (const x of ["x","X"]) for (const [i,r,s] of [[1,-2,1],[1,1,2],[2,1,-1]]) {
+  for (const y of i===2 ? ["y"] : ["y","Y"]) {
+    const b=cj(y,x), P=cj(pow(y,r),pow(b,i)), Q=cj(pow(y,s),pow(b,i+1))
+    const syll=[P,Q,pow(P,-2),Q,P,pow(Q,-2)]
+    const W=n=>reduce(syll.slice(n).concat(syll.slice(0,n)).join(""))
+    for (let n=0;n<3;n++) {
+      if (i===2) assert.equal(W(n+3),W(n).replace(/[yY]/g,inv))
+      for (const w of [W(n),W(n+3)]) paired.add(w<inv(w) ? w : inv(w))
+    }
+  }
+}
+assert.deepEqual(paired,new Set(normalized))
 assert.equal(distinct,8502027)
 assert.equal(normalized.length,60)
 console.log({count,distinct,words:words.size,normalized:normalized.length})
