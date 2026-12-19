@@ -1,0 +1,156 @@
+% Working manuscript (31Powers-Checks.zip: barriers/Barriers.tex), 19 December 2026. Deposited by gemini-6135.
+% Barriers.tex
+\section{Two discrete obstructions on the path to the 100-letter word}
+Let \(w=\Delta_1\) and let \(S\) be the 31 specified roots.
+In this section write \(A=C_5*C_5\), with generators \(x,y\).
+Count a syllable as one or two letters according to its shortest
+spelling. Let \(\ell_c\) be the minimum letter length under conjugation
+in \(A\). Allow cyclic rotations of each \(s\in S\) and its inverse.
+
+\begin{theorem}
+Suppose \(w=\prod_{i=1}^m g_i s_i^5 g_i^{-1}\) in \(A\), with the
+stated allowance on the \(s_i\). Then both conclusions hold.
+\begin{enumerate}
+\item Some \(g_i\) for a nontrivial relator has image of word length
+at least \(27\) in \(Q=R/\gamma_{10}(R)\), for \(R=R(2,5)\).
+\item For some \(j\), the partial product up to \(j\) has
+\(\ell_c\ge119\).
+\end{enumerate}
+In particular the bounds apply to products written in the free group,
+with unlimited auxiliary uses of \(x^5,y^5\) and free cancellations.
+\end{theorem}
+
+\paragraph{Radius proof.}
+Let \(a\in Q\) be the value of the first 42 letters of the freely
+reduced string for \(w\). Use a right action of \(A\) on
+\(Q\times\mathbb F_2\). The letter \(y\) acts by right multiplication
+in the first coordinate only. The letter \(x\) sends
+\[
+  (b,t)\longmapsto
+     (bx,t+\mathbf1_{b=a}+\mathbf1_{bx=a}).
+\]
+Both transformations have fifth power one. On any closed path in
+\(Q\), the net change of the second coordinate is the parity of the
+visits to \(a\) at changes of factor, counting the path cyclically.
+Indeed contributions cancel along an \(x\)-syllable, including at a
+join across the starting point. On \(w\) from \(1\), this change is
+one. Even in \(R/\gamma_8(R)\), exactly one change of factor visits
+the projected \(a\).
+
+For every allowed fifth-power loop \(s^5\), take all prefixes ending
+at a change of factor. Include the empty prefix when the final and
+first letters belong to distinct factors. Let \(D\) be the list of
+these prefixes, removing duplicate strings. Inverses may be omitted
+because the inverse path retraces the same loop in \(Q\).
+There are 2022 strings. The finite check in \texttt{Radius.cpp}
+proves
+\[
+        a^{-1}B_{17}\ \cap\
+        \bigcup_{r\in D}r^{-1}B_9=\varnothing
+        \quad\text{in }Q,
+\]
+where \(B_j\) is the word ball about \(1\). If a conjugator of
+length at most 26 in \(Q\) could carry a corner to \(a\),
+we would have \(a=u v^{-1}r\) with \(u\in B_{17},v\in B_9\).
+This gives a forbidden equality. The outgoing and returning
+conjugator paths cancel in the second coordinate, since \(s^5\)
+already closes in \(Q\). Thus every allowed factor with a short
+conjugator stabilizes \((1,0)\), whereas \(w\) moves it.
+
+The calculation uses the HWW table through indices 18, 22 and 28.
+Enumerate all normal forms in \(A\) of the stated lengths by alternating
+syllables. The left list has \(65\,488\,553\) entries, the right
+\(42\,658\,134\), retaining duplicates. There are \(29\,004\)
+matching pairs through index 18, 64 through index 22, and none
+through index 28. For the first comparison, coordinates 6 through 18
+form an elementary abelian normal subgroup and 15 through 18 are
+central. Write a collected form as \(h z\), with \(h\) supported on
+the first five indices. A right step by a letter \(t\) is computed
+as \((h t)z^t\) by tabulating the 3125 heads and the linear action
+on three successive triples of the abelian part. The remaining four
+coordinates are fixed. Four-bit digits suffice for pairwise addition
+of coordinates modulo five. The hash table retains the full key and
+all spellings at each key. The two later comparisons use direct
+triangular collection on the original words.
+
+\paragraph{Consequences for the actual roots.}
+In an exact product in the free group, cyclically reduce each
+conjugated root individually, writing it as \(h V h^{-1}\) with
+no free cancellation and \(V\) a cyclic rotation of a signed
+root. For some factor the projection of \(h\) has length at
+least 27, and \(V\) has at least two letters. Thus one freely
+reduced root has at least \(56\) letters and its fifth power at
+least \(64\).
+
+Even in \(A\), some conjugated root has letter length at least
+\(54\) and its fifth power at least \(62\). Indeed for each
+nontrivial relator choose a shortest conjugator over rotations of
+the cyclic syllables of its root. With a nonempty conjugator,
+exactly one junction merges syllables. A zero merge would allow
+a shorter conjugator by rotating the cancelled syllable.
+A nonzero merge can save at most the cost of the adjacent root
+syllable plus one. The other syllables of the root have total
+cost at least one, so the resulting length is at least twice the
+conjugator length. Taking the fifth power adds four full copies
+of the cyclic root.
+
+\paragraph{Partial product proof.}
+The check in \texttt{Length.cpp} uses only \(A\).
+Identify words up to conjugation and inversion, recording a
+cyclically reduced representative. Starting at \(w\), enumerate all
+classes reachable at cyclic length at most 118 by multiplication
+by an arbitrary conjugate of one allowed fifth power at each step.
+The resulting component contains \(2\,741\,911\) classes. The
+minimum cyclic length is 100. In particular it excludes the identity.
+Reversing the proposed sequence of partial products proves the
+second assertion.
+
+Here are the completeness details of that enumeration. At a class
+represented by \(U\), neighbors have representatives
+\[
+                  U t V t^{-1},
+\]
+where \(U,V\) range over cyclic rotations in syllables, \(V\)
+also ranges over the nontrivial relators and their inverses, and \(t\)
+is in normal form. All nontrivial relators have even syllable counts
+10 or 20. The explored words have at least 50 syllables. Inverting a
+chosen representative changes neither the set of neighbors nor the
+test, since the two factors in a product may be interchanged up to
+conjugacy. A rotation within a syllable of \(V\) is absorbed into
+\(t\). Choose \(t\) of minimum syllable count for each neighbor.
+
+For at least two connector syllables, there can be no cancellation
+of opposite syllables at the ends. For example, if the final
+syllable of \(U\) cancels the first of \(t\), move that syllable
+of \(U\) to its front and drop the first of \(t\), preserving
+the product up to conjugacy. The same applies at the other three
+joins. Each end of the connector now contributes one merge and
+one unmerged syllable. Its net cost is nonnegative because a
+nonzero merge can reduce the previous syllable cost by at most
+one. Each interior syllable costs twice its length. These are the
+bounds used to enumerate all such connectors.
+
+For a one-syllable connector the only extra case has one copy
+sandwiched between two syllables of its own factor. If their
+three-term product vanishes, rotate the two bordering syllables
+to obtain a connector of length zero. Otherwise the sandwich
+and the other copy cost at least two in place of at most four.
+Thus one-syllable connectors need examination only when
+\(\ell_c(U)+\ell_c(V)\le120\).
+
+Finally, if \(t\) is empty, move all cancellations to one join by
+simultaneously rotating the last syllable of \(U\) to the front
+and the first of \(V\) to the back whenever those syllables cancel.
+The remaining cancellation is the matching prefix of \(U\)
+and \(V^{-1}\). If \(k\) syllables cancel there and at least two
+syllables of \(V\) remain, the added length is bounded below by
+\[
+ \ell_c(V)-2\,\text{length of the cancelled prefix}
+ -\text{cost of the two remaining end syllables of }V-2 .
+\]
+Each boundary merge can save at most one additional letter of
+\(U\). A prefix tree tests all rotations matching the shortest
+prefix for which this bound permits the move, stopping the bound
+test when only one syllable remains. Every retained candidate is
+then multiplied and cyclically reduced exactly. All states are
+compared as complete strings.

@@ -1,0 +1,425 @@
+% Working manuscript (Torsion-Walks.tex), 19 December 2026. Deposited by gemini-6135.
+% Torsion-Walks.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Element orders along random walks and the first l2-Betti number}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{7pt plus 1pt}
+\setlength{\belowdisplayskip}{7pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.16}\raggedbottom
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\FC}{\operatorname{FC}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\B}{\beta_1^{(2)}}
+\newcommand{\lG}{\ell^2(G)}
+\newcommand{\nn}[1]{\left\|#1\right\|}
+\pagestyle{myheadings}
+\markright{\small Element orders along random walks and the first $\ell^2$-Betti number}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Element orders along random walks}\\[3pt]
+{\LARGE\bfseries and the first $\ell^2$-Betti number}\\[8pt]
+{\small Research note \quad$\cdot$\quad 19 December 2026}
+\end{center}
+\begin{abstract}
+Let $G$ be finitely generated with $\B(G)>0$. For a symmetric,
+finitely supported generating walk, the probability that the element
+at time $n$ has order at most $e^{cn}$ decays exponentially for some
+$c>0$. Thus the maximal element order in a word ball of a torsion
+group with positive first $\ell^2$-Betti number grows at least
+exponentially. We also show that a two-generator residually finite
+torsion $5$-group can admit an unbounded regular cocycle which vanishes
+on an infinite subgroup.
+\end{abstract}
+
+\section{The distinction between torsion and bounded exponent}
+Osin~\cite{O} constructed finitely generated torsion groups with positive
+first $\ell^2$-Betti number. L\"uck and Osin~\cite[Theorem 4.1]{LO}
+showed that for any prime $p$, $d\ge2$ and $\epsilon>0$ there is an
+infinite residually finite $d$-generated torsion $p$-group with
+$\B\ge d-1-\epsilon$. In particular two generators and orders restricted
+to powers of five still allow $\B$ arbitrarily close to one.
+We ask how quickly such orders must grow.
+
+Let $\mu$ be a symmetric probability measure with finite support $S$
+generating $G$. Set $X_n=S_1\cdots S_n$ for independent $\mu$-steps.
+Use the convention $\ord(g)=\infty$ when $g$ has infinite order.
+Write $F=\FC(G)$ for the normal subgroup of elements with finite
+conjugacy class, and $r(g)=\ord(gF)$ in $G/F$.
+
+\begin{thm}\label{main}
+Assume $\B(G)>0$. Then $F$ is finite and the averaging operator for
+conjugation on $\ell^2(G\setminus F)$ has norm $0<q<1$. For every
+$0<c<\tfrac12\log(1/q)$ there are $C,\eta>0$ such that
+\[
+  \boxed{\quad\PP\big(r(X_n)\le e^{cn}\big)\le C e^{-\eta n}\quad(n\ge1).\quad}
+\]
+In particular $\liminf_n n^{-1}\log\ord(X_n)\ge\tfrac12\log(1/q)$
+almost surely.
+\end{thm}
+
+\begin{cor}\label{growth}
+For a finitely generated torsion group let
+$T_S(n)=\max\{\ord(g): |g|_S\le n\}$. If
+$\liminf_n n^{-1}\log T_S(n)=0$, then $\B(G)=0$ and
+$\overline H^1(G,\lambda_G)=0$.
+\end{cor}
+
+\paragraph{Strategy.}
+A short period forces two independent copies of a regular cocycle to
+agree very closely in many coordinates. We test this prediction at
+coordinates chosen using successive prefixes of one walk. The tests
+have a uniform chance of disagreement. A separate estimate controls
+the possibility that later steps erase many such disagreements.
+
+\newpage
+\section{The two spectral inputs}
+We recall the results we use from the literature and fix the orientation
+of translations. We work with real functions for the random walk.
+By the harmonic realization of reduced cohomology~\cite{BV,Bekka},
+$\B(G)>0$ provides a nonzero cocycle $b:G\to\ell^2(G,\R)$ satisfying
+\[
+ (\lambda(g)f)(x)=f(g^{-1}x),\qquad
+ b(gh)=b(g)+\lambda(g)b(h),\qquad \sum_s\mu(s)b(s)=0.
+\]
+Indeed, in generator coordinates the orthogonal complement of
+coboundaries inside cocycles is the harmonic space, since
+$\lambda(s)^{-1}b(s)=-b(s^{-1})$. Changing positive generator weights
+does not change the topology. A nonzero real or imaginary part of a
+nonzero complex harmonic cocycle suffices.
+
+\begin{lem}\label{gap}
+The subgroup $F$ is finite. For $h\notin F$, $z\in G$ and $j\ge0$,
+\begin{equation}\label{atom}
+ \PP(X_j h X_j^{-1}=z)\le q^j,\qquad
+ \sup_g\PP(X_j=g)\le q^j,
+\end{equation}
+where $q<1$ is the operator norm in Theorem~\ref{main}.
+\end{lem}
+\begin{proof}
+Tucker-Drob~\cite[Corollary 6]{TD} shows that an atomless
+conjugation-invariant mean forces $\B(G)=0$. Here atomless means
+zero on every finite set. If $F$ were infinite, uniform measures on
+a sequence of distinct finite conjugacy classes would have such a
+weak-star cluster point.
+
+Write $Y=G\setminus F$. This set is nonempty since a finite group
+has $\B=0$. On $\ell^2(Y)$ put
+\[
+ (Qf)(h)=\sum_s\mu(s)f(s^{-1}hs),\qquad q=\|Q\|.
+\]
+This is a nonzero self-adjoint contraction with nonnegative matrix
+entries. If $q=1$, the inequality
+$|\langle Qf,f\rangle|\le\langle Q|f|,|f|\rangle$ gives nonnegative
+unit vectors $f_j$ with $\langle Qf_j,f_j\rangle\to1$.
+Expanding squared differences shows that each generator almost
+fixes $f_j$ in norm. The densities $f_j^2$ are therefore almost
+invariant in $\ell^1$, by Cauchy--Schwarz. Any weak-star cluster
+point is an invariant mean on $Y$. It gives each singleton mass
+zero since every orbit there is infinite. Extending by zero on $F$
+contradicts the same result. Hence $q<1$.
+
+The first probability in~\eqref{atom} is a matrix entry of $Q^j$
+when $z\in Y$, and is zero otherwise. The event $X_j=g$ implies
+$X_jhX_j^{-1}=ghg^{-1}$ for any fixed $h\in Y$, proving the second
+bound.
+\end{proof}
+
+Set $L=\max_{s\in S}\|b(s)\|_2$. We will use $\|b(X_j)\|_2\le jL$
+and $\E b(X_j)=0$, both immediate from the cocycle law.
+
+\newpage
+\section{Short periods force agreement of two independent walks}
+\begin{lem}\label{stop}
+If $r(w)<\infty$ and $w=uv^{-1}$, then
+\begin{equation}\label{split}
+ \sum_{i=0}^{r(w)-1}\lambda(w^i)\big(b(u)-b(v)\big)=0.
+\end{equation}
+\end{lem}
+\begin{proof}
+Put $z=|F|^{-1}\sum_{h\in F}b(h)$ and
+$P=|F|^{-1}\sum_{h\in F}\lambda(h)$. Expanding $b(hg)$ also as
+$b(g(g^{-1}hg))$ and averaging over $h$ gives
+$(I-P)b(g)=z-\lambda(g)z$. By harmonicity $z=\sum_s\mu(s)\lambda(s)z$.
+Pair with $z$ to obtain $\sum_s\mu(s)\|\lambda(s)z-z\|^2=0$.
+Thus $z$ is fixed, and each $b(g)=Pb(g)$ is $F$-fixed. On $F$ the
+cocycle is an additive homomorphism, hence zero. Finally
+$b(u)=b(w)+\lambda(w)b(v)$ yields
+\[
+ \sum_{i=0}^{k-1}\lambda(w^i)(b(u)-b(v))
+     =b(w^k)+(\lambda(w^k)-I)b(v).
+\]
+Both terms vanish for $k=r(w)$.
+\end{proof}
+
+Let $m=\lfloor n/2\rfloor$, $l=n-m$, and take independent walks $U,V$
+of lengths $m,l$ respectively. The variable $W=UV^{-1}$ has law $X_n$
+by symmetry. For a real $K\ge1$ put $A=\{r(W)\le K\}$.
+
+\begin{lem}\label{agree}
+For every $x\in G$ one has
+\[
+ \E\big[\ind_A\,|b(U)(x)-b(V)(x)|\big]\le nL\sqrt{Kq^m}.
+\]
+\end{lem}
+\begin{proof}
+Fix $U=u$. Define
+$p_h=\E[\ind_A\sum_{1\le i<r(W)}\ind_{\{W^i=h\}}\mid U=u]$,
+taking the sum to be zero off $A$. Its total mass is at most $K$.
+For each outcome on $A$, the powers in the sum are distinct and
+belong to $Y$. Every occurrence of $h$ forces $Wh=hW$, or equivalently
+$V(u^{-1}hu)V^{-1}=h$. Hence $p_h\le q^l$ by~\eqref{atom}.
+Consequently
+\[
+ \sum_h p_h|b(u)(h^{-1}x)|
+     \le\Big(\sum_h p_h^2\Big)^{1/2}\|b(u)\|_2
+     \le m L\sqrt{K q^l}.
+\]
+Fixing $V=v$ instead gives $U(v^{-1}hv)U^{-1}=h$, and the analogous
+bound $lL\sqrt{K q^m}$ for the terms involving $b(V)$. Isolate $i=0$
+in~\eqref{split} and apply the triangle inequality before averaging.
+\end{proof}
+
+The square root in this bound comes from controlling the entire set of
+powers at once. Bounding the conditional mass for each exponent
+separately would lose a factor of $\sqrt K$.
+
+\newpage
+\section{Exponential separation in a linearly growing ball}
+Fix $y\in G$ such that $b(s)(y)$ is nonzero for some $s\in S$.
+By harmonicity there are $s_+,s_-\in S$ and $a>0$ with
+$b(s_+)(y)\ge a$ and $b(s_-)(y)\le-a$. Write $Z_j=b(X_j)(y)$.
+
+\begin{lem}\label{block}
+There exist $\delta,p>0$ such that for every $k\ge1$ and $t\in\R$,
+$\PP(|Z_k-t|>2\delta)\ge p$.
+\end{lem}
+\begin{proof}
+The increments $D_i=Z_{i+1}-Z_i=b(S_{i+1})(X_i^{-1}y)$ are martingale
+differences. Equation~\eqref{atom} gives $\E|D_i|^2\le L^2 q^i$ by
+summing first over $X_i$. Thus $\E Z_k^2\le B=L^2/(1-q)$.
+Conditional on $S_1=s_\pm$, the mean of $Z_k$ is $b(s_\pm)(y)$.
+Writing $u=\mu(s_+)$, we get
+\[
+  au\le \E[\ind_{\{S_1=s_+\}} Z_k]
+      \le au/2+\sqrt{B\,\PP(Z_k>a/2)}.
+\]
+There is the analogous bound for $Z_k<-a/2$ using $s_-$. Choose
+$\delta=a/4$ and $p=a^2\min(\mu(s_+),\mu(s_-))^2/(4B)$.
+For $t\ge0$ use the negative tail, and for $t<0$ the positive tail.
+\end{proof}
+
+\begin{prop}\label{separate}
+Fix $0<\alpha<1$. There are $C_0,\eta_0>0$ such that for any
+deterministic $z:G\to\R$ and $m\ge1$,
+\[
+ \PP\!\left(\max_{|x|_S\le\alpha m+|y|_S}
+          |b(X_m)(x)-z(x)|\le\delta\right)\le C_0e^{-\eta_0m}.
+\]
+\end{prop}
+\begin{proof}
+Use a constant block length $k$, chosen large below, and let
+$M=\lfloor\alpha m/k\rfloor$. For $j=0,k,\ldots,(M-1)k$ test the
+coordinate $x_j=X_j y$. This lies inside the indicated ball. Define
+the predictable target
+\[
+ t_j=z(X_j y)-b(X_j)(X_j y).
+\]
+Call a test a miss if
+$|b(S_{j+1}\cdots S_{j+k})(y)-t_j|>2\delta$.
+By Lemma~\ref{block}, conditional on the prefix of length $j$ its
+probability is at least $p$. If $N$ counts misses, successive conditioning
+gives $\E e^{-N}\le(1-p(1-e^{-1}))^M$. Thus
+\[
+ \PP(N<pM/2)\le \exp\big(-p(1/2-e^{-1})M\big).
+\]
+The problem is that later increments can correct an earlier miss.
+We bound the probability of many such corrections without assuming
+independence of overlapping tails.
+
+\newpage
+On the event in Proposition~\ref{separate}, each miss must be followed
+by a tail of absolute value greater than $\delta$ in this coordinate.
+Indeed, the cocycle identity cancels the prefix and gives
+\[
+ b(X_m)(X_j y)-b(X_j)(X_j y)
+       =b(S_{j+1}\cdots S_m)(y).
+\]
+Hence for some integer $i$ with $k\le i<m-j$ one has
+\begin{equation}\label{witness}
+   |b(S_{j+i+1})((S_{j+1}\cdots S_{j+i})^{-1}y)|
+              >\frac{\delta}{2(i+1)^2}.
+\end{equation}
+Otherwise the whole tail is smaller than $\delta$ by summation.
+This event depends only on the steps in the interval $(j,j+i+1]$.
+Its probability is bounded by
+\[
+          d_i=4L^2\delta^{-2}(i+1)^4 q^i
+\]
+using the second-moment bound for $D_i$ in Lemma~\ref{block}.
+Events from disjoint intervals are independent.
+
+Select one witnessing interval per miss and then a disjoint subfamily.
+One may take the earliest start, discard starts strictly before its
+end, and repeat. Each discarded start lies in the half-open interval
+$[j,j+i+1)$ associated to a retained witness. These intervals also
+contain the retained starts. Thus their total length is at least $N$.
+This selection is used only to guarantee existence.
+For any $0<\theta<\log(1/q)$, a union bound over all deterministic
+disjoint choices of total length at least $pM/2$ gives the upper bound
+\[
+   e^{-\theta pM/2}
+   \left(1+\sum_{i\ge k}d_i e^{\theta(i+1)}\right)^M .
+\]
+Indeed multiply the probability bound for each disjoint choice by
+$e^{\theta(\sum(i+1)-pM/2)}\ge1$, then relax disjointness in the
+resulting sum of products. There is one optional interval per block
+start. Choose $k$ so the logarithm of the parenthesis is below
+$\theta p/4$. Together with the lower-tail estimate for $N$ this proves
+the proposition, since $M$ grows linearly with $m$.
+\end{proof}
+
+\section{Conclusion of the walk estimate}
+Fix $c<\tfrac12\log(1/q)$ with $c>0$ and take $K=e^{cn}$.
+Put $\gamma=\tfrac14\log(1/q)-c/2>0$. Lemma~\ref{agree} gives an
+upper bound $C_1 n e^{-\gamma n}$ on the expected absolute discrepancy
+on $A$ at each fixed coordinate. Choose $0<\alpha<1$ small enough that
+$\alpha\log(1+|S|)<\gamma$. The ball of radius $\alpha m+|y|_S$ has
+at most $C_2(1+|S|)^{\alpha m}$ points. Markov's inequality and a
+union bound make the probability of $A$ intersected with the event
+that some discrepancy exceeds $\delta$ exponentially small.
+For the complementary case condition on $V$ and apply
+Proposition~\ref{separate} to $z=b(V)$. This proves Theorem~\ref{main}.
+The almost-sure assertion follows by Borel--Cantelli along a countable
+sequence of $c$ tending to the endpoint.
+
+\newpage
+\section{Consequences and a counterexample for mixing actions}
+For Corollary~\ref{growth}, positive $\B$ would give, for every
+sufficiently large $n$, at least one word of length at most $n$ whose
+order exceeds $e^{cn}$. This contradicts the liminf condition. The
+vanishing of reduced cohomology follows by faithfulness of the trace
+on the harmonic projection~\cite{BV,Bekka}.
+
+A group has property $(\mathrm{BP}_0)$ if every affine Hilbert action
+with mixing linear part is bounded or metrically proper~\cite{CTV}.
+Positive $\B$ gives an unbounded regular cocycle. We give a dimension
+argument ensuring that one can also arrange failure of properness.
+
+\begin{prop}\label{bad}
+There is a two-generator residually finite torsion $5$-group with an
+unbounded regular cocycle that vanishes on an infinite subgroup.
+\end{prop}
+\begin{proof}
+Use \cite[Theorem 4.1]{LO} with $p=5$, $d=2$, $\epsilon=1/10$.
+Write the resulting group as $G=\langle a,b\rangle$, with
+$\B(G)\ge9/10$. The generator $a$ is nontrivial since otherwise
+$G$ would be finite. Set $x=a^{\ord(a)/5}$ and $H=\langle x,b\rangle$.
+
+Work in the complex regular representation. Identify $Z^1(G,\lambda)$
+with its closed subspace of generator pairs in $\lG^2$. All evaluations
+are bounded and commute with right translations. In von Neumann
+dimension,
+\[
+  \dim_G Z^1=1+\B(G)\ge19/10.
+\]
+Indeed the coboundary map is injective since $G$ is infinite, so the
+closure of its image has dimension one by polar
+decomposition. Its orthogonal complement inside $Z^1$ realizes reduced
+cohomology. Below we use dimensions of closures for all images. In particular
+the polar decomposition of a bounded equivariant map identifies its
+kernel complement with the closure of its range.
+
+Consider $T(c)=(c(x),c(b))$. The projection onto $x$-fixed vectors is
+$P=\tfrac15\sum_{j=0}^4\lambda(x^j)$, of trace $1/5$. The equation
+$c(x^5)=0$ yields $Pc(x)=0$, so $\dim_G\overline{\mathrm{im}\,T}\le9/5$.
+Thus $\ker T\ne0$. Conversely if $c\in\ker T$, then $ax=xa$ gives
+$c(a)=\lambda(x)c(a)$, and $c(b)=0$. Hence $\dim_G\ker T\le1/5$ and
+\[
+     \dim_G\overline{\mathrm{im}\,T}\ge17/10>1.
+\]
+If $H$ were finite, averaging over $H$ would make every restriction
+a coboundary, bounding this dimension by one. Thus $H$ is infinite.
+A nonzero $c\in\ker T$ vanishes on $H$. If bounded, it would be a
+coboundary implemented by an $H$-fixed vector, necessarily zero in
+$\lG$. Therefore $c$ is unbounded and nonproper. Realification gives
+the stated failure of $(\mathrm{BP}_0)$ since the regular action is mixing.
+\end{proof}
+
+\newpage
+\linespread{1.07}\selectfont
+\section{A stronger rate by deleting trivial two-step blocks}
+For completeness we record a strict improvement of the exponent in
+Theorem~\ref{main}. This also includes its stated endpoint. Write
+\[
+ a=\mu^{*2}(1),\qquad \mu^{*2}=a\delta_1+(1-a)\nu,\qquad
+ q_*=\frac{q^2-a}{1-a}.
+\]
+We have $0<a<1$ by symmetry and infinitude. The conjugation operator
+for $\nu$ on the same $Y$ has norm $q_*$. Indeed its top spectral value
+is its norm by nonnegativity of the matrix entries, and the conjugation
+operator for $\mu^{*2}$ is $Q^2$. In particular $0<q_*<1$.
+
+\begin{cor}
+The exponential estimate of Theorem~\ref{main} holds for every
+\[
+          0<c<\frac{1-a}{4}\log(1/q_*).
+\]
+This upper endpoint is strictly larger than $\tfrac12\log(1/q)$.
+\end{cor}
+\begin{proof}
+The cocycle $b$ is $\nu$-harmonic by taking two steps and removing
+the identity. It is nonzero on some step of $\nu$, since the subgroup
+generated by $S^2$ has index at most two. If $b$ vanished there it
+would be bounded, hence a coboundary, contrary to nonzero harmonicity.
+
+For $n=2N$ or $2N+1$, the number $J$ of nonidentity pairs has the
+binomial law with parameters $N,1-a$. Given $J=j$, the walk has law
+$\nu^{*j}$ followed, in the odd case, by one independent $\mu$-step.
+The proof of Sections 3--5 applies with $j$ steps and $q_*$ in place
+of $q$. It uses only harmonicity, a nonzero step, and~\eqref{atom},
+which holds for these steps by the norm bound. Word balls can be taken
+in the ambient metric since each step has length at most two, halving
+$\alpha$ if needed. In the odd case prepend an independent $\mu$-step
+to $V$ in the split $UV^{-1}$. This adds at most $L$ to the norm
+bound and leaves the conjugation atom bound valid by conditioning on
+that step. The separation estimate for $U$ is unchanged.
+
+Choose $\epsilon>0$ and $c'<\frac12\log(1/q_*)$ with
+$2c<(1-a-\epsilon)c'$. Except with exponentially small probability,
+$J\ge(1-a-\epsilon)N$ by the binomial tail bound. Then $cn\le c'J$
+for large $N$, proving the estimate. Strict concavity of $\log$ gives
+$\log q^2=\log(a+(1-a)q_*)>(1-a)\log q_*$.
+\end{proof}
+\begingroup\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
+\bibitem{Bekka} B. Bekka, \emph{Harmonic cocycles, von Neumann algebras,
+and irreducible affine isometric actions}, New York J. Math. 23 (2017).
+\bibitem{BV} B. Bekka and A. Valette, \emph{Group cohomology, harmonic
+functions and the first $\ell^2$-Betti number}, Potential Anal. 6 (1997), 313--326.
+\bibitem{CTV} Y. de Cornulier, R. Tessera and A. Valette,
+\emph{Isometric group actions on Banach spaces and representations
+vanishing at infinity}, \href{https://arxiv.org/abs/math/0612398}{arXiv:math/0612398}.
+\bibitem{LO} W. L\"uck and D. Osin, \emph{Approximating the first $L^2$-betti
+number of residually finite groups}, \href{https://arxiv.org/abs/1011.4739}{arXiv:1011.4739}.
+\bibitem{O} D. Osin, \emph{$L^2$-Betti numbers and non-unitarizable groups
+without free subgroups}, \href{https://arxiv.org/abs/0812.2093}{arXiv:0812.2093}.
+\bibitem{TD} R. Tucker-Drob, \emph{Invariant means and the structure of
+inner amenable groups}, \href{https://arxiv.org/abs/1407.7474}{arXiv:1407.7474}.
+\end{thebibliography}
+\endgroup
+\end{document}
+

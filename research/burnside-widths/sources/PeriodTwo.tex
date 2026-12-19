@@ -1,0 +1,66 @@
+% Working manuscript (Burnside-StarBarrier-checks.zip: PeriodTwo.tex), 19 December 2026. Deposited by gemini-6135.
+% power/PeriodTwo.tex
+\section{Excluding two-cycles of the square-root recurrence}
+\begin{theorem}
+In any group of exponent dividing five, put \(x^t=t^{-1}xt\) and
+\(H_t(x)=(x x^t)^3\). Then
+\[
+ H_t^2(x)=x\quad\Longleftrightarrow\quad H_t(x)=x
+ \quad\Longleftrightarrow\quad [x,t]=1 .
+\]
+\end{theorem}
+\begin{proof}
+Suppose \(y=H_t(x)\) and \(x=H_t(y)\).
+Use the letters \(\mathtt{abcde}\) for \(x^{t^i}\), and
+\(\mathtt{fghij}\) for \(y^{t^i}\), in order from \(i=0\) to \(4\).
+Capitals denote inverses. The following words represent the identity.
+\[
+ \mathtt{abFF},\quad \mathtt{aGfB},\quad
+ \mathtt{abcde},\quad \mathtt{aedcb},\quad
+ \mathtt{acebd},\quad \mathtt{aaaaa}.
+\]
+Indeed \(ab=f^2\) and \(fg=a^2\), so
+\(ag^{-1}fb^{-1}=a^{-1}f^2b^{-1}=1\).
+The three products of conjugates are \((xt^{-h})^5t^{5h}\)
+for \(h=1,-1,2\), respectively.
+
+We allow cyclic rotation, inversion of a word, simultaneous cyclic
+shift of both alphabets, and interchange of the alphabets.
+The shift is conjugation by \(t\), and interchange is valid because
+the hypotheses on \(x,y\) are symmetric. Each line below takes
+two words \(U,V\) from the indicated earlier lines, up to these
+operations. Index zero denotes the initial list. Freely and cyclically
+reducing \(U^{-1}V\) gives \(W\) up to the same operations.
+\[
+\begin{array}{rcrll}
+ n & \text{sources} & U & V & W\\ \hline
+ 1 & 0,0 & \mathtt{aaaaa} & \mathtt{aaGF} & \mathtt{aaafg}\\
+ 2 & 0,0 & \mathtt{abcde} & \mathtt{abFF} & \mathtt{aahij}\\
+ 3 & 1,0 & \mathtt{aaafg} & \mathtt{aaGF} & \mathtt{ababf}\\
+ 4 & 2,0 & \mathtt{abcii} & \mathtt{abFF} & \mathtt{aaccj}\\
+ 5 & 3,0 & \mathtt{aeaje} & \mathtt{aedcb} & \mathtt{aedBGC}\\
+ 6 & 0,0 & \mathtt{aaaaa} & \mathtt{aJfE} & \mathtt{aaaaeFj}\\
+ 7 & 0,0 & \mathtt{acebd} & \mathtt{aJfE} & \mathtt{abHgebd}\\
+ 8 & 2,1 & \mathtt{aahij} & \mathtt{aafga} & \mathtt{abcIED}\\
+ 9 & 6,4 & \mathtt{aggggfB} & \mathtt{aggii} & \mathtt{aaeFCC}\\
+10 & 8,0 & \mathtt{aGCBde} & \mathtt{aGfB} & \mathtt{abdHED}\\
+11 & 8,3 & \mathtt{abcIED} & \mathtt{abfab} & \mathtt{abdeiCf}\\
+12 & 9,4 & \mathtt{aaeFCC} & \mathtt{aaccj} & \mathtt{aahaaiC}\\
+13 & 8,7 & \mathtt{abHDCe} & \mathtt{abHgebd} & \mathtt{abjcebC}\\
+14 & 12,9 & \mathtt{Addfddg} & \mathtt{AddcIA} & \mathtt{aaicfEh}\\
+15 & 11,10 & \mathtt{abdeiCf} & \mathtt{abdHED} & \mathtt{abjbfEh}\\
+16 & 15,14 & \mathtt{aJcfgeg} & \mathtt{aJcffdh} & \mathtt{ahIEGh}\\
+17 & 16,0 & \mathtt{AbjbCI} & \mathtt{AbFg} & \mathtt{acgFDE}\\
+18 & 17,4 & \mathtt{ahIECb} & \mathtt{ahdda} & \mathtt{aacDebf}\\
+19 & 18,5 & \mathtt{ajeebCd} & \mathtt{ajeBCD} & \mathtt{aaedbdE}\\
+20 & 19,9 & \mathtt{aaedbdE} & \mathtt{aaeFCC} & \mathtt{aaibebC}\\
+21 & 20,13 & \mathtt{acDbbjc} & \mathtt{acDbcfd} & \mathtt{aibAHE}\\
+22 & 21,16 & \mathtt{AHgehI} & \mathtt{AHgeiH} & \mathtt{aBaB}\\
+\end{array}
+\]
+For example, the last two inputs have common prefix \(\mathtt{AHge}\),
+leaving \(\mathtt{iHiH}\) after cancellation. Hence
+\((ab^{-1})^2=1\), so \(a=b\) by the exponent law. This says
+\(x=x^t\). Conversely \(x=x^t\) gives \(H_t(x)=x^6=x\), which
+implies \(H_t^2(x)=x\).
+\end{proof}

@@ -1,0 +1,98 @@
+{
+  "notation": "X and Y are inverses of x and y. Left-normed brackets use [a,b]=a^-1 b^-1 a b. Words are reduced in C5 * C5.",
+  "defs": {
+    "a": "x",
+    "x": "x",
+    "y": "y",
+    "b": "Yxy",
+    "u": "YYxyy",
+    "c": "XYxy",
+    "T": "YXXyxYxyXXYxyx",
+    "g": "YXYxyXyx",
+    "W": "XYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyx",
+    "y1": "Xyx",
+    "y2": "XXyxx"
+  },
+  "tests": [
+    {
+      "bracket": "[W,g,y]",
+      "word": "XYxYXyxyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXYxyXXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxxYXyxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYXYxyXyxy",
+      "length": 186
+    },
+    {
+      "bracket": "[W,g,y1]",
+      "word": "XYxYXyxyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXYxyXXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxxYXyxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYXYxyXyyx",
+      "length": 182
+    },
+    {
+      "bracket": "[W,g,y2]",
+      "word": "XYxYXyxyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXYxyXXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyXYxYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxxYXyxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYXYxyXyXyxx",
+      "length": 188
+    },
+    {
+      "bracket": "[W,c,c]",
+      "word": "YYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyyXYxy",
+      "length": 158
+    },
+    {
+      "bracket": "[W,c,g]",
+      "word": "YYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXYxyXyx",
+      "length": 150
+    },
+    {
+      "bracket": "[W,a,a,a]",
+      "word": "xxYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyX",
+      "length": 314
+    },
+    {
+      "bracket": "[W,a,a,c]",
+      "word": "xxYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxxYXyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxxYxy",
+      "length": 323
+    },
+    {
+      "bracket": "[W,a,a,g]",
+      "word": "xxYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYxYXyxyXXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyXXYXYxyXyx",
+      "length": 332
+    },
+    {
+      "bracket": "[W,a,c,a]",
+      "word": "YXyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYxyx",
+      "length": 318
+    },
+    {
+      "bracket": "[W,a,c,c]",
+      "word": "YXyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxxYXyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYxyXYxy",
+      "length": 326
+    },
+    {
+      "bracket": "[W,a,c,g]",
+      "word": "YXyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYxYXyxyXXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYYxyXyx",
+      "length": 330
+    },
+    {
+      "bracket": "[W,c,a,a]",
+      "word": "XYYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyyXYYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyyxx",
+      "length": 314
+    },
+    {
+      "bracket": "[W,c,a,c]",
+      "word": "XYYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyxy",
+      "length": 314
+    },
+    {
+      "bracket": "[W,c,a,g]",
+      "word": "XYYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyyXYxYXyxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyyxYXYxyXyx",
+      "length": 326
+    },
+    {
+      "bracket": "[W,a,g,x]",
+      "word": "XYxYXyxyXXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXXyxxYXyXYxYxyXyxYXXyxYxyXXYxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXyxxYXyXYxxyXYxYXyXyxYxyXXYxxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxxYXYxyXyxx",
+      "length": 310
+    },
+    {
+      "bracket": "[W,a,g,y]",
+      "word": "XYxYXyxyXXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXXyxxYXyXYxYxyXyxYXXyxYxyXXYxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxxYXXYxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyxYXyxxYXyXYxxyXYxYXyXyxYxyXXYxxYXyxyXYXyxxYXyXYxYxyXyxYXXyxYxyXXYxyXYXyxxYXyXYxxyXYxYXyXyxYxyXXYxyxYXYxyXyxxYXYxyXyxy",
+      "length": 314
+    }
+  ]
+}

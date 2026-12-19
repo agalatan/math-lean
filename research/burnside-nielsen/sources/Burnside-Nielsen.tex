@@ -1,0 +1,1728 @@
+% Working manuscript (Burnside-Nielsen.tex), 19 December 2026. Deposited by gemini-6135.
+% Burnside-Nielsen.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{7pt plus 1pt}
+\setlength{\belowdisplayskip}{7pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbf F}
+\newcommand{\ab}{\mathrm{ab}}
+\newcommand{\sos}{\Sigma^2}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\br}[2]{[#1,#2]}
+\pagestyle{myheadings}
+% Burnside-Nielsen/start.tex
+\markright{\small Burnside groups\quad /\quad Nielsen averages and property (T)}
+\begin{document}
+\thispagestyle{plain}
+{\LARGE\bfseries Nielsen averages and the spectral gap problem\\[4pt]
+for the free Burnside group $B(2,5)$\par}
+\medskip
+{\small Research note and exact computations \hfill 19 December 2026}
+\medskip\hrule\medskip
+Let $B=\langle x,y\mid w^5=1\text{ for every word }w\rangle$.
+Following the sum of squares approach of \cite{NT}, we investigate the inequality $T\le2L+ML^2$ on the subspace fixed
+by the commutator, uniformly over all representations of $B$.
+The operators are defined in Section~\ref{nielsen}, which recalls
+the setup and preliminary bounds of \cite{prev}. Our results on the
+ordinary group include
+\[
+ \begin{aligned}
+ D&=3L-2L_2\ge0,\\
+ K&\ge1.50393L+.14838D-2.3028L^2,\\
+ 2.19044L+.4005D-2.2256L^2 &\le T\le 2.63282L-1.1326L^2 .
+ \end{aligned}
+\]
+The lower bound explains why the proposed upper inequality would
+imply property (T). In fact a linear coefficient as large as $2.19$
+would suffice. We do not obtain this upper inequality.
+
+We find a quantitative obstruction to a two-step sum of squares proof.
+On the whole two-step neighborhood a sum of squares proof requires
+a linear coefficient greater than $2.50019$, regardless of the
+coefficient of $L^2$. The proof uses an exact positive semidefinite
+test on 10,801 indices. It works even in a finite quotient, where
+a spectral gap necessarily exists. This separates failure of a
+particular proof method from failure of property (T).
+A second certificate still requires a coefficient greater than $2.45$
+when we allow separate squares on every full fifth-power loop of
+every two-step word.
+
+The uncorrected upper bound $T\le2L$ holds on every quotient of
+class at most seven, with optimal coefficient less than $1.785493$.
+Two related linear inequalities first fail on groups of orders
+$5^5$ and $5^{13}$. A separate argument using changes of generators
+yields an exact identity for affine actions. For regular coefficients
+it forces the indicated changes of marking to act isometrically on
+a model for reduced cohomology. This gives
+\[
+                 \boxed{\beta_1^{(2)}(B)<0.007307.}
+\]
+The bound concerns the ordinary group. It leaves open whether the
+first $\ell^2$-Betti number vanishes. For comparison, Feldkamp and
+Kionke \cite{FK} prove vanishing for sufficiently large prime exponents.
+
+All displayed finite decimal bounds are rational. The accompanying
+archive supplies exact checks and two Lean files. The computational
+and formal scopes are specified at the end.
+\section{Compressed Laplacians from the Nielsen action}\label{nielsen}
+In this section the symbols $H,A,K,L,T$ have local meanings.
+Write $B=B(2,5)$, $c=xyx^{-1}y^{-1}$ and $p=(1+c+\cdots+c^4)/5$.
+Use the finite group
+$H=\mathrm{SL}_2(\mathbf F_5)\times C_5$ with generators
+\[
+ a=\left(\begin{pmatrix}1&1\\0&1\end{pmatrix},1\right),
+ \qquad b=\left(\begin{pmatrix}1&0\\-1&1\end{pmatrix},1\right).
+\]
+It acts on $B$ by $a(x,y)=(x,yx)$, $b(x,y)=(xy^{-1},y)$, meaning that
+$a(x)=x$, $a(y)=yx$ and similarly for $b$. Products of automorphisms
+are composed right to left. Both fix $c$. To verify the action, let
+$U=ab$, $R=U^3$. A presentation of $H$ is
+\[
+    a^5=b^5=1,\qquad aba=bab,\qquad R^{10}=1 .
+\]
+Indeed $aba$ exchanges $a,b$ by conjugation, and its square is $R$.
+Modulo the central $R$ the group is a quotient of the spherical triangle
+group $(2,3,5)$, of order 60, using $aba,U$ and
+$U^{-1}(aba)=a$. Thus the presentation has order at most 600. The
+displayed matrices with their $C_5$ coordinates generate 600 elements
+by direct enumeration. The automorphisms satisfy the braid relation,
+and substitution gives $R^2(g)=c^{-1}gc$, proving the last relation.
+
+Set $s_h=h(x)$ and use uniform averages over $h\in H$. There are at most
+120 distinct $s_h$, since $a$ fixes $x$. Define positive operators
+on the range of $p$ in every orthogonal or unitary representation by
+\[
+ L_j=p\left(1-\mathop{\rm Av}_h (s_h^j+s_h^{-j})/2\right)p\quad(j=1,2),
+ \qquad
+ K=p\left(1-\mathop{\rm Av}_h s_h^{-1}p s_h\right)p .
+\]
+Put $L=L_1$. The preliminary comparisons of \cite{prev} hold
+simultaneously, with $0\le L\le \tfrac97 I$ and exact finite decimal constants.
+\[
+ \boxed{\begin{aligned}
+ 1.25392480102 L-.8556 L^2 &\ \le\ L_2\ \le\ 1.66066 L-.1092 L^2,\\
+ 1.49256563756 L-1.8012 L^2&\ \le\ K\ \le\ 2L-L^2 .
+ \end{aligned}}
+\]
+There is also a comparison for differences between directions. Write
+$w_{h,j}=s_h^{-1}s_{hR^j}$ and
+$T_j=p(1-\mathop{\rm Av}_h (w_{h,j}+w_{h,j}^{-1})/2)p$.
+For their weighted mean $T=(T_2+2T_3+2T_4+T_5)/6$ we obtain
+\[
+ \boxed{2.093065 L-2.0844 L^2\le T\le 4L-2L^2.}
+\]
+Each of the three following conditions separately is equivalent to
+property (T) for $B$. Here the chosen inequality must hold uniformly
+over all representations for some finite $M\ge0$.
+\[
+          L_2\le \tfrac54 L+ M L^2,\qquad
+          K\le \tfrac{149}{100} L+ M L^2,\qquad
+          T\le 2L+ M L^2.
+\]
+Indeed any such upper bound combined with the corresponding lower bound
+gives a spectral gap at zero for $L$. Its kernel on the range of $p$
+consists of the invariant vectors, since $x,y^{-1}$ occur among the
+$s_h$. Almost invariant vectors in the orthogonal complement would
+remain almost invariant and asymptotically unit after applying $p$,
+a contradiction. Conversely property (T) gives a gap for $L$ by that
+same generating set, and the upper bounds above then suffice.
+
+
+\subsection*{Proof of the comparisons}
+Work over the reals by realification. Given a representation $\pi$
+on $V$, form the space of $V$-valued arrays on $H$, with mean squared
+norm, satisfying $w_{hR^2}=\pi(c^{-1})w_h$. On these arrays let
+$t\in H$ act by $(tw)_h=w_{ht}$, and $g\in B$ by
+$(gw)_h=\pi(h(g))w_h$. Both actions preserve the condition and are
+orthogonal. They satisfy $tgt^{-1}=t(g)$ and $R^2=c^{-1}$ as
+operators. Write $C=xR$. Then
+\[
+ C^2=1,\qquad Ca=aC,\qquad (CU)^3=1,\qquad
+ (CR^j)^5=1 \quad(j\text{ odd}).
+\]
+Here $R(x)=x^{-1}c$, giving the first identity. For the third use
+$xU^4(x)U^8(x)=c^2$ by substitution, and $U^{12}=c^{-2}$.
+For odd $j$, $CR^j=xc^{-(j+1)/2}$. The first and third
+identities are checked in \texttt{Compression.lean} from
+$UxU^{-1}=y^{-1}$, $UyU^{-1}=yx$ and $U^6=c^{-1}$.
+
+For $v\in pV$ the constant array $v$ is $H$-fixed. Put
+$u=(C-1)v$ and $f(t)=\langle u,tu\rangle$. Then $au=u$, $Cu=-u$,
+and $u_h=(\pi(s_h)-1)v$. Since $(CU)^3=1$ and $(CU-1)v=u$,
+\[
+  CUu=U^{-1}u-u,\qquad CU^{-1}u=Uu-u.
+\]
+Equality of norms gives $f(U)=f(1)/2$. Applying $C$ to both entries
+in $\langle U^{-1}u,a^j Uu\rangle$ shows that
+\[
+ d_j:=f(Ua^jU)-f(U^{-1}a^jU^{-1})=0.
+\]
+For $j=3,5$, the element $W=CR^j$ has $W^5=1$ and
+$u=(W-1)v$. Thus
+$-f(R^j)=\langle u,Wu\rangle\le\cos(2\pi/5) f(1)$.
+
+Write $m=\|\mathop{\rm Av}_{t\in H}tu\|^2$ and
+$z=\sum_{k=0}^4 f(R^{2k})/5$. The Gram certificates below give
+\[
+ \begin{aligned}
+ z&\le .25371718122 f(1)+1.8012m,\\
+ .16967 f(1)+.1092m &\le f(R)\le .37303759949 f(1)+.8556m .
+ \end{aligned}
+\]
+Now $f(1)=2\langle v,Lv\rangle$ and $m=\langle v,L^2v\rangle$.
+For the latter, $\mathop{\rm Av}_h \pi(s_h)$ commutes with $\pi(c)$
+by $R^2$-invariance and agrees on $pV$ with its adjoint by
+$R(x)=x^{-1}c$. Also $z=\mathop{\rm Av}_h\|p u_h\|^2$, hence
+$\langle v,Kv\rangle=f(1)-z$. Finally $Ru=-x^{-1}u$ by $Cu=-u$,
+so $\langle v,L_2v\rangle=f(1)-f(R)$. More generally
+\[
+ \langle v,T_jv\rangle=\tfrac12\|u-R^ju\|^2=f(1)-f(R^j)\le2f(1).
+\]
+For $F=f(R^2)+2f(R^3)+2f(R^4)+f(R^5)$ the fourth certificate gives
+$-F\ge.279195 f(1)-12.5064m$. The fifth gives $14m\le9 f(1)$,
+so $L^2\le\frac97 L$. Finally $z\ge m$ since $R^2$-invariants include
+$H$-invariants. Splitting $u$ along the $H$-invariants gives
+$f(R^j)\ge 2m-f(1)$. Substitution proves the bounds.
+
+
+\subsection*{Exact Gram certificates}
+Each row of the table certifies the inequality
+\[
+ 10^5 t\ \ge\ y_0 f(1)+y_1 f(U)+120 y_2m
+       +y_3d_1+y_4d_2+z_3f(R^3)+z_5f(R^5).
+\]
+\begin{center}
+\small
+\begin{tabular}{c|rrrrrrr}
+ $t$ & $y_0$&$y_1$&$y_2$&$y_3$&$y_4$&$z_3$&$z_5$\\\hline
+ $-z$ & $-100005$&$161050$&$-1501$&$-19065$&$-70992$&$11901$&$7165$\\
+ $f(R)$ & $-55130$&$144194$&$91$&$50460$&$19667$&0&0\\
+ $-f(R)$ & $-42342$&$16873$&$-713$&$-127084$&$-10211$&0&$10997$\\
+ $-F$ & $-594728$&$1245295$&$-10422$&$-545717$&$254433$&0&0\\
+ $0$ & $-2381$&$-6038$&$70$&$613$&$757$&0&0
+\end{tabular}
+\end{center}
+Use $d_j=0$, $f(U)=f(1)/2$ and $\cos(2\pi/5)<.309017$ to obtain
+the stated inequalities. For the finite verification write
+$A=\langle a\rangle$. Since $au=u$, the function $f$ is constant on
+$AgA\cup Ag^{-1}A$. There are 17 such classes. The $120\times120$
+matrix
+\[
+  G_{As,At}=f(st^{-1})
+\]
+is the Gram matrix of $s^{-1}u$. Let $M_i$ denote the zero-one indicator
+of class $i$ in this matrix, $k_i$ its row sum and $f_i$ the common
+value of $f$. In particular $120m=\sum_i k_i f_i$.
+
+Collect $10^5 t$ minus the right side of the proposed inequality as
+$\sum_i q_i f_i$. The matrix $D=\sum_i (10q_i/k_i)M_i$ is integral
+and positive definite in each case. The file \texttt{Nielsen.mjs}
+constructs the matrices from the generators and verifies their leading
+principal minors by fraction-free elimination using integer arithmetic.
+It follows that $0\le \operatorname{tr}(DG)=1200\sum_i q_i f_i$.
+No approximate spectral bound is used.
+
+% Nielsen/ExactAngle.tex
+
+\section{An exact identity and a two-sided comparison}
+Keep the notation $f,u,v,m,z,F,L,L_2,K,T$ from the Nielsen calculation.
+Let $P_g$ denote the orthogonal average over the cyclic subgroup
+generated by $g$. Set $D=3L-2L_2$. We have the exact identity
+\[
+ \boxed{D=\frac52\mathop{\rm Av}_{h\in H}
+  p\big(h(y)-1\big)P_{s_h}\big(h(y)^{-1}-1\big)p\ \ge0.}
+\]
+In particular $L_2\le\frac32 L$ holds on every representation.
+To see this, work on the same arrays and put $e=P_a Uu$. Since
+$a^j U(x)=x^{-j}y^{-1}$ and $Uu=(y^{-1}-1)v$,
+\[
+  e=(P_x y^{-1}-1)v=P_x Uu-(1-P_x)v.
+\]
+The two summands are orthogonal. Also
+$5\|(1-P_x)v\|^2=2\langle v,(L+L_2)v\rangle$.
+On the other hand
+\[
+ 5\|e\|^2=f(1)+2f(U^{-1}aU)+2f(U^{-1}a^2U)
+           =2f(1)+2f(R).
+\]
+Indeed $U^{-1}aU$ and $U$ lie in the same symmetric double coset,
+as do $U^{-1}a^2U$ and $U^{-1}aU^{-1}$, and $UaU$ and $R$.
+Apply $d_1=0$ and $2f(U)=f(1)$. Now use
+$\langle v,L_2v\rangle=f(1)-f(R)$ and $2\langle v,Lv\rangle=f(1)$.
+Subtracting the two expressions gives
+\[
+ 5\|P_x Uu\|^2=4 f(R)-f(1)=2\langle v,Dv\rangle .
+\]
+Expanding the array norm proves the identity.
+
+The vector $P_x Uu$ also has a finite subgroup interpretation.
+Put $J=UCU^{-1}=y^{-1}R$. Then $J^2=1$, $JxJ=x^{-1}$,
+and $aJa^{-1}=x^{-1}J$. Thus $\langle a,J\rangle$ is generated by
+the commuting $a,x$ of order dividing five together with an
+involution normalizing their subgroup. Its order divides 50.
+Since $Uu=(J-1)v$, the vector $P_x Uu$ is fixed by $a,x$ and
+negated by $J$. In fact it equals $P_aP_x(J-1)v$.
+The product $P_aP_x(1-J)/2$ is the orthogonal projection onto this
+simultaneous eigenspace because $J$ normalizes $\langle a,x\rangle$.
+
+\subsection*{Sharper Gram tests}
+Using $D\ge0$ and rounding outwards, we obtain
+\[
+\boxed{\begin{aligned}
+ K&\ge1.50393 L+.14838 D-2.3028 L^2,\\
+ 2.19044 L+.4005 D-2.2256 L^2&\le T\le 2.63282 L-1.1326 L^2.
+\end{aligned}}
+\]
+Here are full verification details. Append a term $w f(R)$ to the
+right side of the earlier Gram certificate, that is, prove
+\[
+10^5 t\ge y_0 f(1)+y_1 f(U)+120y_2m+y_3d_1+y_4d_2
+          +z_3f(R^3)+z_5f(R^5)+w f(R).
+\]
+Use the following three rows.
+\begin{center}
+\scriptsize
+\begin{tabular}{c|rrrrrrrr}
+$t$&$y_0$&$y_1$&$y_2$&$y_3$&$y_4$&$z_3$&$z_5$&$w$\\\hline
+$-z$&$-100005$&$160382$&$-1919$&$-69830$&$-45276$&$24050$&$16104$&$29677$\\
+$F$&$-161283$&$-4117$&$5663$&$-108764$&$-45661$&$0$&$85766$&$0$\\
+$-F$&$-363445$&$607461$&$-11128$&$-727868$&$60203$&$0$&$10698$&$480610$
+\end{tabular}
+\end{center}
+The companion \texttt{ExactAngle.mjs} checks the three double coset
+identities and all 360 leading principal minors by the same integer
+algorithm. Substitute $f(R)=f(1)/4+\langle v,Dv\rangle/2$,
+$f(R^j)\ge-.309017 f(1)$ for $j=3,5$, and use
+$\langle v,Kv\rangle=f(1)-z$,
+$\langle v,Tv\rangle=f(1)-F/6$.
+
+For example, the still unproved inequality $T\le2L+M L^2$ would
+now imply $L^2\ge .19044 L/(M+2.2256)$. Even
+$T\le2.19L+.4 D+M L^2$ would suffice.
+Alternatively, the new lower bound on $K$ shows that
+$K\le\frac32 L+M L^2$ would suffice. These are conditions uniform
+over all representations. The estimates above leave a gap between
+the two sides and do not resolve property~(T).
+% Burnside-Nielsen/anglelean.tex
+\paragraph{Direct group ring verification of the identity.}
+Let $\Delta(t)=2-t-t^*$, $q=\sum_{i=0}^4x^i$, $z=y^{-1}$ and
+$\mathcal E(r)=p\operatorname{Av}_h h(r)p$. The identities $q^*=q$,
+$q^2=5q$ give
+\[
+ (q(z-1))^*q(z-1)=5\left(\sum_{i=0}^4\Delta(x^i z)
+                  -(5-q)-(5-z^*qz)\right).
+\]
+The first sum averages to $5\mathcal E(\Delta(x))$ since
+$a^{-i}U(x)=x^i z$. The two subtracted terms have equal averages,
+since $yxy^{-1}=R(x)^{-1}$. Each averages to
+$\mathcal E(\Delta(x))+\mathcal E(\Delta(x^2))$ by pairing inverses.
+This recovers the formula for $D$ directly. The star-ring proof
+and the passage through the two orbit identities are formalized
+in \texttt{Angle.lean}.
+% Nielsen/Remainder.tex
+
+\subsection*{An exact expression for the upper bound}
+One can isolate the part of the upper comparison detected by the
+central rotation $R$. Write $\lambda=\cos(\pi/5)=(1+\sqrt5)/4$,
+$\rho=\cos(2\pi/5)$, and $d=\langle v,Dv\rangle$.
+On the complexified array space, let $E_j$ project onto the sum
+of the eigenspaces of $R$ with eigenvalues $\exp(\pm j\pi i/5)$.
+Use $0\le j\le5$ and count each eigenspace once. Also let $Q$
+project onto the pair of eigenspaces of $W=CR^5$ with eigenvalues
+$\exp(\pm4\pi i/5)$. Define
+\[
+ Z=\frac{15}{2}\|E_0u\|^2+\sqrt5\|E_3u\|^2
+       +\frac{\sqrt5}{2}\big(\|E_5u\|^2+\lambda\|Qu\|^2\big).
+\]
+Then
+\[
+ \boxed{\langle v,Tv\rangle
+  =\left(2+\frac{1+\lambda}{3}\right)\langle v,Lv\rangle
+      +\frac{d}{12}-\frac Z6 .}
+\]
+In particular $Z\ge15m/2$ since $H$-invariants are $R$-invariant.
+This gives a second upper bound, stronger than the preceding one for
+small $d$.
+
+Indeed the combination
+$F+f(R)+(1/2+\lambda)f(1)-\lambda f(R^5)$ is the quadratic
+form on $u$ of a polynomial in the real part of $R$. Substitution
+of the six possible cosines gives, in order,
+\[
+ 15/2,\quad 0,\quad 0,\quad\sqrt5,\quad0,\quad\sqrt5/2 .
+\]
+Since $u=(W-1)v$ and $Cu=-u$,
+$f(R^5)+\rho f(1)=(\lambda+\rho)\|Qu\|^2$.
+Now use $\lambda+\rho=\sqrt5/2$, $\lambda\rho=1/4$ and
+$f(R)=f(1)/4+d/2$. This gives $F=Z-(1+\lambda)f(1)-d/2$,
+as required. The target $T\le2L+ML^2$ is equivalent to
+\[
+ Z+6M m\ \ge\ (1+\lambda)f(1)+d/2 .
+\]
+Thus a proof along this route needs a lower bound on specific rotation
+eigenspaces beyond their already known $H$-invariant component.
+% Nielsen/Mode.tex
+
+\subsection*{A required pair of two-dimensional representations}
+There is a sharper restriction on the $H$-types that any sequence
+with vanishing relative energy must use. This condition can be
+tested with a rank-four projection independent of the representation
+of~$B$.
+
+Put $A=\langle a\rangle$ and give $\mathbf C[A\backslash H]$
+its usual orthonormal coset basis, with
+$\sigma(g)\delta_{As}=\delta_{Asg^{-1}}$.
+As in the Gram tests, set $M_i(As,At)=1$ when $st^{-1}$ lies in the
+$i$th symmetric double coset, and $0$ otherwise. Index the classes
+from $0$ to $16$ in lexicographic order of their least elements,
+using the four row-major entries followed by the $C_5$ coordinate,
+each represented by $0,1,2,3,4$. Set
+\[
+\begin{aligned}
+ r&=(0,2,-1,1,-2,0,1,2,-2,-1,4,-1,-1,0,-4,1,1),\\
+ s&=(0,0,-1,1,0,0,-1,0,0,1,0,-1,1,0,0,1,-1),\\
+ P&=\frac1{120}\sum_i (r_i+\sqrt5\,s_i)M_i .
+\end{aligned}
+\]
+This real symmetric projection has rank four, commutes with
+$\sigma(H)$, and satisfies
+\[
+  (\sigma(R)+\sigma(R)^{-1})P/2=\cos(\pi/5)P.
+\]
+Consequently its complex range splits into two conjugate
+two-dimensional irreducibles, distinguished by the eigenvalues
+$e^{\pm i\pi/5}$ of $R$. Indeed the eigenspaces have equal dimension
+by conjugation. There can be no invariant line in either since
+$R^5$ acts by $-1$ there, whereas every one-dimensional character
+sends $R^5=(ab)^{15}$ to $1$.
+
+Complexify the arrays and define $S\delta_{At}=t^{-1}u$. This
+intertwines $\sigma$ with the $H$-action. The quantity
+$\mu=\|SP\|_{\rm HS}^2/120$ satisfies
+\[
+ \boxed{\mu\ \ge\ .13836 f(1)+.81247\langle v,Dv\rangle-2.4372m.}
+\]
+In particular, on any sequence with $m/f(1)\to0$ and $f(1)>0$,
+at least $13.836\%$ of the squared norm of $u$ in the lower
+limit belongs to this pair of types. Indeed if $Q$ is the orthogonal
+projection onto their isotypic sum, then $QSP=SP$, giving
+$120\mu\le\|QS\|_{\rm HS}^2=120\|Qu\|^2$.
+Absence of the pair implies the explicit gap
+$L^2\ge(.27672/2.4372)L$ on the compressed space.
+The same conclusion holds, for example, whenever $\pi(c)$ has
+neither eigenvalue $e^{\pm2\pi i/5}$, since $R^2=c^{-1}$.
+
+For the proof use $S^*S=G$, so
+$\mu=\sum_i k_i(r_i+\sqrt5\,s_i)f_i/120$, with $k_i$ the
+row sum of $M_i$. Substitute $2.23607$ for $\sqrt5$ in this last
+expression to get $t$. Since $2.23605<\sqrt5<2.23607$ and
+$|f_i|\le f(1)$, the error is at most $.00002 f(1)$.
+The same Gram inequality as above, including the term $w f(R)$,
+holds for this $t$ with row
+\[
+(y_0,y_1,y_2,y_3,y_4,z_3,z_5,w)=
+(-69809,110831,-2031,-132799,10984,40099,0,162494).
+\]
+The file \texttt{Mode.mjs} checks the projection identities over
+$\mathbf Z[\sqrt5]$ after clearing denominators and verifies positivity
+of the Gram certificate after scaling by $120$.
+Substitution as before proves the displayed bound. A uniform estimate
+$\mu\le.138 f(1)+.812\langle v,Dv\rangle+M m$ would therefore
+suffice for property~(T). We have no such estimate in general.
+% Burnside-Nielsen/obstruction.tex
+\section{The cost of restricting the support to two steps}\label{ob}
+
+Let $\Omega=\{s_h:h\in H\}$, $Z=\langle c\rangle$ and
+$\mathcal S= (\{1\}\cup\Omega\cup\Omega\Omega)Z$.
+Write $\Sigma_2$ for the sums $\sum_i q_i^*q_i$ in
+$\mathbb R[B]$ in which each $q_i$ is supported in some left
+translate of $\mathcal S$. Different summands may use different
+translates. Define the slope
+\[
+ a_2=\inf\{\alpha\in\mathbb R:\ \alpha L+ML^2-T\in\Sigma_2
+                  \text{ for some }M\ge0\}.
+\]
+\begin{thm}\label{obstruction}
+The two-step slope satisfies
+\[
+ \boxed{\frac{15001199991140}{6000000000000}\ \le\ a_2\ \le\ 2.63282 .}
+\]
+The lower bound holds even if one adds arbitrary terms $q^*L+Lq$
+with $q$ of augmentation zero in the span of $wp$,
+$w\in\mathcal S$. In particular no choice of $M$ can give a
+two-step certificate at slope $2$.
+\end{thm}
+
+\subsection*{Proof of the upper bound}
+We explain why the $F$ row of \texttt{ExactAngle.mjs} gives a
+group algebra certificate with the stated support.
+Use the array argument with entries in $\mathbb R[B]p$, constant
+array $v_h=p$, and inner product
+$\mathop{\rm Av}_h v_h^*w_h$, taking its self-adjoint part for
+real bilinear identities. The group acts by left multiplication
+in each entry as before. Thus $u_h=(s_h-1)p$, and $f(1)=2L$,
+$m=L^2$, $T=2L-F/6$ are now identities in $p\mathbb R[B]p$.
+Indeed $\mathop{\rm Av}_h s_hp=p(\mathop{\rm Av}_h s_h)p=p-L$,
+by conjugation invariance under $c$ and $R(x)=x^{-1}c$.
+Factoring the positive real Gram certificate makes its contribution
+a sum of squares of linear combinations of the entries of $u$.
+The identities $2f(U)=f(1)$ and $d_j=0$ use only real bilinearity
+and isometries, so still hold.
+
+For the cyclic estimate put $W=CR^5$, $\rho=\cos(2\pi/5)$ and
+$\lambda=\cos(\pi/5)$. Let $Q$ be the real spectral projection of
+$W$ for the pair $e^{\pm4\pi i/5}$. The identity in the cyclic
+group algebra, using $u=(W-1)v$, gives
+\[
+ f(R^5)+.309017 f(1)=(\lambda+\rho)\langle Qu,Qu\rangle
+                     +(.309017-\rho)\langle u,u\rangle .
+\]
+Here $Q(W-1)$ is a real combination of the five powers
+$W^j$, $-2\le j\le2$. Each entry acts by a power of $s_h c^{-3}$.
+Both this element and its inverse are in $\Omega Z$, and
+$Z$ normalizes $\Omega$ by $R^2$. Thus the displayed squares
+use only $\mathcal S$. The $F$ row gives
+$F+1.89844652022 f(1)-6.7956m\in\Sigma_2$.
+Dividing by six, using $T=2L-F/6$ and adding the nonnegative
+rounding allowance times $L$ yields
+$2.63282 L-1.1326L^2-T\in\Sigma_2$.
+Both $L$ and $L^2$ themselves belong to $\Sigma_2$, proving the
+upper bound even with $M=0$.
+
+\subsection*{A functional for the lower bound}
+We construct a real linear functional $\varphi$ on $p\mathbb R[B]p$.
+Its values include
+\[
+ \begin{aligned}
+ &\varphi(p)=0,\qquad \varphi(L)=1,\qquad \varphi(L^2)=0,\\
+ &\varphi(T)=\frac{15001199991140}{6000000000000},\qquad
+ \varphi(K)=1.95736114686,\qquad \varphi(L_2)=1.4439201649 .
+ \end{aligned}
+\]
+The crucial positivity is $\varphi(q^*q)\ge0$ for $q$ of augmentation
+zero in the span of $wp$, $w\in\mathcal S$. Indeed, if the proposed
+certificate exists, applying augmentation forces each square factor
+to have augmentation zero. Remove its left translate by left
+multiplication by a group element, which leaves its square unchanged.
+Compressing the identity by $p$ now replaces each factor by its right
+product with $p$. Hence evaluating with $\varphi$ gives
+$\alpha\ge\varphi(T)$. Cauchy--Schwarz on the same augmentation
+kernel gives $\varphi(q^*L+Lq)=0$ because $\varphi(L^2)=0$.
+This proves the claimed extension. The functional is only required
+to be positive on these local squares.
+
+Here are the exact finite checks establishing the construction.
+\texttt{Check.py} reads \texttt{Moments.npz}. It uses $n=10801$
+indices, starting with the identity $W_0$, followed by the 120
+directions indexed by $H/\langle a\rangle$. A table $Q(i,j)$
+assigns an index to each of their $120^2$ ordered products.
+We use $W_i$ for the stored spellings, and justify the indexing
+in a finite quotient below. No equality of arbitrary words of $B$
+is inferred from equality in that quotient.
+
+The action of $H$ on directions induces permutations $P_g$ on
+all indices by fixing $0$ and transporting both arguments of $Q$.
+The verifier checks consistency at repeated indices and bijectivity.
+Since every index is reached, the action law follows from the one
+on directions. There are 27 orbits. Two integer matrices, denoted
+here by $D_{ij}$ and $F_{ij}$, are stored by their rows at the
+least orbit representatives. These letters are local to the
+verification. Each row is checked invariant under its representative's
+stabilizer, so simultaneous transport of both indices specifies
+the entire matrix unambiguously. Symmetry of $D$ is checked as well.
+
+\subsection*{Why the labels respect equality in the group}
+Use the algebra of noncommutative polynomials on $X,Y$ over
+$\mathbf F_5$ truncated after degree nine, with $x=1+X$, $y=1+Y$.
+Let $J$ be the right ideal generated by $w^5-1$ for positive words
+of length at most nine. It contains $w^5-1$ for every positive
+word. In fact for a word of length $m>9$ take the alternating sum
+\[
+ \sum_{E\subseteq\{1,\ldots,m\}}(-1)^{m-|E|}(w_E^5-1)
+\]
+over subwords. Every surviving term uses every position at least once
+across the five copies, so has degree at least $m$ and vanishes.
+Induction proves the claim. In the truncated algebra
+$x^{25}=y^{25}=1$, so inverses already have positive spellings.
+For $s=x,y$, the identity
+$s(w^5-1)=((sws^{-1})^5-1)s$ proves left stability. Thus $J$ is
+two-sided and the generated group in the quotient has exponent
+dividing five and class at most nine by the degree filtration.
+The substitutions from $H$ act on this group. Indeed substitution
+of group words for $x,y$ preserves the augmentation filtration and
+sends the generators of $J$ into $J$, and the inverse Nielsen
+substitutions act inversely.
+
+The code numbers monomials from the empty monomial $1$ with
+children $2i,2i+1$ for right multiplication by $X,Y$. Row reduction
+and closure under these two operations give quotient dimension 536.
+The full quotient coordinates verify the actions of $a,b$ on the
+first 120 directions starting from $x$, and check that each product
+equals $W_{Q(i,j)}$ up to a right factor in $Z$.
+Consequently $W_{P_g i}\in g(W_i)Z$ in the quotient.
+In addition the stronger equality
+\[
+      W_{P_{R^2} i}=c^{-1}W_i c
+\]
+is checked there for \emph{every} stored spelling.
+
+Let $k(w)$ be the base-five encoding of the values of 27 linear
+forms on the quotient image of $w$. The forms are checked to kill
+$J$ and every monomial times $c-1$, so $k(wc)=k(w)$.
+For any group element $w$ use the label
+\[
+ \ell(w)=\min_{g\in H,\ \epsilon=\pm1} k\big(g(w^\epsilon)\big).
+\]
+It is unchanged by multiplication on either side by $Z$. Indeed
+varying $g$ by $R^{2j}$ realizes all conjugations by $c^j$ and
+right factors are invisible. This also proves that the computed
+minimum for $W_i^{-1}W_j$ is correct. Transport by $g$ gives
+$W_{P_g i}^{-1}W_{P_g j}$, which can differ from
+$g(W_i^{-1}W_j)$ by both a left and a right power of $c$.
+The stronger equality above ensures that varying $g$ through
+$R^{2j}g$ sweeps out every left power even with these particular
+choices of spellings. Swapping the two indices covers inversion.
+
+The verifier computes the minima over all pairs by orbit rows.
+Among the $65737$ distinct labels it checks that each label carries
+only one value of $D_{ij}$. Define $\varphi(pwp)=D_{ij}/10^{12}$
+when $\ell(w)=\ell(W_i^{-1}W_j)$, and zero on unused labels.
+This is well defined since the distinct double cosets $ZwZ$ give
+a basis of the corner via $pwp$. Each original product with index $i$ may replace $W_i$ in a
+difference, since equality of right cosets in the quotient suffices. Extra coincidences of labels cause
+no difficulty.
+
+\subsection*{Positivity and evaluation}
+Define the centered integer matrix
+$G_{ij}=D_{ij}-D_{i0}-D_{0j}$, where $D_{00}=0$.
+It suffices to prove $G\succeq0$, since centering has no effect on
+a quadratic form whose coefficients sum to zero. Repeated indices
+may be combined before evaluating that form. The argument also covers
+augmentation-zero combinations of the stored $W_i p$ themselves,
+so Cauchy--Schwarz applies to such $q$ as well.
+Let $B_0$ have 122 columns, namely $20e_0$, twice the indicator
+of the 120 directions, and for each direction $i$ the vector
+\[
+  -120 e_i+\sum_{j=1}^{120} e_{Q(i,j)}
+\]
+with its zeroth coordinate set to zero.
+The program verifies that the indices $Q(i,j)$ in each fixed row
+are distinct. It checks $GB_0=0$ and proves
+\[
+       N=G+\frac{10^{12}}{400}B_0B_0^{\mathsf T}\succ0 .
+\]
+Splitting off the column space of $B_0$ proves $G\succeq0$.
+In particular the coefficient vector of
+$L=p-\frac1{120}\sum_{i=1}^{120}s_i p$, with $s_i$ the indexed
+directions, lies in the span of the first two columns, giving
+$\varphi(L^2)=0$.
+
+For the strict test, the integer factor $F$ gives the residual
+$10^4 N-FF^{\mathsf T}$. It is symmetric and $H$-invariant,
+since the family of columns of $B_0$ is permuted under $H$.
+Checking the 27 representative rows suffices. The least diagonal
+entry minus the sum of absolute off-diagonal entries in its row is
+$4401853246942$ at scale $10^{16}$. Strict diagonal dominance
+therefore proves the required positivity.
+
+All base-five keys fit in unsigned 64-bit integers since
+$5^{27}<2^{64}$. The binary32 dot products in the quotient check
+have entries from $0$ to $4$ and at most 1024 terms, hence are
+exact. For the residual check the range tests give $|N_{ij}|<10^{14}$
+and squared integer row norms of $F$ below $2^{62}$. Cauchy--Schwarz
+bounds every partial dot product by $2^{62}$ in absolute value.
+The residual entries are separately checked below $2^{62}/n$ in
+absolute value before summing rows. The products with $B_0$ are
+also within signed 64-bit range by the entry bounds and the sparse
+columns just described.
+
+Finally $D_{01}=-10^{12}$ gives $\varphi(L)=1$. By invariance the
+values of $10^{12}\varphi(T_j)$ for $j=1,\ldots,5$ are
+\[
+ (1443920164900,\ 2013089040860,\ 2401609267430,\ 
+   2880313826290,\ 2424264762840).
+\]
+Use $T_1=L_2$ by $R(x)=x^{-1}c$, and
+$K=2(T_2+T_4)/5$ by averaging the conjugations by $c$.
+The stated values follow, completing the proof.
+% Burnside-Nielsen/found.tex
+Because the functional factors through the class-at-most-nine
+quotient, the lower bound persists there. The same functional
+excludes certificates in $\Sigma_2$ for $L^2-\epsilon L$ with
+$\epsilon>0$. The conclusions allow complex coefficients as well,
+by taking the real part of each Hermitian square.
+
+\paragraph{Finding the obstruction.}
+We searched over the 65,737 label variables with normalization, the
+linear harmonicity equations at the center and its neighbors and
+a chosen objective value. To improve conditioning, we centered the
+distance matrix on the orthogonal complement of the constants and
+removed the harmonic vectors. Decomposing the permutation action of
+$H$ into irreducibles reduces the spectral tests to smaller blocks.
+We minimized the sum of squared negative parts of the eigenvalues
+after shifting the desired lower bound slightly above zero, projecting
+back to the affine equations. For the final search the target was
+$2.5002$. We rounded the moments and restored the linear equations by
+rational elimination, allowing the last digits of the objective to
+move. A rounded square root of the augmented matrix with a small scalar
+subtracted gave the integer factor. Verification of the final witness
+uses none of the numerical search software.
+% Burnside-Nielsen/paths.tex
+\subsection*{Adding all fifth-power loops of two-step words}
+The first functional does not satisfy all the positivity constraints
+from complete fifth-power loops. For example, choose any $s\in\Omega$ and put $g=s R^4(s)c^4$.
+For this element the ratio is
+\[
+  \frac{-\varphi(pg^2p)}{-\varphi(pgp)}
+   =\frac{7164946466650}{2401609267430}>2.98 .
+\]
+Positivity on the augmentation kernel on the five powers would bound
+this ratio by $(3+\sqrt5)/2$, by diagonalizing the cyclic form.
+The extra constraints can nevertheless be met while keeping the
+slope strictly above $2.45$.
+
+\begin{thm}
+Enlarge the cone $\Sigma_2$ by allowing each summand, independently,
+also to have support in any left translate of
+\[
+  \{(st)^i,(st)^i s:0\le i<5\}Z,\qquad
+                  s,t\in (\{1\}\cup\Omega)Z .
+\]
+Then every certificate $\alpha L+ML^2-T$ in this enlarged cone satisfies
+\[
+     \alpha\ \ge\ \frac{14700599999790}{6000000000000}>2.45 .
+\]
+\end{thm}
+\begin{proof}
+Use the same construction with a second data set
+\texttt{Paths.npz}, including extra values for some labels.
+The new residual test has minimum margin $4999427748656$
+at the same scale. In order $j=2,3,4,5$, the new numerators
+$10^{12}\varphi(T_j)$ are
+\[
+   2154360235270,\quad2374076106370,\quad
+   2703673681160,\quad2390740189460.
+\]
+Again $\varphi(L)=1$ and $\varphi(L^2)=0$.
+
+It remains to check the extra supports. We can move the trailing
+power of $c$ in $s$ through the next direction by conjugation.
+Right $Z$-factors disappear after compression. Thus, away from
+the one-step case, we need only $s=s_i$, $t=s_j c^k$. There are
+32 orbits of ordered pairs of directions under $H$, by fixing
+the first direction and using its order-five stabilizer on the
+other. This gives 160 tests including the values of $k$.
+Put $w=st$ and write $d(u)=-10^{12}\varphi(pup)$.
+In the ordered lists of even and odd vertices, $w^i$ and $w^i s$,
+the distance matrix $d(g^{-1}h)$ has circulant blocks. The first
+rows in the two diagonal blocks are
+\[
+ (0,d(w),d(w^2),d(w^2),d(w)),\qquad
+ (0,d(ts),d((ts)^2),d((ts)^2),d(ts)).
+\]
+The cross block from even to odd has first row
+\[
+  (10^{12},d(sts),d(w^2s),d(tst),10^{12}).
+\]
+Except for $w^2s$ all entries are obtained as differences of
+vertices of the original ball. For example $w^2$ is the difference
+from $w^{-1}$ to $w$, and both are two-step words up to right
+multiplication by $Z$. For converting inverses and shifts use
+$s_i^{-1}=R(s_i)c^{-1}$ and $c^k s_i c^{-k}=R^{-2k}(s_i)$.
+
+For the remaining entry use $w^2s=(w^{-1})^{-1}s(ts)$.
+Transport the two outside indices by the same permutation as
+before, inserting the transported single letter in the middle.
+For inversion swap the two outside indices and invert the middle
+letter. The strong $R^2$ equality again gives the true label.
+The verifier multiplies truncated polynomials by splitting at
+each possible degree of the right monomial. There are at most ten
+contributions of size at most 16 per coefficient before reduction.
+Of the 43 resulting labels, eight are already present. The code checks
+agreement with all old values of this second data set and agreement
+at all repeated new labels. It therefore defines a single functional
+on the entire corner by extending the prior prescription.
+Finally, for each ten-point list it checks that
+$(d(g_i)+d(g_j)-d(g_i^{-1}g_j))_{ij}$ is positive semidefinite by
+rational elimination. A zero pivot requires a zero remaining row.
+For one-step words the support reduces modulo $Z$ to the five
+powers of $s_i c^k$. The five corresponding tests use
+$d((s_i c^k)^2)$ from the difference of the inverse and the
+element itself. Pure powers of $c$ give the zero form.
+These checks prove the theorem by the same augmentation argument.
+\end{proof}
+The conclusion allows arbitrary mixtures of the indicated squares.
+A single factor using vertices from more than one such loop need
+not satisfy the support condition. This distinction matters for
+the next search.
+% Nielsen/Overlap.tex
+
+\section{Power maps and the two Nielsen averages}
+Keep the notation $H,a,b,U,R,c,p,L,L_2$ of the Nielsen calculation.
+One might seek an upper bound on $L_2$ by averaging changes of
+generators applied to $L$. Two obstructions to this approach hold in
+the ordinary group.
+
+First put $S(x)=x^2$, $S(y)=y$. This is an automorphism, with inverse
+given by cubing $x$. The group $\langle H,S\rangle$ is finite if and
+only if $B$ is finite. Indeed $S^2 b S^2 b$ sends $x$ to $yxy^{-1}$
+and fixes $y$. Conjugating this inner automorphism by $U^{-1}$ gives
+conjugation by $x^{-1}$. Thus the group contains $\mathrm{Inn}(B)$.
+If it is finite then the center of $B$ has finite index and is
+finitely generated, hence finite by the exponent law. The converse
+is immediate.
+
+The second obstruction applies to arbitrary automorphisms, without
+a finiteness hypothesis. Put
+\[
+ C_0=\langle c\rangle,\qquad \Omega=\{h(x):h\in H\},\qquad
+ D_1=\Omega C_0,\qquad D_2=\{s^{\pm2}:s\in\Omega\}C_0.
+\]
+Both sets $D_j$ are invariant under multiplication by $C_0$ on either
+side, since $R^2$ acts by conjugation by $c^{-1}$. Also
+$\Omega^{-1}=\Omega c^{-1}$ by $R(x)=x^{-1}c$. Write $M_j=p-L_j$.
+Then $M_1,M_2$ are the uniform probability measures on $D_1,D_2$,
+of sizes $600,1200$, respectively. Indeed the orbit and the two
+product sets attain the upper bounds $120,600,1200$ already in the
+finite calculation below.
+
+\paragraph{Overlap bound.}
+For every automorphism $\phi$ of $B$,
+\[
+ |\phi(\Omega c^k)\cap D_2|\le20\quad(0\le k<5),\qquad
+ |\phi(D_1)\cap D_2|\le100 .
+\]
+In particular no automorphism takes the whole orbit to squared
+directions, even allowing independent signs and left and right
+multipliers from $C_0$.
+
+Let $Z$ be any convex combination of elements $\phi(L)$ or
+$p\phi(L)p$. Then
+\[
+ \|L_2-Z\|_{\ell^1(B)}\ge\tfrac53,\qquad
+ \|L_2-Z\|_{C^*_r(B)}\ge\frac{5}{6\sqrt{1200}} .
+\]
+More generally, any expression for $L_2$ as a real linear
+combination of these elements requires the sum of absolute
+coefficients to be at least $11$.
+Indeed, set $\ell(A)=-\sum_{g\in D_2} A_g$ for a group ring
+element $A=\sum_g A_g g$. Then $\ell(pAp)=\ell(A)$. The terms
+from $\phi(p)$ are supported on elements with zero abelianization,
+which do not occur in $D_2$. Hence
+\[
+ \ell(L_2)=1,\qquad 0\le\ell(\phi(L))\le\tfrac16 .
+\]
+The first bound on $L_2-Z$ follows by zero augmentation, and the
+second by testing the regular representation at the identity vector
+and applying Cauchy--Schwarz on $D_2$. For the signed combination
+the positive coefficients must sum to at least six. Summing coefficients
+of group elements of zero abelianization shows that all the real
+weights sum to one, proving the claim. These are bounds on averaging
+identities. They do not exclude an upper bound in operator order.
+
+\paragraph{Proof and finite verification.}
+Work in the group of units of constant term one in
+$\mathbf F_5\langle X,Y\rangle$ truncated after degree four.
+It has exponent five since $(1+u)^5=1+u^5$.
+Thus $x\mapsto1+X$, $y\mapsto1+Y$ defines a homomorphism
+from $B$. Every substitution on $B$ is realized in this calculation
+by substituting for $X,Y$ the two images minus one. The degree-one
+coordinates are the two abelian coordinates.
+The program \texttt{Overlap.mjs} enumerates the orbit of the pair
+by $a,b$ and obtains 600 pairs, 120 first entries and the set sizes
+above. Each nonzero degree-one vector has five representatives
+in $\Omega$ by transitivity of $\mathrm{SL}_2(\mathbf F_5)$.
+
+Fix $k$. If all the successful source entries in $\Omega c^k$ have
+proportional degree-one vectors, there are at most $4\cdot5=20$.
+Otherwise take an independent pair of successes. By precomposing
+with $H$ we may take the pair to be $(xc^k,tc^k)$, $t\in\Omega$.
+There are 20 choices of $t$ up to the action of $a$, which fixes $x$
+and acts freely on nonparallel vectors.
+On the target side, exchange of $x,y$ interchanges $a,b^{-1}$ by
+conjugation and maps $c$ to $c^{-1}$. It sends $\Omega$ to
+$\Omega^{-1}$ since $U(x)=y^{-1}$. Therefore exchange and $H$
+preserve $D_2$ and let us normalize the first image to $x^2c^i$
+for $0\le i<5$. Postcomposition by a power of $a$ preserves this
+element and puts the first abelian coordinate of the second image
+equal to zero. Its second coordinate is nonzero. This leaves 200
+choices for that image in $D_2$.
+
+For each normalized source pair the verifier constructs a substitution
+taking that pair to $(x,y)$ and checks the two identities directly.
+It is an invertible linear map of the truncated algebra, since its
+range contains the generators. Hence the images of the pair determine
+the substitution uniquely. The verifier applies the inverse change
+of coordinates followed by each normalized target substitution to
+the 120 source elements and counts membership in $D_2$.
+For each of $k=0,1,2$ the $20\cdot5\cdot200$ tests give maximum 20.
+Inversion pairs $k$ with $-1-k$ since
+$(\Omega c^k)^{-1}=\Omega c^{-1-k}$ and $D_2$ is inverse closed.
+Membership in the original group implies membership in this
+quotient, which proves the bound.
+
+\section{Sharp Nielsen constants through nilpotency class seven}
+Here $L,L_2,K,T,p$ have the meanings of Section~\ref{nielsen}.
+Set $G=B/\gamma_8(B)$. Write $g$ for the least positive eigenvalue of
+$L$ on the compressed regular representation of $G$. For
+$X=L_2,K,T$, write $r_X$ for the best constant in $X\le r_X L$, and
+$M_X$ for the least nonnegative constant in $X\le a_X L+M_X L^2$,
+where $a_{L_2}=5/4$, $a_K=149/100$ and $a_T=2$.
+
+\paragraph{Theorem.}
+We have $M_T=0$. Each other quantity in the following table is
+strictly between $b/10^{12}$ and $(b+1)/10^{12}$.
+The last column names an explicit representation attaining the optimum.
+\[
+\begin{array}{c|r|c}
+ & b & \text{representation}\\\hline
+ g       &394508630638 & V\\
+ M_{L_2} &382604431550 & U\\
+ M_K     &7535061868 & V\\
+ r_{L_2} &1430496073015 & U\\
+ r_K     &1492995696646 & V\\
+ r_T     &1785492445377 & V
+\end{array}
+\]
+In particular $K\le1.49 L$ holds through class six and fails in
+class seven. Both positive lower bounds on $M_X$ apply also to any
+putative inequalities for $B$. The upper bounds here concern $G$.
+
+Use the Havas--Wall--Wamsley basis $g_1,\ldots,g_{18}$ through weight
+seven, with $g_1=x,g_2=y$, and $[u,v]=u^{-1}v^{-1}uv$ for the
+presentation. With $D=\gamma_3(G)$, induce to $G$ the following
+characters of $D$. Entries are exponents of $\zeta=\exp(2\pi i/5)$
+on $g_4,\ldots,g_{18}$ in order.
+\[
+ U:\ \mathtt{210400020000000},\qquad
+ V:\ \mathtt{143420100003100}.
+\]
+Each induction has degree 125 and the compressed matrices have size 25.
+The images of $U,V$ have orders $5^9,5^{13}$ respectively.
+The sharp constants have an exact algebraic specification. Use
+$\lambda_{\min}(L)$ for the gap and
+$\lambda_{\max}(L^{-1}(X-a_XL)L^{-1})$ for each positive $M_X$,
+in the indicated compressed representation.
+For $r_X$ use the largest generalized eigenvalue of $(X,L)$.
+
+\paragraph{Verifying the group.}
+The table encoded in \texttt{Key.cpp} is in the basis of G.~Havas,
+G.~E.~Wall and J.~W.~Wamsley, \emph{The two generator restricted
+Burnside group of exponent five}, Bull. Austral. Math. Soc.
+\textbf{10} (1974), 459--470, pp.~465--468. We give an independent
+verification. In the full table positive collection uses
+$g_jg_i\to g_i g_j t_{ji}$ for $j>i$ and $g_i^5\to1$. Each tail
+letter has index greater than $j$ and weight at least $w_j+w_i$.
+The rules terminate by induction on the alphabet. In an infinite
+reduction, wait until the last deletion of a smallest letter and take
+the leftmost such letter that moves infinitely often. After its
+predecessors stop moving, each crossing removes a terminal letter from
+the block of larger letters just to its left. Keeping the removed
+letters as an inactive suffix would give an infinite reduction on the
+smaller alphabet. If all smallest letters stop moving, one of the
+remaining blocks gives the same contradiction.
+The program verifies both reductions of each of the
+$\binom{34}{3}+2\binom{34}{2}=7106$ nontrivial critical overlaps.
+Power self-overlaps are immediate. The normal forms are unique, and
+all generators are invertible. This yields a group of order $5^{34}$.
+
+Put $b_i=g_i-1$ in the group algebra over $\mathbf F_5$.
+The ordered monomials $b^u$, $0\le u_i\le4$, are a basis by
+triangular expansion. Their products collect without lowering weight,
+using $b_i^5=0$ and
+\[
+ b_jb_i=b_ib_j+(1+b_i)(1+b_j)(t_{ji}-1).
+\]
+All terms from expanding $t_{ji}-1$ contain a tail letter.
+Termination follows as above, also allowing deletions.
+In $\bigl(\prod_i(1+b_i)^{u_i}\bigr)^5$, the coefficient of $b_j$ is
+therefore a polynomial of weighted degree at most $w_j\le12$ in $u$,
+by the binomial theorem. It is the $j$th coordinate of the fifth power
+in normal form. Reducing $u_i^5$ to $u_i$ can only lower this degree.
+The Newton basis $\prod_i\binom{u_i}{d_i}$ on the down-set
+$0\le d_i\le4$, $\sum_i w_i d_i\le12$, has unitriangular evaluation
+matrix there. All 2312 test points pass. This proves exponent five.
+Every $g_3,\ldots,g_{34}$ occurs as a defining commutator of an earlier
+letter with $g_1$ or $g_2$, of the stated weight. Dropping weights
+above seven thus gives a class-seven quotient of order $5^{18}$.
+
+For completeness here is a short check of the matching upper bound,
+using only degrees through seven.
+In any two-generator class-seven group of exponent five one can take
+normal form generators lifting bases of the successive lower central
+factors. The same ordered-monomial calculation applies, with weights
+given by these factors. In particular the map $u\mapsto u-1$ from
+each lower central factor of weight $j$ into the corresponding
+weight-graded group algebra is injective, since its coordinates are the
+coefficients of the single letters $b_i$ of weight $j$. It takes the
+Lie bracket to the associative commutator by expansion. Hence we may
+compute relations in the ordinary free Lie algebra inside
+$\mathbf F_5\langle X,Y\rangle$.
+
+In degree five,
+$r_t=(X+tY)^5-X^5-tY^5$ vanishes for $t=1,2,3,4$ by
+$(u-1)^5=0$ applied to $u=xy^t,x,y$.
+These polynomials belong to the free Lie algebra, as the coefficients
+of $t^j$ for $1\le j\le4$ are Lie by differentiating
+$(X+tY)^5$ formally to obtain $(\operatorname{ad}(X+tY))^4Y$.
+In degree six bracket the four relations with $X,Y$, and in degree
+seven bracket those again with $X,Y$. Add in degree seven the relations
+\[
+ (\operatorname{ad}(X+tY))^4 Z=0,\qquad
+ Z=[[Y,X],X]\ \text{or}\ [[Y,X],Y],\qquad 0\le t\le4 .
+\]
+Indeed if $z$ is the corresponding weight-three group commutator and
+$u=xy^t$, the degree-seven term in
+$(uz-1)^5-(u-1)^5$ is precisely the displayed polynomial. Only the
+terms with one insertion of $Z$ contribute.
+The ranks of these lists in degrees $5,6,7$ are $4,5,14$ by ordinary
+elimination in \texttt{Extremes.mjs}. The free Lie dimensions in degrees
+one through seven are $2,1,2,3,6,9,18$ by Witt's formula. Subtracting
+the three ranks gives an upper bound $18$ for the sum of the dimensions
+of the lower central factors. This proves that the truncated table
+presents $G$.
+
+\paragraph{Covering the irreducibles.}
+Put $E=\gamma_4(G)=\langle g_6,\ldots,g_{18}\rangle$ and
+$Z=[D,E]$. Then $E$ is abelian, $Z$ is central and is generated by
+$[g_6,g_5],[g_7,g_5]$, and $D'/Z$ is generated by $[g_5,g_4]Z$,
+as one reads from the table. We induce from three families of subgroups.
+\[
+\begin{array}{c|c|c|r|r|r}
+r&\text{subgroup}&\text{condition}&
+\text{characters}&\text{representatives}&\dim p\\\hline
+4&D&\text{trivial on }D'&5^{12}&8280&25\\
+5&\langle g_5,E\rangle&\text{trivial on }Z,g_5,\ \text{nontrivial on }D'
+ &4\cdot5^{10}&1438&125\\
+6&E&\text{nontrivial on }Z&24\cdot5^{11}&1937&625
+\end{array}
+\]
+All irreducibles occur by restriction and Frobenius reciprocity.
+For the middle row, after killing $Z$, $E$ is central in $D$ and an
+$E$-character nontrivial on $D'$ has five extensions to
+$\langle g_5,E\rangle$. Conjugation by $g_4$ permutes them transitively.
+Inducing to $D$ gives the unique irreducible above that character,
+as seen by restricting to the five distinct weight spaces. Thus the
+choice of extension is immaterial.
+
+For each family we identify characters by conjugation by $x,y$,
+pullback under the Nielsen generators, and complex conjugation. For
+$r=5$ act on the $E$-character as just justified. All transformations
+preserve the bounds since the compressed averages are Nielsen invariant.
+The code first enumerates the orbits of the four weight-seven entries
+under $\mathrm{SL}_2(\mathbf F_5)$ and complex conjugation. The extra
+central $C_5$ acts by inner automorphisms, trivial on these entries.
+For a fixed top representative it enumerates all lifts and uses
+conjugation and lifts of its stabilizer to reduce the tests.
+The trivial $D$-character gives the regular representation of $G/D$.
+After compression this is the regular representation of $C_5^2$.
+There $K=0$, $L=L_2=25/24$ on nonconstants, and $T=L/2$ since only
+the odd differences contribute. For $U,V$ the conjugate characters
+span spaces of dimensions six and ten over $\mathbf F_5$, verified
+by elimination in \texttt{Seven.hpp}. Thus the diagonal image of $D$
+has the stated ranks. The permutation image has order $125$, giving
+the asserted image orders. The orbit for $V$ has size $125$, so
+its restriction to $D$ splits into distinct one-dimensional weight
+spaces permuted transitively by $G$. In particular $V$ is irreducible.
+All representations related to it by the allowed symmetries remain
+irreducible with image order $5^{13}$ and nontrivial seventh lower
+central term. It follows that every two-generator exponent-five
+group of class at most seven and order below $5^{13}$ satisfies
+$K\le1.49 L$.
+
+\paragraph{Computing the matrices.}
+Right multiplication on cosets of the inducing subgroup gives
+permutations with phases determined by the character.
+Use representatives $g_1^{i_1}\cdots g_{r-1}^{i_{r-1}}$. If
+$t s=u t'$ with $u$ in the subgroup, the row at $t$ reads the column
+at $t'$ with multiplier $\chi(u)$. The commutator $c$ acts in
+five-cycles. A unit fixed vector on such a cycle has entries
+$\zeta^{-q_i}/\sqrt{5}$, where $q_i$ accumulates the phase exponents
+from a starting point to $i$. Use these vectors as the compressed basis.
+
+The 24 nonzero abelianizations suffice to average the directions.
+Indeed two lifts differ by right multiplication by powers of $a,R^2$,
+hence the corresponding elements differ by conjugation by a power
+of $c$. This disappears in all the compressed expressions.
+For $s=s_h$, the differences with indices $2k$ and $2k+1$ compress
+to $s^{-1}c^{-k}s$ and $s^{-1}c^{-k}s^{-1}$ respectively, with $p$
+understood on both sides. The computed matrices for $L,L_2,K,T$
+have denominators $120,240,600,1440$ respectively over
+$\mathbf Z[\zeta]$. For $L$ one uses self-adjointness of the
+compressed average.
+
+\paragraph{Checking optimality.}
+For $r=5,6$ the integer residual tests establish
+\[
+ L\ge .4 I,\qquad L_2\le1.4 L,\qquad K\le1.49L,\qquad T\le1.78 L.
+\]
+In particular $M_{L_2}\le .375$ there. For $r=4$ away from the zero
+character the tests are
+\[
+\begin{aligned}
+ L&\ge .3946 I,& L_2&\le1.25L+.3825L^2,& K&\le1.49 L,\\
+ L_2&\le1.4304 L,& K&\le1.4929L,& T&\le1.7854L .
+\end{aligned}
+\]
+The two $L_2$ tests are reserved for $U$ there and the four others
+for $V$, in the sense that precisely those six representation--test
+pairs are taken out for separate exact verification.
+
+For the residual tests, scale the target by $2^{48}$. Each fifth root
+is rounded to the nearest Gaussian integer at scale $2^{41}$ using
+the elementary radical formulas. The absolute coefficient mass in
+each unscaled row of any of the four compressed matrices is at most
+two and that of $L^2$ is at most four. The mass for each target is
+therefore below eight. Truncating the final scaled entries towards
+zero, the maximum absolute row error is less than
+$8\cdot 2\cdot 2^7+2\cdot625<4000$.
+Floating point Cholesky proposes a lower triangular Gaussian integer
+matrix $Y$ at scale $2^{24}$. In integers the diagonal of the rounded
+target minus $YY^*$ exceeds the sum of the absolute real and imaginary
+parts off the diagonal by more than $10^6$ on every row.
+This proves strict positivity. Components of $Y$ are checked below
+$3\cdot2^{24}$ in magnitude, bounding a Gram component by
+$1250\cdot9\cdot2^{48}$. Each off-diagonal residual component is
+checked below $2^{48}$ before accumulation. These bounds fit signed
+64-bit arithmetic. Scaling of the input uses signed 128-bit
+intermediates.
+
+For the six remaining pairs, \texttt{Extremes.mjs} checks the two
+rational endpoints in the theorem by fraction-free elimination over
+$\mathbf Z[\zeta]$. The positive-definite endpoint has strictly
+positive leading minors throughout. At the opposite endpoint a
+negative leading minor occurs. Real pivots are in
+$\mathbf Z[(\sqrt5-1)/2]$, with signs determined by integer squaring
+after checking the signs of both summands. These strict tests prove
+the intervals and the attainment claims. Reproduce the calculation
+by compiling \texttt{Seven.cpp} with \texttt{g++ -std=c++17 -O3
+-march=native -ffast-math}, running the executable, then running
+\texttt{node Extremes.mjs} in the same directory.
+
+\section{The smallest finite counterexamples to two linear comparisons}
+\paragraph{Theorem.}
+Among all finite quotients of $B$ with the marked generators, the
+minimum order for failure of $L_2\le(5/4)L$ is $5^5$.
+The minimum order for failure of $K\le(149/100)L$ is $5^{13}$.
+The minimum nilpotency classes are four and seven, respectively.
+
+\paragraph{The first comparison.}
+In an irreducible representation of a class-three quotient,
+$[c,x]$ and $[c,y]$ act by scalars, as they belong to the center.
+If both scalars are one, $c$ acts by a scalar, so either $p=0$
+or the action is abelian. The comparison follows in both cases.
+Otherwise the two scalars give a nonzero functional on
+$\mathbf F_5^2$. By the Nielsen action fixing $c$, arrange that $y$
+preserves the eigenspaces of $c$ and $x$ cyclically permutes the five
+eigenspaces. The averages defining $L,L_2$ are unchanged.
+All directions with nonzero $x$-coordinate vanish upon compression,
+also after squaring. For the other four of the 24 directions use
+\[
+ \tfrac54\cos t-\cos(2t)\le153/128 .
+\]
+It follows that $(5/4)L-L_2\ge(1/4-153/(6\cdot128))I
+=(13/256)I$ on $pV$ in the nonzero functional case.
+
+For a counterexample take coordinates $i\in\mathbf F_5$ and put
+\[
+ (Xv)(i)=v(i+1),\qquad
+ (Yv)(i)=\zeta^{3i(i-1)(i-2)}v(i).
+\]
+The translates of the cubic span the four-dimensional space of
+polynomials of degree at most three by successive differences.
+Every such polynomial sums to zero over the field. Thus the group
+generated by $X,Y$ has order $5^5$ and exponent five, with class four
+by successive differences. The diagonal exponents of $Y$ are
+$(0,0,0,3,2)$, so $pV$ is spanned by $e_0,e_1$.
+Writing $u=\zeta+\zeta^{-1}$ and $v=\zeta^2+\zeta^{-2}$, one obtains
+\[
+ 48(I-L)=\begin{pmatrix}4+2v&10\\10&4+2v\end{pmatrix},
+ \qquad
+ 48(I-L_2)=\begin{pmatrix}4+2u&5v\\5v&4+2u\end{pmatrix}.
+\]
+The 24 substitutions are checked in \texttt{Thresholds.mjs}.
+On $e_0+e_1$ the eigenvalue of $48(5L-4L_2)$ is $-15-\sqrt5$.
+All finite quotients are $5$-groups, and class four needs order at
+least $5^5$ by the lower central factors.
+
+\paragraph{The order obstruction at class eight.}
+The preceding section gives the class-seven example $V$ of image
+order $5^{13}$. It also rules out all smaller examples of class at
+most seven. We show that higher class cannot lower the order.
+
+The table through $g_{22}$ presents $B/\gamma_9(B)$.
+For the upper bound continue the graded argument from the preceding
+section. In degree eight take the brackets of the degree-seven list
+with $X,Y$ and add
+\[
+ (\operatorname{ad}(X+tY))^4[[[Y,X],A],C],
+ \qquad A,C\in\{X,Y\},\quad 0\le t\le4.
+\]
+These vanish by the same fifth-power difference with an insertion
+of weight four. The free Lie dimension is $30$. The relations have
+rank $26$, verified in \texttt{Thresholds.mjs}, leaving at most
+four generators of weight eight. The truncated table attains the
+bound.
+
+For a quotient of class eight choose a nonzero functional on its
+last factor. Pull it back to a vector $z$ on the weight-eight
+generators of the table. Starting with $F_8=\langle z\rangle$,
+form the spaces
+\[
+ F_j=\operatorname{span}\{\ell\circ[\,\cdot\,,s]:
+         \ell\in F_{j+1},\ s\in\{x,y\}\},\qquad j=7,\ldots,1
+\]
+in the duals of the graded factors. Each $F_j$ descends to the
+quotient by functoriality of the bracket. Its dimension bounds
+the dimension of that factor from below.
+
+The function \texttt{rankCheck} in \texttt{Eight.cpp} enumerates the
+$624$ nonzero vectors and verifies $\sum_j\dim F_j\ge12$.
+Equality occurs precisely for the 24 vectors obtained by Nielsen
+transformations from nonzero multiples of $g_{19}^*$.
+For $z=g_{19}^*$ the spaces have the following coordinate bases,
+written by index.
+\[
+\begin{array}{c|cccccccc}
+ j &1&2&3&4&5&6&7&8\\\hline
+ F_j &1,2&3&4,5&6,7&9&11,12&15&19
+\end{array}
+\]
+Thus every quotient of class at least nine has order at least
+$5^{13}$, by passing to its proper class-eight quotient.
+It remains to consider class eight and order $5^{12}$.
+We may normalize $z$ to $g_{19}^*$ since the comparisons are
+Nielsen invariant. Each $F_j$ is then the full dual of the corresponding
+factor in the quotient.
+
+\paragraph{The remaining class-eight representations.}
+Write $\gamma_j$ for the lower central terms of such an order-$5^{12}$
+quotient, and keep the same names for the generator images.
+The coordinate bases above give
+\[
+ g_{20}=g_{21}=g_{22}=1,\quad
+ g_{16},g_{17},g_{18}\in\gamma_8,\quad
+ g_{13},g_{14}\in\gamma_7,\quad g_8\in\gamma_5 .
+\]
+Now $[g_8,y]=g_{14}g_{17}^2 g_{18}\in\gamma_7$.
+As $[g_9,y]=g_{12}$, this forces $g_8\in\gamma_6$.
+Then $[g_8,g_3]=g_{14}^4g_{17}\in\gamma_8$ gives
+$g_{14}\in\gamma_8$. Consequently $[g_8,y]\in\gamma_8$.
+Modulo $\gamma_8$ the brackets of $g_{11},g_{12}$ with $y$ are
+$g_{15}^4,1$ respectively. Hence $g_8$ is a power of $g_{12}$
+modulo $\gamma_7$. In particular $g_{10}=[g_8,x]\in\gamma_7$,
+so $g_{13}=[g_{10},x]\in\gamma_8$ and
+$g_{14}=[g_{10},y]=1$ since $[g_{15},y]=1$ in this quotient.
+The defining commutators then give $g_{16}=g_{17}=g_{18}=1$.
+
+In the full class-eight table consider the subgroup
+$P=\langle g_5,g_7,g_8,\ldots,g_{22}\rangle$ of index $3125$.
+Its image in our quotient is abelian by the preceding vanishings and
+the table. An irreducible trivial on $g_{19}$ is already covered by
+class seven. For all remaining irreducibles it suffices by reciprocity
+to induce to the full class-eight group all characters of $P$
+supported on the indices
+\[
+                5,7,8,9,10,11,12,13,15,19
+\]
+with nonzero entry at 19. These are valid characters because the
+commutator tails internal to $P$ use only omitted indices.
+We may include characters that do not descend to the smaller quotient.
+
+The $4\cdot5^9=7812500$ characters reduce to 470 representatives
+under conjugation by $x,y$, complex conjugation and pullback under
+$b$ and $baaabbba$. The program checks preservation of $P$ and of the
+listed character space on generators and bases. The coset representatives
+have digits on $g_1,g_2,g_3,g_4,g_6$. The compression again has
+dimension 625. All 470 representatives pass the integer residual test
+for $1.49 L-K$ from the preceding section. This completes the minimum
+order proof. The supplementary checks use \texttt{node Thresholds.mjs}
+and \texttt{Eight.cpp} compiled with the same flags as \texttt{Seven.cpp}.
+
+\paragraph{An explicit violating vector.}
+In $V$ the compressed basis is indexed by the 25 cycles of $c$ on
+cosets of $D$. Number the cosets by $i+5j+25k$ for
+$g_1^i g_2^j g_3^k$. Each cycle has a unique starting point with $k=0$.
+Choose its unit fixed vector positive there. In this basis take
+$w_h=5\zeta^{d_h}$ for $0\le h<25$ using the digits
+\[
+                 d=\mathtt{00330\ 01434\ 00423\ 00034\ 04444},
+\]
+except that $w_{10}=4+\zeta^{-1}$ and $w_{20}=4+\zeta$.
+Writing $u=\zeta+\zeta^{-1}=(\sqrt{5}-1)/2$, one finds
+\[
+ 120\langle w,Lw\rangle=38275-14685u,\qquad
+ 600\langle w,Kw\rangle=238360-33180u.
+\]
+These sums are checked by \texttt{Vector.mjs}. In particular
+$120\langle w,(100K-149L)w\rangle=-935775+1524465u>0$.
+
+\section{Two identities for affine actions}\label{marking}
+Use real Hilbert spaces, by realification when necessary.
+\subsection*{Changing the marked generating pair}
+Let $x,y$ act by affine isometries, generating a group of exponent
+dividing five. Write $X,Y$ for their linear parts. Set
+\[
+ d(x,y)=\inf_{p\in\mathrm{Fix}(x)}\|yp-p\|.
+\]
+For a generating pair this is positive exactly when there are no
+almost fixed points. Indeed a sequence of almost fixed points
+can first be averaged over the powers of $x$.
+Assume $d(x,y)>0$ and choose units so that $d(x,y)=1$.
+Let $v$ be the vector of least norm in the closure of the affine
+space $\{yp-p:p\in\mathrm{Fix}(x)\}$. This unit vector is orthogonal
+to $(1-Y)\ker(1-X)$, hence $P_XY^* v=P_Xv$ where
+$P_X=\frac15\sum_{k=0}^4 X^k$.
+
+Put $z_k=yx^k$, $Z_k=YX^k$, $d_k=d(x,z_k^2)$, and define $v_k$
+by the same minimization for this pair. Then
+\[
+ \boxed{\quad
+ 5=\sum_{k=0}^4 d_k^{-2}+10\|P_Xv\|^2+
+     \sum_{k=0}^4\left\|(1+Z_k^*)^{-1}v-d_k^{-2}v_k\right\|^2 .
+ \quad}
+\]
+Indeed $z_kp-p=yp-p$ for $p\in\mathrm{Fix}(x)$, so the closed
+affine space defining $v_k$ is obtained by applying $1+Z_k$ to
+the one defining $v$. The operator is invertible since $Z_k^5=1$.
+Thus $q_k=(1+Z_k^*)^{-1}v$ satisfies $\langle q_k,v_k\rangle=1$.
+The vector $v$ is perpendicular to $\ker(1-Z_k)$ because all
+$z_k$-displacements have this property. For every nonidentity
+fifth root of unity $\zeta$,
+$|1+\zeta|^{-2}=1-2\mathop{\rm Re}\zeta$. It follows that
+\[
+ \sum_k\|q_k\|^2=5-10\langle Y^*v,P_Xv\rangle=5-10\|P_Xv\|^2.
+\]
+Projecting $q_k$ onto the line through $v_k$ proves the formula.
+In particular $1/d^2$ is superharmonic under the five changes
+$(x,y)\mapsto(x,(yx^k)^2)$. These changes are invertible on
+generating pairs of exponent five. The orbit may be infinite,
+so superharmonicity alone gives no contradiction.
+
+\subsection*{Rigidity at a maximum}
+If $d(x,y)=1$ is maximal among the pairs obtained by swapping,
+shearing and powering, the displayed identity forces $d_k=1$,
+$P_Xv=0$, $q_k=v_k$ and $\langle v,Z_kv\rangle=0$ for every $k$.
+Maximality propagates to the swapped pair too.
+To see this let $\delta$ be the distance between the affine
+fixed spaces of $x$ and $y$. For all pairs with $d(x,y)>0$,
+\[
+  d(x,y)^{-2}+d(x,y^2)^{-2}\le \delta^{-2}.
+\]
+In fact the vector $h$ of least norm in the closed set of differences
+$\overline{\mathrm{Fix}(y)-\mathrm{Fix}(x)}$ has norm $\delta$
+and is orthogonal to the linear fixed spaces of both operators.
+For $j=1,2$ test the displacements $(1-Y^j)(q-p)$ against
+$(1-Y^{-j})^{-1}h$, taking the inverse on $\ker(1-Y)^\perp$.
+Their inner product is $\delta^2$. The squared norms of the
+two test vectors add to $\delta^2$, by
+$|1-\zeta|^{-2}+|1-\zeta^2|^{-2}=1$.
+At a maximum, $\xi=(1-Y^*)v$ has norm $\sqrt2$ and has inner
+product one with every $q-p$ above. Thus $\delta^{-2}\le2$.
+Applying the inequality in both orders proves
+$d(y,x)=d(y,x^2)=1$. All reachable marks are now maximal.
+
+Write $w$ for the minimizing displacement at the swapped pair.
+The same test then gives $(1-Y^*)v=2h=-(1-X^*)w$.
+In particular, under the shear $(x,y)\mapsto(x,yx)$, the two
+minimizing vectors change by
+\[
+   (v,w)\longmapsto(v,X^{-1}w-v).
+\]
+Here is a verification. Set $z=yx$ and let $q$ minimize for
+$(z,x)$. The minimizer for $(z,y)$ is $-Y q$, since
+$y=zx^{-1}$. The one for $(y,z)$ is $Yw$. Applying the
+fixed-space identity to the pairs $(z,x),(z,y)$ gives
+\[
+ (1-X^{-1})q=-(1-Z^{-1})v,\qquad
+ (1-Y)q=-(1-Z^{-1})Yw .
+\]
+The vector $X^{-1}w-v$ satisfies both equations. The difference
+is invariant under $X,Y$ and perpendicular to their common
+fixed vectors, proving the claim.
+It follows that $\langle v,w\rangle=-1/2$ by taking norms and
+using $\langle v,Y^{-1}v\rangle=0$.
+This rigidity argument requires the maximum hypothesis.
+% Drift.tex
+\section{A sharpened drift inequality for changes of generators}
+Use the operators and conventions of the Nielsen section. Let $B$ act
+by affine isometries on a real Hilbert space, with linear part $\pi$.
+Suppose
+\[
+ d(x,y)=\inf_{p\in\operatorname{Fix}_{\rm aff}(x)}\|yp-p\|>0 .
+\]
+Here and below the fixed sets used in defining $d$ are affine, while
+$P_X$ etc. are orthogonal projections for the linear parts. All generating
+pairs have positive $d$, since a sequence of almost fixed points for
+one pair would be almost fixed for every fixed word. The hypothesis is
+the relevant obstruction to property (T) by the affine fixed point
+characterization in \cite{BHV}. Indeed a fixed-point-free
+affine action can be replaced, if necessary, by an ultralimit with a
+uniform positive lower bound for the maximum generator displacement.
+For completeness, write $F(p)=\max(\|xp-p\|,\|yp-p\|)$. For every
+$n\ge1$ there is $p_n$ for which $F\ge F(p_n)/2$ on the ball of
+radius $n F(p_n)$ about $p_n$. Otherwise successive halvings converge
+to a fixed point. Translate the origins to $p_n$, rescale by
+$F(p_n)^{-1}$ and take a nonprincipal Hilbert ultraproduct. The two
+generators have bounded translations and the induced action has
+$F\ge1/2$ everywhere.
+
+For each pair let $u(x,y)$ be the unique minimum-norm vector in the
+closure of $\{yp-p:p\in\operatorname{Fix}_{\rm aff}(x)\}$, divided
+by $d(x,y)^2$. Uniqueness holds since this closure is a closed affine
+subspace. Thus
+\[
+ \langle u(x,y),yp-p\rangle=1\quad
+ (p\in\operatorname{Fix}_{\rm aff}(x)),\qquad
+ \|u(x,y)\|^2=d(x,y)^{-2}.
+\]
+In the array space write $u_h=u(h(x),h(y))$, $q_h=u(h(y),h(x))$,
+$q'_h=u(h(y),h(x)^2)$, $X=x$, $Y=y$ for the linear operators, and
+$w=R^{-1}u$. Define
+\[
+ V=(1-X^{-1})^{-1}(Y^{-1}-1)u,\qquad
+ V'=(1+X^{-1})^{-1}V,
+\]
+where the first inverse is taken off $\operatorname{Fix}(X)$ and is
+zero on it. Put $A=\|u\|^2$ and $B_2=\|q'\|^2$. Then
+\[
+\boxed{\begin{aligned}
+ A-B_2 &=2\|P_Xu\|^2+\|V-q\|^2+\|V'-q'\|^2,\\
+ B_2+\|V'-q'\|^2&=\tfrac45(A+\langle w,Rw\rangle).
+\end{aligned}}
+\]
+These quantities are means over $H$. In particular
+$\langle w,Rw\rangle\le A/4-(5/2)\|P_Xu\|^2$.
+There is a further constraint on the middle square. Write
+$D=w+CUw-U^{-1}w$. Then
+\[
+ P_Rw=0,\qquad Cw=-w,\qquad aw=w,\qquad
+ (1-X^{-1})(q-V)=U^2(1+U)D.
+\]
+Consequently equality $A=B_2$ forces
+$P_Xw=P_XUw=0$, $\langle w,Rw\rangle=A/4$ and $D=0$.
+
+\paragraph{Proof.}
+Conjugation transports the minimum by the linear part, giving the
+array condition for $R^2$. Since $a$ replaces $y$ by $yx$, $au=u$.
+The substitution $R$ inverts the two generators and then conjugates
+by $yx$. Thus $Ru=-YXY^{-1}u=-R^2Xu$, so $w=-Xu$ and $Cw=-w$.
+Since $U(x)=y^{-1}$ and $U(y)=yx$, we have $Uu=Yq$, or
+$q=UXu=-Uw$. In particular $\|q\|^2=A$. Also $P_Xq=0$ by the
+order-five identity for $x$. To see $P_Rw=0$, choose points fixed
+by $x$ with displacements by $y$ converging to the unnormalized
+minimum. Changing the origin to those points gives cocycles with
+limiting values $0,u$ on $x,y$ after the same scalar normalization.
+The limit is a cocycle since evaluation on a fixed word is continuous
+in those two values. Its value at $c$ is $(X-c)u=-(R^{-1}+R^{-2})u$.
+This is killed by $P_c=P_{R^2}$, so $P_Ru=0$.
+
+Variation of the affine fixed point gives
+$P_X(Y^{-1}-1)u=0$. Hence for any point $p$ in each coordinate the
+sum
+\[
+ \langle u,yp-p\rangle+\langle V,xp-p\rangle
+\]
+is constant, equal to one, with inner products taken coordinatewise.
+Indeed its variation by $z$ is
+$\langle (Y^{-1}-1)u+(X^{-1}-1)V,z\rangle=0$.
+Replace $x,V$ by $x^2,V'$ for the same statement. Taking limits
+over points fixed by $y$ gives
+$\langle V,q\rangle=\|q\|^2$ and
+$\langle V',q'\rangle=\|q'\|^2$ after averaging.
+
+Write $L=(1-X)^{-1}w$ with the same convention. Since
+$YXY^{-1}=RX^{-1}R^{-1}$ and $u=-X^{-1}w$, we get
+$V=Y^{-1}RL-L$. The two terms are orthogonal. Indeed $aL=L$,
+$a(Y^{-1}RL)=X^{-1}Y^{-1}RL$, and both terms are perpendicular to
+$\operatorname{Fix}(X)$. Averaging over powers of $a$ proves the
+claim, also after applying any polynomial in $X$. Since the spectrum
+of $X$ consists of fifth roots of unity,
+\[
+ \|V\|^2=2\|L\|^2
+ =\tfrac65 A-\tfrac45\langle w,Rw\rangle-2\|P_Xu\|^2.
+\]
+Here $|1-z|^{-2}=3/5+(2/5)\Re z$ for nontrivial fifth roots and
+$X^{-1}w=-Rw$. Likewise
+$\|V'\|^2=2\|(1-X^2)^{-1}w\|^2$ since the conjugation by
+$Y^{-1}R$ takes $X$ to $X^{-1}$. The scalar equality
+$|1-z|^{-2}+|1-z^2|^{-2}=1$ now proves the boxed formulas.
+
+Finally $Y^{-1}Rw=UCU^{-1}w=-U^2CUw$ using
+$(CU)^3=1$ and $Cw=-w$. Substitution gives the formula for $q-V$.
+At equality $UD=-D$ and $CUD=D$ since $D=(1+CU+(CU)^2)w$.
+Therefore $CD=RD=-D$, whence $XD=YD=D$.
+The array $w$ has zero component fixed by $B$, because every generator
+displacement projects to zero on the invariant space by the finite
+order of the generator. The orthogonal complement of this space is
+$H$-stable, so $D=0$. The remaining equality conditions follow
+directly from the square terms.
+
+This argument controls an average over a finite Nielsen orbit.
+Squaring one generator can change that orbit, and no global
+recurrence of this change is assumed.
+
+\section{The regular representation}
+The changes of generators in Section~\ref{marking} become rigid for cocycles with
+coefficients in the left regular representation. Here we use complex
+Hilbert spaces. Write $V=\ell^2(B)$, $X=\lambda(x)$, $Y=\lambda(y)$
+and $P_X$ for the orthogonal projection onto $\ker(1-X)$. All
+spaces of cocycle values below are closed and invariant under the
+right regular representation. We use the canonical finite trace
+$\tau(T)=\langle T\delta_e,\delta_e\rangle$ on its commutant.
+The dimension of a closed right-invariant subspace is the trace
+of its projection.
+
+\paragraph{A model for reduced cohomology.}
+After adding a coboundary we can require $b(x)=0$, since $x$
+has finite order. Let $Z$ be the space of possible values of $b(y)$
+with this normalization. It is closed, as each relator imposes a
+bounded linear equation on that vector. Put
+\[
+ D=\overline{(1-Y)\ker(1-X)},\qquad M=Z\ominus D.
+\]
+The space $M$ realizes the reduced first cohomology and hence
+$\dim_B M=\beta_1^{(2)}(B)$. Indeed the remaining coboundaries
+preserving the normalization have precisely the indicated values
+before closure. Passing to the closure does not change this
+description, since the finite cyclic averaging that normalizes
+$b(x)$ is a bounded linear correction. In this model the norm of
+a class is the distance $d(x,y)$ above.
+
+\paragraph{The marking maps are isometries.}
+For $z_k=yx^k$ put $Z_k=YX^k$. Use $M_k$ for the same model with
+the marked pair $(x,z_k^2)$. The change of coordinates
+\[
+ A_k\colon M\longrightarrow M_k,\qquad
+ A_k v=P_{M_k}(1+Z_k)v
+\]
+is a bounded invertible right-module map, since the old generators
+are words in the new ones. Write $T_k=A_k^*A_k$ on $M$. Testing
+against $(1+Z_k^*)^{-1}v$ for any $v\in M$ shows that
+\[
+ A_k^{-*}v=P_{M_k}(1+Z_k^*)^{-1}v .
+\]
+In fact $(1+Z_k)D$ is the closed coboundary space for the new
+mark, so this test vector annihilates all corrections to the
+new representative. Summing the squared norms gives
+\[
+ \sum_{k=0}^4 \langle v,T_k^{-1}v\rangle
+ \le 5\|v\|^2-10\|P_Xv\|^2 .
+\]
+The five operators $T_k$ have the same trace distribution, by
+the automorphisms fixing $x$ and sending $y$ to $yx^k$.
+Each permutes the regular basis and fixes $\delta_e$, preserving
+the trace. The inverse transition for $k=0$ has the same singular
+values in trace distribution as the forward transition. Indeed
+$(x,y)\to(x,y^2)\to(x,y^{-1})$ is two successive copies of the
+same map up to the trace-preserving automorphism $y\mapsto y^2$,
+and the composite is isometric since replacing $y$ by $y^{-1}$
+does not change $d$. More explicitly, on the intermediate space
+the square of the absolute value of the second map equals
+$(A_0 A_0^*)^{-1}$, which has the trace distribution of $T_0^{-1}$
+by polar decomposition.
+
+Now $\tau(T_0)=\tau(T_0^{-1})\le\tau(I_M)$. Since
+$T_0+T_0^{-1}-2I_M$ is positive, faithfulness gives $T_0=I_M$,
+and likewise $T_k=I_M$ for every $k$. Equality throughout forces
+$P_XM=0$ and
+\[
+ A_kv=(1+Z_k^*)^{-1}v,\qquad
+ \mathop{\rm Re}\langle v,Z_kv\rangle=0\quad(v\in M).
+\]
+These conclusions apply at every marking obtained by an
+automorphism, by the same trace argument in that marking. For a
+nonzero class normalize $d(x,y)=1$. Then $d(x,y^2)=1$.
+The two tests of Section~\ref{marking} using the least gap vector
+and $(1-Y^*)v$ give $2\le\delta^{-2}\le 2$. At the swapped
+mark the same reasoning gives $d(y,x)=\sqrt2\,\delta=d(x,y)$.
+Thus swapping, shearing and powering all preserve the norm.
+Every mark in their orbit attains the same value, so all of the
+rigidity conclusions of Section~\ref{marking} hold.
+
+\paragraph{A dimension bound.}
+Write $C_k=Z_k+Z_k^*$. On $M\subset\ker(1+Z_k+\cdots+Z_k^4)$
+one has $(1+Z_k)^{-1}(1+Z_k^*)^{-1}=1-C_k$. Thus
+$C_kM\subset D$, since $A_kv$ differs from $(1+Z_k)v$ by a
+vector in $(1+Z_k)D$. Furthermore $C_k^2v=(1-C_k)v$ on $M$,
+so each $C_k$ restricts to an isometry of $M$ into $D$.
+Consequently
+\[
+ \beta_1^{(2)}(B)\le \dim_B D\le\tau(P_X)=\tfrac15 .
+\]
+The last comparison follows by polar decomposition of
+$(1-Y)P_X$. All of these arguments concern the ordinary group.
+
+\subsection*{A smaller bound from the regular trace}
+Let $m=\dim_B M$ and suppose $m>0$. For classes parametrized by their
+vector in $M$, let $V_0,V_1$ be the two maps from $M$ into $\ell^2(B)$
+taking the minimizing vectors for $(x,y)$ and $(y,x)$ respectively.
+Extend by zero on $M^\perp$. Both are right-module isometries on $M$.
+In particular $V_0=P_M$. Define
+\[
+ t_{ij}(g)=\tau(V_i^*\lambda(g)V_j)/m\qquad(0\le i,j\le1).
+\]
+These moments are real because all constructions commute with complex
+conjugation. Thus $t_{ij}(g)=t_{ji}(g^{-1})$. Moreover
+$t_{00}(1)=t_{11}(1)=1$ and $t_{01}(1)=-1/2$, using the real part
+of the inner product in the marking argument. We have
+\[
+ P_X V_i=P_Y V_i=0,\qquad
+ (1-Y^{-1})V_0+(1-X^{-1})V_1=0 .
+\]
+Here $P_Y$ denotes the projection onto $\ker(1-Y)$.
+
+For an automorphism $\sigma$ generated by swaps, shears and power maps, let $V_i'$ be the two minimizing
+maps for $(\sigma x,\sigma y)$, keeping the original parametrization
+of classes. Then
+\[
+  t_{ij}(g)=\tau((V_i')^*\lambda(\sigma g)V_j')/m .
+\]
+Indeed if $U$ is the permutation of the regular basis induced by
+$\sigma$, then $V'_j(V'_i)^*=U V_j V_i^*U^{-1}$. To see this,
+$U$ carries the original minimizing model onto the new one and
+carries the swapped-coordinate isometry to the new swapped-coordinate
+isometry. The reparametrization between the two models cancels in
+the product because the marking maps on reduced cohomology are
+isometries. Now use cyclicity and invariance of the trace.
+
+We use the following three instances of the formula.
+\[
+\begin{array}{c|cc}
+ (\sigma x,\sigma y) & V'_0 & V'_1\\\hline
+ (y,x)& V_1& V_0\\
+ (x,y^2)&-(Y^{-1}+Y^2)V_0&V_1\\
+ (x,yx)&V_0& X^{-1}V_1-V_0
+\end{array}
+\]
+The middle row uses $(1+Y^{-1})^{-1}=-(Y^{-1}+Y^2)$
+on $\ker P_Y$. The other two rows follow from the marking
+identities. In particular $t_{00}(g)$ is unchanged by
+$x\mapsto x^a$, $y\mapsto yx^k$ for
+$a\in\{1,2,3,4\}$ and $0\le k\le4$, since changes preserving the
+fixed space of the first generator and right twists by its powers
+leave $V_0$ unchanged.
+
+The trace coefficients of a projection have squared sum equal to its
+trace. More explicitly $m t_{00}(g)=\tau(\lambda(g)P_M)$ is a
+coefficient of $P_M\delta_e$. Parseval gives
+\[
+ \sum_{g\in B}|t_{00}(g)|^2=1/m.
+\]
+The calculation below bounds a finite subsum from below.
+
+\paragraph{Verification.}
+In \texttt{Trace6.mjs}, enumerate freely alternating words $g$ of
+at most six syllables, each syllable being a nonidentity power of
+$x$ or $y$. This gives 10921 words. For all such $g$, impose the
+three transformation identities in the table for each $(i,j)$, and
+pair each of the five zero vector relations with $\lambda(g)V_j$
+using the normalized trace inner product. Use only cyclic order
+five reduction within each generator and the symmetry of the moments.
+Including normalization, the resulting 239917 nonempty integer rows
+have 127421 columns including the constant. Integer elimination, in
+decreasing syllable length, retains 1057 free parameters up to length
+six.
+
+For the Parseval sum include all 20 substitutions
+$(x,y)\mapsto (x^a,yx^k)$ on the listed words, and also apply
+$\eta:x\mapsto yxy^{-1},\ y\mapsto y^{-1}$ after each substitution.
+Indeed under $x\mapsto x$, $y\mapsto y^{-1}$ the first minimizing
+vector changes to $-Y^{-1}V_0$. The trace transformation therefore
+gives $t_{00}(g)=t_{00}(\eta g)$. To guarantee distinct
+group elements, map $x,y$ to $1+X_0,1+Y_0$ in the algebra of
+noncommutative polynomials over $\mathbf F_5$ truncated after degree
+five, killing also the six homogeneous degree-five sums of all words
+with a given number of $Y_0$ letters. They span an ideal since all
+positive-degree multiples are already zero. The verifier takes
+coordinates by subtracting the first coefficient in each of these
+six groups from every coefficient in the group. In this quotient
+each unit $1+u$ with constant term one satisfies $(1+u)^5=1+u^5=1$,
+since only the linear part of $u$ contributes to $u^5$. Thus
+different images certify different elements of $B$. Keep one word
+per distinct image, giving 66209 terms. Transformations and inversion
+express their moments by 1507 entries from the original list.
+
+The verifier substitutes the affine forms from elimination into this
+sum of squares. It removes the remaining parameters by successive
+Schur complements with positive pivots, skipping a zero pivot only
+after checking the remaining row is zero. All these operations use
+integers with a common denominator. The resulting lower bound and
+its consequence are
+\[
+ \frac1m>136.864122,
+ \qquad \boxed{\ \beta_1^{(2)}(B)<0.007307.\ }
+\]
+This estimate concerns the regular representation alone.
+% Burnside-Nielsen/end.tex
+\section{What would finish the argument}
+A uniform proof of $T\le 2L+M L^2$ would give
+\[
+     L^2\ge\frac{.19044}{M+2.2256}\,L .
+\]
+Our local functional rules out obtaining this by enlarging the
+coefficient of $L^2$ on the same support. The second witness shows why adding the fifth-power loops
+as separate positive semidefinite blocks also fails. A concrete
+next search is to let factors use the two-step ball together with
+a full loop, allowing mixed products between their vertices. Even
+one such block per orbit imposes compatibility between the harmonic
+vectors of the ball and points up to five steps away.
+The rank-four test gives a
+second objective for the same search. Any upper bound beating its
+lower coefficient on the low spectrum would suffice.
+
+The affine argument suggests a different problem. Can one control
+the change of the minimum displacement when the marking varies by
+power maps, for an arbitrary representation? The trace in the regular
+case supplies precisely a comparison between a positive operator
+and its inverse. Neither that trace argument nor the finite quotient
+calculations give such a comparison for arbitrary Hilbert spaces.
+The spectral gap for the full group remains unresolved here.
+
+\paragraph{Verification scope.}
+The scripts \texttt{Nielsen.mjs}, \texttt{ExactAngle.mjs} and
+\texttt{Mode.mjs} use integer principal minors. The file
+\texttt{Check.py} verifies the local obstruction using the data
+in \texttt{Moments.npz} and \texttt{Paths.npz}. It needs only NumPy. The finite quotient
+sections use the supplied C++ and JavaScript programs, with the
+table from \cite{HWW} checked independently. The overlap and
+regular trace tests use JavaScript. Run \texttt{bash Verify.sh}
+in the unpacked directory with assertions enabled.
+\texttt{Compression.lean} checks the two indicated group identities
+and a prior algebraic conversion. In \texttt{Angle.lean} the final
+theorem assumes the order and involution rules for $x$, the averaged
+equality of $\Delta(x^i z)$ with $\Delta(x)$, and the averaged
+conjugation identity for $q$.
+The finite enumerations, analytic arguments and complete theorems
+have not been formalized in Lean.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{prev} \emph{Spectral gaps and local certificates for the free
+Burnside group of exponent five}, previous research note,
+\texttt{Burnside-Residual.pdf}, Section 6.
+\bibitem{NT} T. Netzer and A. Thom,
+\href{https://arxiv.org/abs/1411.2488}{Kazhdan's property (T) via semidefinite optimization}.
+\bibitem{HWW} G. Havas, G. E. Wall and J. W. Wamsley,
+\href{https://staff.itee.uq.edu.au/havas/1974hww.pdf}{The two generator restricted Burnside group of exponent five},
+\emph{Bull. Austral. Math. Soc.} \textbf{10} (1974), 459--470.
+\bibitem{FK} C. Feldkamp and S. Kionke,
+\href{https://arxiv.org/abs/2202.01688}{On upper bounds for the first
+$\ell^2$-Betti number}.
+\bibitem{BHV} B. Bekka, P. de la Harpe and A. Valette, \emph{Kazhdan's Property (T)},
+Cambridge University Press, 2008.
+\end{thebibliography}
+\end{document}
