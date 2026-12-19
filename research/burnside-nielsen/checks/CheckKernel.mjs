@@ -144,7 +144,7 @@ for (let j = 0; j < K; j++) {
 
 assert.equal(tested, 12213, `Expected 12213 intervals on [10^{-4}, 20], got ${tested}`);
 
-function fmtScaled(x, digits = 6) {
+function fmtScaled(x, digits = 8) {
   const scale = 10n ** BigInt(digits);
   const roundedUp = divCeil(x * scale, ONE);
   const s = roundedUp.toString().padStart(digits + 1, "0");

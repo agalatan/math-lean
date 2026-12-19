@@ -11,4 +11,4 @@ Large binary certificates (`> 300 KB` or `.npz`) required to replay [`checks/Che
 
 ## Regenerated single-file Lean proof (not stored)
 
-In [`lean/cocycles/`](lean/cocycles/README.md), running `node Merge.mjs` from `lean/cocycles/` deterministically concatenates the 37 modular stopped-FC files in dependency order to produce `BoundedExponent.lean` (`159540` bytes, SHA-256 `98657f976f52815c762e75c749d802a3b42a9d2fb0c9a0596410f7ba0635d603` in the original `Burnside-Cocycles-Lean.zip` manifest). Only the modular sources and `Merge.mjs` are tracked in Git.
+In [`lean/cocycles/`](lean/cocycles/README.md), running `node Merge.mjs` from `lean/cocycles/` deterministically concatenates the 39 proof modules (`BurnsideCocycles.lean` and the 38 modules under `BurnsideCocycles/`) in dependency order to produce `BoundedExponent.lean` (`159540` bytes, SHA-256 `98657f976f52815c762e75c749d802a3b42a9d2fb0c9a0596410f7ba0635d603` in the original `Burnside-Cocycles-Lean.zip` manifest). Only the modular sources and `Merge.mjs` are tracked in Git.
