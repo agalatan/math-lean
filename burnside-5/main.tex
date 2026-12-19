@@ -44,6 +44,8 @@ forces finiteness of the marked pair. We obtain a further exact
 product test at the third commutator stage. For infinite pairs we
 prove that an orbit is infinite even when the conjugating elements
 are restricted to the finite residual of an adjacent pair.
+Two explicit commutators from this orbit normally generate
+the entire finite residual internally.
 We also characterize infinitude by an infinite
 reverse commutator sequence in a simple group of exponent five.
 For an ascending series defined by successive fixed points we prove
@@ -1512,6 +1514,147 @@ case \(E\) is abelian and \(P=1\). In the infinite case the
 conjugates of \(e\) by \(K(\langle e^q,e^{q^2}\rangle)\)
 already form an infinite set. The result gives no choice of
 alternative for the free generators of \(B\).
+
+\subsection{Two explicit commutators suffice}
+
+We now reduce the full set of commutators in the preceding
+theorem to two. We first prove a fact about commuting conjugates.
+Throughout the subsection the exponent divides five.
+
+\begin{lemma}
+If a subgroup \(D\) commutes elementwise with \(D^t\), then
+\([x,y]\) commutes with both \(x\) and \(y\) for \(x,y\in D\).
+In particular each pair in \(D\) generates a finite subgroup.
+\end{lemma}
+\begin{proof}
+Write \(x_i=x^{t^i}\), with indices modulo five, and likewise
+for \(y\). Each single row commutes by the adjacent-commutation
+theorem. The rows at neighboring indices commute across the two
+letters by hypothesis. For \(j=2,3\) put \(H_j=[x,y_j]\).
+Applying the single-row assertion to \(xy^{-1}\in D\) yields
+\[
+  xy^{-1}x_jy_j^{-1}=x_jy_j^{-1}xy^{-1},
+  \qquad [x_j,y]=[x,y_j].
+\]
+Indeed multiply the first equation on the left by
+\(x_j^{-1}x^{-1}\) and on the right by \(y_jy\).
+Replacing \(x\) by \(x^2\) now gives
+\(H_j^{x_j}H_j=H_j^x H_j\), so \(H_j\) commutes with
+\(x_jx^{-1}\).
+
+The expression \([x_j,y]\) shows that \(H_j\) commutes with
+\(x_1,x_4\), and \([x,y_j]\) shows that it commutes with
+\(x_{5-j}\). The norm \(x_4x_3x_2x_1x=1\) thus gives commutation
+with \(x_jx\). Taking the quotient gives commutation with
+\(x^2\), hence with \(x\).
+Now \(y^{-1}=y_4y_3y_2y_1\), where \(y_4,y_1\) commute with \(x\).
+Both \(H_j\) commute with \(y_1\), and \(H_3=[x_3,y]\)
+commutes with \(y_2\). Hence
+\[
+                        [x,y^{-1}]=H_2H_3.
+\]
+Thus \(x\) commutes with \(x^{y^{-1}}\), and conjugating by \(y\)
+shows that \(x\) commutes with \([x,y]\). Interchange \(x,y\)
+for the other assertion. The resulting two-generator subgroup
+has class at most two and order at most \(5^3\).
+\end{proof}
+The commutator identity is \lean{Burnside5.Burnside.CommutingShifts.engel}.
+Finiteness is \lean{Burnside5.Burnside.CommutingShifts.pair}.
+
+\begin{theorem}
+If \(x\) commutes with \(x^t\), then \(\langle x,b\rangle\)
+is finite for every \(b\in C_G(x^t)\).
+\end{theorem}
+\begin{proof}
+Keep the notation \(x_i=x^{t^i}\).
+For any \(f\in C_G(x_1)\), replace \(t\) by \(tf\). Since
+\(x^{tf}=x_1\), adjacent commutation gives
+\[
+             [x,x^{(tf)^2}]=[x,x_2^f]=1 .
+\]
+In particular \([x^u,x_2^v]=1\) for all \(u,v\in C_G(x_1)\)
+by taking \(f=vu^{-1}\) and conjugating by \(u\).
+
+Take \(w=x^b\) and \(z=x^w\). The preceding observation shows
+\([x_2,w]=1\). Apply it again, this time with shift \(t^2\)
+and conjugator \(w\), to see that \([x_4,z]=1\). Conjugating
+by \(t^2\) gives \([x_1,z^{t^2}]=1\).
+Also \(z\in C_G(x_1)\) since \(x,b\) both belong to that
+centralizer. Thus the preceding display and its conjugates give
+\[
+              [D,D^{t^2}]=1,\qquad D=\langle x,x^z\rangle .
+\]
+The lemma makes \(D\) finite. The adjacent-pair theorem applied
+three times gives finiteness of \(\langle x,z\rangle\),
+\(\langle x,w\rangle\) and \(\langle x,b\rangle\).
+\end{proof}
+The change of shift is \lean{Burnside5.Burnside.ShiftCentralizer.midpoint}.
+The conclusion is \lean{Burnside5.Burnside.ShiftCentralizer.finite}.
+Neither of the
+last two proofs uses any compiler facts.
+
+\begin{theorem}
+Let \(G=\langle a,t\rangle\), \(b=a^t\), \(c=b^t\),
+\(E=\langle b,c\rangle\), \(d=E_6(c,b)\).
+Both \(d,d^{b^{-1}}\) belong to \(K(E)\). The two elements
+\[
+                        [a,d],\qquad [a,d^{b^{-1}}]
+\]
+normally generate \(K(G)\) internally. Their simultaneous
+vanishing is equivalent to finiteness of \(G\).
+\end{theorem}
+\begin{proof}
+Suppose both commutators vanish, so \(d\) commutes with
+\(a,a^b\). Then \(d^t\) commutes with \(b,b^c\).
+The subgroup \(\langle b,b^c\rangle\) contains \([c,b]=[b,c]^{-1}\)
+and hence \(d\). Thus \(d^t\) commutes with both \(d\) and \(b\).
+The preceding theorem makes \(\langle d,b\rangle\) finite.
+Engel descent gives finiteness of \(E\), then the adjacent-pair
+theorem gives finiteness of \(\langle b,t\rangle=G\).
+
+By the finite sixth Engel identity, \(d\in K(E)\), and
+normality gives \(d^{b^{-1}}\in K(E)\). In particular both
+commutators belong to \(K(G)\) and vanish in the finite case.
+Killing both in any quotient makes the quotient finite by the
+argument just given. This proves normal generation in \(G\);
+the internal criterion \lean{Burnside5.Burnside.JI.ambient_iff_internal}
+gives normal generation in \(K(G)\).
+\end{proof}
+The implication from the two equations to finiteness uses only
+standard axioms in \lean{Burnside5.Burnside.TwoEdge.finite_of_two}.
+The membership and generation results use the finite rank check.
+See \lean{Burnside5.Burnside.TwoEdge.edge_mem},
+\lean{Burnside5.Burnside.TwoEdge.ordinary} and
+\lean{Burnside5.Burnside.TwoEdge.internal}.
+
+\paragraph{One identity and one normal generator.}
+On paper, change the marking to \((a,a^jt)\). This fixes \(b\),
+sends \(c\) to \(c^{b^j}\) and \(d\) to \(d^{b^j}\).
+Consequently any cyclically consecutive two of the five
+commutators \([a,d^{b^j}]\) normally generate the residual
+internally. Every nontrivial homomorphism of the residual
+must retain at least three of the five indexed values as
+nonidentity elements.
+
+In the ordinary free group of exponent five, the single equality
+\([a,d]=1\) would give all five equalities by substitution and
+hence finiteness. This implication uses only standard axioms in
+\lean{Burnside5.Burnside.TwoEdge.finite_of_free}. The equivalence
+is \lean{Burnside5.Burnside.TwoEdge.free_iff}.
+
+For a general marked pair the substitution need not descend.
+Does \([a,d]\) by itself normally generate the residual internally?
+If this fails in the free group, take a maximal proper normal
+subgroup of the residual
+containing \([a,d]\), using finite generation. The automorphism
+\(t\mapsto at\), \(a\mapsto a\) cannot fix that subgroup, by
+the consecutive-pair result. It has order five, so this gives
+five distinct maximal normal subgroups with isomorphic infinite
+simple quotients. The quotients are infinite since the residual
+has no nontrivial finite image. They give a quotient of the
+residual onto the fifth direct power by the Chinese remainder
+argument for perfect groups. None of this establishes the
+single equality in the free group.
 
 \subsection{What can be read from just the first coordinate?}
 Put \(b=u^{x^2}\) with \(u,z\) as in the theorem.

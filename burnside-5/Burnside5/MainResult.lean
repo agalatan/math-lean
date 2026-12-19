@@ -14,7 +14,7 @@ import Burnside5.Core.CoverMatrix
 import Burnside5.Core.Defect
 import Burnside5.Core.DividedShift
 import Burnside5.Core.DiagonalRow
-import Burnside5.Core.EdgeOrbit
+import Burnside5.Core.EdgeTwoInternal
 import Burnside5.Core.SecondFortyTwo
 import Burnside5.Core.FixedSpectrum
 import Burnside5.Core.Selector

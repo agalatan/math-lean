@@ -822,3 +822,13 @@ import Burnside5
 #print axioms Burnside5.Burnside.BalancedRows.finite_of_eq
 #print axioms Burnside5.Burnside.BalancedRows.separates
 #print axioms Burnside5.Burnside.DiagonalRow.finite_of_product
+#print axioms Burnside5.Burnside.CommutingShifts.engel
+#print axioms Burnside5.Burnside.CommutingShifts.pair
+#print axioms Burnside5.Burnside.ShiftCentralizer.midpoint
+#print axioms Burnside5.Burnside.ShiftCentralizer.finite
+#print axioms Burnside5.Burnside.TwoEdge.finite_of_two
+#print axioms Burnside5.Burnside.TwoEdge.edge_mem
+#print axioms Burnside5.Burnside.TwoEdge.ordinary
+#print axioms Burnside5.Burnside.TwoEdge.internal
+#print axioms Burnside5.Burnside.TwoEdge.finite_of_free
+#print axioms Burnside5.Burnside.TwoEdge.free_iff
