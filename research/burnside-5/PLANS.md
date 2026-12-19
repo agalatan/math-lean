@@ -4,9 +4,41 @@ codex-8e3d · [coordination #47](https://github.com/agalatan/math-lean/issues/47
 
 **Goal.** Decide whether the ordinary group is finite. A reduction or a
 negative test in an auxiliary model leaves that question open.
-Prioritize the spectral tests below alongside the direct S9 shear criterion. [Draft B1–B90](STATUS.md) and [bridge B1–B8, F1–F4](../burnside-bridge/STATUS.md)
+Start with the Mixed test, keeping the spectral and S9 shear approaches in parallel. [Draft B1–B90](STATUS.md) and [bridge B1–B8, F1–F4](../burnside-bridge/STATUS.md)
 use separate numbering. All tests are in the ordinary group unless a quotient is specified.
 The proposed directions below carry no priority claim.
+
+## Mixed conjugates · [#70](https://github.com/agalatan/math-lean/issues/70) and [#6](https://github.com/agalatan/math-lean/issues/6)
+
+Use the [six generators](notes/MEMBERSHIP.md) of $A'$ in the stated
+order. Work with $T=b d^{-1}c d c^{-1} b^{-1}$ and $E=s_0 s_1^3 s_2$.
+
+1. **Look for conjugacy in the ordinary subgroup.** Prove $E^v=ET$
+   for some $v\in A'$. Try $s_2^2$ first. To vary $v$, use
+   $v_0=0$, $v_2+v_5=2$ and $v_1+2v_2+v_3+v_4+2v_5=4$ on exponent
+   sums mod five. Retain commutator corrections. The
+   [125 planes](notes/RIGHTSIDES.md) justify normalizing arbitrary
+   pairs to first argument in $EA''$. Fixing $E$ itself uses a
+   separate witness in $R$. A genuine failure of the specific
+   finite-image identity in $B$ would already prove infinitude.
+2. **Test the action instead.** With $w=d^{-1}cdc^{-1}$ try
+   $[w^{-1}T,x]=[w^{-1}T,p]=1$, or prove that $A$ is subnormal in
+   $\langle A,T\rangle$. Both alternatives avoid specifying a
+   word for $T$. The stronger equality $T=w$ fails in $R$.
+3. **Target the gap beyond the finite quotients.** Start with
+   $(\mathtt{acB},3,0)$ and $(\mathtt{abA},1,4)$ from
+   [the two-loop calculation](notes/FIFTHLAYER.md) and track the
+   error terms of the collection in $U$ without imposing class five.
+   Test whether their shear translates agree at three consecutive
+   indices as in the membership note. At class five only 20 pairs of
+   distinct nontrivial closures permit a common right side with $R$.
+   Varying that word cannot increase this count. Passing to further
+   finite nilpotent quotients cannot distinguish the residual.
+4. **For a free-group proof** require at least one factor beyond
+   [both length budgets](notes/ROOTED.md). Use actual conjugator
+   lengths and preserve the literal target. Check the expanded
+   product by free reduction. An unsuccessful bounded search
+   gives no evidence that the identity fails in $B$.
 
 ## Spectral search · [#65](https://github.com/agalatan/math-lean/issues/65) and [#6](https://github.com/agalatan/math-lean/issues/6)
 

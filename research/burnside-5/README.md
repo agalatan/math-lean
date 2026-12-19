@@ -25,7 +25,7 @@ invisible to both searches. The draft identifies it with $\gamma_{13}(B)$.
 | What can a failed identity prove? | [Pentagon guide](../burnside-pentagon/README.md) and [ledger](../burnside-pentagon/STATUS.md) | Shear, substitution action, inversion tests and midpoint obstruction. Check the revision cited there when comparing B numbers. |
 | Which downloaded certificates can we replay? | [Free products](notes/DESCENT.md), [graph and degree obstructions](notes/WIDTHS.md), [one-line changes](notes/RECONSTRUCTION.md) | 193 of 196 short representatives, two restricted width tests and a Fox derivative test |
 | Where are the other sources? | [Width and midpoint archive](../burnside-widths/README.md), [Nielsen and walks](../burnside-nielsen/README.md), [cohomology plans](../group-betti/PLANS.md) | Additional manuscripts, scripts and standalone Lean fragments |
-| What should we try next? | [Attack plans](PLANS.md), [shear and edge collision](SHEAR.md), [marked limits](LIMITS.md) | Start with [the spectral tests](notes/SPECTRAL.md) or [the reflected shear](notes/MIRROR.md). The test in the ordinary group is open. |
+| What should we try next? | [Attack plans](PLANS.md), [shear and edge collision](SHEAR.md), [marked limits](LIMITS.md) | Start with [six generators](notes/MEMBERSHIP.md), [right sides](notes/RIGHTSIDES.md) and [the length obstruction](notes/ROOTED.md). The test in the ordinary group is open. |
 
 The B numbers below refer to **this** [draft ledger](STATUS.md) unless marked
 “bridge”. Sources and qualifications there apply throughout. Research CI checks
@@ -33,7 +33,21 @@ the deposit's layout. It does not certify the mathematics or build this Lean pac
 
 ## Current focus
 
-**The ordinary problem is open.** The [twelve-turn test](notes/TWELVE.md)
+**The ordinary problem is open.** The [Mixed membership test](notes/MEMBERSHIP.md)
+reduces finiteness to $T=b d^{-1}c d c^{-1}b^{-1}\in A'$ for $A=\langle x,p\rangle$,
+$p=[y,x]$, $b=[p,y]$, $q=[p,x]$, $c=q^{x^2}$ and $d=q^{x^3}$.
+There are six explicit generators for $A'$. The [commutator calculation](notes/RIGHTSIDES.md)
+gives a fixed $E$ for which finding $v\in A'$ with $E^v=ET$ is equivalent.
+The displayed witnesses work in $R$. No ordinary equality follows.
+
+The [replayed Mixed archive](code/mixed/README.md) includes a collision
+through class five. The [full three-letter scan](notes/FIFTHLAYER.md)
+identifies a minimal six-loop presentation over the short norms at
+that class. The [longer graph tests](notes/ROOTED.md) require a factor
+with both $|m|\ge15$ and $|m^5|\ge43$ for the literal free-group
+certificate, even allowing the right side to vary in $A'$.
+
+The [twelve-turn test](notes/TWELVE.md)
 gives an inclusive sufficient cost of **5.061238** for
 $L=3\Delta^2-8\Delta$, subject to adjacency, the marked finite input
 and the short scans. The explicit square still costs $16/3$.
