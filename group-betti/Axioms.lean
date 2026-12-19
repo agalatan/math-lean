@@ -22,6 +22,8 @@ import GroupBetti
 #print axioms GroupBetti.MW.Order.order_rates
 #print axioms GroupBetti.MW.Order.period_ae
 #print axioms GroupBetti.MW.Order.period_ae_projected
+#print axioms GroupBetti.MW.Order.rates_mod_fc
+#print axioms GroupBetti.MW.Order.rates_of_bounded_kernel
 #print axioms GroupBetti.MW.Order.symmetric_both
 #print axioms GroupBetti.MW.Order.torsion_orders
 #print axioms GroupBetti.MW.Positive.torsion5

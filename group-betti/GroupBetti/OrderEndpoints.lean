@@ -2,7 +2,7 @@
 import GroupBetti.OrderAlmostSure
 import GroupBetti.DictionaryEstimates
 
-/-! # Closed order bounds in the quotient and the infinite rate at p = 1 -/
+/-! # Closed order bounds on the group and its quotient, including p = 1 -/
 namespace GroupBetti.MW.Order
 open Real Overlap Filter MeasureTheory
 open scoped ENNReal Classical
@@ -42,10 +42,39 @@ theorem one_ae (hc : Nontrivial (ReducedLp G 1)) (hg : Generates μ X)
   exact (ae_diverges (fun v hv => (both v hv).2) hw).and
     (ae_diverges (fun v hv => (both v hv).1) hz)
 
+/-- Original walk, using the strict gain whenever a return block is chosen.
+The formulation at a common marginal law requires no independence assumptions
+on the realizations of the endpoints. -/
+theorem period_ae {p : ℝ≥0∞} [Fact (1 ≤ p)]
+    (h : Nontrivial (ReducedLp G p)) (hp : 1 < p.toReal) (hg : Generates μ X)
+    (he : Nonamenable G)
+    (hw : Marginals μ X P W) :
+    let Y := FC.proj G ∘ X
+    let L := fun x => liminf (fun n => orderExponent n (W n x)) atTop
+    (∀ᵐ x ∂P, ENNReal.ofReal (log (1/kappa μ Y) / (2*(p.toReal-1))) ≤ L x) ∧
+    ∀ d : ℕ, 0 < d → 0 < returnMass μ Y d →
+      ∃ hm : returnMass μ Y d < 1,
+        let a := returnMass μ Y d
+        let ρ := retained μ Y d hm
+        ∀ᵐ x ∂P, ENNReal.ofReal (((1-a)/d * log (1/kappa ρ (endpt Y d))) /
+          (2*(p.toReal-1))) ≤ L x := by
+  obtain ⟨hl,hu,hr,hd,_⟩ := order_rates hp.le h hg he
+  have ht : 0 < log (1/kappa μ (FC.proj G ∘ X)) := by
+    rw [one_div,log_inv]
+    exact neg_pos.mpr (log_neg hl hu)
+  have hc : 0 < 2*(p.toReal-1) := by positivity
+  constructor
+  · exact ae_threshold (div_pos ht hc)
+      (fun v hv hs => (hr v hv ((lt_div_iff₀' hc).mp hs)).2) hw
+  · intro d hd' ha
+    obtain ⟨hm,_,_,_,_,_,hs,hr'⟩ := hd d hd' ha
+    exact ⟨hm,ae_threshold (div_pos (ht.trans hs) hc)
+      (fun v hv hb => (hr' v hv ((lt_div_iff₀' hc).mp hb)).2) hw⟩
+
 /-- The projected walk has the same two lower bounds as the original walk. -/
-theorem period_ae_projected {p : ℝ≥0∞}
-    (h : HasLpClass G p) (hp : 1 < p.toReal) (hg : Generates μ X)
-    (he : Hilbert.Expands (HeatTransfer.symmetric (HeatTransfer.push μ X)))
+theorem period_ae_projected {p : ℝ≥0∞} [Fact (1 ≤ p)]
+    (h : Nontrivial (ReducedLp G p)) (hp : 1 < p.toReal) (hg : Generates μ X)
+    (he : Nonamenable G)
     (hw : Marginals μ (FC.proj G ∘ X) P Z) :
     let Y := FC.proj G ∘ X
     let L := fun x => liminf (fun n => orderExponent n (Z n x)) atTop
@@ -56,7 +85,7 @@ theorem period_ae_projected {p : ℝ≥0∞}
         let ρ := retained μ Y d hm
         ∀ᵐ x ∂P, ENNReal.ofReal (((1-a)/d * log (1/kappa ρ (endpt Y d))) /
           (2*(p.toReal-1))) ≤ L x := by
-  obtain ⟨hl,hu,hr,hd,_⟩ := order_rates_of_expansion h hp.le hg he
+  obtain ⟨hl,hu,hr,hd,_⟩ := order_rates hp.le h hg he
   have ht : 0 < log (1/kappa μ (FC.proj G ∘ X)) := by
     rw [one_div,log_inv]
     exact neg_pos.mpr (log_neg hl hu)

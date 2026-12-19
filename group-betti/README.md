@@ -29,6 +29,10 @@ Here $V_p(G)$ denotes first reduced cohomology with real regular coefficients. O
   law, excluding only infinite virtually cyclic groups at one. For bounded exponent the exception drops out
   (`MW.bounded_exponent_zero`). In particular, `GroupBetti.burnside` proves
   vanishing for the full $B(2,5)$ for every finite $p\ge1$ with real regular coefficients.
+- For a homomorphism whose kernel has bounded exponent, `MW.Order.rates_of_bounded_kernel`
+  proves equality of the lower and upper exponential order rates with their respective images
+  along every sequence, allowing infinite orders. `MW.Order.rates_mod_fc` applies this to
+  the quotient by a finite FC-centre.
 - `MW.torsion_profile` constructs, for each prime $\ell$, a two-generator residually finite
   torsion $\ell$-group with $V_q(G)\ne0$ for all finite $q\ge2$ and an infinite subgroup $K$. In the real two-column regular model
   the space $U$ of cocycle pairs vanishing on $K$ satisfies
