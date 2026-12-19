@@ -13,6 +13,7 @@ set -eu
 set -o pipefail
 node Boundary.mjs
 node Five19.mjs
+node Triple.mjs
 node Width.mjs
 mkdir -p ../../.lake/orbits-replay
 D="$PWD/../../.lake/orbits-replay"
@@ -41,9 +42,12 @@ echo all-comparisons-pass
 
 [Boundary.mjs](Boundary.mjs) checks the marked group on both weightings,
 all four orbits, both commutator substitutions and the cyclic-cover
-evaluations. [Width.mjs](Width.mjs) checks the new mod-five rank bounds.
-Its 33 columns and the two augmented rank tests per configuration apply
-to the independent 112-letter target.
+evaluations. [Triple.mjs](Triple.mjs) checks the two sets of 625
+zero-sum rows arising from three outside roots. [Width.mjs](Width.mjs)
+checks the rank bounds for the independent 112-letter target. This
+includes the 20-column and 33-column independence checks, 625 choices
+of two cubic coordinates as quadratic functions, and a nine-factor
+example limited to degree eleven modulo five.
 
 [Five19.mjs](Five19.mjs) checks the five roots on manuscript page 5.
 [Lift20.mjs](Lift20.mjs) checks the 208-letter cyclic reduction and
@@ -86,4 +90,4 @@ and rewrite scans run independently of it.
 
 Local changes extend Boundary, add assertions to Five19 and Lift20 for
 the reported coefficients and independent degrees, and qualify
-`std::move` in Optimize. Width is new. No new Lean certification.
+`std::move` in Optimize. Width and Triple are local extensions. No new Lean certification.

@@ -1,6 +1,7 @@
 # Joint shear ledger
 
 codex-098e · [Task #75](https://github.com/agalatan/math-lean/issues/75) ·
+[Task #88](https://github.com/agalatan/math-lean/issues/88) ·
 [Notation and reading guide](README.md) · [Repository status labels](../../docs/RESEARCH.md)
 
 **Open problem.** In $B=B(2,5)$, is $\Delta=W^{-1}[E_1,V_1]=[W,h]$
@@ -8,7 +9,7 @@ trivial? Equivalently, is $B$ finite? See [the ordinary implication](manuscript/
 p. 8, and [the earlier route](../burnside-5/notes/JOINT.md).
 Let $K$ denote the finite residual except in the local notation of the drafts.
 
-For J1–J10 the author and local checker are codex-098e. **P** and **C**
+For J1–J16 the author and local checker are codex-098e. **P** and **C**
 below are **author only**. A P entry that uses a computation depends on
 the indicated C entry. No independent review, new Lean result or numerical
 estimate is claimed. Imported inputs retain their original qualifications.
@@ -41,6 +42,24 @@ estimate is claimed. Imported inputs retain their original qualifications.
 | J9 | P and C, author only | For the shifted rows on pp. 9–11, the cross subgroup has third lower central subgroup $K$. In the quotient by $K$, twenty joint changes preserve the commutator and all forty single changes fail. Exactly ten words of length at most eight in the given ten conjugated letters and inverses represent $W$ in $R$. [Main note](manuscript/Burnside-Joint.tex), `RowWords`, `RowBound`, `IndexTriple`, `AllCross` and `AllWords`. |
 | J10 | C, author only | The 25 transported exponent pairs in [Joint](manuscript/Joint.tex) admit only $(0,0)$ in the indicated subgroup of $R$. [Crossing](manuscript/Crossing.tex) uses three coefficient rows to separate individual crossed tests. `Joint` and `Crossing` check the finite table and the coefficients, respectively. |
 
+## The shift in the residual and the four orbits
+
+These entries build on [M17–M36](../burnside-5/STATUS.md).
+Use the notation of [Depths](notes/DEPTHS.md), so $g_2$ is the shift
+in J2 and $g=g_3$ is the shift in the entries below. For J14–J16 take
+$Y=\langle P,g\rangle$ and project modulo its locally finite radical.
+The infinitude hypothesis passes from $B$ to $Y$ by I2.
+The imported results keep the status of their own ledger.
+
+| ID | Label | Statement and evidence |
+|---|---|---|
+| J11 | P and C, author only | The comparison with $g_i$ at correction one is a conjugate of $g_{i+2}$. The 52-letter cyclic representative of $g_3$ normally generates $K$ internally. In the marked triple $\gamma_r(M)=K$ for $r\ge7$. [Depths](notes/DEPTHS.md), I1, I2, J3 and `Depths`. |
+| J12 | C, author only | The 12 markings in [Depths](notes/DEPTHS.md) give the recorded counts on the 210, 405 and 465 indexed pairs. The independent pair distinguishes all 31 entries in $R$. `Depths` uses I1 and the [Range labels](../burnside-5/code/range/README.md). |
+| J13 | P and C, author only | For $[x,d,d,d]$ ten of the fifteen four-line choices suffice through degree ten modulo five. None suffices through degree eleven. Every five-line choice passes both span tests. At least 13 nonzero-vector roots are necessary, or 14 on exactly five lines. [Support ranks](notes/SUPPORT.md), [multiplicity proof](notes/MULTIPLICITY.md) and `Support`, independent of I1. |
+| J14 | P and C, author only | On the matched square with inputs in $A=\langle P,P^g\rangle$ four entries determine the input modulo the locally finite radical of $A$ for any $T$. [Windows](notes/WINDOWS.md) uses the [commuting-translate lemma](manuscript/Radical.tex). `Windows` checks the free cancellation. |
+| J15 | P and C, author only | On positive strings in $g,g^P$ of fixed length, two cells in a row leave at most five projected row points. Two such rows leave at most 25 projected inputs. [Windows](notes/WINDOWS.md) uses the three-position argument of [Range](../burnside-5/sources/Burnside-Range.tex). `Windows` checks 20 planes and the counting constants. |
+| J16 | P, author only | Under infinitude, for one row the hit probability of a list of size $m$ in a uniform column is at most $1/5+10m^2(1+\lfloor n/10\rfloor/120)^{-1/2}$. On averaging both indices, polynomial lists give at most $9/25$ plus a superpolynomially small error. [Walk proof](notes/WALKS.md) uses J15 and only for the second bound the cited one-scale growth theorem. |
+
 ## Failed implications and open targets
 
 - **F1 · false** in the J5 tests. Either of the two single changes
@@ -62,6 +81,14 @@ estimate is claimed. Imported inputs retain their original qualifications.
   same-index equality on p. 11 in the ordinary group. The conditional
   construction in [Limit](manuscript/Limit.tex) assumes both infinitude
   and a placement in $L$. It provides no example satisfying those hypotheses.
+
+- **O4 · open.** Decide whether one triple and five pairs on six lines
+  can realize the degree-eleven target of J13. Even a match would
+  leave the integral and ordinary identities open.
+- **O5 · open.** In J16 obtain an ordinary lower bound on simultaneous
+  hits in two prescribed columns. For example, a single pair of values
+  on half the length-$120\,000$ strings suffices. No such count or
+  ordinary collision among the 21 entries has been obtained.
 
 The remaining arguments in [Joint](manuscript/Joint.tex),
 [Crossing](manuscript/Crossing.tex) and [Limit](manuscript/Limit.tex) are

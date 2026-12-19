@@ -35,7 +35,7 @@ the deposit's layout. It does not certify the mathematics or build this Lean pac
 
 **[Try the independent 112-letter target](notes/ORBITS.md).**
 An exact product of fifth powers would settle finiteness. It needs
-at least eight factors and three roots outside each line modulo five.
+at least nine factors and three roots outside each line modulo five.
 The [76-factor construction](code/orbits/README.md) reaches degree 21
 after the marked substitution. Its remaining error is open.
 
@@ -44,6 +44,13 @@ after the marked substitution. Its remaining error is open.
 405 sufficient comparisons among 31 inputs. The [replay](code/range/README.md)
 marks 60 further comparisons undecided. The alternative list criterion
 now needs only an inverse-polynomial fraction of positive words.
+
+**[Kill the 52-letter input itself](../burnside-joint/notes/DEPTHS.md).**
+The three-bracket shift normally generates the finite residual.
+An exact product for it needs [at least thirteen fifth powers](../burnside-joint/notes/MULTIPLICITY.md)
+and [at least five directions](../burnside-joint/notes/SUPPORT.md). Alternatively,
+the [two-entry test](../burnside-joint/notes/WALKS.md) works in a
+fixed row with arbitrary correction. Both ordinary targets remain open.
 
 **[A single function on two generators](notes/FOUR.md).** Take $g=[b,P,P]$
 in the Joint marking. It suffices to bound the number of values of

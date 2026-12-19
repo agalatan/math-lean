@@ -44,6 +44,38 @@ ordinary group. The [proof](notes/RESIDUAL.md) works in marked
 quotients and explains how the comparisons normally generate the
 finite residual, even internally.
 
+## What the later work changes
+
+The shift matters. Write $b=x^{c^{-1}sh}$ and $g_i=[b,{}_iP]$ for
+the left-nested word with $i$ copies of $P$. The initial test above
+uses $g_2$. [Two comparisons](../burnside-5/notes/COMPARISON.md)
+already suffice at that depth for **any** correction. Moving to $g_3$
+puts the shift itself in $K$, the kernel of the largest finite quotient.
+It gives two ways to attack the same problem.
+
+1. **Kill the input.** The [four orbits](../burnside-5/notes/ORBITS.md)
+   compare $J(1)$ and $J(g_3)$ by a conjugate of $g_5$. But $g_3$ alone
+   already normally generates $K$. Its [52-letter cyclic representative](notes/DEPTHS.md)
+   is a quarter the length of the marked comparison. Degrees ten and
+   eleven already force [five root directions](notes/SUPPORT.md)
+   and [at least thirteen fifth powers](notes/MULTIPLICITY.md) in any
+   exact product. The
+   76-factor integral lift for $g_5$ leaves the $g_3$ question open.
+2. **Count outputs.** Work in the same coset $KT$ throughout. On
+   positive strings of a given length in $g_3,g_3^P$, [four entries](notes/WINDOWS.md)
+   leave at most 25 projected inputs for arbitrary $T$. Even two
+   entries in one row give a [finite threshold](notes/WALKS.md).
+   It would suffice to prove that a prescribed pair of values occurs
+   on at least half the strings of length $120\,000$.
+
+The calculations point to a specific choice for the next search.
+All 31 indexed outputs are distinct for independent $P,g$ in one finite
+exponent-five model. A universal identity on that pair cannot give
+a collision. Keep the marking $d=x x^y x^{-1}(x^y)^{-1}$ and test
+the one triple and five pairs forced at width thirteen, or use the
+marked identities to count equalities in a row. A further lower central
+quotient of the ordinary group will identify all the inputs in $K$.
+
 ## Where the preceding work lives
 
 The [main research record](../burnside-5/README.md) maintains the
@@ -87,6 +119,7 @@ claim to the calculation and its expected result.
 
 ~~~sh
 bash research/burnside-joint/check.sh Residual Lift TripleSeven
+bash research/burnside-joint/check.sh Depths Support Windows
 ~~~
 
 To rebuild the 22-page working draft, use pdfLaTeX and `pdfunite`.
