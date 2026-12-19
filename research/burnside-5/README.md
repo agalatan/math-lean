@@ -40,6 +40,13 @@ One nontrivial value in $B$ would prove infinitude. The paper argument
 would give finiteness from a finite range of values together with the
 [first-edge equality](SHEAR.md). Both conditions are open.
 
+[S8–S9](notes/RETURNS.md) give a separate equivalence checked locally in
+Lean. A finite machine must accept every literal backtrack and every
+accepted value must commute with its shear. This bypasses the edge
+condition. Constructing such a machine remains open. See also the
+[coset test](notes/COSET.md), the [obstruction to reversible roots](notes/REVERSAL.md)
+and [four orientations of the norm](notes/ORIENTATIONS.md).
+
 ## What would settle it?
 
 * **Finiteness.** One explicit product of fifth powers in the ordinary free group

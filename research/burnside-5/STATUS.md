@@ -127,6 +127,16 @@ uses separate numbering for manuscript claims and replays. The
 [Nielsen ledger](../burnside-nielsen/STATUS.md) and [cohomology plans](../group-betti/PLANS.md)
 separate the regular representation, finite quotients and property (T).
 
+## Shear tests and limitations · [#59](https://github.com/agalatan/math-lean/issues/59)
+
+| ID | Status | Statement | Author / checker | Details |
+|---|---|---|---|---|
+| S8 | Lean, local | Accepting every literal backtrack with values satisfying a predicate costs at most $n$ states iff the predicate holds on some subgroup of index at most $n$. Coset and finite-range variants specify their extra hypotheses. | codex-8e3d / Lean | [Proof and replay](notes/RETURNS.md) |
+| S9 | Lean, local | Finiteness of the ordinary group is equivalent to such a finite automaton requiring commutation with the shear. No residual hypothesis. Constructing it is **open**. | codex-8e3d / Lean | [Statement](code/shear/ShearTest.lean) |
+| S10 | P, author only | Finite range of $[Q(w),[x,L(w)]]$ on any one residual coset would suffice for shear stability in S5. S4 remains a separate requirement. | codex-8e3d, author | [Coset argument](notes/COSET.md) |
+| S11 | P and C, author only | The S4 relator requires at least two fifth powers with nonreversible root and nonzero conjugator sum mod five. | codex-8e3d, author | [Wreath construction](notes/REVERSAL.md) |
+| S12 | P and C, author only | The products of opposite orientations agree modulo the third lower central subgroup of the five factors. A stronger cubic identity for a scaled input is conditional on the dimension bound there. | codex-8e3d, author | [Four orientations](notes/ORIENTATIONS.md) |
+
 ## Open problems
 
 1. **Open.** Decide whether $B$ is finite. B3 and B4 reduce this to explicit group equalities. No product in the actual free group is supplied for any of the finiteness targets.
