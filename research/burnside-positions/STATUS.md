@@ -80,7 +80,7 @@ are separate and provide no premises to Lean.
 |---|---|---|---|
 | P9 | Lean | The defining subgroup is exhausted by ordinary subgroups of positive loops. A signed length-$m$ fifth power is in stage $25m$. | [PositiveLoops](PositiveLoops.lean), `signed_pow_short`, `stages`, `selected_union` |
 | P10 | Lean | Infinitude is equivalent to finite pointed witnesses at every positive depth and radius. | [LocalActions](LocalActions.lean), `finite_trace`, `witness_iff_nonmem`, `infinite_iff` |
-| P11 | Lean with rank check | Depth four suffices. A degree-$k$ witness at radius $n$ has $n+1<k^5$. No witness at radius at least $k^5-1$ projects to it on the marked orbit. | `LocalActions.fourth_iff`, `escape`, `no_projection`, `radius_bound` |
+| P11 | Lean with rank check | Depth four suffices. A degree-$k$ depth-four witness at radius $n$ has $n+1<k^5$. No depth-four witness at radius at least $k^5-1$ projects to it on the marked orbit. | `LocalActions.fourth_iff`, `escape`, `no_projection`, `radius_bound` |
 | P12 | C, author only | On 3,297,453,754 points both 25-cell tests separate at radius 17. A length-18 word fails. | [Replay and scope](ActionResults.md) |
 | P13 | Lean | The two-norm identity, twist equivalence at every offset, finite-pair criterion and sufficient condition for infinitude. | [TwistRow](TwistRow.lean), `distance_two`, `twist_iff`, `finite_pair_iff`, `infinite_of_split` |
 | P14 | Lean | The short BS14a hypotheses from af52e09 fail to imply commutation in the projective special linear group over the field of 11 elements. | [TwistEleven.counterexample](TwistEleven.lean) |
@@ -102,10 +102,10 @@ the twist remains open here.
 | P18 | Lean | For $F_x(y)=y^{-1}xy^2$ the values on the two opposite conjugates of $x$ coincide exactly when $x$ commutes with the shift. The centralizer of $x$ is preserved and reflected by $F_x$. | [Opposite](Opposite.lean) |
 | P19 | Lean | For either fixed doubling offset, two distinct shear positions satisfying the twist imply a commuting adjacent pair and a finite generated subgroup. | [TwoShears](TwoShears.lean) |
 | P20 | Lean | With letter weights 1 and 5, inserting a fifth power with first exponent divisible by five preserves coefficients below weight 25. | [Weighted52](Weighted52.lean), [application to PR 116](Width52.md) |
-| P21 | Lean with rank check | Each residual word on the marked ball can be matched by an element at derived depth $j$ once $n\ge3(Cj+m)$. A witness with solvable residual image of derived length $j$ has $n<C'j$. | [Depth](Depth.lean) |
+| P21 | Lean with rank check | Each residual word $w$ on the marked ball can be matched by an element at derived depth $j$ with $C=C(w)$ once $n\ge3(Cj+m)$. A depth-four witness with solvable image $\rho(\pi^{-1}(K))$ of derived length $j$ has $n<C'j$. | [Depth](Depth.lean) |
 | P22 | Lean | Fixing three consecutive positions in a five-cycle gives a common normal stabilizer on the other two. | [Cycle](Cycle.lean) |
 | P23 | Paper | Under the cited finite and growth inputs, no infinite transitive action of a two-generated group of exponent five has linear growth along unbounded radii. | [Closure](Closures.md), [finite base](FiniteBase.md) |
-| P24 | Paper | A finite marked witness of orbit size $k$ has $n<(4/3+\sqrt5)(k-1)$. The cases of primitive sections and growth are treated separately. | [Bounds](ActionBounds.md), [alternating groups](Alternating.md), [limits](Limits.md) |
+| P24 | Paper | A finite marked depth-four witness of orbit size $k$ has $n<(4/3+\sqrt5)(k-1)$. The cases of primitive sections and growth are treated separately. | [Bounds](ActionBounds.md), [alternating groups](Alternating.md), [limits](Limits.md) |
 | P25 | Paper and computation, Lean arithmetic | Under infinitude the ordered twelve-syllable count is at most 48 and the spectral infimum for the stated operator is below $-5.080865$. | [Replay](Shift/README.md), [Walk](Walk.lean) |
 | P26 | Paper and computation | Two patterns of eight norms give dimension bounds 285 and 271 in the exponent-five case, or 318 and 328 without using the exceptional fifth powers. | [Argument](Trace/README.md), [Gap.cpp](Trace/Gap.cpp) |
 | P27 | Lean | The common-line trace identities, commutation of traces and self-adjoint defect transformation hold under the stated ring hypotheses. | [FixedTrace](FixedTrace.lean) |
