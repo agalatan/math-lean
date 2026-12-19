@@ -160,8 +160,9 @@ $$
  Z= I^u (I^v)^{-1},\qquad
  u=\mathtt{AbabABaaBAABa},\qquad v=\mathtt{bAABAbbABBAABa}.
 $$
-Proving this equality in $F$ would answer the question. It is
-**not** a necessary consequence of a positive answer.
+Proving this equality in $F$ would answer the question. The converse
+is unknown. See [the fifth-power count](TWOLOWER.md) and
+[the relative conjugator](TWOCOPY.md) for the attack on this word.
 
 For either signed order one conjugator must have length at least 14
 on $m,n$ and their inverses. At radius 14 there is one pair of
