@@ -235,6 +235,15 @@ table. Its first entry there equals the cube of a fifth Engel word.
   the common freedom in the six degree-six columns. A linear fit
   permits more combinations than an actual product. Require an
   explicit free reduction for a positive result.
+* **A character on the kernel.** In [S33–S36](notes/ONELINE.md)
+  from [#115](https://github.com/agalatan/math-lean/issues/115),
+  impose the 33 translated loop sums on edge labels over $\mathbf F_5$.
+  Try to separate the $x^5$ sums at $1$ and $y^{-1}$. The level-six
+  affine model does so with 32 tests. It fails the commutator test.
+  Look for a compatible extension at all radii using the free-word
+  equations, or an exact finite linear dependence ruling out that
+  discrepancy. No labeling pulled back from a finite quotient can
+  succeed. A finite cutoff alone cannot prove infinitude.
 * **Two midpoint steps.** Use [S18–S20](notes/MIDPOINT.md) in
   [#99](https://github.com/agalatan/math-lean/issues/99). The five-state
   candidate accepts exactly the words of zero $x$-sum modulo five.
