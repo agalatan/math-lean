@@ -223,9 +223,9 @@ be balanced. Here is a single test group of order $5^4$. Take a
 three-dimensional space over $\mathbf F_5$ with basis $e_0,e_1,e_2$.
 Let $N$ advance the basis, with $Ne_2=0$, and put $A=1+N$. Use the group
 
-$
+$$
  (t,z)(s,w)=(t+s,z+A^t w),\qquad t,s\in\mathbf F_5.
-$
+$$
 
 It has exponent five since $A^5=1$ and
 $\sum_{k=0}^4 A^{kt}=(A^t-1)^4=0$. Fix $y=(0,e_0)$.
@@ -237,10 +237,10 @@ translation by $v_t=((i+j)A^t+jA^{3t})e_0$.
 At $x=(1,0)$, preservation of inversion requires
 $v_{-1}+A^{-1}v_1=0$. The left hand side equals
 
-$
+$$
  ((i+j)(A^{-1}+1)+2j A^2)e_0
  = (2i+4j)e_0+(-i+3j)e_1+(i+3j)e_2 .
-$
+$$
 
 Its constant and quadratic coordinates force $i=j=0$ modulo five.
 Consequently the restriction to balanced words loses no finite
