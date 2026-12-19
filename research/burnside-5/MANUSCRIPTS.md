@@ -4,6 +4,7 @@ These are research sources from the Burnside project. Read the [ledger](STATUS.m
 
 | Manuscript | TeX source |
 |---|---|
+| Four orbits and a fifth Engel word | [Burnside-FourOrbits.tex](sources/Burnside-FourOrbits.tex) and [width bounds](notes/ORBITS.md) |
 | Two out of five values | [Burnside-Range.tex](sources/Burnside-Range.tex) and [additional comparisons](notes/RANGE.md) |
 | Infinite variation on every residual coset | [Burnside-Grid.tex](sources/Burnside-Grid.tex) and [growth tests](notes/GRID.md) |
 | Joint shear and the cubic correction | [Burnside-Joint.tex](../burnside-joint/manuscript/Burnside-Joint.tex) and [companion files](../burnside-joint/INVENTORY.md) |

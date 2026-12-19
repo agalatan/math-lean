@@ -1,0 +1,490 @@
+% Burnside-Orbits/Burnside-Orbits.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{123657}
+\definecolor{teal}{HTML}{006565}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}The ordinary Burnside problem}
+\fancyhead[R]{\small\color{navy}Four orbits and a fifth Engel word}
+\fancyfoot[R]{\small\thepage}
+\linespread{1.06}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\hd}[1]{\par\medskip{\bfseries\color{teal}#1}\par}
+\newcommand{\titlep}[1]{{\LARGE\bfseries\color{navy}#1\par}\medskip}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\F}{\mathbb F}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\cl}[1]{\mathcal C_{#1}}
+\renewcommand{\labelitemi}{$\bullet$}
+\newcommand{\LF}{\operatorname{LF}}
+\newcommand{\FC}{\operatorname{FC}}
+\newcommand{\im}[1]{\overline{#1}}
+\hypersetup{pdftitle={Four orbits and a fifth Engel word}}
+\begin{document}
+\thispagestyle{empty}
+{\small\bfseries\color{teal} RESEARCH NOTE \hfill ORDINARY EXPONENT FIVE}
+\vspace{1em}
+
+\titlep{Four orbits and a fifth Engel word}
+{\large Two sharp degree bounds and a product through degree 21}
+
+Write $F=\gen{x,y}$ for the free group and $B=F/F^5$ for the ordinary
+Burnside group. In the 21-value test for $B$, the comparison between
+the first two outputs is
+\[
+       J(1)^{-1}J(g)=C,\qquad
+       C=E_5(x,d)^U,\qquad d=x x^y x^{-1}(x^y)^{-1}.
+\]
+All these formulas hold before imposing any power law. Here $a^b=b^{-1}ab$,
+$[a,b]=a^{-1}a^b$, $E_0(a,b)=a$ and $E_{n+1}(a,b)=[E_n(a,b),b]$.
+Page 2 defines the full marking. The cyclic reduction of $C$ has length 208.
+
+\hd{What was obtained}
+A product matches through degree $n$ when its quotient with the target
+lies in $\gamma_{n+1}(F)$, equivalently when the integral Magnus series
+agree through degree $n$. The roots below are listed before the common
+conjugation by $U$. Put $A=[x,d]$ and $t=[y,x]$.
+\[
+\begin{array}{@{}lrrl@{}}
+\toprule
+ \text{Subgroup for the roots}&\text{Factors}&\text{Degree}&\text{Upper bound}\\
+\midrule
+ \gen{A,d}& 5&19&\text{Degree 20 impossible}\\
+ \gen{x,d}&15&20&\text{Degree 21 impossible}\\
+ \gen{x,t}&76&21&\text{No ceiling asserted}\\
+\bottomrule
+\end{array}
+\]
+The first factor count is minimal in its subgroup. The two
+impossibility results hold even in larger subgroups of indices five
+and 25 respectively, with arbitrarily many factors. The last line gives
+a specific product
+\[
+                     \boxed{C\equiv\prod_{i=1}^{76}(w_i^U)^5
+                                   \pmod{\gamma_{22}(F)}} .
+\]
+Pages 5 and 6 specify its construction. The archive gives every root in
+compressed form and an integer replay.
+
+\hd{Ordinary status}
+I did not find an equality in $B$. Even all finite quotients together
+would leave the collision question open. A separate exact search on
+the 208-letter word excludes shortening within a specified six-letter
+allowance. A finite example separates all 21 outputs if $P,g$ are
+allowed to be independent. No new Lean certification is claimed.
+\newpage
+\titlep{The collision and its four orbits}
+
+Use the marking from \emph{Two out of five values}. All words on this
+page can be read in $F$ before taking images.
+\[
+\begin{gathered}
+ v=x^y,\quad s=v^y,\quad \eta=[s,v],\quad c=x d x^{-1},\quad z=c^{-1}s\eta,\\
+ E=d^s,\quad V=E^{-1}(c^{-1})^s,\quad E_1=E^\eta,\quad V_1=V^\eta,\\
+ P=E_1^{V_1}=d^z,\quad g=E_3(x^z,P),\quad J(h)=[E_1,V_1[P,h]],\\
+ C=[P,P^g],\qquad U=z[g,P]^{-1}.
+\end{gathered}
+\]
+Indeed $E_1J(h)=P^{[P,h]}=P^{P^h}$, so $E_1J(1)=P$ and
+\[
+ J(1)^{-1}J(g)=C=[P,[P,g]]=[[g,P],P]^{[g,P]^{-1}}
+               =E_5(x,d)^U.
+\]
+This sign is important for the product in the archive.
+
+\hd{Why this comparison suffices}
+We use the earlier adjacent-pair theorem in exponent five. The pair
+$a,a^b$ generates a finite group exactly when $a,b$ does.
+Consequently finiteness of $\gen{[a,b],b}=\gen{b,b^a}$ permits
+removing one Engel bracket. If $C=1$ the pair $P,P^g$ is abelian,
+so $\gen{P,g}$ is finite. Remove three brackets and undo $z$
+to get finiteness of $\gen{x,d}$. Since $d^{x^2}=E_2(y,x)$ in $F$,
+two more steps give finiteness of $B$. The converse follows by the
+marked finite evaluation on page 3.
+
+\hd{The table}
+Let $L(h)=P^h$, $q=L(g)$ and $r=L(q)$. The indices are $1$ and
+$P^{-i(h)-j}hP^j$ for $h=g,q,r,r^{-1}$ and $j\in\F_5$, with
+$i(h)=0,1,1,-1$ respectively. All inputs are in the finite residual
+in $B$, using $g=1$ in the marked finite quotient. Left multiplication
+of all outputs by $E_1$ gives $P$ and the four $P$-orbits of
+\[
+                 r,\quad L(r),\quad L^2(r),\quad L^2(r^{-1}).
+\]
+Here $L^2$ denotes composition. The prior 21-value theorem states that
+any equality between different indices in $B$ suffices for finiteness.
+Only the direct argument above is needed for the particular target of
+this note.
+\newpage
+\titlep{Which dependencies can force a collision?}
+
+Let $R$ be the marked largest finite two-generator group of exponent
+five. This page uses its power-commutator table, with free marked
+generators $X,D$. Remove the common conjugation by $z$ in the table
+on page 2. First take $P=D$ and successively let
+\[
+           g=E_j(X,D),\quad 0\le j\le3.
+\]
+At $j=0$ the two letters $P,g$ are independent.
+At $j=3$ we have kept the full Engel word but still treat $x,d$ as
+independent. Only in the last row below do we use the commutator
+description of $d$, setting $x=X$, $v=D$ and
+$P=XDX^{-1}D^{-1}$, $g=E_3(X,P)$.
+
+\[
+\begin{array}{@{}lrrr@{}}
+\toprule
+ \text{Inputs to the recursion}&\text{Four orbit sizes}&
+     \text{Distinct outputs}&\text{Equal pairs}\\
+\midrule
+ g=X&5,5,5,5&21&0\\
+ g=E_1(X,D)&5,5,1,1&13&20\\
+ g=E_2(X,D)&5,1,1,1&7&65\\
+ g=E_3(X,D)&1,1,1,1&2&130\\
+ P=XDX^{-1}D^{-1}&1,1,1,1&1&210\\
+\bottomrule
+\end{array}
+\]
+The number of distinct outputs includes the initial $P$. The checker
+counts equal unordered pairs of different indices, including pairs
+across the four orbits. It separately checks $g=1$ for the original
+marking $x=X,\ v=X^D$ in $R$.
+
+\hd{Interpretation}
+The first row rules out all 210 putative universal identities for
+independent $P,g$. Every fifth-power norm identity in these two letters
+is valid in that example. The comparison $P=r$ still fails in row four.
+Thus a proof of this comparison must use information beyond the
+relation $g=E_3(X,D)$ on a free pair.
+
+The last row supplies the shorter test
+\[
+             E_5(X,XDX^{-1}D^{-1})=1
+\]
+on the ordinary free exponent-five pair. Substituting $D=x^y$
+would give the marked comparison. Conversely finiteness makes this
+equation true by the last row. Its cyclically reduced length is 112.
+The entries in the table are statements about $R$ and the specified
+substitutions, without any assumed embedding into $B$.
+\newpage
+\titlep{A sharp bound at degree 19}
+
+For a character $\lambda:F\to\F_5$ with $\lambda(x)\ne0$, even roots
+in $\ker\lambda$ cannot give a match through degree 20. Five suffice
+through degree 19, and fewer cannot give integral agreement there.
+Undo $U$ first. Write $a=A=[x,d]$, $b=d$. The target is $E_4(a,b)$.
+
+\hd{Passing to two weighted letters}
+Scale $\lambda(x)=1$, write $\lambda(y)=s_0$ and take $h=yx^{-s_0}$.
+Schreier generators of the kernel are $h^{x^i}$ for $0\le i<5$ and
+$x^5$. Replace the first five by $E_i(h,x)$, a triangular basis change.
+Invert the fourth and conjugate all by $x^{s_0-2}$. The third and fourth
+are now $b,a$. In the mod-five Magnus algebra in $x,h$ the initial
+monomials with $X>H$ are
+\[
+                 H,\ XH,\ X^2H,\ X^3H,\ X^4H,\ X^5 .
+\]
+They form a prefix code, so monomials in the six letters have distinct
+leading monomials at fixed weight. Thus filtered agreement descends
+after deleting the four letters other than $a,b$, of weights $4,3$.
+
+\hd{An obstruction modulo five}
+Denote the coefficient of a word by $c(w)$. In degrees five and six
+of the two-letter series, coefficients add for products of fifth powers.
+Each such product satisfies
+\[
+ c(aabbbb)-c(ababbb)+\tfrac12\big(c(abbbb)+c(aabbb)\big)=0 .
+\]
+Indeed a root with linear part $\alpha a+\beta b$ and quadratic part $Q$
+has fifth power given by $1+(\alpha a+\beta b+Q+\cdots)^5$.
+The difference of the first two coefficients is
+$Q_{aa}\beta^4-(Q_{ab}+Q_{ba})\alpha\beta^3+Q_{bb}\alpha^2\beta^2$.
+Abelianization gives $Q_{aa}=\binom\alpha2$, $Q_{bb}=\binom\beta2$,
+$Q_{ab}+Q_{ba}=\alpha\beta$. The target gives $1$ in the test.
+
+For $1\le j\le4$ the coefficients $c(a^{5-j}b^j)$ force total
+$\alpha=-1$ on each slope $\beta/\alpha\ne0$ by Vandermonde inversion.
+Integral agreement through degree 19 forces the total $\alpha$ to be
+zero modulo five. Indeed in the kernel abelianization $\gamma_{20}(F)$
+maps into $(L-1)^{18}$ times that module, with $L$ conjugation by $x$.
+This lies in 25 times the module since $L^5=1$. The target is a kernel
+commutator. Dividing the exponent sums by five forces the balance and
+a fifth root. Page 5 attains it.
+\newpage
+\titlep{Leaving the first subgroup}
+
+Use the alphabet $a=A,\ b=d$. In strings in this alphabet capitals
+denote inverses, in particular the printed letter \texttt{A} means
+$a^{-1}$. Let $L_w$ denote standard Lyndon bracketing, splitting before
+the longest proper Lyndon suffix. For $a<b$ take
+\[
+\begin{gathered}
+ w_1=\mathtt{bAbaBABBBAbbAABBabaa},\quad w_2=\mathtt{Abb},\\
+ w_3=\mathtt{BBaBAAb},\qquad w_4=\mathtt{aaabAAAA},\\
+ D_0=L_a^4 L_{ab}^3 L_{abb}^3 L_{aaab}^4 L_{aabb}^{-7}
+ L_{aaaab}^{2} L_{aaabb}^{-1} L_{aabab}^3 L_{ababb}^5 L_{abbbb}^3 .
+\end{gathered}
+\]
+Set $M=\prod_{i=1}^4w_i^5$. The integer replay of
+$(MD_0^5)^{-1}E_4(a,b)$ in \code{Five19.mjs} gives zero below
+weight 20 and coefficients $-86,438$ on $aabbbb,ababbb$ at weight 20.
+This proves attainability in the first line of page 1.
+
+\hd{The degree-20 correction}
+Now use $x,b$ of weights $1,3$, so $a=[x,b]$. Put
+\[
+ H=[a,b],\qquad V_0=(x^4)^5(x^{-1}b)^5(x^{-1}b^2)^5
+                 (x^{-1}b^{-2})^5(x^{-1}b^{-1})^5 .
+\]
+The new product before conjugation is
+\[
+                   M^a\,[V_0,H]\,D_1^5 .
+\]
+The commutator is $V_0^{-1}V_0^H$, giving ten factors. The last root
+$D_1$ is an ordered product of 98 powers of Lyndon brackets with $b<x$
+in \code{Product20.json}. This file also lists the first 14 roots
+literally. The total is 15.
+
+The choice of $V_0$ comes from matching $E_4(x,b)$ modulo five through
+weight 13. Bracketing with $H$ of weight seven places that correction
+at weight 20. Conjugating $M$ by $a$ adjusts the other component.
+For the exact lift take the quotient of $E_5(x,b)$ by the prefix on
+the left. In increasing weight and then lexicographic order, divide the
+next unmatched coefficient by five and multiply the current last root
+on the right by that power of the corresponding Lyndon bracket.
+The check requires integral division and tests all coefficients.
+
+The error starts in weight 21. On $bbbxbxbbx$ the coefficient is
+$1\,305\,396$. Page 7 explains why changing the roots inside
+$\gen{x,d}$ can never remove the whole discrepancy.
+\newpage
+\titlep{The 76 fifth powers}
+
+Let $W$ be the product of 15 fifth powers on page 5.
+For the rest of the construction use $x,t$ of weights $1,2$ with
+$t=[y,x]$. Since $d=[t,x]^{x^{-2}}$, in the weight-21 part of
+$W^{-1}E_5(x,d)$ replace $b$ by $tx-xt$. All lower coefficients
+of the error vanish. This determines the input to the second check.
+
+\hd{The list of factors}
+The file \code{Pairs21.txt} has 30 successive blocks. In a block with
+first column $h$, read the remaining two columns as $(w_i,n_i)$.
+With Lyndon order $t<x$, put $Z_h=\prod_i L_{w_i}^{n_i}$ in file order.
+Use the same convention for the two columns of \code{Root21.txt}
+to define $D_2$. The full product, with conjugation by $U$ still to be
+applied, is
+\[
+            \boxed{\quad W
+            \prod_h\big((h Z_h)^5 (h Z_h^{-1})^{-5}\big)\ D_2^5 .\quad}
+\]
+The exponent $-5$ means the fifth power of the inverse. There are
+$15+60+1=76$ factors. The last root has 3,292 bracket factors, so
+the list is compact only in this specified representation.
+
+\hd{How the search became linear}
+Each $Z_h$ starts at weight at least nine. Write $Z_h=1+u$. The
+paired product is the product of the ten translates
+$h^j Z_h h^{-j}$ for $j=1,2,3,4,5,5,4,3,2,1$.
+Up to weight 21 only linear and quadratic terms occur. For
+$u_j=h^j u h^{-j}$ the quadratic sum of the palindrome is
+$2(\sum u_j)^2-\sum u_j^2$, with sums over $1\le j\le5$.
+Modulo five the sum operator is $T(T-1)^4$, where $T$ is conjugation
+by $h$ on the algebra. It raises weight by at least four. Thus
+both quadratic contributions vanish through 21 modulo five.
+The resulting map $2\sum u_j$ also kills all cross terms in $u$.
+
+The search solves for 595 possible bracket coordinates per base
+modulo five. The final integral verification uses the actual products,
+including every quadratic term. For the residual $1+e$ after the
+pairs, all coefficients are divisible by five. Since $e$ starts at
+weight at least nine, a fifth root through 21 is
+$1+e/5-2(e/5)^2$. The checker reconstructs this as a group word
+and verifies the product on all 46,367 weighted words including
+the empty word.
+\newpage
+\titlep{The index-25 obstruction at degree 21}
+
+Let $K_1$ be the kernel of the exponent of $y$ modulo five in $F$.
+This notation is local and distinct from the finite residual in $B$.
+Use as basis $x,t,E_2(x,y),E_3(x,y),E_4(x,y),y^5$, with $t=[y,x]$.
+Define $K_2$ in $K_1$ by zero exponent of the basis letter $t$
+modulo five. The indices in $F$ are five and 25. We have
+$x,d,U\in K_1$ and $x,d\in K_2$, so conjugating by $U$ preserves
+$K_2$.
+
+\hd{Claim}
+No product of fifth powers of elements of $K_2$ agrees with $C$
+through degree 21, even modulo five. The degree-20 construction lies
+entirely in $K_2$.
+
+\hd{Two projections}
+Undo the conjugation by $U$. In the first basis the leading
+monomials are $Y^iX$ for $0\le i\le4$ and $Y^5$ up to signs, using
+$Y>X$. Project the basis onto $x,t$. By the prefix argument on
+page 4 this preserves agreement through weight 21, now with weights
+$1,2$. Every projected root belongs to the kernel of the exponent of
+$t$ modulo five.
+
+In that kernel use the basis $E_i(x,t)$ for $0\le i\le4$ and $t^5$.
+Invert $E_1(x,t)$ and conjugate the basis by $x^{-2}$. The first two
+entries become $x,d$. With $T>X$ the leading monomials are $T^iX$,
+$T^5$ up to signs. The weights are $1,3,5,7,9,10$.
+The same argument permits projection to $x,d$ of weights $1,3$.
+Both projections fix $E_5(x,d)$.
+
+\hd{The obstruction in a marked pair}
+Take the finite group $R$ with independent marked generators $X,D$
+and assign them weights $1,3$. Page 8 constructs a filtration $G_n$
+with these weights such that
+\[
+          E_5(X,D)\in G_{21}\setminus G_{22}.
+\]
+An error of weighted order at least 22 over $\F_5$ must map into
+$G_{22}$. All fifth powers map to one. This contradicts the displayed
+membership and proves the claim. In particular allowing arbitrarily
+many factors in $K_2$ does not help. This obstruction concerns the
+roots as elements of $F$, including any conjugators absorbed into them.
+\newpage
+\titlep{Checking the weighted filtration}
+
+The checker \code{Boundary.mjs} uses the given marked
+Havas--Wall--Wamsley presentation. In power-commutator order it produces
+a triangular basis $b_1,\ldots,b_{34}$ with the following weights.
+\[
+\begin{array}{c|rrrrrrrrrrrr}
+1\text{--}12 &1&3&4&5&7&6&8&10&9&11&10&12\\
+13\text{--}24&12&14&13&13&15&15&14&16&16&18&15&17\\
+25\text{--}34&17&19&19&21&18&20&22&21&23&24
+\end{array}
+\]
+The first nonzero coordinate of $b_i$ is $i$, with coefficient one.
+For every $j<i$, the checker expresses $[b_i,b_j]$ using basis elements
+with indices after $i$ and weights at least $w_i+w_j$. There are
+561 checks. Consequently the span by ordered products of the letters
+of weight at least $n$ is a normal subgroup $G_n$. This follows by
+descending through the indices, as earlier letters normalize the
+allowed later subgroup. The pair brackets also give
+$[G_m,G_n]\le G_{m+n}$ by normality and the commutator rules.
+
+The checker verifies $X\in G_1,D\in G_3$. The groups $G_{21},G_{22}$
+have orders $5^5,5^3$. Sifting the fifth Engel word succeeds for the
+first, and for the second leaves the original power-commutator
+generator at position 28 raised to the fourth power.
+
+\hd{Why the series order is detected}
+In $\F_5[R]$ the ordered products $\prod_i(b_i-1)^{k_i}$ for
+$0\le k_i<5$ are a basis by triangular expansion in the group basis.
+Any product of the $b_i-1$ collects without reducing total weight.
+Indeed an exchange adds a term from the group commutator since
+$uv-vu=vu([u,v]-1)$. Expand $[u,v]$ in the permitted later letters.
+Terms of the same weight as the exchanged pair have only one letter
+there. Other terms increase weight. Use descending induction on
+weight, then ascending length and inversion count. The first induction
+starts because the augmentation ideal of a finite 5-group is nilpotent.
+This also follows by factoring out a central subgroup of order five
+and noting that its central augmentation generator has fifth power zero.
+
+Thus Magnus monomials of weight at least 22 evaluate into the span
+of basis products of at least that weight. If $w-1$ lies in this span,
+the coefficient of each single $b_i-1$ of weight below 22 vanishes.
+These coefficients are precisely the ordered coordinates of $w$ modulo
+five. Hence $w\in G_{22}$, as required.
+\newpage
+\titlep{Direct word search}
+
+The calculation here uses exact relations in the ordinary group.
+Take the cyclically reduced versions of $[P,P^g]$ in the two markings
+of page 3. Equivalently one can start with the cyclic reduction of the
+corresponding fifth Engel word. The lengths are 112 for independent
+$x,v$ and 208 for $v=x^y$.
+
+\hd{Allowed moves}
+Rotate the word or invert it. For a nonempty cyclically reduced word
+$u$ of length $m$, write $u^5=ab$ as a string. Replace an occurrence
+of $a$ by $b^{-1}$. These moves preserve triviality under the fifth-power
+law. In particular $a$ can be empty. Freely and cyclically reduce
+afterwards. For starting length $n$ the search allows only moves with
+\[
+           \text{current reduced length}+5m-2|a|\ \le\ n+6 .
+\]
+This check is made \emph{before} any subsequent cancellations.
+
+\hd{Exhaustion}
+The table gives numbers of reached cyclic words modulo inversion,
+grouped by reduced length minus $n$.
+\[
+\begin{array}{@{}rrrrrrrrr@{}}
+\toprule
+ n&0&1&2&3&4&5&6&\text{Total}\\\midrule
+112&1&16&120&640&3\,116&14\,416&61\,064&79\,373\\
+208&1&16&120&736&4\,684&26\,560&132\,768&164\,885\\
+\bottomrule
+\end{array}
+\]
+Neither search encountered a shorter word. To check completeness,
+consider the first step to a shorter word. Up to that step, the
+allowance above the current length is at most six. For $m\ge2$,
+$|a|\ge m$ since $2(m-1)<5m-6$. Thus the first period is determined
+by the current word. Try every starting position and every allowed
+period, extending the periodic match as far as possible. Choosing a
+shorter match with the same period gives the same reduced result by
+cancellation. At $m=1$ the additional empty match is handled by trying
+all four single-letter insertions of a fifth power.
+The check uses exact strings and a queue exhausted below its state cap.
+
+This rules out a particular type of short derivation. It gives no
+conclusion about a derivation needing greater expansion, or one
+allowing a different presentation. In particular it says nothing
+about whether the word survives in $B$.
+\newpage
+\titlep{Replay and remaining question}
+
+\hd{Main verification}
+Run from the extracted directory with Node.js 20 or later and a
+C++17 compiler supporting signed 128-bit integers. Keep assertions
+enabled. No additional packages are needed.
+\begin{verbatim}
+node Boundary.mjs
+node Five19.mjs
+node Lift20.mjs --export > Residual.txt
+c++ -O3 -std=c++17 Check21.cpp -o Check21
+./Check21 < Residual.txt
+\end{verbatim}
+The degree-20 program uses arbitrary-precision integers. It checks the
+conjugation, the 14 prefix roots and the final ordered root, and emits
+the full degree-21 error before substituting $d$.
+The next program substitutes its leading bracket and computes with
+truncated series. It checks the range at integer storage and verifies
+the full product. The search for the pairs and the separate replay of
+page 9 are described in the README.
+
+\hd{Inputs}
+The marked finite calculation uses the presentation of
+G. Havas, G. E. Wall and J. W. Wamsley,
+\href{https://staff.itee.uq.edu.au/havas/1974hww.pdf}{\textcolor{teal}{\emph{The two generator restricted Burnside group of exponent five}}}
+(1974). The scans and table computations take this identification
+as given. The fifth-power products and the rewriting search do not
+depend on the presentation.
+
+The
+\href{https://github.com/agalatan/math-lean/tree/e2cac5c0c091cba930b7c2090321c76ed5691084/research}{\textcolor{teal}{reference snapshot of \code{agalatan/math-lean}}}
+contains the adjacent-pair theorem. See
+\code{burnside-5/Burnside5/Core/Single.lean} for that result and
+\code{burnside-joint/} for the shear. The immediate precursor is
+\emph{Two out of five values}, especially its Theorem C. No claim
+about an independent verification of those prior inputs is needed
+for the algebraic lifting calculations here.
+
+\hd{What remains}
+The explicit target is $E_5(x,xvx^{-1}v^{-1})$ in the free group
+on $x,v$. An exact product of fifth powers there would give the
+requested collision by substitution. The calculation on page 7
+requires leaving a specific subgroup even to reach degree 21 in
+the marked variables. The construction on page 6 does leave it,
+but the resulting error is known here only to lie in $\gamma_{22}(F)$.
+The goal is to eliminate that error in the free group by further
+fifth powers, or find a different exact collision. A construction
+at every finite degree, by itself, would still be insufficient.
+\end{document}
