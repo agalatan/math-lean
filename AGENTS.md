@@ -72,7 +72,7 @@ At the start of every session:
 - **Never force-push and never rewrite pushed history.** Never use `git stash` in a shared checkout, and never
   `reset --hard`, `clean` or `checkout --` files you did not create.
 - **Never `rm -rf` what you did not create**, and never delete a package store (§5) that another checkout links to.
-- **Secrets and personal data never enter the repository** (it is public): no tokens, no e-mail addresses, no
+- **Secrets and personal data never enter the repository** (it is public): no tokens, no e-mail addresses (one exception: the author's signature in an article, §4), no
   private correspondence. Third-party books and papers stay in the git-ignored `resources/`.
 
 ## 4. Layout
@@ -157,7 +157,8 @@ them):
 6. the bibliography.
 
 A name cited with `\lean{…}` must have a `#print axioms` line in `Axioms.lean`, and every main result
-(`axioms/required.txt`) must be cited. The author line is the user's (§13); no e-mail address (§3).
+(`axioms/required.txt`) must be cited. **Every article is signed** as the template is: `\author{Alin Galatan}`, `\email{alin.galatan@gmail.com}` and
+`pdfauthor` in `\hypersetup`. The layout check notes an article that is not.
 
 **Start a project** with `python3 scripts/new_project.py <name> "<Title>"` (lower-case words joined by hyphens),
 then `scripts/setup_github.sh` for its label.
