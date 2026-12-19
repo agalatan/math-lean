@@ -43,6 +43,8 @@ import GroupBetti
 #print axioms GroupBetti.MW.VN.RandomVN.rigidity_of_regular_class
 #print axioms GroupBetti.MW.VN.RandomVN.unitary_event
 #print axioms GroupBetti.MW.VN.coordinate_limit
+#print axioms GroupBetti.MW.VN.matrix_limit
+#print axioms GroupBetti.MW.VN.moving_lower
 #print axioms GroupBetti.MW.VN.free_moments
 #print axioms GroupBetti.MW.VN.girth_moments
 #print axioms GroupBetti.MW.VN.intermediate_rigidity
@@ -51,6 +53,10 @@ import GroupBetti
 #print axioms GroupBetti.MW.VN.relative_rigidity
 #print axioms GroupBetti.MW.VN.subalgebra_rigidity
 #print axioms GroupBetti.MW.VN.walk_free_moments
+#print axioms GroupBetti.MW.VN.free_factors
+#print axioms GroupBetti.MW.VN.liftHom_onto
+#print axioms GroupBetti.MW.VN.strong_of_joint
+#print axioms GroupBetti.MW.VN.walk_strong_limit
 #print axioms GroupBetti.MW.Visible.UniformTests.joint
 #print axioms GroupBetti.MW.Visible.uniform_visible
 #print axioms GroupBetti.MW.Visible.visibility_shifted

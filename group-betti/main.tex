@@ -172,9 +172,15 @@ is such a sequence, then
 \[
              \tau(a v_n b v_n^*)\longrightarrow\tau(a)\tau(b).
 \]
-Even when every $v_n$ has finite order, its nonzero powers of any
-fixed degree eventually have trace zero. Section~\ref{rigidity} gives
-the cohomological hypotheses and Section~\ref{inside} constructs the sequence.
+Even when each $v_n$ has finite order, $\tau(v_n^m)=0$ eventually
+for each fixed $m\in\mathbb Z\setminus\{0\}$. There is also a norm
+bound. If $u$ is the limiting Haar unitary, then for every
+$*$-polynomial $P$ with coefficients in $L(G)$,
+\[
+                 \|P(u)\|\le\liminf_n\|P(v_n)\|.
+\]
+Section~\ref{inside} proves both assertions by following individual
+matrix entries through substitution.
 
 \subsection{One estimate behind the applications}
 In Theorem~\ref{introA}, a proposed relation becomes an equation in $y$
@@ -222,10 +228,21 @@ into halves. The word $u^{-1}x_1v^{-1}$ vanishes and each coefficient
 has length at most $\lceil n/2\rceil$. For even $n$ this rules out $a=1/2$.
 
 Taking all coefficients trivial gives exponential girth for the sampled
-tuple, also upstairs in $G$. Allowing fixed coefficients gives convergence
-to free Haar unitaries free from $L(H)$ in joint $*$-moments
-(Section~\ref{unitaries}). For finitely generated $G$, the case $p=2$
-of the hypothesis is equivalent to $\B(G)>0$~\cite{BV,Bekka}.
+tuple, also upstairs in $G$. For finitely generated $G$, the case
+$p=2$ of the hypothesis is equivalent to $\B(G)>0$~\cite{BV,Bekka}.
+
+\begin{thm*}[Free limits of independent walks]
+Under the hypotheses of Theorem~\ref{headline}, fix $k$. Almost surely
+the unitaries $u_{W_1},\ldots,u_{W_k}$ converge in joint $*$-moments
+with $L(H)$ to the canonical free generators in $L(H*\FF_k)$.
+If $H$ has rapid decay, the operator norms of all $*$-polynomials
+with coefficients in $C_r^*(H)$ converge as well.
+\end{thm*}
+
+The same probability-one event works for every choice of fixed
+coefficients. We assume independence of the $k$ endpoints at each time
+and allow arbitrary dependence across times. Section~\ref{unitaries} proves
+the result for the full range $1\le p<\infty$ of Theorem~\ref{main}.
 
 \subsection{Relation to earlier work}
 Osin~\cite{O} constructed torsion groups with positive first
@@ -1776,27 +1793,26 @@ $\Lambda_{T_k\omega}=k\Lambda_\omega k^{-1}$ for $k\in K$.
 
 \subsection{Free limits inside an invariant subalgebra}\label{inside}
 
-A single conjugacy class retains the order of its elements. This
-presents a problem when we want a Haar limit in a torsion group.
-The product of two elements from that same class will suffice.
+Conjugating an element of finite order preserves its order. To get
+a Haar limit we will multiply two conjugates of the same element.
 
 \begin{thm*}[An asymptotically free sequence]
-Under the hypotheses of Section~\ref{random}, almost surely either
-$N_\omega=\mathbb C1$ or there are $v_n\in\Lambda_\omega$ such that
-for every $*$-monomial $P$ with coefficients in $L(G)$,
+Under the hypotheses of Section~\ref{random}, almost surely every
+nonscalar $N_\omega$ has $N_\omega'\cap L(G)=\mathbb C1$ and admits
+$v_n\in\Lambda_\omega$ such that for every $*$-polynomial $P$ over $L(G)$,
 \[
        \tau_G\big(P(u_{v_n})\big)\ \longrightarrow\
        \tau_{G*\mathbb Z}\big(P(u_s)\big),
+       \qquad
+       \|P(u_s)\|\le\liminf_n\|P(u_{v_n})\|.
 \]
-where $s$ generates the infinite cyclic free factor. In the latter
-case $N_\omega'\cap L(G)=\mathbb C1$. The same conclusions hold for
-fixed algebras when $G$ is countable.
 \end{thm*}
 
-The target $u_s$ is Haar since $s^m\ne1$ for every nonzero integer $m$.
-It is free from $L(G)$ by the free product trace. We first construct
-the sequence for group coefficients. We then explain why the same
-sequence works with arbitrary operator coefficients.
+Here $s$ generates the infinite cyclic free factor. The same conclusions
+hold for fixed algebras when $G$ is countable. The target $u_s$ is Haar
+since $s^m\ne1$ for every nonzero integer $m$. We first find the
+sequence by testing group words. Then we prove freeness and pass
+to arbitrary operator coefficients.
 
 \begin{proof}
 \emph{Returning conjugates.}
@@ -1847,6 +1863,27 @@ Represent $a\in L(G)$ on $\ell^2(\Gamma)$ by the same operator on
 each right coset $Gt$, using $\delta_g\mapsto\delta_{gt}$.
 This gives a faithful unital $*$-homomorphism $\iota$ preserving
 the trace and the $2$-norm. In particular, $\iota(u_g)=u_g$.
+Its image is precisely the subgroup algebra. Indeed, compress an
+operator there to $\ell^2(G)$. Its matrix entries depend only on
+the row index times the inverse column index, so the compression
+lies in $L(G)$. Amplifying it back recovers the first column, which
+vanishes off $G$ and determines the operator in $L(\Gamma)$.
+
+The two subgroup algebras generate $L(\Gamma)$ since together they
+contain all the generating unitaries. To see directly why they are
+free, write $\widehat a=a\delta_1$. For $a,b\in L(\Gamma)$,
+\[
+ \widehat{ab}(z)\ne0
+ \quad\Longrightarrow\quad
+ \widehat a(zx^{-1})\,\widehat b(x)\ne0
+ \quad\text{for some }x\in\Gamma .
+\]
+Indeed, if every product on the right vanished, the vectors
+$b\delta_1$ and $a^*\delta_z$ would be orthogonal. Iterating this implication, a nonzero trace of a
+product would select one index from each Fourier support, in order,
+with product $1$. For a nonempty alternating product of centered
+elements these indices would be nonidentity elements of alternating
+free factors, which is impossible.
 
 For a word $P$ in the free generators, their adjoints and coefficients
 in $L(G)$, let $P_n$ use the substituted generators and let $P_\infty$
@@ -1873,8 +1910,21 @@ error at any coordinate $z$ is bounded by
 \]
 The same bound holds in the free product. Thus taking $F$ large
 proves~\eqref{moving-coordinate} without any uniform operator norm
-bound on the truncations. The trace is the coordinate $x=1$.
-Applying this with $k=1$ completes the proof.
+bound on the truncations. By linearity~\eqref{moving-coordinate}
+holds for every $*$-polynomial. The trace is the coordinate $x=1$.
+
+\emph{The lower norm bound.}
+The matrix entry in row $x$ and column $y$ is the first-column
+entry at $xy^{-1}$. Thus every fixed finite submatrix of $P_\infty$
+is the entrywise limit of the submatrices of $P_n$ with row and
+column indices transported by $\sigma_n$. These indices are eventually
+distinct within each set by separation. If $0\le r<\|P_\infty\|$,
+choose a finitely supported unit vector $\xi$ with
+$\|P_\infty\xi\|>r$. Finitely many output coordinates already
+have squared moduli summing to more than $r^2$. The corresponding
+finite submatrix of $P_n$ therefore has norm greater than $r$ for
+all large $n$. This proves the lower bound. Taking $k=1$ gives the
+assertions for the sequence constructed above.
 \end{proof}
 
 \subsection{Independent walks and free Haar unitaries}\label{unitaries}
@@ -1896,18 +1946,23 @@ without independence across times. We also impose $|W_i(n)|\le n$
 for every $i,n$, a countable family of probability-one conditions
 by the prescribed laws.
 
-On this one event, for every $A\in\mathbb C[H*\FF_k]$ and
-$A_n=\sigma_n(A)$, the canonical traces satisfy
-$\tau_H(A_n)=\tau_{H*\FF_k}(A)$ eventually, by injectivity on
-$\supp A\cup\{1\}$. This applies to every fixed $*$-polynomial,
-so the substituted unitaries converge jointly in $*$-moments with
-$\mathbb C[H]$ to free Haar unitaries free from it. Indeed the free
-product trace vanishes on all nontrivial reduced words. Taking $x=1$ in~\eqref{moving-coordinate}
-extends moment convergence to coefficients in $L(H)$ on this same event. Only for finite Fourier
-sums do we assert eventual equality. Here independence is between the
-walks at each time. The triple of Theorem~\ref{introA} satisfies the
-identity $(a^{-1}(aY))^3=Y^3$ with a fixed coefficient.
+\paragraph{Trace and lower norm bound.}
+On this event, for every $A\in\mathbb C[H*\FF_k]$ and
+$A_n=\sigma_n(A)$, we have $\tau_H(A_n)=\tau_{H*\FF_k}(A)$
+eventually, by injectivity on $\supp A\cup\{1\}$. This includes every
+fixed $*$-polynomial with coefficients in $\mathbb C[H]$.
+For arbitrary coefficients in $L(H)$, let $P_n$ and $P_\infty$ be
+the evaluations at the walks and at the canonical free generators.
+Section~\ref{inside} gives
+\[
+  \tau_H(P_n)\longrightarrow\tau_{H*\FF_k}(P_\infty),
+  \qquad \|P_\infty\|\le\liminf_n\|P_n\|.
+\]
+Neither assertion requires rapid decay. There is no uncountable
+intersection of events here. Once the substitutions separate group
+words, the argument applies to every fixed polynomial.
 
+\paragraph{The upper bound under rapid decay.}
 Suppose further that $H$ has rapid decay,
 \[
  \|f\|_{C_r^*(H)}\le C(1+R)^s\|f\|_2
@@ -1915,9 +1970,10 @@ Suppose further that $H$ has rapid decay,
 \]
 An estimate for any nonnegative integer-valued symmetric subadditive
 length vanishing at $1$ suffices, since it is bounded by a constant
-times the chosen word length. We claim that on the same event
-$\|A_n\|\to\|A\|$ for every $A$, using reduced norms throughout.
-If $\supp A$ has radius at most $m$, put
+times the chosen word length.
+
+We prove $\|A_n\|\to\|A\|$ for every group-ring element $A$, using
+reduced norms throughout. If $\supp A$ has radius at most $m$, put
 $j=\lfloor \rho n^\theta/(2m+2)\rfloor$. The support of $(A^*A)^j$
 has radius at most $2jm$, and its image has radius at most $2jmn$.
 Consequently
@@ -1928,14 +1984,28 @@ Consequently
 \]
 The equality uses injectivity on the support before substitution.
 Taking $2j$-th roots gives the upper limit because $\log n=o(j)$.
-For the lower limit, let $\xi$ be a finitely supported unit vector in
-the free product regular representation. For large $n$, injectivity on
-$\supp\xi\cup\supp(A\xi)$ preserves both norms, and convolution gives
-$\sigma_n(A\xi)=A_n\sigma_n(\xi)$. Thus
-$\liminf_n\|A_n\|\ge\|A\xi\|$, and density gives the result.
-By operator norm approximation this also gives convergence for fixed
-$*$-polynomials with coefficients in $C_r^*(H)$, since the substituted
-unitaries all have norm one.
+The lower bound was proved above.
+
+\paragraph{Reduced coefficients.}
+Fix a $*$-polynomial $P$ with coefficients in $C_r^*(H)$. Approximate
+each coefficient in operator norm by a finite Fourier sum. Given
+$\eps>0$, the resulting polynomial $Q$ can be chosen so that
+\[
+ \sup_n\|P_n-Q_n\|<\eps,\qquad
+ \|P_\infty-Q_\infty\|<\eps .
+\]
+Indeed, telescope each monomial one factor at a time. The variables
+are unitary in every evaluation, the embedding of the coefficients
+is isometric, and each approximant can be chosen at distance at most one
+from its coefficient. The resulting error bound is uniform
+in the substitution. Thus
+\[
+ \big|\,\|P_n\|-\|P_\infty\|\,\big|
+ \le 2\eps+\big|\,\|Q_n\|-\|Q_\infty\|\,\big|,
+\]
+and the last term tends to zero. This proves norm convergence for
+the reduced coefficients on the same event as the trace assertion.
+
 For related structural consequences of rapid decay for reduced group
 $C^*$-algebras, see~\cite{ACW}.
 
@@ -2653,15 +2723,23 @@ The two relative commutant results are
 \paragraph{Free Haar limits.}
 The two choices of returning conjugate are formalized in
 \lean{GroupBetti.MW.Fourier.Alternates.free_sequence}.
-Equation~\eqref{moving-coordinate} is
-\lean{GroupBetti.MW.VN.coordinate_limit}, and its trace consequence
-is \lean{GroupBetti.MW.VN.free_moments}. The fixed and random conclusions
-of Section~\ref{inside} are \lean{GroupBetti.MW.VN.relative_free_haar}
-and \lean{GroupBetti.MW.VN.RandomVN.free_haar_of_regular_class}.
-For independent walks with coefficients in $L(H)$ see
-\lean{GroupBetti.MW.VN.walk_free_moments}.
-For exact trace and norm convergence on the group ring see
-\lean{GroupBetti.MW.trace_stabilization} and \lean{GroupBetti.MW.strong_convergence}.
+Surjectivity onto the subgroup algebra and freeness of the two
+subgroup algebras are \lean{GroupBetti.MW.VN.liftHom_onto} and
+\lean{GroupBetti.MW.VN.free_factors}. Equation~\eqref{moving-coordinate}
+is \lean{GroupBetti.MW.VN.coordinate_limit}. Its matrix form and
+the lower norm bound are \lean{GroupBetti.MW.VN.matrix_limit} and
+\lean{GroupBetti.MW.VN.moving_lower}. The combined conclusion is
+\lean{GroupBetti.MW.VN.free_moments}. For fixed and random algebras
+see \lean{GroupBetti.MW.VN.relative_free_haar} and
+\lean{GroupBetti.MW.VN.RandomVN.free_haar_of_regular_class}.
+
+\paragraph{Independent walks.}
+The result with coefficients in $L(H)$ is
+\lean{GroupBetti.MW.VN.walk_free_moments}. On the group ring the
+trace and norm results are \lean{GroupBetti.MW.trace_stabilization}
+and \lean{GroupBetti.MW.strong_convergence}. The extension to
+$C_r^*(H)$ is \lean{GroupBetti.MW.VN.strong_of_joint}, yielding
+\lean{GroupBetti.MW.VN.walk_strong_limit}.
 
 \paragraph{Orders.}
 For the bounds in balls see \lean{GroupBetti.MW.Order.torsion_orders}
@@ -2731,18 +2809,19 @@ membership by testing bounded columns in shrinking balls about $\delta_h$.
 For irreducibility it uses the direct Fourier argument of
 Section~\ref{inside} and expresses the scalar algebra as $L(\{1\})$.
 
-The formal meaning of the free Haar limit is convergence of every joint
-$*$-monomial to its canonical trace on $G*\FF_k$. Lean constructs the
-injective unital complex $*$-homomorphism on the regular Hilbert spaces,
-checks the subgroup support and Fourier coefficients of the image,
-and proves that every nonzero power of each free generator has trace zero.
-It uses this concrete free product model throughout.
+Lean realizes both subgroup algebras on $\ell^2(G*\FF_k)$ and
+proves vanishing of every nonempty alternating centered product
+in the group trace. The tuple consists of the canonical generators
+of the second factor. For moments and the lower norm bound, a
+polynomial is a finite sum of signed words with operator coefficients.
+For the norm limit, Lean pairs the sequence of evaluations with its
+free evaluation. The $*$-algebra generated by the variable pairs
+and the fixed coefficient pairs encodes the use of the same
+polynomial on both sides.
 
-The identification with an Effros Borel model and the extension of
-\emph{norm} convergence from the group ring to coefficients in
-$C_r^*(H)$ in Section~\ref{unitaries} are paper arguments.
-Comparisons with earlier work and applications to groups specified only by
-external references are also outside the formal proof.
+The identification with an Effros Borel model, comparisons with
+earlier work and applications to groups specified only by external
+references are outside the formal proof.
 
 \section*{Use of AI tools}
 OpenAI's ChatGPT and Codex assisted in developing the arguments,

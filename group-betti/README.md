@@ -11,8 +11,7 @@ The [paper](main.pdf) starts with three applications.
   for random subalgebras equivariant under any nontrivial normal subgroup. A nonscalar sample
   has scalar relative commutant and contains a sequence of group unitaries converging in joint
   moments with $L(G)$ to a Haar unitary free from $L(G)$. The Lean results use reduced
-  regular cohomology, with the
-  Betti-number comparison supplied by the literature.
+  regular cohomology. The comparison with the first Betti number comes from the literature.
 
 ## The common estimate
 
@@ -68,14 +67,17 @@ Here $V_p(G)$ denotes first reduced cohomology with real regular coefficients. O
   The fixed classification and scalar relative commutant hold without countability
   (`MW.VN.relative_rigidity` and `MW.VN.relative_irreducible`).
 - `MW.VN.relative_free_haar` and `MW.VN.RandomVN.free_haar_of_regular_class` prove the
-  fixed and random free limits of §9.4. One sequence works for every joint $*$-monomial
-  with arbitrary coefficients from $L(G)$. The target is the canonical trace on
-  $L(G*\mathbb Z)$. The proof constructs the subgroup embedding and proves convergence
-  at every fixed free-product coordinate evaluated under substitution.
-- `MW.VN.walk_free_moments` gives the same conclusion for independent projected walks
-  and the full coefficient algebra of the quotient. This moment result needs no rapid
-  decay. The final norm approximation for reduced $C^*$-algebra coefficients in §9.5
-  remains a paper proof.
+  fixed and random free limits of §9.4. One sequence works for every fixed
+  $*$-polynomial with coefficients in $L(G)$. Its values converge in trace and satisfy
+  $\liminf_n\|P(v_n)\|\ge\|P(u)\|$ for the free Haar unitary $u$ in $L(G*\mathbb Z)$.
+- For arbitrary groups $G,D$, `MW.VN.liftHom_onto` identifies the regular copy of each
+  factor with its full subgroup algebra. `MW.VN.free_factors` proves that these two
+  algebras generate $L(G*D)$ and that every nonempty alternating product of centered
+  elements has trace zero.
+- For $H=G/\operatorname{FC}(G)$, `MW.VN.walk_free_moments` gives trace convergence
+  and the lower norm bound for the projected walks with all $L(H)$ coefficients.
+  Under rapid decay on $H$, `MW.VN.walk_strong_limit` adds norm convergence for all
+  $C_r^*(H)$ coefficients on the same event. Only the joint law at each time is prescribed.
 - For a homomorphism whose kernel has bounded exponent, `MW.Order.rates_of_bounded_kernel`
   proves equality of the lower and upper exponential order rates with their respective images
   along every sequence, allowing infinite orders. `MW.Order.rates_mod_fc` applies this to
@@ -101,6 +103,9 @@ Here $V_p(G)$ denotes first reduced cohomology with real regular coefficients. O
 | [Statement](GroupBetti/Statement.lean) | The main claims and their definitions, independent of the proof modules |
 | [Main results](GroupBetti/MainResult.lean) | Proofs of the main propositions and selected applications |
 | [Free moments](GroupBetti/Statement/FreeHaar.lean) | The coefficient algebra, signed words and target free product |
+| [Free factors](GroupBetti/FreeFactors.lean) | Alternating centered products and generation of the ambient algebra |
+| [Norm limits](GroupBetti/Statement/StrongLimit.lean) | Simultaneous evaluations with fixed reduced coefficients |
+| [Matrix entries](GroupBetti/MovingLower.lean) and [norm approximation](GroupBetti/NormExtend.lean) | The lower bound and the extension from finite Fourier sums |
 | [Returning conjugates](GroupBetti/HaarReturns.lean) | Two indices suffice for a separating sequence, even for torsion |
 | [Embedding](GroupBetti/HaarEmbed.lean) and [convergence](GroupBetti/HaarMoments.lean) | The regular representation on right cosets and the Fourier coordinate estimate |
 | [Root module](GroupBetti.lean) | Imports MainResult and its proof dependencies |

@@ -15,6 +15,7 @@ import GroupBetti.PathIntersections
 import GroupBetti.Persistence
 import GroupBetti.PrimeTests
 import GroupBetti.RandomCommutant
+import GroupBetti.StrongLimit
 
 /-! # Mixed words, regular cohomology and their consequences
 
@@ -344,6 +345,21 @@ theorem walk_free_moments [DecidableEq G] {Ω Λ : Type*} [Fintype Ω] [Measurab
     simpa using hc.trans hD
   filter_upwards [ae_separates hr (theta_pos G) hd hb hl hs hy] with ω h
   exact free_moments h
+
+/-- Rapid decay gives norm convergence for all fixed reduced coefficients
+together with moment convergence for all von Neumann coefficients. -/
+theorem walk_strong_limit [DecidableEq G] {Ω Λ : Type*} [Fintype Ω] [MeasurableSpace Λ]
+    {P : Measure Λ} {μ : Overlap.Law Ω} {step : Ω → G} {k : ℕ} {Y : Λ → ℕ → Fin k → Q G}
+    {D : Q G → ℕ} {C s : ℝ}
+    (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
+    (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
+    (hy : Coupled P μ (proj G ∘ step) Y)
+    (hD : Length D) (hRD : RD.RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
+    ∀ᵐ ω ∂P, StrongLimit (Y ω) := by
+  filter_upwards [walk_free_moments hp hne hg hw hn hy,
+    strong_convergence hp hne hg hw hn hy hD hRD hC hS] with ω hm hj
+  exact strong_of_joint hm hj
 
 end VN
 

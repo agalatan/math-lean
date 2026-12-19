@@ -1,7 +1,7 @@
 -- group-betti/GroupBetti/RandomMoments.lean
 import GroupBetti.RandomBalls
 import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
-import Mathlib.MeasureTheory.Measure.Basic
+import GroupBetti.Statement.Coupling
 import Mathlib.Analysis.PSeries
 
 /-! # Almost sure separation under arbitrary coupling across times
@@ -17,14 +17,6 @@ open scoped ENNReal Classical Topology
 variable {G Ω Λ : Type*} [Group G] [Fintype Ω] [MeasurableSpace Λ]
   {P : Measure Λ} {μ : Law Ω} {step : Ω → G} {len : G → ℕ}
   {θ : ℝ} {B k : ℕ} {X : Λ → ℕ → Fin k → G}
-
-/-- At each time the k endpoints have the joint independent walk law. -/
-def Coupled (P : Measure Λ) (μ : Law Ω) (step : Ω → G)
-    (X : Λ → ℕ → Fin k → G) : Prop :=
-  ∀ (n : ℕ) (D : (Fin k → G) → Prop),
-    P {x | D (X x n)} =
-      ENNReal.ofReal (((μ.iid (Fin n)).iid (Fin k)).pr
-        (fun ω => D (fun i => walk step (ω i) n)))
 
 theorem Coupled.ae_eventually (hx : Coupled P μ step X)
     (D : ℕ → (Fin k → G) → Prop) {c : ℝ} (hc : 0 < c) (ht : 0 < θ)
