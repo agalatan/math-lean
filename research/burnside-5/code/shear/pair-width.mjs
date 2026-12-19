@@ -189,15 +189,18 @@ function support() {
   }
 }
 
-function nonexceptional() {
+function nonexceptional(allowTriple=false) {
   // Permit independent higher coordinates at every possible quadratic
   // coordinate first. Afterwards keep only the two actually selected.
-  const s=base()
-  for(const k of lines)s.include(columns(g(k),1,0,0))
-  assert.equal(s.rows.size,363)
+  const paired=allowTriple ? "0123" : lines
+  const free=base()
+  if(allowTriple)free.include(columns(g(4))).include(columns(D,2))
+  const s=free.copy()
+  for(const k of paired)s.include(columns(g(k),1,0,0))
+  assert.equal(s.rows.size,allowTriple ? 368 : 363)
   assert.ok(!s.insert(exceptional))
   const options=[]
-  for(const k of lines) {
+  for(const k of paired) {
     const b=I.map(i=>s.reduce(col(k,i))), choices=[]
     for(const i of I)for(const j of I)if(i>j) {
       const m=I.find(h=>h*(i-j)%5===1)
@@ -208,7 +211,7 @@ function nonexceptional() {
   let count=0
   const hits=[]
   function visit(r,chosen) {
-    if(chosen.length===5) {
+    if(chosen.length===paired.length) {
       count++
       if(!nz(r))hits.push(chosen)
       return
@@ -216,10 +219,10 @@ function nonexceptional() {
     for(const o of options[chosen.length])visit(plus(r,o.d,-o.m),[...chosen,o])
   }
   visit(s.reduce(u),[])
-  assert.deepEqual([count,hits.length],[100000,10])
+  assert.deepEqual([count,hits.length],[10**paired.length,10])
   const cache=new Map()
   for(const cfg of hits) {
-    const t=base()
+    const t=free.copy()
     let w=u
     for(const [k,{i,j,m}] of cfg.entries()) {
       w=plus(w,plus(col(k,i),col(k,j),-1),-m)
@@ -229,12 +232,12 @@ function nonexceptional() {
         t.include(cache.get(key))
       }
     }
-    assert.equal(t.rows.size,355)
+    if(!allowTriple)assert.equal(t.rows.size,355)
     for(const b of I)assert.ok(nz(t.reduce(plus(w,exceptional,b))))
   }
   console.log("Nonexceptional pairs:",count,"->",hits.length,"-> 0")
 }
-function matched(keys,only=null) {
+function matched(keys,only=null,allowTriple=false) {
   const s=base()
   // Conjugating the whole product by a power of y fixes the
   // exceptional target modulo the allowed gamma_5 columns.
@@ -244,7 +247,7 @@ function matched(keys,only=null) {
   }
   const choices=[...keys].map((k,j)=>{
     const coords=only ? [Number(only[j])] : (j===0 ? [0] : I)
-    const match=keys===lines ? 0 : (k==="v" ? 1 : 2)
+    const match=keys===lines || allowTriple ? 0 : (k==="v" ? 1 : 2)
     return coords.map(i=>[i,columns(at(k,i),1,1,match)])
   })
   let count=0
@@ -259,15 +262,81 @@ function matched(keys,only=null) {
   }
   go(s,"")
   assert.equal(count,only ? 1 : 625)
-  assert.deepEqual(hits,!only && keys===withY ? ["03142"] : [])
+  assert.deepEqual(hits,allowTriple ? seven : !only && keys===withY ? ["03142"] : [])
   console.log("Exceptional pairs:",keys,"degree",degree,count,"->",hits.length,...hits)
 }
+
+// S32, #112. Allow all zero-vector roots and every matched
+// quadratic prefix outside the vertical line.
+function verticalPair() {
+  const d=plus(col("v",1),col("v",0),-1)
+  assert.deepEqual(cut(u,6),cut(plus(u.slice().fill(0),d,4),6))
+  const s=base().include(columns(D,2))
+  for(const k of "0123")s.include(columns(g(k),1,0,0))
+  const tails=I.map(i=>columns(at("v",i),1,1,0))
+  for(const i of I)for(const j of I)if(i>j) {
+    const m=I.find(h=>h*(i-j)%5===4)
+    const w=plus(u,plus(col("v",i),col("v",j),-1),-m)
+    const t=s.copy().include(tails[i]).include(tails[j])
+    assert.equal(t.rows.size,364)
+    for(const b of I)assert.ok(nz(t.reduce(plus(w,exceptional,b))))
+  }
+  console.log("Vertical pair: all ten choices excluded.")
+}
+
+function exceptionalTriple() {
+  const zero=columns(D,2)
+  for(const keys of [lines,withY]) {
+    const t=base(), s=new Span()
+    s.include([...extra,exceptional].map(v=>cut(v,7)))
+    for(const k of keys) {
+      t.include(columns(g(k)))
+      for(const i of [1,2]) {
+        const d=plus(project(log5(mul(g(k),letters[i][0]))),col(k,0),-1)
+        s.insert(cut(d,7))
+      }
+    }
+    // With exactly one zero vector, its degree-two part must vanish.
+    assert.ok(!t.insert(exceptional))
+    for(const v of zero.slice(1))assert.ok(!t.insert(plus(v,zero[0],-1)))
+    assert.ok(t.insert(zero[0]))
+    // A triple cannot have a nonzero second binomial moment.
+    for(const k of keys) {
+      const w=plus(plus(col(k,2),col(k,1),-2),col(k,0))
+      assert.ok(nz(s.reduce(cut(w,7))))
+    }
+  }
+  console.log("Single zero-vector and second-moment tests passed.")
+}
+
+const seven=["00002","01232","01233","02411","02412","03142","03144"]
+function remainingTriples() {
+  // At least one of 0,1 is a pair. Match its two cubic coordinates.
+  const cache=new Map()
+  for(const a of seven)for(const pair of "01") {
+    const t=base()
+    for(const [j,k] of [...withY].entries()) {
+      const match=k===pair ? 2 : 0
+      const key=k+a[j]+match
+      if(!cache.has(key))cache.set(key,columns(at(k,Number(a[j])),1,1,match))
+      t.include(cache.get(key))
+    }
+    assert.ok(t.insert(exceptional))
+  }
+  console.log("Seven tuples times two choices of pair excluded through twelve.")
+}
+
 if(degree===11) {
   low()
   support()
   nonexceptional()
   matched(lines)
   matched(withY)
+  nonexceptional(true)
+  verticalPair()
+  exceptionalTriple()
+  matched(withY,null,true)
 } else {
   matched(withY,"03142")
+  remainingTriples()
 }
