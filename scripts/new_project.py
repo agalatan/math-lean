@@ -10,7 +10,8 @@ compiled Mathlib; a project changes its own pins later without touching any othe
 
 Creates `<name>/` with: lakefile.toml, lean-toolchain, lake-manifest.json, `<Lib>.lean`, `<Lib>/Statement.lean`,
 `Axioms.lean`, `axioms/required.txt`, `main.tex`, `README.md`, `research/STATUS.md`; and adds a row to the table of
-projects in the top-level README.md. Then prints what to do next. Standard library only.
+projects in the top-level README.md. It does not compile the article: `scripts/build_pdf.sh <name>` writes
+`main.pdf`, which the layout check requires beside `main.tex`. Then prints what to do next. Standard library only.
 """
 import json
 import pathlib
@@ -71,7 +72,7 @@ def files(name, title, lib):
             "One paragraph: the problem, and what this project proves about it today.\n\n"
             "| | |\n|---|---|\n"
             f"| Lean statement | [`{lib}/Statement.lean`]({lib}/Statement.lean) |\n"
-            "| Article | [`main.tex`](main.tex), compiled by CI to `main.pdf` |\n"
+            "| Article | [`main.tex`](main.tex) and [`main.pdf`](main.pdf), built with `scripts/build_pdf.sh` |\n"
             "| State of knowledge | [`research/STATUS.md`](research/STATUS.md) |\n\n"
             "## Build\n\n```sh\n"
             f"scripts/packages.sh {name}        # from the repository root, once per worktree\n"
@@ -114,6 +115,7 @@ def main():
     print(f"created {name}/ (Lean library {lib}) and added it to README.md\n\nNext:\n"
           f"  scripts/packages.sh {name}           # link the shared Mathlib\n"
           f"  (cd {name} && lake build --wfail)    # must be green before the first push\n"
+          f"  scripts/build_pdf.sh {name}          # builds {name}/main.pdf: commit it with main.tex\n"
           f"  scripts/setup_github.sh              # creates the label `project: {name}`\n"
           f"  write the problem into {name}/research/STATUS.md and {name}/{lib}/Statement.lean")
 

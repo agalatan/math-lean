@@ -12,9 +12,8 @@ for branch in $(gh pr list --state open --limit 200 --json headRefName,isCrossRe
   git fetch -q origin "+refs/heads/${branch}:refs/remotes/origin/${branch}" || continue
   ref="origin/${branch}"
   git merge-base --is-ancestor "$ref" origin/master && continue   # already in master
-  # main.pdf is merge=ours (.gitattributes), as in CI's own merge. merge-tree prints the merged tree, then
-  # (on a conflict) the conflicting files, then an empty line
-  out=$(git -c merge.ours.driver=true merge-tree --write-tree --name-only origin/master "$ref" 2>/dev/null) && continue
+  # merge-tree prints the merged tree, then (on a conflict) the conflicting files, then an empty line
+  out=$(git merge-tree --write-tree --name-only origin/master "$ref" 2>/dev/null) && continue
   files=$(printf '%s\n' "$out" | sed -n '2,/^$/p' | sed '/^$/d')
   [ -n "$files" ] || continue
   found=$((found + 1))

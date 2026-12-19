@@ -12,7 +12,7 @@ to the identity is commutative (`Template.commutative_of_exponentTwo`), from Lea
 | [`Template/MainResult.lean`](Template/MainResult.lean) | the theorem |
 | [`Template.lean`](Template.lean) | the root module: imports every module |
 | [`Axioms.lean`](Axioms.lean), [`axioms/required.txt`](axioms/required.txt) | the axiom report and the list of main results it must contain |
-| [`main.tex`](main.tex) | the article; CI compiles it and commits `main.pdf` on master |
+| [`main.tex`](main.tex), [`main.pdf`](main.pdf) | the article and its PDF, built with `scripts/build_pdf.sh template` and committed by the author |
 | [`research/STATUS.md`](research/STATUS.md) | the ledger: what is proved, numerical, open or refuted |
 | `lakefile.toml`, `lean-toolchain`, `lake-manifest.json` | the project's own Lean package and pins |
 

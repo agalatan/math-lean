@@ -99,7 +99,7 @@ handoff/  resources/                     git-ignored: local archives; third-part
   Axioms.lean              one `#print axioms` line per claimed theorem
   axioms/required.txt      the main results (must be in Axioms.lean)
   axioms/native.txt        only if the project uses `native_decide`: the accepted facts (§9)
-  main.tex                 the article;  main.pdf is built and committed by CI on master, never by an agent
+  main.tex  main.pdf       the article and its PDF, built by the author with scripts/build_pdf.sh (§7)
   research/STATUS.md       the ledger: every statement with its label (docs/RESEARCH.md)
   research/notes/  research/code/  research/sources/     notes, replayable scripts, verbatim source material
   tools/  data/            generators of Lean files, and their inputs (§9)
@@ -158,11 +158,12 @@ cd <project> && lake build --wfail
 3. **Combine:** never pushed: `git rebase origin/master`; already pushed: `git merge origin/master` (no rebase, no
    force-push).
 4. **Resolve every conflict by understanding both sides**, never by taking "ours" or "theirs" blindly. Generated
-   files are regenerated, never hand-merged. The line lists (`Axioms.lean`, `axioms/*.txt`) are union-merged by git:
-   check that no stale line survived.
+   files are regenerated, never hand-merged; so is `main.pdf` (`scripts/build_pdf.sh <project>`). The line lists
+   (`Axioms.lean`, `axioms/*.txt`) are union-merged by git: check that no stale line survived.
 5. **Quick local checks** (seconds): `python3 scripts/check_projects.py`, `python3 scripts/check_sources.py
    <project>`, `python3 scripts/check_md_links.py`, the script tests (`for t in scripts/test_*.py; do python3 $t;
-   done`) if you touched scripts, and a build of the modules you changed (§5).
+   done`) if you touched scripts, a build of the modules you changed (§5), and `scripts/build_pdf.sh <project>`
+   if you touched its article (§7, step 3).
 
 A push runs the check of the branch (§11). Push at a milestone, not after every commit; put `[skip ci]` in the
 commit message of a push that needs no check.
@@ -179,7 +180,14 @@ Land when the work is **finished**. Until then it lives on your branch, with or 
    nothing imports; a reviewer refuses lemmas that nothing uses).
 3. **Documents in the same PR:** the project's `README.md` (what is proved today), `research/STATUS.md` (the
    ledger rows that changed) and `main.tex` if the article states the result. Documents describe the current
-   state: no history, no errata, no "v2". Never commit `main.pdf`.
+   state: no history, no errata, no "v2".
+   **The article's PDF is yours to build and commit.** After any change of the article's sources (`.tex`, `.bib`,
+   style files, `figures/`), run `scripts/build_pdf.sh <project>` from the repository root. It compiles from
+   scratch and fails on any warning (LaTeX, package, class, undefined reference or citation), overfull box or
+   missing character: repair the source until it prints `clean build`, read the PDF, and commit `main.pdf` in the
+   same commit as the source. Never copy a PDF from anywhere else: the script stamps it with a hash of the
+   sources, and CI refuses a PDF that was not built from the committed sources (`scripts/build_pdf.sh --check`).
+   After merging master into a branch that changed the same article, rebuild.
 4. **Open the PR ready for review** (`gh pr create --base master --head <agent-id>/<topic>`): what changed, the task
    (`Closes #n`), what is assumed, and what is proved (**Lean**/**P**/**C**), numerical (**N**) or open. Use the
    label `RFC` for feedback on an approach and `WIP` for unfinished work; a draft only when the user asks. Draft
@@ -282,7 +290,7 @@ Every push runs one workflow, **Check**, which builds **only the projects that t
 | `route` | always (seconds) | compares with master (a branch: everything it changes; master: what the push or landing changed) and lists the touched projects (`scripts/projects.py route`) |
 | `repo` | always (seconds) | script tests, the layout of every project, Markdown links |
 | `lean (<project>)` | Lean sources, lake files, `Axioms.lean`, `axioms/`, `tools/`, `data/` of that project changed | forbidden constructs, `lake build --wfail`, the axiom report |
-| `article (<project>)` | `.tex`, `.bib` or `figures/` of that project changed | compiles `main.tex` (the PDF is an artifact of the run); on master, commits `main.pdf` |
+| `article (<project>)` | `.tex`, `.bib`, `figures/` or `main.pdf` of that project changed | `scripts/build_pdf.sh --check`: compiles `main.tex` with no warning and no overfull box, and checks that the committed `main.pdf` was built from the committed sources |
 | `finish` | landing runs | fast-forwards master to the checked merge (`scripts/land_ready.sh`) |
 
 - Notes (`research/`, `*.md`) start no build. A change of `check.yml` or of the scripts it runs checks every project.

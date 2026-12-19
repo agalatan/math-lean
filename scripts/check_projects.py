@@ -8,7 +8,8 @@ For each project `<name>/` (a top-level directory with a `lakefile.toml`, script
 - `<name>` is lower-case words joined by hyphens, and `lakefile.toml` has `name = "<name>"` and exactly one
   `[[lean_lib]]`, called `<Lib>`;
 - these files exist: `README.md`, `lean-toolchain`, `lake-manifest.json`, `<Lib>.lean`, `Axioms.lean`,
-  `axioms/required.txt` (naming at least one theorem) and `research/STATUS.md`;
+  `axioms/required.txt` (naming at least one theorem) and `research/STATUS.md`; and `main.pdf` if there is a
+  `main.tex` (the author builds it with scripts/build_pdf.sh and commits it; CI checks that it is current);
 - every Lean file is `<Lib>.lean`, `Axioms.lean` or lies under `<Lib>/`, and every module under `<Lib>/` is imported
   by some Lean file of the project (a module that nothing imports is dangling: the proof does not use it);
 - every `#print axioms` line of `Axioms.lean` is unique, and `Axioms.lean` imports `<Lib>`;
@@ -48,6 +49,8 @@ def check(name, root=ROOT):
                 "axioms/required.txt", "research/STATUS.md"):
         if not (directory / rel).is_file():
             err(f"missing {rel}")
+    if (directory / "main.tex").is_file() and not (directory / "main.pdf").is_file():
+        err(f"main.tex has no main.pdf: run scripts/build_pdf.sh {name} and commit the result")
     sources = [p for p in directory.rglob("*.lean") if ".lake" not in p.relative_to(directory).parts]
     imported = set()
     for path in sources:
