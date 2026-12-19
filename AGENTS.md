@@ -83,6 +83,7 @@ scripts/                                 shared tooling (each script documents i
 .github/workflows/                       check.yml (the one check), land.yml, ready-sweep.yml, cancel-merged.yml
 docs/RESEARCH.md                         how knowledge is recorded: the ledger, its labels, research tasks
 .claude/skills/math-lean/SKILL.md        how to work here, and the Lean and Mathlib pitfalls
+.agents/skills/math-lean/SKILL.md        the same file for Codex and other tools (a test keeps them identical)
 template/                                the example project; scripts/new_project.py copies its pins
 <project>/                               one folder per project: only what its article and statement need
 research/                                work in progress that is not a project, one sub-folder per body of work
