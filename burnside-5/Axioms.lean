@@ -149,6 +149,7 @@ import Burnside5
 #print axioms Burnside.OneBracket.nonzero
 #print axioms Burnside.OneBracket.throughThirteen
 #print axioms Burnside.PC.Short.short_pass
+#print axioms Burnside.PC.cache_eq
 #print axioms Burnside.PC.finite_test
 #print axioms Burnside.PC.rank_test
 #print axioms Burnside.Palindrome.finite_of_equation
@@ -217,6 +218,11 @@ import Burnside5
 #print axioms Burnside.SignedLog.target_sum
 #print axioms Burnside.SignedLog.unchanged
 #print axioms Burnside.Simultaneous.throughThirteen
+#print axioms Burnside.Substitution.correction_list
+#print axioms Burnside.Substitution.correction_list_mem
+#print axioms Burnside.Substitution.split_defect
+#print axioms Burnside.Substitution.substitution
+#print axioms Burnside.Substitution.substitution_ambient
 #print axioms Burnside.Support.four
 #print axioms Burnside.Support.four_mixed
 #print axioms Burnside.Support.midpoint
@@ -227,6 +233,17 @@ import Burnside5
 #print axioms Burnside.TC.d_pass
 #print axioms Burnside.TC.e_pass
 #print axioms Burnside.TC.local_pass
+#print axioms Burnside.Transport.Adjusted.pc_one
+#print axioms Burnside.Transport.Direct.pc_identity
+#print axioms Burnside.Transport.collected
+#print axioms Burnside.Transport.finite_from_mem
+#print axioms Burnside.Transport.freeOne_products
+#print axioms Burnside.Transport.free_W
+#print axioms Burnside.Transport.free_W_products
+#print axioms Burnside.Transport.free_fourth
+#print axioms Burnside.Transport.free_short
+#print axioms Burnside.Transport.literal
+#print axioms Burnside.Transport.literalOne
 #print axioms Burnside.Triple.index
 #print axioms Burnside.Triple.residual
 #print axioms Burnside.Triple65.card
@@ -250,6 +267,9 @@ import Burnside5
 #print axioms Burnside.Width24.throughThirteen
 #print axioms Burnside.Width26.length
 #print axioms Burnside.Width26.throughThirteen
+#print axioms Burnside.WidthBound.width132
+#print axioms Burnside.WidthBound.width132_mod
+#print axioms Burnside.WidthBound.witness_of_scan
 #print axioms Burnside.Witness.vanishing
 #print axioms Burnside.WordFilter.necessary
 #print axioms Burnside.WordFilter.shear
@@ -267,10 +287,14 @@ import Burnside5
 #print axioms Burnside.restricted_generation
 #print axioms Burnside.table_recovered
 #print axioms Burnside5.engel_eq
+#print axioms Burnside5.exactProduct_iff_list
 #print axioms Burnside5.finite_iff_exact
 #print axioms Burnside5.finite_iff_five_directions
+#print axioms Burnside5.finiteness_iff_quotient
 #print axioms Burnside5.pair_criterion
 #print axioms Burnside5.periods
+#print axioms Burnside5.target_alphabet
+#print axioms FiniteWitness.noProduct
 #print axioms J1Certificate.checked
 #print axioms J1Certificate.exponent_five
 #print axioms J1Certificate.in_free_group
@@ -352,4 +376,3 @@ import Burnside5
 #print axioms ShortPowers.checked
 #print axioms ShortPowers.expansion
 #print axioms ShortPowers.products
-#print axioms Burnside.PC.cache_eq

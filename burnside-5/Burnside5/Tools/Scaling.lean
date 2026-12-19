@@ -89,7 +89,7 @@ theorem upper (z : Fin r → R) (h : ∀ i, (1+z i)^5 = 1) (hn : 4*r < n+4) :
     rw [← pow_succ, card]
   rw [poweq]
   exact Ideal.mul_mem_mul
-      (product_mem (Ideal.span (Set.range z)) f 
+      (product_mem (Ideal.span (Set.range z)) f
         (fun i => Ideal.subset_span (show f i ∈ Set.range z from ⟨g i,hg i⟩)) t)
       (Ideal.mul_mem_right _ _ (Ideal.subset_span (Set.mem_range_self j)))
 

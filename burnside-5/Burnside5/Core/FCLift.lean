@@ -18,7 +18,7 @@ private theorem card_bound (five : Five A) (gen : closure ({x,y} : Set A) = ⊤)
   let f : zpowers x × zpowers y → A := fun p => p.1.val * p.2.val
   have sur : Function.Surjective f := by
     have e : zpowers x ⊔ zpowers y = ⊤ :=
-      top_of_contains_pair gen _ 
+      top_of_contains_pair gen _
         ((show zpowers x ≤ zpowers x ⊔ zpowers y from le_sup_left) (mem_zpowers x))
         ((show zpowers y ≤ zpowers x ⊔ zpowers y from le_sup_right) (mem_zpowers y))
     intro z

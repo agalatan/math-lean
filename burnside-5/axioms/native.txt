@@ -93,6 +93,8 @@ Burnside.TC.b_pass._native.native_decide.ax_1_1
 Burnside.TC.d_pass._native.native_decide.ax_1_1
 Burnside.TC.e_pass._native.native_decide.ax_1_1
 Burnside.TC.local_pass._native.native_decide.ax_1_1
+Burnside.Transport.Adjusted.pc_one._native.native_decide.ax_1_1
+Burnside.Transport.Direct.pc_identity._native.native_decide.ax_1_1
 Burnside.Triple.checked._native.native_decide.ax_1_1
 Burnside.Triple65.card._native.native_decide.ax_1_1
 Burnside.Triple65.certified._native.native_decide.ax_1_1

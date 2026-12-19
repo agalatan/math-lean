@@ -8,6 +8,7 @@ Start with [the statement](Burnside5/Statement.lean), then [the main results](Bu
 
 - `Burnside5.finite_iff_exact` asks for a list of roots whose fifth powers multiply to the stated 50-letter word in the free group.
 - `Burnside5.finite_iff_five_directions` adds a necessary restriction to that search. Modulo five the nonzero exponent-sum vectors of the roots must occupy at least five projective lines.
+- `Burnside.Transport.freeOne_products` gives a second exact test using the 100-letter word. The 132-factor bound for the restricted search with 31 roots assumes a graph witness.
 - `Burnside5.pair_criterion` characterizes finiteness of a generated pair by a sixth Engel relation.
 - `Burnside5.periods` restricts the least period of the map sending a pair to the square of its product and the square of its second entry. With nonidentity second entry the period is 20 or 100. No orbit of length 100 is known here.
 
@@ -35,6 +36,7 @@ The proof of the period bound uses only Lean's standard axioms. The larger devel
 | [Directions](Burnside5/Directions/) | Free-group bridge, nilpotent quotients, finite projective-line obstruction and conditional boundary reduction |
 | [Magnus](Burnside5/Magnus/) | Further coefficient computations and obstructions |
 | [Pentagon](Burnside5/Pentagon/) | Shear extension, commuting elements, norm identities and periodic maps |
+| [Transport](Burnside5/Transport/) | The 84- and 100-letter tests, substitution, a conditional width bound and a finite obstruction |
 | [Tools](Burnside5/Tools/) | Short identities, Schreier bases, scaling and character calculations |
 | [Data](data/) | Text inputs read by Lean |
 | [Inventory](research/INVENTORY.md) | Large reproducible inputs and exclusions from the active proof tree |

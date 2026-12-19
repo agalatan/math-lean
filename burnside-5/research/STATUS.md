@@ -19,10 +19,13 @@ The labels follow [the research rules](../../docs/RESEARCH.md). Project proofs a
 | B9 | The pair map has hundredth iterate equal to the identity and least period 20 or 100 when $y\ne1$. | Lean | Project | Lean | `Pentagon.Period.hundredth`, `Pentagon.Period.cycles` |
 | B10 | The lifted map has order dividing 25. Its fifth iterate is the identity on the free triples iff $g^5=1$. | Lean | Project | Lean | `Pentagon.Period.liftF25`, `Pentagon.Period.all_lifts` |
 | B11 | The finite substitution group of order $5^{11}$ and the class-eight midpoint computation are manuscript claims outside the axiom report. | R | Project | No independent replay in this package | [Period](sources/Burnside-Period.tex) |
+| B12 | Each of the 84- and 100-letter transporter words admits an exact product of fifth powers in the free group iff $B$ is finite. | Lean, native | Project | Lean | `Burnside.Transport.free_W_products`, `Burnside.Transport.freeOne_products` |
+| B13 | Given a graph satisfying `Witness`, any expression for the 100-letter target in conjugates of the 31 specified fifth powers and their inverses needs at least 132 factors. Construction of the graph is a separate calculation. | Lean | Project | Lean | `Burnside.WidthBound.width132`, [calculation](sources/Burnside-31Powers.tex) |
+| B14 | For the specific generators and derivation rules in the finite obstruction, the target cannot be derived from any concatenation of valid factors. | Lean | Project | Lean | `FiniteWitness.noProduct`, [source](../Burnside5/Transport/FiniteWitness.lean) |
 
 ## Open problems
 
-1. **Open.** Decide whether $B$ is finite. B3 and B4 reduce this to explicit group equalities. No product in the actual free group is supplied for either finiteness target.
+1. **Open.** Decide whether $B$ is finite. B3 and B4 reduce this to explicit group equalities. No product in the actual free group is supplied for any of the finiteness targets.
 2. **Open.** Decide the exceptional shear power $g^5$ and the remaining signed test $J_2$. The period test on pairs can lose a central obstruction. The lifted map retains it.
 3. **Open.** Construct 24 roots through degree fourteen for the 50-letter target or rule them out. The five-direction theorem restricts support. The further reduction in [Close.lean](../Burnside5/Directions/Close.lean) assumes the stated presentation, frame, plane, elimination, product and width hypotheses.
 4. **Open.** Determine whether a 100-cycle exists. An example in an exponent-five group would give an infinite two-generator subgroup, using the finite-case argument in the period manuscript.

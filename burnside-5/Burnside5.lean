@@ -1,14 +1,12 @@
 -- burnside-5/Burnside5.lean
 import Burnside5.Core.BracketVectors
 import Burnside5.Core.Cascade
-import Burnside5.Core.Centered
 import Burnside5.Core.CentralTest
 import Burnside5.Core.CompactDetector
 import Burnside5.Core.Counts
 import Burnside5.Core.CoverMatrix
 import Burnside5.Core.Defect
 import Burnside5.Core.DividedShift
-import Burnside5.Core.FourTests
 import Burnside5.Core.Gram
 import Burnside5.Core.Kourovka
 import Burnside5.Core.LFIterated
@@ -74,5 +72,8 @@ import Burnside5.Tools.J1
 import Burnside5.Tools.J1Ten
 import Burnside5.Tools.Scaling
 import Burnside5.Tools.SeedCover
+import Burnside5.Transport.FiniteWitness
+import Burnside5.Transport.Substitution
+import Burnside5.Transport.WidthBound
 
 /-! The public statements are in Burnside5.Statement and their reductions in Burnside5.MainResult. -/

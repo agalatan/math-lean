@@ -30,7 +30,7 @@ theorem em_z : emb z = incl W := by
 theorem em_inj : Function.Injective emb := by
   exact (show Function.Injective incl from SemidirectProduct.inl_injective).comp (transport⁻¹).injective
 
-@[simp] theorem ev_x (h : Five G) (p : G × G) : ev h p x = p.1 := lift_x .. 
+@[simp] theorem ev_x (h : Five G) (p : G × G) : ev h p x = p.1 := lift_x ..
 @[simp] theorem ev_y (h : Five G) (p : G × G) : ev h p y = p.2 := lift_y ..
 theorem evF (h : Five G) (p : G × G) : ev h (F p) = (ev h p).comp act := by
   apply hom_ext <;> simp only [MonoidHom.comp_apply,act,ev_x,ev_y,F,map_mul,map_inv,map_pow]

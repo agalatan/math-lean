@@ -44,7 +44,7 @@ theorem lift_iter (h : Five G) (p : G × G) (v : G) (n : ℕ) :
       rw [mul_assoc,←pow_succ',pow_succ,inv_mul_cancel_left]
     rw [Nat.mul_succ,Nat.add_comm,Function.iterate_add_apply,ih,liftF5,H,byConj_mul,
       pow_succ (ev h p z) n,mul_inv_rev,mul_assoc]
-    
+
 theorem liftF25 (h : Five G) (p : (G × G) × G) : (liftF h)^[25] p = p := by
   rcases p with ⟨p,v⟩
   rw [show (25:ℕ)=5*5 by rfl,lift_iter,h,inv_one,byConj_one,mul_one]
