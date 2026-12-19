@@ -1,0 +1,1724 @@
+% burnside-5/research/sources/Burnside-Thirteen.tex — Burnside project manuscript, collected 2026-12-19
+% Burnside-Thirteen.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={Thirty fifth powers through degree thirteen}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Thirty fifth powers through degree thirteen}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{2.8pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\nc}[2]{\langle\!\langle #1\rangle\!\rangle_{#2}}
+\newcommand{\EE}{E}
+\newcommand{\sect}[1]{\par\vspace{1.5ex}\noindent{\large\sffamily\bfseries\color{navy}#1}\par}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\renewcommand{\labelitemi}{$\bullet$}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{blue}\sffamily\bfseries RESEARCH NOTE \hfill 18 DECEMBER 2026}\par
+\vspace{2mm}\hrule\vspace{4mm}
+\noindent{\sffamily\bfseries\color{navy}\fontsize{24.88}{28}\selectfont
+Thirty fifth powers\\through degree thirteen\par}
+\vspace{4mm}
+\noindent
+Let \(F=\langle x,y\rangle\) be free. Capital letters denote inverse letters.
+The problem is to write
+\[
+  Z=\texttt{YxyxYXyxYxyXYXyXXYxyxYXyxYxyXYXyxYxyxYXyXXYxyXYXyx}
+\]
+as a finite product of fifth powers in \(F\).
+Use \(g^h=h^{-1}gh,\ [g,h]=g^{-1}g^h\),
+\(E_0(a,b)=a,\ E_{i+1}(a,b)=[E_i(a,b),b]\).
+Put \(U=E_3(y,x),\ V=E_4(y,x)\). Free reduction gives
+\[
+ x^{-3} Z x^3=[U,V]=[U,U^x].
+\]
+The earlier reduction \cite{E}, formalized in
+\code{Burnside.Short.free\_finite\_iff}, gives
+\[
+ Z\in F^5 \quad\Longleftrightarrow\quad |B(2,5)|<\infty .
+\]
+Here \(G^5\) denotes the verbal subgroup, and \(\gamma_1(G)=G\).
+
+% power57/intro.tex
+\sect{Two results}
+For every prime \(p\ge5\), consider
+\(T_p=[E_{p-2}(y,x),E_{p-1}(y,x)]\) in the free nilpotent
+group of class \(2p-1\). We prove that its minimum length as a
+product of \(p\)-th powers with all root vectors nonzero modulo
+\(p\) is \(2p\). Allowing one zero vector gives a construction
+of length \(p+1\). The unrestricted minima for \(p=5,7\) are
+exactly \(6,8\). The proof combines two shifted Magnus coefficients
+with an integral coefficient difference divided by \(p\).
+
+For \(Z\) we now reach class thirteen using all six projective lines. For \(D_5\) the
+normal closure of the fifth powers of words of length at most five,
+put
+\[
+ K=D_5\gamma_3(F''),\qquad M=[[K,F],F],\qquad
+ H_d=M\cap F''\cap\gamma_{d+1}(F).
+\]
+Our thirty explicit free words satisfy
+\[
+ \boxed{\quad P=\prod_{i=1}^{30}A_i^5,\qquad
+          P^{-1}Z\in H_{13}\setminus\gamma_{15}(F).\quad}
+\]
+The product passes three tests simultaneously. Its first integral
+Magnus discrepancy is in degree fourteen. We have no equality in \(F\).
+
+Let \(\ell_d,\ell_d^*\) denote the minimum numbers of fifth powers
+in \(F/\gamma_{d+1}(F)\) and \(F/H_d\) respectively.
+Combining the new results with \cite{N,T}, each number lies in
+the indicated interval.
+\[
+\begin{array}{c|ccccc}
+d&9&10&11&12&13\\\hline
+\text{lower bound}&6&7&15&\mathbf{16}&\mathbf{16}\\
+\text{upper bound}&6&7&18&22&\mathbf{30}
+\end{array}
+\]
+In class thirteen at least sixteen roots must themselves have nonzero
+vector. In class twelve we also prove the upper bound 22 is sharp
+within a specified family. The unrestricted 24-factor question in
+class thirteen remains open.
+
+% power57/shift.tex
+\section{An additive obstruction for primes at least five}
+\label{sec:shift}
+Write \(T_p=[E_{p-2}(y,x),E_{p-1}(y,x)]\), and use
+\(x\mapsto1+X,y\mapsto1+Y\) in the Magnus expansion.
+An exponent-sum vector will be written \((a,b)\) modulo \(p\).
+We call \((0,0)\) a zero vector, with no restriction on its integral lift.
+
+\begin{theorem}\label{th:charge}
+On the image of \(F^p\gamma_{2p-1}(F)\) in \(F/\gamma_{2p}(F)\)
+there is a surjective homomorphism
+\[
+  \Theta=(\Theta_k)_{k\in\F_p}\colon
+  F^p\gamma_{2p-1}(F)/\gamma_{2p}(F)\longrightarrow \F_p^{\,p}.
+\]
+It takes \(T_p\) to the all-ones vector and satisfies
+\[
+             \Theta_k(R^p)=0\qquad\text{if } a-kb\ne0 .
+\]
+Consequently a representation of \(T_p\) in class \(2p-1\) by
+\(p\)-th powers must either contain a zero vector or use all
+\(p\) lines \(\F_p(k,1)\). With no zero vector it needs at least
+\(2p\) factors. These conclusions hold also for any conjugate of
+\(T_p\).
+\end{theorem}
+
+\paragraph{The two coefficient tests.}
+For a series \(A\) let
+\[
+ G_A(u,v)=\sum_{d,e\ge0}[X^dYX^eY]A\ u^dv^e,\qquad
+ H_A=(u-v)G_A,\qquad h_A(i,j)=[u^iv^j]H_A.
+\]
+Write \(i=p-2,\ j=1\) for the next two definitions. Identify
+a word with its expansion. On the subgroup in the theorem put
+\[
+ \begin{split}
+ \Delta(g)&=\frac{h_{g-1}(i,j)}p\bmod p,\\
+ \Phi(g)&=\sum_{r=1}^{p-1} c_r
+    \big(h_{g-1}(i+p-r,j)+h_{g-1}(i,j+p-r)\big)\bmod p,\qquad
+ c_r=\frac1p\binom pr .
+ \end{split}
+\]
+The numerator in the first expression is
+\([X^{p-3}YXY-X^{p-2}YY](g-1)\), using linear extension of
+coefficient extraction. For a \(p\)-th power with root \(1+A\)
+the contribution of \(A^p\) to this difference is zero over the
+integers. Both words have the same letter counts. The remaining
+terms are divisible by \(p\). Products preserve divisibility and
+give additivity after division modulo \(p\), since all positive
+degrees below \(p\) are divisible by \(p\) and cross terms in
+degree \(p\) are therefore divisible by \(p^2\). The second test
+is additive since every augmentation in the subgroup starts
+in degree at least \(p\) modulo \(p\) and it uses at most degree
+\(2p-1\). Both tests vanish on \(\gamma_{2p}\).
+
+\begin{lemma}\label{lem:shift}
+If \(a\ne0\), then \(\Delta(R^p)=\Phi(R^p)\).
+\end{lemma}
+\begin{proof}
+Replace \(R\) by \(R^m\) with \(m\) inverse to its integral
+\(x\)-exponent modulo \(p^2\). Both tests scale by the same
+nonzero scalar \(m\bmod p\). Thus in \(A=R-1\) the pure \(X\)
+part is precisely \(X\) through all degrees in use over \(\F_p\).
+Indeed \((1+X)^{p^2}=1+X^{p^2}\) in that field.
+
+Let \(f(u,v)=\sum_{d,e\ge0}[X^dYX^e]A\,u^dv^e\),
+\(Q=f(u,v)f(v,0)\), and \(B=(u-v)G_A\).
+In a word ending with the second \(Y\), either both occurrences
+come from the last factor of \(A^r\), or the first occurs
+earlier. In the first case there are \(r-1\) pure \(X\)'s before
+the last factor. In the second the pure factors give the sum
+of \(u^dv^e\) over \(d+e=r-2\). We obtain
+\[
+ H_{A^r}=u^{r-1}(B+Q)-v^{r-1}Q.
+\]
+For \(0\le i,j<p-1\) and \(1\le r<p\), wherever the indicated
+degrees are in range, this gives the coefficient identity
+\[
+ \boxed{\quad h_{A^r}(i,j)=
+ h_{A^p}(i+p-r,j)+h_{A^p}(i,j+p-r).\quad}                 \tag{1}
+\]
+In the first term on the right, \(j<p-1\) kills the \(Q\)
+term with prefactor \(v^{p-1}\). In the second, \(i<p-1\)
+kills the other summand. The two remaining terms give exactly
+the left side, with negative indices interpreted as zero.
+At \(i=p-2,j=1\), multiply by \(c_r\) and sum. The left side
+is \(\Delta(R^p)\) by the integral cancellation above, and the right
+side is \(\Phi(R^p)\) since \(R^p-1=A^p\) modulo \(p\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:charge}]
+Let \(\tau_k\) fix \(x\) and send \(y\) to \(yx^{-k}\).
+Define \(\Theta_k=(\Delta-\Phi)\circ\tau_k\).
+The lemma gives the vanishing. Also \(\tau_k(T_p)\) is a
+conjugate of \(T_p\), since \([yx^{-k},x]=[y,x]^{x^{-k}}\).
+Conjugation has no effect in weight \(2p-1\).
+The leading term of \(E_m(y,x)\) with one \(Y\) has polynomial
+\((v-u)^m\). Hence for \(T_p-1\) the term of \(H\) of total
+degree \(2p-2\) is
+\[
+       (u-v)^{p-1}v^{p-2}(u-2v).
+\]
+Here \(\Delta=0\) and only \(r=1\) enters \(\Phi\).
+The coefficient at \((2p-3,1)\) vanishes, and at \((p-2,p)\)
+it is \(1-2=-1\), using
+\((u-v)^{p-1}=\sum_{l=0}^{p-1}u^lv^{p-1-l}\) in the field.
+This proves the target value.
+
+For surjectivity take \(W=[\operatorname{ad}_x^{p-2}y,y]\),
+where \(\operatorname{ad}_x z=[x,z]\) in the group. In degree
+\(p\) the inner leading polynomial is \((u-v)^{p-2}\).
+The difference of the two indicated coefficients of \(W-1\)
+is \(-(p-2)-1=1\bmod p\). For \(R=yW\), \(\Delta(R^p)=1\)
+since only the linear term in \(R-1\) can detect \(W\) in
+degree \(p\). Also \(\Phi(R^p)=0\) since any root with \(a=0\)
+has pure \(X\) part in its augmentation of order at least \(p\)
+modulo \(p\). A term with just two \(Y\)'s in the \(p\)-th
+power needs at least \(p-2\) pure factors, beyond the cutoff.
+Thus the powers of \(\tau_k^{-1}(R)\) give the unit vectors.
+
+Finally, on each occupied line the sum of the vector multipliers
+must vanish. This follows in degree \(p\) by independence of the
+tensors \((kX+Y)^p\) and \(X^p\), using the Vandermonde matrix
+on the first \(p\) counts of \(X\), starting with zero.
+So each required line costs at least two roots.
+\end{proof}
+
+\paragraph{What a zero vector can do.}
+The alternative in the theorem is essential to this test. The
+single power \(W^p\) maps to the all-ones vector. Indeed the
+linear shear \(Y\mapsto Y-kX\) in its weight-\(p\) term preserves
+the part with two \(Y\)'s. A root in \(\gamma_{p+1}\) contributes
+nothing. Thus a missing line requires a zero-vector root already
+visible by weight \(p\). At \(p=5\) these tests use \(c_r=1,2,2,1\)
+and the two words for the divided difference are \(X^2YXY,X^3YY\).
+
+\subsection{The matching upper bound}
+\begin{theorem}\label{th:sharp}
+For every prime \(p\ge5\) the minimum number of \(p\)-th powers
+with \emph{all} root vectors nonzero representing \(T_p\) in
+\(F/\gamma_{2p}(F)\) is exactly \(2p\).
+\end{theorem}
+\begin{proof}
+Put \(U_p=E_{p-2}(y,x)\), \(V_p=E_{p-1}(y,x)\).
+We first produce \(p\) roots \(R_j\) with
+\[
+           S=\prod_{j=0}^{p-1} R_j^p
+                   \equiv V_p\pmod{\gamma_{p+1}}.
+\]
+Start with \(R_j=(x^jy)^{-1}\) for \(1\le j<p\) and
+\(R_0=x^{p(p-1)/2}y^{p-1}\), so their integral vectors
+sum to zero and their vectors modulo \(p\) are \(-(j,1)\).
+Through degree \(p\), modulo \(p\), the augmentation of \(S\) is
+\[
+ -\sum_{j=0}^{p-1}(jX+Y)^p
+     =\sum_{d=0}^{p-1}X^dYX^{p-1-d}.
+\]
+Indeed only words with \(p-1\) letters \(X\) survive the power sums.
+This is exactly the leading term of \(V_p-1\) in the field.
+
+Suppose \(S^{-1}V_p\in\gamma_d\) for \(2\le d\le p\).
+Its degree-\(d\) term has integral coefficients divisible by \(p\).
+The leading Lie lattice is saturated, by unit triangularity
+of the Lyndon basis on Lyndon words \cite{R}. Thus there is
+\(h\in\gamma_d\) with \(h^p\equiv S^{-1}V_p\bmod\gamma_{d+1}\).
+Replace \(R_0\) by \(R_0h\). This multiplies \(S\) by \(h^p\)
+modulo \(\gamma_{d+1}\). The mod-\(p\) calculation through degree
+\(p\) is unchanged because it depends only on the vectors.
+Induction finishes the lift.
+
+As \(U_p\in\gamma_{p-1}\), the replacement of \(V_p\) by \(S\)
+in the commutator has error in \(\gamma_{2p}\). Therefore
+\[
+ T_p\equiv
+ \left(\prod_{j=p-1,\ldots,0} ((R_j^{-1})^{U_p})^p\right)
+ \left(\prod_{j=0}^{p-1} R_j^p\right)\pmod{\gamma_{2p}} .
+\]
+All vectors are nonzero. The lower bound is Theorem~\ref{th:charge}.
+\end{proof}
+For \(p=5\) this gives a conceptual optimality statement for the
+ten-factor construction of \cite{F}, Section 3, already in class nine.
+Unrestricted width six in that class \cite{N} exploits a zero vector.
+
+% power57/general.tex
+\section{Allowing one zero vector}
+The same problem has a shorter answer once a zero vector is allowed.
+This section extends the six-factor phenomenon of \cite{N}, Sections
+2--3. Write \(C_i=\operatorname{ad}_x^i y\), set \(q=(p-1)/2\)
+and \(\epsilon_i=(-1)^{i+1}\).
+\begin{theorem}\label{th:small}
+In class \(2p-1\) the word \(T_p\) is a product of \(p+1\)
+\(p\)-th powers, \(p\) of whose roots have nonzero vector on the
+\(x\)-axis. This length is optimal among products using at most
+two lines of nonzero vectors. In particular for \(p=5,7\) it
+is optimal without any restriction on the roots.
+\end{theorem}
+
+\paragraph{The polynomial identity.}
+Use commuting variables \(u,v,w\) for the three gaps about two
+\(Y\)'s, so \(X^iYX^jYX^k\) corresponds to \(u^iv^jw^k\).
+Put \(a=u-v,\ b=v-w\) and
+\[
+ L=(a+b)^{p-1},\qquad h=\sum_{i+j+k=p-2}u^iv^jw^k .
+\]
+Over \(\F_p\), \(ah=L-b^{p-1}\) and \(bh=a^{p-1}-L\), by
+telescoping and the identity
+\(\sum_{i+j=p-1}u^iw^j=(u-w)^{p-1}\). In particular \(h\)
+depends only on \(a,b\). Set
+\[
+ \begin{split}
+ K_0&=a^{p-1}+b^{p-1}-L
+     =\sum_{i=1}^{p-2}\epsilon_i a^i b^{p-1-i},\\
+ G_0&=h-a^{p-2}+b^{p-2}.
+ \end{split}
+\]
+Multiplying out using the two equations for \(h\) gives
+\[
+             h K_0+L G_0=(a-b)(ab)^{p-2}.                 \tag{2}
+\]
+The right side is exactly the leading term of \(T_p-1\).
+The polynomial \(G_0\) is antisymmetric in \(a,b\). Choose the
+weight-\(p\) word \(D\) with leading term \(G_0\) modulo \(p\)
+by multiplying \([C_i,C_{p-2-i}]\) to the powers
+\([a^ib^{p-2-i}]G_0\) for \(0\le i<(p-2)/2\) in order.
+Use any integral lifts of these exponents.
+
+\paragraph{A list of \(p\) active roots.}
+Here each row \((R,s)\) stands for the single root \(R^s\).
+For \(1\le i<q\) use the two rows
+\[
+       (x C_i C_{2q-i}^{\epsilon_i},1),\qquad (x C_i,-1).
+\]
+Choose an integer \(c\) with \(2c=\epsilon_q\bmod p\) and an
+integer \(t\) inverse to \(-2c\) modulo \(p\). Append
+\[
+ (x C_q,c),\qquad(x C_q^{-1},c),\qquad
+ \left(x\left(D\prod_{i=1}^{q-1}C_{2q-i}^{-\epsilon_i}\right)^t,-2c\right).
+\]
+Thus all integral exponent sums cancel in the list of roots.
+
+\begin{proof}[Proof of the upper bound]
+Through degree \(2p-1\) in the field the augmentation of the
+product of the \(p\)-th powers is the sum of \(s(R-1)^p\).
+An insertion of \(C_j-1\) instead of a linear \(X\) costs \(j\)
+degrees above the baseline \(p\). In the \(i\)-th pair the terms
+without \(C_{2q-i}-1\) cancel. Two insertions of this high factor
+are too expensive. All terms linear in just this high change,
+including higher homogeneous parts of \(x(C_{2q-i}-1)\),
+cancel against the last row. Indeed the factor has order
+\(2q-i+1\), and its products with another high change in the
+same slot are invisible. The only other surviving possibility
+uses one \(C_i-1\) and one \(C_{2q-i}-1\) in distinct slots,
+both at leading order. A product in one slot has weight \(p+1\).
+In the central pair the linear changes cancel, and two
+\(C_q-1\)'s in different slots have coefficient \(2c\).
+The unchanged baseline cancels by the sum of the weights.
+
+For two distinct slots the remaining \(p-2\) linear factors
+give \(h\). Summing the changes in the two slots gives \(K_0\),
+including its central coefficient \(2c\). The single insertion
+of \(D-1\) gives \(LG_0\), since the pure factors go on either
+side. Thus (2) proves agreement modulo \(p\) through degree
+\(2p-1\), with no other multidegrees present.
+
+Write \(P\) for this product and \(R=P^{-1}T_p\).
+Since \(R\in\gamma_2\), start at \(z=1\) and solve
+\(z^p=R\) by successive weights \(2,\ldots,2p-1\).
+At every step \(z\in\gamma_2\), so modulo \(p\) its \(p\)-th
+power is still invisible. The first remaining integral error
+is therefore divisible by \(p\) in the Lie lattice, exactly as
+in Theorem~\ref{th:sharp}. The additional root \(z\) gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound for two lines]
+Choose a determinant-one change of variables taking the occupied
+lines into the two axes and the old \(X\) to \(\alpha X+\beta Y\)
+with \(\alpha\ne0\). Order the axes accordingly, and lift by
+elementary Nielsen transformations. The leading target in the
+part with two \(Y\)'s is multiplied by
+\(\lambda=\alpha^{2p-5}\ne0\). Indeed the first commutator
+in each Engel term is unchanged by the determinant and one must
+take the \(X\)-part of each remaining letter. There is no part
+with fewer \(Y\)'s. Roots on the \(Y\)-axis and zero-vector
+roots cannot contribute with at most two \(Y\)'s, by the pure
+factor bound of Theorem~\ref{th:charge}.
+
+Normalize the remaining \(n\) horizontal roots as in
+Lemma~\ref{lem:shift}, keeping their nonzero multipliers \(s_l\)
+as weights. Write \(\langle f\rangle=\sum_l s_l f_l\).
+For root \(l\) use its one-letter polynomial \(f_l\) from that
+lemma. Put \(A_l(s)=f_l(s,0),\ B_l(t)=f_l(0,-t)\). Both have
+zero constant. The one-\(Y\) test ending in \(Y\) gives
+\(s^{p-1}\langle A(s)\rangle=0\) through power \(2p-2\).
+Also \(\langle1\rangle=0\) by degree \(p\).
+The two polynomials satisfy, through degree \(p-1\),
+\[
+ B_l(t)=(1-t)A_l\big(t/(1-t)\big).
+\]
+Indeed a signed occurrence of \(y\) with preceding \(x\)-sum
+\(d\) contributes its sign times \((1+s)^d\) and \((1-t)^{e-d}\)
+respectively, where the total \(x\)-sum \(e\) is \(1\bmod p^2\).
+
+Take adjacent \(Y\)'s by setting \((u,v,w)=(s,0,-t)\), hence
+\((a,b)=(s,t)\). The same separation into one or two slots gives
+\[
+ (s+t)^{p-1}J(s,t)+h(s,0,-t)\langle A(s) B(t)\rangle
+       =\lambda(s-t)(st)^{p-2}
+       \quad\bmod (s,t)^{2p-2}
+\]
+for a series \(J\). Here \(h(s,0,s)=(p-1)s^{p-2}\), so
+\(h(s,0,-t)\) is coprime to \(s+t\). Comparing homogeneous parts
+with (2) gives
+\[
+      \langle A(s)B(t)\rangle=\lambda K_0(s,t)
+                         \quad\bmod(s,t)^p .
+\]
+Indeed any discrepancy in degrees at most \(p-1\) must be divisible
+by \((s+t)^{p-1}\), and it also vanishes at \(s=0\).
+
+In the nondegenerate diagonal form with entries \(s_l\) the
+coefficient vectors of \(A\) in degrees \(1,\ldots,p-2\)
+therefore have invertible Gram matrix. Pairing them with those
+of \(B\) gives zeros before the antidiagonal and nonzero entries
+on it, and the change to \(B\) is unit triangular.
+The nonzero constant vector is isotropic and orthogonal to this
+nondegenerate space. Thus \(n\ge(p-2)+2=p\). Theorem~\ref{th:charge}
+requires a zero vector when at most two lines occur, giving
+the asserted total.
+
+For \(p=5\), a shorter product has at most four nonzero vectors,
+so uses at most two lines. For \(p=7\) the same reasoning leaves
+one more case, six nonzero vectors in three pairs.
+Each pair has opposite weights. Choose coordinates over \(\F_7\)
+in the associated tensor algebra carrying the three lines to
+\(X,Y,X+Y\). This only changes the basis of the graded
+calculation. Alternatively choose representatives of the first
+two lines whose sum belongs to the third. Denote the three
+representatives by \(L\). The repeated Engel direction may now be
+any one of the eight lines.
+
+On each line raise each root to the inverse of its multiplier
+modulo seven. This scales the contribution of its seventh power
+by the same scalar, since products of augmentations of seventh
+powers vanish through degree thirteen. The two normalized roots
+agree in degree one. Inductively if they agree below degree \(d\),
+their difference in degree \(d\) belongs to the ordinary Lie
+space for \(2\le d<7\), with the two extra pure powers in degree
+seven. Indeed their quotient has trivial lower terms in the
+field. Collect it integrally in increasing weights. Linear
+exponents are multiples of seven, contributing first in weight
+seven, and each higher bracket to a multiple of seven contributes
+first beyond the cutoff for the root. Independence of successive
+leading brackets gives the claim.
+
+The corresponding difference of seventh powers in degree \(d+6\)
+is
+\[
+           W\longmapsto\sum_{j=0}^6 L^j W L^{6-j}
+                   =\operatorname{ad}_L^6 W .
+\]
+For \(d=2,\ldots,6\) the combined maps for the three lines have
+ranks \(3,6,9,18,27\), all full column ranks. This proves
+agreement inductively up to degree six. At \(d=7\) the rank
+is 57 on 60 columns. Appending the target gives rank 58 for
+\emph{each} of the eight possible repeated directions.
+For this test one may choose any independent second generator
+since changing it only rescales the leading bracket.
+The exact calculation is in \code{primes/seven.py}. Its columns
+are the standard Lyndon brackets, with \(X^7,Y^7\) added in the
+last weight, bracketed six times on the left by the respective
+representative, in all binary word coordinates. Thus the last
+case is impossible.
+\end{proof}
+
+% power57/product.tex
+\section{Thirty fifth powers for the word of length fifty}
+We return to exponent five. The central difficulty in lifting the
+previous 22 roots was structural. Four paired lines alongside one
+unrestricted line cannot reach class thirteen \cite{T}. We now use
+all six directions and vary the horizontal cubic coordinates.
+
+\subsection{The certificate and its independent verification}
+The complete list is in \code{product57/Winding-13-30.json}. Its
+1,955 nodes are definitions of words. Start with \(N_0=x,N_1=y\).
+If node \(i\) is the list \([j_l,e_l]\) in the given order set
+\(N_i=\prod_l N_{j_l}^{e_l}\), where \(j_l<i\) and each \(e_l\)
+is a signed decimal integer. The array \code{roots} lists the thirty
+indices for \(A_i\). The final node is their product with exponent
+five on each entry. This representation allows direct evaluation
+without expanding common subwords.
+
+\begin{theorem}\label{th:thirty}
+The listed words satisfy \(P=\prod_i A_i^5\equiv Z\bmod H_{13}\).
+No nonempty consecutive block can be deleted in class thirteen.
+In degree fourteen the first nonzero coefficient in lexicographic
+order is
+\[
+           [X^{11}YXY](P-Z)=93\,381\,901.
+\]
+\end{theorem}
+\begin{proof}
+Here are the three finite evaluations of \code{Check-Thirteen.mjs}.
+The checker depends only on the list and, for the last evaluation,
+the earlier quotient presentation.
+
+\emph{Lower central series.} Substitute \(1+X,1+Y\) over the
+integers, with \((1+L)^e=\sum_{i=0}^{14}\binom ei L^i\)
+through degree fourteen. All \(2^{14}-2=16\,382\) nonconstant
+coefficients through degree thirteen agree, and all 31 prefixes
+are distinct in this truncation. Equality detects
+\(\gamma_{14}\) by integral Lyndon triangularity. The next
+degree gives the displayed difference.
+
+\emph{Metabelian quotient.} Compute the endpoint and horizontal
+edge chain on the abelian covering grid. Both vanish. The vertical
+chain remaining in a cycle with no horizontal edges is zero,
+as each vertical line is a tree. Grid homology identifies
+\(F'/F''\), so \(P\in F''\), as is \(Z\).
+
+\emph{The other quotient.} Use the presentation and kernel result
+in \cite{I}. With \(J=K^5[K,F]\), \(B_0=J^5[J,F]\), we have
+\(B_0\cap\gamma_3(F)=M\). In \(A_2=F/B_0\) of order \(5^{104}\),
+direct collection via \code{q104.json} gives
+\(g_{42}g_{47}^3g_{55}^3g_{71}^3g_{74}\) for both words.
+The integral test supplies \(\gamma_3\) membership of the error.
+\end{proof}
+
+\subsection{Finding a low-degree list}
+Write \(B_w\) for the Lyndon commutator on \(x<y\), splitting at
+the longest proper Lyndon suffix. In the table, begin row \(i\)
+with the word \(s\) and append the factors \(B_w^{k_w}\) in order of
+weight and then lexicographic order through weights \(2,3,4,5\).
+These give respectively one, two, three and six digits. Each digit
+is lifted to \([-2,2]\) modulo five. The entire row with its
+later additions is raised to the signed exponent \(\lambda\)
+exactly as printed. A plus in the last column permits further
+changes in the first linear solve.
+
+The design of the five nonhorizontal pairs comes from the
+necessary cubic tuple in \cite{T}, Proposition 3.3. We imposed
+within-pair agreement through weight four, and in weight five
+a common difference \(2\) at \(\texttt{xxxxy}\), zero elsewhere.
+Among the horizontal rows, the first ten form pairs with the
+only difference below weight five at \(\texttt{xxxy}\).
+The next triple realizes a nonzero second moment in the
+\(\texttt{xxy}\) exponent \(b\), namely
+\(\sum\lambda\binom b2=2\). The last three horizontal pairs have
+equal exponents through weight four. These supply independent
+changes at weight five while preserving all lower moments.
+
+\begin{center}
+\small
+\begin{tabular}{rcrccccc}
+\(i\)&\(s\)&\(\lambda\)&2&3&4&5&change\\\hline
+1&\texttt{x}&1&\texttt{0}&\texttt{22}&\texttt{213}&\texttt{331021}&+\\
+2&\texttt{x}&-1&\texttt{0}&\texttt{22}&\texttt{013}&\texttt{313021}&+\\
+3&\texttt{x}&1&\texttt{1}&\texttt{24}&\texttt{110}&\texttt{114044}&+\\
+4&\texttt{x}&-1&\texttt{1}&\texttt{24}&\texttt{010}&\texttt{441044}&+\\
+5&\texttt{x}&1&\texttt{2}&\texttt{01}&\texttt{122}&\texttt{010412}&+\\
+6&\texttt{x}&-1&\texttt{2}&\texttt{01}&\texttt{022}&\texttt{323412}&+\\
+7&\texttt{x}&1&\texttt{2}&\texttt{00}&\texttt{324}&\texttt{343001}&+\\
+8&\texttt{x}&-1&\texttt{2}&\texttt{00}&\texttt{024}&\texttt{403001}&+\\
+9&\texttt{x}&1&\texttt{4}&\texttt{22}&\texttt{300}&\texttt{223102}&+\\
+10&\texttt{x}&-1&\texttt{4}&\texttt{22}&\texttt{000}&\texttt{000102}&+\\\hline
+11&\texttt{x}&2&\texttt{0}&\texttt{10}&\texttt{000}&\texttt{141200}&+\\
+12&\texttt{x}&2&\texttt{0}&\texttt{40}&\texttt{000}&\texttt{420200}&+\\
+13&\texttt{x}&-4&\texttt{0}&\texttt{00}&\texttt{000}&\texttt{000200}&+\\\hline
+14&\texttt{x}&1&\texttt{2}&\texttt{32}&\texttt{002}&\texttt{422000}&+\\
+15&\texttt{x}&-1&\texttt{2}&\texttt{32}&\texttt{002}&\texttt{133000}&\\
+16&\texttt{x}&1&\texttt{2}&\texttt{34}&\texttt{023}&\texttt{033000}&+\\
+17&\texttt{x}&-1&\texttt{2}&\texttt{34}&\texttt{023}&\texttt{022000}&\\
+18&\texttt{x}&1&\texttt{1}&\texttt{22}&\texttt{033}&\texttt{223000}&+\\
+19&\texttt{x}&-1&\texttt{1}&\texttt{22}&\texttt{033}&\texttt{332000}&\\\hline
+20&\texttt{xy}&1&\texttt{0}&\texttt{00}&\texttt{113}&\texttt{033040}&+\\
+21&\texttt{xy}&-1&\texttt{0}&\texttt{00}&\texttt{113}&\texttt{333040}&\\
+22&\texttt{xY}&1&\texttt{0}&\texttt{00}&\texttt{444}&\texttt{034441}&+\\
+23&\texttt{xY}&-1&\texttt{0}&\texttt{00}&\texttt{444}&\texttt{334441}&\\
+24&\texttt{y}&1&\texttt{3}&\texttt{00}&\texttt{122}&\texttt{120040}&+\\
+25&\texttt{y}&-1&\texttt{3}&\texttt{00}&\texttt{122}&\texttt{420040}&\\
+26&\texttt{xyy}&1&\texttt{0}&\texttt{21}&\texttt{000}&\texttt{022230}&+\\
+27&\texttt{xyy}&-1&\texttt{0}&\texttt{21}&\texttt{000}&\texttt{322230}&\\
+28&\texttt{xYY}&1&\texttt{0}&\texttt{31}&\texttt{000}&\texttt{100000}&+\\
+29&\texttt{xYY}&-1&\texttt{0}&\texttt{31}&\texttt{000}&\texttt{400000}&\\
+\end{tabular}
+\end{center}
+The table is \code{thirty.json}. An effective way to search for its
+last six digits uses binomial moments. A weight-\(j\) change costs
+\(j-1\) above the degree-five baseline in the field. Thus products
+of two weight-five parameters enter first at degree thirteen.
+Write the weighted difference on a pair as \(z=\lambda(k^+-k^-)\)
+and the midpoint as \(m=(k^++k^-)/2\). The mixed quadratic
+moments are \(z_i m_j+z_j m_i\) for \(i\ne j\), and the binomial
+diagonal moments are \(z_i(m_i-1/2)\). Once differences are fixed,
+the midpoint equations are linear. This let us vary the three
+extra pairs while keeping the five other directions fixed.
+The table is a witness, with no assertion of minimality for
+the number of extra pairs.
+
+\subsection{Linear changes and one integral root}
+The first 29 roots are fitted in \code{fit.mjs} by appending
+Lyndon brackets \emph{inside} their signed powers. Insert
+candidate columns in weights \(9,8,7,6\) in that order. At
+weight nine use just the first row of each direction. For a
+base \(R\) the column for \(w\) is
+\(\lambda((RB_w)^5-R^5)\) in the mod-five algebra, projected
+onto Lyndon words in degrees five through thirteen. Indeed the
+first possible degree for a change is ten. Multiplication with a
+different fifth-power augmentation costs at least five more, and
+two insertions cost at least ten beyond the baseline.
+The successive ranks are
+\[
+                      280,\quad460,\quad635,\quad710.
+\]
+The solution uses 427 entries. Direct multiplication tests every
+coefficient modulo five. It does not require the projection to
+be injective.
+
+For a partial product \(P_0\), \code{d13.mjs} solves
+\(z^5=P_0^{-1}Z\) integrally through weight thirteen.
+At each weight read the first remaining Lyndon coefficient \(m\)
+of \(z^{-5}P_0^{-1}Z-1\) and append \(B_w^{m/5}\) to \(z\).
+The script checks divisibility and all residual coefficients
+weight by weight. Here \(z\) begins in weight four, so its fifth
+power starts above degree thirteen modulo five.
+
+The initial completion has an error in \(A_2\). To find a repair,
+\code{linhi.mjs} combines changes in the collected coordinates
+with the mod-five columns. The eight changes found at rank 345
+are listed in order, now appended \emph{outside} the signed powers.
+Indices in this display are one-based.
+\[
+\begin{array}{c|l|r@{\qquad}c|l|r}
+ i&w&k&i&w&k\\\hline
+20&\texttt{xxyyxyyxyy}&1&1&\texttt{xyxyyyxyy}&1\\
+1&\texttt{xxyyxyyxyy}&2&3&\texttt{xyxyyyxyy}&-1\\
+7&\texttt{xyxyyxyy}&-1&3&\texttt{xyxyyxyy}&2\\
+1&\texttt{xyxyyxyy}&-1&22&\texttt{xyxyyxyy}&2
+\end{array}
+\]
+Read down the left block first. Recompute the last root integrally.
+It has 1,311 Lyndon factors and starts with \(B_{\texttt{xxxy}}^{20}\).
+The resulting list \code{thirtyMlift.json} passes the \(A_2\)
+test directly, with first degree-fourteen discrepancy
+\([X^{13}Y]=-160\,363\,234\). It still needs the grid correction.
+
+\subsection{Removing both winding components}
+Let \(a_i\) denote the preliminary roots, \(P_1\) the corresponding
+product. For clarity write \(s,t\) for the two translations on
+the abelian grid, \(\xi=s-1,\eta=t-1\) and \(I=(\xi,\eta)\).
+Let \(E\) record signed vertical edges by the initial point of
+the positively oriented edge. The winding polynomial
+\(\omega(P_1)=stE(P_1)/\xi\) is normalized by
+\(\omega([x,y])=1\). This time we use two coordinate directions
+in the construction of \cite{N}, Section 6.
+
+The integral calculation in \code{wind.mjs} gives
+\[
+           -\omega(P_1)=\xi^4 f+\eta^4 g,\qquad f,g\in I^8 .
+\]
+Expand after multiplying by \(s^{11}t^{11}\).
+Every term has total degree at least twelve. Give terms of
+\(\xi\)-degree at least four to the first summand, and the
+others to the second. After division there are 429 and 13
+nonzero terms, respectively. Use the lift \(\sigma\) of \cite{N}
+with the same four seeds in \code{section.json}.
+Thus \(h_1=\sigma(f),\,h_{24}=\sigma(g)\) belong to
+\(K\cap\gamma_{10}\) and have winding \(f,g\).
+
+Use old prefixes \(C_i=\prod_{l<i}a_l^5\), translated roots
+\(g_i=C_i a_i C_i^{-1}\), and
+\(\partial_i h=g_i h g_i^{-1}h^{-1}\).
+Write \(q(z)=1+2z+2z^2+z^3\), evaluating operator polynomials
+as products in ascending order. Set
+\[
+ h_{30}=\Big(q(-\partial_{30})
+    \big((q(\partial_1)h_1)(q(\partial_{24})h_{24})\big)\Big)^{-1}.
+\]
+Replace \(a_i\) by \(C_i^{-1}h_i C_i a_i\) at \(i=1,24,30\).
+In \(\gamma_{10}/\gamma_{14}\) each effect is the norm
+\(5q(\partial_i)+\partial_i^4\) applied to \(h_i\).
+Fourth differences vanish and \(q(z)q(-z)=1-z^6\), so the
+effects sum to zero. Modulo \(M\) the individual fifth powers
+are unchanged by the stability result of \cite{N}. On winding
+polynomials the differences act by \(\xi,\eta,0\), respectively.
+The net effect is exactly \(\xi^4 f+\eta^4 g\), as required.
+This produces the straight-line list used in Theorem~\ref{th:thirty}.
+
+\section{How the unrestricted lower bounds fit together}
+\begin{theorem}\label{th:lower}
+In class twelve every representation requires at least sixteen
+factors. In class thirteen at least sixteen roots have nonzero
+vector, independently of the number of zero vectors.
+\end{theorem}
+\begin{proof}
+At least five lines are needed in class twelve \cite{F}, Section 5,
+and at least fifteen nonzero vectors are needed already in class
+eleven \cite{T}, Section 6. Every marked line has at least two
+roots. With exactly fifteen nonzero vectors the next two sections
+exclude all six-line patterns and all five-line patterns except
+\((7,2,2,2,2)\) in class twelve. In this last pattern the
+septuple must be on the \(x\)-axis by \cite{T}, Theorem 3.1.
+Thus one of the five other directions is missing and
+Theorem~\ref{th:charge} requires an additional zero vector.
+In class thirteen even this pattern with arbitrary zero vectors
+is excluded by the same four-pair theorem of \cite{T}.
+\end{proof}
+
+\paragraph{Conventions for the finite proofs.}
+We give the case reductions and the corresponding finite checks.
+For these sections we order the letters \(a=y,b=x\) and conjugate
+the target to \(T_5\). Use representatives \(ab^j\) for
+\(0\le j<5\), and \(b\) for the vertical line. Translation of
+the finite slopes is induced by \(a\mapsto ab^k\). The column
+conventions and the previous smaller cases are given in
+\cite{F,B,T}, included with the archive.
+
+For a root \(R\), put \(P_R=R^5-1=(R-1)^5\) over \(\F_5\).
+Through degree fourteen products of three such terms vanish.
+Thus the logarithm \(P_R-P_R^2/2\) is additive on powers of
+one root, and the log of a product adds half the ordered
+algebra brackets. These brackets are absorbed exactly by replacing
+each root by its conjugate by the cube of the product of the
+subsequent fifth powers, since \(3=1/2\) in the field.
+This leaves the first five root weights unchanged.
+Normalize by an inverse exponent modulo five to give each nonzero
+vector its specified representative. Angle brackets mean sums
+weighted by the original vector multipliers.
+
+Write \(u,v,t,r,s\) for the normalized relative coordinates in
+weights two through six, with dimensions \(1,2,3,8,9\), including
+the two pure fifth powers in weight five. For an exponent of
+weight \(j\) use cost \(j-1\). The columns are forward differences
+of the log at zero in the ordered bracket exponents, with
+binomial monomials as coefficients. Only costs up to \(d-5\)
+enter through degree \(d\), by the five-factor expansion.
+For a zero vector the baseline is ten and the costs are \(j-2\)
+after normalizing the leading quadratic coefficient when nonzero.
+A root starting at degree three is invisible. The programs use
+projections of these equations and sometimes allow additional
+independent coefficients. Failure of an enlarged system is
+a necessary-condition obstruction. All ranks are over \(\F_5\).
+
+% alt57/five.tex
+\section{Fifteen nonzero vectors on five lines}
+\begin{theorem}
+If $Z$ is a product of fifth powers in $F/\gamma_{13}(F)$
+whose roots mark exactly five projective lines modulo five,
+at least sixteen roots have nonzero vector unless the nonzero multiplicities are $(7,2,2,2,2)$.
+\end{theorem}
+\begin{proof}
+It remains to exclude precisely fifteen such roots by the earlier
+class-eleven bound. Use the coordinates of that proof, in which
+$a=y$, $b=x$, the finite slopes $0,\ldots,4$ have representatives
+$ab^j$ and the vertical slope, denoted $5$ in the checks, has
+representative $b$. Thus the vertical line is the repeated Engel
+direction. Up to the usual translation the supports are $01234$
+and $01235$. All computations use the necessary weighted logarithm
+equations and binomial moments described in that argument, allowing
+arbitrarily many zero vectors. We set aside the exceptional sizes $(7,2,2,2,2)$.
+
+\paragraph{First ranks.}
+The checks through degree ten are in \texttt{alt57/five10.mjs}.
+The $u$ columns have rank five in degree six, so the first $u$
+moments vanish. In degree seven the $\binom u2,v$ columns have
+rank fourteen and the one-dimensional kernel is generated by
+$(w,0)$, where $w=(1,1,1,1,1)$ for $01234$ and $w=(1,2,3,4,1)$
+for $01235$. Thus the $v$ moments vanish. If any line is a
+pair then $\langle\binom u2\rangle=0$ everywhere, since $u$ is
+constant on the pair. For now suppose these second moments
+vanish. By Vandermonde inversion $u$ is constant on triples as
+well. In degree eight the $t$ columns together with $uv,\binom u3$
+on any $k\le2$ lines have rank $15+3k$. At most two lines have
+size at least four, so all these moments vanish. In degree nine
+the $r$ columns have rank 30 and span the projected target.
+
+\paragraph{All sizes at most four, with at least one pair.}
+A quadruple with nonconstant $u$ splits into opposite pairs on
+which $v$ is constant, by the first moment equations as in the
+class-eleven proof. Add to $r$ the $ut$ columns on each split
+line and quadratic $v$ on each other nonpair. Each line adds
+three independent columns for any selection of at most four,
+so all added moments vanish. On triples $v$ is now constant.
+On split quadruples the separate first $t$ moments vanish.
+Only unsplit quadruples can contribute $vt$ through degree ten.
+The higher and zero-vector columns have rank 89 through degree
+ten, increased by six per line on adding $vt$ on up to two
+lines. Consistency requires the vertical line with $vt$ matrix
+$\left(\begin{smallmatrix}0&0&3\\0&2&0\end{smallmatrix}\right)$.
+This contradicts the rank-at-most-one condition on such a
+quadruple from the weighted form modulo constants.
+
+\paragraph{Five triples with constant $u$ on each line.}
+Adding quadratic $v$ on all five lines to $r$ gives rank 42.
+The three-dimensional freedom in the additional coefficients
+consists exactly of the same three coefficients multiplied on
+line $j$ by $w_j$. The ordinary second moment matrices of $v$
+are proportional with those factors. Each has rank at most one,
+since on three weighted points the perpendicular of constants
+modulo constants has dimension one. If all vanish, $v$ is
+constant on each line, and otherwise its variations lie in a
+common direction $h$ on all lines. In either case for one of
+the six projective choices of $h$ the matrices for $v^2,uv^2$
+are multiples of $hh^{\mathsf T}$ in ordinary moments and $vt$
+lies in $h\otimes\mathbb F_5^3$. Even allowing independent
+multiples on each line the degree-ten tests fail for all six
+choices on both supports.
+
+\paragraph{Five triples with variable $u$.}
+Divide the weights by their common nonzero scale so that
+$\langle\binom u2\rangle_j=w_j$, allowing the corresponding
+scale on the target. Each triple has three distinct values
+of $u$, since moments of orders zero and one vanish. Add to
+the known second-moment contribution the $\binom u3,uv,t$
+columns in degree eight. The solutions form an affine space
+of dimension four, with $\langle t\rangle=0$ everywhere.
+On each triple the kernel of the weighted sum is now spanned
+by $1,u$. Consequently
+\[
+ v=A+uB,\qquad t=C+uD,\qquad B=\langle uv\rangle/(2w_j).
+\]
+For each of the 625 solutions the remaining test is linear.
+To specify it, put $w=w_j$, $m=\langle\binom u3\rangle_j$.
+In ordinary quadratic coordinates of $v$ the necessary moments
+on this line are
+\[
+\begin{aligned}
+ \langle \tbinom u2 v\rangle &= wA+(3m+2w)B,
+ &\langle ut\rangle &=2wD,\\
+ \langle vv^{\mathsf T}\rangle &=2wBB^{\mathsf T},
+ &\langle vt^{\mathsf T}\rangle &=2wBD^{\mathsf T},\\
+ \langle uvv^{\mathsf T}\rangle
+ &=2w(AB^{\mathsf T}+BA^{\mathsf T})+(m+w)BB^{\mathsf T}.
+\end{aligned}
+\]
+Here $\langle u^3\rangle=m+w$ in the field. For binomial
+diagonal entries subtract the appropriate first moment and
+divide by two. Allow $\binom u4,\binom u3 v,\binom u2 t$
+and all higher-coordinate terms freely. Include the known
+part of the low contributions as one column to allow the
+overall scale. All 625 systems fail on each support.
+
+\paragraph{One larger line.}
+The remaining sizes are $(5,3,3,2,2)$, $(5,4,2,2,2)$ and
+$(6,3,2,2,2)$. Call the largest line $i$. In degree nine the
+$r$ and all cost-four low columns on $i$ have rank 36.
+Adding quadratic $v$ on one or two other lines gives ranks
+39 and 42, and adding $ut$ on one other line gives 39.
+Thus the triples have constant $v$, and on a split quadruple
+each part has zero first $t$ moment. Through degree ten the
+higher and zero-vector columns with arbitrary cost-four and
+cost-five low terms on $i$ have rank 107. Adding $vt$ on one
+other line $j$, the quadruple if present, gives rank 113.
+If $i$ is finite, consistency would require the rank-two
+matrix above on $j$, impossible. If $i$ is vertical the
+$vt$ matrix on $j$ must vanish.
+
+Hence the other lines have zero low contributions through
+degree ten. For a vertical quintuple the preceding split
+quintuple argument applies unchanged to that point. Through
+degree eleven the only extra low contributions needed are
+cubic $v$ and quadratic $t$ on finite lines, since on an
+unsplit quadruple $u$ is constant and $vt$ vanishes. The
+separating column $G_1$ stays outside the previously used
+span with all those additions, as verified in
+\texttt{alt57/five11.mjs}.
+
+\paragraph{The vertical sextuple and one finite triple.}
+For clarity, the degree-nine and degree-ten sextuple analysis of
+\texttt{lower51/five.mjs} still applies because the triple adds
+no low contribution there. In the exclusions for five or three
+distinct $u$ values the only additional finite contribution
+through degree eleven is quadratic $t$ on the triple.
+The checker \texttt{alt57/five11.mjs} repeats both enumerations,
+now allowing these six columns on \emph{all} finite lines.
+Neither admits a solution. Thus $u$ is constant on the sextuple
+or takes exactly two values $P,Q$. In the latter case the
+degree-ten argument gives constant $v_1$ on each part, zero
+first $v$ moments separately, and opposite first $t$ moments
+supported on coordinate three.
+
+The remaining checks are in \texttt{alt57/five12.mjs}. At degree
+twelve the finite triple may also add $u$ times quadratic $t$.
+First allow both quadratic $t$ and $u$ times quadratic $t$
+freely on all finite lines. Allow all mixed higher columns
+involving $v$ or $t$. In the split case the unrestricted higher
+test with $v_1$ fixed separately on each part leaves only
+$\{P,Q\}=\{1,4\},\{2,3\}$. This test admits the two second
+binomial $v_2$ moments independently, the opposite first $t_3$
+moments, and the families $v_2^3,v_2t,v_2^2t,t^2$ in binomial
+notation with $v_1$ substituted.
+
+Next combine each single higher-coordinate column at its fixed
+$u$ on each part, using the same fixed-$u$ substitution for
+lower monomials. For a constant sextuple all $5^5$ choices
+fail even admitting $v^3,vt,v^2t,t^2$ freely on it. For each
+of the two splits allow the same families and $v^2$ on each
+part with opposite first $t_3$ moments. Only 15 finite $u$
+tuples per split remain. Fixing both $v_1$ values as before
+leaves exactly five tests, all with $\{P,Q\}=\{1,4\}$, both
+$v_1$ values equal to 4, and the four finite $u$ values equal
+to one another. Finally allow the extra quadratic $t$ terms
+on the actual triple only, with their $u$ multiples combined
+at that fixed $u$. All $5\cdot4$ systems fail.
+\end{proof}
+
+% six57/six.tex
+\section{Six lines at fifteen nonzero vectors}
+As in the lower-bound calculations use \(a=y,b=x\), in that order.
+Finite directions have representatives \(ab^j\), \(0\le j<5\),
+and the vertical direction, numbered 5, has representative \(b\).
+For normalized root coordinates in degrees two through six write
+\(u,v,t,r,s\) of sizes \(1,2,3,8,9\), respectively.
+The corresponding code letters are \texttt{a,b,c,d,e}.
+Use angle brackets for vector-weighted sums on a line and write
+\[
+ q(z)=\bigl(\tbinom{z_1}{2},z_1z_2,\tbinom{z_2}{2}\bigr),\qquad
+ J(z)w=(z_1w_1,z_1w_2+z_2w_1,z_2w_2).
+\]
+Thus \(q(z+w)=q(z)+q(w)+J(z)w\).
+
+\begin{proposition}
+If all six lines occur with fifteen nonzero vectors and there is
+agreement through class eleven, the only remaining possibility
+is a vertical quintuple and five pairs. The quintuple must split
+at two distinct \(u\) values with multiplicities two and three.
+On every line \(\alpha=\langle u\rangle=0\). Moreover the common
+\(\beta=\langle v\rangle\) is nonzero or, if zero, the common
+\(g=\langle t\rangle\) is nonzero.
+\end{proposition}
+
+Here are the details of this reduction, extending the calculation
+for fourteen vectors in \emph{Roots of the fifty-letter word}.
+The degree-five equation gives weight sum zero on each line.
+There are three triples, a quadruple and a triple, or a quintuple,
+with pairs on all other lines. Work over \(\mathbb F_5\).
+The script \texttt{six57/six.mjs} projects the log equations through
+degree ten to Lyndon words and their fifth powers.
+The target is the conjugate \([E_3(a,b),E_4(a,b)]\). Translation
+by \(a\mapsto ab^k\) permutes finite slopes and conjugates this
+target. Simultaneous conjugation shifts \(u\) by an alternating
+determinant with the representative vector, allowing independent
+normalizations on the two axes. Throughout degree ten allow the
+two target commutator columns in addition to the zero-vector term.
+Allow \(r,s\) freely and use \(ur\) at the fixed value of \(u\)
+on constant blocks unless otherwise indicated. The enlarged
+high-coordinate space allowing all \(ur\) has rank 89, the same
+as for \(01235\) alone even without the two target commutator
+columns. The \(u,v,t\) columns in degrees six through eight have
+ranks \(5,10,15\) with kernels the constant lists. In particular
+\(\alpha=\langle u\rangle\) is common.
+
+\subsection{Zero first moment}
+Suppose \(\alpha=0\). Up to translation the three-line sets
+are \(012,013,015,025\). On any of them adjoining the second
+binomial \(u\) columns to the \(v\) columns in degree seven gives
+rank 13. Thus \(\langle\binom u2\rangle=0\) on every line
+and \(\beta=\langle v\rangle\) is common. On pairs and triples
+\(u\) is constant by Vandermonde inversion. At most one exceptional
+line \(e\), placed on an axis, may have nonconstant \(u\).
+
+If \(\beta\ne0\), use the \(t\) columns and the four off-axis
+\(u\beta\) columns in degree eight. The rank is 19.
+Adjoining both \(uv\) components and the third binomial \(u\)
+column on \(e\) gives rank 21, the combination parallel to
+\(\beta\) already being in the smaller span. A solution of the
+smaller system exists. Hence the third binomial \(u\) moment
+vanishes and \(\langle uv\rangle_e\) is parallel to \(\beta\).
+Normalize this last moment to zero by the axial shift. On a
+constant axial line normalize \(u\) to zero. The effective
+centers are \((0,2,4,1,3,0)\), and the six \(t\) moments are
+determined up to a common shift. If \(\beta=0\), the rank of the
+\(t\) columns with the three exceptional columns is 18, forcing
+the latter moments to vanish and \(\langle t\rangle=g\) to be
+common. In either case \(\langle u^j\rangle=0\) for \(0\le j\le3\).
+Thus the exceptional line has constant \(u\), two classes of
+weight sum zero, or all five values with equal nonzero weights.
+
+\paragraph{Constant \(u\) on each line.}
+Use the four choices of three-line sets above as possible
+nonpairs, enlarging the set if necessary. When \(\beta\ne0\),
+try the 24 values of \(\beta\) and 125 shifts of the \(t\) moments.
+Allow \(q(v),vt^{\mathsf T}\) freely on the designated nonpairs.
+On each pair with midpoints \(B,H\) of \(v,t\) and \(t\) moment \(T\),
+the two moments are
+\[
+ J(\beta)B-\tfrac12(\beta_1,0,\beta_2),\qquad
+ BT^{\mathsf T}+\beta H^{\mathsf T}.
+\]
+All linear tests fail. When \(\beta=0,\ g\ne0\), enumerate \(g\)
+and solve degree nine modulo the \(r\) columns for four off-axis
+\(u\)'s and the three quadratic \(v\) moments on each possible
+nonpair. Enumerate the resulting affine sets and allow all \(vt\)
+on nonpairs and \(Bg^{\mathsf T}\) on pairs. Again every test fails.
+
+For \(\beta=g=0\), the degree-nine \(r\) and nine quadratic \(v\)
+columns have rank 39 with the target already in the first
+rank-30 span. Thus the quadratic moments vanish. On a triple
+\(v\) is constant. On the possible quadruple or quintuple
+the weighted orthogonal complement of constants modulo constants
+is nondegenerate of dimension two or three. Its totally isotropic
+subspaces have dimension at most one. Hence \(\langle vt^{\mathsf T}
+\rangle\) has rank at most one. Allowing all \(ur\) and these
+six mixed terms raises rank 89 to 95 and requires the vertical
+line with rows \((0,0,3),(0,2,0)\), impossible.
+
+\paragraph{Two values \(P,Q\) on the exceptional line.}
+For \(\beta\ne0\), the \(v\) moments on its two parts are
+\(Q\beta/(Q-P),-P\beta/(Q-P)\). Treat the parts separately.
+There are now six pairs and a triple. On the triple allow all
+quadratic \(v\) and mixed \(vt\) moments. On each pair use
+the midpoint formulas above with its own first moments.
+Split the exceptional \(t\) moment freely between the two parts.
+For each \(\beta\) and \(P<Q\), degree nine is linear in the
+midpoints of \(v\), the triple's quadratic moments, the common
+shift and the split parameter. On this affine solution set
+degree ten has only the extra quadratic terms from the products
+of midpoints and \(t\) moments, with \(t\) midpoints entering
+linearly. Allow the linear and polarized quadratic coefficient
+columns independently. For surviving systems enumerate the
+projection of the degree-nine solution onto the common shift
+and split parameter, so the remaining system becomes linear.
+The checks exclude every horizontal exception and the vertical
+quadruple with a separate triple.
+
+When \(\beta=0,\ g\ne0\), the two separate \(v\) moments vanish.
+Normalize one part, the triple if present, to \(P=0\), with
+\(Q=\delta\ne0\). Degree nine is linear in the four off-axis
+\(u\)'s, \(D=\langle ut\rangle_e\), and the triple's three
+quadratic \(v\) moments. On the triple the covariance has rank
+at most one by the weighted form, so for its three binomial
+entries \((a_1,a_2,a_3)\) we require \(a_1a_3+a_2^2=0\).
+Enumerate these solutions and the four possible \(\delta\)'s.
+The two \(t\) moments are \(g-D/\delta,D/\delta\).
+The same degree-ten test with \(vt\) free on the triple again
+excludes the horizontal cases and the vertical quadruple.
+
+If \(\beta=g=0\), for the split quadruple with a separate triple
+the \(r,ut,q(v)\) columns have rank 36, forcing \(ut\) and
+the triple's quadratic moments to vanish. The two parts and
+the triple now contribute no mixed terms. For the split quintuple
+the degree-nine and degree-ten arguments for five directions
+apply verbatim, since the rank-89 span is unchanged and the
+quintuple can be placed on either axis. This forces the
+vertical case. The degree-eleven separation of \(G_1\) from
+\emph{Fifth powers and a word of length fifty}, Section 5,
+remains valid adjoining all six lines' high-coordinate columns,
+as checked in \texttt{six57/g1.mjs}. At this step take the
+original target with no axial conjugation. The first-moment
+vanishings and the split are unchanged by this choice. This
+excludes the case.
+
+
+\paragraph{Five distinct values.}
+The five weights must equal the same \(h\ne0\).
+On this quintuple write \(T=\langle t\rangle,\ D=\langle ut\rangle\).
+Polynomial interpolation and the first moments give
+\[
+ v=v_0+u v_1+u^2P-u^4\beta/h,\qquad
+ t=t_0+ut_1+u^2t_2-u^3 D/h-u^4T/h ,
+\]
+where the subscripts here are polynomial indices.
+Sum powers of \(u\) over the field. The moments in addition
+to \(\beta,T,D\) and the already fixed lower terms are
+\[
+\begin{aligned}
+ \langle\tbinom u4\rangle&=h,&
+ \langle\tbinom u2 v\rangle&=-hP/2,&
+ \langle\tbinom u3 v\rangle&=h(3P-v_1),\\
+ \langle u q(v)\rangle&=-h J(P)v_1,&
+ \langle\tbinom u2 t\rangle&=(-h t_2-D)/2 .
+\end{aligned}
+\]
+Also \(\langle q(v)\rangle\) is its value at \(v_0=v_1=0\)
+plus \(J(\beta)v_0\). The mixed moment is
+\[
+ \langle vt^{\mathsf T}\rangle=v_0T^{\mathsf T}
+  +\beta(t_0-T/h)^{\mathsf T}+v_1D^{\mathsf T}-hPt_2^{\mathsf T}.
+\]
+All \(ur\) columns are allowed.
+
+In \texttt{six57/full.py}, enumerate \(h,P\) and the possible
+\(\beta\), or \(g\) when \(\beta=0\). Solve degree nine for \(D\)
+and the midpoint parameters of \(v\) including \(v_0\), or for \(D\)
+and four off-axis \(u\)'s if \(\beta=0\). The common shift of
+\(t\) for nonzero \(\beta\) disappears modulo the \(r\) columns
+in this step, as verified in the code. Enumerate the projection
+onto \(D\), retaining also the \(u\)'s when \(\beta=0\) and
+\(g\ne0\). If \(\beta=g=0\) these \(u\)'s have no effect.
+For nonzero \(\beta\) also enumerate the common shift of \(t\).
+The remaining system through degree ten is linear by the formulas
+above. For each axis \texttt{fullbeta.py} excludes 100000 systems
+and \texttt{full10.py} excludes 12420 more.
+
+\subsection{Nonzero first moment}
+Divide all weights by \(\alpha\) and allow arbitrary target scaling.
+On each line put \(A=\langle u^2\rangle/2\) for the normalized
+weights. Normalize the two axial \(A\)'s to zero. The degree-seven
+rank-14 system fixes \(A=(0,2,4,1,3,0)\), leaving two free
+parameters of the \(v\) moments. Write \(z=u-A\). On each line
+\[
+   \langle 1\rangle=0,\quad\langle z\rangle=1,\quad
+   \langle z^2\rangle=0,\quad \langle z^3\rangle=k.
+\]
+A pair requires \(k=1,4\). A triple requires \(k\ne0\).
+These claims can also be checked by listing the multisets of
+\((z,\mathrm{weight})\) satisfying the displayed equations.
+
+In degree eight use the rank-23 matrix of \(t,uv\) moments
+and the two free parameters, trying each tuple of six \(k\)'s
+that costs at most three extra roots. Values \(2,3\) cost one
+and zero costs two. Of 52 surviving tuples, 12 have a single
+zero with all other entries in \(\{1,4\}\). The other 40 have
+three entries in \(\{2,3\}\) and all others in \(\{1,4\}\).
+Translation of the finite slopes preserves \(k\), because the
+change of \(u\) on each line is a shift. This leaves 12 orbits.
+For each, fix the two free degree-seven parameters in 25 ways.
+
+Here is the calculation of \texttt{six57/alpha.py}.
+On a line let \(b=\langle v\rangle,\ C=\langle uv\rangle,\
+T=\langle t\rangle,\ D=\langle ut\rangle\). Use
+\[
+  v=C+(z-A)b+X,\qquad t=D+(z-A)T+Y,
+\]
+where \(X,Y\) have vanishing zeroth and first moments in \(z\).
+For a baseline use \(X=Y=0\) and weights \(-z^3-kz\) for
+\(z\in\mathbb F_5\), realizing the prescribed first four moments
+and zero fourth moment. Allow all \(ur\) freely. For this baseline
+the \(D\) terms enter linearly, independently of the remaining
+degree-eight parameters. The latter enter at most quadratically,
+with only the \(CT^{\mathsf T}\) part of \(vt^{\mathsf T}\)
+quadratic. Allow all linear and polarized quadratic coefficient
+columns. Allow the terms \(\binom u2t,vt^{\mathsf T}\) freely on
+each nonpair, eliminating \(Y\) there.
+
+For each nonpair enumerate multisets of \((z,\mathrm{weight})\)
+as above. Put \(m=\langle z^4\rangle,\ L=\langle z^2X\rangle\)
+and \(Q(w)=(w_1^2/2,w_1w_2,w_2^2/2)\).
+The remaining corrections to the baseline are
+\[
+\begin{array}{c|l}
+ \text{moment}&\text{correction}\\\hline
+ \binom u4 & 4m\\
+ \binom u2v & L/2\\
+ \binom u3v & mb+\langle \binom u3 X\rangle\\
+ q(v) & \langle Q(X)\rangle\\
+ u q(v) & \langle u Q(X)\rangle + J(b)L
+\end{array}
+\]
+These follow by expanding and using
+\(\langle X\rangle=\langle zX\rangle=0\). On a pair there is no
+correction. For a vertical zero and a separate triple, translate
+that triple to slope zero. The total is 11600 choices of tuple,
+parameters, sizes and multisets. For each, the two components of
+\(X\) on a line of size \(j\) each have \(j-2\) free parameters,
+so there are \(5^6\) assignments. In the quotient by the allowed
+columns and the target, none cancels the baseline. This completes
+the proof of the proposition.
+
+% alt57/split.tex
+\subsection{Two tests for a split vertical quintuple}
+Keep the six-line coordinates with $a=y$, $b=x$, vertical line
+$5$ of representative $b$, and finite lines $j$ of representatives
+$ab^j$. Suppose the five finite lines are pairs. We consider the
+branch $\alpha=0$ in which the vertical quintuple splits into a
+triple and a pair at two distinct $u$ values. Each part has zero
+total weight. Write $\beta=\langle v\rangle$ for the common
+first $v$ moment on the six lines. All equations below allow
+arbitrary zero-vector contributions. On conjugating the target
+we allow the linear span of the additional terms from conjugation.
+Specifically through degree $d$ these are iterated brackets of the
+target with $a,b$ of lengths one through $d-9$ after the target.
+Indeed each conjugation operator is the identity plus a difference
+raising degree by one, inverse operators expand by the terminating
+geometric series, and each such difference on a term of degree
+at least nine is the corresponding group commutator minus one
+through our cutoff.
+
+\paragraph{Nonzero $\beta$ with either order of the two parts.}
+Take $P<Q$ represented in $\{0,1,2,3,4\}$ after the
+degree-eight normalization. The five finite $u$ values are
+$(0,2,4,1,3)$, and the two vertical $v$ moments are
+$Q\beta/(Q-P),-P\beta/(Q-P)$. Write $B$ for the
+triple's first moment, a multiple of $\beta$.
+The verifier \texttt{alt57/beta10.mjs} uses the degree-ten
+split-pair calculation with the following relaxation on this triple.
+Allow all three second $v$ moments and all six $vt$ moments freely.
+For detail, on a pair with first moments $B_i,T_i$ and ordinary
+midpoints $A_i,H_i$ the ordinary quadratic and mixed moments are
+\[
+  A_iB_i^{\mathsf T}+B_iA_i^{\mathsf T},\qquad
+  A_iT_i^{\mathsf T}+B_iH_i^{\mathsf T}.
+\]
+In the linear solve the diagonal second-moment variables are half
+the ordinary diagonal entries. The fixed correction $-B_i/2$
+is applied separately for binomial coordinates, including on the
+triple. The degree-eight $t$ sums are determined up to a common
+shift and a free split on the vertical line. In degree nine solve
+for these six parameters and the $v$ midpoint and quadratic data,
+modulo the $r$ columns. In degree ten take all affine-linear
+columns and all polarized quadratic columns of the products
+$A_iT_i^{\mathsf T}$ on that affine solution space. Include the
+$H_i$ columns, all $s$ columns and the $r$ columns specialized
+at the corresponding $u$ values.
+
+For each order of the triple and pair, among $24\cdot10$ choices only 104 of these linear
+relaxations admit a solution. In each, both one solution and all
+kernel vectors give zero for the ordinary moment
+\[
+                 \left\langle(\beta_2v_1-\beta_1v_2)^2\right\rangle
+\]
+on the triple. The linear form also has zero first moment. Hence this scalar
+coordinate is constant on the triple by Vandermonde inversion.
+The triple's $v$ values lie on an affine line parallel to $\beta$.
+Suppose first $B\ne0$.
+It follows that the displayed pair formulas also hold on the
+triple with suitable effective $A,H$. Indeed write $v=A_0+hB$
+so $\langle h\rangle=1$. Then take
+$A=A_0+\langle h^2\rangle B/2$ and
+$H=\langle ht\rangle-\langle h^2\rangle T/2$.
+All the lower terms through degree ten thus obey the earlier
+split-quadruple equations for fourteen nonzero vectors, excluded
+in \texttt{lower53/six15.mjs}. This implication only uses the
+moment equations of that exclusion.
+
+The only case left is $P=0$ with the triple at $Q$, when
+$B=0$. Now write $v=A+h\beta$ on the triple. Its quadratic
+binomial moments are a multiple of
+$(\beta_1^2,2\beta_1\beta_2,\beta_2^2)$, and its mixed
+moment has the form $AT^{\mathsf T}+\beta H^{\mathsf T}$.
+In particular only $v_2$ can vary if $\beta_1=0$.
+This is the input to the remaining split test.
+
+\paragraph{Zero $\beta$ and nonzero common first $t$ moment $g$.}
+Put the finite axial $u$ and the vertical triple's $u$ equal to
+zero by conjugating. Write $\delta\ne0$ for the other vertical
+value. The degree-eight equations give zero first $v$ moment
+on each part. Denote the vertical pair's first $t$ moment by
+$K$ and the triple's by $g-K$. On the triple write
+\[
+ (l,m,n)=\left\langle \binom{v_1}2,\ v_1v_2,\ \binom{v_2}2\right\rangle .
+\]
+Then $ln+m^2=0$, since the ordinary second moment matrix
+$J=\left(\begin{smallmatrix}2l&m\\m&2n\end{smallmatrix}\right)$
+has rank at most one. The varying part of $v$ lies in its image,
+since the weighted perpendicular of constants modulo constants
+is a nondegenerate line on three points. Thus $vt$ on the triple
+belongs to
+\[
+ \mathbb F_5^2\otimes(g-K)+\operatorname{im}(J)\otimes\mathbb F_5^3 .
+\]
+
+For each of 124 choices of $g$, solve degree nine modulo $r$ in
+the four off-axis finite $u$ values, $\delta K$ and $(l,m,n)$.
+Enumerate this affine space and the four values of $\delta$,
+testing the rank condition and then degree ten with $r$ columns
+specialized at each fixed $u$. Use the above mixed terms on the
+triple and $\mathbb F_5^2\otimes T_i$ on a pair with first $t$
+moment $T_i$. The script \texttt{alt57/gamma10.mjs} leaves 48
+choices. In all, $g,K$ are supported on the third coordinate,
+$l=m=0$ and $n\ne0$. In particular $v_1$ is constant on the
+triple. The surviving list is written to
+\texttt{gamma-cases.json} for \texttt{alt57/gamma12.mjs}.
+
+\paragraph{The degree-twelve refinement.}
+Combine every single higher coordinate at its fixed $u$. Initially
+allow all mixed terms involving a higher coordinate independently.
+On the pairs $v$ is constant. Since the first $t$ moments are
+supported on the third coordinate, a pair's only possible
+quadratic $t$ terms involve $t_3$. On the vertical line
+allow the triple's quadratic $t$ freely and the pair's terms
+combined at $\delta$. In particular the pair
+can contribute $u$ times quadratic $t$ as well.
+On the triple take $c=v_1$, $W=\langle v_2t\rangle$ and
+$T=g-K$. Its lower terms are as follows in addition to the known
+first and quadratic $v$ moments and first $t$ moments.
+\[
+\begin{aligned}
+ \langle v_1t\rangle&=cT,&
+ \langle v_1\tbinom{v_2}2\rangle&=cn,&
+ \langle\tbinom{v_1}2t\rangle&=\tbinom c2 T,&
+ \langle v_1v_2t\rangle&=cW .
+\end{aligned}
+\]
+Allow $\langle\binom{v_2}3\rangle$ and
+$\langle\binom{v_2}2t\rangle$ freely as well. On any pair,
+$v t$ and $v^2t$ are its common $v$ or the corresponding
+second binomials multiplied by $T_i$.
+
+First let the order-two expressions in the constant $v$ values
+and $c,W$ in these $v^2t$ terms vary freely. Project to the
+constant $v$ values of pairs with nonzero $T_i$, and $c,W$.
+This affine space has dimension five in each case. Enumerate
+that space and restore the exact $v^2t$ terms. Six of the 48
+choices remain, each admitting 625 points.
+Finally, on each finite pair with $v$ fixed, combine the mixed
+$v r$ columns with the single $r$ columns using that pair's
+known $v$ and $u$. This last linear test rules out every
+one of the $6\cdot625$ remaining possibilities.
+
+% six57/tr6.tex
+\subsection{The remaining triple with zero cubic moment}
+It remains to consider \(\beta\ne0\), \(P=0\) on the vertical
+pair, \(Q\ne0\) on the vertical triple. Then the triple has
+\(\langle v\rangle=0\). Its \(v\)'s lie on an affine line
+parallel to \(\beta\) by the preceding calculation.
+Write \(v=B+\lambda\beta\) there. Thus
+\(\langle q(v)\rangle\) is a scalar multiple of
+\((\beta_1^2,2\beta_1\beta_2,\beta_2^2)\).
+Its mixed moment is \(BT^{\mathsf T}+\beta H^{\mathsf T}\)
+for \(T=\langle t\rangle\) and some \(H\).
+The second summand can be absorbed into the vertical pair's
+\(t\) midpoint since the \(vt\) terms enter only in degree ten,
+independently of \(u\) through that degree.
+
+Apply the same split-pair calculation with this extra scalar
+column on the triple, using \(B\) for its midpoint parameter.
+The program \texttt{six57/tr6e.mjs} checks all \(24\cdot4\)
+choices. Only \(\beta=(0,k)\), \(k\ne0\), survive the polarized
+test. For each of these sixteen cases enumerate the projection
+of the degree-nine solutions onto the six shift and split parameters.
+It has dimension four. Reinserting their values leaves a linear
+system through degree ten, with 500 successes among the 625 choices
+in each case.
+
+On each of the seven blocks the first coordinate of \(v\) is
+constant, say \(B_i\). On a pair this follows from zero first
+moment of that coordinate. On the triple it follows from the
+direction of variation, and the coordinate agrees with that of
+its chosen \(B\). For each surviving solution the seven values
+are determined modulo lists of the form
+\[
+  (\eta,\eta+\theta,\eta+2\theta,\eta+3\theta,
+                \eta+4\theta,\theta,\theta).
+\]
+The script checks this on every kernel vector by subtracting
+the list matching its first two coordinates. It stores the 8000
+choices in 64 groups by \(k,Q\) and the residual seven values.
+
+The last test \texttt{six57/tr11.mjs} tries all 25 restores of
+\((\eta,\theta)\) in each group and the corresponding first
+\(t\) moments. Use degree eleven, allowing all zero-vector and
+target-conjugation terms as above. Write \(D_u(m)\) for the column
+of \(m\) evaluated at the indicated fixed \(u\). In each block
+combine
+\[
+\begin{aligned}
+ &D_u(v_2)+B_iD_u(v_1v_2)+\tbinom{B_i}2 D_u(\tbinom{v_1}2 v_2),\\
+ &D_u(t)+B_iD_u(v_1t),\qquad D_u(r)+B_iD_u(v_1r),\\
+ &D_u(\tbinom{v_2}2)+B_iD_u(v_1\tbinom{v_2}2).
+\end{aligned}
+\]
+The first coefficient is \(k\) except on the triple where it
+is zero. The second list uses the stored \(t\) moments.
+Allow the last two lists freely, along with \(D_u(s)\), all
+weight-seven coordinates, quadratic \(t\), \(v_2r\), \(v_2t\),
+\(uv_2t\) and \(\binom{v_2}{3}\). This exhausts the terms by cost,
+since every block has zero weight sum and \(v_1=B_i\).
+All \(8000\cdot25\) tests fail.
+
+Thus fifteen nonzero vectors on six lines are impossible in class
+twelve, with any number of zero-vector roots and any ordering.
+
+% lo57/proof/minimum.tex
+\section{A sharp class-twelve bound with four prescribed pairs}
+\label{sec:minimum57}
+
+The following result allows arbitrary horizontal roots and arbitrary
+placement of the four pairs. It uses their quadratic coordinates
+and agreement through weight five.
+Call a root horizontal if its exponent sums modulo five are
+\((s,0)\), \(s\ne0\).
+\begin{theorem}
+Consider lists consisting of horizontal roots, four pairs, and
+any number of roots in \(\gamma_3(F)\). The two entries \(A,B\)
+of each pair satisfy \(AB\in\gamma_6(F)\). Use one pair on
+each of the lines represented in order by
+\(xy,xy^{-1},y,xy^2\). On normalizing the vectors to the
+representatives, the exponents of \([x,y]\) relative to these
+representatives are \(0,0,3,0\) in the field.
+If the ordered product of fifth powers agrees with \(Z\)
+modulo \(\gamma_{13}(F)\), there are at least thirteen horizontal
+roots and at least one root in \(\gamma_3(F)\).
+Consequently the minimum in this family is 22, also when the
+conditions modulo \(M\) and \(F''\) are imposed.
+\end{theorem}
+
+\paragraph{Projection to twenty parameters.}
+We give a finite proof. The code for this section is independent
+of the construction. All ranks are over \(\mathbb F_5\).
+For \(P=R^5-1\) use the logarithm \(P-P^2/2\) of the fifth power
+through degree twelve. The product log is the sum of these logs
+plus half the ordered brackets, since triple products vanish.
+We can absorb the brackets by conjugating each root, in the
+convention \(R\mapsto g^{-1}Rg\), with \(g\) the third power of the
+product of the succeeding fifth powers. Indeed \(3=1/2\) in the
+field. These conjugators start in degree five modulo five, so
+the adjusted paired roots are still inverse to each other through
+degree five in the mod-five Magnus algebra. Roots in \(\gamma_3\)
+have invisible fifth powers in this calculation.
+
+Normalize each horizontal root by powering with the inverse of
+\(s\) modulo 25. This gives representative \(x\) followed by
+ordered Lyndon factors in weights two to eight, with \(x^5,y^5\)
+included at the end of weight five. This is the usual integral
+collection followed by reduction modulo five. To move the extra
+fifth powers to weight five, the corrections to the lower factors
+have ordinary Lie leading parts by
+\([X^5,U]=\operatorname{ad}_X^5 U\) and its \(Y\) analogue.
+Equivalently, one can collect weight by weight in the mod-five
+Magnus filtration. Up to weight eight, the only additional
+restricted Lie powers beyond the ordinary brackets are \(X^5,Y^5\).
+Use the analogous normalization on the pairs with the indicated
+representatives, normalizing \(A,B^{-1}\) by the same power.
+The first five weights agree, since the leading brackets in
+each weight are independent, with the two pure fifth powers
+independent in weight five. Normalization multiplies the log
+by the corresponding scalar, so the horizontal weights are \(s\)
+and each pair contributes a weighted difference.
+
+For an exponent of weight \(j\) use cost \(j-1\).
+Take the forward differences of the log at zero, up to total cost
+seven. Their coefficients are products of binomial coefficients
+in the exponents. Indeed selecting a nonconstant part of weight
+\(j\) costs at least \(j-1\) over the degree-five baseline
+of \((R-1)^5\). The log correction has a higher baseline.
+All exponents may be reduced to \(0,\ldots,4\) because fifth
+powers of factors of weight at least two start above weight eight.
+Project onto the 739 Lyndon words of degrees five to twelve.
+
+On a pair only terms with one factor of weight six, seven or
+eight remain. For its single difference of weight \(j\), include
+the additional differences in the quadratic coordinate of orders
+\(h=0,\ldots,8-j\), summed with coefficients \(\binom{p}{h}\)
+at the prescribed phase \(p\). For \(j=6\) also allow independently
+both mixed differences with one cubic coordinate.
+Eliminate these columns, the horizontal columns containing weight
+at least six, and the horizontal columns containing the added fifth
+powers. Denote the six horizontal coordinates of weights two
+through four in Lyndon order by \(a,b,c,d,e,f\) and the six
+ordinary weight-five coordinates by \(g,h,i,j,k,l\).
+Write \(\langle q\rangle=\sum s\,q\) over horizontal rows.
+A repeated letter in a monomial index denotes a binomial,
+so the index \(aab\) means \(\binom a2 b\).
+
+Include \(\langle 1\rangle=0\) from degree five.
+The resulting 155 moments form an affine space of dimension 20.
+The routine \texttt{coverage} checks that the same space is
+obtained by omitting the extra fifth powers and allowing only
+paired differences of weights seven and eight.
+Among the forced values are
+\[
+ \left\langle \binom ar\right\rangle=0\quad(0\le r\le4),\qquad
+ \left\langle \binom ar b\right\rangle=
+ \left\langle \binom ar c\right\rangle=0\quad(0\le r\le3),
+\]\[
+ \left\langle\binom b2\right\rangle=2,\quad
+ \langle i\rangle=4.
+\]
+We also use the vanishing of the first moments of \(d,e,f\),
+obtained already in degree eight.
+
+\paragraph{A rank test for the number of roots.}
+Let \(\mathcal F\) be the following eleven functions in order,
+using ordinary products except for the indicated binomials.
+\[
+ 1,\ a,\ \binom a2,\ b,\ c,\ \binom a3,\ ab,\ ac,\ d,\ e,\ f .
+\]
+Let \(\mathcal G\) be the 26 binomial monomials of cost at most four,
+beginning with \(\mathcal F\). Form the \(11\times26\) matrix
+\(T_{pq}=\langle pq\rangle\) for \(p\in\mathcal F,q\in\mathcal G\).
+All entries are available by binomial multiplication. Denote
+its first eight rows by \(T_0\) and first eleven columns by \(G\).
+Write \(z\) for the rank of the evaluation matrix of the first eight
+functions on the actual horizontal rows. If their number is \(n\),
+then
+\[
+ n\ \ge\ 2\big(z+\operatorname{rank}T-\operatorname{rank}T_0\big)
+             -\operatorname{rank}G.                         \tag{*}
+\]
+Indeed the form with diagonal entries \(s\) on the row space
+\(\mathbb F_5^n\) is nondegenerate. Let \(U\) span the eleven
+evaluation vectors. Pairing against \(\mathcal G\) shows
+\(\dim U\ge z+\operatorname{rank}T-\operatorname{rank}T_0\)
+by passing to the quotient by the first eight vectors.
+The radical of \(U\) has dimension \(\dim U-\operatorname{rank}G\)
+and lies in \(U^\perp\), proving \((*)\).
+
+\paragraph{Splitting by the five values of \(a\).}
+Suppose \(n\le12\). At each value \(u\) of \(a\), interpolation
+gives weight sum zero. The first moments of \(b,c\) at that value
+are constant across all five values, say \(B,C\).
+Write \(Q_u\) for the weighted \(2\times2\) second moment matrix
+of \((b,c)\) at \(u\), using ordinary products.
+The image of the twenty parameters on \(B,C\) and the moments
+of \(\binom b2,bc,\binom c2\) against \(\binom ar\) for
+\(0\le r\le3\) has dimension four. Supply the missing three
+moments with \(r=4\) freely and invert by interpolation.
+This gives \(5^7\) possibilities before local size tests.
+
+If \((B,C)\ne0\), every group costs at least two rows. A two-row
+group has constant \(Cb-Bc\), so a nonzero second moment of
+this expression costs at least three. If \(B=C=0\), an occupied
+group costs at least \(2+\operatorname{rank}Q_u\), by the same
+radical argument as above on \(1,b,c\). Leave empty groups
+available when \(Q_u=0\). These tests leave respectively
+10,000 and 52 choices.
+
+\paragraph{The nonzero first moment case.}
+Each group has two to four rows. Enumerate the multisets of
+\((b,c)\) with nonzero weights meeting its first and second
+moments. Repetitions are allowed. The file \texttt{chk.cpp}
+joins these five lists, checking the eight binomial cubic moments
+in \(b,c\) with multipliers \(1,a\) against the projected affine
+space. Of 187,680,000 combinations, counting possible orders
+within ties, 5,983,500 survive.
+For each, impose the moments linear in \(d,e,f\). Their multipliers
+are exactly the 14 monomials in \(a,b,c\) of cost at most four.
+The five pure \(a\) functions may equivalently be replaced by the
+five group indicators. The routine in \texttt{filter.hpp} uses these
+to eliminate one value per group for each coordinate. It treats
+the remaining projected moments as affine unknowns. This leaves
+2,100 lists, all of size twelve.
+
+Impose all moments involving only \(a,b,c\), all the linear
+equations just described, and all relations on the first eight
+evaluation vectors on the corresponding rows of \(T_0\).
+Use the moments quadratic in \(d,e,f\) with multipliers \(1,a\)
+by substituting the current affine parametrization, treating
+degree-two monomials in its free parameters as independent, and
+keeping all implied linear equations. Repeat until stationary
+or inconsistent. This relaxation leaves 100 systems whose images
+in the twenty parameters each have dimension seven.
+The rank test \((*)\) rejects all \(7\,812\,500\) cases.
+
+\paragraph{The zero first moment case.}
+Choose the occupied set \(S\) of values of \(a\), paying the
+local costs above. Impose vanishing of all available moments
+multiplied by \(\prod_{u\in S}(a-u)\), by expanding in binomials
+and discarding indices with five or more copies of \(a\).
+Exactly 30 choices of second moments and occupied set remain.
+The total minimum local cost is at least nine. Every nonzero
+\(Q_u\) now has rank one with only its \(bb\) entry nonzero.
+Thus, at minimum cost, \(b,c\) are both constant in a group
+with zero matrix, while only \(b\) varies with a nonzero matrix.
+Making an additional independent function among \(1,b,c\)
+costs two more rows, by the local radical bound. At most one
+group can have such an increase. In a zero-matrix group where
+\(c\) varies, \(b\) must therefore be affine in \(c\).
+
+Enumerate the constant values, the possible exceptional group,
+and any such affine function. A coordinate allowed to vary is
+sampled at \(0,1,2\), independently when both can vary freely.
+This computes the exact rank \(z\), since the first eight
+functions are affine in \(b,c\) at fixed \(a\) and the prescribed
+local affine spans are exact. Impose all corresponding relations
+on \(T_0\), and the relations among the 14 multipliers above
+on their moments with \(d,e,f\). The latter test is necessary
+by interpolation, since those functions have degree at most two
+in \(b,c\) at fixed \(a\). The program first imposes the relations
+involving only \(a,c\) to reduce enumeration.
+The resulting counts of affine systems by dimension are
+\[
+\begin{array}{c|rrrr}
+\text{dimension}&4&5&7&8\\\hline
+\text{systems}&3500&500&125&25
+\end{array}
+\]
+The file \texttt{rank.cpp} rejects all \(23\,281\,250\) parameter
+choices by \((*)\). This finishes the proof that \(n\ge13\).
+
+\paragraph{The remaining root.}
+The unused direction \(xy^{-2}\) requires a zero vector by
+Theorem~\ref{th:charge}. In this family it must be a root in
+\(\gamma_3\). The 22-root list in \cite{T} satisfies the hypotheses.
+Its last root begins in weight four and its paired corrections
+start above weight five. Its winding changes also preserve these
+conditions. This proves sharpness.
+
+% power57/charge.tex
+\section{Why the sixth direction still needs a zero vector}
+Theorem~\ref{th:charge} alone permits an all-nonzero construction
+once the five required directions occur. For the cubic data that
+produced the 30-factor list, the following more specific obstruction
+survives.
+\begin{proposition}
+Allow any number of horizontal and zero-vector roots. Add five pairs
+on \(xy,xy^{-1},y,xy^2,xy^{-2}\) in that order of directions,
+with arbitrary placement in the product. Suppose normalized
+members of each pair agree internally through weight four.
+Take their common quadratic coordinates to be \((0,0,3,0,0)\)
+and the common cubic coordinates to be
+\[
+           (0,0),\quad (0,0),\quad (0,0),\quad(2,1),\quad(3,1)
+\]
+in the \(x<y\) convention of the construction. If there is agreement
+through class thirteen, the sum of \(\Theta\) over the fifth
+powers of the zero-vector roots is the all-ones vector.
+In particular at least one such root is necessary.
+\end{proposition}
+\begin{proof}
+The horizontal powers contribute zero. Each pair can contribute
+only the coordinate \(k\) of its own line, respectively
+\(1,4,0,3,2\). In this coordinate after shearing, \(\Phi=0\)
+for its two members separately by the pure factor bound.
+In the divided term \(\Delta\), the two normalized roots agree
+through weight four. The terms of exponent \(r=2,3,4\) in
+the divided expansion cancel between them. The remaining
+coefficient is a linear form on the weighted difference \(z\)
+of their weight-five coordinates. Explicitly apply
+\[
+ [X^2YXY-X^3YY]\circ (X\mapsto X,\ Y\mapsto Y-kX)
+\]
+to the linear combination of the six leading Lyndon brackets
+and the two pure fifth powers specified by \(z\). The latter
+two powers give zero. Suffix conjugations preserve the data
+through weight five.
+
+Here are the finite details for verifying that the resulting
+five linear forms vanish. Use the paired elimination of \cite{T},
+Section 3, with all horizontal and zero-vector columns admitted.
+At fixed quadratic coordinates sum the quadratic-letter
+differences with binomial multipliers at their fixed values.
+Cancel pure common terms of each pair. Project away also the
+single differences of weights eight and nine. For each of the
+five pairs retain differences in weights five, six and seven.
+There are \(5(8+9+18)=175\) variables. Substitute the stated
+cubic values in the remaining mixed columns, including their
+second binomials. The other mixed terms use a common weight-four
+coordinate or a weight-five midpoint, multiplied by a retained
+difference. For a repeated weight-five index use the midpoint
+minus \(1/2\), as in Section 3.
+
+Thus the system has the form
+\(Lz'+\sum_j t_j Q_j z'=0\), where \(z'\) includes a final 1.
+Starting with \(T\) the identity, retain an affine parametrization
+\(z'=Tv\). Permit the vectors \(t_j v\) to vary independently,
+project out the joint column space of the \(Q_jT\), and restrict
+\(v\) by the remaining linear system. Each step retains every
+genuine solution. The dimensions fall
+\(175\to47\to45\to45\), with projected-out ranks \(110,22,22\).
+The five indicated forms on the retained weight-five variables
+vanish on every one of the final 46 columns including the offset.
+The computation is \code{product57/charge.py}, using fresh
+degree-thirteen columns. Additivity now gives the conclusion.
+\end{proof}
+
+% power57/end.tex
+\section{Verification and the 24-factor problem}
+The supplementary archive includes the article, the products,
+the source code, the earlier proofs used here, and logs from the
+calculations. Run commands from the archive root.
+\begin{center}\small
+\begin{tabular}{ll}
+\code{node product57/Check-Thirteen.mjs}&integral and grid tests\\
+\code{bash replay-thirteen.sh main}&rebuild all thirty words and test \(A_2\)\\
+\code{bash replay-thirteen.sh primes}&short products and ranks at seven\\
+\code{bash replay-thirteen.sh charge}&necessity of a zero vector for the five pairs\\
+\code{bash replay-thirteen.sh lower}&five and six lines, restricted minimum
+\end{tabular}
+\end{center}
+The two short products in \code{primes/} use
+\(c=-q\epsilon_q,\ t=-\epsilon_q\) and
+\(D=\prod_{i=1}^{q-1}[C_i,C_{p-2-i}]^{\epsilon_i}\).
+The stored completions specify the final root as an ordered
+list of Lyndon brackets and exponents. The six-root and eight-root
+lists give \(T_5,T_7\) respectively. For \(Z\), conjugate the
+first list by \(x^{-3}\).
+
+\paragraph{Formalized steps.}
+The Lean project includes the earlier reduction for \(Z\).
+The new \code{Burnside.TruncLog} results prove the ordered bracket
+expansion, the suffix formula and normalization, the path-matrix
+coefficient criterion, balance of the six lines and the exact
+initial depth of the target. The \code{Burnside.DividedShift}
+module proves the coefficient recovery (1) for the indicated
+tables, its weighted form and the \(p=5\) polynomial target
+calculation. In particular \code{noDivided} excludes a vanishing
+weighted divided sum under the stated table hypotheses.
+The derivation of the tables from the two-letter series,
+the general width theorems, the large numerical eliminations and
+the product evaluations are mathematical or executable proofs
+outside Lean. The included axiom audit distinguishes the
+new results from earlier computations using \code{native\_decide}.
+
+\paragraph{The next compression test.}
+To reach 24 with five nonhorizontal pairs and one zero vector,
+there is room for thirteen horizontal roots. Dropping rows
+14--19 keeps every horizontal binomial moment of weights two
+through four but loses changes involving weight five. A useful
+search must solve for the lower coordinates and their weight-five
+moments jointly. For fixed lower rows \(l_i\), stack the columns
+\(\lambda_i m(l_i)\) for binomial monomials \(m\) of cost at most
+four in a matrix \(V\). For the six weight-five coordinates
+use an unknown matrix \(R\) with one row per horizontal root.
+The mixed moments must be \(VR\). The quadratic block of the
+ordinary moments must simultaneously be
+\(R^{\mathsf T}\operatorname{diag}(\lambda)R\).
+After solving the first condition, restrict the second to the
+kernel of \(V\). Off-axis midpoint freedom can be retained as
+linear columns. This is a smaller problem than searching free
+words, while enforcing actual realizability of the last six digits.
+Other distributions among the six lines remain possible.
+
+The known 24-factor list from \cite{T} cannot itself pass to
+degree thirteen while preserving its four paired directions and
+five-line support. Our 30-factor list fails at the very next
+degree. Even unboundedly deep quotient calculations would need
+an additional argument to produce an exact product in \(F\).
+
+\begin{thebibliography}{9}
+\bibitem{E} \emph{One Engel relation in groups of exponent five},
+companion note, Sections 1--4.
+\bibitem{F} \emph{Fifth powers and a word of length fifty},
+companion note, Sections 3 and 5.
+\bibitem{B} \emph{Roots of the fifty-letter word}, companion note,
+section on fifteen nonzero vectors.
+\bibitem{I} \emph{Fifth powers and cancellation intervals},
+companion note, Sections 1 and 3.
+\bibitem{N} \emph{Twenty-four fifth powers through degree eleven},
+companion note, Sections 2--3 and 5--7.
+\bibitem{T} \emph{Twenty-two fifth powers through degree twelve},
+companion note, Sections 2--3 and 5--6.
+\bibitem{R} C.~Reutenauer, \emph{Free Lie Algebras}, London Mathematical
+Society Monographs, New Series 7, Clarendon Press, 1993.
+\end{thebibliography}
+\end{document}
+

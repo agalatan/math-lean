@@ -1,0 +1,1414 @@
+% burnside-5/research/sources/Burnside-Roots.tex — Burnside project manuscript, collected 2026-12-19
+% Burnside-Roots.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={Roots of the fifty-letter word}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Roots of the fifty-letter word}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{2.8pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\nc}[2]{\langle\!\langle #1\rangle\!\rangle_{#2}}
+\newcommand{\EE}{E}
+\newcommand{\sect}[1]{\par\vspace{1.5ex}\noindent{\large\sffamily\bfseries\color{navy}#1}\par}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\renewcommand{\labelitemi}{$\bullet$}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{blue}\sffamily\bfseries RESEARCH NOTE \hfill 18 DECEMBER 2026}\par
+\vspace{2mm}\hrule\vspace{4mm}
+\noindent{\sffamily\bfseries\color{navy}\fontsize{24.88}{28}\selectfont
+Roots of the fifty-letter word\par}
+\vspace{4mm}
+\noindent
+Let \(F=\langle x,y\rangle\) be free. Capital letters denote inverse letters.
+The problem is to write
+\[
+  Z=\texttt{YxyxYXyxYxyXYXyXXYxyxYXyxYxyXYXyxYxyxYXyXXYxyXYXyx}
+\]
+as a finite product of fifth powers in \(F\).
+Use \(g^h=h^{-1}gh,\ [g,h]=g^{-1}g^h\),
+\(E_0(a,b)=a,\ E_{i+1}(a,b)=[E_i(a,b),b]\).
+Put \(U=E_3(y,x),\ V=E_4(y,x)\). Free reduction gives
+\[
+ x^{-3} Z x^3=[U,V]=[U,U^x].
+\]
+The earlier reduction \cite{E}, formalized in
+\code{Burnside.Short.free\_finite\_iff}, gives
+\[
+ Z\in F^5 \quad\Longleftrightarrow\quad |B(2,5)|<\infty .
+\]
+Here \(G^5\) denotes the verbal subgroup, and \(\gamma_1(G)=G\).
+
+
+
+
+
+\sect{What an exact factorization must do}
+Our aim is to constrain a factorization in the free group itself.
+Assume, for the purposes of the following conclusions, that
+\(Z=a_1^5\cdots a_m^5\) in \(F\).
+\begin{itemize}
+\item The roots generate \(F\) as a group. If \(H<F\) is any
+proper subgroup containing \(Z\), then \(Z\) survives in an
+exponent-five quotient of \(H\) of class at most eight.
+The class bound is sharp.
+\item At least fifteen of the roots have nonzero abelianization
+modulo five. One root has length at least 23 even after reducing
+in \(C_5*C_5\), with conjugation counted.
+\item If all roots are conjugate to words of length at most six,
+at least two distinct length-six types are needed. For the specific
+32 short roots of \cite{Prev} at least 31 conjugated powers are needed.
+\end{itemize}
+An independent length estimate strengthens the test for passing
+from approximations to an exact product. For a nontrivial word
+in \(\gamma_k\) of a free group of any rank, \(k\ge2\), we obtain
+\[
+             \boxed{\quad |w|_{\rm cyc}\ge 3k-2+(k\bmod 2).\quad}
+\]
+The proof uses the trace polynomial of \cite{Keren} and
+divisibility of its coefficients over the Gaussian integers.
+
+\sect{Status}
+We do not know a finite product for \(Z\) in \(F\).
+The previous lifts \cite{Last} keep 152 factors through class 24
+and 232 at arbitrary nilpotent depth. The difficulty is bounding
+the lengths of their roots. This note gives necessary conditions
+and a stronger sufficient stopping test. It makes no priority claim.
+
+\section{An obstruction in every proper subgroup}\label{rigid}
+\begin{theorem}\label{main}
+There is a single finite group \(U_8\) of exponent five and
+nilpotency class at most eight with the following property.
+For every \(H<F\) containing \(Z\) there is a homomorphism
+\(\phi:H\longrightarrow U_8\) with \(\phi(Z)\ne1\).
+Thus
+\[
+       Z\notin H^5\gamma_9(H)\qquad(H<F).
+\]
+On the other hand, for the proper subgroup
+\(H_0=\langle x,y^{-1}x^{-1}y\rangle\) we have
+\(Z\in H_0^5\gamma_8(H_0)\).
+\end{theorem}
+This is a statement about all subgroups, with no index or
+finite-generation requirement. A map out of \(H\) need not
+extend to \(F\). Indeed, every map from \(F\) to \(U_8\) kills
+\(Z\), by the earlier finite-group result.
+
+\subsection{An explicit finite test}
+For a subset of the 26 positions of \(x^{\pm1}\) in \(Z\),
+change just those occurrences by
+\[
+        x\longmapsto YX,\qquad X\longmapsto xy .
+\]
+Use the analogous substitutions \(y\mapsto YX,\ Y\mapsto xy\)
+for a subset of the 24 positions of \(y^{\pm1}\), with the
+\(x\)-positions unchanged in this second experiment.
+
+\begin{lemma}\label{split}
+In the finite group \(U_8\) constructed below the first
+substitution gives the identity exactly for the empty and full
+subsets. In \(U_9\) the same holds for either test separately.
+\end{lemma}
+
+\begin{proof}
+Here are the construction and the complete finite test. Use the
+unital free associative algebra over \(\F_5\) on two letters,
+truncated above degree \(d=8\) or \(9\). Its augmentation ideal
+is \(J\). Map \(x,y\) to one plus the corresponding letters.
+List the ordinary Lyndon brackets \(b_i\) of weights \(w_i\le d-4\)
+in increasing length and lexicographic order, including \(x,y\).
+They are group brackets split at the longest proper Lyndon suffix
+with \(x<y\). Let \(I\) be the two-sided ideal generated by
+\[
+ \left(\prod_i b_i^{t_i}\right)^5-1,\qquad
+       0\le t_i\le4,\qquad \sum_i w_i t_i\le d .
+\]
+Define \(U_d\) to be the subgroup generated by the images of
+\(x,y\) in the units of the quotient algebra.
+
+It is finite of class at most \(d\) since
+\([1+J^i,1+J^j]\subseteq1+J^{i+j}\).
+To see that its exponent divides five, first take arbitrary
+\(0\le t_i\le4\). Expand \(b_i^{t_i}\) in the binomial polynomials
+\(\binom{t_i}{j}\) with coefficients \((b_i-1)^j\) in \(J^{jw_i}\).
+The fifth power minus one is a polynomial function on this grid
+of weighted degree at most \(d\), by truncation. Reducing
+\(t_i^5=t_i\) and returning to the binomial basis preserves that
+bound. Evaluation on the displayed downward closed set is
+unitriangular, so the relations hold on the entire grid.
+In particular each \(b_i^5=1\) in the quotient. Every group word
+can be collected as such a product modulo \(1+J^{d-3}\) by
+ordinary lower central collection \cite{R}, reducing its integer
+exponents modulo five. The omitted error cannot affect the fifth
+power, since \(g^5=1+(g-1)^5\) and any changed term has degree
+at least \((d-3)+4=d+1\).
+
+The independent script \code{check53/split.mjs} inserts the
+displayed relations by row reduction on the noncommutative
+monomials. Each new pivot row is multiplied by both letters on
+both sides and all four results are inserted recursively.
+When the queue empties the span is the required ideal.
+\[
+\begin{array}{c|r|r|r|r}
+ d &\# b_i &\text{evaluations}&\dim I&\text{quotient dimension}\\\hline
+ 8&8&244&193&318\\
+ 9&14&554&487&536
+\end{array}
+\]
+Cut \(Z\) after letter 25. Compare the first half with the
+inverse of the second, retaining every choice for each value.
+Both halves contain thirteen \(x\)-positions and twelve
+\(y\)-positions. Keys are complete reduced vectors.
+\[
+\begin{array}{cc|r|r|r}
+ d&\text{changed generator}&\text{choices per half}
+    &\text{first-half values}&\text{matching pairs}\\\hline
+ 8&x&8192&7496&2\\
+ 8&y&4096&4096&4\\
+ 9&x&8192&7496&2\\
+ 9&y&4096&4096&2
+\end{array}
+\]
+The program checks both constant choices. It uses no earlier
+group tables or results on restricted Burnside groups.
+\end{proof}
+
+\subsection{A test using four suffixes}
+Read the word from right to left, starting at \(H\), on the
+left coset space \(F/H\). Give every oriented \(x\)-edge
+\(gH\to xgH\) the label \(p=x\) in \(U_8\) if \(g\in H\),
+and \(q=YX\) otherwise. Every oriented \(y\)-edge has label
+\(y\). Give inverse edges inverse labels. Multiply new labels
+on the left. Backtracking cancels, so for a loop this gives a
+well-defined map \(\phi:H\to U_8\). The path of \(ab\) runs the
+loop of \(b\) first, then that of \(a\), so this is a homomorphism.
+
+If \(\phi(Z)=1\), Lemma~\ref{split} forces every \(x\)-edge to
+use the same label as the last letter of \(Z\), namely \(p\).
+For a negative occurrence we look at the base of its positive
+orientation, thus including that occurrence in its suffix.
+The following suffixes suffice.
+\[
+ \begin{array}{c|l}
+ \text{position in }Z & \text{base of positive edge}\\\hline
+ 50 & 1\\
+ 46 & r=\texttt{XYXyx}\\
+ 44 & yr\\
+ 42 & s=\texttt{XYxyXYXyx}\\
+ 41 & x^{-1}s
+ \end{array}
+\]
+They must all lie in \(H\), so \(y=(yr)r^{-1}\in H\) and
+\(x^{-1}=(x^{-1}s)s^{-1}\in H\). This contradicts properness.
+Taking \(H\) to be the subgroup generated by the roots of a
+putative factorization proves the generation assertion. In
+particular, its integer exponent vectors generate \(\mathbb Z^2\),
+and their two-by-two minors have greatest common divisor one.
+
+\subsection{Sharpness by an explicit list of sixteen roots}
+In a second free group with basis \(a,b\), use the word
+\[
+ W(a,b)=\texttt{YxyxYXyXXYxyxYXyxYxyXXYXyx}
+\]
+with \(\texttt{x},\texttt{y}\) now representing \(a,b\).
+Under \(a\mapsto x,\ b\mapsto y^{-1}x^{-1}y\), this reduces
+freely to \(Z\). The image \(H_0\) is proper by abelianization.
+
+Here are the instructions for the tables in \code{check53}.
+For each of the fifteen rows \((s_i,e_i)\) in \code{outer7.txt}
+put \(u_i=s_i^{e_i}\). For each row \((w_j,k_j)\) in
+\code{inner7.txt} take the standard Lyndon group bracket \(B(w_j)\).
+Put \(D=\prod_j B(w_j)^{k_j}\) in file order. Integral Magnus
+expansion gives
+\[
+ W=u_1^5\cdots u_{15}^5\,D^5\,u_{15}^5\cdots u_1^5
+                                  \pmod{\gamma_8}.
+\]
+Indeed \code{check53/inside.cpp} removes the two outer lists from
+\(W\), reconstructs the root degree by degree and checks the
+fifth power of the listed root in all 254 positive-degree
+coordinates. Monic triangularity of the integral Lyndon basis
+gives the congruence. Put \(C_0=1,\ C_i=u_i^5 C_{i-1}\).
+Cancellation folds this into the fifth powers of
+\[
+        (u_i^2)^{C_{i-1}}\quad(1\le i\le15),\qquad D^{C_{15}} .
+\]
+Mapping to \(H_0\) proves the other assertion of
+Theorem~\ref{main}. In particular no exponent-five group of
+class at most seven can detect this copy of \(Z\) inside \(H_0\).
+
+\section{Free cancellation forces two connected components}
+The finite test also controls the geometry of every exact product.
+Write each reduced root in the form \(b_i c_i b_i^{-1}\)
+with \(c_i\) cyclically reduced. Choose any complete free
+cancellation of
+\[
+        Z^{-1}\prod_i b_i c_i^5 b_i^{-1}.
+\]
+Construct a graph whose vertices are individual positions in
+\(Z\) and individual positions of the strings \(b_i,c_i\), taking
+a single vertex for all five copies of each position in \(c_i\)
+and a single vertex for opposite copies of each position of \(b_i\).
+Each cancelled pair gives an edge between the corresponding
+vertices. The degrees are one, two and five respectively.
+
+\begin{theorem}
+All the \(x\)-positions of \(Z\) belong to one connected component
+and all its \(y\)-positions to a second component. If the total
+length of the freely reduced roots is minimal, these are the
+only two components. This holds for every complete cancellation.
+\end{theorem}
+\begin{proof}
+Each component uses one generator, ignoring signs. In a component
+meeting the boundary replace its positive letter everywhere by
+\(\texttt{YX}\) and its negative letter by \(\texttt{xy}\).
+The same cancellation is still possible by cancelling whole blocks.
+Every fifth power remains a fifth power. Thus the changed target
+must vanish in \(U_9\). By Lemma~\ref{split} all occurrences of
+this generator on the boundary are in the chosen component.
+For any component missing the boundary, erase its letters instead.
+This preserves the product and strictly decreases total root length.
+\end{proof}
+
+\begin{corollary}
+For each generator there is a connected network obtained after
+suppressing the conjugator vertices, with all the boundary positions
+of that generator as leaves and every other vertex of degree five.
+In particular every solution satisfies
+\[
+       \sum_i \#_x(c_i)\ge8,\qquad \sum_i\#_y(c_i)\ge8,
+\]
+where both signs are counted.
+\end{corollary}
+\begin{proof}
+With \(b\) leaves and \(n\) vertices of degree five,
+connectedness gives \(3n\ge b-2\). Use \(b=26,24\).
+Degree-two vertices do not change the calculation.
+\end{proof}
+
+
+\subsection{A uniform bound on distinct factors}
+Here a factor of a string means a contiguous subword, with no
+wraparound. Identify each factor with its inverse.
+\begin{proposition}
+Choose an exact solution of minimal total reduced root length,
+or first minimize the number of powers and then total length.
+For every \(\ell\ge1\), the union of the length-\(\ell\) factors
+of all \(b_i,c_i\) has cardinality at most
+\[
+             \max(0,51-\ell)+(21m-3)(\ell-1).
+\]
+\end{proposition}
+\begin{proof}
+Ignore empty strings. Draw the noncrossing matching of a complete
+free cancellation on a circle with \(n\le 7m+1\) nonempty sides,
+one for \(Z^{-1}\), and separate sides for the two conjugator
+strings and five core copies of each nontrivial power.
+A pair on one side would force cancellation of a nonempty reduced
+subword, so there is no such pair. The matches between any two
+sides form a single interval on each, in reverse order. Indeed,
+between two chords joining the same sides the intervening letters
+on these sides can only pair with each other.
+Shrinking the sides to vertices and keeping one chord per pair
+gives a simple outerplanar graph on \(n\ge3\) vertices. It has at
+most \(2n-3\) edges, by triangulating the polygon. Consequently
+the subdivision into matched intervals uses at most
+\(2(2n-3)-n=3n-6\) internal cuts over all the sides.
+
+Project these cuts to the corresponding strings \(b_i,c_i\),
+reversing positions as necessary and pooling cuts from all copies.
+Consider a factor in one of these strings and distinguish a letter
+in it. Follow a path in the cancellation graph from this letter
+to the boundary. Such a path exists by the theorem, since erasure
+of a component cannot increase the number of powers. To traverse
+an edge, take the indicated copy of the current string. Unless
+the factor straddles a marked cut, that copy of the entire factor
+transfers by the matching to the next string, up to inversion,
+with its distinguished letter. Thus every factor is represented
+either on the boundary or across one of the marked cuts.
+Each cut accounts for at most \(\ell-1\) distinct factors.
+\end{proof}
+In particular the number of distinct factors grows at most linearly
+in their length for a minimal solution of fixed area. This does
+not by itself bound how often the same factor can recur.
+
+
+% solvable53/proof.tex
+\section{A stronger length test for an exact product}
+Keren's unipotent trace argument \cite{Keren} gives at least
+\(2k\) cyclic syllables for a nontrivial word in \(\gamma_k\)
+of a free group. We impose an additional divisibility constraint.
+
+\begin{theorem}
+Let \(1\ne w\in\gamma_k\) of a free group in any rank, with
+\(k\ge2\). Write \(a_1,\ldots,a_h\) for the nonzero exponents
+in a cyclically reduced syllable expression. Then
+\[
+ h\ge2k,\qquad h+2\sum_i v_2(a_i)\ge4k-4,\qquad
+ |w|_{\rm cyc}\ge 3k-2+(k\bmod 2).
+\]
+\end{theorem}
+\begin{proof}
+Use distinct indeterminates \(z_j\) for the basis letters and put
+\[
+ P_j=(1,z_j)^\top(-z_j,1),\qquad x_j\mapsto I+tP_j.
+\]
+Write \(M(t)\) for the resulting determinant-one matrix of the
+word. All entries of \(M-I\) are divisible by \(t^k\), since orders
+add upon commutation. Thus \(\operatorname{tr}M-2=-\det(M-I)\)
+is divisible by \(t^{2k}\). Its coefficient at \(t^h\) is
+\[
+ \left(\prod_i a_i\right)\prod_i(z_{j_{i+1}}-z_{j_i})
+\]
+with cyclic indices \(j_i\) of the successive generators, by
+\(P_j^2=0\) and rank-one multiplication. The word uses at least
+two generators by its zero exponent sums, so this coefficient is
+nonzero. This proves \(h\ge2k\).
+
+Now set \(t=\pi T\), \(\pi=1+i\), working over
+\(\mathbb Z[i][T,z_1,\ldots,z_r]\) for the finite set of letters
+used. Reduction modulo \(\pi\) gives a polynomial ring over
+\(\mathbb F_2\). The commutator difference \(AB-BA\) of any two
+traceless two-by-two matrices over that ring is scalar, by direct
+multiplication.
+
+We claim that for \(k\ge2\) every image \(g\) of \(\gamma_k\)
+has \(g=I+\pi^{2k-2}A\), where \(A\) is scalar modulo \(\pi\).
+Such conditions define a normal subgroup in the image group,
+by multiplication and inversion. For \(k=2\), write two group
+elements as \(I+\pi B,I+\pi C\). Both \(B,C\) are traceless
+modulo \(\pi\) by the determinant formula. Their group
+commutator minus the identity is \(\pi^2(BC-CB)\) modulo
+\(\pi^3\), as needed. For the induction write
+\(A=aI+\pi B\). Since \(\operatorname{tr}A\) is divisible by
+\(\pi^{2k-2}\) and \(2a\) by \(\pi^2\), the matrix \(B\)
+is traceless modulo \(\pi\). For \(u=I+\pi C\) as above,
+\[
+ [g,u]-I=g^{-1}u^{-1}(gu-ug)
+              =\pi^{2k}g^{-1}u^{-1}(BC-CB).
+\]
+This proves the induction. In particular
+\(\pi^{4k-4}\mid\operatorname{tr}M(\pi T)-2\).
+The product of differences in the leading coefficient stays
+nonzero modulo \(\pi\), so its coefficient at \(T^h\) has
+valuation \(h+2\sum_i v_2(a_i)\). Hence
+\[
+ |w|_{\rm cyc}\ge h+\sum_i v_2(a_i)
+ \ge h/2+2k-2\ge3k-2.
+\]
+The cyclic length is even by the exponent sums.
+\end{proof}
+
+\begin{corollary}\label{transition}
+Suppose \(|w|_{\rm cyc}=3k-2+(k\bmod 2)\).
+Then \(h=2k\) or \(h=2k+2\), with the latter possibility
+only for odd \(k\). In cyclic order, the number of transitions
+between any two distinct basis generators is even, counting
+both directions together and ignoring signs. In particular
+one odd transition count improves the lower bound by two.
+\end{corollary}
+\begin{proof}
+Put \(v=\sum_i v_2(a_i)\) and \(d=h+2v-(4k-4)\).
+The proof gives \(h\ge2k,\ d\ge0\), and
+\[
+ h+d\le 2|w|_{\rm cyc}-(4k-4)=2k+2(k\bmod 2).
+\]
+Use \(M(\pi T)=I+\pi^{2k-2}A\) and \(A=aI+\pi B\)
+as in the proof. Then
+\[
+ \frac{\operatorname{tr}M(\pi T)-2}{\pi^{4k-4}}
+ =-\det A\equiv -a^2\pmod{\pi^2},
+\]
+since \(\pi\mid\operatorname{tr}B\). Modulo \(\pi^2\) every
+square has coefficients in \(\F_2\) and all variable exponents
+even. The coefficient of \(T^h\) has valuation \(d\), so
+\(d=1\) is impossible. For \(d=0\) the product of differences
+in the proof is a square modulo two. Unique factorization
+gives the transition assertion, since each unordered pair
+contributes a distinct irreducible linear factor.
+
+It remains to treat \(d=2\), forcing \(k\) odd, \(h=2k\)
+and \(v=k-1\). Let \(C_k\) be the coefficient of \(t^k\)
+in the original \(M(t)\). It is an integral sum of left-normed
+Lie brackets of \(k\) matrices \(P_j\). Indeed, taking the
+degree-\(r\) term of an element of \(\gamma_r\) is additive
+and commuting with a generator brackets that term with \(P_j\).
+For traceless two-by-two matrices one has
+\[
+ [[D,E],H]=2\bigl(\operatorname{tr}(EH)D-
+                       \operatorname{tr}(DH)E\bigr),
+\]
+by polarizing the determinant identity, or by multiplication.
+As \(\operatorname{tr}(P_iP_j)=-(z_i-z_j)^2\), iteration
+shows \(C_k/2^{(k-1)/2}\) is integral and reduces modulo two to
+\(\sum_i f_i^2 P_i\) for suitable polynomials \(f_i\).
+Its determinant is a square modulo two, since it is then
+\(\sum_{i<j} f_i^2 f_j^2 (z_i-z_j)^2\).
+Now the coefficient of \(t^{2k}\) in \(\operatorname{tr}M-2\)
+is \(-\det C_k\), also the leading coefficient. Dividing by
+\(2^{k-1}\) and reducing modulo two again makes the product of
+differences a square. Finally the cyclic length is even, so
+failure of the equality conditions costs at least two letters.
+\end{proof}
+
+
+For \(Q=\prod_i b_i c_i^5 b_i^{-1}\) with
+\(Q^{-1}Z\in\gamma_{n+1}(F)\), equality holds in \(F\) if
+\[
+  50+\sum_i(2|b_i|+5|c_i|)<3n+1+((n+1)\bmod 2).
+\]
+If \(|w|_{\rm cyc}=3k-2\), then \(h=2k\), exactly \(k-2\)
+syllables have absolute exponent two and the others have
+absolute exponent one, since \(|a|-1>v_2(a)\) for \(|a|\ge3\).
+
+Write \(R=R(2,5)\) for the restricted group of order \(5^{34}\)
+and class twelve \cite{HWW}. Put \(N=\ker(F\to R)\), which
+is characteristic since it is the intersection of the kernels
+of all maps to finite groups of exponent five.
+For errors \(1\ne w\in\gamma_k(N)\), put \(v=[F:N]=5^{34}\).
+Then
+\[
+ |w|_{\rm cyc}\ge\frac{2v}{v+1}(3k-2+(k\bmod 2)).
+\]
+Indeed cyclically reduce first by normality. In the Cayley graph
+of \(R\) take any spanning tree, and average its translates by
+the regular action and the symmetry interchanging the generators.
+This is edge transitive since \(N\) is characteristic. Some tree
+therefore contains at least a fraction \((v-1)/(2v)\) of the
+traversals of the loop, counted with multiplicity. Collapsing
+this tree gives a free basis of \(N\) in which the word has
+length at most \((v+1)|w|_{\rm cyc}/(2v)\). Apply the theorem.
+
+
+% geom53/proof.tex
+\section{A length obstruction from three vertices}
+
+Reset notation. Put \(k=\F_5,\ J=\ker(kF\to k)\) and
+\[
+     T_g=1+g+g^2+g^3+g^4=(g-1)^4,\qquad X=x-1,\quad Y=y-1.
+\]
+Use the two-sided ideal \(I\) generated by the norms of the
+following eighteen words, as in \cite[Section 7]{Prev}:
+\(x,y,x^i y^j\) for \(1\le i\le2,\ 1\le j\le4\), and
+\[
+\begin{array}{cccc}
+ x^2yxy&x^3yxy&x^2yxy^2&x^3yxy^2\\
+ x^2yxy^3&x^4yxy^2&x^3yx^2y^2&x^3yxy^3 .
+\end{array}
+\]
+The computation of \cite[Section 8]{Fifty}, replayed by
+\code{geom52/multiplication.mjs}, gives \(A=kF/I\) of dimension
+189 and \(J^{12}A=0\). The dimensions of \(J^i A\) in order are
+\[
+ 189,188,186,182,174,163,145,120,90,53,25,8,0.
+\]
+The quartic computation in \cite[Section 4]{Last} verifies
+\(T_g=0\) in \(A\) for every group word, using 1444 evaluations
+and weighted interpolation. In particular \(g^5-1=(g-1)T_g=0\).
+Let \(C=C_5*C_5\) on \(x,y\). For a word \(h\) let
+\(\ell(h)\) be its ordinary length in \(C\), using the four letters
+\(x,X,y,Y\). Thus a reduced spelling has neither adjacent inverse
+letters nor three identical consecutive letters. This length includes
+any conjugating part of the word.
+
+\begin{theorem}
+If \(Z=\prod h_i^5\) in \(C\), then at least one root has
+\(\ell(h_i)\ge23\). In particular this holds for every exact
+solution in \(F\).
+\end{theorem}
+
+\begin{proof}
+Let \(G\) be the subgroup generated by \(x,y\) in the units
+of the 189-dimensional algebra \(A\) above. Every element has
+fifth power one by the quartic calculation. Write \(\bar g\)
+for the image of \(g\in C\) in \(G\). Use the crossed homomorphism
+\[
+ c:C\longrightarrow\mathbb Z[G],\qquad
+ c(x)=1-\bar x,\quad c(y)=0,\qquad
+ c(uv)=c(u)+\bar u c(v).
+\]
+It respects the two fifth-power relations by telescoping.
+Along a path, an \(x\)-edge in either direction contributes
+its starting vertex minus its ending vertex. The cocycle
+is additive on products of fifth powers since they map to one
+in \(G\).
+
+Write \(p_i(w)\) for the first \(i\) letters of a word. Use
+\[
+ r_1=\texttt{YxyxYXyxYxyXYXyXX},\qquad
+ r_2=\texttt{XYxyxYXyxxYxyXYXy}.
+\]
+Read off the coefficients of \(c\) at the images in \(G\) of
+\[
+            p_{25}(Z),\qquad r_1^2p_8(r_1),\qquad
+                              r_2^2p_8(r_2).
+\]
+The triple for \(Z\) is \((-1,0,0)\). For all roots of length
+at most 22 the triples for their fifth powers are, up to sign,
+\[
+              (0,0,0),\quad(0,1,1),\quad(1,0,1),\quad(-1,-1,0).
+\]
+Consequently the sum modulo two detects \(Z\) and vanishes on
+every product of the specified powers.
+
+Here are details of the exhaustive check in \texttt{geom53/turn.cpp}.
+A nonzero contribution at a selected vertex \(v\) requires
+\(v=\bar h^j\bar p\) for a spelling \(h=pq\), \(0\le j\le4\).
+By reversing the entire path we may take \(|p|\le |h|/2\),
+since inversion negates the triple. Build a dictionary of
+all 430249 reduced words of length at most twelve, including
+the empty word, retaining every spelling. Index by the image
+in \(A/J^7A\), using all 69 filtered basis elements of degrees
+at most six. No selected vertex occurs even in this projected
+dictionary, ruling out \(j=0\).
+
+For \(1\le j\le4\), put \(k=j^{-1}\) modulo five. Then
+\[
+            \bar q^{-1}=(\bar p v^{-1})^k\bar p.
+\]
+For \(j=4\) this is independent of \(p\) and equals \(v\).
+The program checks with empty \(p\) that no such \(q\) of length at most 22 exists, using the same suffix search described below.
+For the other three cases run through all possible prefixes.
+Write \(q=s z^{-1}\), where \(|z|\le12\) and
+\(|s|\le\max(0,22-|p|-12)\), by taking the final twelve
+letters of \(q\) or all of it if shorter. Enumerate \(s\)
+and look up \((\bar p v^{-1})^k\bar p\bar s\) in the
+dictionary to retrieve all possible \(z\). Check the length
+and spelling of \(p s z^{-1}\), then test the vertex equality
+in the full algebra. Up to inversion twelve candidate roots
+survive across the three vertices. Evaluating their cocycles
+gives the displayed list.
+\end{proof}
+\subsection{Single-edge cuts and the number of core letters}
+Return to the graph in Section 2. Call a position in a cyclically
+reduced string \(c_i\) a core position. Suppress the degree-two
+conjugator vertices in the components meeting the boundary.
+\begin{theorem}
+In any complete cancellation for any exact product the following hold.
+\begin{enumerate}
+\item Every bridge in either boundary component has just one
+boundary vertex on one side.
+\item Each core position is adjacent to at most two boundary
+vertices after suppression. In particular
+\[
+            \sum_i\#_x(c_i)\ge14,\qquad
+            \sum_i\#_y(c_i)\ge12 .
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For each occurrence of a fixed generator \(a=x\) or \(y\) on
+the target, let \(p_i\in G\) be the prefix at the base of its
+positively oriented edge. Take the prefix before a positive
+letter and through a negative letter. Let \(\epsilon_i\) be its
+sign. Use the same rule on the full word being freely cancelled.
+The bases agree along matched pairs, and their signs are opposite.
+The reversed target contributes with reversed signs, since
+\(Z=1\) in \(G\). For any conjugator vertex, the two terms
+cancel since the intervening fifth power is trivial in \(G\).
+At a core vertex the five bases have the form \(b c^j d\),
+\(0\le j<5\), for the same \(b,c,d\in G\). Their signed sum
+is zero in \(A\) by \(T_c=0\).
+
+Consequently for a cut crossing only one edge and enclosing
+a set \(S\) of boundary vertices,
+\[
+            f_S=\sum_{i\in S}\epsilon_i p_i=\pm g
+               \quad\text{in } A,\qquad g\in G .
+\]
+This eliminates an empty side. For the other cuts use the
+anti-involution \(*\) induced by \(g\mapsto g^{-1}\), which
+preserves the ideal of norms. A necessary equation is
+\(f_S^* f_S=1\). Complementation negates \(f_S\), so omit
+one position when enumerating the sets. The results are
+\[
+\begin{array}{c|r|r|r|r}
+ a&\text{cuts tested}&\text{eight projections}
+ & f_S^*f_S=1 & \text{non-singleton on both sides}\\ \hline
+ x&33554432&155&52&26\\
+ y&8388608&76&48&24
+\end{array}
+\]
+The computation in \code{geom53/bridge.cpp} expands the quadratic
+form using diagonal entries \(1\) and mixed coefficients
+\(\epsilon_i\epsilon_j(p_i^{-1}p_j+p_j^{-1}p_i)\).
+It first checks eight fixed linear projections of the equation
+using partial sums for half the positions. It checks every survivor
+in all 189 coordinates. The projections affect only the runtime.
+
+For each of the 50 exceptions, replace \(a\) by \(q=\texttt{YX}\)
+throughout the chosen side of the graph, respecting inverses.
+The free cancellation now has just one mismatched pair.
+All pairs nested inside that pair still cancel, and all
+enclosing pairs conjugate the resulting defect. Hence the
+modified target in \(U_9\) must be conjugate to \(qa^{-1}\)
+or its inverse, since each modified fifth power still vanishes.
+The script \code{check53/conj.mjs} rules out both options
+in every case. In the truncated quotient algebra defining
+\(U_9\), if the modified value is \(u\) and the proposed
+defect is \(v\), then \(u(1+h)=(1+h)v\) for some augmentation
+element \(h\). The vector \(v-u\) is never in the span of
+\(ue-ev\) for the nonpivot augmentation monomials \(e\).
+Monomials of degree nine contribute zero. This proves part one.
+
+The same prefix data give part two. For each of \(x,y\) the
+\(p_i\) are pairwise distinct, and no three of a common sign
+lie on a coset of a cyclic subgroup of \(G\). The latter check
+in \code{geom53/bridge.cpp} compares the third prefix to
+\[
+                p_i(p_i^{-1}p_j)^k,\qquad k=2,3,4
+\]
+for each pair of the same sign. Bases agree through suppressed
+conjugator vertices. Thus a boundary leaf cannot connect to
+another leaf directly. All leaves adjacent to a given core
+position have the same sign, and their bases lie in the same
+coset by the formula \(bc^jd\). Hence there are at most two.
+The thirteen occurrences of each sign of \(x\) require seven
+core letters of each sign. The twelve of each sign of \(y\)
+require six of each sign.
+\end{proof}
+
+
+\section{Fifteen nonzero vectors}
+We work in the marking \(a=y,\ b=x\). Put \(e_0=a\),
+\(e_{i+1}=[e_i,b]\) and \(w=[e_3,e_4]=x^{-3} Z x^3\).
+A vector means a root's exponent sums in this basis, reduced
+modulo five. We use \cite[Section 5]{Fifty}, included with
+the checks, for the exclusion of at most thirteen nonzero vectors
+and of support on at most four projective lines. We recall the
+coordinates to specify the extensions of that calculation.
+
+The lines have representatives \((1,j)\) for \(j\in\F_5\)
+and \((0,1)\) for the vertical line. Write a nonzero vector as
+\(s_i\) times the representative. On every line \(\sum s_i=0\)
+by the degree-five equation, using the Vandermonde matrix on
+the five finite slopes. In particular each occupied line carries
+at least two roots. The map \(a\mapsto ab^k\), fixing \(b\),
+translates the finite slopes and takes \(w\) to a conjugate.
+Hence with five lines we use either all finite slopes, or
+\(0,1,2,3,\infty\).
+
+Use \(a=1+X,b=1+Y\) in the truncated free associative algebra over
+\(\F_5\). For the image of each nonzero root write \(R_i^{s_i}\)
+where \(R_i\) is normalized by taking an inverse power to \(s_i\)
+in the finite \(5\)-group of units of constant term one.
+Choose the initial group representative \(ab^j\) or \(b\),
+then multiply by ordered bracket lifts with coordinates
+\(u,v,t,r,s,\ldots\) in degrees \(2,3,4,5,6,\ldots\).
+The list sizes in degrees two through nine are
+\(1,2,3,8,9,18,30,56\), including \(a^5,b^5\) in degree
+five. This is ordinary bracket collection as in \cite{Fifty},
+since all other fifth powers of basis commutators start in
+degree at least ten. A coordinate of degree \(d\) has cost
+\(d-1\) in a fifth power minus one, above the initial degree
+five. Write \(\langle f\rangle=\sum_i s_i f_i\) on each line.
+A column for a binomial monomial is the corresponding iterated
+forward difference at the origin. A column family such as
+\(v^2\) uses the binomials of total order two in the list \(v\).
+All ranks and moments in this section are over \(\F_5\).
+% lower51/five.tex
+\subsection{The five-direction boundary at fourteen}
+\begin{theorem}
+Assume exactly fourteen nonzero vectors occupy five lines.
+Then four finite lines carry pairs and the vertical line carries six.
+On this last line either $u$ is constant, or it takes values $P,-P$
+for $P\ne0$, three times each. In the latter case the two weighted
+moments of $\binom{v_2}2$, one per triple, are equal and nonzero.
+\end{theorem}
+\begin{proof}
+Use the same lifts as above, adding thirty independent degree-eight
+lifts (iterated brackets) for computations through degree twelve.
+Work with $L(g)=(g-1)-(g-1)^2/2$ for fifth powers $g$.
+Through degree twelve $L(gh)=L(g)+L(h)+[L(g),L(h)]/2$
+with associative bracket. Thus the product logarithm is a sum of
+individual logarithms after conjugating each factor by the third power
+of the product of its successors, using $g^h=h^{-1}gh$.
+These conjugations preserve the lower coordinates.
+Normalize root vectors by unit powering, as before. Logarithms
+scale by the weights. The target logarithm is just $w-1$.
+Use binomial columns as before, allowing freely all columns containing
+a coordinate of weight at least five and all columns for zero-vector
+roots. This is valid for the logarithm since multiplication preserves
+the cost bound. The scripts retain only coefficients at Lyndon words
+and their fifth powers of degrees six through the cutoff. This projection
+need only preserve the necessary equations.
+
+In \texttt{lower51/five.mjs} the letters $a,b,c$ in column keys mean
+$u,v,t$, respectively. Degree-six rank five forces the first $u$
+moments to vanish, hence $u$ is constant on pairs. In degree seven
+adding the $u^2$ columns for up to four lines to the ten $v$ columns
+raises rank by their number. Thus both moments vanish and $u$ is
+constant on triples. In degree eight there are at most two lines
+with four or more vectors. Each adds three independent $u^3,uv$
+columns to the fifteen $t$ columns. All these moments therefore
+vanish.
+
+First suppose no line carries more than four vectors. On a
+quadruple $u$ is constant or splits into pairs by Vandermonde
+inversion. In the split case $v$ is constant within each pair
+by the two $v,uv$ equations. In degree nine allow $ut$ for a split
+quadruple, and quadratic $v$ for each other nonpair. Each line adds
+three independent columns to the rank-thirty higher terms which
+already span the degree-nine target. All extras vanish. Thus triples
+have constant $v$ and split quadruples have zero $t$ moments on
+each part. Only unsplit quadruples can contribute $vt$ in degree ten,
+each with rank at most one by the weighted form modulo constants.
+But adjoining up to two sets of $vt$ columns to the rank-89 system
+adds six ranks each and requires the vertical line with matrix rows
+$(0,0,3),(0,2,0)$, impossible.
+
+For a quintuple and a triple, the latter's quadratic $v$ columns
+are independent modulo all quintuple columns in degree nine
+(rank $36$ increasing to $39$). Thus the triple has constant $v$.
+The earlier quintuple proof applies through degree ten, and in
+degree eleven the separation of $G_1$ still holds with the six
+quadratic $t$ columns for the triple added, as checked in the script.
+
+For a sextuple, allowing all its extra columns through degree ten
+requires the vertical line. Write $q=\langle\binom u4\rangle$,
+$e_i=\langle\binom u2 v_i\rangle$. The degree-nine checks give
+\[
+ e_1=4q,\qquad \langle\binom{v_1}2\rangle=3q,\qquad
+ \langle v_1v_2\rangle=4e_2 .
+\]
+If $u$ takes five values each value class has common weight sum
+$q\ne0$. Normalize by $q$. The weighted class averages of $v$
+are quadratic by interpolation, with first component leading
+coefficient $2$. Its average square summed over the field is
+$-4=1$, the prescribed second moment, so $v_1$ is constant within
+the doubled class. The script enumerates the five choices of doubled
+value, both unordered normalized weight pairs $(2,4),(3,3)$,
+the five free polynomial coefficients and the $v_2$ difference.
+For each tuple it allows the overall scale freely, arbitrary weighted
+$t$ with sum zero, and free quadratic $t$ columns. Through degree
+eleven all other terms are linear in $t$. No system succeeds.
+
+Otherwise all class weights sum to zero. Three values require
+three pairs. Here $e_1=0$ forces $v_1$ constant on each pair.
+If $e_2\ne0$ the $v_2$ moments of the pairs are proportional
+to $(Q-R,R-P,P-Q)$ for values $P,Q,R$. Hence the interpolation
+of $v_1$ has leading coefficient $2$ by the mixed moment equation.
+Enumerate its two remaining coefficients and the three $v_2$
+midpoints. Use unit half-differences and weights proportional to
+the displayed vector. This reproduces the required weighted moments
+up to overall scale except for the freely allowed cubic $v_2$ term.
+For terms linear in $t$ it suffices to preserve the span, since
+each pair has two distinct $v_2$ values and only their first
+power can multiply $t$. The degree-eleven test again fails.
+If $e_2=0$, both $v$ coordinates are constant within each pair,
+and $\langle ut\rangle=0$ by degree nine. Hence the three
+$t$ sums are proportional to one vector, giving $vt$ rank at most
+one. The script checks that when the degree-nine extras and the
+$u^3v,uv^2$ moments vanish, degree ten forces rank two.
+
+Finally suppose two $u$ values occur. Each part has zero $v$
+first moment. By the split degree-nine relation, the quadratic
+$v$ coefficients are $(0,0,\lambda)$ and the $ut$ moments
+$(0,0,3\lambda)$. If $\lambda=0$ the two covariance matrices
+are opposite. For two triples all varying $v$ directions are thus
+parallel. For a pair and quadruple the latter has zero covariance
+and again at most one varying direction by the weighted form.
+The two $t$ sums vanish separately. Thus $vt$ lies along one
+direction $h$ in its first index and the $uv^2$ matrix is a
+multiple of $hh^T$. The degree-ten check rules this out by testing
+all six directions on the affine solution space of dimension five.
+
+If $\lambda\ne0$, $v_1$ is constant within each part. Indeed
+two rank-one forms summing to rank one have the same image, and
+in a quadruple the perpendicular of the nonisotropic $v_2$
+modulo constants is a nondegenerate line. The first $t$ moments
+are opposite and supported on the third coordinate.
+In \texttt{lower51/split12.mjs}, fix both $u$ values and both
+$v_1$ values. On each part allow the second and third binomial
+$v_2$ moments, all $v_2t,\binom{v_2}2t$ moments and all quadratic
+$t$ moments independently, together with the stated opposite
+$t$ sums. These exhaust the remaining terms by cost. Every
+consistent system has opposite $u$ values and fixes equal nonzero
+second binomial $v_2$ moments. Both parts therefore have at least
+three members.
+\end{proof}
+% lower53/fifteen.tex
+\subsection{Excluding fourteen nonzero roots}
+\begin{theorem}
+Every expression of $Z$ as a product of fifth powers in the free
+group has at least fifteen roots with nonzero vector modulo five.
+\end{theorem}
+\begin{proof}
+Continue with the weighted moment and logarithm conventions above.
+The checks in \texttt{lower53/five15.mjs} and
+\texttt{lower53/six15.mjs} use the same coefficient projection.
+In each test, membership modulo a column space is implemented by
+extending an independent subset to a basis of all columns used,
+including the target, and retaining the added coordinates.
+The code letters $a,b,c,d,\ldots$ denote successive coordinate lists
+starting at $u,v,t,r,\ldots$.
+
+\paragraph{Five directions.}
+Use degree thirteen, adding 56 independent degree-nine bracket
+lifts. The logarithm argument still applies, since triple products
+of fifth-power augmentation terms start in degree fifteen.
+The previous result leaves four finite pairs on slopes $0,1,2,3$
+and a vertical sextuple. The key refinement is that, at a fixed
+$u=P$, the columns for any one higher coordinate $h$ must be
+combined into
+\[
+ D_P(h)=\sum_{j=0}^4\binom Pj D\bigl(\tbinom uj h\bigr).
+\]
+The same convention applies to all monomials independent of $u$.
+Allow freely all mixed columns containing both a higher coordinate
+(degree at least five) and a $v$ or $t$, all products of two higher
+coordinates, and all zero-vector contributions. On each fixed-$u$
+block include all $D_P(h)$ for individual higher coordinates.
+
+On the finite pairs the pure lower terms vanish. For constant $u$
+on the sextuple also allow
+$v^3,v^4,v^2t,vt,vt^2,t^2$ in binomial notation. These exhaust
+the possible terms by the previous moment conditions. None of the
+$5^5$ choices works. For the split sextuple include the same lists
+and $v^2$ separately on each triple, plus the difference of the
+two $t_3$ columns. Only the values $1,4$ survive, and then the
+four finite values must be $u_j=u_0-j$.
+Fix the two constant $v_1$ values on the triples in all 25 ways.
+In the six displayed families only $v_2$ remains variable after
+this substitution. Include the two second binomial $v_2$ columns
+with equal coefficients $l$. The first $t_3$ moments are $3l,-3l$,
+since their difference multiplied by the corresponding signs gives
+$\langle ut_3\rangle=3(2l)$. All 125 tests fail.
+
+\paragraph{Six directions.}
+There is one quadruple or there are two triples. As before,
+conjugation normalizes the two axial centers independently.
+At degree ten allow the two target-conjugation columns and the
+zero-vector term throughout. Include all $r,s$ columns.
+Include $ur$ freely if $u$ varies on a line, and combine it with
+$r$ at the fixed value otherwise. Let $\alpha=\langle u\rangle$
+be the common first moment.
+
+Suppose first $\alpha=0$. Adding the one or two extra quadratic
+$u$ columns in degree seven raises rank ten by their number.
+Thus $u$ is constant on pairs and triples, and
+$\beta=\langle v\rangle$ is common.
+When $\beta\ne0$, the degree-eight system with $t$ moments and
+the four off-axis $u$ values has rank 19 and fixes the six $u$
+values to $(0,2,4,1,3,0)$ in slope order, leaving a common shift
+of the $t$ moments. Here and below a potential quadruple can be
+placed on an axis by translation. On its line $e$ allow arbitrary
+$uv,u^3$ instead. This raises rank to 21, with the column for
+$uv$ along $\beta$ already in the old span. Thus the cubic moment
+vanishes and $\langle uv\rangle$ is parallel to $\beta$. Translate
+the axial center so this last moment vanishes. The quadruple has
+constant $u$ or two opposite-weight pairs by Vandermonde inversion.
+In the latter case the displayed six values use zero for this
+effective axial center.
+
+For constant $u$ on each line, enumerate the 24 choices of $\beta$
+and 125 common shifts. On the nonpairs allow all $v^2,vt$ columns.
+On a pair let $B,H$ be the ordinary midpoints of $v,t$, and
+$T=\langle t\rangle$. Its ordinary quadratic $v$ moment is
+$B\beta^{\mathsf T}+\beta B^{\mathsf T}$ and the mixed moment
+is $BT^{\mathsf T}+\beta H^{\mathsf T}$. These are linear tests
+in $B,H$ and all fail.
+
+For a split quadruple at $P<Q$, the two $v$ moments are
+$Q\beta/(Q-P),-P\beta/(Q-P)$. Treat all seven pairs separately.
+Split the $t$ moment on the exceptional line arbitrarily between
+its parts. Degree nine, modulo the $r$ columns, is linear in
+the seven $B$ values, the common shift and the split parameter.
+On its affine solution space degree ten adds the $H$ terms and
+quadratic products from $BT^{\mathsf T}$. First allow the latter
+freely by taking all polarized coefficients, including the diagonal.
+For each surviving system enumerate the projection of the affine
+solution space onto the shift and split parameters (dimension at
+most four), making the remaining test linear. No solution remains.
+
+If $\beta=0$, degree eight forces both extra $uv,u^3$ moments
+zero (rank 18) and the $t$ moments are common, say $g$.
+For constant $u$ and $g\ne0$, enumerate $g$, solve degree nine
+in the four $u$ values and all quadratic $v$ moments on the nonpairs,
+and enumerate this projected solution space. Degree ten allows
+$vt$ freely on the nonpairs and $Bg^{\mathsf T}$ on pairs.
+All tests fail. For a split quadruple the two separate $v$ moments
+vanish, so $v$ is constant on each part. In degree nine the
+$r$ and four off-axis $u$ columns have rank 34. Allowing all
+$ut$ on the exceptional axis raises it to 36, with the column
+along $g$ already in the span. Thus normalize $\langle ut\rangle$
+there to zero as before. Both separate $t$ moments are multiples
+of $g$, and $\langle u^2t\rangle=-PQg$. All five products $PQ$
+fail the degree-ten test with $Bg^{\mathsf T}$ allowed everywhere.
+Finally if $g=0$, degree nine forces quadratic $v$ moments zero
+on nonpairs, or $ut$ zero for a split quadruple. The corresponding
+ranks are $30+3k$ for $k$ nonpairs or 33 for the split.
+The only possible mixed moment is on an unsplit quadruple and
+has rank at most one. Even with free $ur$ everywhere the required
+matrix is the same vertical rank-two matrix as before.
+
+\paragraph{Nonzero first moment.}
+Divide all weights by $\alpha$ and allow an arbitrary nonzero
+target scale. The earlier degree-seven center calculation fixes
+$A=(0,2,4,1,3,0)$. Enumerate the six normalized third central
+moments in degree eight. Pairs have value $1$ or $4$ and triples
+cannot have value zero by the earlier cubic argument. No list
+without a zero and with at most two entries outside $\{1,4\}$
+works. Thus a quadruple is necessary and its third central moment
+is zero. Place it on an axis. Solve degree eight in $t,uv$
+moments and the two free degree-seven parameters. Enumerate the
+projection onto those two parameters so all $b=\langle v\rangle$
+are fixed.
+
+For each remaining pair write $C=\langle uv\rangle$,
+$T=\langle t\rangle$, $D=\langle ut\rangle$ and $h^2$ for the
+third central moment. At $u=A\pm h$ the weights are $\pm1/(2h)$
+and the coordinates are $v=C+(\pm h-A)b$,
+$t=D+(\pm h-A)T$. Through degree ten $D$ enters only linearly
+with fixed coefficients. All other terms have degree at most two
+in the remaining affine parameters, so allow their linear and
+polarized quadratic coefficients independently.
+On a horizontal quadruple even arbitrary extra columns of costs
+four and five fail.
+
+A vertical quadruple must have four distinct $u$ values by the
+cubic argument. If $m$ is omitted, its weights are $m^3-u^3$,
+by the first four moments. Thus every coordinate has the form
+\[
+ v=C+ub+X u^2+Y(u^3+m^3),\qquad
+ t=D+uT+R u^2+S(u^3+m^3).
+\]
+Indeed the last two polynomials span the kernel of the first
+two moment functionals. Enumerate $m,X,Y$ in $5^5$ ways.
+For clarity, the baseline calculation on the quadruple takes
+the coefficient of $u$ in the affine substitution $v=C+ub$,
+$t=D+uT$. The remaining correction is the weighted evaluation minus the coefficient of $u$
+with $C=T=D=0$ and the stated higher terms. This works since
+the weight functional and coefficient extraction agree through
+degree three, and both higher polynomials are orthogonal to
+$1,u$. In particular no correction depends on $C,T,D$.
+Allow the resulting linear columns for $R,S$ freely and include
+the baseline plus correction as one column to accommodate the
+overall scale. Every system fails, completing the proof.
+\end{proof}
+
+The obstructions in this section apply even modulo \(\gamma_{14}(F)\).
+The tests use only coefficients through degree thirteen, which are
+unchanged by multiplication by elements of \(\gamma_{14}(F)\).
+
+% row53/proof.tex
+\section{Exactly which length-five relations kill the target?}
+\label{sec:row53}
+\subsection{The short powers}\label{sec:short-six}
+Let \(D_j\) be the normal closure in \(F\) of the fifth powers
+of all words of length at most \(j\). Membership is equivalent
+to a product with every root of cyclic length at most \(j\).
+We use the following list from \cite[Section 6]{Prev}.
+\begingroup\small\setlength{\arraycolsep}{3.5pt}
+\[
+\begin{array}{llllllll}
+\texttt{x}&\texttt{y}&\texttt{xy}&\texttt{xY}&\texttt{xxy}&\texttt{xxY}&\texttt{xyy}&\texttt{xYY}\\
+\texttt{xxyy}&\texttt{xxYY}&\texttt{xyxY}&\texttt{xyXy}&\texttt{xyXY}&\texttt{xyxxy}&\texttt{xyxxY}&\texttt{xyXXy}\\
+\texttt{xyXXY}&\texttt{xYxxy}&\texttt{xYxxY}&\texttt{xyxYY}&\texttt{xyXyy}&\texttt{xyXYY}&\texttt{xyyXy}&\texttt{xxyXXY}\\
+\texttt{xyxxyy}&\texttt{xyxxYY}&\texttt{xyXXyy}&\texttt{xyXXYY}&\texttt{xYxxyy}&\texttt{xYxxYY}&\texttt{xYXXyy}&\texttt{xyxyXY}
+\end{array}
+\]
+\endgroup
+The largest nilpotent quotient \(P_6\) for the indicated
+32 relations is the same as for \(D_6\). It has order \(5^{35}\),
+class twelve and exponent 25. It kills \(Z\), whereas
+\(Z\notin D_5\gamma_{13}(F)\) by the earlier calculation.
+Its power-commutator table is in \code{direct51/presentation.json}.
+
+
+Write \(D\) for the normal closure of these 32 fifth powers.
+The central lifting method and character test used below are
+given in \cite[Section 8]{Last}. We use zero-based generator indices
+in power-commutator tables.
+
+\subsection{The classification modulo the third derived subgroup}
+
+We now fix all the roots of length at most four and allow an
+arbitrary subset of the new roots of length five. Throughout this
+section work in the free soluble group of derived length three.
+As before, inverses use capital letters. In $C_5*C_5$, up to cyclic
+permutation and inversion, the additional roots are the sixteen
+alternating words of syllable costs $2,1,1,1$. Use the four names
+\[
+ A=\texttt{XXYXy},\quad B=\texttt{XXyXY},\quad
+ C=\texttt{XXYxy},\quad D=\texttt{XXyxY}
+\]
+and the three sets
+\[
+\begin{aligned}
+ E&=\{\texttt{XYYxY},\texttt{XYxYY}\},\\
+ H&=\{\texttt{XYYxy},\texttt{XYxyy}\},\\
+ J&=\{\texttt{XYYXY},\texttt{XyyXY},\texttt{XXYXY},\texttt{XXyxy},
+        \texttt{XYYXy},\texttt{XyyXy},\texttt{XXyXy},\texttt{XXYxY}\}.
+\end{aligned}
+\]
+For a subset $T$ of the sixteen write
+\[
+  Q(T)=F/\bigl(F'''D_4\langle\!\langle t^5:t\in T\rangle\!\rangle\bigr).
+\]
+
+\begin{theorem}
+The image of $Z$ is trivial in $Q(T)$ if and only if either
+\begin{enumerate}
+\item $T$ contains $\{A,D\}$ or $\{B,C\}$, or
+\item $T$ contains $\{A,C\}$ or $\{B,D\}$ and meets at least
+two of $E,H,J$.
+\end{enumerate}
+There are exactly $36340$ successful subsets, with two pairs and
+72 quadruples as the inclusion-minimal ones.
+\end{theorem}
+
+For instance $Q(\{A,D\})$ has order $5^{72}$ and kills the word,
+while $Q(\{A,C\})$ has order $5^{70}$ and retains it. The two
+powers in the first case can be expressed using just $x$ and $x^y$.
+After conjugating the root $D$ by $y$, they have roots
+$x^{-2}(x^y)^{-1}$ and $(x^y)^{-2}x$.
+This comparison distinguishes relations that the order of the
+largest finite quotient alone would not distinguish.
+
+\begin{proof}
+The verification is \texttt{node row53/classify.mjs}. We detail the
+finite tests and the passage from them to exact identities.
+Start all six tests with the 32-generator quotient $P_6/P_6'''$
+used in the previous central lift calculation. The required powers
+are trivial there. Use the same extension procedure, restricting
+to the chosen powers. In the first two tests impose all twelve
+roots in $E\cup H\cup J$, together with $\{A,B\}$ and $\{C,D\}$
+respectively. The first central lift in each case has seven new
+generators and gives a group of order $5^{39}$ with nonzero
+image of $Z$. These are witnesses, so we need no upper bound on
+the group in either case. Consequently any success must meet both
+$\{A,B\}$ and $\{C,D\}$.
+
+For the other four tests impose one root from each of these pairs.
+The resulting $Q(T)$ is a finite $5$-group. Indeed $A$ is a cyclic
+rotation of the inverse of \texttt{xyxxY}, and $B$ is its image under
+inverting $y$. Apply the preceding character calculation with
+one extra power. This proves termination at full central rank and
+identifies the resulting presentation with $Q(T)$.
+The successive base-five logarithms of the orders are
+\[
+\begin{array}{c|l|c}
+ T & \text{exponents} & Z=1\\\hline
+ \{A,D\},\{B,C\}&32,40,44,48,53,62,66,68,69,71,72&\text{yes}\\
+ \{A,C\},\{B,D\}&32,40,44,48,53,62,66,68,69,70&\text{no}
+\end{array}
+\]
+For efficiency the code omits from the outset the formal central
+parameters for commutators with both indices at least nine. They
+are constrained to vanish since these letters lift elements of
+the second derived subgroup. The number of parameters at order
+$5^n$ is therefore $36+9(n-8)$. Collection stores the commuting
+tail as its multiplicities. Moving a small letter across this tail
+uses the swap rule once per occurrence and records all the
+corresponding errors. Overlaps involving a swap of two tail letters
+are automatic, because a small letter conjugates those letters to
+products of commuting tail and central letters. The power and swap
+overlaps for one tail and one small letter are still tested.
+
+It remains to examine additional powers in the two groups of order
+$5^{70}$. Their images and $Z$ all lie in the abelian normal subgroup
+on indices nine and higher, checked by collection. For each extra
+power compute its additive subgroup closed under conjugation by
+$x,y$. It suffices to add the two conjugation differences for each
+new independent element. These operations are additive and the
+resulting subgroup is invariant under the inverses as well by
+finiteness. The program checks closure again on the final basis.
+
+Specifically, a row of exponents is reduced in increasing index
+order using the power rules to carry every multiple of five to
+later positions. Subtract an existing normalized pivot to clear
+its position modulo five. For a new pivot, multiply the row by a
+unit modulo five to make the leading coefficient one. This does
+not change its generated cyclic subgroup in a finite $5$-group.
+Insert its fifth multiple recursively as well. This ensures an
+exact subgroup membership test. In any integral combination one
+can reduce coefficients on pivots to the range zero through four
+in order, since their fifth multiples have been inserted at later
+indices. The first nonzero remaining coefficient is detected at
+its pivot. The sum of any selection of the normal subgroups is
+computed by the same insertion on the union of their bases.
+
+Testing membership of $Z$ in these sums gives, in each case, 38
+minimal choices of additional roots. Two are singletons completing
+one of the pairs in the first alternative of the theorem.
+The other 36 consist of one word from each of two different sets
+among $E,H,J$. The checker compares the result for all $2^{14}$
+extensions of each of the two pairs with the stated rule. The
+first two witnesses and the four pair tests exhaust the possibilities.
+\end{proof}
+
+\subsection{One root of length six can never suffice}
+Let $L=\ker(F\to P_6)$, $L_0=L$, and recursively put
+$L_{i+1}=L_i^5[L_i,F]$, where the power denotes the generated subgroup.
+\begin{theorem}
+For every word $r$ of length at most six,
+\[
+  Z\notin D_5\langle\!\langle r^5\rangle\!\rangle\,
+             \gamma_3(F'')L_5 .
+\]
+In particular a product in $F$ with all cyclic root lengths at most
+six requires at least two distinct roots of cost six, counting up to
+cyclic permutation, inversion and reduction in $C_5*C_5$.
+The only single candidate passing the test modulo $L_1$ is
+$r=[x^2,y]$, and it passes through $L_4$ before failing at $L_5$.
+\end{theorem}
+
+\begin{proof}
+First use \texttt{node row53/six.mjs}. Over $P_6$ the consistency
+and definition rows have rank 598 on 630 columns. Requiring the
+letters $g_{32},g_{33},g_{34}$ to commute with the letters of
+index at least nine adds no rank. The powers through cost five
+give rank 621. As in the preceding central lift construction the
+remaining nine formal error coordinates yield an actual central
+extension of order $5^{44}$. Its second derived subgroup has class
+at most two. Indeed it is contained in the subgroup on generators
+of indices at least nine and the new central letters. The mutual
+commutators in this subgroup are products of
+$g_{32},g_{33},g_{34}$ and central letters, which commute with
+the whole subgroup.
+
+In these nine nonpivot coordinates $Z$ is $000000100$. The 38
+roots of cost six are enumerated up to cyclic permutation and
+inversion as in the test for $P_6$. The only fifth power whose
+vector spans the target is that of $\texttt{XXYxxy}=[x^2,y]$,
+with vector $000000300$. All these fifth powers are central because
+they vanish in $P_6$. For every other root we may quotient this
+extension by its line of errors and retain $Z$.
+
+For this sole candidate put $D_* =
+ D_5\langle\!\langle [x^2,y]^5\rangle\!\rangle$.
+Use \texttt{node row53/go.mjs}. Lift from $P_6$ five times, with
+no extra commutation constraints. The table gives the old number of
+generators, rank after definitions and consistency, rank after the
+prescribed fifth powers, and new number of generators.
+\[
+\begin{array}{r|rr|r}
+35&598&622&43\\
+43&920&944&45\\
+45&1007&1031&49\\
+49&1198&1223&51\\
+51&1297&1322&55
+\end{array}
+\]
+For efficiency, after the complete consistency check, the program
+finds a final segment of the letters which commute even in the
+formal central extension. Each mutual commutator row is empty and
+its formal error reduces to zero. This permits additive collection
+of that segment while evaluating the powers and the target.
+
+The $i$-th group constructed is $F/(D_*L_i)$.
+Indeed $D_*\le L$ and at each stage we take the largest extension
+generated by the marked pair with central elementary abelian kernel
+subject to $D_*$. The current kernel $D_*L_i$ must become central
+of exponent five modulo $D_*$. The universal quotient for this is
+precisely $F/(D_*L_{i+1})$. To see that the formal coordinates
+compute that quotient, define lifts of the old generators in
+increasing order by their defining rules from the marked pair.
+All remaining errors in any such lift satisfy the displayed linear
+constraints, so the extension factors through the presentation with
+the nonpivot coordinates. Conversely that presentation is consistent
+by the overlap checks and generated by the marked pair by the
+nonpivot definitions.
+
+The first four lifts kill $Z$. In the fifth, its central error has
+one nonzero entry, equal to four. This last group still kills
+$\gamma_3(F'')$. The second derived subgroup lies in the tail
+starting at index nine. Among indices through 51, the mutual
+commutator rows of this tail involve only
+$32,33,34,42,43,46,47,48,49,50,51$ and the new central letters.
+The program verifies that each listed index commutes with the
+entire tail, including its formal error in the last lift.
+This proves the assertion.
+\end{proof}
+
+% direct53/area.tex
+\section{An area obstruction for the 32 short roots}
+
+Use the same 32 words \(s_i\), indexed from zero in their displayed
+order, and put \(r_i=s_i^5\). Count a conjugate of \(r_i\) or
+\(r_i^{-1}\) as one face.
+
+\begin{theorem}
+Any expression of \(Z\) by these faces requires at least 31 faces,
+with no bound on the conjugators.
+\end{theorem}
+
+\begin{proof}
+Work with \(Z^{-1}\) instead, which has the same area.
+By the central lift calculation in \texttt{direct51/count.mjs},
+the signed multiplicities of the faces modulo five are the digits
+\[
+                    \texttt{03104344420142023120000300000000}.
+\]
+Their least absolute residues have total absolute value 24.
+We use two further tests on the same putative diagram.
+
+For any representation \(\rho\) of \(F\), take the pair of Fox
+derivatives \(B\) with \(B(x)=(1,0)\), \(B(y)=(0,1)\) and
+\[
+                   B(uv)=B(u)+\rho(u) B(v).
+\]
+In each representation used below every \(r_i\) acts as the identity,
+and both \(U,V\) act as the identity. Thus \(B(Z^{-1})=0\) by the
+commutator formula. A face \(g r_i^\epsilon g^{-1}\) contributes
+\(\epsilon\rho(g) B(r_i)\).
+
+\paragraph{The abelian cover.}
+Record the conjugator \(g\) at its exponent vector \(a\in\mathbb F_5^2\).
+Use the trivial character, which imposes zero total integral exponent
+vector of the signed roots, and the six characters
+\[
+ \chi_d(a)=\zeta^{h_d(a)},\qquad
+ h_d(a)=a_y-d a_x\ (0\le d<5),\qquad h_5(a)=a_x,
+\]
+where \(\zeta\) is a primitive complex fifth root.
+The only roots of zero exponent vector modulo five are
+\(s_{12}=xyXY\) and \(s_{23}=xxyXXY\), with capital letters
+standing for inverses. For these two roots retain the signed
+multiplicity at each of the 25 points. Every other root has a unique
+direction \(d\) with \(\chi_d(s_i)=1\). Retain only the five
+signed multiplicities at phases \(h_d(a)\), since the Fox derivative
+of its fifth power at each other character is zero.
+
+For a fixed direction, sum the contributions of the roots of that
+direction and of the two exceptional roots. Divide by five and use
+the \(x\)-derivative if \(d<5\), the \(y\)-derivative otherwise.
+An ordinary term is \(\epsilon\zeta^{h_d(a)} B(s_i)\) in this
+coordinate. For root 12 the derivative is \(1-\zeta\) if \(d<5\)
+and \(\zeta-1\) otherwise. Root 23 gives the same times
+\(1+\chi_d(x)\). These integer cyclotomic sums must vanish.
+In five cyclic coordinates this means that every entry is equal.
+
+\paragraph{Enumeration.}
+Call the sum of absolute values of all retained multiplicities \(b\).
+For a diagram of area at most thirty, \(24\le b\le30\). Enumerate
+the total signed multiplicity of each ordinary root first, subject
+to the residue and trivial character tests. Distribute it over the
+five phases by all integer vectors within budget, and group the
+results by the cyclotomic sum for each direction. For the two
+exceptional roots enumerate their positive and negative positions
+as multisets disjoint for opposite signs of the same root.
+One can fix the first occupied position at zero by translating all
+positions simultaneously. For each such choice look up the required
+six sums and combine all matches within budget.
+The resulting counts before the second test, allowing repeated
+representatives under translation, are
+\[
+\begin{array}{c|rrrrrrr}
+ b&24&25&26&27&28&29&30\\\hline
+ \text{count}&0&0&0&12596&3706&1013842&1128559 .
+\end{array}
+\]
+
+\paragraph{The Heisenberg cover.}
+Work over \(\mathbb F_{31}\) and put
+\[
+         (Xv)_j=2^j v_j,\qquad (Yv)_j=v_{j+1},\qquad j\in\mathbb Z/5.
+\]
+Use \(\rho(x)=X,\rho(y)=Y\). Here \(YX=2XY\), so the image
+has class two and exponent five. The two exceptional roots act
+as nonidentity scalars and have \(B(r_i)=0\).
+For an ordinary root let \(g_h=y^h\) if \(d<5\), and \(g_h=x^h\)
+otherwise. Every conjugator of retained phase \(h\) acts as
+\(2^k\rho(g_h)\rho(s_i)^u\), since the kernel of \(h_d\) on
+the abelianization modulo five is spanned by the root.
+As \(\rho(s_i)B(r_i)=B(r_i)\), the matrix pair for this face
+is therefore
+\[
+                     \epsilon 2^k \rho(g_h) B(r_i).
+\]
+Flatten each such matrix pair without its scalar to a column
+of length fifty. If the retained signed multiplicity is \(m\ne0\),
+its coefficient is a sum of \(|m|\) elements of
+\(\operatorname{sgn}(m)\{1,2,4,8,16\}\), apart from possible
+cancelled pairs. Since \(b\ge27\), at most one pair is missing.
+For \(b\le28\) also try an additional column of any ordinary root
+and phase, with scalar the difference of two of those five powers.
+An exceptional pair needs no added column.
+
+Reduce the columns over \(\mathbb F_{31}\) and enumerate kernel
+vectors with the prescribed coefficient sets. During elimination
+each dependent column is a free coordinate, so only its allowed
+values need be tried. A coordinate forced to be zero may immediately
+reject a nonzero multiplicity of magnitude below five. Indeed fewer
+than five positive powers of two cannot sum to zero modulo 31.
+Combining two equal powers into the next cyclic power leaves a
+nonempty proper subset of the five powers, whose sum lies between
+one and thirty. The computation finds no admissible vector.
+\end{proof}
+
+For reproduction in \texttt{direct53} use the supplied
+\texttt{roots} list and \texttt{heis.hpp}.
+\begin{verbatim}
+g++ -std=c++17 -O3 -march=native exact.cpp -o exact
+./exact 30 < roots
+\end{verbatim}
+The numerator in each pair of counts records the abelian test
+and the denominator counts successful Heisenberg tests.
+
+
+\section{What remains}
+The first theorem rules out passing to a proper subgroup to make
+a search for an exact product smaller. The 26-letter word in
+Section~\ref{rigid} illustrates the risk. In its own free basis
+its class-seven solution fails at class eight, yet its image in
+the original basis has solutions at all finite nilpotent depths.
+
+One concrete search now available is to choose \(m\), then enumerate
+noncrossing side adjacencies from Section 2 before specifying root
+lengths. A matching with fixed adjacencies gives equations identifying
+intervals of strings up to inversion. The two boundary components
+must each be connected after the five copies of every core have been
+identified. A closed component disjoint from the boundary can be
+discarded when minimizing. The unresolved step is to control the
+lengths of repeated intervals or solve their equations directly.
+None of the estimates above rules out arbitrarily large \(m\).
+
+\paragraph{Scope of the checks.}
+The package contains the previous notes and computations, the two
+class-seven tables, and replay instructions for this note.
+In \code{formal/Burnside/RootTest.lean}, Lean verifies the implication
+from the edge test and exponent law to generation by the roots,
+using a permutation action, and the numerical implication of the
+two trace inequalities. The edge test is an explicit hypothesis
+there. The finite computations establishing it are in
+\code{check53/split.mjs}. The matrix argument and the other
+computational proofs in this note have not been formalized in Lean.
+
+\begin{thebibliography}{9}
+\bibitem{Last} \emph{Fifth powers through weight eighteen}, companion note, 18 December 2026.
+\bibitem{Keren} D.~Keren, \emph{A unipotent witness: vanishing orders of word maps on \(SU(2)\) and lengths in the lower central series}, \href{https://arxiv.org/abs/2611.28382}{arXiv:2611.28382} (2026).
+\bibitem{Prev}
+\emph{Fifth powers through weight seventeen}, companion note,
+18 December 2026. Included as \code{Burnside-Seventeen.pdf} with its source.
+\bibitem{Fifty}
+\emph{Fifth powers and a word of length fifty}, previous note,
+18 December 2026. Included as \code{Burnside-Fifty.pdf} with its source.
+\bibitem{E}
+\emph{One Engel relation in groups of exponent five}, companion
+note, 18 December 2026, Sections 1--4.
+\bibitem{HWW} G.~Havas, G.~E.~Wall and J.~W.~Wamsley,
+\href{https://staff.itee.uq.edu.au/havas/1974hww.pdf}{The two generator
+restricted Burnside group of exponent five},
+\emph{Bull. Austral. Math. Soc.} \textbf{10} (1974), 459--470.
+\bibitem{R} C.~Reutenauer,
+\emph{Free Lie Algebras}, London Mathematical Society Monographs,
+New Series 7, Clarendon Press, 1993.
+\end{thebibliography}
+\end{document}
+

@@ -1,0 +1,1741 @@
+% burnside-5/research/sources/Burnside-Basis.tex — Burnside project manuscript, collected 2026-12-19
+% Burnside-Basis.tex
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={Fifth powers in arbitrary free bases}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}The 100-letter word}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\FC}{\operatorname{FC}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\FF}{\mathbb F_5}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{\color{navy}#1}\quad}
+\begin{document}
+\thispagestyle{empty}
+{\noindent\color{blue}\sffamily\bfseries RESEARCH NOTE\hfill GROUPS OF EXPONENT FIVE\par}
+
+\vspace{1em}
+{\noindent\LARGE\bfseries\color{navy}Fifth powers in arbitrary free bases\par}
+\medskip
+\noindent\textit{A finite separation, a six-factor bound and a symmetric finiteness test}
+\par\medskip
+Let \(F=\langle x,y\rangle\) be free. Write \(X=x^{-1}\), \(Y=y^{-1}\),
+\([x,y]=x^{-1}y^{-1}xy\), \(F'=[F,F]\), and \(\gamma_1(F)=F\).
+Concatenate the following two lines to form \(T\).
+\begin{center}\ttfamily\small
+YxyXYXyxYxyxYXyXYxyxYXyxYxyXYXyyxYYxyxYXyXYxyXYXyx\\
+YxyXYXyXYxyxYXyXXyxxYxyxxYxxyxYxyxYXXyxYxxyxYXXyxY
+\end{center}
+The ordered list \(S\) of roots is
+\begin{center}\small\ttfamily
+X\quad Y\quad Xy\quad XY\quad XXy\quad XXY\quad Xyy\quad XYY\\
+XXyy\quad XXYY\quad XYxy\quad XYxY\quad XYXy\\
+XXyxy\quad XXyxY\quad XXyXy\quad XXyXY\quad XXYxy\\
+XXYXY\quad XYxyy\quad XYxYY\quad XYXyy\quad XYYxy\\
+XXyxyy\quad XXyxYY\quad XXyXyy\quad XXyXYY\\
+XXyyxY\quad XXyyXY\quad XXYxxy\quad XXYxYY .
+\end{center}
+Set \(N=\langle\!\langle s^5\mid s\in S\rangle\!\rangle_F\),
+\(G=F/N\). A factor is \((hs^{\pm1}h^{-1})^5\).
+
+\head{The question.}
+Write \(F^5=\langle w^5:w\in F\rangle\) and \(B=F/F^5\).
+The word \(T\) is \(\Delta_1\) of \cite{Transport}. We use the
+earlier reduction that \(B\) is finite if and only if \(T\in F^5\).
+Thus \(T\in N\) would suffice. Both memberships remain open.
+The first result here concerns products in \(F\), with an enlargement
+of the list which permits a separate free basis for each factor.
+
+\head{A sharp distinction.}
+For a basis \((u,v)\) allow roots \(u^a v^b\) and
+\(u^a v^b u^c v^d\), their inverses and conjugates. Reduce exponents
+modulo five, combine adjacent syllables, and cyclically reduce in
+\(\langle u\mid u^5\rangle *\langle v\mid v^5\rangle\).
+Call a root \emph{exceptional} if four syllables remain and
+\[
+ a\ne c,\qquad b\ne d,\qquad (a+c,b+d)\ne(0,0)\quad\text{in }\FF.
+\]
+Every product giving \(T\) in this enlarged family needs
+\textbf{at least six exceptional factors}. The unrestricted use of the
+other factors includes all primitive fifth powers. In the original list
+the exceptional indices are \(15,17,18,20,21,23\)--\(29,31\).
+For that fixed list \cite{Seven,Layers} give stronger counts under
+their more restrictive hypotheses.
+% Highlights.tex
+\head{Other results.}
+The first ten relations have a simple quotient
+\(\mathrm{PSU}_4(3)\) in which \(T\) has order six. Adding any
+one of the remaining relations forces \(T\) to vanish in every
+four-dimensional projective representation over a field.
+For the 31 relations, the associated cyclic subgroups give
+independent mod-five homology classes in all degrees at least two.
+The last section on symmetry constructs a single commutation
+equivalent to finiteness by using unique square roots.
+
+\newpage
+\section{An exact test on four syllables}
+Let \(E\) be the normal closure in \(F\) of the nonexceptional fifth
+powers just described, in \emph{all} free bases. This includes every
+\(u^5\) for \(u\) primitive. Thus reduction in the indicated free
+product is legitimate modulo \(E\). In particular the infinite family
+may be specified by the powers of the following eighteen seeds and
+all their images under \(\operatorname{Aut}(F)\).
+\begin{center}\small\ttfamily
+x\quad xy\quad xyXY\quad xyxy\quad xyxxy\quad xyXXy\quad xyXy\quad xyy\\
+xyyXYY\quad xyyxyy\quad xyyxxyy\quad xyyXXyy\quad xyyXyy\quad xyyxYY\\
+xxyy\quad xxyyXXYY\quad xxyyxxyy\quad xxyyXXyy
+\end{center}
+For this list it suffices to check 16 two-syllable words, 112
+four-syllable words with one equal pair, and 16 with both pairs
+opposite, up to rotation, signed swaps and inversion. Single
+syllables use the first seed. These are the lists in
+\lean{SeedCover.lean}.
+
+\begin{theorem}\label{basistest}
+There is a permutation action on \(1375\) points killing \(E\) in
+which \(T\) translates the fibre over zero by \(5\) in \(\mathbb F_{11}\).
+Every automorphic image of \(T\) acts nontrivially. Among the allowed
+roots of at most four cyclic syllables, \(w^5\in E\) if and only if
+\(w\) is nonexceptional. In particular the distinction is independent
+of a choice of admissible description of \(w\).
+\end{theorem}
+\begin{proof}
+Use the table \(r_0\) in \lean{Basis.lean}. A point is \((q,z)\)
+with \(0\le q<125,\ z\in\mathbb F_{11}\). Write
+\(q=a+5b+25c\) in base five, low digit first. The positive letters
+act on its three digits by
+\[
+ x:(a,b,c)\mapsto(a+1,b,c+b),\qquad
+ y:(a,b,c)\mapsto(a,b+1,c).
+\]
+On each fibre a letter acts by an affine bijection. The integer
+table for a letter has, starting at bit \(15q\), the next vertex,
+the slope and the intercept in fields of 7, 4 and 4 bits. The
+convention is right action, reading words from left to right.
+One can also use the first record of \lean{proof.json} as described
+below.
+
+The 12 tables \(r_0,\dots,r_{11}\) are a finite list of markings.
+At each, swap, inversion of the first generator and the shear
+\((u,v)\mapsto(u,uv)\) give a marking simultaneously conjugate to
+one of the twelve. The check verifies the 36 intertwiners and
+their inverses on every fibre, using affine coefficients. It
+also verifies every seed fifth power at each marking, and a
+displaced point for \(T\) at each marking. For \(r_0\) the point
+\((0,0)\) goes to \((0,5)\) with slope one. Induction on Nielsen
+moves proves the claims for all words in the moves. The inverse
+shear is obtained by inverting the first generator before and
+after the shear. Nielsen's generation theorem \cite{Nielsen}
+therefore gives all free bases.
+
+For the converse, for each of the 128 remaining exponent tuples
+the fifth power acts nontrivially in \(r_0\) at the original or
+swapped marking. In fact one of the fibres over \(0,1,2\)
+suffices. Since \(E\) is characteristic this proves the converse
+for every free basis.
+\end{proof}
+
+\head{Scope of the kernel checks.}
+The standalone Lean files use \lean{Init}. In \lean{Basis.lean},
+\lean{Schreier.everyObstruction} excludes derivation of the empty
+word for every image of \(T\) under a sequence of Nielsen moves.
+The inductive congruence permits cancellation, insertion, contexts
+and all the specified fifth powers. The theorem
+\lean{Schreier.noProduct} excludes any finite list of signed conjugates.
+The separate statements \lean{SeedCover.covered} and
+\lean{SeedCover.negative} check the two pattern lists. Identifying
+the identical letter and seed data in the two files, the passage
+to the group presentation, and Nielsen's theorem are outside these
+formal statements. The numerical lower bound below uses separate
+integer verifiers.
+
+\section{Coupling two finite quotients}
+\begin{theorem}\label{six}
+In \(F/E\), any expression of the image of \(T\) as a product
+of signed conjugates of exceptional fifth powers uses at least six.
+For each line in \(\mathbb P^1(\FF)\), at least four of the factors
+have root abelianization outside that line.
+\end{theorem}
+
+The calculation retains a common label for each factor in two
+representations. One of them alone even gives \(T\) the same
+label as \(s_{15}^5\). Keeping that label when testing the other
+representation is what excludes five factors.
+
+\subsection{The finite list of changes of basis}
+We need simultaneous conjugation by a group word, since the
+conjugator in the counting argument matters. The following
+standard reduction supplies it. The reduction of
+\(\operatorname{GL}_2(\mathbb Z)\) modulo five has image
+\[
+ \mathcal A=\{A\in\operatorname{GL}_2(\FF):\det A\in\{1,-1\}\},
+ \qquad |\mathcal A|=240.
+\]
+In \(\operatorname{SL}_2(\mathbb Z)\) the kernel is normally
+generated by the fifth power of the unit shear. Indeed, after
+also imposing \(-I=I\) the resulting group is a quotient of the
+triangle group \((2,3,5)\) by the usual rotation and shear
+generators of the modular group. The order of that triangle group
+is 60, as seen by the 120 spherical reflection triangles in a
+barycentric subdivision of the icosahedron. Thus before imposing
+\(-I=I\) the order is at most 120. Elementary matrices give
+surjectivity onto \(\operatorname{SL}_2(\FF)\), of order 120.
+The determinant accounts for the second coset.
+
+Consequently, by \(\operatorname{Out}(F)=\operatorname{GL}_2(\mathbb Z)\)
+\cite{Nielsen}, two basis changes agreeing modulo five act on
+\(F/E\) identically up to an inner automorphism. Indeed the
+fifth power of a shear acts trivially there, and so do all its
+automorphic conjugates. This argument also applies in any
+evaluation killing \(E\), by composition from \(F/E\).
+The breadth-first list in \lean{Modular.mjs} gives one lift of each
+matrix. Up to the same elementary symmetries as above, the
+exceptional roots have seven representatives
+\[
+ \texttt{xYXYY},\quad\texttt{xyXYY},\quad\texttt{XYXXYY},\quad
+ \texttt{xYXXYY},\quad\texttt{xyXXYY},\quad
+ \texttt{XyyXXYY},\quad\texttt{xyyXXYY}.
+\]
+Thus we use \(7\cdot240\) entries and allow both signs.
+
+
+\subsection{The central calculation}
+Use the marked Havas--Wall--Wamsley group \(R\) of order
+\(5^{34}\) and exponent five \cite{HWW}. Write \(D=\ker(F\to R)\).
+In
+\[
+             \widehat R=F/[F,D]D^5
+\]
+every fifth power is central of exponent dividing five. In particular
+the fifth power of a lift depends only on its image in \(R\).
+This gives a way to use the 240 representatives \emph{before}
+killing \(E\). In \(R\) two basis changes with the same matrix
+modulo five agree up to simultaneous conjugation by the preceding
+argument, since \(R\) already kills \(E\). Hence their evaluations
+of any root have equal fifth powers in \(\widehat R\). Cyclic
+reduction with exponents reduced modulo five is likewise valid
+for computing these central values.
+
+Here are the details of the presentation calculation. Use the
+34 power rules and 561 interchange rules
+\(g_jg_i\to g_i g_j w_{ji}\), \(j>i\), with the tails from
+\lean{HWW.json}. Add a formal central increment over \(\FF\) to each
+rule. Set the 32 defining increments to zero and identify the
+increments on both reduction paths for every critical overlap.
+There are \(\binom{34}{3}+2\binom{34}{2}=7106\) such equations.
+Power self-overlaps cancel automatically in the central case.
+Collection terminates by triangularity. Disjoint reductions
+commute and the overlap equations give confluence. Thus the
+quotient of the space of increments embeds as the kernel of the
+resulting extension. The defining rules recursively express each
+\(g_j\) in the two generators. All rule differences are therefore
+words in them. Conversely collecting the same differences in
+\(\widehat R\) satisfies every equation. This proves that the
+central space obtained is \(D/[F,D]D^5\).
+
+The base rank is 562, leaving 33 coordinates. The eighteen seeds
+in all 240 markings span a further 22 dimensions. In the remaining
+eleven coordinates the results are
+\[
+ \begin{split}
+ \dim_{\FF} D/([F,D]D^5 E)&=11,\\
+ \tau(T)=\tau(s_{15}^5)&=(1,0,0,0,0,4,0,2,0,0,0).
+ \end{split}
+\]
+Here \(T\in D\) is verified by collection. We call the vector
+\(\tau\) the label. The signed exceptional powers give 408
+distinct labels and span all eleven dimensions.
+In particular \(\widehat R/E\), with \(E\) denoting its image,
+is a second finite separation of \(T\), now of order \(5^{45}\).
+It assigns \(T\) order five, whereas the first assigns it order
+eleven. Its order in \(F/E\), if finite, is divisible by 55.
+
+\head{Reproduction.}
+\lean{CentralList.mjs} records the sign and cyclic representative of
+each input. There are 1684 distinct words after reduction.
+\lean{Collect.cpp} first collects the root in \(R\), then collects
+the fifth power of its normal form while counting increments.
+Lifting errors disappear on taking fifth powers.
+\lean{Central.mjs} uses a letter stack for the overlap equations,
+collects \(T\) with inverse-letter corrections, and reduces the
+rows by exact elimination in increasing slot order
+\(j(j-1)/2+i-1\), using \(i=j\) for powers. It also compares
+the two collectors on a fixed sample before quotienting by the
+seed rows.
+
+\begin{corollary}
+If all roots with at most four cyclic syllables in arbitrary bases
+are imposed, the maximal nilpotent quotient is \(R\).
+\end{corollary}
+\begin{proof}
+Write \(J\) for the corresponding normal closure. The rank
+calculation gives \(D=J[F,D]D^5\). Every nilpotent quotient of
+\(F/J\) is a finite five-group, by its lower central factors,
+since it is finitely generated by elements of order dividing five.
+In such a quotient the image \(V\) of \(D\) satisfies
+\(V=[G_0,V]V^5\) with \(G_0\) the image of \(F\).
+A nonzero \(V/\Phi(V)\) would have nonzero coinvariants under a
+finite five-group. Thus \(V=1\). The converse quotient is immediate.
+\end{proof}
+This changes the fixed-basis result in \cite{Transport}. There the
+four-syllable powers in just the original basis leave a quotient
+of order \(5^{36}\).
+
+\subsection{Four simultaneous affine actions}
+The next calculation uses only records 1 through 4 of
+\lean{proof.json}, numbered from one, and only the first string of
+the array \lean{d} in each. Let \(e,d\) be the two strings in a
+record, with digits of \(d\) read in base eleven. At a positive
+step of type \(j=0,1\) from \(q\), use index \(i=2q+j\) and act by
+\[
+ (q,t,z)\longmapsto
+ (q',t+e_i,z+3^t d_i)\qquad
+ (t\in\FF,\ z\in\mathbb F_{11}).
+\]
+Here \(q'\) is given by the digit action above. Inverse steps
+use the inverse permutations. Passing to the coordinate
+\(3^{-t}z\) gives the 1375-point convention. The four strings
+\(e\) are the multiples \(k=1,2,3,4\) of the first modulo five.
+
+The program \lean{Closure.mjs} checks the 720 Nielsen transitions
+on the 240 markings separately for each record. It searches
+for a conjugating bijection of the form
+\[
+ (q,t,z)\longmapsto(p(q),t+a_q,z+3^t b_q).
+\]
+The three parameters at \(q=0\) determine the rest by following
+the two positive edges. Both equations are checked at all 125
+vertices and \(p\) must permute the vertices. Thus a test on the
+240 markings applies to all free bases. The seed evaluations
+are zero in the sense that their fifth powers are identity
+permutations in all four records. This last assertion is verified
+in \lean{Tagged.mjs}. We can now use the stronger simultaneous
+reduction by inner automorphisms given above.
+
+Both the relevant fifth powers and each tested image of \(T\)
+fix \(q,t\). Their translation vectors add under multiplication.
+Start simultaneously at \(q_i=10+25i,\ i=0,\ldots,4\), with
+\(t=z=0\). Under a common conjugating prefix the first record
+reaches
+\[
+ \big((q+25i)\bmod125,\ t_i\big)_{i=0}^4
+\]
+in its first two coordinates. In record \(k\) the exponents
+are \(kt_i\). A search under the two positive generators gives
+3125 states \((q,t_0,\dots,t_4)\). This includes inverse moves
+since the generators are permutations of a finite set.
+
+If \(b_k(q)\) is a word's translation starting at \(t=0\), its
+conjugate has the following 20 entries at our five starts,
+\[
+                 3^{kt_i} b_k((q+25i)\bmod125).
+\]
+The translation from the prefix itself cancels on the return.
+The same prefix is used in all twenty coordinates. For the six
+tests substitute the following pairs in the target and in every
+factor.
+\[
+ (x,y),\ (x,xy),\ (x,Xy),\ (y,x),\ (x,xxy),\ (x,XXy).
+\]
+In each test one may further conjugate the entire equation.
+Use the first state found in the search with the prescribed
+vertex \(q\) in the table below, exploring \(x\) before \(y\).
+This merely changes each of the already arbitrary conjugators.
+
+\subsection{The finite exclusion}
+After any of the six substitutions the matrix of a candidate
+root is obtained by composition modulo five. For each of the 408
+\emph{original} labels and each test, pool the twenty-entry
+vectors over all representatives and signs with that label and
+all prefix states. There are only 19 distinct sets, one being
+\(\{0\}\) and the other 18 each of size 125. Their union has
+2251 elements. Each label is zero in exactly one test, meaning
+that its whole set is \(\{0\}\). This occurs precisely when the
+first exponent sum of the substituted root is zero modulo five.
+These six kernels are the six projective lines.
+
+For each test form the list of unordered pairs with repetition of
+the 2251 entries, retaining the two set indices and the full sum.
+Look up the target minus each pair sum in this list. The following
+table gives the number of matches with ordered choices of the two
+pairs and the number of distinct multisets of four set indices
+that occur. No match uses the zero set.
+\[
+\begin{array}{c|r|r|r}
+ \text{test}&q&\text{matches}&\text{multisets}\\\hline
+1&3&192&29\\
+2&2&126&19\\
+3&2&270&42\\
+4&3&576&77\\
+5&2&210&29\\
+6&2&324&43
+\end{array}
+\]
+As zeros can be used for padding, at least four factors outside
+each line are necessary. If just four occur outside a line, their
+set indices must form one of the recorded multisets.
+
+Finally enumerate nondecreasing multisets of up to six signed
+central labels with sum \(\tau(T)\). Pad with a distinct dummy
+zero up to six and split after the third entry. Store every
+sorted triple by its sum and look up the complementary sum,
+requiring the last index of the first triple to be at most the
+first of the second. For every candidate and every test reject
+fewer than four active labels, and when exactly four are active,
+apply the multiset test. Larger counts in a test are left
+unrestricted.
+\[
+\begin{array}{c|rrrrrrr}
+ \text{non-dummy factors}&0&1&2&3&4&5&6\\\hline
+ \text{central sum}&0&1&5&278&2947&68920&1054594\\
+ \text{surviving}&0&0&0&0&0&0&10882
+\end{array}
+\]
+This completes the proof of Theorem~\ref{six}. The surviving
+multisets need not give actual products. The code
+\lean{Test.cpp} stores each block of ten base-eleven entries in
+five-bit lanes. For a lane sum \(z\le20\) subtract eleven when
+bit four of \(z+5\) is set. Four-bit lanes use the analogous
+test \(z+3\) for modulus five. There is no inter-lane carry.
+Hashes select buckets only, with full equality checks on the sums.
+
+
+\head{A further test on the six-factor row.}
+For a quartet check use also the next five vertices modulo 25,
+intersecting the sets of allowed multisets. This leaves 9519
+candidates. In any test with exactly five active labels, test
+the original vertex for membership in the sum of those five
+prescribed sets. Store the target minus each sum from the
+first two sets, then scan all sums from the other three.
+This leaves \textbf{8222} candidates. The program
+\lean{Probe.cpp} follows the order of \lean{Labels.json} and
+writes their one-based indices to \lean{Remaining.tsv}.
+These candidates satisfy projected tests with separately chosen
+conjugators. They have yet to be lifted to a joint
+affine solution.
+% Middle.tex
+\clearpage
+\section*{Returning to the original 31 powers}
+The following sections use the fixed list \(S\). We recall the
+precise earlier input \cite{Transport}. The maximal nilpotent
+quotient of \(G=F/N\) is
+\[
+ P=G/\gamma_{13}G,\quad |P|=5^{36},\quad
+ \ker(P\to R)\simeq C_5^2,\qquad T=1\ \text{in }P .
+\]
+The two additional central generators are specified by the
+interchange increments in \lean{pair0.json} and \lean{pair1.json}.
+This is also the table used for the homology calculations.
+The next result deals with representations of the fixed
+presentation. The later diagram calculation addresses exact
+products, and the final two sections concern groups satisfying
+all fifth powers.
+% ProjectiveFour.tex
+\section{Projective rigidity in dimension four}
+\begin{theorem}
+Over any field every homomorphism \(G\to\mathrm{PGL}_4\) kills
+\(T\). In characteristic different from five the image is abelian
+of exponent dividing five. In characteristic five, after passage to
+an algebraic closure, the image admits upper unitriangular lifts.
+Only the first eleven relations are needed.
+\end{theorem}
+
+\begin{proof}
+Work over an algebraically closed field. Let \(A,B\) be
+determinant-one lifts of the two generators with \(A^5=B^5=I\).
+Such lifts exist since fifth powering on the scalar fourth roots is
+the identity. We know \((A^aB^b)^5\) is scalar for every \(a,b\)
+by the first ten relations. We also know \([A,B]^5\) is scalar.
+We prove reducibility in dimension four.
+
+\paragraph{Characteristic five.}
+For each fixed \(b\) the normalized trace
+\(\operatorname{tr}(A^aB^b)/4\) is a polynomial of degree at most
+three in \(a\), by binomial expansion. Its value is the unique
+eigenvalue, in \(\mathbb F_5^*\). The reciprocal also has degree at
+most three by the inverse trace. Both sums over \(a\) vanish.
+Thus the counts of \(1,-1\) agree modulo five, as do the counts of
+\(2,-2\). Since there are five values, all are the same, necessarily
+one by \(a=0\). Every mixed product is therefore unipotent.
+
+Write \(A=I+N\), \(B=I+M\). Put \(N\) in Jordan form, with
+ones above the diagonal. Set \(C=B^b\). Comparing coefficients of
+the binomial polynomials shows that
+\(\operatorname{tr}(N^i C)=0\) for \(1\le i\le3\).
+If \(N\) has one block of size four then \(C_{41}=0\) and
+\(C_{31}+C_{42}=0\). The trace of the exterior square of
+\(A^a C\) is constant. The matrix of \(\bigwedge^2 A^a\)
+has degree at most four, with the only degree-four term at
+row \(12\), column \(34\), of leading coefficient
+\(1/4-1/6=1/12\). The five values determine this polynomial.
+Consequently
+\(C_{31} C_{42}-C_{32}C_{41}=0\), so \(C_{31}=0\).
+Thus the orbit span of \(e_1\) under \(B\) lies in
+\(\langle e_1,e_2\rangle\) and is \(A\)-invariant.
+For a largest block of size three the same span lies in
+\(\langle e_1,e_2,e_4\rangle\) since \(C_{31}=0\).
+Again \(N\) maps this span into the first line.
+
+We may now take \(N^2=M^2=0\), interchanging the generators
+if needed. If \(N=0\) we are done. Otherwise \(NM\) has trace zero.
+Its second characteristic coefficient is zero too, from the
+coefficient of \(a^2b^2\) in
+\(\operatorname{tr}(\bigwedge^2((I+aN)(I+bM)))\).
+Its rank is at most two, so it is nilpotent. Take a nonzero vector
+\(v\) in \(\operatorname{im} N\) killed by \(NM\).
+Either \(Mv\) or, if this vanishes, \(v\) is a nonzero common
+fixed vector.
+
+\paragraph{Other characteristics.}
+Assume the pair irreducible. Fix a primitive fifth root \(u\) and
+a fourth root \(i\) of maximal order. Every mixed spectrum is
+\[
+              i^m(u^{r_1},u^{r_2},u^{r_3},u^{r_4}),
+       \qquad \sum r_j=0\pmod5 .
+\]
+There are 13 nonscalar sorted exponent lists. No product with
+\((a,b)\ne(0,0)\) modulo five can be scalar. Powering the two
+generators independently and interchanging them allows the lists
+for \(A,B\) to be taken in this order from
+\(1234,0014,0113,1144,1112\).
+This normalization concerns only the first ten relations.
+
+For the three spectra of \(A^a,B^b,A^aB^b\) with \(ab\ne0\),
+any two maximal multiplicities sum to at most four, since otherwise
+there is a common eigenvector. The three sums of squared
+multiplicities add to at most 18. Indeed take conjugation operators
+\(D_1,D_2,D_3\) for the first two matrices and the inverse of their
+product, on the 16-dimensional matrix space. The map
+\[
+ (v_1,v_2,v_3)\longmapsto v_1+D_1v_2+D_1D_2v_3,
+ \qquad v_j\in\operatorname{im}(1-D_j),
+\]
+has rank 15 by the trace pairing and the scalar common centralizer.
+Its kernel contains the 15-dimensional space of tuples
+\(((1-D_j)v)_j\). Each centralizer has dimension the corresponding
+sum of squares, proving the bound.
+
+\paragraph{Spectral calculation.}
+The check below proves that all 25 spectra coincide with those
+of a simultaneous diagonal pair, except for one case in
+characteristic three. There both generators have simple spectra
+and every mixed spectrum with \(ab\ne0\) is the negative of
+\((u,u^2,u^3,u^4)\). We give the details to make the extent of
+the finite search explicit.
+
+Write \(t_{ab}=\operatorname{tr}(A^aB^b)\). If exponent \(r\)
+is missing from \(A\), the row constraint is
+\[
+              \sum_a u^{-ar}t_{ab}=0 ,
+\]
+by the spectral projector formula. Also impose its inverse version,
+formally inverting all roots of unity, by applying the same argument
+to inverse matrices. Do likewise for columns.
+
+First bound the exceptional primes for this test. Write the sum as
+\(C+iD\), with \(C,D\) in the integral fifth cyclotomic ring,
+and use a bar for inversion of \(u\). The two tests imply
+\[
+        C\bar C-D\bar D=C\bar D+\bar C D=0
+\]
+after reduction. Write each left side as \(s+t(u+u^{-1})\).
+Take the gcd of their two norms \(s^2-st-t^2\) and the
+determinant of the two coefficient pairs. If nonzero, every
+possible characteristic divides it. If zero, both elements vanish
+over the complex numbers, giving \(C=D=0\) since
+\(i=\sqrt{-1}\notin\mathbb Q(u)\) there.
+For such an exact match all four scalar multipliers must be one.
+Indeed the five counts of the exponents in each signed sum are
+equal. Thus the imaginary signed number of terms is zero and
+the real signed number including the initial term is a multiple
+of five. Since there are five terms, including a positive real one,
+all five are positive real.
+
+The sieve scans generator lists in both orders. For the initial
+spectrum of a row we may choose the canonical power representative
+by changing the primitive fifth root. For a nonzero missing exponent
+renumber the row by multiplying its index so the shift is \(a\).
+Only the multiplicities of the first generator enter this sieve.
+For zero shift sort the four variable slots. There are
+\(7\,292\,851\) trials and 682 zero gcds. The nonzero gcds give
+176 primes other than five. Thus outside this list all row and
+column constraints must hold exactly, without scalar multipliers.
+
+For the grid calculation choose rows \(b=1,2\), obtain rows
+\(-1,-2\) by simultaneous inversion of both indices and spectra,
+and enforce the column tests. The program uses a lookup table
+for sums of two slots in a row. In characteristic zero it uses
+the integral fifth cyclotomic ring. For each of the 176 primes
+it uses one field containing the required roots. In
+\texttt{FourFields.txt} each line specifies a prime, degree and
+low-to-high coefficients below the leading one of a monic polynomial.
+The program verifies that the residue of the variable has order
+20, or five in characteristic two, and that the degree is the
+multiplicative order of the prime modulo this order.
+This proves irreducibility by considering any irreducible factor.
+
+\paragraph{The simple first spectrum.}
+Take \(A=\operatorname{diag}(u,u^2,u^3,u^4)\) and put \(V=B^b\).
+The diagonal entries \(d_j\) of \(V\), \(e_j\) of \(V^{-1}\),
+and \(w_j\) of \(V^2\) are recovered by Fourier inversion of
+the corresponding traces. For the principal two-row minors
+\(p_{jk}\) of \(V\), the exterior square traces recover the sums
+\(G_h=\sum_{j<k,\ j+k=h}p_{jk}\), with indices modulo five.
+For \(h\ne0\) each sum is a singleton. The others follow from
+\[
+       \sum_{k\ne j}p_{jk}=d_j\operatorname{tr}V-w_j.
+\]
+Require agreement for both determinations of each remaining minor
+and agreement of their sum with \(G_0\). For \(b=1,2\) these
+tests alone leave only diagonal grids among the exact grids.
+For each rejected grid take the gcd of the integer norms of the
+discrepancies after multiplying by five. The only prime divisors
+arising are \(2,3,5\), already accounted for.
+
+In finite fields we also use the vanishing of principal three-row
+minors of \(\lambda I-A^a V\) for any repeated eigenvalue
+\(\lambda\). These minors are known since the three-row principal
+minor of \(V\) omitting \(j\) equals \(e_j\). When both spectra
+are simple the tests may be repeated in reverse order.
+
+\paragraph{Two repeated spectra.}
+The multiplicity bounds and row tests leave only the case where
+both have type \((2,1,1)\). Write
+\[
+ A=\alpha I+U\operatorname{diag}(\alpha_j-\alpha)V,\qquad
+ B=\beta I+W\operatorname{diag}(\beta_j-\beta)Z,
+ \qquad VU=ZW=I_2,
+\]
+where \(j=1,2\) indexes the singleton eigenvalues.
+Put \(R=VW,\ S=ZU\). Fourier inversion of \(t_{ab}\) gives
+\(h_{jk}=R_{jk}S_{kj}\), by taking the trace of the product
+of the singleton projectors. For \(ab\ne0\), set
+\[
+ c=\beta^b-t\alpha^{-a},\quad
+ m_j=t(\alpha^{-a}-\alpha_j^{-a}),\qquad
+ n_j=\beta_j^b-\beta^b .
+\]
+By expanding the determinant of \(B^b-t A^{-a}\) as a scalar
+matrix plus four rank-one terms, the result is
+\[
+ \sum_{I,J\subseteq\{1,2\}}
+ c^{4-|I|-|J|}\prod_{j\in I}m_j\prod_{k\in J}n_k
+ \left(1-\sum_{j\in I,k\in J} h_{jk}
+        +\mathbf1_{|I|=|J|=2}\det R\det S\right).
+\]
+Indeed the factor in parentheses is the block minor with identity
+diagonal blocks and off-diagonal blocks \(R_{I,J},S_{J,I}\).
+The coefficient of \(t^2\) is the known second characteristic
+coefficient of \(A^aB^b\). The multiplier of \(\det R\det S\)
+is nonzero. Require that this product be consistent for all 16 pairs.
+This finishes the spectral calculation in \texttt{ProjectiveFour.cpp}.
+
+\paragraph{Why the diagonal grids are impossible.}
+With simple first spectrum every principal minor of \(B\) agrees
+with the matching diagonal matrix by the reconstruction above.
+The directed graph of off-diagonal entries has no cycle. Otherwise
+a shortest cycle has no chord and contributes a unique additional
+nonzero term to its principal determinant. A common flag follows.
+
+With two repeated spectra the matrix \((h_{jk})\) agrees with a
+partial permutation matrix. The determinant formula gives
+\(\det R\det S=h_{11}h_{22}+h_{12}h_{21}\), as for that diagonal
+pair. Thus the two oriented four-cycle products for the bipartite
+graph of \(R,S\) sum to zero. Their product is
+\(\prod h_{jk}=0\), so both vanish. This graph has the four singleton
+eigenlines as vertices and arrows for the nonzero coefficients of
+projection onto a singleton of the opposite generator. It cannot
+be strongly connected. Otherwise some edge joining different
+components of the partial matching lies in a directed four-cycle.
+A proper nonempty set of vertices closed under outgoing arrows
+therefore exists. Their span is invariant under both generators,
+contradicting irreducibility.
+
+\paragraph{The exceptional grid.}
+In characteristic three the simple first spectrum reconstruction
+for this grid gives \(d_j=e_j=-1\) and \(p_{jk}=0\) unless
+\(j+k=5\), when \(p_{jk}=-1\). Thus
+\(B_{jk}B_{kj}=1\) or \(-1\), respectively.
+Conjugate diagonally to set \(B_{1j}=1\) for \(j>1\).
+On every triple the two directed triangle products have sum
+\(-1\) by its principal determinant and product \(-1\).
+They are the roots of \(t^2+t-1\), namely \(u+u^{-1}\) and
+\(u^2+u^{-2}\). Choosing the product around \((1,j,k)\)
+for \(1<j<k\) determines the matrix in eight ways.
+The program finds just two passing \(B^5=I\) and
+\((A^aB^b)^5=-I\) for all \(ab\ne0\).
+Neither has scalar \([A,B]^5\). In this case both original
+generators were already simple, so no change of powers or
+interchange was needed.
+
+\paragraph{Smaller constituents.}
+In characteristic five each constituent inherits unipotence of
+all mixed products. The argument for a largest block of size
+three still applies, now omitting \(e_4\) in dimension three,
+and the square-zero argument works in all smaller dimensions.
+
+Otherwise consider first dimensions two and three under the
+\emph{linear} condition \((A^aB^b)^5=I\). Normalize determinants
+to one by multiplying by fifth roots. In an irreducible pair no
+\(A^aB\) is scalar. In dimension two \(A\) has distinct eigenvalues,
+neither equal to one, so the five traces sum to zero. Each equals
+\(h=u+u^{-1}\) or \(k=u^2+u^{-2}\).
+But for \(0\le r\le5\),
+\[
+ (rh+(5-r)k)(rk+(5-r)h)=-5r^2+25r-25
+\]
+is a signed power of five.
+
+In dimension three two double eigenspaces would intersect.
+By powering and interchange take lists \(014\) and either
+\(014\) or \(113\). The verifier tries the six sorted nonscalar
+zero-sum triples in each of the four positions \(A^aB\),
+\(1\le a\le4\), restricting to simple spectra if \(B\)
+has repeated spectrum by the same intersection argument.
+Remove the rows realized by diagonal pairs. Impose both missing
+exponents \(2,3\) and their inverse tests. Also require the traces
+and inverse traces of \(A^aB^2\) to match one common candidate
+triple per position. Cayley--Hamilton gives
+\[
+ t_{a,2}=t_{a,-1}+t_{0,1}t_{a,1}-t_{0,-1}t_{a,0}
+\]
+and similarly with both indices negated. For simultaneous
+discrepancies take the gcd of their fifth cyclotomic norms,
+including the norms of \(v+u^j w\) for pairs of discrepancies
+and \(0\le j<5\). For alternative triples take the lcm, keeping
+the preceding gcd as a common constraint. The final integer for
+every remaining row is a power of five. Thus the original row
+agrees with a diagonal pair. The traces and inverse traces recover
+the diagonals of \(B,B^{-1}\) by Fourier inversion. This gives
+all principal minors and hence reducibility by the same directed
+cycle argument.
+
+Consequently under the linear condition in dimensions up to three
+there is a common flag, and the argument below gives commutation.
+The projective dimension-two case follows by conjugation on the
+three-dimensional space of traceless matrices. This action is
+faithful modulo scalars, since a matrix commuting with both
+off-diagonal matrix units is scalar. Thus two lifts commute up
+to a scalar whose square and fifth power are one, by taking
+determinants and commuting past the fifth power of a generator.
+They commute. Finally in a three-dimensional constituent of our
+reducible four-dimensional pair, the scalar fifth powers have
+both third and fourth powers one by determinants, so the linear
+condition applies there.
+
+Finally both matrices are simultaneously triangular by reducibility
+and the preceding arguments. In characteristic five their
+diagonals are one. Otherwise every mixed scalar fifth power equals
+one by its diagonal. Diagonalize \(A\) preserving the flag.
+If an entry \(B_{jk}\ne0\) joins unequal \(A\)-eigenvalues,
+take one of smallest distance \(k-j\). Choose \(a\) making the
+corresponding diagonal entries of \(A^aB\) equal. In its fifth
+power only paths with one strict step contribute at \((j,k)\)
+by minimality, giving a nonzero entry, a contradiction.
+This proves commutation. The target vanishes by the nilpotent
+calculation, since all the resulting images are finite five-groups. In the
+unitriangular case this also follows from the class bound three
+and exponent dividing five for a finitely generated image.
+\end{proof}
+% TenRoots.tex
+\paragraph{A sharp distinction for the first ten roots.}
+In fact the exceptional matrices above give a finite obstruction
+to deleting all 21 later roots. Write \(N_0\) for the normal
+closure of the first ten fifth powers alone. Then
+\[
+                             T\notin N_0.
+\]
+Here is a separate small witness in \(\mathrm{PGL}_4(81)\).
+Work over \(\mathbb F_3[u]/(1+u+u^2+u^3+u^4)\), a field since
+three has order four modulo five. Take
+\(A=\operatorname{diag}(u,u^2,u^3,u^4)\).
+Set \(B_{jj}=-1\), \(B_{1j}=1\) for \(j>1\), and
+\((B_{21},B_{31},B_{41})=(1,1,-1)\). For \(1<j<k\) take
+\[
+ B_{jk}=B_{k1}(u^{v_{jk}}+u^{-v_{jk}}),\qquad
+ B_{kj}=(-1)^{\mathbf1_{j+k=5}}/B_{jk}.
+\]
+In order \((23,24,34)\) the two choices for \(v\) are
+\((2,2,1)\) and \((1,1,2)\).
+Direct multiplication in \texttt{TenRoots.mjs} gives for each
+\[
+ A^5=B^5=I,\qquad (A^aB^b)^5=-I\quad(ab\ne0\bmod5),
+ \qquad \operatorname{ord}_{\rm proj} T(A,B)=6 .
+\]
+Moreover every \(s_j^5\), \(11\le j\le31\), is nonscalar.
+Thus in the projective rigidity theorem the eleventh relation may
+be replaced by any one of the later relations. For the word problem
+each exact expression must use a later root. If it uses just one such
+factor, that factor has index in
+\(\{12,13,15,17,18,20,21,23\}\),
+the positions where the projective order of the fifth power is six.
+These last restrictions concern the specified list of roots only.
+
+\paragraph{A unique simple image.}
+In fact the two exceptional pairs have the same kernel in \(F\).
+The program checks that entrywise cubing the first pair and
+conjugating by the monomial matrix with columns
+\(e_3,e_1,74e_4,37e_2\) gives the second pair. Here and below
+a field element labeled by an integer between 0 and 80 uses its
+base-three digits as the coefficients in the basis
+\(1,u,u^2,u^3\), starting with the low digit.
+Thus among all homomorphisms from \(F/N_0\) to projective
+four-dimensional groups over fields that detect \(T\), there
+is a single kernel. The resulting quotient is
+\[
+                      \mathrm{PSU}_4(3),\qquad
+                  |\mathrm{PSU}_4(3)|=3\,265\,920 .
+\]
+Here is a direct check of both the identification and simplicity.
+
+For the first pair, use the basis change and Hermitian form
+\[
+ P=\begin{pmatrix}1&3&0&0\\0&0&1&3\\0&0&26&36\\16&73&0&0\end{pmatrix},
+ \qquad H=\begin{pmatrix}
+ 0&0&1&72\\0&0&36&2\\1&74&0&0\\37&2&0&0
+ \end{pmatrix}.
+\]
+The program checks that \(P,H\) are invertible, that \(H\),
+\(P^{-1}AP\) and \(P^{-1}BP\) have entries fixed by ninth
+power, and that the two transformed generators have determinant
+one and preserve \(H\), with adjoint given by transpose and cubing.
+Their projective group is therefore contained in
+\(\mathrm{PSU}_4(3)\). For the order, a Hermitian space of
+dimension \(d\) over \(\mathbb F_9\) with nondegenerate form
+has \(3^{d-1}(3^d-(-1)^d)\) unit vectors.
+Indeed an orthonormal basis exists by successive orthogonal
+complements and surjectivity of the norm. A nonzero nondegenerate
+space has a vector of nonzero norm by polarization.
+Appending one coordinate to a vector gives one choice of norm zero
+and four choices for either nonzero norm of the new coordinate.
+Thus the counts satisfy \(n_d=4\cdot9^{d-1}-3n_{d-1}\),
+\(n_0=0\). Counting orthonormal bases gives unitary group order
+\(4\cdot24\cdot252\cdot2160\).
+Divide by four for the determinant and four more for scalar
+matrices, giving the displayed order.
+
+Enumerate the orbit of the first line under the transformed
+matrices. It has 280 points. On this set the program constructs
+successive stabilizer subgroups with orbit lengths
+\[
+                    280,\quad36,\quad4,\quad27,\quad3 .
+\]
+At each step use the first moved point, and let \(t_j\) take
+this point to \(j\) in the current orbit. With right action on
+permutations, keep up to 120 distinct elements
+\(t_j g t_{jg}^{-1}\) from the current generating set \(g\).
+Each fixes the current point, which suffices for a lower bound,
+even if generators are discarded. The product of lengths is the
+full projective order. This proves equality and faithfulness on
+the 280 points. The subgroup obtained after fixing one point
+has other orbit sizes 36 and 243. Hence the action is primitive,
+since neither 37 nor 244 divides 280.
+
+Finally let \(c=36-36^3\) in field notation, using the element
+labeled 36. For each orbit line choose a representative \(w\).
+The transformations
+\[
+                   I+c w w^* H
+\]
+are unitary transvections since \(w\) is isotropic and
+\(c^3=-c\ne0\). Their cyclic subgroups of order three are
+independent of representative and permuted by conjugation according
+to the action on the lines. The same stabilizer calculation with
+these generators gives the same five orbit lengths. Thus the group
+is generated both by elements of order three and by elements of
+order five, making it perfect. Every nontrivial normal subgroup is
+transitive by faithfulness and primitivity. In the corresponding
+quotient all these cyclic subgroups have the same image, so that
+quotient is cyclic, hence trivial. This proves simplicity.
+% Diagrams.tex
+\section{A restriction on exact spherical diagrams at arbitrary area}
+
+Work over \(A=C_5*C_5\). Call indices 3 through 10 short (S) and
+11 through 31 long (L). We use a sphere with holes whose oriented
+boundary labels are \(T\) and signed mixed powers, reversing the
+sphere if necessary. Its map to two presentation complexes of
+\(C_5\) joined by an interval expresses a product of conjugates in
+\(A\). Among diagrams satisfying given upper bounds on the two
+numbers of faces, take one with least total number of mixed faces.
+Count lengths below in transitions between cyclic syllables.
+
+\begin{theorem}
+If such a product exists, a minimum diagram yields a spherical map
+with simple face boundaries. Any two distinct faces meet in at most
+a vertex or one path. Suppress vertices of degree two, recording the
+original length on each edge. If \(m_j\) counts edges of length \(j\)
+between S and L, then
+\[
+                      3m_3+4m_4\ge 63.
+\]
+In particular at least sixteen distinct S--L face pairs must share
+at least three transitions each. At least fourteen vertices away from
+\(T\) must have positive curvature as defined below. Each has degree
+three or four and meets both types.
+\end{theorem}
+
+\begin{proof}
+\textbf{The spherical map.}
+Use the arcs above a regular interior point of the joining interval.
+An essential circle would separate off a removable collection of
+mixed holes. Inessential circles can be removed by replacing their
+interiors and a collar by a disk on the outside color. Each remaining
+monochromatic region is a disk. Indeed a separating simple circle
+within such a region maps into one cyclic factor and has trivial
+abelianization, since every boundary label does. As that factor
+injects on abelianization, the circle maps trivially in \(A\).
+If the region has more than one boundary component we can choose
+the circle to have holes on both sides, since the cutting arcs are
+proper with ends on the holes. Capping the side containing \(T\)
+contradicts minimality.
+
+Regard the regions as vertex disks and the transverse arcs as edge
+bands. Filling the holes gives a sphere with faces the prescribed
+polygons, of lengths \(90,10,20\) for \(T,\mathrm S,\mathrm L\).
+At each vertex the incident syllables have one color and their
+exponents sum to zero modulo five. In particular degree one is
+impossible.
+
+\paragraph{A finite auxiliary group.}
+For clarity the finite checks in this proof only need the explicit
+group \(Q\) defined by the first 22 generators of \texttt{HWW.json}.
+Write \(g_1=x,g_2=y\), impose \(g_i^5=1\) and
+\(g_jg_i=g_i g_j w_{ji}\) for \(j>i\), with missing tails empty
+and all indices above 22 erased. The script \texttt{Intersection.mjs}
+checks consistency directly. Swapping a descending pair uses a tail
+with indices strictly larger than both. Positive collection terminates
+by induction on the least available index. Indeed each occurrence of
+the least index moves left across a word on higher indices. The
+leftmost such occurrence has only finitely many swaps since the
+higher-index prefix can undergo only finitely many rewrites, including
+deletions at its right end. To see the latter assertion, append the
+deleted letters back as an untouched suffix to simulate the higher
+index rewrites. Then treat the remaining occurrences in order, or
+restart after a fifth-power deletion decreases their number.
+The script checks both reductions of triples of decreasing indices
+and of \(g_j^5g_i,g_jg_i^5\). Overlaps of one power with itself
+agree. Thus terminating collection is confluent, giving unique
+normal forms, and all words used as face labels are checked to close.
+This construction does not require identification of \(Q\) with
+any specified lower central quotient.
+
+Form a bipartite graph with edges \(q\in Q\) and endpoints
+\(q\langle x\rangle,q\langle y\rangle\), keeping the two colors
+separate. Following a syllable \(g^a\) takes edge \(q\) to
+\(qg^a\). The whole spherical map projects consistently to this
+graph. Indeed its punctured surface has fundamental group generated
+by conjugates of the hole loops, all trivial in \(Q\). Thus one
+can transport a starting coordinate to every transition independently
+of path, and the incident coordinates at a vertex belong to the same
+coset.
+
+\paragraph{Intersections in the graph.}
+The same script checks each polygon projects injectively on both
+vertices and edges. For two polygons meeting at a vertex, cyclically
+start both there and translate the first incoming edge to 1.
+The second then starts at \(g^a\), \(0\le a<5\), for the common
+color \(g\). Orientations are immaterial for sets of edges and
+vertices, so use positive powers, reducing starting positions modulo
+the root period. Every case other than the manifestly identical
+root, position and phase zero has one more common vertex than
+common edges. Counts by number of common edges are
+\[
+\begin{array}{c|rrrrrrrrr}
+ &0&1&2&3&4&5&6&7&8\\\hline
+ SS&192&288&144&0&0&0&0&0&0\\
+ SL&1008&1512&540&240&60&0&0&0&0\\
+ LL&5564&7220&2982&1160&630&0&0&0&0\\
+ TS&1080&1620&600&200&100&0&0&0&0\\
+ TL&6246&6864&3315&1560&650&54&140&8&63
+\end{array}
+\]
+Here LS gives the same row as SL. The intersection of distinct
+simple cycles is a forest of paths, hence the vertex count implies
+it is connected.
+
+\paragraph{Surgery.}
+Face boundaries in the sphere are simple by injectivity of each
+projected cycle. For two faces with two or more common vertices,
+order those vertices along the common projected path, or cyclically
+in case of equal projected cycles. Consider the two lifts of a
+segment between successive such vertices. If different, the lifts
+have disjoint interiors and form a Jordan curve. This curve reads
+the identity in \(A\). More explicitly, follow the two paths in
+the edge bands and connect them inside the vertex disks. Between
+two successive edge coordinates the exponent in the corresponding
+cyclic factor is determined uniquely by those coordinates, since
+that factor has order five in \(Q\). The interior exponents on the
+two paths therefore cancel in reverse order. At either endpoint the
+two coordinates coincide, giving exponent zero. This argument uses
+the full free product, even though the coordinates came from \(Q\).
+Each side of the curve contains a face. Capping the side with \(T\)
+would give a smaller product, a contradiction.
+
+If two projections coincide, shared edges would force opposite
+traversals of the same cycle. The two mixed holes can then be removed
+together, since joining them along the common transverse arc gives
+a surrounding loop reading two inverse words in \(A\). This too
+contradicts minimality. Thus the intersections in the sphere have
+the asserted form. Internal vertices of a shared path have degree
+two because the two faces occupy both sectors there. After
+suppression the dual consequently has no loops or multiple edges.
+
+\paragraph{Curvature.}
+Give faces weights \(q(S)=2,q(L)=1,q(T)=0\).
+At a surviving vertex \(z\) of degree \(d\) put
+\[
+ K(z)=40-20d+\sum_{e\ni z}|e|\big(q(F_e)+q(H_e)\big),
+\]
+where \(F_e,H_e\) are its adjacent faces. Euler's formula gives
+\(\sum K=40\), since each mixed face contributes 40 and \(T\)
+contributes zero. Every edge term is at most 12 by the table.
+Thus \(d\ge5\) implies \(K\le0\).
+
+Here is the finite local check for degrees three and four away
+from \(T\). At a given color record each signed mixed corner by
+its four periodic exponents \(u=(u_0,u_1,u_2,u_3)\) starting at
+that corner. There are 100 choices with multiplicities. For
+consecutive corners \(u,v\) in compatible cyclic order put
+\[
+ L(u,v)=1+\text{length of the common prefix of }
+ (u_1,u_2,u_3)\text{ and }(-v_3,-v_2,-v_1).
+\]
+Forbid the pair if \(L=4\) and \(u_0=-v_0\), since then the
+entire readings cancel. Otherwise \(L\) bounds the shared length.
+Put \(D(u,v)=(q(u)+q(v))L(u,v)\), with forbidden pairs assigned
+\(-\infty\). Loop over ordered tuples with \(\sum u_0=0\) in
+\(\mathbb F_5\), using \(D\) in place of each edge term.
+The numbers of positive upper bounds in \texttt{Interior.mjs} are
+\[
+\begin{array}{c|rrrrrrrr}
+ &1&2&3&4&5&6&7&8\\\hline
+ x,3&210&282&300&78&72&60&0&18\\
+ y,3&162&126&174&30&24&24&0&6\\
+ x,4&0&0&0&0&0&0&0&8\\
+ y,4&0&0&0&0&0&0&0&8
+\end{array}
+\]
+The script checks that no larger value occurs and that the upper
+bound is at most the sum of lengths on S--L edges of length at
+least three. This last assertion persists for actual lengths.
+Shortening such an edge by one costs three units of curvature
+and loses at most three units on the right.
+
+\paragraph{Boundary calculation.}
+Orient each mixed face oppositely to the surface convention so
+shared runs with \(T\) are read in its direction. Denote by
+\(a_i\) the 90 cyclic exponents of \(T\), starting after moving
+its initial letter to the end. A state \((i,k,u)\) records the
+end of an incoming boundary run of length \(k\) at vertex \(i\),
+with mixed corner \(u\) there. Require
+\(u_{-j}=a_{i-j}\) for \(1\le j<k\), indexing mixed exponents
+modulo four. For the next state \((i+h,h,w)\) write
+\(v_j=w_{j-h}\) for the phase at \(i\). An upper bound for
+the curvature at \(i\) is \(kq(u)+hq(v)\) plus the maximum of
+\begin{enumerate}
+\item \(-20+D(u,v)\) if \(u_0+v_0=a_i\),
+\item \(-40+D(u,b)+D(b,v)\) over intermediate mixed corners
+      with \(u_0+b_0+v_0=a_i\),
+\item \(-24\).
+\end{enumerate}
+The first two cases account for degree three and four. At higher
+degree the remaining contribution is at most
+\(40-20d+12(d-2)\le-24\). The congruences use the reversal of
+the mixed readings.
+
+Maximize the sum of these bounds for a closed walk advancing exactly
+90 slots. For each initial state \((i,k,u)\) with \(0\le i<k\)
+start with value zero, all other states at \(-\infty\). In increasing
+distance order propagate the maximum of the old value plus the
+transition bound. Retain returns to the initial state at distance 90.
+Every partition has a run across the cut just before slot zero, so
+these starts suffice. The 13132 states in \texttt{OuterExact.mjs}
+give maximum \(-71\). Hence the interior contributes at least 111,
+requiring at least \(\lceil111/8\rceil=14\) positive vertices.
+
+For a stronger count, subtract from \(K(z)\) the lengths of its
+incident S--L edges of length at least three, and call the result
+\(K'(z)\). We already proved \(K'\le0\) away from \(T\).
+Repeat the boundary calculation, subtracting \(L(u,v)\) in
+\(D(u,v)\) for S--L pairs with \(L(u,v)\ge3\). The earlier
+shortening argument ensures this is still an upper bound.
+Each mixed edge term is now at most eight, so in degree at least
+five replace \(-24\) by \(40-20\cdot5+8\cdot3=-36\).
+The second pass gives maximum \(-85\). Consequently
+\[
+ 40-2(3m_3+4m_4)=\sum_z K'(z)\le -85,
+\]
+which proves the integer bound.
+\end{proof}
+% Spheres.tex
+\section{How many spherical identities would suffice?}
+
+Let \(k=\mathbb F_5\), \(A=k[P]\), \(I=\ker(A\to k)\), where
+\(P\) is the marked maximal nilpotent quotient of order \(5^{36}\).
+Take the Cayley graph of \(P\) on \(x,y\), and for each \(s\in S\)
+attach one face along \(s^5\) per orbit of the right action of
+\(\langle s\rangle\) on the vertex set. These are all orbits of size
+five, as one checks in the marked table. The different starting
+points in an orbit give the same oriented attaching loop up to
+cyclic rotation. We denote the complex by \(Y\). Left multiplication
+permutes its faces, allowing rotation of each disk.
+Writing \(L=\ker(F\to P)\), we have
+\(\pi_1(Y)=L/N=\gamma_{13}G\), since the graph alone has
+fundamental group \(L\) and its face loops normally generate \(N\)
+in \(L\). The target defines a particular based loop in this complex.
+
+\begin{proposition}
+At least 30 generators are needed for \(H_2(Y,k)\) over \(A\).
+Also \(\dim_k H_3(P,k)\ge 61\). In particular, if \(G=P\),
+at least 30 orbits of spherical identities are needed to span
+the mod-five two-cycles of \(Y\).
+\end{proposition}
+
+\begin{proof}
+Put \(V=H_1(\operatorname{Cay}(P),k)=L/[L,L]L^5\).
+The graph chain sequence is
+\[
+ 0\longrightarrow V\longrightarrow A^2\longrightarrow A
+       \longrightarrow k\longrightarrow 0 .
+\]
+The faces give a surjection
+\(C=\bigoplus_s k[P/\langle s\rangle]\to V\).
+Indeed \(L=N[F,L]\) by nilpotent stabilization. Consequently
+the face classes span \(V/IV\), so they generate \(V\)
+by nilpotence of \(I\). Its dimension modulo \(I\) is 31 by the
+calculation below. Thus the induced map on coinvariants is
+an isomorphism. The same holds for the free cover \(A^{31}\to V\)
+sending the free basis to the loops at the identity.
+
+For \(E=C\) or \(A^{31}\) write \(M=\ker(E\to V)\). Define
+\[
+ b_d(E)=\dim_k E/I^{d+1}E-\dim_k V/I^{d+1}V
+       =\dim_k M/(M\cap I^{d+1}E).
+\]
+The equality follows by right exactness. Since
+\(IM=(x-1)M+(y-1)M\), the image of \(IM\) in this last quotient
+has dimension at most \(2b_{d-1}(E)\). Therefore
+\[
+             \dim_k M/IM\ge b_d(E)-2b_{d-1}(E).
+\]
+For \(E=C\), \(M=H_2(Y,k)\). For \(E=A^{31}\),
+the homology sequence for \(0\to M\to E\to V\to0\)
+and the coinvariant isomorphism above identify \(M/IM\)
+with \(H_1(P,V)=H_3(P,k)\) by the graph sequence.
+For comparison, using the permutation cover instead gives the
+exact sequence
+\[
+ \bigoplus_{s\in S}H_1(\langle s\rangle,k)
+ \longrightarrow H_3(P,k)\longrightarrow H_2(Y,k)_P
+ \longrightarrow 0
+\]
+by Shapiro's lemma.
+
+For \(0\le d\le4\), \(A/I^{d+1}\) is the truncated free
+associative algebra on \(x-1,y-1\). These elements generate,
+and conversely the truncated Magnus map in characteristic five
+kills all the fifth powers and \(\gamma_{13}F\), hence kills \(L\).
+The dimension is \(m_d=2^{d+1}-1\).
+A summand of \(C\) has dimension \(m_d-m_{d-r}\) at this
+truncation, where \(r\) is the least degree of \(s-1\)
+and \(m_j=0\) for \(j<0\). Indeed the subspace factored out
+is the left ideal generated by \(s-1\), and multiplication of
+nonzero leading forms in a free algebra is nonzero.
+Here 29 roots have \(r=1\) and two have \(r=2\).
+
+The remaining calculation uses the 666 power and interchange
+rules of the marked table. If a positive rule replaces \(a\)
+by \(b\), give its variable the value \(ab^{-1}\in L\), taking
+the specified defining lifts in \(F\). A rewrite at prefix \(h\)
+contributes the variable multiplied on the left by the image of
+\(h\) in \(P\). Impose the following linear relations on the
+666 variables over \(A/I^{d+1}\).
+\begin{enumerate}
+\item For each of the 8,400 overlaps of different rules,
+identify the two sums along reductions to the same normal form.
+\item Set the 34 defining variables to zero.
+\item For each power rule \(g_i^5\to1\), impose
+\((g_i-1)e_{ii}=0\) for its variable \(e_{ii}\).
+These equations account for all self-overlaps of that rule.
+\end{enumerate}
+
+We justify that the presented module is precisely \(V/I^{d+1}V\).
+Call it \(U\). There is a surjection \(U\to V/I^{d+1}V\)
+from the stated rule values, since the rules present \(P\)
+and hence their lifted differences normally generate \(L\).
+For the converse, equip pairs \((u,w)\) of an element of \(U\)
+and a positive word with multiplication
+\[
+           (u,w)(v,z)=(u+\bar w v,wz).
+\]
+Reduce words by the marked rules, adding the corresponding
+prefix-weighted variable to the first coordinate each time.
+These reductions respect multiplication on both sides. They
+terminate by triangular collection. Disjoint rewrites commute
+since replacing part of a prefix preserves its image in \(P\).
+The imposed equations resolve every other critical pair. Hence
+normal forms are unique. The resulting monoid is a group, since
+each generator's fifth power is in the invertible subgroup \(U\).
+It is an extension of \(P\) with embedded kernel \(U\) and the
+prescribed action. The defining equations ensure that the word
+lifts of all the \(g_i\) in \(x,y\) are the chosen generators.
+Thus \(F\) maps to this extension, and on \(L\) the resulting map
+to \(U\) sends each rule value to its variable. It factors through
+\(V/I^{d+1}V\) and gives the required inverse.
+
+The script \texttt{Spheres.mjs} multiplies each equation by
+every monomial on the left, and eliminates over \(k\) in
+increasing degree of monomials. The ranks in the following table
+are ranks over \(k\). In particular,
+\(\dim V/I^{d+1}V=666m_d-\mathrm{rank}\).
+\[
+\begin{array}{c|rrrrrr}
+d&m_d&\mathrm{rank}&\dim V/I^{d+1}V&\dim C/I^{d+1}C&
+ b_d(C)& b_d(A^{31})\\\hline
+0&1&635&31&31&0&0\\
+1&3&1945&53&64&11&40\\
+2&7&4572&90&128&38&127\\
+3&15&9831&159&256&97&306\\
+4&31&20358&288&512&224&673
+\end{array}
+\]
+The last two rows give the bounds. If \(G=P\) then \(Y\)
+is simply connected. The Hurewicz theorem and reduction modulo
+five show that spherical identities span its mod-five two-cycles.
+\end{proof}
+
+This count distinguishes homological from spherical generation.
+For a possibly nontrivial \(\gamma_{13}G\) the quotient of
+\(H_2(Y,k)\) by the classes of spheres is
+\(H_2(\gamma_{13}G,k)\), as is seen by attaching cells of
+dimension at least three to get an aspherical space.
+Even a vanishing first homology group leaves this second
+question open. Nor does a lower bound for generating the entire
+module rule out an individual disk filling the target.
+
+% HigherSpheres.tex
+\section{Sharper bounds from the first algebra relations}
+
+With the notation of the preceding section, the higher
+augmentation quotients give
+\[
+  \boxed{\dim_k H_3(P,k)\ge 81,\qquad
+         \dim_k H_2(Y,k)_P\ge 50.}
+\]
+In particular, if \(G=P\), any system of spherical identities
+whose translates span all mod-five two-cycles needs at least
+50 orbits.
+
+One complication at degree five is that passing from the free
+algebra to \(A/I^{d+1}\) creates dependencies among left
+multiples by \(x-1\) and \(y-1\). We account for these dependencies
+directly. Let \(B_d\) be the free associative algebra in \(\xi,\eta\)
+over \(k\) truncated in degrees greater than \(d\), where
+\(1\le d\le7\), and set \(m_d=\dim B_d=2^{d+1}-1\).
+Denote by \(J_d\) the two-sided ideal generated by the
+Magnus expansions of \(s^5-1\), \(s\in S\), using
+\(x\mapsto1+\xi,\ y\mapsto1+\eta\).
+Then
+\[
+                       A/I^{d+1}=B_d/J_d.
+\]
+Indeed the truncated Magnus substitution into the right side
+kills \(N\gamma_{13}F=L\) and the augmentation power \(I^{d+1}\)
+on passing to \(A\). The inverse sends \(\xi,\eta\) to \(x-1,y-1\).
+For \(d=5\) this ideal is spanned by the six fifth powers of
+linear forms corresponding to the projective lines. At higher
+degrees we retain the actual truncated relations including
+all their higher terms.
+
+Take any 31 generators of \(V\) forming a basis modulo \(IV\),
+and write \(M\) for the kernel of the free cover
+\(A^{31}\to V\) with these generators. Write \(V_d=V/I^{d+1}V\)
+and use the maps
+\[
+ \theta_d:B_d^{31}\longrightarrow V_d,\qquad
+ K_d=\ker\theta_d,\qquad
+ a_d=\dim K_d=31m_d-\dim V_d .
+\]
+They are compatible with truncation. For \(f\in J_d^{31}\),
+split each entry at its first letter, uniquely giving
+\(f=\xi f_\xi+\eta f_\eta\) with
+\(f_\xi,f_\eta\in B_{d-1}^{31}\). Define
+\[
+ \rho_d=\operatorname{rank}_k
+ \left[J_d^{31}\longrightarrow V_{d-1}\oplus V_{d-1},\quad
+ f\longmapsto
+  \left(\theta_{d-1}(f_\xi),\theta_{d-1}(f_\eta)\right)\right].
+\]
+The following is an exact formula at the chosen truncation.
+\[
+ \dim_k\frac{M}{IM+(M\cap I^{d+1}A^{31})}
+        = a_d-2a_{d-1}-\rho_d .
+\]
+In fact the image of \(M\) in \((A/I^{d+1})^{31}\)
+is \(K_d/J_d^{31}\) by right exactness. In \(K_d\) the preimage
+of the image of \(IM\) is
+\(\xi K_{d-1}+\eta K_{d-1}+J_d^{31}\).
+The first two summands form a direct sum of dimension
+\(2a_{d-1}\) in the free algebra, and the rank in the definition
+of \(\rho_d\) measures exactly the contribution of the third.
+This proves the formula. Its left side is a quotient dimension
+of \(H_3(P,k)\), independently of the chosen generators.
+The exact sequence of the preceding section then gives the
+bound for \(H_2(Y,k)_P\) by subtracting at most 31.
+
+\paragraph{Finite calculation.}
+The program \texttt{Thin.mjs} records the same overlap equations
+as before, now over \(B_d\), and expands the 31 root powers.
+The program \texttt{Bounds.cpp} spans \(J_d\) by two-sided
+monomial multiples. It includes a basis of \(J_d\) in every
+rule coordinate and adds every left monomial multiple of the
+overlap equations. Gaussian elimination in increasing degree
+gives rank \(r_d\), so \(\dim V_d=666m_d-r_d\).
+The 31 nonpivot columns in degree zero specify the generators
+used in \(\theta_d\). For each basis vector of \(J_d\) and each
+of these columns, the program splits at the first letter,
+reduces the two resulting vectors against the same pivots through
+degree \(d-1\), and takes the rank of the resulting pairs.
+The lower-degree results can be read from the same elimination
+by retaining just the pivot columns up to the specified degree,
+since all defining row spaces project onto their truncations.
+\[
+\begin{array}{c|rrrrrr}
+d&\dim(B_d/J_d)&r_d&\dim V_d&a_d&\rho_d&a_d-2a_{d-1}-\rho_d\\\hline
+4&31&20358&288&673&0&61\\
+5&57&41503&455&1498&90&62\\
+6&104&83818&764&3173&100&77\\
+7&184&168605&1225&6680&253&81
+\end{array}
+\]
+These estimates measure the number of generators of an entire
+module. They give no lower bound for the area of an individual
+disk beyond the separate word-specific estimates.
+
+% Cyclic.tex
+\section{Independence of the 31 cyclic classes}
+
+The loss of 31 in passing from third homology to two-cycles
+is exact. More precisely, the inclusions induce an injection
+\[
+  \bigoplus_{s\in S} H_3(\langle s\rangle,k)
+     \lhook\joinrel\longrightarrow H_3(P,k),\qquad
+  \dim_k H_2(Y,k)_P=\dim_k H_3(P,k)-31.
+\]
+
+\textbf{The classes.}
+Orient each orbit by a choice of \(u=s\) or \(s^{-1}\), and
+take the free cover \(A^{31}\to V\) with basis \(e_u\)
+sent to the graph classes \(v_u\) of \(u^5\).
+Their images in \(V/IV\) form a basis, since changing orientation
+just changes a sign. Let \(M\) be its kernel. The map from the
+free cover to the permutation cover has kernel generated over
+\(A\) by
+\[
+                          z_u=(u-1)e_u .
+\]
+Thus on taking coinvariants the cokernel of these 31 classes
+in \(M/IM\) is \(H_2(Y,k)_P\).
+
+Under the identification \(H_3(P,k)=M/IM\), the classes \(z_u\)
+are exactly the images of generators of \(H_3(\langle u\rangle,k)\).
+To see this, restrict the free modules in the graph and free cover
+sequences to \(\langle u\rangle\), where they remain free.
+Use its periodic resolution with odd differential \(u-1\) and
+even differential \(1+u+\cdots+u^4\).
+The three connecting maps, starting from the degree-three
+generator, can be computed successively by lifting to the
+identity vertex, to the edge path labelled \(u\) starting there,
+and to \(e_u\). The respective differentials give the endpoint
+difference, the sum of the five translated paths (the loop
+\(u^5\)), and \((u-1)e_u\). Naturality for the subgroup inclusion
+gives the claimed image.
+
+\paragraph{Independence.}
+Since \(M\subset IA^{31}\), projection to
+\(IA^{31}/I^2A^{31}\) detects 29 independent classes, one in
+each coordinate with nonzero abelianization modulo five. The
+two remaining roots are \texttt{XYxy} and \texttt{XXYxxy}.
+Take their inverses, so the two oriented roots are
+\[
+                u=[y,x]=g_3,\qquad
+                u'=[y,x^2]=g_3^2g_4.
+\]
+Indeed \([y,x^2]=[y,x][y,x]^x\) and \([g_3,x]=g_4\).
+
+For each of these two roots, write the Magnus expansion
+of \(u-1\) through degree four as \(\xi a_u+\eta b_u\).
+Apply the splitting test of the preceding section. Since
+\(J_4=0\), it sends the class of \(z_u\) to
+\[
+                      (a_uv_u,b_uv_u)\in V_3\oplus V_3.
+\]
+This test kills \(IM\), as both split components of a left
+multiple by \(\xi\) or \(\eta\) of an element of \(M\) map to
+zero. The two displayed pairs for \(u,u'\) have rank two.
+For reproducibility, \texttt{Full.mjs} collects the fifth
+powers of the positive strings \(3\) and \(3,3,4\) of generator
+indices, with every rewrite weighted by its prefix.
+The program \texttt{Cyclic.cpp} splits the root expansions,
+multiplies their components on the left of the two trace vectors,
+and reduces the results in the overlap presentation for \(V_3\).
+The ranks of the pairs after projection to
+\(V_j\oplus V_j\), \(j=0,1,2,3\), are \(0,1,1,2\).
+Consequently both classes are independent modulo \(IM\).
+They have zero degree-one part, so the earlier 29 classes
+are independent of them. This proves both assertions.
+
+% AllDegrees.tex
+\paragraph{Consequences in every higher degree.}
+In fact the 31 cyclic inclusions induce an injection on the
+direct sum of their homology over \(k\) in \emph{every} degree
+\(n\ge2\), for both \(P\) and \(G\). For \(P\) in degree two
+the same argument uses just the graph sequence. The periodic
+resolution sends the degree-two generator to the graph class
+of \(u^5\) in \(V/IV=H_2(P,k)\), and these 31 classes are a basis.
+Together with degree three, this gives surjectivity of the
+cohomology restriction maps in degrees two and three by duality.
+On a cyclic group of order five, multiplication by a generator
+of \(H^2(-,k)\) gives the two-degree periodicity isomorphism,
+as follows from the shift by two in the periodic resolution.
+Thus powers of degree-two classes and products of such powers
+with degree-three classes give every restriction in every
+degree \(n\ge2\). Dualizing proves the claim for \(P\). It follows
+for \(G\) by composing the inclusions with \(G\to P\).
+
+In particular for \(m\ge1\) these cyclic inclusions split off a
+direct summand \((\mathbb Z/5)^{31}\) in each of
+\(H_{2m+1}(P,\mathbb Z)\) and \(H_{2m+1}(G,\mathbb Z)\).
+Indeed reduction modulo five is an isomorphism from integral
+to mod-five homology on each cyclic source in these degrees.
+On the target, reduce modulo five and take a linear left inverse
+to the joint mod-five inclusion. This gives the asserted splitting.
+
+% Residual.tex
+\section{Conjugation by the residual of one edge}
+
+Write $u^v=v^{-1}uv$ and $[u,v]=u^{-1}u^v$. All groups below have
+exponent dividing five. In a two-generator group $G$ write $K(G)$
+for its finite residual. We use only the following established facts.
+The group $K(G)$ has finite index and no nontrivial finite quotients.
+Indeed a finite-index subgroup of $K(G)$ has finite index in $G$,
+so contains $K(G)$ by taking its normal core. In particular $K(G)$
+is perfect, since any nonzero elementary abelian group has a quotient
+of order five. We also use the adjacent-pair theorem
+\[
+ |\langle a,b\rangle|<\infty
+ \quad\Longleftrightarrow\quad |\langle a,a^b\rangle|<\infty
+\]
+proved in the earlier Engel argument \cite{Engel}. This implies that replacing the
+pair $(a,b)$ by $([a,b],b)$ preserves finiteness in both directions,
+since $\langle [a,b],b\rangle=\langle b,b^a\rangle$.
+
+\paragraph{A general bound.}
+Let $H$ be a subgroup of an arbitrary group of exponent dividing five,
+and let $D\lhd H$ have finite index. For every $g$ the subgroup
+\[
+             J=H\cap C(D^g)
+\]
+is locally finite. In fact $V=J\cap D$ has class at most two and
+$[J:V]\le [H:D]$. To see this, $[V,V^g]=1$. For $v\in V$ put
+$v_i=v^{g^i}$. Then $v\mapsto v_2v_3$ is a homomorphism, since
+$V^{g^2}$ and $V^{g^3}$ commute. The norm
+$v_0v_1v_2v_3v_4=1$ implies
+$v_0v_2v_3=v_1^{-1}v_4^{-1}\in C(V)$.
+Thus $v_2v_3$ acts on $V$ by conjugation by $v^{-1}$.
+Comparing this action on a product in the two orders shows
+$V/Z(V)$ is abelian. A finitely generated subgroup of $J$ meets $V$
+in a finitely generated nilpotent subgroup of finite index, hence
+is finite. In particular
+\[
+             z\in J,\quad h\in N(J)
+             \quad\Longrightarrow\quad |\langle z,h\rangle|<\infty.
+\]
+Indeed the conjugates $z^{h^i}$ generate a finite normal subgroup of
+$\langle z,h\rangle$ with cyclic quotient.
+
+\paragraph{A universal orbit obstruction.}
+In any marked $G=\langle x,y\rangle$ put $x_i=x^{y^i}$,
+$H_i=\langle x_i,x_{i+1}\rangle$ and $D_i=K(H_i)$.
+Suppose $G$ is infinite. Set $t=x_1$, $w_0=x^{-1}t=[y^{-1},t]$, and
+$w_{j+1}=[w_j,t]$. Then
+\[
+ \boxed{\qquad |\{w_j^d:d\in D_1\}|=\infty
+             \qquad(j\ge 0).\qquad}
+\]
+Indeed $\langle w_0,t\rangle=H_0$ and $\langle w_j,t\rangle$ is infinite by repeated adjacent-pair
+descent. A finite orbit under $D_1$ would be a singleton, since $D_1$
+has no nontrivial finite quotients. But $H_0\cap C(D_1)$ is locally
+finite by the bound above with $g=y$, and $t$ normalizes this
+intersection. This contradicts the preceding implication.
+
+This holds in every infinite quotient with its inherited marking.
+It gives internal normal generation by the commutators $[w_j,d]$
+for $d\in D_1$, for each fixed $j$. For clarity, $D_1\le K(G)$
+since its image in $G/K(G)$ is trivial. On passing to any quotient,
+$D_1$ maps onto the corresponding edge residual, by finite index and
+absence of finite quotients. Killing the commutators therefore gives
+a finite quotient. Their ambient normal closure is $K(G)$.
+For the internal assertion, a proper normal subgroup of $K(G)$
+is contained in a maximal one $P$ by finite generation.
+Each such $P$ is normal in $G$. Indeed if $P^b\ne P$, its four
+nontrivial translates by powers of $b$ all map onto the nonabelian
+simple group $K(G)/P$. So does their intersection, by taking
+successive commutators and using perfection of the quotient.
+An element $u$ of that intersection outside $P$ contradicts
+$u u^b u^{b^2}u^{b^3}u^{b^4}=1$. Thus internal failure would
+contradict ambient generation.
+
+\paragraph{The opposite edge.}
+In $B=B(2,5)$ itself one also has, if $B$ is infinite,
+\[
+              |\{w_j^d:d\in D_2\}|=\infty\qquad (j\ge0).
+\]
+Here the shared generator used above is missing. Instead, put
+$s=x_2$ and use the automorphism $\alpha:x\mapsto x,\ y\mapsto xy$.
+It fixes $H_0$ pointwise and acts on $H_2$ by conjugation by $st$.
+Consequently $\alpha(D_2)=D_2^t$, since $s$ normalizes $D_2$.
+Applying $\alpha$ to $J=H_0\cap C(D_2)$ shows $J=J^t$.
+The same proof now works with $g=y^2$. This argument also applies
+in every quotient on which the indicated automorphism descends.
+We do not infer that the opposing-edge statement holds in arbitrary
+quotients.
+
+\paragraph{Two explicit commutations.}
+For any $w\in H_0$ the two relations
+\[
+               [w,w^y]=[w,(w^t)^y]=1
+\]
+in $B$ imply $|\langle w,t\rangle|<\infty$.
+Indeed $\alpha$ acts on $H_1$ by conjugation by $t$. Applying
+$\alpha^{-1}$ and conjugating by $t$ gives both relations with
+the first occurrence of $w$ replaced by $w^t$. Thus for
+$A=\langle w,w^t\rangle$ we have $[A,A^y]=1$. The argument
+with the norm gives class at most two for $A$, and adjacent-pair
+descent finishes the proof. In particular taking $w=w_5$ makes
+the two relations equivalent jointly to finiteness of $B$.
+For the converse, $w_5\in\gamma_7(B)$ since
+$w_0\in\gamma_2(B)$, and the finite restricted group has class
+twelve.
+
+There is also a way to make just one commutation suffice for
+symmetric inputs. Suppose the automorphism
+$\sigma:x\mapsto x^{-1},\ y\mapsto y$ takes $w$ to $w^{\pm1}$.
+Then
+\[
+              [w,(w^t)^y]=1
+       \quad\Longrightarrow\quad |\langle w,t\rangle|<\infty .
+\]
+Applying $\sigma$ yields the same commutation with $t^{-1}$
+instead of $t$. The shears $\alpha^k$ now give commutation of
+$w^{t^i}$ with both $(w^{t^{\pm1}})^y$ for every $i$.
+Use $A=\langle w^t,w^{t^{-1}}\rangle$ in the norm argument,
+then apply adjacent-pair descent at $(w^t,t^{-2})$.
+Below we construct a symmetric input separately from $w_5$.
+
+\paragraph{Uniform versions without automorphisms.}
+The opposite-edge obstruction loses at most one translate in a general
+infinite marked quotient. In fact, for \emph{every} $g\in G$ and
+$w\in H_0$ with $\langle w,t\rangle$ infinite,
+\[
+ \#\{i\in\mathbb F_5 : w^{t^i}\text{ has finite orbit under }
+                       D_0^g\}\le 1 .
+\]
+Two such elements would belong to the locally finite subgroup
+$H_0\cap C(D_0^g)$. Yet $w^{t^i},w^{t^k}$ for distinct $i,k$
+generate an infinite group by adjacent-pair descent at
+$(w^{t^i},t^{k-i})$. In particular, even if $g$ is chosen
+adversarially, at least four of the five orbits are infinite.
+
+One can also work with the same two explicit elements on each edge.
+Fix $w=w_j$ and write $a_0=w$, $a_1=w^t$.
+For every infinite marked $G$ and every $g\in G$, at least one of
+\[
+                    [a_i,a_k^g]\qquad (i,k\in\{0,1\})
+\]
+is nontrivial, where the surviving
+index pair may depend on the group and on $g$. Otherwise
+$[\langle a_0,a_1\rangle,\langle a_0,a_1\rangle^g]=1$
+contradicts the class-two bound. For $j\ge4$ all four commutators
+lie in $K(G)$ since $w_j\in\gamma_6(G)$ and $[w_j,w_j^h]=[w_j,[w_j,h]]\in\gamma_{13}(G)$ for every $h$. Thus even allowing an arbitrary common
+conjugator, they normally generate $K(G)$ internally by the same
+argument as for the orbit obstruction. When $j\ge5$ the equality $w_j=E_{j+1}(y^{-1},t)$ and the Engel theorem give $a_i\in K(G)$. In this case if $K(G)\ne1$,
+no nontrivial quotient of $K(G)$ can make the two indicated
+subgroups commute elementwise. This last assertion concerns quotients
+of $K(G)$, whose kernels need not themselves be normal in $G$.
+% Mirror.tex
+\section{Producing the required symmetry}
+The one-commutator test of the preceding section becomes
+unconditional for an explicit input by using the following
+pair transformations. Square roots are unique in every group
+of exponent dividing five, with \(\sqrt g=g^3\). Put
+\[
+ M(a,b)=a\sqrt{a^{-2}b^{-2}}\,b
+       =a(b^2a^2)^2 b,\qquad
+ D(a,b)=(a^{b^{-1}})^{-1}a^b .
+\]
+Here \(D\) denotes a word, independently of the earlier notation
+for subgroups.
+
+\begin{lemma}
+Replacing \(a\) by either \(M(a,b)\) or \(D(a,b)\), with \(b\)
+unchanged, preserves finiteness of the generated subgroup in both
+directions. If an automorphism inverts both inputs, it fixes \(M(a,b)\).
+If it fixes \(a\) and inverts \(b\), it inverts \(D(a,b)\).
+\end{lemma}
+\begin{proof}
+Set \(z=\sqrt{a^{-2}b^{-2}}\) and \(r=az\). The key cancellation is
+\[
+                     r r^z = a^2 z^2=b^{-2}.
+\]
+Thus \(\langle r,r^z\rangle=\langle r,b\rangle
+=\langle M(a,b),b\rangle\). Also
+\(\langle r,z\rangle=\langle a,b\rangle\), recovering \(a=rz^{-1}\)
+and \(b\) from \(a^2z^2\). Apply adjacent-pair descent to \((r,z)\).
+For \(D\), start at \((a^{b^{-1}},b^2)\). Its first two adjacent
+elements are \(a^{b^{-1}},a^b\). Finiteness of \(\langle D,b\rangle\)
+is equivalent to finiteness of this pair. Indeed with
+\(c=a^{b^{-1}}\), the word \(D=[c,b^2]\), and we use the
+commutator form of descent. For the symmetry of \(M\), inversion
+of the inputs sends \(z\) to \(b^{-2}z^{-1}b^2\) by uniqueness
+of the square root. Hence the new value is
+\(a^{-1}b^{-2}z^{-1}b=azb\). The symmetry of \(D\) follows
+from interchange of the two conjugates.
+\end{proof}
+
+\begin{theorem}\label{mirror}
+In \(B=B(2,5)\) put
+\[
+ t=x^y,\qquad p=M(x,t),\qquad q=D(p,t),\qquad w=M(q,t).
+\]
+Then the following single commutation is equivalent to finiteness
+of \(B\).
+\[
+                        \boxed{\quad[w,(w^t)^y]=1.\quad}
+\]
+The word \(w\) is nontrivial in the restricted group. The displayed
+commutator vanishes even in the larger marked group \(P\).
+\end{theorem}
+\begin{proof}
+The inversion \(x\mapsto x^{-1},y\mapsto y\) inverts \(t\), fixes
+\(p\), inverts \(q\), and fixes \(w\). Hence the commutation
+forces finiteness of \(\langle w,t\rangle\). Three applications
+of the lemma followed by descent at \((x,y)\) give finiteness of
+\(B\). For the converse use collection in \(P\) followed by
+\(P\to R\). With the specified lifts in \lean{Symmetry.mjs},
+the normal form of \(w\) begins at \(g_{11}\), and both
+\([w,t]\) and \([w,(w^t)^y]\) have empty normal form.
+In particular the latter vanishes in \(R\), which equals \(B\)
+if \(B\) is finite. The same calculation gives lengths
+\(16,34,168,678\) for \(p,q,w\) and the displayed commutator
+after syllable reduction modulo five.
+\end{proof}
+
+A longer version avoids the special collection. Since \(M(a,b)\)
+and \(D(a,b)\) vanish when the inputs commute, they belong to the
+normal closure of \([a,b]\) in the group of exponent five
+generated by the inputs. As \([x,t]\in\gamma_3\), replacing \(w\)
+in the test by \(D(w,t)\) gives an inverted word of weight at
+least six. Its commutator with any conjugate has weight at least
+thirteen, sufficient by the class bound for \(R\).
+
+\paragraph{Fixed points in the finite residual.}
+There is a structural consequence that does not require the
+marked collection. If \(K\ne1\) is the finite residual of a
+finitely generated group of exponent five with finite maximal
+finite quotient, then for every automorphism \(\sigma\) of
+\(K\) with \(\sigma^2=1\),
+\[
+                         |C_K(\sigma)|=\infty .
+\]
+Here \(K\) has no proper finite-index subgroup. For the proof let
+\(C=C_K(\sigma)\), \(U=\{a:\sigma(a)=a^{-1}\}\). We have \(K=UC\)
+by writing \(g=ac\) with
+\(a=\sqrt{g\sigma(g)^{-1}}\) and \(c=a^{-1}g\).
+Suppose \(C\) is finite. Fix \(b\in U\). For each \(a\in U\)
+we have \(r=M(a,b)b^{-1}\in Cb^{-1}\), and the previous identity
+becomes
+\[
+                     a r a^{-1}=b^{-2}r^{-1}.
+\]
+For a given \(r\) the solutions \(a\) form a coset of its
+centralizer, if nonempty. The factorization \(K=UC\) thus covers
+\(K\) by finitely many cosets of conjugates of these centralizers.
+At least one has finite index. Indeed if all subgroups had
+infinite index, one could remove a subgroup from such a finite
+cover by choosing an unused left coset of it, covered by the
+other subgroups' cosets, and translating this replacement onto
+each used coset. Induction gives a contradiction.
+So some \(r\) from a nonempty solution set is central in \(K\).
+Then \(r^2=b^{-2}\), making \(b\) central as well. This works for
+all \(b\in U\), so \(K/Z(K)\) is finite, and \(K\) is abelian.
+Perfection now gives \(K=1\), a contradiction.
+
+In particular any infinite \(B\) would have infinitely many fixed
+elements already in its finite residual for each involution of \(B\).
+Moreover, for an involution inverting \emph{both} generators,
+alternating \(M,D,M,D,\ldots\) on the first generator with the
+second held fixed gives explicit fixed elements at odd steps.
+At step 13 the word lies in \(\gamma_{14}(B)\subseteq K(B)\).
+In every infinite marked quotient it still generates an infinite
+subgroup together with the second generator. Its normal closure
+inside \(K(B)\) is therefore all of \(K(B)\), by the maximal
+normal subgroup argument above.
+
+% End.tex
+\section{What would decide the question?}
+A product of the specified 31 powers is still sufficient.
+For its diagram the curvature inequality and the earlier
+123-factor bound are simultaneous requirements. For the enlarged
+family of four-syllable roots the six-factor lower bound concerns
+only the exceptional factors. It coexists with the fact that the
+nilpotent quotient already has the desired order.
+
+The 8222 surviving label multisets in the six-factor row suggest
+a precise next computation. The current proof allows a new
+conjugator in each affine test. Instead, use one prefix in the
+direct product of all six actions, and keep the same representative
+of each label in all tests. Even if this eliminates the whole row,
+it would only raise the minimum number of factors. For an exact
+positive approach, the single commutation in Theorem~\ref{mirror}
+gives a separate target on which the square-root symmetry can be
+used before searching for fifth powers. In the other direction a
+nontrivial image of \(T\) in a group satisfying \emph{all} fifth
+powers would imply infinitude. A finite image of a smaller
+presentation cannot do this.
+
+\begin{thebibliography}{9}
+\bibitem{HWW} G.~Havas, G.~E.~Wall and J.~W.~Wamsley,
+\href{https://staff.itee.uq.edu.au/havas/1974hww.pdf}{The two generator
+restricted Burnside group of exponent five},
+\emph{Bull. Austral. Math. Soc.} \textbf{10} (1974), 459--470.
+\bibitem{Nielsen} J.~Nielsen, \emph{Die Isomorphismengruppe der
+freien Gruppen}, Math. Ann. \textbf{91} (1924), 169--209.
+See also R.~C.~Lyndon and P.~E.~Schupp,
+\emph{Combinatorial Group Theory}, Chapter I, Section 4, for the rank-two
+abelianization theorem.
+\bibitem{Engel} Earlier project note \lean{Burnside-Engel.tex},
+the adjacent-pair theorem and the Engel iteration.
+\bibitem{Transport} Earlier project note \lean{Burnside-Transport.tex},
+Theorem 1 and the maximal nilpotent quotient calculation.
+\bibitem{Seven} Earlier project note \lean{Burnside-Seven.tex},
+the fixed-list affine calculation in characteristic eleven.
+\bibitem{Layers} Earlier project note \lean{Burnside-Layers.tex},
+the lower bound for mixed factors.
+\end{thebibliography}
+\end{document}

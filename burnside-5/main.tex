@@ -1,0 +1,167 @@
+% burnside-5/main.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\lean}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\F}{\mathbb F_5}
+\setlength{\emergencystretch}{3em}
+\title{Exact word tests for the two-generator\\Burnside problem at exponent five}
+\author{Burnside project}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $B$ be the free two-generator group of exponent five.
+We give explicit word tests for its finiteness. For one target
+of length fifty, every product of fifth powers representing it must
+use at least five of the six projective directions modulo five.
+This constraint already holds in the free nilpotent quotient of
+class twelve. We also describe a permutation of pairs with possible
+periods $20$ and $100$ when the second coordinate is nontrivial.
+The finiteness of $B$ remains open.
+\end{abstract}
+
+\section{An equality in a free group}
+Let $F=F(x,y)$ be the ordinary free group and put
+\[
+ N=\langle\!\langle v^5:v\in F\rangle\!\rangle,\qquad B=F/N.
+\]
+Write $a^b=b^{-1}ab$ and $[a,b]=a^{-1}a^b$. Let $E_0(a,b)=a$
+and $E_{n+1}(a,b)=[E_n(a,b),b]$. For any group $G$ put
+$K(G)=\bigcap\{D\triangleleft G:[G:D]<\infty\}$.
+The restricted Burnside calculation of Havas, Wall and Wamsley
+\cite{HWW} gives $|B/K(B)|=5^{34}$ and nilpotency class twelve.
+It leaves the kernel $K(B)$ to be determined.
+
+Capital letters denote inverses. Consider the word
+\begin{center}
+\texttt{YxyxYXyxYxyXYXyXXYxyxYXyxYxyXYXyxYxyxYXyXXYxyXYXyx}.
+\end{center}
+Denote this element of $F$ by $w$. The definitions in
+\lean{Burnside5/Statement.lean} fix the alphabet and order of multiplication.
+
+\begin{theorem}
+The following are equivalent.
+\begin{enumerate}
+\item $B$ is finite.
+\item $E_6(\bar x,\bar y)=1$ in $B$.
+\item For some finite list of elements $r_1,\ldots,r_k$ of $F$,
+\[
+                     w=r_1^5\cdots r_k^5\quad\text{in }F.
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The pair criterion \lean{Burnside.Engel.pair_iff_six} says that
+for elements of a group of exponent dividing five, the sixth Engel
+word vanishes exactly when the pair generates a finite subgroup.
+The forward implication from vanishing to finiteness uses descent
+along adjacent pairs. The reverse implication uses the finite
+collection calculation. Apply it to the free generators, as in
+\lean{Burnside.Engel.free_finite_iff}.
+
+For the other equivalence, the short-word criterion
+\lean{Burnside.Short.free_finite_iff} identifies finiteness with
+the triviality of the image of $w$ in $B$. The set of finite
+products of fifth powers in $F$ is a normal subgroup. Taking an
+inverse reverses the order and inverts the roots. Conjugation
+conjugates each root. Hence this set equals $N$, proving the
+claim. The formal bridge is \lean{Burnside.FreeBridge.finite_iff_list}.
+\end{proof}
+
+The same product criterion holds separately for the word
+\begin{center}
+\texttt{YXyXYxxyXXYxxyXYXyxYxyXYXyxxYXXyxxYXyXYxyx}
+\end{center}
+by \lean{Burnside.Power42.finite_iff_list}. The existence of an
+exact product for either target remains unresolved.
+
+\section{A restriction on every list of roots}
+Write $\gamma_1(F)=F$, $\gamma_{j+1}(F)=[\gamma_j(F),F]$.
+For $d\ge 1$ let $N_d=F/\gamma_{d+1}(F)$ and let $\pi_d$ be the
+quotient map. The two exponent sums define a map
+$\epsilon:N_d\to\F^2$. A list of roots occupies a line in
+$\mathbb P^1(\F)$ if some root has a nonzero vector on that line.
+A zero vector occupies no line.
+
+\begin{theorem}
+For every finite list $s_i\in N_{12}$ satisfying
+$\prod_i s_i^5=\pi_{12}(w)$, at least five lines are occupied.
+The same is true of any exact product in $F$ and of products
+representing $\pi_d(w)$ for $d\ge12$.
+\end{theorem}
+\begin{proof}
+The first assertion is \lean{Burnside.Directions.theorem_one}.
+Its finite test excludes each choice of two missing lines.
+The key point in the reduction is that there is no bound on
+the number of roots. Project a list in $N_d$ or $F$ to $N_{12}$.
+Projection preserves the product equality and both exponent sums,
+so the same count applies. See \lean{Burnside.Directions.higher}
+and \lean{Burnside.Directions.exact_product}.
+\end{proof}
+
+Two formal checks give the following truncated computations.
+\begin{center}\small
+\begin{tabular}{rrl}
+Roots & Degree & Declaration \\
+24 & 13 & \lean{Burnside.Width24.throughThirteen} \\
+41 & 14 & \lean{Burnside.Product41.through14}
+\end{tabular}
+\end{center}
+The 24-root calculation has a nonzero discrepancy in the next degree\hfil\break
+by \lean{Burnside.PathCoefficient.failure}. These results do not
+exclude other lists of 24 roots in degree fourteen.
+
+\section{A dynamical test}
+On $G\times G$, for $G$ of exponent dividing five, define
+\[
+                    T(x,y)=((xy)^2,y^2).
+\]
+\begin{theorem}
+One has $T^{100}=1$. If $y\ne1$, the least period of $(x,y)$ is
+$20$ or $100$.
+\end{theorem}
+\begin{proof}
+The bound is \lean{Pentagon.Period.hundredth}. In the shear extension,
+a change of free generators realizes a word substitution by
+conjugation. Its fifth iterate on the base group is inner, and
+its twenty-fifth iterate is trivial. The pair map is conjugate to
+$R_0(x,y)=((y^{-1}xy^{-1})^2,y^2)$ via
+$\Theta(x,y)=(yxy^{-1},y^{-2})$. With
+\[
+     P(x,y)=(y^{-1}x^{-2}yx^{-2}y^{-1},y)
+\]
+the identity $P R_0^2(x,y)=(x^{-1},y^{-1})$ gives
+$R_0^4=P^{-2}$, since inversion of both entries commutes with
+both substitutions. The order of $P$ divides $25$.
+
+If $y\ne1$, the second coordinate has period four. A fixed point
+of $R_0^4$ would be fixed by $P$. But $P(x,y)=(x,y)$ implies
+$yxy=x^{-2}yx^{-2}$. Put $A=x^2$ and $D=yx$. Then
+$AD^2A=D$, so $(AD^2)^2=D^3$. Squaring is bijective with inverse
+cubing, giving $AD^2=D^{-1}$ and $x^2=D^2$. Thus $y=1$.
+This excludes period four. The remaining divisors of $100$
+divisible by four are $20$ and $100$.
+See \lean{Pentagon.Period.cycles}.
+\end{proof}
+
+\section{Scope of verification}
+The formal statements and the axiom audit are in
+\lean{Burnside5/MainResult.lean} and \lean{Axioms.lean}.
+The period result uses the standard Lean axioms alone.
+The development of the word criteria also trusts Lean's compiler
+for finite decisions listed in \lean{axioms/native.txt}.
+The coset enumeration program produces candidate traces which
+are checked in Lean. The accompanying research manuscripts contain
+additional arguments and calculations whose status is recorded
+separately in \lean{research/STATUS.md}.
+
+\begin{thebibliography}{1}
+\bibitem{HWW} G. Havas, G. E. Wall and J. W. Wamsley,
+\href{https://staff.itee.uq.edu.au/havas/1974hww.pdf}{The two generator
+restricted Burnside group of exponent five},
+\emph{Bull. Austral. Math. Soc.} \textbf{10} (1974), 459--470.
+\end{thebibliography}
+\end{document}

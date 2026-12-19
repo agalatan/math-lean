@@ -10,6 +10,7 @@ is known about the problem.
 | folder | subject | state |
 |---|---|---|
 | [`template/`](template/README.md) | The example project: groups of exponent two are commutative | proved in Lean |
+| [`burnside-5/`](burnside-5/README.md) | The two-generator Burnside problem at exponent five | finiteness open, Lean reductions |
 <!-- projects:end -->
 
 ## How a project is organised

@@ -1,0 +1,1259 @@
+% burnside-5/research/sources/Burnside-Defect.tex — Burnside project manuscript, collected 2026-12-19
+% Burnside-Defect.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={Twenty-four fifth powers and the degree-thirteen error}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Twenty-four fifth powers and the degree-thirteen error}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{2.8pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\nc}[2]{\langle\!\langle #1\rangle\!\rangle_{#2}}
+\newcommand{\EE}{E}
+\newcommand{\sect}[1]{\par\vspace{1.5ex}\noindent{\large\sffamily\bfseries\color{navy}#1}\par}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\renewcommand{\labelitemi}{$\bullet$}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{blue}\sffamily\bfseries RESEARCH NOTE \hfill 18 DECEMBER 2026}\par
+\vspace{2mm}\hrule\vspace{4mm}
+\noindent{\sffamily\bfseries\color{navy}\fontsize{24.88}{28}\selectfont
+Twenty-four fifth powers and\\the degree-thirteen error\par}
+\vspace{4mm}
+\noindent
+Let \(F=\langle x,y\rangle\) be free. Capital letters denote inverse letters.
+The problem is to write
+\[
+  Z=\texttt{YxyxYXyxYxyXYXyXXYxyxYXyxYxyXYXyxYxyxYXyXXYxyXYXyx}
+\]
+as a finite product of fifth powers in \(F\).
+Use \(g^h=h^{-1}gh,\ [g,h]=g^{-1}g^h\),
+\(E_0(a,b)=a,\ E_{i+1}(a,b)=[E_i(a,b),b]\).
+Put \(S=E_3(y,x),\ T=E_4(y,x)\). Free reduction gives
+\[
+ x^{-3} Z x^3=[S,T]=[S,S^x].
+\]
+The earlier reduction \cite{E}, formalized in
+\code{Burnside.Short.free\_finite\_iff}, gives
+\[
+ Z\in F^5 \quad\Longleftrightarrow\quad |B(2,5)|<\infty .
+\]
+Here \(G^5\) denotes the verbal subgroup, and \(\gamma_1(G)=G\).
+
+% defect58/opening.tex
+\sect{What remains in degree thirteen}
+Write \(F'=[F,F]\) and \(L_j=\gamma_j(F)/\gamma_{j+1}(F)\).
+We work with the integral Magnus substitution \(x\mapsto 1+X\),
+\(y\mapsto 1+Y\), identifying the \(L_j\) with homogeneous Lie
+polynomials. Let \(P\) be the ordered product of the fifth powers
+of the 24 words in \code{Defect-13-24.json}. We prove
+\[
+ P\equiv Z\pmod{\gamma_{13}(F)},\qquad
+ (P-Z)_{13}=[X,U]+[[X,Y],V]\ne 0 .
+\]
+Here the subscript takes the homogeneous component of the difference
+of the Magnus expansions. We give \(U\in L_{12}\) and \(V\in L_{11}\)
+explicitly. In terms of generators of the derived Lie algebra,
+their bracket lengths are at least three and four respectively.
+The second term uses only five basis elements in \(V\), all
+of bidegree \((6,5)\). For the lower coordinates of these roots,
+five is the minimum in this basis under the stated length bounds,
+even if the other bidegrees of \(V\) are allowed.
+
+These identities give a product of length 24 modulo
+\(\gamma_{14}(F)[F,\gamma_3(F')]\). They leave a specific
+nonzero discrepancy in the full group of class thirteen. The
+unrestricted upper bound in that group remains 30 from \cite{H}.
+
+Two restrictions explain the difficulty. The successful thirty-root
+construction used five pairs away from the horizontal line.
+Keeping just their first three weights, their internal agreement
+through the fourth and their prescribed fifth differences forces
+at least 25 roots if all zero-vector roots start in weight three
+modulo five. A separate obstruction applies when the five pairs
+agree through weight five. Out of \(5^{15}\) assignments to their
+quadratic and cubic coordinates, at most \(1\,875\) remain.
+Eliminating the horizontal rows as well gives a stronger
+conclusion. With these five agreeing pairs, any solution of
+length at most 24 must use at least \emph{three} roots with
+zero exponent-sum vector modulo five, and at least two of those
+must have nonzero quadratic coefficient. This excludes both
+the one- and two-zero-vector constructions in this family.
+
+\section{An explicit product with a controlled error}
+\subsection{The two brackets}
+For positive integers \(i,j\) put
+\[
+ C_{11}=[X,Y],\qquad C_{1,j+1}=[C_{1j},Y],\qquad
+ C_{i+1,j}=[X,C_{ij}].
+\]
+Order the pairs \((i,j)\) lexicographically. Write \(B(q)\)
+for the bracketing of a Lyndon word \(q\) in this alphabet,
+splitting at its longest proper Lyndon suffix and using
+\([A,B]=AB-BA\). Write \(\mathcal L_{n,r}\) for the integral span
+of the \(B(q)\) with \(\sum(i+j)=n\) and length at least \(r\).
+In particular \(\mathcal L_{12,3}\) has 244 displayed generators
+and \(\mathcal L_{11,4}\) has 32. The ordinary Lyndon theorem
+\cite{R}, or the change of basis check below, supplies independence
+in these weights.
+
+For display only set \(C=C_{11},D=C_{21},E=C_{12},H=C_{22},J=C_{32}\).
+Then the five terms of \(V\) are
+\[
+ \begin{aligned}
+ V={}&-2 B(CCCCD)+B(CCCJ)-2B(CCHD)\\
+     &+2B(CEDD)-2B(CDDE).
+ \end{aligned}                                                   \tag{1}
+\]
+For example, \(B(CCHD)=[C,[[C,H],D]]\). The 101 terms of \(U\)
+are stored as an array of pairs \((q,k)\) representing
+\(\sum kB(q)\). Every word there has between three and seven
+occurrences of \(Y\), counting \((i,j)\) with multiplicity \(j\).
+The convention for the array of \(V\) is identical.
+
+\begin{theorem}\label{th:main}
+For the 24 listed roots \(A_i\), put \(P=\prod_{i=1}^{24} A_i^5\).
+The integral coefficient identity is
+\[
+ P-Z=[X,U]+[C,V]\qquad\text{through degree thirteen}.
+\]
+In particular \(P^{-1}Z\in\gamma_{14}(F)[F,\gamma_3(F')]\).
+The products \(P\) and \(Z\) have the same image both modulo
+\(F''\) and modulo \(M\) of \cite{H}. No nonempty consecutive
+block of the product can be deleted while preserving its value
+in class thirteen.
+\end{theorem}
+\begin{proof}
+Here are the finite evaluation details. The file defines nodes
+\(N_0=x,\ N_1=y\). A list at position \(i\) defines
+\(N_i=\prod_{(j,e)}N_j^e\) in the order written, with \(j<i\).
+The \code{roots} field lists the 24 indices, and the last of
+1,981 nodes is the indicated product. In \code{Check-Defect.mjs}
+evaluate the nodes in the ring of integral series through degree
+thirteen. For any signed integer \(e\), use
+\[
+ (1+h)^e=\sum_{j=0}^{13}\binom ej h^j
+\]
+when \(h\) has zero constant coefficient. The 25 truncated
+prefixes are distinct. All 8,190 positive-degree coefficients
+through degree twelve agree with \(Z\). In degree thirteen 4,074
+of the 8,192 differences are nonzero. Independently, the checker
+evaluates \(B(q)\) by concatenation and integer subtraction and
+compares the two streams at all 8,192 positions.
+
+Each \(B(q)\) has a lift by group commutators in the displayed
+order. A term of length \(r\) in the \(C_{ij}\) lifts into
+\(\gamma_r(F')\). Thus the two brackets have group lifts in
+\([F,\gamma_3(F')]\), with exactly the stated leading terms.
+The Magnus criterion in the free group gives the subgroup inclusion.
+
+On the abelian covering grid the product has zero endpoint and
+zero edge chain, so \(P\in F''\), also immediate for \(Z\).
+For the other test put \(K=D_5\gamma_3(F'')\), where \(D_5\)
+is the normal closure of fifth powers of words of length at most
+five, and \(M=[[K,F],F]\). With \(J_0=K^5[K,F]\) and
+\(B_0=J_0^5[J_0,F]\), the presentation of \cite{I} gives
+\(B_0\cap\gamma_3(F)=M\). In its quotient \(F/B_0\) both
+words collect to \(g_{42}g_{47}^3g_{55}^3g_{71}^3g_{74}\).
+The calculation uses \code{group.mjs} and \code{q104.json}.
+\end{proof}
+
+\paragraph{One coefficient that cannot be missed.}
+For \(w=\texttt{YXXXXYXYXYYXY}\) the first bracket has
+coefficient zero since the word begins and ends with \(Y\).
+The second has coefficient \(2\), by (1). In particular the
+product fails already over \(\mathbb F_5\). The theorem
+\code{Burnside.Defect.obstruction} checks this coefficient for
+an arbitrary first tensor \(U\).
+
+% defect58/rigid.tex
+\subsection{The lower coordinates and how to search}
+For an ordinary Lyndon word \(w\) in \(x<y\), write \(B_w\)
+for its standard group commutator. The first 23 roots start with
+a representative \(s\) followed by \(B_w^{k_w}\) in order of weight
+and then lexicographic order. The digits below give \(k_w\bmod 5\)
+through weight five. Raise this whole expression to \(\lambda\).
+The assertion about starting coordinates means equality of Magnus
+series modulo five through degree five. Root 24 starts in degree at
+least three modulo five after its constant term. The checker verifies
+both conditions on the final words.
+
+\begin{center}\small
+\begin{tabular}{rcrcccc}
+\(i\)&\(s\)&\(\lambda\)&2&3&4&5\\\hline
+1&\texttt{x}&1&\texttt{1}&\texttt{02}&\texttt{424}&\texttt{430320}\\
+2&\texttt{x}&-1&\texttt{1}&\texttt{02}&\texttt{024}&\texttt{234320}\\
+3&\texttt{x}&1&\texttt{2}&\texttt{03}&\texttt{214}&\texttt{401000}\\
+4&\texttt{x}&-1&\texttt{2}&\texttt{03}&\texttt{014}&\texttt{000000}\\
+5&\texttt{x}&1&\texttt{3}&\texttt{03}&\texttt{332}&\texttt{401000}\\
+6&\texttt{x}&-1&\texttt{3}&\texttt{03}&\texttt{032}&\texttt{000000}\\
+7&\texttt{x}&1&\texttt{4}&\texttt{22}&\texttt{120}&\texttt{401000}\\
+8&\texttt{x}&-1&\texttt{4}&\texttt{22}&\texttt{020}&\texttt{000000}\\\hline
+9&\texttt{x}&2&\texttt{0}&\texttt{10}&\texttt{000}&\texttt{130000}\\
+10&\texttt{x}&2&\texttt{0}&\texttt{40}&\texttt{000}&\texttt{120000}\\
+11&\texttt{x}&-4&\texttt{0}&\texttt{00}&\texttt{000}&\texttt{000000}\\\hline
+12&\texttt{x}&1&\texttt{2}&\texttt{00}&\texttt{000}&\texttt{200000}\\
+13&\texttt{x}&-1&\texttt{2}&\texttt{00}&\texttt{000}&\texttt{000000}\\\hline
+14&\texttt{xy}&1&\texttt{0}&\texttt{00}&\texttt{000}&\texttt{000000}\\
+15&\texttt{xy}&-1&\texttt{0}&\texttt{00}&\texttt{000}&\texttt{000000}\\
+16&\texttt{xY}&1&\texttt{0}&\texttt{00}&\texttt{000}&\texttt{000000}\\
+17&\texttt{xY}&-1&\texttt{0}&\texttt{00}&\texttt{000}&\texttt{000000}\\
+18&\texttt{y}&1&\texttt{3}&\texttt{00}&\texttt{000}&\texttt{000000}\\
+19&\texttt{y}&-1&\texttt{3}&\texttt{00}&\texttt{000}&\texttt{000000}\\
+20&\texttt{xyy}&1&\texttt{0}&\texttt{00}&\texttt{000}&\texttt{000000}\\
+21&\texttt{xyy}&-1&\texttt{0}&\texttt{00}&\texttt{000}&\texttt{000000}\\
+22&\texttt{xYY}&1&\texttt{0}&\texttt{00}&\texttt{000}&\texttt{000000}\\
+23&\texttt{xYY}&-1&\texttt{0}&\texttt{00}&\texttt{000}&\texttt{000000}\\\hline
+\end{tabular}
+\end{center}
+
+To find the product, start from the 22-root class-twelve construction
+of \cite{T}, retain its horizontal data through weight five and
+add the missing pair. For \(P_R=R^5-1\) over the field, put
+\(\ell(R)=P_R-P_R^2/2\) through degree thirteen. In an ordered
+product its logarithm is the sum of the \(\ell(R_i)\) plus
+\(\tfrac12\sum_{i<j}[P_{R_i},P_{R_j}]\). This follows by multiplication,
+since three positive factors have degree at least fifteen. Conjugate
+each root by the cube of the product of the subsequent fifth powers,
+using \(R^h=h^{-1}Rh\). This adds \(3\sum_{j>i}[P_{R_i},P_{R_j}]\),
+exactly the required correction in characteristic five. The conjugation
+preserves the table. Also \(\ell(R^\lambda)=\lambda\ell(R)\).
+
+Changes at weights six through nine are linear here. In
+\((R-1)^5\) a parameter of weight \(d\) costs at least \(d-1\)
+over degree five. Two changes of weight at least six exceed
+the budget eight. A change of weight ten is invisible. The
+single-change columns therefore suffice. On projecting to the
+1,369 ordinary Lyndon word coefficients in degrees five through
+thirteen, their rank is 703. Add the columns of \([X,\mathcal
+L_{12,3}]\) and the rank becomes 876. Including
+\([C,\mathcal L_{11,4}]\) increases it to 898 and permits a solution.
+
+The field solution is only the first step. The generator
+\code{fit58.mjs} fits the first 23 words to the corrected target,
+using direct evaluation of the ordered product. The residual is
+divisible by five coefficientwise. Its integral fifth root through
+degree thirteen is computed one weight at a time by triangular
+subtraction of leading Lyndon brackets. At each step division by
+five is checked. The initial correcting word has no terms of
+degrees one or two modulo five. The additional linear solve in
+\code{flex.mjs} permits changes in \(U\) while fitting the finite
+quotient. Recompute the integral root and apply the grid correction
+of \cite{T}. The final evaluation above checks the resulting words
+without any assumptions about the search.
+
+\subsection{A sharp restriction on the second bracket}
+\begin{proposition}\label{prop:five}
+Keep the table modulo five through degree five, in any order,
+allowing arbitrary higher changes and any number of roots
+starting at least in degree three modulo five. Suppose the
+product agrees with \(Z\) through degree twelve and its error
+in degree thirteen is
+\[
+              [X,U']+[C,V'],\qquad
+ U'\in\mathcal L_{12,3},\quad V'\in\mathcal L_{11,4}.
+\]
+Then \(V'\) has at least five coefficients nonzero modulo five
+among the eleven \(B(q)\) of bidegree \((6,5)\).
+\end{proposition}
+\begin{proof}
+The preceding logarithm computation applies in any order.
+The weight-six through weight-nine changes include all possible
+higher choices relevant here. Indeed, in the mod-five Magnus
+filtration the only restricted powers needed in weights two to
+nine in addition to the ordinary Lyndon brackets are \(X^5,Y^5\)
+in weight five. These are already fixed by the table. This also
+follows by moving generator fifth powers during collection, using
+\([X^5,T]=\operatorname{ad}_X^5T\) and the analogous identity
+for \(Y\). The extra roots contribute nothing. As both sides start
+in degree nine after the constant, taking the product logarithm
+does not alter the degree-thirteen error.
+
+For clarity, the elimination in \code{projection.py} can be
+specified as follows. At each row take the table log column and
+also the difference after appending a single \(B_w\) of weight
+six through nine inside the outer power. Take the right side
+\(Z-1\) minus the sum of the table logs. The columns are computed
+by binomial interpolation from the tables generated by
+\code{logs.mjs}. A difference at weight \(d\) can only multiply
+lower binomial terms of cost at most \(9-d\).
+Eliminate the 703-dimensional image of these changes and the
+244 columns for the first bracket, retaining the 32 columns
+of the second bracket and the constant. The resulting row rank
+is 22. Seven equations involve only bidegree \((6,5)\), with
+the constant included. Other bidegrees of \(V'\) do not enter
+these seven equations.
+
+Use lexicographic order on the eleven eligible words. The seven
+equations give exactly the following necessary form, in
+\(\mathbb F_5\), for some \(a,b,c,d\).
+\[
+\begin{array}{rcl@{\quad}rcl}
+ v_1&=&3c+d & v_2&=&1+3b+2c+3d\\
+ v_3&=&4a+4b+c+4d & v_4&=&1+b+3c+4d\\
+ v_5&=&1+4b+c+3d & v_6&=&2+4a+2b+c+3d\\
+ v_7&=&a & v_8&=&b\\
+ v_9&=&4+4c+2d & v_{10}&=&c\\
+ v_{11}&=&d .&&&
+\end{array}
+\]
+Testing the \(5^4\) choices gives at least five nonzero entries.
+The choice \((0,2,0,3)\) gives
+\((3,1,0,0,3,0,0,2,0,0,3)\), realized by (1).
+The finite minimum and this equality are checked by the Lean
+kernel in \code{Defect.lean}.
+\end{proof}
+The generators used here can also be checked for independence
+directly. In each of weights eleven and twelve, take all Lyndon
+words in the pairs without a length bound, expand \(B(q)\) by
+concatenation and restrict to ordinary Lyndon positions.
+The two matrices have full ranks 186 and 335 modulo five.
+Thus (1) is sparse in an explicitly specified basis. The minimum
+does not concern arbitrary choices of bases.
+
+% lower58/lower.tex
+\section{A lower bound for the five prescribed pairs}
+\label{sec:lower58}
+The last compression question in \cite{H} was whether one could
+reduce the nineteen horizontal roots of the thirty-factor product
+to thirteen by choosing new low coordinates. The following
+obstruction allows them all to vary, keeping certain data of the
+other five pairs.
+
+Use normalized coordinates over \(\mathbb F_5\), with representatives
+\(x,xy,xy^{-1},y,xy^2,xy^{-2}\) in that order. On a given line the
+vector is \(\lambda\) times the representative vector, for
+\(\lambda\ne0\). Raise the root to the inverse multiplier modulo 25,
+then use the exponents after the representative in the ordered
+Lyndon coordinates for \(x<y\). Include \(x^5,y^5\) after the six
+weight-five brackets. In a pair take opposite multipliers and
+write \(z_w=\lambda(k_w^+-k_w^-)\).
+
+\begin{proposition}\label{prop:lower58}
+Take two roots on each of the five nonhorizontal lines. On each
+pair assume agreement through weight four, and take their common
+weight-two and weight-three coordinates in the indicated order to be
+\[
+ (0,0,0),\quad (0,0,0),\quad (3,0,0),\quad (0,2,1),\quad (0,3,1).
+\]
+In each pair let \(z_{\texttt{xxxxy}}=2\), with the other seven
+weight-five differences zero. Allow arbitrary horizontal roots
+and roots whose mod-five Magnus expansion starts in degree at least
+three after the constant. Allow any ordering. A product of their
+fifth powers equal to \(Z\) modulo \(\gamma_{14}(F)\) needs at least
+fourteen horizontal roots and at least twenty-five roots in total.
+\end{proposition}
+\begin{proof}
+Proposition 8.1 of \cite{H} forces a zero-vector root. We prove
+the horizontal bound, assuming for contradiction that there are at
+most thirteen. The computation can be reproduced by running
+\code{bash lower58/run.sh}.
+
+\paragraph{The affine systems.}
+Work through degree thirteen over \(\mathbb F_5\).
+For a root \(R\) take \(P=(R-1)^5\) and use \(P-P^2/2\).
+The terms involving three \(P\)'s vanish. Conjugating each root
+by the cube of the product of the subsequent fifth powers absorbs
+the ordered half-brackets, leaving weights one through five
+unchanged. Normalization then gives a weighted sum with multipliers
+\(\lambda\). Roots starting in degree three contribute zero.
+The target starts in degree nine, so we use \(Z-1\).
+We retain only the 1,369 coefficients at ordinary Lyndon words
+in degrees five through thirteen. All these conditions are necessary.
+
+Write \(a,b,c,d,e,f\) for the normalized horizontal coordinates
+of weights two, three and four, in order, and \(g,\ldots,l\) for
+the six weight-five bracket coordinates. Denote the weighted
+horizontal sum by \(\langle\,\cdot\,\rangle\).
+A subscript string on \(m\) denotes a binomial moment, for instance
+\(m_{abb}=\langle a\binom b2\rangle\). A coordinate of weight \(j\)
+has cost \(j-1\) above the baseline five, so only total cost at
+most eight enters. Take forward differences at the origin to get
+the columns, exactly as in \cite{H}. Replace the horizontal moments
+involving weights at least six and the pair differences of weights
+eight and nine by free variables. Eliminating these columns has
+rank 600.
+
+The remaining unknowns are 330 horizontal moments including pure
+fifth-power coordinates, and 175 pair differences of weights five
+through seven. Common pair terms cancel. The only nonlinear
+products are differences multiplied by a common quartic or by a
+weight-five midpoint. Indeed the cross moment on a pair with
+midpoints \(h_i\) is \(h_i z_j+h_j z_i\), and a repeated
+index gives \((h_i-1/2)z_i\). Thus the system is
+\(Lv+\sum_j t_j Q_jv=0\) with \(v\) augmented by a final 1.
+For a current affine parametrization \(v=Tu\), project away
+the columns of all \(Q_jT\), then solve the remaining linear
+system for \(u\). This only enlarges the solution set. The
+successive dimensions are \(505,185,154,154\), with discarded
+ranks \(158,41,41\).
+
+Impose the given weight-five differences and horizontal mass zero.
+There are 142 parameters left. The stacked map \(u\mapsto(Q_jTu)_j\)
+has linear rank one. At each of its five possible values the
+remaining system is linear. Project to the 275 horizontal moments
+using \(a,\ldots,l\). The five images are distinguished by
+\(\tau=m_{abbb}-m_{aabb}\), and have dimensions
+\(77,75,75,75,75\) in order of \(\tau\).
+Their affine hull has dimension 79.
+
+\paragraph{Support constraints.}
+For each \(u\in\mathbb F_5\) sum over the rows with \(a=u\),
+writing \(v=(b,c)^{\mathsf T}\). In every image
+\[
+ \langle 1\rangle_u=0,\qquad
+ \langle v\rangle_u=(B,C)^{\mathsf T},\qquad
+ Q_u=\langle vv^{\mathsf T}\rangle_u.
+\]
+Here \(B=m_{aaaab}\) and \(C=m_{aaaac}\) are independent of \(u\).
+These facts follow by inversion in the basis
+\(\binom aj\), \(0\le j\le4\).
+The data \((B,C,(Q_u)_u)\) range over an affine space of
+dimension seven in the hull. With \(A=m_{aabb}\) and \(D=m_{aabc}\),
+the five images also give
+\[
+\begin{split}
+ (m_{bcc},m_{ccc},m_{abbb},m_{abbc})&=(2B+D,3C,A+\tau,-A+D),\\
+ (m_{abcc},m_{accc},m_{cccc}-3m_{aaccc})&=(C-D,-C,-C).
+\end{split}
+\]
+
+Here is the support test used throughout. For a superset
+\(S\) of the row positions \((a,b,c)\), use binomial monomials
+in those coordinates through costs \(8,5,4\), respectively
+\(47,19,14\) monomials. Require the moment vector in each
+block to lie in the span of evaluations on \(S\). In the
+second block multiply the monomials in turn by \(d,e,f\), and
+in the third by each of \(g,\ldots,l\). These multipliers merely
+change the unknown coefficients of the evaluations. Thus the
+test is linear, even on a partial specification of the support.
+
+If a nonempty fibre has \(n\) rows and its positions in the
+\((b,c)\)-plane have affine dimension \(r\), then
+\[
+ n\ \ge\ 2(r+1)-\operatorname{rank}
+ \begin{pmatrix}0&w^{\mathsf T}\\ w&Q_u\end{pmatrix},\qquad w=(B,C)^{\mathsf T},
+\]
+because the span of
+the evaluation vectors of \(1,b,c\) has dimension \(r+1\)
+in the nondegenerate diagonal form with entries \(\lambda_i\).
+Its radical has dimension at most \(n-(r+1)\).
+
+\paragraph{Nonzero first moment.}
+Each fibre needs two rows. If
+\(P_u=(C,-B)Q_u(C,-B)^{\mathsf T}\ne0\), it has at least three,
+since a line of support must be parallel to \((B,C)\).
+Keeping only profiles with \(\sum_u(2+{\bf1}_{P_u\ne0})\le13\)
+leaves 22,500 with \(C\ne0\) and 2,500 with \(C=0\).
+In the former case at least one \(P_u\) is nonzero.
+In the latter all \(P_u\) vanish. A plane then costs four
+rows by the rank bound and every other fibre lies on the line
+\(c=(Q_u)_{12}/B\). The support test with each choice of
+at most one plane leaves only twenty profiles, all requiring a
+plane at \(u=0\).
+
+Split a row into two identical positions with nonzero weights
+adding to the old one until there are thirteen rows. List each
+fibre of size two through five in nondecreasing \((b,c)\) order
+with arbitrary nonzero weights, retaining mass zero and sorting
+by first and second moments. A fibre of size five forces all others
+to have size two. Join the five lists by matching the seven
+displayed higher moments, trying all five \(\tau\)'s.
+There are 77,600 nonempty choices of profile and sizes, with
+\(1\,648\,522\,880\) tuples before matching and \(23\,942\,200\)
+afterwards. Equal positions may occur with different orders of
+weights.
+
+For speed, first apply just 44 linear equations. Project the
+affine image to the 57 moments with exactly one \(d,e,f\) and
+the 47 pure moments in \(a,b,c\). Row reduce its affine equations
+with the 57 columns first and keep the pivots there. Substitute
+the positions and weights, allowing the weighted \(d,e,f\) on
+each row to be arbitrary. Only 1,400 tuples remain, all with
+\(\tau=0\). The full support test rejects every one.
+
+\paragraph{Zero first moment.}
+An occupied fibre costs at least \(2+\operatorname{rank}Q_u\),
+since \(r\ge\operatorname{rank}Q_u\). The bound of thirteen
+leaves 52 profiles allowing empty fibres when \(Q_u=0\).
+Choose the occupied set \(U\), enforce its cost, and set to
+zero the moments of \(\prod_{u\in U}(a-u)\) times each
+monomial for which the expansion is available. There remain
+36 choices. Every \(Q_u\) is supported on the \(bb\) entry.
+Enumerate points, lines and planes of support in each fibre
+subject to the rank bound. A rank-one fibre on a line must
+have constant \(c\). Each increase of affine dimension costs
+two further rows. The support test on the affine hull of the
+five images leaves 184 choices.
+
+Of these, 104 have one or two planes, each with five rows and
+rank one. In all other occupied fibres \(c\) is constant.
+Since \(D=C=B=0\), the displayed higher moments force
+\(\langle c^3\rangle_u=\langle bc^2\rangle_u=0\)
+on each plane by interpolation at at most two values of \(u\).
+If all five \(c\)'s are distinct, vanishing through degree
+three in \(c\) forces equal weights. Vanishing through degree
+two with multiplier \(b\) then forces \(b\) affine in \(c\),
+contradicting the plane. Otherwise each \(c\)-level has mass
+zero by interpolation, so the split must be three plus two.
+The two levels also have zero weighted \(b\)-sum, hence the
+pair coincides in \(b\). Cover each plane by a line \(c=h\)
+and a point outside it. All 50,000 resulting support tests fail.
+
+Intersect the other 80 choices with the individual affine images.
+Only fifteen survive, all at \(\tau=2\), with \(c=0\) everywhere.
+The fibres at \(0\) and \(i\) are lines with three and four
+rows, respectively, and the other three fibres are points with
+two rows each. Here \(Q_0\) has \(bb\) entry 4, and all other
+\(Q_u\) vanish. For \(i=2,3,4\) there are five choices each,
+with \(m_{bee}=3,3,4\), respectively. In all fifteen cases
+\[
+ m_{a^je}=0\quad(0\le j\le4),\qquad
+ m_{be}=m_{abe}=m_{abbe}=0,
+\]
+where \(a^j\) in a subscript signifies \(j\) repetitions.
+
+Consequently \(\langle e\rangle_u=0\) everywhere, and
+\(\langle be\rangle_u=0\) as well by interpolation at \(0,i\).
+Also \(\langle b^2e\rangle_i=0\). At zero the three \(b\)'s
+are distinct by the nonzero second moment. At \(i\) the four
+are distinct by \(m_{abbb}=2\) and vanishing through the second
+moment. On each of these fibres with \(n\) rows the weighted
+vectors \((\lambda_j)\) and \((\lambda_j e_j)\) both annihilate
+\(1,b,\ldots,b^{n-2}\), so they are proportional. The same
+holds at the three points. Thus \(e\) is constant on each
+fibre and \(m_{bee}=\langle b\binom e2\rangle=0\), a contradiction.
+\end{proof}
+
+% defect58/phase.tex
+\section{What can replace the five pairs?}
+\subsection{Five pairs agreeing through weight five}
+Mark a line in \(\mathbf P^1(\mathbb F_5)\) if it contains a
+nonzero root vector, obtained by reducing the two exponent sums.
+A paired line here has exactly two roots. The sum of the multipliers
+on each line vanishes by the degree-five equations \cite{H}. Normalize
+each root on a line by raising it to the inverse multiplier modulo
+25. When using pure weight-five coordinates take opposite lifts
+of opposite multipliers. We use the ordered Lyndon exponents after
+the representative, including \(x^5,y^5\) in weight five. The
+calculation is over \(\mathbb F_5\).
+
+\begin{theorem}\label{th:plane}
+Suppose a product agrees with \(Z\) through degree thirteen.
+Allow any horizontal roots, any zero-vector roots, and two
+roots on each of the other five lines in the order
+\(xy, xy^{-1}, y, xy^2, xy^{-2}\). Assume the two normalized
+members of each pair agree through weight five. Let \(u,b,c\)
+be the five-vectors of common coordinates of
+\(B_{xy},B_{xxy},B_{xyy}\) respectively. Then
+\[
+ u=(A,B,3-2A+2B,-A+2B,2A-B),\qquad k=A+B\in\{1,3,4\}.
+\]
+For some \(p,q,r\in\mathbb F_5\) we have
+\[
+\begin{aligned}
+ c&=(0,A,s,A+t,3A+t)+p(1,4,1,2,3),\\
+ b&=(0,0,3A+h,j,-j)+q(1,0,3,4,2)+r(0,1,2,2,4)
+\end{aligned}
+\]
+with the following constants.
+\[
+\begin{array}{c|rrrr}
+ k&s&t&h&j\\\hline
+ 1&2&4&0&3\\
+ 3&1&0&4&1\\
+ 4&3&3&0&1
+\end{array}
+\]
+In particular, the quadratic vector \((0,0,3,0,0)\) of the
+24 displayed roots cannot give equality with \(Z\) if the
+agreement through weight five is retained, irrespective of the
+number of horizontal roots.
+\end{theorem}
+\begin{proof}
+Use the logarithm reduction of Section 1. In binomial coordinates
+project out all horizontal and zero-vector columns. For the
+zero vectors, roots starting at weight three are invisible.
+A root starting at weight two can be normalized to \(B_{xy}\)
+followed by higher factors, and the additional parameters have
+cost \(d-2\) above the baseline ten. Include these columns through
+cost three. Project out the single weight-nine changes on the
+five pairs at the same time. The rank is 744.
+
+The differences on each of these pairs start in weight six.
+There is no product of two differences in the cost budget, and
+the accompanying multipliers have cost at most three. For fixed
+\(u\), a column for an index list \(\alpha\) not containing
+\(B_{xy}\) becomes
+\[
+ \sum_{l=0}^{8-\operatorname{cost}(\alpha)}
+       \binom{u_i}{l}D_i(l\,e_{xy}+\alpha)
+\]
+with \(D_i\) the forward differences of the logarithm on line \(i\).
+Eliminate the single weight-eight changes. This leaves
+\(5(9+18)=135\) difference variables \(z\) at weights six and
+seven. With \(v=(z,1)\) the equations have the form
+\[
+ Lv+\sum_j t_j Q_jv=0,
+\]
+where \(t_j\) are the common cubic and quartic coordinates.
+
+Start with the whole affine space \(v=Tw\), the last component
+of \(w\) equal to one. Eliminate the joint column space of the
+\(Q_jT\), then restrict \(w\) by the remaining equations on
+\(LTw\). This is necessary because each \(t_jQ_jTw\) lies in
+the eliminated space. Repeat until the dimension stabilizes or
+the system becomes inconsistent.
+The first tests for the \(5^5\) quadratic vectors have the
+following outcomes.
+\[
+\begin{array}{r|l|l}
+ \# & \text{discarded ranks} & \text{affine dimensions}\\\hline
+ 2000&151&135\to\varnothing\\
+ 500&150&135\to\varnothing\\
+ 100&136&135\to\varnothing\\
+ 500&143,9&135\to31\to\varnothing\\
+ 25&144,144&135\to49\to49
+\end{array}
+\]
+The last 25 are precisely the displayed plane before restricting
+\(k\). For each, specialize \(c_1,\dots,c_5,b_1,\dots,b_5\)
+successively, adding the corresponding multiple of \(Q_j\)
+to \(L\) and removing that mixed matrix. At each assignment
+use the same iteration, retaining the full system on the restricted
+space. The numbers of surviving partial assignments are
+\[
+\begin{array}{c|rrrrr|rrrrr}
+ k&c_1&c_2&c_3&c_4&c_5&b_1&b_2&b_3&b_4&b_5\\\hline
+ 0,2&5&25&25&25&25&125&625&500&0&0\\
+ 1,3&5&25&25&25&25&125&625&500&125&125\\
+ 4&5&25&25&25&25&125&625&625&125&125
+\end{array}
+\]
+These are counts for each quadratic assignment in the indicated
+row. The 125 survivors for a fixed eligible \(u\) agree as a set
+with the given three-parameter affine space. The programs
+\code{phase58/paired.py} and \code{phase58/table.py} perform
+the eliminations and set comparisons. They give necessary conditions.
+\end{proof}
+
+The proposition of Section~\ref{sec:lower58} concerns pairs
+whose differences start one weight earlier. They have the same
+quadratic vector as our new list, but the indicated nonzero
+weight-five differences make the last assertion of
+Theorem~\ref{th:plane} inapplicable.
+
+% defect58/support.tex
+\subsection{All five horizontal quadratic values are necessary}
+\begin{proposition}\label{pr:four}
+In Theorem~\ref{th:plane}, suppose there are at most thirteen
+horizontal roots and every zero-vector root starts in degree
+at least three modulo five. All five values of
+\(a\), the horizontal \(B_{xy}\) coordinate, occur.
+In particular the conclusion applies to a 24-root solution
+with exactly one zero-vector root and the stated five pairs.
+\end{proposition}
+\begin{proof}
+For the last assertion, the unique zero-vector root starts
+in degree at least three automatically. Indeed the pairs
+cancel in degree six of the logarithm calculation, so the
+horizontal \(\langle a\rangle\) vanishes by the nonzero single
+\(B_{xy}\) column on the \(x\) line. In the \emph{integral}
+product take the \(XY\) coefficient, divide by five, and
+reduce modulo five. Cross terms between factors disappear
+and the contribution of a root \(R\) is
+\[
+ [XY]R+2[X]R\,[Y]R .
+\]
+This is the \(XY\) coefficient of the degree-two logarithm
+of the root in the field. It scales by the multiplier upon
+normalization, so the two members of each pair cancel and
+the horizontal sum is zero. The target contributes zero.
+The unique zero-vector root therefore has vanishing quadratic
+coefficient, as claimed.
+
+Use the support notation of Section~\ref{sec:lower58}, writing
+\(b,c\) locally for the \emph{horizontal} cubic coordinates.
+Here are the steps of \code{phase58/support.py}. Fix one of
+the 15 allowed quadratic vectors and then one of its 125
+cubic vectors. Retain the 275 horizontal moments through
+weight five without pure powers, including the prescribed
+zero mass. Eliminate all columns involving higher horizontal
+weights or pure powers and the paired differences of weights
+eight and nine. The remaining paired variables are again 135
+differences of weights six and seven. The only mixed terms are
+a quartic multiplied by a weight-six difference. First project
+out these mixed columns. On each pair restrict the nine
+weight-six entries to their resulting linear span, including
+the offset, and repeat the projection using that span. Project
+to the horizontal moments. The affine dimensions are 66 in
+each case and 74 in the affine hull over the 125 cubic
+assignments for a fixed quadratic vector.
+
+For any three-element set \(S\) containing the horizontal
+quadratic values, impose
+\[
+ \left\langle m\prod_{s\in S}(a-s)\right\rangle=0
+\]
+for each binomial monomial \(m\) whose expanded terms are
+available, reducing functions of \(a\) on the five field
+elements. For each of the 15 hulls the sole surviving set is
+\(\{0,k,3k\}\) with \(k=A+B\). On the respective fibres,
+the masses and first moments of \(b,c\) are zero. The
+\(\binom b2\) moments are \(4,2,1\), respectively, while the
+\(bc,\binom c2\) moments vanish. Thus every fibre occurs and
+has second-moment matrix of rank one supported at \(bb\).
+The following moments also vanish.
+\[
+ m_{ccc}=m_{accc}=m_{bcc}=m_{abcc}=0.
+\]
+
+Each fibre costs at least three rows and one spanning a plane
+costs at least five. A fibre on a line must have constant \(c\).
+At least one fibre is on a line. For each choice of this fibre
+and its five possible \(c\) values, allow both other planes
+in full. Eleven of these fifteen support tests survive.
+Specifying either other fibre to have constant \(c\) eliminates
+all eleven. Thus both planes must occur, with exactly five
+rows each. On each of them the weighted \(c^3,bc^2\) moments
+vanish by the displayed equalities and interpolation at two
+points. The five-row plane argument of Section~\ref{sec:lower58}
+now places the support inside a line \(c=h\) and a single
+point off it. For each plane there are 100 such covers.
+For each surviving choice, test one of the two planes first,
+using the order in the program. The remaining counts for \(k=1,3,4\)
+are \(60,0,80\) respectively for each fixed quadratic vector.
+Testing the second plane leaves zero in every case.
+
+It remains to exclude exactly four values. In each hull the
+moments \(m_{a^j}\) vanish for \(0\le j\le4\), as do
+\(m_{a^jb},m_{a^jc}\) for \(0\le j\le3\). By binomial inversion
+each fibre has zero mass and the same first moments, which
+are zero since one fibre is absent. Fix a four-set \(S\) and
+again impose the support polynomial. Enumerate the resulting
+second-moment profiles \((Q_u)_{u\in S}\) by taking the affine
+image on the moments \(m_{a^jw}\) for \(w=bb,bc,cc\) and
+\(0\le j\le4\). Retain those with
+\(\sum_{u\in S}(2+\operatorname{rank} Q_u)\le13\).
+For each quadratic vector there are 25 choices of set and
+profile together, all supported on the \(bb\) entries.
+
+For a fixed profile consider all possible affine spans of the
+\((b,c)\) positions on each fibre. A zero matrix allows a
+point, any line, or the plane. A rank-one matrix allows a
+line of constant \(c\) or the plane. Each extra dimension
+beyond the rank costs two more rows. Apply the support test to
+the hull restricted by the set and profile. Then, keeping the
+spans but relaxing the profile, test whether at least one of
+the 125 individual affine images passes. The counts for a
+fixed vector at the two stages in \code{phase58/four.py} are
+\[
+\begin{array}{c|rr}
+ k & \text{restricted hull} & \text{individual images}\\\hline
+ 1 &410&0\\
+ 3 &415&5\\
+ 4 &415&0
+\end{array}
+\]
+The 25 survivors in total are accounted for in
+\code{phase58/refine.py}. All use \(S=\{0,1,3,4\}\), with
+a plane, a point and two constant-\(c\) lines in that order.
+The ranks are \(1,0,1,1\), forcing row counts \(5,2,3,3\).
+The profile implies \(m_{ccc}=m_{bcc}=0\), so the plane at
+zero has vanishing \(c^3,bc^2\) moments. Apply the same
+five-row argument to that plane. None of the \(25\cdot100\)
+line and point covers passes the support test.
+\end{proof}
+
+% defect58/five.tex
+\subsection{Excluding all thirteen horizontal roots in the agreeing family}
+
+\begin{theorem}\label{th:exclude}
+Under the hypotheses of Theorem~\ref{th:plane}, suppose every
+zero-vector root starts in degree at least three modulo five.
+Then at least fourteen horizontal roots and at least twenty-five
+roots in total are necessary. In particular, a 24-factor
+solution with exactly one zero-vector root cannot use the five
+agreeing pairs, regardless of the common coordinates chosen.
+\end{theorem}
+\begin{proof}
+If there is no zero-vector root, the charge of \cite{H},
+Section 1, already gives a contradiction. The horizontal roots
+have zero charge and on each other line the pair cancels.
+Indeed the two normalized fifth powers agree in their divided
+difference of coefficients in degree five, since the fifth term
+in the binomial expansion cancels in this difference and the
+remaining terms use only the common first five weights modulo
+five. The other part of the charge uses the fifth powers modulo
+five through weight nine, hence also agrees before multiplication
+by opposite scalars. With one zero vector, the hypothesis on its
+starting degree follows as in Proposition~\ref{pr:four}.
+
+Suppose there are at most thirteen horizontal roots. By
+Proposition~\ref{pr:four}, all five fibres occur. We continue
+with the same 15 affine hulls and their individual affine images.
+All fibres have zero mass and the same first moments
+\(\beta=m_{aaaab},\ \eta=m_{aaaac}\). In the linear tests we may
+split rows with the same positions and nonzero multipliers
+adding to the old multiplier until there are exactly thirteen.
+Thus only the size patterns
+\[
+ (5,2,2,2,2),\qquad(4,3,2,2,2),\qquad(3,3,3,2,2)
+\]
+and their permutations are needed.
+
+\paragraph{Zero first moments.}
+Use the second-moment profiles and the affine spans of
+Proposition~\ref{pr:four}, now on all five fibres. There are six
+profiles for each quadratic vector. The counts in the two
+support tests of \code{phase58/five.py} are
+\[
+\begin{array}{c|rr}
+ k & \text{restricted hull} & \text{individual images}\\\hline
+ 1&1160&5\\
+ 3&1050&5\\
+ 4&1050&0
+\end{array}
+\]
+Every remaining configuration is a plane of rank one at zero
+and four points at the other values. The plane has exactly five
+rows, and \(m_{ccc}=m_{bcc}=0\). The same line and point test
+eliminates every cover.
+
+\paragraph{Nonzero first moments.}
+In each hull the vector
+\[
+ D=(\beta,\eta,(m_{a^jw})_{w=bb,bc,cc\,;\,0\le j\le4})
+\]
+has affine dimension seven. Enumerate the \(5^7\) values and
+retain those with nonzero first moments and
+\[
+ \sum_{u=0}^4(2+{\bf1}_{P_u\ne0})\le13,\qquad
+ P_u=(\eta,-\beta)Q_u(\eta,-\beta)^{\mathsf T}.
+\]
+As in Section~\ref{sec:lower58}, this is necessary. There are
+15,000 profiles with \(\eta\ne0\), all having at least one
+nonzero \(P_u\). Thus if one fibre has five rows it must be
+the sole one with nonzero \(P_u\). In the other 2,500 profiles
+\(\eta=0\) and all \(P_u\) vanish. Then at most one fibre
+can be a plane. Give one fibre the whole plane and on every
+other fibre require \(c=(Q_u)_{12}/\beta\). With \(D\) fixed,
+100 choices pass the hull test. Intersecting with the 125
+individual images leaves 100 for \(k=1\), all with exceptional
+fibre \(u=3\), and none for \(k=3,4\). No profile passes for
+two different exceptional fibres. If all fibres were lines it
+would pass for all five choices. Hence the exceptional fibre
+is a plane and has at least four rows.
+
+For each remaining profile form the five lists of weighted
+positions of sizes two to five as in Section~\ref{sec:lower58}.
+We specify the exact linear tests used in \code{phase58/run.py}.
+For a set of coordinates let \(T\) be their rows in the affine
+parametrization of the hull, with last column the constant.
+Take the left kernel of the linear part and append to each
+kernel row the negative of its product with the constant.
+For the ten coordinates
+\[
+ bcc,\ ccc,\ abbb,\ abbc,\ abcc,\ accc,\ cccc,\ bbb,\ bbc,\ aaccc
+\]
+followed by \(D\), eliminate first on those ten. There are seven
+pivots, in the first seven columns. For each fixed \(D\), this
+specifies
+\[
+ (m_{bcc},m_{ccc},m_{abbb}+s m_{bbb},m_{abbc}+s m_{bbc},
+ m_{abcc},m_{accc},m_{cccc}-3m_{aaccc})
+\]
+with \(s\) read from the third pivot row. Match these seven sums
+by joining two sublists of fibres. For the next test form
+the equations on the 57 coordinates with one \(d,e,f\) followed
+by the 47 pure ones in \(a,b,c\), just as before.
+Now there are 39 mixed pivots. Substitute the positions
+and weights, allowing arbitrary weighted quartic values per row.
+
+The counts for each fixed quadratic vector are as follows.
+\[
+\begin{array}{c|r|r|r|r}
+ k&\text{size choices with profile}&
+ \text{tuples}&\text{seven sums}&\text{mixed test}\\\hline
+ 1&60\,500&1\,495\,014\,400&1\,276\,500&33\,240\\
+ 3,4&60\,000&1\,454\,400\,000&969\,300&33\,240
+\end{array}
+\]
+Identify tuples with the same ordered positions and the same
+47 pure moments. These determine all the remaining tests.
+Of the 18,240 distinct cases, 18,080 fail the support test
+in the hull. Prescribe also the actual pure moments and
+intersect with each of the 125 individual images. No image
+works in any of the remaining 160 cases.
+\end{proof}
+
+% defect58/two.tex
+\subsection{Two zero-vector roots do not suffice either}
+\begin{theorem}\label{th:two}
+Suppose there are exactly two zero-vector roots in
+Theorem~\ref{th:plane}, with no restrictions on their higher
+coordinates. At least thirteen horizontal roots are necessary.
+Consequently a solution with the five agreeing pairs and at most
+24 roots needs at least three zero-vector roots, at least two of
+which have nonzero quadratic coefficient. It has at most eleven
+horizontal roots.
+\end{theorem}
+\begin{proof}
+We first show why just eight new columns suffice when there
+are two zero-vector roots. Through degree eight of the mod-five
+calculation the zero vectors are invisible and the other pairs
+cancel. The ten nonconstant horizontal moments of cost at
+most three vanish. In fact their columns on the 63 ordinary
+Lyndon words of degrees five to eight have rank ten, checked
+by \code{phase58/early.py}. The mass is already zero. The
+same argument for these ten moments holds for any number of
+zero vectors.
+
+Through degree four, divide the positive-degree integral
+coefficients of the product by five and reduce modulo five.
+The result is the sum of the truncated logarithms of the
+roots, since \(\binom5j/5\equiv(-1)^{j-1}/j\) for \(1\le j\le4\).
+The target contributes nothing. The five pairs cancel and
+the horizontal sum vanishes by the ten moments just found.
+Indeed each coefficient of the logarithm through degree four
+has binomial cost at most three in the normalized coordinates.
+Thus the two zero-vector roots have opposite logarithms
+through degree four. Either both start in degree at least
+three, already covered, or their quadratic coefficients are
+opposite and nonzero. Normalize each to \(B_{xy}\) in degree
+two by powering. Their logarithms, hence their series, now
+agree through degree four. In the fifth-power calculation
+the baseline degree is ten. Their differences at weight five
+have cost three. Hence only the eight single changes at that
+weight can survive. Their columns are independent of the
+common cubic and quartic coordinates. We allow arbitrary
+coefficients on all eight columns.
+
+\paragraph{The new elimination.}
+For a contradiction allow at most twelve horizontal rows.
+Repeat the horizontal projection with these eight columns
+eliminated, as in \code{phase58/zero5.py}. The affine hulls
+now have dimension 80. The verification uses
+\code{phase58/both12.py}. With nonzero first moments the
+profile bound at twelve gives 7,500 profiles. No preliminary
+line test is needed. Split to twelve rows, so no fibre can
+have more than four. For each quadratic vector there are
+52,500 nonempty choices of profile and sizes, giving
+182,000,000 tuples. The seven sums leave 941,900 and the 39
+mixed equations leave 100. All 100 fail the support test.
+
+With zero first moments the support polynomial excludes every
+two-set. For sizes three, four and five the respective
+numbers of set and profile choices are \(1,25,2\). Here are
+the numbers of affine spans after each of the two tests.
+\[
+\begin{array}{c|rr|rr|rr}
+ &\multicolumn{2}{c|}{3}&\multicolumn{2}{c|}{4}&\multicolumn{2}{c}{5}\\
+ k&\text{hull}&\text{individual}&\text{hull}&\text{individual}
+ &\text{hull}&\text{individual}\\\hline
+ 1&1&0&551&1&20&0\\
+ 3&1&0&525&0&0&0\\
+ 4&1&0&575&25&0&0
+\end{array}
+\]
+For \(k=4\) the 25 cases each have one five-row plane of
+rank one, all other fibres having constant \(c\). The
+moments \(m_{ccc},m_{bcc}\) are zero, and the test of
+100 covers for each plane again gives no solutions.
+
+\paragraph{The last four lines.}
+For \(k=1\) the single remaining case for each quadratic vector
+has fibres \(1,2,3,4\), each with \(c=0\) and
+\(\langle b^2\rangle_u=1\). This case passes both tests, so
+the count one identifies it uniquely. There must be three
+distinct \(b\) values in each fibre, with the weights determined
+by the moments of \(1,b,b^2\). Of the \(10^4\) choices, 2,000
+pass the support test with prescribed pure moments.
+
+For each of the latter choices and each \(s=e,f\), the
+equations imply
+\[
+ m_{a^j s}=m_{a^j b s}=0\qquad (0\le j\le3).
+\]
+Thus on each fibre the weights and the weights multiplied by
+\(s\) both annihilate \(1,b\). The nullspace is one-dimensional,
+so \(s\) is constant on that fibre, say \(s_u\). In particular
+\(m_{bss}=0\). The sums \(D_u(w)=\langle w\rangle_u\)
+for \(w=d,g,h,i,j,k,l\) are fixed by the linear equations at
+this stage. Require the following equations for the same four
+unknowns \(s_u\) throughout, with sums over \(1\le u\le4\).
+\[
+\begin{aligned}
+ 2m_{a^j bb s}&=\sum_u \binom uj s_u &&(0\le j\le1),\\
+ m_{a^j ds}&=\sum_u\binom uj D_u(d)s_u &&(0\le j\le2),\\
+ m_{sw}&=\sum_u D_u(w)s_u &&(g\le w\le l).
+\end{aligned}
+\]
+The first identity uses \(\langle b^2-b\rangle_u=1\).
+The tests in \code{phase58/fiber.py} and
+\code{phase58/linesfib.py} leave 400 choices. Intersecting
+these constrained spaces with the 125 individual images
+eliminates every choice. This proves the horizontal bound.
+The last assertions follow from Theorem~\ref{th:exclude} and
+the vanishing of the sum of quadratic coefficients on the
+zero vectors.
+\end{proof}
+
+% alt58/cubic58.tex
+\subsection{The common cubic coordinates when three lines are paired}
+\begin{proposition}\label{pr:threecubic}
+Suppose a product represents \(Z\) through class thirteen on
+exactly five marked directions, three of them paired. Normalize
+the omitted direction to \(xy^{-2}\). List the nonhorizontal
+directions in the order \(xy,xy^{-1},y,xy^2\), and let \(I\)
+denote the three paired positions. In the normalized Lyndon
+coordinates, write \(u\) for the exponent of \(B_{xy}\) and
+\(c\) for the exponent of \(B_{xyy}\), common within each pair.
+There are \(A,B,t\in\mathbf F_5\) such that, with \(q=(A+B)^2\),
+\[
+\begin{aligned}
+ u_I&=(A,B,3-2A+2B,-A+2B)_I,\\
+ c_I&=(-2t-1-2B-4q,\ -3t-1-A-2q,\ -2t-2A-4B-q,\ t)_I .
+\end{aligned}
+\]
+In particular, after fixing the three quadratic coordinates, any
+one of the three \(B_{xyy}\) coordinates determines the other two.
+No restriction on zero-vector roots is required.
+\end{proposition}
+
+\begin{proof}
+Use the three-pair calculation of \cite{T}, Section 3.
+It shows that \(x\) is unrestricted, gives agreement through weight
+four on each pair, and gives the displayed formula for \(u_I\).
+Any three projected coordinates recover \(A,B\).
+
+Recall the projected equations
+\[
+ Lz-b+\sum_j v_j Q_j z=0.
+\]
+Here \(z\) consists of the 105 weighted coordinate differences in
+weights five to seven. The multipliers \(v_j\) are the common
+cubic and quartic coordinates, the second binomials and mixed
+products of cubic coordinates, and the weight-five midpoints.
+Both unrestricted lines, the zero-vector columns and the single
+differences of weights eight and nine have been eliminated.
+Iterate the necessary condition
+\[
+ S\longmapsto\{z\in S\mid b-Lz\in\sum_j Q_j(\operatorname{span}S)\}.
+\]
+In all \(4\cdot25\) cases the dimensions are
+\(105,51,48,42,42\). Write the final affine space as \(a+V\).
+
+Now project once more, modulo
+\(W=LV+\sum_j Q_jV\), keeping the affine offset separate.
+This leaves the necessary equation
+\[
+       La-b+\sum_j v_j Q_j a=0 \pmod W .
+\]
+The calculation in \texttt{cubic58.py} gives \(\dim W=13\)
+in every case. The only possible nonzero \(Q_j a\) are those
+multiplying the three single \(B_{xyy}\) coordinates. The remaining
+system in these three coordinates has rank two, including after
+augmentation. Substitution of the five values displayed in the
+statement gives five distinct solutions, hence all solutions.
+The calculation uses the same class-thirteen table and modular
+row reduction as the paired-line test. It gives necessary conditions
+only.
+\end{proof}
+
+\begin{corollary}\label{cor:phasevariation}
+In the same setting, the normalized quadratic coordinate on the
+horizontal line assumes at least two values. Let \(H\) be the
+second unrestricted direction and suppose its normalized
+quadratic coordinate has the single value \(p\). Then
+\[
+ A+B=3,\qquad p=(A,B,3-2A+2B,-A+2B)_H .
+\]
+Thus the phase plane on the three pairs extends to all four
+nonhorizontal directions in this case.
+\end{corollary}
+\begin{proof}
+Test each choice of the constant line, its value \(p\), the second
+unrestricted direction, and the two parameters of the phase plane.
+Replace the unrestricted columns on the constant line by the sums
+\(\sum_j\binom pjD_s(\alpha+j e_{xy})\) for
+\(\alpha_{xy}=0\), within the cost budget. This permits arbitrary
+moments in all the remaining coordinates. The same iteration as
+above gives an empty first iterate for a constant horizontal
+line. For constant \(H\), fixing \((H,p)\), twenty choices of
+\((A,B)\) give dimensions \(105,31,\varnothing\), and four
+give \(105,39,36,31,\varnothing\). The remaining choice gives
+\(105,39,36,31,31\) and is precisely the one in the statement.
+The constant-line test of \texttt{cubic58.py} verifies these counts.
+\end{proof}
+
+\begin{proposition}\label{pr:constantseven}
+In the setting of Corollary~\ref{cor:phasevariation}, if the
+second unrestricted direction has constant normalized quadratic
+coordinate, then it carries at least seven roots.
+\end{proposition}
+\begin{proof}
+Normalize this direction to \(y\) by a shear \(y\mapsto x^k y\).
+This fixes \([y,x]\), hence the target. Equality of the normalized
+coordinates through weight two is preserved under the change of
+basis and the common renormalizing power. Let \(b,d\) denote the
+resulting coordinates of \(B_{xxy},B_{xxxy}\) on the \(y\) line,
+and write brackets for sums with the nonzero root multipliers.
+
+For each of four omissions and five common quadratic values,
+keep nine columns on the \(y\) line in the preceding calculation,
+those for \(\binom bi\binom dj\) with \(0<2i+3j\le8\).
+Their coefficients are additional coordinates of the affine
+system, with zero columns in each mixed matrix. The last part of
+\texttt{cubic58.py} runs the iteration for all \(5^3\) choices
+of paired quadratic coordinates. Every nonempty final affine
+space gives
+\[
+ \left\langle\binom b4\right\rangle=3,\qquad
+ \left\langle b\binom d2\right\rangle=1,
+\]
+and all seven remaining moments vanish.
+
+Since \(\langle1\rangle=0\), the weights over each of the five
+values of \(b\) sum to \(3\). This follows by binomial inversion,
+or by summing \(\binom bi\) over \(b=0,\ldots,4\).
+The weighted sums of \(d\) over these same fibers are orthogonal
+to \(1,b,b^2\), hence are affine in \(b\). Write them as
+\(3f(b)\) with \(f\) affine. Set \(D=d-f(b)\). Direct expansion
+gives
+\[
+ \langle D^2\rangle=0,\qquad \langle bD^2\rangle=2 ,
+\]
+since the uniform sum of any polynomial of degree at most three
+vanishes over the field. Thus at least two fibers have nonzero
+weighted second moment in \(D\), and each of these fibers
+has at least two members because its first moment is zero.
+Counting the other three nonempty fibers gives at least seven.
+\end{proof}
+
+% defect58/close.tex
+\section{Verification and the next search}
+The supplementary archive includes the earlier articles and their
+code. Run these commands from the extracted directory. They use
+Node.js, Python with NumPy, and a C++17 compiler for the eliminations.
+\begin{center}\small
+\begin{tabular}{ll}
+\code{bash replay-defect.sh check}&the three quotient checks and both brackets\\
+\code{bash replay-defect.sh project}&the seven equations and basis ranks\\
+\code{bash replay-defect.sh rebuild}&regenerate the 24 words and compare bytes\\
+\code{bash replay-defect.sh lower}&the conditional bound of 25\\
+\code{bash replay-defect.sh phases}&the paired-line calculations
+\end{tabular}
+\end{center}
+The two standalone files suffice for the integral and grid tests.
+Run \code{node Check-Defect.mjs} with the JSON file beside it.
+The optional finite quotient test uses additional files in the archive.
+The new Lean module checks the four-parameter minimum,
+the equality case, and the coefficient of (1) surviving the
+first bracket. These checks use no \code{sorry} or
+\code{native\_decide}. The logarithm calculation has the support
+of the earlier module \code{Burnside.TruncLog}. The large
+eliminations, the link from the table to the seven equations,
+and the word evaluation use executable checks outside Lean.
+
+\paragraph{Replaying the exclusions separately.}
+The mode \code{phases} recomputes the quadratic and cubic
+assignments before the row tests. For only the latter tests,
+use \code{bash replay-defect.sh one} or
+\code{bash replay-defect.sh two}. These modes read the stored
+assignments. Both use the field with five elements. In the
+linear tests an affine space is stored as the image of a matrix
+on vectors whose last coordinate is one. The last column
+is the offset. On a proposed support the program takes the
+kernel of the matrix whose rows are the evaluations of the
+allowed monomials, imposing every resulting relation on the
+moments. The final individual-image checks are affine linear
+solves with the offset retained. One can check the combined
+totals against the individual run logs in \code{phase58}.
+
+\begin{center}\small
+\begin{tabular}{lrr}
+ & one zero vector & two zero vectors\\\hline
+Maximum horizontal rows tested&13&12\\
+Quadratic vectors&15&15\\
+Individual cubic assignments&1,875&1,875\\
+Nonzero first moments, after mixed test&498,600&1,500\\
+Five-row plane covers, four fibres&2,500&12,500\\
+Five-row plane covers, five fibres&5,000&0\\
+Successful configurations&0&0
+\end{tabular}
+\end{center}
+The two-zero-vector column allows nonzero quadratic
+coefficients on both roots. Both counts concern the five prescribed paired lines with
+internal agreement through weight five.
+
+\newpage
+\sect{What is left to try}
+The 1,875 assignments for the five agreeing pairs are in
+\code{phase58/survivors.json}. A 24-factor attempt now has
+at most eleven horizontal rows. With three zero-vector roots,
+the truncated logarithms of those roots sum to zero through
+degree four, as in Theorem~\ref{th:two}. If all three quadratic
+coefficients are nonzero, write them as \(\rho_i\) and normalize
+to \(B_{xy}\). Writing \(v_i\) for the normalized cubic vectors,
+\[
+ \sum_i\rho_i=0,\qquad \sum_i\rho_i v_i=0 .
+\]
+Thus the three cubic vectors lie on an affine line. In
+particular the second moment \(\sum_i\rho_i v_iv_i^{\mathsf T}\)
+has rank at most one, since translating the line to the origin
+preserves that sum. The next projection could impose this rank
+constraint before testing horizontal supports. If just two
+quadratic coefficients are nonzero, the cubic term of the
+third root must instead be retained in the divided equation.
+The difference of the other two normalized cubics need no
+longer vanish.
+
+A separate possibility is to vary the weight-five differences
+of the pairs together with their lower coordinates, without fixing
+the data of Section~\ref{sec:lower58}. For the horizontal part
+one can first keep the moments of cost at most eight and project
+away single high changes. For fixed positions \(r_i\) through
+weight four, the moments of a weight-five coordinate \(w\)
+have to take the form
+\(\big(\sum_i\lambda_i m(r_i)w_i\big)_m\)
+with the same \(w_i\) for all monomials of cost at most four.
+The quadratic moments at cost eight use the same six columns
+of values on the same rows. A successful list would have to
+give zero on the entire degree-thirteen tensor. Exact
+membership of \(Z\) in \(F^5\) would still require a separate
+argument beyond this truncation.
+
+\begin{thebibliography}{9}
+\bibitem{E} \emph{One Engel relation in groups of exponent five},
+companion note, Sections 1--4.
+\bibitem{F} \emph{Fifth powers and a word of length fifty},
+companion note, Sections 3 and 5.
+\bibitem{B} \emph{Roots of the fifty-letter word}, companion note,
+section on fifteen nonzero vectors.
+\bibitem{I} \emph{Fifth powers and cancellation intervals},
+companion note, Sections 1 and 3.
+\bibitem{N} \emph{Twenty-four fifth powers through degree eleven},
+companion note, Sections 2--3 and 5--7.
+\bibitem{T} \emph{Twenty-two fifth powers through degree twelve},
+companion note, Sections 2--3 and 5--6.
+\bibitem{H} \emph{Thirty fifth powers through degree thirteen},
+companion note, Sections 1, 3 and 8.
+\bibitem{R} C.~Reutenauer, \emph{Free Lie Algebras}, London Mathematical
+Society Monographs, New Series 7, Clarendon Press, 1993.
+\end{thebibliography}
+\end{document}
+

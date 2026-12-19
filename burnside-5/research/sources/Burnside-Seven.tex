@@ -1,0 +1,1636 @@
+% burnside-5/research/sources/Burnside-Seven.tex — Burnside project manuscript, collected 2026-12-19
+% Burnside-Seven.tex
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={The class-seven character obstruction}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}The 100-letter word}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\FC}{\operatorname{FC}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\FF}{\mathbb F_5}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{\color{navy}#1}\quad}
+\begin{document}
+\thispagestyle{empty}
+{\noindent\color{blue}\sffamily\bfseries RESEARCH NOTE\hfill GROUPS OF EXPONENT FIVE\par}
+
+\vspace{1em}
+{\noindent\LARGE\bfseries\color{navy}The class-seven character obstruction\par}
+\medskip
+\noindent\textit{Products of fifth powers for the 100-letter word}
+\par\medskip
+Let \(F=\langle x,y\rangle\) be free. Write \(X=x^{-1}\), \(Y=y^{-1}\),
+\([x,y]=x^{-1}y^{-1}xy\), \(F'=[F,F]\), and \(\gamma_1(F)=F\).
+Concatenate the following two lines to form \(T\).
+\begin{center}\ttfamily\small
+YxyXYXyxYxyxYXyXYxyxYXyxYxyXYXyyxYYxyxYXyXYxyXYXyx\\
+YxyXYXyXYxyxYXyXXyxxYxyxxYxxyxYxyxYXXyxYxxyxYXXyxY
+\end{center}
+The ordered list \(S\) of roots is
+\begin{center}\small\ttfamily
+X\quad Y\quad Xy\quad XY\quad XXy\quad XXY\quad Xyy\quad XYY\\
+XXyy\quad XXYY\quad XYxy\quad XYxY\quad XYXy\\
+XXyxy\quad XXyxY\quad XXyXy\quad XXyXY\quad XXYxy\\
+XXYXY\quad XYxyy\quad XYxYY\quad XYXyy\quad XYYxy\\
+XXyxyy\quad XXyxYY\quad XXyXyy\quad XXyXYY\\
+XXyyxY\quad XXyyXY\quad XXYxxy\quad XXYxYY .
+\end{center}
+Set \(N=\langle\!\langle s^5\mid s\in S\rangle\!\rangle_F\),
+\(G=F/N\). A factor is \((hs^{\pm1}h^{-1})^5\).
+
+\head{Main result.}
+Let \(P\) denote the marked maximal nilpotent quotient of \(G\),
+of order \(5^{36}\) and class twelve. For every \(i\ge2\) we prove
+\[
+ \boxed{\quad\gamma_i(\gamma_8 G)=\gamma_{13}G,\qquad
+             T\in N\gamma_i(\gamma_8 F).\quad}
+\]
+The computation is over a graph with \(5^{18}\) vertices.
+The crucial reduction is to use just the first ten relations on the
+part where the seventh layer acts nontrivially. This restores a
+group of 32 symmetries. On the whole graph the same shortcut fails,
+as witnessed by the word \(T\) itself in characteristic eleven.
+
+The proof gives a finite prescription for a product with error in
+\((\gamma_8 F)'\). Separately, the archive contains directly checkable
+lists through ordinary nilpotency classes \textbf{16} and \textbf{17}.
+The last list has \textbf{83,706} factors. An exact expression would need at least 159 factors in total, including at least 22 from indices 11 through 31. Further consequences include
+a finite expansion for the minimum width up to bounded error and the
+bound \(5^{12}11^{625}\) on the order of a nonnilpotent finite
+soluble quotient of \(G\).
+
+\head{Scope.}
+The products can change with the quotient. We do not obtain a product
+equal to \(T\) in \(F\), nor a decision on finiteness of \(B(2,5)\).
+The earlier word test \cite{transport} concerns the normal closure of
+\emph{all} fifth powers. The 31-root membership problem is sufficient
+for that test and may be stronger.
+
+\section{The seventh layer}
+\head{Inputs from the preceding calculations.}
+We use the marked presentation and the maximality of \(P\) from
+\cite{transport,prev}, including \(T=1\) in \(P\).
+The table \lean{HWW.json} through coordinate 34 is supplemented by
+\lean{pair0.json} and \lean{pair1.json} in coordinates 35 and 36.
+Here \(g_1=x,g_2=y\), \(g_i^5=1\) and for \(b>a\) the interchange
+is \(g_bg_a=g_ag_bt_{ba}\). The weights in order are
+\[
+\begin{gathered}
+ 1,1,2,3,3,4,4,4,5,5,6,6,6,6,7,7,7,7,\\
+ 8,8,8,8,9,9,9,9,9,9,10,10,10,11,11,12,10,10 .
+\end{gathered}
+\]
+The generators of weight at least \(i\) generate \(\gamma_i(P)\).
+In particular \(L=\ker(F\to P)=N\gamma_{c+1} F\) for \(c\ge12\).
+Put \(J_a=\ker(F\to P/\gamma_{a+1}P)=N\gamma_{a+1} F\).
+We also use the class-six calculation of \cite{exterior}, which
+gives \(J_6/(N J_6')\) a finite five-group. All new finite
+calculations below are separate from these inputs.
+
+\begin{theorem}\label{seven}
+Write \(N_0\) for the normal closure of the first ten fifth powers.
+The natural map
+\[
+ J_7/(N_0J_7')\longrightarrow J_6/(N_0J_6')
+\]
+is an isomorphism after inverting five. With the full list of roots
+one has, integrally,
+\[
+ J_7/(NJ_7')\simeq\gamma_8P\simeq C_5^{18}.
+\]
+\end{theorem}
+\paragraph{The graph calculation.}
+For a quotient \(R\) of \(P\), let \(J_R=\ker(F\to R)\).
+The abelian group \(J_R/(NJ_R')\) is the cycle lattice of the
+Cayley graph modulo translated relator paths. Its tensor product
+with a field \(k\) is the analogous module over \(k\), since a
+tree splits the cycle lattice off the edge lattice. We test every
+algebraically closed field of characteristic different from five,
+including characteristic zero. All covering groups used below have
+five-power order, so passage to coinvariants is exact by averaging.
+For a normal subgroup of \(R\) the module for the quotient graph
+is the module of coinvariants. One sees this by applying the
+functor to the kernel of the graph boundary and then to the
+span of all translated relators.
+
+Take an elementary abelian normal subgroup \(A\) of index \(b\)
+in \(R\). Contract the lifts of a spanning tree for \(R/A\).
+The resulting graph is the \(A\)-cover of a rose on \(b+1\)
+chords. The chain spaces split into character spaces over \(k\).
+Given a nontrivial character, delete one chord coordinate with
+nontrivial phase. The cycle space is then identified with \(k^b\)
+by the boundary equation. The program labels a chord by
+\(t_q a t_{qa}^{-1}\in A\) using the tree words in the graph
+for \(R/A\). The Fox row of each loop is obtained by adding the
+current phase at a positive step and subtracting the new phase
+at a negative step. For each root one start per orbit suffices.
+Other starts produce cyclic shifts and deck translations, which
+change the character row by a unit. The coordinate convention
+may invert all characters together, which does not affect the tests.
+
+\paragraph{A certificate in all characteristics other than five.}
+For each representative we work over
+\(\mathcal O=\mathbb Z[\zeta_5]\). We exhibit square minors whose
+absolute norms have greatest common divisor a power of five.
+If all minors vanished after specialization to \(k\), so would
+their norms, since each is the product of the four conjugate
+determinants. This contradicts the gcd. This test also handles
+multiplication of a character by a nonzero scalar. Conjugation
+permutes the translated relator subspace and the character spaces,
+so one representative per resulting orbit suffices.
+
+Here are details of the exact norm computation in \lean{Det.hpp}.
+For an entry with coefficient array \((a_0,a_1,a_2,a_3,0)\), subtract
+its median from all five entries. The sum of the absolute values
+after subtraction bounds the modulus in every embedding. Let \(H\)
+be the product over selected rows of the sums of squares of these
+entry bounds. Hadamard gives \(|\sigma(\det)|^2\le H\) for each
+embedding. For \(0\le h<4\) the coefficient of \(\zeta^h\) in
+the determinant in the four-term basis equals
+\[
+ \frac15\sum_{a=1}^4 \sigma_a(\det)
+                (\zeta^{-ah}-\zeta^{-4a}),\qquad \sigma_a(\zeta)=\zeta^a.
+\]
+It has absolute value at most \(8\sqrt H/5\). Compute the four
+evaluations at successive distinct primes \(q\equiv1\bmod5\),
+verified by trial division, using a root of order five at each
+prime. Recover the four coefficients by the displayed formula
+and the Chinese remainder theorem. The product of primes exceeds
+\(4\sqrt H\), so centered reconstruction is exact. Multiply the
+four conjugates over the integers and take the gcd. The pivot
+search only selects minors. The norm calculation certifies them.
+% ClassSeven.tex
+\subsection{A smaller calculation inside the class-seven graph}
+Write \(R=P/\gamma_8(P)\), \(J=\ker(F\to R)\), and let \(k\)
+be algebraically closed of characteristic zero or prime characteristic
+different from five. We study \(\mathcal V=(J/N)_{\rm ab}\otimes k\).
+The graph on \(R\) has \(5^{18}\) vertices. By averaging over
+\(\gamma_7(R)\), the class-six result excludes its trivial component.
+It suffices to study characters nontrivial on \(\gamma_7(R)\).
+
+\paragraph{Reducing the relations before reducing the characters.}
+Let \(N_0\) be the normal closure of the powers from the first ten
+roots. With \(x^5=y^5=1\), this list imposes all
+\((x^a y^b)^5=1\) for residues \(a,b\), by cyclic permutation and
+inversion. Thus
+\[
+  (x,y)\mapsto (x^2,y),\qquad (x,y)\mapsto(x,y^2),
+  \qquad (x,y)\mapsto(y,x)
+\]
+generate a group of 32 automorphisms of \(F/N_0\). The inverses for
+squaring use exponent three. These maps induce automorphisms of
+\(R\), as checked by substituting the images into every power and
+interchange relation and observing that the images generate.
+They therefore act on \(\mathcal V_0=(J/N_0)_{\rm ab}\otimes k\).
+This space surjects onto \(\mathcal V\). We use the added symmetries
+only on \(\mathcal V_0\). The argument on the trivial component of
+\(\gamma_7(R)\) used all 31 relations.
+
+For the characteristic elementary abelian group
+\(A=\gamma_4(R)=\langle g_6,\ldots,g_{18}\rangle\), use the dual
+coordinates \(v_i\) giving the phase of \(g_i\). Inner conjugation
+factors through \(R/A\), of order \(3125\). Add the 32 substitutions
+and the four nonzero scalar multiples, valid because the norm
+test covers all four Galois conjugates. This gives
+\(3125\cdot32\cdot4=400000\) transformations counted with
+multiplicity. To enumerate orbits, specify the phases of weights
+seven, six, five and four successively. At each step keep one
+representative of each orbit of the preceding stabilizer on the next
+block. This works since the higher-weight coordinates transform
+independently of the lower ones. Each orbit and stabilizer size
+is checked by multiplication. The successive counts of
+representatives are \(27,182,851,6481\), covering
+\(5^{13}-5^9=1\,218\,750\,000\) characters.
+
+\paragraph{A central subgroup of rank two.}
+The table gives
+\[
+ U=[\gamma_3(R),\gamma_4(R)]
+   =\langle g_{15}g_{16}^2,\ g_{17}^2g_{18}\rangle
+   \subseteq Z(R).
+\]
+Indeed the two displayed elements occur as \([g_6,g_5]\)
+and \([g_7,g_5]\), and every other contributing row lies in their
+span. The characters nontrivial on \(U\) are detected by
+\[
+          (v_{15}+2v_{16},\,2v_{17}+v_{18})\ne(0,0).
+\]
+There are \(3387\) such representatives. They give matrices with
+\(6250\) rows and \(3125\) columns after removal of the boundary
+coordinate. For these use \texttt{ClassSeven.mjs},
+\texttt{Orbits.cpp} and \texttt{Seven.hpp}.
+
+\paragraph{All characters trivial on \(U\).}
+Take coinvariants by \(U\), an exact operation by averaging.
+For the graph this passes to the quotient by \(U\), since both
+the graph chains and all translated relators descend. Write
+\(\overline R=R/U\), and use bars for images. The quotient
+substitutions in normal forms are
+\(g_{15}=g_{16}^3,\ g_{18}=g_{17}^3\).
+Now \(\overline A\) has rank eleven and commutes with
+\(\gamma_3(\overline R)\). The element
+\[
+ z=[\bar g_5,\bar g_4]=\bar g_{12}\bar g_{13}^2
+\]
+is central of order five, as seen by commuting with \(x,y\).
+In fact \(\langle z\rangle=\gamma_3(\overline R)'\)
+is characteristic. This splits the remaining \(3094\)
+representatives into two cases.
+
+If \(z\) acts trivially, pass further to \(\overline R/\langle
+z\rangle\), replacing \(g_{12}\) by \(g_{13}^3\).
+The image of \(\gamma_3(R)\) is elementary abelian of rank twelve
+with basis
+\[
+        4,5,6,7,8,9,10,11,13,14,16,17 .
+\]
+Use its characters directly. The \(5^{12}-5^{10}=234\,375\,000\)
+characters nontrivial on the last two coordinates give \(14\,927\)
+orbits for the same substitutions, scalars and inner actions,
+now using only \(125\) inner actions. These orbits lie over the
+644 corresponding orbits for the image of \(A\). The resulting
+\(250\times125\) matrices all pass the minor test.
+
+If \(z\) acts nontrivially, take the \(37\,500\,000\) relevant
+characters of \(\overline A\). This count is
+\((5^2-1)\cdot4\cdot5^8\), giving 2450 orbits.
+For each representative extend its character to
+\(H=\langle\bar g_4,\overline A\rangle\) with trivial value on
+\(\bar g_4\). This one extension suffices. On the given
+\(\overline A\)-space, \(\bar g_5\) permutes the five
+\(\bar g_4\)-eigenspaces transitively since their commutator
+acts by a primitive fifth root. Hence vanishing for the chosen
+extension kills the entire character space. The substitutions
+need only preserve \(\overline A\), since we choose the extension
+after reducing its characters. The \(1250\times625\) matrices
+also all pass the minor test.
+
+The two calculations in \texttt{SmallSeven.mjs},
+\texttt{CheckSmall.cpp} and \texttt{FastSmall.cpp} used
+\(33\,123\) and \(5408\) exact norms respectively. In particular
+the part of \(\mathcal V\) fixed by \(U\) vanishes.
+
+\paragraph{Sparse reduction.}
+For a subgroup of index \(n\), the tree leaves \(n+1\) chords.
+Each of the ten roots gives \(n/5\) orbits, producing \(2n\) rows.
+A nontrivial character leaves \(n\) columns after the boundary
+condition. To accelerate the minor test one may pivot on any
+entry \(\pm\zeta^a\). Divide by that unit and clear its column
+in all other rows. Dropping this pivot row and column preserves
+the desired span test, since the pivot is a unit over
+\(\mathbb Z[\zeta]\). Dropping arbitrary other rows is also valid
+for a sufficient test. The program \texttt{Slim.hpp} discards
+rows whose coefficients grow large. Its surviving inputs to each
+operation have coefficients of absolute value at most \(4096\).
+Normalization by a signed root of unity at most doubles this,
+and cyclotomic products are accumulated in 64-bit integers before
+checking conversion. Even \(32\cdot4096\cdot8192+4096<2^{31}\).
+
+\begin{proof}[Conclusion of Theorem~\ref{seven}]
+For the \(3387\) larger systems \lean{FastLarge.cpp} uses 7499
+exact norms. All pass. The three families together use \(46\,030\)
+norms for \(20\,764\) systems. Thus for \emph{ten} powers every
+component nontrivial on \(\gamma_7R\) vanishes in the indicated
+fields. Over \(\mathbb Z[1/5]\), averaging over \(\gamma_7R\)
+already splits off coinvariants. The complementary summand is
+finitely generated and zero after passage to the fraction field
+and every residue field, so is zero. Graph projection gives the
+first assertion. The same vanishing holds for the full list and
+the trivial part is zero away from five by the class-six result.
+Hence \(J_7/(N J_7')\) is a finite five-group.
+
+Put \(H=J_7/N=\gamma_8G\). Each lower central factor of \(H\) is
+a quotient of a tensor power of \(H_{\rm ab}\), hence a finite
+five-group. Consequently \(G/\gamma_i(H)\) is a finite five-group
+for \(i\ge2\) and factors through \(P\). Conversely \(H\) maps
+to \(\gamma_8P\), which is elementary abelian of rank 18 since
+the last 18 generators commute and have order five. Thus \(P\)
+factors through this same quotient. Taking \(i=2\) proves the
+integral assertion.
+\end{proof}
+
+\begin{corollary}\label{stable}
+For \(i\ge2\) we have
+\[
+  \gamma_i(\gamma_8 G)=\gamma_{13}G,\qquad
+  L=N\gamma_i(\gamma_8 F)=N\gamma_i(J_7).
+\]
+In particular this holds for the word \(T\in L\).
+\end{corollary}
+\begin{proof}
+The first equality identifies the kernel of \(G\to P\) in the
+preceding proof. Both subgroups of \(F\) have that image in \(G\)
+and contain \(N\).
+\end{proof}
+
+\section{An indexed product with a commutator error}
+We give the construction in detail to control the size of the
+\emph{individual} linear systems. Even an ordinary spanning tree
+of the original graph would have over three trillion edges.
+This section specifies a finite algorithm. The final Fourier
+inversions have not been evaluated.
+
+\paragraph{An initial product.}
+Put \(R=P/\gamma_8P,\ J=J_7,\ A=\gamma_4R\). Let \(X_J=J/J'\),
+regarded as integral cycles, and \(Y_J=NJ'/J'\).
+Theorem~\ref{seven} gives \(5X_J\subset Y_J\).
+We want to correct a cycle divisible by \(25|A|=5^{15}\)
+using systems with just 3125 or 3126 geometric coordinates.
+For later use put \(Q_j=P/\gamma_{j+1}P\) and write
+\(I_j\) for the augmentation ideal in \(\mathbb Z[Q_j]\).
+Let \(\nu_i\le j\) be the weights of the surviving marked generators of
+\(Q_j\) and set \(A_j=4\sum_i \nu_i\). Then
+\[
+ I_j^c\subseteq 5^{q_c}\mathbb Z[Q_j],\qquad
+ q_c=\max\left(0,\left\lceil\frac{c-A_j}{4j}\right\rceil\right).
+\]
+For clarity, assign \(u_i=g_i-1\) weight \(\nu_i\) and a factor
+of five weight \(4j\). The ideal power is additively spanned by
+words in the \(u_i\) of length at least \(c\), since inverses of
+the marked generators are fourth powers. Collect in the given
+index order. For an inverted pair use
+\[
+ u_bu_a=u_au_b+(1+u_a)(1+u_b)(t_{ba}-1),\qquad
+                g_bg_a=g_ag_b t_{ba}\quad(b>a).
+\]
+Every index in the tail is larger than \(b\) and has weight at
+least \(\nu_a+\nu_b\). For repetitions use
+\(u_a^5=-5u_a-10u_a^2-10u_a^3-5u_a^4\).
+Neither operation decreases weight. One terminating strategy is
+to move the leftmost occurrence of the smallest index left until
+it reaches the sorted prefix, then repeat. Each interchange keeps
+that occurrence one place farther left or removes it, and creates
+no new copies of the smallest index. Reduce its powers and proceed
+inductively on the remaining alphabet. Thus the variable part has
+weight at most \(A_j\), forcing the asserted divisibility.
+
+Here \(j=7\) and \(A_7=336\). The signed edge map \(\partial\)
+on words satisfies
+\[
+ \partial [u,v]=\bar u^{-1}\bar v^{-1}
+       ((1-\bar v)\partial u+(\bar u-1)\partial v)
+\]
+where bars denote images in \(R\). Induction gives
+\(\partial\gamma_{c+1}F\subseteq I_7^c\oplus I_7^c\).
+Since \(729=336+14\cdot28+1\), every coordinate at \(c=729\)
+is divisible by \(5^{15}\).
+
+Use the recursive collector \lean{Lift.mjs} of \cite{prev} with
+input 729. It gives a product \(C\) satisfying
+\(C^{-1}T\in\gamma_{730}F\). We evaluated the index recursion,
+including the first, middle and last roots. The length has 9463
+decimal digits. The archive gives those samples and the exact
+length. This choice serves divisibility and makes no attempt at
+economy. The cycle
+\[
+               b=\partial(C^{-1}T)/(25|A|)
+\]
+is integral since the edge module and vertex module are torsion
+free.
+
+\paragraph{Small integral right inverses.}
+Contract the tree as before. In \(\mathbb Z[A]^{3126}\), let the
+rows \(f_l\) be the chord chains of the 31 powers starting at
+each of 3125 representatives. Deck translates give all rows.
+For each nontrivial \(\chi\), delete a boundary coordinate \(h\)
+with nontrivial phase. For each remaining column \(i\), the
+commutator of chords \(h,i\) is a cycle since \(A\) is abelian.
+After specialization and deletion its vector is a unit times
+\((\chi(h)-1)e_i\). Since five times the cycle is generated by
+the relators and \(5/(\chi(h)-1)\in\mathbb Z[\zeta_5]\), the
+specialized rows span \(25e_i\) over that ring. For the trivial
+character a chord to the fifth power is a cycle, so again \(25e_i\)
+is in the integral span, now without deletion.
+
+For one representative of each Galois orbit solve
+\[
+             \sum_l a_{l,\chi} f_l(\chi)=25b(\chi)
+\]
+by integer Hermite reduction, expanding the four basis coordinates
+of the ring and allowing their multiples of every row. Use all
+coordinates at the trivial character. At other characters the
+deleted coordinate follows over the field by the boundary equation.
+Extend solutions by Galois conjugacy. Thus the number of scalar
+equations in any solve is at most \(4\cdot3125\). Define
+\[
+     n_{l,a}=\sum_{\chi} a_{l,\chi}\chi(a)^{-1}
+                           \qquad(a\in A).
+\]
+These are rational algebraic integers. Character orthogonality gives
+\(\sum_{l,a}n_{l,a}\,a f_l=25|A|b\) integrally. Equality on chords
+implies equality on cycles, since a forest supports no nonzero cycle
+of finite support.
+
+Append to \(C\) the translated relator for each \((l,a)\) with
+signed multiplicity \(n_{l,a}\), in lexicographic order. Use the
+word for \(a\) followed by the tree representative as conjugator.
+The resulting product \(B\) has \(B^{-1}T\in J'\).
+This recipe replaces an integer solve in dimension \(5^{18}+1\)
+by a large number of smaller independent ones.
+
+\paragraph{Returning to the free lower central subgroup.}
+Take the Schreier basis of \(J\) from a tree in \(R\). For each
+basis word \(w\) collect it in \(P\), retaining its rewrite trace.
+The normal form uses only generators of weight at least eight,
+whose chosen free lifts belong to \(\gamma_8 F\). The trace
+writes \(w\) as a product of conjugates of table relations times
+that normal form. Replace each relation by its class-seven product
+from \lean{Lift.mjs} as in \cite{prev}. Thus we have an explicit
+\(C_w\in N\) with \(C_w^{-1}w\in\gamma_8 F\).
+Send \(w\) to \(C_w^{-1}w\) on this basis and extend freely to
+\(\rho:J\to\gamma_8 F\). For \(v=B^{-1}T\), the required product is
+\[
+                 B\bigl(v\rho(v)^{-1}\bigr).
+\]
+Indeed \(v\rho(v)^{-1}\) expands in the indicated factors by
+telescoping on basis letters and their inverses. Its use leaves
+error \(\rho(v)\in(\gamma_8 F)'\). The full problem would require
+removing that error, or finding a different exact product.
+
+% list-insert
+% listhead
+\section{Two explicit lists of fifth powers}
+In \lean{thin16.json} and \lean{thin17.json}, each entry
+\( [s,[[w_1,n_1],\ldots,[w_l,n_l]]]\) means one factor
+\[
+  (hsh^{-1})^5,\qquad h=\prod_{i=1}^l [w_i]^{n_i}.
+\]
+Here \([w_i]\) means the left-normed group commutator on the letters
+of the word, with a single letter standing for itself. The exponents
+are signed decimal strings. The word \(s\) is a listed root or its
+inverse. Both products have the following signed counts in order
+\[
+\begin{split}
+(&1,3,2,-2,2,3,1,1,2,-1,-2,1,-2,-2,1,-2,\\
+ &0,0,-2,0,0,0,0,0,0,0,0,0,0,-2,0).
+\end{split}
+\]
+Let \(R\) denote the ordered product of 32 powers with just these
+counts and empty conjugators. We use Magnus variables
+\(\xi=x-1,\eta=y-1\). Equality through degree \(c\) over the
+integers is equivalent to equality modulo \(\gamma_{c+1} F\)
+by the embedding of the associated free Lie ring in the tensor ring.
+We write \(P_c\) for the corresponding list product. The search
+used the weighted lifting method of \cite{exterior}. The independent
+verification of each product requires only its JSON and the checkers.
+% Higher.tex
+\paragraph{Pair increments.}
+
+The weighted lifting principle still applies. Write
+\(J_m\) for the ideal defined by
+\(d+4v_5(a)\ge m\) on each coefficient \(a\) in degree \(d\).
+Every pair increment
+\[
+ A(h,s)-1=hs^5h^{-1}s^{-5}-1
+\]
+lies in \(J_6\). In the quotient by \(J_{c+1}\) with
+\(c=16,17\), triple products still vanish. Brackets lie in
+\(J_{12}\) and now require arithmetic modulo \(25\), since
+\(5J_{12}\subset J_{16}\) but \(25J_{12}\subset J_{20}\).
+
+In class sixteen the search used 11,712 pairs and 2,800 candidate
+bracket columns. The system had 8,798 Lyndon rows. The preliminary
+eliminations modulo five had ranks 44 and 715. The final solve had
+rank 8,796. Using the same pair columns alone gave rank
+8,222 at the last stage and an inconsistent system. This comparison
+concerns only the selected linear systems.
+
+The logarithm of the ordered pair powers includes their central
+commutator correction. Recomputing this error and solving for
+brackets gave successive ranks 15 and 2,405. To shorten the
+product, collect the entries in each row of the coefficient matrix
+\((b_{ij})\) into the single word
+\[
+ A_i B_i A_i^{-1} B_i^{-1},
+ \qquad B_i=\prod_j A_j^{b_{ij}}.
+\]
+The logarithm of this word in the weighted quotient is exactly
+\(\sum_j b_{ij}[L(A_i),L(A_j)]\), with the bracket on the
+right interpreted in the associative algebra. The integral lift
+then changes only the conjugators of the initial \(X^5,Y^5\).
+The resulting list has 41,584 allowed factors, preserves the
+specified signed counts, and is recorded in \texttt{thin16.json}.
+
+\paragraph{Verification.}
+The signed spelling and left-normed bracket convention agree with
+the preceding lists. For class sixteen \texttt{CheckHigher.py}
+computes the first two factors, expanding the conjugators through
+degree fifteen. The omitted top homogeneous part of each conjugator
+cancels against its inverse. For a bracket of length \(k\) written
+\([p,s]\), with \(p-1\) of degree at least \(k-1\),
+the verifier uses the following identity for the augmentation
+ideal \(\mathfrak a\).
+\[
+ [p,s]-1=s^{-1}(p-1)s-(p-1)\pmod{\mathfrak a^{2k-1}}.
+\]
+It checks an integer bound before using fixed-width arithmetic
+for this operation. The remaining factors are read as ordinary words
+and evaluated by \texttt{suffix.cpp}. This routine uses two
+64-bit limbs per signed integer, checks the carry or borrow, and
+aborts on signed overflow. The final multiplication and comparison
+use arbitrary-precision integers.
+
+The class-sixteen check verifies all 131,071 coefficients, so
+\(P_{16}^{-1}T\in\gamma_{17}(F)\). The coefficient of
+\((x-1)^{16}(y-1)\) in \(T-P_{16}\) is
+\[
+ 37010099005819827907565430814216093648.
+\]
+Thus the same list fails at the next degree.
+
+\paragraph{The next weighted system.}
+For class seventeen the same construction used 21,912 pair columns
+and 6,328 bracket columns. After preliminary eliminations of ranks
+98 and 1,351 the final matrix had 16,508 rows. The search reported
+full row rank. The central correction used ranks 87 and 5,849.
+The resulting product has 83,706 factors.
+
+The rank report is a search diagnostic. In particular the
+inclusion \(\gamma_{14}F\subseteq[F,N]\gamma_{18}F\) already
+follows by commuting \(\gamma_{13}F\subseteq N\gamma_{18}F\)
+with \(F\), independently of any rank computation.
+
+\paragraph{Class-seventeen verification.}
+The check \texttt{Check17.py} splits the ordinary word at its
+midpoint and multiplies the two checked expansions with arbitrary
+precision. For the long conjugators let \(p=1+u\) be the preceding
+bracket and \(s=1+Z\) the last letter. The increment
+\(v=[p,s]-1\) satisfies
+\[
+ (1+Z)(1+u)v=uZ-Zu.
+\]
+The routine \texttt{upper.cpp} solves this equation degree by
+degree with checked integer arithmetic. For the initial block of
+conjugator terms of weight at least nine, all products of two
+increments disappear through degree sixteen. Their powers
+therefore contribute the linear sum of the increments with
+integer multiplicities, which is accumulated using GMP. The
+remaining terms are multiplied in their given order. These
+computations determine each conjugation through degree seventeen.
+
+The class-seventeen check verifies all 262,143 coefficients
+for \texttt{thin17.json}. Thus \(P_{17}^{-1}T\in\gamma_{18}(F)\).
+The coefficient of \((x-1)^{17}(y-1)\) in \(T-P_{17}\) is
+\[
+ 667903277191662846152371997012347511630.
+\]
+This explicit product fails in class eighteen.
+
+
+\paragraph{The leading pair algebra and class eighteen.}
+The homogeneous weight-six symbols of all pair increments span
+a six-dimensional space over \(\mathbb F_5\). More strongly,
+a basis freely generates an associative subalgebra of the
+associated graded ring. In particular the triple brackets span
+a space of dimension \emph{exactly} 70 in \(J_{18}/J_{19}\).
+
+To prove this, put \(\xi=x-1\), \(\eta=y-1\), and write
+\(\pi\) for the central weight-four symbol of 5. The associated
+graded ring has basis \(\pi^a w\) for binary words \(w\), with
+multiplication by concatenation and addition of exponents of \(\pi\).
+Let \(m,\ell\) be the linear terms of \(h,s\) reduced modulo five.
+Expanding \(s^5\) to weight five gives the weight-six symbol
+\[
+ v(m,\ell)=\pi[m,\ell]+[m,\ell^5]
+\]
+of \(A(h,s)-1\). For nonzero \(\ell\) this is linear in \(m\)
+and vanishes on the line generated by \(\ell\). Rescaling
+\(\ell\) rescales both terms by the same scalar. Thus each of
+the six projective lines in \(\mathbb F_5^2\) gives at most one
+direction. All six are available from the pairs with
+\[
+ (h,s)=(y,X),(x,Y),(y,Xy),(y,XY),(y,XXy),(y,XXY).
+\]
+
+Let \(S_j\) be the sum of all length-five words with \(j\)
+occurrences of \(\eta\), and set
+\[
+ C=\pi[\eta,\xi],\qquad D_j=[\eta,S_j]\quad(0\le j\le4).
+\]
+After rescaling, the finite slopes yield
+\(v_t=C+\sum_{j=0}^4 t^j D_j\), for \(t\in\mathbb F_5\).
+The remaining direction gives \(v_\infty=-C-D_4\), because
+\(D_4=\eta^5\xi-\xi\eta^5\) by telescoping. Thus
+\(\sum_t v_t-v_\infty=C\). Vandermonde inversion gives every
+\(D_j\) in the span.
+
+For lexicographic order with \(\eta>\xi\), the largest binary
+words in these six elements are
+\[
+ \eta\xi,\qquad \eta^{j+1}\xi^{5-j}\quad(0\le j\le4).
+\]
+All have nonzero leading coefficients. Products have the
+concatenated leading words since each factor is homogeneous
+in binary length. These concatenations determine their factors
+uniquely. The cuts occur precisely at transitions from
+\(\xi\) to \(\eta\). Hence distinct products are linearly
+independent even over \(\mathbb F_5[\pi]\), since their leading
+coefficients are nonzero elements of this integral domain.
+
+This also gives an exact formula at all weights. Let
+\(A_1,\ldots,A_6\) be the six concrete pairs just displayed
+and \(f=\sum_w a_w w\) a nonzero formal series over
+\(\mathbb Z_{(5)}\) in six noncommuting variables. If
+\(\nu(g)\) denotes the least weight of any nonzero term of \(g\),
+then
+\[
+ \nu\bigl(f(A_1-1,\ldots,A_6-1)\bigr)
+   =\min_{a_w\ne0}\bigl(6|w|+4v_5(a_w)\bigr).
+\]
+Indeed, at the indicated minimum the leading symbols give a
+nonzero polynomial by the preceding independence and the
+invertible change of basis over \(\mathbb F_5\). In particular
+the six group elements freely generate a subgroup, by applying
+the formula to a nontrivial word's Magnus expansion minus one.
+
+The ordinary free Lie subalgebra
+on the six symbols has degree-three dimension
+\((6^3-6)/3=70\) by the Witt formula.
+The components with two, one and zero occurrences of \(C\)
+have dimensions 5, 25 and 40, in binary degrees 10, 14 and 18,
+respectively. Indeed, the first consists of the five
+\([C,[C,D_j]]\), the last has dimension \((5^3-5)/3\), and
+the component with three occurrences vanishes.
+The short independent check \texttt{CheckTriple.mjs} also
+finds rank 70 by inspecting the 216 concatenations of three
+leading words.
+
+In class eighteen quadruple products still vanish. The logarithm
+now uses \(L(1+u)=u-u^2/2+u^3/3\). For \(a=L(A)\), \(b=L(B)\),
+the group commutator word \(ABA^{-1}B^{-1}\) has logarithm
+\[
+ [a,b]+\tfrac12[a+b,[a,b]].
+\]
+The extra terms lie in \(J_{18}/J_{19}\), are central among
+pair increments, and are killed by five. Only the six leading
+directions enter them. The 70-dimensional conclusion concerns
+the triple-bracket space itself. Its image modulo previously
+selected columns may be smaller. The larger pair and
+double-bracket calculation in class eighteen remains open.
+% six.tex
+\paragraph{A concrete obstruction for the six fixed pairs.}
+For the unmodified initial product \(R\), no word in these six
+particular \(A_i\) can equal \(R^{-1}T\) even modulo
+\(\gamma_8(F)\). Here \(R\) follows the given order of the
+31 roots, repeating each signed factor with the prescribed
+multiplicity. To see the obstruction, record coefficients of
+the Magnus increments modulo five, first dividing the entries
+in degrees two and three by five. Direct expansion, reproduced
+by \texttt{CheckSix.mjs}, gives
+\[
+\begin{array}{c|rrrrrr|r}
+ &A_1&A_2&A_3&A_4&A_5&A_6&R^{-1}T\\ \hline
+ \eta\xi&4&1&4&4&3&3&0\\
+ \eta\xi^5&4&0&4&4&3&3&1\\
+ \eta^2\xi^4&0&0&1&4&1&4&1\\
+ \eta^3\xi^3&0&0&4&4&2&2&2\\
+ \eta^4\xi^2&0&0&1&4&4&1&4\\
+ \eta^5\xi&0&1&4&4&3&3&3\\ \hline
+ \xi^2\eta&2&0&2&2&4&4&0
+\end{array}
+\]
+All these rows are additive on products of the pairs because
+their quadratic terms lie in \(J_{12}\). The first six columns of the first six rows have determinant
+3 modulo five, so those rows force the exponent sums \((3,4,1,1,4,3)\) modulo five.
+Their last-row value is 3, whereas the required value is 0.
+This excludes arbitrary repetitions, inversions and reorderings
+of these six pairs with fixed \(R\). The successful products
+use other pairs and modify the first two conjugators of \(R\).
+% Ten.tex
+\section{An obstruction in characteristic eleven}\label{ten-obstruction}
+
+Number the roots \(s_i\) from 1 through 31 in the displayed order.
+The first ten fifth powers alone impose \((x^a y^b)^5=1\)
+for all integers \(a,b\), by cyclic permutation, inversion and
+reduction of exponents. The following restriction applies to
+equality in the free group.
+
+\begin{theorem}\label{ten-width}
+Every product for \(T\) uses at least twenty-two factors with indices
+\(11,\ldots,31\). Moreover at least five factors have indices in
+\[
+                   \{20,21,23,24,25,26,27,28,29,31\}.
+\]
+\end{theorem}
+
+\paragraph{Signed counts.}
+For clarity we justify why the signed multiplicities modulo five
+in the nilpotent construction of \emph{The 100-letter word and 31
+short roots} are necessary for every exact product. Use the same
+666 power and interchange slots of the marked presentation of \(P\).
+Give each rewrite an independent central additive correction, with
+values in the free vector space on the slots over \(\mathbb F_5\).
+Factor this vector space by the 8400 differences from the two
+reductions of each critical overlap, and by the 34 defining slots.
+Call the resulting vector space \(Z\).
+
+These central corrections really give an extension of \(P\) with
+kernel \(Z\). In fact collection terminates on the underlying words
+as before. Disjoint rewrites commute also in their corrections,
+overlaps of a power with itself add the same slot, and all other
+critical pairs join with identical corrections by construction.
+Thus the corrected normal forms are unique. Concatenation and
+addition followed by collection give a group, since each fifth
+power of a letter is central and invertible. In particular the
+central coordinates inject, with no further relations required.
+
+The integral elimination in \texttt{Lift.mjs} of that note gives
+\(\mathbb Z^2\oplus(\mathbb Z/5)^{29}\) on the first 8434 rows,
+so \(\dim Z=31\). Its checked integral identities express every
+slot via those rows and the 31 traces of the \(s_i^5\).
+Consequently those traces give a basis of \(Z\). The trace for
+\(T\) in this basis has coordinates on indices 11 through 31
+given by the reductions modulo five of
+\[
+  (-2,1,-2,-2,1,-2,0,0,-2,0,0,0,0,0,0,0,0,0,0,-2,0).
+\]
+Since these fifth powers are central in the extension, this vector
+is forced for every expression for \(T\), regardless of conjugators.
+Its least possible unsigned cost is fourteen.
+
+\paragraph{Independent finite witnesses.}
+The six characters came from the class-six calculation with only
+the first ten relations, in the quotient killing \([g_5,g_4]\).
+The following direct verification uses just letter permutations.
+On \(q=a+5b+25c\), with coordinates in \(\mathbb F_5\), use
+\[
+ x:(a,b,c)\mapsto(a+1,b,c+b),\qquad
+ y:(a,b,c)\mapsto(a,b+1,c).
+\]
+Each record in \texttt{proof.json} gives an exponent \(e\in\mathbb F_5\)
+and a vector \(v\in\mathbb F_{11}^{m}\) on each positive edge, in
+increasing order of \(2q+\mathbf1_{z=y}\). A letter moves the
+vertex and acts on supplementary coordinates by
+\[
+                (t,u)\longmapsto(t+e,u+3^t v).
+\]
+Here \(t\in\mathbb F_5\) and \(3\) has order five modulo eleven.
+A negative step applies the inverse rule. This defines permutations
+and hence a right action of the free group.
+
+For every start vertex, the 31 relators and \(T\) return to it
+with total exponent zero. Write \(V_q(w)\) for their vector
+increments at \(t=0\). The first ten relators give zero at every
+start, whereas the \(V_q(T)\) span the full \(m\)-space for each
+record. Thus these actions alone disprove membership in the normal
+closure of the first ten. The file \texttt{CheckTen.mjs} also
+checks that for each individual extra root there is a record on
+which its vectors do not span.
+
+\paragraph{Keeping the same conjugator at five vertices.}
+Each group of four records uses exponent arrays \(e,2e,3e,4e\).
+Use one coordinate of \(u\) simultaneously in these four actions
+and at five start vertices \(q+25b\) for \(0\le b<5\), read modulo
+125. Both letter permutations commute with translation by 25.
+A common prefix therefore leads to vertices \(r+25b\) and has
+exponents \(t_b\) in the first record, hence \(kt_b\) in the
+\(k\)-th record. The checker enumerates all reachable states
+\((r,t_0,\ldots,t_4)\) by positive steps. There are 3125 for
+each chosen start. Positive steps suffice because they act by
+permutations of a finite set.
+
+In a conjugated relator the increments of the prefix and its inverse
+cancel exactly. Thus its 20-vector has coordinates
+\[
+          \pm 3^{kt_b} V^{(k)}_{r+25b}(s_i^5)
+\]
+in the chosen scalar projection. Products add these vectors.
+Let \(S_*\) be the set of possible signed vectors, including zero.
+The table reports the root indices contributing nonzero vectors.
+\begin{center}\small
+\begin{tabular}{rcrrl}
+ID & coordinate & \(q\) & \(\lvert S_*\rvert\) & active indices\\ \hline
+26&1&10&1001&15,17,18,24,25,26,27,28,29,31\\
+3790&3&10&1001&20,21,23,24,25,26,27,28,29,31\\
+9035&1&10&1001&15,17,18,20,21,23,24,25,27,29,31\\
+11671&1&10&1251&15,17,18,20,21,23,24,25,26,27,28\\
+14857&1&0&1251&15,17,18,20,21,23,25,26,28,29,31\\
+18802&1&10&1001&15,17,18,20,21,23,24,26,27,28,29,31
+\end{tabular}
+\end{center}
+For each row, let \(v_*\) denote the target 20-vector. Exhaustive
+addition gives
+\[
+                    (S_*+S_*)\cap(v_*-S_*)=\varnothing .
+\]
+This test uses exact arithmetic. The first fourteen entries may
+be encoded in base eleven as a filter, since \(11^{14}<2^{53}\).
+Potential matches are checked on all twenty entries.
+Each row therefore requires at least four active factors.
+
+\paragraph{Counting.}
+The indices outside the union of the active sets already require
+thirteen factors by signed counts. Inside that union only index 15
+has nonzero prescribed count, namely \(1\bmod5\).
+Suppose there are at most six factors in the union.
+The second row needs four of them, so index 15 occurs at most twice
+and therefore exactly once. Every other used index occurs at least
+twice. An index used at least three times is absent from some row,
+leaving at most three active factors there, a contradiction.
+Hence there are at most two other indices, each used twice.
+A row missing either of them has at most three active factors, again
+impossible. The union needs at least seven factors.
+The verifier independently enumerates the 2682 signed profiles
+through nineteen and excludes all of them.
+
+\paragraph{One common displacement for all six actions.}
+We can also exclude seven factors in the union, with no bound on
+the number outside it. Denote the union of active indices by
+\[
+  U_*=\{15,17,18,20,21,23,24,25,26,27,28,29,31\}.
+\]
+The six omitted subsets, taken within \(U_*\) in table order, are
+\[
+ \{20,21,23\},\quad\{15,17,18\},\quad\{26,28\},\quad
+ \{29,31\},\quad\{24,27\},\quad\{25\}.
+\]
+They partition \(U_*\). With seven factors there, each subset
+has at most three occurrences. Thus the signed counts force one
+positive occurrence of 15 and three opposite-sign pairs \(i,j,l\).
+The three pairs lie in different omitted subsets. A pair at 15
+is permitted. This gives
+\[
+                 [z^3](1+3z)^2(1+2z)^3(1+z)=191
+\]
+patterns.
+
+For a word \(w\) let \(p\) be the vertex reached by its path
+from zero. Its action on the vertices, independent of all six
+character choices, is right multiplication by \(p\) for the law
+\[
+ (a,b,c)(a',b',c')=(a+a',b+b',c+c'+ba')
+\]
+with arithmetic modulo five. This follows by checking the two
+letters. In particular every occurrence has a \emph{single}
+displacement \(p\) for its conjugator even if we evaluate the
+product at several different choices of the start \(q\).
+
+Run the preceding five-vertex test for every row and all nine starts
+\[
+                        10,0,20,5,15,11,12,13,14 .
+\]
+For each active index \(i\) at each such test retain the list
+\(B_i(p)\) of positive 20-vectors for a specified displacement.
+The exhaustive states now store \(p\) instead of \(r\), with
+\(r=qp\) in the group law above. There are 25 states per displacement.
+The 125 sorted lists for \(i\) have just five distinct values in
+each test. Across all tests, grouping displacements with the same
+lists for \(i\) leaves exactly 25 types. This grouping uses only
+equalities of actual lists. We allow all choices from those lists
+independently in each test, which can only relax the constraints.
+
+Consider a row omitting the pair at \(l\). Fix the type \(p\)
+of the separate occurrence of 15. For each of the nine starts
+the necessary condition on the two remaining pairs is
+\[
+ v_* \in B_{15}(p)+B_i(p_i^+)-B_i(p_i^-)
+                     +B_j(p_j^+)-B_j(p_j^-).
+\]
+Here \(B_{15}(p)=\{0\}\) if that row omits 15. The checker
+\texttt{Joint.cpp} computes this relation by tabulating all vector
+differences with their two list indices and looking up the remaining
+difference for each choice of the separate vector. The hash table
+compares full vectors. Intersecting the nine conditions gives a
+Boolean table \(R_{ij}\) of size \(625\times625\) on the ordered
+types of the two pairs. Form \(R_{il}\) and \(R_{jl}\) in the
+corresponding other rows. For each true entry \(R_{ij}(a,b)\),
+intersect row \(a\) of \(R_{il}\) with row \(b\) of \(R_{jl}\).
+Over all 191 patterns and all 25 choices of \(p\), every such
+intersection is empty. This rules out seven occurrences in \(U_*\),
+so at least eight are needed. Together with the thirteen outside
+\(U_*\) among indices 11 through 31, this already forces twenty-one.
+
+\paragraph{One common phase function.}
+Return to row 3790. We can rule out exactly four factors active
+in this row, regardless of the total width. Its ten active indices
+have signed counts zero modulo five, so four occurrences must be
+two opposite-sign pairs, possibly at the same index.
+
+For a conjugator of displacement \(p\) let its exponent increment
+in the first record, from vertex \(q\), be \(e_w(q)\). Fix a
+breadth-first tree path to each \(p\) and denote its exponent
+function by \(f_p\). On the 25 vertices \(q=5b+25c\) the function
+obeys an affine constraint over \(\mathbb F_5\), namely
+\[
+ e_w(5b+25c)=f_p(5b+25c)+u_b+c(v+bv'),\qquad \sum_b u_b=0.
+\]
+Indeed, for each positive step \(x\) or \(y\) from \(p\) to \(p'\),
+the difference between the exponent function of the tree path
+followed by that step and \(f_{p'}\) is checked to have the indicated
+form without \(f_p\). Negative steps give the negative differences.
+These differences add along a path by telescoping, so the linear
+constraints hold for every word. For a fixed root \(s\) it suffices
+to take one displacement per orbit of right multiplication by \(s\),
+since replacing the conjugator \(w\) by \(ws^i\) leaves the factor
+unchanged. This gives 25 choices per conjugator.
+
+For each of the 55 unordered pairs of active indices,
+\texttt{Phase.cpp} first considers the five starts at \(b=2\).
+For each of the four occurrences we have 25 choices of displacement
+and 25 choices of the pair \((u_b,v+bv')\). As above, tabulating
+differences gives every possible displacement quadruple for this
+line. For each such quadruple, compute independently on all five
+lines the lists of parameter tuples producing the target. For
+each choice on lines 2 and 3, the slopes on the other lines are
+forced by linear interpolation. Enumerate the tuples with these
+slopes and require the sum of the five intercepts to vanish for
+each occurrence. There are 53,750 candidate quadruples with their index choices on the first tested line. No tuple survives all five lines.
+
+This proves the five-factor assertion. Finally, if eight occurrences
+sufficed in \(U_*\), each omitted subset would have at most four.
+Thus every signed count other than 15 would be zero there. By parity
+the count at 15 would have to be \(-4\). But that leaves at most
+four occurrences active in row 3790. Consequently at least nine
+factors in \(U_*\) and twenty-two among the last 21 indices are
+necessary, as claimed.
+
+% Edge.tex
+\section{A larger lower bound for the total number of factors}\label{edges}
+The earlier translated-loop bound was 132 \cite{prev}. An additional
+central coordinate yields a stronger certificate.
+
+\begin{theorem}
+Every product with error in \(\gamma_{270}(F)\) has at least
+\textbf{159} factors. This includes every exact product in \(F\).
+\end{theorem}
+\begin{proof}
+Use the quotient \(Q\) of \(P/\gamma_6P\) obtained by killing
+the central generator \(g_{10}\). Its \(5^9=1\,953\,125\) vertices
+have nine normal coordinates, encoded in base five with the
+first digit least significant. Give the positive \(x,y\) edges
+the corresponding signed integer weights in \lean{edge9.bin.z}
+after zlib decompression, as little-endian 16-bit integers,
+two per vertex in order. Take the negative value when walking
+backwards. Write \(I_a(w)\) for the integral along the path from
+\(a\) labelled by \(w\).
+
+The independent integer check in \lean{Edge.mjs} and
+\lean{CheckEdge.cpp} constructs the action from the interchange
+table, checks the powers and interchanges at all vertices, and
+verifies the following results.
+\[
+    0T=0,\qquad I_0(T)=871577,\qquad
+    as^5=a,\qquad \max_{a,s}|I_a(s^5)|=5507 .
+\]
+There are \(31\cdot5^8=12\,109\,375\) root orbits.
+Every orbit has size five and the five possible starting paths
+around it for \(s^5\) are cyclic permutations of the same
+directed edges. Thus one evaluation per orbit suffices.
+Conjugators contribute zero in total, so a product of \(k\)
+factors has integral bounded by \(5507k\) in absolute value.
+
+The weights of the nine generators sum to 27 and their maximum
+is five. By the same collection argument as for \(Q_j\),
+the 269th augmentation power in \(\mathbb Z[Q]\) is divisible
+by \(5^9\), since \(269>4\cdot27+8\cdot20\).
+Thus the integral of a word in \(\gamma_{270}F\) is zero
+modulo \(5^9\). Both the product and \(T\) are loops, and
+\[
+           158\cdot5507 <871577 < 5^9/2 .
+\]
+The claimed lower bound follows even under the congruence.
+\end{proof}
+The weights were found by first repeating weights from the
+eight-coordinate quotient on all five sheets, then increasing
+the path integral of \(T\) and successively projecting violated
+loop inequalities back into range, with a final rounding step.
+Only the resulting integer array enters the proof.
+
+
+\section{A finite expansion of the ordinary widths}\label{dichotomy}
+Let \(w_c\) be the least number of allowed factors in a product equal
+to \(T\) modulo \(\gamma_{c+1}(F)\). The conjugators have no length
+restriction. We use the marked maximal nilpotent quotient \(P\) of
+\(G=F/N\) from the transport calculation, of order \(5^{36}\) and
+class twelve. Put
+\[
+ L=\ker(F\to P),\quad V=L/L',\quad
+ Y_L=NL'/L',\; D=V/Y_L=L/(NL'),\quad t=[T]\in D.
+\]
+Write \(\tau\) for the class of \(T\) in \(V\). Conjugation on the
+left makes \(V\) and \(D\) into \(\mathbb Z[P]\)-modules.
+For \(J\le P\), let \(I(J)\) denote the augmentation ideal of
+\(\mathbb Z[J]\), and put \(D_j=I(\gamma_j(P))D\).
+\paragraph{The relation lattice.}
+Since \(P\) has class twelve and is the largest nilpotent quotient,
+\[
+                 L=N\gamma_{c+1}(F) \qquad(c\ge12).
+\]
+In particular \(L=N[F,L]\), by using \(c=13\) and
+\(\gamma_{13}(F)\le L\). Hence \(D=I(P)D\). The group \(D\)
+is finitely generated abelian since \(L\) has finite index in \(F\).
+The augmentation ideal of \(\mathbb F_5[P]\) is nilpotent. Indeed
+one can successively factor out central subgroups of order five,
+since the kernel for such a quotient is generated by a central
+element \(z-1\) whose fifth power is zero. It follows that
+\(D/5D=0\), proving the first assertion. In particular
+\(D_1=D\), and \(D_{13}=0\) since \(P\) has class twelve.
+
+Choose a lift \(a_p\in F\) of each \(p\in P\). Write
+\(r_{p,s}=a_p s^5a_p^{-1}\), for \(s\in S\). These
+\(m=31|P|\) words normally generate \(N\) in \(L\), since every
+conjugator in \(F\) is of the form \(l a_p\) with \(l\in L\).
+Their images generate \(Y_L\) as an abelian group. Let \(\ell\)
+denote the word norm on \(Y_L\) in these images and their negatives.
+For \(c\ge12\) put \(B_c=\operatorname{im}(\gamma_{c+1}(F)\to V)\).
+Then
+\[
+ B_{c+1}=I(P)B_c,\qquad
+ b_c=\min_{\substack{y\in Y_L\\ \tau-y\in B_c}}\ell(y),\qquad
+                b_c\le w_c\le b_c+2m .
+\]
+The recurrence follows by taking commutators with \(F\), which on
+abelianizing \(L\) give the differences of translates. The minimum
+exists since \(V=Y_L+B_c\). The lower comparison follows by projecting
+a product to \(V\).
+
+For the upper comparison let \(H_c=L/\gamma_{c+1}(F)\). This
+nilpotent group is normally generated by the \(r_{p,s}\) since it
+is the image of \(N\). Writing the marked generators as \(r_i\) in
+any fixed order, we claim that every element of \(H_c'\) is of the form
+\[
+                       \prod_{i=1}^{m}[r_i,h_i],
+                       \qquad h_i\in H_c .
+\]
+Indeed the \(r_i\) span the abelianization. In each weight \(d\ge2\),
+bilinearity of the lower central bracket shows that
+\(\gamma_d(H_c)/\gamma_{d+1}(H_c)\) is spanned by the
+\([r_i,k]\) with \(k\in\gamma_{d-1}(H_c)\). Terms with a common
+\(i\) combine by multiplying their second arguments. Starting at
+\(h_i=1\), replace \(h_i\) by \(h_i k_i\) to correct the error in
+weight \(d\). This changes the product modulo \(\gamma_{d+1}(H_c)\)
+by exactly \(\prod_i[r_i,k_i]\), which is central there.
+The induction ends by nilpotence. Now a shortest expression for a
+minimizer in the definition of \(b_c\) leaves an error in \(H_c'\).
+Each correcting commutator costs two factors, proving the comparison.
+If \(t=0\), take \(y=\tau\) for every \(c\). Since \(w_c\) is a
+nondecreasing integer sequence, this also proves eventual constancy.
+
+By Corollary~\ref{stable}, \(\gamma_{13}G=[\gamma_{13}G,\gamma_8G]\).
+Abelianizing \(\gamma_{13}G=L/N\) gives \(D=D_8\).
+
+\begin{theorem}\label{ordinary}
+If \(t\ne0\), set \(j=\max\{i:t\in D_i\}\), so \(8\le j\le12\).
+Put \(h=\operatorname{lcm}_{1\le i\le12}(4i)\) and \(q_i=h/(4i)\).
+For every \(0\le r<h\), there exist rational periodic functions
+\(a_{r,0},a_{r,j},\ldots,a_{r,12}\) on the integers, with
+\(a_{r,j}>0\), such that for every sufficiently large \(n\),
+\[
+ b_{12+r+hn}=a_{r,0}(n)+\sum_{i=j}^{12}a_{r,i}(n)5^{q_i n}.
+\]
+This holds for \(w_{12+r+hn}\) with an additive error between zero
+and \(62|P|\). In particular \(w_c=\Theta(5^{c/(4j)})\).
+Unconditionally \(w_c=O(5^{c/32})\).
+\end{theorem}
+
+\begin{proof}
+The rate with this choice of \(j\) was proved in \cite{exterior}.
+We give the lattice argument behind the stronger expansion.
+
+\paragraph{Normalizing the lattice.}
+Let \(e_i\) be averaging over \(\gamma_iP\) in
+\(\mathbb Z[1/5][P]\). The \(E_i=e_{i+1}-e_i\) are orthogonal
+central idempotents with sum \(1-e_1\), for \(1\le i\le12\).
+Write \(V_i=E_i(V\otimes\mathbb Q)\).
+The lattice \(B_{12}\) has zero invariant component. Indeed, embedding
+\(V\) in the edge lattice on \(P\), the two coordinate sums of every
+element of \(B_{12}\) are zero by abelianization in \(F\).
+Put \(W=\bigoplus_i V_i\) and \(A=\sum_i 5^{q_i} E_i\) on \(W\).
+
+Fix \(r\). The lattices
+\[
+             \Lambda_n=A^{-n} B_{12+r+hn}
+\]
+lie between two fixed full lattices in \(W\). For the upper inclusion,
+\(B_c=I(P)^{c-12} B_{12}\). On \(V_i\) the action factors through
+\(Q_i\). The divisibility estimate for \(I_i^{c-12}\) proved above
+therefore gives \(E_i B_{12+r+hn}\subseteq 5^{q_i n-K} E_i V\)
+for a fixed large \(K\).
+
+For the lower inclusion, let \(M_i=I(\gamma_iP)(V_i\cap V)\).
+It contains \(|\gamma_iP|(V_i\cap V)\) by averaging. If \(g\)
+is one of the marked generators of weight at least \(i\), then
+\(z=g-1\in I(P)^i\) by commutator induction, and
+\[
+              5z=z^5(z^3+3z^2+2z-1)
+\]
+by \((1+z)^5=1\). Hence \(5^k z\in I(P)^{(4k+1)i}\).
+These \(z\) generate the augmentation ideal of \(\gamma_iP\)
+as a right ideal. Since \(I(P)^cV\subseteq B_c\) by iterated
+commutation with \(F\), for fixed sufficiently large \(K\) we get
+\[
+           5^{q_i n+K} M_i\subseteq B_{12+r+hn}.
+\]
+This proves the two inclusions. There are finitely many intervening
+lattices, and
+\(\Lambda_{n+1}=A^{-1}I(P)^h\Lambda_n\). Thus \(\Lambda_n\)
+is eventually periodic.
+
+\paragraph{Separating the coordinates.}
+Refine \(n\) to progressions where \(\Lambda_n\) is fixed. It is
+a finite union of cosets of the lower direct sum lattice above.
+Use a basis in each \(V_i\) for the corresponding summand.
+For some fixed positive integer \(m\) clearing the finitely many
+denominators, each coset of possible \(b\in B_{12+r+hn}\) thus has
+block coordinates
+\[
+           b_i=m^{-1}5^{q_i n} z_i,\qquad
+           z_i\in\mathbb Z^{\dim V_i},\quad z_i\equiv v_i\pmod m .
+\]
+The problem defining \(b_c\) is to minimize \(\sum_l u_l\)
+where \(u_l\ge0\) are integer multiplicities of signed generators
+\(y_l\) of \(Y_L\) and
+\[
+        \sum_l u_l y_l + b=\tau .
+\]
+Write \(x_i=5^{q_i n} z_i\). The equation after clearing
+denominators has fixed integer coefficients in \(u_l,x_i\).
+The only variable restrictions on \(x_i\) are divisibility by
+\(5^{q_i n}\) and the displayed congruence on the quotient.
+By the upper rate in \cite{exterior}, an optimal choice of the
+multiplicities is \(O(5^{q_1n})\). The fixed linear equation
+then bounds all the \(x_i\) at the same scale.
+
+\paragraph{A digit argument.}
+Use base five with leading zeros and a common length \(q_1n+C\),
+for a sufficiently large fixed \(C\), including the output
+\(\sum_l u_l\). Fix the signs of the \(x_i\) in finitely many
+branches. Mark digit positions \(q_i n\), numbering from zero
+at the units. The language of feasible output strings with these
+markers is recognized by a finite automaton. Indeed, reading
+from the units end, guess the other digits in parallel. Each
+integer equation uses only a bounded carry, by division by five
+at every step. Before marker \(i\) require the corresponding
+digits to be zero. From that marker on, track the quotient
+modulo \(m\) by retaining the current power of five modulo \(m\)
+as well. Check the carries and residues at the end. Take the
+union over cosets and signs. Reversal and the subset construction
+give a deterministic automaton reading from the most significant
+end. The marker pattern is supplied externally, so no automaton
+has to compare the lengths of different blocks.
+
+For completeness, the least accepted string has the claimed form.
+At each position mark the set of states from which the remaining
+suffix can be completed. Within an unmarked block, moving backward
+iterates one fixed function on subsets of a finite set. Such iterates
+are periodic after a uniformly bounded initial segment. The block
+lengths are integral affine in \(n\), so on further progressions
+the sets at every block boundary are fixed, by induction from the
+right. Now choose the least feasible digit greedily from the left.
+Except for bounded ends of each block, the update depends only on
+the current state and a periodic phase. Iterating this finite map
+again gives a bounded prefix followed by periodic digits. Refining
+progressions once more fixes the terminal phases and states,
+successively from left to right. Thus each block is a fixed prefix,
+repetitions of a fixed word, and a fixed suffix. Its value, in
+position, is a rational linear combination of the powers of five
+at its two ends by geometric summation. The ends differ from
+\(q_i n\) or zero by bounded fixed offsets. This proves an exact
+expansion in \(1,5^{q_i n}\) on each progression. The two-sided
+rate and \(0\le w_c-b_c\le62|P|\) force all terms faster than
+\(5^{q_j n}\) to vanish and its own coefficient to be positive.
+\end{proof}
+% Relative.tex
+\section{An exact four-step scaling law for relative errors}\label{relative}
+Retain \(L,V,Y_L,D,\tau,t\) and the norm \(\ell\) from the preceding
+section. For \(h=7\) or \(8\) put
+\[
+ A=\gamma_h(P),\qquad H=\ker(F\longrightarrow P/A)=N\gamma_h(F).
+\]
+The following result uses the hypothesis that \(H/(NH')\) is a finite
+five-group. This is precisely the conclusion needed from the graph
+calculation at class \(h-1\). The commutator table gives
+\[
+                 A\simeq (\mathbb Z/5\mathbb Z)^r,\qquad
+                 (h,r)=(7,22)\ \text{or}\ (8,18).
+\]
+Indeed all generators from index 15 or 19 onward, respectively, occur
+in \(A\). They commute by the class bound and have order five.
+
+Let \(u_d\) denote the minimum width of a product with error in
+\(\gamma_{d+1}(H)\), and let \(\widetilde u_d\) denote the minimum
+for error in \(\gamma_{d+1}(\gamma_h(F))\). Here and below \(d\ge1\).
+Use \(I=I(A)\) and put
+\[
+              C_d=\operatorname{im}\bigl(\gamma_{d+1}(H)\to V\bigr).
+\]
+The image is defined since \(H/L=A\) is abelian.
+Let \(p\) be the norm on \(V\otimes\mathbb R\) whose unit ball is
+the convex hull of the signed images of the \(31|P|\) translated
+relators in the preceding section. These vectors span the real space
+since \(V/Y_L=D\) is finite. Write \(\bar b\) for the image of
+\(b\in V\) in \(D\).
+
+\begin{theorem}\label{relative-rate}
+Under the graph hypothesis verified here for both values of \(h\), \(C_{d+1}=IC_d\) and
+\[
+            C_{d+4}=5C_d\qquad(d\ge d_0=4r-2).
+\]
+Thus \(d_0=86\) for \(h=7\) and \(d_0=70\) for \(h=8\).
+For \(d_0\le d\le d_0+3\) and \(k\ge0\),
+\[
+ u_{d+4k}
+   =5^k\,\min_{\substack{b\in C_d\\\bar b=5^{-k}t}}p(b)+O(1).
+\]
+The displayed minimum is rational and periodic in \(k\), and is
+strictly positive for \(t\ne0\). There are fixed constants
+\(a_h,b_h\) such that
+\[
+ u_d\le\widetilde u_d\le a_hu_d+b_h,\qquad
+                   w_{h(d+1)-1}\le\widetilde u_d .
+\]
+In particular, for \(t\ne0\) both relative widths are
+\(\Theta(5^{d/4})\). For \(t=0\) both are eventually constant.
+\end{theorem}
+
+\begin{proof}
+First, \(H/N\) has finite five-group abelianization. By taking
+iterated brackets, its successive lower central factors are quotients
+of tensor powers of that abelianization and hence finite five-groups.
+Since \(F/H\) is a finite five-group, the group
+\(F/(N\gamma_{d+1}(H))\) is also a finite five-group. It therefore
+factors through \(P\). Conversely \(P\) kills \(\gamma_{d+1}(H)\)
+since \(A\) is abelian. This proves
+\[
+                       L=N\gamma_{d+1}(H).
+\]
+In particular \(V=Y_L+C_d\) and every class of \(D\) occurs on \(C_d\).
+Taking commutators with \(H\) on the defining subgroup of \(C_d\)
+gives \(C_{d+1}=IC_d\), since conjugation on \(V\) factors through \(P\)
+and the image of \(H\) is \(A\).
+
+Let \(g_1^*,\ldots,g_r^*\) be an elementary abelian basis of \(A\),
+and write \(z_i=g_i^*-1\). In the commutative ring \(\mathbb Z[A]\)
+these elements generate \(I\). By the fifth-power identity used in
+the width argument, \(5z_i\in z_i^5\mathbb Z[A]\).
+Thus \(5I^n\subseteq I^{n+4}\) for \(n\ge1\).
+If \(n+4>4r\), every generating monomial of \(I^{n+4}\) contains
+a fifth power \(z_i^5\). As
+\[
+                z_i^5=-5z_i-10z_i^2-10z_i^3-5z_i^4,
+\]
+this monomial belongs to \(5I^n\).
+Taking \(n=d-1\) in \(C_d=I^{d-1}C_1\) gives the claimed equality
+for \(d+3>4r\), exactly the stated threshold.
+
+The comparison in the width argument applies with
+\(L/\gamma_{d+1}(H)\) in place of \(L/\gamma_{c+1}(F)\).
+Indeed the former is a subgroup of a nilpotent group and is again
+normally generated by the \(31|P|\) translated relators, by the
+equality just proved for \(L\). Thus
+\[
+  0\le u_d-
+  \min_{\substack{b\in C_d\\\bar b=t}}\ell(\tau-b)
+  \le 62|P| .
+\]
+On \(Y_L\) one has \(p\le\ell\le p+K\) for a fixed \(K\).
+To see this, express a lattice point as a nonnegative real combination
+of the signed generators with coefficient sum equal to its norm \(p\).
+Round each coefficient down. The residual lies in a fixed bounded
+subset of \(Y_L\), hence has bounded word length.
+Also \(\lvert p(\tau-b)-p(b)\rvert\le p(\tau)\).
+Consequently the uniform additive error in replacing \(u_d\) by the
+minimum of \(p(b)\) over the indicated classes is at most
+\(62|P|+K+p(\tau)\).
+Now \(C_{d+4k}=5^k C_d\) for \(d\ge d_0\), and multiplication by
+five is invertible on \(D\). This gives the formula.
+
+The minimum is attained since a bounded subset of the lattice is
+finite. It is rational by rational polyhedrality and is positive
+if the required class is nonzero. Its period divides the order of
+five modulo the order of \(t\), with period one when \(t=0\).
+In particular only finitely many leading coefficients occur on
+the four progressions.
+
+Finally choose a free basis of \(H\). As \(H=N\gamma_h(F)\),
+each basis element has a representative in \(\gamma_h(F)\)
+equal to it modulo \(N\). These choices define a homomorphism
+\(\rho:H\to\gamma_h(F)\) preserving every input modulo \(N\).
+Choose a product of length \(b_h\) for \(T\rho(T)^{-1}\in N\).
+Take representatives \(q\) for \(H\backslash F\), and choose products
+for the finitely many \(\rho(qs^5q^{-1})\in N\). Let \(a_h\) be the
+maximum of their lengths. All choices can be made by enumeration
+and free reduction. If \(C\) has width \(u_d\), then every factor
+of \(C\) is an \(H\)-conjugate of a signed \(qs^5q^{-1}\).
+The new product
+\[
+                     T\rho(T)^{-1}\rho(C)
+\]
+has width at most \(b_h+a_hu_d\) and error \(\rho(C^{-1}T)\) in
+\(\gamma_{d+1}(\gamma_h(F))\). This subgroup is contained both in
+\(\gamma_{d+1}(H)\) and in \(\gamma_{h(d+1)}(F)\), proving the
+inequalities. The asymptotic statements follow, using monotonicity
+of the two integer widths in the bounded case.
+\end{proof}
+
+For \(h=8\) the substituted products therefore work through
+class \(8(d+1)-1\). The leading-coefficient formula concerns the
+relative width \(u_d\). The inclusion into the ordinary lower central
+series gives only an upper bound for the ordinary width at that class.
+\section{How large must a soluble counterexample be?}
+\begin{theorem}\label{soluble}
+If a finite soluble quotient \(S_0\) of \(G\) is nonnilpotent, then
+\[
+             |S_0|\ge 5^{12}\,11^{625}.
+\]
+In fact the abelianization of its stable lower central term has
+order at least \(11^{625}\). If \(t\ne0\) in the width problem,
+\(D\) itself has order at least \(11^{625}\).
+\end{theorem}
+\begin{proof}
+Let \(A\) be the stable term of the quotient. It is the image of
+\(\gamma_{13}(G)\), since the lower central series commutes with
+surjections. If \(S_0\) is nonnilpotent, \(A\ne1\). Solubility
+gives \(A/A'\ne0\). This is a quotient of \(D\) as a \(P\)-module,
+with action factoring through \(S_0/A\). The same argument below
+applies to any nonzero quotient \(D_*\) of \(D\).
+
+Choose a prime \(\ell\) dividing its order. It is different from
+five. Over an algebraic closure of \(\mathbb F_\ell\) take an
+irreducible constituent of \(D_*/\ell D_*\). Since \(D=D_8\)
+and averaging gives semisimplicity, \(\gamma_8(P)\) acts nontrivially.
+Let \(j\) be the largest index with nontrivial action. The constituent
+factors through \(R=P/\gamma_{j+1}(P)\).
+
+Write \(R_a=\gamma_a(R)\). By centrality, \(R_j\) acts by a
+nonzero functional \(\chi\) on the last graded piece, after choosing
+a primitive fifth root of unity. For \(a\le j/2\) take the rank
+\(r_a\) over \(\FF\) of the pairing
+\[
+ (R_a/R_{a+1})\times(R_{j-a}/R_{j-a+1})\longrightarrow\FF,\qquad
+             (u,v)\longmapsto\chi([u,v]).
+\]
+Define \(e=\sum_{a<j/2}r_a\), adding \(r_{j/2}/2\) when \(j\) is even.
+The constituent has dimension at least \(5^e\).
+Indeed the elementary abelian group \(R_{\lfloor j/2\rfloor+1}\)
+acts with a character extending \(\chi\). In its stabilizer, an
+element in \(R_a\) for \(a<j/2\) must pair trivially with
+\(R_{j-a}\). Taking the indices in the induced filtration bounds
+the orbit size below by \(5^{\sum_{a<j/2} r_a}\). For even \(j\),
+\(R_{j/2}\) centralizes the acting abelian group. On one character
+space choose a symplectic basis modulo the radical of the middle
+pairing. The operators for the first half commute on that space
+and have a common eigenvector. The second half produce
+\(5^{r_{j/2}/2}\) distinct joint eigencharacters by translation,
+since their commutators act by the paired scalars. This proves
+the dimension estimate.
+
+The finite test \lean{OrbitRanks.mjs} enumerates projective
+functionals by normalizing the first nonzero entry to one.
+It reads only the graded parts of the commutator table. The
+nonzero counts of functionals by exponent \(e\) are
+\[
+\begin{array}{c|rrrrrrr}
+ j\backslash e &3&4&5&6&7&8&9\\\hline
+ 7&6&12&138&0&0&0&0\\
+ 8&0&6&31&119&0&0&0\\
+ 9&6&0&30&480&3390&0&0\\
+ 10&0&8&0&12&172&589&0\\
+ 11&0&0&0&0&0&0&6\\
+ 12&0&0&0&1&0&0&0
+\end{array}
+\]
+% GradedOrder.tex
+\paragraph{The order of the acting group.}
+There is a stronger bound on the five-part. Let \(B\) be the image
+of \(P\) on the chosen irreducible constituent, and let \(j\) be the
+last grade acting nontrivially. In particular \(B\) is a quotient
+of \(S_0/A\) in the soluble case. Write
+\(L_i=\gamma_i(P)/\gamma_{i+1}(P)\). In the dual spaces define
+\[
+  W_j=\mathbb F_5\chi,\qquad
+  W_{i-1}=\operatorname{span}_{\mathbb F_5}
+   \bigl\{u\mapsto f([u,z])\mid f\in W_i,\ z\in\{x,y\}\bigr\}.
+\]
+The central character \(\chi\) factors through grade \(j\) of
+\(B\). Since the graded maps preserve brackets, downward induction
+shows that every member of \(W_i\) factors through grade \(i\) of
+\(B\). Hence
+\[
+                 \log_5 |B|\ \ge\ \sum_{i=1}^j\dim W_i .
+\]
+The program \texttt{GradedOrder.mjs} enumerates the projective
+characters and computes these spaces by row reduction modulo five.
+\[
+ \begin{array}{c|rrrrr}
+ j&8&9&10&11&12\\ \hline
+ \text{Minimum sum}&12&13&21&29&34\\
+ \text{Number attaining it}&6&6&14&6&1
+ \end{array}
+\]
+In particular \(|S_0/A|\ge 5^{12}\).
+
+\paragraph{Finishing the dimension bound.}
+Dimensions of irreducibles of a finite five-group over the indicated
+field are powers of five. Here is a quick proof. Pass to the faithful
+image. If nonabelian, it has an abelian normal subgroup strictly
+containing the center, by lifting a central cyclic subgroup modulo
+the center. Its weight spaces form one orbit, necessarily of size
+greater than one by faithfulness. A weight space is irreducible
+for its proper stabilizer, since otherwise the translates of a
+proper submodule would give a proper submodule of the original
+representation. Induct on the order.
+
+The table leaves dimension \(125\) possible only at \(j=9\).
+Such a constituent would also occur in the class-nine graph
+module, since the latter is obtained from the module \(D\) on
+the \(P\)-graph by taking coinvariants by \(\gamma_{10}P\) over
+the field. This possibility is excluded in Section~\ref{exclude125}
+below. All dimensions are therefore at least 625. All Frobenius
+conjugates occur in the scalar extension of our original module.
+Their central characters are distinct for the first
+\(f=\operatorname{ord}_5(\ell)\) conjugates. Consequently
+\(|D_*|\ge\ell^{625f}\ge11^{625}\), since \(\ell^f>1\) is a prime
+power congruent to one modulo five. This proves both assertions.
+\end{proof}
+% Nine.tex
+\section{Excluding degree 125 at class nine}
+\label{exclude125}
+
+\begin{proposition}
+Let \(R=P/\gamma_{10}(P)\), \(J=\ker(F\to R)\), and let \(k\)
+be algebraically closed of characteristic different from five.
+The subgroup \(\gamma_9(R)\) acts trivially on every
+\(125\)-dimensional irreducible constituent of
+\((J/N)_{\rm ab}\otimes k\).
+\end{proposition}
+
+\begin{proof}
+Put \(R_i=\gamma_i(R)\). On the last graded piece, order the
+coordinates \(23,\ldots,28\) as in the marked table. The orbit
+bound leaves six projective characters with \(e=3\), all with ranks
+\((1,0,1,1)\). We first pass to the larger module defined by the
+first ten relations, as in the class-seven calculation. Let
+\(\lambda=(1,0,0,0,0,0)\), and write
+\(\sigma(x)=x,\ \sigma(y)=xy\). Under the independent squarings,
+swap and nonzero scalars, the projective characters in question are
+precisely the two orbits
+\[
+\begin{array}{c|l}
+ \lambda &100000,\ 000001\\
+ \lambda\circ\sigma &132222,\ 114331,\ 123223,\ 141334.
+\end{array}
+\]
+Indeed \(R\) is the class-nine quotient of the restricted
+exponent-five group, since the two appended coordinates have
+weight ten. Thus the shear induces an automorphism of \(R\).
+The entries in the display are computed on the graded Lie bracket
+by \texttt{NineAction.mjs}, starting with the indicated images of
+the generators and taking successive brackets along the defining
+rows. A separate calculation verifies all 28 power and 378
+interchange relations in the full class-nine table after each
+substitution. The substituted generators generate in every case.
+For the second orbit apply \(\sigma\) to the entire presentation,
+including all ten powers. This gives central character \(\lambda\)
+for the transported module, whose action is precomposed with
+\(\sigma^{-1}\). The shear need not preserve the list of powers.
+The norm tests account for all simultaneous scalar multiples by
+varying the chosen primitive fifth root.
+
+\paragraph{Normalizing the stabilizer.}
+Let \(A=R_5\), an elementary abelian group, and take an
+\(A\)-weight in a putative constituent with central character
+\(\lambda\). Its stabilizer \(H\) has index at least \(125\)
+by the rank bound. Hence its index is exactly \(125\), and the
+weight space has dimension one. It gives a linear character
+\(\psi\) of \(H\). Each of the four stabilizer bounds in the
+graded pieces is an equality. For \(\lambda\), the nonzero
+pairing entries occur only in the first row and first column of
+the blocks of degrees \(1,3,4\). Thus the graded pieces of \(H\)
+in degrees \(1,\ldots,4\) have respective bases
+\[
+                (2),\quad (3),\quad(5),\quad(7,8).
+\]
+In particular \(H\) contains \(g_7,g_8,A\).
+Modulo \(R_4\), a lift of \(g_3\) may be chosen as
+\(g_3g_4^c\). Conjugating by a power of \(x\) sets \(c=0\),
+since \([g_3,x]=g_4\). A lift of \(g_5\) can be taken to be
+\(g_5\) itself, because the commutator of lifts of \(g_3,g_2\)
+is \(g_5\) modulo \(\langle g_7,g_8,A\rangle\).
+Eliminating the remaining graded pivot positions now gives
+\[
+ H=\langle u=g_2g_4^ag_6^b,\quad v=g_3g_6^d,\quad
+          g_5,g_7,g_8,A\rangle,\qquad a,b,d\in\mathbb F_5.
+\]
+We may also impose that \(\psi\) has zero phases at \(9,11\).
+Indeed conjugation by \(g_4,g_6\) preserves the normalization
+\(c=0\), hence leaves us within this family of subgroups.
+The table gives \(\lambda([g_{11},g_4])=4\),
+\(\lambda([g_9,g_6])=4\), and \([g_{11},g_6]=1\).
+First adjust the phase at \(11\), then the one at \(9\).
+Here the conjugations do not affect the central character, and the
+second adjustment does not undo the first.
+
+\paragraph{Enumerating the characters.}
+For each of the 125 triples, kill \(g_{24},\ldots,g_{28}\),
+which are central and in the character kernel. Take ordered
+generators \(u,v,g_5,g_7,g_8,g_9,\ldots,g_{23}\).
+Write each pair commutator in these generators and set its
+phase equal to zero. Commutators within \(A\) already vanish.
+Every \(\psi\) must satisfy this linear system, with phases
+\(0,0,1\) at \(9,11,23\), respectively.
+The program \texttt{NineBuild.mjs} finds exactly 50 consistent
+triples, with free phases at \(u,v,g_7\) in each case.
+This gives \(50\cdot125=6250\) tests for each presentation.
+
+\paragraph{Checking a nonnormal subgroup.}
+Use the graph on the 125 right cosets \(H\backslash R\)
+with representatives \(g_1^i g_4^j g_6^k\).
+These are distinct cosets. If two representatives differ first at
+index \(1,4\) or \(6\), their quotient has leading graded term
+a nonzero multiple of the corresponding generator. None belongs
+to the displayed stabilizer grade. The index proves exhaustiveness.
+For an edge from a representative \(t\) by a letter \(s\)
+to the coset represented by \(t'\), the edge factor is
+\(t s (t')^{-1}\in H\). The program checks this membership
+by exact collection and verifies the reconstruction of each
+factor in the ordered generators. It also checks the monomial
+action on the 125 vertices by independent matrix multiplication.
+The matrices record the four affine coefficients for the constant
+and the three free phases simultaneously. They satisfy every power
+and interchange relation, have the prescribed stabilizer phases
+at the origin and send the origin to the correct vertex with phase
+zero for each representative. A change to tree representatives
+adds a vertex potential difference, leaving 126 chords.
+
+For clarity, let \(\widetilde H\) denote the preimage of \(H\) in
+\(F\). The graph for \(J\) covers that for \(\widetilde H\)
+with deck group \(H=\widetilde H/J\), regardless of whether \(H\)
+is normal in \(R\). Take the one-dimensional character component
+for \(H\) in the chains of this cover. The projection is exact
+by averaging. A lifted chord contributes its signed prefix phase
+and the boundary map has entries \(\psi(b_i)-1\), where \(b_i\)
+are the chord words. This also follows by tensoring the chains over
+\(k[H]\) with the right module of character \(\psi\).
+Deleting one nontrivial boundary coordinate identifies the cycle
+space with \(125\) coordinates. The relator module is spanned by
+the projected paths for the powers, starting at each coset.
+In particular, a copy of \(\psi\) on restriction to \(H\) would
+give a nonzero quotient of the projected cycle space by these rows.
+Starting at successive vertices of a root orbit only cyclically
+changes the loop and scales its row by a unit. Fixed vertices
+are allowed and retain the whole fifth power.
+
+The program \texttt{CheckNine.cpp} verifies full span in each of
+the \(12\,500\) systems by the exact norm test. Thus no such
+one-dimensional \(H\)-space occurs in the relevant module, which
+excludes the putative constituent.
+\end{proof}
+
+\section{Verification scope and the next step}
+The finite character computations are reproducible exact calculations.
+They rely on the marked group and earlier class-six result specified
+at the start. The two factor lists and the affine actions in
+Section~\ref{ten-obstruction} can be checked directly from the letters.
+The deduction of the signed counts additionally uses the central
+extension calculation. The archive separates the verification of
+the lists from the experimental search.
+
+The file \lean{Scaling.lean} proves the four-step equality of ideal
+powers for \(r\) elements \(z_i\) of a commutative ring satisfying
+\((1+z_i)^5=1\). It also proves the iterated submodule recurrence
+used for \(C_d\). Lean 4.36.0 reports only \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. The specific
+group calculation, finite certificates and ordinary-width expansion
+are outside this formalization.
+
+\paragraph{The next character problem.}
+For \(R=P/\gamma_9P\) the last layer has four coordinates.
+Among its 156 projective characters only six attain the smallest
+pairing bound \(5^4\). These six give a targeted stabilizer search
+following Section~\ref{exclude125}. Even excluding all dimension
+625 constituents at class eight would leave larger dimensions and
+other classes. A full class-eight calculation must cover all the
+new characters. A direct attack on the word can instead use the
+affine constraints to control which signed roots occur together.
+The distinction is important. The graph theorem applies
+simultaneously to all words of \(L\), whereas a single exact
+expression for \(T\) suffices for the word test.
+
+\begin{thebibliography}{9}
+\bibitem{transport} \emph{Two word tests for \(B(2,5)\) and the first
+obstruction to short roots}, earlier research note,
+\lean{Burnside-Transport.pdf} and \lean{Transport-Proofs.zip}.
+\bibitem{prev} \emph{The 100-letter word and 31 short roots},
+earlier research note, \lean{Burnside-31Powers.pdf} and
+\lean{31Powers-Checks.zip}.
+\bibitem{exterior} \emph{Fifth powers and the 100-letter word},
+earlier research note, \lean{Burnside-Exterior.pdf} and
+\lean{Exterior-Checks.zip}.
+\end{thebibliography}
+\end{document}
