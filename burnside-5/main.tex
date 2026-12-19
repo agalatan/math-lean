@@ -12,8 +12,11 @@
 \newcommand{\F}{\mathbb F_5}
 \setlength{\emergencystretch}{3em}
 \title{Exact word tests for the two-generator\\Burnside problem at exponent five}
-\author{Burnside project}
-\date{}
+\newcommand{\email}[1]{\date{\small\href{mailto:#1}{\texttt{#1}}}}
+\author{Alin Galatan}
+\email{alin.galatan@gmail.com}
+\hypersetup{pdftitle={Exact word tests for the two-generator Burnside problem at exponent five},
+  pdfauthor={Alin Galatan}}
 \renewcommand{\labelitemi}{\(\bullet\)}
 \begin{document}
 \maketitle
@@ -33,7 +36,9 @@ first input. Two choices give exact period $20$ for nontrivial second
 entry, and another gives period $100$ even in a finite group.
 For a pair formed from the first generator and the fourth Engel
 commutator, return after four steps up to simultaneous conjugation
-is equivalent to finiteness of $B$.
+is equivalent to finiteness of $B$. For a specified conjugator,
+equality in the second coordinate alone suffices. We identify the
+finite residual for the equation on the first coordinate alone.
 We also characterize infinitude by an infinite
 reverse commutator sequence in a simple group of exponent five.
 The finiteness of $B$ remains open. Lean~4 verifies the word
@@ -901,7 +906,89 @@ identities use the existing native rank check. Deciding the
 fourth return on this specific pair remains open. In particular
 one need not exhibit a hundred-cycle to prove infinitude.
 
-\paragraph{What can be read from just the first coordinate?}
+\subsection{The second coordinate suffices}
+
+We first prove a fact about triples in a five-element orbit. We
+allow coincident entries. Put \(a_i=a^{t^i}\), with indices read
+modulo five.
+
+\begin{theorem}
+For \(i\ne j\) in \(\F\) the following conditions are equivalent.
+\[
+    a_i a a_i^{-1}=a_j a a_j^{-1},\qquad
+    [a,a_i^{-1}a_j]=1,\qquad
+    [a,a_1]=1.
+\]
+Thus either all five left conjugations agree on \(a\), or their
+values there are pairwise distinct.
+\end{theorem}
+\begin{proof}
+The first equivalence follows by multiplication. Commutation
+of adjacent entries makes the whole row abelian by the
+adjacent-commutation lemma. The same holds for any two
+distinct positions, by changing the step to a nonzero power of
+\(t\). This handles an index zero. For the other cases interchange
+\(i,j\) and change the step to reduce to \((1,-1)\) or \((1,2)\).
+Write \(a,b,c,d,e\) for the row in this order.
+
+For opposite indices, \(a\) centralizes \(b^{-1}e\), and hence
+\(d\) centralizes \(e^{-1}c\). Expanding \((ab^{-1}t)^5\) gives
+\[
+  1=(ab^{-1})(ea^{-1})(de^{-1})(cd^{-1})(bc^{-1})
+    =(b^{-1}e)(e^{-1}c)(bc^{-1})=b^{-1}cb c^{-1}.
+\]
+Thus \(b,c\) commute. See \lean{Burnside5.Burnside.Fibonacci.opposite_edge}.
+
+For consecutive indices we give a short, reproducible word
+calculation. Capitals denote inverses in this calculation.
+Start with \(ABcaCb\) and \(AABcaaCb\), which are trivial
+since \(a\) and \(a^2\) commute with \(Bc\). Include the norms
+\(w w^{t^k}\cdots w^{t^{4k}}\) in the following list.
+\[
+\begin{array}{c|cccc}
+ w&C&Cb&CA&CC\\ \hline
+ k&0,1,2&1,3&0&1,2
+\end{array}
+\]
+Each is \((wt^{-k})^5t^{5k}\). Close the list under cyclic
+rotation of a word, inversion and simultaneous shift of all its
+indices. Whenever \(ps,pr\) are present, adjoin \(sr^{-1}\)
+if its length is between four and eleven. Repeat up to the
+appearance of \(CAca\), which gives the desired commutation.
+For example \(ACbaBc\) and \(ACEBD\) give \(baBc dbe\)
+after removing \(AC\). The last two words used are
+\(ABaBACDEb\) and \(ABaBACDbE\), giving \(EbeB\) after
+removing \(ABaBACD\). Shift and rotate to get \(CAca\).
+The full derivation uses 46 applications of cancellation.
+Each one checks equality of the two prefixes by reduction in
+Lean, with no external word list or native decision.
+See \lean{Burnside5.Burnside.Fibonacci.Orbit.consecutive_edge}
+and \lean{Burnside5.Burnside.Fibonacci.difference_iff}.
+\end{proof}
+
+Apply the theorem with \(a=z=E_3(y,x)\) and \(t=x\).
+Here \(u=a^{-1}a_1\) and \(u^{x^i}=a_i^{-1}a_{i+1}\).
+In particular \([z,u^{x^2}]=1\) is equivalent to \([z,u]=1\)
+by \lean{Burnside5.Burnside.Fibonacci.shifted_edge_iff}.
+Since \(T^4\) fixes its second coordinate, this proves
+\[
+   \boxed{\quad |\langle x,y\rangle|<\infty
+        \quad\Longleftrightarrow\quad (T^4p)_2=(D_dp)_2 .\quad}
+\]
+The conjugator \(d\) here is the specified one. An existential
+choice for this single coordinate would give no information,
+since the identity would always work. See
+\lean{Burnside5.Pentagon.Period.engel_second} and
+\lean{Burnside5.Pentagon.Period.free_second_iff}.
+More generally, for every \(n\ge0\), take \(a=E_{n+3}(y,x)\).
+A collision of any two of the five values on \(a\) is equivalent
+to finiteness of the original pair. Indeed, apply the same
+criterion with \(y\) replaced by \(E_n(y,x)\) and use the
+adjacent-pair theorem \(n\) times. This is
+\lean{Burnside5.Pentagon.Period.engel_collision}.
+None of these arguments supplies the collision on the free pair.
+
+\subsection{What can be read from just the first coordinate?}
 Put \(b=u^{x^2}\) with \(u,z\) as in the theorem.
 Then \(u=(x^z)^{-1}x\), hence
 \(x^z=x^{-2}b^{-1}x^{-2}\). The first coordinate of the
@@ -921,7 +1008,119 @@ for arbitrary \(x,b\), the first coordinate alone would suffice
 for the test. Indeed conjugating \(u\) by \(x^2\) preserves the
 subgroup it generates with \(x\). The unresolved direction is
 to obtain finiteness from the displayed equation. The proof of
-the theorem above uses the second coordinate as well.
+the four-step theorem uses the second coordinate as well.
+
+We can now isolate what is left in this direction.
+Write \(y\) for the second input \(b\) of the displayed equation. Set
+\[
+        v=x^2,\qquad q=(yv)^2v,\qquad q_i=q^{v^i}.
+\]
+This is an invertible marking since \(x=v^3\) and
+\(y=(qv^{-1})^3v^{-1}\). Put \(H=\langle x,y\rangle\) and
+\(N=\langle q_i:0\le i<5\rangle\).
+\begin{proposition}
+The first-coordinate equation is equivalent to either of
+\[
+ [q_1 q_0^{-1},\ q_0 q_1 q_3^{-1} q_0]=1,\qquad
+ q_1^2 q_3^{-1} q_0^2=q_0 q_1 q_3^{-1} q_0 q_1.
+\]
+Under these conditions the finite residual of \(H\) is both
+\(N'\) and the normal closure in \(H\) of \([q,q^v]\).
+It is perfect and has finite index. In particular every finite
+solution satisfies \([q,q^v]=1\), and this last identity is
+sufficient for both the equation and finiteness.
+\end{proposition}
+\begin{proof}
+Let \(a=yx^2\), and write \(a,b,c,d,e\) for its five successive
+translates by \(x\). Capitals denote inverses. Products of the translates
+or of their squares, taken in any fixed nonzero step around the cycle,
+are trivial by the exponent law. Directly,
+\[
+ x y x y^{-2}=e D B x^{-1},\qquad
+ y^{-2}(x^{-2} y^{-1} x^{-2})^2=D B^2 D.
+\]
+Squaring gives the equation \(e D B a E C=(D B^2 D)^2 a\).
+Use \(E C=b d a\) and cancel the final \(a\). The resulting relator
+is \(e D B a b d^2 b^2 d^2 b^2 d\). Invert, move the initial \(D\)
+to the end, and shift the indices back by one. This gives
+\[
+ (A^2 C^2)^2 A E a c D C=1.
+\]
+Since \(A=b c d e\), \(d=B E C A\) and \(E D C=a b\),
+we obtain \(s=r^2\), where \(s=b c B a b\), \(r=c^2 a^2\).
+
+The map \(u\mapsto u u^x=(u x^{-1})^2 x^2\) is injective.
+Consequently we may equivalently impose \(s s^x=r^2(r^x)^2\).
+The two sides simplify as follows, using \(B E C=d a\) and
+\(c^2 a^2 d^2 b^2=E^2\):
+\[
+ s s^x=b c B E C b c=b c d a b c=A E^2 D,\qquad
+ r^2(r^x)^2=c^2 a^2 E^2 d^2 b^2.
+\]
+Put \(Z=c^2 A^2\). The last equality between sides is precisely
+\[
+ Z^{A E^2}=D B^2 D^2=Z^{x D^2},
+ \qquad\text{equivalently}\qquad [Z,A E^2 d^2 x^{-1}]=1.
+\]
+Now \(Z=q_1 q_0^{-1}\) and
+\(A E^2 d^2 x^{-1}=A x A^2 x a^2 x^2=q_0 q_1 q_3^{-1} q_0\),
+proving the two reformulations.
+
+We prove the finite implication by induction on the order of the
+ambient finite group. The trivial case is clear. A nontrivial
+finite group of exponent five is a \(5\)-group with nontrivial
+center. Apply induction modulo the center. The row commutes
+in the quotient, so all its commutators are central upstairs.
+Write \(P=[q_0,q_1]\), \(Q=[q_0,q_2]\). Simultaneous index
+shifts preserve these commutators.
+The forward and backward product relations give
+\[
+ q_0 q_1 q_2 q_3=q_3 q_2 q_1 q_0.
+\]
+Reversing the product by adjacent swaps gives \(P^3Q=1\).
+Indeed the three distances one contribute \(P^3\), the two
+distances two contribute \(Q^2\), and the remaining distance
+three contributes \(Q^{-1}\). The second equation in the
+proposition gives \(P^3Q^2=1\) by moving the two \(q_1\)'s
+to the left and the two \(q_0\)'s to the right. Thus \(Q=1\),
+and commutation at distance two suffices for the entire row.
+
+Consequently every finite image kills \([q,q^v]\). Conversely,
+killing this commutator makes the row abelian. Its product
+relation leaves at most four generators and \(v\) has order
+dividing five. The resulting quotient is finite, and the
+commutation test holds there. Thus the normal closure is
+exactly the finite residual \(K(H)\). The residual is perfect
+by the finite-index argument. It is contained in \(N\), so
+\(K(H)=[K(H),K(H)]\le N'\). The opposite inclusion follows
+from commutation in the finite quotient.
+\end{proof}
+The change of variables, converse and finite implication
+are \lean{Burnside5.Burnside.FirstCoordinate.equation_iff},
+\lean{Burnside5.Burnside.FirstCoordinate.test_iff},
+\lean{Burnside5.Burnside.FirstCoordinate.inverse_iff},
+\lean{Burnside5.Burnside.FirstCoordinate.test_of_commute}
+and \lean{Burnside5.Burnside.FirstResidual.finite_row}.
+The two descriptions of the finite residual are
+\lean{Burnside5.Burnside.FirstResidual.normal_generator}
+and \lean{Burnside5.Burnside.FirstResidual.row_derived}.
+
+On paper this also identifies the largest finite image of the
+universal group for the first-coordinate equation. The preceding
+count gives an upper bound of \(5^5\). It is attained on
+\[
+   (\F[s]/(s^4),+)\rtimes C_5,
+\]
+where \(v\) acts by multiplication by \(1+s\) and \(q\)
+is the constant polynomial \(1\). Every norm for a nonzero
+step \(i\) vanishes since
+\(\sum_{j=0}^4(1+s)^{ij}=((1+s)^i-1)^4=0\).
+The translates generate the module by successive differences.
+The row is abelian, so the equation holds. The universal finite
+image therefore maps onto this group of the same order.
+The remaining issue is whether the displayed commutation test
+in the proposition forces \([q,q^v]=1\) in the ordinary group.
+This cannot be decided by finding further finite quotients.
 
 \section{A simple group generated by a reverse commutator sequence}
 

@@ -10,6 +10,7 @@ import Burnside5.Core.Counts
 import Burnside5.Core.CoverMatrix
 import Burnside5.Core.Defect
 import Burnside5.Core.DividedShift
+import Burnside5.Core.FirstResidual
 import Burnside5.Core.FinitePartners
 import Burnside5.Core.Gram
 import Burnside5.Core.Kourovka

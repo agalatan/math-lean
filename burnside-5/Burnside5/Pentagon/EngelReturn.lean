@@ -1,6 +1,7 @@
 -- burnside-5/Burnside5/Pentagon/EngelReturn.lean
 import Burnside5.Pentagon.FourthReturn
 import Burnside5.Core.Short
+import Burnside5.Core.EdgeCollapse
 
 namespace Burnside5
 
@@ -104,6 +105,66 @@ theorem infinite_iff_twenty (h : Five G) (a b : G) :
 theorem free_four_iff :
     Finite Free.B ↔ conjugateReturn (Free.x,seq Free.y Free.x 4) 4 := by
   rw [← finite_iff_return Free.five,Free.generated]
+  exact ⟨fun _ => inferInstance,fun _ => Finite.of_surjective _ (Subgroup.topEquiv.surjective)⟩
+
+/-- A collision among the five left conjugations on any Engel term from the third on
+detects exactly finiteness of the original pair. -/
+theorem engel_collision (h : Five G) (a b : G) (n i j : ℕ) (ne : i%5 ≠ j%5) :
+    Finite (closure ({a,b} : Set G)) ↔
+      let z := seq b a (n+3)
+      cj z (cj z (a^i))⁻¹ = cj z (cj z (a^j))⁻¹ := by
+  let z := seq b a (n+3)
+  let p := cj z (a^i)
+  let q := cj z (a^j)
+  change _ ↔ cj z p⁻¹ = cj z q⁻¹
+  have act : cj z p⁻¹ = cj z q⁻¹ ↔ Commute z (p⁻¹*q) := by
+    constructor
+    · intro H
+      calc
+        z*(p⁻¹*q) = p⁻¹*cj z p⁻¹*q := by unfold cj; group
+        _ = p⁻¹*q*z := by rw [H]; unfold cj; group
+    · intro H
+      calc
+        _ = p*(z*(p⁻¹*q))*q⁻¹ := by unfold cj; group
+        _ = _ := by rw [H.eq]; unfold cj; group
+  rw [act]
+  refine Iff.trans ?_ (Fibonacci.difference_iff h z a i j ne).symm
+  have it : Finite (closure ({a,b} : Set G)) ↔
+      Finite (closure ({a,seq b a n} : Set G)) := by
+    rw [Set.pair_comm a b, Set.pair_comm a (seq b a n), Engel.iterate h]
+  rw [it, Short.commutator_iff h]
+  change Commute z (z⁻¹*cj z a) ↔ _
+  constructor
+  · intro H
+    simpa only [mul_inv_cancel_left] using (Commute.refl z).mul_right H
+  · exact fun H => (Commute.refl z).inv_right.mul_right H
+
+/-- Only the second component is needed, with this specific conjugator. -/
+theorem engel_second (h : Five G) (a b : G) :
+    Finite (closure ({a,b} : Set G)) ↔ (T^[4] (a,seq b a 4)).2 =
+      (byConj (cj (seq b a 3)⁻¹ (a^2)⁻¹) (a,seq b a 4)).2 := by
+  refine ⟨fun f => congrArg Prod.snd ((engel_four h a b).mp f),?_⟩
+  let z := seq b a 3
+  let u := seq b a 4
+  let d := cj z⁻¹ (a^2)⁻¹
+  intro eq
+  change (((u^2)^2)^2)^2 = d*u*d⁻¹ at eq
+  rw [fourth h,fourth h,inv_inv] at eq
+  have H : Commute d u := by
+    change d*u = u*d
+    calc
+      _ = (d*u*d⁻¹)*d := by group
+      _ = _ := by rw [← eq]
+  have C := Triangle.cj_comm H (a^2)
+  rw [show cj d (a^2) = z⁻¹ by unfold d cj; group] at C
+  have K : Commute z (cj u (a^2)) := by simpa only [inv_inv] using C.inv_left
+  have J := (Fibonacci.shifted_edge_iff h z a 2).mp K
+  exact (Short.commutator_iff h a b).mpr ((Commute.refl z).inv_right.mul_right J)
+
+theorem free_second_iff :
+    Finite Free.B ↔ (T^[4] (Free.x,seq Free.y Free.x 4)).2 =
+      (byConj (cj (seq Free.y Free.x 3)⁻¹ (Free.x^2)⁻¹) (Free.x,seq Free.y Free.x 4)).2 := by
+  rw [← engel_second Free.five,Free.generated]
   exact ⟨fun _ => inferInstance,fun _ => Finite.of_surjective _ (Subgroup.topEquiv.surjective)⟩
 
 end Pentagon.Period
