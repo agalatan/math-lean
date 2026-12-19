@@ -50,6 +50,7 @@ def replay():
     free = [free_returns(j) for j in range(1, 6)]
     assert free == [1, 9, 97, 1145, 14289]
     assert [5*n for n in free[:4]] == [5, 45, 485, 5725]
+    # ten.mjs reports forced.length + 10, the 16 powers and at most one other orbit.
     assert 5 * (free[-1] + 16 + 10) == 71575
     mu = [1] + [5*n for n in free]
     # Lower bound from the 16 forced powers only. In the final test w[3]

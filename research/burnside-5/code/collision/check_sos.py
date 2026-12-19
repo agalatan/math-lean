@@ -1,7 +1,7 @@
 """Verify Collision-style rational certificates without JSON coercions. codex-8e3d.
 
 No candidate is supplied here. The built-in examples are failing baselines.
-The stopping rules depend on the lemmas in ../../notes/SPECTRAL.md.
+The stopping rules depend on ../../notes/SPECTRAL.md and ../../notes/TWELVE.md.
 """
 import argparse
 from fractions import Fraction
@@ -9,7 +9,10 @@ import json
 from pathlib import Path
 import re
 
-from threshold import CUTOFF, SHORT, W_CUTOFF
+from threshold import SHORT, W_CUTOFF
+
+# See ../shift/twelve.py for the exact J <= 168 replay and sign test.
+SHIFT_CUTOFF = Fraction(5061238, 1000000)
 
 
 def require(ok, message):
@@ -129,7 +132,7 @@ def verify(cert, target):
     mass = sum(map(abs, residual.values()))
     total = Fraction(shift + mass, den)
     if target == "L":
-        short, full = total <= SHORT, total <= CUTOFF
+        short, full = total <= SHORT, total <= SHIFT_CUTOFF
     else:
         short = full = total < W_CUTOFF
     return dict(target=target, shift=str(Fraction(shift, den)), mass=str(Fraction(mass, den)),

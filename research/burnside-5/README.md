@@ -33,13 +33,18 @@ the deposit's layout. It does not certify the mathematics or build this Lean pac
 
 ## Current focus
 
-[The spectral calculation](notes/SPECTRAL.md) gives two targets on the
-ordinary marked pair. The supplied square has cost $16/3$. A cost at
-most $4.889962$ for that polynomial would suffice, subject to the stated
-inputs. The [finite countermodel](notes/COUNTERMODEL.md) explains why the
-65 auxiliary equations alone cannot reach this cutoff. A further ambient
-relation excludes this model, and a different polynomial passes it.
-[Exact replays](code/collision/README.md) include both failing baselines.
+**The ordinary problem is open.** The [twelve-turn test](notes/TWELVE.md)
+gives an inclusive sufficient cost of **5.061238** for
+$L=3\Delta^2-8\Delta$, subject to adjacency, the marked finite input
+and the short scans. The explicit square still costs $16/3$.
+The [integral walk tests](notes/INTEGRAL.md) need fewer scans.
+The [alternative target](notes/SPECTRAL.md) is $W=(X-5)(12X-157)$.
+
+[The replayed Shift archive](code/shift/README.md) and
+[placed models](notes/PLACEMENTS.md) explain why even 341,675
+placements cannot lower either baseline. The next search is for mixed
+conjugates forcing a [short equality or incompatible relations](notes/EXTRACTION.md).
+[The exact checker](code/collision/README.md) tests both cost targets.
 
 For the shear $x^s=xy,\ y^s=y$ and reflection $\tau(x)=x,\ \tau(y)=y^{-1}$,
 put $L(w)=(w\tau(w)^{-1})^2w$. [S5–S6](notes/MIRROR.md) propose testing

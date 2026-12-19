@@ -40,7 +40,9 @@ identified and transitive consequences are merged. Extra coincidences
 can lower the true residual mass. The reported total is the shift plus
 the remaining absolute coefficient sum, divided by the denominator.
 `short` only uses the short obstruction, `sufficient` also allows the
-ten-syllable bound for L. For W the two tests agree and need only the
+[twelve-turn bound](../../notes/TWELVE.md) of $5.061238$ inclusive
+for L. This assumes the [separate replays](../shift/README.md), including
+the stronger ten-turn result. For W the two tests agree and need only the
 short lemma and the forced powers. Both require the stated upstream results.
 
 ## Original inputs and optional replays
@@ -50,9 +52,10 @@ contains the working manuscript and original checks. [original.tsv](original.tsv
 records sizes and SHA-256 digests for the supplied ZIP and every member,
 including the PDF and five compressed graph vectors kept outside Git.
 The [driver](replay.py) stages only fixed filenames after matching their
-hashes. With the original ZIP provided it also verifies the whole ZIP
-before opening it, runs all five graph checks and compares the scores,
-caps and bounds. Without the ZIP the original replay requires the matching
+hashes. **With `--archive`, the replay executes code from that ZIP**
+after checking the whole ZIP and the individual file digests. Review
+the inputs first or use `--verify-only`. The archive replay also runs
+all five graph checks and compares the scores, caps and bounds. Without the ZIP the original replay requires the matching
 source deposit in `research/burnside-collision/` and omits the graphs.
 The four new checks above need neither.
 

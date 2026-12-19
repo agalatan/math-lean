@@ -2,6 +2,14 @@
 
 The active proof tree uses the current modular versions of the Burnside reductions, the five-direction calculation and the shear identities. It omits duplicate snapshots, scratch probes, alternative root lists for superseded bounds, and the large inline compact certificate. The 24-root dense calculation remains in [Width24.lean](Burnside5/Core/Width24.lean). Earlier variants are discussed in the [manuscripts](MANUSCRIPTS.md).
 
+## Shift source package
+
+The local archive `handoff/codex-8e3d-burnside/Burnside-Shift.zip`
+has 464,082 bytes and SHA-256
+`c9b73322481dd3fab4697f74ce693c01a63da9bee099dcbc3949ef74f387523d`.
+The [manifest](code/shift/original.tsv) covers all 32 members including
+the PDF and transcripts. The [replays](code/shift/README.md) use tracked text.
+
 ## Regenerated traces
 
 From the project directory, `node tools/trace.mjs --check` regenerates every large trace in memory and verifies its SHA-256 digest. To inspect one, use `node tools/trace.mjs axis > /tmp/axis.txt`. The uncompressed traces are outside Git. Their original location is the traces directory in the Descent Lean package.
