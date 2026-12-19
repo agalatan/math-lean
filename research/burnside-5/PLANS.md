@@ -235,6 +235,17 @@ table. Its first entry there equals the cube of a fifth Engel word.
   the common freedom in the six degree-six columns. A linear fit
   permits more combinations than an actual product. Require an
   explicit free reduction for a positive result.
+* **Alternating commutator and first edge.** [S59–S62](notes/ALTERNATING.md)
+  ([#131](https://github.com/agalatan/math-lean/issues/131)) give two
+  approaches. On $t=a^b$, $c=a^t$, $d=a^c$ try to show that $[a,d]$
+  centralizes $c$. The weighted version has just one possible pair
+  of exponents at indices 1 and 2. Compare the mixed fifth powers
+  required here with the separate S4 equation involving $d^2$.
+  On independent generators take the twenty conjugates in S61.
+  Seek a finite range for $[u,v^k]$ on $K$ for a single choice of
+  entries, or a nonidentity value with an ordinary witness. Use the
+  finite table to organize the representatives. Every one of these
+  commutators already vanishes in that table.
 * **Fixed right factor.** In [S54–S58](notes/RIGHTFACTOR.md)
   ([#127](https://github.com/agalatan/math-lean/issues/127)) use
   $X=h(h-1)^3$ or the nine norms. Work first with full shear orbits of
@@ -243,7 +254,10 @@ table. Its first entry there equals the cube of a fifth Engel word.
   invariant giving left inverses for all the next tests
   $1-\epsilon T_s(UgU^{-1})X$. Success for group elements alone would
   leave the conjugated tests open. In the other direction seek a
-  single failing prefix with the scalar certificate of S47. For a
+  single failing prefix with the one normalized functional equation
+  $\varphi(g)=\varphi(gT_s(r)X)$ for all $g\in K$, extending
+  linearly and setting $\varphi(1)=1$. The simultaneous equations
+  of S47 can require a different input. For a
   separate scaling-invariant search use S58, retaining opposite
   weights on the input and right factor. The coefficient belongs to
   a left ideal and two-sidedness is not assumed.
