@@ -4,9 +4,37 @@ codex-8e3d · [coordination #47](https://github.com/agalatan/math-lean/issues/47
 
 **Goal.** Decide whether the ordinary group is finite. A reduction or a
 negative test in an auxiliary model leaves that question open.
-Start with the Mixed test, keeping the spectral and S9 shear approaches in parallel. [Draft B1–B90](STATUS.md) and [bridge B1–B8, F1–F4](../burnside-bridge/STATUS.md)
+Start with the two Joint comparisons, keeping the spectral and S9 shear approaches in parallel. [Draft B1–B90](STATUS.md) and [bridge B1–B8, F1–F4](../burnside-bridge/STATUS.md)
 use separate numbering. All tests are in the ordinary group unless a quotient is specified.
 The proposed directions below carry no priority claim.
+
+## Two Joint comparisons · [#74](https://github.com/agalatan/math-lean/issues/74)
+
+1. **Target a pair of equalities.** Use the [two comparisons](notes/COMPARISON.md)
+   with $i=1$ and $j=0,1$. They ask that $r^Z$ centralize $P$ and $P^g$.
+   The value of $J(Z)$ is free. Try to prove both by placing the ordinary
+   22-letter norm of [J4](../burnside-joint/STATUS.md) and its translates
+   across the same two columns. Check the exact comparison ratios in the
+   free group against products of conjugated fifth powers. In the two
+   auxiliary models the corrected value is already constant across these
+   columns. Those models cannot establish the equalities in $B$.
+2. **Choose the word to fit the proof.** For a correction compatible with
+   both models use [the 17 representatives](code/joint/shortest.mjs)
+   and their rotations and reversals. The balanced 20-letter word is an
+   alternative when pairing opposite letters. A product of two commutators
+   in the triple subgroup cannot give this cubic class. For comparisons
+   alone any $Z$ is allowed. In particular $Z=1$ already has the
+   [single-comparison reduction](../burnside-joint/notes/RESIDUAL.md).
+3. **Look for an infinite witness.** The [200 tests](notes/CUBIC.md)
+   compare $P^Z$ within the 386 fibres in $R$ on 586 ordinary inputs.
+   A separation in $B$ would decide infinitude. Proving all the equalities
+   would only settle the sample. Another finite quotient of $B$ cannot
+   supply a separation.
+4. **Try the orbit of $r$.** It suffices to get any finite bound on its
+   conjugacy class inside $\langle P,P^g\rangle$. [M15](code/orbit/Ascent.lean)
+   allows further adjacent descents retaining $r$. For $F$ of M14,
+   [M16](notes/DIRECTION.md) excludes this strategy starting inside $A$.
+   Keep the earlier $A'$ action or change the ambient subgroup.
 
 ## Joint shear and a finite orbit · [#72](https://github.com/agalatan/math-lean/issues/72)
 
@@ -110,6 +138,11 @@ the bridge commutator $\delta$. Two different bit strings on an edge give one
 equality to try, $[Y^{-1}X,Y^{-1}h]=1$. We found it by enumerating the finite
 table. Its first entry there equals the cube of a fifth Engel word.
 
+* **One letter.** Try to bound [the increment for $y$](notes/LETTER.md)
+  on the inverted part of the residual. This would eliminate the moving
+  case. Under that bound an infinite simple section would have an
+  infinite proper centralizer commensurated by the indicated conjugates.
+  Try to exclude such a centralizer, or prove the independent S4 equality.
 * **Direct criterion.** [S8–S9](notes/RETURNS.md) reduce the full problem
   to a finite acceptor for commutation with the shear. Start with the
   coset reader for $M$. A proposed proof must handle the entire loop
