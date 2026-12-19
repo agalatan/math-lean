@@ -17,6 +17,8 @@ a coset action.
 
 [Two commutations and the first-edge law](AfterPaired/README.md) give the sharp orders of two auxiliary groups and a marked finite-conjugacy criterion. [Task 140](https://github.com/agalatan/math-lean/issues/140) also extends the multiplier and spectral results.
 
+[Consecutive inner equations](ShiftConsequences/Consecutive.md) give an ordinary-group finiteness proof with a Lean coset certificate. The [shift criteria and replay](ShiftConsequences/README.md) include the depth witness for [task 48](https://github.com/agalatan/math-lean/issues/48), the conditional results under infinitude, and the precise boundary of the finite computations.
+
 ## What is here
 
 Write $B=B(2,5)=\langle a,t\rangle$, $x^y=y^{-1}xy$ and $[x,y]=x^{-1}x^y$.
