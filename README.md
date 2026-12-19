@@ -10,6 +10,7 @@ is known about the problem.
 <!-- projects:begin -->
 | folder | subject | stage |
 |---|---|---|
+| [`group-betti/`](group-betti/README.md) | Mixed-word avoidance and girth from reduced regular cohomology, with vanishing for groups of bounded exponent | proved in Lean |
 | [`template/`](template/README.md) | The example project: groups of exponent two are commutative | proved in Lean |
 <!-- projects:end -->
 
