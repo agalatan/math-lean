@@ -1,5 +1,21 @@
 # Random mixed words, girth and regular cohomology
 
+The [paper](main.pdf) starts with three applications.
+
+- **Theorem A.** A two-generator residually finite torsion $5$-group admits generating
+  triples $(y^3,ay,by^2)$ of exponential girth in balls of linear radius.
+- **Theorem B.** One nontrivial law forces vanishing of first reduced regular cohomology
+  for $1<p<\infty$. At $p=1$ all torsion groups have vanishing, even with no uniform order bound.
+- **Theorem C.** For countable ICC groups with positive first $\ell^2$-Betti number,
+  invariant von Neumann subalgebras come from subgroups. The result also holds almost surely
+  for random subalgebras equivariant under any nontrivial normal subgroup. A nonscalar sample
+  has scalar relative commutant and contains a sequence of group unitaries converging in joint
+  moments with $L(G)$ to a Haar unitary free from $L(G)$. The Lean results use reduced
+  regular cohomology, with the
+  Betti-number comparison supplied by the literature.
+
+## The common estimate
+
 Take independent endpoints of a finitely supported generating walk on a group $G$.
 Project them to the quotient by the elements with finite conjugacy class.
 When the first reduced regular cohomology is nonzero for some $1\le p\le2$
@@ -12,8 +28,11 @@ The walk need not be symmetric or lazy.
 ## Results and scope
 
 Here $V_p(G)$ denotes first reduced cohomology with real regular coefficients. Open
-`GroupBetti` for the names below. The eight main propositions are grouped in the statement file.
+`GroupBetti` for the names below. The [statement file](GroupBetti/Statement.lean) and its imports give the formal claims.
 
+- `MW.five_girth` proves Theorem A, including generation for every endpoint and the tail
+  estimate for every time. `MW.VN.girth_moments` gives exact moments below the girth.
+  `MW.torsion_nonvanishing` supplies the torsion example in Theorem B.
 - `GroupBetti.mixed_words_le_two` proves the estimate above. `GroupBetti.mixed_words` takes
   positive harmonic projection trace instead. Only positivity is used. It is independent of
   the symmetric generating set by `MW.harmonicTrace_pos_independent`. We make no numerical
@@ -29,6 +48,20 @@ Here $V_p(G)$ denotes first reduced cohomology with real regular coefficients. O
   law, excluding only infinite virtually cyclic groups at one. For bounded exponent the exception drops out
   (`MW.bounded_exponent_zero`). In particular, `GroupBetti.burnside` proves
   vanishing for the full $B(2,5)$ for every finite $p\ge1$ with real regular coefficients.
+- `MW.VN.subalgebra_rigidity` proves the cohomological form of Theorem C. For countable
+  ICC $G$ with $V_p(G)\ne0$ and the same exclusion at one, only a nontrivial normal
+  subgroup needs to act. The two measurability assumptions on a random field appear in §9.3.
+  The fixed classification and scalar relative commutant hold without countability
+  (`MW.VN.relative_rigidity` and `MW.VN.relative_irreducible`).
+- `MW.VN.relative_free_haar` and `MW.VN.RandomVN.free_haar_of_regular_class` prove the
+  fixed and random free limits of §9.4. One sequence works for every joint $*$-monomial
+  with arbitrary coefficients from $L(G)$. The target is the canonical trace on
+  $L(G*\mathbb Z)$. The proof constructs the subgroup embedding and proves convergence
+  at every fixed free-product coordinate evaluated under substitution.
+- `MW.VN.walk_free_moments` gives the same conclusion for independent projected walks
+  and the full coefficient algebra of the quotient. This moment result needs no rapid
+  decay. The final norm approximation for reduced $C^*$-algebra coefficients in §9.5
+  remains a paper proof.
 - For a homomorphism whose kernel has bounded exponent, `MW.Order.rates_of_bounded_kernel`
   proves equality of the lower and upper exponential order rates with their respective images
   along every sequence, allowing infinite orders. `MW.Order.rates_mod_fc` applies this to
@@ -43,14 +76,17 @@ Here $V_p(G)$ denotes first reduced cohomology with real regular coefficients. O
 
 | Start here | Contents |
 |---|---|
-| [Statement](GroupBetti/Statement.lean) | The eight main claims and their definitions, independent of the proof modules |
-| [Main results](GroupBetti/MainResult.lean) | Proofs of all eight main propositions and selected applications |
+| [Statement](GroupBetti/Statement.lean) | The main claims and their definitions, independent of the proof modules |
+| [Main results](GroupBetti/MainResult.lean) | Proofs of the main propositions and selected applications |
+| [Free moments](GroupBetti/Statement/FreeHaar.lean) | The coefficient algebra, signed words and target free product |
+| [Returning conjugates](GroupBetti/HaarReturns.lean) | Two indices suffice for a separating sequence, even for torsion |
+| [Embedding](GroupBetti/HaarEmbed.lean) and [convergence](GroupBetti/HaarMoments.lean) | The regular representation on right cosets and the Fourier coordinate estimate |
 | [Root module](GroupBetti.lean) | Imports MainResult and its proof dependencies |
 | [Article](main.pdf) and [TeX source](main.tex) | The manuscript and an appendix matching results to Lean |
 | [Research ledger](../research/group-betti/STATUS.md) | Formal claims, hypotheses, scope and open questions |
 | [Axiom report](Axioms.lean) | All reported theorems and the [required main results](axioms/required.txt) |
 
-The [required list](axioms/required.txt) matches the standalone propositions one for one.
+The [required list](axioms/required.txt) covers the three introductory results and the main estimates.
 The [full report](Axioms.lean) also checks the consequences and comparison theorems in the ledger.
 
 ## Build

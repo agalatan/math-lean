@@ -2,12 +2,15 @@
 import GroupBetti.Statement.Cohomology
 import GroupBetti.Statement.Expansion
 import GroupBetti.Statement.FreeBurnside
+import GroupBetti.Statement.FreeHaar
+import GroupBetti.Statement.TorsionExamples
 import GroupBetti.Statement.Groups
 import GroupBetti.Statement.Hilbert
 import GroupBetti.Statement.Walk
 import Mathlib.GroupTheory.SpecificGroups.VirtuallyCyclic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.GroupTheory.Torsion
+import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
 /-! # Mixed equations and ordinary laws
 
@@ -93,5 +96,21 @@ def LawClaim (G : Type*) [Group G] (p : ℝ≥0∞) [Fact (1 ≤ p)] {I : Type*}
 /-- The full free Burnside group, without a residual finiteness hypothesis. -/
 def BurnsideClaim (p : ℝ≥0∞) [Fact (1 ≤ p)] : Prop :=
   1 ≤ p.toReal → Subsingleton (ReducedLp (FreeBurnside 2 5) p)
+
+/-- Theorem C, including the free limit in each nonscalar algebra.
+In the random case the conull set precedes the choice of all coefficients. -/
+def RigidityClaim.{u,v} (G : Type u) [Group G] [Countable G]
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (K : Subgroup G) [K.Normal] : Prop :=
+  K ≠ ⊥ → 1 ≤ p.toReal → Nontrivial (ReducedLp G p) →
+    (1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) →
+    (∀ g : G, g ≠ 1 → (FC.orbit g).Infinite) →
+    (∀ N : VonNeumannAlgebra (VN.V G), N ≤ VN.groupVN (⊤ : Subgroup G) → VN.Stable K N →
+      VN.FixedRigidity K N ∧ (N ≠ VN.groupVN (⊥ : Subgroup G) →
+        VN.ScalarCommutant N ∧ VN.HasFreeHaarLimit N)) ∧
+    ∀ (Ω : Type v) [MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)
+      [MeasureTheory.IsProbabilityMeasure P] (B : VN.RandomVN G P K),
+        ∀ᵐ ω ∂P, (∃! J : Subgroup G, B.N ω = VN.groupVN J) ∧
+          (B.N ω ≠ VN.groupVN (⊥ : Subgroup G) →
+            VN.ScalarCommutant (B.N ω) ∧ VN.HasFreeHaarLimit (B.N ω))
 
 end GroupBetti

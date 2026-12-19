@@ -14,18 +14,6 @@ open scoped lp Classical Pointwise
 
 variable {G : Type*} [Group G] {N : VonNeumannAlgebra (V G)}
 
-private def subgroupCommutant (H : Subgroup G) : VonNeumannAlgebra (V G) where
-  toStarSubalgebra := StarSubalgebra.centralizer ℂ (lhs '' (H : Set G))
-  centralizer_centralizer' := by
-    let A := StarSubalgebra.centralizer ℂ (lhs '' (H : Set G))
-    change Set.centralizer (Set.centralizer (A : Set (Op G))) = (A : Set (Op G))
-    unfold A
-    rw [StarSubalgebra.coe_centralizer,Set.centralizer_centralizer_centralizer]
-
-/-- The copy of the subgroup algebra on ℓ²(G). -/
-def groupVN (H : Subgroup G) : VonNeumannAlgebra (V G) :=
-  (subgroupCommutant H).commutant
-
 theorem coe_groupVN (H : Subgroup G) :
     (groupVN H : Set (Op G)) = Set.centralizer (Set.centralizer (lhs '' (H : Set G))) := by
   have hs : star (lhs '' (H : Set G)) ⊆ lhs '' (H : Set G) := by
