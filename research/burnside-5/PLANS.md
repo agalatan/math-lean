@@ -212,6 +212,17 @@ the bridge commutator $\delta$. Two different bit strings on an edge give one
 equality to try, $[Y^{-1}X,Y^{-1}h]=1$. We found it by enumerating the finite
 table. Its first entry there equals the cube of a fifth Engel word.
 
+* **Six differences.** Try [S27–S29](notes/SIXROW.md) from
+  [#107](https://github.com/agalatan/math-lean/issues/107). For
+  $d=E_2(x,y)$ take step three and the equation $d_1 d_2^2=d_3^2 d_4$.
+  The corresponding 48-letter commutator resists the six-letter
+  expansion allowance. Compare it with the companion $[p,q^{-1},q,p]$
+  on the same pair $p=y^{y^x},q=y$. Try simultaneous cancellations
+  before converting the resulting equalities to free words. To seek
+  infinitude instead, try to separate the two negative directions
+  $V,U+Z$ of S29 in a class-four quotient of the subgroup $L$.
+  A quotient of the ambient group cannot do this. Require a proof
+  that the map descends to $L$.
 * **Two midpoint steps.** Use [S18–S20](notes/MIDPOINT.md) in
   [#99](https://github.com/agalatan/math-lean/issues/99). The five-state
   candidate accepts exactly the words of zero $x$-sum modulo five.
