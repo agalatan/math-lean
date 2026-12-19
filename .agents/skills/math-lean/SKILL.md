@@ -64,7 +64,7 @@ reviewed for "is this the right statement?" before proofs pile up on a wrong one
 | `<Lib>.lean` | root module, imports every module |
 | `Axioms.lean`, `axioms/required.txt` | `#print axioms` for every claimed theorem; the main results |
 | `axioms/native.txt` | present only if the project accepts `native_decide` facts |
-| `main.tex`, `main.pdf` | the article and its PDF: after a change, `scripts/build_pdf.sh <project>` until it prints `clean build`, then commit both |
+| `main.tex`, `main.pdf` | the article, with the parts of `template/main.tex` (Lean appendix `app:lean` with its four subsections, then "Use of AI tools"; Lean names as `\lean{Full.Name}`), and its PDF: after a change, `scripts/build_pdf.sh <project>` until it prints `clean build`, then commit both |
 | `../research/<project>/` | outside the project: the ledger `STATUS.md`, `notes/`, `code/`, `sources/` |
 | `tools/`, `data/` | generators of Lean files and their inputs |
 
