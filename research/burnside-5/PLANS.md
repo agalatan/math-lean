@@ -235,6 +235,15 @@ table. Its first entry there equals the cube of a fifth Engel word.
   the common freedom in the six degree-six columns. A linear fit
   permits more combinations than an actual product. Require an
   explicit free reduction for a positive result.
+* **Shifted relation.** [S66–S68](notes/SHIFTED.md)
+  ([#138](https://github.com/agalatan/math-lean/issues/138)) reduce
+  the eight-equation quotient to finding one collision among 621
+  first coordinates. Try to make a nonidentity probe from the
+  $r=0$ row centralize $g^n$ as well as $g$, or prove the fixed
+  subgroup $C_K(g)\cap\operatorname{Fix}(\sigma)$ has trivial image in a nontrivial
+  quotient of $K$. With just the forward inner equation try
+  $[A,A^n]=1$. The signed cases cover $AB^{-1}\in\langle g\rangle$.
+  The desired $AB=1$ remains open.
 * **First-edge law.** [S63–S65](notes/EDGELAW.md)
   ([#133](https://github.com/agalatan/math-lean/issues/133)) separate
   the two input regimes. On independent inputs try to force a finite
