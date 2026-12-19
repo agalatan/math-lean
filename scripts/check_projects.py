@@ -118,6 +118,11 @@ def notes(name, root=ROOT):
         for number, full, _ in declarations(text):
             if NUMBERED.search(full):
                 out.append(f"{name}: note: {rel}:{number}: {full} is named after a numbering, not after what it says")
+    article = directory / "main.tex"
+    if article.is_file():
+        tex = TEX_COMMENT.sub("", article.read_text())
+        if not re.search(r"\\author\{\s*[^\s}]", tex) or "\\email{" not in tex:
+            out.append(f"{name}: note: main.tex is not signed (\\author and \\email, as in template/main.tex)")
     return out
 
 
