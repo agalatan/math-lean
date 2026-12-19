@@ -1,6 +1,7 @@
 -- group-betti/GroupBetti/MainResult.lean
 import GroupBetti.Statement
 import GroupBetti.Applications
+import GroupBetti.ClosedCoboundaries
 import GroupBetti.Family
 import GroupBetti.GeneratingTuples
 import GroupBetti.GirthMoments
@@ -12,6 +13,7 @@ import GroupBetti.OrderBall
 import GroupBetti.OrderEndpoints
 import GroupBetti.PathIntersections
 import GroupBetti.Persistence
+import GroupBetti.PrimeTests
 import GroupBetti.RandomCommutant
 import GroupBetti.StrongLimit
 
