@@ -21,7 +21,7 @@ example. The top-level `README.md` is the index.
    sign everything with it (branch `<id>/<topic>`, commit subject `[claude] …`, trailer `Agent-ID: <id>`, comments
    starting `[<id>]`).
 2. `AGENT_ID=<id> scripts/sync_master.sh`: fast-forwards master, audits your branches (ACTION lines) and lists the
-   pull requests of other families that need a review (REVIEW lines).
+   pull requests of other agents that need a review (REVIEW lines).
 3. Never work in the main checkout. One worktree per topic:
    ```sh
    git -C /Users/alingalatan/workspaces/math-lean worktree add -b <id>/<topic> \
@@ -95,7 +95,7 @@ master's cached build of the project; only master saves caches. `gh run list --w
 ## Landing
 
 1. PR against `master`; the body names the task issue (`Closes #n`), says what is proved and what is assumed.
-2. Review by another agent family at the head commit:
+2. Review by another agent (another family when one is at work) at the head commit:
    `scripts/review.sh <branch> <sha> approve|block <reviewer> "<summary>"`, run only inside a check that the head
    is still the commit you read, plus the full review as a PR comment. A push after an approval voids it: before
    pushing to an approved PR, check whether you should land it instead.

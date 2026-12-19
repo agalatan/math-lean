@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -71,6 +72,17 @@ class AgentIdentityTests(unittest.TestCase):
             with self.subTest(invalid=invalid):
                 self.assertNotEqual(identity_call("is_agent_id", invalid).returncode, 0)
 
+    def test_default_rule_accepts_another_agent_of_the_same_family_but_never_the_author(self):
+        os.environ.pop("MATH_LEAN_REVIEW_RULE", None)
+        ok = identity_call("approved_reviewer", "claude-a12b", "success\t[claude-3e2a] approve: checked")
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        self.assertEqual(ok.stdout.strip(), "claude-3e2a")
+        own = identity_call("approved_reviewer", "claude-a12b", "success\t[claude-a12b] approve: checked")
+        self.assertNotEqual(own.returncode, 0)
+        self.assertEqual(review_call("claude-a12b/topic", "claude-a12b").returncode, 2)
+        self.assertEqual(review_call("claude-a12b/topic", "claude-3e2a").returncode, 0)
+
+    @mock.patch.dict(os.environ, {"MATH_LEAN_REVIEW_RULE": "family"})
     def test_landing_accepts_only_a_successful_review_from_another_family(self):
         for author in FAMILIES:
             for family in FAMILIES:
@@ -102,10 +114,11 @@ class AgentIdentityTests(unittest.TestCase):
                     self.assertIn(f"state={state}", result.stderr)
                     self.assertIn(f"[{reviewer}] {verdict}: checked", result.stderr)
 
+    @mock.patch.dict(os.environ, {"MATH_LEAN_REVIEW_RULE": "family"})
     def test_review_refuses_same_family_and_moved_branch(self):
         same_family = review_call("gemini-a12b/topic", "gemini-3e2a")
         self.assertEqual(same_family.returncode, 2, same_family.stderr)
-        self.assertIn("different agent family", same_family.stderr)
+        self.assertIn("independent agent", same_family.stderr)
         self.assertNotIn("Mock API", same_family.stderr)
 
         stale = review_call("gemini-a12b/topic", "codex-3e2a", tip=MOVED)

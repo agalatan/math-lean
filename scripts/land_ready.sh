@@ -40,12 +40,12 @@ if [ "$task_ok" != 1 ]; then
   echo "::notice::PR #${PR} is checked green but not landed: its description names no open issue labelled 'type: task' (write Closes #n or Refs #n)"; exit 0
 fi
 
-# 2. an approving review of exactly this commit, from a different agent family (scripts/review.sh)
+# 2. an approving review of exactly this commit, from another agent (scripts/review.sh, scripts/agent_ids.sh)
 author=${BRANCH%%/*}
 review=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${source}/statuses?per_page=100" \
   --jq '[.[] | select(.context == "Independent review")] | first // empty | "\(.state)\t\(.description)"')
 if ! reviewer=$(approved_reviewer "$author" "$review"); then
-  echo "::notice::PR #${PR} is checked green but not landed: no approving review of ${source:0:12} by a different agent family (${review:-none})"; exit 0
+  echo "::notice::PR #${PR} is checked green but not landed: no approving review of ${source:0:12} by another agent (${review:-none})"; exit 0
 fi
 
 # 3. recreate exactly the checked merge

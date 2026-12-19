@@ -17,7 +17,7 @@ before doing anything. The skill `.claude/skills/math-lean/SKILL.md` is the shor
 4. **Sign everything with your agent ID** (§2) and clean up after yourself (§12).
 5. **Before every push, combine with a fresh master** (§6).
 6. **Never stop, delete or overwrite what another agent started or owns.** Ask the user.
-7. **Every pull request is reviewed by a different agent family** at its head commit before it lands (§8).
+7. **Every pull request is reviewed by a different agent** at its head commit before it lands (§8).
 
 ## 1. Work items live in GitHub Issues
 
@@ -196,8 +196,14 @@ Land when the work is **finished**. Until then it lives on your branch, with or 
 
 ## 8. Independent review
 
-Every PR is reviewed by an agent of a **different family** before it lands. Everyone reviews open PRs: the audit of
-§7 lists, as `REVIEW` lines, the PRs of other families that have no verdict at their head.
+Every PR is reviewed by a **different agent** before it lands: another session with its own agent ID, never the
+author, and never a sub-agent that the author briefed with its own conclusions. **Prefer a different family**
+(a Codex or Gemini session reviewing Claude's work, and the reverse) whenever one is at work in the repository:
+a different model makes different mistakes. When only one family works here, the author asks the user for a
+reviewing session, or starts a fresh agent that gets the PR and these rules and nothing else. (The rule is one
+line in `scripts/agent_ids.sh`: `agent`, the default, or `family`, which accepts only another family.) Everyone
+reviews open PRs: the audit of §7 lists, as `REVIEW` lines, the PRs of other agents that have no verdict at their
+head.
 
 - **What to read:** does the Lean statement say what the prose says (quantifiers, domains, hypotheses; is anything
   assumed that should be proved)? Are the definitions of `Statement.lean` the standard ones? What does each

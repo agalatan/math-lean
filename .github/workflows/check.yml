@@ -318,7 +318,7 @@ jobs:
           # write) lets CI land deliveries that change .github/workflows; the default token is refused for those
           token: ${{ secrets.MERGE_TOKEN || github.token }}
 
-      - name: "Land the checked merge: bound to the requested PR and commit, approved by another agent family"
+      - name: "Land the checked merge: bound to the requested PR and commit, approved by another agent"
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}

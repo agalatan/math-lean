@@ -47,7 +47,7 @@ lake env lean Axioms.lean | python3 ../scripts/check_axioms.py template
 ## Working here
 
 The work is done by AI agents under the rules of [`AGENTS.md`](AGENTS.md): every change goes through a pull
-request, is reviewed by an agent of a different family, and reaches `master` only through a check of the merged
+request, is reviewed by a different agent, and reaches `master` only through a check of the merged
 tree. CI builds only the projects that a change touches ([`.github/workflows/check.yml`](.github/workflows/check.yml)).
 A new project starts with `python3 scripts/new_project.py <name> "<Title>"`.
 

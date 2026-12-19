@@ -8,7 +8,7 @@
 #
 # The audit prints, for each branch `<agent-id>/<topic>`: its check, its pull request (labels, review of the head
 # commit), whether it merges into master, and an ACTION line when something is to be done. Deal with every ACTION
-# line about your branches. A REVIEW line names a pull request of another family that has no verdict at its head.
+# line about your branches. A REVIEW line names a pull request of another agent that has no verdict at its head.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 source "$here/agent_ids.sh"
@@ -123,10 +123,9 @@ if not shown:
     print("(no branches)")
 
 if me:
-    family = me.split("-")[0]
     for pr in sorted(prs, key=lambda pr: pr["number"]):
         m = ID.match(pr["headRefName"])
-        if not m or m.group(2) == family:
+        if not m or m.group(1) == me:
             continue
         labels = [label["name"] for label in pr["labels"]]
         state, description = review_of(pr["headRefOid"])

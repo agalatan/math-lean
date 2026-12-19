@@ -18,7 +18,7 @@
 #
 # <branch> is the PR's branch, <agent-id>/<topic>; <sha> is the full 40-hex commit you reviewed (the PR's head when
 # you read it). If the branch has moved past that commit the script refuses: review the new commit instead. The
-# reviewer must come from a different agent family (/land checks this).
+# reviewer must be another agent than the author (the rule is in scripts/agent_ids.sh; /land checks it).
 # Write the full review (every suggestion) as PR comments; the author answers each one, then
 # lands with `/land <agent-id>` on the PR.
 set -euo pipefail
@@ -49,7 +49,7 @@ if [[ "$branch" != */?* ]] || ! is_agent_id "$author"; then
   echo "not an <agent-id>/<topic> branch: $branch" >&2
   exit 2
 fi
-is_independent_reviewer "$author" "$reviewer" || { echo "the reviewer must be from a different agent family" >&2; exit 2; }
+is_independent_reviewer "$author" "$reviewer" || { echo "the reviewer must be an independent agent: not the author (rule: scripts/agent_ids.sh)" >&2; exit 2; }
 
 # A merged PR retains its source SHA after branch deletion. Record feedback on the PR itself.
 if [ -n "$merged_pr" ]; then
