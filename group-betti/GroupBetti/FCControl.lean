@@ -41,7 +41,7 @@ theorem quotient_control (h1 : (1 : G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
   obtain ⟨h1', hs', hg'⟩ := projected_generators h1 hsym hgen
   obtain ⟨len, hlen, hl, hballs, hbound⟩ := word_length h1' hs' hg'
   let v : Q G → ℓ²(Q G,ℝ) := fun g => ⟨b g, hm g⟩
-  have hv : Burnside.Cocycle (Burnside.leftRegular (Q G) ℝ) v := by
+  have hv : Hilbert.Cocycle (Hilbert.leftRegular (Q G) ℝ) v := by
     intro g h
     apply lp.ext
     funext x
@@ -55,7 +55,7 @@ theorem quotient_control (h1 : (1 : G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     obtain ⟨A, hA, hc⟩ := hballs T
     exact ⟨A, hA, hc.trans (Nat.pow_le_pow_left card_image_le _)⟩
   · intro g F
-    have hu := (Burnside.lp_sum_sq_le (v g) F).trans
+    have hu := (Hilbert.lp_sum_sq_le (v g) F).trans
       (pow_le_pow_left₀ (norm_nonneg _) (hbound g v hv L hL hsL) 2)
     simpa only [Real.norm_eq_abs] using hu
 

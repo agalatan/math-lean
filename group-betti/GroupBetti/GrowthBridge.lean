@@ -137,7 +137,7 @@ theorem expGrowth_of_moment (hw : ∀ s ∈ μ.S, 0 < μ.w s)
   rw [one_mul]
   exact he.trans (Nat.cast_le.mpr (card_le_card (pow_subset_pow_left subset_union_left)))
 
-theorem expGrowth_of_expands {S : Finset G} (h : Burnside.Expands S) : ExpGrowth S := by
+theorem expGrowth_of_expands {S : Finset G} (h : Hilbert.Expands S) : ExpGrowth S := by
   obtain ⟨ε,hε,he⟩ := h
   refine ⟨1,log (1+ε),one_pos,log_pos (by linarith),fun R => ?_⟩
   have hp (n : ℕ) : (1+ε)^n ≤ ((S^n).card:ℝ) := by

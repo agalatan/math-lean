@@ -1,11 +1,11 @@
--- group-betti/GroupBetti/Burnside/OrbitHeat.lean
-import GroupBetti.Burnside.Conjugation
+-- group-betti/GroupBetti/Hilbert/OrbitHeat.lean
+import GroupBetti.Hilbert.Conjugation
 
 /-! # The energy inequality for conjugation averages -/
 
 noncomputable section
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open scoped Pointwise
 open Finset
 variable {G : Type*} [Group G] [DecidableEq G] {S : Finset G}
@@ -126,6 +126,6 @@ theorem conj_energy_step (hs : S.Nonempty) {δ : ℝ} (hd : 0 < δ)
   rw [sub_mul, one_mul, ← mul_div_right_comm, le_sub_comm, div_le_iff₀ (by positivity)]
   linarith
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert
 
 end

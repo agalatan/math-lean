@@ -1,11 +1,11 @@
--- group-betti/GroupBetti/Burnside/Cyclic.lean
-import GroupBetti.Statement.Hilbert
+-- group-betti/GroupBetti/Hilbert/Cyclic.lean
+import GroupBetti.Hilbert.Cohomology
 
 /-! # Cyclic identities for crossed homomorphisms -/
 
 noncomputable section
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open Finset
 variable {G E : Type*} [Group G] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {π : Rep G E} {b : G → E}
@@ -28,6 +28,6 @@ theorem cyclic_sum (hb : Cocycle π b) {g : G} {m : ℕ} (hm : g ^ m = 1) :
     (∑ i ∈ range m, π (g^i) (b g)) = 0 := by
   rw [← cocycle_pow_sum hb, hm, cocycle_one hb]
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert
 
 end

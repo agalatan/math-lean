@@ -1,11 +1,11 @@
--- group-betti/GroupBetti/Burnside/Conjugation.lean
-import GroupBetti.Statement.Hilbert
+-- group-betti/GroupBetti/Hilbert/Conjugation.lean
+import GroupBetti.Hilbert.Cohomology
 
 /-! # Averaging and expansion for the conjugation action -/
 
 noncomputable section
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open Finset
 variable {G : Type*} [Group G] [DecidableEq G]
 
@@ -19,6 +19,6 @@ def ConjExpands (S : Finset G) (P : G → Prop) : Prop :=
   ∃ ε : ℝ, 0 < ε ∧ ∀ A : Finset G, (∀ a ∈ A, P a) →
     (1+ε) * (A.card : ℝ) ≤ ((conjSet S A).card : ℝ)
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert
 
 end

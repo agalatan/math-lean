@@ -12,7 +12,7 @@ the conjugation gap, while the rate uses the original exponent.
 -/
 noncomputable section
 namespace GroupBetti.MW
-open Finset FC Overlap Burnside Real
+open Finset FC Overlap Hilbert Real
 open scoped ENNReal Pointwise Classical
 
 variable {G Ω : Type*} [Group G] [Fintype Ω] [DecidableEq G]

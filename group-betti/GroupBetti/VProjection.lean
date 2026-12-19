@@ -176,7 +176,7 @@ theorem jstar_product {a : Op G} (ha : InLG a) (b : V G) (x : G) :
     hrt, rt]
 
 theorem translate_op_bound (u : G) (a : Op G) : ‖translate u a‖ ≤ ‖a‖ := by
-  have hn (s : G) (x : V G) : ‖lhs s x‖ = ‖x‖ := (Burnside.leftRegular G ℂ s).norm_map x
+  have hn (s : G) (x : V G) : ‖lhs s x‖ = ‖x‖ := (Hilbert.leftRegular G ℂ s).norm_map x
   apply ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _)
   intro x
   rw [translate, mul_apply_eq_comp, mul_apply_eq_comp, hn]

@@ -63,6 +63,17 @@ obtained residually finite torsion groups with all orders powers of a
 prescribed prime. How much freedom can one still see in the absence
 of a free subgroup?
 
+Two earlier vanishing results give useful comparisons.
+For finitely generated amenable groups, Gournay~\cite[p.~1156]{Gou}
+proved vanishing of first reduced $\ell^p$-cohomology for $1<p\le 2$,
+and at $p=1$ outside the virtually cyclic case.
+For countable torsion-free groups in which every nonzero element of
+$\mathbb Z G$ acts injectively on $\ell^2(G)$, Peterson and
+Thom~\cite[Corollary~4.4]{PT} showed that $\B(G)>0$ forces a nonabelian
+free subgroup. Thus an ordinary law rules out $\B(G)>0$ under their
+hypotheses. Corollary~\ref{laws} below treats reduced regular cohomology
+without an amenability or injectivity hypothesis.
+
 Let $\mu$ be a finitely supported probability measure whose support generates
 $G$ as a group. Symmetry and laziness are optional. A walk is the right
 product $X_n=S_1\cdots S_n$ of independent $\mu$-steps.
@@ -1387,7 +1398,7 @@ must send $\delta_1$ into $\ell^2(\Lambda)$, proving uniqueness.
 \end{proof}
 
 \subsection*{Random subalgebras}
-For countable MIF groups, Amrutam, Glasner, Hartman and
+For nontrivial countable MIF groups, Amrutam, Glasner, Hartman and
 Jiang~\cite{AGHJ} prove invariant random subalgebra rigidity.
 Here is the precise formulation and direct proof we use.
 Assume $G$ is countable and ICC under the hypotheses of
@@ -1995,7 +2006,7 @@ optimal order exponent for the torsion examples of~\cite{LO}.
 \appendix
 \section{The Lean formalization}
 
-The five public propositions are in \texttt{GroupBetti.Statement}.
+The eight main propositions are in \texttt{GroupBetti.Statement}.
 Its imports within the project contain only definitions and their
 supporting lemmas. Import \texttt{GroupBetti} for the proofs.
 All names below are relative to the namespace \texttt{GroupBetti}.
@@ -2032,9 +2043,9 @@ Result & Subject & Lean declaration \\
 \paragraph{Scope.}
 The real space \texttt{MW.ReducedLp} uses the closure of coboundaries
 for convergence in norm on each finite set. For finitely generated $G$,
-\texttt{Burnside.betaOne} uses the trace of the harmonic projection for
+\texttt{Hilbert.chosenTrace} uses the trace of the harmonic projection for
 a chosen finite symmetric generating set containing $1$.
-\texttt{MW.betaOne\_pos\_iff} proves that this trace is positive exactly when reduced regular Hilbert
+\texttt{MW.chosenTrace\_pos\_iff} proves that this trace is positive exactly when reduced regular Hilbert
 cohomology is nonzero. Lean uses this cohomological hypothesis directly
 for Theorem~\ref{countable} and Corollary~\ref{isr}. The numerical comparison with a homological definition of $\B$ lies outside the
 formalization. The random algebra result
@@ -2080,14 +2091,14 @@ that check.
 \bibitem{ACW} T. Amrutam, E. Chen and M. Wasilewski,
 \emph{Spectral gap, rapid decay, and selflessness}, \href{https://arxiv.org/abs/2612.23190}{arXiv:2612.23190}.
 \bibitem{AGHJ} T. Amrutam, Y. Glasner, Y. Hartman and Y. Jiang,
-\emph{IRA rigidity and boomerang subalgebras of group von Neumann algebras},
-\href{https://arxiv.org/abs/2610.41417}{arXiv:2610.41417}.
+\emph{Invariant random maps and boomerang subalgebras of group von Neumann algebras},
+\href{https://arxiv.org/abs/2610.41417v2}{arXiv:2610.41417v2}.
 \bibitem{AKP} T. Amrutam, M. Klisse and M. Pagliero,
 \emph{Inner $C^*$-selfless groups}, \href{https://arxiv.org/abs/2610.40198}{arXiv:2610.40198}.
 \bibitem{AG} N. Avni and T. Gelander, \emph{Mixed identities in linear groups
 -- effective version}, \href{https://arxiv.org/abs/2510.03492}{arXiv:2510.03492}.
 \bibitem{Bekka} B. Bekka, \emph{Harmonic cocycles, von Neumann algebras,
-and irreducible affine isometric actions}, New York J. Math. 23 (2017).
+and irreducible affine isometric actions}, New York J. Math. 23 (2017), 1205--1218.
 \bibitem{BV} B. Bekka and A. Valette, \emph{Group cohomology, harmonic
 functions and the first $\ell^2$-Betti number}, Potential Anal. 6 (1997), 313--326.
 \bibitem{BS} H. Bradford and A. Sisto, \emph{Non-solutions to mixed equations

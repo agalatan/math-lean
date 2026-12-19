@@ -306,7 +306,7 @@ theorem geometric (hw : ∀ s ∈ ν.S, 0 < ν.w s)
   refine (mul_le_mul_of_nonneg_right hh (Real.exp_pos _).le).trans ?_
   rw [mul_assoc, ← Real.exp_add, show c*n+ -(2*c)*n = -c*n by ring]
 
-theorem left_geometric (hw : ∀ s ∈ ν.S, 0 < ν.w s) (he : Burnside.Expands (symmetric ν)) :
+theorem left_geometric (hw : ∀ s ∈ ν.S, 0 < ν.w s) (he : Hilbert.Expands (symmetric ν)) :
     ∃ K c : ℝ, 0 < K ∧ 0 < c ∧ ∀ (n : ℕ) (y : G),
       (U ν (fun s x => s⁻¹*x))^[n] (spike 1) y ≤ K * Real.exp (-c * n) := by
   let S := symmetric ν
@@ -322,12 +322,12 @@ theorem left_geometric (hw : ∀ s ∈ ν.S, 0 < ν.w s) (he : Burnside.Expands 
     (fun A s hs x hx => by simpa using Finset.mul_mem_mul hs hx)
     (fun _ _ _ _ => trivial)
     (d := δ^2 / ((1+δ) * S.card)) (by positivity)
-    (fun A f _ hf => Burnside.energy_step hs hd he' f hf)
+    (fun A f _ hf => Hilbert.energy_step hs hd he' f hf)
   obtain ⟨K,c,hK,hc,h⟩ := h
   exact ⟨K,c,hK,hc,h 1 trivial⟩
 
 theorem conj_geometric (hw : ∀ s ∈ ν.S, 0 < ν.w s)
-    (P : G → Prop) (he : Burnside.ConjExpands (symmetric ν) P)
+    (P : G → Prop) (he : Hilbert.ConjExpands (symmetric ν) P)
     (hinv : ∀ s ∈ symmetric ν, ∀ h : G, P h → P (s*h*s⁻¹)) :
     ∃ K c : ℝ, 0 < K ∧ 0 < c ∧ ∀ z, P z → ∀ (n : ℕ) (y : G),
       (U ν (fun s x => s⁻¹*x*s))^[n] (spike z) y ≤ K * Real.exp (-c * n) := by
@@ -338,15 +338,15 @@ theorem conj_geometric (hw : ∀ s ∈ ν.S, 0 < ν.w s)
   have hs : S.Nonempty := ⟨1,by simp [S,symmetric]⟩
   have hn : 0 < (S.card:ℝ) := by exact_mod_cast card_pos.mpr hs
   have he' : ∀ A : Finset G, (∀ a ∈ A, P a) →
-      (1+2*δ) * (A.card : ℝ) ≤ ((Burnside.conjSet S A).card : ℝ) := by
+      (1+2*δ) * (A.card : ℝ) ≤ ((Hilbert.conjSet S A).card : ℝ) := by
     rwa [show 1+2*δ = 1+ε by dsimp [δ]; ring]
   refine geometric ν _ (fun s x => by simp [mul_assoc]) (fun x => by simp) hw P
-    (Burnside.conjSet S) ?_ ?_ (d := δ^2 / ((1+δ) * S.card)) (by positivity)
-    (fun A f hA hf => Burnside.conj_energy_step hs hd he' f hA hf)
+    (Hilbert.conjSet S) ?_ ?_ (d := δ^2 / ((1+δ) * S.card)) (by positivity)
+    (fun A f hA hf => Hilbert.conj_energy_step hs hd he' f hA hf)
   · intro A s hs x hx
-    exact Burnside.mem_conjSet.mpr ⟨s,hs,x,hx,by simp⟩
+    exact Hilbert.mem_conjSet.mpr ⟨s,hs,x,hx,by simp⟩
   · intro A hA y hy
-    obtain ⟨s,hs,x,hx,rfl⟩ := Burnside.mem_conjSet.mp hy
+    obtain ⟨s,hs,x,hx,rfl⟩ := Hilbert.mem_conjSet.mp hy
     exact hinv s hs x (hA x hx)
 
 end Comparison
@@ -371,8 +371,8 @@ theorem push_endpoint_action (a : G → G → G) (z : G) (b : G → G)
 /-- Simultaneous endpoint estimates on any conjugation-invariant part
 of the conjugation action on which vertex expansion holds. -/
 theorem weighted_decay_on (P : G → Prop)
-    (he : Burnside.Expands (symmetric (push μ step)))
-    (hc : Burnside.ConjExpands (symmetric (push μ step)) P)
+    (he : Hilbert.Expands (symmetric (push μ step)))
+    (hc : Hilbert.ConjExpands (symmetric (push μ step)) P)
     (hinv : ∀ s ∈ symmetric (push μ step), ∀ h : G, P h → P (s*h*s⁻¹)) :
     ∃ K c : ℝ, 0 < K ∧ 0 < c ∧ ∀ n : ℕ,
       (∀ z, (μ.iid (Fin n)).pr (fun ω => Overlap.walk step ω n = z) ≤

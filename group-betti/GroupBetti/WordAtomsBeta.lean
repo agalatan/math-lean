@@ -73,7 +73,7 @@ theorem metric (hg : Generates μ step) (hp : ∀ x, 0 < μ.w x) :
 /-- For *any* original generating pair a, b in a torsion 5-group
 of positive harmonic trace, the triple (Y³, aY, bY²) generates
 and has exponential girth with exponentially small failure probability. -/
-theorem torsion5 (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
+theorem torsion5 (h : 0 < Hilbert.chosenTrace G) (hg : Generates μ step)
     (hp : ∀ x, 0 < μ.w x) (a b : G) (hab : Subgroup.closure ({a,b} : Set G) = ⊤)
     (ht : ∀ Y : G, ∃ m : ℕ, Y ^ (5 ^ m : ℕ) = 1) :
     ∃ (L : G → ℕ) (B : ℕ) (d c : ℝ), WordMetric μ step L ∧ 0 < d ∧ 0 < c ∧

@@ -13,8 +13,8 @@ def e (g : G) : V G := lp.single 2 g 1
 def vec (a : Op G) : V G := a (e 1)
 def lhs (g : G) : Op G :=
   LinearIsometry.toContinuousLinearMap
-    (⟨⟨⟨Burnside.leftRegular G ℂ g,fun _ _ => map_add _ _ _⟩,
-      by intro c v; apply lp.ext; funext; rfl⟩,fun v => (Burnside.leftRegular G ℂ g).norm_map v⟩ :
+    (⟨⟨⟨Hilbert.leftRegular G ℂ g,fun _ _ => map_add _ _ _⟩,
+      by intro c v; apply lp.ext; funext; rfl⟩,fun v => (Hilbert.leftRegular G ℂ g).norm_map v⟩ :
       V G →ₗᵢ[ℂ] V G)
 
 theorem lhs_apply (g : G) (v : V G) (x : G) : lhs g v x = v (g⁻¹*x) := rfl

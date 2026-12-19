@@ -28,10 +28,24 @@ theorem ae_diverges (h : ∀ v : ℝ, 0 < v → FastOrder μ X v) (hw : Marginal
 
 variable [DecidableEq G] {Z : ℕ → T → FC.Q G}
 
+/-- A single countable intersection handles all finite rates on both groups.
+There is no independence hypothesis on the family indexed by time. -/
+theorem one_ae (hc : Nontrivial (ReducedLp G 1)) (hg : Generates μ X)
+    (he : Nonamenable G) (hw : Marginals μ X P W) (hz : Marginals μ (FC.proj G ∘ X) P Z) :
+    ∀ᵐ x ∂P, liminf (fun n => orderExponent n (W n x)) atTop = ⊤ ∧
+      liminf (fun n => orderExponent n (Z n x)) atTop = ⊤ := by
+  obtain ⟨hl,hu,hr,_⟩ := order_rates (by norm_num) hc hg he
+  have ht : 0 < log (1/kappa μ (FC.proj G ∘ X)) := by
+    rw [one_div,log_inv]
+    exact neg_pos.mpr (log_neg hl hu)
+  have both (v : ℝ) (hv : 0 < v) := hr v hv (by simpa using ht)
+  exact (ae_diverges (fun v hv => (both v hv).2) hw).and
+    (ae_diverges (fun v hv => (both v hv).1) hz)
+
 /-- The projected walk has the same two lower bounds as the original walk. -/
 theorem period_ae_projected {p : ℝ≥0∞}
     (h : HasLpClass G p) (hp : 1 < p.toReal) (hg : Generates μ X)
-    (he : Burnside.Expands (HeatTransfer.symmetric (HeatTransfer.push μ X)))
+    (he : Hilbert.Expands (HeatTransfer.symmetric (HeatTransfer.push μ X)))
     (hw : Marginals μ (FC.proj G ∘ X) P Z) :
     let Y := FC.proj G ∘ X
     let L := fun x => liminf (fun n => orderExponent n (Z n x)) atTop

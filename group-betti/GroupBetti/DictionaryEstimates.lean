@@ -148,6 +148,40 @@ theorem trace_stabilization (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G
     ∀ᵐ ω ∂P, ExactTrace (Y ω) :=
   (quantitative hp hne hg hw hn).exactTrace (theta_pos G) hy
 
+/-- Almost sure joint norm and trace convergence under rapid decay. -/
+theorem strong_convergence (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
+    (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
+    (hy : Coupled P μ (proj G ∘ step) Y)
+    (hD : Length D) (hRD : RD.RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
+    ∀ᵐ ω ∂P, Joint (Y ω) :=
+  (quantitative hp hne hg hw hn).joint (theta_pos G) hy hD hRD hC hS
+
 end
 
+namespace Order
+
+/-- Lemma 15 and Theorem 16 under the nonamenability hypothesis alone
+in addition to the walk and reduced class assumptions. -/
+theorem order_rates (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+    (hg : Generates μ step) (ha : Nonamenable G) :
+
+    let Y := proj G ∘ step
+    0 < kappa μ Y ∧ kappa μ Y < 1 ∧
+    (∀ v : ℝ, 0 < v → 2*(p.toReal-1)*v < log (1/kappa μ Y) →
+      FastOrder μ Y v ∧ FastOrder μ step v) ∧
+    (∀ d : ℕ, 0 < d → 0 < returnMass μ Y d →
+      ∃ hm : returnMass μ Y d < 1,
+        let a := returnMass μ Y d
+        let ρ := retained μ Y d hm
+        let Z := endpt Y d
+        ρ.pr (fun ω => Z ω = 1) = 0 ∧ Deleted μ Y ρ Z d a ∧
+        0 < kappa ρ Z ∧ kappa ρ Z < 1 ∧ kappa μ Y ^ d = a + (1-a)*kappa ρ Z ∧
+        log (1/kappa μ Y) < (1-a)/d * log (1/kappa ρ Z) ∧
+        ∀ v : ℝ, 0 < v → 2*(p.toReal-1)*v < (1-a)/d * log (1/kappa ρ Z) →
+          FastOrder μ Y v ∧ FastOrder μ step v) ∧
+    ((¬∃ d : ℕ, 0 < d ∧ 0 < returnMass μ Y d) → NoPositiveTorsion μ Y) :=
+  order_rates_of_expansion ((hasLpClass_iff hp).mpr hne) hp hg (ha.expansion hg)
+
+end Order
 end GroupBetti.MW

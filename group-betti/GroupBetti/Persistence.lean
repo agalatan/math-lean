@@ -23,7 +23,7 @@ private theorem expand_fg [Group.FG G] [DecidableEq G]
     (hp : 1 ≤ p.toReal) (h2 : p.toReal ≤ 2)
     (hne : Nontrivial (ReducedLp G p)) (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) :
     Nonamenable G := by
-  obtain ⟨S,h1,hs,hg⟩ := Burnside.exists_symmetric_generators G
+  obtain ⟨S,h1,hs,hg⟩ := Hilbert.exists_symmetric_generators G
   refine ⟨S,?_⟩
   by_contra he
   rcases h2.eq_or_lt with heq | hlt
@@ -33,7 +33,7 @@ private theorem expand_fg [Group.FG G] [DecidableEq G]
     subst p
     obtain ⟨b,hb,hh,g,hne'⟩ :=
       (class_of_reduced (reduced_two_iff.mpr hne)).harmonic hs hg
-    exact hne' (Burnside.folner_regular S h1 hs hg he b hb hh g)
+    exact hne' (Hilbert.folner_regular S h1 hs hg he b hb hh g)
   let μ := Overlap.uniform S ⟨1,h1⟩
   have hw : 0 < (S.card:ℝ)⁻¹ := inv_pos.mpr (Nat.cast_pos.mpr (card_pos.mpr ⟨1,h1⟩))
   have hgen : Generates μ (fun s : S => s.val) := by
@@ -44,7 +44,7 @@ private theorem expand_fg [Group.FG G] [DecidableEq G]
     exact mem_image.mpr ⟨⟨x,hx⟩,mem_filter.mpr ⟨mem_univ _,hw⟩,rfl⟩
   obtain ⟨b,hb,hh,hm,g,x,hx⟩ := (regular_harmonic_replacement hp hne hgen hn).2 2 (by simpa using hlt)
   let B : G → ℓ²(G,ℝ) := fun s => ⟨b s,hm s⟩
-  have hB : Burnside.Cocycle (Burnside.regular G) B := by
+  have hB : Hilbert.Cocycle (Hilbert.regular G) B := by
     intro s t
     exact lp.ext (funext (hb s t))
   have hz : ∑ s ∈ S, B s = 0 := by
@@ -55,7 +55,7 @@ private theorem expand_fg [Group.FG G] [DecidableEq G]
     rw [sum_coe_sort S (fun s => (S.card:ℝ)⁻¹ * b s y),← mul_sum] at h
     simp only [lp.coeFn_sum,Finset.sum_apply,lp.coeFn_zero,Pi.zero_apply]
     exact (mul_eq_zero.mp h).resolve_left hw.ne'
-  exact hx (congrArg (fun z : ℓ²(G,ℝ) => z x) (Burnside.folner_regular S h1 hs hg he B hB hz g))
+  exact hx (congrArg (fun z : ℓ²(G,ℝ) => z x) (Hilbert.folner_regular S h1 hs hg he B hB hz g))
 
 /-- The non-virtually-cyclic exception only concerns the endpoint.
 The assertion holds even if G has no countable generating set. -/
@@ -67,7 +67,7 @@ theorem expansion_le_two [DecidableEq G] (hp : 1 ≤ p.toReal) (h2 : p.toReal �
   have aux (H : Subgroup G) [Group.FG H] (hs : ∀ t ∈ T, t ∈ H)
       (hv : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic H) : Nonamenable G := by
     obtain ⟨U,hU⟩ := expand_fg hp h2 ((hasLpClass_iff hp).mp (hT H hs)) hv
-    exact ⟨_,Burnside.coset_gap H U hU⟩
+    exact ⟨_,Hilbert.coset_gap H U hU⟩
   rcases hp.eq_or_lt with heq | hlt
   · have hpt : p ≠ ⊤ := by rintro rfl; norm_num at hp
     have hp1 : p = 1 := (ENNReal.toReal_eq_toReal_iff' hpt ENNReal.one_ne_top).mp
@@ -102,7 +102,7 @@ theorem persistence_le_two [Fact (1 ≤ q)] (hp : 1 ≤ p.toReal) (h2 : p.toReal
 
 theorem hilbert_of_le_two (hp : 1 ≤ p.toReal) (h2 : p.toReal ≤ 2)
     (hne : Nontrivial (ReducedLp G p)) (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) :
-    Nontrivial (Burnside.ReducedH1 (Burnside.regular G)) := by
+    Nontrivial (Hilbert.ReducedH1 (Hilbert.regular G)) := by
   apply reduced_two_iff.mpr
   rcases h2.eq_or_lt with he | hl
   · have hpt : p ≠ ⊤ := by rintro rfl; norm_num at hp

@@ -3,7 +3,7 @@ import GroupBetti.BoundedExponent
 
 /-! Expansion under passage to a subgroup. -/
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open Finset
 open scoped lp ENNReal Pointwise
 variable {G : Type*} [Group G]
@@ -62,4 +62,4 @@ theorem coset_gap [DecidableEq G] (H : Subgroup G) (T : Finset H) :
     refine (add_le_add (ih _ (sdiff_ssubset hs hne)) (ht B)).trans ?_
     exact_mod_cast hcard
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert

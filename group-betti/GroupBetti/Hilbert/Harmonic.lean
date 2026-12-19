@@ -1,5 +1,5 @@
--- group-betti/GroupBetti/Burnside/Harmonic.lean
-import GroupBetti.Burnside.Reduced
+-- group-betti/GroupBetti/Hilbert/Harmonic.lean
+import GroupBetti.Hilbert.Reduced
 
 /-! # Uniqueness of harmonic representatives -/
 
@@ -10,7 +10,7 @@ A harmonic cocycle in the closure of the coboundaries must be zero.
 This identifies the harmonic representative from Reduced.lean uniquely.
 -/
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open Filter
 open scoped RealInnerProductSpace Topology
 
@@ -93,6 +93,6 @@ theorem existsUnique_harmonic [CompleteSpace E] (S : Finset G)
   rw [sub_sub_sub_cancel_left] at ha
   exact sub_eq_zero.mp (funext (harmonic_almostInner_zero S hsym hgen hdc hsa ha))
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert
 
 end

@@ -1,10 +1,10 @@
 -- group-betti/GroupBetti/BoundedExponent.lean
-import GroupBetti.Burnside.BoundedProper
-import GroupBetti.Burnside.ConjExpand
-import GroupBetti.Burnside.FolnerRegular
+import GroupBetti.Hilbert.BoundedProper
+import GroupBetti.Hilbert.ConjExpand
+import GroupBetti.Hilbert.FolnerRegular
 import GroupBetti.Burnside.FreeBurnside
-import GroupBetti.Burnside.Gap
-import GroupBetti.Burnside.Harmonic
-import GroupBetti.Burnside.OrbitHeat
+import GroupBetti.Hilbert.Gap
+import GroupBetti.Hilbert.Harmonic
+import GroupBetti.Hilbert.OrbitHeat
 
 /-! # Hilbert cocycles, expansion and the free Burnside quotient -/

@@ -23,7 +23,7 @@ def NoPositiveTorsion (μ : Law Ω) (X : Ω → G) : Prop :=
 /-- Lemma 15 and both alternatives of Theorem 16. -/
 theorem order_rates_of_expansion [DecidableEq G] (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
     (hg : Generates μ X)
-    (he : Burnside.Expands (HeatTransfer.symmetric (HeatTransfer.push μ X))) :
+    (he : Hilbert.Expands (HeatTransfer.symmetric (HeatTransfer.push μ X))) :
     let Y := proj G ∘ X
     0 < kappa μ Y ∧ kappa μ Y < 1 ∧
     (∀ v : ℝ, 0 < v → 2*(p.toReal-1)*v < log (1/kappa μ Y) →

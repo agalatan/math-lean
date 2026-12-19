@@ -44,7 +44,7 @@ theorem HasLpClass.finite_avoid_global (h : HasLpClass G p) (hp : 1 < p.toReal)
     exact proj_rep _
   have hfg : Group.FG H :=
     (Group.fg_iff_subgroup_fg _).mpr ((Subgroup.fg_iff _).mpr ⟨_,rfl,finite_toSet T⟩)
-  obtain ⟨U,h1,_,hg⟩ := Burnside.exists_symmetric_generators H
+  obtain ⟨U,h1,_,hg⟩ := Hilbert.exists_symmetric_generators H
   let μ := Overlap.uniform U ⟨1,h1⟩
   have hw (a : U) : 0 < μ.w a := inv_pos.mpr (Nat.cast_pos.mpr (card_pos.mpr ⟨1,h1⟩))
   have hgen : Generates μ (fun s : U => s.val) := by

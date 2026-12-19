@@ -9,7 +9,7 @@ a strictly positive diagonal entry, for every symmetric generating set.
 -/
 noncomputable section
 namespace GroupBetti.MW
-open Burnside Finset
+open Hilbert Finset
 open scoped ENNReal lp Classical RealInnerProductSpace
 variable {G : Type*} [Group G] {S : Finset G}
 
@@ -86,12 +86,12 @@ theorem HasClass.trace_pos (h : HasClass G) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
   rw [edge_inner,hval] at he
   exact hx he
 
-theorem HasClass.beta_pos [Group.FG G] (h : HasClass G) : 0 < betaOne G := by
+theorem HasClass.beta_pos [Group.FG G] (h : HasClass G) : 0 < chosenTrace G := by
   obtain ⟨_,hsym,hgen⟩ := (exists_symmetric_generators G).choose_spec
   exact h.trace_pos hsym hgen
 
-theorem betaOne_pos_iff [Group.FG G] :
-    0 < betaOne G ↔ Nontrivial (ReducedH1 (regular G)) :=
+theorem chosenTrace_pos_iff [Group.FG G] :
+    0 < chosenTrace G ↔ Nontrivial (ReducedH1 (regular G)) :=
   ⟨fun h => (class_of_beta h).reduced,fun h => (class_of_reduced h).beta_pos⟩
 
 theorem harmonicTrace_eq_zero_iff (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
@@ -130,8 +130,8 @@ theorem harmonicTrace_pos_iff (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
   by_contra hn
   exact h.ne' ((harmonicTrace_eq_zero_iff hsym hgen).mpr (not_nontrivial_iff_subsingleton.mp hn))
 
-theorem betaOne_eq_zero_iff [Group.FG G] :
-    betaOne G = 0 ↔ Subsingleton (ReducedH1 (regular G)) := by
+theorem chosenTrace_eq_zero_iff [Group.FG G] :
+    chosenTrace G = 0 ↔ Subsingleton (ReducedH1 (regular G)) := by
   obtain ⟨_,hsym,hgen⟩ := (exists_symmetric_generators G).choose_spec
   exact harmonicTrace_eq_zero_iff hsym hgen
 

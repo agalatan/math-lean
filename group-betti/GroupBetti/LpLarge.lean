@@ -98,7 +98,7 @@ private theorem close_units (hp : 0 < p.toReal) {b : G → G → ℝ}
 end
 
 variable [DecidableEq G] {S : Finset G}
-open Burnside
+open Hilbert
 
 omit [Group G] [DecidableEq G] in
 private theorem density_sum (hp : 0 < p.toReal) (A : Finset G) (v : G → Seq G p) :
@@ -179,10 +179,10 @@ private theorem density_expansion [Fact (1 ≤ p)] (hp : 0 < p.toReal) {δ M : �
   linarith only [hb,hx]
 
 /-- Expansion outside a sublevel set for an arbitrary finite ℓᵖ cocycle. -/
-theorem lp_conj_off_real (h1 : (1:G) ∈ S) (he : Burnside.Expands S)
+theorem lp_conj_off_real (h1 : (1:G) ∈ S) (he : Hilbert.Expands S)
     (hp : 1 ≤ p.toReal) {b : G → G → ℝ} (hb : MW.HeatTransfer.RegularCocycle b)
     (hm : ∀ g, Memℓp (b g) p) :
-    ∃ C : ℝ, 0 < C ∧ Burnside.ConjExpands S (fun g =>
+    ∃ C : ℝ, 0 < C ∧ Hilbert.ConjExpands S (fun g =>
       C < ‖(⟨b g,hm g⟩ : Seq G p)‖) := by
   have hp0 : 0 < p.toReal := by linarith
   have : Fact (1 ≤ p) := ⟨(ENNReal.toReal_le_toReal ENNReal.one_ne_top

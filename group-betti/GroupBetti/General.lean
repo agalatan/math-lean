@@ -50,7 +50,7 @@ theorem Generates.projection (hg : Generates μ step) : Visible.PositiveStepsGen
   exact ⟨a,(mem_filter.mp ha).2,rfl⟩
 
 theorem OrdinaryDecay.of_expansion
-    (he : Burnside.Expands (HeatTransfer.symmetric (HeatTransfer.push μ step))) :
+    (he : Hilbert.Expands (HeatTransfer.symmetric (HeatTransfer.push μ step))) :
     OrdinaryDecay μ step 1 := by
   obtain ⟨K,c,hK,hc,h⟩ := HeatTransfer.Comparison.left_geometric _
     (HeatTransfer.push_pos μ step) he

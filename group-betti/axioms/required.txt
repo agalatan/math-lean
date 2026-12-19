@@ -3,17 +3,6 @@ GroupBetti.dictionary
 GroupBetti.mixed_words
 GroupBetti.mixed_words_le_two
 GroupBetti.vanishing_of_law
-GroupBetti.MW.Order.order_rates
-GroupBetti.MW.VN.RandomVN.rigidity_of_regular_class
-GroupBetti.MW.VN.relative_rigidity
 GroupBetti.MW.bounded_exponent_zero
-GroupBetti.MW.coprime_girth
-GroupBetti.MW.growing_girth
 GroupBetti.MW.harmonicTrace_pos_independent
-GroupBetti.MW.includeReduced_injective_le_two
-GroupBetti.MW.independent_set_overlap
-GroupBetti.MW.independent_target_visibility
-GroupBetti.MW.mixed_discrimination
-GroupBetti.MW.strong_convergence
 GroupBetti.MW.torsion_one_zero
-GroupBetti.MW.torsion_profile

@@ -1,6 +1,6 @@
--- group-betti/GroupBetti/Burnside/FolnerRegular.lean
-import GroupBetti.Burnside.Folner
-import GroupBetti.Burnside.Regular
+-- group-betti/GroupBetti/Hilbert/FolnerRegular.lean
+import GroupBetti.Hilbert.Folner
+import GroupBetti.Hilbert.Regular
 
 /-! # Harmonic regular cocycles in the absence of expansion -/
 
@@ -8,7 +8,7 @@ noncomputable section
 
 /-! ## The finite-boundary argument applied to regular cocycles -/
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open scoped Pointwise lp ENNReal RealInnerProductSpace
 variable {G E : Type*} [Group G] [DecidableEq G]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -69,6 +69,6 @@ theorem folner_regular (S : Finset G) (h1 : 1 ∈ S)
     (hh : ∑ s ∈ S, b s = 0) : ∀ a : G, b a = 0 :=
   folner_leftRegular S h1 hsym hgen hno b hb hh
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert
 
 end

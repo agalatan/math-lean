@@ -40,7 +40,7 @@ theorem torsion_counterexample (hp : l.Prime) :
       Group.ResiduallyFinite G ∧ IsPGroup l G ∧
       (∃ x y : G, Subgroup.closure ({x,y} : Set G) = ⊤ ∧
         2 - 1 / (2*(l:ℝ)) ≤ dim (liftPair (Z x y))) ∧
-      0 < Burnside.betaOne G ∧ BadRegular G ∧ ¬ BPzero G := by
+      0 < Hilbert.chosenTrace G ∧ BadRegular G ∧ ¬ BPzero G := by
   obtain ⟨G,inst,hr,hg,hfg,x,y,hgen,hd⟩ := construct hp
   have hl : (2:ℝ) ≤ l := by exact_mod_cast hp.two_le
   have hp0 : 0 < (l:ℝ) := by linarith

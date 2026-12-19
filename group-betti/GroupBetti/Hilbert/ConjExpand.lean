@@ -1,7 +1,7 @@
--- group-betti/GroupBetti/Burnside/ConjExpand.lean
-import GroupBetti.Burnside.Conjugation
-import GroupBetti.Burnside.Heat
-import GroupBetti.Burnside.Regular
+-- group-betti/GroupBetti/Hilbert/ConjExpand.lean
+import GroupBetti.Hilbert.Conjugation
+import GroupBetti.Hilbert.Heat
+import GroupBetti.Hilbert.Regular
 
 /-! # Expansion on infinite conjugacy classes -/
 
@@ -12,7 +12,7 @@ normalized vector is close to the vector indexed by the corresponding
 conjugate. The sum of the pointwise squared norms gives a nonnegative
 density whose expansion forces growth under conjugation. -/
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open scoped Pointwise lp ENNReal Topology
 open Finset Filter
 variable {G E : Type*} [Group G] [DecidableEq G] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -210,6 +210,6 @@ theorem conjSet_grows (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
   rintro _ ⟨s, rfl⟩
   exact (hall s (by rw [hgen]; exact Subgroup.mem_top _) g hg).1
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert
 
 end

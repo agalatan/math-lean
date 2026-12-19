@@ -1,11 +1,11 @@
--- group-betti/GroupBetti/Burnside/Heat.lean
-import GroupBetti.Burnside.Walk
+-- group-betti/GroupBetti/Hilbert/Heat.lean
+import GroupBetti.Hilbert.Walk
 
 /-! # The energy inequality for a single averaging step -/
 
 noncomputable section
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open scoped Pointwise
 open Finset
 variable {G : Type*} [Group G] [DecidableEq G] {S : Finset G}
@@ -114,6 +114,6 @@ theorem energy_step (hs : S.Nonempty) {δ : ℝ} (hd : 0 < δ)
   rw [sub_mul, one_mul, ← mul_div_right_comm, le_sub_comm, div_le_iff₀ (by positivity)]
   linarith
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert
 
 end

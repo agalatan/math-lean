@@ -8,7 +8,7 @@ Real coefficients are used throughout. The dimension hypotheses are
 isolated explicitly at the end of this file. -/
 noncomputable section
 namespace GroupBetti.MW.BP
-open Burnside Finset Filter
+open Hilbert Finset Filter
 open scoped lp RealInnerProductSpace Topology
 
 abbrev H (G : Type*) := ℓ²(G,ℝ)

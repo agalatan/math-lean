@@ -14,14 +14,13 @@ import GroupBetti.RandomISR
 
 /-! # Mixed words, regular cohomology and their consequences
 
-The five propositions in GroupBetti.Statement are proved first. The remaining
-sections give the cohomology comparisons, the two independent-target
-bounds, the girth and rigidity results and the order and torsion applications.
+The eight main claims are defined in GroupBetti.Statement. The sections
+after the main proofs collect applications that use several of the proof modules.
 -/
 
 noncomputable section
 namespace GroupBetti
-open MW Burnside
+open MW Hilbert
 open scoped ENNReal
 variable {G Ω : Type*} [Group G] [Fintype Ω] {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
@@ -63,7 +62,8 @@ open scoped ENNReal Classical lp
 variable {G : Type*} [Group G] {p : ℝ≥0∞}
 
 /-- No cardinality, generation or uniform order bound is required. -/
-theorem torsion_one_zero (ht : IsMulTorsion G) : Subsingleton (ReducedLp G 1) := by
+theorem torsion_one_zero : TorsionClaim G := by
+  intro ht
   apply (reducedLp_subsingleton_iff (by norm_num)).mpr
   intro hc
   obtain ⟨T,hT⟩ := hc.local_detection (by norm_num)
@@ -75,14 +75,14 @@ theorem torsion_one_zero (ht : IsMulTorsion G) : Subsingleton (ReducedLp G 1) :=
   exact Ends.crossing_infinite ht' hx hn (ht.subgroup H t)
 
 /-- Includes the endpoint p = 1. No cardinality or generation restriction. -/
-theorem bounded_exponent_zero [Fact (1 ≤ p)] (hp : 1 ≤ p.toReal) {m : ℕ} (hm : 0 < m)
-    (hexp : ∀ g : G, g ^ m = 1) : Subsingleton (ReducedLp G p) := by
+theorem bounded_exponent_zero [Fact (1 ≤ p)] {m : ℕ} : BoundedExponentClaim G p m := by
+  intro hp hm hexp
   rcases hp.eq_or_lt with he|hlt
   · have hpt : p ≠ ⊤ := by rintro rfl; simp at he
     have h1 : p = 1 :=
       (ENNReal.toReal_eq_toReal_iff' hpt ENNReal.one_ne_top).mp (by simpa using he.symm)
     subst p
-    exact torsion_one_zero (fun g => isOfFinOrder_iff_pow_eq_one.mpr ⟨m,hm,hexp g⟩)
+    exact torsion_one_zero (G := G) (fun g => isOfFinOrder_iff_pow_eq_one.mpr ⟨m,hm,hexp g⟩)
   exact vanishing_of_exponent_gt_one hlt hm hexp
 
 end GroupBetti.MW
@@ -94,37 +94,22 @@ variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
 theorem burnside : BurnsideClaim p := by
   intro hp
-  exact bounded_exponent_zero hp (by decide : 0 < 5) (FreeBurnside.pow_eq_one 2 5)
+  exact bounded_exponent_zero (G := FreeBurnside 2 5) (p := p) (m := 5) hp
+    (by decide : 0 < 5) (FreeBurnside.pow_eq_one 2 5)
 
 end GroupBetti
 
-/-! ## Changing generators and exponents -/
+/-! ## Independence of the marking -/
 
 namespace GroupBetti.MW
-open Burnside Finset
+open Hilbert Finset
 open scoped ENNReal lp Classical RealInnerProductSpace
 variable {G : Type*} [Group G] {S : Finset G}
 
 /-- Only positivity enters the walk theorem. It is independent of the marking. -/
-theorem harmonicTrace_pos_independent {T : Finset G}
-    (hs : ∀ s ∈ S, s⁻¹ ∈ S) (hg : Subgroup.closure (S : Set G) = ⊤)
-    (ht : ∀ t ∈ T, t⁻¹ ∈ T) (hk : Subgroup.closure (T : Set G) = ⊤) :
-    0 < harmonicTrace S ↔ 0 < harmonicTrace T :=
-  (harmonicTrace_pos_iff hs hg).trans (harmonicTrace_pos_iff ht hk).symm
-
-end GroupBetti.MW
-
-namespace GroupBetti.MW
-open HeatTransfer
-open scoped ENNReal Classical
-variable {G : Type*} [Group G] {p q : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (1 ≤ q)]
-
-theorem includeReduced_injective_le_two (hp : 1 ≤ p.toReal) (h2 : p.toReal ≤ 2)
-    (hq : p.toReal < q.toReal) (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) :
-    Function.Injective (includeReduced G hp hq) := by
-  rcases subsingleton_or_nontrivial (ReducedLp G p) with h | h
-  · exact fun _ _ _ => h.elim _ _
-  exact includeReduced_injective hp hq (expansion_le_two hp h2 h hn)
+theorem harmonicTrace_pos_independent {T : Finset G} : TraceIndependenceClaim S T := by
+  intro hs hg ht hk
+  exact (harmonicTrace_pos_iff hs hg).trans (harmonicTrace_pos_iff ht hk).symm
 
 end GroupBetti.MW
 
@@ -216,92 +201,10 @@ theorem independent_set_overlap (hp : 1 ≤ p.toReal) (hne : Nontrivial (Reduced
 
 end GroupBetti.MW
 
-/-! ## Generating tuples and the coprime construction -/
-
-namespace GroupBetti.MW
-open Real Overlap FC Finset Filter Marking
-open scoped ENNReal Classical
-
-variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G}
-  {p : ℝ≥0∞} {q : ℕ}
-variable [Group.FG G] [DecidableEq G] [Fact (1 ≤ p)]
-
-/-- Proposition 11 with explicit ranks, for the radius in the walk alphabet.
-The second assertion simultaneously covers every real desired power b
-and every integer m+1 strictly greater than it. -/
-theorem growing_girth (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
-    (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) :
-    let l := Group.rank G
-    let a := theta G
-    ∃ L : G → ℕ, (∀ g n, L g ≤ n ↔ g ∈ wordBall step n) ∧
-      (∃ (B : ℕ) (d b : ℝ), 0 < d ∧ 0 < b ∧ ∀ᶠ n : ℕ in atTop,
-        ∃ (m : ℕ) (t : Fin (m+1) ⊕ Fin l → G),
-          ((m+1+l:ℕ):ℝ) ≤ d*(n:ℝ)^a ∧ Good L (B*n) (exp (b*(n:ℝ)^a)) t) ∧
-      (∀ (m : ℕ) (b : ℝ), 0 < b → b < (m:ℝ)+1 → ∀ᶠ R : ℕ in atTop,
-        ∃ t : Fin (m+1) ⊕ Fin l → G, Good L R ((R:ℝ)^b) t) := by
-  obtain ⟨L,_,hl,hst,_,hm⟩ := actual_metric hg hw
-  obtain ⟨hi,h⟩ := (quantitative hp hne hg hw hn).marking (theta_pos G)
-  obtain ⟨s,hs⟩ := rank_tuple G
-  exact ⟨L,hm,Marking.growing_rank (proj G) onto h (theta_pos G) hl hst s hs,
-    fun m _ hb hm' => Marking.fixed_rank (proj G) onto h (theta_pos G) hl hst s hs m hb hm'⟩
-
-/-- Corollary 12 at fixed q. For every large n a single endpoint Y supplies
-the tuple Y^q, s₁Y, …, sₗY^l of rank l+1. -/
-theorem coprime_girth (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
-    (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
-    (hq : Group.rank G < q) (hcop : ∀ Y : G, Nat.Coprime q (orderOf Y)) :
-    let a := theta G
-    ∃ (L : G → ℕ) (s : Fin (Group.rank G) → G) (B : ℕ) (b c : ℝ),
-      (∀ g n, L g ≤ n ↔ g ∈ wordBall step n) ∧ Subgroup.closure (Set.range s) = ⊤ ∧
-      0 < b ∧ 0 < c ∧ ∀ᶠ n : ℕ in atTop,
-      (μ.iid (Fin n)).pr (fun ω => ¬Good L (B*n) (exp (b*(n:ℝ)^a))
-        (Girth.shifted s (walk step ω n) q)) ≤ exp (-(c*(n:ℝ)^a)) ∧
-      ∃ Y ∈ wordBall step n, Good L (B*n) (exp (b*(n:ℝ)^a)) (Girth.shifted s Y q) := by
-  obtain ⟨L,_,hl,hst,_,hm⟩ := actual_metric hg hw
-  obtain ⟨hi,h⟩ := (quantitative hp hne hg hw hn).marking (theta_pos G)
-  obtain ⟨s,hs⟩ := rank_tuple G
-  obtain ⟨t,ht,ht1,hti⟩ := Girth.choose_generators (proj G) onto s hs
-  obtain ⟨B,b,hb,c,hc,he⟩ := shifted_rate (proj G) h (theta_pos G) hl hst t ht ht1 hti hq hcop
-  refine ⟨L,t,B,b,c,hm,ht,hb,hc,?_⟩
-  filter_upwards [he,eventually_ge_atTop (1:ℕ)] with n hr hs'
-  have hn0 : (0:ℝ) < n := by exact_mod_cast hs'
-  obtain ⟨ω,hω⟩ := exists_good hr (exp_lt_one_iff.mpr (neg_lt_zero.mpr (by positivity)))
-  exact ⟨hr,_,(hm _ n).mp (walk_length hl hst ω n),hω⟩
-
-/-- With finitely many prime divisors among element orders, the coprime
-prime q can be chosen beyond any prescribed cutoff. -/
-theorem finite_primes_girth (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
-    (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
-    (hpr : {p : ℕ | Nat.Prime p ∧ ∃ x : G, p ∣ orderOf x}.Finite) (N : ℕ) :
-    let a := theta G
-    ∃ (L : G → ℕ) (s : Fin (Group.rank G) → G) (q B : ℕ) (b c : ℝ),
-      (∀ g n, L g ≤ n ↔ g ∈ wordBall step n) ∧ Subgroup.closure (Set.range s) = ⊤ ∧
-      Group.rank G < q ∧ N < q ∧ Nat.Prime q ∧ (∀ Y : G, Nat.Coprime q (orderOf Y)) ∧
-      0 < b ∧ 0 < c ∧ ∀ᶠ n : ℕ in atTop,
-      (μ.iid (Fin n)).pr (fun ω => ¬Good L (B*n) (exp (b*(n:ℝ)^a))
-        (Girth.shifted s (walk step ω n) q)) ≤ exp (-(c*(n:ℝ)^a)) ∧
-      ∃ Y ∈ wordBall step n, Good L (B*n) (exp (b*(n:ℝ)^a)) (Girth.shifted s Y q) := by
-  obtain ⟨q,hq,hprime⟩ :=
-    Nat.exists_infinite_primes (N + Group.rank G + hpr.toFinset.sup id + 1)
-  have hc (Y : G) : Nat.Coprime q (orderOf Y) := by
-    refine hprime.coprime_iff_not_dvd.mpr ?_
-    intro hqY
-    have hu : q ∈ hpr.toFinset := hpr.mem_toFinset.mpr ⟨hprime,Y,hqY⟩
-    have hv : q ≤ hpr.toFinset.sup id := Finset.le_sup (f:=id) hu
-    omega
-  obtain ⟨L,t,B,b,c,hL,ht,hb,hc',h⟩ :=
-    coprime_girth hp hne hg hw hn (by omega : Group.rank G < q) hc
-  exact ⟨L,t,q,B,b,c,hL,ht,by omega,by omega,hprime,hc,hb,hc',h⟩
-
-end GroupBetti.MW
-
 /-! ## Discrimination and rigidity -/
 
 namespace GroupBetti.MW
-open FC Burnside MeasureTheory
+open FC Hilbert MeasureTheory
 open scoped ENNReal
 variable {G : Type*} [Group G] {p : ℝ≥0∞} [Fact (1 ≤ p)]
 /-- Theorem 13, simultaneously for every finite family in the free product. -/
@@ -340,80 +243,7 @@ end VN
 
 end GroupBetti.MW
 
-/-! ## Strong convergence and order rates -/
-
-namespace GroupBetti.MW
-open Real Overlap FC Finset Filter MeasureTheory
-open scoped ENNReal Pointwise Classical
-
-variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G}
-  {p : ℝ≥0∞}
-variable [DecidableEq G] [Fact (1 ≤ p)]
-section
-variable {Λ : Type*} [MeasurableSpace Λ] {P : Measure Λ} {k : ℕ}
-    {Y : Λ → ℕ → Fin k → Q G} {D : Q G → ℕ} {C s : ℝ}
-
-/-- Almost sure joint norm and trace convergence under rapid decay. -/
-theorem strong_convergence (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
-    (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
-    (hy : Coupled P μ (proj G ∘ step) Y)
-    (hD : Length D) (hRD : RD.RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
-    ∀ᵐ ω ∂P, Joint (Y ω) :=
-  (quantitative hp hne hg hw hn).joint (theta_pos G) hy hD hRD hC hS
-
-end
-
-namespace Order
-
-/-- Lemma 15 and Theorem 16 under the nonamenability hypothesis alone
-in addition to the walk and reduced class assumptions. -/
-theorem order_rates (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (ha : Nonamenable G) :
-    let Y := proj G ∘ step
-    0 < kappa μ Y ∧ kappa μ Y < 1 ∧
-    (∀ v : ℝ, 0 < v → 2*(p.toReal-1)*v < log (1/kappa μ Y) →
-      FastOrder μ Y v ∧ FastOrder μ step v) ∧
-    (∀ d : ℕ, 0 < d → 0 < returnMass μ Y d →
-      ∃ hm : returnMass μ Y d < 1,
-        let a := returnMass μ Y d
-        let ρ := retained μ Y d hm
-        let Z := endpt Y d
-        ρ.pr (fun ω => Z ω = 1) = 0 ∧ Deleted μ Y ρ Z d a ∧
-        0 < kappa ρ Z ∧ kappa ρ Z < 1 ∧ kappa μ Y ^ d = a + (1-a)*kappa ρ Z ∧
-        log (1/kappa μ Y) < (1-a)/d * log (1/kappa ρ Z) ∧
-        ∀ v : ℝ, 0 < v → 2*(p.toReal-1)*v < (1-a)/d * log (1/kappa ρ Z) →
-          FastOrder μ Y v ∧ FastOrder μ step v) ∧
-    ((¬∃ d : ℕ, 0 < d ∧ 0 < returnMass μ Y d) → NoPositiveTorsion μ Y) :=
-  order_rates_of_expansion ((hasLpClass_iff hp).mpr hne) hp hg (ha.expansion hg)
-
-end Order
-
-end GroupBetti.MW
-
-namespace GroupBetti.MW.Order
-open Real Overlap Filter MeasureTheory
-open scoped ENNReal Classical
-
-variable {G Ω T : Type*} [Group G] [Fintype Ω] {μ : Law Ω}
-    {X : Ω → G} {P : OuterMeasure T} {W : ℕ → T → G}
-variable [DecidableEq G] {Z : ℕ → T → FC.Q G}
-
-/-- A single countable intersection handles all finite rates on both groups.
-There is no independence hypothesis on the family indexed by time. -/
-theorem one_ae (hc : Nontrivial (ReducedLp G 1)) (hg : Generates μ X)
-    (he : Nonamenable G) (hw : Marginals μ X P W) (hz : Marginals μ (FC.proj G ∘ X) P Z) :
-    ∀ᵐ x ∂P, liminf (fun n => orderExponent n (W n x)) atTop = ⊤ ∧
-      liminf (fun n => orderExponent n (Z n x)) atTop = ⊤ := by
-  obtain ⟨hl,hu,hr,_⟩ := order_rates (by norm_num) hc hg he
-  have ht : 0 < log (1/kappa μ (FC.proj G ∘ X)) := by
-    rw [one_div,log_inv]
-    exact neg_pos.mpr (log_neg hl hu)
-  have both (v : ℝ) (hv : 0 < v) := hr v hv (by simpa using ht)
-  exact (ae_diverges (fun v hv => (both v hv).2) hw).and
-    (ae_diverges (fun v hv => (both v hv).1) hz)
-
-end GroupBetti.MW.Order
+/-! ## Orders in torsion groups -/
 
 namespace GroupBetti.MW.Order
 open Finset Filter Real Overlap MeasureTheory
@@ -449,7 +279,7 @@ end GroupBetti.MW.Order
 /-! ## Residually finite torsion examples -/
 
 namespace GroupBetti.MW
-open Burnside BP
+open Hilbert BP
 open scoped ENNReal
 
 /-- Each prime gives a single marked group exhibiting both behaviours.
@@ -457,16 +287,16 @@ The choice of the group precedes the quantifier over exponents. -/
 theorem torsion_profile {l : ℕ} (hl : l.Prime) :
     ∃ (G : Type) (_ : Group G) (_ : Group.FG G),
       Group.ResiduallyFinite G ∧ IsPGroup l G ∧
-      (∀ m : ℕ, 0 < m → ∃ g : G, g ^ m ≠ 1) ∧ 0 < betaOne G ∧ ¬ BPzero G ∧
+      (∀ m : ℕ, 0 < m → ∃ g : G, g ^ m ≠ 1) ∧ 0 < chosenTrace G ∧ ¬ BPzero G ∧
       Subsingleton (ReducedLp G 1) ∧
       (∀ (q : ℝ≥0∞) [Fact (1 ≤ q)], 2 ≤ q.toReal → Nontrivial (ReducedLp G q)) ∧
       ∃ a b : G, Subgroup.closure ({a,b} : Set G) = ⊤ ∧
         1 - 1 / (2*(l:ℝ)) ≤ dim (reducedPairs a b) ∧ HasKernelFamily a b l := by
   obtain ⟨G,inst,hfg,hr,ht,hb,hbp,hpair⟩ := BP.family hl
-  refine ⟨G,inst,hfg,hr,ht,?_,hb,hbp,torsion_one_zero (ht.isOfFinOrder hl.ne_zero),?_,hpair⟩
+  refine ⟨G,inst,hfg,hr,ht,?_,hb,hbp,torsion_one_zero (G := G) (ht.isOfFinOrder hl.ne_zero),?_,hpair⟩
   · intro m hm
     by_contra! h
-    exact hb.ne' (betaOne_zero hm h)
+    exact hb.ne' (chosenTrace_zero hm h)
   intro q _ hq
   have hc := reduced_two_iff.mp (class_of_beta hb).reduced
   rcases hq.eq_or_lt with he | hlt

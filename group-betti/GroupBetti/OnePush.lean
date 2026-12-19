@@ -63,7 +63,7 @@ variable [Group.FG G]
 determine an entire inclusion. -/
 theorem Cut.push (ha : Cut A) (hb : Cut B) :
     ∀ᶠ y in cofinite, y ∈ B → y⁻¹ ∉ A → ∀ x ∈ A, x*y ∈ B := by
-  obtain ⟨S,_,hs,hg⟩ := Burnside.exists_symmetric_generators G
+  obtain ⟨S,_,hs,hg⟩ := Hilbert.exists_symmetric_generators G
   have H (s : G) : ∀ᶠ y in cofinite, y ∈ B → y⁻¹ ∉ A →
       ∀ x, x ∈ A ∧ x*y ∉ B → s*x ∈ A ∧ s*x*y ∉ B := by
     have hi : Tendsto (fun y : G => y⁻¹) cofinite cofinite := inv_injective.tendsto_cofinite

@@ -1,5 +1,5 @@
 -- group-betti/GroupBetti/Burnside/FreeBurnside.lean
-import GroupBetti.Statement.Hilbert
+import GroupBetti.Statement.FreeBurnside
 
 /-! # The exponent law and universal property of the free Burnside quotient -/
 
@@ -8,6 +8,10 @@ noncomputable section
 namespace GroupBetti.Burnside
 
 namespace FreeBurnside
+
+/-- The images of the free generators. -/
+def gen (r p : ℕ) (i : Fin r) : FreeBurnside r p :=
+  QuotientGroup.mk' (powerRelations r p) (FreeGroup.of i)
 
 theorem pow_eq_one (r p : ℕ) (g : FreeBurnside r p) : g ^ p = 1 := by
   obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective (powerRelations r p) g

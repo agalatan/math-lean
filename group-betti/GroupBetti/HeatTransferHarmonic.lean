@@ -11,7 +11,7 @@ open Finset Filter
 open scoped ENNReal lp NNReal
 
 variable {G E : Type*} [Group G] [DecidableEq G] [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] (ν : StepMeasure G) (π : Burnside.Rep G E)
+    [InnerProductSpace ℝ E] (ν : StepMeasure G) (π : Hilbert.Rep G E)
 
 def average (v : G → E) := ∑ s ∈ ν.S, ν.w s • v s
 
@@ -61,7 +61,7 @@ private theorem large_move {κ : ℝ} (_hκ : 0 < κ)
     rcases mem_union.mp hs with hs|hs
     · exact hmax s hs
     obtain ⟨u,hu,rfl⟩ := mem_inv.mp hs
-    rw [← LinearIsometryEquiv.norm_map (π u) (x - _), map_sub, ← Burnside.rep_mul,
+    rw [← LinearIsometryEquiv.norm_map (π u) (x - _), map_sub, ← Hilbert.rep_mul,
       mul_inv_cancel]
     simpa [norm_sub_rev (π u x)] using hmax u hu
   have hn : 0 < ((symmetric ν).card:ℝ) := by
@@ -143,15 +143,15 @@ theorem solve_average [CompleteSpace E] (hw : ∀ s ∈ ν.S, 0 < ν.w s)
 with no change of exponent. There are no assumptions on the order
 of any element, or on symmetry or aperiodicity of the step law. -/
 theorem weighted_harmonic {Ω : Type*} [Fintype Ω] (μ : Overlap.Law Ω) (step : Ω → G)
-    (he : Burnside.Expands (symmetric (push μ step)))
-    (h : ∃ b : G → ℓ²(G,ℝ), Burnside.Cocycle (Burnside.regular G) b ∧
-      ¬Burnside.AlmostInner (Burnside.regular G) b) :
+    (he : Hilbert.Expands (symmetric (push μ step)))
+    (h : ∃ b : G → ℓ²(G,ℝ), Hilbert.Cocycle (Hilbert.regular G) b ∧
+      ¬Hilbert.AlmostInner (Hilbert.regular G) b) :
     ∃ b : G → G → ℝ, RegularCocycle b ∧ Harmonic (push μ step) b ∧
       (∀ g, Memℓp (b g) 2) ∧ ∃ g x, b g x ≠ 0 := by
   obtain ⟨b,hb,hn⟩ := h
   have hs : (symmetric (push μ step)).Nonempty := ⟨1,by simp [symmetric]⟩
-  obtain ⟨v,hv,_⟩ := solve_average (push μ step) (Burnside.regular G) (push_pos μ step)
-    (Burnside.regular_gap (E := ℝ) hs he) (average (push μ step) b)
+  obtain ⟨v,hv,_⟩ := solve_average (push μ step) (Hilbert.regular G) (push_pos μ step)
+    (Hilbert.regular_gap (E := ℝ) hs he) (average (push μ step) b)
   let c (g : G) := (b g : G → ℝ)
   have hc : RegularCocycle c := by
     intro g h x
@@ -162,14 +162,14 @@ theorem weighted_harmonic {Ω : Type*} [Fintype Ω] (μ : Overlap.Law Ω) (step 
   · intro x
     have hh := congrArg (fun w : ℓ²(G,ℝ) => w x) hv
     simpa only [average,lp.coeFn_add,Pi.add_apply,lp.coeFn_sum,Finset.sum_apply,
-      lp.coeFn_smul,Pi.smul_apply,smul_eq_mul,Burnside.regular,Burnside.leftRegular_apply,P,c] using hh
+      lp.coeFn_smul,Pi.smul_apply,smul_eq_mul,Hilbert.regular,Hilbert.leftRegular_apply,P,c] using hh
   · intro g
-    exact (b g - (v - Burnside.regular G g v)).property
+    exact (b g - (v - Hilbert.regular G g v)).property
   · by_contra! h
     apply hn
     intro K ε hε
     refine ⟨v,fun g _ => ?_⟩
-    have heq : b g - (v - Burnside.regular G g v) = 0 := by
+    have heq : b g - (v - Hilbert.regular G g v) = 0 := by
       exact lp.ext (funext fun x => h g x)
     simpa only [heq,norm_zero] using hε
 

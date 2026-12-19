@@ -1,11 +1,13 @@
 -- group-betti/GroupBetti/Statement.lean
 import GroupBetti.Statement.Cohomology
 import GroupBetti.Statement.Expansion
+import GroupBetti.Statement.FreeBurnside
 import GroupBetti.Statement.Groups
+import GroupBetti.Statement.Hilbert
 import GroupBetti.Statement.Walk
 import Mathlib.GroupTheory.SpecificGroups.VirtuallyCyclic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.GroupTheory.FreeGroup.Basic
+import Mathlib.GroupTheory.Torsion
 
 /-! # Mixed equations and ordinary laws
 
@@ -18,7 +20,7 @@ nonempty reduced variable spellings, before taking its probability.
 
 noncomputable section
 namespace GroupBetti
-open MW MW.Overlap Real Burnside
+open MW MW.Overlap Real Hilbert Burnside
 open scoped ENNReal
 open scoped Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω]
@@ -46,11 +48,25 @@ def DictionaryEstimate (μ : Law Ω) (step : Ω → G) (θ : ℝ) : Prop :=
 def OrdinaryLaw (G : Type*) [Group G] {I : Type*} (w : FreeGroup I) : Prop :=
   w ≠ 1 ∧ ∀ X : I → G, FreeGroup.lift X w = 1
 
+/-- The nonvanishing predicate is intrinsic to the group. -/
+def TraceIndependenceClaim (S T : Finset G) : Prop :=
+  (∀ s ∈ S, s⁻¹ ∈ S) → Subgroup.closure (S : Set G) = ⊤ →
+  (∀ t ∈ T, t⁻¹ ∈ T) → Subgroup.closure (T : Set G) = ⊤ →
+  (0 < harmonicTrace S ↔ 0 < harmonicTrace T)
+
+/-- No uniform bound on element orders is assumed at the endpoint. -/
+def TorsionClaim (G : Type*) [Group G] : Prop :=
+  IsMulTorsion G → Subsingleton (ReducedLp G 1)
+
+/-- A positive common exponent gives vanishing at every finite exponent. -/
+def BoundedExponentClaim (G : Type*) [Group G] (p : ℝ≥0∞) [Fact (1 ≤ p)] (m : ℕ) : Prop :=
+  1 ≤ p.toReal → 0 < m → (∀ g : G, g ^ m = 1) → Subsingleton (ReducedLp G p)
+
 variable [DecidableEq G]
 
 /-- Exponential simultaneous avoidance from positive harmonic projection trace. -/
 def TraceClaim (μ : Law Ω) (step : Ω → G) [Group.FG G] : Prop :=
-  0 < betaOne G → Generates μ step → (∀ i, 0 < μ.w i) →
+  0 < chosenTrace G → Generates μ step → (∀ i, 0 < μ.w i) →
     (FC.centre G : Set G).Finite ∧ (∀ x : FC.Q G, x ≠ 1 → (FC.orbit x).Infinite) ∧
       ExponentialAvoidance μ (FC.proj G ∘ step)
 

@@ -28,8 +28,8 @@ private theorem first_exit (h : (1:G) ∈ S) (A : Finset G) (n : ℕ) :
       exact mem_mul.mpr ⟨1,h,_,mem_mul.mpr ⟨1,h1,_,hh,one_mul _⟩,one_mul _⟩
     · exact mul_mem_mul hs (ih (mem_sdiff.mpr ⟨hy,hA⟩))
 
-theorem expansion_transfer (h1 : (1:G) ∈ S) (ht : Burnside.Expands T)
-    {n : ℕ} (hts : T ⊆ S^n) : Burnside.Expands S := by
+theorem expansion_transfer (h1 : (1:G) ∈ S) (ht : Hilbert.Expands T)
+    {n : ℕ} (hts : T ⊆ S^n) : Hilbert.Expands S := by
   obtain ⟨ε,hε,he⟩ := ht
   have hn : (1:G) ∈ S^n := by simpa using (pow_mem_pow (n:=n) h1)
   have hc : (0:ℝ) < (S^n).card := Nat.cast_pos.mpr (card_pos.mpr ⟨1,hn⟩)
@@ -51,7 +51,7 @@ theorem expansion_transfer (h1 : (1:G) ∈ S) (ht : Burnside.Expands T)
 
 theorem Nonamenable.expansion [Fintype Ω] {μ : Overlap.Law Ω} {step : Ω → G}
     (h : Nonamenable G) (hg : Generates μ step) :
-    Burnside.Expands (HeatTransfer.symmetric (HeatTransfer.push μ step)) := by
+    Hilbert.Expands (HeatTransfer.symmetric (HeatTransfer.push μ step)) := by
   obtain ⟨T,ht⟩ := h
   obtain ⟨h1,hs,hgen⟩ := hg.hull
   obtain ⟨len,_,_,_,hl⟩ := word_length_power h1 hs hgen

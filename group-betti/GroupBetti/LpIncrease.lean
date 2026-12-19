@@ -20,7 +20,7 @@ section
 variable [Fact (1 ≤ q)]
 
 /-- Direct power-sum Poincaré inequality from vertex expansion. -/
-theorem lp_gap_power [DecidableEq G] (hq : 0 < q.toReal) (he : Burnside.Expands S) :
+theorem lp_gap_power [DecidableEq G] (hq : 0 < q.toReal) (he : Hilbert.Expands S) :
     ∃ κ : ℝ, 0 < κ ∧ ∀ v : Seq G q,
       κ * ‖v‖^q.toReal ≤ ∑ s ∈ S, ‖v - lpRegular G q s v‖^q.toReal := by
   obtain ⟨ε,hε,h⟩ := he
@@ -49,7 +49,7 @@ theorem lp_gap_power [DecidableEq G] (hq : 0 < q.toReal) (he : Burnside.Expands 
   have hb : (1+ε) * ‖v‖^q.toReal ≤
       (1+δ)*‖v‖^q.toReal + B*(∑ s ∈ S, ‖D s‖^q.toReal) := by
     refine le_of_tendsto ht (Eventually.of_forall fun A => ?_)
-    refine (Burnside.layer_bound h A f g (fun x _ => by unfold f; positivity)
+    refine (Hilbert.layer_bound h A f g (fun x _ => by unfold f; positivity)
       (fun s hs x _ => hfg s hs x)).trans ?_
     exact (hg.summable.sum_le_tsum (S*A) (fun x _ => by unfold g f; positivity)).trans_eq hg.tsum_eq
   change δ / B * ‖v‖^q.toReal ≤ ∑ s ∈ S, ‖D s‖^q.toReal
@@ -61,7 +61,7 @@ theorem lp_gap_power [DecidableEq G] (hq : 0 < q.toReal) (he : Burnside.Expands 
 /-- Closedness in the topology of simultaneous approximation on all
 finite tests. The approximants are indexed by tests and accuracies,
 so no countability or generation hypothesis is required. -/
-theorem lp_inner_of_almostInner [DecidableEq G] (hq : 0 < q.toReal) (he : Burnside.Expands S)
+theorem lp_inner_of_almostInner [DecidableEq G] (hq : 0 < q.toReal) (he : Hilbert.Expands S)
     {B : G → G → ℝ} (hB : ∀ g, Memℓp (B g) q) (ha : AlmostInner q B) :
     ∃ v : G → ℝ, Memℓp v q ∧ ∀ g x, B g x = v x - v (g⁻¹*x) := by
   obtain ⟨κ,hκ,hgap⟩ := lp_gap_power hq he
@@ -123,7 +123,7 @@ end
 
 /-- Injectivity on reduced classes in coordinate form. -/
 theorem lp_trivial_of_larger [DecidableEq G] (hp : 1 ≤ p.toReal) (hq : p.toReal < q.toReal)
-    (he : Burnside.Expands S) {B : G → G → ℝ} (hm : ∀ g, Memℓp (B g) p)
+    (he : Hilbert.Expands S) {B : G → G → ℝ} (hm : ∀ g, Memℓp (B g) p)
     (ha : AlmostInner q B) : AlmostInner p B := by
   have hp0 : 0 < p.toReal := zero_lt_one.trans_le hp
   have hq0 := hp0.trans hq
@@ -139,7 +139,7 @@ theorem lp_trivial_of_larger [DecidableEq G] (hp : 1 ≤ p.toReal) (hq : p.toRea
 /-- Upward persistence of a nonzero reduced regular class on every group
 with an expanding finite set. This includes p = 1. -/
 theorem HasLpClass.increase [DecidableEq G] (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
-    (hq : p.toReal < q.toReal) (he : Burnside.Expands S) : HasLpClass G q := by
+    (hq : p.toReal < q.toReal) (he : Hilbert.Expands S) : HasLpClass G q := by
   obtain ⟨B,hB,hm,hn⟩ := h
   have hp0 : 0 < p.toReal := zero_lt_one.trans_le hp
   have hpq := (ENNReal.toReal_le_toReal (ENNReal.toReal_pos_iff.mp hp0).2.ne

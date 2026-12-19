@@ -8,7 +8,7 @@ This file uses a genuine finite-support word metric bound for every coefficient.
 -/
 noncomputable section
 namespace GroupBetti.MW
-open Burnside Finset Overlap Filter Real
+open Hilbert Finset Overlap Filter Real
 open scoped ENNReal Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G}
     {len : G → ℕ} {θ : ℝ}

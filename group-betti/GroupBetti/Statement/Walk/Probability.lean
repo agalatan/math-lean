@@ -11,7 +11,8 @@ open Finset
 open scoped Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω]
 
-/-- Any finite path law. -/
+/-- A probability distribution on a finite alphabet. Real weights let us take
+finite sums and compare real error bounds without converting PMF values from ℝ≥0∞. -/
 structure Law (Ω : Type*) [Fintype Ω] where
   w : Ω → ℝ
   pos : ∀ ω, 0 ≤ w ω

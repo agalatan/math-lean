@@ -8,21 +8,21 @@ import GroupBetti.Existence
 /-! # Bounded exponent versus unbounded 5-power orders -/
 noncomputable section
 namespace GroupBetti.MW
-open Burnside Finset Overlap Filter Real BP
+open Hilbert Finset Overlap Filter Real BP
 open scoped ENNReal Classical
 variable {G : Type*} [Group G] {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
 /-- At the Hilbert exponent the vanishing theorem also kills the harmonic trace. -/
-theorem betaOne_zero [Group.FG G] {m : ℕ} (hm : 0 < m)
-    (hexp : ∀ g : G, g ^ m = 1) : betaOne G = 0 :=
-  betaOne_eq_zero_iff.mpr (vanishing_of_exponent_gt_one (p := 2) (by norm_num) hm hexp)
+theorem chosenTrace_zero [Group.FG G] {m : ℕ} (hm : 0 < m)
+    (hexp : ∀ g : G, g ^ m = 1) : chosenTrace G = 0 :=
+  chosenTrace_eq_zero_iff.mpr (vanishing_of_exponent_gt_one (p := 2) (by norm_num) hm hexp)
 
 /-- The same group and pair work for every finitely supported generating walk. -/
 theorem unbounded_five :
     ∃ (G : Type) (_ : Group G) (_ : Group.FG G),
       Group.ResiduallyFinite G ∧ IsPGroup 5 G ∧
       (∀ m : ℕ, 0 < m → ∃ g : G, g ^ m ≠ 1) ∧
-      0 < betaOne G ∧ BadRegular G ∧ ¬ BPzero G ∧
+      0 < chosenTrace G ∧ BadRegular G ∧ ¬ BPzero G ∧
       ∃ a b : G, Subgroup.closure ({a,b} : Set G) = ⊤ ∧
         (19:ℝ) / 10 ≤ dim (liftPair (Z a b)) ∧
         ∀ (Ω : Type*) [Fintype Ω] (μ : Law Ω) (step : Ω → G),
@@ -36,7 +36,7 @@ theorem unbounded_five :
   refine ⟨G,inst,hfg,hr,ht,?_,hp,hb,hbp,a,b,hab,?_,?_⟩
   · intro m hm
     by_contra! h
-    exact hp.ne' (betaOne_zero hm h)
+    exact hp.ne' (chosenTrace_zero hm h)
   · norm_num at hd
     linarith
   · intro Ω _ μ step hg hw

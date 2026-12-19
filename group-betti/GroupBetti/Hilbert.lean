@@ -7,7 +7,7 @@ import GroupBetti.ExponentialRisk
 /-! # Positive harmonic trace and the reduced cohomology quotient -/
 noncomputable section
 namespace GroupBetti.MW
-open Finset Burnside
+open Finset Hilbert
 open scoped lp Classical
 variable {G : Type*} [Group G] {S : Finset G}
 
@@ -21,7 +21,7 @@ theorem class_of_reduced (hn : Nontrivial (ReducedH1 (regular G))) : HasClass G 
   obtain ⟨x,y,hxy⟩ := hn
   exact hxy ((reducedH1_zero h).elim _ _)
 
-theorem class_of_beta [Group.FG G] (hn : 0 < betaOne G) : HasClass G := by
+theorem class_of_beta [Group.FG G] (hn : 0 < chosenTrace G) : HasClass G := by
   by_contra h
   unfold HasClass at h
   push Not at h

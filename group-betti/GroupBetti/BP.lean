@@ -8,7 +8,7 @@ infinite subgroup. The trace model in Dimension supplies the dimension rules.
 -/
 noncomputable section
 namespace GroupBetti.MW.BP
-open Burnside Finset Filter
+open Hilbert Finset Filter
 open scoped lp RealInnerProductSpace Topology
 
 variable {G : Type*} [Group G] {a b x : G} {c : G → H G}

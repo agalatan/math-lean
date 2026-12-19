@@ -1,5 +1,5 @@
--- group-betti/GroupBetti/Burnside/Regular.lean
-import GroupBetti.Statement.Hilbert
+-- group-betti/GroupBetti/Hilbert/Regular.lean
+import GroupBetti.Hilbert.Cohomology
 
 /-! # Mixing of the regular representation -/
 
@@ -11,7 +11,7 @@ The action is on a concrete space of square-summable functions, even for
 uncountable groups. Coefficients vanish at infinity by truncation.
 -/
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open Filter
 open scoped ENNReal lp RealInnerProductSpace Topology
 
@@ -67,6 +67,6 @@ theorem regular_apply (g : G) (v : ℓ²(G,ℝ)) (i : G) :
 theorem regular_mixing (G : Type*) [Group G] : Mixing (regular G) :=
   leftRegular_mixing G ℝ
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert
 
 end

@@ -82,7 +82,7 @@ The formulation at a common marginal law requires no independence assumptions
 on the realizations of the endpoints. -/
 theorem period_ae [DecidableEq G] {p : ℝ≥0∞}
     (h : HasLpClass G p) (hp : 1 < p.toReal) (hg : Generates μ X)
-    (he : Burnside.Expands (HeatTransfer.symmetric (HeatTransfer.push μ X)))
+    (he : Hilbert.Expands (HeatTransfer.symmetric (HeatTransfer.push μ X)))
     (hw : Marginals μ X P W) :
     let Y := FC.proj G ∘ X
     let L := fun x => liminf (fun n => orderExponent n (W n x)) atTop

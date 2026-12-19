@@ -7,7 +7,7 @@ import GroupBetti.OrderAlmostSure
 /-! # Symmetric laws and deletion of exact returns before taking a quotient -/
 noncomputable section
 namespace GroupBetti.MW
-open Burnside Finset Overlap FC Real Filter
+open Hilbert Finset Overlap FC Real Filter
 open scoped ENNReal lp Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {X : Ω → G}
 

@@ -91,4 +91,11 @@ theorem includeReduced_injective [DecidableEq G] (hp : 1 ≤ p.toReal)
   exact (lp_class_zero_iff (zero_lt_one.trans_le hp) _).mpr
     (lp_trivial_of_larger hp hq hs (fun g => (c.val g).property) hz)
 
+theorem includeReduced_injective_le_two (hp : 1 ≤ p.toReal) (h2 : p.toReal ≤ 2)
+    (hq : p.toReal < q.toReal) (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) :
+    Function.Injective (includeReduced G hp hq) := by
+  rcases subsingleton_or_nontrivial (ReducedLp G p) with h | h
+  · exact fun _ _ _ => h.elim _ _
+  exact includeReduced_injective hp hq (expansion_le_two hp h2 h hn)
+
 end GroupBetti.MW

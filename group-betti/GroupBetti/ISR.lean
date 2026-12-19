@@ -88,7 +88,7 @@ theorem rigidity [K.Normal] (hs : N ≤ groupVN (⊤ : Subgroup G)) (hK : Stable
   exact ⟨H,eq_groupVN h H (fun _ ha _ hg => extract h hK hk hk' ht ha hg) (fun _ hg => hg)⟩
 
 open scoped ENNReal
-open Burnside
+open Hilbert
 
 theorem relative_rigidity_of_lp [K.Normal] {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hp : 1 < p.toReal) (hne : Nontrivial (ReducedLp G p))

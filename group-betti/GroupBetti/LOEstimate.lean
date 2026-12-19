@@ -9,7 +9,7 @@ kernels subtracts at most the sum of these costs.
 -/
 noncomputable section
 namespace GroupBetti.MW.LO
-open BP Burnside
+open BP Hilbert
 open scoped RealInnerProductSpace Classical
 
 variable {Q : Type} [Group Q] {l : ℕ}

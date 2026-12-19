@@ -2,7 +2,7 @@
 import GroupBetti.BoundedExponent
 
 /-! Quantitative tail control on almost conjugation-invariant finite sets. -/
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 
 open Finset Filter
 variable {G : Type*} [Group G] [DecidableEq G] {S : Finset G} {f : G → ℝ} {D : ℝ}
@@ -152,4 +152,4 @@ theorem conj_tail_expands {L e : ℝ} {K : Finset G} (h1 : (1:G) ∈ S) (hD : 1 
     ConjExpands S (fun x => x ∉ K) :=
   conj_tail_expands_on h1 hD hf he hL hp hB
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert

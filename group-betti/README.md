@@ -12,7 +12,7 @@ The walk need not be symmetric or lazy.
 ## Results and scope
 
 Here $V_p(G)$ denotes first reduced cohomology with real regular coefficients. Open
-`GroupBetti` for the names below. The five propositions are grouped in the statement file.
+`GroupBetti` for the names below. The eight main propositions are grouped in the statement file.
 
 - `GroupBetti.mixed_words_le_two` proves the estimate above. `GroupBetti.mixed_words` takes
   positive harmonic projection trace instead. Only positivity is used. It is independent of
@@ -39,12 +39,15 @@ Here $V_p(G)$ denotes first reduced cohomology with real regular coefficients. O
 
 | Start here | Contents |
 |---|---|
-| [Statement](GroupBetti/Statement.lean) | The five claims and their definitions, independent of the proof modules |
-| [Main results](GroupBetti/MainResult.lean) | The five public propositions and all required consequences, with proofs |
+| [Statement](GroupBetti/Statement.lean) | The eight main claims and their definitions, independent of the proof modules |
+| [Main results](GroupBetti/MainResult.lean) | Proofs of all eight main propositions and selected applications |
 | [Root module](GroupBetti.lean) | Imports MainResult and its proof dependencies |
 | [Article](main.pdf) and [TeX source](main.tex) | The manuscript and an appendix matching results to Lean |
-| [Research ledger](research/STATUS.md) | Formal claims, hypotheses, scope and open questions |
+| [Research ledger](../research/group-betti/STATUS.md) | Formal claims, hypotheses, scope and open questions |
 | [Axiom report](Axioms.lean) | All reported theorems and the [required main results](axioms/required.txt) |
+
+The [required list](axioms/required.txt) matches the standalone propositions one for one.
+The [full report](Axioms.lean) also checks the consequences and comparison theorems in the ledger.
 
 ## Build
 

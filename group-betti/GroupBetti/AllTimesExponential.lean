@@ -7,7 +7,7 @@ import GroupBetti.Global
 /-! # The main statements with all constants and groups exposed -/
 noncomputable section
 namespace GroupBetti.MW
-open Burnside Finset Overlap Filter Real
+open Hilbert Finset Overlap Filter Real
 open scoped ENNReal Pointwise Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G}
     {p : ℝ≥0∞} [Fact (1 ≤ p)]

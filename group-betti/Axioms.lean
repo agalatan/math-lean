@@ -30,7 +30,7 @@ import GroupBetti
 #print axioms GroupBetti.MW.Visible.UniformTests.joint
 #print axioms GroupBetti.MW.Visible.uniform_visible
 #print axioms GroupBetti.MW.Visible.visibility_shifted
-#print axioms GroupBetti.MW.betaOne_pos_iff
+#print axioms GroupBetti.MW.chosenTrace_pos_iff
 #print axioms GroupBetti.MW.bounded_exponent_zero
 #print axioms GroupBetti.MW.coprime_girth
 #print axioms GroupBetti.MW.expansion_le_two

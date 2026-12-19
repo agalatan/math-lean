@@ -106,7 +106,7 @@ theorem hasLpClass_of_tails [Group.FG G] {f : G → ℝ}
     {a b : ℝ} (hab : a < b) (ha : {x | f x ≤ a}.Infinite)
     (hb : {x | b ≤ f x}.Infinite) : HasLpClass G 1 := by
   let : Countable G := fg_countable G
-  obtain ⟨S,h1,_,hg⟩ := Burnside.exists_symmetric_generators G
+  obtain ⟨S,h1,_,hg⟩ := Hilbert.exists_symmetric_generators G
   have hp : 0 < (S.card:ℝ) := Nat.cast_pos.mpr (card_pos.mpr ⟨1,h1⟩)
   refine ⟨fun s z => f z - f (s⁻¹*z),?_,hs,?_⟩
   · intro s t x

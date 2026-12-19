@@ -1,5 +1,6 @@
--- group-betti/GroupBetti/Burnside/Folner.lean
-import GroupBetti.Statement.Hilbert
+-- group-betti/GroupBetti/Hilbert/Folner.lean
+import GroupBetti.Hilbert.Cohomology
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-! # Rank and boundary estimates for harmonic functions -/
 
@@ -7,7 +8,7 @@ noncomputable section
 
 /-! ## A rank bound for matrices with prescribed diagonal and bounded columns -/
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 
 open Module
 
@@ -67,7 +68,7 @@ theorem diagonal_rank {G : Type*} (A : G → G → ℝ) (E : Finset G) {c C : �
   rw [Finset.sum_subtype E (p := fun i => i ∈ E) (fun _ => Iff.rfl)] at h
   exact h
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert
 
 /-! ## Harmonic functions of finite energy on a group without uniform expansion
 
@@ -76,7 +77,7 @@ inside it. Comparing this upper rank bound with the diagonal lower bound for
 translates of a single first difference gives an explicit expansion coefficient.
 -/
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open scoped Pointwise
 open Finset
 variable {G : Type*} [Group G] [DecidableEq G]
@@ -244,6 +245,6 @@ theorem folner_constant (S : Finset G) (h1 : 1 ∈ S)
   intro x
   simpa using hinv x (by rw [hgen]; exact Subgroup.mem_top _) 1
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert
 
 end

@@ -4,7 +4,7 @@ import GroupBetti.DimBase
 /-! # Right shifts and orthogonal projection on the standard module -/
 noncomputable section
 namespace GroupBetti.MW.BP
-open Burnside
+open Hilbert
 open scoped ENNReal lp RealInnerProductSpace
 variable {G : Type*} [Group G]
 

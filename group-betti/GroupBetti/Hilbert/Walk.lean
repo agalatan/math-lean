@@ -1,11 +1,11 @@
--- group-betti/GroupBetti/Burnside/Walk.lean
-import GroupBetti.Burnside.Cyclic
+-- group-betti/GroupBetti/Hilbert/Walk.lean
+import GroupBetti.Hilbert.Cyclic
 
 /-! # Averaging over the generators and the cocycle length bound -/
 
 noncomputable section
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open scoped Pointwise
 variable {G : Type*} [Group G] [DecidableEq G]
 
@@ -29,6 +29,6 @@ theorem norm_le_length (hb : Cocycle π b) {L : ℝ} (hL : ∀ s ∈ S, ‖b s�
     rw [LinearIsometryEquiv.norm_map, Nat.cast_succ, add_mul, one_mul, add_comm _ L]
     exact add_le_add (hL s hs) (ih z hz)
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert
 
 end

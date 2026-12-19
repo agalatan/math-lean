@@ -6,7 +6,7 @@ import GroupBetti.HeatTransferHarmonic
 /-! # No reversibility or laziness assumption on the walk -/
 noncomputable section
 namespace GroupBetti.MW
-open Finset FC Overlap Burnside
+open Finset FC Overlap Hilbert
 open scoped lp Pointwise Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω] [DecidableEq G]
     {μ : Law Ω} {step : Ω → G}
@@ -119,7 +119,7 @@ theorem HasClass.directed (h : HasClass G) (hg : Generates μ step)
   · obtain ⟨a,x,ha,hx⟩ := hg.detect hb hn
     exact ⟨a,proj G x,ha,by rwa [hd]⟩
 
-theorem exponential_of_trace [Group.FG G] (h : 0 < betaOne G) (hg : Generates μ step)
+theorem exponential_of_trace [Group.FG G] (h : 0 < chosenTrace G) (hg : Generates μ step)
     (hp : ∀ x, 0 < μ.w x) : Conclusion μ step :=
   (class_of_beta h).directed hg hp
 

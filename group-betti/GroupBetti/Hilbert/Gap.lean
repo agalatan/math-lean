@@ -1,12 +1,12 @@
--- group-betti/GroupBetti/Burnside/Gap.lean
-import GroupBetti.Burnside.Heat
-import GroupBetti.Burnside.Regular
+-- group-betti/GroupBetti/Hilbert/Gap.lean
+import GroupBetti.Hilbert.Heat
+import GroupBetti.Hilbert.Regular
 
 /-! # Vertex expansion gives a spectral gap for regular coefficients -/
 
 noncomputable section
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open scoped ENNReal lp Topology Pointwise
 open Filter Finset
 
@@ -85,6 +85,6 @@ theorem regular_gap (hs : S.Nonempty) (hexp : Expands S) :
   apply mul_le_mul_of_nonneg_left _ hc.le
   linarith [norm_le_norm_sub_add f (M f)]
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert
 
 end

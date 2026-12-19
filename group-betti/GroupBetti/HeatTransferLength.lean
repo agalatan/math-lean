@@ -69,13 +69,13 @@ theorem word_length (h1 : (1:G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     (hgen : Subgroup.closure (S : Set G) = ⊤) :
     ∃ len : G → ℕ, MW.Length len ∧ (∀ s ∈ S, len s ≤ 1) ∧
       (∀ T : ℕ, ∃ A : Finset G, (∀ g, g ∈ A ↔ len g ≤ T) ∧ A.card ≤ S.card ^ (T+1)) ∧
-      ∀ (g : G) (b : G → ℓ²(G,ℝ)), Burnside.Cocycle (Burnside.leftRegular G ℝ) b →
+      ∀ (g : G) (b : G → ℓ²(G,ℝ)), Hilbert.Cocycle (Hilbert.leftRegular G ℝ) b →
         ∀ L : ℝ, 0 ≤ L → (∀ s ∈ S, ‖b s‖ ≤ L) → ‖b g‖ ≤ L * (len g : ℝ) := by
   classical
   obtain ⟨len,hl,hs,hb,spec⟩ := word_length_power h1 hsym hgen
   refine ⟨len,hl,hs,hb,?_⟩
   · intro g b hb L _ hL
     rw [mul_comm]
-    exact Burnside.norm_le_length hb hL _ g (spec g)
+    exact Hilbert.norm_le_length hb hL _ g (spec g)
 
 end GroupBetti.MW.HeatTransfer

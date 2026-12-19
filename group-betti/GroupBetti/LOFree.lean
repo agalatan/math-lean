@@ -9,7 +9,7 @@ The second coordinate of the resulting homomorphism is the cocycle.
 -/
 noncomputable section
 namespace GroupBetti.MW.LO
-open BP Burnside
+open BP Hilbert
 variable {Q : Type} [Group Q]
 
 private abbrev Maps (Q : Type) := E Q →L[ℝ] H Q

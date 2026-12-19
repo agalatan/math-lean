@@ -15,7 +15,7 @@ open scoped ENNReal
 variable {G : Type*} [Group G]
 
 theorem fg_countable (G : Type*) [Group G] [Group.FG G] : Countable G := by
-  obtain ⟨S,_,_,hs⟩ := Burnside.exists_symmetric_generators G
+  obtain ⟨S,_,_,hs⟩ := Hilbert.exists_symmetric_generators G
   let φ := FreeGroup.lift (fun x : S => x.val)
   have he : Function.Surjective φ := by
     apply MonoidHom.range_eq_top.mp

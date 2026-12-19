@@ -4,7 +4,7 @@ import GroupBetti.ChainWordSequence
 
 /-! # Restriction to subgroups and embeddings of FC quotients -/
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open Filter Finset
 open scoped lp Topology
 
@@ -30,10 +30,10 @@ theorem almostInner_of_class_zero (hb : Cocycle π b)
   obtain ⟨u,⟨v,rfl⟩,hu⟩ := ((mem_closure_iff_frequently.mp hc).and_eventually hf).exists
   exact ⟨v,hu⟩
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert
 
 namespace GroupBetti.MW
-open Burnside Finset FC
+open Hilbert Finset FC
 open scoped Classical lp
 variable {G H I : Type*} [Group G] [Group H]
 

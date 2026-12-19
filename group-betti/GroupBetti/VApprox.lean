@@ -13,7 +13,7 @@ open scoped lp Classical Topology ComplexInnerProductSpace
 variable {G : Type*} [Group G] {a b : Op G}
 
 theorem lhs_isometry (g : G) (v : V G) : ‖lhs g v‖ = ‖v‖ :=
-  (Burnside.leftRegular G ℂ g).norm_map v
+  (Hilbert.leftRegular G ℂ g).norm_map v
 
 theorem translate_op_le (a : Op G) (u : G) : ‖translate u a‖ ≤ ‖a‖ := by
   refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) ?_

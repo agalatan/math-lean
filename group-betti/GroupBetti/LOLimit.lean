@@ -10,7 +10,7 @@ identification of the varying finite Hilbert spaces.
 -/
 noncomputable section
 namespace GroupBetti.MW.LO
-open BP Filter Burnside Finset
+open BP Filter Hilbert Finset
 open scoped ENNReal Classical Topology lp
 
 variable {l : ℕ} {G : Type} [Group G]
@@ -118,7 +118,7 @@ theorem transfer (M : ℕ → Model l) (q : F →* G) (hq : Function.Surjective 
     (h1 : ∀ n, ‖c n a‖^2 + ‖c n b‖^2 ≤ 1) (r : ℝ)
     (hr : Tendsto (fun n => ‖c n a‖^2 + ‖c n b‖^2) atTop (𝓝 r)) (f : F → F → ℝ)
     (hf : ∀ w u, Tendsto (fun n => c n w ((M n).φ u)) atTop (𝓝 (f w u))) :
-    ∃ v : G → H G, Burnside.Cocycle (Burnside.regular G) v ∧
+    ∃ v : G → H G, Hilbert.Cocycle (Hilbert.regular G) v ∧
       (∀ w u, v (q w) (q u) = f w u) ∧ ‖v (q a)‖^2 + ‖v (q b)‖^2 ≤ r := by
   choose s hs using (show ∀ x, ∃ w, q w = x from hq)
   have ht (w : F) (E : Finset G) :

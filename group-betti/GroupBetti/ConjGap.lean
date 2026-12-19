@@ -8,7 +8,7 @@ There is no properness hypothesis. The representation may be a regular
 representation with arbitrary Hilbert multiplicity.
 -/
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open Finset
 open scoped lp
 
@@ -74,4 +74,4 @@ theorem harmonic_conj_expands (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
   obtain ⟨_,hk⟩ := harmonic_conj_off h1 hsym hgen hb hh hne
   exact conj_expands_of_off h1 hsym hgen hk
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert

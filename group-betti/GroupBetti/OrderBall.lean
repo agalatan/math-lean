@@ -178,13 +178,13 @@ theorem torsion_stretched (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p
     exact hi (Set.toFinite _)
   · exact .inl hlt
 
-theorem beta_stretched [Group.FG G] (h : 0 < Burnside.betaOne G)
+theorem beta_stretched [Group.FG G] (h : 0 < Hilbert.chosenTrace G)
     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i) :
     ∃ a c : ℝ, 0 < a ∧ 0 < c ∧ Stretched μ step 1 a c := by
   obtain ⟨hf,hi,len,B,hl,hs,hb,hr,_⟩ := exponential_of_trace h hg hw
   exact stretched ⟨hf,hi,len,B,hl,hs,hb,hr⟩ zero_lt_one
 
-theorem beta_maxima [Group.FG G] (h : 0 < Burnside.betaOne G)
+theorem beta_maxima [Group.FG G] (h : 0 < Hilbert.chosenTrace G)
     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i) (htor : ∀ x : G, IsOfFinOrder x) :
     ∃ a : ℝ, 0 < a ∧ ∀ᶠ n : ℕ in atTop, ∃ M : ℕ,
       IsGreatest (orderOf '' wordBall step n) M ∧ exp (a*n) < M := by

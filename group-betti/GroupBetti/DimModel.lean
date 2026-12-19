@@ -5,7 +5,7 @@ import GroupBetti.BP
 /-! # The trace model on generator pairs -/
 noncomputable section
 namespace GroupBetti.MW.BP
-open Burnside
+open Hilbert
 open scoped lp RealInnerProductSpace Classical
 variable {G : Type*}
 

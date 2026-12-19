@@ -1,5 +1,5 @@
--- group-betti/GroupBetti/Burnside/Reduced.lean
-import GroupBetti.Statement.Hilbert
+-- group-betti/GroupBetti/Hilbert/Reduced.lean
+import GroupBetti.Hilbert.Cohomology
 
 /-! # Harmonic representatives and reduced first cohomology -/
 
@@ -12,7 +12,7 @@ Only the values on the generators are projected. The limits on all other
 elements follow from the cocycle equations.
 -/
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open Filter
 open scoped RealInnerProductSpace Topology
 
@@ -132,11 +132,11 @@ theorem exists_harmonic [CompleteSpace E] (S : Finset G)
     obtain ⟨n, hn⟩ := ht.exists
     exact ⟨v n, hn⟩
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert
 
 /-! The quotient in the topology of pointwise norm convergence. -/
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open Filter Topology
 variable {G E : Type*} [Group G] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
@@ -165,6 +165,6 @@ theorem reducedH1_zero {π : Rep G E} (h : ∀ b, Cocycle π b → AlmostInner �
     exact mem_closure_of_tendsto lim (Eventually.of_forall fun i => ⟨v i, rfl⟩)
   exact ⟨fun x y => (van x).trans (van y).symm⟩
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert
 
 end

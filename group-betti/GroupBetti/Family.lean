@@ -4,7 +4,7 @@ import GroupBetti.Existence
 /-! # A common infinite subgroup for a positive-dimensional space of cocycles -/
 noncomputable section
 namespace GroupBetti.MW.BP
-open Burnside
+open Hilbert
 open scoped RealInnerProductSpace
 variable {G : Type*} [Group G] {a b : G} {l : ℕ}
 
@@ -85,7 +85,7 @@ theorem common_kernel (hp : l.Prime) (hg : IsPGroup l G)
 
 theorem family (hp : l.Prime) :
     ∃ (G : Type) (_ : Group G) (_ : Group.FG G),
-      Group.ResiduallyFinite G ∧ IsPGroup l G ∧ 0 < betaOne G ∧ ¬ BPzero G ∧
+      Group.ResiduallyFinite G ∧ IsPGroup l G ∧ 0 < chosenTrace G ∧ ¬ BPzero G ∧
       ∃ a b : G, Subgroup.closure ({a,b} : Set G) = ⊤ ∧
         1 - 1 / (2*(l:ℝ)) ≤ dim (reducedPairs a b) ∧ HasKernelFamily a b l := by
   obtain ⟨G,inst,hfg,hr,ht,⟨a,b,hab,hd⟩,hb,_,hbp⟩ := LO.torsion_counterexample hp

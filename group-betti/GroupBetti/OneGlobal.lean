@@ -55,7 +55,7 @@ private theorem small_coset (hc : ∀ K : Subgroup G, Group.FG K → Group.IsVir
   have hfg : Group.FG H := (Group.fg_iff_subgroup_fg _).mpr
     ((Subgroup.fg_iff _).mpr ⟨_,rfl,T.finite_toSet⟩)
   have : Countable H := fg_countable H
-  obtain ⟨S,h1,_,hg⟩ := Burnside.exists_symmetric_generators H
+  obtain ⟨S,h1,_,hg⟩ := Hilbert.exists_symmetric_generators H
   have hp : 0 < (S.card:ℝ) := Nat.cast_pos.mpr (card_pos.mpr ⟨1,h1⟩)
   let d (s z : G) := ‖f z - f (s⁻¹*z)‖
   have ht : ∀ᶠ B : Finset G in atTop, ∀ s ∈ S,

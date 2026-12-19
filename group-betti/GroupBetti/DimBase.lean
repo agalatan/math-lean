@@ -5,7 +5,7 @@ import Mathlib.Analysis.InnerProductSpace.ProdL2
 /-! # The standard two-column module and its canonical trace -/
 noncomputable section
 namespace GroupBetti.MW.BP
-open Burnside
+open Hilbert
 open scoped lp RealInnerProductSpace Classical
 
 abbrev E (G : Type*) := WithLp 2 (H G × H G)

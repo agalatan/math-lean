@@ -1,17 +1,17 @@
-<!-- group-betti/research/STATUS.md | Agent-ID: codex-7185 -->
+<!-- research/group-betti/STATUS.md | Agent-ID: codex-7185 -->
 # Random mixed words, girth and regular cohomology
 
 ## The problem
 
 How large a family of mixed equations do independent random walks avoid simultaneously when a group has
-nonzero reduced regular cohomology? The numbering below follows [the article](../main.pdf) and its [source](../main.tex). It includes
+nonzero reduced regular cohomology? The numbering below follows [the article](../../group-betti/main.pdf) and its [source](../../group-betti/main.tex). It includes
 the consequences for laws, generating tuples, invariant subalgebras, element orders and torsion groups.
 
 All local Lean names below are relative to the namespace `GroupBetti` unless already qualified.
-The five public propositions live in [Statement.lean](../GroupBetti/Statement.lean).
-Its [imports](../GroupBetti/Statement/) depend only on Mathlib and each other.
-[MainResult.lean](../GroupBetti/MainResult.lean) contains the proofs of all
-[required results](../axioms/required.txt). The other reported declarations occur in its proof modules or in that file.
+The eight main propositions live in [Statement.lean](../../group-betti/GroupBetti/Statement.lean).
+Its [imports](../../group-betti/GroupBetti/Statement/) depend only on Mathlib and each other.
+[MainResult.lean](../../group-betti/GroupBetti/MainResult.lean) contains the proofs of all
+[required results](../../group-betti/axioms/required.txt). The other reported declarations occur in its proof modules or in that file.
 
 Write $F=\operatorname{FC}(G)$ for the subgroup of elements with finite conjugacy class and $H=G/F$.
 The walk $X_n$ is a right product of independent steps with a common finitely supported law $\mu$ whose
@@ -37,14 +37,14 @@ positive and may vary. For $p\le2$ the walk hypothesis forces $\theta=1$. Write 
 
 The [repository labels](../../docs/RESEARCH.md) apply throughout. For every **Lean** row the formalization
 author is `codex-7185` and the checker is the Lean kernel. The named declarations are the statements to
-inspect in [the axiom report](../Axioms.lean). The source of the numbered claims is the corresponding
+inspect in [the axiom report](../../group-betti/Axioms.lean). The source of the numbered claims is the corresponding
 statement in the manuscript. Lettered rows include variants proved in this project.
 
 ### Cohomology and random words
 
 | ID | Status | Statement | Lean declarations |
 |---|---|---|---|
-| 0 | **Lean** | For finitely generated $G$, positivity of the real harmonic projection trace `Burnside.betaOne` is equivalent to nonzero reduced regular Hilbert cohomology. Nonvanishing of the latter is equivalent to $V_2(G)\ne0$ for arbitrary $G$. | `MW.betaOne_pos_iff`, `MW.reduced_two_iff` |
+| 0 | **Lean** | For finitely generated $G$, positivity of the real harmonic projection trace `Hilbert.chosenTrace` is equivalent to nonzero reduced regular Hilbert cohomology. Nonvanishing of the latter is equivalent to $V_2(G)\ne0$ for arbitrary $G$. | `MW.chosenTrace_pos_iff`, `MW.reduced_two_iff` |
 | 0a | **Lean** | Positivity of the harmonic trace is independent of the symmetric finite generating set. The quotient-zero criterion is simultaneous approximation on finite sets. The FC-centre is defined by finiteness of Mathlib conjugacy classes. | `MW.harmonicTrace_pos_independent`, `MW.lp_class_zero_iff`, `MW.hasLpClass_iff`, `MW.FC.orbit_eq_conjugatesOf`, `MW.FC.mem_centre_iff` |
 | 0b | **Lean** | For any group and $1\le p\le2$, except virtually cyclic groups at one, $V_p\ne0$ implies expansion and a nonzero reduced regular Hilbert class. The natural map $V_p\to V_q$ is injective for every finite $q>p$. Under expansion the map is injective for every $1\le p<q<\infty$. | `MW.expansion_le_two`, `MW.hilbert_of_le_two`, `MW.includeReduced_mk`, `MW.includeReduced_injective_le_two`, `MW.includeReduced_injective` |
 | 0c | **Lean** | For every torsion group, $V_1=0$. No countability or exponent bound is required. | `MW.torsion_one_zero` |
@@ -110,7 +110,7 @@ For the finite-generation background on row 0b see
 
 **Variants.** `MW.Overlap.Law` is a finite alphabet distribution. `MW.HeatTransfer.StepMeasure`
 allows a finite support in an arbitrary group and `MW.Visible.PathMeasure` uses a weighted finite
-set of paths. These have different carriers and are converted before use. `Burnside.Cocycle`
+set of paths. These have different carriers and are converted before use. `Hilbert.Cocycle`
 accepts arbitrary orthogonal representations. `MW.HeatTransfer.RegularCocycle` is the
 coordinate equation for scalar functions. The trace and reduced-class forms of row 1 have
 different input data. The first three declarations in row 6 give the tests for a chosen nonzero harmonic cocycle
@@ -118,7 +118,7 @@ under the endpoint atom bound. The last supplies the cocycle and tests together.
 `MW.growing_girth` proves both size bounds. Row 11a gives the probability estimate with
 the generating markers fixed before sampling. The proof of row 14 uses a separating net.
 
-The proof statements use the [project definitions](../GroupBetti/). Row 0 concerns positivity of a trace
+The proof statements use the [project definitions](../../group-betti/GroupBetti/). Row 0 concerns positivity of a trace
 for a chosen symmetric generating set containing the identity. Rows 17–17c use two real regular columns.
 Numerical comparison of the harmonic trace with a homological Betti number, and an identification of the
 random algebra model with a particular Effros Borel space, lie outside these claims.

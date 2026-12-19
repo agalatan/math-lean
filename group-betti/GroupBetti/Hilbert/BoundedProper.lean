@@ -1,5 +1,5 @@
--- group-betti/GroupBetti/Burnside/BoundedProper.lean
-import GroupBetti.Statement.Hilbert
+-- group-betti/GroupBetti/Hilbert/BoundedProper.lean
+import GroupBetti.Hilbert.Cohomology
 
 /-! # Fixed points for bounded Hilbert cocycles -/
 
@@ -11,7 +11,7 @@ The parallelogram law forces a minimizing sequence of centers for enclosing
 balls to be Cauchy. The unique minimizing center is fixed by the action.
 -/
 
-namespace GroupBetti.Burnside
+namespace GroupBetti.Hilbert
 open Filter
 open scoped Topology
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -89,6 +89,6 @@ theorem bounded_inner (hb : Cocycle π b) {C : ℝ} (h : ∀ g, ‖b g‖ ≤ C)
   obtain ⟨v, _, hv⟩ := bounded_inner_radius hb h
   exact ⟨v, hv⟩
 
-end GroupBetti.Burnside
+end GroupBetti.Hilbert
 
 end

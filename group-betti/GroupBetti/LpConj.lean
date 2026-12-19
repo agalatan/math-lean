@@ -99,10 +99,10 @@ theorem translates_sublinear (hp : 1 < p.toReal) (hp0 : 0 < p.toReal) (v : Seq G
 
 private theorem conj_average_error {E : Type*} [NormedAddCommGroup E]
     (h1 : 1 ∈ S) {s : G} (hs : s ∈ S) (B : Finset G) (v : G → E)
-    {U : ℝ} (hb : ∀ g ∈ Burnside.conjSet S B, ‖v g‖ ≤ U) :
+    {U : ℝ} (hb : ∀ g ∈ Hilbert.conjSet S B, ‖v g‖ ≤ U) :
     ‖(∑ x ∈ B, v (s*x*s⁻¹)) - ∑ x ∈ B, v x‖ ≤
-      2 * U * (((Burnside.conjSet S B).card:ℝ) - (B.card:ℝ)) := by
-  let T := Burnside.conjSet S B
+      2 * U * (((Hilbert.conjSet S B).card:ℝ) - (B.card:ℝ)) := by
+  let T := Hilbert.conjSet S B
   let A := B.image (fun x => s*x*s⁻¹)
   have hc : A.card = B.card :=
     card_image_of_injective _ (fun _ _ h => mul_left_cancel (mul_right_cancel h))
@@ -149,8 +149,8 @@ theorem lp_conj_expands (h1 : (1:G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     (hgen : Subgroup.closure (S : Set G) = ⊤)
     (hp : 1 < p.toReal) (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p)
     (hn : ¬ AlmostInner p b)
-    (he : ∃ C : ℝ, Burnside.ConjExpands S (fun x => C < ‖(⟨b x,hm x⟩ : Seq G p)‖)) :
-    Burnside.ConjExpands S (fun g => (Set.range fun s : G => s*g*s⁻¹).Infinite) := by
+    (he : ∃ C : ℝ, Hilbert.ConjExpands S (fun x => C < ‖(⟨b x,hm x⟩ : Seq G p)‖)) :
+    Hilbert.ConjExpands S (fun g => (Set.range fun s : G => s*g*s⁻¹).Infinite) := by
   let V : G → Seq G p := fun x => ⟨b x, hm x⟩
   have hp0 : 0 < p.toReal := by linarith
   obtain ⟨D, hD, hf⟩ := lp_conj_control h1 hp0 hb hm
@@ -167,7 +167,7 @@ theorem lp_conj_expands (h1 : (1:G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
   let L := 1 + ε * N
   have hL : 1 ≤ L := le_add_of_nonneg_right (by positivity)
   have he' : 0 < ε/4 := by positivity
-  refine Burnside.conj_tail_expands_on (f := fun x => ‖V x‖) h1 hD hf he
+  refine Hilbert.conj_tail_expands_on (f := fun x => ‖V x‖) h1 hD hf he
     (zero_le_one.trans hL) he' ?_
   intro R hR B hi hR'
   rcases B.eq_empty_or_nonempty with h|h
@@ -176,9 +176,9 @@ theorem lp_conj_expands (h1 : (1:G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     have : 0 ≤ L := zero_le_one.trans hL
     positivity
   have hsize : 0 < (B.card:ℝ) := Nat.cast_pos.mpr (card_pos.mpr h)
-  have hstrict : (B.card:ℝ)+1 ≤ (Burnside.conjSet S B).card := by
-    exact_mod_cast Burnside.conjSet_grows h1 hsym hgen B h hi
-  have hbd : 1 ≤ (R+D) * (((Burnside.conjSet S B).card:ℝ) - (B.card:ℝ)) :=
+  have hstrict : (B.card:ℝ)+1 ≤ (Hilbert.conjSet S B).card := by
+    exact_mod_cast Hilbert.conjSet_grows h1 hsym hgen B h hi
+  have hbd : 1 ≤ (R+D) * (((Hilbert.conjSet S B).card:ℝ) - (B.card:ℝ)) :=
     one_le_mul_of_one_le_of_one_le (by linarith) (by linarith)
   by_cases hsmall : B.card < N
   · refine le_trans ?_ (le_mul_of_one_le_left (zero_le_one.trans hL) hbd)
@@ -186,7 +186,7 @@ theorem lp_conj_expands (h1 : (1:G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     linarith only [mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hsmall.le) hε.le, mul_pos hε hsize]
   refine le_trans ?_ (le_mul_of_one_le_right (zero_le_one.trans hbd) hL)
   by_contra! hcost
-  have hU : ∀ x ∈ Burnside.conjSet S B, ‖V x‖ ≤ R+D := by
+  have hU : ∀ x ∈ Hilbert.conjSet S B, ‖V x‖ ≤ R+D := by
     intro x hx
     obtain ⟨s, hs, ht⟩ := mem_biUnion.mp hx
     obtain ⟨g, hg, rfl⟩ := mem_image.mp ht
@@ -212,10 +212,10 @@ omit [Fact (1 ≤ p)] in
 /-- Conjugation expansion from ordinary expansion and a single nonzero
 reduced regular class, for all finite real exponents strictly above one. -/
 theorem lp_conj_expands_of_reduced (h1 : (1:G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
-    (hgen : Subgroup.closure (S : Set G) = ⊤) (he : Burnside.Expands S)
+    (hgen : Subgroup.closure (S : Set G) = ⊤) (he : Hilbert.Expands S)
     (hp : 1 < p.toReal) (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p)
     (hn : ¬ AlmostInner p b) :
-    Burnside.ConjExpands S (fun g => (Set.range fun s : G => s*g*s⁻¹).Infinite) := by
+    Hilbert.ConjExpands S (fun g => (Set.range fun s : G => s*g*s⁻¹).Infinite) := by
   have hp0 : 0 < p.toReal := by linarith
   have : Fact (1 ≤ p) := ⟨(ENNReal.toReal_le_toReal ENNReal.one_ne_top
     (ENNReal.toReal_pos_iff.mp hp0).2.ne).mp (by rw [ENNReal.toReal_one]; exact hp.le)⟩

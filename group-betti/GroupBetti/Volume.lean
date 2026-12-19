@@ -92,7 +92,7 @@ theorem risk_of_growth (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
 
 theorem risk_of_expansion (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
     (hg : Generates μ step) (hw : ∀ a, 0 < μ.w a)
-    (he : Burnside.Expands (symmetric (HeatTransfer.push μ step))) :
+    (he : Hilbert.Expands (symmetric (HeatTransfer.push μ step))) :
     LpConclusion μ step 1 :=
   h.transfer hp hg hw (fast_of_symmetric _ (expGrowth_of_expands he).fast)
     zero_lt_one le_rfl (OrdinaryDecay.of_expansion he)
@@ -104,7 +104,7 @@ theorem risk_of_lp_class (h : HasLpClass G p) (hp : 1 < p.toReal)
 theorem HasLpClass.mixed [Group.FG G] (h : HasLpClass G p) (hp : 1 < p.toReal) :
     (FC.centre G : Set G).Finite ∧ Mixed.MIF (FC.Q G) ∧
     ∀ (I : Type*) [Fintype I] (w : FreeGroup I), w ≠ 1 → ∃ X : I → G, FreeGroup.lift X w ≠ 1 := by
-  obtain ⟨S,h1,_,hg⟩ := Burnside.exists_symmetric_generators G
+  obtain ⟨S,h1,_,hg⟩ := Hilbert.exists_symmetric_generators G
   let μ := Overlap.uniform S ⟨1,h1⟩
   have hw (a : S) : 0 < μ.w a := inv_pos.mpr (Nat.cast_pos.mpr (card_pos.mpr ⟨1,h1⟩))
   have hgen : Generates μ (fun s : S => s.val) := by

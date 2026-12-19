@@ -8,7 +8,7 @@ No generating hypothesis is needed on the two elements. An almost-inner
 cocycle restricts to a pair in the closure of the coboundary pairs.
 -/
 namespace GroupBetti.MW.LO
-open Burnside BP
+open Hilbert BP
 open scoped Classical
 
 variable {G : Type*} [Group G] {a b : G}
@@ -39,6 +39,6 @@ theorem hasClass (h : 1 < dim (liftPair (Z a b))) : HasClass G := by
   exact h.not_ge (he.trans ((canonical G).bound_B a b))
 
 theorem positive [Group.FG G] (h : 1 < dim (liftPair (Z a b))) :
-    0 < betaOne G := (hasClass h).beta_pos
+    0 < chosenTrace G := (hasClass h).beta_pos
 
 end GroupBetti.MW.LO

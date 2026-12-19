@@ -45,7 +45,7 @@ theorem Deleted.harmonic_gain (h : Deleted μ X ν Y d a) (hd : 0 < d)
 /-- Strengthened exponent for all real p, including p=1. -/
 theorem refined_period [DecidableEq G] {Ξ' : Type*} [Fintype Ξ'] {ρ : Law Ξ'}
     {Z : Ξ' → Q G} (h : HasLpClass G p) (hp : 1 ≤ p.toReal) (hg : Generates μ X)
-    (he : Burnside.Expands (HeatTransfer.symmetric (HeatTransfer.push μ X)))
+    (he : Hilbert.Expands (HeatTransfer.symmetric (HeatTransfer.push μ X)))
     (hdel : Deleted μ (proj G ∘ X) ρ Z d a) (hd : 0 < d)
     (ha : 0 ≤ a) (ha' : a < 1) (hv : 0 < v)
     (hgap : 2*(p.toReal-1)*v < (1-a)/d * log (1/kappa ρ Z)) :
