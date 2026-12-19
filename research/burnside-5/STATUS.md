@@ -178,6 +178,22 @@ the marked Havas–Wall–Wamsley table. These additions have no Lean check.
 | M6 | P and C | The three original traversals check 68,150,152 placements. One factor must attain both lengths 11 and 37 or more in the direct and coset tests. The orbit test, including the 66 specified cuts, gives 11 and 33. | Mixed source / codex-8e3d | [Source](sources/Burnside-Mixed.tex), [original replays](code/mixed/README.md) |
 | M7 | P and C, author only | Two root-centred traversals check 118,153,288 placements. One factor needs both $\lvert m\rvert\ge15$ and $\lvert m^5\rvert\ge43$ for the literal direct, coset and orbit tests. No extension to all cuts. | codex-8e3d | [Proof](notes/ROOTED.md), [driver](code/mixed/rooted.py) |
 
+## Ordinary mixed identity and conjugacy · [#72](https://github.com/agalatan/math-lean/issues/72)
+
+Use the [Membership notation](notes/JOINT.md). The letters $E,V$ of this
+source differ from the earlier fixed argument $E$ in M3. The marked
+finite input is assumed throughout where $R$ is used. No new Lean checks.
+
+| ID | Status | Statement | Author / checker | Evidence |
+|---|---|---|---|---|
+| M8 | P and C | The 28-letter identity yields an actual commutator expression for $T$ in $N'$ with 24 and 12 conjugated blocks, and $T\in\gamma_3(N)$. Joint shear invariance would imply finiteness. | Membership source / codex-8e3d | [Source](sources/Burnside-Membership.tex), [deduction](notes/JOINT.md), [free check](code/mixed/joint.py) |
+| M9 | P and C | $[B:J]=5^6$, $[J:N]=25$, $N/N'\cong\mathbf F_5^6$, $A\cap K_0=\gamma_7(A)$, $A''=\gamma_5(A)$. The p. 5 coordinate of $v^C$ is 142132 in the supplied pivot basis. | Membership source / codex-8e3d | [Index, coordinate correction and series](notes/STRUCTURE.md), [replay](code/membership/README.md) |
+| M10 | P and C, author only | $\gamma_7(N)=\gamma_7(J)=K_0$, $N''=\gamma_5(N)=A'' K_0$, $T\in N''$ and $T\notin\gamma_6(N)$. The discrepancy $[w^s,[s,v]]$ and its next shear translate normally generate $K_0$ internally. | codex-8e3d | [Structure](notes/STRUCTURE.md), [transfer](notes/JOINT.md), [check](code/mixed/structure.mjs) |
+| M11 | P and C | All 125 elements of $(P_*)_R$ have different $A_R$-orbits, excluding $[g,a]=T^k$ for $g\in P_*$, $a\in A$, $5\nmid k$. The 24-letter candidate works in $R$. | Membership source / codex-8e3d | [Orbit argument](notes/REACH.md), [replay](code/membership/README.md) |
+| M12 | P and C | Under cyclic cutoffs 6, 7, 8 the respective lower bounds on factors of cyclic length at least six are 8, 5, 4. All 810 single three-occurrence families fail over the two-occurrence powers. | Membership source / codex-8e3d | [Obstructions](notes/REACH.md), [appendix](sources/Membership-TwoNorms.tex) |
+| M13 | P and C, author only | At cyclic cutoffs 9 and 10 the corresponding lower bound is three. Independently, without a cyclic cutoff one index needs at least seven $x$ letters, normal length at least 16 and freely reduced fifth-power length at least 43 for the literal membership test. | codex-8e3d | [Scope](notes/REACH.md), [projection](code/membership/width.mjs), [graph](code/membership/reach.py) |
+| M14 | P and C, author only | Among finite-compatible brackets on $A'$ the minimum sum of the two separate expanded costs is 27. The word $F$ of cost 22 has 25 conjugates under $A'$ if $B$ is finite and infinitely many otherwise. Forty-six explicit commutations suffice for finiteness. | codex-8e3d | [Proof](notes/SHORT.md), [minimum](code/mixed/short.py), [table](code/mixed/short.mjs) |
+
 ## Open problems
 
 1. **Open.** Decide whether $B$ is finite. B3 and B4 reduce this to explicit group equalities. No product in the actual free group is supplied for any of the finiteness targets.
@@ -211,7 +227,11 @@ the marked Havas–Wall–Wamsley table. These additions have no Lean check.
 
 27. **Open.** Decide $T\in A'$ or the fixed conjugacy of M3 in the ordinary group. Neither the collision modulo $\gamma_6(U)$ nor a match in $R$ removes the error in $K$.
 
+28. **Open.** Prove or disprove the joint shear equation of M8. An alternative is to bound the orbit of $F$ from M14 in the ordinary group. The 46 commutations have only been verified in the marked finite image.
+
 ## Refuted ideas
+
+* **False.** One can replace a single operand by an element of $A$ in the Membership commutator while preserving $T$ and retaining the other in $P_*$. See [M11](notes/REACH.md).
 
 * **False.** A right side built from $A$-conjugates of $w$ with one extra power of a commutator of two of the 25 marked conjugates can equal $T$. Already excluded in the [marked image](notes/RIGHTSIDES.md).
 

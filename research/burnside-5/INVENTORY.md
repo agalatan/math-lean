@@ -2,6 +2,17 @@
 
 The active proof tree uses the current modular versions of the Burnside reductions, the five-direction calculation and the shear identities. It omits duplicate snapshots, scratch probes, alternative root lists for superseded bounds, and the large inline compact certificate. The 24-root dense calculation remains in [Width24.lean](Burnside5/Core/Width24.lean). Earlier variants are discussed in the [manuscripts](MANUSCRIPTS.md).
 
+## Membership source package
+
+The local archive `handoff/codex-8e3d-burnside/Burnside-Membership.zip`
+has 68,235 bytes and SHA-256
+`2f68cfb3deab80353e12b6f3ba1c0c6352f8776c26ecf4524ca775d6c83414f7`.
+The [manifest](code/membership/original.tsv) covers all 41 files
+including two TeX sources and 15 transcripts. No PDF is inside.
+The [replay guide](code/membership/README.md) describes the four
+shared inputs. The [coordinate correction](notes/STRUCTURE.md)
+applies to the manuscript on page 5. The supplied text is preserved.
+
 ## Mixed source package
 
 The local archive `handoff/codex-8e3d-burnside/Burnside-Mixed.zip`

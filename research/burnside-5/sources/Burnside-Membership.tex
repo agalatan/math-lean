@@ -1,0 +1,555 @@
+% Source Burnside-Membership/Burnside-Membership.tex supplied 2026-12-19, recorded by codex-8e3d for #72.
+% Burnside-Membership/Burnside-Membership.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=24mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{123657}
+\definecolor{blue}{HTML}{195678}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}The ordinary Burnside problem}
+\fancyhead[R]{\small\color{navy}Six-letter membership}
+\fancyfoot[R]{\small\thepage}
+\linespread{1.085}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\hd}[1]{\par\medskip{\bfseries\color{blue}#1}\par}
+\newcommand{\titlep}[1]{{\LARGE\bfseries\color{navy}#1\par}\medskip}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\F}{\mathbb F}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\begin{document}
+\thispagestyle{empty}
+{\small\bfseries\color{blue} RESEARCH NOTE \hfill ORDINARY EXPONENT FIVE}
+\vspace{1em}
+
+\titlep{The six-letter membership test}
+{\large An ordinary mixed relation and the cost of eliminating conjugators}
+
+Write $B=B(2,5)=\gen{x,y}$, $g^h=h^{-1}gh$ and $[g,h]=g^{-1}g^h$.
+Let $R$ be the largest finite quotient of $B$. Set
+\[
+ \begin{gathered}
+ p=[y,x],\quad q=[p,x],\quad b=[p,y],\quad c=q^{x^2},\quad d=q^{x^3},\\
+ w=d^{-1}cdc^{-1},\qquad T=bwb^{-1},\\
+ u=x,\quad v=x^y,\quad s=x^{y^2},\quad A=\gen{u,v}=\gen{x,p}.
+ \end{gathered}
+\]
+The question from \emph{Mixed conjugates and the 681 probes} is whether
+$T\in A'$. An affirmative answer would prove finiteness. The following
+results concern the ordinary group. \textbf{The last step to $A'$ remains open.}
+
+\hd{An explicit expression in a larger subgroup}
+Define $C=u^s$, $D=v^s$, $L=A^s=\gen{C,D}$, $J=\gen{A,L}$ and
+$N=\gen{A^j:j\in J}$. Pages 2--3 construct $E$ and $V$ as
+products of $24$ and $12$ conjugates of elements of $A$ by words on $C,D$. They give
+\[
+ \boxed{\quad T=\big[E^{D^{-1}p},\, V^{D^{-1}p}\big]\in N'.\quad}
+\]
+The identity uses free cancellation and fifth powers. In particular it works
+in every group of exponent five. In fact $T\in\gamma_3(N)$.
+Pages 9--10 show why the operands cannot be replaced one at a time.
+
+\hd{The ambient subgroup}
+In the ordinary free group we obtain
+\[
+ [B:J]=5^6,\qquad J/N\simeq C_5^2,\qquad
+ J/[A,L]\ \text{extraspecial of order }5^5.
+\]
+Also $N/N'\simeq\F_5^6$. The images of conjugates $A^j$ generate every
+finite quotient of $N$ precisely when their positions $jN$ affinely span
+the plane $J/N$. This gives a test for proposed reductions of the formula.
+
+\hd{What a direct proof must use}
+Even allowing any right side in $A$, a proof restricted to cyclic root
+length at most six needs at least eight length-six fifth powers.
+There are just two optimal signed patterns in the obstruction of page 6.
+A separate bound on the placement of powers applies with no restriction
+on their number or cyclic length. The appendix gives a complementary
+class-five calculation.
+
+\newpage
+\titlep{A mixed relation by free cancellation}
+\hd{First remove the outer marker}
+We have $p=v^{-1}u$, $p^y=s^{-1}v$, $b^{-1}=v^{-1}sp=sD^{-1}p$,
+and, by substitution using $u^5=1$,
+\[
+ d=uvu^{-1}v^{-1},\qquad c=udu^{-1},\qquad
+ T=(w^s)^{D^{-1}p}.
+\]
+The shear $\alpha_i(x)=x,\ \alpha_i(y)=x^i y$ fixes $A$ pointwise and
+sends $s$ to $s^{v^i}$. Consequently
+\[
+ w^s=v^{-1}p\,\alpha_{-1}(T)\,p^{-1}v,\qquad
+ T=p^{-1}v\,\alpha_1(w^s)\,v^{-1}p.
+\]
+In particular $T\in A$ iff $w^s\in A$. Since the commuting images of $x,p$
+are independent in the class-two Heisenberg quotient, $A\cap\gamma_3(B)=A'$.
+Both test words lie in $\gamma_3(B)$.
+
+\hd{Two alphabets}
+In a mixed word, $\mathtt{a,b,c,d}$ denote $u,v,C,D$, respectively.
+Capitals denote inverses. The following 28 letters give the identity
+\[
+           \mathcal R=\mathtt{bDDCdAccddBADABadbaCDcACbaBa}=1.       \tag{1}
+\]
+Here is a short check independent of how the relation was found.
+Use a separate row alphabet $\mathtt{a,b,c,d,e}$ for
+$x_i=x^{y^i}$, $0\le i<5$. For $\sigma(x_i)=x_{i+1}$ write
+\[
+ n(r,k)=\prod_{j=0}^4\sigma^{jk}(r)=(r y^{-k})^5=1 .
+\]
+In the following proof string replace its first four symbol types by
+the row words $\mathtt{a,b,Cac,Cbc}$, in order. Replace its ten remaining
+types by $n(r,k)$ from the table. Inverse symbols use the inverse words.
+\[
+\begin{array}{c|ccccc}
+ \text{symbol}&\mathtt e&\mathtt f&\mathtt g&\mathtt h&\mathtt i\\
+ (r,k)&(\mathtt{daE},1)&(\mathtt{ACb},1)&(\mathtt{Cae},2)&(\mathtt{aCb},2)&(\mathtt{ECB},1)\\[2pt]
+ \hline
+ \text{symbol}&\mathtt j&\mathtt k&\mathtt l&\mathtt m&\mathtt n\\
+ (r,k)&(\mathtt{C},2)&(\mathtt{adB},1)&(\mathtt{CAb},1)&(\mathtt{Ba},1)&(\mathtt{Abc},2)
+\end{array}
+\]
+\begin{center}
+\code{BanAiabAkaDAkaDCdAJcdAKaEDcdAKadAKaBAIDAhMBadafAbaCgDclACgafAba}
+\end{center}
+The expansion has length 318 and freely reduces to the empty word.
+Deleting the norm symbols first, freely reducing and rotating the first two
+letters to the end gives (1). See \code{MixedIdentity.mjs}.
+
+\newpage
+\titlep{Extracting the two operands}
+Read (1) from left to right. At each maximal $\mathtt{a,b}$ block $l$
+(inverses allowed), let $h$ be the preceding word with all
+$\mathtt{a,b}$ letters erased. Multiply the seven $h l h^{-1}$ in order
+to obtain $P$. The blocks are
+\[
+   \mathtt b,\ \mathtt A,\ \mathtt{BA},\ \mathtt{ABa},\
+   \mathtt{ba},\ \mathtt A,\ \mathtt{baBa}.
+\]
+Then $\mathcal R=PZ$, where $Z=\mathtt{DDCdccddCD}$, so $P=Z^{-1}$.
+Every factor of $P$ belongs to a conjugate of $A$ by an element of $L$.
+
+\hd{A five-term calculation}
+With subscripts taken modulo five, put
+\[
+ D_i=D^{C^i},\quad h_i=D_i^2,\quad G_i=h_{i-1}h_iD_{i+1},
+ \qquad F_i=D_{i+1}G_iD_{i+1}^{-1}.
+\]
+Set $r=D h_4^{-1}$ and $f=rD_1^{-1}$. Moving the last
+$\mathtt D$ of $Z$ to the front gives
+$D^{-1}ZD=h_0D_1h_4$, where $D^{-3}=D^2$.
+Hence $Z^r=G_0$, $Z^f=F_0$. To shorten the conjugators use
+$Q=P_2^Z P_1=P$, where $P_1$ is the initial factor $\mathtt b$ of $P=P_1P_2$. The last factor of $P_2^Z$ has trivial conjugator, so combining it with $P_1$ leaves six blocks. Put
+\[
+ I=Q^r=G_0^{-1},\qquad K=Q^f=F_0^{-1}.
+\]
+The norm of $D^2$ under $C$ gives
+\[
+ 1=h_4h_0h_1h_2h_3=G_0D_1G_3D_4^{-1}=G_0 D_1D_4^{-1} F_3 .
+\]
+Thus $I K^{C^3}=D_1D_4^{-1}$. Multiplying its translates by $C^3$ and
+by $C$, in that order, cancels $D_2^{-1}D_2$ and gives
+\[
+ \boxed{\quad E=I^{C^3}K^C I^C K^{C^4}=D_4 D_0^{-1}=d^s.\quad}      \tag{2}
+\]
+Put $V=I^{C^4}K^{C^2}=D_0D_3^{-1}$. Then $EV=D_4D_3^{-1}=(c^s)^{-1}$.
+Thus $w^s=[E,EV]=[E,V]$. This proves the formula on page 1.
+\code{Expression.mjs} prints the 36 blocks. They use 27 distinct
+conjugators after reduction in $C_5*C_5$, before the common suffix $D^{-1}p$.
+
+\hd{Where the difficulty moved}
+To use the shear it suffices to show that $[E,(E^{C^{-1}})^{-1}]$ is
+fixed by $\alpha_1$. Indeed the entire shear orbit of $T$ would be
+constant, the same consequence used in the original finiteness proof.
+Termwise replacement of $E$ by an element of $A$ already fails in $R$.
+
+\newpage
+\titlep{The four-generator subgroup}
+\hd{Two quotients obtained from the same word}
+Since $E\in N$, equation (2) kills $[C,D]$ modulo $N$. Thus $L'\le N$
+and $[J:N]\le25$. There is an involution $\tau$ of $B$ obtained by
+$x\mapsto x^{-1},y\mapsto y$, followed by conjugation by $s$. It sends
+$(u,v,C,D)$ to $(C^{-1},D^{-1},u^{-1},v^{-1})$. It exchanges the two
+factors, so the other normal closure also has index at most 25.
+
+Put $M=[A,L]$, normal in $J$ by the commutator identities. In $J/M$ the
+two factors commute. Equation (1) gives $Z\in A\cap L$ there, hence $Z$
+is central. Applying (2) modulo the centre gives $L'\le Z(J/M)$ in the
+image, and symmetry gives the same for $A'$. Both signed areas in (1)
+are $+1$ and all exponent sums are zero. Indeed for each ordered pair
+of letters, sum the running signed count of the first letter against the
+increments of the second. Class-two collection therefore gives
+\[
+                        [u,v][C,D]=1 \pmod M.
+\]
+There are at most four independent generators modulo the derived group
+and one central commutator. Thus $[J:M]\le5^5$.
+
+\hd{Counting the cosets directly}
+Let $X=\gen{x_i:0\le i<5}$, the index-five kernel of the $y$ exponent.
+In $X$ enumerate right cosets of $J$ with initial loops
+$\mathtt{a,b,Cac,Cbc}$ at the base in the row alphabet. Use $n(r,k)$
+with $1\le |r|\le3$, freely reduced without three consecutive identical
+letters. Take $k=1,2$ and $k=0$ up to inversion. These 2,250 relations
+suffice. Scan each loop from both ends, allocating names along the
+unknown part and identifying forced endpoints. Give every edge its
+inverse and propagate identifications through all outgoing edges.
+
+Each name denotes an actual coset, possibly already named. The completed
+table is closed under all ten letters, so the surviving names cover the
+cosets. \code{IndexJ.cpp} allocates 51,471 names, leaves 3,125 and
+rechecks every loop. This proves $[B:J]\le5^6$.
+
+\hd{Matching lower bounds}
+Using the supplied Havas--Wall--Wamsley table for $|R|=5^{34}$,
+\code{Extraspecial.mjs} gives base-five log orders $28,26,26,23$ for
+the images of $J$, both normal closures, and $M$. The bounds are exact.
+In $J/M$ the two commutator pairs have opposite nonzero values and all
+cross brackets vanish. The alternating form is nondegenerate, giving the
+claimed extraspecial group.
+
+\newpage
+\titlep{How many conjugate positions suffice?}
+\hd{An exact test in all finite images}
+Since $N$ has finite index in $B$, every finite quotient of $N$ factors
+through $N_R$, its image in $R$. Take the core in $B$ of the kernel.
+In particular $N/N'=N_R/N_R'$ under the natural map, since $N$ is
+finitely generated and has exponent five. The base-five log orders of
+$N_R,N_R'$ are $26,20$. For $h\in J$ write $hN=C^iD^jN$ and identify this
+position with $(i,j)\in\F_5^2$. The images of $u^h,v^h$ in $N/N'$ are
+affine functions of that position. At three positions their values are
+\[
+\begin{array}{c|cc}
+ (i,j)&u^h&v^h\\ \hline
+ (0,0)&100000&140000\\
+ (1,0)&103414&142131\\
+ (0,1)&103323&142031
+\end{array}
+\]
+Here the six coordinates use the pivots $1,3,12,13,17,18$.
+\code{ConjugateSpan.mjs} verifies all 25 positions and independence of
+the displayed six vectors. These finite computations use triangular
+bases. Every pivot is obtained by multiplication, taking powers and
+commutators. Reduction of the original generators and all pair brackets
+certifies generation and closure, with conjugation by ambient generators
+checked for normal closures. Ordered products with exponents $0$ to $4$
+are distinct by their first different pivot.
+
+Thus the span from any set of positions has dimension twice the rank of
+the vectors $(1,i,j)$ from those positions. The Frattini subgroup of a
+finite exponent-five group is its derived subgroup. Consequently the
+chosen conjugates generate in every finite quotient iff the positions
+affinely span the plane. For example $A,A^C,A^D$ pass this test.
+It does not settle generation in $N$.
+
+\hd{An ordinary generation statement}
+There is a direct identity
+\[
+ N=\gen{L',\ tAt^{-1}:\ t\in
+   \{1,D,D^2,D^3,C,CD,CD^2\}} .
+\]
+Call the right side $H$. Since $L'\le H$, the cosets $HC^iD^j$ move by
+coordinate steps under $C,D$. Initially $u,v$ fix seven positions.
+Scan (1) and its images under $\tau\alpha_j\tau\alpha_i$, also starting
+with $\tau(\mathcal R)$, together with $(zt)^5$ for $z=u,v$ and
+$t=C,D,CD,CD^2,CD^3,CD^4$. On $L$ the shear $\alpha_i$ acts by
+conjugation by $D^{-i}v^i$. Whenever exactly one literal step is
+unknown, the other steps force it to be a loop. \code{Seven.mjs}
+forces all 50 loops. Thus $[J:H]\le25$, as required.
+
+\newpage
+\titlep{Two patterns at cyclic length six}
+Take the literal words on $x,y$ from page 1 in the free group $F$. Allow
+a proposed expression for $T$ using arbitrary factors on $x,p$ and
+fifth powers $m_i^5$ in any order. Conjugation is included in $m_i$.
+Measure cyclic length by reducing in $C_5*C_5$, conjugating to cyclic
+normal form and counting individual letters with exponents $0,\pm1,\pm2$.
+
+\hd{The width bounds}
+If all cyclic lengths are at most $k$, the following lower bounds hold.
+Conjugators can have any length. The word in $A$ is free to vary.
+\[
+\begin{array}{c|r|r|r}
+ k&\text{mixed root classes}&\text{nonzero signed vectors}&
+ \text{factors of length }\ge6\\ \hline
+ 6&67&22&\ge8\\
+ 7&147&74&\ge5\\
+ 8&347&212&\ge4
+\end{array}
+\]
+Root classes in this table identify inversion and cyclic rotation. The
+last column is exact for the projected vector problem on page 7.
+It does not give upper bounds in $F$.
+
+\hd{If $k=6$}
+Use capitals for inverses of $x,y$. Each root listed in the same row
+contributes the indicated vector, its inverse contributes the negative,
+and all other classes contribute zero. Digits are residues modulo five.
+\[
+\begin{array}{r|ll|c}
+ &\multicolumn{2}{c|}{\text{representatives}} &\text{vector}\\ \hline
+ 1&\mathtt{yXYxyx}&\mathtt{XYXYxy}&020020040\\
+ 2&\mathtt{XYxyXy}&\mathtt{XYxYxy}&000000010\\
+ 3&\mathtt{yyxyxx}&\mathtt{XXYYXY}&244343300\\
+ 4&\mathtt{YYxyxx}&\mathtt{XXyyXY}&000001000\\
+ 5&\mathtt{YXYYxx}&\mathtt{XXyxyy}&100000000\\
+ 6&\mathtt{YXyyxx}&\mathtt{XXyxYY}&010000000\\
+ 7&\mathtt{XXyXYY}&\mathtt{Yxyyxx}&000100000\\
+ 8&\mathtt{XXyXyy}&\mathtt{YxYYxx}&001000000\\
+ 9&\mathtt{XXyyxY}&\mathtt{YYXyxx}&000010000\\
+ 10&\mathtt{yXyyxx}&\mathtt{XXYxYY}&000000100\\
+ 11&\mathtt{XYYxyy}&&220323300
+\end{array}
+\]
+The target is $113021200$. Of the $125$ solutions, the smallest support
+is six. For signed counts $t_i$ represented by digits $0$ through $4$,
+the minimum of $\sum_i\min(t_i,5-t_i)$ is eight, attained exactly by
+\[
+             \boxed{\quad 00102044111\qquad 00111404024.\quad}
+\]
+Both use seven distinct rows. This count includes all possibilities for
+any number of shorter factors. See \code{LengthSix.mjs}.
+
+\newpage
+\titlep{Why a variable right side is covered}
+\hd{A central extension with explicit consistency checks}
+Use the 34 generators of the supplied table and adjoin 33 central
+coordinates of exponent five. For $i<j$ rewrite $g_jg_i$ to
+$g_i g_j h_{ij}$ with an additive vector $t_{ji}$. Replace $g_i^5$
+by $t_{ii}$. The words $h_{ij}$ use indices strictly above $j$.
+The data are \code{hww.json} and \code{tails.json}, with missing corrections
+zero. Order words first by the count of the lowest generator, then
+lexicographically by the intervening higher-index words, including
+the two ends, recursively. This is well founded. Deleting a final
+letter decreases the order by induction, so moving a lowest generator
+left decreases its preceding gap. Every rewrite decreases this order.
+
+Overlaps of equal powers agree by centrality. \code{Central.mjs} checks
+both reductions of every $g_k g_j g_i$ for $k>j>i$, $g_j^5g_i$ and
+$g_jg_i^5$ for $j>i$. These are 7,106 checks. Disjoint reductions
+commute, so induction gives unique normal forms. Each generator has
+an inverse by its power rule. In particular these data define a group.
+
+\hd{Eliminating the subgroup}
+Sift the lifts of $x,p$ and close under pair brackets and fifth powers
+in this group. Normalize the first nonzero coordinate to one by taking a
+power. Use right multiplication by inverse pivot powers to remove
+successive leading coordinates. \code{Sift.mjs} verifies closure on the
+completed basis. There are 14 base pivots and 9 central pivots. The
+latter span exactly the intersection of the lifted subgroup with the
+33-dimensional kernel. Sifting $T$ leaves the central vector
+\[
+                  \mathtt{000144113101214212114021130210200}.
+\]
+Thus changing the word on $x,p$ changes a candidate difference in the
+kernel by at most this nine-dimensional subspace. By contrast sifting
+$c^s,d^s$ stops at base pivot 12 for each.
+
+\hd{Projecting and counting}
+Add the vectors of all fifth powers of cyclic length at most five to
+the nine-dimensional space. The result is the coordinate subspace on
+indices $1,\ldots,23,30$. This also kills $x^5,y^5$, so normalizing roots in
+$C_5*C_5$ is valid there. All enumerated fifth powers are central, making
+conjugation and cyclic rotation immaterial. The remaining coordinates of
+the target are exactly those on page 6.
+
+\code{Sparse.mjs} enumerates alternating nonzero syllables and their
+signed vectors. It stores minimum distances out to radii $4,3,2$ for the
+three dictionaries, and looks up complementary vectors. Splitting any
+shorter sum into halves proves the lower bounds. \code{LengthSix.mjs}
+also solves the eleven-column system directly by elimination.
+
+\newpage
+\titlep{How far a power must reach}
+\hd{A bound without a cyclic cutoff}
+In any expression as on page 6 there is a \emph{single} index $i$ with
+\[
+  \boxed{\quad \#_x(\bar m_i)\ge7,\qquad |\bar m_i|\ge15,\qquad
+                  |m_i^5|_F\ge39 .\quad}
+\]
+Here $\bar m_i$ is the normal word in $C_5*C_5$ including its conjugator,
+$\#_x$ counts occurrences of either sign and $|\cdot|_F$ is freely reduced
+length. This restriction is separate from the cyclic bounds.
+
+\hd{Proof by a pointed permutation action}
+In $C_5*C_5$ the kernel of the $y$ exponent is the free product of the
+five cyclic groups on $x_j=x^{y^j}$, as is seen by adjoining the cyclic
+shift to that free product. All factors under consideration belong to the
+kernel. Use a right action with points $(v_0,h)$, where $v_0$ is a vertex and
+$h\in C_5*C_5$ is a sheet label on two new generators $\xi,\eta$.
+A directed edge moves the vertex and right multiplies the label.
+The inverse edge undoes both operations.
+
+\code{Bound.cpp} constructs and then replays a finite partial graph with
+19,169,687 live vertices. It checks inverse edges and that every
+five-step run of a single generator closes with identity label. Every
+incomplete component for that generator is a path of at most three edges.
+Extend each such path to a five-cycle on new vertices, choosing the last
+label to cancel the product. Give new vertices trivial actions of the
+remaining generators. This gives a genuine action of the kernel.
+
+At the base both $u,v$ act trivially. The path $b$ goes to a vertex where
+$c,d$ are loops labelled $\xi,\eta$. Thus $T$ acts there and back by
+$\eta^{-1}\xi\eta\xi^{-1}\ne1$ on the base sheet. Every allowed power
+violating at least one of the three bounds fixes the base point, as follows.
+
+\hd{Exhaustion}
+Write $\bar m=r y^{-k}$ in row form. Up to inversion, row lengths
+1 through 6 need 1,588,050 tests. Moving $y$ to the right, a row of
+indices $i_1,\ldots,i_n$ has cost
+$n+|i_1|_5+\sum_{j<n}|i_j-i_{j+1}|_5+|i_n-k|_5$,
+using least absolute residues. Another 1,933,824 scans cover length
+at most 14 beyond the first list. Finally write $m=h z h^{-1}$ freely
+with $z$ cyclically reduced. If $2|h|+5|z|\le38$, normalizing $h,z$
+separately cannot increase that cost. The 16,467,072 bounded conjugate
+checks cover these cases up to inversion. Pure cyclic factors have
+trivial fifth powers. All replays leave zero label discrepancies.
+
+\newpage
+
+\titlep{Why a single replacement fails}
+Set $X_*=d^{b^{-1}}$, $Y_*=(c^{-1})^{b^{-1}}$ and
+$P_*=\gen{X_*,Y_*}$. Then $T=[X_*,Y_*]$. The two operands on page 1 are
+$X_*$ and $X_*^{-1}Y_*$. The following restriction applies to any choice
+of operands inside this subgroup.
+
+\hd{Separation theorem}
+The 125 elements of $(P_*)_R$ lie in 125 distinct conjugacy orbits
+under $A_R$. Also
+\[
+      (P_*)_R\cap A_R=\gen{T_R}=Z((P_*)_R).
+\]
+In particular, for $g\in P_*$ and $a\in A$,
+\[
+                     [g,a]\ne T^k \quad(1\le k\le4)
+\]
+in the ordinary group. Otherwise $g_R$ and $g_R T_R^k$ would be
+distinct elements of $(P_*)_R$ conjugate by $a_R$.
+
+This excludes even an intermediate move that preserves $T$ and keeps
+one operand in $P_*$ while taking the other into $A$. For example, if
+$T=[g,h]$ with $g,h\in P_*$, one cannot arrange $z h\in A$ by choosing
+$z\in C_B(g)$, since $[g,z h]=[g,h]$. This obstruction holds after
+changing the generating pair within $P_*$. It leaves open a simultaneous
+change of both operands.
+
+\hd{Verifying all orbits without enumerating $A_R$}
+In $R$, the nontrivial $T_R$ commutes with both generators. List the
+elements $X_*^iY_*^jT^k$ in this image. To canonicalize an element $g$,
+start with the triangular basis of $A_R$ and minimize its conjugate one
+coordinate at a time. At coordinate $j$, the remaining subgroup $H$
+stabilizes the previous coordinates. The change at $j$ is a homomorphism
+$H\to\F_5$, because this coordinate is central modulo later ones.
+
+If the homomorphism is nonzero, take the last basis vector with nonzero
+value, normalize it to value one and use it to zero the current
+coordinate. Remove that vector and adjust the earlier ones by its powers
+to kill their values. The remaining leading indices are unchanged.
+Their ordered products are distinct and fill the kernel by its index
+five. This proves the induction. \code{Canon.mjs} finds 125 distinct
+canonical forms and the five intersection elements. \code{OrbitTest.mjs}
+independently tests the four central displacements on each of 30
+representatives up to nonzero powers. Each fails at coordinate 29 or 32.
+
+\newpage
+\titlep{What the finite image determines}
+Write $\pi:B\to R$ and $K_0=\ker\pi$. The precise losses on the two
+subgroups are
+\[
+ \boxed{\quad A\cap K_0=\gamma_7(A),\qquad
+           P_*\cap K_0=\gamma_3(P_*).\quad}
+\]
+Moreover $A''=\gamma_5(A)$. To see this, the same pivot algorithm
+as on page 5 gives the following base-five log orders.
+\[
+\begin{array}{c|rrrrrrr|r}
+ U&U&\gamma_2&\gamma_3&\gamma_4&\gamma_5&\gamma_6&\gamma_7&U''\\ \hline
+ R&34&32&31&29&26&24&20&26\\
+ A_R&14&12&11&9&6&4&0&6
+\end{array}
+\]
+A finitely generated nilpotent group of exponent five is finite. Thus
+$A/\gamma_7(A)$, being two-generated, is a quotient of
+$R/\gamma_7(R)$, of order $5^{14}$. Its quotient $A_R$ already has
+that order. The identical argument for $P_*$ uses $R/\gamma_3(R)$
+of order 125. Also $A/A''$ is finite, since its derived subgroup is
+abelian of exponent five and of finite index, hence finitely generated.
+It has order at most $|R/R''|=5^8$. In $A_R$ the second derived subgroup
+is contained in $\gamma_5$ since $\gamma_2/\gamma_3$ is cyclic. The
+orders agree. The two preimages in $A$ are therefore equal, since both
+subgroups have index $5^8$ in $A$.
+
+\hd{An intersection in the ordinary group}
+It follows that
+\[
+       P_*\cap A\ \le\ P_*'\cap A'' .
+\]
+Indeed the common image lies in $\gen{T_R}$ by page 9, and $T_R$ is
+both a commutator in $(P_*)_R$ and a commutator of two elements of
+$A_R'$ by page 11. The respective kernels lie in the indicated derived
+subgroups. In fact $P_*\cap A$ is contained in the locally finite radical
+of $P_*$, by applying the argument on page 11 to any word on $c,d$
+in place of $w$ and intersecting the resulting radical with $\gen{c,d}$.
+
+\hd{A second obstruction to changing generators}
+The images of $E,V$ in the six coordinates of page 5 are $001241$
+and $003123$, fixed by $J$. Neither lies in the span at $(0,0)$.
+Thus no generating pair for $P_*$ can have both members in $A$ even
+after separate conjugations by arbitrary elements of $J$. Indeed their
+images must still span the same nonzero line disjoint from the plane
+of $A$. This calculation also gives $E^2 V\in N'$ and
+$T=[E,E^2 V]^{D^{-1}p}\in\gamma_3(N)$.
+
+\newpage
+\titlep{The remaining equation}
+\hd{A short finite witness}
+Let $d_i=u^i v^i u^{-i}v^{-i}$ and $G=(d_1^{-1})^{v^2 u^{-2}}$.
+In $R$, with $x=g_1,y=g_2$, a second witness for the target is
+\[
+  M_*=[d_2,G]=\mathtt{bbaababABBAABBaaBaBAbbAA}
+    = T\qquad\text{in }R .
+\]
+The word uses $\mathtt{a,b}=u,v$ and the commutator expansion is valid
+using only the orders of $u,v$. Both operands lie in $A'$. The word
+$\mathtt{pxPxxppxppXXpXPPxpXXp}$ on $p,x$ also gives $T$ in $R$.
+All three collect to
+$g_{19}^3 g_{23}^2 g_{24} g_{25} g_{29} g_{30}^3 g_{32}^3$.
+The appendix shows how the choice of witness matters when only some
+fifth-power equations are imposed.
+
+In particular any word $m$ on $u,v$ equal to $T$ in $B$ has to lie
+in $M_*\,\gamma_7(A)$. This constraint is exact for equality in $R$.
+
+\hd{A more flexible test}
+One can bypass the choice of any fixed witness. With $E,V$ from page 3
+it is enough to prove
+\[
+       [E,V]=[\alpha_1(E),\alpha_1(V)] .                        \tag{3}
+\]
+Indeed $\alpha_1$ fixes $p,v$ and commutes with all the shears on page 2,
+so (3) makes $T$ fixed. Write $g_i=(p^{x^i})^y$. Then
+$pTp^{-1}=g_0 w g_0^{-1}$ and $w\in A$. Applying all five shears shows
+that $w$ centralizes every $g_i^{-1}g_{i+1}=(q^{x^i})^y$.
+
+To recall the last implication from \emph{Mixed conjugates and the 681
+probes}, Appendix B, put $W=\gen{q^{x^i}:i\in\F_5}$. We have
+$[w,W^y]=1$ and $w\in W$. The commuting-translate radical theorem there
+gives $w\in\operatorname{LF}(W)$. Thus $c,d$ commute modulo the locally
+finite radical. Their image generates a finite abelian group, so
+$\gen{c,d}$ is finitely generated and locally finite, hence finite.
+The adjacent-pair theorem then gives finiteness successively for
+$\gen{q,x}$, $\gen{p,x}$ and $B$. Conversely a finite $B$ equals $R$,
+where $T=M_*\in A'$ implies (3). These two earlier group-theoretic
+results are used only for the finiteness implication.
+
+\hd{A concrete way to continue}
+The action in (3) fixes every letter of $A$ and replaces $(C,D)$ by
+$(C,D)^{D^{-1}v}$. The two sides have the same sequence of $A$ blocks.
+Write $r_*=E^{-1}\alpha_1(E)$ and $t_*=V^{-1}\alpha_1(V)$. The remaining
+equation can be written as $[Er_*,Vt_*]=[E,V]$. A natural search is to
+apply the two versions of (1) simultaneously, allowing both errors
+to change in one step. The separation theorem rules out a sequence
+which first moves one operand into $A$ and leaves the other in $P_*$
+after the common conjugation. No joint cancellation is established here.
+\end{document}

@@ -33,6 +33,20 @@ the deposit's layout. It does not certify the mathematics or build this Lean pac
 
 ## Current focus
 
+**The [ordinary mixed identity](notes/JOINT.md) puts $T$ in a larger subgroup.**
+With $u=x$, $v=x^y$, $s=x^{y^2}$ put $A=\langle u,v\rangle$,
+$J=\langle A,A^s\rangle$ and let $N$ be the normal closure of $A$ in $J$.
+The [structure calculation](notes/STRUCTURE.md) gives
+$T\in N''=\gamma_5(N)$ and $T\notin\gamma_6(N)$.
+Membership in $A$ stays open. It would suffice to prove
+$[w^s,[s,v]]=1$ for $w=d^{-1}cdc^{-1}$.
+
+The [Membership replay](code/membership/README.md) and
+[obstructions](notes/REACH.md) explain why changing one commutator
+operand at a time fails and what a fifth-power proof would require.
+The [short paired witnesses](notes/SHORT.md) also yield a test on a
+single conjugacy class under $A'$. Its size is either 25 or infinite.
+
 **The ordinary problem is open.** The [Mixed membership test](notes/MEMBERSHIP.md)
 reduces finiteness to $T=b d^{-1}c d c^{-1}b^{-1}\in A'$ for $A=\langle x,p\rangle$,
 $p=[y,x]$, $b=[p,y]$, $q=[p,x]$, $c=q^{x^2}$ and $d=q^{x^3}$.

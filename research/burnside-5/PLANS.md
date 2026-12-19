@@ -8,6 +8,30 @@ Start with the Mixed test, keeping the spectral and S9 shear approaches in paral
 use separate numbering. All tests are in the ordinary group unless a quotient is specified.
 The proposed directions below carry no priority claim.
 
+## Joint shear and a finite orbit · [#72](https://github.com/agalatan/math-lean/issues/72)
+
+1. **Keep the two operands together.** Write $v=x^y$, $s=x^{y^2}$,
+   $C=x^s$, $D=v^s$ and $Y=w^s$. The [joint formula](notes/JOINT.md)
+   uses one twelve-block word $V$ to give
+   $Y=[V^{C^{-1}}V^{C^2},V]$. Apply the mixed relation and its
+   shear simultaneously. Test $\Delta=[Y,D^{-1}v]=1$ or place
+   $\Delta$ in the locally finite radical of $N$. The discrepancy
+   already lies in the finite residual. The [series](notes/STRUCTURE.md)
+   explain why another nilpotent layer of $N$ cannot settle this.
+2. **Try the [25-point orbit](notes/SHORT.md).** Use the word $F$
+   and the displayed 46 generators of $D_0$. Close the conjugation
+   action of the six generators of $A'$ on the 25 known representatives
+   by ordinary word identities. It would suffice to bound the orbit
+   by any finite number. One proven failure of a listed commutation
+   in $B$ would prove infinitude.
+3. **For a direct certificate** try the simultaneous pair of separate
+   costs 13 and 14, or the source's 24-letter word. Respect the
+   [placement and cyclic restrictions](notes/REACH.md). With cyclic
+   cutoff six start from the two optimal signed patterns and allow
+   longer conjugators. These patterns are necessary at minimum
+   projected weight only. Check the actual free reduction, with no
+   restriction to a central model.
+
 ## Mixed conjugates · [#70](https://github.com/agalatan/math-lean/issues/70) and [#6](https://github.com/agalatan/math-lean/issues/6)
 
 Use the [six generators](notes/MEMBERSHIP.md) of $A'$ in the stated
