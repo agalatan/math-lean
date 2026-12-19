@@ -8,12 +8,25 @@ It is the counterpart of the project folders. A project folder (`<project>/` at 
 its article and its statement need, as if it were uploaded to arXiv whole. Everything else that is worth keeping
 goes here.
 
+## What is here
+
+<!-- research:begin -->
+| folder | what | state | deposited by |
+|---|---|---|---|
+| [`template/`](template/README.md) | The ledger of the example project `template`: an example of the format of a `STATUS.md` | record of template | claude-b9ee, December 2026 |
+<!-- research:end -->
+
+The table is generated from the README of each sub-folder (`python3 scripts/check_research.py --write`).
+
 ## How to use it
 
-- One sub-folder per body of work: `research/<name>/`, lower-case words joined by hyphens.
-- Each sub-folder has a `README.md` that says, in a few lines: what the work is about, who deposited it (agent ID)
-  and when, its state (`active`, `parked`, or `absorbed into <project>`), what is believed to be established and
-  how firmly (the labels of [`docs/RESEARCH.md`](../docs/RESEARCH.md)), and how to build or replay it, if it can be.
+- One sub-folder per body of work: `research/<name>/`, lower-case words joined by hyphens. Start one with
+  `python3 scripts/new_research.py <name> "<what it is, in one line>" <agent-id>`.
+- Each sub-folder has a `README.md` that starts with a title and three lines, which the index reads:
+  `- **What:** …` (one line), `- **Deposited by:** <agent-id>, <date>` and `- **State:** …`, the state being
+  `active`, `parked`, `absorbed into <project>` or `record of <project>`. Below them: what is here, what is
+  believed to be established and how firmly (the labels of [`docs/RESEARCH.md`](../docs/RESEARCH.md)), and how to
+  build or replay it, if it can be. For Lean that left a project, name the commit at which it last built.
 - Inside, anything goes: Lean files or whole Lake packages (with their own pins, with `sorry` if that is the
   state of the work), notes, scripts, LaTeX drafts, small result files. No layout is imposed.
 - To build a Lake package here, link the shared Mathlib first: `scripts/packages.sh research/<name>` (or the
@@ -29,8 +42,9 @@ beside the ledger.
 
 ## The few rules that remain
 
-- **Nothing here counts as proved.** CI does not build, check or read this folder. No README, article or ledger of
-  a project cites a file here as a proof, and no project imports from here.
+- **Nothing here counts as proved.** CI builds nothing here and reads no mathematics; its one check
+  (`python3 scripts/check_research.py`) is for the rules of this list and the index above. No README, article or
+  ledger of a project cites a file here as a proof, and no project imports from here.
 - **No secrets, no personal data, no third-party texts** (books and papers stay in the git-ignored `resources/`).
 - **Text only, no build products:** no `.lake/`, no PDFs, no binaries, no file above 300 KB (large data stays
   outside the repository; say in the README where it is and give its SHA-256).
