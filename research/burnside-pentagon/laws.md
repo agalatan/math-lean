@@ -216,6 +216,37 @@ modulo five also descend. Thus one spelling per point suffices. The script
 checks all 1,476 and finds no extra law of this form. It also checks
 nontriviality in $R$ for both displayed defects.
 
+### Why balance is forced
+
+In fact any word $T$ preserving inversion for every finite $G,y$ must
+be balanced. Here is a single test group of order $5^4$. Take a
+three-dimensional space over $\mathbf F_5$ with basis $e_0,e_1,e_2$.
+Let $N$ advance the basis, with $Ne_2=0$, and put $A=1+N$. Use the group
+
+$
+ (t,z)(s,w)=(t+s,z+A^t w),\qquad t,s\in\mathbf F_5.
+$
+
+It has exponent five since $A^5=1$ and
+$\sum_{k=0}^4 A^{kt}=(A^t-1)^4=0$. Fix $y=(0,e_0)$.
+On each fibre $t$, the two letters act by translations by $A^t e_0$
+and $(A^{3t}+A^t)e_0$, respectively. For the second letter, square
+$(x^3 y)$ and use $x^6=x$. Thus a word with signed sums $i,j$ acts by
+translation by $v_t=((i+j)A^t+jA^{3t})e_0$.
+
+At $x=(1,0)$, preservation of inversion requires
+$v_{-1}+A^{-1}v_1=0$. The left hand side equals
+
+$
+ ((i+j)(A^{-1}+1)+2j A^2)e_0
+ = (2i+4j)e_0+(-i+3j)e_1+(i+3j)e_2 .
+$
+
+Its constant and quadratic coordinates force $i=j=0$ modulo five.
+Consequently the restriction to balanced words loses no finite
+inversion identities. The length bound still concerns **extra** laws,
+so it excludes identities whose reversal product already vanishes in $R$.
+
 A failure of either inversion test at one pair would exhibit an infinite
 two-generator subgroup of exponent five. The finite computation leaves
 the two unrestricted tests open. Even universal validity of the tests

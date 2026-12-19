@@ -192,3 +192,20 @@ for (const [k,t] of sphere10) {
 }
 assert.equal(checked, 1476)
 console.log('sphere ten', sphere10.size, 'balanced points', checked)
+
+// Necessary condition for an inversion identity. In the semidirect
+// product from laws.md, A^t e_0 has coordinates (1,t,binom(t,2)).
+const residues = [0,1,2,3,4]
+const mod = n => ((n % 5) + 5) % 5
+const column = t => [1, t, t*(t-1)/2].map(mod)
+for (const t of residues) {
+  for (const k of [0,1,2])
+    assert.equal(mod(residues.reduce((n,r) => n + column(r*t)[k], 0)), 0)
+}
+for (const i of residues) for (const j of residues) {
+  const defect = [0,1,2].map(k => mod(
+    (i+j)*(column(-1)[k]+column(0)[k]) + j*(column(-3)[k]+column(2)[k])))
+  assert.deepEqual(defect, [2*i+4*j, -i+3*j, i+3*j].map(mod))
+  assert.equal(defect.every(n => n === 0), i === 0 && j === 0)
+}
+console.log('inversion forces both signed sums to vanish modulo five')
