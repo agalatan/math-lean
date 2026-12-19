@@ -45,9 +45,23 @@ Here $V_p(G)$ denotes first reduced cohomology with real regular coefficients. O
   regular cohomology in degree one, for $1\le p<\infty$ with virtually cyclic groups
   excluded at $p=1$. The decay exponent is $1$ under finite-set expansion and $1/3$ otherwise.
 - `GroupBetti.vanishing_of_law` covers arbitrary groups satisfying a nontrivial ordinary
-  law, excluding only infinite virtually cyclic groups at one. For bounded exponent the exception drops out
-  (`MW.bounded_exponent_zero`). In particular, `GroupBetti.burnside` proves
-  vanishing for the full $B(2,5)$ for every finite $p\ge1$ with real regular coefficients.
+  law, excluding only infinite virtually cyclic groups at one (`MW.law_reduced_one_nontrivial_iff`,
+  `MW.virtuallyCyclic_ordinaryLaw`, and `MW.virtuallyCyclic_reduced_one_nontrivial` prove
+  sharpness at $p=1$). Under nonamenability, regular $\ell^p$-coboundaries are closed and
+  virtually cyclic groups are excluded (`MW.lpCoboundary_closed`, `MW.nonamenable_not_virtuallyCyclic`),
+  so ordinary regular $H^1(G,\lambda_p)$ vanishes for all $1\le p<\infty$ under ordinary or
+  positive-limsup probabilistic laws (`MW.ordinary_lp_vanishing_of_law`,
+  `MW.ordinary_lp_vanishing_of_probabilistic_law`). For bounded exponent the exception drops out
+  (`MW.bounded_exponent_zero`), and `GroupBetti.burnside` proves vanishing for the full $B(2,5)$
+  for every finite $p\ge1$.
+- `MW.law_hilbert_regular_zero` extends regular vanishing under any nontrivial ordinary law to
+  $\ell^2(G,E)$ for arbitrary complete real Hilbert multiplicity $E$ (including $\mathbb C$ via
+  `MW.law_complex_regular_zero`), with closedness under nonamenability (`MW.law_hilbert_regular_inner`)
+  and a fixed-point-or-Følner dichotomy (`MW.law_hilbert_fixed_or_folner`). Beyond regular
+  coefficients, `MW.square_row_zero_of_reduced_two` and `MW.law_square_row_zero` annihilate
+  harmonic cocycles along any single square-summable matrix-coefficient row, and
+  `MW.prime_exponent_reduced_zero` kills $\overline H^1(G,\pi)$ on nonamenable finitely generated
+  groups of prime exponent whenever finite diagonal-moment vectors are total.
 - `MW.VN.subalgebra_rigidity` proves the cohomological form of Theorem C. For countable
   ICC $G$ with $V_p(G)\ne0$ and the same exclusion at one, only a nontrivial normal
   subgroup needs to act. The two measurability assumptions on a random field appear in §9.3.
@@ -65,9 +79,17 @@ Here $V_p(G)$ denotes first reduced cohomology with real regular coefficients. O
 - For a homomorphism whose kernel has bounded exponent, `MW.Order.rates_of_bounded_kernel`
   proves equality of the lower and upper exponential order rates with their respective images
   along every sequence, allowing infinite orders. `MW.Order.rates_mod_fc` applies this to
-  the quotient by a finite FC-centre.
-- `MW.torsion_profile` constructs, for each prime $\ell$, a two-generator residually finite
-  torsion $\ell$-group with $V_q(G)\ne0$ for all finite $q\ge2$ and an infinite subgroup $K$. In the real two-column regular model
+  the quotient by a finite FC-centre. Conversely, subexponential maximum element orders along
+  a subsequence of word-ball radii kill $V_p(G)$ for $1\le p\le2$ and `Hilbert.chosenTrace G`
+  (`MW.Order.vanishing_of_subexponential_orders`, `MW.Order.trace_zero_of_subexponential_orders`),
+  and sub-$\exp(a n^{\theta(G)})$ growth kills $V_p(G)$ for all $1\le p<\infty$
+  (`MW.Order.vanishing_of_substretched_orders`).
+- `Hilbert.bounded_or_proper` and `MW.BP.bpzero_of_exponent` prove property $(\mathrm{BP}_0)$
+  for every group of bounded exponent (including $B(d,m)$ via `MW.BP.bpzero_burnside`), with
+  the sharp exponent-five golden-ratio bound $4\|b(g)\|^2\le(5+\sqrt5)C^2$ (`Hilbert.sharp_five`)
+  attained cofinitely on $\bigoplus_{\mathbb N}C_5$ (`Hilbert.golden_sharp_example`). By contrast,
+  `MW.torsion_profile` constructs, for each prime $\ell$, a two-generator residually finite
+  torsion $\ell$-group failing $(\mathrm{BP}_0)$, with $V_q(G)\ne0$ for all finite $q\ge2$ and an infinite subgroup $K$. In the real two-column regular model
   the space $U$ of cocycle pairs vanishing on $K$ satisfies
   $1/(2\ell)\le\dim_G U\le 1/\ell$. Every nonzero member gives an unbounded
   nonproper cocycle.

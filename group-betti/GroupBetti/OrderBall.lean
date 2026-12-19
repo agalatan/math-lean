@@ -2,6 +2,8 @@
 import GroupBetti.DictionaryEstimates
 import GroupBetti.OrderAlmostSure
 import GroupBetti.ChainWordConsequences
+import GroupBetti.Persistence
+import GroupBetti.BetaIff
 import Mathlib.Analysis.PSeries
 
 /-! # Stretched-exponential orders and maxima on word balls
@@ -200,5 +202,60 @@ theorem beta_maxima [Group.FG G] (h : 0 < Hilbert.chosenTrace G)
   · rw [hm,Nat.cast_zero,log_zero] at hl
     exact (hl.not_ge (by positivity)).elim
   exact hl.trans_le (log_le_log (by positivity) (Nat.cast_le.mpr hmm))
+
+/-- Sub-stretched-exponential growth of maximum element orders along any
+subsequence of word-ball radii kills reduced regular `ℓᵖ`-cohomology at every
+finite exponent `1 ≤ p < ∞`. -/
+theorem vanishing_of_substretched_orders (hp : 1 ≤ p.toReal)
+    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i) (htor : ∀ x : G, IsOfFinOrder x)
+    (hord : ∀ a : ℝ, 0 < a → ∃ᶠ n : ℕ in atTop,
+      ∀ g ∈ wordBall step n, (orderOf g : ℝ) ≤ exp (a * (n : ℝ) ^ theta G)) :
+    Subsingleton (ReducedLp G p) := by
+  by_contra h
+  have hne := not_subsingleton_iff_nontrivial.mp h
+  obtain ⟨a, c, ha, hc, hs⟩ := torsion_stretched hp hne hg hw htor
+  obtain ⟨n, hball, g, hgball, _, hgshort⟩ :=
+    ((hord a ha).and_eventually (hs.witness hc hg hw)).exists
+  exact hgshort ⟨htor g, hball g hgball⟩
+
+/-- Up to the Hilbert exponent (`1 ≤ p ≤ 2`), subexponential growth of maximum
+element orders along a subsequence of word-ball radii forces reduced regular
+cohomology to vanish without any amenability assumption. -/
+theorem vanishing_of_subexponential_orders (hp : 1 ≤ p.toReal) (h2 : p.toReal ≤ 2)
+    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i) (htor : ∀ x : G, IsOfFinOrder x)
+    (hord : ∀ a : ℝ, 0 < a → ∃ᶠ n : ℕ in atTop,
+      ∀ g ∈ wordBall step n, (orderOf g : ℝ) ≤ exp (a * n)) :
+    Subsingleton (ReducedLp G p) := by
+  by_contra h
+  have hne := not_subsingleton_iff_nontrivial.mp h
+  have hvc : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G := by
+    rcases hp.eq_or_lt with he | hlt
+    · right
+      intro hv
+      have : Finite G := finite_of_virtually_cyclic_torsion htor
+      have hpt : p ≠ ⊤ := by rintro rfl; simp at he
+      have h1 : p = 1 :=
+        (ENNReal.toReal_eq_toReal_iff' hpt ENNReal.one_ne_top).mp (by simpa using he.symm)
+      have hc := (hasLpClass_iff hp).mpr hne
+      rw [h1] at hc
+      obtain ⟨_, _, _, _, _, hi, _⟩ := hc.one_tails
+      exact hi (Set.toFinite _)
+    · exact .inl hlt
+  have hθ : theta G = 1 := ite_eq_left (expansion_le_two hp h2 hne hvc)
+  refine not_subsingleton_iff_nontrivial.mpr hne
+    (vanishing_of_substretched_orders hp hg hw htor fun a ha ↦ ?_)
+  refine (hord a ha).mono fun n hn g hgball ↦ ?_
+  rw [hθ, Real.rpow_one]
+  exact hn g hgball
+
+/-- Subexponential growth of maximum element orders along a subsequence of radii
+kills the first `L²`-Betti trace of a finitely generated torsion group. -/
+theorem trace_zero_of_subexponential_orders [Group.FG G]
+    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i) (htor : ∀ x : G, IsOfFinOrder x)
+    (hord : ∀ a : ℝ, 0 < a → ∃ᶠ n : ℕ in atTop,
+      ∀ g ∈ wordBall step n, (orderOf g : ℝ) ≤ exp (a * n)) :
+    Hilbert.chosenTrace G = 0 :=
+  chosenTrace_eq_zero_iff.mpr
+    (vanishing_of_subexponential_orders (p := 2) (by norm_num) (by norm_num) hg hw htor hord)
 
 end GroupBetti.MW.Order
