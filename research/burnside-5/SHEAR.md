@@ -64,6 +64,32 @@ onto all of $S$. The commutator version confines the search to perturbations
 of the explicit bridge word. Finite range implies stability of every $K$.
 We do not infer the converse.
 
+## Other sufficient conditions for stability
+
+The finite-range condition in S1 can be weakened in either of two ways.
+These are **open tests** with the same paper status as S1.
+
+* **One centralizer.** It suffices that $[\delta,\Omega(u)]=1$ for every
+  $u\in M$. Indeed if $K$ moved, $d=\pi\delta$ would have to
+  centralize every $[d,s]$ with $s\in S$, hence every $d^s=d[d,s]$.
+  These conjugates generate $S$, contrary to $d\ne 1$ and $Z(S)=1$.
+* **One conjugacy class.** It suffices that the values $\Omega(\delta^m)$
+  for $m\in M$ form a finite set. For a moving kernel take $m\in I$ as in S1.
+  Then $[\delta,\delta^m]\in I$, since $\delta^m$ agrees with $\delta$
+  modulo each of the other four kernels. Expanding as before, the images
+  contain all $[d,d^s]$ for $s\in S$, where $d=\pi\delta$. If this set
+  were finite, the set of conjugates of $d$ by members of $d^S$ would
+  be finite too. Conjugate the whole statement to obtain the same property
+  for each $a\in d^S$. Choose finitely many $a_i\in d^S$ generating $S$,
+  possible since $S$ is finitely generated and $d^S$ generates it. The map
+  $c\mapsto(a_i^c)_i$ on $d^S$ would have finite image. It is injective
+  because the $a_i$ have trivial common centralizer in $S$. This contradicts
+  infinitude of the class.
+
+Neither argument requires a bound on the number of simple quotients.
+Each condition, paired with the specific collision of S4, would again
+be equivalent to finiteness.
+
 ## S2 · Stable kernels allow separation at every depth
 
 Assume every such $K$ is fixed by $D$. Mark the free pair as $(a,b)=(y,x)$.

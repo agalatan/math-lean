@@ -30,7 +30,8 @@ a copy of $P$, and all its finite direct powers are three-generated.
 
 ## The space of limits
 
-Mark $(P;a,b,c_n)$ with distinct $c_n\in P$. View each marking as the set
+Let $(c_n)$ enumerate all of the countable group $P$ without repetition.
+Mark $(P;a,b,c_n)$. View each marking as the set
 of words on three generators evaluating to 1. This is a point in a countable
 product of copies of $\{0,1\}$. The closed space of normal subgroups of
 the free group is compact metrizable. The accumulation points form a
@@ -63,7 +64,8 @@ Write a limit as $(Q;a,b,c)$.
 ## Why there are many simple limits
 
 Left translation $c\mapsto uc$ for $u\in P$ induces homeomorphisms on $Z$
-by word substitution. This action is free. A fixed marking would give an
+by word substitution. It permutes the full set of approximating markings, so
+it preserves their accumulation set. This action is free. A fixed marking would give an
 automorphism fixing $P$ pointwise and taking $c$ to $uc$. For $u\ne1$
 the group $\langle u,c\rangle$ is a copy of $P$ by the partner assertion.
 By adjacency $\langle u,u^c\rangle$ is infinite and therefore the whole

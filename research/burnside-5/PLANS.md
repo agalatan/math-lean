@@ -20,7 +20,9 @@ table. Its first entry there equals the cube of a fifth Engel word.
 * **Finiteness direction.** Derive the commutation on the pair $(a,a^b)$.
   Try the fifth Engel substitution as an intermediate calculation. Separately
   try to confine $\Omega(u)=([\delta,u]D)^5$ for $u\in M$ to a finite set
-  via the shear norms. It would also suffice to force all maximal normal
+  via the shear norms. By S1 it suffices to do this on the single conjugacy
+  class of $\delta$, or to show that all values commute with $\delta$.
+  It would also suffice to force all maximal normal
   subgroups of $M$ to be shear-invariant. A collision by itself leaves
   the moving case.
 * **Infinitude direction.** Seek an exponent-five action separating the two
