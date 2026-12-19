@@ -17,6 +17,8 @@ cd research/burnside-5
 python3 -B code/orbit/direction.py
 python3 -B code/joint/cubic.py
 node code/joint/separate.mjs --pairs
+node code/joint/lifts.mjs
+python3 -B code/joint/obstruction.py
 ```
 
 * [direction.py](../orbit/direction.py) checks the finite coordinates
@@ -31,6 +33,12 @@ node code/joint/separate.mjs --pairs
   the 60 fifth-power identifications. Omit `--pairs` to suppress the list
   of 200 candidate equalities. These are **open** in the ordinary group.
   See [the proof and counts](../../notes/CUBIC.md).
+
+* [lifts.mjs](lifts.mjs) imports the 200 tests and verifies the ranks
+  and sparse factorizations in the marked quotient.
+* [obstruction.py](obstruction.py) replays the auxiliary triple
+  counterexample over the field of five elements. See the
+  [scope and proof](../../notes/LIFTS.md) for both checks under #78.
 
 ## Local Lean checks
 

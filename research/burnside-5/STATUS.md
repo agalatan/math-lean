@@ -212,6 +212,24 @@ See [replay instructions](code/joint/README.md).
 | M19 | P and C, author only | Every shortest representative of the cubic class J6 has commutator length exactly three in the ordinary triple subgroup. No rank-two projection kills that cubic. | codex-8e3d | [Proof](notes/CUBIC.md), [tensor check](code/joint/cubic.py), [factorizations](code/joint/shortest.mjs) |
 | M20 | P and C, author only | The 646 shortest spellings represent exactly 586 elements in $B$. Their conjugates $P^Z$ have 386 images in $R$. Equality within those fibres in $B$ is open. | codex-8e3d | [Counts](notes/CUBIC.md), [separation](code/joint/separate.mjs) |
 
+## Grid and all cubic lifts · [#78](https://github.com/agalatan/math-lean/issues/78)
+
+The [Grid manuscript](sources/Burnside-Grid.tex) uses $T$ for the correction,
+$K$ for the finite residual and $J$ for the Joint output. The package
+uses the same marked input as M20. See the [replay and trust boundary](code/grid/README.md).
+The growth conclusions below include a paper application of Shalom–Tao.
+
+| ID | Status | Statement | Author / checker | Evidence |
+|---|---|---|---|---|
+| M21 | Lean, local | For every $T$, finiteness is equivalent to finite range of $J(KT)$, also to finite range on some finite automaton language with every prefix extendible. Includes the native PC rank check. | Grid and codex-8e3d / Lean | [finite_iff and machine](code/grid/Range.lean) |
+| M22 | Lean, local | Assuming finite index of $K$, the left-normalized outputs escape every finite union of cosets of proper subnormal subgroups of $K$. In particular the image is infinite in every nontrivial quotient. | Grid and codex-8e3d / Lean | [cover, avoid and infinite_image](code/grid/Range.lean) |
+| M23 | Lean, local | With the same index input, some finite $U\subset K$ makes the entries $J(uwTv^{-1})$ for $u,v\in U$ determine $w$ modulo $C_B(K)$. | codex-8e3d / Lean | [probes and separate](code/grid/Range.lean) |
+| M24 | P, author only | Polynomial output growth along unbounded radii suffices. Under infinitude every nontrivial residual quotient retains superpolynomial growth. A two-column test on a smaller subgroup also suffices. | codex-8e3d | [Growth arguments and dependencies](notes/GRID.md) |
+| M25 | P and C, author only | Grid Proposition 5 leaves 4,979,336 patterns. Excluding equal gaps leaves 2,433,241 with at most 12 equal pairs. Thus 13 suffice for marked finiteness. Realizability is unknown. | Grid and codex-8e3d / codex-8e3d | [Proof](notes/GRID.md), [enumeration](code/grid/Grid.mjs) |
+| M26 | R and C | Grid pp. 7–8 give triple fibre and ambient conjugacy tests. The layer matrices, ranks, determinant obstruction and all 16 independent-parameter masks replay. | Grid / codex-8e3d | [Source](sources/Burnside-Grid.tex), [checks](code/grid/README.md) |
+| M27 | P and C, author only | On all lifts of the proposed cubic class the orbit of $P$ has size 625 or is infinite according as $B$ is finite or infinite. In $R$ the centralizing differences span rank 13 and give two short factorizations of $g$. | codex-8e3d | [Proof](notes/LIFTS.md), [collector](code/joint/lifts.mjs) |
+| M28 | P and C, author only | An auxiliary exponent-five triple satisfies both specified relation orbits and the three centralizations, yet fails the transported factorization. | codex-8e3d | [Proof](notes/LIFTS.md), [degree-five model](code/joint/obstruction.py) |
+
 ## Open problems
 
 1. **Open.** Decide whether $B$ is finite. B3 and B4 reduce this to explicit group equalities. No product in the actual free group is supplied for any of the finiteness targets.
@@ -251,7 +269,13 @@ See [replay instructions](code/joint/README.md).
 
 30. **Open.** Determine whether the 386 finite values of $P^Z$ in M20 split further in the ordinary group. Equality on all 200 tests would leave M17 unresolved.
 
+31. **Open.** Bound the growth in M24 for one residual coset or two fixed columns. The finite-range and extendible-language criteria of M21 also remain open as proof targets.
+
+32. **Open.** Establish either factorization in M27 and the centralizations it uses in the ordinary group, or separate one in the ordinary group. M28 applies to an auxiliary presentation.
+
 ## Refuted ideas
+
+* The three-factor equality does not follow from the two triple relation orbits with the corresponding centralizations. See [M28](notes/LIFTS.md).
 
 * **False.** One can replace a single operand by an element of $A$ in the Membership commutator while preserving $T$ and retaining the other in $P_*$. See [M11](notes/REACH.md).
 
