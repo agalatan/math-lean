@@ -37,6 +37,8 @@ SHARED_LEAN = (
     "scripts/projects.py",
     "scripts/check_sources.py",
     "scripts/check_axioms.py",
+    "scripts/check_used.py",
+    "scripts/check_projects.py",
     "scripts/ci_merge.sh",
 )
 SHARED_TEX = (".github/workflows/check.yml", "scripts/build_pdf.sh")

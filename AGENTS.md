@@ -207,8 +207,9 @@ Land when the work is **finished**. Until then it lives on your branch, with or 
 2. **Lean:** the project builds with `lake build --wfail`; `python3 scripts/check_sources.py <project>` is clean;
    every theorem the project claims has a `#print axioms` line in `Axioms.lean`, and the main results are in
    `axioms/required.txt`; `lake env lean Axioms.lean | python3 ../scripts/check_axioms.py <project>` passes.
-   **No dangling code:** every module is used by the project's results (the layout check refuses a module that
-   nothing imports; a reviewer refuses lemmas that nothing uses).
+   **No dangling code:** every module is imported by `MainResult` (the layout check, without a build), and every
+   declaration is used by a theorem of `Axioms.lean` or has its own line there (`python3 scripts/check_used.py
+   <project>`, after the build; CI runs it). What nothing uses is deleted or deposited in `research/`.
 3. **Documents in the same PR:** the project's `README.md` (what is proved today), `research/<project>/STATUS.md`
    (the ledger rows that changed) and `main.tex` if the article states the result. Documents describe the current
    state: no history, no errata, no "v2".
@@ -232,7 +233,11 @@ Land when the work is **finished**. Until then it lives on your branch, with or 
    - **A PR that changes `.github/workflows/`** cannot be pushed by CI's token (unless the repository secret
      `MERGE_TOKEN` exists: a fine-grained token with Contents and Workflows read and write). CI says so; the user
      merges it by hand, after review, when the branch is up to date with master and green.
-   - Nobody presses GitHub's merge button for an ordinary PR: a button merge lands a combination nobody checked.
+   - **Agents always land with `/land`, and never press GitHub's merge button** (`gh pr merge` included): a
+     button merge lands a combination nobody checked. Only the user may merge by hand, to expedite a PR or for a
+     workflow change. Never ask the user to do so in place of a review and `/land`, and do not wait for it: keep
+     going towards `/land`. When you find your PR merged by hand, treat it as landed (step 8), and expect master
+     to move without a landing run.
 7. **Watch your branches until they are landed or closed: keep a timer.** At least hourly while you have open work,
    run `AGENT_ID=<your id> scripts/sync_master.sh` and deal with every `ACTION` line (red check, blocking review,
    conflict, approved-and-green-but-not-landed) and every `REVIEW` line (§8). After each move of master, CI reports
@@ -284,6 +289,10 @@ head.
   theorems of `axioms/required.txt` are declared in `MainResult.lean`. It also prints notes that do not fail:
   modules above 500 lines, and names taken from a paper's numbering (`theorem2`, `paper_lemma_3`) instead of from
   what the statement says.
+- **No dangling declarations** (`scripts/check_used.py`, in the Lean job after the build): Lean computes what the
+  theorems of `Axioms.lean` depend on, through statements and proofs; a declaration written in the project that is
+  not among them fails the check. Keep an agreement lemma or a secondary result by giving it a `#print axioms`
+  line; delete the rest or deposit it in `research/`.
 - **Say up front what a theorem assumes.** A hypothesis that carries a fact which should be proved (a certified
   computation, a cited theorem not in Mathlib) is acceptable only as a labelled first version: the README and the
   ledger name it as an assumption, and an issue tracks its removal.
@@ -328,7 +337,7 @@ Every push runs one workflow, **Check**, which builds **only the projects that t
 |---|---|---|
 | `route` | always (seconds) | compares with master (a branch: everything it changes; master: what the push or landing changed) and lists the touched projects (`scripts/projects.py route`) |
 | `repo` | always (seconds) | script tests, the layout of every project, Markdown links |
-| `lean (<project>)` | Lean sources, lake files, `Axioms.lean`, `axioms/`, `tools/`, `data/` of that project changed | forbidden constructs, `lake build --wfail`, the axiom report |
+| `lean (<project>)` | Lean sources, lake files, `Axioms.lean`, `axioms/`, `tools/`, `data/` of that project changed | forbidden constructs, `lake build --wfail`, the axiom report, no dangling declaration (`scripts/check_used.py`) |
 | `article (<project>)` | `.tex`, `.bib`, `figures/` or `main.pdf` of that project changed | `scripts/build_pdf.sh --check`: compiles `main.tex` with no warning and no overfull box, and checks that the committed `main.pdf` was built from the committed sources |
 | `finish` | landing runs | fast-forwards master to the checked merge (`scripts/land_ready.sh`) |
 

@@ -202,6 +202,9 @@ jobs:
           lake env lean Axioms.lean | tee "$RUNNER_TEMP/axioms.txt"
           python3 ../scripts/check_axioms.py "${{ matrix.project }}" "$RUNNER_TEMP/axioms.txt"
 
+      - name: No dangling declarations (everything is used by a reported theorem)
+        run: python3 scripts/check_used.py "${{ matrix.project }}"
+
       - name: Save the build for later checks (master only)
         id: save
         if: github.ref_name == 'master' && !inputs.land
