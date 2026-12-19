@@ -43,7 +43,7 @@ private theorem select_near {X : Type*} [MetricSpace X] (v : X) (U : ℕ → Set
   rw [dist_comm]
   exact (hd n).trans ((add_lt_add hlt hn).trans_eq (add_halves ε))
 
-private theorem ed_nonempty (n : ℕ) : Nonempty (Ed n) := by
+theorem ed_nonempty (n : ℕ) : Nonempty (Ed n) := by
   have hn : 2 ≤ size n := by
     rw [size,pow_succ]
     have hp : 0 < 2^n := by positivity
@@ -53,9 +53,9 @@ private theorem ed_nonempty (n : ℕ) : Nonempty (Ed n) := by
 variable {G Ω : Type*} [Group G] [Countable G] [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P]
 
-theorem RandomVN.approx (B : RandomVN G P) (Y : ∀ n, Idx n → G) :
+theorem RandomVN.approx {K : Subgroup G} (B : RandomVN G P K) (Y : ∀ n, Idx n → K) :
     ∀ᵐ ω ∂P, ∀ a ∈ B.N ω, ∃ (i : ∀ n, Ed n) (A : ℕ → Op G) (C : ℝ),
-      (∀ n, InLG (A n) ∧ translate (diffAt Y n (i n)) (A n) ∈ B.N ω ∧ ‖A n‖ ≤ C) ∧
+      (∀ n, InLG (A n) ∧ translate ((diffAt Y n (i n) : K) : G) (A n) ∈ B.N ω ∧ ‖A n‖ ≤ C) ∧
         Tendsto (fun n => vec (A n)) atTop (𝓝 (vec a)) := by
   have := v_second G
   obtain ⟨𝓑,hc,_,hb⟩ := exists_countable_basis (V G)

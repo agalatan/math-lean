@@ -51,31 +51,31 @@ private theorem act_basis (x w : G) : act x (e w) = e (Fourier.conj x w) := by
   simp only [e_apply,inv_inv,mul_assoc,inv_mul_eq_iff_eq_mul]
   rw [← mul_assoc x w,eq_mul_inv_iff_mul_eq]
 
-private theorem RandomVN.transport (B : RandomVN G P) (x : G) (ω : Ω)
-    {v : V G} (hv : v ∈ space (B.N ω)) : act x v ∈ space (B.N (B.T x ω)) := by
-  have hm : Set.MapsTo (act x) (columns (B.N ω) : Set (V G)) (columns (B.N (B.T x ω))) := by
+private theorem RandomVN.transport {K : Subgroup G} (B : RandomVN G P K) (x : K) (ω : Ω)
+    {v : V G} (hv : v ∈ space (B.N ω)) : act (x : G) v ∈ space (B.N (B.T x ω)) := by
+  have hm : Set.MapsTo (act (x : G)) (columns (B.N ω) : Set (V G)) (columns (B.N (B.T x ω))) := by
     intro w hw
     obtain ⟨a,ha,rfl⟩ := Submodule.mem_map.mp hw
     have ha' : a ∈ B.N ω := ha
-    refine Submodule.mem_map.mpr ⟨translate x a,B.equiv x ω _ ha',?_⟩
+    refine Submodule.mem_map.mpr ⟨translate (x : G) a,B.equiv x ω _ ha',?_⟩
     apply lp.ext
     funext z
-    change vec (translate x a) z = vec a (x⁻¹*z*(x⁻¹)⁻¹)
+    change vec (translate (x : G) a) z = vec a ((x : G)⁻¹*z*((x : G)⁻¹)⁻¹)
     rw [(standard_groupVN ⊤ a (B.sub ω ha')).translate_apply,inv_inv]
   exact hm.closure (permute_continuous _) hv
 
-theorem RandomVN.prj_equiv (B : RandomVN G P) (x : G) (ω : Ω) (w z : G) :
-    prj (B.N (B.T x ω)) (Fourier.conj x w) (Fourier.conj x z) =
+theorem RandomVN.prj_equiv {K : Subgroup G} (B : RandomVN G P K) (x : K) (ω : Ω) (w z : G) :
+    prj (B.N (B.T x ω)) (Fourier.conj (x : G) w) (Fourier.conj (x : G) z) =
       prj (B.N ω) w z := by
-  have he : prj (B.N (B.T x ω)) (Fourier.conj x w) = act x (prj (B.N ω) w) := by
+  have he : prj (B.N (B.T x ω)) (Fourier.conj (x : G) w) = act (x : G) (prj (B.N ω) w) := by
     unfold prj
     apply Submodule.eq_starProjection_of_mem_of_inner_eq_zero (B.transport x ω (prj_mem _ _))
     intro v hv
-    have hg : act x⁻¹ v ∈ space (B.N ω) := by
-      simpa only [← B.mul,inv_mul_cancel,B.one] using B.transport x⁻¹ (B.T x ω) hv
-    have h : inner ℂ (act x (e w - prj (B.N ω) w)) (act x (act x⁻¹ v)) = 0 :=
+    have hg : act (x : G)⁻¹ v ∈ space (B.N ω) := by
+      simpa only [← B.mul,inv_mul_cancel,B.one,Subgroup.coe_inv] using B.transport x⁻¹ (B.T x ω) hv
+    have h : inner ℂ (act (x : G) (e w - prj (B.N ω) w)) (act (x : G) (act (x : G)⁻¹ v)) = 0 :=
       (permute_inner _ _ _).trans (prj_orth _ _ _ hg)
-    have hsub (u u' : V G) : act x (u-u') = act x u - act x u' := permute_sub _ _ _
+    have hsub (u u' : V G) : act (x : G) (u-u') = act (x : G) u - act (x : G) u' := permute_sub _ _ _
     rw [act_inv,hsub,act_basis] at h
     exact h
   rw [he,act_apply]

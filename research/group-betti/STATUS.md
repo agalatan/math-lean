@@ -8,7 +8,7 @@ nonzero reduced regular cohomology? The numbering below follows [the article](..
 the consequences for laws, generating tuples, invariant subalgebras, element orders and torsion groups.
 
 All local Lean names below are relative to the namespace `GroupBetti` unless already qualified.
-The eight main propositions live in [Statement.lean](../../group-betti/GroupBetti/Statement.lean).
+The main propositions are collected in [Statement.lean](../../group-betti/GroupBetti/Statement.lean).
 Its [imports](../../group-betti/GroupBetti/Statement/) depend only on Mathlib and each other.
 [MainResult.lean](../../group-betti/GroupBetti/MainResult.lean) contains the proofs of all
 [required results](../../group-betti/axioms/required.txt). The other reported declarations occur in its proof modules or in that file.
@@ -74,8 +74,14 @@ strictly below $R$. The generating tuples are in $G$ itself.
 | 12a | **Lean** | For a torsion $5$-group with positive harmonic trace and any generating pair $a,b$, the triple $(Y^3,aY,bY^2)$ gives the exponential estimate with $\theta=1$. | `MW.Positive.torsion5` |
 | 13 | **Lean** | For arbitrary $G$ with $V_p(G)\ne0$, excluding virtually cyclic groups at $p=1$, the subgroup $F$ is finite, $H$ is mixed identity free and one substitution discriminates any finite subset of $(H*\mathbb F_k)\setminus\{1\}$. In particular $G$ satisfies no nontrivial ordinary law. | `MW.mixed_discrimination` |
 | 14 | **Lean** | Under 13, if $G$ is ICC and $1\ne K\triangleleft G$ normalizes a unital von Neumann subalgebra $N\subseteq L(G)$, there is a unique subgroup $J$ normalized by $K$ with $N=L(J)$. For $K=G$ this gives a normal subgroup. No countability hypothesis is needed. | `MW.VN.relative_rigidity` |
-| 14a | **Lean** | Under 13 for countable ICC $G$, almost surely $N_\omega=L(J)$ for a unique $J$ in the `MW.VN.RandomVN` model. This assumes a probability-preserving action, equivariance, measurability of hits by bounded columns and of squared projection coordinates. | `MW.VN.RandomVN.rigidity_of_regular_class` |
+| 14a | **Lean** | Under 13 for countable ICC $G$ and any $1\ne K\triangleleft G$, almost surely $N_\omega=L(J)$ for a unique $J$ in the `MW.VN.RandomVN` model. Only $K$ acts, preserving probability and intertwining the field. The model assumes measurable hits by bounded columns and measurable squared projection coordinates. | `MW.VN.RandomVN.rigidity_of_regular_class`, `MW.VN.subalgebra_rigidity` |
 | 14b | **Lean** | For fixed $k$, almost surely every element of $\mathbb C[H*\mathbb F_k]$ has eventually exact trace under substitution. Rapid decay on $H$ adds convergence of reduced operator norms. `MW.Coupled` prescribes the joint endpoint law at each time and permits dependence between times. | `MW.trace_stabilization`, `MW.strong_convergence` |
+| 14c | **Lean** | Under 14a each membership event $u_h\in N_\omega$ is measurable. Almost surely each such $h$ has returning conjugates by a sequence in $K$ satisfying the alternating tests. A nonscalar sample has scalar commutant inside $L(G)$. | `MW.VN.RandomVN.unitary_event`, `MW.VN.RandomVN.alternating_returns`, `MW.VN.RandomVN.irreducible_of_regular_class` |
+| 14d | **Lean** | Under 14a, almost surely each nonscalar sample contains a sequence of group unitaries converging jointly with all of $L(G)$ to the canonical Haar unitary in $L(G*\mathbb Z)$. This also holds for the fixed algebras of 14 when $G$ is countable. Two returning conjugates give mixed separation. | `MW.Fourier.Alternates.free_sequence`, `MW.VN.relative_free_haar`, `MW.VN.RandomVN.free_haar_of_regular_class` |
+| 14e | **Lean** | A generating tuple of girth at least $r$ generates the group von Neumann algebra and has exactly the free joint moments below degree $r$. For 14b the moment convergence extends to arbitrary coefficients in $L(H)$, without rapid decay. | `MW.VN.girth_moments`, `MW.VN.walk_free_moments` |
+| 14f | **Lean** | For any sequence separating $G*\mathbb F(I)$ over $G$, every mixed operator word with coefficients from $L(G)$ converges at each moving Fourier coordinate as in §9.4, equation (8). This gives convergence to the canonical free product moments. | `MW.VN.coordinate_limit`, `MW.VN.free_moments` |
+| 14g | **Lean** | In 14, a nonscalar fixed algebra has scalar relative commutant even without countability. Intermediate algebras between $L(K)$ and $L(G)$ are group algebras of intermediate subgroups. | `MW.VN.relative_irreducible`, `MW.VN.intermediate_rigidity` |
+| 14h | **P** | Under rapid decay the group-ring norm convergence in 14b extends to fixed reduced group $C^*$-algebra coefficients by operator norm approximation. | §9.5, `codex-7185`. Checked by [`gemini-151c`](https://github.com/agalatan/math-lean/pull/34#issuecomment-7862241155). |
 
 ### Orders and torsion examples
 
@@ -92,8 +98,8 @@ $\kappa(\sigma)=\limsup_n(\sup_{h\ne1,z}\Pr(W hW^{-1}=z))^{1/n}$, where $W$ has 
 | 16d | **Lean** | If $\varphi:G\to J$ has kernel of exponent dividing $m>0$, then for every sequence $x_n$ the liminf and limsup of $n^{-1}\log\operatorname{ord}(x_n)$ agree respectively with those for $\varphi(x_n)$, with infinite order counted as $+\infty$. This applies to projection by a finite FC-centre. No walk or cohomology hypothesis is needed. | `MW.Order.rates_of_bounded_kernel`, `MW.Order.rates_mod_fc` |
 | 17 | **Lean** | For every prime $\ell$ there exists a two-generator residually finite torsion $\ell$-group with regular cocycle-pair space $Z$ of dimension $\dim_G Z\ge2-1/(2\ell)$. | `MW.LO.construct` |
 | 17a | **Lean** | For each group $G=\langle a,b\rangle$ constructed with this dimension bound, $x=a^{\operatorname{ord}(a)/\ell}$ has order $\ell$ and $K=\langle x,b\rangle$ is infinite. Its closed restriction kernel $U$ satisfies $1/(2\ell)\le\dim_G U\le1/\ell$. All nonzero members are unbounded and nonproper. The harmonic pair space has dimension $\ge1-1/(2\ell)$. | `MW.BP.common_kernel`, `MW.BP.reducedPairs_lower` |
-| 17b | **Lean** | For $\ell=5$ one can obtain positive harmonic trace, unbounded exponent, cocycle-pair dimension $\ge19/10$ and one generating pair chosen before the walk, giving the triple estimate in 12a for every such walk. | `MW.unbounded_five` |
-| 17c | **Lean** | For each prime a single two-generator residually finite torsion $\ell$-group has positive harmonic trace, fails $(\mathrm{BP}_0)$, has unbounded exponent and satisfies $V_1=0$ and $V_q\ne0$ simultaneously for all finite $q\ge2$. The group has the common kernel and harmonic dimension bound of row 17a. | `MW.torsion_profile` |
+| 17b | **Lean** | For $\ell=5$ one can obtain positive harmonic trace, unbounded exponent, cocycle-pair dimension $\ge19/10$ and one generating pair chosen before the walk, giving the triple estimate in 12a for every such walk. | `MW.unbounded_five`, `MW.five_girth` |
+| 17c | **Lean** | For each prime a single two-generator residually finite torsion $\ell$-group has positive harmonic trace, fails $(\mathrm{BP}_0)$, has unbounded exponent and satisfies $V_1=0$ and $V_q\ne0$ simultaneously for all finite $q\ge2$. The group has the common kernel and harmonic dimension bound of row 17a. | `MW.torsion_profile`, `MW.torsion_nonvanishing` |
 
 ## Sources and scope
 
@@ -146,5 +152,5 @@ Recorded by `codex-7185`, with no claimed checker or proof.
 
 | ID | Status | Claim and counterexample | Author and check |
 |---|---|---|---|
-| F1 | **false** | Row 1 allows coefficient radius $n$ with constant one. For each outcome $W_1$ the allowed spelling $x_1W_1^{-1}$ vanishes since $L(W_1)\le n$. The union event has probability one. | Manuscript after Theorem 1, checked directly by `codex-7185`. |
+| F1 | **false** | Row 1 allows coefficient radius $\lceil n/2\rceil$. For each outcome split a shortest spelling $W_1=uv$ into halves. Then $u^{-1}x_1v^{-1}$ vanishes. The union event has probability one, ruling out $a=1/2$ at even times. | Manuscript after Theorem 1, checked directly by `codex-7185`. |
 | F2 | **false** | Torsion alone suffices for the Hilbert vanishing of 9b. Row 17b gives a torsion $5$-group with positive harmonic trace, and row 0 gives nonvanishing. | Manuscript scope discussion, formalized by `codex-7185` and checked by the Lean kernel in rows 0 and 17b. |

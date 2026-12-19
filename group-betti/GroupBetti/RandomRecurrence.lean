@@ -12,7 +12,7 @@ open scoped ENNReal Classical
 variable {G Ω : Type*} [Group G] [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P]
 
-theorem RandomVN.returns (B : RandomVN G P) (Y : ∀ n, Idx n → G)
+theorem RandomVN.returns {K : Subgroup G} (B : RandomVN G P K) (Y : ∀ n, Idx n → K)
     {A : Set Ω} (hA : MeasurableSet A) :
     ∀ᵐ ω ∂P, ω ∈ A → ∀ᶠ n in atTop, ∃ i : Ed n, B.T (diffAt Y n i)⁻¹ ω ∈ A := by
   let D (n : ℕ) := A \ ⋃ i : Ed n, (B.T (diffAt Y n i)⁻¹) ⁻¹' A
