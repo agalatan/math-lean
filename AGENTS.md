@@ -116,6 +116,7 @@ and scripts).
 ```
 <project>/
   README.md                what the problem is and what is proved today; how to build
+  project.toml             title, one-line subject and stage: the project's row in the index (scripts/index.py)
   lakefile.toml  lean-toolchain  lake-manifest.json      its own Lean package and pins
   <Lib>.lean               the root module (imports every module); <Lib> is the folder name in CamelCase
   <Lib>/Statement.lean     definitions and statements only; imports only Mathlib (and <Lib>/Statement/*)
@@ -130,6 +131,11 @@ and scripts).
   research/notes/  research/code/  research/sources/     notes, replayable scripts, verbatim source material
   tools/  data/            generators of Lean files, and their inputs (§9)
 ```
+
+**The index of projects** in the top-level README is generated from each `project.toml` by
+`python3 scripts/index.py`; never edit the table by hand, and resolve a conflict on it by running the script.
+The stage is `statement` (no `MainResult.lean` yet), `proving`, `proved` (the main results of the article are
+theorems of `MainResult.lean`) or `published` (with the arXiv identifier, which only the user can provide, §13).
 
 **Start a project** with `python3 scripts/new_project.py <name> "<Title>"` (lower-case words joined by hyphens),
 then `scripts/setup_github.sh` for its label.

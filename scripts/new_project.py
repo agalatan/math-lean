@@ -9,8 +9,8 @@ copied from `template/`, so the new project shares the template's package store 
 compiled Mathlib; a project changes its own pins later without touching any other.
 
 Creates `<name>/` with: lakefile.toml, lean-toolchain, lake-manifest.json, `<Lib>.lean`, `<Lib>/Statement.lean`,
-`Axioms.lean`, `axioms/required.txt`, `main.tex`, `README.md`, `research/STATUS.md`; and adds a row to the table of
-projects in the top-level README.md. It does not compile the article: `scripts/build_pdf.sh <name>` writes
+`Axioms.lean`, `axioms/required.txt`, `main.tex`, `README.md`, `project.toml`, `research/STATUS.md`; and regenerates
+the table of projects in the top-level README.md (scripts/index.py). It does not compile the article: `scripts/build_pdf.sh <name>` writes
 `main.pdf`, which the layout check requires beside `main.tex`. Then prints what to do next. Standard library only.
 """
 import json
@@ -18,11 +18,11 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import index  # noqa: E402
 import projects  # noqa: E402
 
 ROOT = projects.ROOT
 TEMPLATE = ROOT / "template"
-MARK = "<!-- projects:end -->"
 
 
 def camel(name):
@@ -40,6 +40,7 @@ def files(name, title, lib):
         "lean-toolchain": (TEMPLATE / "lean-toolchain").read_text(),
         "lake-manifest.json": json.dumps(manifest, indent=1, ensure_ascii=True) + "\n",
         "lakefile.toml": lakefile,
+        "project.toml": f"title = {json.dumps(title)}\nsubject = {json.dumps(title)}\nstage = \"statement\"\n",
         f"{lib}.lean": f"import {lib}.Statement\n\n/-!\n# {title}\n\nThe root module: it imports every module of the"
                        f" project. State here, in a few lines, what is proved and where to start reading.\n-/\n",
         f"{lib}/Statement.lean": (
@@ -107,16 +108,16 @@ def main():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content)
     readme = ROOT / "README.md"
-    text = readme.read_text()
-    if MARK not in text:
-        sys.exit(f"README.md has no {MARK} line: add the project to its table by hand")
-    row = f"| [`{name}/`]({name}/README.md) | {title} | started |\n"
-    readme.write_text(text.replace(MARK, row + MARK))
+    text = index.rendered(readme.read_text())
+    if text is None:
+        sys.exit(f"README.md has no {index.BEGIN} and {index.END} lines: restore them, then python3 scripts/index.py")
+    readme.write_text(text)
     print(f"created {name}/ (Lean library {lib}) and added it to README.md\n\nNext:\n"
           f"  scripts/packages.sh {name}           # link the shared Mathlib\n"
           f"  (cd {name} && lake build --wfail)    # must be green before the first push\n"
           f"  scripts/build_pdf.sh {name}          # builds {name}/main.pdf: commit it with main.tex\n"
           f"  scripts/setup_github.sh              # creates the label `project: {name}`\n"
+          f"  edit {name}/project.toml (the subject line of the index), then python3 scripts/index.py\n"
           f"  write the problem into {name}/research/STATUS.md and {name}/{lib}/Statement.lean")
 
 

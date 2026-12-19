@@ -24,7 +24,10 @@ For each project `<name>/` (a top-level directory with a `lakefile.toml`, script
   `Axioms.lean` imports `<Lib>`;
 - **the main results are where a reader looks:** every theorem of `axioms/required.txt` is in `Axioms.lean` and is
   declared in `<Lib>/MainResult.lean` (in `<Lib>/Statement.lean` while there is no `MainResult.lean`);
-- the top-level `README.md` links to `<name>/README.md`.
+- `project.toml` gives the title, the subject and the stage of the project, and the stage agrees with the presence
+  of `MainResult.lean` (scripts/index.py);
+- the top-level `README.md` links to `<name>/README.md`, and its table of projects is the one that
+  scripts/index.py generates.
 
 It also prints notes, which do not fail the check: modules above 500 lines, and declarations named after a paper's
 numbering (`theorem2`, `paper_lemma_3`), which say nothing to a reader of the Lean.
@@ -38,6 +41,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import check_axioms  # noqa: E402
 import check_sources  # noqa: E402
+import index  # noqa: E402
 import projects  # noqa: E402
 
 ROOT = projects.ROOT
@@ -185,6 +189,8 @@ def check(name, root=ROOT):
         for theorem in sorted(set(required) - stated):
             err(f"axioms/required.txt names {theorem}, which {home.replace('.', '/')}.lean does not declare:"
                 " the main results are stated there")
+    for problem in index.metadata(name, root)[1]:
+        err(problem)
     readme = root / "README.md"
     if readme.is_file() and f"({name}/README.md)" not in readme.read_text():
         err("the top-level README.md does not link to its README.md")
@@ -194,6 +200,9 @@ def check(name, root=ROOT):
 def main():
     names = projects.projects()
     errors = [e for name in names for e in check(name)]
+    reason = index.stale()
+    if reason:
+        errors.append(reason)
     for name in names:
         for note in notes(name):
             print(note)

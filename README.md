@@ -7,10 +7,13 @@ is known about the problem.
 
 ## Projects
 
-| folder | subject | state |
+<!-- projects:begin -->
+| folder | subject | stage |
 |---|---|---|
 | [`template/`](template/README.md) | The example project: groups of exponent two are commutative | proved in Lean |
 <!-- projects:end -->
+
+The table is generated from each project's `project.toml` (`python3 scripts/index.py`).
 
 Work in progress that is not a project (explorations, unfinished developments) is kept in
 [`research/`](research/README.md). Nothing there is checked, and nothing there is claimed.

@@ -16,7 +16,7 @@ Rules, per changed path:
 - a path in SHARED (the check workflow and the scripts that it runs) concerns every project;
 - `<project>/**.tex`, `.bib`, `.sty`, `.cls`, `.bst`, files under `<project>/figures/` and `<project>/main.pdf`
   concern the article of that project only (the committed PDF is checked against its sources);
-- `<project>/research/**` and `<project>/**.md` concern nothing (notes are not built);
+- `<project>/research/**`, `<project>/**.md` and `<project>/project.toml` concern nothing (notes are not built);
 - any other path under `<project>/` concerns the Lean check of that project.
 A change outside every project and outside SHARED starts no project check.
 
@@ -72,7 +72,7 @@ def classify(path, names):
             pass
         elif rest.endswith(TEX_SUFFIXES) or rest.startswith("figures/") or rest == "main.pdf":
             out.append(("tex", head))
-        elif rest.endswith(".md"):
+        elif rest.endswith(".md") or rest == "project.toml":
             pass
         else:
             out.append(("lean", head))
