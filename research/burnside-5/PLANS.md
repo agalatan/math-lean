@@ -235,6 +235,19 @@ table. Its first entry there equals the cube of a fifth Engel word.
   the common freedom in the six degree-six columns. A linear fit
   permits more combinations than an actual product. Require an
   explicit free reduction for a positive result.
+* **One shear or four simultaneous recurrences.** Use
+  [S46–S49](notes/SHEARTRACE.md) from [#123](https://github.com/agalatan/math-lean/issues/123).
+  For finiteness it suffices to prove left inversion for the single
+  shear $s$ on all scaling-invariant coefficients in $k[K]$.
+  Alternatively show that the four left ideals for $sy^j$, $j\ne0$,
+  sum to the whole algebra for each common coefficient. For infinitude,
+  construct a normalized function satisfying all four recurrences,
+  or use one fixed shear. Split by the S46 dichotomy. A moving simple
+  module would give all five recurrences at once. In the stable case
+  restrict the common coefficient to $k[H\cap K]$ with
+  $H=\langle y,xyx^{-1}\rangle$. Look for equalities coupling different
+  slopes before eliminating the scalar function. S49 rules out replacing
+  this by two-sided ideal generation from the single norm.
 * **Products of norms and reflected coefficients.** Use
   [S41–S45](notes/LEFTNORMS.md) from [#121](https://github.com/agalatan/math-lean/issues/121).
   First try to cancel one more coefficient in the 500-term expansion
@@ -244,8 +257,6 @@ table. Its first entry there equals the cube of a fifth Engel word.
   transitions between the 1,311 norms that can keep a vector outside
   the $K$-fixed space. A bound on the length of every such path
   would imply finiteness. Finite quotients alone lose all these paths.
-  For the shear use the three additive traces with scaling-invariant
-  coefficients. Try to express their inverses by reflected orbit sums.
   The inner $E_6$ test is separate. Seek either a certificate or a
   size-independent obstruction to the normalized inverse, starting
   at six free orbits in addition to the identity.
