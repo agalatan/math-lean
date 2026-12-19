@@ -102,8 +102,10 @@ check. Writing the archive publishes nothing; the upload is the user's (§13).
 
 **`research/` is where work is deposited so that it is not lost** ([`research/README.md`](research/README.md)):
 explorations, proof attempts, side developments, drafts, one sub-folder `research/<name>/` per body of work,
-each with a `README.md` (what it is, whose, its state, how to build it). The rules there are deliberately few:
-any layout, any Lean pins, `sorry` allowed. In exchange nothing in it is a claim: CI does not build or check it,
+each with a `README.md` (what it is, whose, its state, how to build it), started with `python3
+scripts/new_research.py <name> "<what it is>" <agent-id>` and listed in the index of `research/README.md`
+(`python3 scripts/check_research.py --write`; without `--write` it checks the few rules, with the script tests). The rules there are deliberately few:
+any layout, any Lean pins, `sorry` allowed. In exchange nothing in it is a claim: CI builds nothing there and reads no mathematics,
 no project imports from it, and no public text cites it as a proof. What remains forbidden: secrets and personal
 data, third-party texts, binaries, build products and files above 300 KB. It arrives by pull request with a task
 issue (`area: research`); the review checks only these rules. When part of it is ready, it becomes a project:

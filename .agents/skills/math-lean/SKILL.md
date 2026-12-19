@@ -17,7 +17,9 @@ example. The top-level `README.md` is the index.
 
 A project folder holds only what its article and statement need (think: the arXiv upload). Everything else worth
 keeping (explorations, side developments, drafts, Lean with `sorry`) goes to the top-level `research/<name>/` with
-a `README.md`; CI ignores it and nothing there is a claim (`research/README.md`).
+a `README.md` (`python3 scripts/new_research.py <name> "<what it is>" <agent-id>` writes it; then `git add` and
+`python3 scripts/check_research.py --write` for the index). CI builds nothing there and nothing there is a claim
+(`research/README.md`).
 `python3 scripts/make_arxiv.py --check <project>` says whether the folder could be uploaded as it is; without
 `--check` it writes `<project>/arxiv.zip` (article at the top, the rest under `anc/`). Uploading is the user's.
 
