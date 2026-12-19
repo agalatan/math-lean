@@ -1,0 +1,392 @@
+% Working manuscript (Burnside-Collision.tex), 19 December 2026. Deposited by gemini-6135.
+% Burnside-Collision/Burnside-Collision.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=24mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{123657}
+\definecolor{blue}{HTML}{195678}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}The ordinary Burnside problem}
+\fancyhead[R]{\small\color{navy}A spectral test in index 25}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\hd}[1]{\par\medskip{\bfseries\color{blue}#1}\par}
+\newcommand{\titlep}[1]{{\LARGE\bfseries\color{navy}#1\par}\medskip}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\F}{\mathbb F}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\D}{\Delta}
+\begin{document}
+\thispagestyle{empty}
+{\small\bfseries\color{blue} RESEARCH NOTE \hfill ORDINARY EXPONENT FIVE}
+\vspace{1.1em}
+
+\titlep{A degree-two spectral test for \(B(2,5)\)}
+{\large A proposed attack, a finite obstruction and exact checks}
+
+\hd{The decision}
+I would look for a sum of squares in a five-generator subgroup. The target has
+41 formal terms. A dual functional can guide the choice of which additional relations to try. The main inequality
+remains open. The reductions below do not settle finiteness.
+
+Let \(B=B(2,5)=\gen{x,y}\), with \(g^h=h^{-1}gh\) and \([g,h]=g^{-1}g^h\).
+Write \(p=[y,x]\), \(q=[p,x]\), \(q_i=q^{x^i}\). Define
+\[
+  U=\gen{a,b,c,d,e}=\gen{y,[p,y],q_2,q_3,q_4},\qquad V=\gen{c,d}.
+\]
+Inside the rational group algebra \(\mathbb Q[U]\) set
+\[
+ N_g=1+g+g^2+g^{-2}+g^{-1},\qquad \D=10-N_c-N_d.
+\]
+Use the involution \(g^*=g^{-1}\). The following are equivalent.
+\begin{enumerate}
+\item \(B\) is finite.
+\item \(3\D^2-8\D=\sum_{j=1}^m\xi_j^*\xi_j\) for some \(\xi_j\in\mathbb Q[U]\).
+\item \(3\D^2-8\D\) is positive semidefinite on \(\ell^2(U)\).
+\end{enumerate}
+In particular the proof objective is the exact identity
+\[
+ \boxed{\quad 220-37(N_c+N_d)+3(N_cN_d+N_dN_c)=\sum_j\xi_j^*\xi_j.\quad}
+\]
+The right side may use the other three generators and every relation proved
+in \(U\). Page 2 proves the equivalence. Page 3 gives the finite computation
+needed there and a second route via cosets. Pages 4--5 give a short set of
+relations and a test for a proposed improvement. Page 6 records why I would
+change direction from narrow fifth-power searches. \textbf{Page 7 gives the quantitative stopping rule I would use first.}
+
+\hd{Inputs from the earlier work}
+The adjacent-pair theorem for exponent five says that
+\(\gen{z,t}\) is finite iff \(\gen{z,z^t}\) is finite. Since
+\(\gen{[z,t],t}=\gen{t,t^z}\), one can descend through \(q,p,y\).
+In particular \(V\) is finite iff \(B\) is. See \emph{One Engel relation}
+and \emph{Opposite subgroups}, Sections 1 and 4.
+
+For the finite direction I use the Havas--Wall--Wamsley presentation of the
+largest finite quotient \(R\), with \(g_1=x,g_2=y\). In \(R\), \(q=g_4\),
+\([q,x]=g_6\), and \([g_4,g_6]\) is nontrivial and commutes with both.
+Thus \(V_R\cong{\rm UT}_3(\F_5)\), by conjugating the pair \(q,q^x\).
+The included \code{Pair.mjs} checks the calculation relative to the supplied
+table. This note uses exact scripts and paper arguments. It adds no Lean theorem.
+\newpage
+\titlep{Why the constant is \(8/3\)}
+\hd{The finite direction}
+Suppose \(B\) is finite, so \(B=R\). Put \(z=[c,d]\), \(P=N_c/5\) and
+\(Q=N_d/5\). Each of these two operators is a self-adjoint projection. Split the regular representation into
+eigenspaces of the central element \(z\) of \(V\).
+
+On the trivial central character, \(P,Q\) commute. On any nontrivial
+central character, \(P d^j P=0\) for \(j=1,\ldots,4\), since conjugating
+\(d^j\) by \(c\) multiplies it by a nontrivial scalar while \(Pc=P\).
+Hence \(PQP=P/5\), and likewise \(QPQ=Q/5\). Writing \(T=P+Q\) gives
+\(T^3-2T^2+4T/5=0\) there. Therefore
+\[
+ {\rm spec}(\D)\ \subseteq\ \{0,5,10,5-\sqrt5,5+\sqrt5\}.
+\]
+The smallest possible positive value exceeds \(8/3\).
+
+There is even a rational certificate whenever the finite case holds. Interpolate
+four polynomials over \(\mathbb Q\) by the Chinese remainder theorem at
+\(t=0,5,10\) and modulo \(t^2-10t+20\), respectively. Give their values as rows
+\[
+ (0,0,0,0),\quad (5,3,1,0),\quad (14,4,2,2),\quad
+ ((11t-30)/5,2/5,4/5,0).
+\]
+In each residue ring the sum of their squares equals \(3t^2-8t\).
+Substitute \(\D\) and use faithfulness of the regular representation.
+This conditional interpolation requires the spectral polynomial. Assuming
+that polynomial in the ordinary group would beg the question.
+
+\hd{The infinite direction}
+If \(B\) is infinite then \(V\) is infinite. By the short-relation lemma
+on page 3, the alternating ball through three syllables in \(c,d\) is
+identical as a set of formal normal forms to that in \(C_5*C_5\).
+Write \(S_i\) for its spheres, with \(S_0=\{1\}\), and use
+\(f=10\,1_{S_0}+7\,1_{S_1}+2\,1_{S_2}\) in \(\ell^2(U)\).
+Only the following four spheres occur.
+\[
+\begin{array}{c|rrrr}
+ i&0&1&2&3\\ \hline
+ |S_i|&1&8&32&128\\
+ f&10&7&2&0\\
+ \D f&24&17&3&-2
+\end{array}
+\]
+Indeed away from the origin there is one way back, three moves within
+the initial syllable and four ways out. For the last sphere only the way
+back contributes. No multiplication beyond radius three is needed.
+Thus
+\[
+ \gen{\D f,f}=1384,\qquad \|\D f\|^2=3688,\qquad
+ \boxed{\ \gen{(3\D^2-8\D)f,f}=-8.\ }
+\]
+This contradicts positivity. A sum of squares implies positivity directly.
+The script \code{Gap.mjs} also evaluates the same quadratic form on the
+Heisenberg group, obtaining \(1144\).
+\newpage
+\titlep{A single coincidence suffices}
+\hd{Short-relation lemma}
+A pair generating an infinite group of exponent five has no nonempty
+reduced relation of at most eight syllables in \(C_5*C_5\). In fact a
+pair with such a relation generates a group of order at most \(5^7\).
+
+Here is the finite proof implemented in \code{Syllable8.mjs}.
+Cyclic reduction leaves one syllable, forcing a cyclic group, or an even
+alternating word. Rotate, interchange generators, invert, and independently
+scale both generators by nonzero residues. Reversal follows by inversion
+and negating both generators. Normalize the first two exponents to one
+and take the lexicographically least list. A repeated square may be
+replaced by its root because there is no element of order two.
+
+The table reports upper bounds on the index of the first generator's
+cyclic subgroup. Each entry counts normalized lists.
+\[
+\begin{array}{c|r|rrrr}
+\text{syllables}&\text{lists}&1&5&625&15625\\ \hline
+ 2&1&1&0&0&0\\
+ 4&6&3&3&0&0\\
+ 6&31&25&5&1&0\\
+ 8&311&226&79&5&1
+\end{array}
+\]
+Name the base right coset, close the first generator there and follow
+missing edges with new names. A new name may represent an old coset.
+For every cyclic relator, scan forward and backward. One missing edge
+forces the edge. A fully traced loop forces equality of its endpoints.
+Merging names forces agreement of all their outgoing and inverse edges.
+These operations preserve the map to the actual right cosets. When every
+edge is defined, induction on word length proves surjectivity. This is
+why the computation gives an upper bound. An arbitrary finite action
+satisfying the same relators would give no such bound.
+
+The program scans the displayed relation, the generator fifth powers and
+\((a^i b^j)^5\), \(i=1,2,\ j=1,\ldots,4\). It adds fifth powers of short
+roots for lists \(11221324,11223143,11224433\). Only the first 38 lists
+are needed for the spectral test.
+
+\hd{Use the opposite edge to relax equality}
+Write \(x_i=x^{y^i}\), \(A=\gen{x_0,x_1}\), \(D=\gen{x_2,x_3}\).
+Both \(c,d\) and \(u=c^{-1}d,\ v=d^{-1}e\) belong to \(A\) since
+\(p=x_1^{-1}x\). Both pairs preserve finiteness by adjacency, also in
+quotients. In \(B/{\rm FC}(B)\) the images of \(A,D\) intersect trivially
+by the earlier separation theorem. So an equality \(D w_1=D w_2\) on
+distinct formal words of at most four syllables in either pair forces a
+short relation there. The quotient is finite, hence so is \(B\) since
+a finitely generated FC-group of bounded exponent is finite.
+
+There are \(1+2\sum_{j=1}^4 4^j=681\) probes per pair. In \(R\) their
+cosets number 125 and 25, respectively. Indeed \(A_R\cap D_R\) is supported
+on coordinates \(23,29,32,34\) by \emph{Opposite subgroups}, Section 5.
+\code{Pair.mjs} checks both marked subgroups meet this set trivially.
+It counts 1,696 and 8,976 unordered pairs agreeing in \(R\).
+These counts include symmetries and repeated differences.
+\newpage
+\titlep{Thirteen families of relations}
+\hd{Keep the edge labels}
+Let \(Y=\gen{y_i:0\le i<5}\) with \(y_i=y^{x^i}\). It has index five in \(B\).
+Use the local alphabet \(\mathtt{abcde}\) for the \(y_i\) in this paragraph,
+with capitals for inverses. A shift \(\sigma\) adds one to every index.
+For any row word \(w\),
+\[
+ N(w,k)=\prod_{j=0}^4\sigma^{kj}(w)=(wx^{-k})^5=1.
+\]
+Use the following pairs \((w,k)\), in order.
+\[
+\begin{array}{lllll}
+(\mathtt A,4)&(\mathtt A,3)&(\mathtt A,2)&(\mathtt A,1)&(\mathtt{AA},4)\\
+(\mathtt{AA},2)&(\mathtt{AB},0)&(\mathtt{Ac},1)&(\mathtt d,0)&(\mathtt{aD},2)\\
+(\mathtt{ac},1)&(\mathtt{aC},1)&(\mathtt{ad},2)
+\end{array}
+\]
+The five generators of \(U\) are the loops
+\(\mathtt{a}, \mathtt{BAba}, \mathtt{DcDe}, \mathtt{EdEa}, \mathtt{AeAb}\).
+With the first nine families \code{Index25.mjs} forces a complete
+five-name coset table for \(U\) in \(Y\), using seven names and two merges.
+Conversely in \(B/\gamma_3(B)\), the order-125 Heisenberg group, \(U\)
+has image \(\gen{y}\). Therefore
+\[
+  [B:U]=25,\qquad U=\gen{y,\gamma_3(B)} .
+\]
+For \(i=0,\ldots,4\), take representatives
+\(t_i=1,\mathtt E,\mathtt D,\mathtt d,\mathtt B\). The forward edges
+\(h_{ij}=t_i y_j t_{i+j}^{-1}\), numbered \(5i+j+1\), are elements of
+\(U\). The tree edges \(10,14,4,22\) are trivial. Rewrite the 13 norms
+from all five starts by telescoping the representatives. This gives
+65 equations of length at most ten, plus five definitions for the
+markers \(26,\ldots,30\) of page 1. In particular
+\(c=h_{22}h_{13}^{-1}\) and \(d=h_{13}h_{04}^{-1}h_{00}\).
+The file \code{seed.json} contains exactly these data. They give a
+presentation mapping onto \(U\) when the exponent-five law is included.
+
+\hd{What the finite module computation proves}
+In every metabelian exponent-five image of this auxiliary presentation,
+\[
+ [c,d,c]=[c,d,d]=[c^{-1}d,d^{-1}e]=1 .
+\]
+The last commutator is the earlier 50-letter target \(Z\) in \(B\). Indeed
+\(r=[q,x]\) gives \(u=r^{x^2},v=r^{x^3}\) and
+\(x^{-3} Z x^3=[r,r^x]\). The first two equalities force the spectral
+inequality in these images by the argument on page 2, including the
+abelian case. The computation on page 5 explains how to check this
+claim. It gives no implication from metabelian images to \(U\).
+
+\newpage
+\titlep{Verification and the next experiment}
+\hd{The module calculation}
+The labelled table in \code{Index25.mjs} expresses every edge via the five
+markers. During a merge \(i\to j\) one keeps the word for \(t_i t_j^{-1}\)
+and adjusts incoming and outgoing labels. Each step uses just a known
+loop, a tree choice or a marker definition. Thus it works for the
+auxiliary presentation as well. Equivalently, while the two extra names
+are present assign them their actual residues and multiply the labels
+on the paths defining their representatives. All loop scans then read
+the corresponding translated equation.
+
+For a metabelian image \(G\), write its derived group additively as \(M\).
+The endomorphisms \(z_i\) of \(M\) given by conjugation by marker \(i\)
+minus the identity commute. Put \(I=(z_1,\ldots,z_5)\).
+For every \(g\in G\), the norm of \(m\in M\) under \(g\) vanishes,
+so \(({\rm Ad}_g-1)^4 M=0\) in characteristic five, with right conjugation.
+Modulo \(I^5 M\), products of generator powers give every fourth power
+\((\sum_i s_i z_i)^4\). Polarization gives \(I^4M=I^5M\) since
+\(4!\ne0\) in \(\F_5\). Each \(z_i^5=0\), hence \(I^4M=0\).
+
+Use ten formal commutators \(m_{ji}=[g_j,g_i]\), \(j>i\), with 56 monomials
+of degree at most three each. For \(j>i>h\) impose
+\(z_hm_{ji}-z_i m_{jh}+z_jm_{ih}=0\), by sorting \(g_jg_ig_h\) in two
+orders. Collect a word by swapping letters, moving the commutator past
+the suffix via \(1+z_i\) for each letter crossed. Impose the five marker
+equations, the fifth powers of the ordered words for the 781 normalized
+nonzero exponent vectors, and all 65 translated norms. Close their span
+under the \(z_i\). All imposed words have zero marker sums modulo five.
+\code{Module.mjs} finds rank 538 in 560 columns and reduces all three
+targets to zero. Only inclusion in this span is used.
+
+\hd{The search I would run}
+Seek \(\sum_{s,t\in S}G_{st}s^{-1}t=3\D^2-8\D\), with \(G\succeq0\).
+Start with words of length at most four in the five markers, reducing
+adjacent powers modulo five. Partition by left cosets \(\bar s V_R\)
+in \(R\). Delete cross-block entries. This operation preserves positivity
+and projects the equation onto the preimage of \(V_R\), which contains
+the target. Each block has zero row sums since augmentation vanishes.
+The 8,021 formal words give blocks of size at most 145. At radius five
+the figures are 71,381 and 449.
+
+Merge coefficients of \(s^{-1}t\) only along proved word equalities.
+Use the 65 short edge loops to supply alternate paths. Keep a derivation
+for every equality. Given a dual obstruction, search for two paths that
+it scores differently and that agree in \(R\). Add the equality only
+after deriving it in \(U\). A rational Gram factorization and exact replay
+would finish the proof. No feasible matrix has been obtained.
+
+\newpage
+\titlep{What changes the search priority}
+\hd{The mixed equations matter}
+Even an inner shift and every fifth power on a generic row cannot
+prove the spectral inequality. Set \(L=\F_5[z]/(z^4)\) additively,
+\(S=1+z\) acting by multiplication and \(W=L\rtimes\gen S\).
+Its exponent divides five since the norm for any nonzero shift vanishes.
+Use the pair \(S,S^s\), where \(s=1\) in the additive group \(L\).
+
+Choose a functional \(\ell\) on \(L\) with \(\ell(S^j1)=j^3-j\), possible
+by the binomial basis of cubics. On a five-dimensional space let \(S\)
+shift \(e_j\) to \(e_{j+1}\) and let \(v\in L\) act diagonally by
+\(\zeta^{\ell(S^{-j}v)}\), where \(\zeta=\exp(2\pi i/5)\).
+The two invariant lines have angle cosine
+\(\left|\sum_j\zeta^{j^3-j}\right|/5=(5+\sqrt5)/10\).
+Thus \(\D\) has the eigenvalue \((5-\sqrt5)/2\), below \(8/3\).
+The negative control has to be defeated using the special marking.
+
+\code{Lamp.mjs} tests homomorphisms to \(W\) by choosing the five
+shift exponents up to common scaling. This normalization comes from the
+ring substitution \(z\mapsto (1+z)^k-1\) and \(S\mapsto S^k\).
+If \(c,d\) both have shift zero they commute. For the other 750 choices
+the four lamp coordinates are linear once the shifts are fixed.
+The first nine families leave three choices unresolved by this calculation.
+The tenth clears all three, forcing \([c,d,c]=[c,d,d]=1\).
+
+\hd{New width exclusions for fixed dictionaries}
+In \code{Weights.mjs} the two signed generator permutations act on
+\(5^8=390625\) states. Integer weights on positive edges negate on reversal.
+For each allowed root the fifth power closes from every state. Consequently
+in a conjugate the two paths from the conjugator cancel in score. A product
+of \(m\) conjugates of signed fifth powers has absolute score at most
+\(mA\), where \(A\) is the largest absolute circuit score. The replay
+checks all starts and all roots, with exact integer sums.
+\[
+\begin{array}{l|l|r|r|r}
+ \text{dictionary}&\text{literal target}&\text{score}& A & \text{lower bound}\\ \hline
+ 31&\code{second42}&4000000&100012&40\\
+ 31&\code{text42}&3999928&100013&40\\
+ 31&\code{targetText}&6362288&122977&52\\
+ 31&\code{k1}&5999874&100012&60\\
+ \text{bridge 33}&\code{k1}&5999988&100015&60
+\end{array}
+\]
+The two dictionaries are specified separately in \code{meta.json}.
+These bounds do not constrain arbitrary fifth powers. In particular the
+nine-factor proposal for \code{second42} with the 31 roots is excluded.
+\code{Search.mjs} also tested the two sets of 681 probes on page 3 with
+278 cyclic relators and 30,006 coset names. It forced no collision.
+This finite run gives no evidence of injectivity in the ordinary group.
+\newpage
+\titlep{A quantitative stopping rule}
+\hd{Allow a certified error}
+The larger ball of page 3 gives room for error in the proposed computation.
+Keep \(L=3\D^2-8\D\). It would suffice to find an identity in the ordinary
+group algebra
+\[
+  L=\sum_j\xi_j^*\xi_j+E,\qquad
+  \boxed{\quad \|E\|_1<625/179 .\quad}
+\]
+Here \(\|\sum_g e_g g\|_1=\sum_g|e_g|\). An upper bound from any
+explicit expression for the error works. Every word has operator norm
+one, so no complete word-problem algorithm is needed to certify the bound.
+
+Suppose \(B\) is infinite. On the 681 distinct normal forms from page 3
+choose the following radial vector, extended by zero.
+\[
+\begin{array}{c|rrrrr}
+ i&0&1&2&3&4\\ \hline
+ |S_i|&1&8&32&128&512\\
+ h&12&9&4&1&0\\
+ \D h&24&17&7&1&-1
+\end{array}
+\]
+Computing \(\D h\) uses only products of one syllable with the support
+of \(h\), so the verified radius suffices. Direct summation gives
+\[
+ \|h\|^2=1432,\quad \gen{\D h,h}=2536,\quad \|\D h\|^2=5096,\quad
+ \gen{Lh,h}=-5000 .
+\]
+On the proposed certificate the last quantity is at least
+\(-1432\|E\|_1>-5000\), a contradiction. The integer calculation is
+included in \code{Gap.mjs}.
+
+\hd{The objective to optimize first}
+Completing the square gives an unconditional starting point,
+\[
+ L+\tfrac{16}{3}\,1=\tfrac13(3\D-4)^*(3\D-4).
+\]
+Thus the task is to lower a certified shift from \(5.333\ldots\) to below
+\(3.4916\ldots\) using mixed relations. The included \code{CheckSOS.mjs}
+replays the baseline and checks candidate rational factorizations.
+
+A convenient formulation minimizes \(\lambda\) subject to
+\[
+       L+\lambda\,1=\sum_{s,t\in S}G_{st}s^{-1}t,\qquad G\succeq0 .
+\]
+If a numerical candidate is converted to an exactly positive Gram matrix
+and the right side differs from \(L+\lambda\,1\) by a verified residual
+of mass \(\eta\), then \(\lambda+\eta<625/179\) suffices.
+For instance \(\lambda=3\) permits \(\eta<88/179\). Factor first and
+round the factors to rationals to preserve positivity. The row-sum constraint
+of page 5 applies at zero shift only. The block projection works at any shift.
+
+One can also discard residual coefficients whose images in \(R\) lie
+outside \(V_R\). Indeed \(h\) is supported on \(V\), so \(\gen{gh,h}=0\)
+for such \(g\). Equality in \(R\) never licenses cancellation of two
+coefficients inside the retained blocks. An infeasible finite instance
+leaves both the group question and larger supports open.
+
+\end{document}
