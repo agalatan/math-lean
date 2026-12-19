@@ -16,10 +16,13 @@ The proposed directions below carry no priority claim.
    alphabet alone cannot suffice. Reserve at least three roots outside
    each character kernel. First try cancellations connecting the
    translated rows in the two covers.
-2. Count the abelian directions of any proposed factors. The rank
-   tests exclude seven or fewer factors. The next cases include
-   zero-vector roots and split lines. Keep their degree-eleven
-   contributions when testing width eight.
+2. The [rank tests and covers](notes/ORBITS.md) in [#90](https://github.com/agalatan/math-lean/issues/90)
+   exclude eight or fewer factors. If exactly three roots lie outside
+   a character kernel, test their normalized differences in the
+   five Schreier coordinates. Try lifting the three centralizations
+   in that argument to the next layer of the cover. The example with
+   three zero-vector roots and two cancelling triples passes the counts
+   and degree eleven modulo five, so those tests alone cannot settle nine.
 3. For any proposed recursion require an explicit decreasing measure
    and check all base cases by free reduction. The packet's finite
    example rules out forcing a collision for independent $P,g$.

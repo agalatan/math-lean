@@ -35,7 +35,7 @@ the deposit's layout. It does not certify the mathematics or build this Lean pac
 
 **[Try the independent 112-letter target](notes/ORBITS.md).**
 An exact product of fifth powers would settle finiteness. It needs
-at least eight factors and three roots outside each line modulo five.
+at least nine factors and three roots outside each line modulo five.
 The [76-factor construction](code/orbits/README.md) reaches degree 21
 after the marked substitution. Its remaining error is open.
 
