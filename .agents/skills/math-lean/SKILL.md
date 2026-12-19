@@ -55,8 +55,9 @@ reviewed for "is this the right statement?" before proofs pile up on a wrong one
 
 | path | what |
 |---|---|
-| `<Lib>/Statement.lean` | definitions and statements only, minimal imports |
-| `<Lib>/MainResult.lean` | the main theorems; other modules hold the proofs |
+| `<Lib>/Statement.lean` | definitions and statements only; imports only Mathlib (and `<Lib>/Statement/*`) |
+| `<Lib>/MainResult.lean` | the main theorems (those of `axioms/required.txt`); every other module is one it imports, directly or through others |
+| namespace | every declaration under `<Lib>`, except in `<Lib>/ForMathlib/`; `#print axioms` only in `Axioms.lean` |
 | `<Lib>.lean` | root module, imports every module |
 | `Axioms.lean`, `axioms/required.txt` | `#print axioms` for every claimed theorem; the main results |
 | `axioms/native.txt` | present only if the project accepts `native_decide` facts |
