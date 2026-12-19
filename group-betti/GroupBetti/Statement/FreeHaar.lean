@@ -1,5 +1,5 @@
 -- group-betti/GroupBetti/Statement/FreeHaar.lean
-import GroupBetti.Statement.VonNeumann
+import GroupBetti.Statement.FreeFactors
 import Mathlib.GroupTheory.Coprod.Basic
 import Mathlib.GroupTheory.FreeGroup.Basic
 
@@ -28,22 +28,41 @@ def letterOp (j : Op G → Op H) (X : I → H) : Token G I → Op H
 def wordOp (j : Op G → Op H) (X : I → H) (w : List (Token G I)) : Op H :=
   (w.map (letterOp j X)).prod
 
+/-- Finite linear combinations of signed words with arbitrary bounded
+group von Neumann algebra coefficients. -/
+abbrev PolynomialWords (G I : Type*) [Group G] := List (ℂ × List (Token G I))
+
+def polyOp (j : Op G → Op H) (X : I → H) (P : PolynomialWords G I) : Op H :=
+  (P.map (fun t => t.1 • wordOp j X t.2)).sum
+
 /-- The canonical subgroup copy is specified by its Fourier coefficients
-and support. These characterize each embedded operator uniquely. -/
+and support. Its restriction to the group von Neumann algebra is onto the subgroup algebra. -/
 def GroupCopy (i : G →* H) (j : Op G →⋆ₐ[ℂ] Op H) : Prop :=
-  Function.Injective j ∧ (∀ g, j (lhs g) = lhs (i g)) ∧ ∀ a : Coeff G,
-    j a.val ∈ groupVN i.range ∧ ∀ g, vec (j a.val) (i g) = vec a.val g
+  Function.Injective j ∧ (∀ g, j (lhs g) = lhs (i g)) ∧
+  (∀ a : Coeff G,
+    j a.val ∈ groupVN i.range ∧ ∀ g, vec (j a.val) (i g) = vec a.val g) ∧
+  ∀ b ∈ groupVN i.range, ∃ a : Coeff G, j a.val = b
 
 /-- One embedding works for every word with arbitrary fixed coefficients.
 The target variables are the canonical generators of the free factor.
-Their nonzero powers have trace zero. -/
-def FreeMoments (X : ℕ → I → G) : Prop :=
-  ∃ j : Op G →⋆ₐ[ℂ] Op (Monoid.Coprod G (FreeGroup I)),
+Their nonzero powers have trace zero. Every strict lower bound on
+the limiting operator norm holds eventually along the sequence. -/
+def RealizesMoments (X : ℕ → I → G)
+    (j : Op G →⋆ₐ[ℂ] Op (Monoid.Coprod G (FreeGroup I))) : Prop :=
     GroupCopy inl j ∧
+    (∃ r : Op (FreeGroup I) →⋆ₐ[ℂ] Op (Monoid.Coprod G (FreeGroup I)), GroupCopy inr r) ∧
+    FreelyGenerate (groupVN (inl : G →* Monoid.Coprod G (FreeGroup I)).range)
+      (groupVN (inr : FreeGroup I →* Monoid.Coprod G (FreeGroup I)).range) ∧
     (∀ i : I, ∀ m : ℤ, m ≠ 0 →
       vec (lhs ((inr (FreeGroup.of i) : Monoid.Coprod G (FreeGroup I)) ^ m)) 1 = 0) ∧
-    ∀ w : List (Token G I), Tendsto (fun n => vec (wordOp id (X n) w) 1) atTop
-      (𝓝 (vec (wordOp j (fun i => inr (FreeGroup.of i)) w) 1))
+    ∀ P : PolynomialWords G I,
+      let A := fun n => polyOp id (X n) P
+      let B := polyOp j (fun i => inr (FreeGroup.of i)) P
+      Tendsto (fun n => vec (A n) 1) atTop (𝓝 (vec B 1)) ∧
+        ∀ r : ℝ, r < ‖B‖ → ∀ᶠ n in atTop, r < ‖A n‖
+
+def FreeMoments (X : ℕ → I → G) : Prop :=
+  ∃ j, RealizesMoments X j
 
 /-- The same sequence in N realizes every joint *-moment with L(G). -/
 def HasFreeHaarLimit (N : VonNeumannAlgebra (V G)) : Prop :=

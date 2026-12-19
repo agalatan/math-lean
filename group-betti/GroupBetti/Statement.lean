@@ -1,5 +1,9 @@
 -- group-betti/GroupBetti/Statement.lean
 import GroupBetti.Statement.Cohomology
+import GroupBetti.Statement.Coupling
+import GroupBetti.Statement.Decay
+import GroupBetti.Statement.Length
+import GroupBetti.Statement.StrongLimit
 import GroupBetti.Statement.Expansion
 import GroupBetti.Statement.FreeBurnside
 import GroupBetti.Statement.FreeHaar

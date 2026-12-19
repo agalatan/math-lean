@@ -1,5 +1,6 @@
 -- group-betti/GroupBetti/HaarEmbed.lean
 import GroupBetti.VAlgebra
+import GroupBetti.VSupport
 
 /-! # The standard inclusion of group von Neumann algebras
 
@@ -273,5 +274,61 @@ theorem liftOp_trunc (a : Op G) (F : Finset G) :
   refine Finset.sum_congr rfl fun g _ => ?_
   rw [map_smul]
   exact congrArg (fun x => vec a g • x) (liftOp_lhs i hi g)
+
+/-- Restriction to the distinguished coset. -/
+private def restrictFirst (hi : Function.Injective i) : V H →L[ℂ] V G := by
+  let L : V H →ₗ[ℂ] V G := {
+    toFun := fun v => slice i hi v (coset i 1)
+    map_add' := fun _ _ => rfl
+    map_smul' := fun _ _ => rfl }
+  refine L.mkContinuous 1 (fun v => ?_)
+  rw [one_mul]
+  have h := slices i hi v
+  exact le_of_sq_le_sq ((h.summable.le_tsum (coset i 1)
+    (fun _ _ => sq_nonneg _)).trans_eq h.tsum_eq) (norm_nonneg _)
+
+private theorem restrictFirst_apply (v : V H) (x : G) :
+    restrictFirst i hi v x = v (i x) := by
+  change v (blocks i hi (coset i 1,x)) = _
+  rw [first_block]
+
+private theorem restrictFirst_adjoint (x : G) :
+    (restrictFirst i hi).adjoint (e x) = e (i x) := by
+  apply ext_inner_right ℂ
+  intro v
+  rw [ContinuousLinearMap.adjoint_inner_left,inner_e,inner_e,restrictFirst_apply]
+
+/-- Every operator of the subgroup algebra comes from the regular representation
+of the subgroup. Its compression has the same first column on the subgroup,
+and the two columns both vanish off the subgroup. -/
+theorem liftHom_onto (b : Op H) (hb : b ∈ groupVN i.range) :
+    ∃ a : Op G, a ∈ groupVN (⊤ : Subgroup G) ∧ liftHom i hi a = b := by
+  let p := restrictFirst i hi
+  let a := p.comp (b.comp p.adjoint)
+  have he (x y : G) : a (e x) y = b (e (i x)) (i y) := by
+    change restrictFirst i hi (b ((restrictFirst i hi).adjoint (e x))) y = _
+    rw [restrictFirst_adjoint,restrictFirst_apply]
+  have hv (y : G) : vec a y = vec b (i y) := by
+    rw [vec,he,map_one]
+    rfl
+  have hb' := standard_groupVN _ _ hb
+  have ha : InLG a := by
+    intro x y
+    rw [he,hb',hv,map_mul,map_inv]
+  refine ⟨a,(mem_groupVN_iff _).mpr ⟨ha,fun _ _ => Subgroup.mem_top _⟩,?_⟩
+  change liftOp i hi a = b
+  have hc : vec (liftOp i hi a) = vec b := by
+    apply lp.ext
+    funext y
+    by_cases h : y ∈ i.range
+    · obtain ⟨x,rfl⟩ := h
+      rw [liftOp_vec,hv]
+    · exact (not_ne_iff.mp (mt (liftOp_support i hi a y) h)).trans
+        (not_ne_iff.mp (mt (support_groupVN _ hb y) h)).symm
+  apply op_ext
+  intro x
+  apply lp.ext
+  funext y
+  rw [liftOp_inLG i hi ha,hb',hc]
 
 end GroupBetti.MW.VN
