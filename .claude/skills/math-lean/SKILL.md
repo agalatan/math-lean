@@ -11,13 +11,15 @@ rulebook for mathematics outside Lean. This skill is the short version plus what
 ## What the repository is
 
 Independent projects, one per top-level folder with a `lakefile.toml` (`python3 scripts/projects.py list`). Each is
-its own Lake package (own Lean and Mathlib pins), with its article (`main.tex`) and its ledger
-(`research/STATUS.md`). There is no root Lean package and no project imports another. `template/` is the worked
+its own Lake package (own Lean and Mathlib pins), with its article (`main.tex`). Its ledger is outside it,
+in `research/<project>/STATUS.md`: a project has no `research/` folder. There is no root Lean package and no project imports another. `template/` is the worked
 example. The top-level `README.md` is the index.
 
 A project folder holds only what its article and statement need (think: the arXiv upload). Everything else worth
 keeping (explorations, side developments, drafts, Lean with `sorry`) goes to the top-level `research/<name>/` with
-a `README.md`; CI ignores it and nothing there is a claim (`research/README.md`).
+a `README.md` (`python3 scripts/new_research.py <name> "<what it is>" <agent-id>` writes it; then `git add` and
+`python3 scripts/check_research.py --write` for the index). CI builds nothing there and nothing there is a claim
+(`research/README.md`).
 `python3 scripts/make_arxiv.py --check <project>` says whether the folder could be uploaded as it is; without
 `--check` it writes `<project>/arxiv.zip` (article at the top, the rest under `anc/`). Uploading is the user's.
 
@@ -45,7 +47,7 @@ scripts/packages.sh odd-order && (cd odd-order && lake build --wfail)
 scripts/setup_github.sh                                          # label `project: odd-order`
 ```
 
-Then, before any proof: write the problem exactly, with its sources, into `research/STATUS.md`, and state it in
+Then, before any proof: write the problem exactly, with its sources, into `research/<project>/STATUS.md`, and state it in
 `<Lib>/Statement.lean` with Mathlib's own definitions (the main claims as `def … : Prop`, never with `sorry`).
 The first PR of a project is the statement, the README and the ledger, and nothing else (AGENTS.md §4): it is
 reviewed for "is this the right statement?" before proofs pile up on a wrong one. The `scaffold` placeholder in
@@ -57,12 +59,13 @@ reviewed for "is this the right statement?" before proofs pile up on a wrong one
 |---|---|
 | `<Lib>/Statement.lean` | definitions and statements only; imports only Mathlib (and `<Lib>/Statement/*`) |
 | `<Lib>/MainResult.lean` | the main theorems (those of `axioms/required.txt`); every other module is one it imports, directly or through others |
+| `project.toml` | title, subject, stage (`statement`, `proving`, `proved`, `published`); after a change run `python3 scripts/index.py`, which writes the README's table of projects |
 | namespace | every declaration under `<Lib>`, except in `<Lib>/ForMathlib/`; `#print axioms` only in `Axioms.lean` |
 | `<Lib>.lean` | root module, imports every module |
 | `Axioms.lean`, `axioms/required.txt` | `#print axioms` for every claimed theorem; the main results |
 | `axioms/native.txt` | present only if the project accepts `native_decide` facts |
 | `main.tex`, `main.pdf` | the article and its PDF: after a change, `scripts/build_pdf.sh <project>` until it prints `clean build`, then commit both |
-| `research/STATUS.md` | the ledger; `research/notes/`, `research/code/`, `research/sources/` |
+| `../research/<project>/` | outside the project: the ledger `STATUS.md`, `notes/`, `code/`, `sources/` |
 | `tools/`, `data/` | generators of Lean files and their inputs |
 
 ## Building
@@ -109,14 +112,15 @@ master's cached build of the project; only master saves caches. `gh run list --w
    is still the commit you read, plus the full review as a PR comment. A push after an approval voids it: before
    pushing to an approved PR, check whether you should land it instead.
 3. The author comments `/land <id>`. CI merges into the current master, checks the merged tree, fast-forwards.
+   Agents never use the merge button or `gh pr merge`; only the user merges by hand, to expedite.
 4. A PR that changes `.github/workflows/` is merged by the user by hand.
 5. After landing: remove the worktree and the branches, say so on the issue.
 
 ## Research habits that pay
 
-- Ledger first: before working on a problem, read `research/STATUS.md` whole, including the refuted ideas.
+- Ledger first: before working on a problem, read `research/<project>/STATUS.md` whole, including the refuted ideas.
 - Compute before proving: small cases by computer (GAP, Sage, sympy, a quick Lean `#eval`/`decide`) find false
-  statements in minutes. Record the script under `research/code/` with its replay command.
+  statements in minutes. Record the script under `research/<project>/code/` with its replay command.
 - Labels are claims: **N** is not **C**, "author only" is not independently checked. Never upgrade a label
   without the check it names.
 - When another model hands you a proof, re-derive every step; record what broke.

@@ -10,7 +10,7 @@ import check_projects  # noqa: E402
 
 BASE = {
     "lakefile.toml": 'name = "odd-order"\n[[lean_lib]]\nname = "OddOrder"\n',
-    "README.md": "", "lean-toolchain": "", "lake-manifest.json": "{}", "research/STATUS.md": "",
+    "README.md": "", "project.toml": 'title = "T"\nsubject = "S"\nstage = "proved"\n', "lean-toolchain": "", "lake-manifest.json": "{}",
     "OddOrder.lean": "import OddOrder.MainResult\n",
     "OddOrder/Statement.lean": "import Mathlib.Algebra.Group.Defs\nnamespace OddOrder\ndef Claim : Prop := True\n"
                                "end OddOrder\n",
@@ -49,7 +49,8 @@ class Structure(unittest.TestCase):
                                  "OddOrder/Statement.lean": "namespace OddOrder\ntheorem scaffold : True := trivial\n"
                                                             "end OddOrder\n",
                                  "Axioms.lean": "import OddOrder\n#print axioms OddOrder.scaffold\n",
-                                 "axioms/required.txt": "OddOrder.scaffold\n"},
+                                 "axioms/required.txt": "OddOrder.scaffold\n",
+                                 "project.toml": 'title = "T"\nsubject = "S"\nstage = "statement"\n'},
                                 remove=("OddOrder/Lemmas.lean", "OddOrder/MainResult.lean")), [])
 
     def test_the_statement_is_required(self):
@@ -112,6 +113,52 @@ class Structure(unittest.TestCase):
         found = errors({"Axioms.lean": "import OddOrder\n#print axioms OddOrder.main\n#print axioms OddOrder.aux\n",
                         "axioms/required.txt": "OddOrder.main\nOddOrder.aux\n"})
         self.assertOne(found, "names OddOrder.aux, which OddOrder/MainResult.lean does not declare")
+
+    def test_a_project_has_no_research_folder(self):
+        self.assertOne(errors({"research/STATUS.md": "# ledger\n"}), "a project has no research/ folder")
+
+    def test_project_toml(self):
+        def toml(text):
+            return errors({"project.toml": text})
+
+        self.assertOne(errors(remove=("project.toml",)), "missing project.toml")
+        self.assertEqual(toml('title = "T"\nsubject = "S"\nstage = "published"\narxiv = "2612.01234"\n'), [])
+        self.assertEqual(toml('title = "T"\nsubject = "S"\nstage = "proving"\n'), [])
+        self.assertOne(toml('title = "T"\nsubject = "S"\nstage = "statement"\n'), "MainResult.lean exists")
+        self.assertOne(toml('title = "T"\nsubject = "S"\nstage = "done"\n'), "stage must be one of")
+        self.assertOne(toml('title = "T"\nsubject = "a | b"\nstage = "proved"\n'), "subject must be one")
+        self.assertOne(toml('title = "T"\nsubject = "S"\nstage = "published"\n'), "needs arxiv")
+        self.assertOne(toml('title = "T"\nsubject = "S"\nstage = "proved"\narxiv = "2612.01234"\n'), "arxiv is given")
+        self.assertOne(toml('title = "T"\nsubject = "S"\nstage = "proved"\nowner = "x"\n'), "unknown key owner")
+        self.assertOne(toml('title = \n'), "not valid TOML")
+        self.assertOne(errors({"OddOrder.lean": "import OddOrder.Statement\nimport OddOrder.Lemmas\n",
+                               "Axioms.lean": "import OddOrder\n#print axioms OddOrder.Claim\n",
+                               "axioms/required.txt": "OddOrder.Claim\n"},
+                              remove=("OddOrder/MainResult.lean",)), "there is no MainResult.lean")
+
+    def test_the_index_of_projects(self):
+        import index
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            for name, extra in (("odd-order", 'stage = "published"\narxiv = "2612.01234"\n'),
+                                ("burnside", 'stage = "statement"\n')):
+                lib = "".join(word.capitalize() for word in name.split("-"))
+                (root / name / lib).mkdir(parents=True)
+                (root / name / "lakefile.toml").write_text(f'name = "{name}"\n[[lean_lib]]\nname = "{lib}"\n')
+                (root / name / "project.toml").write_text(f'title = "T"\nsubject = "About {name}"\n{extra}')
+            (root / "odd-order" / "OddOrder" / "MainResult.lean").write_text("")
+            readme = root / "README.md"
+            readme.write_text(f"# x\n{index.BEGIN}\nold\n{index.END}\nafter\n")
+            self.assertIn("not current", index.stale(root))
+            readme.write_text(index.rendered(readme.read_text(), root))
+            self.assertIsNone(index.stale(root))
+            self.assertEqual(readme.read_text(), f"# x\n{index.BEGIN}\n| folder | subject | stage |\n|---|---|---|\n"
+                             "| [`burnside/`](burnside/README.md) | About burnside | statement only |\n"
+                             "| [`odd-order/`](odd-order/README.md) | About odd-order |"
+                             " [arXiv:2612.01234](https://arxiv.org/abs/2612.01234) |\n"
+                             f"{index.END}\nafter\n")
+            readme.write_text("no markers\n")
+            self.assertIn("needs the lines", index.stale(root))
 
     def test_notes(self):
         with tempfile.TemporaryDirectory() as tmp:

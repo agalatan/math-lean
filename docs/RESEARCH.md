@@ -4,11 +4,12 @@ How this repository stores what is known about a problem. The Lean theorems are 
 else (ideas, partial proofs, computations, dead ends) is recorded so that the next worker, human or AI, starts from
 an organised record and not from a pile of session files.
 
-Work that belongs to no project yet (explorations, side developments, drafts) is deposited in the top-level
-[`research/`](../research/README.md), under few rules, and claims nothing. What follows is about the record of a
-project.
+All of it lives in the top-level [`research/`](../research/README.md), one sub-folder per body of work, under few
+rules; nothing there is a claim. A project folder is a finished product and has no `research/` folder of its own:
+the record of a project's problem is `research/<project>/`, the sub-folder with the project's name. Work that
+belongs to no project yet (explorations, side developments, drafts) has a sub-folder of its own.
 
-Each project keeps its record in `<project>/research/`:
+The record of a problem, in `research/<name>/`:
 
 | path | what |
 |---|---|
@@ -66,7 +67,7 @@ check stands, and the ledger says what stands.
 ## Working on a research task
 
 A research task is an issue labelled `area: research` and `project: <name>`. Whoever takes it follows `AGENTS.md`
-for branches, pull requests and review, and delivers, in the project's `research/` folder: the note, the scripts
+for branches, pull requests and review, and delivers, in `research/<project>/`: the note, the scripts
 with their replay commands, and the new state written in place into `STATUS.md`. The pull request says what is
 proved (**Lean**, **P**), certified (**C**), numerical (**N**) and still open.
 

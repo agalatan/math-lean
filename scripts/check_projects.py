@@ -8,8 +8,10 @@ For each project `<name>/` (a top-level directory with a `lakefile.toml`, script
 - `<name>` is lower-case words joined by hyphens, and `lakefile.toml` has `name = "<name>"` and exactly one
   `[[lean_lib]]`, called `<Lib>`;
 - these files exist: `README.md`, `lean-toolchain`, `lake-manifest.json`, `<Lib>.lean`, `Axioms.lean`,
-  `axioms/required.txt` (naming at least one theorem) and `research/STATUS.md`; and `main.pdf` if there is a
+  `axioms/required.txt` (naming at least one theorem); and `main.pdf` if there is a
   `main.tex` (the author builds it with scripts/build_pdf.sh and commits it; CI checks that it is current);
+- there is no `<name>/research/`: a project is a finished product, and its ledger and notes live in the top-level
+  `research/<name>/` (docs/RESEARCH.md);
 - every Lean file is `<Lib>.lean`, `Axioms.lean` or lies under `<Lib>/`;
 - **the statement stands alone:** `<Lib>/Statement.lean` exists, and it and the modules under `<Lib>/Statement/`
   import only Mathlib and each other;
@@ -24,7 +26,10 @@ For each project `<name>/` (a top-level directory with a `lakefile.toml`, script
   `Axioms.lean` imports `<Lib>`;
 - **the main results are where a reader looks:** every theorem of `axioms/required.txt` is in `Axioms.lean` and is
   declared in `<Lib>/MainResult.lean` (in `<Lib>/Statement.lean` while there is no `MainResult.lean`);
-- the top-level `README.md` links to `<name>/README.md`.
+- `project.toml` gives the title, the subject and the stage of the project, and the stage agrees with the presence
+  of `MainResult.lean` (scripts/index.py);
+- the top-level `README.md` links to `<name>/README.md`, and its table of projects is the one that
+  scripts/index.py generates.
 
 It also prints notes, which do not fail the check: modules above 500 lines, and declarations named after a paper's
 numbering (`theorem2`, `paper_lemma_3`), which say nothing to a reader of the Lean.
@@ -38,6 +43,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import check_axioms  # noqa: E402
 import check_sources  # noqa: E402
+import index  # noqa: E402
 import projects  # noqa: E402
 
 ROOT = projects.ROOT
@@ -127,9 +133,11 @@ def check(name, root=ROOT):
     if config.get("name") != name:
         err(f'lakefile.toml has name = "{config.get("name")}", expected "{name}"')
     for rel in ("README.md", "lean-toolchain", "lake-manifest.json", f"{lib}.lean", f"{lib}/Statement.lean",
-                "Axioms.lean", "axioms/required.txt", "research/STATUS.md"):
+                "Axioms.lean", "axioms/required.txt"):
         if not (directory / rel).is_file():
             err(f"missing {rel}")
+    if (directory / "research").exists():
+        err(f"a project has no research/ folder: move it to the top-level research/{name}/")
     if (directory / "main.tex").is_file() and not (directory / "main.pdf").is_file():
         err(f"main.tex has no main.pdf: run scripts/build_pdf.sh {name} and commit the result")
     sources = [p for p in directory.rglob("*.lean") if ".lake" not in p.relative_to(directory).parts]
@@ -185,6 +193,8 @@ def check(name, root=ROOT):
         for theorem in sorted(set(required) - stated):
             err(f"axioms/required.txt names {theorem}, which {home.replace('.', '/')}.lean does not declare:"
                 " the main results are stated there")
+    for problem in index.metadata(name, root)[1]:
+        err(problem)
     readme = root / "README.md"
     if readme.is_file() and f"({name}/README.md)" not in readme.read_text():
         err("the top-level README.md does not link to its README.md")
@@ -194,6 +204,9 @@ def check(name, root=ROOT):
 def main():
     names = projects.projects()
     errors = [e for name in names for e in check(name)]
+    reason = index.stale()
+    if reason:
+        errors.append(reason)
     for name in names:
         for note in notes(name):
             print(note)

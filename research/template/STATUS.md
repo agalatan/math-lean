@@ -1,6 +1,6 @@
 # Groups of exponent two: state of knowledge
 
-The living ledger of this project (rules and labels: [`docs/RESEARCH.md`](../../docs/RESEARCH.md)). Edited in
+The living ledger of the project [`template/`](../../template/README.md) (rules and labels: [`docs/RESEARCH.md`](../../docs/RESEARCH.md)). Edited in
 place: it describes the current state, with no history and no errata. This one is an example of the format.
 
 ## The problem

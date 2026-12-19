@@ -7,14 +7,18 @@ is known about the problem.
 
 ## Projects
 
-| folder | subject | state |
+<!-- projects:begin -->
+| folder | subject | stage |
 |---|---|---|
 | [`template/`](template/README.md) | The example project: groups of exponent two are commutative | proved in Lean |
 | [`burnside-5/`](burnside-5/README.md) | The two-generator Burnside problem at exponent five | finiteness open, Lean reductions |
 <!-- projects:end -->
 
+The table is generated from each project's `project.toml` (`python3 scripts/index.py`).
+
 Work in progress that is not a project (explorations, unfinished developments) is kept in
-[`research/`](research/README.md). Nothing there is checked, and nothing there is claimed.
+[`research/`](research/README.md), and so is the ledger of each project (`research/<project>/STATUS.md`: proved,
+certified, numerical, open, refuted). Nothing there is checked, and nothing there is claimed.
 
 ## How a project is organised
 
@@ -25,7 +29,6 @@ Work in progress that is not a project (explorations, unfinished developments) i
   <Lib>/MainResult.lean    the main theorems
   Axioms.lean, axioms/     the axiom report of every claimed theorem
   main.tex, main.pdf       the article and its PDF (built by scripts/build_pdf.sh, checked by CI)
-  research/STATUS.md       the ledger: proved, certified, numerical, open, refuted
   lakefile.toml, lean-toolchain, lake-manifest.json
 ```
 

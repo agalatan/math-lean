@@ -102,20 +102,24 @@ check. Writing the archive publishes nothing; the upload is the user's (§13).
 
 **`research/` is where work is deposited so that it is not lost** ([`research/README.md`](research/README.md)):
 explorations, proof attempts, side developments, drafts, one sub-folder `research/<name>/` per body of work,
-each with a `README.md` (what it is, whose, its state, how to build it). The rules there are deliberately few:
-any layout, any Lean pins, `sorry` allowed. In exchange nothing in it is a claim: CI does not build or check it,
+each with a `README.md` (what it is, whose, its state, how to build it), started with `python3
+scripts/new_research.py <name> "<what it is>" <agent-id>` and listed in the index of `research/README.md`
+(`python3 scripts/check_research.py --write`; without `--write` it checks the few rules, with the script tests). The rules there are deliberately few:
+any layout, any Lean pins, `sorry` allowed. In exchange nothing in it is a claim: CI builds nothing there and reads no mathematics,
 no project imports from it, and no public text cites it as a proof. What remains forbidden: secrets and personal
 data, third-party texts, binaries, build products and files above 300 KB. It arrives by pull request with a task
 issue (`area: research`); the review checks only these rules. When part of it is ready, it becomes a project:
 the modules that the results need are copied into the project and cleaned there, and deleted from `research/`.
-Do not confuse it with `<project>/research/`, which is the record of one project's problem (its ledger, notes
-and scripts).
+**A project has no `research/` folder of its own.** A project is a finished product; what is still being
+found out about its problem lives in `research/<project>/` (the same name as the project): the ledger `STATUS.md`,
+notes, scripts and source material (docs/RESEARCH.md). The layout check refuses `<project>/research/`.
 
 **A project** is a top-level folder with a `lakefile.toml`. `python3 scripts/check_projects.py` checks this layout:
 
 ```
 <project>/
   README.md                what the problem is and what is proved today; how to build
+  project.toml             title, one-line subject and stage: the project's row in the index (scripts/index.py)
   lakefile.toml  lean-toolchain  lake-manifest.json      its own Lean package and pins
   <Lib>.lean               the root module (imports every module); <Lib> is the folder name in CamelCase
   <Lib>/Statement.lean     definitions and statements only; imports only Mathlib (and <Lib>/Statement/*)
@@ -126,16 +130,19 @@ and scripts).
   axioms/required.txt      the main results (must be in Axioms.lean)
   axioms/native.txt        only if the project uses `native_decide`: the accepted facts (§9)
   main.tex  main.pdf       the article and its PDF, built by the author with scripts/build_pdf.sh (§7)
-  research/STATUS.md       the ledger: every statement with its label (docs/RESEARCH.md)
-  research/notes/  research/code/  research/sources/     notes, replayable scripts, verbatim source material
   tools/  data/            generators of Lean files, and their inputs (§9)
 ```
+
+**The index of projects** in the top-level README is generated from each `project.toml` by
+`python3 scripts/index.py`; never edit the table by hand, and resolve a conflict on it by running the script.
+The stage is `statement` (no `MainResult.lean` yet), `proving`, `proved` (the main results of the article are
+theorems of `MainResult.lean`) or `published` (with the arXiv identifier, which only the user can provide, §13).
 
 **Start a project** with `python3 scripts/new_project.py <name> "<Title>"` (lower-case words joined by hyphens),
 then `scripts/setup_github.sh` for its label.
 
 **The first PR of a project holds its statement and nothing else:** the folder as the script creates it, the
-README, a ledger that states the problem exactly with its sources, and a `Statement.lean` that gives the
+README, a ledger (`research/<project>/STATUS.md`) that states the problem exactly with its sources, and a `Statement.lean` that gives the
 definitions and states the main claims as definitions of type `Prop` (no `sorry`), with the lemma that each new
 definition agrees with the standard notion. It is reviewed for one question: is this the right statement? The
 proofs follow in later PRs, each small enough to read, once that PR has landed. The `scaffold` theorem stays in
@@ -202,10 +209,11 @@ Land when the work is **finished**. Until then it lives on your branch, with or 
 2. **Lean:** the project builds with `lake build --wfail`; `python3 scripts/check_sources.py <project>` is clean;
    every theorem the project claims has a `#print axioms` line in `Axioms.lean`, and the main results are in
    `axioms/required.txt`; `lake env lean Axioms.lean | python3 ../scripts/check_axioms.py <project>` passes.
-   **No dangling code:** every module is used by the project's results (the layout check refuses a module that
-   nothing imports; a reviewer refuses lemmas that nothing uses).
-3. **Documents in the same PR:** the project's `README.md` (what is proved today), `research/STATUS.md` (the
-   ledger rows that changed) and `main.tex` if the article states the result. Documents describe the current
+   **No dangling code:** every module is imported by `MainResult` (the layout check, without a build), and every
+   declaration is used by a theorem of `Axioms.lean` or has its own line there (`python3 scripts/check_used.py
+   <project>`, after the build; CI runs it). What nothing uses is deleted or deposited in `research/`.
+3. **Documents in the same PR:** the project's `README.md` (what is proved today), `research/<project>/STATUS.md`
+   (the ledger rows that changed) and `main.tex` if the article states the result. Documents describe the current
    state: no history, no errata, no "v2".
    **The article's PDF is yours to build and commit.** After any change of the article's sources (`.tex`, `.bib`,
    style files, `figures/`), run `scripts/build_pdf.sh <project>` from the repository root. It compiles from
@@ -227,7 +235,11 @@ Land when the work is **finished**. Until then it lives on your branch, with or 
    - **A PR that changes `.github/workflows/`** cannot be pushed by CI's token (unless the repository secret
      `MERGE_TOKEN` exists: a fine-grained token with Contents and Workflows read and write). CI says so; the user
      merges it by hand, after review, when the branch is up to date with master and green.
-   - Nobody presses GitHub's merge button for an ordinary PR: a button merge lands a combination nobody checked.
+   - **Agents always land with `/land`, and never press GitHub's merge button** (`gh pr merge` included): a
+     button merge lands a combination nobody checked. Only the user may merge by hand, to expedite a PR or for a
+     workflow change. Never ask the user to do so in place of a review and `/land`, and do not wait for it: keep
+     going towards `/land`. When you find your PR merged by hand, treat it as landed (step 8), and expect master
+     to move without a landing run.
 7. **Watch your branches until they are landed or closed: keep a timer.** At least hourly while you have open work,
    run `AGENT_ID=<your id> scripts/sync_master.sh` and deal with every `ACTION` line (red check, blocking review,
    conflict, approved-and-green-but-not-landed) and every `REVIEW` line (§8). After each move of master, CI reports
@@ -279,6 +291,10 @@ head.
   theorems of `axioms/required.txt` are declared in `MainResult.lean`. It also prints notes that do not fail:
   modules above 500 lines, and names taken from a paper's numbering (`theorem2`, `paper_lemma_3`) instead of from
   what the statement says.
+- **No dangling declarations** (`scripts/check_used.py`, in the Lean job after the build): Lean computes what the
+  theorems of `Axioms.lean` depend on, through statements and proofs; a declaration written in the project that is
+  not among them fails the check. Keep an agreement lemma or a secondary result by giving it a `#print axioms`
+  line; delete the rest or deposit it in `research/`.
 - **Say up front what a theorem assumes.** A hypothesis that carries a fact which should be proved (a certified
   computation, a cited theorem not in Mathlib) is acceptable only as a labelled first version: the README and the
   ledger name it as an assumption, and an issue tracks its removal.
@@ -303,7 +319,7 @@ head.
 
 `docs/RESEARCH.md` is the rulebook for the mathematics outside Lean; in short:
 
-- **`<project>/research/STATUS.md` is the ledger** of the current state: every statement with a label (**Lean**,
+- **`research/<project>/STATUS.md` is the ledger** of the current state: every statement with a label (**Lean**,
   **P** proved on paper and re-derived by someone else, **C** certified by a replayed exact checker, **N**
   numerical, **R** read from a source without full verification, **open**, **false**), its author and its checker.
   It is edited in place. A status is never upgraded beyond what its source supports.
@@ -323,11 +339,11 @@ Every push runs one workflow, **Check**, which builds **only the projects that t
 |---|---|---|
 | `route` | always (seconds) | compares with master (a branch: everything it changes; master: what the push or landing changed) and lists the touched projects (`scripts/projects.py route`) |
 | `repo` | always (seconds) | script tests, the layout of every project, Markdown links |
-| `lean (<project>)` | Lean sources, lake files, `Axioms.lean`, `axioms/`, `tools/`, `data/` of that project changed | forbidden constructs, `lake build --wfail`, the axiom report |
+| `lean (<project>)` | Lean sources, lake files, `Axioms.lean`, `axioms/`, `tools/`, `data/` of that project changed | forbidden constructs, `lake build --wfail`, the axiom report, no dangling declaration (`scripts/check_used.py`) |
 | `article (<project>)` | `.tex`, `.bib`, `figures/` or `main.pdf` of that project changed | `scripts/build_pdf.sh --check`: compiles `main.tex` with no warning and no overfull box, and checks that the committed `main.pdf` was built from the committed sources |
 | `finish` | landing runs | fast-forwards master to the checked merge (`scripts/land_ready.sh`) |
 
-- Notes (`<project>/research/`, `*.md`) and the top-level `research/` start no build. A change of `check.yml` or of the scripts it runs checks every project.
+- Notes (`*.md`), `project.toml` and the top-level `research/` start no build. A change of `check.yml` or of the scripts it runs checks every project.
 - **Caching.** Mathlib's compiled files come from Mathlib's own cache. Each project's build (`<project>/.lake/build`)
   is cached under a key made of its pins and its tree; a branch check restores master's newest build of that
   project and compiles only what the branch changes. **Only master's green check saves a cache**, one per project
@@ -350,8 +366,8 @@ When your work is merged, abandoned or handed over:
 1. **Worktree:** `git worktree remove <path>` (never `--force` over changes you have not looked at).
 2. **Branches:** delete your merged branches locally (`git branch -d`) and on GitHub (CI deletes the branches it
    lands). No backup branches once a merge is verified.
-3. **Scratch files:** logs, `job.pid`, exported data. Research results worth keeping go into the project's
-   `research/` folder through a PR; local-only archives go to `handoff/`.
+3. **Scratch files:** logs, `job.pid`, exported data. Research results worth keeping go into
+   `research/<name>/` through a PR; local-only archives go to `handoff/`.
 4. **Issue:** say that you cleaned up, and remove your `owner:` and `status:` labels if you stop.
 
 **Never delete what is not yours:** another agent's worktree, branch or files, or a package store in

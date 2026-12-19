@@ -31,8 +31,8 @@ class RouteTests(unittest.TestCase):
             self.assertEqual(route(f"template/{rel}"), ([], ["template"]), rel)
 
     def test_notes_start_nothing(self):
-        self.assertEqual(route("template/README.md", "template/research/STATUS.md", "template/research/code/scan.py",
-                               "template/research/notes/draft.tex", "README.md", "AGENTS.md", "docs/RESEARCH.md"),
+        self.assertEqual(route("template/README.md", "template/project.toml", "research/template/STATUS.md",
+                               "research/template/code/scan.py", "README.md", "AGENTS.md", "docs/RESEARCH.md"),
                          ([], []))
 
     def test_shared_files_concern_every_project(self):
