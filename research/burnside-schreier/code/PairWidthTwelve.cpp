@@ -528,16 +528,30 @@ static void verify_phase_transition_and_integral_widths() {
     }
     std::cout << "  [integral Z=1] W1^{-2}W2 mod gamma_9(F) (deg 6..8): m_F5=0, m_Z=1\n";
 
-    auto [w1_f7, w1_z7] = solve_v_integral(W1Z, 7, {
-        {MZ_all.mul(yZ, DZ), 2},
-        {MZ_all.mul(yZ, MZ_all.pow_int(DZ, 4)), -2},
-    });
-    assert(w1_f7 == 2 && w1_z7 == 3);
-    auto [w2_f7, w2_z7] = solve_v_integral(W2Z, 7, {
-        {MZ_all.mul(yZ, MZ_all.pow_int(DZ, 2)), 2},
-        {MZ_all.mul(yZ, MZ_all.pow_int(DZ, 3)), -2},
-    });
-    assert(w2_f7 == 2 && w2_z7 == 3);
+    // Explicit degree-7 vertical-line v roots:
+    //   W1: ((y D [D, y]^3)^2, (y D^4)^{-2})
+    //   W2: ((y D^2 [D, y])^2, (y D^3)^{-2})
+    // Verify both exact mod-5 agreement across all degree <= 7 monomials AND m_Z = 3 Z-lift!
+    {
+        Mag5Full M5_7(7);
+        auto w1_r1 = MZ_all.pow_int(
+            MZ_all.mul(MZ_all.mul(yZ, DZ), MZ_all.pow_int(dirsZ[3][1], 3)), 2);
+        auto w1_r2 = MZ_all.pow_int(MZ_all.mul(yZ, MZ_all.pow_int(DZ, 4)), -2);
+        auto w2_r1 = MZ_all.pow_int(
+            MZ_all.mul(MZ_all.mul(yZ, MZ_all.pow_int(DZ, 2)), dirsZ[3][1]), 2);
+        auto w2_r2 = MZ_all.pow_int(MZ_all.mul(yZ, MZ_all.pow_int(DZ, 3)), -2);
+
+        auto p1_5 = M5_7.mul(M5_7.pow5(M5_7.from_Z(truncZ(w1_r1, 7))),
+                             M5_7.pow5(M5_7.from_Z(truncZ(w1_r2, 7))));
+        auto p2_5 = M5_7.mul(M5_7.pow5(M5_7.from_Z(truncZ(w2_r1, 7))),
+                             M5_7.pow5(M5_7.from_Z(truncZ(w2_r2, 7))));
+        assert(p1_5 == M5_7.from_Z(truncZ(W1Z, 7)));
+        assert(p2_5 == M5_7.from_Z(truncZ(W2Z, 7)));
+
+        int w1_z7 = -1, w2_z7 = -1;
+        assert(lift_Z(7, {w1_r1, w1_r2}, W1Z, w1_z7) && w1_z7 == 3);
+        assert(lift_Z(7, {w2_r1, w2_r2}, W2Z, w2_z7) && w2_z7 == 3);
+    }
     std::cout << "  [integral Z=1] W1, W2 mod gamma_8(F) (deg 7, line v): m_F5=2, m_Z=3\n";
 
     auto [w1_f9, w1_z9] = solve_v_integral(W1Z, 9, {
@@ -1420,26 +1434,41 @@ static void verify_exceptional_twelve(const ProjSetup& S11, const ProjSetup& S12
                 }
             }
 
-            // Certify exact degree-10 rank-1 (cubic x quartic) bilinear formula mod m6_11!
+            // Certify exact degree-10 rank-1 (cubic x quartic) bilinear formula mod m6_11 across
+            // ALL 25 cubic pairs (b1, b2) in F_5^2, all 3 quartic basis slots QIDX[0..2], and a
+            // combined multi-quartic vector (2, 3, 4)!
             Span chk10(c10);
             for (const auto& v6 : m6_11[k][a]) chk10.insert(cut(v6, c10));
-            for (int b1 : {0, 2, 4}) {
-                for (int b2 : {0, 1, 3}) {
-                    auto pref = ga;
-                    for (int t = 0; t < b1; ++t) pref = E11.mul(pref, S11.letters[1].first);
-                    for (int t = 0; t < b2; ++t) pref = E11.mul(pref, S11.letters[2].first);
-                    auto w_plus = E11.mul(E11.mul(pref, S11.letters[3].first),
-                                          E11.mul(S11.letters[5].first, S11.letters[6].first));
-                    auto actual = cut(p_add(E11.project(E11.log5(w_plus)),
-                                            E11.project(E11.log5(pref)), -1), c10);
-                    std::vector<uint8_t> model(c10, 0);
-                    for (int ri = 0; ri < 3; ++ri) {
-                        model = p_add(model, cut(q_lin[k][a][ri], c10), 1);
-                        model = p_add(model, cut(q_bil[k][a][ri][0], c10), b1);
-                        model = p_add(model, cut(q_bil[k][a][ri][1], c10), b2);
+            const std::array<std::array<int, 3>, 4> q_tests = {{
+                {1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {2, 3, 4}
+            }};
+            auto pref1 = ga;
+            for (int b1 = 0; b1 < 5; ++b1) {
+                auto pref = pref1;
+                for (int b2 = 0; b2 < 5; ++b2) {
+                    const auto& base_cub = cub11[k][a][b1][b2];
+                    for (const auto& qt : q_tests) {
+                        auto w_plus = pref;
+                        for (int ri = 0; ri < 3; ++ri) {
+                            for (int e = 0; e < qt[ri]; ++e) {
+                                w_plus = E11.mul(w_plus, S11.letters[QIDX[ri]].first);
+                            }
+                        }
+                        auto actual = cut(p_add(E11.project(E11.log5(w_plus)),
+                                                base_cub, -1), c10);
+                        std::vector<uint8_t> model(c10, 0);
+                        for (int ri = 0; ri < 3; ++ri) {
+                            if (!qt[ri]) continue;
+                            auto term = cut(q_lin[k][a][ri], c10);
+                            term = p_add(term, cut(q_bil[k][a][ri][0], c10), b1);
+                            term = p_add(term, cut(q_bil[k][a][ri][1], c10), b2);
+                            model = p_add(model, term, qt[ri]);
+                        }
+                        assert(chk10.contains(p_add(actual, model, -1)));
                     }
-                    assert(chk10.contains(p_add(actual, model, -1)));
+                    pref = E11.mul(pref, S11.letters[2].first);
                 }
+                pref1 = E11.mul(pref1, S11.letters[1].first);
             }
         }
     }

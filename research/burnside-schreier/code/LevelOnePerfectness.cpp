@@ -611,7 +611,7 @@ static void verify_symmetric_and_alternating_level1(bool full_a12) {
         } while (std::next_permutation(mask.begin(), mask.end()));
 
         long long expected_total = (N == 10 ? 72576LL : (N == 11 ? 798336LL : 4790016LL));
-        assert(total_d5 == expected_total && lv1_all >= 16);
+        assert(total_d5 == expected_total && lv1_all == 16 && lv1_noncomm == 0);
         std::cout << "[Double 5-cycles in A_" << N << "] total=" << total_d5
                   << " lv1_all=" << lv1_all << " lv1_noncomm=" << lv1_noncomm
                   << " hits(tw1+,tw1-,tw2+,tw2-,B38)=(" << hits[0] << "," << hits[1] << ","
@@ -621,7 +621,8 @@ static void verify_symmetric_and_alternating_level1(bool full_a12) {
 
 // 3. Non-PSL_2 Lie-type simple groups: PSL_3(F_4), PSL_3(F_5) ~= SL_3(F_5), and PSp_4(F_3)
 static void verify_lie_simple_groups() {
-    // 3A) PSL_3(F_4) (order 20,160; 8,064 order-5 elements; 600 non-commuting Level-1 pairs)
+    // 3A) PSL_3(F_4) (order 20,160; 8,064 order-5 elements; 600 noncommuting A0 per fixed U,
+    //     giving 8,064 * 600 = 4,838,400 ordered pairs (u, a0) via GL_3(F_4) + F_4-Frobenius)
     {
         static constexpr int ADD4[4][4] = {{0,1,2,3},{1,0,3,2},{2,3,0,1},{3,2,1,0}};
         static constexpr int MUL4[4][4] = {{0,0,0,0},{0,1,2,3},{0,2,3,1},{0,3,1,2}};
@@ -739,7 +740,7 @@ static void verify_lie_simple_groups() {
         }
         assert(lv1_all == 604 && lv1_noncomm == 600 && sl3_exact == 0 && epimorphisms == 600);
         assert((hits == std::array<int, 5>{0, 0, 0, 0, 0}));
-        std::cout << "[PSL_3(F_4) (ord5=8064)] lv1_all=" << lv1_all
+        std::cout << "[PSL_3(F_4) (ord5=8064, per fixed U)] lv1_all=" << lv1_all
                   << " lv1_noncomm=" << lv1_noncomm << " full_20160_epimorphisms=" << epimorphisms
                   << " sl3_lifts=" << sl3_exact << " hits=(0,0,0,0,0)\n";
     }

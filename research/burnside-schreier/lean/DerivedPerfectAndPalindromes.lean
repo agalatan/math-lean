@@ -19,8 +19,8 @@ relative / twice-adjacent subgroup reductions (#120):
    if `D : Subgroup G` is normal with perfect derived subgroup `⁅⁅D, D⁆, ⁅D, D⁆⁆ = ⁅D, D⁆`
    (as certified over `ℤ` for the 7-relator Level-1 doubling-twist and `B38` presentations),
    then `⁅D, D⁆` is normal in `G`, every solvable homomorphic image of `G` kills `⁅D, D⁆` and
-   abelianizes `D`, and when `D.index ≠ 0` and `D.relIndex ⁅D, D⁆ ≠ 0` its range is finite of
-   cardinality dividing `D.relIndex ⁅D, D⁆ * D.index`.
+   abelianizes `D`, and when `D.index ≠ 0` and `(⁅D, D⁆).relIndex D ≠ 0` its range is finite of
+   cardinality dividing `(⁅D, D⁆).relIndex D * D.index`.
 
 2. **Companion Centered Word `W₁ = [p, y⁻¹, y, p]` (`64` Cyclic / `72` Reduced Letters),
    Three-Way Finiteness Equivalence, Ambient/Internal Residual Generation, and Subgroup
@@ -42,9 +42,9 @@ relative / twice-adjacent subgroup reductions (#120):
    Formalizes the two-generator abelian subgroup
    `b38Sub q v = ⟨q^v * q⁻¹, q * q^v * (q^(v^3))⁻¹ * q⟩` inside `Normalizer.N v q` under
    `FirstCoordinate.Test q v`, proves `Finite (b38Sub q v)` with standard axioms only, and proves
-   that `(b38Sub q v).IsFiniteRelIndex (Normalizer.N v q)` (the exact `[D : H] ≤ 25` index bound
-   certified at `L = 3` by `code/TwistCosetProbe.cpp --b38`) forces `Commute q (cj q v)`
-   (`[q_0, q_1] = 1`) and `Finite ⟨q, v⟩` (hence `Finite ⟨x, y⟩` under
+   that `(b38Sub q v).IsFiniteRelIndex (Normalizer.N v q)` (finiteness of the relative index,
+   witnessed by `[D : H] ≤ 25` at `L = 3` in `code/TwistCosetProbe.cpp --b38`) forces
+   `Commute q (cj q v)` (`[q_0, q_1] = 1`) and `Finite ⟨q, v⟩` (hence `Finite ⟨x, y⟩` under
    `FirstCoordinate.Equation x y`).
 -/
 
