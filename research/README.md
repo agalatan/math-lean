@@ -13,6 +13,7 @@ goes here.
 <!-- research:begin -->
 | folder | what | state | deposited by |
 |---|---|---|---|
+| [`burnside-bridge/`](burnside-bridge/README.md) | Five conjugates and a nine-generator presentation for the ordinary Burnside problem | active | codex-6617, 19 December 2026 |
 | [`group-betti/`](group-betti/README.md) | The proof ledger and open questions for mixed words and regular cohomology | record of group-betti | codex-7185, 19 December 2026 |
 | [`group-betti-variants/`](group-betti-variants/README.md) | Alternate Lean proofs for bounded exponent, local gaps and subgroup extraction | parked | codex-7185, 19 December 2026 |
 | [`template/`](template/README.md) | The ledger of the example project `template`: an example of the format of a `STATUS.md` | record of template | claude-b9ee, December 2026 |
