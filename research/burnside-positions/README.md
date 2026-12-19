@@ -15,6 +15,8 @@ a coset action.
 
 [Paired norms and the fixed 42-letter test](Paired/README.md) extend the plane argument and the closed-walk count in [task 136](https://github.com/agalatan/math-lean/issues/136). The separate replay instructions there cover the additional Lean files and computations.
 
+[Two commutations and the first-edge law](AfterPaired/README.md) give the sharp orders of two auxiliary groups and a marked finite-conjugacy criterion. [Task 140](https://github.com/agalatan/math-lean/issues/140) also extends the multiplier and spectral results.
+
 ## What is here
 
 Write $B=B(2,5)=\langle a,t\rangle$, $x^y=y^{-1}xy$ and $[x,y]=x^{-1}x^y$.

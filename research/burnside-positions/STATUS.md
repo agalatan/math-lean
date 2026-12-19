@@ -106,7 +106,7 @@ the twist remains open here.
 | P22 | Lean | Fixing three consecutive positions in a five-cycle gives a common normal stabilizer on the other two. | [Cycle](Cycle.lean) |
 | P23 | Paper | Under the cited finite and growth inputs, no infinite transitive action of a two-generated group of exponent five has linear growth along unbounded radii. | [Closure](Closures.md), [finite base](FiniteBase.md) |
 | P24 | Paper | A finite marked depth-four witness of orbit size $k$ has $n<(4/3+\sqrt5)(k-1)$. The cases of primitive sections and growth are treated separately. | [Bounds](ActionBounds.md), [alternating groups](Alternating.md), [limits](Limits.md) |
-| P25 | Paper and computation, Lean arithmetic | Under infinitude the ordered twelve-syllable count is at most 48 and the spectral infimum for the stated operator is below $-5.080865$. | [Replay](Shift/README.md), [Walk](Walk.lean) |
+| P25 | Paper and computation, Lean arithmetic | Under infinitude the ordered twelve-syllable count is at most 48 and the spectral infimum for the stated operator is below $-5.080865$. See P35 and P41 for improved bounds. | [Replay](Shift/README.md), [Walk](Walk.lean) |
 | P26 | Paper and computation | Two patterns of eight norms give dimension bounds 285 and 271 in the exponent-five case, or 318 and 328 without using the exceptional fifth powers. | [Argument](Trace/README.md), [Gap.cpp](Trace/Gap.cpp) |
 | P27 | Lean | The common-line trace identities, commutation of traces and self-adjoint defect transformation hold under the stated ring hypotheses. | [FixedTrace](FixedTrace.lean) |
 | P28 | Lean | For an augmentation-zero $e$ in the group algebra over $\mathbf F_5$ of any group of exponent dividing five, $(e^5)^m$ has coefficient sum zero on every conjugacy class for all $m\ge1$. | [ClassSum.all_powers](ClassSum.lean) |
@@ -114,10 +114,22 @@ the twist remains open here.
 | P30 | Lean | Under infinitude the five translated copies of the shear-fixed subgroup are disjoint. The plane array is injective at all depths and the two actions on it are explicit. | [PlaneOrbit](PlaneOrbit.lean), [proof](Trace/Orbit.md) |
 | P31 | Lean with rank check | All entries are in the residual from depth six. At depth six infinitude is equivalent to injectivity, and finiteness forces all entries to be one. | `PlaneOrbit.residual`, `collapse`, `ordinary_iff` |
 | P32 | Paper with C1 input | For the 25-term orbit under infinitude, distinct left or right translates intersect in at most five points. A one-sided inverse of one minus its sum needs at least eight terms. | [Overlap argument](Trace/Orbit.md#short-inverses-excluded) |
+| P33 | Paper, author only | Infinitude forces a common simple module for two plane norms and also for the 42-letter second difference. The inverse tests still have unbounded inputs. | [Joint](Paired/Joint.md), [Fixed](Paired/Fixed.md) |
+| P34 | Computation | For two six-norm masks the finite-algebra upper bounds are 338 and 312. The P33 second-difference argument does not require these. | [Gaps](Paired/Gaps.md) |
+| P35 | Paper and computation, author only | The sixteen-turn counts improve P25 to a strict upper bound of $-5.11$ under infinitude. | [Closed](Paired/Closed.md) |
+| P36 | Conditional paper, author only | A surviving infinite overlap in the specified relatively free quotient would force commuting pairs of infinite subgroups. | [Minimal](Paired/Minimal.md) |
+| P37 | Lean, local | Normal-generation transfer, compression and module lemmas with hypotheses, scalar contradiction for P35. | [Paired replay](Paired/README.md#lean-replay) |
+| P38 | Paper and computation, author only | The S65 commutation with the inverted swap gives order $5^6$ for the universal pair, with simultaneous inversion $5^7$. With S65 the independent law forces finiteness. S64 then gives order $5^{16}$. The single commutation remains open. | [Edge](AfterPaired/Edge.md) |
+| P39 | Paper and computation, author only | Ordinary finiteness is equivalent to finite conjugacy of one marked inner word. Any four shifted marked equalities also suffice. The required finite conjugacy is unknown. | [Marked problem](AfterPaired/Edge.md#consequence-for-the-marked-problem) |
+| P40 | Paper, author only | In the P33 linear test under infinitude, arbitrary prescriptions at finitely many multiplier positions are possible. | [Support](AfterPaired/Support.md) |
+| P41 | Paper and computation, author only | The P35 cutoff improves to $5.110172$. The relaxation retaining later nonnegative walk counts is feasible at $5.110174$. | [Boundary](AfterPaired/Boundary.md) |
+| P42 | Lean, local | Verified row translations and order bound given a cover, recovery of the fifth shift given the ratios, the affine module step and the scalar inequalities. | [AfterPaired replay](AfterPaired/README.md#lean-scope) |
 
 P17 uses [the longer argument](ThreePositions.md) for a centralizer bound. P16 is independent of that argument. Further paper analyses of finite approximations are in [Centralizers](Centralizers.md), [Components](Components.md), [Diameter](Diameter.md) and [Determinant](Determinant.md).
 
 ## Dependency audit
+
+P37 and P42 have separate Lean audits of 20 public theorems each with only standard axioms. The group applications still use the stated external hypotheses and calculations. The following counts are for the original P1–P32 audit.
 
 The clean replay with [`verify.py`](verify.py) checks all 154 public theorems listed in [Axioms.lean](Axioms.lean).
 Of these, 134 use only a subset of `propext`, `Classical.choice`, and `Quot.sound`.
