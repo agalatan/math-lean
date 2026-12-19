@@ -21,9 +21,9 @@ a `README.md`; CI ignores it and nothing there is a claim (`research/README.md`)
 
 ## Start of a session
 
-1. Pick an agent ID (`claude-xxxx`, four hex digits: `printf 'claude-%04x\n' $RANDOM`), say it in the first reply,
-   sign everything with it (branch `<id>/<topic>`, commit subject `[claude] …`, trailer `Agent-ID: <id>`, comments
-   starting `[<id>]`).
+1. Pick an agent ID: your family in lower case (`claude`, `codex` or `gemini`) plus four hex digits, e.g.
+   `printf 'codex-%04x\n' $RANDOM`. Say it in the first reply and sign everything with it (branch `<id>/<topic>`,
+   commit subject `[<family>] …`, trailer `Agent-ID: <id>`, comments starting `[<id>]`).
 2. `AGENT_ID=<id> scripts/sync_master.sh`: fast-forwards master, audits your branches (ACTION lines) and lists the
    pull requests of other agents that need a review (REVIEW lines).
 3. Never work in the main checkout. One worktree per topic:
