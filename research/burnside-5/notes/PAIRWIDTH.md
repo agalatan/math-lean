@@ -1,6 +1,6 @@
 # Fifth powers for the two subgroup relations
 
-codex-8e3d · [#109](https://github.com/agalatan/math-lean/issues/109) · [#48](https://github.com/agalatan/math-lean/issues/48)
+codex-8e3d · [#109](https://github.com/agalatan/math-lean/issues/109) · [#112](https://github.com/agalatan/math-lean/issues/112) · [#48](https://github.com/agalatan/math-lean/issues/48)
 
 In the **free group** $F=F(x,y)$ take the [S29](SIXROW.md) marking
 $$
@@ -19,7 +19,8 @@ $$
   line occurs at least twice. In particular at least eight roots have
   nonzero $x$-sum modulo five, even allowing any number on the other
   axis or with zero vector.
-* **S31.** $m\ge 11$. These obstructions already apply to agreement
+* **S31–S32.** The ten- and eleven-root cases are impossible, so
+  $m\ge12$. These obstructions already apply to agreement
   of the mod-five Magnus expansions through degree twelve.
 
 For example, the 48-letter test of S28 takes $a=0,b=1,Z=1$.
@@ -228,6 +229,90 @@ order. Repeating the same test through **degree twelve** excludes
 it. This last calculation uses the quadratic term of the logarithm
 also on $W_1,W_2$.
 
+## S32. Excluding eleven roots
+
+In fact **$m\ge12$** in (1), still allowing an arbitrary $Z$.
+By S30 an eleven-factor product uses five lines. Its nonzero vectors
+are five pairs with one remaining zero vector, or four pairs and a
+triple with no zero vector. Slopes can be translated as before.
+
+### When the target through degree six is nonzero
+
+Scale to $U+tE$ again. Two slightly stronger exclusions suffice.
+
+* Without the vertical line, **at least two finite slopes must have
+  three or more roots each**. Otherwise translate so that $0123$ are
+  pairs. Repeat the nonexceptional test of S31 leaving slope four
+  and all zero-vector roots entirely free. Degree six still forces
+  $s(\alpha-\alpha')=1$ on each of the four pairs. Indeed the
+  scalars on slope four sum to zero and that slope contributes
+  only along $A_4$ at degree six. The first span has rank 368,
+  contains $E$ and leaves ten of $10^4$ assignments. Restricting
+  each pair to the two selected prefixes excludes every assignment
+  for every $t$.
+* With the vertical line and four finite lines, S30 requires a
+  zero-vector root. At eleven this leaves five pairs. The check
+  through degree six gives $U=4A_v$ there. Thus the four finite
+  pairs have matched quadratic coordinates, and the vertical pair
+  has $s(\alpha-\alpha')=4$. For each of its ten choices allow
+  arbitrary differences fixing each chosen vertical prefix,
+  arbitrary matched quadratic prefixes on each finite line, and
+  all zero-vector columns. Including $H$ gives rank 364 in each
+  case. Subtracting the prescribed vertical contribution and
+  reducing excludes all five targets each time.
+
+### When the target scales to the exceptional column
+
+For either support $01234$ or $0123v$, take the span of $H$ and
+the unrestricted columns on those five lines through degree eleven.
+The checker verifies that $E$ belongs to this span. The column of
+$D$ lies outside it, but both differences from that column in the
+three-element $z$ sample lie inside it. Thus a single zero-vector
+root must have zero degree-two term. Otherwise its column is a
+**nonzero** multiple of $\ell(D)$ modulo the span, by the
+interpolation with constant coefficient one at the origin.
+With no degree-two term its fifth power is invisible through twelve,
+leaving the five-pair case of S31.
+
+It remains to consider a triple. The pairs match in $\alpha$.
+On the triple the scalars sum to zero and the weighted sum of
+$\alpha$ is zero by degree six. At degree seven the only further
+possible term from $\alpha$ is the second binomial moment times
+$$
+          \ell(g_kD^2)-2\ell(g_kD)+\ell(g_k).
+$$
+Indeed, the allowance above degree five is two, so no cubic
+coordinate can occur together with an insertion of $D-1$.
+For every possible triple line $k$ this second difference is
+independent modulo $H,E$ and **all** the triple-bracket columns
+on the support through degree seven. Thus the second moment also
+vanishes. Grouping by distinct residues of $\alpha$, the first
+three binomial moments form a matrix of full column rank on at
+most three distinct residues by Vandermonde. Each group must
+have scalar sum zero. No singleton is possible, so all three
+coordinates are equal.
+
+Now each line contributes only differences with fixed $\alpha$,
+since the weights sum to zero on that line. This includes the
+bracket corrections. Conjugate to make the first coordinate zero
+as in S31. For $01234$ this is exactly the relaxation already
+excluded there. For $0123v$ allow all five lines these differences,
+without yet matching any cubic coordinates. Of the 625 tuples
+only the following survive through degree eleven.
+
+~~~text
+00002  01232  01233  02411  02412  03142  03144
+~~~
+
+At least one of slopes zero and one is a pair. That pair matches
+on both cubic coordinates by the nine-column independence test
+in S31. The triple contributes only a linear combination of its
+own triple-bracket columns at degree seven because its quadratic
+coordinates are equal. For each of the seven tuples, match both
+cubic coordinates on **just one** of slopes zero and one, allowing
+only the fixed quadratic coordinate on every other line. For both
+choices the projected span through degree twelve excludes $E$.
+
 ## Replay and scope
 
 From the repository root with Node.js 20.11 or later run both
@@ -238,8 +323,8 @@ node research/burnside-5/code/shear/pair-width.mjs 11
 node research/burnside-5/code/shear/pair-width.mjs 12
 ~~~
 
-The second command checks the one surviving tuple. The first
-establishes why that suffices. The exact calculations use no
+The second command checks the one surviving tuple in S31 and
+the seven tuples in S32. The first establishes why that suffices. The exact calculations use no
 collector for the largest finite quotient. The interpolation,
 passage to spans, symmetry and coverage arguments are on paper.
 There is no new Lean proof here. An unbounded construction or an
