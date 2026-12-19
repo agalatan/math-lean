@@ -108,12 +108,29 @@ $\kappa(\sigma)=\limsup_n(\sup_{h\ne1,z}\Pr(W hW^{-1}=z))^{1/n}$, where $W$ has 
 | 17c | **Lean** | For each prime a single two-generator residually finite torsion $\ell$-group has positive harmonic trace, fails $(\mathrm{BP}_0)$, has unbounded exponent and satisfies $V_1=0$ and $V_q\ne0$ simultaneously for all finite $q\ge2$. The group has the common kernel and harmonic dimension bound of row 17a. | `MW.torsion_profile`, `MW.torsion_nonvanishing` |
 | 17d | **Lean** | Every group of bounded exponent (including every free Burnside group $B(d,m)$ with $m\ge1$) satisfies $(\mathrm{BP}_0)$: every mixing real Hilbert cocycle is either inner or metrically proper. At exponent five, an infinite sublevel set of radius $C$ forces $4\|b(g)\|^2\le(5+\sqrt5)C^2$ for all $g$, attained at some $g$ on $\bigoplus_{\mathbb N}C_5$ while $\|b(h)\|=C$ for cofinitely many $h$. | `Hilbert.bounded_or_proper`, `MW.BP.bpzero_of_exponent`, `MW.BP.bpzero_burnside`, `Hilbert.sharp_five`, `Hilbert.golden_sharp_example` |
 
+### Research beyond regular coefficients
+
+These rows are **outside the project axiom report**. The [attack plans and
+source key](PLANS.md) give the proof obligations, input hashes and links to
+[task #53](https://github.com/agalatan/math-lean/issues/53) and the companion
+archive. The full-group questions in open problem 3 remain open.
+
+| ID | Status | Statement and scope | Author and check |
+|---|---|---|---|
+| D1 | **P, author only** | A diagonal coefficient through $\xi$ in $\ell^q$, $1\le q<\infty$, controls every coefficient through $\xi$ in $\ell^{2q}$ by a finite Gram estimate. | `codex-8e3d`, [paper argument](notes/diagonal.md), no separate review |
+| D2 | **open** | Does any nontrivial ordinary law force $\overline H^1(G,\pi)=0$ for an orthogonal representation with a total family of vectors as in D1, allowing different $q$? This would relax the prime-exponent and nonamenability hypotheses of 9f. | `codex-8e3d`, [proposed growth dichotomy](notes/diagonal.md), unverified |
+| D3 | **R** | On infinite finitely generated groups of prime exponent the manuscript proposes a capped diagonal-coefficient test, in particular removing nonamenability for finite diagonal moments. | `Burnside-Vanishing.tex` Section 1, [read by codex-8e3d](notes/walk.md), no full check |
+| W1 | **C, author only** | $e^{-r/2}A(r)/B(r)<0.47694$ and $e^{-r/2}C(r)/B(r)<0.24285$ on $[10^{-4},20]$. Only the compact scalar bounds were computed. | `Burnside-Vanishing.tex` Section 2, [integer checker](code/walk/verify_kernel.py) written and run by `codex-8e3d`, [replay](notes/walk.md) |
+| W2 | **P, author only** | $e^{-r/2}C(r)/B(r)\le15/56$ for every $r>0$ by comparing integrals of the two kernels. | `codex-8e3d`, [elementary argument](notes/walk.md), no separate review |
+| W3 | **R** | For the specific two-generator walk at exponent five, a lower logarithmic mean of total variation between the endpoint and its square strictly below $0.514/\varphi$ would imply property (T). Both the implication and its application need checks beyond W1. | `Burnside-Vanishing.tex` Sections 2–3, [read by codex-8e3d](notes/walk.md), no full check |
+| W4 | **R** | The reported local sum-of-squares obstructions exclude the desired coefficient $2.19$ on the two-step ball even with separate fifth-power loops. Mixed supports remain to be tested. | `Burnside-Nielsen.tex`, [read by codex-8e3d](PLANS.md), no independent replay in this ledger |
+
 ## Sources and scope
 
 This project imports a pre-existing Lean development and the manuscript *Mixed Words*, developed
 in the author's research conversation with ChatGPT on Burnside groups, regular cocycles and
-random walks. These claims concern the revised proofs in this package. There is no external
-certificate to run.
+random walks. The **Lean** rows concern the revised proofs in this package and require no
+external certificate. The scalar replay W1 is separate research.
 
 **Choice of models.** `Group.IsVirtuallyCyclic` is Mathlib's class from
 `Mathlib.GroupTheory.SpecificGroups.VirtuallyCyclic`. The FC quotient is Mathlib's group quotient.
@@ -153,7 +170,8 @@ Recorded by `codex-7185`, with no claimed checker or proof.
 2. What is the optimal exponential order rate for the examples in row 17? Row 16 improves the elementary
    threshold by deleting returns but supplies no matching upper bound.
 3. Is $B(2,5)$ finite? Does it have property (T)? Row 9b deals with reduced regular coefficients.
-   It leaves fixed points for arbitrary unitary coefficients undecided.
+   It leaves fixed points for arbitrary unitary coefficients undecided. See [the plans](PLANS.md)
+   for the walk and Nielsen tests W3–W4 and the scope of the proposed extension D2.
 
 ## Refuted ideas
 
@@ -161,3 +179,4 @@ Recorded by `codex-7185`, with no claimed checker or proof.
 |---|---|---|---|
 | F1 | **false** | Row 1 allows coefficient radius $\lceil n/2\rceil$. For each outcome split a shortest spelling $W_1=uv$ into halves. Then $u^{-1}x_1v^{-1}$ vanishes. The union event has probability one, ruling out $a=1/2$ at even times. | Manuscript after Theorem 1, checked directly by `codex-7185`. |
 | F2 | **false** | Torsion alone suffices for the Hilbert vanishing of 9b. Row 17b gives a torsion $5$-group with positive harmonic trace, and row 0 gives nonvanishing. | Manuscript scope discussion, formalized by `codex-7185` and checked by the Lean kernel in rows 0 and 17b. |
+| F3 | **false** | D2 holds with all moment restrictions removed. On $\mathbb Z$ acting trivially on $\mathbb R$, the group satisfies the commutator law, $b(n)=n$ is a cocycle and every coboundary is zero. No nonzero vector has a summable diagonal moment. | D2 stress test, checked directly by `codex-8e3d` |
