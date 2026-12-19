@@ -113,8 +113,10 @@ and scripts).
   README.md                what the problem is and what is proved today; how to build
   lakefile.toml  lean-toolchain  lake-manifest.json      its own Lean package and pins
   <Lib>.lean               the root module (imports every module); <Lib> is the folder name in CamelCase
-  <Lib>/Statement.lean     definitions and statements only, minimal imports: what is claimed
-  <Lib>/...                the proofs; <Lib>/MainResult.lean holds the main theorems
+  <Lib>/Statement.lean     definitions and statements only; imports only Mathlib (and <Lib>/Statement/*)
+  <Lib>/MainResult.lean    the main theorems: every theorem of axioms/required.txt is declared here
+  <Lib>/...                the proofs: exactly the modules that MainResult imports, directly or through others
+  <Lib>/ForMathlib/        general lemmas on their way to Mathlib (§9), in Mathlib's namespaces
   Axioms.lean              one `#print axioms` line per claimed theorem
   axioms/required.txt      the main results (must be in Axioms.lean)
   axioms/native.txt        only if the project uses `native_decide`: the accepted facts (§9)
@@ -262,9 +264,16 @@ head.
 - **Forbidden:** `sorry`, `admit`, `axiom`, `implemented_by`, `extern`, `unsafe`, `debug.skipKernelTC`,
   `Task.spawn`, and `set_option` of anything but performance limits and linters (`scripts/check_sources.py`; CI
   refuses them). The build is warning-free (`--wfail`).
-- **Statement first.** `<Lib>/Statement.lean` holds the definitions and nothing else, with minimal imports, so that
-  a mathematician can check what is claimed without reading a proof. Prefer Mathlib's definitions to new ones, and
-  when a new definition is needed, prove that it agrees with the standard one.
+- **Statement first.** `<Lib>/Statement.lean` holds the definitions and nothing else, so that a mathematician can
+  check what is claimed without reading a proof. It imports only Mathlib (a long statement may be split into
+  modules under `<Lib>/Statement/`). Prefer Mathlib's definitions to new ones, and when a new definition is
+  needed, prove that it agrees with the standard one.
+- **The layout check enforces the structure** (`scripts/check_projects.py`, on every push): the statement's
+  imports; every module is used by `<Lib>.MainResult` (the rest belongs in `research/`, §4); every declaration is
+  in the namespace `<Lib>`, except under `<Lib>/ForMathlib/`; `#print axioms` appears only in `Axioms.lean`; the
+  theorems of `axioms/required.txt` are declared in `MainResult.lean`. It also prints notes that do not fail:
+  modules above 500 lines, and names taken from a paper's numbering (`theorem2`, `paper_lemma_3`) instead of from
+  what the statement says.
 - **Say up front what a theorem assumes.** A hypothesis that carries a fact which should be proved (a certified
   computation, a cited theorem not in Mathlib) is acceptable only as a labelled first version: the README and the
   ledger name it as an assumption, and an issue tracks its removal.
