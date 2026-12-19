@@ -1,6 +1,6 @@
 # Joint shear in the ordinary Burnside group B(2,5)
 
-- **What:** Four joint shear comparisons for B(2,5), two finite tests and a shortest cubic correction
+- **What:** Joint shear for B(2,5), row counts and exact Magnus widths through eleven for the 52-letter input
 - **Deposited by:** codex-098e, 19 December 2026
 - **State:** active
 
@@ -56,11 +56,12 @@ It gives two ways to attack the same problem.
 1. **Kill the input.** The [four orbits](../burnside-5/notes/ORBITS.md)
    compare $J(1)$ and $J(g_3)$ by a conjugate of $g_5$. But $g_3$ alone
    already normally generates $K$. Its [52-letter cyclic representative](notes/DEPTHS.md)
-   is a quarter the length of the marked comparison. Degrees ten and
-   eleven already force [five root directions](notes/SUPPORT.md)
-   and [at least thirteen fifth powers](notes/MULTIPLICITY.md) in any
-   exact product. The
-   76-factor integral lift for $g_5$ leaves the $g_3$ question open.
+   is a quarter the length of the marked comparison. An exact expression
+   requires [at least five root directions](notes/SUPPORT.md) and
+   [at least eighteen fifth powers](notes/WIDTH52.md). Through degree
+   eleven the exact widths are **17 modulo five and 18 over the integers**
+   (P and C, author only). The 76-factor integral lift for $g_5$ concerns
+   a different word.
 2. **Count outputs.** Work in the same coset $KT$ throughout. On
    positive strings of a given length in $g_3,g_3^P$, [four entries](notes/WINDOWS.md)
    leave at most 25 projected inputs for arbitrary $T$. Even two
@@ -71,10 +72,12 @@ It gives two ways to attack the same problem.
 The calculations point to a specific choice for the next search.
 All 31 indexed outputs are distinct for independent $P,g$ in one finite
 exponent-five model. A universal identity on that pair cannot give
-a collision. Keep the marking $d=x x^y x^{-1}(x^y)^{-1}$ and test
-the one triple and five pairs forced at width thirteen, or use the
-marked identities to count equalities in a row. A further lower central
-quotient of the ordinary group will identify all the inputs in $K$.
+a collision. For the marked input, [two explicit constructions](code/width/README.md)
+match through eleven. Both fail at twelve. The next search must vary
+quadratic or cubic labels within at least two directions. See the
+[proof guide](notes/WIDTH52.md) for the precise restrictions. A further
+lower central quotient of the ordinary group will identify all the
+inputs in $K$.
 
 ## Where the preceding work lives
 
@@ -107,7 +110,7 @@ in [#74](https://github.com/agalatan/math-lean/issues/74).
 From the repository root, use Node.js 20+ and a C++17 compiler (`g++` by
 default, or set `CXX`). The scripts use Node built-ins and the committed
 [shared inputs](INVENTORY.md). No downloads, Lean build or external
-archives are needed. The full run includes two exhaustive searches and
+archives are needed. The default run includes two exhaustive searches and
 can take several minutes. Temporary executables are deleted on exit.
 
 ~~~sh
@@ -120,6 +123,16 @@ claim to the calculation and its expected result.
 ~~~sh
 bash research/burnside-joint/check.sh Residual Lift TripleSeven
 bash research/burnside-joint/check.sh Depths Support Windows
+~~~
+
+The width calculations are separate long-running checks. `WidthProducts`
+rebuilds and checks both optimal lists. `Width` also runs the exhaustive
+exclusions from the four [width drafts](notes/WIDTH52.md). These need
+only Node.js and the tracked text inputs.
+
+~~~sh
+bash research/burnside-joint/check.sh WidthProducts
+bash research/burnside-joint/check.sh Width
 ~~~
 
 To rebuild the 22-page working draft, use pdfLaTeX and `pdfunite`.

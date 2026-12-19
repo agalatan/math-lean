@@ -1,0 +1,73 @@
+% FivePair.tex
+\hd{Five triples and one pair}
+Suppose $\lambda=0$ and $M_2\ne0$ with seventeen nonzero-vector
+roots. Five directions were excluded in Section 3 of the sixteen-root
+paper. On six, the unique zero $L_l$ of $M_2$ must carry a pair and
+the others triples. The pair has equal $a$'s, so $M_3$ vanishes there.
+As before normalize $M_2=m$ and conjugate to set $M_3=0$. Take
+$m(r,s)=s-lr$ for finite $l$, and $m(r,s)=r$ otherwise.
+The five triples have weights $m(L_i)(c_i-a^2)$ with $c_i=1$ or $4$.
+
+Suppress the pair scalar temporarily. Under an upper triangular
+substitution $A$ as in the sixteen-root paper, $AL_i=hL_{i'}$
+gives $a'=a\det(A)/h$ and weight $kh$ before common rescaling to
+normalize $m$ again. The $6\cdot5\cdot32=960$ lists give 23 orbits,
+seven with horizontal pair. Allow all nonzero target scalings. At eleven
+also allow the span of the differences from $T$ of all 80 transformed
+targets divided by their leading scalars, as well as both conjugation
+columns. Throughout, include $Z$ and the differences $C'$ from changing
+the labels of root degree at least five at each slot, including ordering
+corrections.
+
+Write $u,v$ for the cubic and quartic labels. Through ten the
+contribution at fixed $a$ is at most quadratic in $(u,v)$ modulo
+$C'$. Thus a pair of weights $d,-d$ with midpoint $b$ and
+half-difference $e$ can be replaced by $b\pm de$ of weights $1,-1$,
+preserving every quadratic difference and both weighted means.
+Cubic translations set the first $u$ on each of lines 0 and 1
+to zero, using the replaced pair if necessary. This choice is
+available on the original roots because translation commutes with the
+midpoint construction.
+
+At eight, modulo quartics, the remaining 30 cubic coordinates have
+affine solution dimension twelve. Eight free coordinates are the common
+shifts $p_i$ of $u$ on each of lines 2 through 5, since $M_0=M_1=0$.
+Enumerate $5^4$ representatives modulo these shifts. At ten, modulo
+the rank-89 span of $C'$ and $Z$, write the contribution of one root as
+\[
+ k\bigl(F_i(a,u,0)+D_i(a,u)v\bigr).
+\]
+The pure term sums affinely in $p_i$ since its quadratic coefficient
+has degree at most one in $a$. The variation of $D_i$ with $u$ is
+independent of $a$, by the cost bound. Thus the differences of $D_i$
+within one line are independent of $p_i$. Quotient by these differences
+to retain only $h_i=\sum k v$ via one chosen $D_i$ per line. First
+allow all products $p_i h_i$ freely. If consistent, solve at eight
+for $h$ (three free coordinates), enumerate its 125 values, and
+solve linearly for $p$ at each target scaling. Only two lists survive.
+Both have horizontal pair, with $c_1,\ldots,c_5=(4,1,1,4,4)$.
+Pair labels $a=0,1$ give respectively 10320 and 20 solutions
+$(u,h,\text{scale})$. None has equal $u$ on the pair.
+
+At eleven restore $d=1,2$ up to interchange, dividing the replaced
+pair's cubic half-difference by $d$. Use quartic translations to set
+the pair's quartic midpoint and the second quartic label on line 1 to
+zero. These translations are realized by multiplying each generator by
+quartic commutators and preserve $u,h$ and the target. For $y_j=k_jv_j$
+on a line the constraints now fix $\sum y_j=h_i$, with
+$y_1=y_2=h_0/2$ on the pair. Solve through ten for the remaining 27
+coordinates, obtaining three free parameters in every case.
+Through eleven the quartic terms are exactly
+\[
+ D_i(a_j,u_j)y_j+k_j^{-1}Q_i(y_j),
+\]
+where $D_i$ is affine in $u_j$ and the homogeneous quadratic $Q_i$
+depends only on the line. The budget is six and $v$ costs three.
+The checker extracts $D_i$ by odd differences and $Q_i$ by polarization.
+Evaluate the residual at the origin of the three parameters, the unit
+vectors and their pairwise sums including doubles. Differences from
+the origin span every possible change by quadratic interpolation.
+Their rank in the quotient is zero in 20000 tests and one in 680.
+The residual at the origin is always outside that span.
+This excludes the case modulo five even with arbitrary zero-vector
+roots. See \code{FivePair.mjs}.
