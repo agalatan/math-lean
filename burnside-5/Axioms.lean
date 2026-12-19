@@ -724,6 +724,7 @@ import Burnside5
 #print axioms Burnside5.finite_iff_100
 #print axioms Burnside5.finite_iff_42
 #print axioms Burnside5.finite_iff_84
+#print axioms Burnside5.finite_of_exact
 #print axioms Burnside5.finite_iff_exact
 #print axioms Burnside5.finite_iff_five_directions
 #print axioms Burnside5.finite_period
@@ -798,3 +799,17 @@ import Burnside5
 #print axioms Burnside5.Burnside.Fibers.patch_fixed
 #print axioms Burnside5.Burnside.Fibers.fixed_generator
 #print axioms Burnside5.Burnside.Fibers.fixed_free
+#print axioms Burnside5.Burnside.Fibers.Spectrum.split_family
+#print axioms Burnside5.Burnside.Fibers.Spectrum.compact_family
+#print axioms Burnside5.Burnside.PrimitiveCentralizer.normal_mem
+#print axioms Burnside5.Burnside.PrimitiveCentralizer.pair_simple
+#print axioms Burnside5.Burnside.PrimitiveCentralizer.solo_of_free
+#print axioms Burnside5.Burnside.PrimitiveCentralizer.marks_compact
+#print axioms Burnside5.Burnside.PrimitiveCentralizer.simple_mark
+#print axioms Burnside5.Burnside.PrimitiveCentralizer.ji_mark
+#print axioms Burnside5.Burnside.PrimitiveCentralizer.interpolate
+#print axioms Burnside5.Burnside.PrimitiveCentralizer.solo_conjugate
+#print axioms Burnside5.Burnside.PrimitiveCentralizer.word_iff
+#print axioms Burnside5.Burnside.PrimitiveCentralizer.finite_off
+#print axioms Burnside5.statement_criteria
+#print axioms Burnside5.Burnside.PrimitiveCentralizer.conjugate_iff

@@ -101,55 +101,78 @@ theorem separate [Group.IsPerfect R] {U : Set (Spectrum R)} (hc : IsCompact U)
 
 variable [Group.IsPerfect R] [Group.FG R]
 
-theorem split (hc : CompactSpace (Spectrum R)) {U : Set (Spectrum R)} (hu : IsClopen U) :
-    ideal U ⊔ ideal Uᶜ = ⊤ := by
+section Family
+
+variable {Y : Type} [TopologicalSpace Y] [CompactSpace Y]
+variable (q : Y → Spectrum R) (cont : Continuous q) (inj : Function.Injective q)
+include cont inj
+
+theorem split_family {U : Set Y} (hu : IsClopen U) :
+    ideal (q '' U) ⊔ ideal (q '' Uᶜ) = ⊤ := by
   by_contra fail
   obtain ⟨P,hP,h⟩ := JI.maximal_extension _ inferInstance fail
   let M : Spectrum R := ⟨P,hP⟩
   apply hP.2.1
   apply top_unique
-  by_cases hm : M ∈ U
-  · exact (separate hu.compl.isClosed.isCompact (show M ∉ Uᶜ from fun h => h hm)).ge.trans
+  by_cases hm : M ∈ q '' U
+  · have hn : M ∉ q '' Uᶜ := by
+      obtain ⟨a,ha,e⟩ := hm
+      rintro ⟨b,hb,r⟩
+      exact hb ((inj (e.trans r.symm)) ▸ ha)
+    exact (separate (hu.compl.isClosed.isCompact.image cont) hn).ge.trans
       (sup_le le_rfl (le_sup_right.trans h))
-  · exact (separate hu.isClosed.isCompact hm).ge.trans
+  · exact (separate (hu.isClosed.isCompact.image cont) hm).ge.trans
       (sup_le le_rfl (le_sup_left.trans h))
 
-theorem patch (hc : CompactSpace (Spectrum R)) {U : Set (Spectrum R)} (hu : IsClopen U)
-    (a b : R) : ∃ k : R, (∀ M ∈ U, a⁻¹*k ∈ M.ker) ∧ (∀ M ∉ U, b⁻¹*k ∈ M.ker) := by
-  have mem : a⁻¹*b ∈ ideal U ⊔ ideal Uᶜ := by rw [split hc hu]; exact mem_top _
+private theorem paste {U : Set Y} (hu : IsClopen U) (a b : R) :
+    ∃ k : R, (∀ t ∈ U, a⁻¹*k ∈ (q t).ker) ∧ (∀ t ∉ U, b⁻¹*k ∈ (q t).ker) := by
+  have mem : a⁻¹*b ∈ ideal (q '' U) ⊔ ideal (q '' Uᶜ) := by
+    rw [split_family q cont inj hu]
+    exact mem_top _
   obtain ⟨u,hu,v,hv,e⟩ := mem_sup_of_normal_right.mp mem
   refine ⟨b*v⁻¹,?_,?_⟩
-  · intro M hm
+  · intro t ht
     rw [← mul_assoc,← e,mul_inv_cancel_right]
-    exact ideal_le hm hu
-  · intro M hm
+    exact ideal_le (Set.mem_image_of_mem q ht) hu
+  · intro t ht
     rw [inv_mul_cancel_left]
-    exact M.ker.inv_mem (ideal_le (show M ∈ Uᶜ from hm) hv)
+    exact (q t).ker.inv_mem (ideal_le (Set.mem_image_of_mem q (show t ∈ Uᶜ from ht)) hv)
+
+theorem compact_family (U : R → Set Y) (op : ∀ a, IsClopen (U a))
+    (cover : ∀ t, ∃ a, t ∈ U a) :
+    ∃ k : R, ∀ t, ∃ a : R, t ∈ U a ∧ a⁻¹*k ∈ (q t).ker := by
+  classical
+  have all : Set.univ ⊆ ⋃ a, U a := fun t _ => Set.mem_iUnion.mpr (cover t)
+  obtain ⟨s,hs⟩ := isCompact_univ.elim_finite_subcover U (fun a => (op a).isOpen) all
+  have localSol (D : Finset R) :
+      ∃ k : R, ∀ t ∈ ⋃ a ∈ D, U a, ∃ a : R, t ∈ U a ∧ a⁻¹*k ∈ (q t).ker := by
+    induction D using Finset.induction_on with
+    | empty => exact ⟨1,by simp⟩
+    | @insert a D _ ih =>
+      obtain ⟨b,hb⟩ := ih
+      obtain ⟨k,hk,hk'⟩ := paste q cont inj (op a) a b
+      refine ⟨k,?_⟩
+      intro t ht
+      by_cases ha : t ∈ U a
+      · exact ⟨a,ha,hk t ha⟩
+      obtain ⟨z,hz,htz⟩ := Set.mem_iUnion₂.mp ht
+      have hzt := (Finset.mem_insert.mp hz).resolve_left (fun e => ha (e ▸ htz))
+      obtain ⟨w,hw,eq⟩ := hb t (Set.mem_iUnion₂.mpr ⟨z,hzt,htz⟩)
+      refine ⟨w,hw,?_⟩
+      simpa only [mul_assoc,mul_inv_cancel_left] using (q t).ker.mul_mem eq (hk' t ha)
+  obtain ⟨k,hk⟩ := localSol s
+  exact ⟨k,fun t => hk t (hs (Set.mem_univ _))⟩
+
+end Family
+
+theorem patch (hc : CompactSpace (Spectrum R)) {U : Set (Spectrum R)} (hu : IsClopen U)
+    (a b : R) : ∃ k : R, (∀ M ∈ U, a⁻¹*k ∈ M.ker) ∧ (∀ M ∉ U, b⁻¹*k ∈ M.ker) :=
+  paste id continuous_id Function.injective_id hu a b
 
 theorem glue (hc : CompactSpace (Spectrum R)) (U : R → Set (Spectrum R))
     (op : ∀ a, IsClopen (U a)) (cover : ∀ M, ∃ a, M ∈ U a) :
-    ∃ k : R, ∀ M, ∃ a : R, M ∈ U a ∧ a⁻¹*k ∈ M.ker := by
-  classical
-  have all : Set.univ ⊆ ⋃ a, U a := fun M _ => Set.mem_iUnion.mpr (cover M)
-  obtain ⟨s,hs⟩ := isCompact_univ.elim_finite_subcover U (fun a => (op a).isOpen) all
-  have localSol (t : Finset R) :
-      ∃ k : R, ∀ M ∈ ⋃ a ∈ t, U a, ∃ a : R, M ∈ U a ∧ a⁻¹*k ∈ M.ker := by
-    induction t using Finset.induction_on with
-    | empty => exact ⟨1,by simp⟩
-    | @insert a t _ ih =>
-      obtain ⟨b,hb⟩ := ih
-      obtain ⟨k,hk,hk'⟩ := patch hc (op a) a b
-      refine ⟨k,?_⟩
-      intro M hm
-      by_cases ha : M ∈ U a
-      · exact ⟨a,ha,hk M ha⟩
-      obtain ⟨z,hz,hMz⟩ := Set.mem_iUnion₂.mp hm
-      have hzt := (Finset.mem_insert.mp hz).resolve_left (fun e => ha (e ▸ hMz))
-      obtain ⟨w,hw,eq⟩ := hb M (Set.mem_iUnion₂.mpr ⟨z,hzt,hMz⟩)
-      refine ⟨w,hw,?_⟩
-      simpa only [mul_assoc,mul_inv_cancel_left] using M.ker.mul_mem eq (hk' M ha)
-  obtain ⟨k,hk⟩ := localSol s
-  exact ⟨k,fun M => hk M (hs (Set.mem_univ _))⟩
+    ∃ k : R, ∀ M, ∃ a : R, M ∈ U a ∧ a⁻¹*k ∈ M.ker :=
+  compact_family id continuous_id Function.injective_id U op cover
 
 end Spectrum
 

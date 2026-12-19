@@ -1,5 +1,6 @@
 -- burnside-5/Burnside5/Core/FixedDescent.lean
 import Burnside5.Core.SecondLift
+import Mathlib.GroupTheory.Nilpotent
 
 namespace Burnside5.Burnside.FixedDescent
 open Subgroup Residual
@@ -142,9 +143,15 @@ theorem free_iff :
       exact hn i hi
     refine ⟨Free.B ⧸ S,inferInstance,h,?_,q Free.x,q Free.y,gen,ne,fix⟩
     intro fin
-    have f := finite_stage h (q Free.x) (q Free.y)
-    rw [trivial_stages fix 5] at f
-    exact ne (mem_bot.mp f)
+    have : Fact (Nat.Prime 5) := ⟨by decide⟩
+    have pg : IsPGroup 5 (Free.B ⧸ S) := fun z => ⟨1,by simpa only [pow_one] using h z⟩
+    have := pg.isNilpotent
+    have nt : normalClosure ({q Free.x} : Set (Free.B ⧸ S)) ≠ ⊥ :=
+      ne_bot_iff_exists_ne_one.mpr ⟨⟨q Free.x,subset_normalClosure (Set.mem_singleton _)⟩,
+        fun he => ne (congrArg Subtype.val he)⟩
+    obtain ⟨v,nv⟩ := ne_bot_iff_exists_ne_one.mp
+      (Group.IsNilpotent.inf_center_ne_bot_of_normal nt)
+    exact nv (Subtype.ext (fix v.val v.property.1 (mem_center_iff.mp v.property.2 (q Free.y)).symm))
   · rintro ⟨D,g,h,_,x,y,_,ne,fix⟩ i hi
     let q := Free.lift h x y
     have le : normalClosure ({Free.x} : Set Free.B) ≤

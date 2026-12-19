@@ -1,6 +1,7 @@
 Burnside5.finiteness_iff_quotient
 Burnside5.exactProduct_iff_list
 Burnside5.target_alphabet
+Burnside5.finite_of_exact
 Burnside5.finite_iff_exact
 Burnside5.finite_iff_five_directions
 Burnside5.engel_eq
@@ -15,3 +16,4 @@ Burnside5.finite_iff_100
 Burnside5.step_bound
 Burnside5.lift_bound
 Burnside5.twist_period
+Burnside5.statement_criteria

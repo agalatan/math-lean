@@ -17,6 +17,7 @@ import Burnside5.Core.EdgeOrbit
 import Burnside5.Core.SecondFortyTwo
 import Burnside5.Core.FixedSpectrum
 import Burnside5.Core.Selector
+import Burnside5.Core.UniversalSelector
 import Burnside5.Core.SupportLimit
 import Burnside5.Core.SupportWords
 import Burnside5.Core.FirstResidual
@@ -119,6 +120,11 @@ theorem target_alphabet :
       targetText.toList.all (fun c => ['x', 'y', 'X', 'Y'].contains c) = true := by
   decide +kernel
 
+/-- An exact certificate suffices using only the standard Lean axioms. -/
+theorem finite_of_exact : ExactProduct → Finiteness := by
+  rintro ⟨l,hl⟩
+  exact Burnside.FreeBridge.finite_of_list l hl
+
 theorem finite_iff_exact : Finiteness ↔ ExactProduct :=
   Burnside.FreeBridge.finite_iff_list
 
@@ -188,5 +194,32 @@ theorem lift_bound {G : Type*} [Group G] (h : ∀ a : G, a ^ 5 = 1) (p : (G × G
 theorem twist_period {G : Type*} [Group G] (h : ∀ a : G, a ^ 5 = 1)
     (p : G × G) (hp : p.2 ≠ 1) : Function.minimalPeriod twistStep p = 20 :=
   Pentagon.Period.twist_cycles h p hp
+
+private theorem slopes_eq (l : List F) :
+    slopes l = Burnside.Directions.occupied (l.map Burnside.Directions.project) := by
+  unfold slopes Burnside.Directions.occupied
+  apply congrArg (fun f => (List.finRange 6).filter f)
+  funext i
+  rw [Burnside.Directions.used, List.any_map]
+  rfl
+
+/- All criteria in the independent statement file, including the literal transporter words. -/
+set_option maxRecDepth 8192 in
+theorem statement_criteria : WordCriteria ∧ StructuralCriteria ∧ OrbitCriteria := by
+  refine ⟨⟨finite_iff_exact, finite_iff_42, ?_, ?_, ?_⟩,
+    ⟨fun _ _ h => pair_criterion h, infinite_iff_reverse⟩, ?_⟩
+  · have e : (text84.toList.map readLetter).prod = Burnside.Transport.powerTarget :=
+      Burnside.Transport.literal (FreeGroup.of false) (FreeGroup.of true)
+    rw [ExactWord, e]
+    exact finite_iff_84
+  · have e : (text100.toList.map readLetter).prod = Burnside.Transport.oneTarget :=
+      Burnside.Transport.literalOne (FreeGroup.of false) (FreeGroup.of true)
+    rw [ExactWord, e]
+    exact finite_iff_100
+  · simp only [slopes_eq]
+    exact finite_iff_five_directions
+  · intro G g h p
+    exact ⟨step_bound h p, fun t => lift_bound h (p,t), hundred_implies_infinite h p,
+      fun hp => ⟨periods h p hp, finite_period h p hp, twist_period h p hp⟩⟩
 
 end Burnside5

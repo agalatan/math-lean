@@ -1,3 +1,4 @@
+# burnside-5/lakefile.toml
 # The two-generator Burnside problem at exponent five
 #
 # A self-contained Lake package that depends only on Mathlib. It has its own lakefile, lean-toolchain and
@@ -20,3 +21,13 @@ rev = "v4.36.0"
 [[lean_lib]]
 name = "Burnside5"
 globs = ["Burnside5", "Burnside5.+"]
+# File reads during elaboration have to be part of the Lake build trace.
+needs = ["traceScript", "proofData"]
+
+[[input_file]]
+name = "traceScript"
+path = "tools/trace.mjs"
+
+[[input_dir]]
+name = "proofData"
+path = "data"

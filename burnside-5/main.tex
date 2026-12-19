@@ -50,6 +50,10 @@ For an ascending series defined by successive fixed points we prove
 that failure at stage five would imply infinitude. A single
 explicit fixed element suffices in every finite group. Its
 commutation test in the ordinary group is equivalent to finiteness.
+We characterize membership of the first generator in the union
+of the ascending series by the existence of a single word in
+the finite residual that returns the second entry on certain
+noncommuting pairs.
 The finiteness of $B$ remains open. Lean~4 verifies the word
 criteria, the orbit identities, the reverse commutator equivalence
 and the finite subgroup theorem for elements with finite centralizer.
@@ -3541,6 +3545,10 @@ are \lean{Burnside5.Burnside.FixedDescent.increasing},
 \lean{Burnside5.Burnside.FixedDescent.trivial_stages},
 \lean{Burnside5.Burnside.FixedDescent.quotient_fixed} and
 \lean{Burnside5.Burnside.FixedDescent.free_iff}.
+The infinitude assertion here uses only the standard axioms.
+In a finite \(5\)-group the nontrivial normal base would
+meet the center nontrivially, contradicting the fixed-point
+condition.
 
 \begin{proposition}
 We have \(x\notin L_4\). In the largest finite quotient of
@@ -5184,6 +5192,397 @@ generator of the residual has a nontrivial commutator with
 The applications to simple groups and the branching argument
 above are on paper.
 
+\subsection{One residual word for all self-centralizing elements}
+
+Write \(L_\omega=\bigcup_{d<\omega} L_d(B)\) for the union in
+the ascending series. Call \(b\) self-centralizing if
+\(C_G(b)=\langle b\rangle\). All groups in this subsection
+have exponent dividing five.
+
+\begin{theorem}
+The following are equivalent.
+\begin{enumerate}
+\item \(x\in L_\omega\).
+\item There is one \(w\in K(B)\) such that, in every group \(G\),
+for every \(a,b\in G\) with \(b\) self-centralizing,
+\[
+ w(a,b)=
+ \begin{cases}
+  1 & [a,b]=1,\\
+  b & [a,b]\ne1 .
+ \end{cases}
+\]
+\end{enumerate}
+In fact, under the first condition, on noncommuting pairs
+with \emph{both} entries self-centralizing, any given word agrees
+with a single word in \(K(B)\).
+\end{theorem}
+\begin{proof}
+Assume the first condition. Every nontrivial normal subgroup \(A\)
+of a group with a self-centralizing element \(b\) contains \(b\).
+Otherwise \(C_A(b)=1\) and adjoining \(b\) to \(A\) gives the
+excluded fixed-point-free splitting action. It follows that
+noncommuting self-centralizing elements generate an infinite
+simple group. Indeed each is still self-centralizing in this
+subgroup, so any nontrivial normal subgroup contains both.
+Finiteness would give a nontrivial center, which is impossible.
+
+Let \(X\) be the set of normal subgroups \(U\) of \(B\) for which
+the images of \(x,y\) are such a pair in \(B/U\).
+This is a compact subspace of \(\{0,1\}^B\). The normal subgroup
+axioms are closed conditions, noncommutation is clopen, and for
+each \(t\in B\) and \(v=x,y\) we impose the clopen condition
+\[
+             [t,v]\notin U \quad\text{or}\quad
+             v^{-j}t\in U\ \text{for some }0\le j<5 .
+\]
+Put \(D=K(B)\), a finitely generated perfect group of finite
+index. It maps onto each of these infinite simple groups.
+The map \(U\mapsto U\cap D\) into the space of maximal proper
+normal subgroups of \(D\) is a continuous injection. Indeed
+\[
+                U=\{g\in B:[g,D]\subseteq U\cap D\}
+\]
+by triviality of the center in \(B/U\).
+
+The preceding Chinese remainder argument works on this compact
+image without assuming compactness of the entire space of maximal
+normal subgroups. For disjoint compact sets \(A_1,A_2\) in the
+image, \(I(A_1)I(A_2)=D\), since a maximal proper normal subgroup
+containing this product would lie outside at least one of the
+two sets and hence be comaximal with its intersection.
+Consequently one can prescribe representatives from \(D\) on
+a finite clopen partition of \(X\).
+
+For \(v\in B\), at each \(U\) there is some \(k\in D\) with
+\(v^{-1}k\in U\). The same \(k\) works on a clopen neighborhood.
+A finite subcover, refinement to a partition and gluing give the
+last assertion of the theorem.
+
+Apply it to \(v=y\), and set \(w(x,y)=k(y^x,y)\) using the
+resulting representative \(k\). The residual is fully invariant.
+If \(b\) is self-centralizing and \(a\) does not commute with
+\(b\), then \(b^a,b\) are noncommuting self-centralizing elements.
+Otherwise \(a\) would normalize \(\langle b\rangle\), hence
+centralize it since \(5\) is coprime to \(4\). Thus \(w(a,b)=b\).
+Every residual word vanishes on a commuting pair.
+
+Conversely, if \(x\notin L_\omega\), take a nontrivial splitting
+witness \(N\rtimes\langle b\rangle\) with \(C_N(b)=1\).
+Then \(b\) is self-centralizing and any \(1\ne a\in N\)
+fails to commute with \(b\). The image of \(w(a,b)\) in the
+cyclic quotient must be trivial, whereas the image of \(b\)
+is nontrivial.
+\end{proof}
+
+The compact family argument is formalized in
+\lean{Burnside5.Burnside.Fibers.Spectrum.split_family} and
+\lean{Burnside5.Burnside.Fibers.Spectrum.compact_family}.
+The principal steps for marked groups are
+\lean{Burnside5.Burnside.PrimitiveCentralizer.normal_mem},
+\lean{Burnside5.Burnside.PrimitiveCentralizer.pair_simple},
+\lean{Burnside5.Burnside.PrimitiveCentralizer.marks_compact},
+\lean{Burnside5.Burnside.PrimitiveCentralizer.interpolate},
+\lean{Burnside5.Burnside.PrimitiveCentralizer.word_iff} and
+\lean{Burnside5.Burnside.PrimitiveCentralizer.finite_off}.
+No short commutation law is assumed here. The proof gives no
+explicit \(w\). Its nonexistence would imply infinitude of \(B\).
+Its existence alone would exclude the splitting action, leaving
+other possibilities for an infinite group.
+
+\paragraph{A test using only standard axioms.}
+By \lean{Burnside5.Burnside.PrimitiveCentralizer.conjugate_iff},
+membership \(x\in L_\omega\) is equivalent to the implication
+\[
+  C_G(b)=\langle b\rangle,\quad [a,b]\ne1
+   \quad\Longrightarrow\quad
+  b\in\langle\!\langle [b^a,b]\rangle\!\rangle_G
+\]
+in all groups of exponent dividing five. Indeed the commutator
+is nontrivial by the argument above, so the normal subgroup
+assertion gives this implication. In a splitting witness the
+commutator is in the base and \(b\) is outside the base.
+This test also follows directly from the word condition,
+since \(w(b^a,b)=b\) becomes trivial upon imposing
+\([b^a,b]=1\).
+
+Equivalently, every noncommuting pair of self-centralizing
+elements generates a simple group, or even just a group with
+no quotient of order five. Indeed \(b^a,b\) in the splitting
+witness generate a subgroup mapping onto the cyclic quotient.
+This last observation and the following consequences at the
+minimum partner order are on paper.
+
+\subsection{Relative minima and uniform finite partner enumeration}
+
+In this subsection assume that there is no nontrivial fixed-point-free
+splitting action in exponent five, and that some infinite group of
+exponent five has an element with finite centralizer.
+Let \(m\) be the least possible order of \(M_y(G)\) in such
+examples. We write \(K(L)\) for the finite residual of \(L\).
+
+\begin{theorem}
+If \(C_G(y)\) is finite and \(N\) is any infinite subgroup of
+\(G\) normalized by \(y\), then
+\[
+                        |N\cap M_y(G)|\ge m.
+\]
+At equality the intersection \(A\) is malnormal in \(N\), and
+\(M_a(N)=A\) for every \(1\ne a\in A\).
+\end{theorem}
+
+\begin{proof}
+Write \(A=N\cap M_y(G)\) and minimize its order over all
+such triples. There exists
+\(1\ne z\in C_N(y)\), since otherwise conjugation by \(y\)
+on \(N\) gives the excluded action. If \(C_N(z)\) is infinite,
+let \(H=C_N(z)\langle y\rangle\) and quotient it by its central
+subgroup \(\langle z\rangle\). The image of \(y\) is nontrivial
+since \(C_N(y)\) is finite. Its partner set is the image of
+\(M_y(G)\cap H\), as a finite kernel preserves finiteness of
+generated pairs in both directions. This gives another triple
+with infinite subgroup \(C_N(z)/\langle z\rangle\) and left
+side \(|A\cap C_N(z)|/5\), a contradiction.
+
+Thus \(C_N(z)\) is finite. The finite group \(M_z(N)\)
+contains \(A\) and is normalized by \(y\). Adjoining \(y\) still
+gives a finite group, proving \(M_z(N)=A\). Hence the minimum
+is at least \(m\), and it is attained by taking \(N=G\) in
+a minimizing example. At equality the minimal partner theorem
+applied to \(N,z\) gives the remaining assertions.
+\end{proof}
+
+In particular, if \(y\notin N\), then \(|M_y(G)|\ge 5m\).
+
+\begin{theorem}
+There are \(m\) words \(t_1,\ldots,t_m\in K(B(2,5))\) such that,
+in every infinite group of exponent five where \(|M_y(G)|=m\) and
+\(g\notin M_y(G)\), the values
+\[
+               t_1(g,y)=1,\qquad t_2(g,y)=y,\qquad
+                    t_3(g,y),\ldots,t_m(g,y)
+\]
+enumerate \(M_y(G)\) without repetition. All words are trivial
+when \(\langle g,y\rangle\) is finite.
+\end{theorem}
+
+\begin{proof}
+Let \(X\) be the space of marked infinite groups
+\(L=\langle g,y\rangle\) of exponent five with
+\(|M_y(L)|\le m\). This is compact. Infinitude is the clopen
+condition \(E_6(g,y)\ne1\), and the partner bound is closed
+by the same test on arbitrary tuples of \(m+1\) words.
+At every point the partner order is exactly \(m\). By the
+minimal partner theorem, including its cyclic case under
+our action hypothesis, \(P=K(L)\) is nonabelian simple and
+contains \(M_y(L)\). Moreover \(C_L(P)=1\) since any such
+centralizing element belongs to \(M_y(L)\le P\).
+
+Put \(D=K(B(2,5))\). The quotient map carries \(D\) onto \(P\),
+since the image of \(D\) has finite index and every finite
+quotient of \(L\) kills it. Sending the marked kernel \(U\)
+to \(D\cap U\) gives a continuous injection into the maximal
+proper normal subgroups of \(D\). Indeed
+\[
+               U=\{b\in B(2,5):[b,D]\subseteq D\cap U\}
+\]
+by triviality of the centralizer. The map is thus a homeomorphism
+onto its compact image \(Y\).
+
+The compact family argument above therefore applies to \(Y\).
+
+At each point choose \(m\) elements of \(D\) representing the
+members of \(M_y(L)\), beginning with \(1,y\) in the image.
+These conditions persist on a clopen neighborhood, by the
+sixth Engel test and the exact size \(m\). Take a finite
+subcover, refine to a partition and patch each entry. In the
+ambient group the marked subgroup has the same partner set
+by minimality. The assertion for finite pairs follows from
+membership in \(D\).
+\end{proof}
+
+\paragraph{Finite normal extensions.}
+Put \(T_i(g,y)=t_i(y^g,y)\) and \(H=T_2\). Suppose \(F\)
+is a finite normal subgroup of an infinite \(G\) and
+\(|M_{yF}(G/F)|=m\). Write \(M=M_y(G)\).
+Every \(T_i\) vanishes for \(g\in M\). For \(g\notin M\)
+the \(T_i(g,y)\) belong to \(M\), centralize \(F\) and represent
+all the cosets of \(F\) in \(M\), with \(u=H(g,y)\in yF\).
+Indeed the partner subgroup in the quotient is malnormal, so
+\((yF)^{gF}\) is outside it. Membership in \(K(G)\) gives the
+centralization by the finite conjugation action on \(F\).
+For every \(f\in F\) one has
+\[
+             T_i(g,yf)=T_i(g,u)=T_i(g,y).
+\]
+To see this write \(yf=uv\) with \(v\in F\). The two pairs
+\((u^g,u)\) and \((v^g,v)\) commute elementwise across the
+pairs and \(t_i\) kills the finite pair. The case \(g\in M\)
+follows directly by finiteness of \(M\). This also proves
+\(H(g,H(g,y))=H(g,y)\), including the case \(g\in M\).
+In particular \(H(g,y)\) commutes with \(y\) and is nontrivial
+exactly for the infinite pairs in this class.
+
+An exact return of \(y\) by a word in the finite residual
+on all infinite pairs with merely finite centralizer is
+impossible. Append a direct factor \(C_5\) to a witness and
+replace \(y\) by \((y,z)\) for a generator \(z\) of that
+factor. Every such word vanishes in this coordinate.
+
+\paragraph{An exact condition at the relative minimum.}
+Let \(X_0\) be any nonempty closed family of infinite marked groups
+\(L=\langle g,y\rangle\) of exponent five with
+\[
+                        |K(L)\cap M_y(L)|\le m .
+\]
+The entire class is compact. Indeed test the bound by the
+sixth Engel equation on arbitrary tuples of words in
+\(D=K(B(2,5))\), since \(D\) maps onto \(K(L)\).
+Its finite index implies that \(C_L(y)\) is finite.
+For each point let \(P\) denote the kernel of \(D\to K(L)\),
+and let \(Y_0\) be the resulting compact set of kernels.
+
+\begin{theorem}
+There exists \(u\in D\) with \(1\ne u(g,y)\in C_L(y)\) at
+every point of \(X_0\) if and only if \(Y_0\) is an antichain
+under inclusion.
+\end{theorem}
+
+\begin{proof}
+At every point put \(A=K(L)\cap M_y(L)\). The relative minimum
+theorem gives \(|A|=m\) and \(A\) is a minimal partner subgroup
+in \(K(L)\). Every nontrivial normal subgroup of \(L\) contained
+in \(K(L)\) is infinite. Indeed a finite one lies in \(A\)
+by adjoining \(y\), contrary to malnormality in \(K(L)\).
+Every such nontrivial normal subgroup therefore contains \(A\),
+again by the relative minimum theorem. If \(P\subsetneq Q\)
+in \(Y_0\), the subgroup \(Q/P\) in \(D/P=K(L)\) is normal
+in \(L\), since both kernels are invariant under \(B(2,5)\).
+It kills all possible values in \(A\) on passing to the second
+point. This proves necessity.
+
+Conversely, fix \(P\in Y_0\). There is \(w\in D\) taking a
+nontrivial value in \(C_{K(L)}(y)\) by the action hypothesis.
+Put
+\[
+           T=\{Q\in Y_0:w\notin Q,\ [w,y]\in Q\}.
+\]
+This clopen set contains \(P\). There exists \(v\in D\)
+vanishing on \(Y_0\setminus T\) and with value outside \(A\)
+at \(P\). Indeed for every \(Q\notin T\) choose an element
+of \(Q\setminus P\). Finitely many such membership neighborhoods
+cover the complement. Each normal closure in \(B(2,5)\)
+lies in \(D\) and its image at \(P\) contains \(A\) by the
+preceding paragraph. Their images thus all contain a common
+infinite simple subgroup \(\langle A,A^h\rangle\) for any
+\(h\in K(L)\setminus A\), by the minimal partner theorem.
+Taking successive commutators shows the intersection of the
+normal closures still maps onto at least this subgroup.
+If the complement is empty use \(D\) directly.
+
+Now \(H(v,w)\) is trivial off \(T\), since \(v\) is.
+At every point of \(T\) the nonidentity value of \(w\)
+belongs to the corresponding subgroup \(A\). Within \(K(L)\) its
+partner subgroup is precisely \(A\), so \(H(v,w)\) is \(w\)
+or \(1\) according as \(v\) lies outside or inside \(A\).
+In particular this word is nontrivial at \(P\), and fixed by
+\(y\) on the entire family. Compactness yields finitely many
+such words whose nonvanishing sets cover \(Y_0\).
+
+Finally \(e=E_6(g,y)\) belongs to \(K(L)\setminus A\).
+Otherwise \(\langle e,y\rangle\) would be finite and six
+applications of adjacency would make \(L\) finite.
+For any two words \(r,s\) in the list use
+\[
+                          rs\,H(r^e,s)^{-1}.
+\]
+It returns \(r\) when \(r\ne1\) and \(s\) otherwise, since
+\(A\cap A^e=1\). Iteration proves sufficiency.
+\end{proof}
+
+\begin{proposition}
+The least length of a list of words in \(D\) such that at every
+point of \(X_0\) at least one word has nonidentity value fixed
+by \(y\) equals the maximum number of members of a strict
+inclusion chain in \(Y_0\). This number is finite.
+\end{proposition}
+\begin{proof}
+A word can work at only one member of a chain by the necessity
+argument. The clopen sets \(T\) in the proof cover \(Y_0\),
+so a finite list exists. Suppose \(Y_0\) is nonempty and let
+\(h\) denote its height. Strict inclusion is a closed relation
+on \(Y_0\). Indeed weak inclusion is closed, and each point of
+the diagonal has a neighborhood \(T\times T\) disjoint from
+strict inclusion by the same necessity argument.
+
+Enumerate \(D\) and partition \(Y_0\) by membership on the
+first \(n\) elements. Put an arrow from one part to another
+if there is a strictly included pair in that direction.
+For some \(n\) this graph has no directed walk of \(h\) edges.
+Otherwise take a converging subsequence of the witnessing
+\(2h\)-tuples as \(n\) tends to infinity. The two witnesses
+at each intermediate part have identical limits since they
+agree on growing prefixes. Closedness now gives a chain of
+\(h+1\) members. Color each part by the maximum length of a
+walk ending there. This yields at most \(h\) clopen antichains.
+Apply the theorem to the preimage of each one.
+\end{proof}
+
+\paragraph{A nonsplit extension.}
+Under these same assumptions there are finitely generated
+infinite simple groups \(P<Q\) and a perfect centerless group
+\(D_0\) generated by three elements, all of exponent five,
+with a nonsplit exact sequence
+\[
+           1\longrightarrow\bigoplus_{j\ge1}P
+            \longrightarrow D_0\longrightarrow Q\longrightarrow1 .
+\]
+The group \(Q\) has no finite presentation even relative to
+the variety of groups of exponent dividing five.
+
+In fact choose \(b\) minimizing the partner order, and
+\(a=b^g\) with \(g\notin M_b\). Then \(P=\langle a,b\rangle\)
+is simple. Take distinct conjugates \(z_j\) of \(b\) in \(P\)
+and pass to a subsequence so that the marked triples
+\((P;a,b,z_j)\) converge pointwise on words to \((Q;a,b,z)\).
+The first two entries still generate \(P\), and \(z\notin P\)
+since equality to a fixed word would have to hold eventually.
+Each generator of \(Q\) still has exactly \(m\) partners by
+closedness and minimality. For each such generator \(u\),
+a nontrivial normal subgroup meets the complement of \(M_u\)
+by malnormality. Taking \(n\) in this intersection and applying
+the minimal partner theorem to \(\langle M_u,n\rangle\)
+puts \(u\) in the normal subgroup. Hence \(Q\) is simple.
+A finite relative presentation on this triple would give maps
+\(Q\to P\) fixing \(a,b\) for all large \(j\). This contradicts
+simplicity and \(P<Q\). Any finite presentation on another
+generating set could be transferred to this triple by introducing
+and eliminating generators.
+
+Take \(D_0\le P^{\mathbb N}\) generated by the constant sequences
+\(a,b\) and the sequence \((z_j)_j\). Evaluation at the limit
+is a surjection to \(Q\) with kernel the elements of finite
+support. To see that the kernel contains every copy of \(P\),
+use the second word \(t_2\) of the enumeration. For \(u=a,b\)
+we have \(t_2(s,u)=u\) outside \(M_u\) and \(1\) inside it.
+For fixed \(i\) take the sequence \(s_j=z_j z_i^{-1}\) in \(D_0\).
+Put \(r_j=a t_2(s_j,a)^{-1}\) and \(v_j=b t_2(s_j,b)^{-1}\).
+The sequence \(([r_j,v_j])_j\) is nontrivial precisely at
+\(i\), since \(M_a\cap M_b=1\). Conjugation by the constant
+sequences gives the whole copy of \(P\).
+Perfection follows from that of kernel and quotient, and
+centerlessness from the projections to \(P\).
+A section would agree at \(a,b\) with their constant sequences
+off a finite set and yield a retraction \(Q\to P\) on any
+remaining coordinate, a contradiction.
+
+Retaining any infinite subset of the coordinates gives continuum
+many different marked kernels by the same individual coordinate
+test. Each countable group admits only countably many triples,
+so this gives continuum many isomorphism types of groups \(D_0\).
+The conclusion concerns extensions. Whether the earlier conclusion
+about continuum many simple groups follows here is open.
+
 \section{Exact products and restrictions on the roots}
 
 \paragraph{Two more finiteness tests.}
@@ -5786,11 +6185,19 @@ commutators on the right with \(y\).
 
 \subsection{The results in Lean}
 Here are the principal statements in \code{Burnside5/MainResult.lean}.
-The more detailed results carry their declarations beside the
-arguments in the text.
+The theorem \lean{Burnside5.statement_criteria} proves the
+conjunction of \code{WordCriteria}, \code{StructuralCriteria}
+and \code{OrbitCriteria} from the independent statement file.
+These spell out the targets as literal words, evaluate slopes
+directly from the exponent sums of the free roots and use
+\(E_1\) for the reverse commutator recurrence. The bundle is
+stated for small groups. Individual statements below specify
+the universe when a stronger form is available.
 \begin{itemize}
 \item \lean{Burnside5.finite_iff_exact} proves
 \(\texttt{Finiteness}\leftrightarrow\texttt{ExactProduct}\).
+The direction \lean{Burnside5.finite_of_exact} from an exact
+product to finiteness uses only the standard axioms.
 The right side in \lean{Burnside5.finite_iff_five_directions}
 also requires the list to occupy at least five directions.
 The three variants \lean{Burnside5.finite_iff_42},
@@ -5853,6 +6260,33 @@ decisions below trust the Lean compiler and its evaluator.
 The axiom report checks the actual dependencies of the results
 against \code{axioms/native.txt}. The trace generator supplies
 data to the Lean checkers. Its success alone is insufficient.
+
+Of these decisions, nine occur in the principal results.
+\begin{itemize}
+\item \code{PC.rank_test} uses row hints from \code{central.txt}.
+The group identities are justified by \code{Correct.row} and
+the elimination implication by \code{fullRank_sound}. The cache
+file only proposes keys. Lean computes the products at these keys.
+\item \code{Axis.passA} and \code{Axis.passB} check coset
+traces computed by \code{tools/trace.mjs}. The verifier checks
+the permitted relations using \code{allowed_sound}.
+Lake tracks both that script and the five files in \code{data/}
+as explicit build inputs.
+\item \code{FiniteCheck.collected}, \code{Direct.pc_identity} and
+\code{Adjusted.pc_one} use the supplied commutator table from
+\cite{HWW}. The first uses \code{read_ok}, the other two
+\code{evaluate_ok}. Collection is justified by \code{pcMul_ok}
+for a realization of the relations.
+\item \code{FiniteTest.targets} and \code{Witness.vanishing}
+check the degree-twelve tests, with the implications given by
+\code{targetOK} and \code{pass_of_check}.
+\end{itemize}
+The remaining decisions include the supplied list in
+\code{Products.txt}, checked by free reduction, and two
+path coefficients for each of the supplied JSON products,
+evaluated by integer arithmetic. These files are inputs
+to verification. Their original discovery searches are not
+needed to check the stated conclusions.
 
 Here is the complete index of the 125 compiler facts. In each
 item prepend \code{Burnside5.Burnside.} to the module prefix
@@ -5927,7 +6361,9 @@ to direct changes of generators are outside this formalization.
 So are the exclusion at stage four, the shortest-lift enumeration,
 the classification of its words, the group interpretation of the
 fixed image operators, the common normal closure argument and
-the simple factor reduction. The article
+the simple factor reduction, the enumeration at the minimum
+partner order, the height formula and the nonsplit extension.
+The article
 distinguishes the native checks from independent computations.
 No Lean declaration asserts that \(B\) is finite or infinite.
 
