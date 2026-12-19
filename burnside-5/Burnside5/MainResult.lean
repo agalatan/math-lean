@@ -1,7 +1,10 @@
 -- burnside-5/Burnside5/MainResult.lean
 import Burnside5.Statement
 import Burnside5.Directions.TheoremOne
-import Burnside5.Pentagon.Cycles
+import Burnside5.Pentagon.FinitePeriod
+import Burnside5.Pentagon.RootInvariant
+import Burnside5.Pentagon.ShortLift
+import Burnside5.Core.Backwards
 
 /-! The exact reductions and a separate dynamical consequence. -/
 namespace Burnside5
@@ -36,5 +39,20 @@ theorem periods {G : Type*} [Group G] (h : ∀ a : G, a ^ 5 = 1)
     (p : G × G) (hp : p.2 ≠ 1) :
     Function.minimalPeriod step p = 20 ∨ Function.minimalPeriod step p = 100 :=
   Pentagon.Period.cycles h p hp
+
+theorem finite_period {G : Type} [Group G] (h : ∀ a : G, a ^ 5 = 1)
+    (p : G × G) (hp : p.2 ≠ 1) (hf : Finite (Subgroup.closure ({p.1,p.2} : Set G))) :
+    Function.minimalPeriod step p = 20 :=
+  Pentagon.Period.period_of_finite_pair h p hp hf
+
+theorem hundred_implies_infinite {G : Type} [Group G] (h : ∀ a : G, a ^ 5 = 1)
+    (p : G × G) (he : Function.minimalPeriod step p = 100) : ¬ Finiteness :=
+  Pentagon.Period.infinite_of_hundred h p he
+
+theorem infinite_iff_reverse :
+    ¬ Finiteness ↔ ∃ (H : Type) (_ : Group H), (∀ a : H, a ^ 5 = 1) ∧ IsSimpleGroup H ∧
+      ∃ u : ℕ → H, Burnside.Backwards.Chain u ∧ u 0 ≠ 1 ∧
+        Subgroup.closure (Set.range u) = ⊤ :=
+  Burnside.Backwards.simple_criterion
 
 end Burnside5

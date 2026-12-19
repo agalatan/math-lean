@@ -1,8 +1,10 @@
 Burnside.ActiveMinor.affine._native.native_decide.ax_1_1
 Burnside.ActiveMinor.cancel._native.native_decide.ax_1_1
 Burnside.ActiveMinor.pair._native.native_decide.ax_1_1
+Burnside.ActiveMinor.pair._native.native_decide.ax_1_2
 Burnside.ActiveMinor.plus._native.native_decide.ax_1_1
 Burnside.ActiveMinor.scalar._native.native_decide.ax_1_1
+Burnside.ActiveMinor.scalar._native.native_decide.ax_1_2
 Burnside.Axis.passA._native.native_decide.ax_1_1
 Burnside.Axis.passB._native.native_decide.ax_1_1
 Burnside.BinarySlice.first._native.native_decide.ax_1_1
@@ -33,8 +35,9 @@ Burnside.Divided.targetA_low._native.native_decide.ax_1_1
 Burnside.FiniteTest.targets._native.native_decide.ax_1_1
 Burnside.FirstMoments.affine._native.native_decide.ax_1_1
 Burnside.FirstMoments.linmom._native.native_decide.ax_1_1
-Burnside.FirstMoments.nilmom._native.native_decide.ax_1_1
+Burnside.FirstMoments.nilmom._native.native_decide.ax_1_3
 Burnside.FirstMoments.step._native.native_decide.ax_1_1
+Burnside.FirstMoments.step._native.native_decide.ax_1_2
 Burnside.FourDirections.first_orbit._native.native_decide.ax_1_1
 Burnside.FourDirections.quartet_weights._native.native_decide.ax_1_1
 Burnside.FourDirections.second_orbit._native.native_decide.ax_1_1
@@ -95,7 +98,7 @@ Burnside.TC.e_pass._native.native_decide.ax_1_1
 Burnside.TC.local_pass._native.native_decide.ax_1_1
 Burnside.Transport.Adjusted.pc_one._native.native_decide.ax_1_1
 Burnside.Transport.Direct.pc_identity._native.native_decide.ax_1_1
-Burnside.Triple.checked._native.native_decide.ax_1_1
+Burnside.Triple.checked._native.native_decide.ax_1_1✝
 Burnside.Triple65.card._native.native_decide.ax_1_1
 Burnside.Triple65.certified._native.native_decide.ax_1_1
 Burnside.Triple65.cross._native.native_decide.ax_1_1
@@ -118,4 +121,5 @@ Burnside.Width24.throughThirteen._native.native_decide.ax_1_1
 Burnside.Width26.length._native.native_decide.ax_1_1
 Burnside.Width26.throughThirteen._native.native_decide.ax_1_1
 Burnside.Witness.vanishing._native.native_decide.ax_1_1
+Pentagon.Period.FiniteCheck.collected._native.native_decide.ax_1_1
 ShortPowers.checked._native.native_decide.ax_1_1
