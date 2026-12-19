@@ -7,6 +7,8 @@ Start with [the statement](Burnside5/Statement.lean), then [the main results](Bu
 ## Results to check
 
 - `Burnside5.finite_iff_exact` asks for a list of roots whose fifth powers multiply to the stated 50-letter word in the free group.
+- `Burnside5.Burnside.SecondFortyTwo.finite_iff_list` gives the second 42-letter free group test. The separate two-translate enumeration is a Node.js calculation. Neither 42-letter word has an unrestricted product certificate here.
+- `Burnside5.Schreier.no_short_product` and `Burnside5.Schreier.Diagonal.noProduct` exclude the 18 seed families after the indicated basis changes for the two 42-letter words, the 50- and 84-letter targets and the third-stage square defect.
 - `Burnside5.finite_iff_five_directions` adds a necessary restriction to that search. Modulo five the nonzero exponent-sum vectors of the roots must occupy at least five projective lines.
 - `Burnside5.Burnside.Transport.freeOne_products` gives a second exact test using the 100-letter word. The 132-factor bound for the restricted search with 31 roots assumes a graph witness.
 - `Burnside5.pair_criterion` characterizes finiteness of a generated pair by a sixth Engel relation.
@@ -14,6 +16,7 @@ Start with [the statement](Burnside5/Statement.lean), then [the main results](Bu
 - `Burnside5.Pentagon.Period.free_second_iff` reduces that test to the second coordinate with a specified conjugator. For any third or later Engel term, two of its five translates act identically on it exactly when the original pair generates a finite subgroup.
 - `Burnside5.Burnside.Fibonacci.grid_iff` detects infinitude by injectivity of a five-by-five array of conjugates on the Engel row. The weighted theorem explains why a single repeated entry suffices for finiteness.
 - `Burnside5.Burnside.DiagonalRow.square_iff` gives the product test $e^q e^{q^{-1}}=e^2$ for $p=[y,x]$, $q=[p,y]$, $e=[q,p]$. Its truth in the ordinary group remains open.
+- `Burnside5.Burnside.EdgeOrbit.infinite_image` proves that every nontrivial homomorphism of the finite residual takes infinitely many values on $[a,k]$ even for $k$ restricted to the finite residual of $\langle a^t,a^{t^2}\rangle$ in the marked group $\langle a,t\rangle$.
 - `Burnside5.Burnside.FirstResidual.row_derived` identifies the perfect finite residual left by the first-coordinate equation alone. Its triviality is open.
 - `Burnside5.periods` restricts the least period of the map sending a pair to the square of its product and the square of its second entry. With nonidentity second entry the period is 20 or 100. If the two entries generate a finite subgroup, the period is 20. No orbit of length 100 is known here.
 - `Burnside5.Pentagon.Period.T_invariant` proves that the conjugating word is constant along an orbit. `Burnside5.Pentagon.Period.short_all` detects the exceptional power with an eight-letter multiplier on triples.
@@ -39,6 +42,7 @@ node tools/Stars.mjs
 node tools/LiftCentral.mjs
 node tools/BackwardsCheck.mjs
 node tools/TwoCopies.mjs
+node tools/Adjacent42.mjs
 node tools/EtaCollect.mjs
 node tools/PowerTwists.mjs
 ../scripts/build_pdf.sh --check burnside-5

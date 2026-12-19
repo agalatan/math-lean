@@ -41,7 +41,9 @@ equality in the second coordinate alone suffices. We identify the
 finite residual for the equation on the first coordinate alone.
 A weighted product of two translates that commutes with the seed
 forces finiteness of the marked pair. We obtain a further exact
-product test at the third commutator stage.
+product test at the third commutator stage. For infinite pairs we
+prove that an orbit is infinite even when the conjugating elements
+are restricted to the finite residual of an adjacent pair.
 We also characterize infinitude by an infinite
 reverse commutator sequence in a simple group of exponent five.
 The finiteness of $B$ remains open. Lean~4 verifies the word
@@ -142,6 +144,132 @@ The same product criterion holds separately for the word
 \end{center}
 by \lean{Burnside5.Burnside.Power42.finite_iff_list}. The existence of an
 exact product for either target remains unresolved.
+
+\subsection{The length threshold on two translates}
+A second 42-letter word also tests finiteness. We first prove
+that assertion and then explain a finite enumeration restricting
+the search for shorter tests. Write \(a=x\), \(b=x^y\),
+with capitals for inverses. For a cyclically reduced word \(u\) in
+\(C_5*C_5\) on \(a,b\) using both factors, assign cost
+\(1+\min(i,5-i)\) to a syllable of exponent \(i\in\{1,2,3,4\}\).
+For \(b=x^y\) the sum is exactly the length of the expanded cyclic word on \(x,y\).
+Each syllable contributes its own letters and each switch contributes
+one occurrence of \(y\) or \(y^{-1}\).
+
+Put \(s=ab\) and \(d=[s,a]\). A direct expansion gives the word
+\[
+  w_+=\texttt{xYxyXYXXyXXYXXyXYxyxYXyXYxyxxYxxyxxYxyXYXy}
+       =r(s,s^a),
+\]
+where \(r(A,B)=A B^{-1} A^{-1} B^{-1} A^{-1} B A^{-1} B A B A B^{-1}\).
+We claim \(w_+=1\) if and only if \(\langle x,y\rangle\) is finite.
+Indeed for arbitrary \(s,a\) the equation \(r(s,s^a)=1\) is equivalent
+to the reversal
+\[
+                    s d s^2 d^2=d^2s^2 d s.
+\]
+By the axis criterion \lean{Burnside5.Burnside.Axis.finite} this
+forces \(\langle s,s^a\rangle\) finite. Applying the adjacent-pair
+theorem twice, first to \(s,a\) and then to \(x,y\), gives the
+claim in one direction, since \(\langle s,a\rangle=\langle a,b\rangle\).
+
+Conversely, in the finite calculation mark \(g_1=y\), \(g_2=x\).
+Then \(s=g_2^2g_3\) and \(d=g_5\). Moving the three copies of
+\(s\) to the left turns the reversal into
+\[
+              d_2 d^2=d_3^2 d_1,\qquad d_j=d^{s^j}.
+\]
+It thus suffices to collect three successive conjugates and compare
+two products. This is checked by kernel reduction in
+\lean{Burnside5.Burnside.SecondFortyTwo.products}.
+The exact spelling and expansion are
+\lean{Burnside5.Burnside.SecondFortyTwo.spelling} and
+\lean{Burnside5.Burnside.SecondFortyTwo.expansion}.
+The equivalence for a pair and the resulting equivalence for a list
+of fifth powers in the ordinary free group are
+\lean{Burnside5.Burnside.SecondFortyTwo.pair_iff} and
+\lean{Burnside5.Burnside.SecondFortyTwo.finite_iff_list}.
+The finite marking and the axis criterion use the existing native checks.
+
+\paragraph{Enumeration outside Lean.}
+\begin{proposition}
+Suppose \(u(a,b)\) holds as an identity on \((x,x^y)\) in all finite
+groups of exponent dividing five. Up to cyclic rotation, inversion,
+interchanging the factors and raising both generators to the same
+nonzero power, every such word of cost at most 42 satisfies one of
+the following alternatives.
+\begin{enumerate}
+\item It is a product of at most two fifth powers already in \(C_5*C_5\).
+\item It is one of
+\[
+ \texttt{abAAbbAAbaBAbaBBaaBBabAB},\qquad
+ \texttt{abABBAABBAbaBAbaabbaabAB}.
+\]
+Both words have cost 42. Each is an exact finiteness test
+for \(\langle x,y\rangle\) in arbitrary groups of exponent dividing five.
+\end{enumerate}
+\end{proposition}
+In particular, strictly below 42 every identity on two translates
+valid in all finite groups of exponent five holds without the
+finiteness assumption. This does not presuppose that \(B\) is infinite.
+
+\begin{proof}
+The exhaustive finite calculation is \code{tools/Adjacent42.mjs}.
+It uses the Havas--Wall--Wamsley table \cite{HWW} with \(x=g_2\)
+and \(y=g_1\), so \(a=g_2\) and \(b=g_2g_3\). Testing this marking
+suffices by the universal property of the largest finite quotient.
+Interchanging \(a,b\) is realized by replacing \((x,y)\) with
+\((x^y,y^{-1})\), and common powers by powering \(x\).
+Both preserve the original generated group.
+
+Rotate each word to start with \(a\). Split it as \(uv^{-1}\), where
+\(u\) starts in the first factor and \(v\) starts in the second.
+Both pieces can be taken to have cost at most 22 by cutting at
+the syllable boundary nearest the midpoint. Indeed consecutive
+boundaries differ by at most three, and costs are integers.
+The two syllable counts have the same parity. The program generates
+all 551080 nonempty pieces of cost at most 22 in the two orientations.
+It finds 2248 ordered pairs with matching collected values, equal
+parities and total cost at most 42. The number of classes by least
+cost under the stated operations is
+\[
+\begin{array}{c|rrrrrrrrrr}
+ \text{cost}&20&25&34&35&37&38&40&41&42&\text{total}\\ \hline
+ \text{classes}&2&1&1&2&2&3&7&5&7&30.
+\end{array}
+\]
+Collection splits a normal form into a prefix on the first ten
+coordinates and the abelian tail. On appending \(g_i\), one collects
+that letter against the prefix and adds the tail conjugated by
+\(g_i\). The program checks that all brackets within the tail vanish.
+For 28 classes the program reduces the word to the identity by at
+most two operations. Each consists of cyclically rotating, removing
+a fifth power by left multiplication, and reducing in \(C_5*C_5\).
+Cyclic conjugation preserves the number of powers needed.
+
+To handle the other two classes, use \(r\) above. For any \(a,b\) put
+\[
+   p=b^{-1}a,\qquad R(a,b)=r(p,p^a)
+      =\texttt{BAbbAAbbABabABaaBBaaBAba}.
+\]
+If \(R(a,b)=1\), the axis criterion makes \(\langle p,p^a\rangle\)
+finite. Hence \(\langle p,a\rangle=\langle a,b\rangle\) is finite by
+the adjacent-pair theorem. The two displayed representatives are
+cyclic rotations of \(R(A,B)\) and \(R(a,B)\). Either therefore forces
+\(\langle x,x^y\rangle\), and hence \(\langle x,y\rangle\), to be
+finite. Both vanish in the finite calculation, proving the converse.
+\end{proof}
+
+The second representative expands to \(w_+\).
+Equivalently one can take \(p=x^y x\), \(P=p^x\) and test
+\([p P p,P^{-1}p P^{-1}]=1\).
+More generally the same lower bound applies to words in \(x,y\)
+whose \(x\)-letters occur at at most two \(y\)-heights modulo five.
+A finite identity has total \(y\)-exponent zero modulo five. Moving
+all powers of \(y\) to the end therefore leaves a word in the two
+translates. A shift and a nonzero rescaling of the indices identify
+them with \(x,x^y\). Each switch needed at least one original
+\(y\)-letter, so the resulting cost does not exceed the initial length.
 
 \section{A restriction on every list of roots}
 Write $\gamma_1(F)=F$, $\gamma_{j+1}(F)=[\gamma_j(F),F]$.
@@ -1182,6 +1310,68 @@ See \lean{Burnside5.Burnside.DiagonalRow.finite_stage},
 The existence of a table marking for a finite pair still
 uses the previous native rank calculation. For the ordinary
 free group no proof of the product equation is known here.
+
+\subsection{Conjugation by the residual of one adjacent pair}
+Let \(G=\langle a,t\rangle\) have exponent dividing five, put
+\(b=a^t,\ c=a^{t^2},\ E=\langle b,c\rangle\), and regard
+\(P=K(E)\) as a subgroup of \(K=K(G)\). The inclusion is
+automatic since a finite-index subgroup of \(G\) cuts out a
+finite-index subgroup of \(E\).
+
+\begin{theorem}
+The subgroup \(J=\langle a^u:u\in E\rangle\) contains \(K\).
+Inside \(K\) one has
+\[
+           \langle\!\langle [a,k]:k\in P\rangle\!\rangle_K=K.
+\]
+Every nontrivial homomorphism \(v:K\to D\) takes infinitely many
+distinct values on these commutators. In particular, if \(G\) is
+infinite then \(a\) has infinitely many conjugates under \(P\).
+\end{theorem}
+\begin{proof}
+The subgroup \(J\) contains \(a\) and is normalized by \(E\), hence
+by \(\langle a,b,c\rangle\). Three consecutive translates generate
+a finite-index subgroup by \lean{Burnside5.Burnside.Triple.pure_index}.
+Therefore \(K\) normalizes \(J\). This puts every \([a,k]\)
+with \(k\in K\) in \(J\). Such elements generate \(K\) by
+\lean{Burnside5.Burnside.Fibers.generator}, proving the first claim.
+
+In any quotient \(Q\) of \(G\) killing every \([a,k]\) with
+\(k\in P\), the image of \(P\) commutes with the image of \(a\)
+and is normalized by the image of \(E\). It therefore commutes
+with the image of \(J\). As \(P\le K\le J\), the image of \(P\)
+is abelian. But \(P\) is perfect, since it is a finite-index
+residual of a finitely generated group of bounded exponent.
+Thus the image of \(P\) is trivial and the image of \(E\) is
+finite. Applying the adjacent-pair theorem to \(b,t\) in the
+quotient makes \(Q\) finite. The internal normal generation
+criterion \lean{Burnside5.Burnside.JI.ambient_iff_internal}
+now gives the second assertion.
+
+Finally consider the two homomorphisms on \(P\) given by
+\(F(k)=v(a^{-1}ka)\), \(I(k)=v(k)\). We have
+\(v([a,k])=F(k)^{-1}I(k)\). If the set of values is finite,
+the equalizer \(L\) of \(F,I\) has finite index in \(P\).
+Indeed the map \(k\mapsto F(k)I(k)^{-1}\) takes only finitely
+many values by replacing \(k\) by its inverse, and equal values
+at \(k,l\) give \(k^{-1}l\in L\). A finite-index subgroup of
+\(P\) has finite index in \(E\) and must contain \(P=K(E)\).
+So \(F=I\) and internal normal generation forces \(v\) trivial.
+For infinite \(G\), take the inclusion of the nontrivial \(K\)
+in \(G\) and use \([a,k]=a^{-1}a^k\).
+\end{proof}
+These are \lean{Burnside5.Burnside.EdgeOrbit.triple_span},
+\lean{Burnside5.Burnside.EdgeOrbit.internal},
+\lean{Burnside5.Burnside.EdgeOrbit.infinite_image} and
+\lean{Burnside5.Burnside.EdgeOrbit.infinite_orbit}. They use
+the existing rank check for the finite quotient bound.
+
+For instance take \(a=e,\ t=q\) in the preceding product
+criterion, working in \(G=\langle e,q\rangle\). In the finite
+case \(E\) is abelian and \(P=1\). In the infinite case the
+conjugates of \(e\) by \(K(\langle e^q,e^{q^2}\rangle)\)
+already form an infinite set. The result gives no choice of
+alternative in the ordinary free group.
 
 \subsection{What can be read from just the first coordinate?}
 Put \(b=u^{x^2}\) with \(u,z\) as in the theorem.
@@ -3210,6 +3400,57 @@ $(k,\ell)\ne(-i,-j)$, the fifth power of the word or of its
 letter swap has nonzero translation in the table
 \code{SeedCover.r0} at one of the states $0,1,2$.
 See \lean{Burnside5.SeedCover.covered} and \lean{Burnside5.SeedCover.negative}.
+
+\paragraph{A restriction on norm proofs.}
+The same 18 families in the Schreier obstruction apply to the
+balanced product at the third Fibonacci stage. Set
+\[
+        p=[y,x],\quad q=[p,y],\quad e=[q,p],\qquad
+        D=e^q e^{q^{-1}} e^{-2}.
+\]
+Even after any sequence of the indicated changes of basis on
+\(D\), the resulting word cannot be derived from the empty word
+using inverse cancellations and fifth powers of the permitted
+roots in arbitrary contexts. The assertion includes products of
+conjugates of those fifth powers and their inverses. Indeed the
+word \(D\) displaces a point in each of the twelve affine tables,
+so the same intertwining argument applies. The kernel checks are
+\lean{Burnside5.Schreier.Diagonal.allDisplace},
+\lean{Burnside5.Schreier.Diagonal.everyObstruction} and
+\lean{Burnside5.Schreier.Diagonal.noProduct}.
+
+In particular the ordinary row norms for all nonzero powers and
+nonzero steps cannot on their own establish the equation. For
+\(y_i=y^{x^i}\) these norms have the form
+\[
+    \prod_{k=0}^4 y_{ik}^r=(y^r x^{-i})^5 x^{5i}=1,
+\]
+and the roots on the right, with exponents reduced to
+\(\{\pm1,\pm2\}\), are covered by the signed permutations and
+cyclic rotations of the seeds. This is an obstruction for a
+restricted system of relations, leaving the full exponent-five
+equation open.
+
+There is a second way to handle changes of basis. In the system
+\code{Schreier.Derives}, each basis move preserves derivations.
+Indeed it sends a permitted root to a permitted root, and the
+image of an inverse cancellation reduces by one or two such
+cancellations. The swap and sign change are involutions. The
+inverse shear \(y\mapsto x^{-1}y\) is the shear conjugated by
+the sign change on \(x\). Thus a derivation of the empty word
+after a basis move gives one before the move by applying its
+inverse and cancelling. Induction removes the whole sequence.
+The formal statement is \lean{Burnside5.Schreier.reflect}.
+
+It now suffices to check a single table. In \code{Schreier.r0}
+the 50-letter word, the original 42-letter word, \(w_+\) and
+\(t_{84}\) move, respectively, the points
+\((5,0),(0,0),(1,0),(0,0)\).
+Consequently none of the four can be derived from the indicated
+18 families even after a basis change on the target.
+See \lean{Burnside5.Schreier.displace_short} and
+\lean{Burnside5.Schreier.no_short_product}.
+The 31-root search above has a different set of permitted roots.
 
 \paragraph{Positive certificates.}
 The table \code{ShortPowers.data} gives 192 distinct target strings

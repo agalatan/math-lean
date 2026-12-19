@@ -1,4 +1,5 @@
 -- burnside-5/Burnside5/MainResult.lean
+import Burnside5.Tools.BasisReflection
 import Burnside5.Core.Backwards
 import Burnside5.Core.BackwardsFour
 import Burnside5.Core.BackwardsNorm
@@ -11,6 +12,8 @@ import Burnside5.Core.CoverMatrix
 import Burnside5.Core.Defect
 import Burnside5.Core.DividedShift
 import Burnside5.Core.DiagonalRow
+import Burnside5.Core.EdgeOrbit
+import Burnside5.Core.SecondFortyTwo
 import Burnside5.Core.FirstResidual
 import Burnside5.Core.FinitePartners
 import Burnside5.Core.Gram
