@@ -1,0 +1,101 @@
+codex-2f29. Reference checkout 8d3a7c71e762de7fe878f02422f26cfc0773c55e
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Rebuilt TwoPositions.lean
+Burnside5.Burnside.InnerMatches.ratio [propext, Quot.sound]
+Burnside5.Burnside.InnerMatches.match_iff [propext, Quot.sound]
+Burnside5.Burnside.InnerMatches.finite_of_matches [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.cyclic [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.any_three [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.natural [propext]
+Burnside5.Burnside.InnerMatches.translate [propext, Quot.sound]
+Burnside5.Burnside.InnerMatches.finite_quotient [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.finite_of_fc [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.free_iff [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.one_more [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.internal [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.finite_of_local [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.free_local_iff [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.row_injective [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.avoid [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.extend [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.products [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.at_depth [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.witness [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.loop_b [propext]
+Burnside5.Burnside.InnerMatches.consecutive_zeros [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.map_inner [propext]
+Burnside5.Burnside.InnerMatches.consecutive_local [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.central_quotient [propext, Classical.choice, Quot.sound]
+Burnside5.Burnside.InnerMatches.central_internal [propext, Classical.choice, Quot.sound]
+ThreeShifts.engel [propext, Classical.choice, Quot.sound]
+ThreeShifts.short_row [propext, Classical.choice, Quot.sound]
+ThreeShifts.ratios [propext, Classical.choice, Quot.sound]
+ThreeShifts.top_bracket [propext]
+ThreeShifts.progression []
+ThreeShifts.equal_iff [propext]
+ThreeShifts.two_matches [propext, Classical.choice, Quot.sound]
+ThreeShifts.cyclic [propext, Classical.choice, Quot.sound]
+ThreeShifts.any_three [propext, Classical.choice, Quot.sound]
+ThreeShifts.extract [propext, Quot.sound]
+ThreeShifts.move_multiplier [propext]
+ThreeShifts.multiplier [propext, Classical.choice, Quot.sound]
+ThreeShifts.descend [propext, Classical.choice, Quot.sound]
+ThreeShifts.finite_image [propext, Classical.choice, Quot.sound]
+ThreeShifts.finite_triangle [propext, Classical.choice, Quot.sound]
+ThreeShifts.exclude [propext, Classical.choice, Quot.sound]
+ThreeShifts.comm_left [propext]
+ThreeShifts.comm_right [propext]
+ThreeShifts.excluded [propext, Classical.choice, Quot.sound]
+ThreeShifts.first_killed [propext, Classical.choice, Quot.sound]
+ThreeShifts.pair_killed [propext, Classical.choice, Quot.sound]
+ThreeShifts.three_patterns [propext]
+ThreeShifts.hit_three [propext]
+ThreeShifts.four_pattern [propext]
+MarkGrowth.weighted [propext, Classical.choice, Quot.sound]
+MarkGrowth.general [propext, Classical.choice, Quot.sound]
+MarkGrowth.spacing_two [propext, Classical.choice, Quot.sound]
+CenteredSupport.short_words [propext, Quot.sound]
+Verified 54 public theorems with only standard axioms.
+Signed.py
+(1, 1, 1, 0) 996
+(1, -1, 1, 2) 18419
+(2, 1, 2, 0) 88
+(2, -1, 1, 2) 16450
+Obstruction.py
+z = (2, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0)
+z * [[q,q^a],q] = (2, 2, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1)
+z * (a-I)^3 = (0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0)
+All checks passed.
+Sharp.py
+Nonpivots by run count [1, 3, 9, 23, 61]
+Nonpivots by run count [1, 3, 9, 23, 39, 157]
+Nonpivots by run count [1, 3, 9, 4, 0, 0, 378]
+Two extra relations [(0, 0, 0, 0, 0, 1, 4, 1, 4, 1, 1, 0, 1, 3, 2, 4, 1), (0, 0, 0, 0, 0, 0, 1, 0, 0, 2, 0, 0, 2, 0, 0, 0, 0)]
+All 127 short words satisfy the fourth-power identity
+gamma_4(N) acts trivially, gamma_3(N) displacement line (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1)
+All five normalized top covectors yield dimensions [1, 2, 2, 3, 2, 1, 1] total 12
+Inner differences, 20 directed pairs. Log5 lower central orders [
+  13, 11, 10, 8, 6,
+   5,  3,  2, 1, 0
+]
+With either endpoint killed. Log5 lower central orders [ 6, 4, 3, 1, 0 ]
+single equation at 0 log5 lower central orders [ 7, 5, 4, 2, 0 ]
+single equation at 1 log5 lower central orders [ 7, 5, 4, 2, 0 ]
+single equation at 2 log5 lower central orders [ 7, 5, 4, 2, 0 ]
+single equation at 3 log5 lower central orders [ 7, 5, 4, 2, 0 ]
+single equation at 4 log5 lower central orders [ 7, 5, 4, 2, 0 ]
+distinct inner values 5 identity positions []
+distinct inner values 5 identity positions []
+distinct inner values 5 identity positions [ 3 ]
+distinct inner values 1 identity positions [ 0, 1, 2, 3, 4 ]
+Verified 8 input hashes and both C++ hashes.
+nb-aBB   268 relators, 4096 names, 3 identifications, capped
+nbb-ab   268 relators, 4096 names, 3 identifications, capped
+nb-a     268 relators, 4096 names, 1 identifications, capped
+nbb-a    268 relators, 4096 names, 1 identifications, capped
+b-aBB    502 relators, 4096 names, 3 identifications, capped
+bb-ab    502 relators, 4096 names, 3 identifications, capped
+small     77 relators, 4096 names, 3 identifications, capped
+second    52 relators, 4096 names, 3 identifications, capped
+Smoke tests only. Full scans skipped.
+All checks passed. The ordinary finiteness question remains open.
