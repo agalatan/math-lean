@@ -245,11 +245,17 @@ table. Its first entry there equals the cube of a fifth Engel word.
   reduce three to two, try to obtain a second centralization of
   a conjugate of that ratio using the original edge. The triple
   argument requires both. Do not assume the independent law here.
-* **Single shifted relation.** [S66–S68](notes/SHIFTED.md)
-  ([#138](https://github.com/agalatan/math-lean/issues/138)) leave
-  the forward equation $I(m,n)=1$ alone. Try $[A,A^n]=1$ or a
-  collision of the 125 paired outputs. The larger subgroup used in
-  the inverse cover requires the extra centralization of $B$.
+* **Single shifted relation.** [S72–S75](notes/TEN.md)
+  ([#145](https://github.com/agalatan/math-lean/issues/145)) leave
+  the ten-letter comparison **open** under $I(m,n)=1$ alone.
+  Try to factor $e$ through the centralizers of $a,d$ in the
+  original row. For a direct proof modulo fifth powers, start with
+  the two conjugates for $[A,A^n]$ in S73. Test each of the five
+  finite-image pairs and vary the lifts of the conjugators. In
+  parallel try $[a,cd]=1$ with at least three signed copies of $I$.
+  The length-15 search does not cover longer norms or intermediate
+  words. A direct Nielsen identification with B40 is excluded.
+  The inverse cover uses an extra hypothesis.
 * **Alternating commutator and first edge.** [S59–S62](notes/ALTERNATING.md)
   ([#131](https://github.com/agalatan/math-lean/issues/131)) give two
   approaches. On $t=a^b$, $c=a^t$, $d=a^c$ try to show that $[a,d]$
