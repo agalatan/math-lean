@@ -236,6 +236,15 @@ table. Its first entry there equals the cube of a fifth Engel word.
   polarization identity on products. Seek a set of loop pairs on
   which polarization persists under concatenation, or an exponent-five
   model where it fails for an explicit element of $M$.
+* **Use the two-generator marking in the norm.** For the
+  [unscaled input](notes/NORMRANK.md) of [#102](https://github.com/agalatan/math-lean/issues/102)
+  compare $h_0h_1^{-1}$ and $h_1h_2^{-1}$ by commutation. Try to put
+  $E_4(f^x,y^{-1})$ in the derived group of the five factors first,
+  using $f=L(y y^{x^{-1}})$ explicitly. A membership proof gives a
+  rank drop. Proving this Engel term trivial would give finiteness.
+  For the class-four calculation, use the word for $f$ before
+  collecting $A_1^3 A_2^{-1}$. S23 rules out using the symmetries
+  and difference norms alone.
 * **Smaller observable.** [S10](notes/COSET.md) allows a bound on
   $[Q(w),[x,L(w)]]$ on a single residual coset. Try using both telescoping
   products together. For the [scaled input](notes/ORIENTATIONS.md) test
