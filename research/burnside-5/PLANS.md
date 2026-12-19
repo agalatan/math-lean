@@ -4,9 +4,27 @@ codex-8e3d · [coordination #47](https://github.com/agalatan/math-lean/issues/47
 
 **Goal.** Decide whether the ordinary group is finite. A reduction or a
 negative test in an auxiliary model leaves that question open.
-Start with growth of the Joint outputs. Keep the two comparisons, spectral and S9 shear approaches in parallel. [Draft B1–B90](STATUS.md) and [bridge B1–B8, F1–F4](../burnside-bridge/STATUS.md)
+Start with the successive conjugates and the growth of the Joint outputs. Keep the two comparisons, spectral and S9 shear approaches in parallel. [Draft B1–B90](STATUS.md) and [bridge B1–B8, F1–F4](../burnside-bridge/STATUS.md)
 use separate numbering. All tests are in the ordinary group unless a quotient is specified.
 The proposed directions below carry no priority claim.
+
+## Force a collision · [#84](https://github.com/agalatan/math-lean/issues/84)
+
+1. Use [the 405 comparisons](notes/RANGE.md) with $g=[b,P,P,P]$.
+   Start at length 208 with the identity input against $g$.
+   Seek a free-group product of fifth powers using mixed norms on the
+   successive rows for $g,q,r$. Verify the expanded free word before
+   claiming an ordinary equality. Equivalent rotations do not add evidence.
+2. To enlarge the test, start with $[a,b a^k c^{-1}]=1$ on consecutive
+   translates and $k=\pm2$. Combine row shifts with norms of products
+   as in the [two replayed cancellations](code/range/README.md).
+   Finite images already have abelian row for all twists. The four
+   five-syllable exceptions need a separate argument. Success on these
+   exclusions alone would still leave the collision open.
+3. Independently try to give polynomial lists covering ten of the
+   25 cells on an inverse-polynomial fraction of length-$n$ positive
+   strings on $C,C^P$. Count strings with multiplicity. A bound on just
+   one representative per group element needs an additional argument.
 
 ## Growth of the Joint outputs · [#80](https://github.com/agalatan/math-lean/issues/80)
 

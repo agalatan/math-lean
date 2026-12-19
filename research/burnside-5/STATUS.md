@@ -237,6 +237,14 @@ The growth conclusions below include a paper application of Shalom–Tao.
 | M29 | Lean, local | For $Y=\langle P,g\rangle$ of exponent dividing five and $D=\langle g,g^P\rangle$, $Y$ is finite iff $f(w)=[P,P^w]$ has finite range on $D$. Four values determine an input modulo the FC-centre. A common list of $m$ possible values allows at most $m^4$ input images. Includes the exact suffix collision test. Standard axioms only. | codex-8e3d / Lean | [Four.lean](code/joint/Four.lean) |
 | M30 | P, author only | On the signed $D$ balls, polynomial growth of the number of $f$-values along any unbounded sequence suffices for finiteness by M29 and Shalom–Tao. In particular use the marked $g=[b,P,P]$ in M17. | codex-8e3d | [Growth transfer](notes/FOUR.md) |
 
+## Range and successive conjugates · [#84](https://github.com/agalatan/math-lean/issues/84)
+
+| ID | Status | Statement | Author / checker | Evidence |
+|---|---|---|---|---|
+| M31 | P and C | Range A–C. Two variable list hits per input suffice, with polynomial lists along unbounded radii. Infinitude requires at least 80 distinguishable rows among 85 and 21 distinct outputs at the stated inputs. The placement in $K$ uses the marked presentation. | supplied Range / codex-8e3d | [Manuscript](sources/Burnside-Range.tex), [440 scans and marking](code/range/README.md) |
+| M32 | P and C, research | Of 465 indexed pairs on 31 inputs, 405 individually detect finiteness. The other 60 occupy twelve offsets. Under infinitude at most two offsets occur. The two middle-power cancellations use 95 and 106 lines. | codex-8e3d / count cross-checked in-session, exact replay | [Proof](notes/RANGE.md), [checks](code/range/README.md) |
+| M33 | P, author only | For fixed $T$, polynomial lists need only give two hits in each of two rows on an inverse-polynomial fraction of positive words of unbounded lengths. Uses M31 and Shalom–Tao. | codex-8e3d | [Block walk argument](notes/RANGE.md) |
+
 ## Open problems
 
 1. **Open.** Decide whether $B$ is finite. B3 and B4 reduce this to explicit group equalities. No product in the actual free group is supplied for any of the finiteness targets.
@@ -279,6 +287,8 @@ The growth conclusions below include a paper application of Shalom–Tao.
 31. **Open.** Bound the growth in M30 for the single function, or in M24 for one residual coset or two fixed columns. The finite-range and extendible-language criteria of M21 also remain open as proof targets.
 
 32. **Open.** Establish either factorization in M27 and the centralizations it uses in the ordinary group, or separate one in the ordinary group. M28 applies to an auxiliary presentation.
+
+33. **Open.** Prove any one of the 405 sufficient ordinary equalities of M32 or obtain the frequency bound of M33. Separately decide the two remaining twists and four centralizer types. Excluding more overlaps under infinitude does not supply a collision.
 
 ## Refuted ideas
 

@@ -2,6 +2,14 @@
 
 The active proof tree uses the current modular versions of the Burnside reductions, the five-direction calculation and the shear identities. It omits duplicate snapshots, scratch probes, alternative root lists for superseded bounds, and the large inline compact certificate. The 24-root dense calculation remains in [Width24.lean](Burnside5/Core/Width24.lean). Earlier variants are discussed in the [manuscripts](MANUSCRIPTS.md).
 
+## Range source package
+
+[Burnside-Range.tex](sources/Burnside-Range.tex) and the original index
+bounds are unchanged. The [manifest](code/range/original.tsv) covers
+all 13 archive entries. The [replay guide](code/range/README.md)
+identifies the shared inputs, regenerates the 21-input and 210-target
+tables with matching hashes, and separates the extensions.
+
 ## Grid source package
 
 [Burnside-Grid.tex](sources/Burnside-Grid.tex) is preserved as supplied.

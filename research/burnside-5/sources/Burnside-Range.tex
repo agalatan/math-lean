@@ -1,0 +1,584 @@
+% Burnside-Range/Burnside-Range.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{123657}
+\definecolor{teal}{HTML}{006565}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}The ordinary Burnside problem}
+\fancyhead[R]{\small\color{navy}Finite lists for the joint shear map}
+\fancyfoot[R]{\small\thepage}
+\linespread{1.06}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\hd}[1]{\par\medskip{\bfseries\color{teal}#1}\par}
+\newcommand{\titlep}[1]{{\LARGE\bfseries\color{navy}#1\par}\medskip}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\F}{\mathbb F}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\cl}[1]{\mathcal C_{#1}}
+\renewcommand{\labelitemi}{$\bullet$}
+\newcommand{\LF}{\operatorname{LF}}
+\newcommand{\FC}{\operatorname{FC}}
+\newcommand{\im}[1]{\overline{#1}}
+\hypersetup{pdftitle={Two out of five values in the ordinary Burnside group}}
+\begin{document}
+\thispagestyle{empty}
+{\small\bfseries\color{teal} RESEARCH NOTE \hfill ORDINARY EXPONENT FIVE}
+\vspace{1em}
+
+\titlep{Two out of five values}
+{\large A finite-list criterion and two explicit tests for $B(2,5)$}
+
+Let $B$ be the ordinary free exponent-five group on $x,y$, and $K$ its
+finite residual. With the joint shear words defined on page 2 we have
+\[
+          E_1J(t)=P^{P^t},\qquad g=[b,P,P,P]\in K,\qquad
+          C=[P,P^g]\in K .
+\]
+Throughout, $a^t=t^{-1}at$, $[a,t]=a^{-1}a^t$, and brackets nest to the
+left. Fix \emph{any} $T\in B$, including the 19-letter correction.
+For $h\in\gen{P,C}$ form five outputs
+\[
+                   F_j(h)=J(hTg^{-j}),\qquad j\in\F_5.
+\]
+Every output is a value on $KT$ after stripping an initial power of $P$.
+
+\hd{Theorem A}
+The following condition is equivalent to finiteness of $B$. There exist
+five finite sets $L_0,\ldots,L_4$ such that
+\[
+       \boxed{\quad \#\{j:F_j(h)\in L_j\}\ge2\quad
+                     \text{for every }h\in\gen{C,C^P}.\quad}
+\]
+The two positions can vary with $h$. The other three outputs are
+unrestricted. Even lists growing polynomially with the test radius
+suffice along an unbounded sequence of radii.
+
+\hd{Theorem B}
+Use the empty word and all words of at most three alternating nonzero
+powers of $C,P$ starting with $C$. There are $1+4+16+64=85$ inputs.
+If $B$ is infinite, then for every $j\ne k$,
+\[
+ \#\{(F_j(h),F_k(h)):h\text{ among these 85 inputs}\}\ \ge\ 80 .
+\]
+In fact one can retain at least 80 of the 85 rows so that every two
+retained rows disagree in at least four positions. In particular at
+least four columns individually have at least nine values.
+
+\hd{Theorem C}
+For $T=1$, any one equality between two different entries in the list of
+21 outputs on page 11 proves finiteness. All inputs are in $K$.
+
+\hd{Status}
+This gives finite targets for an upper bound. The required upper bound
+in $B$ remains open. The proof uses previous group lemmas, an ordinary
+group argument, and 440 reproducible coset scans. No new Lean
+formalization is asserted.
+\newpage
+\titlep{The marking and the descent}
+
+Write $R$ for the marked largest finite quotient of $B$. We use
+$K=\ker(B\to R)$ and the following words from the joint shear note.
+\[
+\begin{gathered}
+u=x,\quad v=x^y,\quad s=x^{y^2},\quad M=\gen{u,v,s},\quad \eta=[s,v],\\
+d=uvu^{-1}v^{-1},\quad c=udu^{-1},\quad z=c^{-1}s\eta,\quad b=x^z,\\
+E=d^s,\qquad V=E^{-1}(c^{-1})^s,\qquad
+E_1=E^\eta,\quad V_1=V^\eta,\\
+P=E_1^{V_1}=d^z,\qquad J(t)=[E_1,V_1[P,t]] .
+\end{gathered}
+\]
+Then $E_1J(t)=P^{[P,t]}=P^{P^t}$ and $J(P^i t)=J(t)$.
+
+The original correction is $T_*=\mathtt{AABAACCaBcAAbcbcBCb}$,
+where lower-case letters represent $u,v,s$ in order and capitals are
+inverses. No identity for $T_*$ in $B$ is presumed.
+
+\hd{Why the input changes are invisible in finite quotients}
+Put $g=[b,P,P,P]$, $P_i=P^{g^i}$, and $C=[P_0,P_1]$.
+As $P\in\gamma_2(M)$, $g\in\gamma_7(M)$. The image of $M$ in $R$ has
+class six by the marked calculation, so $g,C\in K$. For $h\in\gen{P,C}$
+write $h=P^i e$ with $e\in K$. Thus $F_j(h)=J(eTg^{-j})$ and
+$eTg^{-j}\in KT$. In fact $e$ can be chosen in
+$\gen{C^{P^i}:i\in\F_5}$ by moving powers of $P$ left.
+If $B$ is finite, all these values are $J(T)$.
+
+\hd{Why these letters still see infinitude}
+The adjacent-pair theorem gives
+$\gen{a,a^t}$ finite if and only if $\gen{a,t}$ is finite.
+In particular $\gen{[a,t],t}=\gen{t,t^a}$ permits undoing one bracket.
+If $Y=\gen{P,g}$ is finite, undo three brackets to reach $\gen{P,b}$,
+conjugate to $\gen{d,x}$. In $B$ we have $d=q^{x^3}$ for
+$q=[[y,x],x]$. Undo twice more to obtain finiteness of $B$.
+
+If $B$ is infinite, adjacency therefore gives infinitude of
+$\gen{P,P^g}$ and of $Z=\gen{P,C}$ since
+$\gen{P,C}=\gen{P,P^{P^g}}$. One more step shows
+$X=\gen{C,C^P}\le K$ is infinite.
+\newpage
+\titlep{What two positions determine}
+
+For $Y=\gen{P,g}$ let $H=\gen{P_i:i\in\F_5}$ and $D=\gamma_3(H)$.
+Write $\pi:Y\to Y/\LF(Y)$ for the quotient by the locally finite radical.
+This radical is the largest normal subgroup whose finitely generated
+subgroups are finite. The next two facts are proved on pages 8 and 9.
+
+\begin{itemize}
+\item In an ambient group of exponent five, a common centralizer of
+$P_j,P_k$, $j\ne k$, centralizes $D$. This statement permits elements
+outside $Y$.
+\item If $a\in U$ and $a^t$ centralizes $U$, then $a\in\LF(U)$.
+\end{itemize}
+
+\hd{Lemma 1}
+For any $h,l\in Z$ and any $j\ne k$,
+\[
+   \left.\begin{aligned}
+           F_j(h)&=F_j(l)\\
+           F_k(h)&=F_k(l)
+   \end{aligned}\right\}
+    \quad\Longrightarrow\quad \pi(P^h)=\pi(P^l).
+\]
+In particular the point recovered is independent of which two positions
+were used.
+
+\hd{Proof}
+Conjugating $E_1F_j(h)$ by $g^j$ gives $P_j^{(P^h)^T}$.
+Consequently the first equality says that
+$w^T$ centralizes $P_j$ for
+\[
+                        w=P^h(P^l)^{-1}.
+\]
+The second gives the same conclusion for $P_k$. The crucial choice
+$C\in H'$ ensures $w\in D$, since $P$ commutes with both $P,C$
+modulo $D$. Hence $w^T$ centralizes $D$ and $w\in\LF(D)$.
+The subgroup $D$ is normal in $Y$ and its locally finite radical is
+characteristic, so $w\in\LF(Y)$. \hfill$\square$
+
+\hd{An exact upper bound on list matches}
+Given finite lists $L_j$ of sizes $m_j$, the set of points $\pi(P^h)$
+having a representative $h\in Z$ with at least two matches has size
+at most
+\[
+                        \boxed{\ \sum_{j<k}m_jm_k\ } .
+\]
+For each pair of matched positions every ordered pair of list entries
+determines at most one point. Taking the union proves the bound.
+This counts points, since many different words may give the same point.
+\newpage
+\titlep{The two-generator test and its growth}
+
+Assume $B$ infinite. Write $\bar Z=\pi(Z)$, $\bar X=\pi(X)$.
+Both are infinite, since a finitely generated subgroup mapping to a
+finite group with locally finite kernel is finite.
+For $n\ge0$ let $X_n$ be the ball of radius $n$ on $C,C^P$ and their inverses and put
+\[
+              M(n)=\#\{\pi(P^h):h\in X_n\}.
+\]
+Write $\FC(G)$ for the subgroup of elements of $G$ with finite conjugacy
+class. This is normal and locally finite here. Indeed in a finitely
+generated subgroup of $\FC(G)$ the intersection of the centralizers of
+its generators has finite index. Its center is then finitely generated
+abelian of exponent five, hence finite.
+
+\hd{Lemma 2}
+Let $W=\bar X/(\bar X\cap\FC(\bar Z))$, with the two induced generators.
+Then $W$ is infinite and its ball size satisfies
+\[
+                    |B_W(n)|\ \le\ M(n+1)^2 .
+\]
+Indeed the kernel in $\bar X$ is locally finite. The two points
+$\pi(P^h),\pi(P^{Ch})$ for $h\in X_n$ determine its image in $W$.
+If these agree for $h,l$, then $\pi(hl^{-1})$ centralizes the images of
+$P,P^C$. By page 8 it centralizes a finite-index subgroup of $\bar Z$
+(use the marked pair $\pi(P),\pi(C)$). This is exactly membership in
+$\FC(\bar Z)$. Both arguments $h,Ch$ belong to $X_{n+1}$. \hfill$\square$
+
+\hd{Proof of Theorem A}
+If every $h\in X_{n+1}$ hits two lists of sizes at most $m$, then
+\[
+               |B_W(n)|\ \le\ (10m^2)^2=100m^4 .
+\]
+Fixed finite lists are impossible, since $W$ is infinite. Conversely
+in the finite case take every list to be $\{J(T)\}$.
+
+More strongly, suppose along an unbounded sequence $m\le A(n+1)^d$,
+with fixed $A,d$, allowing different lists each time.
+For all sufficiently large such $n$, $|B_W(n)|\le n^{4d+1}$.
+The finitary growth theorem of Shalom and Tao then gives a nilpotent
+subgroup of finite index in $W$. It is finitely generated by Schreier,
+and a finitely generated nilpotent group of exponent five is finite
+by its lower central factors. This contradiction proves the polynomial
+version. \hfill$\square$
+\newpage
+\titlep{A short centralizer in any infinite pair}
+
+\hd{Lemma 3 (with finite checks)}
+Suppose $A=\gen{p,c}$ is infinite of exponent five. Consider nonempty
+alternating words of at most five syllables, starting and ending with
+a nonzero power of $c$. Among these strings, at most one inverse pair
+can centralize $p$. Each such string must have five syllables.
+
+\hd{Reduction to finite cases}
+Write $ijklm$ for $c^i p^j c^k p^l c^m$. For example, $11223$ means $c p c^2 p^2 c^3$. Digits range from 1 to 4. Inversion
+reverses the string and negates each digit modulo five.
+Changing the marking by nonzero powers of the two generators rescales
+the odd positions together and the even positions together.
+
+For any proposed centralizing words $w_i$ we bound the index of
+$U=\gen{p,w_1,\ldots,w_s}$ using only the two generator fifth powers,
+the eight fifth powers $(p^i c^j)^5$ for $i=1,2$ and $j=1,2,3,4$,
+and the relations
+\[
+                 w_i^5=1,\qquad
+                 p^k w_i p^{-k}w_i^{-1}=1\quad(k=1,2).
+\]
+If the index is finite, then $p$ has finite conjugacy class as
+$U\le C_A(p)$. Its normal closure is generated by finitely many FC
+elements, hence is finite by page 4. The quotient is cyclic. Thus
+\emph{any} closed scan contradicts infinitude.
+
+\hd{Single words}
+A single power of $c$ centralizing $p$ gives an abelian pair.
+The three-syllable words have three normalized types, all closed.
+There are 36 five-syllable types. Of these 28 close directly and one
+more follows by changing generators. For $11122$ set $p'=p^{-1}$ and
+$c'=c p^2$. Substitute $p=p'^4,\ c=c'p'^2$ to obtain $11221$ in the
+new marking followed by $p'^2$. Stripping this last power preserves
+centralization. The scan for $11221$ closes.
+
+The seven types left for the simultaneous test are
+\[
+ \mathtt{11223,\ 11224,\ 11233,\ 11234,\ 11321,\ 11322,\ 11332}.
+\]
+No inference on a single such relation is drawn from a failed search.
+\newpage
+\titlep{The simultaneous scan and the 85 inputs}
+
+\hd{Completion of Lemma 3}
+Undoing the rescalings gives 112 possible inverse pairs from the seven
+types. For two distinct inverse pairs we may invert either word,
+interchange them, and rescale both by the \emph{same} two scalars.
+The $\binom{112}{2}$ choices give 399 cases. All close.
+Here are the numbers of scans by surviving coset names.
+\[
+\begin{array}{lrrrrr}
+\toprule
+  &1&25&125&3125&\text{total}\\ \midrule
+ \text{Single}&24&0&5&2&31\\
+ \text{Simultaneous}&390&7&2&0&399\\\bottomrule
+\end{array}
+\]
+Thus at most one inverse pair can occur in an infinite marked group.
+These counts give upper bounds on indices, without asserting that any
+two surviving names represent different cosets. \hfill$\square$
+
+\hd{Proof of Theorem B}
+In the infinite case take $p=\pi(P),\,c=\pi(C)$ in the infinite group
+$\bar Z$. Equality of $p^u,p^v$ for two distinct probe words means
+that $uv^{-1}$ centralizes $p$. Reduce at the join and strip any
+initial or final powers of $p$. The result is nonempty since we chose
+distinct alternating strings with no initial $p$ syllable.
+It begins and ends in $c$ and has at most five syllables.
+
+Only a five-syllable result is possible by Lemma 3. Both inputs must
+therefore have length two or three. Write
+\[
+  u=c^i p^j c^k,\qquad v=c^{i'}p^{j'} c^{k'},\qquad
+  uv^{-1}=c^i p^j c^{k-k'}p^{-j'}c^{-i'} .
+\]
+Here $i,j,i',j'$ are nonzero and $k,k'$ may vanish.
+A fixed oriented result determines $i,j,i',j'$ and $k-k'$, so admits
+exactly five ordered pairs. Taking the inverse reverses them.
+There are therefore at most five unordered collisions.
+Discard one endpoint of each. On the remaining at least 80 rows the
+points $\pi(P^h)$ are distinct and Lemma 1 gives the assertion.
+Two columns with at most eight values each would have only $64$ ordered
+pairs. \hfill$\square$
+
+In fact the five possible unordered collisions for a fixed inverse
+pair are disjoint. A shared endpoint would require $i=i'$ and $j=j'$,
+giving a conjugate of $c^{k-k'}$. None of the seven surviving types has
+both opposite outer digits and opposite inner digits.
+\newpage
+\titlep{Finite cutoffs for the upper-bound search}
+
+Let $\mathcal A_r$ be the empty word together with all alternating
+strings starting in $C$ of at most $r$ nonzero syllables on $C,P$.
+The table in Theorem B uses $\mathcal A_3$. The cardinality below
+counts points in the quotient used on page 3.
+
+\hd{Proposition 4}
+If $B$ is infinite, then for every $r\ge3$,
+\[
+ \#\{\pi(P^h):h\in\mathcal A_r\}\ \ge\ r+77 .
+\]
+Indeed these are the balls in the orbit of $\pi(P)$ under $\bar Z$
+with steps the eight nonzero powers of the two generators. Initial
+powers of $P$ have no effect. The orbit is infinite by the FC argument
+on page 5. Each ball therefore contains at least one new point compared
+with the preceding ball. Start at the 80 points from Theorem B.
+\hfill$\square$
+
+If every row has two hits, the sum on page 3 must be at least $r+77$
+under infinitude. This gives the following \emph{sufficient} upper bounds
+for finiteness. No choice of the lists is prescribed.
+\[
+\begin{array}{@{}llc@{}}
+\toprule
+ \text{Required hits per row} & \text{List size at most} & \text{Test through radius}\\
+ \midrule
+ \text{Two specified columns} &8 &3\\
+ \text{Two specified columns} &9 &5\\
+ \text{Any two of five} &2&3\\
+ \text{Any two of five} &m&\max(3,10m^2-76)\\
+\bottomrule
+\end{array}
+\]
+These cutoffs are elementary and independent of quantitative constants
+in the growth theorem. With any two specified columns an even simpler
+test is to exhibit six distinct unordered pairs of rows in $\mathcal A_3$
+agreeing in both columns. The two matching columns may also vary between
+the six pairs, since each forces one of the same at most five collisions.
+
+\hd{One explicit test with all changes in $K$}
+Put $C_i=C^{P^i}$. For $\mathcal A_3$ we need only
+\[
+    1,\quad C^i,\quad C_j^i C^k\qquad
+    (i,j\in\F_5^\times,\ k\in\F_5).
+\]
+Indeed $C^iP^j C^k=P^j C_j^i C^k$ and $J$ discards the first power.
+These 85 words in the residual, followed by $Tg^{-a}$ in column $a$,
+give exactly the same table. All columns are constant in every finite
+quotient of $B$.
+
+More generally, all of $\mathcal A_{2n}$ reduces to inputs with at most
+$n$ nonzero powers of the $C_i$, since moving an intervening $P$-power
+to the left only changes the indices. Thus $2n+77$ is a lower bound
+for the number of ordered output pairs on this ball for $n\ge2$
+under infinitude.
+\newpage
+\titlep{The centralizer calculation}
+
+We give the group argument used on pages 3 and 4, following the
+three-conjugate proof in \emph{One Engel relation in groups of exponent
+five}. Write $G=\gen{x,y}$ and $N=\gen{x_i:i\in\F_5}$ with
+$x_i=x^{y^i}$. We first verify that any three $x_i$ generate a subgroup
+containing $\gamma_3(N)$. The ordered norm identity is
+\[
+             \prod_{i=0}^4 w^{t^i}=(w t^{-1})^5t^5=1 .
+\]
+Every three positions form an arithmetic progression, so it suffices to
+use the first three after shifting and rescaling. Write the row as
+$(a,b,c,d,e)$, let $A=\gen{a,b,c}$, $D=\gen{b,d,e}$ and $L=A\cap D$.
+The reverse and step-two norms give, for every integer $m$,
+\[
+ U_m=e^m d^m=(c^m b^m a^m)^{-1}\in L,\qquad
+ e^m b^m d^m=(a^m c^m)^{-1}\in L .
+\]
+Then $(ed)^{d^m}=U_m^{-1}U_{m+1}$ and
+$(b^{d^m})^m=U_m^{-1}e^m b^m d^m$ lie in $L$.
+Thus $L$ contains all $d$-translates of $ed,b$, which generate a
+normal subgroup of $D$ with cyclic quotient. Hence $L$ is normal in
+$D$. Reindex by $4+2i$ to exchange $A,D$, so $L\lhd N$.
+
+In $N/L$ the row is $(a,1,a^{-1},d,d^{-1})$, reusing letters.
+For $w\in N$ the images of $w^{y^i}$ cannot have just one nonidentity
+entry by the norm. For $[a,d]$ only positions $0,4$ can survive, hence
+for $[[a,d],c]$ only position zero can survive and it too vanishes.
+For $[a,e]$ use positions $0,3$ and bracket with $d$ instead. This gives
+$[[a,d],a^{-1}]=[[a,d^{-1}],d]=1$ in the quotient. Thus $N/L$ has
+class at most two.
+
+\hd{External centralizer}
+If $w$ in any ambient exponent-five group centralizes $x,x^y$,
+the evaluations $(x,y)$ and $(x,yw)$ of a free exponent-five pair agree
+on the three translates in positions $-1,0,1$. They therefore agree on
+the third lower central group of the free row and its $y$-translate.
+Comparing the two evaluations of $v^y$ there shows that $w$ centralizes
+$\gamma_3(N)$. This group has finite index in $G$ since $N$ is finitely
+generated of bounded exponent and $G/N$ is cyclic. Taking
+$x=P_j,\ y=g^{k-j}$ gives exactly the assertion on page 3.
+\newpage
+\titlep{The locally finite radical step}
+
+Here is the commuting-translate argument from the joint shear appendix,
+included because $T$ need not normalize $Y$. Local finiteness is closed
+under extensions by Schreier's lemma, so any family of normal locally
+finite subgroups generates a locally finite subgroup by taking finite
+products. This gives existence and characteristicity of $\LF$.
+
+\hd{Lemma 5}
+In an ambient group of exponent five, if $a\in U$ and $a^t$ centralizes
+$U$, then $a\in\LF(U)$.
+
+\hd{Proof}
+Write $a_i=a^{t^i}$ and $D=C_G(a_1)$. Assume $[a,a_1]=1$.
+Consecutive entries of the cyclic row $b,c,d,e,f$ of translates commute.
+The two norm identities give
+\[
+ 1=bdfce=bd(e^{-1}d^{-1}c^{-1}b^{-1})ce=be^{-1}b^{-1}e .
+\]
+Thus all entries commute, by cyclic symmetry. For $v\in D$, replace
+$t$ by $tv$. The first two entries stay the same and the third is
+$a_2^v$. Conjugate the commutation of first and third to obtain
+\[
+                     [a^u,a_2^v]=1 \qquad(u,v\in D).
+\]
+Set $N=\gen{a^D}$, $L=\gen{a^N}$, $M=\gen{a^L}$.
+Then $N\le C_G(a_2)$. Apply the same assertion with $t^2$ in place
+of $t$ to conclude $L\le C_G(a_4)$. Hence both $L,L^{t^2}$ are
+contained in $D$, which by the display gives $[M,M^{t^2}]=1$.
+
+Whenever $[M,M^s]=1$, the map $f(u)=u^{s^2}u^{s^3}$ is multiplicative
+on $M$ by adjacent commutations. The norm gives
+$u f(u)=(u^s)^{-1}(u^{s^4})^{-1}\in C_G(M)$. Thus $f(u)$ acts on $M$
+as $u^{-1}$. Comparing the actions of $f(uv)$ and $f(u)f(v)$ proves
+$M/Z(M)$ abelian. Hence $M$ is locally finite by bounded exponent.
+
+Now $M\lhd L\lhd N\lhd D$. The conjugates of $M$ by $N$ are normal in
+$L$ and generate $L$, since $a\in M$. Thus $L$ is locally finite.
+The same reasoning with conjugates of $L$ by $D$ gives local finiteness
+of $N$. Finally $a\in N\cap U\lhd U$ since $U\le D$. \hfill$\square$
+\newpage
+\titlep{What a uniform bound would have to prove}
+
+\hd{All nontrivial quotients of the residual}
+Normalize the outputs by $D_j(h)=J(T)^{-1}F_j(h)\in K$.
+For any proper normal subgroup $A$ of $K$, the infinite-case lower
+bounds also hold for the images of $D_j(h)$ in $K/A$.
+
+Indeed $K$ is finitely generated by finite index. It has no proper
+finite-index subgroups, by taking the core in $B$. Extend $A$ to a
+maximal proper normal subgroup $D$ of $K$, possible by finite generation.
+Then $K/D$ is infinite simple, hence perfect. As in the preceding
+residual argument, $D$ is normal in $B$. Otherwise for some $t\in B$
+the four subgroups $D^{t^i}$ for $1\le i\le4$ are all distinct from
+$D$ and each maps onto $K/D$. Their left-nested commutator subgroup
+maps onto it too, by perfectness, and lies in their intersection.
+Take $w$ there outside $D$. Then $w^{t^i}\in D$ for $1\le i\le4$,
+contrary to the norm.
+
+The proofs on pages 2--7 apply in the infinite marked group $B/D$.
+Left normalization preserves distinctness. Passing from $K/D$ back
+to $K/A$ cannot identify outputs distinguished in $K/D$.
+
+\hd{What the finite computations miss}
+In particular the test against the two models of the joint shear note
+cannot see the required distinctions. Both have triple class at most
+seven. In either model use the specified triple words and discard an
+initial power of $P$. The changes in the input now have weight at least
+seven, hence are central in the triple. With $T=T_*$ every displayed
+output is $[E,V]$ in both models. This statement concerns word
+evaluations there and assumes no map from $B$ to either model.
+
+\hd{The unresolved step}
+The smallest new test is on page 11. It suffices to find one equality
+in the ordinary group among 210 unordered comparisons.
+For arbitrary $T$, one can try to cover the 85 rows on page 7 with two possible
+values per column, asking only for two successes in each row.
+Alternatively, one could give a polynomial list on $\gen{C,C^P}$.
+Neither cover is obtained here. The coset scans restrict possible
+collisions under infinitude. They do not prove any of the required
+ordinary equalities or the existence of an infinite group.
+\newpage
+\titlep{One equality among 21 values suffices}
+
+\hd{Theorem C}
+Write $p=P,\ q=p^g,\ r=p^q$ and $L(t)=p^t$. Use the following 21
+indexed inputs in $K$, with $a\in\F_5$.
+\[
+    1,\qquad k_{t,a}=p^{-i(t)-a}t p^a,\qquad
+    \begin{array}{c|rrrr}t&g&q&r&r^{-1}\\\hline i(t)&0&1&1&-1\end{array}
+\]
+If $B$ is infinite, the 21 values of $J$ are pairwise distinct.
+If $B$ is finite, all inputs equal $1$.
+
+\hd{Proof}
+Since $g\in K$, the displayed powers put each input in $K$. Left
+multiplication by $E_1$ turns the outputs into $p$ and the orbits under
+conjugation by $p$ of
+\[
+           r,\qquad L(r),\qquad L^2(r),\qquad L^2(r^{-1}).
+\]
+Here $L^2$ means composition. Indeed $E_1J(t p^a)=(p^{p^t})^{p^a}$.
+Assume infinitude. By page 2 and repeated adjacency $\gen{p,r}$ is
+infinite, as is each pair of $p$ with a displayed element.
+So each orbit has five elements and avoids $p$.
+
+For $\epsilon=\pm1$ the equation $L^2(r^\epsilon)=r^{p^d}$ makes
+$\gen{p,r}$ cyclic. For this finite check use the ten basic fifth
+powers on page 5 and this equation as a relator, with subgroup
+$\gen{p}$. All ten scans give index at most one. Temporary name counts
+in order $d=0,1,2,3,4$ are
+\[
+  \begin{array}{c|rrrrr}
+   +1&14&801&1811&2595&164\\
+   -1&19&413&3081&3393&140
+  \end{array}
+\]
+The same conclusion holds for $L(r)=r^{p^d}$, since iteration gives
+$L^2(r)=r^{p^{2d}}$.
+
+Next $L^2(r^\epsilon)=L(r)^{p^d}$ would make
+$r^{-\epsilon}p r^\epsilon p^{-d}r^{-1}$ centralize $p$, stripping a
+final $p^d$. For $d=0$ the reduced test has one or three syllables.
+Otherwise its digits are $411(-d)4$ or $114(-d)4$ modulo five.
+All are excluded by the single cases on page 5.
+
+Finally, if $L^2(r)^{p^a}=L^2(r^{-1})$, put $c=r p^a$.
+Then $L^2(c)=L^2(c^{-1})$, since an initial $p$-power has no effect
+on $L$. This makes $c^{-1}p c^2 p^{-1} c^{-1}$ centralize $p$.
+The string $41244$ normalizes to the closed case $11341$ in the
+infinite pair $\gen{p,c}=\gen{p,r}$. This excludes the last overlap.
+\hfill$\square$
+\newpage
+\titlep{Reproduction and dependencies}
+
+\hd{Finite verification}
+Run the following in the extracted directory with Node.js 20 or later
+and a C++17 compiler. Assertions must stay enabled.
+\begin{verbatim}
+c++ -O3 -std=c++17 -o Scan Scan.cpp
+node Verify.mjs
+node Marking.mjs
+\end{verbatim}
+\code{Verify.mjs} generates the strings, normalizes single and double
+cases, checks the exceptional change of generators and counts all
+3,570 unordered probe pairs. It runs \code{Scan} and compares all 440
+results against \code{indices.txt}. The columns are case, surviving
+names and temporary names including survivors. The largest numbers
+of temporary names are $1\,076\,082$ for single cases and $559\,440$
+for double cases. The checker fails if a scan exceeds its cap.
+
+\hd{Why the index is bounded from above}
+A name represents a right coset of $U$ on page 5 or of $\gen{p}$ for the ten tests on page 11 (marked \code{@}).
+Initial loops read the generators of the subgroup. A fresh name denotes the
+endpoint of an actual edge and may duplicate an old coset. Each
+directed edge gives its inverse. Upon finding a known edge in a
+cyclic relator, scan from both ends of the remaining path. If exactly
+one edge is missing it is forced. If the two ends meet, their names
+must be identified. Propagate coincidences using uniqueness of the
+endpoint of each labeled edge. Thus no distinct actual cosets are
+merged. When every edge is present, induction on word length gives
+the upper bound. An abstract permutation table without this derivation
+would not justify it.
+
+\hd{Prior inputs}
+The reference snapshot is
+\href{https://github.com/agalatan/math-lean/tree/e2cac5c0c091cba930b7c2090321c76ed5691084/research}{\textcolor{teal}{\code{agalatan/math-lean} at \code{e2cac5c0c091}}}.
+In \code{burnside-5/} we use the marked Havas--Wall--Wamsley table.
+The adjacent-pair theorem is in \code{Burnside5/Core/Single.lean}.
+The argument on page 8 is from \code{sources/Burnside-Engel.tex}.
+For the original coset code see \code{code/shift/twelve.cpp}.
+The marking and radical argument appear in the manuscripts under
+\code{burnside-joint/}. The group-theoretic inputs are used
+as prior results. The check of $g\in K$ assumes the specified presentation
+of the largest finite quotient.
+
+Only the polynomial version uses Y. Shalom and T. Tao,
+\href{https://arxiv.org/abs/0910.4148}{\textcolor{teal}{\emph{A finitary
+version of Gromov's polynomial growth theorem}}}, Geom.\ Funct.\ Anal.\
+20 (2010), 1502--1547.
+\end{document}
