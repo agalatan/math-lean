@@ -245,6 +245,16 @@ table. Its first entry there equals the cube of a fifth Engel word.
   For the class-four calculation, use the word for $f$ before
   collecting $A_1^3 A_2^{-1}$. S23 rules out using the symmetries
   and difference norms alone.
+* **Count reflected norms.** [S24–S26](notes/NORMGROWTH.md) in
+  [#105](https://github.com/agalatan/math-lean/issues/105) allow sparse
+  tests. On reflection-fixed $u$ in the residual, compare the five
+  products $Q(ux^k)$ by successive ratios. Try to bound three outputs
+  per input by polynomial lists, allowing the two omissions to depend
+  on $u$. For random words try to bound the entropy of $[Q(w),h]$
+  by grouping prefixes with the same telescoping products in S10.
+  A proof that needs a specific finite quotient or only counts final
+  states of an automaton leaves the ordinary outputs uncontrolled.
+  Keep S4 as a separate target.
 * **Smaller observable.** [S10](notes/COSET.md) allows a bound on
   $[Q(w),[x,L(w)]]$ on a single residual coset. Try using both telescoping
   products together. For the [scaled input](notes/ORIENTATIONS.md) test
