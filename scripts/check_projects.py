@@ -26,6 +26,11 @@ For each project `<name>/` (a top-level directory with a `lakefile.toml`, script
   `Axioms.lean` imports `<Lib>`;
 - **the main results are where a reader looks:** every theorem of `axioms/required.txt` is in `Axioms.lean` and is
   declared in `<Lib>/MainResult.lean` (in `<Lib>/Statement.lean` while there is no `MainResult.lean`);
+- **the article has the common structure** (the model is `template/main.tex`): an abstract, an author, an appendix
+  labelled `app:lean` with the subsections "The statement", "The results in Lean", "What is trusted" and
+  "Differences between the paper and the formalization", and after it the section "Use of AI tools". Lean
+  declarations are cited as `\\lean{Full.Name}`: every name cited has a line in `Axioms.lean`, and, once
+  `MainResult.lean` exists, every theorem of `axioms/required.txt` is cited;
 - `project.toml` gives the title, the subject and the stage of the project, and the stage agrees with the presence
   of `MainResult.lean` (scripts/index.py);
 - the top-level `README.md` links to `<name>/README.md`, and its table of projects is the one that
@@ -116,6 +121,49 @@ def notes(name, root=ROOT):
     return out
 
 
+TEX_COMMENT = re.compile(r"(?<!\\)%.*")
+LEAN_SUBSECTIONS = ("The statement", "The results in Lean", "What is trusted",
+                    "Differences between the paper and the formalization")
+AI_SECTION = "\\section*{Use of AI tools}"
+CITED = re.compile(r"\\lean\{([^}]*)\}")
+
+
+def article_errors(text, requested, required, proved):
+    """What the article lacks of the common structure, and Lean names that it cites wrongly.
+
+    `requested` are the theorems of Axioms.lean, `required` the main results; `proved` says whether the project
+    has its main results (then the article must cite each of them)."""
+    tex = TEX_COMMENT.sub("", text)
+    out = []
+    for needle, what in (("\\begin{abstract}", "an abstract"), ("\\author{", "an \\author line"),
+                         ("\\appendix", "\\appendix"), ("\\label{app:lean}", "the appendix on Lean, labelled app:lean"),
+                         (AI_SECTION, "the section " + AI_SECTION)):
+        if needle not in tex:
+            out.append(f"main.tex: missing {what}")
+    start = tex.find("\\label{app:lean}")
+    if start >= 0:
+        end = tex.find(AI_SECTION)
+        if end < start:
+            if end >= 0:
+                out.append(f"main.tex: {AI_SECTION} comes after the appendix on Lean")
+            end = len(tex)
+        appendix, position = tex[start:end], 0
+        for title in LEAN_SUBSECTIONS:
+            found = appendix.find("\\subsection{" + title + "}", position)
+            if found < 0:
+                out.append(f"main.tex: the appendix on Lean needs \\subsection{{{title}}}, in the order of"
+                           " template/main.tex")
+            else:
+                position = found
+    cited = set(CITED.findall(tex)) - {"#1"}
+    for theorem in sorted(cited - set(requested)):
+        out.append(f"main.tex: \\lean{{{theorem}}} has no `#print axioms` line in Axioms.lean")
+    if proved:
+        for theorem in sorted(set(required) - cited):
+            out.append(f"main.tex: the main result {theorem} is not cited (\\lean{{{theorem}}})")
+    return out
+
+
 def check(name, root=ROOT):
     errors = []
     directory = root / name
@@ -188,6 +236,10 @@ def check(name, root=ROOT):
             err("axioms/required.txt names no theorem")
         for theorem in sorted(set(required) - set(requested)):
             err(f"Axioms.lean omits the required theorem {theorem}")
+        if (directory / "main.tex").is_file():
+            for problem in article_errors((directory / "main.tex").read_text(), requested, required,
+                                          main_result in graph):
+                err(problem)
         home = main_result if main_result in graph else f"{lib}.Statement"
         stated = {full for _, full, _ in declared.get(home, [])}
         for theorem in sorted(set(required) - stated):
