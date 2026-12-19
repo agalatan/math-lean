@@ -27,12 +27,13 @@ class RouteTests(unittest.TestCase):
             self.assertEqual(route(f"template/{rel}"), (["template"], []), rel)
 
     def test_article_sources_start_the_article_only(self):
-        for rel in ("main.tex", "sections/intro.tex", "refs.bib", "figures/cayley.pdf"):
+        for rel in ("main.tex", "sections/intro.tex", "refs.bib", "figures/cayley.pdf", "main.pdf"):
             self.assertEqual(route(f"template/{rel}"), ([], ["template"]), rel)
 
     def test_notes_start_nothing(self):
         self.assertEqual(route("template/README.md", "template/research/STATUS.md", "template/research/code/scan.py",
-                               "template/main.pdf", "README.md", "AGENTS.md", "docs/RESEARCH.md"), ([], []))
+                               "template/research/notes/draft.tex", "README.md", "AGENTS.md", "docs/RESEARCH.md"),
+                         ([], []))
 
     def test_shared_files_concern_every_project(self):
         self.assertEqual(route(".github/workflows/check.yml"), (NAMES, NAMES))

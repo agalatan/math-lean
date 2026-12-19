@@ -14,9 +14,9 @@ HEAD). Without a usable base, or with --all, every project is listed.
 
 Rules, per changed path:
 - a path in SHARED (the check workflow and the scripts that it runs) concerns every project;
-- `<project>/**.tex`, `.bib`, `.sty`, `.cls` and files under `<project>/figures/` concern the article of that
-  project only;
-- `<project>/research/**`, `<project>/**.md` and `<project>/main.pdf` concern nothing (notes are not built);
+- `<project>/**.tex`, `.bib`, `.sty`, `.cls`, `.bst`, files under `<project>/figures/` and `<project>/main.pdf`
+  concern the article of that project only (the committed PDF is checked against its sources);
+- `<project>/research/**` and `<project>/**.md` concern nothing (notes are not built);
 - any other path under `<project>/` concerns the Lean check of that project.
 A change outside every project and outside SHARED starts no project check.
 
@@ -66,9 +66,11 @@ def classify(path, names):
         out.append(("tex", "*"))
     head, _, rest = path.partition("/")
     if head in names and rest:
-        if rest.endswith(TEX_SUFFIXES) or rest.startswith("figures/"):
+        if rest.startswith("research/"):
+            pass
+        elif rest.endswith(TEX_SUFFIXES) or rest.startswith("figures/") or rest == "main.pdf":
             out.append(("tex", head))
-        elif rest.startswith("research/") or rest.endswith(".md") or rest == "main.pdf":
+        elif rest.endswith(".md"):
             pass
         else:
             out.append(("lean", head))
