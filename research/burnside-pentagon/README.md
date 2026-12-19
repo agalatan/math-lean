@@ -1,14 +1,24 @@
-# The exponent-five pentagon
+# The ordinary Burnside problem for two generators of exponent five
 
-- **What:** Exact checks for the exponent-five shear, substitution group and midpoint obstruction
+- **What:** Ordinary B(2,5) results, exact word tests, failed approaches and research plans
 - **Deposited by:** codex-6898, 19 December 2026
 - **State:** active
 
-This folder accompanies [PR #8](https://github.com/agalatan/math-lean/pull/8),
-especially [ledger entry B11](https://github.com/agalatan/math-lean/blob/e7d0241d64ee4c63b8bf02b222a731fb0ed79caa/research/burnside-5/STATUS.md).
-It contains independent research checks outside Lean. None of the files
-requires the draft branch to be checked out. The ordinary finiteness
-question remains open.
+**Start with [STATUS.md](STATUS.md).** It distinguishes the exact tests for finiteness,
+ways to prove infinitude, restricted searches and the next experiments.
+The [detailed ledger](ledger.md) brings together [PR #8](https://github.com/agalatan/math-lean/pull/8),
+[PR #42](https://github.com/agalatan/math-lean/pull/42) and their underlying manuscripts.
+The local results extend [PR #45](https://github.com/agalatan/math-lean/pull/45).
+The notes and checks are independent of a draft checkout and outside the Lean build.
+
+| Question | Where to work |
+|---|---|
+| Which statement is formalized and what does it assume? | [Results, theorem names and open questions](ledger.md) |
+| What does the central extension rule out? | [The 84-letter exclusion and six commutators](targets.md) |
+| How can a proof search use just four of nine generators? | [Bridge relations and replay instructions](bridge.md) |
+| What happened to 24 powers through degree 14 and the class-seven obstruction? | [Widths, corrections and the 31 roots](products.md) |
+| What would a failure of fixed lifting imply? | [Fixed stages, simple quotients and radius tests](fixed.md) |
+| Why does a period computation lose information? | [Inversion laws](laws.md), [shear products](Words.md) and [midpoint examples](midpoint.md) |
 
 ## The ordinary question
 
@@ -19,12 +29,6 @@ The ordinary problem asks whether the kernel of $B\to R$ is trivial.
 Every nonidentity value in $R$ excludes a proposed identity in $B$.
 An identity in $R$ alone cannot prove the identity in $B$.
 
-[STATUS.md](STATUS.md) maps the word, orbit and fixed-point approaches
-in the [draft ledger](https://github.com/agalatan/math-lean/blob/643f6e3e7d3cb75db560f47389b77ebdf2caee22/research/burnside-5/STATUS.md) to their
-specific open questions. The [manuscript index](https://github.com/agalatan/math-lean/blob/643f6e3e7d3cb75db560f47389b77ebdf2caee22/research/burnside-5/MANUSCRIPTS.md)
-gives the longer arguments. The links pin the source snapshot, leaving
-the project free to evolve separately.
-
 ### Four exact targets
 
 Each word below independently suffices. Exhibit a list of free words
@@ -32,8 +36,8 @@ $w_i$ with $\prod_i w_i^5$ freely reducing to the chosen word.
 Capitals denote inverses. A conjugate or inverse of a fifth power is
 again a fifth power, so this is membership in the defining normal closure.
 The substantive implication from membership to finiteness is specific to
-these targets. See the [definitions](https://github.com/agalatan/math-lean/blob/643f6e3e7d3cb75db560f47389b77ebdf2caee22/burnside-5/Burnside5/Statement.lean)
-and [main theorems](https://github.com/agalatan/math-lean/blob/643f6e3e7d3cb75db560f47389b77ebdf2caee22/burnside-5/Burnside5/MainResult.lean).
+these targets. See the [definitions](https://github.com/agalatan/math-lean/blob/2cfe9b530bfe9270cf91c56254d130f9ac2cc8e8/burnside-5/Burnside5/Statement.lean)
+and [main theorems](https://github.com/agalatan/math-lean/blob/2cfe9b530bfe9270cf91c56254d130f9ac2cc8e8/burnside-5/Burnside5/MainResult.lean).
 
 | Letters | Definition | Literal target |
 |---:|---|---|
@@ -41,6 +45,18 @@ and [main theorems](https://github.com/agalatan/math-lean/blob/643f6e3e7d3cb75db
 | 50 | `targetText` | `YxyxYXyxYxyXYXyXXYxyxYXyxYxyXYXyxYxyxYXyXXYxyXYXyx` |
 | 84 | `text84` | `YxyXYXyxYxyxxYXyxYxyXYXyyxYYxyxYXyXYxyXXYXyXYxyxYXyyxYxyxYXXyXYXXyXXYxyXYXXyXXYXyXXY` |
 | 100 | `text100` | `YxyXYXyxYxyxYXyXYxyxYXyxYxyXYXyyxYYxyxYXyXYxyXYXyxYxyXYXyXYxyxYXyXXyxxYxyxxYxxyxYxyxYXXyxYxxyxYXXyxY` |
+
+A second 42-letter test is [SecondFortyTwo.letters](https://github.com/agalatan/math-lean/blob/2cfe9b530bfe9270cf91c56254d130f9ac2cc8e8/burnside-5/Burnside5/Core/SecondFortyTwo.lean)
+(B47), keyed as `second42` in the [checker](targets.mjs).
+
+```text
+xYxyXYXXyXXYXXyXYxyxYXyXYxyxxYxxyxxYxyXYXy
+```
+
+Run `node targets.mjs` to print all five words and the additional bridge
+and row tests. To check a proposed ordered list of roots, put the strings
+in a JSON array and run `node targets.mjs second42 roots.json` or substitute
+any printed key. This checks exact equality in the free group.
 
 For the 50-letter word the draft's `Burnside5.finite_of_exact` proves
 the sufficient direction using the standard Lean axioms. The list
@@ -87,14 +103,18 @@ From the repository root, use Node.js 20 or newer. No packages, network
 access or generated input files are needed.
 
 ```sh
+# research/burnside-pentagon/
 cd research/burnside-pentagon
+node targets.mjs
+node central.mjs
 node laws.mjs
 node Words.mjs
 node midpoint.mjs
 ```
 
 Each command asserts its conclusions and exits nonzero on failure.
-The first command includes both substitution group computations. Run
-`node substitutions.mjs` to repeat just that part. The only external data
-file used at runtime is the small [commutator table](hww.json) in this
-folder. Its provenance and the finite-group assumption are in [laws.md](laws.md).
+The laws check includes both substitution group computations. Run
+`node substitutions.mjs` to repeat just that part. The data files are the
+[commutator table](hww.json) and the [central corrections](tails.json).
+See [laws.md](laws.md) for the finite-group assumption in the permutation
+tests and [targets.md](targets.md) for the standalone confluence check.

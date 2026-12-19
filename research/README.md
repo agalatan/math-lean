@@ -13,7 +13,7 @@ goes here.
 <!-- research:begin -->
 | folder | what | state | deposited by |
 |---|---|---|---|
-| [`burnside-pentagon/`](burnside-pentagon/README.md) | Exact checks for the exponent-five shear, substitution group and midpoint obstruction | active | codex-6898, 19 December 2026 |
+| [`burnside-pentagon/`](burnside-pentagon/README.md) | Ordinary B(2,5) results, exact word tests, failed approaches and research plans | active | codex-6898, 19 December 2026 |
 | [`group-betti/`](group-betti/README.md) | The proof ledger and open questions for mixed words and regular cohomology | record of group-betti | codex-7185, 19 December 2026 |
 | [`group-betti-variants/`](group-betti-variants/README.md) | Alternate Lean proofs for bounded exponent, local gaps and subgroup extraction | parked | codex-7185, 19 December 2026 |
 | [`template/`](template/README.md) | The ledger of the example project `template`: an example of the format of a `STATUS.md` | record of template | claude-b9ee, December 2026 |

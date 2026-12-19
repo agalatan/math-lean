@@ -160,3 +160,141 @@ for (const [label, target, roots, length, count, scoreCheck, boundCheck] of [
   if (roots) assert(value <= count * bound)
   console.log(`${label}: ${length} letters, ${value} > ${count - 1} * ${bound}, ${roots ? 'minimum' : 'at least'} ${count}`)
 }
+
+// Cross-check the candidates of targets.md in the same 31-root dictionary.
+import { words } from './targets.mjs'
+for (const key of ['targetText','bridge50','k1']) {
+  const flow = Array(1 + 2 * size).fill(0)
+  const path = circuit(words[key].replace(/./g,c => alphabet[c]),0)
+  for (const e of path) flow[Math.abs(e)] += Math.sign(e)
+  assert(flow.every(x => x === 0))
+  console.log(key, 'zero signed edge counts')
+}
+for (const [key,count,value,cap] of [
+  ['second42',7,626677,103016],
+  ['k-2',30,2921703,100745],
+  ['k-1',32,3119402,100625],
+  ['k0',34,3332721,100963],
+  ['k2',34,3329578,100885],
+  ['inf',34,3329232,100860],
+  ['text100',38,3722057,100431],
+]) {
+  const path = circuit(words[key].replace(/./g,c => alphabet[c]),0)
+  const weights = findWeights(path,count)
+  assert(weights.every(x => Number.isSafeInteger(x) && Math.abs(x) <= 1e6))
+  assert.equal(score(path,weights),value)
+  assert.equal(loops.reduce((m,loop) => Math.max(m, Math.abs(score(loop,weights))),0),cap)
+  assert(value > (count-1)*cap)
+  console.log(key, value, '>', count-1, '*', cap, 'so at least', count)
+}
+
+// Sharpen the bound on second42 using its central residues from central.mjs.
+// Every list of size at most nine splits into net counts and cancelling pairs.
+const path42 = circuit(words.second42.replace(/./g,c => alphabet[c]),0)
+const starts = size / 5
+assert.equal(loops.length,starts*allowed.length)
+const weights = Array(1 + 2 * size).fill(0)
+function adjust42(edges,gap) {
+  const d = Math.round(gap/edges.length)
+  for(const e of edges) weights[Math.abs(e)] += Math.sign(e)*d
+}
+for(let pass=0;pass<30;pass++) {
+  adjust42(path42,600000-score(path42,weights))
+  for(const [i,loop] of loops.entries()) {
+    const cap = [11,15,18].includes(1+Math.floor(i/starts)) ? 50000 : 100000
+    const z=score(loop,weights)
+    if(Math.abs(z)>cap) adjust42(loop,Math.sign(z)*cap-z)
+  }
+}
+assert(weights.every(x=>Number.isSafeInteger(x)&&Math.abs(x)<=1000000))
+const targetScore=score(path42,weights)
+assert.equal(targetScore,568182)
+const byRoot=allowed.map((r,j)=>loops.slice(j*starts,(j+1)*starts).map(l=>score(l,weights)))
+const best = i => Math.max(...byRoot[Math.abs(i)-1].map(s=>Math.sign(i)*s))
+const pairs = allowed.map((_,j)=>best(j+1)+best(-j-1))
+assert.equal(Math.max(...pairs),204548)
+const balance = s => ['a','b'].map(c=>[...s].reduce((z,l)=>z+(l===c)-(l===inverse[c]),0))
+assert.deepEqual(balance(words.second42.replace(/./g,c => alphabet[c])),[0,0])
+const residue=[...'000000000040004001000000000000000'].map(Number)
+const patterns=[]
+function signedCounts(j,net,x,y) {
+  if(j===allowed.length) {
+    if(x===0&&y===0)patterns.push(net)
+    return
+  }
+  const [a,b]=balance(allowed[j])
+  const room=9-net.length
+  for(let m=-room;m<=room;m++)if((m+10)%5===residue[j]) {
+    const next=Array(Math.abs(m)).fill(Math.sign(m)*(j+1))
+    signedCounts(j+1,net.concat(next),x+a*m,y+b*m)
+  }
+}
+signedCounts(0,[],0,0)
+// An independent dual inequality also discounts index 30.
+const other=Array(1+2*size).fill(0)
+function tune(p,gap) {
+  const d=Math.round(gap/p.length)
+  for(const e of p)other[Math.abs(e)]+=Math.sign(e)*d
+}
+for(let pass=0;pass<15;pass++) {
+  tune(path42,600000-score(path42,other))
+  for(const [i,l] of loops.entries()) {
+    const z=score(l,other), cap=Math.floor(i/starts)===29?0:100000
+    if(Math.abs(z)>cap)tune(l,Math.sign(z)*cap-z)
+  }
+}
+assert(other.every(x=>Number.isSafeInteger(x)&&Math.abs(x)<=1000000))
+const score30=score(path42,other)
+const best30=i=>Math.max(...loops.slice((Math.abs(i)-1)*starts,Math.abs(i)*starts).map(p=>Math.sign(i)*score(p,other)))
+const limit30=best30(-11)+best30(-15)+best30(18)+5*best30(-30)
+console.log('root 30 alternative',score30,limit30)
+assert.equal(score30,586500)
+assert.equal(limit30,305432)
+assert(score30>limit30)
+const survivors=[]
+for(const net of patterns) {
+  const base=net.reduce((sum,i)=>sum+best(i),0)
+  for(let r=0;net.length+2*r<=9;r++)
+    if(base+r*Math.max(...pairs)>=targetScore)survivors.push([net,r])
+}
+assert.deepEqual(survivors,[[[-11,-15,18,-30,-30,-30,-30,-30],0],[[-11,-15,18],2],[[-11,-15,18],3]])
+const slack=best(-11)+best(-15)+best(18)+2*pairs[0]-targetScore
+assert.equal(slack,3)
+assert(pairs.slice(1).every(v=>v<pairs[0]-slack))
+const ids=[-11,-15,18,1,1,-1,-1]
+const choices=ids.map(i=>byRoot[Math.abs(i)-1].flatMap((z,k)=>
+  Math.sign(i)*z>=best(i)-slack?[k]:[]))
+const loopAt=(i,k)=>loops[(Math.abs(i)-1)*starts+k]
+const matches=[]
+function search(indices) {
+  const j=indices.length
+  if(j<ids.length) {
+    for(const k of choices[j])
+      if(ids[j]!==ids[j-1]||k>=indices[j-1])search([...indices,k])
+    return
+  }
+  const flow=Array(1+2*size).fill(0)
+  for(const e of path42)flow[Math.abs(e)]-=Math.sign(e)
+  for(const [m,i] of ids.entries())for(const e of loopAt(i,indices[m]))
+    flow[Math.abs(e)]+=Math.sign(i)*Math.sign(e)
+  if(flow.every(x=>x===0))matches.push(indices)
+}
+search([])
+assert.deepEqual(matches,[[125,219,64,145,219,5,64]])
+// Twice signed area, invariant under cyclic shifts for closed planar paths.
+function area(path) {
+  let x=0,y=0,z=0
+  for(const e of path) {
+    const dx=Math.sign(e)*Number([1,120].includes(Math.abs(e)))
+    const dy=Math.sign(e)*(Number(Math.abs(e)===1587)-Number(Math.abs(e)===2630))
+    z+=x*dy-y*dx
+    x+=dx
+    y+=dy
+  }
+  assert.equal(x,0)
+  assert.equal(y,0)
+  return z
+}
+const gap=ids.reduce((sum,i,j)=>sum+Math.sign(i)*area(loopAt(i,matches[0][j])),0)-area(path42)
+assert.equal(gap,-2)
+console.log('second42: unique seven-circuit flow, area gap',gap,'so at least 9')
