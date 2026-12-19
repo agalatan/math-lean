@@ -61,8 +61,8 @@ subalgebras equivariant under a nontrivial normal subgroup, including
 random ones. Each nonscalar algebra contains a sequence of group
 unitaries converging in moments to a Haar unitary free from the
 ambient algebra. Lean~4 verifies the walk estimates, the cohomological
-results, the torsion construction, the classification, the relative
-commutant theorem and the free limit.
+results, the bounded-exponent mixing dichotomy, the torsion construction,
+the classification, the relative commutant theorem and the free limit.
 \end{abstract}
 
 \section{Introduction}
@@ -123,10 +123,14 @@ torsion $\ell$-group with $V_q(G)\ne0$ for \emph{every} $2\le q<\infty$.
 
 Thus every countable group satisfying a law has $\B(G)=0$
 (Section~\ref{rigidity}). The law $x^5=1$ gives $V_p(B(2,5))=0$ for all
-finite $p\ge1$. In the example of Theorem~\ref{introA}, by comparison,
+finite $p\ge1$, and every group of bounded exponent satisfies the
+mixing Hilbert dichotomy $(\mathrm{BP}_0)$, with sharp squared displacement
+ratio $(5+\sqrt5)/4$ at exponent five (Section~\ref{example}).
+In the example of Theorem~\ref{introA}, by comparison,
 a typical walk endpoint has order at least $e^{cn}$. A space of
 unbounded regular Hilbert cocycles of von Neumann dimension at least
-$1/10$ vanishes on a common infinite subgroup (Proposition~\ref{bad}).
+$1/10$ vanishes on a common infinite subgroup, violating
+$(\mathrm{BP}_0)$ (Proposition~\ref{bad}).
 
 \subsection{Rigidity of subalgebras}
 For a subgroup $\Lambda\le G$ we regard $L(\Lambda)$ as the subalgebra
@@ -1193,12 +1197,15 @@ A virtually cyclic torsion group is finite, so the endpoint exception
 cannot occur.
 \end{proof}
 
-The exception is sharp. Suppose an infinite group has a cyclic subgroup
-\(\langle z\rangle\) of index \(d\). The action on cosets shows
-that every \(d!\)-th power lies in this subgroup, so
-\([x^{d!},y^{d!}]=1\) is a law. Choose representatives \(t\)
-for its left cosets. The union of the rays \(tz^j\), \(j\ge0\), is
-a cut as above, since left multiplication permutes the cosets and
+The exception is sharp: under any nontrivial ordinary law on a finite
+alphabet, \(V_1(G)\ne0\) if and only if \(G\) is infinite virtually
+cyclic. Indeed, any virtually cyclic group admits a normal cyclic
+subgroup \(\langle z\rangle\) of finite index \(d\ge1\), so every
+\(d\)th power lies in \(\langle z\rangle\) and \([x^d,y^d]=1\) is a
+nontrivial two-variable law. When \(G\) is infinite, choose
+representatives \(t\) for the left cosets of \(\langle z\rangle\);
+the union of the rays \(tz^j\), \(j\ge0\), is an infinite coinfinite
+cut as above, since left multiplication permutes the cosets and
 shifts the integer coordinate on each by a constant.
 
 For the full quotient of the free group by its subgroup of fifth
@@ -1208,14 +1215,80 @@ powers, the conclusion is precisely
        \qquad(1\le p<\infty)
 \]
 for the left regular action. For nonamenable groups regular coboundaries
-are closed. Indeed almost invariant \(\ell^p\) unit vectors would give
-almost invariant probability densities by taking absolute \(p\)-th
-powers, so the coboundary map is bounded below on some finite set.
-Thus the examples of Goffer, Greenfeld and Olshanskii~\cite[Theorem~A]{GGO}
+are closed and virtually cyclic groups are excluded. Indeed almost
+invariant \(\ell^p\) unit vectors would give almost invariant
+probability densities by taking absolute \(p\)-th powers, so the
+coboundary map is bounded below on some finite set, while finite-index
+coset intervals have linear growth. Thus any nonamenable group
+satisfying a nontrivial ordinary or positive-limsup probabilistic law
+has zero ordinary regular \(H^1(G,\la_p)\) across the full range
+\(1\le p<\infty\), with no exception at \(p=1\). In particular, the
+examples of Goffer, Greenfeld and Olshanskii~\cite[Theorem~A]{GGO}
 containing a nonabelian free subgroup and satisfying a Burnside law
 asymptotically for every lazy nondegenerate walk have zero ordinary
 regular \(H^1\) for \(1\le p<\infty\), by choosing one lazy finite
 generating walk. See also~\cite{ABGK} for probabilistic laws.
+
+\subsection{Arbitrary Hilbert multiplicity and matrix-coefficient tests}
+Let \(E\) be any complete real inner product space and \(\la_E\) the
+left regular action on \(\ell^2(G,E)\). Realification includes complex
+Hilbert spaces, in particular \(E=\mathbb C\), without altering the
+cocycle equation or the topology of finite-set approximation.
+
+\begin{cor}[Hilbert multiplicity and F\o lner dichotomy]\label{multiplicity}
+Let \(G\) satisfy a nontrivial ordinary law and let \(E\) be a complete
+real inner product space. Then \(\HH(G,\la_E)=0\) without countability
+or finite-generation assumptions on \(G\) or \(E\). Every cocycle for
+\(\la_E\) either is inner or forces, for every finite \(S\subset G\)
+and \(\eps>0\), a nonempty finite set \(A\subset G\) with
+\(|SA|<(1+\eps)|A|\). Under nonamenability every \(\la_E\)-cocycle is inner.
+\end{cor}
+
+\begin{proof}
+On any finitely generated subgroup \(H\le G\) with symmetric finite
+generating set \(S\), pairing an \(S\)-harmonic cocycle
+\(c:H\to\ell^2(H,E)\) pointwise against \(v\in E\) yields an
+\(S\)-harmonic scalar cocycle in \(\ell^2(H,\R)\), which vanishes by
+\(V_2(H)=0\). Restricting \(\ell^2(G,E)\) along right orbits \(Ht\)
+transfers harmonic vanishing on \(H\) to \(\la_E|_H\), and finite
+approximation passes from finitely generated subgroups to \(G\).
+Vertex expansion on a finite set gives a uniform displacement bound on
+\(\ell^2(G,E)\) and closes coboundaries, yielding the dichotomy.
+\end{proof}
+
+Beyond regular coefficients, two criteria annihilate harmonic cocycles
+in arbitrary orthogonal representations \(\pi:G\to\mathrm O(E)\).
+First, suppose \(G\) is generated by a symmetric finite set \(S\) and
+\(b:G\to E\) is \(S\)-harmonic. If a single vector \(\xi\in E\) has
+square-summable generator rows \(x\mapsto\langle\pi(x)\xi,b(s)\rangle\)
+for all \(s\in S\), then the cocycle identity propagates
+\(\ell^2\)-summability to every \(g\in G\) and
+\(g\mapsto(x\mapsto\langle\pi(x)\xi,b(g)\rangle)\) is an \(S\)-harmonic
+scalar regular cocycle. Whenever \(V_2(G)=0\)---in particular under any
+nontrivial ordinary law---it follows that \(\langle\pi(x)\xi,b(g)\rangle=0\)
+for all \(g,x\in G\).
+
+Second, suppose \(G\) is finitely generated, nonamenable and of prime
+exponent \(m\). For each \(1\le i<m\), choosing \(r\) with
+\(ir\equiv1\pmod m\) gives \((g^i)^r=g\), so \(g\mapsto g^i\) is
+bijective on \(G\). Transfer expansion to a symmetric generating set
+\(S\) containing \(1\), and let \(p_n\) be the \(n\)-step distribution
+of the uniform left walk on \(S\). Vertex expansion gives
+\(\sum_{y\in S^n}p_n(y)^2\le\rho^n\) for some \(\rho<1\), while every
+\(S\)-harmonic cocycle \(b\) satisfies \(\sum_y p_n(y)b(y)=0\) and
+\(\|b(y)\|\le nL\) on \(S^n\). Averaging the shifted cyclic identity
+\[
+  \sum_{i=0}^{m-1}\pi\big((auv^{-1})^i\big)\big(b(au)-b(v)\big)=0
+\]
+independently in \(u,v\sim p_n\) isolates \(\langle b(a),\xi\rangle\)
+at \(i=0\) and bounds the remaining \(m-1\) terms by row and column
+averages of \(\pi(((auv^{-1})^i)^{-1})\xi\). If
+\(\sum_{g\in G}|\langle\pi(g)\xi,\xi\rangle|^{q+1}<\infty\) for some
+integer \(q\ge0\), injectivity of \(z\mapsto(auz^{-1})^i\) and
+\(u\mapsto(auy^{-1})^i\) gives exponential decay of those averages,
+beating the linear factor \(nL\) and forcing \(\langle b(a),\xi\rangle=0\).
+Hence \(\HH(G,\pi)=0\) whenever \(E\) is complete and such finite-moment
+vectors (with \(q\) allowed to depend on \(\xi\)) have total span.
 
 \subsection{Orders in balls and short substitutions}
 Let \(G\) be finitely generated and torsion, with
@@ -1243,8 +1316,11 @@ Consequently, a finitely generated torsion group with
 \[
   \liminf_{n\to\infty}\frac1n\log\max_{g\in B_G(n)}\ord(g)=0
 \]
-has \(\B(G)=0\). Indeed \(V_2(G)\ne0\) would force \(\theta=1\)
-by Section~\ref{persistence}.
+satisfies \(V_p(G)=0\) for every \(1\le p\le2\), and in particular
+\(\B(G)=0\), since \(V_p(G)\ne0\) in that range would force \(\theta=1\)
+by Section~\ref{persistence}. More generally,
+\(\liminf_{n\to\infty}n^{-\theta}\log\max_{g\in B_G(n)}\ord(g)=0\)
+forces \(V_p(G)=0\) for every \(1\le p<\infty\).
 
 \begin{cor}[Short substitutions]\label{scales}
 Under Theorem~\ref{main}, each nonidentity element of \(H*\FF_k\)
@@ -2218,11 +2294,65 @@ The larger expression is an almost sure lower bound for both
 walks, with exponentially small lower tails at every strictly
 smaller positive rate.
 
-\section{A torsion example for mixing actions}\label{example}
+\section{Mixing actions: bounded exponent versus unbounded torsion}\label{example}
 
 A group has property $(\mathrm{BP}_0)$ if every affine Hilbert action
 with mixing linear part is bounded or metrically proper~\cite{CTV}.
-We give a variant of the construction of L\"uck and
+Bounded exponent forces $(\mathrm{BP}_0)$ unconditionally, whereas
+dropping the uniform order bound breaks it even for two-generator
+residually finite torsion $l$-groups.
+
+\begin{prop}[Mixing dichotomy in bounded exponent]\label{mixing-exp}
+Let $G$ be any group satisfying $g^m=1$ for all $g\in G$, where $m\ge1$.
+Every cocycle $b:G\to E$ for a mixing orthogonal representation $\pi$
+on a complete real Hilbert space $E$ is either inner or metrically
+proper; in particular $G$ (and every free Burnside group $B(d,m)$)
+satisfies $(\mathrm{BP}_0)$.
+
+When $m=5$, if $\{g\in G:\|b(g)\|\le C\}$ is infinite then $b$ is inner
+and
+\[
+  4\|b(g)\|^2\le (5+\sqrt5)\,C^2\qquad(g\in G).
+\]
+Equality is attained at a nonidentity element in the left regular representation
+of the countable direct sum $\bigoplus_{\mathbb N}C_5$, with $\{h:\|b(h)\|=C\}$ cofinite.
+\end{prop}
+
+\begin{proof}
+Suppose $\{d\in G:\|b(d)\|\le C\}$ is infinite. For fixed $a\in G$,
+left translation by $a$ produces infinitely many $g$ with
+$\|b(g)-b(a)\|\le C$. If $v=b(a)$ satisfies $\|v\|>2C$ and $h\in G$
+has $\langle\pi(h)v,v\rangle<0$, then $\|b(h)+\pi(h)v-v\|^2+\|b(h)\|^2>(2C)^2$.
+For $g$ commuting with $h$ and $\|b(g)-v\|\le C$, the identity
+$b(hg)=b(gh)$ gives $\|\pi(g)b(h)-(b(h)+\pi(h)v-v)\|\le 2C$, which
+mixing excludes for cofinitely many $g$. Hence for every $\eps>0$,
+cofinitely many $g$ with $\|b(g)-v\|\le C$ cannot commute with any $h$
+having $\langle\pi(h)v,v\rangle\le-\eps$; applied to $h=g^i$, this gives
+$\langle\pi(g^i)v,v\rangle\ge-\eps$ for all $i$. On the other hand,
+$\sum_{i=0}^{m-1}\pi(g^i)b(g)=b(g^m)=0$ implies
+$\sum_{i=0}^{m-1}\langle\pi(g^i)v,v\rangle\le mC\|v\|$. Picking such $g$
+forces $\|v\|^2-(m-1)\eps\le mC\|v\|$, whence $\|b(a)\|\le\max(2,m)C$.
+The bounded orbit $b(G)$ has a unique circumcenter $v$ in $E$,
+by completeness and the parallelogram law. Each affine isometry
+$w\mapsto b(g)+\pi(g)w$ permutes the orbit and therefore fixes $v$.
+Thus $b(g)=v-\pi(g)v$ for every $g$.
+
+For $m=5$ write $b(g)=v-\pi(g)v$. Mixing gives $\|b(h)\|\to\sqrt2\|v\|$
+along the cofinite filter, so $\sqrt2\|v\|\le C$. Setting $x=b(g)$,
+$y=\pi(g)x$, $z=\pi(g)^2x$, the relation $g^5=1$ gives
+$\|x+y+z\|=\|b(g^3)\|=\|b(g^2)\|=\|x+y\|=\|y+z\|$, so expanding
+$\|x+y+z+\alpha y\|^2\ge0$ at $\alpha=(-1+\sqrt5)/2$ yields
+$\|b(g^2)\|^2\ge\frac{3-\sqrt5}{2}\|b(g)\|^2$. Expanding
+$\|v+\pi(g)^2v+\frac{1+\sqrt5}{2}\pi(g)v\|^2\ge0$ then gives
+$\|b(g)\|^2\le\frac{5+\sqrt5}{2}\|v\|^2\le\frac{5+\sqrt5}{4}C^2$.
+On any infinite group with $g\ne1$ of order $5$ (such as
+$\bigoplus_{\mathbb N}C_5$), $v=\delta_1-\varphi\delta_g+\varphi\delta_{g^2}-\delta_{g^3}$
+with $\varphi=(1+\sqrt5)/2$ satisfies $v+\varphi\la(g)v+\la(g)^2v=0$,
+giving $\|v-\la(h)v\|=\sqrt2\|v\|=C$ whenever $h\notin\{1,g^{\pm1},g^{\pm2},g^{\pm3}\}$
+and $4\|v-\la(g)v\|^2=(5+\sqrt5)C^2$.
+\end{proof}
+
+We now give a variant of the construction of L\"uck and
 Osin~\cite[Theorem 4.1]{LO} in which a whole space of unbounded
 regular cocycles vanishes on the same infinite subgroup.
 
@@ -2537,10 +2667,29 @@ and Lemma~\ref{overlap} is \lean{GroupBetti.MW.independent_set_overlap}.
 The two hypotheses of Corollary~\ref{laws} are treated by
 \lean{GroupBetti.vanishing_of_law} and
 \lean{GroupBetti.MW.vanishing_of_probabilistic_law}.
+Endpoint sharpness at $p=1$ is formalized by
+\lean{GroupBetti.MW.virtuallyCyclic_ordinaryLaw},
+\lean{GroupBetti.MW.virtuallyCyclic_reduced_one_nontrivial} and
+\lean{GroupBetti.MW.law_reduced_one_nontrivial_iff}.
+Exclusion of virtually cyclic groups under expansion, closedness of
+regular $\ell^p$-coboundaries and ordinary regular $H^1$ vanishing for
+all $1\le p<\infty$ are \lean{GroupBetti.MW.nonamenable_not_virtuallyCyclic},
+\lean{GroupBetti.MW.lpCoboundary_closed},
+\lean{GroupBetti.MW.ordinary_lp_vanishing_of_law} and
+\lean{GroupBetti.MW.ordinary_lp_vanishing_of_probabilistic_law}.
 Its bounded-exponent cases are \lean{GroupBetti.MW.bounded_exponent_zero}
 and \lean{GroupBetti.burnside}. The law and universal property of
 the full quotient are \lean{GroupBetti.Burnside.FreeBurnside.pow_eq_one}
 and \lean{GroupBetti.Burnside.FreeBurnside.universal}.
+Corollary~\ref{multiplicity} and the non-regular cocycle tests are
+\lean{GroupBetti.MW.law_hilbert_regular_zero},
+\lean{GroupBetti.MW.law_complex_regular_zero},
+\lean{GroupBetti.MW.law_hilbert_regular_inner},
+\lean{GroupBetti.MW.law_hilbert_fixed_or_folner},
+\lean{GroupBetti.MW.square_row_zero_of_reduced_two},
+\lean{GroupBetti.MW.law_square_row_zero},
+\lean{GroupBetti.Hilbert.bijective_pow_coprime} and
+\lean{GroupBetti.MW.prime_exponent_reduced_zero}.
 
 \paragraph{Generating tuples (Theorem~\ref{introA}).}
 Proposition~\ref{generators} uses \lean{GroupBetti.MW.growing_girth}
@@ -2596,7 +2745,11 @@ $C_r^*(H)$ is \lean{GroupBetti.MW.VN.strong_of_joint}, yielding
 
 \paragraph{Orders.}
 For the bounds in balls see \lean{GroupBetti.MW.Order.torsion_orders}
-and \lean{GroupBetti.MW.Order.beta_maxima}.
+and \lean{GroupBetti.MW.Order.beta_maxima}, with the vanishing
+criteria under subexponential and sub-stretched-exponential ball-order
+growth in \lean{GroupBetti.MW.Order.vanishing_of_subexponential_orders},
+\lean{GroupBetti.MW.Order.trace_zero_of_subexponential_orders} and
+\lean{GroupBetti.MW.Order.vanishing_of_substretched_orders}.
 Lemma~\ref{mov} and Theorem~\ref{period} are combined in
 \lean{GroupBetti.MW.Order.order_rates}.
 The almost sure estimates are \lean{GroupBetti.MW.Order.period_ae},
@@ -2608,7 +2761,13 @@ The norm comparison and symmetric walk bounds are
 \lean{GroupBetti.MW.Order.norm_down_eq_up},
 \lean{GroupBetti.MW.Order.kappa_operator} and \lean{GroupBetti.MW.Order.symmetric_both}.
 
-\paragraph{Torsion examples.}
+\paragraph{Mixing actions and torsion examples.}
+Proposition~\ref{mixing-exp} and its exponent-five sharpness are
+\lean{GroupBetti.Hilbert.bounded_or_proper},
+\lean{GroupBetti.MW.BP.bpzero_of_exponent},
+\lean{GroupBetti.MW.BP.bpzero_burnside},
+\lean{GroupBetti.Hilbert.sharp_five} and
+\lean{GroupBetti.Hilbert.golden_sharp_example}.
 The example in Theorem~\ref{introB} is
 \lean{GroupBetti.MW.torsion_nonvanishing}. Proposition~\ref{bad} is
 \lean{GroupBetti.MW.torsion_profile}.
@@ -2668,8 +2827,10 @@ references are outside the formal proof.
 
 \section*{Use of AI tools}
 OpenAI's ChatGPT and Codex assisted in developing the arguments,
-writing the manuscript and implementing the proofs. Claude (Anthropic) and Gemini (Google)
-assisted with review of the proofs, statements and exposition. Lean~4 with
+writing the manuscript and implementing the proofs. Claude (Anthropic)
+assisted with review of the statements and exposition, and Gemini (Google)
+assisted with review of the proofs and with formalizing the mixing dichotomy,
+closed-coboundary and Hilbert-multiplicity results. Lean~4 with
 Mathlib checks the formal results listed in Appendix~\ref{app:lean}.
 It does not check the correspondence between the prose and those
 statements, the historical discussion or the bibliography. AI systems

@@ -115,6 +115,22 @@ theorem BadRegular.not_BPzero (h : BadRegular G) : ¬ BPzero G := by
     exact (hC g).not_gt hg
   · exact hp h
 
+/-- Every group of bounded exponent satisfies `(BP₀)`, with no countability
+or finite-generation hypothesis. -/
+theorem bpzero_of_exponent {H : Type u} [Group H] {m : ℕ} (hm : 0 < m)
+    (hexp : ∀ g : H, g ^ m = 1) : BPzero H := by
+  intro E _ _ _ π c hmix hc
+  rcases bounded_or_proper hm hexp hmix hc with ⟨v, hv⟩ | hp
+  · refine .inl ⟨2 * ‖v‖, fun g => ?_⟩
+    rw [hv, two_mul]
+    exact (norm_sub_le _ _).trans (by rw [LinearIsometryEquiv.norm_map])
+  · exact .inr hp
+
+/-- Every free Burnside group of positive exponent satisfies `(BP₀)`. -/
+theorem bpzero_burnside (d : ℕ) {m : ℕ} (hm : 0 < m) :
+    BPzero (Burnside.FreeBurnside d m) :=
+  bpzero_of_exponent hm (Burnside.FreeBurnside.pow_eq_one d m)
+
 variable (D : Dimension G) {l : ℕ}
 
 theorem first_not_one
