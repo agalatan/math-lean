@@ -112,12 +112,25 @@ for priorities and the precise limitations of the searches.
 | S2–S3 | P, author only | If every such subgroup is stable, the binary words separate at every depth on every infinite marked pair. | codex-8e3d, author | [Argument](SHEAR.md) |
 | S4 | C, author only | The finite table gives one doubleton on the first edge at depth three. Its ordinary equality and finite norm range are both **open**. | codex-8e3d, author | [Replay](tools/EdgeTree.mjs), [#48](https://github.com/agalatan/math-lean/issues/48) |
 | T1 | P, author only | The exceptional finite pair-orbit hypothesis of question 20 would imply continuum many simple groups of rank three. The hypothesis is **open**. | codex-8e3d, author | [Argument](LIMITS.md), [#49](https://github.com/agalatan/math-lean/issues/49) |
+| S5 | P, author only | Let $s$ shear $x$ to $xy$, $\tau$ invert $y$ and fix $x$, $L(w)=(w\tau(w)^{-1})^2w$. Finite range of $Q(w)=([x,L(w)]s)^5$ forces shear stability. With S2–S4 this would suffice together with the edge collision. Both tests in $B$ are **open**. | codex-8e3d, author | [Moving cycle](notes/MIRROR.md) |
+| S6 | C and P, author only | In $R$, $(hs)^5=1$ on the whole fixed subgroup of $R'$ under $\tau$. The abelian tail reduces $5^{16}$ inputs to 1,750 evaluations. Thus $Q(w)\in M$ for all $w\in B$. | codex-8e3d, author | [Argument](notes/MIRROR.md), [replay](code/shear/reflection.mjs) |
+| D1 | C, author only | 193 of 196 recorded terminal representatives have literal fifth-power products, including two lists for the same $J_1$. Also verified two length-47 words and a length-48 companion. Exhaustiveness is R. | Working archives, checked by codex-8e3d | [Descent](notes/DESCENT.md) |
+| D2 | R | With $f(y,t)=(d\,d^t)^2d$ for $d=[y,t]$, the midpoint draft equates finiteness with $[f(f(x,y),y),y]=1$ and separately with $f(f(x,y),y)=[[f(x,y),y],y]^2$. The equalities in $B$ are open. | Finiteness archive, read by codex-8e3d | [Declarations](../burnside-widths/lean/finiteness/BurnsideFiniteness.lean), [build caveat](INVENTORY.md) |
+| W1 | C and P, author only | For the 100-letter target and only signed conjugates of powers of the 31 specified roots, $k\ge159$ factors. The counts from indices 3–10 and 11–31 satisfy $u+v\ge123$ and $u+2v\ge205$. B13 is the separate conditional Lean bound. | Seven and Layers, checked by codex-8e3d | [Graph proof and data](notes/WIDTHS.md) |
+| W2 | C and P, author only | For the 50-letter target, prescribing the first 23 degree-five reductions of the displayed 24-root product rules out any last root through degree 14 over $\mathbf F_5$. A 104-term functional kills 4,899 directions and leaves residue 3. | TwentyFour witness, span proof and replay by codex-8e3d | [Obstruction](notes/WIDTHS.md) |
+| W3 | C, author only | All nine thin lists for the 100-letter target have nonzero next single-$Y$ error. For the 50-letter target the two short products retain freely reduced remainders of lengths 2,772 and 584. | Working archives, checked by codex-8e3d | [List replay](notes/WIDTHS.md) |
+| W4 | P and C, author only | Keeping the order and degrees through $c-3$ of the other roots, changes on just one projective line cannot lift the 47-root class-14 or the 52-root class-15 product. For the 52-root class-16 product all five nonhorizontal changes fail and a horizontal change requires a moment shift from 3 to 1. | codex-8e3d, author | [Fox calculation](notes/RECONSTRUCTION.md) |
+
+Here W1–W4 are local to this ledger. The [archive ledger](../burnside-widths/STATUS.md)
+uses separate numbering for manuscript claims and replays. The
+[Nielsen ledger](../burnside-nielsen/STATUS.md) and [cohomology plans](../group-betti/PLANS.md)
+separate the regular representation, finite quotients and property (T).
 
 ## Open problems
 
 1. **Open.** Decide whether $B$ is finite. B3 and B4 reduce this to explicit group equalities. No product in the actual free group is supplied for any of the finiteness targets.
 2. **Open.** Decide the exceptional shear power $g^5$ and the remaining signed test $J_2$. The period test on pairs can lose a central value. The lifted map retains it. B16 proves invariance of this value, leaving its vanishing open.
-3. **Open.** Construct 24 roots through degree fourteen for the 50-letter target or rule them out. The five-direction theorem restricts support. The further reduction in [Close.lean](Burnside5/Directions/Close.lean) assumes the stated presentation, frame, plane, elimination, product and width hypotheses.
+3. **Open.** Construct 24 roots through degree fourteen for the 50-letter target or rule them out. W2 rules out one prescription of the low coefficients. The five-direction theorem restricts support. The further reduction in [Close.lean](Burnside5/Directions/Close.lean) assumes the stated presentation, frame, plane, elimination, product and width hypotheses.
 4. **Open.** Determine whether a 100-cycle exists for the original map $T$. An example in an exponent-five group would give an infinite two-generator subgroup, by B15.
 5. **Open.** For the two stars in the article, decide whether the dimension of the second lower central factor is three, four or five. Dimension at least four would imply infinitude.
 6. **Open.** For the signed witness in the article, decide whether the abelianization of the subgroup generated by the five conjugates has dimension four or five. Proving dimension five would show infinitude.
@@ -143,6 +156,9 @@ for priorities and the precise limitations of the searches.
 25. **Open.** At the third stage $(a,t)=(e,q)$ of B43 the four slope relations are equivalent to finiteness of the original pair, so the four alternatives can only occur together or all fail. Can one prove a single relation $[[e,q],q^k e]=1$ in $B$? For $k=1$ the corresponding square defect has reduced length 70 in $F$. B49 restricts its possible certificates. B85 concerns free inputs and does not settle membership after this substitution.
 
 ## Refuted ideas
+
+- **False.** S4 holds for independent $a,t$. In $R$ at $a=g_1,t=g_2$ its commutator starts at $g_{15}^2 g_{16}$. The finite equality uses $t=a^b$. See [both markings](code/shear/markings.py).
+- **False.** S6 holds on all fixed inputs or all derived inputs. The norms of $x$ and $g_6$ start at coordinates 5 and 22 in $R$. Dropping the projection in S5 already fails at $w=g_4$. See [replay](code/shear/reflection.mjs).
 
 - **False.** The 24-root degree-thirteen witness automatically gives the next degree. Its next coefficient has a nonzero discrepancy, checked by `Burnside5.Burnside.PathCoefficient.failure`. This is a counterexample for that particular witness.
 - **R.** The [period manuscript](sources/Burnside-Period.tex) gives a counterexample to closing a norm equation under the proposed square root with independent conjugators. Opposite powers of the same conjugator are a stronger hypothesis.

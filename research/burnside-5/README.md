@@ -23,11 +23,22 @@ invisible to both searches. The draft identifies it with $\gamma_{13}(B)$.
 | Which assertions have formal statements? | [Draft overview and build](DEVELOPMENT.md), [statement](Burnside5/Statement.lean), [principal results](Burnside5/MainResult.lean), [axiom report](Axioms.lean) | 19 principal declarations. Nine use only standard Lean axioms according to the source audit. The others also use compiler decisions. |
 | Can a smaller presentation suffice? | [Bridge guide](../burnside-bridge/README.md) and [ledger](../burnside-bridge/STATUS.md) | Separate B1–B8, F1–F4 and O1–O4. Its two commutator tests use the adjacent-pair input and finite calculations. |
 | What can a failed identity prove? | [Pentagon guide](../burnside-pentagon/README.md) and [ledger](../burnside-pentagon/STATUS.md) | Shear, substitution action, inversion tests and midpoint obstruction. Check the revision cited there when comparing B numbers. |
-| What should we try next? | [Attack plans](PLANS.md), [shear and edge collision](SHEAR.md), [marked limits](LIMITS.md) | Paper proposals and one finite experiment. No claim to resolve the problem. |
+| Which downloaded certificates can we replay? | [Free products](notes/DESCENT.md), [graph and degree obstructions](notes/WIDTHS.md), [one-line changes](notes/RECONSTRUCTION.md) | 193 of 196 short representatives, two restricted width tests and a Fox derivative test |
+| Where are the other sources? | [Width and midpoint archive](../burnside-widths/README.md), [Nielsen and walks](../burnside-nielsen/README.md), [cohomology plans](../group-betti/PLANS.md) | Additional manuscripts, scripts and standalone Lean fragments |
+| What should we try next? | [Attack plans](PLANS.md), [shear and edge collision](SHEAR.md), [marked limits](LIMITS.md) | Start with [the reflected shear](notes/MIRROR.md). The test in the ordinary group is open. |
 
 The B numbers below refer to **this** [draft ledger](STATUS.md) unless marked
 “bridge”. Sources and qualifications there apply throughout. Research CI checks
 the deposit's layout. It does not certify the mathematics or build this Lean package.
+
+## Current focus
+
+For the shear $x^s=xy,\ y^s=y$ and reflection $\tau(x)=x,\ \tau(y)=y^{-1}$,
+put $L(w)=(w\tau(w)^{-1})^2w$. [S5–S6](notes/MIRROR.md) propose testing
+$([x,L(w)]s)^5$. The finite calculation puts every value in $M$.
+One nontrivial value in $B$ would prove infinitude. The paper argument
+would give finiteness from a finite range of values together with the
+[first-edge equality](SHEAR.md). Both conditions are open.
 
 ## What would settle it?
 
@@ -60,11 +71,17 @@ stays at the source commit (668546 bytes, SHA-256
 [PR #42](https://github.com/agalatan/math-lean/pull/42) retains its own
 [bridge folder](../burnside-bridge/README.md) and [original commit](https://github.com/agalatan/math-lean/commit/5c1df2bf17dd8ef284eec29839d3c3630412f8db).
 
-From the repository root, with Python 3 and Node.js 20 or later, the following
+From the repository root, with Python 3.9+ and Node.js 20 or later, the following
 checks need no Lean installation.
 
 ~~~sh
 python3 research/burnside-5/prepare.py --check
+python3 -B research/burnside-5/code/descent/verify_free.py
+python3 -B research/burnside-5/code/widths/verify_next24.py
+python3 -B research/burnside-5/code/widths/verify_lists.py
+python3 -B research/burnside-5/code/reconstruction/one_y.py
+python3 -B research/burnside-5/code/shear/markings.py
+node research/burnside-5/code/shear/reflection.mjs
 node research/burnside-5/tools/EdgeTree.mjs
 node research/burnside-5/tools/trace.mjs --check
 bash research/burnside-bridge/checks/Check.sh
