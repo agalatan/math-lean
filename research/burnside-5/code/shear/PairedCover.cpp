@@ -176,6 +176,36 @@ Word read_word(){
 }
 
 int main(int argc,char** argv){
+    // codex-8e3d, #150. Cases from shearRows.mjs.
+    if(argc==2 && string(argv[1])=="--shear"){
+        struct Case {string id;int size,limit,rels,names,live;};
+        vector<Case> tests={
+            {"triangle",1,100,6,13,12},{"pair",3,100,52,28,25},
+            {"D0",2,60000,302,56747,5},{"D-1",2,60000,302,19054,5},
+            {"D-2",2,3500000,302,3500000,-1},{"D1",2,3500000,302,3500000,-1},
+            {"D2",2,3500000,302,3500000,-1}};
+        string name;
+        size_t k=0;
+        while(cin>>name){
+            assert(k<tests.size());
+            const auto& t=tests[k++];
+            int n,limit;
+            cin>>limit>>n;
+            assert(cin && name==t.id && n==t.size && limit==t.limit);
+            vector<Word> sub;
+            for(int i=0;i<n;i++)sub.push_back(read_word());
+            Relators r;
+            cin>>n;
+            assert(cin && n==t.rels);
+            for(int i=0;i<n;i++)r.add(read_word());
+            Scan s;
+            int live=s.run(r,limit,sub);
+            cout<<name<<" names "<<s.nodes.size()-1<<", result "<<live<<endl;
+            assert(int(s.nodes.size())-1==t.names && live==t.live);
+        }
+        assert(k==4 || k==tests.size());
+        return 0;
+    }
     // codex-8e3d, #147. Read the tenRows.mjs --relative case.
     if(argc==2 && string(argv[1])=="--relative"){
         string name,extra;

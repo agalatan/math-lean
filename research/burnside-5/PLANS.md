@@ -245,6 +245,18 @@ table. Its first entry there equals the cube of a fifth Engel word.
   reduce three to two, try to obtain a second centralization of
   a conjugate of that ratio using the original edge. The triple
   argument requires both. Do not assume the independent law here.
+* **The shear inclusion.** [S81–S84](notes/SHEARV.md)
+  ([#150](https://github.com/agalatan/math-lean/issues/150)) leave
+  $\alpha(V)\le V$ **open**. Work in the ordinary quotient by
+  $I=1$ alone. Try $[e,A^{-1}]=[c^{-1},A^n]$ in the $g$-row,
+  equivalently `ACaBDbdECdcDce` equal to one. Allow longer norms
+  or different intermediate words than the bounded search in S83.
+  Alternatively use two evaluations agreeing on $x,x^y$ and seek a
+  third word on which they agree that makes the subgroup finite
+  index. For a proof inside $K$ it suffices to put every
+  $[\alpha(s),\alpha^{-1}(s)]$ with $s\in V$ into $V$. In the
+  opposite direction a counterexample must accommodate the simple
+  factors in S84. Finite images alone cannot detect one.
 * **The two conjugators.** [S76](notes/TWOLOWER.md) and
   [S77–S80](notes/TWOCOPY.md)
   ([#147](https://github.com/agalatan/math-lean/issues/147)) leave
