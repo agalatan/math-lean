@@ -1,4 +1,5 @@
 -- group-betti/GroupBetti/Avoidance.lean
+import GroupBetti.Statement.Length
 import GroupBetti.Shortcut
 import GroupBetti.ChainWordConsequences
 import GroupBetti.ChainLength
@@ -10,11 +11,6 @@ namespace GroupBetti.MW
 open Finset
 open scoped Classical ENNReal
 variable {G I : Type*} [Group G]
-
-structure Length (len : G → ℕ) : Prop where
-  one : len 1 = 0
-  inv : ∀ a, len a⁻¹ = len a
-  mul : ∀ a b, len (a*b) ≤ len a + len b
 
 def radius (n M T : ℕ) := 2*((M+1)*(2*n+T))
 
