@@ -94,6 +94,11 @@ handoff/  resources/                     git-ignored: local archives; third-part
 the statement, the proofs that the article's results use, the ledger, the tools that generate its data. A
 development that the stated results do not need does not belong in it, however much work it holds: it goes to
 `research/`. A reviewer asks of every file "which result of the article needs this?".
+`python3 scripts/make_arxiv.py <project>` assembles that upload (`<project>/arxiv.zip`, git-ignored): the article's
+sources at the top, every other tracked file of the project under `anc/`, with the licence and the commit of the
+Lean package. Its `--check` form runs with the script tests on every push, so a project that could not be
+uploaded (the article inputs a file that is not tracked, a stale `main.pdf`, a tracked build product) fails the
+check. Writing the archive publishes nothing; the upload is the user's (§13).
 
 **`research/` is where work is deposited so that it is not lost** ([`research/README.md`](research/README.md)):
 explorations, proof attempts, side developments, drafts, one sub-folder `research/<name>/` per body of work,

@@ -2,6 +2,8 @@
 .lake/
 # LaTeX: build directory of scripts/build_pdf.sh and stray auxiliary files
 .tex-build/
+# the arXiv upload of a project, written by scripts/make_arxiv.py
+arxiv.zip
 *.aux
 *.bbl
 *.blg
