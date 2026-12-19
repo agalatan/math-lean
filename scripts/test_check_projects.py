@@ -185,6 +185,17 @@ class Structure(unittest.TestCase):
         self.assertOne(article(moved), "comes after the appendix on Lean")
         self.assertEqual(len(article("\\begin{document}x\\end{document}")), 6)
 
+    def test_unsigned_article_is_noted(self):
+        def noted(text):
+            with tempfile.TemporaryDirectory() as tmp:
+                (pathlib.Path(tmp) / "odd-order").mkdir()
+                (pathlib.Path(tmp) / "odd-order" / "main.tex").write_text(text)
+                return [n for n in check_projects.notes("odd-order", pathlib.Path(tmp)) if "not signed" in n]
+
+        self.assertEqual(len(noted("\\author{}\n\\email{a}")), 1)
+        self.assertEqual(len(noted("\\author{A B}\n")), 1)
+        self.assertEqual(noted("\\author{A B}\n\\email{a}\n"), [])
+
     def test_notes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
