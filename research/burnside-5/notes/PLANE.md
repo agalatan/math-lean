@@ -234,9 +234,9 @@ full $E$-orbits can occur in the trace part of this inverse, since
 a nontrivial stabilizer has order divisible by five. Writing $O_g=\operatorname{Tr}_E(g)$ for $g\in K$, the nonzero
 $O_g$ for one representative per full orbit form a basis for the
 trace image by disjoint support. The multiplication rule is
-$
+$$
                   O_g O_h=\sum_{e\in E} O_{g e h e^{-1}}.
-$
+$$
 Pull $O_h$ through the trace of $g$ to see it. Thus the inverse
 search inside this basis uses 25 relative positions per pair.
 There is no bound here on the number of required orbits.

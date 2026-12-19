@@ -235,6 +235,18 @@ table. Its first entry there equals the cube of a fifth Engel word.
   the common freedom in the six degree-six columns. A linear fit
   permits more combinations than an actual product. Require an
   explicit free reduction for a positive result.
+* **Fixed right factor.** In [S54–S58](notes/RIGHTFACTOR.md)
+  ([#127](https://github.com/agalatan/math-lean/issues/127)) use
+  $X=h(h-1)^3$ or the nine norms. Work first with full shear orbits of
+  size-25 double cosets. Start at $U=1$, advance by the S56 prefix
+  identity and track $U^{-1}$ on the image of $X$. Look for an
+  invariant giving left inverses for all the next tests
+  $1-\epsilon T_s(UgU^{-1})X$. Success for group elements alone would
+  leave the conjugated tests open. In the other direction seek a
+  single failing prefix with the scalar certificate of S47. For a
+  separate scaling-invariant search use S58, retaining opposite
+  weights on the input and right factor. The coefficient belongs to
+  a left ideal and two-sidedness is not assumed.
 * **The commuting plane.** For [S50–S53](notes/PLANE.md) from
   [#125](https://github.com/agalatan/math-lean/issues/125) take
   $E=\langle s,y\rangle$ in the shear extension. Restrict the input
