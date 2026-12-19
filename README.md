@@ -11,6 +11,7 @@ is known about the problem.
 | folder | subject | stage |
 |---|---|---|
 | [`burnside-5/`](burnside-5/README.md) | Finiteness of the ordinary free Burnside group B(2,5) | proofs in progress |
+| [`group-betti/`](group-betti/README.md) | Mixed-word avoidance and girth from reduced regular cohomology, with vanishing for groups of bounded exponent | proved in Lean |
 | [`template/`](template/README.md) | The example project: groups of exponent two are commutative | proved in Lean |
 <!-- projects:end -->
 

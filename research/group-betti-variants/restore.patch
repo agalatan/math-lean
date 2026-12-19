@@ -1,0 +1,3731 @@
+diff --git b/group-betti/Axioms.lean a/group-betti/Axioms.lean
+index 0e97b2b..24180bb 100644
+--- b/group-betti/Axioms.lean
++++ a/group-betti/Axioms.lean
+@@ -6,38 +6,75 @@ import GroupBetti
+ #print axioms GroupBetti.mixed_words
+ #print axioms GroupBetti.mixed_words_le_two
+ #print axioms GroupBetti.vanishing_of_law
+-#print axioms GroupBetti.Burnside.FreeBurnside.pow_eq_one
++#print axioms GroupBetti.Burnside.FreeBurnside.exponent_eq
+ #print axioms GroupBetti.Burnside.FreeBurnside.universal
++#print axioms GroupBetti.Burnside.betaOne_B25
++#print axioms GroupBetti.Burnside.betaOne_free
++#print axioms GroupBetti.Burnside.betaOne_zero
++#print axioms GroupBetti.Burnside.bounded_or_proper
++#print axioms GroupBetti.Burnside.complex_regular_zero
++#print axioms GroupBetti.Burnside.coset_gap
++#print axioms GroupBetti.Burnside.folner_regular
++#print axioms GroupBetti.Burnside.golden_sharp_example
++#print axioms GroupBetti.Burnside.harmonicProjection_zero
++#print axioms GroupBetti.Burnside.harmonicTrace_zero
++#print axioms GroupBetti.Burnside.mixing_B25
++#print axioms GroupBetti.Burnside.prime_reduced_zero
++#print axioms GroupBetti.Burnside.regular_approximation
++#print axioms GroupBetti.Burnside.regular_fixed_or_folner
++#print axioms GroupBetti.Burnside.regular_inner_of_expands
++#print axioms GroupBetti.Burnside.regular_inner_of_finite_expansion
++#print axioms GroupBetti.Burnside.regular_reduced_B25
++#print axioms GroupBetti.Burnside.regular_reduced_zero
++#print axioms GroupBetti.Burnside.sharp_five
++#print axioms GroupBetti.Burnside.square_row_zero
+ #print axioms GroupBetti.MW.BP.common_kernel
++#print axioms GroupBetti.MW.BP.family
+ #print axioms GroupBetti.MW.BP.reducedPairs_lower
++#print axioms GroupBetti.MW.Chain.shortcut
++#print axioms GroupBetti.MW.Ends.Cut.nest
++#print axioms GroupBetti.MW.Ends.crossing_infinite
++#print axioms GroupBetti.MW.Ends.dichotomy
+ #print axioms GroupBetti.MW.FC.mem_centre_iff
+ #print axioms GroupBetti.MW.FC.orbit_eq_conjugatesOf
+-#print axioms GroupBetti.MW.Girth.shifted_generates
+-#print axioms GroupBetti.MW.Girth.shifted_radius
++#print axioms GroupBetti.MW.HasLpClass.discriminate_global
++#print axioms GroupBetti.MW.HasLpClass.increase
++#print axioms GroupBetti.MW.HasLpClass.separates_global
++#print axioms GroupBetti.MW.HasLpClass.stabilization
+ #print axioms GroupBetti.MW.LO.construct
++#print axioms GroupBetti.MW.LO.torsion_counterexample
++#print axioms GroupBetti.MW.Order.ae_diverges
+ #print axioms GroupBetti.MW.Order.beta_maxima
+-#print axioms GroupBetti.MW.Order.kappa_operator
++#print axioms GroupBetti.MW.Order.finite_of_virtually_nilpotent_torsion
+ #print axioms GroupBetti.MW.Order.norm_down_eq_up
+ #print axioms GroupBetti.MW.Order.one_ae
+ #print axioms GroupBetti.MW.Order.order_rates
+ #print axioms GroupBetti.MW.Order.period_ae
+ #print axioms GroupBetti.MW.Order.period_ae_projected
+ #print axioms GroupBetti.MW.Order.symmetric_both
++#print axioms GroupBetti.MW.Order.symmetric_return
+ #print axioms GroupBetti.MW.Order.torsion_orders
+ #print axioms GroupBetti.MW.Positive.torsion5
++#print axioms GroupBetti.MW.VN.RandomVN.rigidity_lp
+ #print axioms GroupBetti.MW.VN.RandomVN.rigidity_of_regular_class
++#print axioms GroupBetti.MW.VN.full
+ #print axioms GroupBetti.MW.VN.relative_rigidity
+-#print axioms GroupBetti.MW.Visible.UniformTests.joint
+-#print axioms GroupBetti.MW.Visible.uniform_visible
+-#print axioms GroupBetti.MW.Visible.visibility_shifted
++#print axioms GroupBetti.MW.VN.relative_rigidity_of_lp
++#print axioms GroupBetti.MW.above_one
++#print axioms GroupBetti.MW.betaOne_eq_zero_iff
+ #print axioms GroupBetti.MW.betaOne_pos_iff
+ #print axioms GroupBetti.MW.bounded_exponent_zero
+ #print axioms GroupBetti.MW.coprime_girth
+ #print axioms GroupBetti.MW.expansion_le_two
++#print axioms GroupBetti.MW.exponential_of_hilbert_class
++#print axioms GroupBetti.MW.finite_dictionary_discrimination
+ #print axioms GroupBetti.MW.finite_fc_descent
+ #print axioms GroupBetti.MW.finite_primes_girth
++#print axioms GroupBetti.MW.fixed_set_overlap
+ #print axioms GroupBetti.MW.fixed_size_girth
++#print axioms GroupBetti.MW.fixed_target_visibility
+ #print axioms GroupBetti.MW.growing_girth
++#print axioms GroupBetti.MW.harmonicTrace_pos_iff
+ #print axioms GroupBetti.MW.harmonicTrace_pos_independent
+ #print axioms GroupBetti.MW.harmonic_pair
+ #print axioms GroupBetti.MW.hasLpClass_iff
+@@ -47,11 +84,17 @@ import GroupBetti
+ #print axioms GroupBetti.MW.includeReduced_mk
+ #print axioms GroupBetti.MW.independent_set_overlap
+ #print axioms GroupBetti.MW.independent_target_visibility
++#print axioms GroupBetti.MW.local_detection
++#print axioms GroupBetti.MW.locally_cyclic_zero
+ #print axioms GroupBetti.MW.lp_class_zero_iff
++#print axioms GroupBetti.MW.lp_inner_of_almostInner
++#print axioms GroupBetti.MW.lp_trivial_of_larger
+ #print axioms GroupBetti.MW.mixed_discrimination
++#print axioms GroupBetti.MW.persistence_le_two
+ #print axioms GroupBetti.MW.quantitative_scales
+ #print axioms GroupBetti.MW.reduced_one_cut_iff
+ #print axioms GroupBetti.MW.reduced_two_iff
++#print axioms GroupBetti.MW.regular_harmonic_replacement
+ #print axioms GroupBetti.MW.strong_convergence
+ #print axioms GroupBetti.MW.torsion_one_zero
+ #print axioms GroupBetti.MW.torsion_profile
+diff --git b/group-betti/GroupBetti.lean a/group-betti/GroupBetti.lean
+index 2946ef8..cc4bcee 100644
+--- b/group-betti/GroupBetti.lean
++++ a/group-betti/GroupBetti.lean
+@@ -1,10 +1,13 @@
+ -- group-betti/GroupBetti.lean
+ import GroupBetti.MainResult
++import GroupBetti.Family
+ import GroupBetti.Independent
+ import GroupBetti.OrderBall
+ import GroupBetti.GeneratingTuples
+ import GroupBetti.HarmonicPair
+ import GroupBetti.PathIntersections
++import GroupBetti.RandomISR
++import GroupBetti.SymmetricRate
+
+ /-! # Random mixed words, girth and regular cohomology
+
+diff --git b/group-betti/GroupBetti/AllTimes.lean a/group-betti/GroupBetti/AllTimes.lean
+index 73d7619..2bb8176 100644
+--- b/group-betti/GroupBetti/AllTimes.lean
++++ a/group-betti/GroupBetti/AllTimes.lean
+@@ -11,7 +11,7 @@ namespace GroupBetti.MW
+ open Burnside Finset Overlap Filter Real
+ open scoped ENNReal Classical
+ variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G}
+-    {len : G → ℕ} {θ : ℝ}
++    {len : G → ℕ} {θ : ℝ} {p : ℝ≥0∞}
+
+ theorem PolynomialRisk.all_times (h : PolynomialRisk μ step len θ) (ht : 0 ≤ θ)
+     (hl : Length len) (hs : ∀ a, len (step a) ≤ 1) : DictionaryEstimate μ step θ := by
+@@ -40,6 +40,7 @@ theorem PolynomialRisk.all_times (h : PolynomialRisk μ step len θ) (ht : 0 ≤
+     rw [Real.exp_neg,← div_eq_mul_inv, le_div_iff₀ (exp_pos _),one_mul]
+     exact hle.trans (le_mul_of_one_le_right hL.le (Real.one_le_rpow hB hL.le))
+
++
+ def UniformResult (μ : Law Ω) (step : Ω → G) (θ : ℝ) :=
+   (FC.centre G : Set G).Finite ∧ (∀ x : FC.Q G, x ≠ 1 → (FC.orbit x).Infinite) ∧
+   DictionaryEstimate μ (FC.proj G ∘ step) θ
+@@ -49,4 +50,22 @@ theorem LpConclusion.uniform (h : LpConclusion μ step θ) (ht : 0 ≤ θ) :
+   obtain ⟨hf,hi,_,_,hl,hs,_,hr⟩ := h
+   exact ⟨hf,hi,hr.all_times ht hl hs⟩
+
++variable [DecidableEq G] [Fact (1 ≤ p)]
++open HeatTransfer (FastGrowth symmetric)
++
++theorem all_times_lp (hp : 1 < p.toReal) (hne : Nontrivial (ReducedLp G p))
++    (hg : Generates μ step) (hw : ∀ a : Ω, 0 < μ.w a) : UniformResult μ step (1/3) :=
++  (risk_of_lp_class ((hasLpClass_iff hp.le).mpr hne) hp hg hw).uniform (by norm_num)
++
++
++theorem all_times_growth (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
++    (hg : Generates μ step) (hw : ∀ a : Ω, 0 < μ.w a)
++    (hv : FastGrowth (HeatTransfer.push μ step).S) : UniformResult μ step (1/3) :=
++  (risk_of_growth ((hasLpClass_iff hp).mpr hne) hp hg hw hv).uniform (by norm_num)
++
++theorem all_times_expansion (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
++    (hg : Generates μ step) (hw : ∀ a : Ω, 0 < μ.w a)
++    (he : Burnside.Expands (symmetric (HeatTransfer.push μ step))) : UniformResult μ step 1 :=
++  (risk_of_expansion ((hasLpClass_iff hp).mpr hne) hp hg hw he).uniform zero_le_one
++
+ end GroupBetti.MW
+diff --git b/group-betti/GroupBetti/AllTimesExponential.lean a/group-betti/GroupBetti/AllTimesExponential.lean
+index 0643b56..888a0e1 100644
+--- b/group-betti/GroupBetti/AllTimesExponential.lean
++++ a/group-betti/GroupBetti/AllTimesExponential.lean
+@@ -3,6 +3,7 @@ import GroupBetti.LpLocal
+ import GroupBetti.Statement
+ import GroupBetti.Laws
+ import GroupBetti.Global
++import GroupBetti.WordAtomsBeta
+
+ /-! # The main statements with all constants and groups exposed -/
+ noncomputable section
+diff --git b/group-betti/GroupBetti/AlmostSure.lean a/group-betti/GroupBetti/AlmostSure.lean
+index 785651a..c763a7c 100644
+--- b/group-betti/GroupBetti/AlmostSure.lean
++++ a/group-betti/GroupBetti/AlmostSure.lean
+@@ -2,7 +2,8 @@
+ import GroupBetti.RandomMoments
+ import GroupBetti.RDStrong
+ import GroupBetti.RDMetrics
+-import GroupBetti.General
++import GroupBetti.Volume
++import GroupBetti.ReducedLp
+
+ /-! # Strong convergence of randomly substituted finite sums
+ A single conull event works for all finite sums and all complex
+@@ -41,7 +42,8 @@ theorem ae_strong (h : PolynomialRisk μ step len θ) (ht : 0 < θ)
+
+ section Quotient
+
+-variable {Y : Λ → ℕ → Fin k → FC.Q G} {D : FC.Q G → ℕ}
++variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
++    {Y : Λ → ℕ → Fin k → FC.Q G} {D : FC.Q G → ℕ}
+
+ theorem LpConclusion.strong (h : LpConclusion μ step θ) (ht : 0 < θ)
+     (hy : Coupled P μ (FC.proj G ∘ step) Y)
+@@ -50,5 +52,36 @@ theorem LpConclusion.strong (h : LpConclusion μ step θ) (ht : 0 < θ)
+   obtain ⟨_,_,len,B,hl,hs,hb,hr⟩ := h
+   exact ae_strong hr ht hb hl hs hy hD hRD hC hS
+
++variable [DecidableEq G]
++
++/-- Every nonzero reduced regular class at a finite real p > 1 suffices.
++Rapid decay is required only on the FC quotient and may be given
++relative to an arbitrary length, independent of the generating law. -/
++theorem reduced_strong (hp : 1 < p.toReal) (hne : Nontrivial (ReducedLp G p))
++    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
++    (hy : Coupled P μ (FC.proj G ∘ step) Y)
++    (hD : Length D) (hRD : RD.RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
++    ∀ᵐ ω ∂P, Strong (Y ω) :=
++  (risk_of_lp_class ((hasLpClass_iff hp.le).mpr hne) hp hg hw).strong
++    (by norm_num) hy hD hRD hC hS
++
++/-- The version including p = 1 assumes the superpolynomial growth hypothesis. -/
++theorem growth_strong (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
++    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
++    (hv : HeatTransfer.FastGrowth (HeatTransfer.push μ step).S)
++    (hy : Coupled P μ (FC.proj G ∘ step) Y)
++    (hD : Length D) (hRD : RD.RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
++    ∀ᵐ ω ∂P, Strong (Y ω) :=
++  (risk_of_growth ((hasLpClass_iff hp).mpr hne) hp hg hw hv).strong
++    (by norm_num) hy hD hRD hC hS
++
++theorem beta_strong [Group.FG G] (h : 0 < Burnside.betaOne G)
++    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
++    (hy : Coupled P μ (FC.proj G ∘ step) Y)
++    (hD : Length D) (hRD : RD.RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
++    ∀ᵐ ω ∂P, Strong (Y ω) := by
++  obtain ⟨_,_,len,B,hl,hs,hb,hr,_⟩ := exponential_of_trace h hg hw
++  exact ae_strong hr zero_lt_one hb hl hs hy hD hRD hC hS
++
+ end Quotient
+ end GroupBetti.MW
+diff --git b/group-betti/GroupBetti/Applications.lean a/group-betti/GroupBetti/Applications.lean
+index c5e255b..a702530 100644
+--- b/group-betti/GroupBetti/Applications.lean
++++ a/group-betti/GroupBetti/Applications.lean
+@@ -1,6 +1,4 @@
+ -- group-betti/GroupBetti/Applications.lean
+-import GroupBetti.BetaIff
+-import GroupBetti.WordAtomsBeta
+ import GroupBetti.AllTimesExponential
+ import GroupBetti.Persistence
+ import GroupBetti.Existence
+@@ -23,11 +21,6 @@ theorem bounded_exponent_zero (hp : 1 ≤ p.toReal) {m : ℕ} (hm : 0 < m)
+     exact torsion_one_zero (fun g => isOfFinOrder_iff_pow_eq_one.mpr ⟨m,hm,hexp g⟩)
+   exact vanishing_of_exponent_gt_one hlt hm hexp
+
+-/-- At the Hilbert exponent the vanishing theorem also kills the harmonic trace. -/
+-theorem betaOne_zero [Group.FG G] {m : ℕ} (hm : 0 < m)
+-    (hexp : ∀ g : G, g ^ m = 1) : betaOne G = 0 :=
+-  betaOne_eq_zero_iff.mpr (bounded_exponent_zero (p := 2) (by norm_num) hm hexp)
+-
+ /-- The same group and pair work for every finitely supported generating walk. -/
+ theorem unbounded_five :
+     ∃ (G : Type) (_ : Group G) (_ : Group.FG G),
+diff --git b/group-betti/GroupBetti/Asymptotic.lean a/group-betti/GroupBetti/Asymptotic.lean
+index 573b558..8af7bb9 100644
+--- b/group-betti/GroupBetti/Asymptotic.lean
++++ a/group-betti/GroupBetti/Asymptotic.lean
+@@ -2,7 +2,7 @@
+ import GroupBetti.BoundedExponent
+ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
+-/-! # Absorbing polynomial losses in stretched exponential bounds -/
++/-! # Absorbing polynomial losses in stretched exponential and power tails -/
+ namespace GroupBetti.MW
+ open Filter Real
+
+@@ -34,4 +34,30 @@ theorem absorb_stretched (d : ℕ) {K R c θ : ℝ} (hK : 0 ≤ K) (hθ : 0 < θ
+       ring
+     _ ≤ _ := mul_le_of_le_one_left (exp_pos _).le h
+
++theorem absorb_exp (d : ℕ) {K R : ℝ} (hK : 0 ≤ K) (hR : 0 < R) :
++    ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
++      K * ((n:ℝ)+1)^d * exp (-(R * n)) ≤ exp (-(c * n)) := by
++  refine ⟨R/2, by positivity, ?_⟩
++  simpa only [Real.rpow_one] using
++    absorb_stretched d hK zero_lt_one (half_lt_self hR)
++
++/-- A polynomial prefactor of degree d loses at most d plus an
++arbitrarily small positive amount from the power exponent. -/
++theorem absorb_rpow (d : ℕ) {K R c : ℝ} (hK : 0 ≤ K) (hc : (d:ℝ)+c < R) :
++    ∀ᶠ n : ℕ in atTop, K * ((n:ℝ)+1)^d * (n:ℝ)^(-R) ≤ (n:ℝ)^(-c) := by
++  have ht := (tendsto_rpow_atTop (sub_pos.mpr hc)).comp tendsto_natCast_atTop_atTop
++  filter_upwards [eventually_ge_atTop (1:ℕ), ht.eventually (eventually_ge_atTop (K*2^d))]
++    with n hn h
++  change K * 2^d ≤ (n:ℝ)^(R-((d:ℝ)+c)) at h
++  have hp : (0:ℝ) < n := by exact_mod_cast hn
++  calc
++    _ ≤ K * 2^d * (n:ℝ)^d * (n:ℝ)^(-R) :=
++      mul_le_mul_of_nonneg_right (poly_loss d hK hn) (by positivity)
++    _ ≤ (n:ℝ)^(R-((d:ℝ)+c)) * (n:ℝ)^d * (n:ℝ)^(-R) :=
++      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h (by positivity)) (by positivity)
++    _ = _ := by
++      rw [← Real.rpow_natCast, ← Real.rpow_add hp, ← Real.rpow_add hp]
++      congr 1
++      ring
++
+ end GroupBetti.MW
+diff --git b/group-betti/GroupBetti/Avoidance.lean a/group-betti/GroupBetti/Avoidance.lean
+index 519af2c..2045c37 100644
+--- b/group-betti/GroupBetti/Avoidance.lean
++++ a/group-betti/GroupBetti/Avoidance.lean
+@@ -45,6 +45,14 @@ theorem Tests.avoidance (h : Tests P A n M (radius n M T) t len f y ε D E J)
+     Avoid (fun u => P u n) A M :=
+   avoid_of_no_chain P h.start hne (h.no_chain hl ha hs)
+
++theorem Tests.order (h : Tests P A n M (radius n M T) t len f y ε D E J)
++    (hl : Length len) (ha : ∀ a ∈ A, len a ≤ T)
++    (hs : ∀ u i, i < n → len ((P u i)⁻¹ * P u (i+1)) ≤ 1)
++    (hne : ∀ i, P i n ∉ A ∧ (P i n)⁻¹ ∉ A)
++    (h1 : 1 ∈ A) (u : I) (hfinite : IsOfFinOrder (P u n)) :
++    M < orderOf (P u n) :=
++  ((h.avoidance hl ha hs hne).ordinary h1).order_gt u hfinite
++
+ /-- Scalar regular cocycles have a canonical potential, without summability
+ of the potential. -/
+ theorem potential {b : G → G → ℝ} (hb : HeatTransfer.RegularCocycle b) :
+diff --git b/group-betti/GroupBetti/BP.lean a/group-betti/GroupBetti/BP.lean
+index 04f9fa5..2cdd076 100644
+--- b/group-betti/GroupBetti/BP.lean
++++ a/group-betti/GroupBetti/BP.lean
+@@ -1,11 +1,9 @@
+ -- group-betti/GroupBetti/BP.lean
+ import GroupBetti.BPSpaces
+
+-/-! # A mixing affine action from a lower bound on the space of cocycle pairs
+-
+-The regular cocycle constructed here is unbounded and vanishes on an
+-infinite subgroup. The trace model in Dimension supplies the dimension rules.
+--/
++/-! A regular affine action on a two-generator torsion group that is
++unbounded and not metrically proper. The quantitative input and the
++dimension rules used in Proposition 17 are explicit hypotheses. -/
+ noncomputable section
+ namespace GroupBetti.MW.BP
+ open Burnside Finset Filter
+@@ -174,4 +172,23 @@ theorem large_pair (hp : l.Prime) (hg : IsPGroup l G)
+   intro h
+   exact hzero ((h 0).subset (fun g hg => by simp [show c.val g = 0 from hg]))
+
++/-- The two-generator numerical input of Lück–Osin for epsilon = 1/(2l),
++expressed in the generator-pair model. The real regular dimension is
++the parameter in this formulation. The existence of the dimension
++calculus itself is part of the input. -/
++def LuckOsinInput (l : ℕ) : Prop :=
++  ∃ (G : Type u) (_ : Group G), Group.ResiduallyFinite G ∧ IsPGroup l G ∧
++    ∃ (a b : G) (D : Dimension G), Subgroup.closure ({a,b} : Set G) = ⊤ ∧
++      2 - 1 / (2 * (l:ℝ)) ≤ D.dim (Z a b)
++
++/-- Proposition 17 conditional on the explicit Lück–Osin and dimension input. -/
++theorem torsion_counterexample (hp : l.Prime) (hlo : LuckOsinInput.{u} l) :
++    ∃ (G : Type u) (_ : Group G), Group.ResiduallyFinite G ∧ IsPGroup l G ∧
++      (∃ a b : G, Subgroup.closure ({a,b} : Set G) = ⊤) ∧ BadRegular G ∧ ¬BPzero G := by
++  obtain ⟨G,inst,hr,hg,a,b,D,hgen,hd⟩ := hlo
++  have hl : 0 < (l:ℝ) := by exact_mod_cast hp.pos
++  have hh : 1 / (2 * (l:ℝ)) < 1 / (l:ℝ) := one_div_lt_one_div_of_lt hl (by linarith)
++  have hc := large_pair D hp hg hgen (by linarith)
++  exact ⟨G,inst,hr,hg,⟨a,b,hgen⟩,hc,hc.not_BPzero⟩
++
+ end GroupBetti.MW.BP
+diff --git b/group-betti/GroupBetti/BoundedExponent.lean a/group-betti/GroupBetti/BoundedExponent.lean
+index d01356b..154c252 100644
+--- b/group-betti/GroupBetti/BoundedExponent.lean
++++ a/group-betti/GroupBetti/BoundedExponent.lean
+@@ -1,10 +1,6 @@
+ -- group-betti/GroupBetti/BoundedExponent.lean
+-import GroupBetti.Burnside.BoundedProper
+-import GroupBetti.Burnside.ConjExpand
+-import GroupBetti.Burnside.FolnerRegular
+-import GroupBetti.Burnside.FreeBurnside
+-import GroupBetti.Burnside.Gap
+-import GroupBetti.Burnside.Harmonic
+-import GroupBetti.Burnside.OrbitHeat
++import GroupBetti.Burnside.Consequences
++import GroupBetti.Burnside.Sharp
++import GroupBetti.Burnside.Trace
+
+-/-! # Hilbert cocycles, expansion and the free Burnside quotient -/
++/-! # First cohomology of groups of bounded exponent -/
+diff --git b/group-betti/GroupBetti/Burnside/BoundedProper.lean a/group-betti/GroupBetti/Burnside/BoundedProper.lean
+index 0654874..def85c3 100644
+--- b/group-betti/GroupBetti/Burnside/BoundedProper.lean
++++ a/group-betti/GroupBetti/Burnside/BoundedProper.lean
+@@ -1,7 +1,7 @@
+ -- group-betti/GroupBetti/Burnside/BoundedProper.lean
+-import GroupBetti.Statement.Hilbert
++import GroupBetti.Burnside.Cyclic
+
+-/-! # Fixed points for bounded Hilbert cocycles -/
++/-! # Fixed points and the bounded or proper alternative -/
+
+ noncomputable section
+
+@@ -91,4 +91,112 @@ theorem bounded_inner (hb : Cocycle π b) {C : ℝ} (h : ∀ g, ‖b g‖ ≤ C)
+
+ end GroupBetti.Burnside
+
++namespace GroupBetti.Burnside
++open Filter Finset
++open scoped RealInnerProductSpace
++variable {G E : Type*} [Group G] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
++variable {π : Rep G E} {b : G → E}
++
++theorem cofinite_commute (hb : Cocycle π b) (hmix : Mixing π) {C : ℝ} (hc : 0 ≤ C)
++    (v : E) (hv : 2*C < ‖v‖) (h : G) (hh : ⟪π h v, v⟫ < 0) :
++    ∀ᶠ g : G in cofinite, ‖b g - v‖ ≤ C → h*g ≠ g*h := by
++  let z := b h + π h v - v
++  have large : (2*C)^2 < ‖z‖^2 + ‖b h‖^2 := by
++    have hpar : 0 ≤ ‖z + b h‖^2 := sq_nonneg _
++    rw [norm_add_sq_real] at hpar
++    have hdiff := norm_sub_sq_real z (b h)
++    rw [show z - b h = π h v - v by unfold z; abel, norm_sub_sq_real,
++        LinearIsometryEquiv.norm_map] at hdiff
++    nlinarith [sq_lt_sq₀ (by positivity : 0 ≤ 2*C) (norm_nonneg v) |>.mpr hv]
++  have lt : 0 < (‖z‖^2 + ‖b h‖^2 - (2*C)^2)/2 := by linarith
++  filter_upwards [(hmix (b h) z).eventually_lt_const lt] with g hg hC hcomm
++  have eq : π g (b h) - z = π h (b g - v) - (b g - v) := by
++    have step := hb h g
++    rw [hcomm, hb] at step
++    unfold z
++    rw [map_sub]
++    calc
++      _ = (b g + π g (b h)) - (b h + π h v) - (b g - v) := by abel
++      _ = _ := by rw [step]; abel
++  have bd : ‖π g (b h) - z‖ ≤ 2*C := by
++    rw [eq]
++    refine (norm_sub_le _ _).trans ?_
++    rw [LinearIsometryEquiv.norm_map]
++    linarith
++  have sq := (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr bd
++  rw [norm_sub_sq_real, LinearIsometryEquiv.norm_map] at sq
++  linarith
++
++theorem cofinite_angles (hb : Cocycle π b) (hmix : Mixing π) {C : ℝ} (hc : 0 ≤ C)
++    (v : E) (hv : 2*C < ‖v‖) {ε : ℝ} (he : 0 < ε) :
++    ∀ᶠ g : G in cofinite, ‖b g - v‖ ≤ C → ∀ i : ℕ, -ε ≤ ⟪π (g^i) v, v⟫ := by
++  have bad : {h : G | ¬ -ε < ⟪π h v, v⟫}.Finite :=
++    eventually_cofinite.mp ((hmix v v).eventually_const_lt (neg_lt_zero.mpr he))
++  have hall : ∀ᶠ g : G in cofinite, ∀ h ∈ {h : G | ¬ -ε < ⟪π h v, v⟫},
++      ‖b g - v‖ ≤ C → h * g ≠ g * h :=
++    bad.eventually_all.mpr fun h hh =>
++      cofinite_commute hb hmix hc v hv h ((le_of_not_gt hh).trans_lt (neg_lt_zero.mpr he))
++  filter_upwards [hall] with g hg hC i
++  exact le_of_not_gt fun hlt =>
++    hg (g^i) (not_lt.mpr hlt.le) hC (Commute.refl g |>.pow_left i)
++
++theorem cyclic_error (hb : Cocycle π b) {g : G} {m : ℕ} (hm : g ^ m = 1)
++    {C : ℝ} {v : E} (hC : ‖b g - v‖ ≤ C) :
++    (∑ i ∈ range m, ⟪π (g^i) v, v⟫) ≤ (m : ℝ) * C * ‖v‖ := by
++  have hnorm : ‖∑ i ∈ range m, π (g^i) v‖ ≤ (m : ℝ) * C := by
++    have eq : (∑ i ∈ range m, π (g^i) (v - b g)) = ∑ i ∈ range m, π (g^i) v := by
++      simp only [map_sub, sum_sub_distrib, cyclic_sum hb hm, sub_zero]
++    rw [← eq]
++    refine (norm_sum_le _ _).trans ?_
++    have q := (range m).sum_le_card_nsmul (fun i => ‖π (g^i) (v - b g)‖) C
++      (fun i _ => by rw [LinearIsometryEquiv.norm_map, norm_sub_rev]; exact hC)
++    simpa [nsmul_eq_mul] using q
++  rw [← sum_inner]
++  exact (le_abs_self _).trans ((abs_real_inner_le_norm _ _).trans
++    (mul_le_mul_of_nonneg_right hnorm (norm_nonneg _)))
++
++theorem bounded_of_infinite_ball (hb : Cocycle π b) (hmix : Mixing π)
++    {m : ℕ} (hm : 0 < m) (hexp : ∀ g : G, g ^ m = 1) {C : ℝ}
++    (hi : {d : G | ‖b d‖ ≤ C}.Infinite) (a : G) :
++    ‖b a‖ ≤ max 2 (m : ℝ) * C := by
++  obtain ⟨d,hd⟩ := hi.nonempty
++  have hc : 0 ≤ C := (norm_nonneg _).trans hd
++  by_contra! h
++  have hv : 2*C < ‖b a‖ :=
++    lt_of_le_of_lt (mul_le_mul_of_nonneg_right (le_max_left _ _) hc) h
++  have hbig : (m : ℝ)*C < ‖b a‖ :=
++    lt_of_le_of_lt (mul_le_mul_of_nonneg_right (le_max_right _ _) hc) h
++  have hp : (0:ℝ) < m := by exact_mod_cast hm
++  have hgap : 0 < ‖b a‖^2 - (m:ℝ)*C*‖b a‖ := by
++    nlinarith [mul_lt_mul_of_pos_right hbig (by linarith : 0 < ‖b a‖)]
++  let ε := (‖b a‖^2 - (m:ℝ)*C*‖b a‖) / (2*m)
++  have he : 0 < ε := div_pos hgap (by positivity)
++  have inf : {g : G | ‖b g - b a‖ ≤ C}.Infinite := by
++    refine (hi.image (f := fun d => a*d) (mul_right_injective a).injOn).mono ?_
++    rintro _ ⟨u,hu,rfl⟩
++    change ‖b (a*u) - b a‖ ≤ C
++    simpa [hb a u] using (show ‖b u‖ ≤ C from hu)
++  obtain ⟨g, hg, ha⟩ := (inf.frequently_cofinite.and_eventually
++    (cofinite_angles hb hmix hc (b a) hv he)).exists
++  have hlim := cyclic_error hb (hexp g) (show ‖b g - b a‖ ≤ C from hg)
++  have hsum := Finset.single_le_sum (s := range m)
++    (f := fun i => ⟪π (g^i) (b a), b a⟫ + ε)
++    (fun i _ => by linarith [ha hg i]) (mem_range.mpr hm)
++  simp only [pow_zero, map_one, show (1 : E ≃ₗᵢ[ℝ] E) (b a) = b a from rfl, real_inner_self_eq_norm_sq,
++    sum_add_distrib, sum_const, card_range, nsmul_eq_mul] at hsum
++  have heq : ε * (2*(m:ℝ)) = ‖b a‖^2 - (m:ℝ)*C*‖b a‖ :=
++    div_mul_cancel₀ _ (by positivity)
++  linarith
++
++theorem bounded_or_proper [CompleteSpace E] {m : ℕ} (hm : 0 < m)
++    (hexp : ∀ g : G, g ^ m = 1) (hmix : Mixing π) (hb : Cocycle π b) :
++    IsInner π b ∨ Proper b := by
++  by_cases hp : Proper b
++  · exact Or.inr hp
++  unfold Proper at hp
++  push Not at hp
++  obtain ⟨C,hC⟩ := hp
++  exact Or.inl (bounded_inner hb (bounded_of_infinite_ball hb hmix hm hexp hC))
++end GroupBetti.Burnside
++
+ end
+diff --git b/group-betti/GroupBetti/Burnside/ConjExpand.lean a/group-betti/GroupBetti/Burnside/ConjExpand.lean
+index 79c02e2..0cd54ff 100644
+--- b/group-betti/GroupBetti/Burnside/ConjExpand.lean
++++ a/group-betti/GroupBetti/Burnside/ConjExpand.lean
+@@ -7,10 +7,14 @@ import GroupBetti.Burnside.Regular
+
+ noncomputable section
+
+-/-! Normalize a regular cocycle where its norm is large. Translation of a
+-normalized vector is close to the vector indexed by the corresponding
+-conjugate. The sum of the pointwise squared norms gives a nonnegative
+-density whose expansion forces growth under conjugation. -/
++/-! ## A proper regular cocycle transfers expansion to conjugation
++
++Normalize the cocycle outside its zero set. Translation of a normalized vector
++is close to the vector indexed by the corresponding conjugate. For a finite
++set of indices, the sum of the pointwise squared norms is a nonnegative
++scalar density. Its expansion under left translation forces expansion of the
++indices under conjugation, up to a finite exceptional set.
++-/
+
+ namespace GroupBetti.Burnside
+ open scoped Pointwise lp ENNReal Topology
+@@ -174,6 +178,37 @@ theorem cocycle_conj_off (h1 : 1 ∈ S) (he : Expands S)
+   exact (direction_approx hb s g).trans ((mul_le_mul_of_nonneg_left (hr s hs)
+     (by norm_num : (0:ℝ) ≤ 4)).trans ((div_lt_iff₀ ht).mp (ha g hg)).le)
+
++/-- Conjugation expands away from a fixed finite set. -/
++theorem proper_conj_off (h1 : 1 ∈ S) (he : Expands S)
++    {b : G → ℓ²(G,E)} (hb : Cocycle (leftRegular G E) b) (hp : Proper b) :
++    ∃ K : Finset G, ConjExpands S (fun g => g ∉ K) := by
++  obtain ⟨ε, hε, he⟩ := he
++  let δ := ε/3
++  have hd : 0 < δ := by dsimp [δ]; positivity
++  have he' : ∀ F : Finset G, (1+3*δ) * (F.card : ℝ) ≤ ((S * F).card : ℝ) := by
++    rwa [show 1+3*δ = 1+ε by dsimp [δ]; ring]
++  have hc : (0 : ℝ) < S.card := Nat.cast_pos.mpr (card_pos.mpr ⟨1, h1⟩)
++  let t := Real.sqrt (δ^2/((1+δ)*S.card))
++  have ht : 0 < t := by unfold t; positivity
++  have ht' : (1+δ)*S.card*t^2 = δ^2 := by
++    rw [show t^2 = _ from Real.sq_sqrt (by positivity : 0 ≤ δ^2/((1+δ)*S.card)),
++      mul_div_cancel₀ _ (by positivity)]
++  obtain ⟨r, _, hr⟩ := S.exists_max_image (fun s => ‖b s‖) ⟨1,h1⟩
++  let C := 4 * ‖b r‖ / t
++  let K := (hp C).toFinset
++  refine ⟨K, δ/(1+δ), by positivity, fun A hA => ?_⟩
++  have ha (g : G) (hg : g ∈ A) : C < ‖b g‖ := by
++    by_contra! h
++    exact hA g hg ((hp C).mem_toFinset.mpr h)
++  have hg' (g : G) (hg : g ∈ A) : 0 < ‖b g‖ :=
++    lt_of_le_of_lt (by unfold C; positivity) (ha g hg)
++  refine density_expansion hd he' A (fun g => direction (b g))
++    (fun g => norm_direction_le _) (fun g hg => norm_direction (hg' g hg)) ht' ?_
++  intro s hs g hg
++  apply le_of_mul_le_mul_left _ (hg' g hg)
++  exact (direction_approx hb s g).trans ((mul_le_mul_of_nonneg_left (hr s hs)
++    (by norm_num : (0:ℝ) ≤ 4)).trans ((div_lt_iff₀ ht).mp (ha g hg)).le)
++
+ /-- A finite nonempty subset of infinite conjugacy classes strictly grows
+ under a symmetric generating set containing the identity. -/
+ theorem conjSet_grows (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
+@@ -210,6 +245,33 @@ theorem conjSet_grows (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
+   rintro _ ⟨s, rfl⟩
+   exact (hall s (by rw [hgen]; exact Subgroup.mem_top _) g hg).1
+
++/-- The finite exceptional set can be discarded on all infinite conjugacy
++orbits at once. The proof uses strict growth to absorb its contribution. -/
++theorem proper_conj_expands (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
++    (hgen : Subgroup.closure (S : Set G) = ⊤)
++    (he : Expands S) {b : G → ℓ²(G,E)} (hb : Cocycle (leftRegular G E) b)
++    (hp : Proper b) :
++    ConjExpands S (fun g => (Set.range fun s : G => s*g*s⁻¹).Infinite) := by
++  obtain ⟨K, δ, hd, hx⟩ := proper_conj_off h1 he hb hp
++  refine ⟨δ / (1 + (1+δ) * K.card), by positivity, fun A hA => ?_⟩
++  rcases A.eq_empty_or_nonempty with h|ha
++  · rw [h, card_empty, Nat.cast_zero, mul_zero]; positivity
++  have high : (A.card : ℝ) + 1 ≤ (conjSet S A).card := by
++    exact_mod_cast conjSet_grows h1 hsym hgen A ha hA
++  have hsub : conjSet S (A \ K) ⊆ conjSet S A := by
++    intro x h
++    obtain ⟨s, hs, hmem⟩ := mem_biUnion.mp h
++    obtain ⟨y, hy, rfl⟩ := mem_image.mp hmem
++    exact mem_biUnion.mpr ⟨s, hs, mem_image.mpr ⟨y, (mem_sdiff.mp hy).1, rfl⟩⟩
++  have h1' : (1+δ) * ((A \ K).card : ℝ) ≤ (conjSet S A).card :=
++    (hx _ fun g hg => (mem_sdiff.mp hg).2).trans (Nat.cast_le.mpr (card_le_card hsub))
++  have hcard : (A.card : ℝ) ≤ (A \ K).card + (K.card : ℝ) := by
++    exact_mod_cast (show A.card ≤ (A \ K).card + K.card from card_le_card_sdiff_add_card)
++  rw [add_mul, one_mul, div_mul_eq_mul_div, ← le_sub_iff_add_le', div_le_iff₀ (by positivity)]
++  have h' := mul_le_mul_of_nonneg_left hcard (by positivity : 0 ≤ 1+δ)
++  have h'' := mul_le_mul_of_nonneg_right high (by positivity : 0 ≤ (1+δ)*(K.card : ℝ))
++  linarith
++
+ end GroupBetti.Burnside
+
+ end
+diff --git b/group-betti/GroupBetti/Burnside/Conjugation.lean a/group-betti/GroupBetti/Burnside/Conjugation.lean
+index 013cee5..c940a9b 100644
+--- b/group-betti/GroupBetti/Burnside/Conjugation.lean
++++ a/group-betti/GroupBetti/Burnside/Conjugation.lean
+@@ -1,17 +1,19 @@
+ -- group-betti/GroupBetti/Burnside/Conjugation.lean
+-import GroupBetti.Statement.Hilbert
++import GroupBetti.Burnside.Walk
+
+-/-! # Averaging and expansion for the conjugation action -/
++/-! # Walks on conjugacy classes and atom bounds for powers -/
+
+ noncomputable section
+
+ namespace GroupBetti.Burnside
+ open Finset
+-variable {G : Type*} [Group G] [DecidableEq G]
++variable {G : Type*} [Group G] [DecidableEq G] {S : Finset G}
+
+ def conjWalk (S : Finset G) (f : G → ℝ) (y : G) : ℝ :=
+   (∑ s ∈ S, f (s⁻¹*y*s))/S.card
+
++def deltaAt (h y : G) : ℝ := if y = h then 1 else 0
++
+ def conjSet (S A : Finset G) : Finset G :=
+   S.biUnion fun s => A.image fun g => s*g*s⁻¹
+
+@@ -21,4 +23,153 @@ def ConjExpands (S : Finset G) (P : G → Prop) : Prop :=
+
+ end GroupBetti.Burnside
+
++/-! Pushforward of the group averageStep under the conjugation action. -/
++
++namespace GroupBetti.Burnside
++
++open Finset
++open scoped Pointwise
++
++variable {G : Type*} [Group G] [DecidableEq G] {S : Finset G}
++
++omit [DecidableEq G] in
++private theorem conj_iff (s u h t : G) :
++    (s * u) * h * (s * u)⁻¹ = t ↔ u * h * u⁻¹ = s⁻¹ * t * s := by
++  constructor
++  · intro he
++    rw [← he]
++    simp [mul_assoc]
++  · intro he
++    rw [show (s * u) * h * (s * u)⁻¹ = s * (u * h * u⁻¹) * s⁻¹ by simp [mul_assoc], he]
++    simp [mul_assoc]
++
++/-- Equality of the conjugation-averageStep atom and the total mass of a centralizer coset. -/
++theorem walk_conjugation (S : Finset G) (n : ℕ) (h t : G) :
++    (∑ u ∈ S^n, if u*h*u⁻¹=t then ((averageStep S)^[n] deltaOne) u else 0) =
++      ((conjWalk S)^[n] (deltaAt h)) t := by
++  induction n generalizing t with
++  | zero =>
++    rw [pow_zero]
++    change (∑ u ∈ ({1} : Finset G), _) = _
++    simp [deltaOne, deltaAt, eq_comm]
++  | succ n ih =>
++    have hv := walk_expectation_succ S n (fun u => if u*h*u⁻¹=t then (1:ℝ) else 0)
++    simp only [smul_eq_mul, mul_ite, mul_one, mul_zero, conj_iff] at hv
++    rw [hv, Function.iterate_succ_apply', conjWalk, div_eq_inv_mul]
++    simp_rw [ih]
++
++private theorem conjugation_support (S : Finset G) (n : ℕ) (h : G) :
++    Function.support (fun y => (((conjWalk S)^[n] (deltaAt h)) y)^2) ⊆
++      ↑((S^n).image (fun u => u*h*u⁻¹)) := by
++  rw [Function.support_pow _ (by decide : 2 ≠ 0)]
++  intro t ht
++  by_contra hn
++  apply ht
++  rw [← walk_conjugation]
++  exact sum_eq_zero fun u hu => ite_eq_right (fun he =>
++    hn (Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨u, hu, he⟩)))
++
++variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
++    {π : Rep G E} {b : G → E}
++
++/-- A centered law of linearly bounded displacements, assigning exponentially
++small mass to every coset of an infinite-index centralizer. -/
++theorem diffuse_of_conj_heat (hb : Cocycle π b) (h1 : (1:G) ∈ S)
++    (hmean : ∑ s ∈ S, b s = 0) {ρ : ℝ} (hρ : 0 ≤ ρ) (hr : ρ < 1)
++    (hd : ∀ h : G, (Set.range (fun z : G => z*h*z⁻¹)).Infinite → ∀ n : ℕ,
++      (∑ᶠ y : G, (((conjWalk S)^[n] (deltaAt h)) y)^2) ≤ ρ^n) :
++    ∃ r : ℝ, 0 ≤ r ∧ r < 1 ∧ ∃ L : ℝ, 0 ≤ L ∧ ∀ n : ℕ, ∃ (A : Finset G) (p : G → ℝ),
++      (∀ g ∈ A, 0 ≤ p g) ∧ (∑ g ∈ A, p g) = 1 ∧
++      (∀ h : G, (Set.range (fun z : G => z*h*z⁻¹)).Infinite → ∀ t : G,
++        ∑ u ∈ A, (if u*h*u⁻¹=t then p u else 0) ≤ r^n) ∧
++      (∑ g ∈ A, p g • b g) = 0 ∧ (∀ g ∈ A, ‖b g‖ ≤ (n:ℝ) * L) := by
++  have hS : S.Nonempty := ⟨1, h1⟩
++  obtain ⟨s, _, hs⟩ := S.exists_max_image (fun x => ‖b x‖) hS
++  have hlt : Real.sqrt ρ < 1 := (Real.sqrt_lt hρ zero_le_one).mpr (by simpa using hr)
++  refine ⟨Real.sqrt ρ, Real.sqrt_nonneg _, hlt, ‖b s‖, norm_nonneg _, fun n =>
++    ⟨S ^ n, (averageStep S)^[n] deltaOne, fun g _ => walk_nonnegative S n g, walk_total hS n, ?_,
++      walk_mean hb hS hmean n, norm_le_length hb hs n⟩⟩
++  intro h hh t
++  have ht : 0 ≤ ∑ u ∈ S^n, (if u*h*u⁻¹=t then ((averageStep S)^[n] deltaOne) u else 0) :=
++    sum_nonneg fun u _ => by split <;> first | exact walk_nonnegative S n u | exact le_rfl
++  apply (sq_le_sq₀ ht (by positivity)).mp
++  rw [walk_conjugation, pow_right_comm, Real.sq_sqrt hρ]
++  let F := (S^n).image (fun u => u*h*u⁻¹)
++  have hc := hd h hh n
++  have hsub : Function.support (fun y => (((conjWalk S)^[n] (deltaAt h)) y)^2) ⊆
++      ↑(insert t F) :=
++    (conjugation_support S n h).trans (Finset.coe_subset.mpr (Finset.subset_insert t F))
++  rw [finsum_eq_sum_of_support_subset _ hsub] at hc
++  exact (single_le_sum (f := fun y => (((conjWalk S)^[n] (deltaAt h)) y)^2)
++    (fun y _ => sq_nonneg _) (mem_insert_self t F)).trans hc
++
++end GroupBetti.Burnside
++
++/-! ## Transfer of conjugation atom bounds to translated powers -/
++
++namespace GroupBetti.Burnside
++
++variable {G : Type*} [Group G] [DecidableEq G]
++    (A : Finset G) (p : G → ℝ) (hp : ∀ g ∈ A, 0 ≤ p g)
++    {R : ℝ} (hR : 0 ≤ R)
++    (hd : ∀ h : G, (Set.range (fun z : G => z*h*z⁻¹)).Infinite →
++      ∀ t : G, (∑ u ∈ A, if u*h*u⁻¹ = t then p u else 0) ≤ R)
++
++include hp hR hd
++
++/-- On each nonempty fiber of f, commutation places u in a single fiber of
++the conjugation action on an infinite conjugacy class. -/
++theorem atom_of_commute (a c : G) (f : G → G) (D : G → Prop) [DecidablePred D]
++    (hcomm : ∀ u, D u → Commute (a*u*c) (f u)⁻¹)
++    (hinf : ∀ u, D u → (Set.range (fun z : G => z*(f u)⁻¹*z⁻¹)).Infinite) :
++    ∀ t : G, (∑ u ∈ A, if D u ∧ f u = t then p u else 0) ≤ R := by
++  intro t
++  by_cases ht : ∃ v, D v ∧ f v = t
++  · obtain ⟨v, hv, rfl⟩ := ht
++    let m := (f v)⁻¹
++    have hc : (Set.range (fun z : G => z*(c*m*c⁻¹)*z⁻¹)).Infinite := by
++      apply (hinf v hv).mono
++      rintro _ ⟨z, rfl⟩
++      exact ⟨z*c⁻¹, by dsimp [m]; group⟩
++    refine le_trans ?_ (hd _ hc (a⁻¹*m*a))
++    apply Finset.sum_le_sum
++    intro u hu
++    split
++    · next h =>
++      have hmu : a*u*c*m = m*(a*u*c) := by
++        simpa only [m, h.2] using (hcomm u h.1).eq
++      have he : u*(c*m*c⁻¹)*u⁻¹ = a⁻¹*m*a := by
++        calc
++          _ = a⁻¹*(a*u*c*m)*c⁻¹*u⁻¹ := by group
++          _ = _ := by rw [hmu]; group
++      rw [ite_eq_left he]
++    · split
++      · exact hp u hu
++      · exact le_rfl
++  · have hn (u : G) : ¬ (D u ∧ f u = t) := fun h => ht ⟨u,h⟩
++    simpa only [ite_eq_right (hn _), Finset.sum_const_zero] using hR
++
++/-- A power map need not be injective. The whole admissible fiber still
++has small mass if the common power has infinite conjugacy class. -/
++theorem power_atom (a c : G) (i : ℕ) (D : G → Prop) [DecidablePred D]
++    (hinf : ∀ u, D u → (Set.range (fun z : G => z*(a*u*c)^i*z⁻¹)).Infinite) :
++    ∀ t : G, (∑ u ∈ A, if D u ∧ ((a*u*c)^i)⁻¹ = t then p u else 0) ≤ R := by
++  apply atom_of_commute A p hp hR hd a c (fun u => ((a*u*c)^i)⁻¹) D
++  · intro u _
++    rw [inv_inv]
++    exact (Commute.refl _).pow_right i
++  · simpa only [inv_inv] using hinf
++
++/-- The same estimate when the random input appears inverted. -/
++theorem power_atom_inv (a c : G) (i : ℕ) (D : G → Prop) [DecidablePred D]
++    (hinf : ∀ u, D u → (Set.range (fun z : G => z*(a*u⁻¹*c)^i*z⁻¹)).Infinite) :
++    ∀ t : G, (∑ u ∈ A, if D u ∧ ((a*u⁻¹*c)^i)⁻¹ = t then p u else 0) ≤ R := by
++  apply atom_of_commute A p hp hR hd c⁻¹ a⁻¹ (fun u => ((a*u⁻¹*c)^i)⁻¹) D
++  · intro u _
++    simpa only [mul_inv_rev, inv_inv, mul_assoc] using
++      ((Commute.refl (a*u⁻¹*c)).pow_right i).inv_left
++  · simpa only [inv_inv] using hinf
++
++end GroupBetti.Burnside
++
+ end
+diff --git b/group-betti/GroupBetti/Burnside/Cyclic.lean a/group-betti/GroupBetti/Burnside/Cyclic.lean
+index 1c235b6..c670d20 100644
+--- b/group-betti/GroupBetti/Burnside/Cyclic.lean
++++ a/group-betti/GroupBetti/Burnside/Cyclic.lean
+@@ -28,6 +28,23 @@ theorem cyclic_sum (hb : Cocycle π b) {g : G} {m : ℕ} (hm : g ^ m = 1) :
+     (∑ i ∈ range m, π (g^i) (b g)) = 0 := by
+   rw [← cocycle_pow_sum hb, hm, cocycle_one hb]
+
++/-- Rotate the second part of the sum by one index. -/
++theorem split_sum (hb : Cocycle π b) (u v : G) {m : ℕ} (hm : (u*v⁻¹)^m = 1) :
++    (∑ i ∈ range m, π ((u*v⁻¹)^i) (b u - b v)) = 0 := by
++  let g := u*v⁻¹
++  have huv : b u = b g + π g (b v) := by
++    rw [← hb, show g*v=u by simp [g]]
++  have aux (n : ℕ) :
++      (∑ i ∈ range n, π (g^i) (b u - b v)) = b (g^n) + π (g^n) (b v) - b v := by
++    induction n with
++    | zero => simp [cocycle_one hb]
++    | succ n ih =>
++      rw [sum_range_succ, ih, pow_succ, hb, rep_mul, huv, map_sub, map_add]
++      abel
++  change (∑ i ∈ range m, π (g^i) (b u - b v)) = 0
++  change g^m = 1 at hm
++  rw [aux, hm, cocycle_one hb]
++  simp
+ end GroupBetti.Burnside
+
+ end
+diff --git b/group-betti/GroupBetti/Burnside/FreeBurnside.lean a/group-betti/GroupBetti/Burnside/FreeBurnside.lean
+index 9c18cfc..b375efb 100644
+--- b/group-betti/GroupBetti/Burnside/FreeBurnside.lean
++++ a/group-betti/GroupBetti/Burnside/FreeBurnside.lean
+@@ -1,10 +1,15 @@
+ -- group-betti/GroupBetti/Burnside/FreeBurnside.lean
+ import GroupBetti.Statement.Hilbert
+
+-/-! # The exponent law and universal property of the free Burnside quotient -/
++/-! # Universal property and exponent of the free Burnside group -/
+
+ noncomputable section
+
++/-! ## The ordinary free Burnside group
++The defining subgroup uses all powers of words in the free group.
++No finiteness or residual finiteness enters the definition or its universal property.
++-/
++
+ namespace GroupBetti.Burnside
+
+ namespace FreeBurnside
+@@ -15,6 +20,18 @@ theorem pow_eq_one (r p : ℕ) (g : FreeBurnside r p) : g ^ p = 1 := by
+   exact (QuotientGroup.eq_one_iff (N := powerRelations r p) _).mpr
+     (Subgroup.subset_normalClosure (Set.mem_range_self w))
+
++theorem closure_gen (r p : ℕ) :
++    Subgroup.closure (Set.range (gen r p)) = ⊤ := by
++  apply top_unique
++  intro g hg
++  clear hg
++  obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective (powerRelations r p) g
++  induction w using FreeGroup.induction_on with
++  | one => rw [map_one]; exact Subgroup.one_mem _
++  | of i => exact Subgroup.subset_closure (Set.mem_range_self (f := gen r p) i)
++  | inv_of i h => rw [map_inv]; exact Subgroup.inv_mem _ h
++  | mul u v hu hv => rw [map_mul]; exact Subgroup.mul_mem _ hu hv
++
+ /-- Every assignment of the generators to a group of exponent dividing p
+ extends uniquely to a homomorphism. -/
+ theorem universal (r p : ℕ) {G : Type*} [Group G] (hp : ∀ g : G, g ^ p = 1)
+@@ -32,8 +49,32 @@ theorem universal (r p : ℕ) {G : Type*} [Group G] (hp : ∀ g : G, g ^ p = 1)
+     obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective (powerRelations r p) g
+     exact FreeGroup.lift_unique (f := f) (ψ.comp (QuotientGroup.mk' (powerRelations r p))) hψ
+
+-end FreeBurnside
++private theorem cyclic_power (p : ℕ) (g : Multiplicative (ZMod p)) : g ^ p = 1 := by
++  obtain ⟨x, rfl⟩ := Multiplicative.ofAdd.surjective g
++  rw [← ofAdd_nsmul, nsmul_eq_mul, ZMod.natCast_self, zero_mul, ofAdd_zero]
+
++/-- Every named generator has order exactly p. -/
++theorem orderOf_gen (r p : ℕ) (i : Fin r) : orderOf (gen r p i) = p := by
++  obtain ⟨φ, hφ, _⟩ := universal r p (cyclic_power p)
++    (fun _ => Multiplicative.ofAdd (1 : ZMod p))
++  refine Nat.dvd_antisymm (orderOf_dvd_of_pow_eq_one (pow_eq_one r p _)) ?_
++  have hd := orderOf_map_dvd φ (gen r p i)
++  rwa [hφ, orderOf_ofAdd_eq_addOrderOf, ZMod.addOrderOf_one] at hd
++
++/-- In positive rank the exponent of the quotient is exactly p. -/
++theorem exponent_eq (r p : ℕ) (hr : 0 < r) : Monoid.exponent (FreeBurnside r p) = p := by
++  refine Nat.dvd_antisymm
++    (Monoid.exponent_dvd_iff_forall_pow_eq_one.mpr (pow_eq_one r p)) ?_
++  have hd := Monoid.order_dvd_exponent (gen r p ⟨0, hr⟩)
++  rwa [orderOf_gen] at hd
++
++/-- A symmetric finite generating set containing the identity. -/
++theorem exists_generators (r p : ℕ) :
++    ∃ S : Finset (FreeBurnside r p), 1 ∈ S ∧ (∀ s ∈ S, s⁻¹ ∈ S) ∧
++      Subgroup.closure (↑S : Set (FreeBurnside r p)) = ⊤ :=
++  exists_symmetric_generators _
++
++end FreeBurnside
+ end GroupBetti.Burnside
+
+ end
+diff --git b/group-betti/GroupBetti/Burnside/Gap.lean a/group-betti/GroupBetti/Burnside/Gap.lean
+index 709139e..fff2b88 100644
+--- b/group-betti/GroupBetti/Burnside/Gap.lean
++++ a/group-betti/GroupBetti/Burnside/Gap.lean
+@@ -2,10 +2,12 @@
+ import GroupBetti.Burnside.Heat
+ import GroupBetti.Burnside.Regular
+
+-/-! # Vertex expansion gives a spectral gap for regular coefficients -/
++/-! # Expansion and closedness of regular coboundaries -/
+
+ noncomputable section
+
++/-! Spectral gap and closedness of regular coboundaries from vertex expansion. -/
++
+ namespace GroupBetti.Burnside
+ open scoped ENNReal lp Topology Pointwise
+ open Filter Finset
+@@ -85,6 +87,57 @@ theorem regular_gap (hs : S.Nonempty) (hexp : Expands S) :
+   apply mul_le_mul_of_nonneg_left _ hc.le
+   linarith [norm_le_norm_sub_add f (M f)]
+
++omit [DecidableEq G] in
++/-- Uniform displacement on a finite set upgrades all almost inner cocycles to
++inner ones. The approximants are indexed by finite tests and accuracy. -/
++theorem inner_of_gap [CompleteSpace E] {π : Rep G E} {b : G → E}
++    (hgap : ∃ κ : ℝ, 0 < κ ∧ ∀ f : E, κ * ‖f‖ ≤ ∑ s ∈ S, ‖f - π s f‖)
++    (ha : AlmostInner π b) : IsInner π b := by
++  classical
++  obtain ⟨κ, hκ, hgap⟩ := hgap
++  let δ := fun n : ℕ => 1 / ((n : ℝ) + 1)
++  have hd : Tendsto δ atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
++  choose v hv using fun i : Finset G × ℕ => ha i.1 (δ i.2) (by dsimp [δ]; positivity)
++  have hvC : CauchySeq v := by
++    refine Metric.cauchySeq_iff.mpr (fun ε hε => ?_)
++    have ht : Tendsto (fun n => (S.card : ℝ) * (δ n + δ n)) atTop (𝓝 0) := by
++      simpa using (hd.add hd).const_mul (S.card : ℝ)
++    obtain ⟨N, hN⟩ := eventually_atTop.1 (ht.eventually (gt_mem_nhds (mul_pos hκ hε)))
++    refine ⟨(S, N), fun i hi j hj => ?_⟩
++    rw [dist_eq_norm]
++    apply lt_of_mul_lt_mul_left _ hκ.le
++    refine (hgap _).trans_lt ?_
++    have hstep (s : G) (hs : s ∈ S) :
++        ‖(v i - v j) - π s (v i - v j)‖ ≤ δ i.2 + δ j.2 := by
++      have h := norm_sub_le (b s - (v i - π s (v i))) (b s - (v j - π s (v j)))
++      rw [← norm_neg, map_sub, show -(v i - v j - (π s (v i) - π s (v j))) =
++        (b s - (v i - π s (v i))) - (b s - (v j - π s (v j))) by abel]
++      exact h.trans (add_le_add (hv i s (hi.1 hs)).le (hv j s (hj.1 hs)).le)
++    refine (Finset.sum_le_sum hstep).trans_lt ?_
++    rw [sum_const, nsmul_eq_mul]
++    linarith [hN i.2 hi.2, hN j.2 hj.2]
++  obtain ⟨p, hp⟩ := cauchySeq_tendsto_of_complete hvC
++  refine ⟨p, fun g => ?_⟩
++  have hb : Tendsto (fun i => v i - π g (v i)) atTop (𝓝 (b g)) := by
++    refine Metric.tendsto_nhds.mpr fun ε hε => ?_
++    obtain ⟨N, hN⟩ := eventually_atTop.1 (hd.eventually (gt_mem_nhds hε))
++    refine eventually_atTop.2 ⟨({g}, N), fun i hi => ?_⟩
++    rw [dist_comm, dist_eq_norm]
++    exact (hv i g (hi.1 (Finset.mem_singleton_self g))).trans (hN i.2 hi.2)
++  exact tendsto_nhds_unique hb (hp.sub (((π g).continuous.tendsto p).comp hp))
++
++/-- Expansion closes the space of coboundaries for every Hilbert multiplicity. -/
++theorem expanding_inner [CompleteSpace E] (he : Expands S)
++    {b : G → ℓ²(G,E)} (ha : AlmostInner (leftRegular G E) b) :
++    IsInner (leftRegular G E) b := by
++  have hs : S.Nonempty := by
++    by_contra hn
++    obtain ⟨ε, hε, h⟩ := he
++    have hz := h {1}
++    simp [Finset.not_nonempty_iff_eq_empty.mp hn] at hz
++    linarith
++  exact inner_of_gap (regular_gap hs he) ha
++
+ end GroupBetti.Burnside
+
+ end
+diff --git b/group-betti/GroupBetti/Burnside/Heat.lean a/group-betti/GroupBetti/Burnside/Heat.lean
+index 78403db..2e21866 100644
+--- b/group-betti/GroupBetti/Burnside/Heat.lean
++++ a/group-betti/GroupBetti/Burnside/Heat.lean
+@@ -1,7 +1,7 @@
+ -- group-betti/GroupBetti/Burnside/Heat.lean
+ import GroupBetti.Burnside.Walk
+
+-/-! # The energy inequality for a single averaging step -/
++/-! # Vertex expansion and heat kernel decay -/
+
+ noncomputable section
+
+@@ -114,6 +114,34 @@ theorem energy_step (hs : S.Nonempty) {δ : ℝ} (hd : 0 < δ)
+   rw [sub_mul, one_mul, ← mul_div_right_comm, le_sub_comm, div_le_iff₀ (by positivity)]
+   linarith
+
++/-- Exponential decay of the collision probability of the averageStep under
++vertex expansion. No symmetry of the step set is needed. -/
++theorem heat_decay (h1 : (1 : G) ∈ S) (he : Expands S) :
++    ∃ ρ : ℝ, 0 ≤ ρ ∧ ρ < 1 ∧ ∀ n : ℕ,
++      (∑ᶠ y : G, (((averageStep S)^[n] deltaOne) y)^2) ≤ ρ^n := by
++  obtain ⟨ε, hε, he⟩ := he
++  let δ := ε / 2
++  have hd : 0 < δ := by dsimp [δ]; positivity
++  have he' : ∀ A : Finset G, (1+2*δ) * (A.card : ℝ) ≤ ((S * A).card : ℝ) := by
++    rwa [show 1+2*δ = 1+ε by dsimp [δ]; ring]
++  let ρ := max 0 (1 - δ^2 / ((1+δ) * (S.card : ℝ)))
++  have hs : S.Nonempty := ⟨1, h1⟩
++  have hc : (0 : ℝ) < S.card := by exact_mod_cast Finset.card_pos.mpr hs
++  have hr : 0 ≤ ρ := le_max_left _ _
++  have hr' : ρ < 1 := max_lt zero_lt_one (sub_lt_self 1 (by positivity))
++  refine ⟨ρ, hr, hr', fun n => ?_⟩
++  rw [finsum_eq_sum_of_support_subset (s := S^n)]
++  · induction n with
++    | zero =>
++      simp [deltaOne]
++    | succ n ih =>
++      rw [Function.iterate_succ_apply', pow_succ', pow_succ' ρ n]
++      refine (energy_step hs hd he' _ (walk_support S n)).trans ?_
++      exact mul_le_mul (le_max_right _ _) ih (Finset.sum_nonneg fun _ _ => sq_nonneg _) hr
++  · intro y hy
++    apply walk_support S n
++    exact fun h => hy (by simp [h])
++
+ end GroupBetti.Burnside
+
+ end
+diff --git b/group-betti/GroupBetti/Burnside/OrbitHeat.lean a/group-betti/GroupBetti/Burnside/OrbitHeat.lean
+index b9ead9e..8e8fdfb 100644
+--- b/group-betti/GroupBetti/Burnside/OrbitHeat.lean
++++ a/group-betti/GroupBetti/Burnside/OrbitHeat.lean
+@@ -1,7 +1,7 @@
+ -- group-betti/GroupBetti/Burnside/OrbitHeat.lean
+ import GroupBetti.Burnside.Conjugation
+
+-/-! # The energy inequality for conjugation averages -/
++/-! # Heat kernel decay on conjugacy classes -/
+
+ noncomputable section
+
+@@ -19,8 +19,31 @@ theorem conjSet_mono {A B : Finset G} (h : A ⊆ B) : conjSet S A ⊆ conjSet S
+   obtain ⟨s, hs, x, hx, rfl⟩ := mem_conjSet.mp hy
+   exact mem_conjSet.mpr ⟨s, hs, x, h hx, rfl⟩
+
++theorem conj_walk_support (S : Finset G) (h : G) (n : ℕ) :
++    Function.support ((conjWalk S)^[n] (deltaAt h)) ⊆ ↑((conjSet S)^[n] {h}) := by
++  induction n with
++  | zero => simp [Function.support, deltaAt]
++  | succ n ih =>
++    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
++    intro y hy
++    by_contra hn
++    have hz (s : G) (hs : s ∈ S) : ((conjWalk S)^[n] (deltaAt h)) (s⁻¹*y*s) = 0 := by
++      by_contra h'
++      exact hn (mem_conjSet.mpr ⟨s, hs, _, ih h', by simp [mul_assoc]⟩)
++    exact hy (by rw [conjWalk, Finset.sum_eq_zero hz, zero_div])
++
+ variable {P : G → Prop}
+
++private theorem iterate_mem (hinv : ∀ s ∈ S, ∀ h : G, P h → P (s*h*s⁻¹))
++    {h : G} (hh : P h) (n : ℕ) : ∀ a ∈ (conjSet S)^[n] {h}, P a := by
++  induction n with
++  | zero => simpa using hh
++  | succ n ih =>
++    rw [Function.iterate_succ_apply']
++    intro y hy
++    obtain ⟨s, hs, x, hx, rfl⟩ := mem_conjSet.mp hy
++    exact hinv s hs x (ih x hx)
++
+ /-- Lift vertex expansion to a bound comparing nonnegative functions by
+ subtracting the smallest value on the source until it is exhausted. -/
+ theorem conj_layer_bound {c : ℝ} (he : ∀ A : Finset G, (∀ a ∈ A, P a) →
+@@ -126,6 +149,35 @@ theorem conj_energy_step (hs : S.Nonempty) {δ : ℝ} (hd : 0 < δ)
+   rw [sub_mul, one_mul, ← mul_div_right_comm, le_sub_comm, div_le_iff₀ (by positivity)]
+   linarith
+
++/-- Exponential decay of the collision probability of the averageStep under
++vertex expansion. No symmetry of the step set is needed. -/
++theorem conj_heat_decay (h1 : (1 : G) ∈ S) (he : ConjExpands S P)
++    (hinv : ∀ s ∈ S, ∀ h : G, P h → P (s*h*s⁻¹)) :
++    ∃ ρ : ℝ, 0 ≤ ρ ∧ ρ < 1 ∧ ∀ h : G, P h → ∀ n : ℕ,
++      (∑ᶠ y : G, (((conjWalk S)^[n] (deltaAt h)) y)^2) ≤ ρ^n := by
++  obtain ⟨ε, hε, he⟩ := he
++  let δ := ε / 2
++  have hd : 0 < δ := by dsimp [δ]; positivity
++  have he' : ∀ A : Finset G, (∀ a ∈ A, P a) → (1+2*δ) * (A.card : ℝ) ≤ ((conjSet S A).card : ℝ) := by
++    rwa [show 1+2*δ = 1+ε by dsimp [δ]; ring]
++  let ρ := max 0 (1 - δ^2 / ((1+δ) * (S.card : ℝ)))
++  have hs : S.Nonempty := ⟨1, h1⟩
++  have hc : (0 : ℝ) < S.card := by exact_mod_cast Finset.card_pos.mpr hs
++  have hr : 0 ≤ ρ := le_max_left _ _
++  have hr' : ρ < 1 := max_lt zero_lt_one (sub_lt_self 1 (by positivity))
++  refine ⟨ρ, hr, hr', fun h hh n => ?_⟩
++  rw [finsum_eq_sum_of_support_subset (s := (conjSet S)^[n] {h})]
++  · induction n with
++    | zero =>
++      simp [deltaAt]
++    | succ n ih =>
++      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', pow_succ' ρ n]
++      refine (conj_energy_step hs hd he' _ (iterate_mem hinv hh n) (conj_walk_support S h n)).trans ?_
++      exact mul_le_mul (le_max_right _ _) ih (Finset.sum_nonneg fun _ _ => sq_nonneg _) hr
++  · intro y hy
++    apply conj_walk_support S h n
++    exact fun h => hy (by simp [h])
++
+ end GroupBetti.Burnside
+
+ end
+diff --git b/group-betti/GroupBetti/Burnside/Reduced.lean a/group-betti/GroupBetti/Burnside/Reduced.lean
+index 0b4ba5d..b91fc47 100644
+--- b/group-betti/GroupBetti/Burnside/Reduced.lean
++++ a/group-betti/GroupBetti/Burnside/Reduced.lean
+@@ -132,6 +132,14 @@ theorem exists_harmonic [CompleteSpace E] (S : Finset G)
+     obtain ⟨n, hn⟩ := ht.exists
+     exact ⟨v n, hn⟩
+
++/-- If every harmonic cocycle vanishes, then reduced first cohomology vanishes. -/
++theorem almostInner_of_harmonic [CompleteSpace E] (S : Finset G)
++    (hsym : ∀ s ∈ S, s⁻¹ ∈ S) (hgen : Subgroup.closure (S : Set G) = ⊤)
++    (hvan : ∀ c : G → E, Cocycle π c → ∑ s ∈ S, c s = 0 → ∀ g, c g = 0)
++    (hb : Cocycle π b) : AlmostInner π b := by
++  obtain ⟨c, hc, hsum, ha⟩ := exists_harmonic S hsym hgen hb
++  have he : c = 0 := funext (hvan c hc hsum)
++  rwa [he, sub_zero] at ha
+ end GroupBetti.Burnside
+
+ /-! The quotient in the topology of pointwise norm convergence. -/
+diff --git b/group-betti/GroupBetti/Burnside/Regular.lean a/group-betti/GroupBetti/Burnside/Regular.lean
+index 835cf48..54d8f28 100644
+--- b/group-betti/GroupBetti/Burnside/Regular.lean
++++ a/group-betti/GroupBetti/Burnside/Regular.lean
+@@ -1,7 +1,7 @@
+ -- group-betti/GroupBetti/Burnside/Regular.lean
+ import GroupBetti.Statement.Hilbert
+
+-/-! # Mixing of the regular representation -/
++/-! # Mixing, point masses and atom bounds for regular coefficients -/
+
+ noncomputable section
+
+@@ -66,6 +66,105 @@ theorem regular_apply (g : G) (v : ℓ²(G,ℝ)) (i : G) :
+
+ theorem regular_mixing (G : Type*) [Group G] : Mixing (regular G) :=
+   leftRegular_mixing G ℝ
++end GroupBetti.Burnside
++
++/-! ## A norm estimate from the largest mass of a fiber -/
++
++namespace GroupBetti.Burnside
++open scoped ENNReal lp RealInnerProductSpace
++variable {G E : Type*} [Group G] [DecidableEq G] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
++
++private lemma shift_single (g x : G) (v : E) :
++    leftRegular G E g (lp.single 2 x v) = lp.single 2 (g * x) v := by
++  apply lp.ext
++  funext i
++  rw [leftRegular_apply]
++  by_cases hi : i = g * x
++  · rw [hi, inv_mul_cancel_left, lp.single_apply_self, lp.single_apply_self]
++  · have hn : g⁻¹ * i ≠ x := fun t => hi (inv_mul_eq_iff_eq_mul.mp t)
++    rw [lp.single_apply_ne _ _ _ hn, lp.single_apply_ne _ _ _ hi]
++
++/-- A subprobability average of translates of a point mass has norm controlled
++by the square root of the largest fiber mass. -/
++theorem atom_bound {A : Finset G} {p : G → ℝ} (f : G → G) (D : G → Prop) [DecidablePred D]
++    {R : ℝ} (hR : 0 ≤ R) (hp : ∀ u ∈ A, 0 ≤ p u) (hm : ∑ u ∈ A, p u = 1)
++    (hf : ∀ t, (∑ u ∈ A, if D u ∧ f u = t then p u else 0) ≤ R ^ 2)
++    (x : G) (v : E) :
++    ‖∑ u ∈ A, p u • (if D u then leftRegular G E (f u) (lp.single 2 x v) else 0)‖ ≤ R * ‖v‖ := by
++  let w := fun u => if D u then leftRegular G E (f u) (lp.single 2 x v) else 0
++  let y := ∑ u ∈ A, p u • w u
++  have hat (t : G) : ⟪y, lp.single 2 (t * x) v⟫ ≤ R ^ 2 * ‖v‖ ^ 2 := by
++    calc
++      _ = (∑ u ∈ A, if D u ∧ f u = t then p u else 0) * ‖v‖ ^ 2 := by
++        unfold y
++        rw [sum_inner, Finset.sum_mul]
++        apply Finset.sum_congr rfl
++        intro u _
++        rw [real_inner_smul_left]
++        by_cases hd : D u
++        · simp only [w, hd, ite_true, shift_single, lp.inner_single_right, true_and]
++          by_cases h : f u = t
++          · rw [h, lp.single_apply_self, real_inner_self_eq_norm_sq, ite_eq_left rfl]
++          · have hn : t * x ≠ f u * x := fun h' => h (mul_right_cancel h'.symm)
++            rw [lp.single_apply_ne _ _ _ hn, inner_zero_left, ite_eq_right h, mul_zero, zero_mul]
++        · simp [w, hd]
++      _ ≤ _ := mul_le_mul_of_nonneg_right (hf t) (sq_nonneg _)
++  have hy (u : G) : ⟪y, w u⟫ ≤ R ^ 2 * ‖v‖ ^ 2 := by
++    unfold w
++    split
++    · rw [shift_single]
++      exact hat (f u)
++    · rw [inner_zero_right]
++      positivity
++  change ‖y‖ ≤ R * ‖v‖
++  apply (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp
++  rw [mul_pow, ← real_inner_self_eq_norm_sq]
++  calc
++    _ = ∑ u ∈ A, p u * ⟪y, w u⟫ := by
++      conv_lhs => rhs; unfold y
++      simp only [inner_sum, real_inner_smul_right]
++    _ ≤ ∑ u ∈ A, p u * (R ^ 2 * ‖v‖ ^ 2) :=
++      Finset.sum_le_sum fun u hu => mul_le_mul_of_nonneg_left (hy u) (hp u hu)
++    _ = _ := by rw [← Finset.sum_mul, hm, one_mul]
++
++end GroupBetti.Burnside
++
++/-! ## Point masses separate vectors in a multiple of the regular representation. -/
++
++namespace GroupBetti.Burnside
++open scoped ENNReal lp RealInnerProductSpace
++variable {G E : Type*} [Group G] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
++
++/-- Every diagonal coefficient associated with a point mass is supported at one. -/
++theorem delta_coefficient [DecidableEq G] (i : G) (v : E) {g : G} (hg : g ≠ 1) :
++    ⟪leftRegular G E g (lp.single 2 i v), lp.single 2 i v⟫ = 0 := by
++  have hn : g⁻¹ * i ≠ i := fun hi =>
++    hg (inv_eq_one.mp (mul_right_cancel (hi.trans (one_mul i).symm)))
++  rw [lp.inner_single_right, leftRegular_apply, lp.single_apply_ne _ _ _ hn, inner_zero_left]
++
++theorem delta_summable [DecidableEq G] (i : G) (v : E) :
++    Summable (fun g : G => |⟪leftRegular G E g (lp.single 2 i v), lp.single 2 i v⟫|) := by
++  apply summable_of_ne_finset_zero (s := {1})
++  intro g hg
++  rw [delta_coefficient i v (by simpa using hg), abs_zero]
++
++omit [Group G] in
++/-- A vector orthogonal to all point masses must vanish. -/
++theorem delta_separates [DecidableEq G] {w : ℓ²(G,E)}
++    (hw : ∀ (i : G) (v : E), ⟪w, lp.single 2 i v⟫ = 0) : w = 0 := by
++  apply lp.ext
++  funext i
++  have he := hw i (w i)
++  rw [lp.inner_single_right, inner_self_eq_zero] at he
++  exact he
++
++/-- Finite-moment tests suffice in every multiplicity of the regular representation. -/
++theorem regular_total (G E : Type*) [Group G] [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
++    ∀ w : ℓ²(G,E), (∀ ξ, FiniteMoment (leftRegular G E) ξ → ⟪w, ξ⟫ = 0) → w = 0 := by
++  classical
++  intro w hw
++  refine delta_separates fun i v => hw (lp.single 2 i v) ⟨0, ?_⟩
++  simpa using delta_summable i v
+
+ end GroupBetti.Burnside
+
+diff --git b/group-betti/GroupBetti/Burnside/Walk.lean a/group-betti/GroupBetti/Burnside/Walk.lean
+index 9ee71af..7a92bc5 100644
+--- b/group-betti/GroupBetti/Burnside/Walk.lean
++++ a/group-betti/GroupBetti/Burnside/Walk.lean
+@@ -1,7 +1,7 @@
+ -- group-betti/GroupBetti/Burnside/Walk.lean
+-import GroupBetti.Burnside.Cyclic
++import GroupBetti.Statement.Hilbert
+
+-/-! # Averaging over the generators and the cocycle length bound -/
++/-! # Finite averageStep kernels and centered cocycle averages -/
+
+ noncomputable section
+
+@@ -12,14 +12,96 @@ variable {G : Type*} [Group G] [DecidableEq G]
+ def averageStep (S : Finset G) (f : G → ℝ) (y : G) : ℝ :=
+   (∑ s ∈ S, f (s⁻¹ * y)) / S.card
+
+-variable {S : Finset G}
++def deltaOne (y : G) : ℝ := if y = 1 then 1 else 0
++
++theorem walk_support (S : Finset G) (n : ℕ) :
++    Function.support ((averageStep S)^[n] (deltaOne (G := G))) ⊆ ↑(S ^ n) := by
++  induction n with
++  | zero =>
++    simp [Function.support, deltaOne]
++  | succ n ih =>
++    rw [Function.iterate_succ_apply', pow_succ']
++    intro y hy
++    by_contra hn
++    have hz (s : G) (hs : s ∈ S) : ((averageStep S)^[n] deltaOne) (s⁻¹ * y) = 0 := by
++      by_contra h
++      have hh := Finset.mul_mem_mul hs (Finset.mem_coe.mp (ih h))
++      exact hn (Finset.mem_coe.mpr (by simpa only [mul_inv_cancel_left] using hh))
++    exact hy (by rw [averageStep, Finset.sum_eq_zero hz, zero_div])
++
++end GroupBetti.Burnside
++
++/-! Finite distributions with zero cocycle mean from the left random averageStep. -/
++
++namespace GroupBetti.Burnside
++
++open scoped Pointwise
++
++variable {G : Type*} [Group G] [DecidableEq G] {S : Finset G}
++
++/-- Disintegrate a averageStep by its first step, with a vector-valued test function. -/
++theorem walk_expectation_succ (S : Finset G) (n : ℕ)
++    {V : Type*} [AddCommMonoid V] [Module ℝ V] (f : G → V) :
++    (∑ y ∈ S ^ (n + 1), ((averageStep S)^[n + 1] deltaOne) y • f y) =
++      (S.card : ℝ)⁻¹ • ∑ s ∈ S, ∑ z ∈ S ^ n, ((averageStep S)^[n] deltaOne) z • f (s * z) := by
++  rw [Function.iterate_succ_apply', pow_succ']
++  simp only [averageStep, div_eq_inv_mul, mul_smul, Finset.sum_smul]
++  rw [← Finset.smul_sum, Finset.sum_comm]
++  congr 1
++  refine Finset.sum_congr rfl fun s hs => ?_
++  have hi : (S ^ n).image (fun x => s * x) ⊆ S * S ^ n :=
++    Finset.image_subset_iff.mpr fun _ hz => Finset.mul_mem_mul hs hz
++  rw [← Finset.sum_subset hi, Finset.sum_image (mul_right_injective s).injOn]
++  · simp
++  · intro y _ hnot
++    have hz : ((averageStep S)^[n] deltaOne) (s⁻¹ * y) = 0 := by
++      by_contra hn
++      exact hnot (Finset.mem_image.mpr
++        ⟨_, Finset.mem_coe.mp (walk_support S n hn), mul_inv_cancel_left s y⟩)
++    rw [hz, zero_smul]
++
++theorem walk_total (hS : S.Nonempty) (n : ℕ) :
++    (∑ y ∈ S ^ n, ((averageStep S)^[n] deltaOne) y) = 1 := by
++  induction n with
++  | zero => simp [deltaOne]
++  | succ n ih =>
++    have h : (0 : ℝ) < S.card := Nat.cast_pos.mpr (Finset.card_pos.mpr hS)
++    simpa [smul_eq_mul, ih, h.ne'] using walk_expectation_succ S n (fun _ => (1 : ℝ))
++
++theorem walk_nonnegative (S : Finset G) (n : ℕ) (g : G) :
++    0 ≤ ((averageStep S)^[n] deltaOne) g := by
++  induction n generalizing g with
++  | zero =>
++    simp only [Function.iterate_zero_apply, deltaOne]
++    split <;> simp
++  | succ n ih =>
++    rw [Function.iterate_succ_apply', averageStep]
++    exact div_nonneg (Finset.sum_nonneg fun _ _ => ih _) (Nat.cast_nonneg _)
++
+ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+     {π : Rep G E} {b : G → E}
+
++omit [DecidableEq G] in
++private theorem cocycle_at_one (hb : Cocycle π b) : b 1 = 0 := by
++  have h := hb 1 1
++  simpa using h
++
++theorem walk_mean (hb : Cocycle π b) (hS : S.Nonempty) (hmean : ∑ s ∈ S, b s = 0)
++    (n : ℕ) : (∑ y ∈ S ^ n, ((averageStep S)^[n] deltaOne) y • b y) = 0 := by
++  induction n with
++  | zero => simp [deltaOne, ite_smul, cocycle_at_one hb]
++  | succ n ih =>
++    rw [walk_expectation_succ]
++    have hs (s : G) :
++        (∑ z ∈ S ^ n, ((averageStep S)^[n] deltaOne) z • b (s * z)) = b s := by
++      simp only [hb s, smul_add, Finset.sum_add_distrib, ← Finset.sum_smul, walk_total hS,
++        one_smul, ← LinearIsometryEquiv.map_smul, ← map_sum, ih, map_zero, add_zero]
++    simp only [hs, hmean, smul_zero]
++
+ theorem norm_le_length (hb : Cocycle π b) {L : ℝ} (hL : ∀ s ∈ S, ‖b s‖ ≤ L)
+     (n : ℕ) : ∀ y ∈ S ^ n, ‖b y‖ ≤ (n : ℝ) * L := by
+   induction n with
+-  | zero => simp [cocycle_one hb]
++  | zero => simp [cocycle_at_one hb]
+   | succ n ih =>
+     rw [pow_succ']
+     intro y hy
+@@ -29,6 +111,23 @@ theorem norm_le_length (hb : Cocycle π b) {L : ℝ} (hL : ∀ s ∈ S, ‖b s
+     rw [LinearIsometryEquiv.norm_map, Nat.cast_succ, add_mul, one_mul, add_comm _ L]
+     exact add_le_add (hL s hs) (ih z hz)
+
++/-- Harmonic cocycles admit centered finite samples with exponentially small
++collision probability and at most linear norm growth. -/
++theorem diffuse_of_heat (hb : Cocycle π b) (h1 : (1 : G) ∈ S)
++    (hmean : ∑ s ∈ S, b s = 0) {ρ : ℝ}
++    (hd : ∀ n : ℕ, (∑ᶠ y : G, (((averageStep S)^[n] deltaOne) y)^2) ≤ ρ^n) :
++    ∃ L : ℝ, 0 ≤ L ∧ ∀ n : ℕ, ∃ (A : Finset G) (p : G → ℝ),
++      (∀ g ∈ A, 0 ≤ p g) ∧ (∑ g ∈ A, p g) = 1 ∧ (∑ g ∈ A, p g ^2) ≤ ρ^n ∧
++      (∑ g ∈ A, p g • b g) = 0 ∧ (∀ g ∈ A, ‖b g‖ ≤ (n : ℝ) * L) := by
++  have hS : S.Nonempty := ⟨1, h1⟩
++  obtain ⟨s, _, hs⟩ := S.exists_max_image (fun x => ‖b x‖) hS
++  refine ⟨‖b s‖, norm_nonneg _, fun n => ⟨S ^ n, (averageStep S)^[n] deltaOne,
++    fun g _ => walk_nonnegative S n g, walk_total hS n, ?_,
++    walk_mean hb hS hmean n, norm_le_length hb hs n⟩⟩
++  have h := hd n
++  rwa [finsum_eq_sum_of_support_subset _ (s := S ^ n)
++    (by rw [Function.support_pow _ (by decide : 2 ≠ 0)]; exact walk_support _ _)] at h
++
+ end GroupBetti.Burnside
+
+ end
+diff --git b/group-betti/GroupBetti/ChainWord.lean a/group-betti/GroupBetti/ChainWord.lean
+index baa69bc..7abbf57 100644
+--- b/group-betti/GroupBetti/ChainWord.lean
++++ a/group-betti/GroupBetti/ChainWord.lean
+@@ -136,4 +136,12 @@ theorem Avoid.girth {A : Set G} {N : ℕ} {Y : G}
+     exact hxy.imp_right Or.inr
+   · exact (read_unit Y z w).trans he
+
++theorem girthAvoid_of_no_chain (P : Unit → ℕ → G) {n N : ℕ} {A : Finset G}
++    (hP : ∀ i, P i 0 = 1) (hne : ∀ i, P i n ∉ A ∧ (P i n)⁻¹ ∉ A)
++    (hno : ∀ d : ℕ, 1 ≤ d → d ≤ N → Chain P A n d → False) :
++    Girth.SingleAvoid (P () n) (↑A) N := by
++  apply Avoid.girth
++  have h := avoid_of_no_chain P hP hne hno
++  exact h
++
+ end GroupBetti.MW
+diff --git b/group-betti/GroupBetti/ChainWordConsequences.lean a/group-betti/GroupBetti/ChainWordConsequences.lean
+index 85f43a4..6a2441b 100644
+--- b/group-betti/GroupBetti/ChainWordConsequences.lean
++++ a/group-betti/GroupBetti/ChainWordConsequences.lean
+@@ -2,7 +2,13 @@
+ import GroupBetti.ChainWord
+ import Mathlib.GroupTheory.FreeGroup.Reduce
+
+-/-! # Ordinary girth and laws from simultaneous avoidance -/
++/-!
++# Consequences of simultaneous avoidance
++
++The mixed-word normal forms above imply bounds for ordinary word girth
++and the kernel of the canonical map from the free group. These results
++also apply upstairs whenever the avoidance is known in a quotient.
++-/
+ namespace GroupBetti.MW
+ variable {G H I : Type*} [Group G] [Group H]
+
+@@ -82,4 +88,23 @@ theorem lawless_of_avoidance (π : G →* H) {A : Set H} (h1 : 1 ∈ A)
+   obtain ⟨X,hX⟩ := h w.toWord.length
+   exact ⟨X, (hX.upstairs h1).free hne le_rfl⟩
+
++/-- Use a single-variable no-chain bound to give generating tuples with a
++girth guarantee in the original group. In particular q = 3, l = 2 gives
++the triple (Y³, s₀ Y, s₁ Y²) whenever Y has order prime to 3. -/
++theorem shifted_of_no_chain (π : G →* H) {q l n D : ℕ} (s : Fin l → G)
++    (hgen : Subgroup.closure (Set.range s) = ⊤)
++    (hne : ∀ i, (π ∘ s) i ≠ 1) (hinj : Function.Injective (π ∘ s))
++    (h : l < q) (Y : G) (hc : Nat.Coprime q (orderOf Y))
++    (P : Unit → ℕ → H) (hP : ∀ i, P i 0 = 1) (hY : π Y = P () n)
++    (A : Finset H) (ha : Girth.dictionary (π ∘ s) ⊆ A)
++    (havoid : ∀ i, P i n ∉ A ∧ (P i n)⁻¹ ∉ A)
++    (hno : ∀ d : ℕ, 1 ≤ d → d ≤ q * D → Chain P A n d → False) :
++    Subgroup.closure (Set.range (Girth.shifted s Y q)) = ⊤ ∧
++      Girth.GirthGT (Girth.shifted s Y q) D := by
++  refine Girth.coprime_girth π s hgen hne hinj h Y hc D ?_
++  rw [hY]
++  intro w z hw hl hr hcoeff hz
++  exact girthAvoid_of_no_chain P hP havoid hno w z hw hl hr
++    (fun x hx => ha (hcoeff x hx)) (ha hz)
++
+ end GroupBetti.MW
+diff --git b/group-betti/GroupBetti/ChainWordSequence.lean a/group-betti/GroupBetti/ChainWordSequence.lean
+index 96381cb..f3cdc15 100644
+--- b/group-betti/GroupBetti/ChainWordSequence.lean
++++ a/group-betti/GroupBetti/ChainWordSequence.lean
+@@ -1,7 +1,13 @@
+ -- group-betti/GroupBetti/ChainWordSequence.lean
+ import GroupBetti.ChainWordFree
+
+-/-! # Eventual injectivity and exact group-ring moments of a separating sequence -/
++/-! # Discriminating sequences and exact group-ring moments
++
++Deterministic implications. A simultaneous mixed-avoidance hypothesis yields
++a single discriminating sequence when the coefficients are countable. The
++variable set can have any cardinality. The trace and mass identities also
++apply to any sequence with the indicated eventual kernel property.
++-/
+
+ namespace GroupBetti.MW.Mixed
+ open Filter
+@@ -11,6 +17,29 @@ variable {G I : Type*} [Group G]
+ def Separates (X : ℕ → I → G) : Prop :=
+   ∀ u : FP G I, u ≠ 1 → ∀ᶠ n in atTop, subst (X n) u ≠ 1
+
++/-- An exhaustion of the coefficient group suffices. -/
++theorem sequence_of_avoid [Countable G]
++    (h : ∀ (A : Finset G), 1 ∈ A → ∀ n : ℕ, ∃ X : I → G, Avoid X A n) :
++    ∃ X : ℕ → I → G, Separates X := by
++  classical
++  obtain ⟨f,hf⟩ := exists_surjective_nat G
++  let A := fun n => insert (1:G) ((Finset.range n).image f)
++  choose X hX using fun n => h (A n) (by simp [A]) n
++  refine ⟨X, ?_⟩
++  intro u hu
++  obtain ⟨m,hc⟩ := exists_cost (fun _ => 0) u
++  obtain ⟨T,_,_,_,ha⟩ := hc.dictionary rfl (fun _ _ => le_rfl) hu
++  have hsub : ∀ᶠ n in atTop, ∀ t ∈ T, t ∈ A n := by
++    refine (Finset.eventually_all T).mpr ?_
++    intro t _
++    obtain ⟨i,rfl⟩ := hf t
++    filter_upwards [eventually_ge_atTop (i+1)] with n hn
++    exact Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨i,Finset.mem_range.mpr hn,rfl⟩)
++  filter_upwards [hsub,eventually_ge_atTop m] with j hj hjm
++  apply ha
++  intro w z hw hl hr ha' hz
++  exact hX j w z hw (hl.trans hjm) hr (fun a h => hj a.1 (ha' a h)) (hj z hz)
++
+ variable {X : ℕ → I → G}
+
+ theorem Separates.pair (h : Separates X) (u v : FP G I) :
+@@ -55,4 +84,32 @@ theorem Separates.moments (h : Separates X) (a : MonoidAlgebra R (FP G I)) (j :
+     ∀ᶠ n in atTop, ((push R (X n) a)^j).coeff 1 = (a^j).coeff 1 := by
+   simpa only [map_pow] using h.trace (a^j)
+
++/-- The entire multiset of nonzero coefficient values is preserved on
++each injective support. In particular all finite coefficient masses agree. -/
++theorem sum_support {D : Type*} [AddCommMonoid D] (F : R → D)
++    (a : MonoidAlgebra R (FP G I)) {Y : I → G}
++    (hi : Set.InjOn (subst Y) (a.coeff.support : Set (FP G I))) :
++    ∑ y ∈ (push R Y a).coeff.support, F ((push R Y a).coeff y) =
++      ∑ u ∈ a.coeff.support, F (a.coeff u) := by
++  classical
++  have hc {u} (hu : u ∈ a.coeff.support) : (push R Y a).coeff (subst Y u) = a.coeff u := by
++    rw [coeff_push]
++    exact Finsupp.mapDomain_apply' _ _ (by rfl) hi hu
++  have hs : (push R Y a).coeff.support = a.coeff.support.image (subst Y) := by
++    apply Finset.Subset.antisymm
++    · rw [coeff_push]
++      exact Finsupp.mapDomain_support
++    · intro v hv
++      obtain ⟨u,hu,rfl⟩ := Finset.mem_image.mp hv
++      rw [Finsupp.mem_support_iff,hc hu]
++      exact Finsupp.mem_support_iff.mp hu
++  rw [hs,Finset.sum_image hi]
++  exact Finset.sum_congr rfl fun _ hu => congrArg F (hc hu)
++
++theorem Separates.two_mass (h : Separates X) (a : MonoidAlgebra ℂ (FP G I)) :
++    ∀ᶠ n in atTop, ∑ y ∈ (push ℂ (X n) a).coeff.support, ‖(push ℂ (X n) a).coeff y‖^2 =
++      ∑ u ∈ a.coeff.support, ‖a.coeff u‖^2 := by
++  filter_upwards [h.inj a.coeff.support] with n hn
++  exact sum_support (fun c => ‖c‖^2) a hn
++
+ end GroupBetti.MW.Mixed
+diff --git b/group-betti/GroupBetti/ConjGap.lean a/group-betti/GroupBetti/ConjGap.lean
+index 25cd838..90c1be4 100644
+--- b/group-betti/GroupBetti/ConjGap.lean
++++ a/group-betti/GroupBetti/ConjGap.lean
+@@ -74,4 +74,22 @@ theorem harmonic_conj_expands (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
+   obtain ⟨_,hk⟩ := harmonic_conj_off h1 hsym hgen hb hh hne
+   exact conj_expands_of_off h1 hsym hgen hk
+
++/-- Formulated directly in terms of the topological quotient by the
++closure of the coboundaries. -/
++theorem nonzero_reduced_conj_expands [CompleteSpace E]
++    (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
++    (hgen : Subgroup.closure (S : Set G) = ⊤)
++    (hne : Nontrivial (ReducedH1 (leftRegular G E))) :
++    ConjExpands S (fun g => (Set.range fun s : G => s*g*s⁻¹).Infinite) := by
++  by_contra hn
++  have hz : Subsingleton (ReducedH1 (leftRegular G E)) := by
++    apply reducedH1_zero
++    intro b hb
++    refine almostInner_of_harmonic S hsym hgen ?_ hb
++    intro c hc hh g
++    by_contra hg
++    exact hn (harmonic_conj_expands h1 hsym hgen hc hh ⟨g,hg⟩)
++  obtain ⟨u,v,huv⟩ := hne
++  exact huv (hz.elim _ _)
++
+ end GroupBetti.Burnside
+diff --git b/group-betti/GroupBetti/Coset.lean a/group-betti/GroupBetti/Coset.lean
+index 7134723..c6d0390 100644
+--- b/group-betti/GroupBetti/Coset.lean
++++ a/group-betti/GroupBetti/Coset.lean
+@@ -1,12 +1,59 @@
+ -- group-betti/GroupBetti/Coset.lean
+ import GroupBetti.BoundedExponent
+
+-/-! Expansion under passage to a subgroup. -/
++/-! Regular cocycles and expansion under passage to a subgroup. -/
+
+ namespace GroupBetti.Burnside
+ open Finset
+ open scoped lp ENNReal Pointwise
+-variable {G : Type*} [Group G]
++variable {G E : Type*} [Group G] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
++
++/-- Restricting coordinates to one right coset of a subgroup. -/
++noncomputable def cosetProj (H : Subgroup G) (x : G) : ℓ²(G,E) →+ ℓ²(H,E) where
++  toFun v := ⟨fun h => v (h.val * x), by
++    have hp : 0 < (2 : ℝ≥0∞).toReal := by rw [ENNReal.toReal_ofNat]; positivity
++    have hi : Function.Injective (fun h : H => h.val * x) :=
++      fun _ _ he => Subtype.ext (mul_right_cancel he)
++    exact memℓp_gen (((lp.memℓp v).summable hp).comp_injective hi)⟩
++  map_zero' := by apply lp.ext; rfl
++  map_add' _ _ := by apply lp.ext; rfl
++
++theorem cosetProj_intertwines (H : Subgroup G) (x : G) (h : H) (v : ℓ²(G,E)) :
++    cosetProj H x (leftRegular G E h.val v) =
++      leftRegular H E h (cosetProj H x v) := by
++  apply lp.ext
++  funext y
++  change v ((h.val)⁻¹ * (y.val * x)) = v ((h.val)⁻¹ * y.val * x)
++  rw [mul_assoc]
++
++/-- Some right coset detects the nonzero harmonic representative. -/
++theorem coset_harmonic [CompleteSpace E] (H : Subgroup G) (S : Finset H)
++    (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
++    (hgen : Subgroup.closure (S : Set H) = ⊤) {b : H → ℓ²(G,E)}
++    (hb : Cocycle ((leftRegular G E).comp H.subtype) b)
++    (hne : ¬ AlmostInner ((leftRegular G E).comp H.subtype) b) :
++    ∃ c : H → ℓ²(H,E), Cocycle (leftRegular H E) c ∧
++      (∑ s ∈ S, c s = 0) ∧ ∃ g, c g ≠ 0 := by
++  obtain ⟨a, ha, hz, hr⟩ := exists_harmonic S hsym hgen hb
++  have hn : ∃ g x, a g x ≠ 0 := by
++    by_contra! h
++    have he : a = 0 := by
++      funext g
++      apply lp.ext
++      funext x
++      exact h g x
++    exact hne (by rwa [he, sub_zero] at hr)
++  obtain ⟨g, x, hx⟩ := hn
++  refine ⟨fun h => cosetProj H x (a h), ?_, ?_, g, ?_⟩
++  · intro s t
++    dsimp only
++    rw [ha s t, map_add]
++    exact congrArg (cosetProj H x (a s) + ·) (cosetProj_intertwines H x s (a t))
++  · rw [← map_sum, hz, map_zero]
++  · intro h
++    have hv := congrArg (fun v : ℓ²(H,E) => v 1) h
++    change a g ((1 : G) * x) = 0 at hv
++    exact hx (by rwa [one_mul] at hv)
+
+ /-- The same expansion constant works on the whole group. Partition the tested
+ finite set by right cosets and add the estimates for these disjoint parts. -/
+diff --git b/group-betti/GroupBetti/DictionaryEstimates.lean a/group-betti/GroupBetti/DictionaryEstimates.lean
+index c53ad55..330bda3 100644
+--- b/group-betti/GroupBetti/DictionaryEstimates.lean
++++ a/group-betti/GroupBetti/DictionaryEstimates.lean
+@@ -2,7 +2,7 @@
+ import GroupBetti.Ends
+ import GroupBetti.FolnerCriterion
+ import GroupBetti.RandomUnitaries
+-import GroupBetti.WordAtomsScales
++import GroupBetti.WordAtomsBeta
+ import GroupBetti.OrderTheorem
+
+ /-! # The finite-dictionary theorem and applications for the full range of p
+diff --git b/group-betti/GroupBetti/DimGraph.lean a/group-betti/GroupBetti/DimGraph.lean
+index 68a6c98..62188ee 100644
+--- b/group-betti/GroupBetti/DimGraph.lean
++++ a/group-betti/GroupBetti/DimGraph.lean
+@@ -63,5 +63,10 @@ theorem S_energy (T : Op G) (n : ℕ) (v : E G) :
+     ‖S T n v‖^2 + ‖(n:ℝ) • T (S T n v)‖^2 = ⟪(n:ℝ) • T (S T n v),v⟫ := by
+   rw [real_inner_comm,← S_identity,real_inner_self_eq_norm_sq,real_inner_self_eq_norm_sq]
+
++theorem S_bound (T : Op G) (n : ℕ) (v : E G) : ‖S T n v‖ ≤ ‖v‖ := by
++  have h := sq_nonneg ‖(n:ℝ) • T (S T n v) - v‖
++  rw [norm_sub_sq_real] at h
++  nlinarith [S_energy T n v, norm_nonneg v, sq_nonneg ‖(n:ℝ) • T (S T n v)‖]
++
+ end
+ end GroupBetti.MW.BP
+diff --git b/group-betti/GroupBetti/DimShift.lean a/group-betti/GroupBetti/DimShift.lean
+index 6b1f845..e7cca8f 100644
+--- b/group-betti/GroupBetti/DimShift.lean
++++ a/group-betti/GroupBetti/DimShift.lean
+@@ -60,6 +60,11 @@ def Riso (x : G) : E G ≃ₗᵢ[ℝ] E G where
+
+ theorem Riso_apply (x : G) (v : E G) : Riso x v = R x v := rfl
+
++theorem Riso_symm_apply (x : G) (v : E G) : (Riso x).symm v = R x⁻¹ v := rfl
++
++theorem R_sub (x : G) (v w : E G) : R x (v-w) = R x v - R x w :=
++  map_sub (Riso x) v w
++
+ theorem Inv.closure {U : Sub G} (h : Inv U) : Inv U.topologicalClosure := by
+   intro x
+   have hm : Set.MapsTo (Riso x) (U : Set (E G)) U := fun _ hv => h x hv
+diff --git b/group-betti/GroupBetti/Endpoint.lean a/group-betti/GroupBetti/Endpoint.lean
+index cce939a..ba9d372 100644
+--- b/group-betti/GroupBetti/Endpoint.lean
++++ a/group-betti/GroupBetti/Endpoint.lean
+@@ -1,5 +1,4 @@
+ -- group-betti/GroupBetti/Endpoint.lean
+-import GroupBetti.Applications
+ import GroupBetti.Persistence
+ import GroupBetti.Family
+ import GroupBetti.RandomISR
+diff --git b/group-betti/GroupBetti/Existence.lean a/group-betti/GroupBetti/Existence.lean
+index f3fdc06..73ae4c1 100644
+--- b/group-betti/GroupBetti/Existence.lean
++++ a/group-betti/GroupBetti/Existence.lean
+@@ -2,6 +2,7 @@
+ import GroupBetti.LOColumn
+ import GroupBetti.LOGroup
+ import GroupBetti.LOPositive
++import GroupBetti.WordAtomsBeta
+
+ /-! # Torsion groups with large spaces of regular cocycles
+ All finite models, dimension estimates and the limiting group are constructed here
+@@ -33,6 +34,11 @@ theorem construct (hp : l.Prime) :
+   intro n
+   exact (sub_le_sub_left (hcost (j (k n))) 2).trans (hdim _)
+
++/-- The existence statement used by the dimension argument, in its real model. -/
++theorem input (hp : l.Prime) : LuckOsinInput.{0} l := by
++  obtain ⟨G,inst,hr,hg,_,x,y,hgen,hd⟩ := construct hp
++  exact ⟨G,inst,hr,hg,x,y,canonical G,hgen,hd⟩
++
+ /-- Proposition 17, together with the quantitative generator-pair bound,
+ the positivity of the harmonic trace and the failure of BP₀. -/
+ theorem torsion_counterexample (hp : l.Prime) :
+diff --git b/group-betti/GroupBetti/ExponentialRisk.lean a/group-betti/GroupBetti/ExponentialRisk.lean
+index 25923cf..b4b7041 100644
+--- b/group-betti/GroupBetti/ExponentialRisk.lean
++++ a/group-betti/GroupBetti/ExponentialRisk.lean
+@@ -3,7 +3,7 @@ import GroupBetti.Rates
+ import GroupBetti.ChainWordFree
+ import GroupBetti.ChainWordSequence
+
+-/-! # From a polynomial prefactor to exponential mixed girth -/
++/-! # From a polynomial prefactor to exponential mixed girth and MIF -/
+ noncomputable section
+ namespace GroupBetti.MW
+ open Finset Overlap Real Filter
+@@ -72,4 +72,12 @@ theorem Avoid.reindex {I J : Type*} {X : I → G} {A : Set G} {M : ℕ}
+   rw [List.map_map] at hw
+   exact hw
+
++theorem ExponentialRisk.finite_avoid (h : ExponentialRisk μ step len) (I : Type*) [Fintype I]
++    (A : Finset G) (M : ℕ) : ∃ X : I → G, Avoid X A M := by
++  obtain ⟨X,hX⟩ := h.exists_avoid A (Fintype.card I) M
++  exact ⟨_,hX.reindex (Fintype.equivFin I).toEmbedding⟩
++
++theorem ExponentialRisk.mif (h : ExponentialRisk μ step len) : Mixed.MIF G :=
++  Mixed.mif_of_avoid fun A _ M => h.finite_avoid Unit A M
++
+ end GroupBetti.MW
+diff --git b/group-betti/GroupBetti/FCControl.lean a/group-betti/GroupBetti/FCControl.lean
+index 0520553..fb91183 100644
+--- b/group-betti/GroupBetti/FCControl.lean
++++ a/group-betti/GroupBetti/FCControl.lean
+@@ -16,6 +16,20 @@ theorem closure_image_top {U : Set G} {φ : G →* H}
+     Subgroup.closure (φ '' U) = ⊤ := by
+   rw [← MonoidHom.map_closure, hgen, Subgroup.map_top_of_surjective φ hφ]
+
++/-- Merging all weights over each fibre preserves the generating condition. -/
++theorem push_generates {μ : StepMeasure G} {φ : G →* H} (hφ : Function.Surjective φ)
++    (hgen : SupportGenerates μ) : SupportGenerates (push μ φ) := by
++  classical
++  unfold SupportGenerates at hgen ⊢
++  apply top_unique
++  rw [← closure_image_top hφ hgen]
++  apply Subgroup.closure_mono
++  rintro _ ⟨s, ⟨hs, hp⟩, rfl⟩
++  refine ⟨mem_image_of_mem φ hs, ?_⟩
++  change 0 < ∑ t ∈ μ.S with φ t = φ s, μ.w t
++  exact hp.trans_le (single_le_sum (f := μ.w) (fun t ht => μ.pos t (mem_filter.mp ht).1)
++    (mem_filter.mpr ⟨hs, rfl⟩))
++
+ variable {S : Finset G} {b : Q G → Q G → ℝ}
+
+ theorem projected_generators [DecidableEq (Q G)] (h1 : (1 : G) ∈ S)
+@@ -59,4 +73,33 @@ theorem quotient_control (h1 : (1 : G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
+       (pow_le_pow_left₀ (norm_nonneg _) (hbound g v hv L hL hsL) 2)
+     simpa only [Real.norm_eq_abs] using hu
+
++/-- A nonzero cocycle is detected by a single letter before projection. -/
++theorem nonzero_step (h1 : (1 : G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
++    (hgen : Subgroup.closure (S : Set G) = ⊤)
++    (hb : RegularCocycle b) (hn : ∃ g x, b g x ≠ 0) :
++    ∃ s ∈ S, ∃ x, b (proj G s) x ≠ 0 := by
++  classical
++  by_contra! hzero
++  obtain ⟨_, _, hg'⟩ := projected_generators h1 hsym hgen
++  have hv : ∀ x, b 1 x = 0 := by
++    intro x
++    simpa using hzero 1 h1 x
++  have hall (g : Q G) : ∀ x, b g x = 0 := by
++    have hg : g ∈ Subgroup.closure (S.image (proj G) : Set (Q G)) := by
++      rw [hg']
++      exact Subgroup.mem_top g
++    induction hg using Subgroup.closure_induction with
++    | mem g h =>
++      obtain ⟨s, hs, rfl⟩ := mem_image.mp h
++      exact hzero s hs
++    | one => exact hv
++    | mul u v _ _ hu hv' => intro x; rw [hb, hu, hv', add_zero]
++    | inv u _ hu =>
++      intro x
++      have hh := hb u⁻¹ u x
++      rw [inv_mul_cancel, hv, hu, add_zero] at hh
++      exact hh.symm
++  obtain ⟨g, x, hn⟩ := hn
++  exact hn (hall g x)
++
+ end GroupBetti.MW.FC
+diff --git b/group-betti/GroupBetti/FCDescent.lean a/group-betti/GroupBetti/FCDescent.lean
+index 6f095b8..4be3179 100644
+--- b/group-betti/GroupBetti/FCDescent.lean
++++ a/group-betti/GroupBetti/FCDescent.lean
+@@ -3,11 +3,13 @@ import GroupBetti.HeatTransfer
+ import GroupBetti.Statement.Groups
+ import Mathlib.GroupTheory.Finiteness
+
+-/-! # Descent of regular cocycles through the FC-centre
++/-! # Harmonic regular cocycles descend through the FC-centre
+
+-The diagonal identity is used by the finite maximum principle in FCMaximum.
+-Vanishing on the FC-centre makes the cocycle descend in both variables,
+-and the projected step law preserves harmonicity.
++The law is arbitrary and can be nonsymmetric. The proof of vanishing
++on the FC-centre uses the heat bound already needed for harmonic
++replacement. Averaging the cocycle identity expresses each value as an
++average of translates of conjugate values. Jensen iteration dominates
++their powers by the heat flow of a summable function.
+ -/
+
+ open Filter Finset GroupBetti.MW.HeatTransfer
+@@ -59,6 +61,46 @@ theorem diagonal (hb : RegularCocycle b) (hh : Harmonic μ b) (h x : G) :
+   simp only [he, mul_sub, mul_add, sum_sub_distrib, sum_add_distrib,
+     ← sum_mul, μ.mass, one_mul, hh, add_zero, sub_zero]
+
++/-- Every element with a finite conjugacy class is killed by a harmonic
++regular cocycle, once the largest transition atom tends to zero. -/
++theorem zero_on_centre (hr : 1 ≤ r.toReal) (hb : RegularCocycle b) (hh : Harmonic μ b)
++    (hm : ∀ g, Memℓp (b g) r) {a : ℕ → ℝ}
++    (hk : ∀ n x y, kernel μ n x y ≤ a n) (ha : Tendsto a atTop (𝓝 0))
++    (h : G) (hfin : h ∈ centre G) (x : G) : b h x = 0 := by
++  classical
++  have hr0 : 0 < r.toReal := by linarith
++  change (orbit h).Finite at hfin
++  let f (z : G) := ∑ k ∈ hfin.toFinset, ‖b k z‖ ^ r.toReal
++  have hf : Summable f := summable_sum fun k _ => (hm k).summable hr0
++  have hf0 : ∀ z, 0 ≤ f z := fun z =>
++    sum_nonneg fun _ _ => Real.rpow_nonneg (norm_nonneg _) _
++  have bound (n : ℕ) (u : G) (hu : u ∈ orbit h) (z : G) :
++      ‖b u z‖ ^ r.toReal ≤ ((P μ)^[n] f) z := by
++    induction n generalizing u z with
++    | zero =>
++      exact single_le_sum (f := fun k => ‖b k z‖ ^ r.toReal)
++        (fun _ _ => Real.rpow_nonneg (norm_nonneg _) _) (hfin.mem_toFinset.mpr hu)
++    | succ n ih =>
++      rw [diagonal hb hh u z, Function.iterate_succ_apply']
++      let v := fun s => b (s⁻¹ * u * s) (s⁻¹ * z)
++      have hv : ‖∑ s ∈ μ.S, μ.w s * v s‖ ≤ ∑ s ∈ μ.S, μ.w s * ‖v s‖ := by
++        refine (norm_sum_le _ _).trans (sum_le_sum ?_)
++        intro s hs
++        rw [norm_mul, Real.norm_of_nonneg (μ.pos s hs)]
++      refine (Real.rpow_le_rpow (norm_nonneg _) hv hr0.le).trans ?_
++      refine (Real.rpow_arith_mean_le_arith_mean_rpow μ.S μ.w (fun s => ‖v s‖)
++        μ.pos μ.mass (fun _ _ => norm_nonneg _) hr).trans ?_
++      refine sum_le_sum fun s hs => mul_le_mul_of_nonneg_left ?_ (μ.pos s hs)
++      exact ih _ (by simpa using conj_orbit hu s⁻¹) _
++  have hz : ‖b h x‖ ^ r.toReal ≤ 0 := by
++    have ht := ha.mul_const (∑' z, f z)
++    rw [zero_mul] at ht
++    apply ge_of_tendsto ht
++    exact Eventually.of_forall fun n =>
++      (bound n h (mem_orbit h) x).trans (mean_bound μ (hk n) hf hf0 x)
++  exact norm_eq_zero.mp ((Real.rpow_eq_zero (norm_nonneg _) hr0.ne').mp
++    (le_antisymm hz (Real.rpow_nonneg (norm_nonneg _) _)))
++
+ theorem fixed_of_zero (hb : RegularCocycle b)
+     (hz : ∀ h ∈ centre G, ∀ x, b h x = 0)
+     {h : G} (hf : h ∈ centre G) (g x : G) : b g (h⁻¹ * x) = b g x := by
+@@ -155,4 +197,101 @@ theorem down_harmonic (hb : RegularCocycle b) (hh : Harmonic μ b)
+   simp only [down_apply hb hz]
+   exact hh x
+
++/-- Full FC descent, with the original law pushed forward by summing
++the weights in each fibre. -/
++theorem descent (hr : 1 ≤ r.toReal) (hb : RegularCocycle b) (hh : Harmonic μ b)
++    (hm : ∀ g, Memℓp (b g) r) (hn : ∃ g x, b g x ≠ 0)
++    {a : ℕ → ℝ} (hk : ∀ n x y, kernel μ n x y ≤ a n)
++    (ha : Tendsto a atTop (𝓝 0)) :
++    (centre G : Set G).Finite ∧ (∀ x : Q G, x ≠ 1 → (orbit x).Infinite) ∧
++    RegularCocycle (down b) ∧ Harmonic (push μ (proj G)) (down b) ∧
++    (∀ g, Memℓp (down b g) r) ∧ (∃ g x, down b g x ≠ 0) ∧
++    (∀ g x, down b (proj G g) (proj G x) = b g x) := by
++  have hr0 : 0 < r.toReal := by linarith
++  have hz := zero_on_centre hr hb hh hm hk ha
++  have hf := finite_of_zero hr0 hb hm hn hz
++  refine ⟨hf, icc hf, down_cocycle hb hz, down_harmonic hb hh hz, down_mem hr0 hm, ?_,
++    down_apply hb hz⟩
++  obtain ⟨g, x, h⟩ := hn
++  exact ⟨proj G g, proj G x, by rwa [down_apply hb hz]⟩
++
++/-- The probability operator intertwines pullback from the quotient. -/
++theorem push_iterate [Group H] (μ : StepMeasure G) (f : G →* H) (u : H → ℝ) (n : ℕ) (x : G) :
++    ((P (push μ f))^[n] u) (f x) = ((P μ)^[n] (u ∘ f)) x := by
++  induction n generalizing x with
++  | zero => rfl
++  | succ n ih =>
++    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', P, P,
++      push_sum μ f (fun g => ((P (push μ f))^[n] u) (g⁻¹ * f x))]
++    exact sum_congr rfl fun s _ => by rw [← map_inv, ← map_mul, ih]
++
++/-- Passing to the quotient costs at most the size of one fibre in the
++uniform transition bound. -/
++theorem push_kernel (hf : (centre G : Set G).Finite) {a : ℕ → ℝ}
++    (hk : ∀ n x y, kernel μ n x y ≤ a n) (n : ℕ) (x y : Q G) :
++    kernel (push μ (proj G)) n x y ≤ a n * hf.toFinset.card := by
++  classical
++  obtain ⟨x, rfl⟩ := onto x
++  obtain ⟨y, rfl⟩ := onto y
++  let f (z : Q G) := if proj G y = z then (1:ℝ) else 0
++  let E := hf.toFinset.image (fun g => y * g)
++  have he (z : G) : z ∈ E ↔ proj G y = proj G z := by
++    change z ∈ hf.toFinset.image _ ↔ _
++    rw [mem_image]
++    constructor
++    · rintro ⟨g, hg, rfl⟩
++      apply QuotientGroup.eq.mpr
++      simpa using hf.mem_toFinset.mp hg
++    · intro hg
++      exact ⟨y⁻¹ * z, hf.mem_toFinset.mpr (QuotientGroup.eq.mp hg), by simp⟩
++  have supp (z : G) (hz : z ∉ E) : (f ∘ proj G) z = 0 := by
++    simp [f, mt (he z).mpr hz]
++  have mass : (∑' z, (f ∘ proj G) z) = hf.toFinset.card := by
++    rw [tsum_eq_sum supp]
++    calc
++      _ = ∑ _ ∈ E, (1:ℝ) := sum_congr rfl fun z hz => by simp [f, (he z).mp hz]
++      _ = _ := by
++        have hcard : E.card = hf.toFinset.card :=
++          card_image_of_injective _ (fun _ _ h => mul_left_cancel h)
++        simp [hcard]
++  have hu : ∀ z, 0 ≤ (f ∘ proj G) z := by
++    intro z; simp [f]; split <;> norm_num
++  have heq : kernel (push μ (proj G)) n (proj G x) (proj G y) =
++      ((P (push μ (proj G)))^[n] f) (proj G x) := by
++    unfold kernel f
++    refine congrArg (fun u => ((P (push μ (proj G)))^[n] u) (proj G x)) ?_
++    funext z
++    by_cases h : proj G y = z <;> simp [h]
++  rw [heq]
++  rw [push_iterate]
++  have ht := mean_bound μ (hk n) (summable_of_ne_finset_zero supp) hu x
++  rwa [mass] at ht
++
++/-- The actual composition of the heat-kernel hypothesis, harmonic
++replacement, and FC descent with a quantitative bound on quotient atoms. -/
++theorem from_reduced {p : ℝ≥0∞}
++    (hp : 1 ≤ p.toReal) (hr : p.toReal < r.toReal)
++    {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
++    (hk : ∀ n x y, kernel μ n x y ≤ a n)
++    (hs : Summable fun n => a n ^ (1 / p.toReal - 1 / r.toReal))
++    (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p) (hn : ¬ AlmostInner p b) :
++    ∃ hf : (centre G : Set G).Finite,
++      (∀ x : Q G, x ≠ 1 → (orbit x).Infinite) ∧
++      (∀ n x y, kernel (push μ (proj G)) n x y ≤ a n * hf.toFinset.card) ∧
++      ∃ (v : G → ℝ) (c : Q G → Q G → ℝ), Memℓp v r ∧
++        RegularCocycle c ∧ Harmonic (push μ (proj G)) c ∧
++        (∀ g, Memℓp (c g) r) ∧ (∃ g x, c g x ≠ 0) ∧
++        ∀ g x, c (proj G g) (proj G x) = b g x - (v x - v (g⁻¹ * x)) := by
++  have hp0 : 0 < p.toReal := by linarith
++  let t := 1 / p.toReal - 1 / r.toReal
++  have ht : 0 < t := sub_pos.mpr (one_div_lt_one_div_of_lt hp0 hr)
++  have ha0 : Tendsto a atTop (𝓝 0) := by
++    have hu := (Real.continuous_rpow_const (inv_nonneg.mpr ht.le)).continuousAt.tendsto.comp
++      hs.tendsto_atTop_zero
++    rw [Real.zero_rpow (inv_ne_zero ht.ne')] at hu
++    exact hu.congr (fun i => Real.rpow_rpow_inv (ha i) ht.ne')
++  obtain ⟨v,hv,he,hh,hmem,hne⟩ := harmonic_replacement μ hp hr ha hk hs hb hm hn
++  obtain ⟨hf,hi,hc,hd,hm',ho,heq⟩ := descent (hp.trans hr.le) he hh hmem hne hk ha0
++  exact ⟨hf,hi,push_kernel hf hk,v,down (center b v),hv,hc,hd,hm',ho,heq⟩
++
+ end GroupBetti.MW.FC
+diff --git b/group-betti/GroupBetti/Fourier.lean a/group-betti/GroupBetti/Fourier.lean
+index ce79517..3a4da3e 100644
+--- b/group-betti/GroupBetti/Fourier.lean
++++ a/group-betti/GroupBetti/Fourier.lean
+@@ -18,6 +18,23 @@ def Separates (t : ι → G) : Prop :=
+   ∀ (w : List (Letter G Unit)) (z : G), w ≠ [] → w.IsChain Linked →
+     ∀ᶠ n in atTop, read (fun _ => t n) z w ≠ 1
+
++theorem sequence [Countable G]
++    (h : ∀ (A : Finset G), 1 ∈ A → ∀ N : ℕ, ∃ X : Unit → G, Avoid X A N) :
++    ∃ t : ℕ → G, Separates t := by
++  obtain ⟨f,hf⟩ := exists_surjective_nat G
++  let A := fun n => insert (1:G) ((range n).image f)
++  choose X hX using fun n => h (A n) (by simp [A]) n
++  refine ⟨fun n => X n (), ?_⟩
++  intro w z hw hc
++  have ha (a : G) : ∀ᶠ n in atTop, a ∈ A n := by
++    obtain ⟨i,rfl⟩ := hf a
++    filter_upwards [eventually_ge_atTop (i+1)] with n hn
++    exact mem_insert_of_mem (mem_image.mpr ⟨i,mem_range.mpr hn,rfl⟩)
++  have he : ∀ᶠ n in atTop, ∀ a ∈ w.toFinset, a.1 ∈ A n :=
++    (Finset.eventually_all _).mpr (fun a _ => ha _)
++  filter_upwards [he,ha z,eventually_ge_atTop w.length] with n hn hz hl
++  exact hX n w z hw hl hc (fun a h => hn a (List.mem_toFinset.mpr h)) hz
++
+ /-- Finite dictionaries ordered by inclusion, with an independent length budget. -/
+ theorem net
+     (h : ∀ (A : Finset G), 1 ∈ A → ∀ N : ℕ, ∃ X : Unit → G, Avoid X A N) :
+diff --git b/group-betti/GroupBetti/FourierExtract.lean a/group-betti/GroupBetti/FourierExtract.lean
+index 2400ddd..33d635b 100644
+--- b/group-betti/GroupBetti/FourierExtract.lean
++++ a/group-betti/GroupBetti/FourierExtract.lean
+@@ -116,5 +116,27 @@ theorem product_limit {C : ℝ} (ha : Energy a C)
+     exact H
+   simpa only [sub_add_cancel,zero_add] using ht.add he
+
++/-- Relative extraction with explicit analytic inputs. The hypotheses on b
++are precisely the finite Bessel bounds, conjugation invariance, and the
++truncated trace estimate. No rate of approximation is assumed. -/
++theorem relative_extraction {K : Subgroup G} [K.Normal] {k : G} (hk : k ∈ K) (hk' : k ≠ 1)
++    {t : ι → G} (ht : Separates t) (hu : ∀ n, u n = conj (t n) k)
++    (hg : g ≠ 1) {C : ℝ} (ha : Energy a C) (hag : a g ≠ 0)
++    (hb : ∀ n, Bessel (b n)) (hi : ∀ n, Invariant (b n) (pair (u n) g g))
++    (htr : Truncation u g a b) :
++    (∀ n, u n ∈ K ∧ pair (u n) g g ∈ K) ∧
++    ∀ x, Tendsto (fun n => product a (b n) (u n) x) atTop
++      (𝓝 (if x = g then a g else 0)) := by
++  have hu' (n : ι) : u n ∈ K := by
++    rw [hu]
++    exact Subgroup.Normal.conj_mem k hk (t n)
++  have hu₀ : Alternates u := by rw [funext hu]; exact ht.alternates hk'
++  have hu₁ : Alternates (fun n => (u n)⁻¹) := by
++    simpa [hu,conj,mul_assoc] using ht.alternates (inv_ne_one.mpr hk')
++  refine ⟨fun n => ⟨hu' n, ?_⟩, product_limit ha hu₁ hb
++    (diagonal hu₀ hu₁ hg hb hi hag htr)⟩
++  have h := Subgroup.Normal.conj_mem (u n)⁻¹ (K.inv_mem (hu' n)) g
++  simpa [pair,conj,mul_assoc] using K.mul_mem (hu' n) h
++
+ end
+ end GroupBetti.MW.Fourier
+diff --git b/group-betti/GroupBetti/FourierLimit.lean a/group-betti/GroupBetti/FourierLimit.lean
+index 7061c70..ab507f1 100644
+--- b/group-betti/GroupBetti/FourierLimit.lean
++++ a/group-betti/GroupBetti/FourierLimit.lean
+@@ -1,11 +1,10 @@
+ -- group-betti/GroupBetti/FourierLimit.lean
+ import GroupBetti.Fourier
+
+-/-! # Bessel bounds for the conjugation orbit
+-
+-Off-diagonal coefficients are controlled by distinct translates of the orbit.
+-The summand for the product pairing is recorded for rectangular truncations.
+--/
++/-! # The finite Fourier truncation argument
++The analytic input at this stage is a uniform finite truncation estimate
++for the trace pairing. Convergence of the distinguished coefficient follows
++from the group geometry and finite Bessel estimates. -/
+ namespace GroupBetti.MW.Fourier
+ open Filter Finset
+ open scoped Classical Topology
+@@ -68,5 +67,50 @@ def term (a b : G → ℂ) (u g : G) (p : G × G) : ℂ :=
+   (star (a p.1) * a p.2) *
+     (b (pair u p.1 p.2) - if pair u p.1 p.2 = pair u g g then 1 else 0)
+
++def Truncation (u : ι → G) (g : G) (a : G → ℂ) (b : ι → G → ℂ) : Prop :=
++  ∀ ε : ℝ, 0 < ε → ∃ E : Finset G, g ∈ E ∧ 1 ∉ E ∧
++    ∀ n, ‖∑ p ∈ E ×ˢ E, term a (b n) (u n) g p‖ ≤ ε
++
++theorem negligible (hu : Alternates u) (hv : Alternates (fun n => (u n)⁻¹))
++    (hg : g ≠ 1) (hb : ∀ n, Bessel (b n))
++    (hi : ∀ n, Invariant (b n) (pair (u n) g g)) (a : G → ℂ)
++    {E : Finset G} (hE : 1 ∉ E) :
++    Tendsto (fun n => ∑ p ∈ (E ×ˢ E).erase (g,g), term a (b n) (u n) g p) atTop (𝓝 0) := by
++  have ht (p : G × G) (hp : p ∈ (E ×ˢ E).erase (g,g)) :
++      Tendsto (fun n => term a (b n) (u n) g p) atTop (𝓝 0) := by
++    obtain ⟨hne,hp⟩ := mem_erase.mp hp
++    obtain ⟨hh,hl⟩ := mem_product.mp hp
++    have hc := offdiag hu hv hg (show p.1 ≠ 1 from fun e => hE (e ▸ hh))
++      (show p.2 ≠ 1 from fun e => hE (e ▸ hl)) hne hb hi
++    have hc' := hc.const_mul (star (a p.1) * a p.2)
++    rw [mul_zero] at hc'
++    apply hc'.congr'
++    filter_upwards [distinct (h:=p.1) (l:=p.2) hu hne] with n hn
++    simp [term,hn]
++  simpa using tendsto_finsetSum _ ht
++
++theorem diagonal (hu : Alternates u) (hv : Alternates (fun n => (u n)⁻¹))
++    (hg : g ≠ 1) (hb : ∀ n, Bessel (b n))
++    (hi : ∀ n, Invariant (b n) (pair (u n) g g)) (ha : a g ≠ 0)
++    (ht : Truncation u g a b) :
++    Tendsto (fun n => b n (pair (u n) g g)) atTop (𝓝 1) := by
++  rw [Metric.tendsto_nhds]
++  intro ε hε
++  let c := star (a g) * a g
++  have hc : 0 < ‖c‖ := norm_pos_iff.mpr (mul_ne_zero (star_ne_zero.mpr ha) ha)
++  have hd : 0 < ‖c‖ * ε / 2 := by positivity
++  obtain ⟨E,hgE,hE,hbound⟩ := ht _ hd
++  filter_upwards [(Metric.tendsto_nhds.mp (negligible hu hv hg hb hi a hE)) _ hd] with n hn
++  rw [dist_zero_right] at hn
++  have he : (g,g) ∈ E ×ˢ E := mem_product.mpr (And.intro hgE hgE)
++  have heq : term a (b n) (u n) g (g,g) =
++      (∑ p ∈ E ×ˢ E, term a (b n) (u n) g p) -
++        ∑ p ∈ (E ×ˢ E).erase (g,g), term a (b n) (u n) g p :=
++    eq_sub_iff_add_eq.mpr (add_sum_erase _ _ he)
++  have h := (norm_sub_le _ _).trans_lt (add_lt_add_of_le_of_lt (hbound n) hn)
++  rw [← heq, term, ite_eq_left rfl, norm_mul] at h
++  rw [dist_eq_norm]
++  exact lt_of_mul_lt_mul_left (by convert h using 1; ring) hc.le
++
+ end
+ end GroupBetti.MW.Fourier
+diff --git b/group-betti/GroupBetti/Girth.lean a/group-betti/GroupBetti/Girth.lean
+index c3817a6..4fea765 100644
+--- b/group-betti/GroupBetti/Girth.lean
++++ a/group-betti/GroupBetti/Girth.lean
+@@ -390,6 +390,19 @@ theorem dictionary_size (s : Fin l → H) :
+       · exact ⟨(some i,some j),rfl⟩
+   · exact Finset.card_image_le.trans (by simp)
+
++theorem dictionary_radius {s : Fin l → H} {M : ℕ} (L : H → ℕ)
++    (h1 : L 1 = 0) (hinv : ∀ a, L a⁻¹ = L a) (hmul : ∀ a b, L (a*b) ≤ L a + L b)
++    (hs : ∀ i, L (s i) ≤ M) :
++    ∀ a ∈ dictionary s, L a ≤ M + M := by
++  rintro a (rfl | ⟨i,rfl⟩ | ⟨i,rfl⟩ | ⟨i,j,rfl⟩)
++  · omega
++  · exact (hs i).trans (Nat.le_add_right _ _)
++  · rw [hinv]
++    exact (hs i).trans (Nat.le_add_right _ _)
++  · refine (hmul _ _).trans ?_
++    rw [hinv]
++    exact Nat.add_le_add (hs i) (hs j)
++
+ theorem shifted_radius {s : Fin l → G} {M n : ℕ} {Y : G} (L : G → ℕ)
+     (h1 : L 1 = 0) (hmul : ∀ a b, L (a*b) ≤ L a + L b)
+     (hs : ∀ i, L (s i) ≤ M) (hY : L Y ≤ n) (h : l < q) :
+@@ -409,9 +422,42 @@ def pair (a b : G) (i : Fin 2) := if i = 0 then a else b
+
+ def triple (a b Y : G) : Option (Fin 2) → G := shifted (pair a b) Y 3
+
++@[simp] theorem triple_none (a b Y : G) : triple a b Y none = Y ^ 3 := rfl
++@[simp] theorem triple_zero (a b Y : G) : triple a b Y (some 0) = a * Y := by
++  simp [triple, shifted, pair]
++@[simp] theorem triple_one (a b Y : G) : triple a b Y (some 1) = b * Y ^ 2 := by
++  simp [triple, shifted, pair]
++
++theorem triple_range (a b Y : G) :
++    Set.range (triple a b Y) = {Y^3, a*Y, b*Y^2} := by
++  ext x
++  simp [Set.mem_range, Option.exists, Fin.exists_fin_two, eq_comm]
++
+ omit [Group G] in
+ theorem pair_range (a b : G) : Set.range (pair a b) = {a,b} := by
+   ext x
+   simp [Set.mem_range, Fin.exists_fin_two, pair, eq_comm]
+
++/-- Concrete torsion-5 application. The finite order of Y is *not* bounded
++by 5. The order can be any power of five (or divide any such power). -/
++theorem torsion5_triple (π : G →* H) (a b Y : G)
++    (hab : Subgroup.closure ({a,b} : Set G) = ⊤)
++    (hY : ∃ n : ℕ, Y ^ (5 ^ n : ℕ) = 1)
++    (ha : π a ≠ 1) (hb : π b ≠ 1) (hne : π a ≠ π b) (D : ℕ)
++    (havoid : SingleAvoid (π Y) (dictionary (π ∘ pair a b)) (3*D)) :
++    Subgroup.closure ({Y^3, a*Y, b*Y^2} : Set G) = ⊤ ∧ GirthGT (triple a b Y) D := by
++  obtain ⟨n,hn⟩ := hY
++  have hc : Nat.Coprime 3 (orderOf Y) :=
++    Nat.Coprime.of_dvd_right (orderOf_dvd_iff_pow_eq_one.mpr hn)
++      ((show Nat.Coprime 3 5 from by decide).pow_right n)
++  have gen : Subgroup.closure (Set.range (pair a b)) = ⊤ := by rwa [pair_range]
++  have himg : ∀ i, (π ∘ pair a b) i ≠ 1 := by
++    simp [Fin.forall_fin_two, pair, ha, hb]
++  have hinj : Function.Injective (π ∘ pair a b) := by
++    unfold Function.Injective
++    simp [Fin.forall_fin_two, pair, hne, hne.symm]
++  rw [← triple_range]
++  exact coprime_girth π (pair a b) gen himg hinj (by decide : 2 < 3) Y hc D havoid
++
++
+ end GroupBetti.MW.Girth
+diff --git b/group-betti/GroupBetti/GirthGenerators.lean a/group-betti/GroupBetti/GirthGenerators.lean
+index c045a94..4b6bbe3 100644
+--- b/group-betti/GroupBetti/GirthGenerators.lean
++++ a/group-betti/GroupBetti/GirthGenerators.lean
+@@ -105,4 +105,78 @@ theorem choose_generators [Finite ι] [Infinite H] (π : G →* H) (hπ : Functi
+   intro i j he
+   exact by_contra fun hne => (hu j (Finset.mem_univ _)).2 i hne he
+
++/-- No generator selection or dictionary is supplied. They are chosen once
++for the whole family of endpoints and for every requested girth. -/
++theorem uniform_coprime_girth [Infinite H] (π : G →* H) (hπ : Function.Surjective π)
++    {l q : ℕ} (s : Fin l → G) (hg : Subgroup.closure (Set.range s) = ⊤)
++    (hq : l < q) (hc : ∀ Y : G, Nat.Coprime q (orderOf Y)) :
++    ∃ (t : Fin l → G) (A : Finset H), A.card ≤ (l+1)*(l+1) ∧ (1 : H) ∈ A ∧
++      Subgroup.closure (Set.range t) = ⊤ ∧
++      ∀ Y : G, Subgroup.closure (Set.range (shifted t Y q)) = ⊤ ∧
++        ∀ D, SingleAvoid (π Y) (A : Set H) (q*D) → GirthGT (shifted t Y q) D := by
++  obtain ⟨t,ht,ht1,ht2⟩ := choose_generators π hπ s hg
++  obtain ⟨A,hA,hsize⟩ := dictionary_size (π ∘ t)
++  refine ⟨t,A,hsize,?_,ht,fun Y => ⟨shifted_generates ht Y (hc Y),?_⟩⟩
++  · change (1 : H) ∈ (A : Set H)
++    rw [hA]
++    exact Or.inl rfl
++  · intro D ha
++    rw [hA] at ha
++    exact (coprime_girth π t ht ht1 ht2 hq Y (hc Y) D ha).2
++
++/-- All orders supported on a fixed finite set of primes suffice. One may
++take M to be the product of those primes, with an element-dependent exponent. -/
++theorem smooth_orders {M : ℕ} (hM : 0 < M) (l : ℕ)
++    (ht : ∀ Y : G, ∃ n : ℕ, Y ^ (M ^ n : ℕ) = 1) :
++    ∃ q : ℕ, l < q ∧ ∀ Y : G, Nat.Coprime q (orderOf Y) := by
++  have hl := Nat.le_mul_of_pos_right l hM
++  refine ⟨1 + l * M, by omega, ?_⟩
++  intro Y
++  obtain ⟨n,hn⟩ := ht Y
++  have hc : Nat.Coprime (1 + l * M) M :=
++    (Nat.coprime_add_mul_right_left _ _ _).mpr (Nat.coprime_one_left _)
++  exact Nat.Coprime.of_dvd_right (orderOf_dvd_iff_pow_eq_one.mpr hn) (hc.pow_right n)
++
++/-- A finite rank l+1 generating tuple with arbitrary girth in any smooth
++torsion group admitting an infinite quotient with simultaneous avoidance.
++The radius of the shifted tuple is bounded separately in shifted_radius. -/
++theorem unbounded_girth [Infinite H] (π : G →* H) (hπ : Function.Surjective π)
++    {l M : ℕ} (hM : 0 < M) (s : Fin l → G) (hg : Subgroup.closure (Set.range s) = ⊤)
++    (ht : ∀ Y : G, ∃ n : ℕ, Y ^ (M ^ n : ℕ) = 1)
++    (ha : ∀ (A : Finset H) (_ : (1 : H) ∈ A) (N : ℕ), ∃ x, SingleAvoid x (A : Set H) N) :
++    ∀ D : ℕ, ∃ t : Option (Fin l) → G, Subgroup.closure (Set.range t) = ⊤ ∧ GirthGT t D := by
++  obtain ⟨q,hq,hc⟩ := smooth_orders hM l ht
++  obtain ⟨t,A,_,hA,_,hu⟩ := uniform_coprime_girth π hπ s hg hq hc
++  intro D
++  obtain ⟨x,hx⟩ := ha A hA (q*D)
++  obtain ⟨Y,rfl⟩ := hπ x
++  exact ⟨shifted t Y q, (hu Y).1, (hu Y).2 D hx⟩
++
++/-- For torsion 5-groups one fixed choice of generators a,b has the required
++property for every Y. The dictionary contains at most nine coefficients. -/
++theorem torsion5_uniform [Infinite H] (π : G →* H) (hπ : Function.Surjective π)
++    (s : Fin 2 → G) (hg : Subgroup.closure (Set.range s) = ⊤)
++    (ht : ∀ Y : G, ∃ n : ℕ, Y ^ (5 ^ n : ℕ) = 1) :
++    ∃ (a b : G) (A : Finset H), A.card ≤ 9 ∧ (1 : H) ∈ A ∧
++      Subgroup.closure ({a,b} : Set G) = ⊤ ∧
++      ∀ Y : G, Subgroup.closure ({Y^3, a*Y, b*Y^2} : Set G) = ⊤ ∧
++        ∀ D, SingleAvoid (π Y) (A : Set H) (3*D) → GirthGT (triple a b Y) D := by
++  have hc (Y : G) : Nat.Coprime 3 (orderOf Y) := by
++    obtain ⟨n,hn⟩ := ht Y
++    exact Nat.Coprime.of_dvd_right (orderOf_dvd_iff_pow_eq_one.mpr hn)
++        ((show Nat.Coprime 3 5 from by decide).pow_right n)
++  obtain ⟨t,A,hsize,hA,ht',hu⟩ := uniform_coprime_girth π hπ s hg (by decide : 2 < 3) hc
++  have he : pair (t 0) (t 1) = t := by
++    funext j
++    apply (show ∀ i, pair (t 0) (t 1) i = t i by simp [Fin.forall_fin_two, pair])
++  refine ⟨t 0,t 1,A,hsize,hA,?_,?_⟩
++  · rw [← pair_range,he]
++    exact ht'
++  · intro Y
++    rw [← triple_range]
++    unfold triple
++    rw [he]
++    exact hu Y
++
++
+ end GroupBetti.MW.Girth
+diff --git b/group-betti/GroupBetti/GirthRates.lean a/group-betti/GroupBetti/GirthRates.lean
+index 3571679..09bc331 100644
+--- b/group-betti/GroupBetti/GirthRates.lean
++++ a/group-betti/GroupBetti/GirthRates.lean
+@@ -203,6 +203,20 @@ theorem chain_rate (φ : G →* H) (h : Supply μ (φ ∘ step) θ) (hθ : 0 <
+         rw [Nat.add_mul B]; exact Nat.add_le_add_right (Nat.le_mul_of_pos_right _ hn') _))
+     hscale.2.2
+
++/-- For walks satisfying ExponentialRisk, change the output marking by the
++triangular formula with N = 2. The rank is l + 1 + floor(α n / 4). -/
++theorem growing_girth (φ : G →* H) (h : ExponentialRisk μ (φ ∘ step) len)
++    (hl : Length L) (hs : ∀ x, L (step x) ≤ 1) (s : Fin l → G)
++    (hg : Subgroup.closure (Set.range s) = ⊤)
++    (hn : ∀ i, (φ ∘ s) i ≠ 1) (hi : Function.Injective (φ ∘ s)) :
++    ∃ B : ℕ, ∃ α : ℝ, 0 < α ∧ ∃ b : ℝ, 0 < b ∧ ∃ c : ℝ, 0 < c ∧
++    ∀ᶠ n : ℕ in atTop,
++      ((μ.iid (Fin n)).iid (Fin (extra α 1 n + 1))).pr (fun ω =>
++      ¬Good L (B*n) (exp (b*n))
++        (Girth.Triangle.chain s (fun i => walk step (ω i) n) 2)) ≤ exp (-(c*n)) := by
++  simpa only [Real.rpow_one] using
++    chain_rate φ (supply_of_exponential_risk h) zero_lt_one hl hs s hg hn hi
++
+ /-- Single-walk form of Corollary 12. -/
+ theorem coprime_girth (φ : G →* H) (h : ExponentialRisk μ (φ ∘ step) len)
+     (hl : Length L) (hs : ∀ x, L (step x) ≤ 1) (s : Fin l → G)
+@@ -375,4 +389,27 @@ theorem growing_rank [Infinite H] (φ : G →* H) (hφ : Function.Surjective φ)
+   push_cast
+   linarith
+
++/-- Finitely many primes among all element orders. The condition also
++forces torsion since orderOf is zero on elements of infinite order.
++The exponent q is chosen once, before the sampling time is chosen. -/
++theorem finite_primes [Infinite H] (φ : G →* H) (hφ : Function.Surjective φ)
++    (h : Supply μ (φ ∘ step) θ) (hθ : 0 < θ)
++    (hl : Length L) (hs : ∀ x, L (step x) ≤ 1) (s : Fin l → G)
++    (hg : Subgroup.closure (Set.range s) = ⊤)
++    (hp : {p : ℕ | Nat.Prime p ∧ ∃ x : G, p ∣ orderOf x}.Finite) :
++    ∃ (s' : Fin l → G) (q B : ℕ) (b c : ℝ), l < q ∧ Nat.Prime q ∧
++      0 < b ∧ 0 < c ∧ ∀ᶠ n : ℕ in atTop,
++      (μ.iid (Fin n)).pr (fun ω => ¬Good L (B*n) (exp (b*(n:ℝ)^θ))
++        (Girth.shifted s' (walk step ω n) q)) ≤ exp (-(c*(n:ℝ)^θ)) := by
++  obtain ⟨s',hg',hn,hi⟩ := Girth.choose_generators φ hφ s hg
++  obtain ⟨q,hq,hprime⟩ := Nat.exists_infinite_primes (l + hp.toFinset.sup id + 1)
++  have hc (Y : G) : Nat.Coprime q (orderOf Y) := by
++    refine hprime.coprime_iff_not_dvd.mpr ?_
++    intro hqY
++    have hu : q ∈ hp.toFinset := (hp.mem_toFinset).mpr ⟨hprime,Y,hqY⟩
++    have hv : q ≤ hp.toFinset.sup id := Finset.le_sup (f:=id) hu
++    omega
++  obtain ⟨B,b,hb,c,hc',h⟩ := shifted_rate φ h hθ hl hs s' hg' hn hi (by omega : l < q) hc
++  exact ⟨s',q,B,b,c,by omega,hprime,hb,hc',h⟩
++
+ end GroupBetti.MW.Marking
+diff --git b/group-betti/GroupBetti/Global.lean a/group-betti/GroupBetti/Global.lean
+index 4cdf8a5..9910c4b 100644
+--- b/group-betti/GroupBetti/Global.lean
++++ a/group-betti/GroupBetti/Global.lean
+@@ -1,36 +1,15 @@
+ -- group-betti/GroupBetti/Global.lean
++import GroupBetti.LocalGap
+ import GroupBetti.Hilbert
+ import GroupBetti.ChainWordSequence
+
+-/-! # Restriction to subgroups and embeddings of FC quotients -/
+-
+-namespace GroupBetti.Burnside
+-open Filter Finset
+-open scoped lp Topology
+-
+-variable {G E : Type*} [Group G] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+-    {π : Rep G E} {b : G → E}
+-
+-/-- The quotient definition implies the finite approximation definition. -/
+-theorem almostInner_of_class_zero (hb : Cocycle π b)
+-    (hz : (Submodule.Quotient.mk (⟨b,hb⟩ : cocycles π) : ReducedH1 π) = 0) :
+-    AlmostInner π b := by
+-  let c : cocycles π := ⟨b,hb⟩
+-  have hc : c ∈ closure (LinearMap.range (coboundary π) : Set (cocycles π)) :=
+-    (Submodule.Quotient.mk_eq_zero _).mp hz
+-  intro T ε hε
+-  have hf : ∀ᶠ u in 𝓝 c, ∀ t ∈ T, ‖b t - u.val t‖ < ε := by
+-    refine (Finset.eventually_all T).mpr ?_
+-    intro t _
+-    have ht : Continuous (fun u : cocycles π => u.val t) :=
+-      (continuous_apply t).comp continuous_subtype_val
+-    apply ((tendsto_const_nhds (x:=b t)).sub (ht.tendsto c)).norm.eventually_lt_const
+-    change ‖b t - b t‖ < ε
+-    simpa
+-  obtain ⟨u,⟨v,rfl⟩,hu⟩ := ((mem_closure_iff_frequently.mp hc).and_eventually hf).exists
+-  exact ⟨v,hu⟩
+-
+-end GroupBetti.Burnside
++/-! # The finite-witness theorem for arbitrary groups
++
++No countability assumption is needed for simultaneous avoidance, mixed
++identity freeness of the FC quotient, or absence of ordinary laws upstairs.
++The key point is exact restriction of the FC-centre to each sufficiently
++large finitely generated subgroup.
++-/
+
+ namespace GroupBetti.MW
+ open Burnside Finset FC
+@@ -113,4 +92,63 @@ theorem HasClass.reduced (h : HasClass G) : Nontrivial (ReducedH1 (regular G)) :
+     ReducedH1 (regular G)),0,fun h => ?_⟩
+   exact hn (almostInner_of_class_zero hb h)
+
++/-- An arbitrary finite dictionary is contained in an embedded FC quotient
++of a finitely generated subgroup satisfying the full uniform walk theorem. -/
++theorem HasClass.local_model (h : HasClass G) (A : Finset (Q G)) :
++    ∃ (T : Finset G) (h1 : 1 ∈ inside T) (φ : Q (generated T) →* Q G),
++      Function.Injective φ ∧ (∀ x ∈ A, x ∈ Set.range φ) ∧
++      (∀ x : generated T, φ (proj (generated T) x) = proj G x) ∧
++      Conclusion (Overlap.uniform (inside T) ⟨1,h1⟩) Subtype.val := by
++  obtain ⟨_,S,h1,_,_,hall⟩ := global_gap (E:=ℝ) h.reduced
++  obtain ⟨T,ht,_,hsym⟩ := symmetric_superset (S ∪ A.image (rep G))
++  have hs : S ⊆ T := subset_union_left.trans ht
++  obtain ⟨_,hfc,_,c,hc,hh,hne⟩ := hall T hs hsym
++  obtain ⟨φ,hi,he⟩ := fc_embedding (generated T) hfc
++  have ht1 : 1 ∈ inside T := mem_inside.mpr (hs h1)
++  refine ⟨T,ht1,φ,hi,?_,he,harmonic_uniform ht1 (inside_sym hsym) (inside_gen T) hc hh hne⟩
++  intro x hx
++  have hg : rep G x ∈ T := ht (mem_union_right _ (mem_image_of_mem _ hx))
++  refine ⟨proj (generated T) ⟨rep G x, Subgroup.subset_closure hg⟩,?_⟩
++  rw [he]
++  exact proj_rep _
++
++/-- All reduced words on any fixed finite alphabet up to any cutoff and
++with coefficients in a prescribed finite dictionary. -/
++theorem HasClass.finite_avoid (h : HasClass G) (I : Type*) [Fintype I] (A : Finset (Q G))
++    (M : ℕ) : ∃ X : I → Q G, Avoid X A M := by
++  obtain ⟨_,_,φ,hi,ha,_,_,_,_,_,_,_,_,_,hh⟩ := h.local_model A
++  exact avoid_of_embedding φ hi A ha (fun B => hh.finite_avoid I B M)
++
++theorem HasClass.finite_centre (h : HasClass G) : (centre G : Set G).Finite :=
++  (global_gap (E:=ℝ) h.reduced).1
++
++theorem HasClass.mif (h : HasClass G) : Mixed.MIF (Q G) :=
++  Mixed.mif_of_avoid (fun A _ M => h.finite_avoid Unit A M)
++
++/-- Simultaneous discrimination in the actual free product, for arbitrarily
++many variables provided that the alphabet is finite. -/
++theorem HasClass.discriminate (h : HasClass G) (I : Type*) [Fintype I]
++    (F : Finset (Mixed.FP (Q G) I)) :
++    ∃ X : I → Q G, ∀ u ∈ F, u ≠ 1 → Mixed.subst X u ≠ 1 :=
++  Mixed.discriminate (fun A _ M => h.finite_avoid I A M) F
++
++theorem HasClass.separates [Countable G] (h : HasClass G) (I : Type*) [Fintype I] :
++    ∃ X : ℕ → I → Q G, Mixed.Separates X :=
++  Mixed.sequence_of_avoid (fun A _ M => h.finite_avoid I A M)
++
++theorem HasClass.lawless (h : HasClass G) (I : Type*) [Fintype I]
++    (w : FreeGroup I) (hw : w ≠ 1) : ∃ X : I → G, FreeGroup.lift X w ≠ 1 := by
++  refine lawless_of_avoidance (proj G) (A := ↑({1} : Finset (Q G))) (by simp) ?_ hw
++  intro N
++  obtain ⟨U,hU⟩ := h.finite_avoid I {1} N
++  refine ⟨rep G ∘ U,?_⟩
++  rwa [show proj G ∘ (rep G ∘ U) = U by funext i; exact proj_rep _]
++
++theorem reduced_zero_of_law (I : Type*) [Fintype I] {w : FreeGroup I}
++    (hne : w ≠ 1) (hlaw : ∀ X : I → G, FreeGroup.lift X w = 1) :
++    Subsingleton (ReducedH1 (regular G)) := by
++  by_contra hn
++  obtain ⟨X,hX⟩ := (class_of_reduced (not_subsingleton_iff_nontrivial.mp hn)).lawless I w hne
++  exact hX (hlaw X)
++
+ end GroupBetti.MW
+diff --git b/group-betti/GroupBetti/HeatTransferOverlap.lean a/group-betti/GroupBetti/HeatTransferOverlap.lean
+index c029a79..4f6e0e3 100644
+--- b/group-betti/GroupBetti/HeatTransferOverlap.lean
++++ a/group-betti/GroupBetti/HeatTransferOverlap.lean
+@@ -69,4 +69,47 @@ theorem push_endpoint (n : ℕ) (x : G) :
+     rw [← ih]
+     simp only [eq_inv_mul_iff_mul_eq]
+
++/-- Heat and harmonic replacement for the same law on an arbitrary
++finite alphabet, with the growth assumption only on its positive support. -/
++theorem replacement_and_endpoint
++    (hg : ExpGrowth ((active μ).image step)) {p r : ℝ≥0∞}
++    (hp : 1 ≤ p.toReal) (hr : p.toReal < r.toReal)
++    {b : G → G → ℝ} (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p)
++    (hn : ¬ AlmostInner p b) :
++    (∃ v : G → ℝ, Memℓp v r ∧ RegularCocycle (center b v) ∧
++      (∀ x, ∑ a, μ.w a * center b v (step a) x = 0) ∧
++      (∀ g, Memℓp (center b v g) r) ∧ ∃ g x, center b v g x ≠ 0) ∧
++    ∃ B k : ℝ, 0 < B ∧ 0 < k ∧ ∀ (n : ℕ) (x : G),
++      (μ.iid (Fin n)).pr (fun ω => Overlap.walk step ω n = x) ≤
++        B * Real.exp (-k * ((n:ℝ)^(1/3:ℝ))) := by
++  obtain ⟨v,hv,hb',ha,hm',hn'⟩ :=
++    harmonic_replacement_of_growth (push μ step) (push_pos μ step) hg.fast hp hr hb hm hn
++  obtain ⟨B,k,hB,hk,hat⟩ := stretched_exponential (push μ step) (push_pos μ step) hg
++  refine ⟨⟨v,hv,hb',(push_harmonic μ step _).mp ha,hm',hn'⟩,B,k,hB,hk,fun n x => ?_⟩
++  rw [push_endpoint μ step n x]
++  exact hat n x 1
++
++/-- View any finitely supported group law as a law on its support. -/
++def alphabet (ν : StepMeasure G) : Overlap.Law ν.S where
++  w a := ν.w a.val
++  pos a := ν.pos a a.property
++  total := by simpa only [sum_coe_sort] using ν.mass
++
++omit [DecidableEq G] in
++theorem alphabet_endpoint (ν : StepMeasure G) (n : ℕ) (x : G) :
++    ((alphabet ν).iid (Fin n)).pr (fun ω => Overlap.walk Subtype.val ω n = x) =
++      kernel ν n x 1 := by
++  induction n generalizing x with
++  | zero =>
++    by_cases h : x = 1
++    · subst x; simp [Overlap.Law.pr,Overlap.Law.iid,Overlap.walk,kernel]
++    · simp [Ne.symm h,Overlap.Law.pr,Overlap.walk,kernel]
++  | succ n ih =>
++    rw [Overlap.endpoint_rec (alphabet ν) Subtype.val n (fun z => z = x),
++      kernel, Function.iterate_succ_apply',P,← sum_coe_sort ν.S]
++    apply sum_congr rfl
++    intro a _
++    simp only [← eq_inv_mul_iff_mul_eq,ih]
++    rfl
++
+ end GroupBetti.MW.HeatTransfer
+diff --git b/group-betti/GroupBetti/HeatTransferWeighted.lean a/group-betti/GroupBetti/HeatTransferWeighted.lean
+index b340f7c..885aa2b 100644
+--- b/group-betti/GroupBetti/HeatTransferWeighted.lean
++++ a/group-betti/GroupBetti/HeatTransferWeighted.lean
+@@ -226,6 +226,7 @@ private theorem delazy_middle (f : G → ℝ) (hf : ∀ x, 0 ≤ f x) (j : ℕ)
+     _ ≤ _ := mul_le_mul_of_nonneg_left hd (Nat.cast_nonneg (2*j+1))
+     _ = _ := mul_left_comm _ _ _
+
++
+ include ha h1 in
+ private theorem propagate (hf : Function.support f ⊆ ↑A)
+     (hB : ∀ s ∈ symmetric ν, ∀ x ∈ A, a s⁻¹ x ∈ B) :
+@@ -404,4 +405,19 @@ theorem weighted_decay_on (P : G → Prop)
+         (neg_le_neg (min_le_right _ _)) (Nat.cast_nonneg _)))
+       (Real.exp_pos _).le (hK.le.trans (le_max_left _ _))
+
++/-- Arbitrary finite laws, with no symmetry, aperiodicity, or lower bound
++on their individual probabilities. Expansion is tested on the symmetric
++closure of the positive support with the identity adjoined. -/
++theorem weighted_decay
++    (he : Burnside.Expands (symmetric (push μ step)))
++    (hc : Burnside.ConjExpands (symmetric (push μ step)) (fun x => x ≠ 1)) :
++    ∃ K c : ℝ, 0 < K ∧ 0 < c ∧ MW.Disperses μ step K c 1 := by
++  have hi : ∀ s ∈ symmetric (push μ step), ∀ x : G, x ≠ 1 → s*x*s⁻¹ ≠ 1 := by
++    intro s _ x hx heq
++    apply hx
++    calc x = s⁻¹ * (s*x*s⁻¹) * s := by group
++         _ = 1 := by simp [heq]
++  obtain ⟨K,c,hK,hc,h⟩ := weighted_decay_on μ step _ he hc hi
++  exact ⟨K,c,hK,hc,by simpa only [MW.Disperses, Real.rpow_one] using h⟩
++
+ end GroupBetti.MW.HeatTransfer
+diff --git b/group-betti/GroupBetti/Hilbert.lean a/group-betti/GroupBetti/Hilbert.lean
+index 5199a89..12f161a 100644
+--- b/group-betti/GroupBetti/Hilbert.lean
++++ a/group-betti/GroupBetti/Hilbert.lean
+@@ -61,6 +61,51 @@ theorem HasClass.harmonic (h : HasClass G) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
+
+ open FC Overlap
+
++theorem scalar {b : G → ℓ²(G,ℝ)} (hb : Cocycle (regular G) b) :
++    HeatTransfer.RegularCocycle (fun g x => b g x) := by
++  intro g h x
++  exact congrArg (fun v : ℓ²(G,ℝ) => v x) (hb g h)
++
++def unif (S : Finset G) (hS : S.Nonempty) : HeatTransfer.StepMeasure G where
++  S := S
++  w _ := (S.card:ℝ)⁻¹
++  pos _ _ := by positivity
++  mass := by
++    have hc : (0:ℝ) < S.card := Nat.cast_pos.mpr (card_pos.mpr hS)
++    simp [hc.ne']
++
++theorem project_harmonic (h1 : 1 ∈ S) (hgen : Subgroup.closure (S : Set G) = ⊤)
++    {b : G → ℓ²(G,ℝ)} (hb : Cocycle (regular G) b) (hh : ∑ s ∈ S, b s = 0)
++    (hn : ∃ g, b g ≠ 0) :
++    (centre G : Set G).Finite ∧ (∀ x : Q G, x ≠ 1 → (orbit x).Infinite) ∧
++    ∃ B : Q G → Q G → ℝ, HeatTransfer.RegularCocycle B ∧
++      (∀ x, ∑ s : S, (uniform S ⟨1,h1⟩).w s * B (proj G s.val) x = 0) ∧
++      (∀ g, Memℓp (B g) 2) ∧ ∃ g x, B g x ≠ 0 := by
++  let ν := unif S ⟨1,h1⟩
++  have hc : (0:ℝ) < S.card := Nat.cast_pos.mpr (card_pos.mpr ⟨1,h1⟩)
++  have hg : SupportGenerates ν := by
++    simpa [SupportGenerates,ν,unif,inv_pos,hc] using hgen
++  have ha : HeatTransfer.Harmonic ν (fun g x => b g x) := by
++    intro x
++    have ht := congrArg (fun v : ℓ²(G,ℝ) => v x) hh
++    simp only [lp.coeFn_sum,Finset.sum_apply,lp.coeFn_zero, Pi.zero_apply] at ht
++    change ∑ s ∈ S, (S.card : ℝ)⁻¹ * b s x = 0
++    rw [← mul_sum,ht,mul_zero]
++  have hn' : ∃ g x, b g x ≠ 0 := by
++    obtain ⟨g,hg⟩ := hn
++    by_contra! hz
++    exact hg (lp.ext (funext (hz g)))
++  obtain ⟨hf,hi,hb',ha',hm,hn',_⟩ :=
++    descent_of_generates (r := 2) (by norm_num) hg (scalar hb) ha (fun g => (b g).2) hn'
++  refine ⟨hf,hi,_,hb',?_,hm,hn'⟩
++  intro x
++  have h := ha' x
++  rw [push_sum ν _ (fun g => down (fun g x => b g x) g x)] at h
++  change ∑ s : S, (S.card : ℝ)⁻¹ * down (fun g x => b g x) (proj G s.val) x = 0
++  rw [← sum_coe_sort ν.S] at h
++  exact h
++
++
+ variable {Ω : Type*} [Fintype Ω] {μ : Law Ω} {step : Ω → G}
+
+ /-- Simultaneous uniform and quantitative conclusions for a walk lifted
+@@ -71,6 +116,19 @@ def Conclusion (μ : Law Ω) (step : Ω → G) :=
+   ∃ (len : Q G → ℕ) (D : ℕ), Length len ∧ (∀ a, len (proj G (step a)) ≤ 1) ∧
+     Balls len D ∧ PolynomialRisk μ (proj G ∘ step) len 1 ∧ ExponentialRisk μ (proj G ∘ step) len
+
++theorem Conclusion.mif (h : Conclusion μ step) : Mixed.MIF (Q G) := by
++  obtain ⟨_,_,_,_,_,_,_,_,hw⟩ := h
++  exact hw.mif
++
++theorem Conclusion.lawless (h : Conclusion μ step) (I : Type*) [Fintype I]
++    (w : FreeGroup I) (hw : w ≠ 1) : ∃ X : I → G, FreeGroup.lift X w ≠ 1 := by
++  obtain ⟨_,_,_,_,_,_,_,_,hh⟩ := h
++  refine lawless_of_avoidance (proj G) (A := ↑({1} : Finset (Q G))) (by simp) ?_ hw
++  intro N
++  obtain ⟨U,hU⟩ := hh.finite_avoid I {1} N
++  refine ⟨rep G ∘ U,?_⟩
++  rwa [show proj G ∘ (rep G ∘ U) = U by funext i; exact proj_rep _]
++
+ theorem assemble (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
+     (hgen : Subgroup.closure (S : Set G) = ⊤)
+     (hstep : ∀ a, step a ∈ S)
+@@ -104,4 +162,27 @@ theorem assemble (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
+   exact ⟨hf,hi,len,S.card,hl,fun a => hs _ (hstep a),hballs,hr,
+     hr.exponential_risk (Finset.card_pos.mpr ⟨1,h1⟩) hballs⟩
+
++theorem harmonic_uniform [DecidableEq G] (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
++    (hgen : Subgroup.closure (S : Set G) = ⊤)
++    {b : G → ℓ²(G,ℝ)} (hb : Cocycle (regular G) b) (hh : ∑ s ∈ S, b s = 0)
++    (hn : ∃ g, b g ≠ 0) : Conclusion (uniform S ⟨1,h1⟩) Subtype.val := by
++  have he : Expands S := by
++    by_contra hf
++    obtain ⟨g,hg⟩ := hn
++    exact hg (folner_regular S h1 hsym hgen hf b hb hh g)
++  have hc := harmonic_conj_expands h1 hsym hgen hb hh hn
++  obtain ⟨hf,hi,B,hB,hH,hm,hN⟩ := project_harmonic h1 hgen hb hh hn
++  obtain ⟨s,hs,x,hx⟩ := nonzero_step h1 hsym hgen hB hN
++  obtain ⟨K,c,hK,hc,hdis⟩ := quotient_heat h1 he hc hf
++  have hp : (0:ℝ) < S.card := Nat.cast_pos.mpr (card_pos.mpr ⟨1,h1⟩)
++  refine assemble h1 hsym hgen (fun x => x.property) hf hi hB hH hm
++    ⟨⟨s,hs⟩,x,inv_pos.mpr hp,hx⟩ hK hc ?_
++  simpa only [Disperses,Real.rpow_one,Function.comp_def] using hdis
++
++theorem HasClass.uniform [DecidableEq G] (h : HasClass G) (h1 : 1 ∈ S)
++    (hsym : ∀ s ∈ S, s⁻¹ ∈ S) (hgen : Subgroup.closure (S : Set G) = ⊤) :
++    Conclusion (Overlap.uniform S ⟨1,h1⟩) Subtype.val := by
++  obtain ⟨b,hb,hh,hn⟩ := h.harmonic hsym hgen
++  exact harmonic_uniform h1 hsym hgen hb hh hn
++
+ end GroupBetti.MW
+diff --git b/group-betti/GroupBetti/ISR.lean a/group-betti/GroupBetti/ISR.lean
+index 91ae35b..144b71f 100644
+--- b/group-betti/GroupBetti/ISR.lean
++++ a/group-betti/GroupBetti/ISR.lean
+@@ -50,6 +50,7 @@ theorem extract_zero [K.Normal] (hs : Standard N) (hK : Stable K N)
+   apply (lhs_mem_iff hs g).mpr
+   simpa [smul_smul,hag] using (space N).smul_mem (vec a g)⁻¹ hm
+
++
+ theorem extract [K.Normal] (hs : Standard N) (hK : Stable K N)
+     {k : G} (hk : k ∈ K) (hk' : k ≠ 1) {t : ι → G} (ht : Separates t)
+     {a : Op G} (ha : a ∈ N) {g : G} (hag : vec a g ≠ 0) : lhs g ∈ N := by
+@@ -63,6 +64,7 @@ theorem extract [K.Normal] (hs : Standard N) (hK : Stable K N)
+     rw [vec_lhs,lp.coeFn_sub,Pi.sub_apply,lp.coeFn_smul,Pi.smul_apply,e_apply,smul_eq_mul]
+   exact extract_zero hs hK hk hk' ht hc (by simp [he]) hg (by simpa [he,hg] using hag)
+
++
+ theorem rigidity [K.Normal] (hs : N ≤ groupVN (⊤ : Subgroup G)) (hK : Stable K N)
+     (hne : K ≠ ⊥) {t : ι → G} (ht : Separates t) :
+     ∃! H : Subgroup G, K ≤ Subgroup.normalizer (H : Set G) ∧ N = groupVN H := by
+@@ -87,6 +89,7 @@ theorem rigidity [K.Normal] (hs : N ≤ groupVN (⊤ : Subgroup G)) (hK : Stable
+   apply existsUnique_groupVN hK
+   exact ⟨H,eq_groupVN h H (fun _ ha _ hg => extract h hK hk hk' ht ha hg) (fun _ hg => hg)⟩
+
++
+ open scoped ENNReal
+ open Burnside
+
+@@ -99,4 +102,20 @@ theorem relative_rigidity_of_lp [K.Normal] {p : ℝ≥0∞} [Fact (1 ≤ p)]
+     ((hasLpClass_iff hp.le).mpr hne).avoid_icc hp hicc Unit A M)
+   exact rigidity hs hK hk ht
+
++theorem full (hc : Nontrivial (ReducedH1 (regular G)))
++    (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite)
++    (hs : N ≤ groupVN (⊤ : Subgroup G)) (hK : Stable ⊤ N) :
++    ∃! H : Subgroup G, H.Normal ∧ N = groupVN H := by
++  have : Nontrivial G := by
++    obtain ⟨b,hb,hb'⟩ := class_of_reduced hc
++    by_contra! h
++    apply hb'
++    have hzero : b = 0 := funext (fun x => by
++      rw [Subsingleton.elim x 1]; exact cocycle_one hb)
++    rw [hzero]
++    intro K ε hε
++    exact ⟨0,fun g _ => by simpa using hε⟩
++  simpa only [top_le_iff,Subgroup.normalizer_eq_top_iff] using
++    (relative_rigidity_of_lp (p := 2) (by norm_num) hc hicc hs hK top_ne_bot)
++
+ end GroupBetti.MW.VN
+diff --git b/group-betti/GroupBetti/Laws.lean a/group-betti/GroupBetti/Laws.lean
+index f758667..8c4cf33 100644
+--- b/group-betti/GroupBetti/Laws.lean
++++ a/group-betti/GroupBetti/Laws.lean
+@@ -40,6 +40,7 @@ theorem LpConclusion.ordinary (h : LpConclusion μ step θ) (hθ : 0 < θ)
+     simpa using hgood
+   exact (hproj.upstairs (by simp)).free hw le_rfl hω
+
++
+ theorem LpConclusion.limit (h : LpConclusion μ step θ) (hθ : 0 < θ)
+     {w : FreeGroup (Fin k)} (hw : w ≠ 1) :
+     Tendsto (lawProbability μ step w) atTop (𝓝 0) := by
+@@ -53,4 +54,21 @@ theorem LpConclusion.limit (h : LpConclusion μ step θ) (hθ : 0 < θ)
+
+ variable [DecidableEq G] [Fact (1 ≤ p)]
+
++theorem positive_limsup_fast (hg : Generates μ step) (hw : ∀ a, 0 < μ.w a)
++    (hv : HeatTransfer.FastGrowth (HeatTransfer.push μ step).S) (hp : 1 ≤ p.toReal)
++    {w : FreeGroup (Fin k)} (hne : w ≠ 1)
++    (hl : 0 < limsup (lawProbability μ step w) atTop) :
++    Subsingleton (ReducedLp G p) := by
++  refine (reducedLp_subsingleton_iff hp).mpr fun h => ?_
++  have hlim := (risk_of_growth h hp hg hw hv).limit (by norm_num) hne
++  exact hl.ne (hlim.limsup_eq.symm)
++
++theorem positive_limsup (hg : Generates μ step) (hw : ∀ a, 0 < μ.w a)
++    (hp : 1 < p.toReal) {w : FreeGroup (Fin k)} (hne : w ≠ 1)
++    (hl : 0 < limsup (lawProbability μ step w) atTop) :
++    Subsingleton (ReducedLp G p) := by
++  refine (reducedLp_subsingleton_iff hp.le).mpr fun h => ?_
++  have hlim := (risk_of_lp_class h hp hg hw).limit (by norm_num) hne
++  exact hl.ne (hlim.limsup_eq.symm)
++
+ end GroupBetti.MW
+diff --git b/group-betti/GroupBetti/LpGlobal.lean a/group-betti/GroupBetti/LpGlobal.lean
+index 5ce2351..82a8dab 100644
+--- b/group-betti/GroupBetti/LpGlobal.lean
++++ a/group-betti/GroupBetti/LpGlobal.lean
+@@ -5,7 +5,8 @@ import GroupBetti.LpOrbit
+
+ The finite-class and subgroup-restriction arguments combine with the
+ finitely generated quantitative theorem. All real exponents 1 < p < ∞
+-are allowed. The proof treats one finite family at a time.
++are allowed. Countability is only needed to obtain a single discriminating
++sequence from the finite-family conclusions.
+ -/
+
+ namespace GroupBetti.MW
+@@ -61,6 +62,11 @@ theorem HasLpClass.discriminate_global (h : HasLpClass G p) (hp : 1 < p.toReal)
+     ∃ X : I → Q G, ∀ u ∈ F, u ≠ 1 → Mixed.subst X u ≠ 1 :=
+   Mixed.discriminate (fun A _ M => h.finite_avoid_global hp I A M) F
+
++theorem HasLpClass.separates_global [Countable G] (h : HasLpClass G p)
++    (hp : 1 < p.toReal) (I : Type*) [Fintype I] :
++    ∃ X : ℕ → I → Q G, Mixed.Separates X :=
++  Mixed.sequence_of_avoid (fun A _ M => h.finite_avoid_global hp I A M)
++
+ /-- Strengthening of Theorem 13 to all finite real exponents above one
+ and arbitrary groups. -/
+ theorem finite_dictionary_discrimination [Fact (1 ≤ p)] (hp : 1 < p.toReal)
+diff --git b/group-betti/GroupBetti/LpLarge.lean a/group-betti/GroupBetti/LpLarge.lean
+index a705300..f8061e2 100644
+--- b/group-betti/GroupBetti/LpLarge.lean
++++ a/group-betti/GroupBetti/LpLarge.lean
+@@ -214,4 +214,12 @@ theorem lp_conj_off_real (h1 : (1:G) ∈ S) (he : Burnside.Expands S)
+   exact (close_units hp0 hb hm s g).trans ((mul_le_mul_of_nonneg_left (hr s hs)
+     (by norm_num : (0:ℝ) ≤ 4)).trans ((div_lt_iff₀ ht).mp (ha g hg)).le)
+
++/-- The natural-exponent form, including q=1. -/
++theorem lp_conj_off (h1 : (1:G) ∈ S) (he : Burnside.Expands S)
++    {q : ℕ} (hq : 1 ≤ q) {b : G → G → ℝ} (hb : MW.HeatTransfer.RegularCocycle b)
++    (hm : ∀ g, Memℓp (b g) (q:ℝ≥0∞)) :
++    ∃ C : ℝ, 0 < C ∧ Burnside.ConjExpands S (fun g =>
++      C < ‖(⟨b g,hm g⟩ : Seq G (q:ℝ≥0∞))‖) :=
++  lp_conj_off_real h1 he (by simp [hq]) hb hm
++
+ end GroupBetti.MW.HeatTransfer
+diff --git b/group-betti/GroupBetti/OneTree.lean a/group-betti/GroupBetti/OneTree.lean
+index e5bf237..3d39b4b 100644
+--- b/group-betti/GroupBetti/OneTree.lean
++++ a/group-betti/GroupBetti/OneTree.lean
+@@ -123,4 +123,10 @@ theorem exponential (hg : Subgroup.closure (S : Set G) = ⊤)
+   exact ⟨_,_,exp_pos _,div_pos (log_pos (by norm_num)) (Nat.cast_pos.mpr hpos),
+     comparison hpos hu hvol⟩
+
++theorem tree (hg : Subgroup.closure (S : Set G) = ⊤)
++    {A : Set G} (hne : A.Nonempty) (s t : G)
++    (hs : ∀ x ∈ A, x*s ∈ A) (ht : ∀ x ∈ A, x*t ∈ A)
++    (hd : ∀ x ∈ A, ∀ y ∈ A, x*s ≠ y*t) : FastGrowth S :=
++  (exponential hg hne s t hs ht hd).fast
++
+ end GroupBetti.MW.Ends
+diff --git b/group-betti/GroupBetti/OneVirtual.lean a/group-betti/GroupBetti/OneVirtual.lean
+index d26e466..a923d8c 100644
+--- b/group-betti/GroupBetti/OneVirtual.lean
++++ a/group-betti/GroupBetti/OneVirtual.lean
+@@ -1,7 +1,7 @@
+ -- group-betti/GroupBetti/OneVirtual.lean
+ import Mathlib.GroupTheory.SpecificGroups.VirtuallyCyclic
+
+-/-! # A finite-index cyclic subgroup witnesses virtual cyclicity -/
++/-! # Finite-index cyclic subgroups and virtual nilpotence -/
+ namespace GroupBetti.MW.Ends
+ variable {G : Type*} [Group G]
+
+@@ -10,4 +10,13 @@ theorem virtually_cyclic (h : ∃ t : G, (Subgroup.zpowers t).FiniteIndex) :
+   obtain ⟨t,ht⟩ := h
+   exact ⟨Subgroup.zpowers t, inferInstance, ht⟩
+
++theorem virtually_nilpotent (h : ∃ t : G, (Subgroup.zpowers t).FiniteIndex) :
++    Group.IsVirtuallyNilpotent G := by
++  have := virtually_cyclic h
++  exact Group.IsVirtuallyCyclic.isVirtuallyNilpotent
++
++theorem finite_cyclic (G : Type*) [Group G] [Finite G] :
++    ∃ t : G, (Subgroup.zpowers t).FiniteIndex :=
++  ⟨1, inferInstance⟩
++
+ end GroupBetti.MW.Ends
+diff --git b/group-betti/GroupBetti/OrderBall.lean a/group-betti/GroupBetti/OrderBall.lean
+index 27b8ef3..83e5df6 100644
+--- b/group-betti/GroupBetti/OrderBall.lean
++++ a/group-betti/GroupBetti/OrderBall.lean
+@@ -3,6 +3,8 @@ import GroupBetti.DictionaryEstimates
+ import GroupBetti.OrderAlmostSure
+ import GroupBetti.ChainWordConsequences
+ import Mathlib.Analysis.PSeries
++import Mathlib.GroupTheory.Schreier
++import Mathlib.GroupTheory.FiniteAbelian.Basic
+
+ /-! # Stretched-exponential orders and maxima on word balls
+ The order event is tested on the FC quotient. All the upper bounds on
+@@ -205,6 +207,15 @@ theorem torsion_orders (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+   exact ⟨a,c,C,ha,hc,hC,hb,fun _ _ => h.ae_log (theta_pos G) hc htor,
+     h.maxima hc hg hw htor⟩
+
++/-- Under positive harmonic trace the lower bound is exponential,
++allowing infinite-order witnesses. -/
++theorem beta_witness [Group.FG G] (h : 0 < Burnside.betaOne G)
++    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i) :
++    ∃ a : ℝ, 0 < a ∧ ∀ᶠ n : ℕ in atTop, ∃ g ∈ wordBall step n,
++      ¬Short (exp (a*n)) (FC.proj G g) ∧ ¬Short (exp (a*n)) g := by
++  obtain ⟨a,c,ha,hc,hs⟩ := beta_stretched h hg hw
++  exact ⟨a,ha,by simpa only [Real.rpow_one] using hs.witness hc hg hw⟩
++
+ theorem beta_maxima [Group.FG G] (h : 0 < Burnside.betaOne G)
+     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i) (htor : ∀ x : G, IsOfFinOrder x) :
+     ∃ a : ℝ, 0 < a ∧ ∀ᶠ n : ℕ in atTop, ∃ M : ℕ,
+@@ -223,3 +234,32 @@ theorem beta_maxima [Group.FG G] (h : 0 < Burnside.betaOne G)
+   exact hl.trans_le (log_le_log (by positivity) (Nat.cast_le.mpr hmm))
+
+ end GroupBetti.MW.Order
++
++namespace GroupBetti.MW.Order
++open Subgroup
++
++/-- A finitely generated nilpotent torsion group is finite. Quotienting by
++its centre reduces the class. The centre then has finite index and inherits
++finite generation by Schreier, so the abelian structure theorem applies. -/
++theorem finite_of_nilpotent_torsion {G : Type*} [Group G] [Group.FG G]
++    [Group.IsNilpotent G] (htor : IsMulTorsion G) : Finite G := by
++  refine Group.nilpotent_center_quotient_ind
++    (P := fun H _ _ => Group.FG H → IsMulTorsion H → Finite H) G ?_ ?_ inferInstance htor
++  · intro H _ _ _ _
++    infer_instance
++  · intro H _ _ ih hfg h
++    have hq : Finite (H ⧸ center H) := ih inferInstance (IsMulTorsion.of_surjective
++      (f := QuotientGroup.mk' (center H)) QuotientGroup.mk_surjective h)
++    have hi : (center H).FiniteIndex := finiteIndex_iff_finite_quotient.mpr hq
++    let : CommGroup (center H) := { (inferInstance : Group (center H)) with
++      mul_comm := fun x y => Subtype.ext ((mem_center_iff.mp y.property) x) }
++    exact (finite_iff_finite_and_finiteIndex (center H)).mpr
++      ⟨CommGroup.finite_of_fg_isMulTorsion _ (h.subgroup (center H)),hi⟩
++
++theorem finite_of_virtually_nilpotent_torsion {G : Type*} [Group G] [Group.FG G]
++    (hv : Group.IsVirtuallyNilpotent G) (htor : IsMulTorsion G) : Finite G := by
++  obtain ⟨H,_,hi⟩ := hv
++  exact (finite_iff_finite_and_finiteIndex H).mpr
++    ⟨finite_of_nilpotent_torsion (htor.subgroup H),hi⟩
++
++end GroupBetti.MW.Order
+diff --git b/group-betti/GroupBetti/OrderNorm.lean a/group-betti/GroupBetti/OrderNorm.lean
+index 52cd005..cb7421e 100644
+--- b/group-betti/GroupBetti/OrderNorm.lean
++++ a/group-betti/GroupBetti/OrderNorm.lean
+@@ -125,5 +125,36 @@ theorem kappa_operator [Nontrivial G] (hs : SymmetricStep μ X) (hk : kappa μ X
+     exact le_of_tendsto_of_tendsto hh.norm (ht.norm.const_mul (kappa μ X))
+       (Eventually.of_forall (fun E => finite_upper hs hk E v))
+
++/-- The two-step formula for a symmetric original law. The retained operator
++is on exactly the same nonidentity conjugation space. -/
++theorem symmetric_return [Nontrivial G] (hs : SymmetricStep μ X)
++    (hk : kappa μ X < 1) (ha : 0 < returnMass μ X 2) :
++    let a := returnMass μ X 2
++    let q := ‖operator μ X‖
++    let q' := (q^2-a)/(1-a)
++    ∃ hm : a < 1,
++      ‖operator (retained μ X 2 hm) (endpt X 2)‖ = q' ∧
++        0 < q' ∧ q' < 1 ∧ log (1/q)/2 < (1-a)*log (1/q')/4 := by
++  have hm := return_lt (by decide : 0 < 2) hk
++  have h := retained_law μ X 2 hm
++  have hu := h.strict (by decide) ha hm hk
++  have he := h.identity (by decide) ha.le hm
++  let k := kappa (retained μ X 2 hm) (endpt X 2)
++  have he' : (‖operator μ X‖^2 - returnMass μ X 2)/(1-returnMass μ X 2) = k := by
++    rw [←kappa_operator hs hk, he,add_sub_cancel_left,mul_div_cancel_left₀ _ (by linarith)]
++  refine ⟨hm,?_,?_,?_,?_⟩
++  · rw [he']
++    exact (kappa_operator (hs.deleted hm h) hu.1).symm
++  · rw [he']
++    exact kappa_pos _ _
++  · rw [he']
++    exact hu.1
++  · rw [he',←kappa_operator hs hk]
++    have he := hu.2
++    norm_num at he
++    unfold k
++    simp only [one_div,log_inv]
++    linarith
++
+ end
+ end GroupBetti.MW.Order
+diff --git b/group-betti/GroupBetti/OrderOperator.lean a/group-betti/GroupBetti/OrderOperator.lean
+index 365617f..39387fd 100644
+--- b/group-betti/GroupBetti/OrderOperator.lean
++++ a/group-betti/GroupBetti/OrderOperator.lean
+@@ -120,5 +120,22 @@ theorem SymmetricStep.symmetric (hs : SymmetricStep μ X) (v w : Space G) :
+   simp_rw [h]
+   exact (hs (fun g => ⟪v,conjugate g w⟫)).symm
+
++theorem SymmetricStep.deleted (hs : SymmetricStep μ X) {a : ℝ} (ha : a < 1)
++    (h : Deleted μ X ν Y 2 a) : SymmetricStep ν Y := by
++  intro F
++  have ht : avg μ X 2 F = avg μ X 2 (fun z => F z⁻¹) := by
++    rw [avg_add μ X 1 1,avg_add μ X 1 1]
++    have h₁ (x : G) : avg μ X 1 (fun y => F (x*y)) =
++        avg μ X 1 (fun y => F (x*y⁻¹)) := by
++      rw [avg_one,avg_one]
++      exact hs (fun y => F (x*y))
++    simp_rw [h₁]
++    rw [avg_one,hs (fun x => avg μ X 1 (fun y => F (x*y⁻¹)))]
++    simp only [avg_one,Visible.expect,mul_inv_rev,mul_sum]
++    rw [sum_comm]
++    simp only [mul_left_comm]
++  rw [h,h,inv_one,avg_one,avg_one] at ht
++  exact mul_left_cancel₀ (by linarith : 1-a ≠ 0) (add_left_cancel ht)
++
+ end
+ end GroupBetti.MW.Order
+diff --git b/group-betti/GroupBetti/OrderRegular.lean a/group-betti/GroupBetti/OrderRegular.lean
+index a83ca48..2dc0e7b 100644
+--- b/group-betti/GroupBetti/OrderRegular.lean
++++ a/group-betti/GroupBetti/OrderRegular.lean
+@@ -2,13 +2,16 @@
+ import GroupBetti.OrderApplications
+ import GroupBetti.GrowthLaw
+
+-/-! # A positive conjugation gap excludes the trivial group -/
++/-! # The real-p order threshold needs no additional volume hypothesis
++A positive admissible exponent itself forces exponential volume growth,
++even upstairs, by comparing the quotient atoms to the original endpoints. -/
+ namespace GroupBetti.MW.Order
+ open Finset Real Overlap FC Filter
+ open scoped Classical ENNReal Pointwise Topology
+ noncomputable section
+
+-variable {H Ω : Type*} [Group H] [Fintype Ω] {μ : Law Ω} {Y : Ω → H}
++variable {G H Ω : Type*} [Group G] [Group H] [Fintype Ω] {μ : Law Ω}
++    {X : Ω → G} {Y : Ω → H} {v : ℝ} {p : ℝ≥0∞}
+
+ theorem nontrivial_of_gap (h : 0 < log (1/kappa μ Y)) : Nontrivial H := by
+   by_contra ht
+@@ -24,5 +27,46 @@ theorem nontrivial_of_gap (h : 0 < log (1/kappa μ Y)) : Nontrivial H := by
+     rw [root,maximumAtom,hm,Real.sSup_empty,zero_rpow (by positivity)]
+   simp [hk] at h
+
++variable [DecidableEq G]
++
++theorem growth_of_gap (φ : G →* H) (h : 0 < log (1/kappa μ (φ ∘ X))) :
++    HeatTransfer.ExpGrowth (HeatTransfer.push μ X).S := by
++  have : Nontrivial H := nontrivial_of_gap h
++  rw [one_div,log_inv] at h
++  obtain ⟨c,hc,hc'⟩ := exists_between h
++  have hk : kappa μ (φ ∘ X) < exp (-c) := by
++    rw [← exp_log (kappa_pos μ (φ ∘ X)),exp_lt_exp]
++    linarith
++  obtain ⟨B,hB,hA⟩ := expAtoms_of_kappa hc hk
++  obtain ⟨a,ha⟩ := exists_ne (1:H)
++  let ν := HeatTransfer.push μ X
++  refine ⟨B⁻¹,c,by positivity,hc,fun n => ?_⟩
++  have hh (g : G) : HeatTransfer.W ν n g ≤ B * exp (-c*n) := by
++    unfold HeatTransfer.W ν
++    rw [← HeatTransfer.push_endpoint]
++    apply le_trans ((μ.iid (Fin n)).mono ?_) ((hA n).regular ha (φ g))
++    intro ω e
++    unfold endpt
++    rw [← e,map_walk]
++    rfl
++  have hb : (1:ℝ) ≤ ((ν.S^n).card:ℝ) * (B * exp (-c*n)) := by
++    simpa only [HeatTransfer.W_mass,nsmul_eq_mul] using
++      sum_le_card_nsmul (ν.S^n) (HeatTransfer.W ν n) (B * exp (-c*n)) (fun g _ => hh g)
++  apply le_trans _ (Nat.cast_le.mpr (card_le_card (pow_subset_pow_left
++    (show ν.S ⊆ ν.S ∪ ν.S⁻¹ from subset_union_left))))
++  rw [neg_mul,exp_neg] at hb
++  calc
++    _ = (1:ℝ) / (B * (exp (c*n))⁻¹) := by field_simp
++    _ ≤ _ := (div_le_iff₀ (by positivity)).mpr hb
++
++/-- The first conclusion of Theorem 16, conditional only on the class,
++generation and the stated numerical inequality at the actual κ. -/
++theorem period (h : HasLpClass G p) (hp : 1 ≤ p.toReal) (hg : Generates μ X)
++    (hv : 0 < v) (hgap : 2*(p.toReal-1)*v < log (1/kappa μ (proj G ∘ X))) :
++    FastOrder μ (proj G ∘ X) v ∧ FastOrder μ X v := by
++  have hpos : 0 < log (1/kappa μ (proj G ∘ X)) :=
++    lt_of_le_of_lt (by positivity) hgap
++  exact lp h hp hg (growth_of_gap (proj G) hpos).fast hv hgap
++
+ end
+ end GroupBetti.MW.Order
+diff --git b/group-betti/GroupBetti/OrderRetained.lean a/group-betti/GroupBetti/OrderRetained.lean
+index 2adebf2..6d4e09e 100644
+--- b/group-betti/GroupBetti/OrderRetained.lean
++++ a/group-betti/GroupBetti/OrderRetained.lean
+@@ -12,6 +12,10 @@ variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {X : Ω → G} {d :
+ def returnMass (μ : Law Ω) (X : Ω → G) (d : ℕ) :=
+   (μ.iid (Fin d)).pr (fun ω => endpt X d ω = 1)
+
++theorem return_le (μ : Law Ω) (X : Ω → G) (d : ℕ) : returnMass μ X d ≤ 1 := by
++  apply le_trans ((μ.iid (Fin d)).mono (C:=fun _ => True) (by simp))
++  simp [Law.pr,Law.total]
++
+ theorem return_product (μ : Law Ω) (X : Ω → G) (n m : ℕ) :
+     returnMass μ X n * returnMass μ X m ≤ returnMass μ X (n+m) := by
+   unfold returnMass
+diff --git b/group-betti/GroupBetti/OverlapHeat.lean a/group-betti/GroupBetti/OverlapHeat.lean
+index c3533b3..2ba1af7 100644
+--- b/group-betti/GroupBetti/OverlapHeat.lean
++++ a/group-betti/GroupBetti/OverlapHeat.lean
+@@ -2,7 +2,9 @@
+ import GroupBetti.OverlapWalk
+ import GroupBetti.BoundedExponent
+
+-/-! # The law of a path after conditioning on its first step -/
++/-! # Expansion gives the block estimates for uniform independent increments
++The path is a right product. Conditioning on its first step connects its law
++to the left convolution and conjugation kernels of BoundedExponent. -/
+ namespace GroupBetti.MW.Overlap
+ open Finset
+ open scoped Classical
+@@ -53,5 +55,100 @@ def uniform (S : Finset G) (hS : S.Nonempty) : Law S where
+     have h : (0 : ℝ) < S.card := by exact_mod_cast card_pos.mpr hS
+     simp [h.ne']
+
++variable [DecidableEq G] {S : Finset G}
++
++omit [DecidableEq G] in
++theorem uniform_rec (hS : S.Nonempty) (k : ℕ) (C : G → Prop) :
++    ((uniform S hS).iid (Fin (k+1))).pr (fun ω => C (walk Subtype.val ω (k+1))) =
++    (∑ s ∈ S, ((uniform S hS).iid (Fin k)).pr
++        (fun ω => C (s * walk Subtype.val ω k))) / S.card := by
++  rw [endpoint_rec, ← sum_coe_sort S, sum_div]
++  apply sum_congr rfl
++  intro a _
++  simp only [uniform,div_eq_mul_inv]
++  rw [mul_comm]
++
++theorem regular_endpoint (hS : S.Nonempty) (k : ℕ) (z : G) :
++    ((uniform S hS).iid (Fin k)).pr (fun ω => walk Subtype.val ω k = z)
++      = (Burnside.averageStep S)^[k] Burnside.deltaOne z := by
++  induction k generalizing z with
++  | zero =>
++    by_cases h : z = 1
++    · subst z; simp [Law.pr,Law.iid,walk,Burnside.deltaOne]
++    · simp [h,Ne.symm h,Law.pr,walk,Burnside.deltaOne]
++  | succ k ih =>
++    rw [uniform_rec hS k (fun x => x = z), Function.iterate_succ_apply',Burnside.averageStep]
++    congr 1
++    apply sum_congr rfl
++    intro s _
++    rw [← ih]
++    simp only [eq_inv_mul_iff_mul_eq]
++
++theorem conjugation_endpoint (hS : S.Nonempty) (k : ℕ) (a b : G) :
++    ((uniform S hS).iid (Fin k)).pr
++      (fun ω => walk Subtype.val ω k * a * (walk Subtype.val ω k)⁻¹ = b)
++      = (Burnside.conjWalk S)^[k] (Burnside.deltaAt a) b := by
++  induction k generalizing b with
++  | zero =>
++    by_cases h : b = a
++    · subst b; simp [Law.pr,Law.iid,walk,Burnside.deltaAt]
++    · simp [h,Ne.symm h,Law.pr,walk,Burnside.deltaAt]
++  | succ k ih =>
++    rw [uniform_rec hS k (fun x => x * a * x⁻¹ = b),
++      Function.iterate_succ_apply',Burnside.conjWalk]
++    congr 1
++    apply sum_congr rfl
++    intro s _
++    rw [← ih]
++    have hc (z : G) : s*z*a*(s*z)⁻¹ = b ↔ z*a*z⁻¹ = s⁻¹*b*s := by
++      rw [← mul_inv_eq_iff_eq_mul, eq_inv_mul_iff_mul_eq]
++      simp only [mul_inv_rev, mul_assoc]
++    simp only [hc]
++
++omit [Group G] in
++private theorem atom_of_energy {f : G → ℝ} {D : Finset G}
++    (hs : Function.support f ⊆ ↑D) {ρ : ℝ} (hρ : 0 ≤ ρ) (n : ℕ)
++    (he : (∑ᶠ z, (f z)^2) ≤ ρ^n) (x : G) : f x ≤ (Real.sqrt ρ)^n := by
++  rw [finsum_eq_sum_of_support_subset (s := insert x D)] at he
++  · have hx : (f x)^2 ≤ ρ^n :=
++      (single_le_sum (f := fun z => (f z)^2) (fun _ _ => sq_nonneg _) (mem_insert_self x D)).trans he
++    have hn := pow_nonneg (Real.sqrt_nonneg ρ) n
++    have hh : ((Real.sqrt ρ)^n)^2 = ρ^n := by rw [← pow_mul, Nat.mul_comm, pow_mul, Real.sq_sqrt hρ]
++    nlinarith
++  · intro y hy
++    exact mem_insert_of_mem (hs (show f y ≠ 0 from fun h => hy (by simp [h])))
++
++/-- Uniform expansion for translation and for conjugation away from identity
++supplies a single exponential estimate for every interval and every radius. -/
++theorem atoms_of_expansion (h1 : 1 ∈ S) (he : Burnside.Expands S)
++    (hc : Burnside.ConjExpands S (fun a => a ≠ 1)) (len : G → ℕ)
++    (hstart : len 1 = 0) (hmul : ∀ a b, len (a * b) ≤ len a + len b)
++    (hinv : ∀ a, len a⁻¹ = len a) (hstep : ∀ x ∈ S, len x ≤ 1) :
++    ∃ r : ℝ, 0 ≤ r ∧ r < 1 ∧ ∀ n t B : ℕ, AtomBounds
++      ((uniform S ⟨1,h1⟩).iid (Fin n)) (walk Subtype.val) len n t B (r^t) := by
++  obtain ⟨a,ha,ha',hreg⟩ := Burnside.heat_decay h1 he
++  have inv : ∀ s ∈ S, ∀ h : G, h ≠ 1 → s*h*s⁻¹ ≠ 1 := by
++    intro s _ h hn heq
++    apply hn
++    calc h = s⁻¹ * (s*h*s⁻¹) * s := by group
++         _ = 1 := by simp [heq]
++  obtain ⟨b,hb,hb',hconj⟩ := Burnside.conj_heat_decay h1 hc inv
++  let r := max (Real.sqrt a) (Real.sqrt b)
++  have hr : 0 ≤ r := (Real.sqrt_nonneg _).trans (le_max_left _ _)
++  have hr' : r < 1 :=
++    max_lt (by nlinarith [Real.sq_sqrt ha]) (by nlinarith [Real.sq_sqrt hb])
++  refine ⟨r, hr, hr', fun n t B => atoms_of_endpoints _ _ len n t B
++    (pow_nonneg hr t) hstart hmul hinv (fun x => hstep _ x.property) ?_ ?_⟩
++  · intro k ht _ z
++    refine (regular_endpoint (S:=S) ⟨1,h1⟩ k z).le.trans ?_
++    exact (atom_of_energy (Burnside.walk_support S k) ha k (hreg k) z).trans
++      ((pow_le_pow_left₀ (Real.sqrt_nonneg _) (le_max_left _ _) k).trans
++        (pow_le_pow_of_le_one hr hr'.le ht))
++  · intro k ht _ x y hx _
++    refine (conjugation_endpoint (S:=S) ⟨1,h1⟩ k x y).le.trans ?_
++    exact (atom_of_energy (Burnside.conj_walk_support S x k) hb k (hconj x hx k) y).trans
++      ((pow_le_pow_left₀ (Real.sqrt_nonneg _) (le_max_right _ _) k).trans
++        (pow_le_pow_of_le_one hr hr'.le ht))
++
+ end
+ end GroupBetti.MW.Overlap
+diff --git b/group-betti/GroupBetti/Persistence.lean a/group-betti/GroupBetti/Persistence.lean
+index d20499d..f3f0cb0 100644
+--- b/group-betti/GroupBetti/Persistence.lean
++++ a/group-betti/GroupBetti/Persistence.lean
+@@ -1,5 +1,4 @@
+ -- group-betti/GroupBetti/Persistence.lean
+-import GroupBetti.Coset
+ import GroupBetti.OneGlobal
+ import GroupBetti.HarmonicReplacement
+ import GroupBetti.SymmetricRate
+diff --git b/group-betti/GroupBetti/QuotientHeat.lean a/group-betti/GroupBetti/QuotientHeat.lean
+index cb99c0f..555a606 100644
+--- b/group-betti/GroupBetti/QuotientHeat.lean
++++ a/group-betti/GroupBetti/QuotientHeat.lean
+@@ -2,7 +2,7 @@
+ import GroupBetti.OverlapHeat
+ import GroupBetti.FCDescent
+
+-/-! # Endpoint atoms and walks under projection
++/-! # Two heat bounds after dividing out the finite FC-centre
+
+ The projected walk keeps its original alphabet, so repeated images of
+ generators have the correct weights. Each endpoint event downstairs is
+@@ -39,4 +39,72 @@ theorem map_walk {H : Type*} [Group H] (f : G →* H) (step : Ω → G) {n : ℕ
+     rw [walk,walk,map_mul,ih]
+     by_cases h : j < n <;> simp [h]
+
++omit [Group G] in
++private theorem energy_atom {f : G → ℝ} {D : Finset G}
++    (hs : Function.support f ⊆ ↑D) {ρ : ℝ} (hρ : 0 ≤ ρ) (n : ℕ)
++    (he : (∑ᶠ z, (f z)^2) ≤ ρ^n) (x : G) : f x ≤ (Real.sqrt ρ)^n := by
++  rw [finsum_eq_sum_of_support_subset (s := insert x D)] at he
++  · have hx : (f x)^2 ≤ ρ^n :=
++      (single_le_sum (f := fun z => (f z)^2) (fun _ _ => sq_nonneg _) (mem_insert_self x D)).trans he
++    have hn := pow_nonneg (Real.sqrt_nonneg ρ) n
++    have hh : ((Real.sqrt ρ)^n)^2 = ρ^n := by rw [← pow_mul, Nat.mul_comm, pow_mul, Real.sq_sqrt hρ]
++    nlinarith
++  · intro y hy
++    exact mem_insert_of_mem (hs (show f y ≠ 0 from fun h => hy (by simp [h])))
++
++private theorem exp_comparison {r t : ℝ} (hr : 0 ≤ r) (h : r ≤ t) (n : ℕ) :
++    r^n ≤ Real.exp (-(1-t) * n) := by
++  rw [mul_comm, Real.exp_nat_mul]
++  exact pow_le_pow_left₀ hr (h.trans (by linarith [Real.add_one_le_exp (-(1-t))])) _
++
++private theorem orbit_invariant (s x : G) (h : (FC.orbit x).Infinite) :
++    (FC.orbit (s*x*s⁻¹)).Infinite := by
++  intro hf
++  apply h
++  refine hf.subset ?_
++  rintro _ ⟨t,rfl⟩
++  exact ⟨t*s⁻¹, by group⟩
++
++/-- Both endpoint bounds downstairs, for the projected *original* walk.
++No expansion assumption on the quotient or on its generating set is used. -/
++theorem quotient_heat [DecidableEq G] {S : Finset G} (h1 : 1 ∈ S)
++    (he : Burnside.Expands S)
++    (hc : Burnside.ConjExpands S (fun x => (Set.range fun s:G => s*x*s⁻¹).Infinite))
++    (hf : (FC.centre G : Set G).Finite) :
++    ∃ K c : ℝ, 0 < K ∧ 0 < c ∧ ∀ n : ℕ,
++    (∀ z, ((uniform S ⟨1,h1⟩).iid (Fin n)).pr
++        (fun ω => walk (fun s : S => FC.proj G s.val) ω n = z) ≤ K * Real.exp (-c*n)) ∧
++    (∀ x y, x ≠ 1 → ((uniform S ⟨1,h1⟩).iid (Fin n)).pr
++        (fun ω => walk (fun s : S => FC.proj G s.val) ω n * x *
++          (walk (fun s : S => FC.proj G s.val) ω n)⁻¹ = y) ≤ K * Real.exp (-c*n)) := by
++  obtain ⟨a,ha,ha',hreg⟩ := Burnside.heat_decay h1 he
++  obtain ⟨b,hb,hb',hconj⟩ := Burnside.conj_heat_decay h1 hc (fun s _ => orbit_invariant s)
++  let t := max (Real.sqrt a) (Real.sqrt b)
++  have ht : t < 1 :=
++    max_lt (by nlinarith [Real.sq_sqrt ha]) (by nlinarith [Real.sq_sqrt hb])
++  have hk : 0 < hf.toFinset.card := by
++    refine Finset.card_pos.mpr ⟨1,?_⟩
++    rw [Set.Finite.mem_toFinset]
++    exact (FC.centre G).one_mem
++  refine ⟨hf.toFinset.card, 1-t, by exact_mod_cast hk, sub_pos.mpr ht, fun n => ⟨?_,?_⟩⟩
++  · intro z
++    refine proj_atom hf _ (fun ω => walk Subtype.val ω n) _
++      (fun ω => map_walk (FC.proj G) _ ω n) _ ?_ z
++    intro w
++    refine (regular_endpoint (S:=S) ⟨1,h1⟩ n w).le.trans ?_
++    exact (energy_atom (Burnside.walk_support S n) ha n (hreg n) w).trans
++      (exp_comparison (Real.sqrt_nonneg a) (le_max_left _ _) n)
++  · intro x y hx
++    obtain ⟨u,rfl⟩ := FC.onto x
++    have hu : (FC.orbit u).Infinite := fun h =>
++      hx ((QuotientGroup.eq_one_iff _).mpr h)
++    refine proj_atom hf _ (fun ω => walk Subtype.val ω n * u * (walk Subtype.val ω n)⁻¹)
++        _ ?_ _ ?_ y
++    · intro ω
++      rw [map_mul,map_mul,map_inv,map_walk]
++    · intro w
++      refine (conjugation_endpoint (S:=S) ⟨1,h1⟩ n u w).le.trans ?_
++      exact (energy_atom (Burnside.conj_walk_support S u n) hb n (hconj u hu n) w).trans
++        (exp_comparison (Real.sqrt_nonneg b) (le_max_right _ _) n)
++
+ end GroupBetti.MW.Overlap
+diff --git b/group-betti/GroupBetti/RDAlgebra.lean a/group-betti/GroupBetti/RDAlgebra.lean
+index 62e6a5c..0749d72 100644
+--- b/group-betti/GroupBetti/RDAlgebra.lean
++++ a/group-betti/GroupBetti/RDAlgebra.lean
+@@ -1,5 +1,4 @@
+ -- group-betti/GroupBetti/RDAlgebra.lean
+-import GroupBetti.Avoidance
+ import GroupBetti.RDBase
+
+ /-! # Exact algebra of finite sums under substitution
+diff --git b/group-betti/GroupBetti/RDPolynomial.lean a/group-betti/GroupBetti/RDPolynomial.lean
+index ad67dfc..f25cbaf 100644
+--- b/group-betti/GroupBetti/RDPolynomial.lean
++++ a/group-betti/GroupBetti/RDPolynomial.lean
+@@ -1,5 +1,4 @@
+ -- group-betti/GroupBetti/RDPolynomial.lean
+-import GroupBetti.ChainWordSequence
+ import GroupBetti.RDBase
+
+ /-! # The reduced operator of an actual group algebra element -/
+diff --git b/group-betti/GroupBetti/RandomMoments.lean a/group-betti/GroupBetti/RandomMoments.lean
+index 85ac49f..9de28da 100644
+--- b/group-betti/GroupBetti/RandomMoments.lean
++++ a/group-betti/GroupBetti/RandomMoments.lean
+@@ -4,10 +4,9 @@ import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
+ import Mathlib.MeasureTheory.Measure.Basic
+ import Mathlib.Analysis.PSeries
+
+-/-! # Almost sure separation under arbitrary coupling across times
+-
++/-! # Almost sure freeness under arbitrary coupling across times
+ Only the one-time joint laws are prescribed. A single event of full measure
+-works for every finite set of words.
++works for every complex group-ring element, without a separability argument.
+ -/
+ noncomputable section
+ namespace GroupBetti.MW
+@@ -108,4 +107,15 @@ theorem ae_separates (h : PolynomialRisk μ step len θ) (ht : 0 < θ)
+     rw [mul_comm]; exact (div_le_iff₀ ha).mp hmn
+   exact havoid _ (hn.1.mono (fun g hg => (hA g hg).trans hle) hle)
+
++
++/-- Almost surely all group-ring moments agree eventually with the canonical
++free product trace. The cutoff may depend on the polynomial and moment. -/
++theorem ae_moments (h : PolynomialRisk μ step len θ) (ht : 0 < θ)
++    (hB : 1 ≤ B) (hb : Balls len B) (hl : Length len)
++    (hs : ∀ i, len (step i) ≤ 1) (hx : Coupled P μ step X) :
++    ∀ᵐ ω ∂P, ∀ (A : MonoidAlgebra ℂ (Mixed.FP G (Fin k))) (j : ℕ),
++      ∀ᶠ n in atTop, ((Mixed.push ℂ (X ω n) A)^j).coeff 1 = (A^j).coeff 1 := by
++  filter_upwards [ae_separates h ht hB hb hl hs hx] with ω hω
++  exact hω.moments
++
+ end GroupBetti.MW
+diff --git b/group-betti/GroupBetti/RandomTrace.lean a/group-betti/GroupBetti/RandomTrace.lean
+index 4b79c96..086ec90 100644
+--- b/group-betti/GroupBetti/RandomTrace.lean
++++ a/group-betti/GroupBetti/RandomTrace.lean
+@@ -1,7 +1,8 @@
+ -- group-betti/GroupBetti/RandomTrace.lean
+ import GroupBetti.RandomMoments
+ import GroupBetti.RDBase
+-import GroupBetti.General
++import GroupBetti.Volume
++import GroupBetti.ReducedLp
+
+ /-! # Exact almost sure moments of the regular unitaries -/
+ noncomputable section
+@@ -45,4 +46,28 @@ theorem LpConclusion.exactTrace (h : LpConclusion μ step θ) (ht : 0 < θ)
+   filter_upwards [ae_separates hr ht hp hb hl hs hy] with ω hω
+   exact ⟨hω.regular,hω.moments⟩
+
++variable [DecidableEq G]
++
++theorem beta_trace [Group.FG G] (h : 0 < Burnside.betaOne G)
++    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
++    (hy : Coupled P μ (FC.proj G ∘ step) Y) :
++    ∀ᵐ ω ∂P, ExactTrace (Y ω) := by
++  obtain ⟨hf,hi,len,B,hl,hs,hb,hr,_⟩ := exponential_of_trace h hg hw
++  exact LpConclusion.exactTrace (θ:=1) (step:=step) ⟨hf,hi,len,B,hl,hs,hb,hr⟩ zero_lt_one hy
++
++variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
++
++theorem reduced_trace (hp : 1 < p.toReal) (hne : Nontrivial (ReducedLp G p))
++    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
++    (hy : Coupled P μ (FC.proj G ∘ step) Y) :
++    ∀ᵐ ω ∂P, ExactTrace (Y ω) :=
++  (risk_of_lp_class ((hasLpClass_iff hp.le).mpr hne) hp hg hw).exactTrace (by norm_num) hy
++
++theorem growth_trace (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
++    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
++    (hv : HeatTransfer.FastGrowth (HeatTransfer.push μ step).S)
++    (hy : Coupled P μ (FC.proj G ∘ step) Y) :
++    ∀ᵐ ω ∂P, ExactTrace (Y ω) :=
++  (risk_of_growth ((hasLpClass_iff hp).mpr hne) hp hg hw hv).exactTrace (by norm_num) hy
++
+ end GroupBetti.MW
+diff --git b/group-betti/GroupBetti/RandomUnitaries.lean a/group-betti/GroupBetti/RandomUnitaries.lean
+index 572e45f..620c0d4 100644
+--- b/group-betti/GroupBetti/RandomUnitaries.lean
++++ a/group-betti/GroupBetti/RandomUnitaries.lean
+@@ -39,4 +39,31 @@ theorem LpConclusion.joint (h : LpConclusion μ step θ) (ht : 0 < θ)
+   filter_upwards [h.strong ht hy hD hRD hC hS, h.exactTrace ht hy] with ω hs hω
+   exact hs.joint hω
+
++variable [DecidableEq G] {p : ℝ≥0∞} [Fact (1 ≤ p)]
++
++theorem random_unitaries (hp : 1 < p.toReal) (hne : Nontrivial (ReducedLp G p))
++    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
++    (hy : Coupled P μ (FC.proj G ∘ step) Y)
++    (hD : Length D) (hRD : RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
++    ∀ᵐ ω ∂P, Joint (Y ω) :=
++  (risk_of_lp_class ((hasLpClass_iff hp.le).mpr hne) hp hg hw).joint
++    (by norm_num) hy hD hRD hC hS
++
++theorem random_unitaries_beta [Group.FG G] (h : 0 < Burnside.betaOne G)
++    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
++    (hy : Coupled P μ (FC.proj G ∘ step) Y)
++    (hD : Length D) (hRD : RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
++    ∀ᵐ ω ∂P, Joint (Y ω) := by
++  filter_upwards [beta_strong h hg hw hy hD hRD hC hS, beta_trace h hg hw hy] with ω hs hω
++  exact hs.joint hω
++
++theorem random_unitaries_growth (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
++    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
++    (hv : HeatTransfer.FastGrowth (HeatTransfer.push μ step).S)
++    (hy : Coupled P μ (FC.proj G ∘ step) Y)
++    (hD : Length D) (hRD : RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
++    ∀ᵐ ω ∂P, Joint (Y ω) :=
++  (risk_of_growth ((hasLpClass_iff hp).mpr hne) hp hg hw hv).joint
++    (by norm_num) hy hD hRD hC hS
++
+ end GroupBetti.MW
+diff --git b/group-betti/GroupBetti/Separating.lean a/group-betti/GroupBetti/Separating.lean
+index ca181fb..14489e6 100644
+--- b/group-betti/GroupBetti/Separating.lean
++++ a/group-betti/GroupBetti/Separating.lean
+@@ -1,10 +1,11 @@
+ -- group-betti/GroupBetti/Separating.lean
+ import GroupBetti.LpGlobal
++import GroupBetti.FourierSubgroup
+
+-/-! # Avoidance for ICC groups with nonzero reduced regular cohomology
+-
+-For an ICC group the projection to the FC quotient is an isomorphism.
+-Avoidance of a finite dictionary transfers back through its inverse.
++/-! # From real regular cohomology to the separating sequence for relative ISR
++ICC makes the quotient by the FC-centre canonically isomorphic to the group.
++Avoidance of each finite dictionary descends through the inverse isomorphism.
++Only the final diagonal argument uses countability.
+ -/
+ namespace GroupBetti.MW
+ open FC
+@@ -28,4 +29,17 @@ theorem HasLpClass.avoid_icc (h : HasLpClass G p) (hp : 1 < p.toReal)
+   exact avoid_of_embedding e.toMonoidHom e.injective A
+     (fun x _ => e.surjective x) (fun B => h.finite_avoid_global hp I B M)
+
++/-- One sequence separates all the nonempty reduced one-variable words
++in the Fourier criterion, including the substitution patterns with torsion. -/
++theorem HasLpClass.separating [Countable G] (h : HasLpClass G p) (hp : 1 < p.toReal)
++    (hicc : ∀ g : G, g ≠ 1 → (orbit g).Infinite) :
++    ∃ t : ℕ → G, Fourier.Separates t :=
++  Fourier.sequence (fun A _ M => h.avoid_icc hp hicc Unit A M)
++
++theorem reducedLp_separating [Countable G] [Fact (1 ≤ p)]
++    (hp : 1 < p.toReal) (hne : Nontrivial (ReducedLp G p))
++    (hicc : ∀ g : G, g ≠ 1 → (orbit g).Infinite) :
++    ∃ t : ℕ → G, Fourier.Separates t :=
++  ((hasLpClass_iff hp.le).mpr hne).separating hp hicc
++
+ end GroupBetti.MW
+diff --git b/group-betti/GroupBetti/Statement/Hilbert.lean a/group-betti/GroupBetti/Statement/Hilbert.lean
+index 1d13e68..ca12cf2 100644
+--- b/group-betti/GroupBetti/Statement/Hilbert.lean
++++ a/group-betti/GroupBetti/Statement/Hilbert.lean
+@@ -51,6 +51,10 @@ finite set by a coboundary. -/
+ def AlmostInner (π : Rep G E) (b : G → E) : Prop :=
+   ∀ K : Finset G, ∀ ε : ℝ, 0 < ε → ∃ v : E, ∀ g ∈ K, ‖b g - (v - π g v)‖ < ε
+
++/-- A test coefficient may have its own exponent of summability. -/
++def FiniteMoment (π : Rep G E) (ξ : E) : Prop :=
++  ∃ q : ℕ, Summable (fun g : G => |⟪π g ξ, ξ⟫| ^ (q + 1))
++
+ end GroupBetti.Burnside
+
+ /-! ## Reduced cohomology -/
+diff --git b/group-betti/GroupBetti/Sublinear.lean a/group-betti/GroupBetti/Sublinear.lean
+index ca45153..52264d3 100644
+--- b/group-betti/GroupBetti/Sublinear.lean
++++ a/group-betti/GroupBetti/Sublinear.lean
+@@ -45,6 +45,7 @@ theorem distinct_prefixes {b : G → G → ℝ} (hb : RegularCocycle b)
+       rw [hb, sum_insert hn,add_comm (f _)]
+       exact (norm_add_le _ _).trans (add_le_add (ht x) (hf s hs' _))
+
++
+ omit [Group G] in
+ theorem finite_tail {f : G → ℝ} {p η : ℝ} (hf : ∀ x, 0 ≤ f x)
+     (hs : Summable (fun x => f x ^ p)) (he : 0 < η) :
+@@ -141,6 +142,7 @@ theorem convolution_bound {f : G → ℝ} {p η : ℝ} (hp : 1 < p)
+     rw [rpow_sub_one hnn.ne']
+     exact le_of_eq (by field_simp)
+
++
+ /-- In fact the estimate only needs a finite step alphabet. -/
+ theorem sublinear_any (S : Finset G) {p : ℝ≥0∞} [Fact (1 ≤ p)]
+     (hp : 1 < p.toReal) {b : G → G → ℝ} (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p) :
+@@ -185,4 +187,11 @@ theorem sublinear_any (S : Finset G) {p : ℝ≥0∞} [Fact (1 ≤ p)]
+   change (n:ℝ)*C + _ ≤ _
+   linarith
+
++theorem sublinear (S : Finset G) (_h1 : (1:G) ∈ S) (_hsym : ∀ s ∈ S,s⁻¹∈S)
++    {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : 1 < p.toReal) {b : G → G → ℝ}
++    (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p) :
++    ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∀ g ∈ S^n,
++      ‖(⟨b g,hm g⟩ : lp (fun _ : G => ℝ) p)‖ ≤ ε*n :=
++  sublinear_any S hp hb hm
++
+ end GroupBetti.MW.HeatTransfer
+diff --git b/group-betti/GroupBetti/SymmetricRate.lean a/group-betti/GroupBetti/SymmetricRate.lean
+index a6f664c..a1ca357 100644
+--- b/group-betti/GroupBetti/SymmetricRate.lean
++++ a/group-betti/GroupBetti/SymmetricRate.lean
+@@ -1,6 +1,5 @@
+ -- group-betti/GroupBetti/SymmetricRate.lean
+ import GroupBetti.DictionaryEstimates
+-import GroupBetti.LpGlobal
+ import GroupBetti.OrderUp
+ import GroupBetti.OrderAlmostSure
+
+@@ -115,9 +114,7 @@ theorem symmetric_both (h : Nontrivial (ReducedH1 (regular G))) (hg : Generates
+     intro ω hω
+     have hh : endpt (proj G ∘ X) 2 ω = proj G (endpt X 2 ω) := (map_walk (proj G) X ω 2).symm
+     rw [hh,hω,map_one]
+-  have h₂ := (hasLpClass_iff (G:=G) (p:=2) (by norm_num)).mpr (reduced_two_iff.mp h)
+-  have hf := (h₂.stabilization (by norm_num)).1
+-  rw [← norm_down_eq_up μ X hf,← kappa_operator hs.projected hk]
++  rw [← norm_down_eq_up μ X hc.finite_centre,← kappa_operator hs.projected hk]
+   exact ⟨improved_rate hc hg (retained_law μ _ 2 hm) hs.projected.return_pos hm,
+     improved_rate hc hg (project_delete μ X 2 hu) hs.return_pos hu⟩
+
+diff --git b/group-betti/GroupBetti/VBase.lean a/group-betti/GroupBetti/VBase.lean
+index b38515c..1196cf2 100644
+--- b/group-betti/GroupBetti/VBase.lean
++++ a/group-betti/GroupBetti/VBase.lean
+@@ -1,5 +1,5 @@
+ -- group-betti/GroupBetti/VBase.lean
+-import GroupBetti.FourierExtract
++import GroupBetti.FourierSubgroup
+ import Mathlib.Analysis.VonNeumannAlgebra.Basic
+
+ /-! # The standard representation. -/
+diff --git b/group-betti/GroupBetti/VProjection.lean a/group-betti/GroupBetti/VProjection.lean
+index a1cc1da..80f31c5 100644
+--- b/group-betti/GroupBetti/VProjection.lean
++++ a/group-betti/GroupBetti/VProjection.lean
+@@ -19,6 +19,9 @@ private theorem ht : 0 < (2:ℝ≥0∞).toReal := by norm_num
+ def permute (p : Equiv.Perm G) (v : V G) : V G :=
+   ⟨fun x => v (p x), memℓp_gen (((lp.memℓp v).summable ht).comp_injective p.injective)⟩
+
++omit [Group G] in
++theorem permute_apply (p : Equiv.Perm G) (v : V G) (x : G) : permute p v x = v (p x) := rfl
++
+ omit [Group G] in
+ theorem permute_sub (p : Equiv.Perm G) (v w : V G) :
+     permute p (v-w) = permute p v - permute p w := by apply lp.ext; rfl
+diff --git b/group-betti/GroupBetti/VSupport.lean a/group-betti/GroupBetti/VSupport.lean
+index e6f08ec..4f8b387 100644
+--- b/group-betti/GroupBetti/VSupport.lean
++++ a/group-betti/GroupBetti/VSupport.lean
+@@ -115,6 +115,13 @@ theorem groupVN_injective : Function.Injective (groupVN (G:=G)) := by
+   intro H J he
+   exact le_antisymm (groupVN_le_iff.mp he.le) (groupVN_le_iff.mp he.ge)
+
++theorem mem_groupVN_inf_iff (H J : Subgroup G) {a : Op G} :
++    a ∈ groupVN (H ⊓ J) ↔ a ∈ groupVN H ∧ a ∈ groupVN J := by
++  simp only [mem_groupVN_iff,Subgroup.mem_inf]
++  exact ⟨fun h => ⟨⟨h.1,fun x hx => (h.2 x hx).1⟩,
++    ⟨h.1,fun x hx => (h.2 x hx).2⟩⟩,
++    fun h => ⟨h.1.1,fun x hx => ⟨h.1.2 x hx,h.2.2 x hx⟩⟩⟩
++
+ theorem stable_groupVN_iff (K H : Subgroup G) :
+     Stable K (groupVN H) ↔ K ≤ Subgroup.normalizer (H : Set G) := by
+   constructor
+diff --git b/group-betti/GroupBetti/VisibilityBounds.lean a/group-betti/GroupBetti/VisibilityBounds.lean
+index 4ff7de0..9f799ab 100644
+--- b/group-betti/GroupBetti/VisibilityBounds.lean
++++ a/group-betti/GroupBetti/VisibilityBounds.lean
+@@ -83,6 +83,22 @@ theorem uniform_visible (hB : HeatTransfer.RegularCocycle B)
+       exact weaken (min_le_right _ _) (min_le_right _ _) (min_le_right _ _)
+         (le_max_right _ _) hC (h a hu n u)
+
++/-- The probability for an independent target is the integral of the
++fixed-target probability against its law. We allow any probability space. -/
++theorem UniformTests.random (h : UniformTests μ step B θ) :
++    ∃ (Y : Finset G) (y : Option G → G → G) (δ ρ c C : ℝ),
++      (∀ z, z ≠ some 1 → ∀ g, y z g ∈ Y) ∧ (∀ g, y none g = y none 1) ∧
++      0 < δ ∧ 0 < ρ ∧ 0 < c ∧ 0 < C ∧
++      ∀ z, z ≠ some 1 → ∀ n : ℕ, ∀ {Λ : Type*} [MeasurableSpace Λ]
++        (P : Measure Λ) [IsProbabilityMeasure P] (u : Λ → G → ℝ),
++        (∫⁻ ω, ENNReal.ofReal (miss μ step B z (y z) δ ρ n (u ω)) ∂P) ≤
++          ENNReal.ofReal (C * exp (-(c * (n:ℝ)^θ))) := by
++  obtain ⟨Y,y,δ,ρ,c,C,hy,hy',hδ,hρ,hc,hC,h⟩ := h
++  refine ⟨Y,y,δ,ρ,c,C,hy,hy',hδ,hρ,hc,hC,?_⟩
++  intro z hz n Λ _ P _ u
++  refine (lintegral_mono (fun ω => ENNReal.ofReal_le_ofReal (h z hz n (u ω)))).trans ?_
++  simp
++
+ end Visible
+
+ variable {G Ω : Type*} [Group G] [Fintype Ω] [DecidableEq G]
+diff --git b/group-betti/GroupBetti/VisibleCocycle.lean a/group-betti/GroupBetti/VisibleCocycle.lean
+index cd63836..8c69e55 100644
+--- b/group-betti/GroupBetti/VisibleCocycle.lean
++++ a/group-betti/GroupBetti/VisibleCocycle.lean
+@@ -51,5 +51,16 @@ theorem visibility_cocycle (B : G → G → ℝ) (hB : HeatTransfer.RegularCocyc
+       (single_le_sum (f := E) (fun z _ => he' z) (mem_univ x))
+   exact ⟨y, visibility_power μ step f y hp hA hc hθ hθ1 hmean hf hC hatom⟩
+
++omit [Group G] in
++/-- Average any uniform estimate against an independent finite random target. -/
++theorem independent_target {X Y : Type*} [Fintype X] [Fintype Y]
++    (ν : Overlap.Law X) (η : Overlap.Law Y) (F : Y → G → ℝ)
++    (Bad : (G → ℝ) → X → Prop) {v : ℝ}
++    (hv : ∀ u, ν.pr (Bad u) ≤ v) :
++    ∑ y, η.w y * ν.pr (Bad (F y)) ≤ v := by
++  calc
++    _ ≤ ∑ y, η.w y * v := sum_le_sum fun y _ => mul_le_mul_of_nonneg_left (hv _) (η.pos y)
++    _ = _ := by rw [← sum_mul,η.total,one_mul]
++
+ end
+ end GroupBetti.MW.Visible
+diff --git b/group-betti/GroupBetti/VisibleStar.lean a/group-betti/GroupBetti/VisibleStar.lean
+index c02d7a4..af5ef96 100644
+--- b/group-betti/GroupBetti/VisibleStar.lean
++++ a/group-betti/GroupBetti/VisibleStar.lean
+@@ -98,5 +98,32 @@ theorem visibility_of_energy (f : G → ℝ) (y : G)
+         (show (n:ℝ) ≤ ((2*k:ℕ):ℝ) by exact_mod_cast (le_of_not_ge hn)) hθ.le) hb.le
+       linarith [one_le_exp (show 0 ≤ b * ((2*k:ℕ):ℝ)^θ + -(b * (n:ℝ)^θ) by linarith)]
+
++/-- The unshifted case of Proposition 6 for harmonic real potentials,
++with the endpoint atom estimate as the sole probabilistic input. -/
++theorem visibility_star (f : G → ℝ) (y : G)
++    {C A c θ : ℝ} (hA : 0 ≤ A) (hc : 0 < c) (hθ : 0 < θ) (hθ1 : θ ≤ 1)
++    (hmean : ∀ z, expect μ (fun x => signal f (step x) z) = 0)
++    (hfirst : 0 < expect μ (fun x => |signal f (step x) y|))
++    (hC : ∀ x (B : Finset G), ∑ z ∈ B, (signal f (step x) z)^2 ≤ C)
++    (hatom : ∀ i z, (μ.iid (Fin i)).pr (fun ω => walk step ω i = z) ≤
++      A * exp (-c * (i:ℝ)^θ)) :
++    ∃ δ ρ b K : ℝ, 0 < δ ∧ 0 < ρ ∧ 0 < b ∧ 0 < K ∧
++      ∀ (n : ℕ) (u : G → ℝ), (μ.iid (Fin n)).pr (fun ω =>
++        (((Icc 1 (n/2)).filter (fun j =>
++           δ < |signal f (walk step ω n) (walk step ω j * y) - u (walk step ω j * y)|)).card : ℝ)
++             < ρ * n) ≤ K * exp (-(b * (n:ℝ)^θ)) := by
++  have hC0 : 0 ≤ C := by
++    by_cases h : Nonempty Ω
++    · simpa using hC (Classical.choice h) ∅
++    · have : IsEmpty Ω := not_nonempty_iff.mp h
++      simp [expect] at hfirst
++  refine visibility_of_energy μ step f y hA hc hθ hθ1 hmean hfirst hC0 ?_
++  intro n j i hi
++  refine variance_bound μ step f y hC j i (by positivity) ?_
++  intro z
++  rw [block_law μ step (show j ≤ j+i by omega) hi.le (fun x => x = z),
++    Nat.add_sub_cancel_left]
++  exact hatom _ _
++
+ end
+ end GroupBetti.MW.Visible
+diff --git b/group-betti/GroupBetti/Volume.lean a/group-betti/GroupBetti/Volume.lean
+index c3cddf4..e587c5e 100644
+--- b/group-betti/GroupBetti/Volume.lean
++++ a/group-betti/GroupBetti/Volume.lean
+@@ -37,6 +37,7 @@ theorem lazy_bound (U : Finset G) (hu : U.Nonempty) (n : ℕ) :
+   rw [card_range] at final
+   exact (card_le_card (hsub n)).trans final
+
++
+ theorem fast_of_symmetric (ν : HeatTransfer.StepMeasure G) (hg : FastGrowth (symmetric ν)) :
+     FastGrowth ν.S := by
+   let U := ν.S ∪ ν.S⁻¹
+@@ -71,6 +72,7 @@ theorem HasLpClass.exponential (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
+   obtain ⟨b,hb,hm,hn⟩ := h
+   exact expGrowth_of_reduced _ (push_pos μ step) hv hg hp hb hm hn
+
++
+ /-- For p>1 the existence of the reduced class itself forces fast growth.
+ This avoids any structural theorem on groups of polynomial growth. -/
+ theorem HasLpClass.fast (h : HasLpClass G p) (hp : 1 < p.toReal)
+@@ -83,6 +85,11 @@ theorem HasLpClass.fast (h : HasLpClass G p) (hp : 1 < p.toReal)
+   have : Fact (1 ≤ p) := ⟨(ENNReal.toReal_le_toReal (by simp) hn').mp (by simpa using hp.le)⟩
+   exact hn (controlled_folner h1 hs hgen hv hp hb hm)
+
++/-- In particular, subexponential growth precludes such a class. -/
++theorem HasLpClass.exp_volume (h : HasLpClass G p) (hp : 1 < p.toReal)
++    (hg : Generates μ step) : ExpGrowth (HeatTransfer.push μ step).S :=
++  h.exponential hp.le hg (h.fast hp hg)
++
+ theorem risk_of_growth (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
+     (hg : Generates μ step) (hw : ∀ a, 0 < μ.w a)
+     (hv : FastGrowth (HeatTransfer.push μ step).S) :
+@@ -101,6 +108,7 @@ theorem risk_of_lp_class (h : HasLpClass G p) (hp : 1 < p.toReal)
+     (hg : Generates μ step) (hw : ∀ a, 0 < μ.w a) : LpConclusion μ step (1/3) :=
+   risk_of_growth h hp.le hg hw (h.fast hp hg)
+
++
+ theorem HasLpClass.mixed [Group.FG G] (h : HasLpClass G p) (hp : 1 < p.toReal) :
+     (FC.centre G : Set G).Finite ∧ Mixed.MIF (FC.Q G) ∧
+     ∀ (I : Type*) [Fintype I] (w : FreeGroup I), w ≠ 1 → ∃ X : I → G, FreeGroup.lift X w ≠ 1 := by
+@@ -117,4 +125,13 @@ theorem HasLpClass.mixed [Group.FG G] (h : HasLpClass G p) (hp : 1 < p.toReal) :
+   exact ⟨H.1,Mixed.mif_of_avoid (fun A _ N => H.finite_avoid (by norm_num) Unit A N),
+     fun I _ w hw => H.lawless (by norm_num) I w hw⟩
+
++omit [DecidableEq G] in
++theorem law_vanishing [Group.FG G] (hp : 1 < p.toReal) {I : Type*} [Fintype I]
++    {w : FreeGroup I} (hne : w ≠ 1) (hlaw : ∀ X : I → G, FreeGroup.lift X w = 1)
++    {b : G → G → ℝ} (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p) : AlmostInner p b := by
++  classical
++  by_contra hn
++  have h : HasLpClass G p := ⟨b,hb,hm,hn⟩
++  obtain ⟨X,hX⟩ := (h.mixed hp).2.2 I w hne
++  exact hX (hlaw X)
+ end GroupBetti.MW
+diff --git b/group-betti/GroupBetti/WordAtomsBeta.lean a/group-betti/GroupBetti/WordAtomsBeta.lean
+index b12f18f..dd49faf 100644
+--- b/group-betti/GroupBetti/WordAtomsBeta.lean
++++ a/group-betti/GroupBetti/WordAtomsBeta.lean
+@@ -12,6 +12,7 @@ namespace GroupBetti.MW.Positive
+ open Finset Filter Real Overlap FC Marking
+ open scoped Classical Pointwise
+ variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G}
++    {l q : ℕ}
+
+ private theorem quotient_nontrivial (h : Conclusion μ step) : ∃ a : Q G, a ≠ 1 := by
+   obtain ⟨_,_,_,_,_,_,_,_,hh⟩ := h
+@@ -20,6 +21,12 @@ private theorem quotient_nontrivial (h : Conclusion μ step) : ∃ a : Q G, a
+   simpa [Girth.eval] using (hX.ordinary (by simp))
+     [(0,true)] (by simp) (by simp) (by simp)
+
++theorem infinite_quotient (h : Conclusion μ step) : Infinite (Q G) := by
++  obtain ⟨a,ha⟩ := quotient_nontrivial h
++  apply not_finite_iff_infinite.mp
++  intro hf
++  exact h.2.1 a ha (Set.toFinite _)
++
+ private theorem central (h : Conclusion μ step) {a b : Q G}
+     (hg : Subgroup.closure ({a,b} : Set (Q G)) = ⊤)
+     (he : a*b = b*a) : a = 1 := by
+@@ -70,6 +77,53 @@ theorem metric (hg : Generates μ step) (hp : ∀ x, 0 < μ.w x) :
+   exact mem_insert_of_mem (mem_union_left _
+       (mem_image_of_mem _ (mem_filter.mpr ⟨mem_univ _,hp a⟩)))
+
++/-- Specialization of Proposition 11 with explicit generating formulas
++and exponentially small exceptional probability. -/
++theorem growing_girth (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
++    (hp : ∀ x, 0 < μ.w x) (s : Fin l → G) (hs : Subgroup.closure (Set.range s) = ⊤) :
++    ∃ (L : G → ℕ) (s' : Fin l → G) (B : ℕ) (α b c : ℝ),
++      WordMetric μ step L ∧ Subgroup.closure (Set.range s') = ⊤ ∧
++      0 < α ∧ 0 < b ∧ 0 < c ∧ ∀ᶠ n : ℕ in atTop,
++      ((μ.iid (Fin n)).iid (Fin (extra α 1 n + 1))).pr (fun ω =>
++      ¬Good L (B*n) (exp (b*n))
++        (Girth.Triangle.chain s' (fun i => walk step (ω i) n) 2)) ≤ exp (-(c*n)) := by
++  obtain ⟨L,hL⟩ := metric hg hp
++  have hc := exponential_of_trace h hg hp
++  have := infinite_quotient hc
++  obtain ⟨_,_,_,_,_,_,_,_,hh⟩ := hc
++  obtain ⟨t,ht,hn,hi⟩ := Girth.choose_generators (proj G) onto s hs
++  obtain ⟨B,α,hα,b,hb,c,hc,h⟩ :=
++    Marking.growing_girth (proj G) hh hL.1 hL.2.1 t ht hn hi
++  exact ⟨L,t,B,α,b,c,hL,ht,hα,hb,hc,h⟩
++
++theorem fixed_rank (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
++    (hp : ∀ x, 0 < μ.w x) (s : Fin l → G) (hs : Subgroup.closure (Set.range s) = ⊤)
++    (m : ℕ) {b : ℝ} (hb : 0 < b) (hm : b < (m:ℝ)+1) :
++    ∃ L, WordMetric μ step L ∧ ∀ᶠ R : ℕ in atTop,
++      ∃ t : Fin (m+1) ⊕ Fin l → G, Good L R ((R:ℝ)^b) t := by
++  obtain ⟨L,hL⟩ := metric hg hp
++  have hc := exponential_of_trace h hg hp
++  have := infinite_quotient hc
++  obtain ⟨_,_,_,_,_,_,_,_,hh⟩ := hc
++  exact ⟨L,hL,Marking.fixed_rank (proj G) onto (supply_of_exponential_risk hh)
++    zero_lt_one hL.1 hL.2.1 s hs m hb hm⟩
++
++theorem coprime_girth (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
++    (hp : ∀ x, 0 < μ.w x) (s : Fin l → G) (hs : Subgroup.closure (Set.range s) = ⊤)
++    (hq : l < q) (hcop : ∀ Y : G, Nat.Coprime q (orderOf Y)) :
++    ∃ (L : G → ℕ) (s' : Fin l → G) (B : ℕ) (b c : ℝ), WordMetric μ step L ∧
++      Subgroup.closure (Set.range s') = ⊤ ∧ 0 < b ∧ 0 < c ∧ ∀ᶠ n : ℕ in atTop,
++      (μ.iid (Fin n)).pr (fun ω => ¬Good L (B*n) (exp (b*n))
++        (Girth.shifted s' (walk step ω n) q)) ≤ exp (-(c*n)) := by
++  obtain ⟨L,hL⟩ := metric hg hp
++  have hc := exponential_of_trace h hg hp
++  have := infinite_quotient hc
++  obtain ⟨_,_,_,_,_,_,_,_,hh⟩ := hc
++  obtain ⟨t,ht,hn,hi⟩ := Girth.choose_generators (proj G) onto s hs
++  obtain ⟨B,b,hb,c,hc,h⟩ :=
++    Marking.coprime_girth (proj G) hh hL.1 hL.2.1 t ht hn hi hq hcop
++  exact ⟨L,t,B,b,c,hL,ht,hb,hc,h⟩
++
+ /-- For *any* original generating pair a, b in a torsion 5-group
+ of positive harmonic trace, the triple (Y³, aY, bY²) generates
+ and has exponential girth with exponentially small failure probability. -/
+@@ -88,4 +142,58 @@ theorem torsion5 (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
+     Marking.torsion5 (proj G) hh hL.1 hL.2.1 a b hab ha hb hne ht
+   exact ⟨L,B,d,c,hL,hd,hc,h⟩
+
++/-- Corollaries 3 and 10 together for the original walk projected to
++G/FC(G). All bounds are simultaneous over the indicated input parameters.
++The selflessness conclusion is for a genuine group retraction. -/
++theorem scales (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
++    (hp : ∀ x, 0 < μ.w x) :
++    ∃ (len : Q G → ℕ) (D : ℕ), Length len ∧ (∀ x, len (proj G (step x)) ≤ 1) ∧ Balls len D ∧
++    (∃ (C c : ℝ) (d : ℕ), 0 < C ∧ 0 < c ∧
++      ∀ {I : Type*} [Fintype I] [DecidableEq I] (m n : ℕ) (z : Q G)
++        (w : List (Letter (Q G) I)),
++      w ≠ [] → w.IsChain Linked → WordAtoms.total len z w ≤ m → ∀ t : Q G,
++      ((μ.iid (Fin n)).iid I).pr (fun ω =>
++        read (fun i => proj G (walk step (ω i) n)) z w = t) ≤
++          C * (2+(m:ℝ))^d * exp (-(c*n))) ∧
++    (∃ C : ℝ, 0 < C ∧ ∀ {I : Type*} [Fintype I] (m : ℕ) (u : Mixed.FP (Q G) I),
++      u ∈ Mixed.Ball len m → u ≠ 1 → ∃ X : I → Q G, Mixed.subst X u ≠ 1 ∧
++      ∀ i, (len (X i):ℝ) ≤ C * log (2+m)) ∧
++    (∀ (I : Type*) [Fintype I], ∃ C : ℝ, 0 < C ∧ ∀ m : ℕ, 1 ≤ m → ∃ X : I → Q G,
++      (∀ i, (len (X i):ℝ) ≤ C*m) ∧
++      (∀ g, Mixed.subst X (Monoid.Coprod.inl g) = g) ∧
++      Set.InjOn (Mixed.subst X) (Mixed.Ball len m) ∧
++      (∀ u ∈ Mixed.Ball len m, u ≠ 1 → Mixed.subst X u ≠ 1) ∧
++      (∀ u ∈ Mixed.Ball len m, (len (Mixed.subst X u):ℝ) ≤ C*(m:ℝ)^2)) := by
++  obtain ⟨_,_,len,D,hl,hs,hB,hr,_⟩ := exponential_of_trace h hg hp
++  refine ⟨len,D,hl,hs,hB,?_,?_,?_⟩
++  · obtain ⟨C,c,d,hC,hc,H⟩ := WordAtoms.atom_spelling hr hl hs zero_lt_one
++    refine ⟨C,c,d,hC,hc,?_⟩
++    intro I _ _ m n z w hw hred ht t
++    simp_rw [map_walk]
++    simpa only [Real.rpow_one,Function.comp_def] using H m n z w hw hred ht t
++  · simpa only [inv_one,Real.rpow_one] using WordAtoms.individual hr hl hs zero_lt_one
++  · intro I _
++    simpa only [inv_one,Real.rpow_one,one_add_one_eq_two,Real.rpow_two] using
++      WordAtoms.simultaneous hr hl hs zero_lt_one hB I
++
++/-- Corollary 12 for groups whose element orders involve a finite set of
++primes, allowing unbounded orders. -/
++theorem finite_primes (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
++    (hp : ∀ x, 0 < μ.w x) (s : Fin l → G) (hs : Subgroup.closure (Set.range s) = ⊤)
++    (hpr : {p : ℕ | Nat.Prime p ∧ ∃ x : G, p ∣ orderOf x}.Finite) :
++    ∃ (L : G → ℕ) (s' : Fin l → G) (q B : ℕ) (b c : ℝ), WordMetric μ step L ∧
++      Subgroup.closure (Set.range s') = ⊤ ∧ l < q ∧ Nat.Prime q ∧
++      0 < b ∧ 0 < c ∧ ∀ᶠ n : ℕ in atTop,
++      (μ.iid (Fin n)).pr (fun ω => ¬Good L (B*n) (exp (b*n))
++        (Girth.shifted s' (walk step ω n) q)) ≤ exp (-(c*n)) := by
++  obtain ⟨q,hq,hprime⟩ := Nat.exists_infinite_primes (l + hpr.toFinset.sup id + 1)
++  have hc (Y : G) : Nat.Coprime q (orderOf Y) := by
++    refine hprime.coprime_iff_not_dvd.mpr ?_
++    intro hqY
++    have hu : q ∈ hpr.toFinset := hpr.mem_toFinset.mpr ⟨hprime,Y,hqY⟩
++    have hv : q ≤ hpr.toFinset.sup id := Finset.le_sup (f:=id) hu
++    omega
++  obtain ⟨L,t,B,b,c,hL,ht,hb,hc',h⟩ := coprime_girth h hg hp s hs (by omega : l < q) hc
++  exact ⟨L,t,q,B,b,c,hL,ht,by omega,hprime,hb,hc',h⟩
++
+ end GroupBetti.MW.Positive
