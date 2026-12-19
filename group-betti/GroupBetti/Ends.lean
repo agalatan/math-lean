@@ -10,7 +10,7 @@ import GroupBetti.AllTimes
 A strict inclusion by a right translate gives either a finite fundamental
 domain or two disjoint copies of a half-space inside itself.
 -/
-namespace MW.Ends
+namespace GroupBetti.MW.Ends
 open HeatTransfer
 variable {G : Type*} [Group G] [DecidableEq G] [Group.FG G] {S : Finset G}
 
@@ -39,10 +39,10 @@ theorem dichotomy (hg : Subgroup.closure (S : Set G) = ⊤)
       rw [← mul_assoc] at he
       exact hy (mul_right_cancel he ▸ (hs x hx).1 : y ∈ B)
 
-end MW.Ends
+end GroupBetti.MW.Ends
 
 
-namespace MW
+namespace GroupBetti.MW
 open HeatTransfer
 open scoped ENNReal
 variable {G Ω : Type*} [Group G] [Fintype Ω] [DecidableEq G] [Group.FG G]
@@ -64,9 +64,9 @@ theorem HasLpClass.fast_all (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
     exact (h.one_growth hg hn).fast
   exact h.fast hl hg
 
-theorem theorem_two_all (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
+theorem risk_of_growth_dichotomy (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
     (hg : Generates μ step) (hw : ∀ a : Ω, 0 < μ.w a) (hn : ¬ Group.IsVirtuallyCyclic G) :
     LpConclusion μ step (1/3) :=
-  theorem_two_growth h hp hg hw (h.fast_all hp hg hn)
+  risk_of_growth h hp hg hw (h.fast_all hp hg hn)
 
-end MW
+end GroupBetti.MW

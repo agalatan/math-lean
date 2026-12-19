@@ -6,11 +6,11 @@ import GroupBetti.Rates
 Compare the lazy walk with the uniform walk on its symmetric closure.
 -/
 noncomputable section
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 open Finset Filter
 open scoped ENNReal Pointwise
 
-variable {G : Type*} [Group G] [DecidableEq G] (ν : Law G)
+variable {G : Type*} [Group G] [DecidableEq G] (ν : StepMeasure G)
 
 /-- Symmetrization with the identity. -/
 def symmetric : Finset G := insert 1 (ν.S ∪ ν.S⁻¹)
@@ -420,4 +420,4 @@ theorem weighted_decay
   obtain ⟨K,c,hK,hc,h⟩ := weighted_decay_on μ step _ he hc hi
   exact ⟨K,c,hK,hc,by simpa only [MW.Disperses, Real.rpow_one] using h⟩
 
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

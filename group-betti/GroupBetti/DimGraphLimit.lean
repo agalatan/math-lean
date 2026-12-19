@@ -3,7 +3,7 @@ import GroupBetti.DimGraph
 import GroupBetti.DimShift
 
 /-! # Equivariance and the range projection from graph projections -/
-namespace MW.BP
+namespace GroupBetti.MW.BP
 open Filter
 open scoped RealInnerProductSpace Topology
 
@@ -84,4 +84,4 @@ theorem graph_limit (T : Op G) (v : E G) :
     change ⟪y,v⟫ ≤ ⟪p,v⟫
     linarith only [hpv,hh,hu,he,sq_nonneg ‖S T n v‖]
 
-end MW.BP
+end GroupBetti.MW.BP

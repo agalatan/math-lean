@@ -9,7 +9,7 @@ variable set can have any cardinality. The trace and mass identities also
 apply to any sequence with the indicated eventual kernel property.
 -/
 
-namespace MW.Mixed
+namespace GroupBetti.MW.Mixed
 open Filter
 
 variable {G I : Type*} [Group G]
@@ -112,4 +112,4 @@ theorem Separates.two_mass (h : Separates X) (a : MonoidAlgebra ℂ (FP G I)) :
   filter_upwards [h.inj a.coeff.support] with n hn
   exact sum_support (fun c => ‖c‖^2) a hn
 
-end MW.Mixed
+end GroupBetti.MW.Mixed

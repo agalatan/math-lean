@@ -9,7 +9,7 @@ Only the one-time joint laws are prescribed. A single event of full measure
 works for every complex group-ring element, without a separability argument.
 -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Filter MeasureTheory Overlap Real
 open scoped ENNReal Classical Topology
 
@@ -118,4 +118,4 @@ theorem ae_moments (h : PolynomialRisk μ step len θ) (ht : 0 < θ)
   filter_upwards [ae_separates h ht hB hb hl hs hx] with ω hω
   exact hω.moments
 
-end MW
+end GroupBetti.MW

@@ -3,7 +3,7 @@ import GroupBetti.RandomBase
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-! # Summability across all edges of a sparse array -/
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open Filter MeasureTheory Finset
 open scoped ENNReal Classical Topology
 
@@ -68,4 +68,4 @@ theorem ae_edges {f : ∀ n : ℕ, Ed n → Ω → ℂ}
   rw [tendsto_zero_iff_norm_tendsto_zero]
   simpa only [Real.sqrt_zero,Real.sqrt_sq (norm_nonneg _)] using he.sqrt
 
-end MW.VN
+end GroupBetti.MW.VN

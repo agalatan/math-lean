@@ -9,7 +9,7 @@ The mixed-word normal forms above imply bounds for ordinary word girth
 and the kernel of the canonical map from the free group. These results
 also apply upstairs whenever the avoidance is known in a quotient.
 -/
-namespace MW
+namespace GroupBetti.MW
 variable {G H I : Type*} [Group G] [Group H]
 
 theorem Avoid.mono {X : I → G} {A B : Set G} {d N : ℕ} (h : Avoid X A N)
@@ -101,10 +101,10 @@ theorem shifted_of_no_chain (π : G →* H) {q l n D : ℕ} (s : Fin l → G)
     (hno : ∀ d : ℕ, 1 ≤ d → d ≤ q * D → Chain P A n d → False) :
     Subgroup.closure (Set.range (Girth.shifted s Y q)) = ⊤ ∧
       Girth.GirthGT (Girth.shifted s Y q) D := by
-  refine Girth.corollary12 π s hgen hne hinj h Y hc D ?_
+  refine Girth.coprime_girth π s hgen hne hinj h Y hc D ?_
   rw [hY]
   intro w z hw hl hr hcoeff hz
   exact girthAvoid_of_no_chain P hP havoid hno w z hw hl hr
     (fun x hx => ha (hcoeff x hx)) (ha hz)
 
-end MW
+end GroupBetti.MW

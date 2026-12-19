@@ -1,5 +1,5 @@
 -- group-betti/GroupBetti/Independent.lean
-import GroupBetti.PaperVisible
+import GroupBetti.VisibilityBounds
 import Mathlib.Probability.Independence.Basic
 
 /-! # Visibility against a random target independent of the trajectory
@@ -10,7 +10,7 @@ of random variables and the finite trajectory law. Only finitely many
 target coordinates enter the discrepancy event at any fixed trajectory.
 -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Real Overlap FC Finset MeasureTheory ProbabilityTheory
 open scoped ENNReal Classical
 
@@ -115,15 +115,15 @@ variable {G Ω : Type*} [Group G] [Fintype Ω] [DecidableEq G]
     {μ : Overlap.Law Ω} {step : Ω → G} {p : ℝ≥0∞} [Fact (1 ≤ p)] {r : ℝ}
 
 /-- Proposition 6 with the actual joint event and independent target. -/
-theorem paper_visible_independent (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+theorem independent_target_visibility (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hg : Generates μ step) (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
     (hr : p.toReal < r) :
-    ∃ b : Q G → Q G → ℝ, HeatTransfer.Cocycle b ∧
+    ∃ b : Q G → Q G → ℝ, HeatTransfer.RegularCocycle b ∧
       (∀ x, ∑ i, μ.w i * b (proj G (step i)) x = 0) ∧
       (∀ g, Memℓp (b g) (ENNReal.ofReal r)) ∧
       (∃ i x, 0 < μ.w i ∧ b (proj G (step i)) x ≠ 0) ∧
       Visible.JointTests μ (proj G ∘ step) b (theta G) := by
-  obtain ⟨b,hb,hc,hm,hn',ht⟩ := paper_visible hp hne hg hn hr
+  obtain ⟨b,hb,hc,hm,hn',ht⟩ := fixed_target_visibility hp hne hg hn hr
   exact ⟨b,hb,hc,hm,hn',ht.joint⟩
 
-end MW
+end GroupBetti.MW

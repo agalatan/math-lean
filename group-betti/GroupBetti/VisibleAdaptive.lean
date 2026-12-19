@@ -5,13 +5,13 @@ import GroupBetti.VisibleStretch
 /-! # Tests chosen as a function of the prefix
 For every fixed prefix value we only need an ordinary martingale and
 a witness at some short time. Testing uses the full block. -/
-namespace MW.Visible
+namespace GroupBetti.MW.Visible
 open Finset Real Overlap
 open scoped Classical
 noncomputable section
 
 section
-variable {X : Type*} {P : Law X} {n : ℕ} {Z : ℕ → ℕ → X → ℝ}
+variable {X : Type*} {P : PathMeasure X} {n : ℕ} {Z : ℕ → ℕ → X → ℝ}
     {a : ℝ} {b : ℕ → ℝ} {δ L p s : ℝ} {e d : ℕ → ℝ}
 
 theorem Moments.unconditional_miss (M : Moments P n Z 0 b) {j k : ℕ} (ht : j+k ≤ n)
@@ -148,4 +148,4 @@ theorem adaptive_test {k : ℕ} {a : ℝ} {b : ℕ → ℝ}
   rwa [starts_card C.block] at hh
 
 end
-end MW.Visible
+end GroupBetti.MW.Visible

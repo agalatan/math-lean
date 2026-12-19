@@ -3,7 +3,7 @@ import GroupBetti.BoundedExponent
 import GroupBetti.FCDescent
 
 /-! Exceptional sets for conjugation expansion without finite generation. -/
-namespace Burnside
+namespace GroupBetti.Burnside
 
 open Finset MW.FC
 variable {G : Type*} [Group G] [DecidableEq G] {S K : Finset G}
@@ -92,4 +92,4 @@ theorem conj_enlarge (h1 : (1 : G) ∈ S) (h : ConjExpands S (fun x => x ∉ K))
   rw [add_mul, one_mul, div_mul_eq_mul_div, ← le_sub_iff_add_le', div_le_iff₀ (by positivity)]
   linarith only [hbound]
 
-end Burnside
+end GroupBetti.Burnside

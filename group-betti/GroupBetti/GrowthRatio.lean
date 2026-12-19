@@ -2,7 +2,7 @@
 import GroupBetti.HeatTransferExponential
 
 /-! # Controlled volume increments when fast growth fails -/
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 open Finset
 open scoped Pointwise
 
@@ -77,4 +77,4 @@ theorem controlled_ratio {G : Type*} [Group G] [DecidableEq G] {S : Finset G}
   exact (Real.rpow_le_rpow (by positivity) (show (R:ℝ) ≤ R + (1:ℝ) by simp) hb.le).trans
     (Real.rpow_le_rpow_of_exponent_le (by simp) (Nat.le_ceil b))
 
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

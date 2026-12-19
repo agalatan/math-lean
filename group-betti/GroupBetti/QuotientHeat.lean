@@ -9,7 +9,7 @@ generators have the correct weights. Each endpoint event downstairs is
 covered by at most |FC(G)| endpoint events upstairs.
 -/
 noncomputable section
-namespace MW.Overlap
+namespace GroupBetti.MW.Overlap
 open Finset
 open scoped Classical
 
@@ -107,4 +107,4 @@ theorem quotient_heat [DecidableEq G] {S : Finset G} (h1 : 1 ∈ S)
       exact (energy_atom (Burnside.conj_walk_support S u n) hb n (hconj u hu n) w).trans
         (exp_comparison (Real.sqrt_nonneg b) (le_max_right _ _) n)
 
-end MW.Overlap
+end GroupBetti.MW.Overlap

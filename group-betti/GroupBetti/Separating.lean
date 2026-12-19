@@ -7,7 +7,7 @@ ICC makes the quotient by the FC-centre canonically isomorphic to the group.
 Avoidance of each finite dictionary descends through the inverse isomorphism.
 Only the final diagonal argument uses countability.
 -/
-namespace MW
+namespace GroupBetti.MW
 open FC
 open scoped ENNReal
 
@@ -42,4 +42,4 @@ theorem reducedLp_separating [Countable G] [Fact (1 ≤ p)]
     ∃ t : ℕ → G, Fourier.Separates t :=
   ((hasLpClass_iff hp.le).mpr hne).separating hp hicc
 
-end MW
+end GroupBetti.MW

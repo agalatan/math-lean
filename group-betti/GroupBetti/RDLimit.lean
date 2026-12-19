@@ -8,7 +8,7 @@ import Mathlib.Tactic.Ring
 Arguments hold for every positive time exponent θ and include a zero
 limiting norm. Comparing powers directly avoids division by that norm.
 -/
-namespace MW.RD
+namespace GroupBetti.MW.RD
 open Filter Real
 noncomputable section
 
@@ -94,4 +94,4 @@ theorem upper_limit {a C s θ L : ℝ} {w : ℕ → ℝ} (ha : 0 < a) (hC : 0 < 
   exact (hbn j hk).trans (mul_le_mul_of_nonneg_right he (pow_nonneg hL _))
 
 end
-end MW.RD
+end GroupBetti.MW.RD

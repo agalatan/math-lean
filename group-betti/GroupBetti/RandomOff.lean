@@ -5,7 +5,7 @@ import GroupBetti.RandomEquiv
 /-! # Off-diagonal decay for invariant random von Neumann algebras
 The conjugates have equal integrated energies. Their pointwise squared
 sum is bounded by the squared norm of an orthogonal projection. -/
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open Filter MeasureTheory Fourier Finset
 open scoped ENNReal Classical Topology
 
@@ -61,4 +61,4 @@ theorem RandomVN.off {Y : ∀ n, Idx n → G} (hy : Sparse Y) (g h l : G)
   simpa only [Nat.cast_pow] using B.integral_bound (w n i) (z n i) (size n^4)
     (by unfold size; positivity) (hn i)
 
-end MW.VN
+end GroupBetti.MW.VN

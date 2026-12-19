@@ -7,7 +7,7 @@ This bound is uniform over all words. Only the number of copies, steps and
 available labels is counted. Includes exclusion of coincidences of endpoints
 with coefficients in either orientation.
 -/
-namespace MW.Overlap
+namespace GroupBetti.MW.Overlap
 open Finset
 open scoped Classical
 noncomputable section
@@ -123,4 +123,4 @@ theorem AtomBounds.tuple (H : AtomBounds μ P len n t B r) (ht : 1 ≤ t)
     ring
 
 end
-end MW.Overlap
+end GroupBetti.MW.Overlap

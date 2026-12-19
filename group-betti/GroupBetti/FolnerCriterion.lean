@@ -1,18 +1,15 @@
 -- group-betti/GroupBetti/FolnerCriterion.lean
 import GroupBetti.Volume
+import GroupBetti.Statement.Expansion
 
 /-! # The finite-set Følner criterion and generating alphabets
 If a finite set witnesses nonamenability, every symmetric generating
 alphabet containing the identity witnesses it with a quantitative loss.
 An exiting path has a first step through the one-step boundary.
 -/
-namespace MW
+namespace GroupBetti.MW
 open Finset HeatTransfer
 open scoped Pointwise
-
-/-- Nonamenability in the finite-set Følner formulation. -/
-def Nonamenable (G : Type*) [Group G] [DecidableEq G] : Prop :=
-  ∃ S : Finset G, Burnside.Expands S
 
 variable {G Ω : Type*} [Group G] [DecidableEq G] {S T : Finset G}
 
@@ -62,4 +59,4 @@ theorem Nonamenable.expansion [Fintype Ω] {μ : Overlap.Law Ω} {step : Ω → 
   intro x hx
   exact pow_subset_pow_right h1 (le_sup (f:=len) hx) (hl x)
 
-end MW
+end GroupBetti.MW

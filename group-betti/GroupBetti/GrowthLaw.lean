@@ -3,13 +3,13 @@ import GroupBetti.HeatTransferExponential
 
 /-! # Exact endpoint distribution on finite products of the step support -/
 noncomputable section
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 open Finset
 open scoped Pointwise Classical
 
-variable {G : Type*} [Group G] (μ : Law G) [DecidableEq G]
+variable {G : Type*} [Group G] (μ : StepMeasure G) [DecidableEq G]
 
-def W (μ : Law G) (n : ℕ) (g : G) := kernel μ n g 1
+def W (μ : StepMeasure G) (n : ℕ) (g : G) := kernel μ n g 1
 
 theorem W_zero (g : G) : W μ 0 g = if g = 1 then 1 else 0 := by
   simp [W,kernel,eq_comm]
@@ -68,4 +68,4 @@ theorem W_mass (n : ℕ) : ∑ g ∈ μ.S^n, W μ n g = 1 := by
   | zero => simp [W_zero]
   | succ n ih =>
     simpa [ih,μ.mass] using W_sum μ n (fun _ => 1)
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

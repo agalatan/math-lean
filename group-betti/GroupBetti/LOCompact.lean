@@ -3,7 +3,7 @@ import GroupBetti.LOBase
 
 /-! # Diagonal compactness for cocycles with bounded generator energy -/
 noncomputable section
-namespace MW.LO
+namespace GroupBetti.MW.LO
 open BP Filter
 open scoped Classical Topology RealInnerProductSpace lp
 variable {l : ℕ}
@@ -60,4 +60,4 @@ theorem diagonalize (M : ℕ → Model l) (c : ∀ n, F → H (M n).Q)
   obtain ⟨f,_,j,hj,hf⟩ := (isCompact_pi_infinite hk).tendsto_subseq (x:=v) hv
   exact ⟨j,fun w u => f (w,u),hj,fun w u => tendsto_pi_nhds.mp hf (w,u)⟩
 
-end MW.LO
+end GroupBetti.MW.LO

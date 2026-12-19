@@ -7,7 +7,7 @@ import GroupBetti.Scale
 
 /-! # Uniform exponential range for independent right products -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Finset Overlap Real Filter
 open scoped Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω}
@@ -123,4 +123,4 @@ theorem polynomial {K c θ : ℝ} (hK : 0 < K) (hc : 0 < c)
   · unfold E
     rw [← mul_assoc, mul_right_comm (budgetConstant _ _ _ _) _ W]
 
-end MW
+end GroupBetti.MW

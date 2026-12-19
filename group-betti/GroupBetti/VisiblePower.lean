@@ -3,7 +3,7 @@ import GroupBetti.VisibleStar
 import Mathlib.Analysis.MeanInequalitiesPow
 
 /-! # Visibility for arbitrary finite power sums -/
-namespace MW.Visible
+namespace GroupBetti.MW.Visible
 open Finset Real Overlap
 open scoped Classical
 noncomputable section
@@ -91,4 +91,4 @@ theorem visibility_power (f : G → ℝ) (y : G)
   rwa [show -c * (i:ℝ)^θ * p⁻¹ = -(c*p⁻¹) * (i:ℝ)^θ by ring] at ht
 
 end
-end MW.Visible
+end GroupBetti.MW.Visible

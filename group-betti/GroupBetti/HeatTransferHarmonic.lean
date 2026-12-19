@@ -6,12 +6,12 @@ import Mathlib.Topology.MetricSpace.Contracting
 orthogonal representations with spectral gap. -/
 
 noncomputable section
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 open Finset Filter
 open scoped ENNReal lp NNReal
 
 variable {G E : Type*} [Group G] [DecidableEq G] [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] (ν : Law G) (π : Burnside.Rep G E)
+    [InnerProductSpace ℝ E] (ν : StepMeasure G) (π : Burnside.Rep G E)
 
 def average (v : G → E) := ∑ s ∈ ν.S, ν.w s • v s
 
@@ -146,14 +146,14 @@ theorem weighted_harmonic {Ω : Type*} [Fintype Ω] (μ : Overlap.Law Ω) (step 
     (he : Burnside.Expands (symmetric (push μ step)))
     (h : ∃ b : G → ℓ²(G,ℝ), Burnside.Cocycle (Burnside.regular G) b ∧
       ¬Burnside.AlmostInner (Burnside.regular G) b) :
-    ∃ b : G → G → ℝ, Cocycle b ∧ Harmonic (push μ step) b ∧
+    ∃ b : G → G → ℝ, RegularCocycle b ∧ Harmonic (push μ step) b ∧
       (∀ g, Memℓp (b g) 2) ∧ ∃ g x, b g x ≠ 0 := by
   obtain ⟨b,hb,hn⟩ := h
   have hs : (symmetric (push μ step)).Nonempty := ⟨1,by simp [symmetric]⟩
   obtain ⟨v,hv,_⟩ := solve_average (push μ step) (Burnside.regular G) (push_pos μ step)
     (Burnside.regular_gap (E := ℝ) hs he) (average (push μ step) b)
   let c (g : G) := (b g : G → ℝ)
-  have hc : Cocycle c := by
+  have hc : RegularCocycle c := by
     intro g h x
     dsimp only [c]
     rw [hb]
@@ -173,4 +173,4 @@ theorem weighted_harmonic {Ω : Type*} [Fintype Ω] (μ : Overlap.Law Ω) (step 
       exact lp.ext (funext fun x => h g x)
     simpa only [heq,norm_zero] using hε
 
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

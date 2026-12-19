@@ -10,7 +10,7 @@ adjoint of a column extends to the conjugate-linear isometry given by
 inversion and complex conjugation.
 -/
 noncomputable section
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open scoped ENNReal lp Classical ComplexConjugate InnerProductSpace
 variable {G : Type*} [Group G] {K : Subgroup G} {N : VonNeumannAlgebra (V G)}
 
@@ -208,4 +208,4 @@ theorem matrix_fourier (hs : Standard N) (hK : Stable K N) {u : G} (hu : u ∈ K
   refine ⟨v,hv,hn,fun x => (he x).trans ?_⟩
   exact (product_inner (vec A) b u x (rt_apply x b) ((hs _ hA).translate_apply u)).symm
 
-end MW.VN
+end GroupBetti.MW.VN

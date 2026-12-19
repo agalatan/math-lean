@@ -8,7 +8,7 @@ level. Soft thresholding about that level produces finite-support
 potentials. The original, possibly unbounded potential is recovered in
 gradient norm by dominated convergence. -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open HeatTransfer Filter Finset
 open scoped ENNReal Topology Classical
 variable {G : Type*}
@@ -147,9 +147,9 @@ theorem HasLpClass.one_tails (h : HasLpClass G 1) :
     by_contra h'
     exact ht ⟨a,b,hab,ha,h'⟩
 
-end MW
+end GroupBetti.MW
 
-namespace MW
+namespace GroupBetti.MW
 
 theorem tails_of_nontrivial {G : Type*} [Group G] {f : G → ℝ} {d : G → G → ℝ}
     (hm : ∀ g, Summable (fun x => ‖d g x‖)) (hd : ∀ g x, d g x = f x - f (g⁻¹*x))
@@ -162,4 +162,4 @@ theorem tails_of_nontrivial {G : Type*} [Group G] {f : G → ℝ} {d : G → G �
   by_contra h'
   exact ht ⟨a,b,hab,ha,h'⟩
 
-end MW
+end GroupBetti.MW

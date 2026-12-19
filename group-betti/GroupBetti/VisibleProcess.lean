@@ -6,34 +6,34 @@ The stochastic inputs are integrated conditional moments, never conditional
 independence of overlapping portions of the path. -/
 
 noncomputable section
-namespace MW.Visible
+namespace GroupBetti.MW.Visible
 open Finset Real
 open scoped Classical
 variable {Ω : Type*}
 
-theorem Known.mul {P : Law Ω} {j : ℕ} {f g : Ω → ℝ} (h : Known P j f)
+theorem Known.mul {P : PathMeasure Ω} {j : ℕ} {f g : Ω → ℝ} (h : Known P j f)
     (k : Known P j g) : Known P j (fun x => f x * g x) :=
   fun i hi x y hxy => congrArg₂ (· * ·) (h i hi x y hxy) (k i hi x y hxy)
 
-theorem Known.sub {P : Law Ω} {j : ℕ} {f g : Ω → ℝ} (h : Known P j f)
+theorem Known.sub {P : PathMeasure Ω} {j : ℕ} {f g : Ω → ℝ} (h : Known P j f)
     (k : Known P j g) : Known P j (fun x => f x - g x) :=
   fun i hi x y hxy => congrArg₂ (· - ·) (h i hi x y hxy) (k i hi x y hxy)
 
-theorem Known.post {P : Law Ω} {j : ℕ} {f : Ω → ℝ} (h : Known P j f)
+theorem Known.post {P : PathMeasure Ω} {j : ℕ} {f : Ω → ℝ} (h : Known P j f)
     (a : ℝ → ℝ) : Known P j (fun x => a (f x)) :=
   fun i hi x y hxy => congrArg a (h i hi x y hxy)
 
-theorem avg_ext (P : Law Ω) {f g : Ω → ℝ} (h : ∀ x, f x = g x) : P.avg f = P.avg g :=
+theorem avg_ext (P : PathMeasure Ω) {f g : Ω → ℝ} (h : ∀ x, f x = g x) : P.avg f = P.avg g :=
   congrArg P.avg (funext h)
 
-theorem avg_sub (P : Law Ω) (f g : Ω → ℝ) :
+theorem avg_sub (P : PathMeasure Ω) (f g : Ω → ℝ) :
     P.avg (fun x => f x - g x) = P.avg f - P.avg g := by
-  simp only [Law.avg, mul_sub, sum_sub_distrib]
+  simp only [PathMeasure.avg, mul_sub, sum_sub_distrib]
 
 /-- At each test start we use a fresh scalar martingale Z, run up to time n.
 Its first increment has nontrivial conditional absolute mean. The second
 moments of later increments decay after conditioning on the start. -/
-structure Moments (P : Law Ω) (n : ℕ) (Z : ℕ → ℕ → Ω → ℝ)
+structure Moments (P : PathMeasure Ω) (n : ℕ) (Z : ℕ → ℕ → Ω → ℝ)
     (a : ℝ) (b : ℕ → ℝ) : Prop where
   start : ∀ j x, Z j 0 x = 0
   adapted : ∀ j i, Known P (j+i) (Z j i)
@@ -44,7 +44,7 @@ structure Moments (P : Law Ω) (n : ℕ) (Z : ℕ → ℕ → Ω → ℝ)
   bound : ∀ j i, j+i < n → ∀ f : Ω → ℝ, (∀ x, 0 ≤ f x) → Known P j f →
     P.avg (fun x => f x * (Z j (i+1) x - Z j i x)^2) ≤ b i * P.avg f
 
-variable {P : Law Ω} {n : ℕ} {Z : ℕ → ℕ → Ω → ℝ} {a : ℝ} {b : ℕ → ℝ}
+variable {P : PathMeasure Ω} {n : ℕ} {Z : ℕ → ℕ → Ω → ℝ} {a : ℝ} {b : ℕ → ℝ}
 
 theorem Moments.mean (M : Moments P n Z a b) {j i k : ℕ} (h : i ≤ k) (ht : j+k ≤ n)
     (f : Ω → ℝ) (hf : Known P (j+i) f) :
@@ -281,4 +281,4 @@ theorem Moments.test {k : ℕ} {δ L p s : ℝ} {e d : ℕ → ℝ} (M : Moments
     (fun _ hi _ hj => starts_sep hi hj)
   rwa [starts_card C.block] at h
 
-end MW.Visible
+end GroupBetti.MW.Visible

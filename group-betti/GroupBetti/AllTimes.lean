@@ -1,5 +1,5 @@
 -- group-betti/GroupBetti/AllTimes.lean
-import GroupBetti.Statements
+import GroupBetti.AllTimesExponential
 import GroupBetti.LpGlobal
 
 /-! # The finite-dictionary estimate, including every initial time
@@ -7,20 +7,14 @@ The same constant bounds the leading factor and the exponent of the polynomial.
 This file uses a genuine finite-support word metric bound for every coefficient.
 -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Burnside Finset Overlap Filter Real
 open scoped ENNReal Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G}
     {len : G → ℕ} {θ : ℝ} {p : ℝ≥0∞}
 
-def DictionaryBound (μ : Law Ω) (step : Ω → G) (θ : ℝ) :=
-  ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ (n k M T : ℕ) (A : Finset G),
-    (A : Set G) ⊆ wordBall step T →
-    walkRisk μ step n (Fin k) A M ≤
-      C * ((2+n+k+M+A.card+T : ℕ) : ℝ)^C * exp (-(c*(n:ℝ)^θ))
-
 theorem PolynomialRisk.all_times (h : PolynomialRisk μ step len θ) (ht : 0 ≤ θ)
-    (hl : Length len) (hs : ∀ a, len (step a) ≤ 1) : DictionaryBound μ step θ := by
+    (hl : Length len) (hs : ∀ a, len (step a) ≤ 1) : DictionaryEstimate μ step θ := by
   obtain ⟨C,c,d,hC,hc,h⟩ := h
   obtain ⟨N,hN⟩ := eventually_atTop.mp h
 
@@ -49,7 +43,7 @@ theorem PolynomialRisk.all_times (h : PolynomialRisk μ step len θ) (ht : 0 ≤
 
 def UniformResult (μ : Law Ω) (step : Ω → G) (θ : ℝ) :=
   (FC.centre G : Set G).Finite ∧ (∀ x : FC.Q G, x ≠ 1 → (FC.orbit x).Infinite) ∧
-  DictionaryBound μ (FC.proj G ∘ step) θ
+  DictionaryEstimate μ (FC.proj G ∘ step) θ
 
 theorem LpConclusion.uniform (h : LpConclusion μ step θ) (ht : 0 ≤ θ) :
     UniformResult μ step θ := by
@@ -61,17 +55,17 @@ open HeatTransfer (FastGrowth symmetric)
 
 theorem all_times_lp (hp : 1 < p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hg : Generates μ step) (hw : ∀ a : Ω, 0 < μ.w a) : UniformResult μ step (1/3) :=
-  (theorem_two ((hasLpClass_iff hp.le).mpr hne) hp hg hw).uniform (by norm_num)
+  (risk_of_lp_class ((hasLpClass_iff hp.le).mpr hne) hp hg hw).uniform (by norm_num)
 
 
 theorem all_times_growth (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hg : Generates μ step) (hw : ∀ a : Ω, 0 < μ.w a)
     (hv : FastGrowth (HeatTransfer.push μ step).S) : UniformResult μ step (1/3) :=
-  (theorem_two_growth ((hasLpClass_iff hp).mpr hne) hp hg hw hv).uniform (by norm_num)
+  (risk_of_growth ((hasLpClass_iff hp).mpr hne) hp hg hw hv).uniform (by norm_num)
 
 theorem all_times_expansion (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hg : Generates μ step) (hw : ∀ a : Ω, 0 < μ.w a)
     (he : Burnside.Expands (symmetric (HeatTransfer.push μ step))) : UniformResult μ step 1 :=
-  (theorem_two_expansion ((hasLpClass_iff hp).mpr hne) hp hg hw he).uniform zero_le_one
+  (risk_of_expansion ((hasLpClass_iff hp).mpr hne) hp hg hw he).uniform zero_le_one
 
-end MW
+end GroupBetti.MW

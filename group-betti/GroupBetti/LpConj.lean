@@ -12,7 +12,7 @@ geometric tail estimate transfers the resulting lower bound to the
 union of all infinite conjugacy classes.
 -/
 
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 open Finset Filter Real
 open scoped ENNReal Pointwise
 noncomputable section
@@ -32,7 +32,7 @@ private theorem translated_norm (hp : 0 < p.toReal) (g : G) (v : Seq G p) :
     ((Equiv.mulLeft g⁻¹).tsum_eq (fun x => ‖v x‖^p.toReal))
 
 omit [DecidableEq G] in
-private theorem cocycle_conjugate (hb : Cocycle b) (s g x : G) :
+private theorem cocycle_conjugate (hb : RegularCocycle b) (s g x : G) :
     b (s*g*s⁻¹) x = b s x + b g (s⁻¹*x) - b s ((s*g*s⁻¹)⁻¹*x) := by
   have he := hb (s*g*s⁻¹) s x
   rw [inv_mul_cancel_right, hb s g] at he
@@ -40,7 +40,7 @@ private theorem cocycle_conjugate (hb : Cocycle b) (s g x : G) :
 
 omit [DecidableEq G] in
 theorem lp_conj_control (h1 : 1 ∈ S) (hp : 0 < p.toReal)
-    (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) p) :
+    (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p) :
     ∃ D : ℝ, 1 ≤ D ∧ ∀ s ∈ S, ∀ g,
       |‖(⟨b (s*g*s⁻¹),hm _⟩ : Seq G p)‖ - ‖(⟨b g,hm _⟩ : Seq G p)‖| ≤ D := by
   let V : G → Seq G p := fun x => ⟨b x, hm x⟩
@@ -127,7 +127,7 @@ private theorem conj_average_error {E : Type*} [NormedAddCommGroup E]
   exact le_of_eq (by ring)
 
 omit [DecidableEq G] [Fact (1 ≤ p)] in
-private theorem average_identity (hp : 0 < p.toReal) (hb : Cocycle b)
+private theorem average_identity (hp : 0 < p.toReal) (hb : RegularCocycle b)
     (hm : ∀ g, Memℓp (b g) p) (B : Finset G) (hB : 0 < (B.card : ℝ)) (s x : G) :
     let V : G → Seq G p := fun g => ⟨b g, hm g⟩
     let v := (B.card : ℝ)⁻¹ • ∑ g ∈ B, V g
@@ -147,7 +147,7 @@ conjugacy classes as soon as the upper norm tail expands. No harmonic
 representative is required. -/
 theorem lp_conj_expands (h1 : (1:G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     (hgen : Subgroup.closure (S : Set G) = ⊤)
-    (hp : 1 < p.toReal) (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) p)
+    (hp : 1 < p.toReal) (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p)
     (hn : ¬ AlmostInner p b)
     (he : ∃ C : ℝ, Burnside.ConjExpands S (fun x => C < ‖(⟨b x,hm x⟩ : Seq G p)‖)) :
     Burnside.ConjExpands S (fun g => (Set.range fun s : G => s*g*s⁻¹).Infinite) := by
@@ -213,7 +213,7 @@ omit [Fact (1 ≤ p)] in
 reduced regular class, for all finite real exponents strictly above one. -/
 theorem lp_conj_expands_of_reduced (h1 : (1:G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     (hgen : Subgroup.closure (S : Set G) = ⊤) (he : Burnside.Expands S)
-    (hp : 1 < p.toReal) (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) p)
+    (hp : 1 < p.toReal) (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p)
     (hn : ¬ AlmostInner p b) :
     Burnside.ConjExpands S (fun g => (Set.range fun s : G => s*g*s⁻¹).Infinite) := by
   have hp0 : 0 < p.toReal := by linarith
@@ -223,4 +223,4 @@ theorem lp_conj_expands_of_reduced (h1 : (1:G) ∈ S) (hsym : ∀ s ∈ S, s⁻�
   exact lp_conj_expands h1 hsym hgen hp hb hm hn ⟨C, hC⟩
 
 end
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

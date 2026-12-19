@@ -4,7 +4,7 @@ import Mathlib.GroupTheory.FreeGroup.Basic
 
 /-! # Finite marked models and power relations -/
 noncomputable section
-namespace MW.LO
+namespace GroupBetti.MW.LO
 open BP Filter
 open scoped Classical
 abbrev F := FreeGroup Bool
@@ -32,4 +32,4 @@ def Kills (D : Rules) (c : F → H Q) := ∀ r ∈ D, c (r.1 ^ r.2) = 0
 def Good (φ : F →* Q) (D : Rules) (z : E Q) : Prop :=
   ∃ c : F → H Q, Coc φ c ∧ Kills D c ∧ c a = z.ofLp.1 ∧ c b = z.ofLp.2
 
-end MW.LO
+end GroupBetti.MW.LO

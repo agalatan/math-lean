@@ -9,7 +9,7 @@ The two sentinels allow coefficients at the very beginning and end.
 -/
 
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Finset
 open scoped Classical
 variable {G I : Type*} [Group G]
@@ -287,4 +287,4 @@ theorem shortcut (h : Tests P A n M B t len f y ε D E J)
   exact (not_lt.mpr (C.chord_bound h hd' hij hj hr hs hc left quiet)) large
 
 end Chain
-end MW
+end GroupBetti.MW

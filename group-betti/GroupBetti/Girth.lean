@@ -11,7 +11,7 @@ All avoidance is about an actual element of a group. No assumption on a free
 product or its normal forms is made. We prove normal form bounds directly.
 -/
 
-namespace MW.Girth
+namespace GroupBetti.MW.Girth
 variable {G H ι : Type*} [Group G] [Group H]
 
 /-- Words on an arbitrary alphabet. True is the positive orientation. -/
@@ -38,7 +38,7 @@ def read (Y : H) (z : H) : List (Atom H) → H
 
 /-- Single-variable mixed avoidance with an arbitrary set of coefficients.
 Only individual occurrences, never powers, enter the length here. -/
-def Avoid (Y : H) (A : Set H) (N : ℕ) : Prop :=
+def SingleAvoid (Y : H) (A : Set H) (N : ℕ) : Prop :=
   ∀ (w : List (Atom H)) (z : H), w ≠ [] → w.length ≤ N → w.IsChain Linked →
     (∀ x ∈ w, x.1 ∈ A) → z ∈ A → read Y z w ≠ 1
 
@@ -257,7 +257,7 @@ theorem expand (Y : H) (w : List (ι × Bool)) (hne : w ≠ []) (h : w.IsChain A
     · rw [hv, hval, hread]
 
 theorem girth_of_avoid (Y : H) (D : ℕ) {A : Set H}
-    (hA : C.alphabet ⊆ A) (h : Avoid Y A (q * D)) :
+    (hA : C.alphabet ⊆ A) (h : SingleAvoid Y A (q * D)) :
     GirthGT (C.tuple Y) D := by
   intro w hne hred hlen
   obtain ⟨u,z,hu,hbound,huc,hall,hz,hval⟩ := expand C Y w hne hred
@@ -353,11 +353,11 @@ theorem alphabet_subset (s : Fin l → H) (h : l < q) (hne : ∀ i, s i ≠ 1)
 
 /-- The full deterministic implication, allowing the mixed avoidance condition
 in *any* quotient receiving distinct nonidentity images of the generators. -/
-theorem corollary12 (π : G →* H) (s : Fin l → G)
+theorem coprime_girth (π : G →* H) (s : Fin l → G)
     (hgen : Subgroup.closure (Set.range s) = ⊤)
     (hne : ∀ i, (π ∘ s) i ≠ 1) (hinj : Function.Injective (π ∘ s))
     (h : l < q) (Y : G) (hc : Nat.Coprime q (orderOf Y)) (D : ℕ)
-    (havoid : Avoid (π Y) (dictionary (π ∘ s)) (q * D)) :
+    (havoid : SingleAvoid (π Y) (dictionary (π ∘ s)) (q * D)) :
     Subgroup.closure (Set.range (shifted s Y q)) = ⊤ ∧ GirthGT (shifted s Y q) D := by
   refine ⟨shifted_generates hgen Y hc, lift_girth π ?_⟩
   have eq : π ∘ shifted s Y q = (residues (π ∘ s) h hne hinj).tuple (π Y) := by
@@ -444,7 +444,7 @@ theorem torsion5_triple (π : G →* H) (a b Y : G)
     (hab : Subgroup.closure ({a,b} : Set G) = ⊤)
     (hY : ∃ n : ℕ, Y ^ (5 ^ n : ℕ) = 1)
     (ha : π a ≠ 1) (hb : π b ≠ 1) (hne : π a ≠ π b) (D : ℕ)
-    (havoid : Avoid (π Y) (dictionary (π ∘ pair a b)) (3*D)) :
+    (havoid : SingleAvoid (π Y) (dictionary (π ∘ pair a b)) (3*D)) :
     Subgroup.closure ({Y^3, a*Y, b*Y^2} : Set G) = ⊤ ∧ GirthGT (triple a b Y) D := by
   obtain ⟨n,hn⟩ := hY
   have hc : Nat.Coprime 3 (orderOf Y) :=
@@ -457,7 +457,7 @@ theorem torsion5_triple (π : G →* H) (a b Y : G)
     unfold Function.Injective
     simp [Fin.forall_fin_two, pair, hne, hne.symm]
   rw [← triple_range]
-  exact corollary12 π (pair a b) gen himg hinj (by decide : 2 < 3) Y hc D havoid
+  exact coprime_girth π (pair a b) gen himg hinj (by decide : 2 < 3) Y hc D havoid
 
 
-end MW.Girth
+end GroupBetti.MW.Girth

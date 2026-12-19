@@ -9,19 +9,12 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 The exchange of a set of coordinates between two independent copies is
 measure preserving. This discharges the conditioning in the overlap bound
 and the use of an independent random set of labels. -/
-namespace MW.Overlap
+namespace GroupBetti.MW.Overlap
 open Finset
 open scoped Classical
 noncomputable section
 
 variable {G Ω ι : Type*} [Group G] [Fintype Ω] [Fintype ι] [DecidableEq ι]
-
-def Law.iid (μ : Law Ω) (ι : Type*) [Fintype ι] [DecidableEq ι] : Law (ι → Ω) where
-  w ω := ∏ i, μ.w (ω i)
-  pos ω := prod_nonneg fun i _ => μ.pos _
-  total := by
-    rw [← Fintype.prod_sum (κ := fun _ : ι => Ω) (fun _ x => μ.w x)]
-    simp [μ.total]
 
 theorem Law.marginal (μ : Law Ω) (i : ι) (A : Ω → Prop) :
     (μ.iid ι).pr (fun ω => A (ω i)) = μ.pr A := by
@@ -131,10 +124,6 @@ theorem Law.pair (μ : Law Ω) {i j : ι} (hij : i ≠ j) (A : Ω → Ω → Pro
 
 variable {n : ℕ}
 
-def walk (step : Ω → G) (ω : Fin n → Ω) : ℕ → G
-  | 0 => 1
-  | j+1 => walk step ω j * (if h : j < n then step (ω ⟨j,h⟩) else 1)
-
 def inside (n u v : ℕ) (k : Fin n) : Prop := u ≤ k.val ∧ k.val < v
 
 omit [Fintype Ω] in
@@ -225,4 +214,4 @@ theorem iid_atoms (μ : Law Ω) (step : Ω → G) (len : G → ℕ)
     exact mul_le_mul_of_nonneg_right (hconj u v huv hv a b ha hl) (Law.nonneg _ _)
 
 end
-end MW.Overlap
+end GroupBetti.MW.Overlap

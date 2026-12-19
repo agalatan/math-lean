@@ -2,7 +2,7 @@
 import GroupBetti.OrderRate
 
 /-! # Exact order threshold from the conjugation limsup -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap Filter
 open scoped Classical Topology
 noncomputable section
@@ -122,4 +122,4 @@ theorem sharp (hr : 1 ≤ r) (hC : NormBound f r C X)
   exact order_rate hr hC hmean hfirst hB.le hpos h hd
 
 end
-end MW.Order
+end GroupBetti.MW.Order

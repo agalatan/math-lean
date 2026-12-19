@@ -5,7 +5,7 @@ import Mathlib.Analysis.MeanInequalitiesPow
 /-! # Multiplicity of the nonidentity powers of a short-period element
 The convention in mathlib is orderOf = 0 for elements of infinite order.
 We explicitly exclude these in the exceptional event. -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap
 open scoped Classical
 noncomputable section
@@ -135,4 +135,4 @@ theorem multiplicity (μ : Law Ω) (H : Ω → Finset G)
         (rpow_nonneg (abs_nonneg _) _)
 
 end
-end MW.Order
+end GroupBetti.MW.Order

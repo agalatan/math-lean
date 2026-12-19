@@ -7,7 +7,7 @@ import GroupBetti.HeatTransferControl
 
 /-! # General real regular cohomology and arbitrary step laws -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Finset FC Overlap Real
 open scoped ENNReal Pointwise Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω] [DecidableEq G]
@@ -15,7 +15,7 @@ variable {G Ω : Type*} [Group G] [Fintype Ω] [DecidableEq G]
     {q : ℕ} {θ : ℝ}
 
 def HasLpClass (G : Type*) [Group G] (p : ℝ≥0∞) :=
-  ∃ b : G → G → ℝ, HeatTransfer.Cocycle b ∧ (∀ g, Memℓp (b g) p) ∧
+  ∃ b : G → G → ℝ, HeatTransfer.RegularCocycle b ∧ (∀ g, Memℓp (b g) p) ∧
     ¬ HeatTransfer.AlmostInner p b
 
 def LpConclusion (μ : Law Ω) (step : Ω → G) (θ : ℝ) :=
@@ -40,7 +40,7 @@ theorem OrdinaryDecay.quotient (h : OrdinaryDecay μ step θ)
   exact proj_atom hf _ (fun ω => walk step ω n) _ (fun ω => map_walk (proj G) _ ω n)
     _ (hdis n) z
 
-theorem Generates.projection (hg : Generates μ step) : Visible.Generates μ (proj G ∘ step) := by
+theorem Generates.projection (hg : Generates μ step) : Visible.PositiveStepsGenerate μ (proj G ∘ step) := by
   apply top_unique
   rw [← FC.closure_image_top (φ := proj G) FC.onto
     (show Subgroup.closure ((HeatTransfer.push μ step).S : Set G) = ⊤ from hg)]
@@ -137,4 +137,4 @@ theorem HasLpClass.transfer (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
   · obtain ⟨a,x,ha,hx⟩ := hg.detect hb' hn'
     exact ⟨a,proj G x,ha,by simpa only [Function.comp_apply,hd]⟩
 
-end MW
+end GroupBetti.MW

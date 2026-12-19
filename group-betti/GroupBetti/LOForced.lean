@@ -11,7 +11,7 @@ Its order is still a prime power, and a relation in the kernel of the
 cocycle still holds in the extension.
 -/
 noncomputable section
-namespace MW.LO
+namespace GroupBetti.MW.LO
 open BP
 open scoped Classical
 
@@ -117,4 +117,4 @@ theorem forced_kill (hp : l.Prime) {D : Rules} {M : Model l}
   obtain ⟨k,f,hf⟩ := detect hp A hfg hn
   exact hf (kill_mod hp hs hc hk hw ha f x)
 
-end MW.LO
+end GroupBetti.MW.LO

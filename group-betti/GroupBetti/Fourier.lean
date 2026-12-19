@@ -6,7 +6,7 @@ import GroupBetti.BoundedExponent
 For this argument a single conjugate of k suffices. Every adjacent pair of
 letters in the relevant reduced words is separated by a nonidentity
 coefficient. The substitution t k t⁻¹ preserves this even for torsion k. -/
-namespace MW.Fourier
+namespace GroupBetti.MW.Fourier
 open Filter Finset
 open scoped Classical Topology
 noncomputable section
@@ -178,4 +178,4 @@ theorem orbit_injective (hu : Alternates u) (hv : Alternates (fun n => (u n)⁻�
     exact eq_orbit hij e.symm
 
 end
-end MW.Fourier
+end GroupBetti.MW.Fourier

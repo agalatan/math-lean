@@ -3,9 +3,9 @@ import GroupBetti.MainResult
 import GroupBetti.Family
 import GroupBetti.Independent
 import GroupBetti.OrderBall
-import GroupBetti.PaperGirth
-import GroupBetti.PaperHeatTyped
-import GroupBetti.PaperOverlap
+import GroupBetti.GeneratingTuples
+import GroupBetti.HarmonicPair
+import GroupBetti.PathIntersections
 import GroupBetti.RandomISR
 import GroupBetti.SymmetricRate
 

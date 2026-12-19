@@ -11,8 +11,8 @@ open Filter Finset
 open scoped ENNReal Topology Pointwise
 
 noncomputable section
-namespace MW.HeatTransfer
-variable {G : Type*} [Group G] (μ : Law G)
+namespace GroupBetti.MW.HeatTransfer
+variable {G : Type*} [Group G] (μ : StepMeasure G)
 
 /-- Lazification is used only to estimate the kernels of the original walk. -/
 def Q (f : G → ℝ) (x : G) := (f x + P μ f x) / 2
@@ -464,9 +464,9 @@ groups, for a finite step distribution. Neither symmetry nor aperiodicity is nee
 theorem harmonic_replacement_of_growth (hw : ∀ s ∈ μ.S, 0 < μ.w s)
     (hg : FastGrowth μ.S) {p r : ℝ≥0∞}
     (hp : 1 ≤ p.toReal) (hr : p.toReal < r.toReal)
-    {b : G → G → ℝ} (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) p)
+    {b : G → G → ℝ} (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p)
     (hn : ¬ AlmostInner p b) :
-    ∃ v : G → ℝ, Memℓp v r ∧ Cocycle (center b v) ∧ Harmonic μ (center b v) ∧
+    ∃ v : G → ℝ, Memℓp v r ∧ RegularCocycle (center b v) ∧ Harmonic μ (center b v) ∧
       (∀ g, Memℓp (center b v g) r) ∧ ∃ g x, center b v g x ≠ 0 := by
   have hq : 0 < 1 / p.toReal - 1 / r.toReal :=
     sub_pos.mpr (one_div_lt_one_div_of_lt (by linarith) hr)
@@ -474,4 +474,4 @@ theorem harmonic_replacement_of_growth (hw : ∀ s ∈ μ.S, 0 < μ.w s)
     (Real.sqrt_nonneg (energy μ (2*i)))) (atomic_bound μ)
     (atomic_summable μ hw hg hq) hb hm hn
 
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

@@ -8,7 +8,7 @@ Injectivity on its support and on the translated support preserves both
 norms exactly, including all collisions between products in the source.
 -/
 noncomputable section
-namespace MW.RD
+namespace GroupBetti.MW.RD
 open MW.VN Finset Filter
 open scoped ENNReal lp Classical Topology InnerProductSpace
 
@@ -100,4 +100,4 @@ theorem lower (φ : ℕ → D →* G)
   obtain ⟨U, hU⟩ := finite_certificate (G := G) T f hr
   exact (hinj U).mono fun n hn => hU (φ n) hn
 
-end MW.RD
+end GroupBetti.MW.RD

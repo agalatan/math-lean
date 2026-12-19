@@ -7,7 +7,7 @@ column norm, with a uniform operator bound. No uniformity of the return
 times over the unit ball is used.
 -/
 noncomputable section
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open Filter Finset Fourier
 open scoped ENNReal Classical Topology lp InnerProductSpace
 variable {G : Type*} [Group G] {N : VonNeumannAlgebra (V G)}
@@ -103,4 +103,4 @@ theorem extract_return (hs : Standard N)
       e_apply,mul_ite,mul_one,mul_zero] using hc.add (hh x)
   apply (lhs_mem_iff hs g).mpr
   simpa [smul_smul,hag] using (space N).smul_mem (vec a g)⁻¹ hmem
-end MW.VN
+end GroupBetti.MW.VN

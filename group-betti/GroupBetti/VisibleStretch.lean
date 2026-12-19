@@ -4,7 +4,7 @@ import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-! # Stretched exponential tilts and summable budgets -/
-namespace MW.Visible
+namespace GroupBetti.MW.Visible
 open Finset Filter Real
 noncomputable section
 
@@ -162,4 +162,4 @@ theorem stretched_parameters {a C A c θ : ℝ} {r : ℕ → ℝ} (ha : 0 < a) (
   exact ⟨k,δ,L,p,s,e,d,hδ,hp,hs,h⟩
 
 end
-end MW.Visible
+end GroupBetti.MW.Visible

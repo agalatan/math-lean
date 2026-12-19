@@ -5,7 +5,7 @@ import GroupBetti.OverlapIID
 A consecutive block of k increments in an n-step path has exactly the same
 law as a k-step walk. The hypothesis on length is only needed for bounds on
 the nonidentity elements transported by the conjugation action. -/
-namespace MW.Overlap
+namespace GroupBetti.MW.Overlap
 open Finset
 open scoped Classical
 noncomputable section
@@ -103,4 +103,4 @@ theorem atoms_of_endpoints (μ : Law Ω) (step : Ω → G) (len : G → ℕ)
     exact hconj _ (by omega) (by omega) a b ha hl
 
 end
-end MW.Overlap
+end GroupBetti.MW.Overlap

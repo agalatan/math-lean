@@ -6,7 +6,7 @@ import GroupBetti.HeatTransfer
 
 /-! # From geometric tests to mixed avoidance and order estimates -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Finset
 open scoped Classical ENNReal
 variable {G I : Type*} [Group G]
@@ -55,7 +55,7 @@ theorem Tests.order (h : Tests P A n M (radius n M T) t len f y ε D E J)
 
 /-- Scalar regular cocycles have a canonical potential, without summability
 of the potential. -/
-theorem potential {b : G → G → ℝ} (hb : HeatTransfer.Cocycle b) :
+theorem potential {b : G → G → ℝ} (hb : HeatTransfer.RegularCocycle b) :
     ∃ f : G → ℝ, b = signal f := by
   refine ⟨fun x => b x⁻¹ 1, ?_⟩
   funext g x
@@ -91,4 +91,4 @@ theorem Labels.avoid (h : Labels f y ε S A len (radius n M T) D E J)
     ⟨h0,hε,ht,h.incl,h.init,h.cut,fun u i hi => h.step _ (hm u i hi),h.cf,h.endpt,hv,hf,ho,hg⟩
   exact H.avoidance hl ha (fun u i hi => hs _ (hm u i hi)) hne
 
-end MW
+end GroupBetti.MW

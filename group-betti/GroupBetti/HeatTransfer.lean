@@ -18,17 +18,17 @@ open Filter Finset
 open scoped ENNReal Topology
 
 noncomputable section
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 variable {G : Type*} [Group G]
 
 /-- A finitely supported probability law. -/
-structure Law (G : Type*) where
+structure StepMeasure (G : Type*) where
   S : Finset G
   w : G → ℝ
   pos : ∀ s ∈ S, 0 ≤ w s
   mass : ∑ s ∈ S, w s = 1
 
-variable (μ : Law G)
+variable (μ : StepMeasure G)
 
 /-- One step in the regular representation. -/
 def P (f : G → ℝ) (x : G) : ℝ := ∑ s ∈ μ.S, μ.w s * f (s⁻¹ * x)
@@ -194,7 +194,7 @@ theorem green (hp : 1 ≤ p.toReal) (hr : p.toReal < r.toReal) {a : ℕ → ℝ}
     (congrArg (fun z => f x + z) hd.tsum_eq))
 
 /-- Left regular 1-cocycle in coordinate form. -/
-def Cocycle (b : G → G → ℝ) : Prop :=
+def RegularCocycle (b : G → G → ℝ) : Prop :=
   ∀ g h x : G, b (g * h) x = b g x + b h (g⁻¹ * x)
 
 /-- Approximation on each finite set in the ℓ^p norm, expressed using pth powers. -/
@@ -281,8 +281,8 @@ def Harmonic (b : G → G → ℝ) : Prop :=
 def center (b : G → G → ℝ) (v : G → ℝ) (g x : G) :=
   b g x - (v x - v (g⁻¹ * x))
 
-theorem center_cocycle {b : G → G → ℝ} (hb : Cocycle b) (v : G → ℝ) :
-    Cocycle (center b v) := by
+theorem center_cocycle {b : G → G → ℝ} (hb : RegularCocycle b) (v : G → ℝ) :
+    RegularCocycle (center b v) := by
   intro g h x
   simp only [center, hb g h x, mul_inv_rev, mul_assoc]
   ring
@@ -311,9 +311,9 @@ exponent r>p with summable heat power. The output is cohomologous in
 theorem harmonic_replacement (hp : 1 ≤ p.toReal) (hr : p.toReal < r.toReal)
     {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (hk : ∀ n x y, kernel μ n x y ≤ a n)
     (hs : Summable fun n => a n ^ (1 / p.toReal - 1 / r.toReal))
-    {b : G → G → ℝ} (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) p)
+    {b : G → G → ℝ} (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p)
     (hn : ¬ AlmostInner p b) :
-    ∃ v : G → ℝ, Memℓp v r ∧ Cocycle (center b v) ∧ Harmonic μ (center b v) ∧
+    ∃ v : G → ℝ, Memℓp v r ∧ RegularCocycle (center b v) ∧ Harmonic μ (center b v) ∧
       (∀ g, Memℓp (center b v g) r) ∧ ∃ g x, center b v g x ≠ 0 := by
   have hmean : Memℓp (fun x => ∑ s ∈ μ.S, μ.w s * b s x) p :=
     Memℓp.finsetSum μ.S (f := fun s x => μ.w s * b s x) (fun s _ =>
@@ -325,4 +325,4 @@ theorem harmonic_replacement (hp : 1 ≤ p.toReal) (hr : p.toReal < r.toReal)
   exact almostInner_of_potential (by linarith) (by linarith) hv
     (fun g x => sub_eq_zero.mp (h g x)) hm
 
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

@@ -1,20 +1,18 @@
 -- group-betti/GroupBetti/Directed.lean
+import GroupBetti.Statement.Walk
 import GroupBetti.Hilbert
 import GroupBetti.HeatTransferHarmonic
 
 /-! # No reversibility or laziness assumption on the walk -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Finset FC Overlap Burnside
 open scoped lp Pointwise Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω] [DecidableEq G]
     {μ : Law Ω} {step : Ω → G}
 
-def Generates (μ : Law Ω) (step : Ω → G) :=
-  Subgroup.closure ((HeatTransfer.push μ step).S : Set G) = ⊤
-
 theorem Generates.closure (h : Generates μ step) :
-    FC.Generates (HeatTransfer.push μ step) := by
+    FC.SupportGenerates (HeatTransfer.push μ step) := by
   apply top_unique
   rw [← show Subgroup.closure ((HeatTransfer.push μ step).S : Set G) = ⊤ from h]
   exact Subgroup.closure_mono fun g hg => ⟨hg,HeatTransfer.push_pos μ step g hg⟩
@@ -79,7 +77,7 @@ theorem Generates.disperses (h : Generates μ step) (hc : HasClass G)
 
 
 theorem Generates.detect (h : Generates μ step)
-    {b : G → G → ℝ} (hb : HeatTransfer.Cocycle b) (hn : ∃ g x, b g x ≠ 0) :
+    {b : G → G → ℝ} (hb : HeatTransfer.RegularCocycle b) (hn : ∃ g x, b g x ≠ 0) :
     ∃ a x, 0 < μ.w a ∧ b (step a) x ≠ 0 := by
   by_contra! hz
   have h0 (x) : b 1 x = 0 := by simpa using hb 1 1 x
@@ -121,12 +119,12 @@ theorem HasClass.directed (h : HasClass G) (hg : Generates μ step)
   · obtain ⟨a,x,ha,hx⟩ := hg.detect hb hn
     exact ⟨a,proj G x,ha,by rwa [hd]⟩
 
-theorem theorem_one [Group.FG G] (h : 0 < betaOne G) (hg : Generates μ step)
+theorem exponential_of_trace [Group.FG G] (h : 0 < betaOne G) (hg : Generates μ step)
     (hp : ∀ x, 0 < μ.w x) : Conclusion μ step :=
   (class_of_beta h).directed hg hp
 
-theorem theorem_one_reduced (h : Nontrivial (ReducedH1 (regular G))) (hg : Generates μ step)
+theorem exponential_of_hilbert_class (h : Nontrivial (ReducedH1 (regular G))) (hg : Generates μ step)
     (hp : ∀ x, 0 < μ.w x) : Conclusion μ step :=
   (class_of_reduced h).directed hg hp
 
-end MW
+end GroupBetti.MW

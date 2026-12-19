@@ -7,7 +7,7 @@ A dimension bound on a sum follows by taking orthogonal complements.
 For intersections we project from the first space onto the orthogonal
 complement of the second, and compute the kernel projection explicitly. -/
 noncomputable section
-namespace MW.BP
+namespace GroupBetti.MW.BP
 open scoped lp RealInnerProductSpace Classical
 variable {G : Type*} {U V : Sub G}
 
@@ -151,4 +151,4 @@ theorem dim_join (rank : ∀ T : Op G, Eqv T → dim T.ker + dim T.range = 2)
   rw [he,dim_orthogonal,dim_orthogonal,dim_orthogonal] at h
   linarith
 
-end MW.BP
+end GroupBetti.MW.BP

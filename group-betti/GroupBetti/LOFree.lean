@@ -8,7 +8,7 @@ group and the space of bounded equivariant maps from generator pairs.
 The second coordinate of the resulting homomorphism is the cocycle.
 -/
 noncomputable section
-namespace MW.LO
+namespace GroupBetti.MW.LO
 open BP Burnside
 variable {Q : Type} [Group Q]
 
@@ -119,4 +119,4 @@ theorem ev_fixed (w : F) (m : ℕ) (z : E Q) (hm : φ w ^ m = 1) :
   simp at he
   exact add_left_cancel ((add_comm _ _).trans he).symm
 
-end MW.LO
+end GroupBetti.MW.LO

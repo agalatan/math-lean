@@ -10,8 +10,8 @@ open Filter Finset
 open scoped ENNReal Topology Pointwise
 
 noncomputable section
-namespace MW.HeatTransfer
-variable {G : Type*} [Group G] (μ : Law G) [DecidableEq G]
+namespace GroupBetti.MW.HeatTransfer
+variable {G : Type*} [Group G] (μ : StepMeasure G) [DecidableEq G]
 
 def ExpGrowth (S : Finset G) : Prop :=
   ∃ c d : ℝ, 0 < c ∧ 0 < d ∧ ∀ R : ℕ,
@@ -164,4 +164,4 @@ theorem ExpGrowth.fast {S : Finset G} (h : ExpGrowth S) : FastGrowth S := by
   exact (mul_le_mul_of_nonneg_left
     ((mul_le_mul_of_nonneg_left hh (by positivity : 0 ≤ k^m)).trans hc') hc.le).trans (hvol R)
 
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

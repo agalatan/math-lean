@@ -7,7 +7,7 @@ The finite witness only needs to see a nonzero increment. It does not
 have to generate the ambient group.
 -/
 
-namespace Burnside
+namespace GroupBetti.Burnside
 open Filter Finset
 open scoped RealInnerProductSpace lp Topology
 
@@ -148,4 +148,4 @@ theorem Test.harmonic [CompleteSpace E] {b : G → ℓ²(G,E)} (h1 : 1 ∈ S)
     obtain ⟨s,hs,hv⟩ := h v
     exact ⟨s,hs,norm_pos_iff.mp (hε.trans_le hv)⟩
 
-end Burnside
+end GroupBetti.Burnside

@@ -11,7 +11,7 @@ walk is used throughout. The auxiliary exponent increase is used for
 the conjugation gap, while the rate uses the original exponent.
 -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Finset FC Overlap Burnside Real
 open scoped ENNReal Pointwise Classical
 
@@ -107,4 +107,4 @@ theorem lp_order (h : HasLpClass G p) (hp : 1 ≤ p.toReal) (hg : Generates μ s
     (fast_of_symmetric _ (HeatTransfer.expGrowth_of_expands he).fast) hv hgap⟩
 
 end Order
-end MW
+end GroupBetti.MW

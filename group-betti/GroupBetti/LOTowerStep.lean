@@ -8,7 +8,7 @@ satisfy a sufficiently large p-power, no new rule is needed. Otherwise
 include a violating model in the product and impose the exact order there.
 -/
 noncomputable section
-namespace MW.LO
+namespace GroupBetti.MW.LO
 open Filter Finset
 open scoped Classical
 variable {l : ℕ}
@@ -120,4 +120,4 @@ theorem step (hp : l.Prime) (X : Stage l) (w : F) (B : ℕ) (hB : 0 < B) :
   · change M.φ w = 1 at hu
     exact (hh (by rw [hu,one_pow])).elim
 
-end MW.LO
+end GroupBetti.MW.LO

@@ -6,7 +6,7 @@ import GroupBetti.BoundedExponent
 For every finite real p≥1, use a pointwise two-term inequality for the
 p-th power. This avoids changing the exponent or passing through ℓ². -/
 noncomputable section
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 open Finset Filter
 open scoped ENNReal Pointwise Topology
 
@@ -68,7 +68,7 @@ private theorem unitP_scale (f : Seq G p) : ‖f‖ • unitP f = f := by
   exact smul_inv_smul₀ (norm_ne_zero_iff.mpr hf) f
 
 private theorem close_units (hp : 0 < p.toReal) {b : G → G → ℝ}
-    (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) p)
+    (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p)
     (s g : G) :
     let v := fun h => (⟨b h,hm h⟩ : Seq G p)
     ‖v g‖ * ‖shiftP hp s (unitP (v g)) - unitP (v (s*g*s⁻¹))‖ ≤ 4 * ‖v s‖ := by
@@ -180,7 +180,7 @@ private theorem density_expansion [Fact (1 ≤ p)] (hp : 0 < p.toReal) {δ M : �
 
 /-- Expansion outside a sublevel set for an arbitrary finite ℓᵖ cocycle. -/
 theorem lp_conj_off_real (h1 : (1:G) ∈ S) (he : Burnside.Expands S)
-    (hp : 1 ≤ p.toReal) {b : G → G → ℝ} (hb : MW.HeatTransfer.Cocycle b)
+    (hp : 1 ≤ p.toReal) {b : G → G → ℝ} (hb : MW.HeatTransfer.RegularCocycle b)
     (hm : ∀ g, Memℓp (b g) p) :
     ∃ C : ℝ, 0 < C ∧ Burnside.ConjExpands S (fun g =>
       C < ‖(⟨b g,hm g⟩ : Seq G p)‖) := by
@@ -216,10 +216,10 @@ theorem lp_conj_off_real (h1 : (1:G) ∈ S) (he : Burnside.Expands S)
 
 /-- The natural-exponent form, including q=1. -/
 theorem lp_conj_off (h1 : (1:G) ∈ S) (he : Burnside.Expands S)
-    {q : ℕ} (hq : 1 ≤ q) {b : G → G → ℝ} (hb : MW.HeatTransfer.Cocycle b)
+    {q : ℕ} (hq : 1 ≤ q) {b : G → G → ℝ} (hb : MW.HeatTransfer.RegularCocycle b)
     (hm : ∀ g, Memℓp (b g) (q:ℝ≥0∞)) :
     ∃ C : ℝ, 0 < C ∧ Burnside.ConjExpands S (fun g =>
       C < ‖(⟨b g,hm g⟩ : Seq G (q:ℝ≥0∞))‖) :=
   lp_conj_off_real h1 he (by simp [hq]) hb hm
 
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

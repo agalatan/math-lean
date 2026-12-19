@@ -9,7 +9,7 @@ makes every step short, and taking a maximum only shrinks the balls
 in the word avoidance estimates.
 -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Filter Finset Overlap
 open scoped ENNReal Classical Topology
 
@@ -75,4 +75,4 @@ theorem RD.normalize (hl : Length L) (h : RD.RapidDecay L C s) (hC : 0 < C) (hs 
     rw [mul_add,mul_one]
     exact add_le_add_left (by exact_mod_cast hm : (1:ℝ) ≤ m) _
 
-end MW
+end GroupBetti.MW

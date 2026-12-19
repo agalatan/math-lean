@@ -8,7 +8,7 @@ Positive-probability endpoints form the family of support words.
 Their common stabilizer is finite and invariant under conjugation by
 every positive-probability step, hence by the generated group.
 -/
-namespace MW.Visible
+namespace GroupBetti.MW.Visible
 open Finset Filter Real Overlap
 open scoped ENNReal Classical
 noncomputable section
@@ -48,11 +48,11 @@ theorem endpoint_step {x : Ω} (hx : 0 < μ.w x) : 0 < endpoint μ step 1 (step 
   have h0 : 0 < endpoint μ step 0 1 := by simp [endpoint, Overlap.Law.pr, walk, Overlap.Law.iid]
   simpa only [mul_one] using endpoint_prepend μ step h0 hx
 
-def Generates : Prop := Subgroup.closure {g : G | ∃ x, 0 < μ.w x ∧ step x = g} = ⊤
+def PositiveStepsGenerate : Prop := Subgroup.closure {g : G | ∃ x, 0 < μ.w x ∧ step x = g} = ⊤
 
 /-- Sufficient for separation to test only the positive words. -/
-theorem distinguish (B : G → G → ℝ) (hB : HeatTransfer.Cocycle B)
-    (hgen : Generates μ step)
+theorem distinguish (B : G → G → ℝ) (hB : HeatTransfer.RegularCocycle B)
+    (hgen : PositiveStepsGenerate μ step)
     (hicc : ∀ h : G, h ≠ 1 → (Set.range fun g => g*h*g⁻¹).Infinite)
     (E : Set G) (hE : E.Finite)
     (hfix : ∀ h : G, (∀ i u, 0 < endpoint μ step i u → ∀ y, B u y = B u (h⁻¹*y)) → h ∈ E)
@@ -86,7 +86,7 @@ theorem distinguish (B : G → G → ℝ) (hB : HeatTransfer.Cocycle B)
   apply hicc _ hh
   refine hK.subset ?_
   rintro _ ⟨s,rfl⟩
-  have hs := hm s⁻¹ (by unfold Generates at hgen; rw [hgen]; exact Subgroup.mem_top _) hk
+  have hs := hm s⁻¹ (by unfold PositiveStepsGenerate at hgen; rw [hgen]; exact Subgroup.mem_top _) hk
   simpa only [inv_inv] using hs
 
 structure Detection (B : G → G → ℝ) (Y : Finset G) (m : ℕ) (a : ℝ) : Prop where
@@ -94,8 +94,8 @@ structure Detection (B : G → G → ℝ) (Y : Finset G) (m : ℕ) (a : ℝ) : P
   every : ∀ h : G, h ≠ 1 → ∃ y ∈ Y, ∃ i ≤ m, ∃ u,
     a ≤ endpoint μ step i u * |B u y - B u (h⁻¹*y)|
 
-theorem detection (B : G → G → ℝ) (hB : HeatTransfer.Cocycle B)
-    (hgen : Generates μ step)
+theorem detection (B : G → G → ℝ) (hB : HeatTransfer.RegularCocycle B)
+    (hgen : PositiveStepsGenerate μ step)
     (hicc : ∀ h : G, h ≠ 1 → (Set.range fun g => g*h*g⁻¹).Infinite)
     {r : ℝ≥0∞} (hr : r ≠ ∞) (hmem : ∀ x, Memℓp (B (step x)) r)
     (hne : ∃ x y, 0 < μ.w x ∧ B (step x) y ≠ 0) :
@@ -146,4 +146,4 @@ theorem detection (B : G → G → ℝ) (hB : HeatTransfer.Cocycle B)
   exact ⟨Y,m,a,ha,fun h hh => hs h hh (by simp [Set.Finite.mem_toFinset, or_iff_not_imp_left])⟩
 
 end
-end MW.Visible
+end GroupBetti.MW.Visible

@@ -4,7 +4,7 @@ import GroupBetti.ShiftCorollary
 import GroupBetti.Rates
 
 /-! # The polynomial risk theorem from ordinary heat alone -/
-namespace MW
+namespace GroupBetti.MW
 open Finset Filter Real Overlap
 open scoped ENNReal Classical
 noncomputable section
@@ -71,8 +71,8 @@ private theorem polynomial_at {n t k M T : ℕ} {δ v : ℝ} {S A : Finset G} {y
 /-- A stretched exponential ordinary endpoint estimate and a nonzero
 harmonic regular cocycle suffice. The conjugation estimate is derived.
 The extra polynomial loss over a uniform two-kernel bound is 2*q. -/
-theorem polynomial_lp (hB : HeatTransfer.Cocycle B)
-    (hgen : Visible.Generates μ step)
+theorem polynomial_lp (hB : HeatTransfer.RegularCocycle B)
+    (hgen : Visible.PositiveStepsGenerate μ step)
     (hicc : ∀ h : G, h ≠ 1 → (Set.range fun g => g*h*g⁻¹).Infinite)
     (hq : 1 ≤ q) (hmem : ∀ x, Memℓp (B (step x)) (q : ℝ≥0∞))
     (hmean : ∀ z, ∑ x, μ.w x * B (step x) z = 0)
@@ -153,4 +153,4 @@ theorem polynomial_lp (hB : HeatTransfer.Cocycle B)
   rw [pow_add]
   exact le_of_eq (by ring)
 end
-end MW
+end GroupBetti.MW

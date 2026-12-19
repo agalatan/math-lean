@@ -1,4 +1,5 @@
 -- group-betti/GroupBetti/ChainWord.lean
+import GroupBetti.Statement.Walk.Words
 import GroupBetti.Chain
 import GroupBetti.Girth
 
@@ -10,29 +11,9 @@ coefficient allows a nonempty variable word to end at any prescribed target.
 The chain uses one-based positions to leave a sentinel at each end.
 -/
 
-namespace MW
+namespace GroupBetti.MW
 
 variable {G I : Type*} [Group G]
-
-abbrev Letter (G I : Type*) := G × I × Bool
-
-/-- Adjacent variable occurrences can be inverse only across a nonidentity
-coefficient. The coefficient on the right occurrence is the one between them. -/
-def Linked (u v : Letter G I) : Prop :=
-  v.1 ≠ 1 ∨ u.2.1 ≠ v.2.1 ∨ u.2.2 = v.2.2
-
-def signed (X : I → G) (l : Letter G I) : G :=
-  if l.2.2 then X l.2.1 else (X l.2.1)⁻¹
-
-def part (X : I → G) (l : Letter G I) : G := l.1 * signed X l
-
-def read (X : I → G) (z : G) (w : List (Letter G I)) : G :=
-  (w.map (part X)).prod * z
-
-/-- Uniform avoidance up to a bound on the number of variable occurrences. -/
-def Avoid (X : I → G) (A : Set G) (N : ℕ) : Prop :=
-  ∀ (w : List (Letter G I)) (z : G), w ≠ [] → w.length ≤ N → w.IsChain Linked →
-    (∀ x ∈ w, x.1 ∈ A) → z ∈ A → read X z w ≠ 1
 
 private def pref (X : I → G) (w : List (Letter G I)) (i : ℕ) : G :=
   ((w.take i).map (part X)).prod
@@ -148,7 +129,7 @@ theorem read_unit (Y : G) (z : G) (w : List (Girth.Atom G)) :
     simp [read, part, signed, mul_assoc]
 
 theorem Avoid.girth {A : Set G} {N : ℕ} {Y : G}
-    (h : Avoid (fun _ : Unit => Y) A N) : Girth.Avoid Y A N := by
+    (h : Avoid (fun _ : Unit => Y) A N) : Girth.SingleAvoid Y A N := by
   intro w z hw hlen hr ha hz he
   refine h w z hw hlen (List.IsChain.imp ?_ hr) ha hz ?_
   · intro x y hxy
@@ -158,9 +139,9 @@ theorem Avoid.girth {A : Set G} {N : ℕ} {Y : G}
 theorem girthAvoid_of_no_chain (P : Unit → ℕ → G) {n N : ℕ} {A : Finset G}
     (hP : ∀ i, P i 0 = 1) (hne : ∀ i, P i n ∉ A ∧ (P i n)⁻¹ ∉ A)
     (hno : ∀ d : ℕ, 1 ≤ d → d ≤ N → Chain P A n d → False) :
-    Girth.Avoid (P () n) (↑A) N := by
+    Girth.SingleAvoid (P () n) (↑A) N := by
   apply Avoid.girth
   have h := avoid_of_no_chain P hP hne hno
   exact h
 
-end MW
+end GroupBetti.MW

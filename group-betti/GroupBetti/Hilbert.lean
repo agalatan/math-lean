@@ -2,11 +2,11 @@
 import GroupBetti.ConjGap
 import GroupBetti.FCControl
 import GroupBetti.QuotientHeat
-import GroupBetti.Headline
+import GroupBetti.ExponentialRisk
 
 /-! # Positive harmonic trace and the reduced cohomology quotient -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Finset Burnside
 open scoped lp Classical
 variable {G : Type*} [Group G] {S : Finset G}
@@ -62,11 +62,11 @@ theorem HasClass.harmonic (h : HasClass G) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
 open FC Overlap
 
 theorem scalar {b : G → ℓ²(G,ℝ)} (hb : Cocycle (regular G) b) :
-    HeatTransfer.Cocycle (fun g x => b g x) := by
+    HeatTransfer.RegularCocycle (fun g x => b g x) := by
   intro g h x
   exact congrArg (fun v : ℓ²(G,ℝ) => v x) (hb g h)
 
-def unif (S : Finset G) (hS : S.Nonempty) : HeatTransfer.Law G where
+def unif (S : Finset G) (hS : S.Nonempty) : HeatTransfer.StepMeasure G where
   S := S
   w _ := (S.card:ℝ)⁻¹
   pos _ _ := by positivity
@@ -78,13 +78,13 @@ theorem project_harmonic (h1 : 1 ∈ S) (hgen : Subgroup.closure (S : Set G) = �
     {b : G → ℓ²(G,ℝ)} (hb : Cocycle (regular G) b) (hh : ∑ s ∈ S, b s = 0)
     (hn : ∃ g, b g ≠ 0) :
     (centre G : Set G).Finite ∧ (∀ x : Q G, x ≠ 1 → (orbit x).Infinite) ∧
-    ∃ B : Q G → Q G → ℝ, HeatTransfer.Cocycle B ∧
+    ∃ B : Q G → Q G → ℝ, HeatTransfer.RegularCocycle B ∧
       (∀ x, ∑ s : S, (uniform S ⟨1,h1⟩).w s * B (proj G s.val) x = 0) ∧
       (∀ g, Memℓp (B g) 2) ∧ ∃ g x, B g x ≠ 0 := by
   let ν := unif S ⟨1,h1⟩
   have hc : (0:ℝ) < S.card := Nat.cast_pos.mpr (card_pos.mpr ⟨1,h1⟩)
-  have hg : Generates ν := by
-    simpa [Generates,ν,unif,inv_pos,hc] using hgen
+  have hg : SupportGenerates ν := by
+    simpa [SupportGenerates,ν,unif,inv_pos,hc] using hgen
   have ha : HeatTransfer.Harmonic ν (fun g x => b g x) := by
     intro x
     have ht := congrArg (fun v : ℓ²(G,ℝ) => v x) hh
@@ -114,7 +114,7 @@ length T in the projected generators and their inverses is allowed. -/
 def Conclusion (μ : Law Ω) (step : Ω → G) :=
   (centre G : Set G).Finite ∧ (∀ x : Q G, x ≠ 1 → (orbit x).Infinite) ∧
   ∃ (len : Q G → ℕ) (D : ℕ), Length len ∧ (∀ a, len (proj G (step a)) ≤ 1) ∧
-    Balls len D ∧ PolynomialRisk μ (proj G ∘ step) len 1 ∧ Headline μ (proj G ∘ step) len
+    Balls len D ∧ PolynomialRisk μ (proj G ∘ step) len 1 ∧ ExponentialRisk μ (proj G ∘ step) len
 
 theorem Conclusion.mif (h : Conclusion μ step) : Mixed.MIF (Q G) := by
   obtain ⟨_,_,_,_,_,_,_,_,hw⟩ := h
@@ -133,7 +133,7 @@ theorem assemble (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     (hgen : Subgroup.closure (S : Set G) = ⊤)
     (hstep : ∀ a, step a ∈ S)
     (hf : (centre G : Set G).Finite) (hi : ∀ x : Q G, x ≠ 1 → (orbit x).Infinite)
-    {B : Q G → Q G → ℝ} (hb : HeatTransfer.Cocycle B)
+    {B : Q G → Q G → ℝ} (hb : HeatTransfer.RegularCocycle B)
     (hh : ∀ x, ∑ a, μ.w a * B (proj G (step a)) x = 0)
     (hm : ∀ g, Memℓp (B g) 2)
     (hn : ∃ a x, 0 < μ.w a ∧ B (proj G (step a)) x ≠ 0)
@@ -160,7 +160,7 @@ theorem assemble (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
   have hr := polynomial hK hc zero_lt_one le_rfl hdis hh hd (sq_nonneg L)
     he hu hl hs' (fun x => mem_image_of_mem _ (hstep x))
   exact ⟨hf,hi,len,S.card,hl,fun a => hs _ (hstep a),hballs,hr,
-    hr.headline (Finset.card_pos.mpr ⟨1,h1⟩) hballs⟩
+    hr.exponential_risk (Finset.card_pos.mpr ⟨1,h1⟩) hballs⟩
 
 theorem harmonic_uniform [DecidableEq G] (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     (hgen : Subgroup.closure (S : Set G) = ⊤)
@@ -185,4 +185,4 @@ theorem HasClass.uniform [DecidableEq G] (h : HasClass G) (h1 : 1 ∈ S)
   obtain ⟨b,hb,hh,hn⟩ := h.harmonic hsym hgen
   exact harmonic_uniform h1 hsym hgen hb hh hn
 
-end MW
+end GroupBetti.MW

@@ -8,7 +8,7 @@ of scale. In the stretched exponential form, the argument allows any
 positive stretching exponent and any fixed nonnegative prefactor.
 -/
 
-namespace MW
+namespace GroupBetti.MW
 open Real Filter
 
 /-- Count a coefficient ball via the assumed exponential upper bound. -/
@@ -85,4 +85,4 @@ theorem scale (d : ℕ) {C R B : ℝ}
         C * ((2+n+k+M+a+T : ℕ) : ℝ)^d * exp (-(R*n)) ≤ exp (-(c*n)) := by
   simpa only [Real.rpow_one] using scale_stretched d hC hR hB zero_lt_one
 
-end MW
+end GroupBetti.MW

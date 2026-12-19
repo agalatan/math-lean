@@ -5,7 +5,7 @@ import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 /-! # Almost sure lower bounds on the order exponent
 Only the one-time endpoint distributions are needed. This covers any
 coupling of the finite walk laws, including a single infinite random walk. -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap Filter MeasureTheory
 open scoped Classical ENNReal Topology
 noncomputable section
@@ -93,7 +93,7 @@ theorem period_ae [DecidableEq G] {p : ℝ≥0∞}
         let ρ := retained μ Y d hm
         ∀ᵐ x ∂P, ENNReal.ofReal (((1-a)/d * log (1/kappa ρ (endpt Y d))) /
           (2*(p.toReal-1))) ≤ L x := by
-  obtain ⟨hl,hu,hr,hd,_⟩ := theorem16 h hp.le hg he
+  obtain ⟨hl,hu,hr,hd,_⟩ := order_rates_of_expansion h hp.le hg he
   have ht : 0 < log (1/kappa μ (FC.proj G ∘ X)) := by
     rw [one_div,log_inv]
     exact neg_pos.mpr (log_neg hl hu)
@@ -107,4 +107,4 @@ theorem period_ae [DecidableEq G] {p : ℝ≥0∞}
       (fun v hv hb => (hr' v hv ((lt_div_iff₀' hc).mp hb)).2) hw⟩
 
 end
-end MW.Order
+end GroupBetti.MW.Order

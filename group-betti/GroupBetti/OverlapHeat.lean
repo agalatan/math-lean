@@ -5,7 +5,7 @@ import GroupBetti.BoundedExponent
 /-! # Expansion gives the block estimates for uniform independent increments
 The path is a right product. Conditioning on its first step connects its law
 to the left convolution and conjugation kernels of BoundedExponent. -/
-namespace MW.Overlap
+namespace GroupBetti.MW.Overlap
 open Finset
 open scoped Classical
 noncomputable section
@@ -70,14 +70,14 @@ theorem uniform_rec (hS : S.Nonempty) (k : ℕ) (C : G → Prop) :
 
 theorem regular_endpoint (hS : S.Nonempty) (k : ℕ) (z : G) :
     ((uniform S hS).iid (Fin k)).pr (fun ω => walk Subtype.val ω k = z)
-      = (Burnside.walk S)^[k] Burnside.deltaOne z := by
+      = (Burnside.averageStep S)^[k] Burnside.deltaOne z := by
   induction k generalizing z with
   | zero =>
     by_cases h : z = 1
     · subst z; simp [Law.pr,Law.iid,walk,Burnside.deltaOne]
     · simp [h,Ne.symm h,Law.pr,walk,Burnside.deltaOne]
   | succ k ih =>
-    rw [uniform_rec hS k (fun x => x = z), Function.iterate_succ_apply',Burnside.walk]
+    rw [uniform_rec hS k (fun x => x = z), Function.iterate_succ_apply',Burnside.averageStep]
     congr 1
     apply sum_congr rfl
     intro s _
@@ -151,4 +151,4 @@ theorem atoms_of_expansion (h1 : 1 ∈ S) (he : Burnside.Expands S)
         (pow_le_pow_of_le_one hr hr'.le ht))
 
 end
-end MW.Overlap
+end GroupBetti.MW.Overlap

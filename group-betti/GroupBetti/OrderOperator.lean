@@ -2,7 +2,7 @@
 import GroupBetti.OrderAlmostSure
 
 /-! # The real Hilbert operator of the conjugation walk -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap Filter
 open scoped Classical ENNReal lp RealInnerProductSpace
 noncomputable section
@@ -138,4 +138,4 @@ theorem SymmetricStep.deleted (hs : SymmetricStep μ X) {a : ℝ} (ha : a < 1)
   exact mul_left_cancel₀ (by linarith : 1-a ≠ 0) (add_left_cancel ht)
 
 end
-end MW.Order
+end GroupBetti.MW.Order

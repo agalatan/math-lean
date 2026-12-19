@@ -5,7 +5,7 @@ import GroupBetti.VAlgebra
 Independent cutoffs in the two coordinates allow successive Hilbert-space
 approximations. They need not be nested or omit the identity. -/
 noncomputable section
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open Filter Finset Fourier
 open scoped Classical Topology lp InnerProductSpace
 
@@ -119,4 +119,4 @@ theorem rect_matrix (a : Op G) (v : V G) (u g : G) (E F : Finset G) :
   rw [star_star,inner_e,← mul_assoc]
   simp only [w,lp.coeFn_sub,Pi.sub_apply,e_apply,Fourier.term]
 
-end MW.VN
+end GroupBetti.MW.VN

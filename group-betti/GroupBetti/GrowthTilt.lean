@@ -3,7 +3,7 @@ import GroupBetti.HeatTransferExponential
 
 /-! # The elementary entropy comparison with a bounded perturbation -/
 noncomputable section
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 open Real
 
 def tilt (L δ a z : ℝ) := δ*a*z / (1 + 2*L*δ*|z|)
@@ -72,4 +72,4 @@ theorem tilt_bound {L δ a z x y : ℝ} (hL : 0 < L) (hd : 0 < δ) (ha : |a| ≤
     rw [log_mul hy'.ne' ht.ne'] at hc
     linarith [mul_le_mul_of_nonneg_left hl hx.le]
 
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

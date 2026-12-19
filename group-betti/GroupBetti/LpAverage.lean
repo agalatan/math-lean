@@ -3,7 +3,7 @@ import GroupBetti.ReducedLp
 import GroupBetti.Sublinear
 
 /-! # Uniform decay for averages of distinct regular translates -/
-namespace MW
+namespace GroupBetti.MW
 open HeatTransfer Finset Filter Real
 open scoped ENNReal
 
@@ -43,4 +43,4 @@ theorem lp_average {G : Type*} [Group G] {p : ℝ≥0∞} [Fact (1 ≤ p)]
   change (n:ℝ)*C + _ ≤ _
   linarith
 
-end MW
+end GroupBetti.MW

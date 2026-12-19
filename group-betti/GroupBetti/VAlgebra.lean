@@ -4,7 +4,7 @@ import GroupBetti.VBase
 /-! Elementary matrix coefficients, adjoints, and translates of the
 standard group representation. No countability assumptions are used. -/
 noncomputable section
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open scoped lp ENNReal Classical ComplexConjugate InnerProductSpace
 variable {G : Type*} [Group G] {a b : Op G}
 
@@ -122,4 +122,4 @@ theorem InLG.mul (ha : InLG a) (hb : InLG b) : InLG (a*b) := by
 theorem InLG.translate (ha : InLG a) (u : G) : InLG (MW.VN.translate u a) :=
   ((lhs_inLG u).mul ha).mul (lhs_inLG u⁻¹)
 
-end MW.VN
+end GroupBetti.MW.VN

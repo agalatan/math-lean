@@ -4,7 +4,7 @@ import GroupBetti.HeatTransferExponential
 /-! # Two disjoint forward translates force exponential growth
 We use the composite letters ts and st. Their spellings have the same
 length even when the generating alphabet omits the identity. -/
-namespace MW.Ends
+namespace GroupBetti.MW.Ends
 open Finset HeatTransfer Real
 open scoped Pointwise
 
@@ -129,4 +129,4 @@ theorem tree (hg : Subgroup.closure (S : Set G) = ⊤)
     (hd : ∀ x ∈ A, ∀ y ∈ A, x*s ≠ y*t) : FastGrowth S :=
   (exponential hg hne s t hs ht hd).fast
 
-end MW.Ends
+end GroupBetti.MW.Ends

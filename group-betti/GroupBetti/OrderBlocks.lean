@@ -4,7 +4,7 @@ import GroupBetti.OrderRegular
 /-! # Exact deletion of identity blocks
 The recursion is valid for arbitrary real functions on the group. It allows
 a deterministic residual block without conditioning on a rare binomial event. -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap
 open scoped Classical
 noncomputable section
@@ -117,4 +117,4 @@ theorem Deleted.envelope (hd : Deleted μ X ν Y d a) (ha : 0 ≤ a) (ha' : a �
   simpa only [mixed_zero,pow_zero,mul_one] using he 0
 
 end
-end MW.Order
+end GroupBetti.MW.Order

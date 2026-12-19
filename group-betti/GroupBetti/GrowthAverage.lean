@@ -2,7 +2,7 @@
 import GroupBetti.HeatTransferExponential
 
 /-! # A norm estimate from two boundary counts -/
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 open Finset
 open scoped Pointwise
 
@@ -43,4 +43,4 @@ theorem avg_boundary {G E : Type*} [Group G] [DecidableEq G] [NormedAddCommGroup
   ring_nf
   exact le_rfl
 
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

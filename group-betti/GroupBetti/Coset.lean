@@ -3,7 +3,7 @@ import GroupBetti.BoundedExponent
 
 /-! Regular cocycles and expansion under passage to a subgroup. -/
 
-namespace Burnside
+namespace GroupBetti.Burnside
 open Finset
 open scoped lp ENNReal Pointwise
 variable {G E : Type*} [Group G] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -109,4 +109,4 @@ theorem coset_gap [DecidableEq G] (H : Subgroup G) (T : Finset H) :
     refine (add_le_add (ih _ (sdiff_ssubset hs hne)) (ht B)).trans ?_
     exact_mod_cast hcard
 
-end Burnside
+end GroupBetti.Burnside

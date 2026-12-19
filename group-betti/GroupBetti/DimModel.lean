@@ -4,7 +4,7 @@ import GroupBetti.BP
 
 /-! # The trace model on generator pairs -/
 noncomputable section
-namespace MW.BP
+namespace GroupBetti.MW.BP
 open Burnside
 open scoped lp RealInnerProductSpace Classical
 variable {G : Type*}
@@ -96,4 +96,4 @@ theorem image_bound (hr : ∀ T : Op G, Eqv T → dim T.ker + dim T.range = 2)
   rw [dim_vertical] at hh
   linarith only [hm hi,hh,hr A heq]
 
-end MW.BP
+end GroupBetti.MW.BP

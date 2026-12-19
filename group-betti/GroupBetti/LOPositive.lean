@@ -7,7 +7,7 @@ import GroupBetti.BetaIff
 No generating hypothesis is needed on the two elements. An almost-inner
 cocycle restricts to a pair in the closure of the coboundary pairs.
 -/
-namespace MW.LO
+namespace GroupBetti.MW.LO
 open Burnside BP
 open scoped Classical
 
@@ -41,4 +41,4 @@ theorem hasClass (h : 1 < dim (liftPair (Z a b))) : HasClass G := by
 theorem positive [Group.FG G] (h : 1 < dim (liftPair (Z a b))) :
     0 < betaOne G := (hasClass h).beta_pos
 
-end MW.LO
+end GroupBetti.MW.LO

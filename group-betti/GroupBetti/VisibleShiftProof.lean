@@ -2,7 +2,7 @@
 import GroupBetti.VisibleShift
 
 /-! # The shifted visibility theorem, including adaptive sensors -/
-namespace MW.Visible
+namespace GroupBetti.MW.Visible
 open Finset Real Overlap
 open scoped ENNReal Classical
 noncomputable section
@@ -50,7 +50,7 @@ theorem short_lower (f : G → ℝ) (y : G → G) (z g u : G) (j i : ℕ) (hi : 
     unfold E endpoint
     rw [onPaths_prob,block_law μ step (show j ≤ j+i by omega) hi (fun x => x = u),
       Nat.add_sub_cancel_left]
-  rw [← he,mul_comm,Law.prob,← avg_scale]
+  rw [← he,mul_comm,PathMeasure.prob,← avg_scale]
   apply avg_mono
   intro ω
   by_cases h : E ω
@@ -165,8 +165,8 @@ theorem power_moments (f : G → ℝ)
 
 /-- Proposition 6 for every nonidentity shift. The only random walk
 estimate assumed here concerns ordinary endpoint atoms. -/
-theorem visibility_shifted (B : G → G → ℝ) (hB : HeatTransfer.Cocycle B)
-    (hgen : Generates μ step)
+theorem visibility_shifted (B : G → G → ℝ) (hB : HeatTransfer.RegularCocycle B)
+    (hgen : PositiveStepsGenerate μ step)
     (hicc : ∀ h : G, h ≠ 1 → (Set.range fun g => g*h*g⁻¹).Infinite)
     {r : ℝ≥0∞} (hr : r ≠ ∞) (hmem : ∀ x, Memℓp (B (step x)) r)
     (hmean : ∀ z, ∑ x, μ.w x * B (step x) z = 0)
@@ -181,4 +181,4 @@ theorem visibility_shifted (B : G → G → ℝ) (hB : HeatTransfer.Cocycle B)
     (sum_nonneg fun x _ => mul_nonneg (μ.pos x) (abs_nonneg _)))
 
 end
-end MW.Visible
+end GroupBetti.MW.Visible

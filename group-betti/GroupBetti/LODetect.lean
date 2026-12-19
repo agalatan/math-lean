@@ -10,7 +10,7 @@ coordinates. All values lie in their integral span. One integral basis
 coordinate followed by reduction modulo a prime power suffices to detect
 any prescribed nonzero value.
 -/
-namespace MW.LO
+namespace GroupBetti.MW.LO
 
 theorem detect {l : ℕ} (hp : l.Prime) (A : AddSubgroup ℝ) (ha : A.FG)
     {u : A} (hu : u ≠ 0) : ∃ k : ℕ, ∃ f : A →+ ZMod (l^k), f u ≠ 0 := by
@@ -57,4 +57,4 @@ theorem coc_fg {Q : Type} [Group Q] [Finite Q] {φ : F →* Q} {c : F → BP.H Q
     rw [hc]
     exact A.add_mem (hu _) (hv _)
 
-end MW.LO
+end GroupBetti.MW.LO

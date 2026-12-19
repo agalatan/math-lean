@@ -1,5 +1,5 @@
 -- group-betti/GroupBetti/OrderBall.lean
-import GroupBetti.Paper
+import GroupBetti.DictionaryEstimates
 import GroupBetti.OrderAlmostSure
 import GroupBetti.ChainWordConsequences
 import Mathlib.Analysis.PSeries
@@ -11,7 +11,7 @@ The order event is tested on the FC quotient. All the upper bounds on
 failure therefore apply to the original group as well.
 -/
 noncomputable section
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Filter Real Overlap MeasureTheory
 open scoped ENNReal Classical Topology
 
@@ -183,7 +183,7 @@ theorem torsion_stretched (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p
 theorem beta_stretched [Group.FG G] (h : 0 < Burnside.betaOne G)
     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i) :
     ∃ a c : ℝ, 0 < a ∧ 0 < c ∧ Stretched μ step 1 a c := by
-  obtain ⟨hf,hi,len,B,hl,hs,hb,hr,_⟩ := theorem_one h hg hw
+  obtain ⟨hf,hi,len,B,hl,hs,hb,hr,_⟩ := exponential_of_trace h hg hw
   exact stretched ⟨hf,hi,len,B,hl,hs,hb,hr⟩ zero_lt_one
 
 /-- The order remark in one statement. The same scale works in the
@@ -233,9 +233,9 @@ theorem beta_maxima [Group.FG G] (h : 0 < Burnside.betaOne G)
     exact (hl.not_ge (by positivity)).elim
   exact hl.trans_le (log_le_log (by positivity) (Nat.cast_le.mpr hmm))
 
-end MW.Order
+end GroupBetti.MW.Order
 
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Subgroup
 
 /-- A finitely generated nilpotent torsion group is finite. Quotienting by
@@ -262,4 +262,4 @@ theorem finite_of_virtually_nilpotent_torsion {G : Type*} [Group G] [Group.FG G]
   exact (finite_iff_finite_and_finiteIndex H).mpr
     ⟨finite_of_nilpotent_torsion (htor.subgroup H),hi⟩
 
-end MW.Order
+end GroupBetti.MW.Order

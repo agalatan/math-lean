@@ -5,7 +5,7 @@ import GroupBetti.OrderOperator
 Finite support suffices. Cauchy-Schwarz makes the ratios of the norms
 of successive iterates nondecreasing. Their even moments are bounded
 by the largest conjugation atom times a fixed finite ℓ¹ factor. -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap Filter
 open scoped Classical ENNReal lp RealInnerProductSpace
 noncomputable section
@@ -157,4 +157,4 @@ theorem symmetric_return [Nontrivial G] (hs : SymmetricStep μ X)
     linarith
 
 end
-end MW.Order
+end GroupBetti.MW.Order

@@ -2,7 +2,7 @@
 import GroupBetti.OrderWalk
 
 /-! # Positive words and returns -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Overlap
 open scoped Classical
 noncomputable section
@@ -58,4 +58,4 @@ theorem positive_infinite
   exact lt_irrefl _ h
 
 end
-end MW.Order
+end GroupBetti.MW.Order

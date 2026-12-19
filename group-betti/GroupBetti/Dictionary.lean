@@ -3,7 +3,7 @@ import GroupBetti.Avoidance
 
 /-! # Finite coordinate sets with explicit bounds -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Finset
 open scoped Classical
 variable {G : Type*} [Group G] {f : G → ℝ} {len : G → ℕ} {p : ℕ} {L ε : ℝ}
@@ -92,4 +92,4 @@ theorem Control.labels (h : Control f len p L) (he : 0 < ε) (y : G)
     exact (card_union_le _ _).trans (Nat.add_le_add hd (hF.trans
       (Nat.mul_le_mul_right _ (hJ.trans (Nat.add_le_add_right hd 1)))))
 
-end MW
+end GroupBetti.MW

@@ -8,7 +8,7 @@ We discharge the quotient and separation assumptions. For a generating
 pair the two given generators themselves serve as the markers.
 -/
 noncomputable section
-namespace MW.Positive
+namespace GroupBetti.MW.Positive
 open Finset Filter Real Overlap FC Marking
 open scoped Classical Pointwise
 variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G}
@@ -79,7 +79,7 @@ theorem metric (hg : Generates μ step) (hp : ∀ x, 0 < μ.w x) :
 
 /-- Specialization of Proposition 11 with explicit generating formulas
 and exponentially small exceptional probability. -/
-theorem proposition11 (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
+theorem growing_girth (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
     (hp : ∀ x, 0 < μ.w x) (s : Fin l → G) (hs : Subgroup.closure (Set.range s) = ⊤) :
     ∃ (L : G → ℕ) (s' : Fin l → G) (B : ℕ) (α b c : ℝ),
       WordMetric μ step L ∧ Subgroup.closure (Set.range s') = ⊤ ∧
@@ -88,12 +88,12 @@ theorem proposition11 (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
       ¬Good L (B*n) (exp (b*n))
         (Girth.Triangle.chain s' (fun i => walk step (ω i) n) 2)) ≤ exp (-(c*n)) := by
   obtain ⟨L,hL⟩ := metric hg hp
-  have hc := theorem_one h hg hp
+  have hc := exponential_of_trace h hg hp
   have := infinite_quotient hc
   obtain ⟨_,_,_,_,_,_,_,_,hh⟩ := hc
   obtain ⟨t,ht,hn,hi⟩ := Girth.choose_generators (proj G) onto s hs
   obtain ⟨B,α,hα,b,hb,c,hc,h⟩ :=
-    Marking.proposition11 (proj G) hh hL.1 hL.2.1 t ht hn hi
+    Marking.growing_girth (proj G) hh hL.1 hL.2.1 t ht hn hi
   exact ⟨L,t,B,α,b,c,hL,ht,hα,hb,hc,h⟩
 
 theorem fixed_rank (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
@@ -102,13 +102,13 @@ theorem fixed_rank (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
     ∃ L, WordMetric μ step L ∧ ∀ᶠ R : ℕ in atTop,
       ∃ t : Fin (m+1) ⊕ Fin l → G, Good L R ((R:ℝ)^b) t := by
   obtain ⟨L,hL⟩ := metric hg hp
-  have hc := theorem_one h hg hp
+  have hc := exponential_of_trace h hg hp
   have := infinite_quotient hc
   obtain ⟨_,_,_,_,_,_,_,_,hh⟩ := hc
-  exact ⟨L,hL,Marking.fixed_rank (proj G) onto (supply_of_headline hh)
+  exact ⟨L,hL,Marking.fixed_rank (proj G) onto (supply_of_exponential_risk hh)
     zero_lt_one hL.1 hL.2.1 s hs m hb hm⟩
 
-theorem corollary12 (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
+theorem coprime_girth (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
     (hp : ∀ x, 0 < μ.w x) (s : Fin l → G) (hs : Subgroup.closure (Set.range s) = ⊤)
     (hq : l < q) (hcop : ∀ Y : G, Nat.Coprime q (orderOf Y)) :
     ∃ (L : G → ℕ) (s' : Fin l → G) (B : ℕ) (b c : ℝ), WordMetric μ step L ∧
@@ -116,12 +116,12 @@ theorem corollary12 (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
       (μ.iid (Fin n)).pr (fun ω => ¬Good L (B*n) (exp (b*n))
         (Girth.shifted s' (walk step ω n) q)) ≤ exp (-(c*n)) := by
   obtain ⟨L,hL⟩ := metric hg hp
-  have hc := theorem_one h hg hp
+  have hc := exponential_of_trace h hg hp
   have := infinite_quotient hc
   obtain ⟨_,_,_,_,_,_,_,_,hh⟩ := hc
   obtain ⟨t,ht,hn,hi⟩ := Girth.choose_generators (proj G) onto s hs
   obtain ⟨B,b,hb,c,hc,h⟩ :=
-    Marking.corollary12 (proj G) hh hL.1 hL.2.1 t ht hn hi hq hcop
+    Marking.coprime_girth (proj G) hh hL.1 hL.2.1 t ht hn hi hq hcop
   exact ⟨L,t,B,b,c,hL,ht,hb,hc,h⟩
 
 /-- For *any* original generating pair a, b in a torsion 5-group
@@ -135,7 +135,7 @@ theorem torsion5 (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
       (μ.iid (Fin n)).pr (fun ω => ¬Good L (B*n) (exp (d*n))
         (Girth.triple a b (walk step ω n))) ≤ exp (-(c*n)) := by
   obtain ⟨L,hL⟩ := metric hg hp
-  have hc := theorem_one h hg hp
+  have hc := exponential_of_trace h hg hp
   obtain ⟨ha,hb,hne⟩ := pair_separated hc a b hab
   obtain ⟨_,_,_,_,_,_,_,_,hh⟩ := hc
   obtain ⟨B,d,hd,c,hc,h⟩ :=
@@ -164,7 +164,7 @@ theorem scales (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
       Set.InjOn (Mixed.subst X) (Mixed.Ball len m) ∧
       (∀ u ∈ Mixed.Ball len m, u ≠ 1 → Mixed.subst X u ≠ 1) ∧
       (∀ u ∈ Mixed.Ball len m, (len (Mixed.subst X u):ℝ) ≤ C*(m:ℝ)^2)) := by
-  obtain ⟨_,_,len,D,hl,hs,hB,hr,_⟩ := theorem_one h hg hp
+  obtain ⟨_,_,len,D,hl,hs,hB,hr,_⟩ := exponential_of_trace h hg hp
   refine ⟨len,D,hl,hs,hB,?_,?_,?_⟩
   · obtain ⟨C,c,d,hC,hc,H⟩ := WordAtoms.atom_spelling hr hl hs zero_lt_one
     refine ⟨C,c,d,hC,hc,?_⟩
@@ -193,7 +193,7 @@ theorem finite_primes (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
     have hu : q ∈ hpr.toFinset := hpr.mem_toFinset.mpr ⟨hprime,Y,hqY⟩
     have hv : q ≤ hpr.toFinset.sup id := Finset.le_sup (f:=id) hu
     omega
-  obtain ⟨L,t,B,b,c,hL,ht,hb,hc',h⟩ := corollary12 h hg hp s hs (by omega : l < q) hc
+  obtain ⟨L,t,B,b,c,hL,ht,hb,hc',h⟩ := coprime_girth h hg hp s hs (by omega : l < q) hc
   exact ⟨L,t,q,B,b,c,hL,ht,by omega,hprime,hb,hc',h⟩
 
-end MW.Positive
+end GroupBetti.MW.Positive

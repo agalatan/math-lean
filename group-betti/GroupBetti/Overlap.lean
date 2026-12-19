@@ -7,7 +7,7 @@ import Mathlib.Order.Interval.Finset.Nat
 The deterministic part of Lemma 8. The forbidden configurations use a bounded number
 of indices, even when the translate is chosen after seeing the path. -/
 
-namespace MW.Overlap
+namespace GroupBetti.MW.Overlap
 
 open Finset
 open scoped Classical
@@ -101,4 +101,4 @@ theorem self_hits (P : ℕ → G) (y : G) (n t B : ℕ) (D : Finset G) (len : G 
   rw [Nat.card_Ico, Nat.card_Ico]
   omega
 
-end MW.Overlap
+end GroupBetti.MW.Overlap

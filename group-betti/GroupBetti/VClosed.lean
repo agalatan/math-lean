@@ -9,7 +9,7 @@ test against pairs of basis vectors. No uniform operator norm estimate
 on the approximants is required.
 -/
 
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open Filter
 open scoped lp Classical Topology ComplexInnerProductSpace
 
@@ -94,4 +94,4 @@ theorem lhs_mem_iff (hs : Standard N) (g : G) :
     lhs g ∈ N ↔ e g ∈ space N := by
   rw [in_iff hs (lhs_inLG g),vec_lhs]
 
-end MW.VN
+end GroupBetti.MW.VN

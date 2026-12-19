@@ -9,7 +9,7 @@ For each translation the intervals of thresholds crossed at all vertices
 have summable lengths. Borel–Cantelli gives finite boundary almost surely,
 simultaneously for all translations because the group is countable.
 -/
-namespace MW
+namespace GroupBetti.MW
 open MeasureTheory
 open scoped ENNReal
 variable {G : Type*} [Group G]
@@ -88,4 +88,4 @@ theorem HasLpClass.one_cut [Group.FG G] (h : HasLpClass G 1) :
   let : Countable G := fg_countable G
   exact h.one_cut_countable
 
-end MW
+end GroupBetti.MW

@@ -1,13 +1,13 @@
 -- group-betti/GroupBetti/FourierSubgroup.lean
 import GroupBetti.FourierTruncate
-import GroupBetti.Headline
+import GroupBetti.ExponentialRisk
 
 /-! # A relative subgroup criterion for Fourier coefficient spaces
 We work with the coefficient subspace of L²(N). The analytic interface is
 explicit. In particular closure is only used for sequences bounded in ℓ².
 The expectation identities are individual finite-section trace limits,
 without a uniformity hypothesis in the group elements. -/
-namespace MW.Fourier
+namespace GroupBetti.MW.Fourier
 open Filter Finset
 open scoped Classical Topology
 noncomputable section
@@ -117,8 +117,8 @@ theorem subgroup_criterion [Countable G] [K.Normal] (hN : CoefficientSpace K N)
   · obtain ⟨⟨C,hC⟩,hs⟩ := hh
     exact hN.complete hC hs
 
-theorem of_headline [Countable G] [K.Normal] {Ω : Type*} [Fintype Ω]
-    {μ : Overlap.Law Ω} {step : Ω → G} {len : G → ℕ} (h : Headline μ step len)
+theorem of_exponential_risk [Countable G] [K.Normal] {Ω : Type*} [Fintype Ω]
+    {μ : Overlap.Law Ω} {step : Ω → G} {len : G → ℕ} (h : ExponentialRisk μ step len)
     (hN : CoefficientSpace K N) (hk : ∃ k ∈ K, k ≠ 1) :
     ∃ Λ : Subgroup G, K ≤ Subgroup.normalizer (Λ : Set G) ∧
       ∀ a : G → ℂ, a ∈ N ↔ supportSpace Λ a := by
@@ -126,4 +126,4 @@ theorem of_headline [Countable G] [K.Normal] {Ω : Type*} [Fintype Ω]
   exact subgroup_criterion hN hk ht
 
 end
-end MW.Fourier
+end GroupBetti.MW.Fourier

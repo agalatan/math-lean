@@ -6,7 +6,7 @@ Only the indices used by the word enter the bound. The assertion is
 about actual elements of the free product, with arbitrary finite index type.
 -/
 noncomputable section
-namespace MW.WordAtoms
+namespace GroupBetti.MW.WordAtoms
 open Finset Filter Real Mixed Overlap
 open scoped Classical
 variable {G Ω I J : Type*} [Group G] [Fintype Ω] [Fintype I] [DecidableEq I]
@@ -177,7 +177,7 @@ private theorem pr_le_one (μ : Law Ω) (A : Ω → Prop) : μ.pr A ≤ 1 := by
 
 /-- Uniformly in the target, the word, the number and names of unused
 variables, and the walk time (including time zero). -/
-theorem corollary3 (h : PolynomialRisk μ step len θ) (hl : Length len)
+theorem atom_of_polynomial_risk (h : PolynomialRisk μ step len θ) (hl : Length len)
     (hs : ∀ x, len (step x) ≤ 1) (hθ : 0 < θ) :
     ∃ (C c : ℝ) (d : ℕ), 0 < C ∧ 0 < c ∧
     ∀ {I : Type*} [Fintype I] [DecidableEq I] (m n : ℕ) (u : FP G I),
@@ -217,4 +217,4 @@ theorem corollary3 (h : PolynomialRisk μ step len θ) (hl : Length len)
     exact (exp_le_exp.mpr (mul_le_mul_of_nonneg_left ht hc.le)).trans
       (le_mul_of_one_le_right hc0.le (one_le_pow₀ (by linarith)))
 
-end MW.WordAtoms
+end GroupBetti.MW.WordAtoms

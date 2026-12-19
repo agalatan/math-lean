@@ -3,7 +3,7 @@ import GroupBetti.BoundedExponent
 import GroupBetti.Avoidance
 
 /-! The word length from a finite symmetric set containing the identity. -/
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 open Finset
 open scoped Pointwise lp
 
@@ -78,4 +78,4 @@ theorem word_length (h1 : (1:G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     rw [mul_comm]
     exact Burnside.norm_le_length hb hL _ g (spec g)
 
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

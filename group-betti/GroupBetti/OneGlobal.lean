@@ -1,10 +1,10 @@
 -- group-betti/GroupBetti/OneGlobal.lean
-import GroupBetti.PaperLaw
+import GroupBetti.ProbabilisticLaws
 import GroupBetti.OneConverse
 
 /-! # The virtually cyclic exception for ordinary laws on arbitrary groups -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Filter Finset HeatTransfer
 open scoped ENNReal Classical Topology
 variable {G : Type*} [Group G]
@@ -135,19 +135,4 @@ theorem locally_cyclic_zero (hc : ∀ K : Subgroup G, Group.FG K → Group.IsVir
   unfold ε at h₁ h₂ h₃
   linarith
 
-theorem corollary9_global {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : 1 ≤ p.toReal)
-    (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
-    {I : Type*} [Fintype I] {w : FreeGroup I}
-    (hw : w ≠ 1) (hlaw : ∀ X : I → G, FreeGroup.lift X w = 1) :
-    Subsingleton (ReducedLp G p) := by
-  by_cases hc : ∀ K : Subgroup G, Group.FG K → Group.IsVirtuallyCyclic K
-  · rcases hp.eq_or_lt with he | hp'
-    · have hpt : p ≠ ⊤ := by rintro rfl; simp at he
-      have h1 : p = 1 :=
-        (ENNReal.toReal_eq_toReal_iff' hpt ENNReal.one_ne_top).mp (by simpa using he.symm)
-      subst p
-      exact locally_cyclic_zero hc (hn.resolve_left (by norm_num))
-    exact reducedLp_vanishing_global hp' hw hlaw
-  exact corollary9_local hp (.inr hc) hw hlaw
-
-end MW
+end GroupBetti.MW

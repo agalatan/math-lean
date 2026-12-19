@@ -1,5 +1,5 @@
--- group-betti/GroupBetti/PaperGirth.lean
-import GroupBetti.Paper
+-- group-betti/GroupBetti/GeneratingTuples.lean
+import GroupBetti.DictionaryEstimates
 import Mathlib.GroupTheory.Rank
 
 /-! # Generating tuples at the full cohomological exponent
@@ -8,7 +8,7 @@ group. These results hold for every positive generating alphabet, at
 p = 1 away from virtually cyclic groups, and for all 1 < p < ∞.
 -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Real Overlap FC Finset Filter Marking
 open scoped ENNReal Classical
 
@@ -44,7 +44,7 @@ variable [Group.FG G] [DecidableEq G] [Fact (1 ≤ p)]
 /-- Proposition 11 with explicit ranks, for the radius in the walk alphabet.
 The second assertion simultaneously covers every real desired power b
 and every integer m+1 strictly greater than it. -/
-theorem proposition11 (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+theorem growing_girth (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
     (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) :
     let l := Group.rank G
@@ -64,7 +64,7 @@ theorem proposition11 (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
 
 /-- The triangular construction itself, with one common choice of the
 minimal generating markers for all times. -/
-theorem proposition11_rate (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+theorem fixed_size_girth (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
     (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) :
     let a := theta G
@@ -83,7 +83,7 @@ theorem proposition11_rate (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G 
 
 /-- Corollary 12 at fixed q. For every large n a single endpoint Y supplies
 the tuple Y^q, s₁Y, …, sₗY^l of rank l+1. -/
-theorem corollary12 (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+theorem coprime_girth (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
     (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
     (hq : Group.rank G < q) (hcop : ∀ Y : G, Nat.Coprime q (orderOf Y)) :
@@ -108,7 +108,7 @@ theorem corollary12 (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
 
 /-- With finitely many prime divisors among element orders, the coprime
 prime q can be chosen beyond any prescribed cutoff. -/
-theorem corollary12_finite_primes (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+theorem finite_primes_girth (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
     (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
     (hpr : {p : ℕ | Nat.Prime p ∧ ∃ x : G, p ∣ orderOf x}.Finite) (N : ℕ) :
@@ -129,7 +129,7 @@ theorem corollary12_finite_primes (hp : 1 ≤ p.toReal) (hne : Nontrivial (Reduc
     have hv : q ≤ hpr.toFinset.sup id := Finset.le_sup (f:=id) hu
     omega
   obtain ⟨L,t,B,b,c,hL,ht,hb,hc',h⟩ :=
-    corollary12 hp hne hg hw hn (by omega : Group.rank G < q) hc
+    coprime_girth hp hne hg hw hn (by omega : Group.rank G < q) hc
   exact ⟨L,t,q,B,b,c,hL,ht,by omega,by omega,hprime,hc,hb,hc',h⟩
 
-end MW
+end GroupBetti.MW

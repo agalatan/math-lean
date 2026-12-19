@@ -2,7 +2,7 @@
 import GroupBetti.OrderGreen
 
 /-! # Exact formula for κ and strict comparison of the two order exponents -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap
 open scoped Classical
 noncomputable section
@@ -130,4 +130,4 @@ theorem Deleted.strict (h : Deleted μ X ν Y d a) (hd : 0 < d) (ha : 0 < a) (ha
   linarith
 
 end
-end MW.Order
+end GroupBetti.MW.Order

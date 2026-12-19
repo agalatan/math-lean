@@ -10,7 +10,7 @@ Consequently a potential separating infinite tails cannot represent the zero
 class. The indicator of a nontrivial cut is such a potential.
 -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open HeatTransfer Filter MeasureTheory Finset
 open scoped ENNReal Topology Classical
 variable {G : Type*} [Group G]
@@ -152,4 +152,4 @@ theorem reduced_one_cut_iff [Group.FG G] :
       ∀ g : G, {x | ¬ (g*x ∈ A ↔ x ∈ A)}.Finite :=
   (hasLpClass_iff (by norm_num)).symm.trans one_cut_iff
 
-end MW
+end GroupBetti.MW

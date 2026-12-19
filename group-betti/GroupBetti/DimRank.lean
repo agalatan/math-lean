@@ -9,7 +9,7 @@ that the sum of the two regularized traces is exactly two, before passing
 to the limit. No closed range hypothesis is required.
 -/
 noncomputable section
-namespace MW.BP
+namespace GroupBetti.MW.BP
 open Filter
 open scoped RealInnerProductSpace Topology
 variable {G : Type*} [Group G]
@@ -35,4 +35,4 @@ private theorem rank_regularized (T : Op G) (ht : Eqv T)
 theorem rank (T : Op G) (ht : Eqv T) : dim T.ker + dim T.range = 2 :=
   rank_regularized T ht (S T) (S_eqv ht) (kernel_limit T) (graph_limit T)
 
-end MW.BP
+end GroupBetti.MW.BP

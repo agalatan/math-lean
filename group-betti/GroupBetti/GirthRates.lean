@@ -1,5 +1,5 @@
 -- group-betti/GroupBetti/GirthRates.lean
-import GroupBetti.Headline
+import GroupBetti.ExponentialRisk
 import GroupBetti.GirthChain
 import GroupBetti.QuotientHeat
 
@@ -8,7 +8,7 @@ The estimates are joint. Generation, the radius bound and girth hold for
 the same random tuple. Only its image is assumed to avoid mixed words.
 -/
 noncomputable section
-namespace MW.Marking
+namespace GroupBetti.MW.Marking
 open Real Filter Overlap
 open scoped Classical
 
@@ -28,7 +28,7 @@ private theorem eventual_size {α : ℝ} (hα : 0 < α) (hθ : 0 < θ) (D : ℝ)
   filter_upwards [t.eventually (eventually_ge_atTop (D/α))] with n hn
   rw [mul_comm]; exact (div_le_iff₀ hα).mp hn
 
-theorem supply_of_headline {t : Ω → H} (h : Headline μ t len) : Supply μ t 1 := by
+theorem supply_of_exponential_risk {t : Ω → H} (h : ExponentialRisk μ t len) : Supply μ t 1 := by
   intro A
   obtain ⟨α,hα,c,hc,h⟩ := h
   refine ⟨α,hα,c,hc,?_⟩
@@ -139,7 +139,7 @@ private theorem on_dictionary (φ : G →* H) (h : Supply μ (φ ∘ step) θ)
   rwa [e]
 
 private theorem one_sample (φ : G →* H) (Y : Fin 1 → G) {A : Set H} {D : ℕ}
-    (h : Avoid (φ ∘ Y) A D) : Girth.Avoid (φ (Y 0)) A D := by
+    (h : Avoid (φ ∘ Y) A D) : Girth.SingleAvoid (φ (Y 0)) A D := by
   let e : Unit ↪ Fin 1 := ⟨fun _ => 0, fun _ _ _ => Subsingleton.elim _ _⟩
   exact Avoid.girth (h.reindex e)
 
@@ -167,7 +167,7 @@ theorem shifted_rate (φ : G →* H) (h : Supply μ (φ ∘ step) θ) (hθ : 0 <
   apply Law.mono
   intro ω hω ha
   apply hω
-  exact good_of (Girth.corollary12 φ s hg hn hi hq (walk step (ω 0) n)
+  exact good_of (Girth.coprime_girth φ s hg hn hi hq (walk step (ω 0) n)
     (hcop _) _ (one_sample φ _ ha))
     (fun i => (Girth.shifted_radius L hl.one hl.mul hs'
       (walk_length hl hs (ω 0) n) hq i).trans (by
@@ -196,16 +196,16 @@ theorem chain_rate (φ : G →* H) (h : Supply μ (φ ∘ step) θ) (hθ : 0 < �
   apply Law.mono
   intro ω hω ha
   apply hω
-  exact good_of (Girth.Triangle.proposition11 φ s hg hi hn
+  exact good_of (Girth.Triangle.growing_girth φ s hg hi hn
     (fun i => walk step (ω i) n) (by decide : 0 < 2) ha)
     (fun i => (Girth.Triangle.chain_radius s _ L hl.one hl.mul hs'
       (fun i => walk_length hl hs (ω i) n) 2 i).trans (by
         rw [Nat.add_mul B]; exact Nat.add_le_add_right (Nat.le_mul_of_pos_right _ hn') _))
     hscale.2.2
 
-/-- For walks satisfying Headline, change the output marking by the
+/-- For walks satisfying ExponentialRisk, change the output marking by the
 triangular formula with N = 2. The rank is l + 1 + floor(α n / 4). -/
-theorem proposition11 (φ : G →* H) (h : Headline μ (φ ∘ step) len)
+theorem growing_girth (φ : G →* H) (h : ExponentialRisk μ (φ ∘ step) len)
     (hl : Length L) (hs : ∀ x, L (step x) ≤ 1) (s : Fin l → G)
     (hg : Subgroup.closure (Set.range s) = ⊤)
     (hn : ∀ i, (φ ∘ s) i ≠ 1) (hi : Function.Injective (φ ∘ s)) :
@@ -215,10 +215,10 @@ theorem proposition11 (φ : G →* H) (h : Headline μ (φ ∘ step) len)
       ¬Good L (B*n) (exp (b*n))
         (Girth.Triangle.chain s (fun i => walk step (ω i) n) 2)) ≤ exp (-(c*n)) := by
   simpa only [Real.rpow_one] using
-    chain_rate φ (supply_of_headline h) zero_lt_one hl hs s hg hn hi
+    chain_rate φ (supply_of_exponential_risk h) zero_lt_one hl hs s hg hn hi
 
 /-- Single-walk form of Corollary 12. -/
-theorem corollary12 (φ : G →* H) (h : Headline μ (φ ∘ step) len)
+theorem coprime_girth (φ : G →* H) (h : ExponentialRisk μ (φ ∘ step) len)
     (hl : Length L) (hs : ∀ x, L (step x) ≤ 1) (s : Fin l → G)
     (hg : Subgroup.closure (Set.range s) = ⊤)
     (hn : ∀ i, (φ ∘ s) i ≠ 1) (hi : Function.Injective (φ ∘ s))
@@ -227,12 +227,12 @@ theorem corollary12 (φ : G →* H) (h : Headline μ (φ ∘ step) len)
       (μ.iid (Fin n)).pr (fun ω => ¬Good L (B*n) (exp (b*n))
         (Girth.shifted s (walk step ω n) q)) ≤ exp (-(c*n)) := by
   simpa only [Real.rpow_one] using
-    shifted_rate φ (supply_of_headline h) zero_lt_one hl hs s hg hn hi hq hcop
+    shifted_rate φ (supply_of_exponential_risk h) zero_lt_one hl hs s hg hn hi hq hcop
 
 /-- Concrete 5-group specialization. On the good event, the random triple
 (Y³, aY, bY²) generates G, lies in the ball of radius Bn and has girth
 at least exp(dn), with d positive and independent of n. -/
-theorem torsion5 (φ : G →* H) (h : Headline μ (φ ∘ step) len)
+theorem torsion5 (φ : G →* H) (h : ExponentialRisk μ (φ ∘ step) len)
     (hl : Length L) (hs : ∀ x, L (step x) ≤ 1) (a b : G)
     (hg : Subgroup.closure ({a,b} : Set G) = ⊤)
     (ha : φ a ≠ 1) (hb : φ b ≠ 1) (hne : φ a ≠ φ b)
@@ -249,7 +249,7 @@ theorem torsion5 (φ : G →* H) (h : Headline μ (φ ∘ step) len)
     simp [Fin.forall_fin_two,Girth.pair,ha,hb]
   have hinj : Function.Injective (φ ∘ Girth.pair a b) := by
     simp [Function.Injective,Fin.forall_fin_two,Girth.pair,hne,Ne.symm hne]
-  exact corollary12 φ h hl hs (Girth.pair a b) gen himg hinj (by decide : 2 < 3) hc
+  exact coprime_girth φ h hl hs (Girth.pair a b) gen himg hinj (by decide : 2 < 3) hc
 
 private theorem dominate {α : ℝ} (hα : 0 < α) (hθ : 0 < θ) (C d : ℕ) :
     ∀ᶠ n : ℕ in atTop, ((C * n^d : ℕ) : ℝ) ≤ exp (α*(n:ℝ)^θ) := by
@@ -293,7 +293,7 @@ theorem fixed_rate (φ : G →* H) (h : Supply μ (φ ∘ step) θ) (hθ : 0 < �
   intro ω hω ha
   apply hω
   have hp : 0 < n^j := Nat.pow_pos hscale.1
-  refine good_of (Girth.Triangle.proposition11 φ s hg hi hn
+  refine good_of (Girth.Triangle.growing_girth φ s hg hi hn
     (fun i => walk step (ω i) n) hp ha) ?_ le_rfl
   intro i
   refine (Girth.Triangle.chain_radius s _ L hl.one hl.mul hs'
@@ -412,4 +412,4 @@ theorem finite_primes [Infinite H] (φ : G →* H) (hφ : Function.Surjective φ
   obtain ⟨B,b,hb,c,hc',h⟩ := shifted_rate φ h hθ hl hs s' hg' hn hi (by omega : l < q) hc
   exact ⟨s',q,B,b,c,by omega,hprime,hb,hc',h⟩
 
-end MW.Marking
+end GroupBetti.MW.Marking

@@ -5,7 +5,7 @@ import GroupBetti.BoundedExponent
 Left finite variation controls right translates. The obstruction to inclusion
 has no boundary for good translating elements, so it is empty or the whole group.
 -/
-namespace MW.Ends
+namespace GroupBetti.MW.Ends
 open Filter Finset
 open scoped Classical
 variable {G : Type*} [Group G] {A B : Set G}
@@ -129,4 +129,4 @@ theorem Cut.nest (ha : Cut A) (hi : A.Infinite) (hj : Aᶜ.Infinite) :
     apply hx'
     simpa [mul_assoc] using hs.1 _ hm
 
-end MW.Ends
+end GroupBetti.MW.Ends

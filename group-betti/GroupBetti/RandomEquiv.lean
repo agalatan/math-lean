@@ -8,7 +8,7 @@ column spaces into each other. Uniqueness of orthogonal projection
 therefore gives an exact identity of coefficients for every parameter.
 -/
 noncomputable section
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open MeasureTheory
 open scoped Classical lp InnerProductSpace
 variable {G : Type*} [Group G]
@@ -80,4 +80,4 @@ theorem RandomVN.prj_equiv (B : RandomVN G P) (x : G) (ω : Ω) (w z : G) :
     exact h
   rw [he,act_apply]
 
-end MW.VN
+end GroupBetti.MW.VN

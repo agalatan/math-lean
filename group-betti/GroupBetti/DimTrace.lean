@@ -7,7 +7,7 @@ Inversion exchanges the summands in the two matrix products.
 The argument applies without countability assumptions.
 -/
 noncomputable section
-namespace MW.BP
+namespace GroupBetti.MW.BP
 open scoped lp RealInnerProductSpace Classical
 variable {G : Type*} [Group G] {T S : Op G}
 
@@ -69,4 +69,4 @@ theorem cyclic (ht : Eqv T) (hs : Eqv S) : tr (T.comp S) = tr (S.comp T) := by
   simp only [flip_cross ht hs]
   abel
 
-end MW.BP
+end GroupBetti.MW.BP

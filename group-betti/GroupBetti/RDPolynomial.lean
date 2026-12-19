@@ -3,7 +3,7 @@ import GroupBetti.RDBase
 
 /-! # The reduced operator of an actual group algebra element -/
 noncomputable section
-namespace MW.RD
+namespace GroupBetti.MW.RD
 open MW.Mixed MW.VN
 open scoped Classical ComplexInnerProductSpace
 variable {G I : Type*} [Group G]
@@ -35,4 +35,4 @@ theorem regularOp_trace (A : MonoidAlgebra ℂ G) :
   · intro h
     simp [Finsupp.notMem_support_iff.mp h]
 
-end MW.RD
+end GroupBetti.MW.RD

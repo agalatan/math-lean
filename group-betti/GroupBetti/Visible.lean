@@ -20,22 +20,22 @@ allow random coordinates depending on the entire available history.
 -/
 
 noncomputable section
-namespace MW.Visible
+namespace GroupBetti.MW.Visible
 open Finset Real
 open scoped Classical
 
 variable {Ω : Type*}
 
-structure Law (Ω : Type*) where
+structure PathMeasure (Ω : Type*) where
   paths : Finset Ω
   mass : Ω → ℝ
   pos : ∀ x ∈ paths, 0 ≤ mass x
   total : ∑ x ∈ paths, mass x = 1
   same : ℕ → Ω → Ω → Prop
 
-def Law.avg (P : Law Ω) (f : Ω → ℝ) : ℝ := ∑ x ∈ P.paths, P.mass x * f x
+def PathMeasure.avg (P : PathMeasure Ω) (f : Ω → ℝ) : ℝ := ∑ x ∈ P.paths, P.mass x * f x
 
-def Known (P : Law Ω) (j : ℕ) (f : Ω → ℝ) : Prop :=
+def Known (P : PathMeasure Ω) (j : ℕ) (f : Ω → ℝ) : Prop :=
   ∀ m, j ≤ m → ∀ x y, P.same m x y → f x = f y
 
 def ind (E : Prop) : ℝ := if E then 1 else 0
@@ -43,7 +43,7 @@ def ind (E : Prop) : ℝ := if E then 1 else 0
 def count (A : Finset ℕ) (F : ℕ → Ω → Prop) (x : Ω) : ℝ :=
   ∑ j ∈ A, ind (F j x)
 
-def Law.prob (P : Law Ω) (E : Ω → Prop) : ℝ := P.avg (fun x => ind (E x))
+def PathMeasure.prob (P : PathMeasure Ω) (E : Ω → Prop) : ℝ := P.avg (fun x => ind (E x))
 
 theorem ind_nonneg (E : Prop) : 0 ≤ ind E := by unfold ind; split <;> simp
 theorem ind_le (E : Prop) : ind E ≤ 1 := by unfold ind; split <;> simp
@@ -53,7 +53,7 @@ theorem count_eq_card (A : Finset ℕ) (F : ℕ → Ω → Prop) (x : Ω) :
   unfold count ind
   rw [sum_boole]
 
-variable (P : Law Ω)
+variable (P : PathMeasure Ω)
 
 theorem avg_nonneg {f : Ω → ℝ} (hf : ∀ x, 0 ≤ f x) : 0 ≤ P.avg f :=
   sum_nonneg fun x hx => mul_nonneg (P.pos x hx) (hf x)
@@ -63,26 +63,26 @@ theorem avg_mono {f g : Ω → ℝ} (h : ∀ x, f x ≤ g x) : P.avg f ≤ P.avg
 
 theorem avg_add (f g : Ω → ℝ) :
     P.avg (fun x => f x + g x) = P.avg f + P.avg g := by
-  simp only [Law.avg, mul_add, sum_add_distrib]
+  simp only [PathMeasure.avg, mul_add, sum_add_distrib]
 
 theorem avg_sum {ι : Type*} (A : Finset ι) (f : ι → Ω → ℝ) :
     P.avg (fun x => ∑ i ∈ A, f i x) = ∑ i ∈ A, P.avg (f i) := by
-  simp only [Law.avg, Finset.mul_sum]
+  simp only [PathMeasure.avg, Finset.mul_sum]
   exact sum_comm
 
 theorem avg_scale (r : ℝ) (f : Ω → ℝ) :
     P.avg (fun x => r * f x) = r * P.avg f := by
-  unfold Law.avg
+  unfold PathMeasure.avg
   rw [Finset.mul_sum]
   exact sum_congr rfl fun _ _ => mul_left_comm _ _ _
 
 theorem avg_one : P.avg (fun _ => 1) = 1 := by
-  simpa only [Law.avg, mul_one] using P.total
+  simpa only [PathMeasure.avg, mul_one] using P.total
 
 theorem avg_const (a : ℝ) : P.avg (fun _ => a) = a := by
-  rw [Law.avg, ← sum_mul, P.total, one_mul]
+  rw [PathMeasure.avg, ← sum_mul, P.total, one_mul]
 
-theorem Known.later {P : Law Ω} {j i : ℕ} {f : Ω → ℝ} (h : Known P j f)
+theorem Known.later {P : PathMeasure Ω} {j i : ℕ} {f : Ω → ℝ} (h : Known P j f)
     (hji : j ≤ i) : Known P i f :=
   fun m hm => h m (hji.trans hm)
 
@@ -367,4 +367,4 @@ theorem gain_le {L : Finset ℕ} {d : ℕ → ℝ} {s : ℝ}
   have h3 := h2.trans (mul_le_mul_of_nonneg_left (exp_le_exp.mpr (hu l hl)) (by positivity))
   exact le_trans (mul_le_mul_of_nonneg_right h3 (hd l hl)) (le_of_eq (by ring))
 
-end MW.Visible
+end GroupBetti.MW.Visible

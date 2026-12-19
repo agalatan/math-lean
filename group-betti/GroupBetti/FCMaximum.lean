@@ -9,17 +9,17 @@ cocycle identity forces all steps of positive weight to preserve the
 maximizer set. This set is finite, so inverses preserve it as well.
 -/
 
-open Filter Finset MW.HeatTransfer
+open Filter Finset GroupBetti.MW.HeatTransfer
 open scoped ENNReal Topology
 
 noncomputable section
-namespace MW.FC
+namespace GroupBetti.MW.FC
 
 variable {G : Type*} [Group G]
-variable {b : G → G → ℝ} {μ : Law G} {r : ℝ≥0∞}
+variable {b : G → G → ℝ} {μ : StepMeasure G} {r : ℝ≥0∞}
 
 /-- Zero-weight points of the finite law play no role. -/
-def Generates (μ : Law G) : Prop :=
+def SupportGenerates (μ : StepMeasure G) : Prop :=
   Subgroup.closure {s | s ∈ μ.S ∧ 0 < μ.w s} = ⊤
 
 private def action (s : G) (z : G × G) := (s⁻¹ * z.1 * s, s⁻¹ * z.2)
@@ -29,12 +29,12 @@ private theorem cancel (g : G) (z : G × G) :
   apply Prod.ext <;> simp only [action] <;> group
 
 private theorem all_preserve {E : Set (G × G)} (hf : E.Finite)
-    (hgen : Generates μ)
+    (hgen : SupportGenerates μ)
     (hh : ∀ s ∈ μ.S, 0 < μ.w s → Set.MapsTo (action s) E E) :
     ∀ g : G, Set.MapsTo (action g) E E := by
   intro g
   have hg : g ∈ Subgroup.closure {s | s ∈ μ.S ∧ 0 < μ.w s} := by
-    unfold Generates at hgen
+    unfold SupportGenerates at hgen
     rw [hgen]; exact Subgroup.mem_top g
   induction hg using Subgroup.closure_induction with
   | mem s hs => exact hh s hs.1 hs.2
@@ -72,7 +72,7 @@ private theorem finite_level (hr : 0 < r.toReal) (hm : ∀ g, Memℓp (b g) r)
   exact ⟨hg, Set.mem_biUnion hg (show z.2 ∈ X z.1 from h)⟩
 
 private theorem maximum_nonpos (hr : 0 < r.toReal)
-    (hgen : Generates μ) (hb : Cocycle b) (hh : Harmonic μ b)
+    (hgen : SupportGenerates μ) (hb : RegularCocycle b) (hh : Harmonic μ b)
     (hm : ∀ g, Memℓp (b g) r) (h : G) (hf : h ∈ centre G) (x : G) : b h x ≤ 0 := by
   by_contra! hpos
   let D := {z : G × G | z.1 ∈ orbit h ∧ b h x ≤ b z.1 z.2}
@@ -124,9 +124,9 @@ private theorem maximum_nonpos (hr : 0 < r.toReal)
 
 /-- No diffuseness hypothesis is needed when the support generates. -/
 theorem zero_on_centre_of_generates (hr : 0 < r.toReal)
-    (hgen : Generates μ) (hb : Cocycle b) (hh : Harmonic μ b)
+    (hgen : SupportGenerates μ) (hb : RegularCocycle b) (hh : Harmonic μ b)
     (hm : ∀ g, Memℓp (b g) r) (h : G) (hf : h ∈ centre G) (x : G) : b h x = 0 := by
-  have hneg : Cocycle (fun g z => -b g z) := by
+  have hneg : RegularCocycle (fun g z => -b g z) := by
     intro g l z
     simp only [hb g l z, neg_add]
   have hneg' : Harmonic μ (fun g z => -b g z) := by
@@ -138,10 +138,10 @@ theorem zero_on_centre_of_generates (hr : 0 < r.toReal)
 /-- FC descent for a harmonic cocycle and a generating probability law, valid
 for every finite positive exponent. The quotient law sums step weights. -/
 theorem descent_of_generates (hr : 0 < r.toReal)
-    (hgen : Generates μ) (hb : Cocycle b) (hh : Harmonic μ b)
+    (hgen : SupportGenerates μ) (hb : RegularCocycle b) (hh : Harmonic μ b)
     (hm : ∀ g, Memℓp (b g) r) (hn : ∃ g x, b g x ≠ 0) :
     (centre G : Set G).Finite ∧ (∀ x : Q G, x ≠ 1 → (orbit x).Infinite) ∧
-    Cocycle (down b) ∧ Harmonic (push μ (proj G)) (down b) ∧
+    RegularCocycle (down b) ∧ Harmonic (push μ (proj G)) (down b) ∧
     (∀ g, Memℓp (down b g) r) ∧ (∃ g x, down b g x ≠ 0) ∧
     (∀ g x, down b (proj G g) (proj G x) = b g x) := by
   have hz := zero_on_centre_of_generates hr hgen hb hh hm
@@ -151,4 +151,4 @@ theorem descent_of_generates (hr : 0 < r.toReal)
   obtain ⟨g, x, h⟩ := hn
   exact ⟨proj G g, proj G x, by rwa [down_apply hb hz]⟩
 
-end MW.FC
+end GroupBetti.MW.FC

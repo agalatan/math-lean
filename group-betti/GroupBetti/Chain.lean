@@ -2,7 +2,7 @@
 import GroupBetti.BoundedExponent
 
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 variable {G I : Type*} [Group G]
 
 /-- Variables 1..d, with an extra constant at each end. Positions in each
@@ -24,4 +24,4 @@ variable {P : I → ℕ → G} {A : Finset G} {n d : ℕ}
 def vertex (C : Chain P A n d) (i j : ℕ) : G :=
   if i = 0 ∨ i = d + 1 then 1 else C.anchor i * P (C.who i) j
 end Chain
-end MW
+end GroupBetti.MW

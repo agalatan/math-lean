@@ -1,11 +1,11 @@
--- group-betti/GroupBetti/Headline.lean
+-- group-betti/GroupBetti/ExponentialRisk.lean
 import GroupBetti.Rates
 import GroupBetti.ChainWordFree
 import GroupBetti.ChainWordSequence
 
 /-! # From a polynomial prefactor to exponential mixed girth and MIF -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Finset Overlap Real Filter
 open scoped Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω}
@@ -17,14 +17,14 @@ def Balls (len : G → ℕ) (B : ℕ) :=
 /-- The coefficient length constraint applies to *each* coefficient.
 Both the number of copies and the number of variable occurrences
 can grow exponentially in the time. -/
-def Headline (μ : Law Ω) (step : Ω → G) (len : G → ℕ) :=
+def ExponentialRisk (μ : Law Ω) (step : Ω → G) (len : G → ℕ) :=
   ∃ α : ℝ, 0 < α ∧ ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
     ∀ k M T : ℕ, (k:ℝ) ≤ exp (α*n) → (M:ℝ) ≤ exp (α*n) → (T:ℝ) ≤ α*n →
       ((μ.iid (Fin n)).iid (Fin k)).pr (fun ω =>
         ¬Avoid (fun i => walk step (ω i) n) {g | len g ≤ T} M) ≤ exp (-(c*n))
 
-theorem PolynomialRisk.headline (h : PolynomialRisk μ step len 1)
-    (hB : 1 ≤ B) (hb : Balls len B) : Headline μ step len := by
+theorem PolynomialRisk.exponential_risk (h : PolynomialRisk μ step len 1)
+    (hB : 1 ≤ B) (hb : Balls len B) : ExponentialRisk μ step len := by
   obtain ⟨C,R,d,hC,hR,hr⟩ := h
   obtain ⟨α,hα,c,hc,h⟩ := scale d hC.le hR (show (1:ℝ) ≤ B by exact_mod_cast hB)
   refine ⟨α,hα,c,hc,?_⟩
@@ -38,7 +38,7 @@ theorem PolynomialRisk.headline (h : PolynomialRisk μ step len 1)
   exact h0.trans (hn' _ _ _ _ hk hM (by exact_mod_cast hA') hT)
 
 
-theorem Headline.exists_avoid (h : Headline μ step len) (A : Finset G) (k M : ℕ) :
+theorem ExponentialRisk.exists_avoid (h : ExponentialRisk μ step len) (A : Finset G) (k M : ℕ) :
     ∃ X : Fin k → G, Avoid X A M := by
   obtain ⟨α,hα,c,hc,h⟩ := h
   let T := A.sup len
@@ -72,12 +72,12 @@ theorem Avoid.reindex {I J : Type*} {X : I → G} {A : Set G} {M : ℕ}
   rw [List.map_map] at hw
   exact hw
 
-theorem Headline.finite_avoid (h : Headline μ step len) (I : Type*) [Fintype I]
+theorem ExponentialRisk.finite_avoid (h : ExponentialRisk μ step len) (I : Type*) [Fintype I]
     (A : Finset G) (M : ℕ) : ∃ X : I → G, Avoid X A M := by
   obtain ⟨X,hX⟩ := h.exists_avoid A (Fintype.card I) M
   exact ⟨_,hX.reindex (Fintype.equivFin I).toEmbedding⟩
 
-theorem Headline.mif (h : Headline μ step len) : Mixed.MIF G :=
+theorem ExponentialRisk.mif (h : ExponentialRisk μ step len) : Mixed.MIF G :=
   Mixed.mif_of_avoid fun A _ M => h.finite_avoid Unit A M
 
-end MW
+end GroupBetti.MW

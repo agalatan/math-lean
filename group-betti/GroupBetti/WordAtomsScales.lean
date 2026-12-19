@@ -6,7 +6,7 @@ The final estimates are for the free product itself. The common substitution
 fixes G, separates the entire ball and comes with a bound on image lengths.
 -/
 noncomputable section
-namespace MW.WordAtoms
+namespace GroupBetti.MW.WordAtoms
 open Finset Filter Real Mixed Overlap
 open scoped Classical
 variable {G Ω I : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G}
@@ -63,7 +63,7 @@ theorem individual (h : PolynomialRisk μ step len θ) (hl : Length len)
     ∃ C : ℝ, 0 < C ∧ ∀ {I : Type*} [Fintype I] (m : ℕ) (u : FP G I),
       u ∈ Ball len m → u ≠ 1 → ∃ X : I → G, subst X u ≠ 1 ∧
       ∀ i, (len (X i):ℝ) ≤ C * (log (2+m))^θ⁻¹ := by
-  obtain ⟨K,c,d,hK,hc,h⟩ := corollary3 h hl hs hθ
+  obtain ⟨K,c,d,hK,hc,h⟩ := atom_of_polynomial_risk h hl hs hθ
   obtain ⟨C,hC,ht⟩ := time_log d hK hc hθ
   refine ⟨C,hC,?_⟩
   intro I _ m u hu hn
@@ -219,10 +219,10 @@ theorem atom_spelling (h : PolynomialRisk μ step len θ) (hl : Length len)
       w ≠ [] → w.IsChain Linked → total len z w ≤ m → ∀ t : G,
       ((μ.iid (Fin n)).iid I).pr (fun ω => read (fun i => walk step (ω i) n) z w = t) ≤
         C * (2+(m:ℝ))^d * exp (-(c*(n:ℝ)^θ)) := by
-  obtain ⟨C,c,d,hC,hc,H⟩ := corollary3 h hl hs hθ
+  obtain ⟨C,c,d,hC,hc,H⟩ := atom_of_polynomial_risk h hl hs hθ
   refine ⟨C,c,d,hC,hc,?_⟩
   intro I _ _ m n z w hw hr ht t
   simpa only [subst_spell] using H m n (spell z w) ⟨_,ht,spelling_cost z w⟩
     (spelling_nonconstant h hθ z w hw hr) t
 
-end MW.WordAtoms
+end GroupBetti.MW.WordAtoms

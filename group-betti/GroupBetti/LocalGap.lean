@@ -9,7 +9,7 @@ No finite generation or countability assumption is needed on the ambient
 group. A single finite test set works for all larger symmetric finite sets.
 -/
 
-namespace Burnside
+namespace GroupBetti.Burnside
 open Filter Finset
 open scoped lp Topology
 
@@ -154,4 +154,4 @@ theorem global_gap (hne : Nontrivial (ReducedH1 (leftRegular G E))) :
   exact ⟨he,local_fc hs (H:=generated T) (fun _ hx => Subgroup.subset_closure (hST hx)),
     harmonic_reduced_nontrivial (inside_sym ht) (inside_gen T) hc hh hc',c,hc,hh,hc'⟩
 
-end Burnside
+end GroupBetti.Burnside

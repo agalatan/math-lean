@@ -8,7 +8,7 @@ The right translates of the boundary meet every left coset of the
 infinite cyclic subgroup. Left almost invariance propagates both tails
 of a single crossing to any other coset.
 -/
-namespace MW.Ends
+namespace GroupBetti.MW.Ends
 variable {G : Type*} [Group G] {A : Set G} {t : G}
 
 private theorem ray (ht : ∀ x ∈ A, x*t ∈ A) {x : G} (hx : x ∈ A) (n : ℕ) :
@@ -70,4 +70,4 @@ theorem cycle (hA : ∀ g : G, {x | ¬ (g*x ∈ A ↔ x ∈ A)}.Finite)
     (QuotientGroup.mk_mul_of_mem _ ((Subgroup.zpowers t).pow_mem
       ((Subgroup.zpowers t).inv_mem hs) k))⟩
 
-end MW.Ends
+end GroupBetti.MW.Ends

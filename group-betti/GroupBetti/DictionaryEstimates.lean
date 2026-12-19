@@ -1,4 +1,4 @@
--- group-betti/GroupBetti/Paper.lean
+-- group-betti/GroupBetti/DictionaryEstimates.lean
 import GroupBetti.Ends
 import GroupBetti.FolnerCriterion
 import GroupBetti.RandomUnitaries
@@ -12,7 +12,7 @@ or group-type hypothesis is required. All lengths in the applications below
 are certified by actual word balls in the indicated alphabet.
 -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Real Overlap FC Finset Filter MeasureTheory
 open scoped ENNReal Pointwise Classical
 
@@ -21,9 +21,6 @@ variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G}
 
 section
 variable [DecidableEq G]
-
-def theta (G : Type*) [Group G] [DecidableEq G] : ℝ :=
-  if Nonamenable G then 1 else 1/3
 
 theorem theta_pos (G : Type*) [Group G] [DecidableEq G] : 0 < theta G := by
   unfold theta
@@ -86,24 +83,11 @@ theorem quantitative (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
   have h := (hasLpClass_iff hp).mpr hne
   unfold theta
   split
-  · next ha => exact theorem_two_expansion h hp hg hw (ha.expansion hg)
+  · next ha => exact risk_of_expansion h hp hg hw (ha.expansion hg)
   rcases hn with hp' | hn
-  · exact theorem_two h hp' hg hw
+  · exact risk_of_lp_class h hp' hg hw
   have : Group.FG G := Group.fg_iff'.mpr ⟨_,(HeatTransfer.push μ step).S,rfl,hg⟩
-  exact theorem_two_all h hp hg hw hn
-
-/-- Strengthening of Theorem 2 with the virtually cyclic exception. -/
-theorem theorem2_strong (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
-    (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) :
-    UniformResult μ step (theta G) :=
-  (quantitative hp hne hg hw hn).uniform (theta_pos G).le
-
-/-- Theorem 2, all times. Generation by the finite alphabet supplies finite generation. -/
-theorem theorem2 (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
-    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
-    (hn : ¬Group.IsVirtuallyNilpotent G) : UniformResult μ step (theta G) :=
-  theorem2_strong hp hne hg hw (.inr (fun _ => hn Group.IsVirtuallyCyclic.isVirtuallyNilpotent))
+  exact risk_of_growth_dichotomy h hp hg hw hn
 
 theorem LpConclusion.metric (h : LpConclusion μ step θ)
     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i) :
@@ -160,7 +144,7 @@ variable {Λ : Type*} [MeasurableSpace Λ] {P : Measure Λ} {k : ℕ}
     {Y : Λ → ℕ → Fin k → Q G} {D : Q G → ℕ} {C s : ℝ}
 
 /-- Almost sure convergence in trace without any rapid decay assumption. -/
-theorem paper_trace (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+theorem trace_stabilization (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
     (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
     (hy : Coupled P μ (proj G ∘ step) Y) :
@@ -168,7 +152,7 @@ theorem paper_trace (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
   (quantitative hp hne hg hw hn).exactTrace (theta_pos G) hy
 
 /-- Almost sure joint norm and trace convergence under rapid decay. -/
-theorem paper_unitaries (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+theorem strong_convergence (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
     (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
     (hy : Coupled P μ (proj G ∘ step) Y)
@@ -182,7 +166,7 @@ namespace Order
 
 /-- Lemma 15 and Theorem 16 under the nonamenability hypothesis alone
 in addition to the walk and reduced class assumptions. -/
-theorem paper_orders (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+theorem order_rates (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hg : Generates μ step) (ha : Nonamenable G) :
 
     let Y := proj G ∘ step
@@ -200,7 +184,7 @@ theorem paper_orders (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
         ∀ v : ℝ, 0 < v → 2*(p.toReal-1)*v < (1-a)/d * log (1/kappa ρ Z) →
           FastOrder μ Y v ∧ FastOrder μ step v) ∧
     ((¬∃ d : ℕ, 0 < d ∧ 0 < returnMass μ Y d) → NoPositiveTorsion μ Y) :=
-  theorem16 ((hasLpClass_iff hp).mpr hne) hp hg (ha.expansion hg)
+  order_rates_of_expansion ((hasLpClass_iff hp).mpr hne) hp hg (ha.expansion hg)
 
 end Order
-end MW
+end GroupBetti.MW

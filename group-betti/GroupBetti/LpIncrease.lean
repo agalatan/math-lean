@@ -9,7 +9,7 @@ Vertex expansion yields a quantitative lower bound in every finite
 Soft truncation then detects the same nonzero class at every larger
 finite exponent. -/
 
-namespace MW
+namespace GroupBetti.MW
 open HeatTransfer Filter Finset
 open scoped ENNReal Pointwise Topology
 noncomputable section
@@ -148,4 +148,4 @@ theorem HasLpClass.increase [DecidableEq G] (h : HasLpClass G p) (hp : 1 ≤ p.t
     fun ha => hn (lp_trivial_of_larger hp hq he hm ha)⟩
 
 end
-end MW
+end GroupBetti.MW

@@ -7,12 +7,12 @@ A harmonic regular cocycle has zero mean at every time. Its coordinate
 variance is a partial Green sum for the one-step variance. The argument
 uses neither symmetry nor laziness.
 -/
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 open Finset Real
 open scoped ENNReal Pointwise
 noncomputable section
 
-variable {G : Type*} [Group G] [DecidableEq G] (μ : Law G)
+variable {G : Type*} [Group G] [DecidableEq G] (μ : StepMeasure G)
   {b : G → G → ℝ} {r : ℝ≥0∞}
 
 /-- Uniform estimate for partial Green sums on any finite real power class. -/
@@ -65,7 +65,7 @@ theorem stepVariance_summable (hr : 2 ≤ r.toReal) (hm : ∀ g, Memℓp (b g) r
 omit [DecidableEq G] in
 theorem stepVariance_pos (hw : ∀ s ∈ μ.S, 0 < μ.w s)
     (hgen : Subgroup.closure (μ.S : Set G) = ⊤)
-    (hb : Cocycle b) (hne : ∃ g x, b g x ≠ 0) : ∃ y : G, 0 < stepVariance μ b y := by
+    (hb : RegularCocycle b) (hne : ∃ g x, b g x ≠ 0) : ∃ y : G, 0 < stepVariance μ b y := by
   have hn : ∃ s ∈ μ.S, ∃ y, b s y ≠ 0 := by
     by_contra! h
     have hu (x) : b 1 x = 0 := by simpa using hb 1 1 x
@@ -88,7 +88,7 @@ theorem stepVariance_pos (hw : ∀ s ∈ μ.S, 0 < μ.w s)
       (fun t ht => mul_nonneg (μ.pos t ht) (sq_nonneg _)) hs)⟩
 
 /-- The cocycle is centred at every time. -/
-theorem endpoint_centered (hb : Cocycle b) (hh : Harmonic μ b) (n : ℕ) (x : G) :
+theorem endpoint_centered (hb : RegularCocycle b) (hh : Harmonic μ b) (n : ℕ) (x : G) :
     ∑ g ∈ μ.S^n, W μ n g * b g x = 0 := by
   induction n generalizing x with
   | zero =>
@@ -102,7 +102,7 @@ theorem endpoint_centered (hb : Cocycle b) (hh : Harmonic μ b) (n : ℕ) (x : G
     simp only [hstep, mul_add, sum_add_distrib, ih, add_zero, ← sum_mul, W_mass, one_mul]
 
 /-- Orthogonality of martingale differences in the endpoint law. -/
-theorem endpoint_variance (hb : Cocycle b) (hh : Harmonic μ b) (n : ℕ) (x : G) :
+theorem endpoint_variance (hb : RegularCocycle b) (hh : Harmonic μ b) (n : ℕ) (x : G) :
     ∑ g ∈ μ.S^n, W μ n g * (b g x)^2 =
       ∑ i ∈ range n, ((P μ)^[i] (stepVariance μ b)) x := by
   induction n generalizing x with
@@ -132,7 +132,7 @@ theorem endpoint_variance (hb : Cocycle b) (hh : Harmonic μ b) (n : ℕ) (x : G
 one-step variance, for any nonzero harmonic regular cocycle. -/
 theorem growth_moment (hw : ∀ s ∈ μ.S, 0 < μ.w s) (hg : FastGrowth μ.S)
     (hgen : Subgroup.closure (μ.S : Set G) = ⊤)
-    (hr : 2 ≤ r.toReal) (hb : Cocycle b) (hh : Harmonic μ b)
+    (hr : 2 ≤ r.toReal) (hb : RegularCocycle b) (hh : Harmonic μ b)
     (hm : ∀ g, Memℓp (b g) r) (hne : ∃ g x, b g x ≠ 0) :
     ∃ y : G, ∃ C : ℝ, 0 < C ∧ 0 < (∑ s ∈ μ.S, μ.w s * (b s y)^2) ∧
       (∀ n : ℕ, ∀ x : G, (∑ g ∈ μ.S^n, W μ n g * b g x) = 0) ∧
@@ -144,4 +144,4 @@ theorem growth_moment (hw : ∀ s ∈ μ.S, 0 < μ.w s) (hg : FastGrowth μ.S)
     fun n x => (endpoint_variance μ hb hh n x).le.trans (h n x)⟩
 
 end
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

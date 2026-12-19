@@ -8,7 +8,7 @@ commutant. They recover the group convolution matrix and its support
 directly from the concrete bicommutant.
 -/
 noncomputable section
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open scoped lp Classical ENNReal
 variable {G : Type*} [Group G]
 
@@ -149,4 +149,4 @@ theorem existsUnique_groupVN {K : Subgroup G} {N : VonNeumannAlgebra (V G)}
   refine ⟨H,⟨(stable_groupVN_iff K H).mp hs,rfl⟩,fun J hJ => ?_⟩
   exact groupVN_injective hJ.2.symm
 
-end MW.VN
+end GroupBetti.MW.VN

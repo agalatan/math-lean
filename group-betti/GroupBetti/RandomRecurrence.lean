@@ -6,7 +6,7 @@ import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 At each scale the translates of the failure set are pairwise disjoint.
 The resulting summable measure bounds require no independence. -/
 noncomputable section
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open Filter MeasureTheory
 open scoped ENNReal Classical
 variable {G Ω : Type*} [Group G] [MeasurableSpace Ω] {P : Measure Ω}
@@ -52,4 +52,4 @@ theorem RandomVN.returns (B : RandomVN G P) (Y : ∀ n, Idx n → G)
   exact Set.mem_iUnion.mp (show ω ∈ ⋃ i : Ed n, (B.T (diffAt Y n i)⁻¹) ⁻¹' A from
     Classical.byContradiction fun hh => hn ⟨h,hh⟩)
 
-end MW.VN
+end GroupBetti.MW.VN

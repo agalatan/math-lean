@@ -4,7 +4,7 @@ import Mathlib.Analysis.InnerProductSpace.ProdL2
 
 /-! # The standard two-column module and its canonical trace -/
 noncomputable section
-namespace MW.BP
+namespace GroupBetti.MW.BP
 open Burnside
 open scoped lp RealInnerProductSpace Classical
 
@@ -33,4 +33,4 @@ def R (x : G) (v : E G) : E G :=
   WithLp.toLp 2 (shift x v.ofLp.1,shift x v.ofLp.2)
 def Eqv (T : Op G) := ∀ x v, T (R x v) = R x (T v)
 def Inv (U : Sub G) := ∀ (x : G) ⦃v : E G⦄, v ∈ U → R x v ∈ U
-end MW.BP
+end GroupBetti.MW.BP

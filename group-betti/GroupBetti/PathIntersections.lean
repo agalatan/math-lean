@@ -1,5 +1,5 @@
--- group-betti/GroupBetti/PaperOverlap.lean
-import GroupBetti.Paper
+-- group-betti/GroupBetti/PathIntersections.lean
+import GroupBetti.DictionaryEstimates
 
 /-! # Lemma 8 with the exact stretched exponent for arbitrary generating laws
 The one-letter and conjugating two-letter cases of the mixed atom estimate
@@ -7,7 +7,7 @@ give all block bounds. The adaptive translates are quantified inside the
 event, and the base point can be chosen arbitrarily before walking.
 -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Real Overlap FC Finset Filter MeasureTheory
 open scoped ENNReal Classical
 
@@ -107,16 +107,16 @@ variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G}
   {p : ℝ≥0∞} [DecidableEq G] [Fact (1 ≤ p)]
 
 /-- Lemma 8 with the exact word ball and the virtually cyclic endpoint exception. -/
-theorem paper_overlap (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+theorem fixed_set_overlap (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
     (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ PathBound μ (proj G ∘ step) (theta G) C c := by
   obtain ⟨_,_,hl,hs,_,_,hr⟩ := (quantitative hp hne hg hw hn).metric hg hw
   exact path_bound hr (theta_pos G) hl hs
 
-end MW
+end GroupBetti.MW
 
-namespace MW.Overlap
+namespace GroupBetti.MW.Overlap
 open Real MeasureTheory
 open scoped Classical ENNReal
 variable {G Ω Λ : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G}
@@ -163,9 +163,9 @@ theorem PathBound.independent [Countable G] (h : PathBound μ step θ C c)
     rw [hz,measure_empty,mul_zero,mul_zero]
   exact (tsum_le_tsum (g := fun A => L * ρ (F A)) hu).trans_eq (by rw [ENNReal.tsum_mul_left,hf,mul_one])
 
-end MW.Overlap
+end GroupBetti.MW.Overlap
 
-namespace MW
+namespace GroupBetti.MW
 open Real MeasureTheory FC Overlap
 open scoped ENNReal Classical
 variable {G Ω Λ : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G}
@@ -173,7 +173,7 @@ variable {G Ω Λ : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G
 
 /-- The same constants work for every independent random finite label set
 of deterministically bounded size, without a metric bound on the labels. -/
-theorem paper_overlap_independent (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+theorem independent_set_overlap (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
     (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ PathBound μ (proj G ∘ step) (theta G) C c ∧
@@ -183,7 +183,7 @@ theorem paper_overlap_independent (hp : 1 ≤ p.toReal) (hne : Nontrivial (Reduc
       IndependentLabels ρ μ X E → (∀ x, (E x).card ≤ K) →
       ρ {x | Crowded (walk (proj G ∘ step) (X x)) (proj G ∘ step) n t B y (E x) D} ≤
         ENNReal.ofReal (C * ((2+n+K+D.card+B:ℕ):ℝ)^C * exp (-(c*(t:ℝ)^(theta G)))) := by
-  obtain ⟨C,c,hC,hc,h⟩ := paper_overlap hp hne hg hw hn
+  obtain ⟨C,c,hC,hc,h⟩ := fixed_set_overlap hp hne hg hw hn
   have : Group.FG G := Group.fg_iff'.mpr ⟨_,(HeatTransfer.push μ step).S,rfl,hg⟩
   have : Countable G := fg_countable G
   have : Countable (Q G) := FC.onto.countable
@@ -191,4 +191,4 @@ theorem paper_overlap_independent (hp : 1 ≤ p.toReal) (hne : Nontrivial (Reduc
   intro Λ _ ρ _ n t B K ht y D X E hi hk
   exact h.independent hC ht y D hi hk
 
-end MW
+end GroupBetti.MW

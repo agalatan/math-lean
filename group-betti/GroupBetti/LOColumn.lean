@@ -11,7 +11,7 @@ equals the corresponding evaluation at the identity. Both quantities
 are controlled by the norm of the limiting projection.
 -/
 noncomputable section
-namespace MW.LO
+namespace GroupBetti.MW.LO
 open BP Filter
 open scoped Classical Topology RealInnerProductSpace lp
 variable {l : ℕ} {G : Type} [Group G]
@@ -113,4 +113,4 @@ theorem subseq (hp : l.Prime) (M : ℕ → Model l) (D : ℕ → Rules)
   apply diag_lower _ _ z hz
   rw [hval',WithLp.prod_norm_sq_eq_of_L2]
   exact hle
-end MW.LO
+end GroupBetti.MW.LO

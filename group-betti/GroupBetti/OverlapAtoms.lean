@@ -1,4 +1,5 @@
 -- group-betti/GroupBetti/OverlapAtoms.lean
+import GroupBetti.Statement.Walk.Probability
 import GroupBetti.OverlapBlocks
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -8,20 +9,12 @@ import Mathlib.Tactic.Ring
 /-! # Finite-sample probability of a bad configuration in Lemma 8
 No asymptotic notation: the explicit prefactor counts only the label and index choices. -/
 
-namespace MW.Overlap
+namespace GroupBetti.MW.Overlap
 open Finset
 open scoped Classical
 noncomputable section
 
 variable {G Ω ι : Type*} [Group G] [Fintype Ω]
-
-/-- Any finite path law. -/
-structure Law (Ω : Type*) [Fintype Ω] where
-  w : Ω → ℝ
-  pos : ∀ ω, 0 ≤ w ω
-  total : ∑ ω, w ω = 1
-
-def Law.pr (μ : Law Ω) (A : Ω → Prop) : ℝ := ∑ ω, if A ω then μ.w ω else 0
 
 theorem Law.nonneg (μ : Law Ω) (A : Ω → Prop) : 0 ≤ μ.pr A :=
   sum_nonneg fun ω _ => by split <;> simp [μ.pos]
@@ -224,4 +217,4 @@ theorem AtomBounds.failure (H : AtomBounds μ P len n t B r) (ht : 1 ≤ t)
   · exact Or.inr fun good => not_lt_of_ge (self_hits (P ω) y n t B D len ht good g hg hB) h
 
 end
-end MW.Overlap
+end GroupBetti.MW.Overlap

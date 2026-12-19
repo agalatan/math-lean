@@ -5,7 +5,7 @@ import GroupBetti.RDPolynomial
 
 /-! # The joint statement on complex group algebras -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Filter MeasureTheory Overlap Mixed VN RD
 open scoped ENNReal Classical Topology
 
@@ -46,7 +46,7 @@ theorem random_unitaries (hp : 1 < p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hy : Coupled P μ (FC.proj G ∘ step) Y)
     (hD : Length D) (hRD : RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
     ∀ᵐ ω ∂P, Joint (Y ω) :=
-  (theorem_two ((hasLpClass_iff hp.le).mpr hne) hp hg hw).joint
+  (risk_of_lp_class ((hasLpClass_iff hp.le).mpr hne) hp hg hw).joint
     (by norm_num) hy hD hRD hC hS
 
 theorem random_unitaries_beta [Group.FG G] (h : 0 < Burnside.betaOne G)
@@ -63,7 +63,7 @@ theorem random_unitaries_growth (hp : 1 ≤ p.toReal) (hne : Nontrivial (Reduced
     (hy : Coupled P μ (FC.proj G ∘ step) Y)
     (hD : Length D) (hRD : RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
     ∀ᵐ ω ∂P, Joint (Y ω) :=
-  (theorem_two_growth ((hasLpClass_iff hp).mpr hne) hp hg hw hv).joint
+  (risk_of_growth ((hasLpClass_iff hp).mpr hne) hp hg hw hv).joint
     (by norm_num) hy hD hRD hC hS
 
-end MW
+end GroupBetti.MW

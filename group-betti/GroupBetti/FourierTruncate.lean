@@ -6,7 +6,7 @@ We use a finite matrix estimate for a contractive multiplier. This implies
 Bessel and the coefficient bound for the product. The trace limit below
 is pointwise in the substituting element, with no uniformity hypothesis. -/
 
-namespace MW.Fourier
+namespace GroupBetti.MW.Fourier
 open Filter Finset
 open scoped Classical Topology
 noncomputable section
@@ -172,4 +172,4 @@ theorem uniform_truncation {u : ℕ → G} {g : G} {b : ℕ → G → ℂ}
   exact ((ho n).bound (hb n) ha E).trans (le_of_lt hE)
 
 end
-end MW.Fourier
+end GroupBetti.MW.Fourier

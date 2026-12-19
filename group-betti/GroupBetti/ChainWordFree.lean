@@ -10,7 +10,7 @@ arbitrary expression while controlling the number of occurrences and
 the lengths of its coefficients. No free product normal form is assumed.
 -/
 
-namespace MW.Mixed
+namespace GroupBetti.MW.Mixed
 open Monoid.Coprod
 
 variable {G I : Type*} [Group G]
@@ -277,4 +277,4 @@ theorem mif_of_avoid
   obtain ⟨X,hX⟩ := discriminate h {u}
   exact ⟨X,hX u (Finset.mem_singleton_self _) hu⟩
 
-end MW.Mixed
+end GroupBetti.MW.Mixed

@@ -9,7 +9,7 @@ equality of bundled von Neumann algebras.
 -/
 
 noncomputable section
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open scoped lp Classical Pointwise
 
 variable {G : Type*} [Group G] {N : VonNeumannAlgebra (V G)}
@@ -75,4 +75,4 @@ theorem eq_groupVN (hs : Standard N) (H : Subgroup G)
   exact space_of_support fun g hg =>
     (lhs_mem_iff hstd g).mp (lhs_mem_groupVN (h1 a ha g hg))
 
-end MW.VN
+end GroupBetti.MW.VN

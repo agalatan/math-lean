@@ -2,7 +2,7 @@
 import GroupBetti.OrderVisible
 
 /-! # The single-element exponential rate under conjugation atom estimates -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap
 open scoped Classical
 noncomputable section
@@ -154,4 +154,4 @@ theorem order_rate (hr : 1 ≤ r) (hC : NormBound f r C X)
     (prefix_tests hr hC hmean hfirst hA hc (fun i z => (ha i).regular hx z)) hgap
 
 end
-end MW.Order
+end GroupBetti.MW.Order

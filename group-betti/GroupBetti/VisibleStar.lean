@@ -9,7 +9,7 @@ For all stretched exponential profiles the tests can be confined to
 the first half of the trajectory. The level and fraction of successful
 tests are independent of the horizon and of the fixed target.
 -/
-namespace MW.Visible
+namespace GroupBetti.MW.Visible
 open Finset Real Overlap
 open scoped Classical
 noncomputable section
@@ -126,4 +126,4 @@ theorem visibility_star (f : G → ℝ) (y : G)
   exact hatom _ _
 
 end
-end MW.Visible
+end GroupBetti.MW.Visible

@@ -7,7 +7,7 @@ The two truncation radii are chosen in sequence. Only a fixed operator
 and its first finite truncation need operator norm bounds.
 -/
 noncomputable section
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open Filter Finset
 open scoped lp Classical Topology ComplexInnerProductSpace
 variable {G : Type*} [Group G] {a b : Op G}
@@ -99,4 +99,4 @@ theorem rectangle_close (ha : InLG a) (g : G) {ε : ℝ} (he : 0 < ε) :
   change ‖atOne (translate u c * star d) - atOne (translate u a * star a)‖ < ε
   rw [← map_sub,hid,map_add]
   exact (norm_add_le _ _).trans_lt ((add_lt_add hleft hright).trans_eq (add_halves ε))
-end MW.VN
+end GroupBetti.MW.VN

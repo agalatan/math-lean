@@ -4,7 +4,7 @@ import GroupBetti.GrowthBridge
 import GroupBetti.GrowthBridgeFolner
 
 /-! # The lazy symmetric ball and the positive step alphabet -/
-namespace MW
+namespace GroupBetti.MW
 open Finset HeatTransfer
 open scoped ENNReal Pointwise Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω] [DecidableEq G]
@@ -38,7 +38,7 @@ theorem lazy_bound (U : Finset G) (hu : U.Nonempty) (n : ℕ) :
   exact (card_le_card (hsub n)).trans final
 
 
-theorem fast_of_symmetric (ν : HeatTransfer.Law G) (hg : FastGrowth (symmetric ν)) :
+theorem fast_of_symmetric (ν : HeatTransfer.StepMeasure G) (hg : FastGrowth (symmetric ν)) :
     FastGrowth ν.S := by
   let U := ν.S ∪ ν.S⁻¹
   have hn : ν.S.Nonempty := by
@@ -90,23 +90,23 @@ theorem HasLpClass.exp_volume (h : HasLpClass G p) (hp : 1 < p.toReal)
     (hg : Generates μ step) : ExpGrowth (HeatTransfer.push μ step).S :=
   h.exponential hp.le hg (h.fast hp hg)
 
-theorem theorem_two_growth (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
+theorem risk_of_growth (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
     (hg : Generates μ step) (hw : ∀ a, 0 < μ.w a)
     (hv : FastGrowth (HeatTransfer.push μ step).S) :
     LpConclusion μ step (1/3) :=
   h.transfer hp hg hw hv (by norm_num) (by norm_num)
     (OrdinaryDecay.of_growth (h.exponential hp hg hv))
 
-theorem theorem_two_expansion (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
+theorem risk_of_expansion (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
     (hg : Generates μ step) (hw : ∀ a, 0 < μ.w a)
     (he : Burnside.Expands (symmetric (HeatTransfer.push μ step))) :
     LpConclusion μ step 1 :=
   h.transfer hp hg hw (fast_of_symmetric _ (expGrowth_of_expands he).fast)
     zero_lt_one le_rfl (OrdinaryDecay.of_expansion he)
 
-theorem theorem_two (h : HasLpClass G p) (hp : 1 < p.toReal)
+theorem risk_of_lp_class (h : HasLpClass G p) (hp : 1 < p.toReal)
     (hg : Generates μ step) (hw : ∀ a, 0 < μ.w a) : LpConclusion μ step (1/3) :=
-  theorem_two_growth h hp.le hg hw (h.fast hp hg)
+  risk_of_growth h hp.le hg hw (h.fast hp hg)
 
 
 theorem HasLpClass.mixed [Group.FG G] (h : HasLpClass G p) (hp : 1 < p.toReal) :
@@ -121,17 +121,17 @@ theorem HasLpClass.mixed [Group.FG G] (h : HasLpClass G p) (hp : 1 < p.toReal) :
     apply Subgroup.closure_mono
     intro x hx
     exact mem_image.mpr ⟨⟨x,hx⟩,mem_filter.mpr ⟨mem_univ _,hw _⟩,rfl⟩
-  have H := theorem_two h hp hgen hw
+  have H := risk_of_lp_class h hp hgen hw
   exact ⟨H.1,Mixed.mif_of_avoid (fun A _ N => H.finite_avoid (by norm_num) Unit A N),
     fun I _ w hw => H.lawless (by norm_num) I w hw⟩
 
 omit [DecidableEq G] in
 theorem law_vanishing [Group.FG G] (hp : 1 < p.toReal) {I : Type*} [Fintype I]
     {w : FreeGroup I} (hne : w ≠ 1) (hlaw : ∀ X : I → G, FreeGroup.lift X w = 1)
-    {b : G → G → ℝ} (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) p) : AlmostInner p b := by
+    {b : G → G → ℝ} (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p) : AlmostInner p b := by
   classical
   by_contra hn
   have h : HasLpClass G p := ⟨b,hb,hm,hn⟩
   obtain ⟨X,hX⟩ := (h.mixed hp).2.2 I w hne
   exact hX (hlaw X)
-end MW
+end GroupBetti.MW

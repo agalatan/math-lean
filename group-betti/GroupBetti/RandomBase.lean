@@ -6,7 +6,7 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 
 /-! # Measurable fields of invariant random subalgebras -/
 noncomputable section
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open Filter MeasureTheory Fourier
 open scoped ENNReal Classical Topology lp
 variable {G : Type*} [Group G]
@@ -43,4 +43,4 @@ structure RandomVN (G : Type*) [Group G] (P : Measure Ω) where
   hits : ∀ (k : ℕ) (U : Set (V G)), IsOpen U →
     MeasurableSet {ω | ∃ a ∈ N ω, ‖a‖ ≤ k ∧ vec a ∈ U}
   measurable : ∀ w z, Measurable (fun ω => ‖prj (N ω) w z‖ ^ 2)
-end MW.VN
+end GroupBetti.MW.VN

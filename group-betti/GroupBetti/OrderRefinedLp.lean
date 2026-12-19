@@ -5,7 +5,7 @@ import GroupBetti.Volume
 /-! # The real-p theorem with the improved return exponent
 The retained law is specified by its equality on all group functions.
 The final estimate is for every horizon, including nonmultiples of d. -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap FC
 open scoped Classical ENNReal
 noncomputable section
@@ -18,7 +18,7 @@ variable {G Ω Ξ : Type*} [Group G] [Fintype Ω] [Fintype Ξ]
 theorem Deleted.harmonic_gain (h : Deleted μ X ν Y d a) (hd : 0 < d)
     (ha : 0 ≤ a) (ha' : a < 1)
     {b : G → G → ℝ} (hp : 1 ≤ p.toReal)
-    (hb : HeatTransfer.Cocycle b) (hm : ∀ g, Memℓp (b g) p)
+    (hb : HeatTransfer.RegularCocycle b) (hm : ∀ g, Memℓp (b g) p)
     (hh : ∀ x, ∑ i, μ.w i * b (X i) x = 0)
     (hn : ∃ i x, 0 < μ.w i ∧ b (X i) x ≠ 0)
     (hv : 0 < v) (hgap : 2*(p.toReal-1)*v < (1-a)/d * log (1/kappa ν Y)) :
@@ -83,4 +83,4 @@ theorem refined_period [DecidableEq G] {Ξ' : Type*} [Fintype Ξ'] {ρ : Law Ξ'
   exact ⟨h',FastOrder.upstairs (X:=X) (proj G) h'⟩
 
 end
-end MW.Order
+end GroupBetti.MW.Order

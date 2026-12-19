@@ -9,7 +9,7 @@ gives lower semicontinuity of the joint generator energy with no
 identification of the varying finite Hilbert spaces.
 -/
 noncomputable section
-namespace MW.LO
+namespace GroupBetti.MW.LO
 open BP Filter Burnside Finset
 open scoped ENNReal Classical Topology lp
 
@@ -159,4 +159,4 @@ theorem transfer (M : ℕ → Model l) (q : F →* G) (hq : Function.Surjective 
     filter_upwards [local_inj he s hs E] with n hn
     exact add_le_add (finite_energy (c n a) _ hn) (finite_energy (c n b) _ hn)
 
-end MW.LO
+end GroupBetti.MW.LO

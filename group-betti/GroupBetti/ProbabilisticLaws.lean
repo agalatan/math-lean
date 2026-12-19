@@ -1,18 +1,18 @@
--- group-betti/GroupBetti/PaperLaw.lean
-import GroupBetti.Paper
+-- group-betti/GroupBetti/ProbabilisticLaws.lean
+import GroupBetti.DictionaryEstimates
 import GroupBetti.Laws
 import GroupBetti.LpLocal
 
 /-! # Corollary 9 for reduced cohomology and arbitrary positive generating laws
 For the endpoint exponent the exceptional family can be reduced from
 virtually nilpotent to virtually cyclic groups. -/
-namespace MW
+namespace GroupBetti.MW
 open Filter Finset Overlap
 open scoped ENNReal Classical
 variable {G Ω I : Type*} [Group G] [Fintype Ω] [Fintype I] {μ : Law Ω}
     {step : Ω → G} {w : FreeGroup I} {p : ℝ≥0∞} {k : ℕ}
 
-theorem corollary9_prob [DecidableEq G] [Fact (1 ≤ p)]
+theorem vanishing_of_probabilistic_law [DecidableEq G] [Fact (1 ≤ p)]
     (hp : 1 ≤ p.toReal) (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
     (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
     {u : FreeGroup (Fin k)} (hu : u ≠ 1)
@@ -29,7 +29,7 @@ theorem positive_limsup_one [DecidableEq G]
     {u : FreeGroup (Fin k)} (hu : u ≠ 1)
     (hl : 0 < limsup (lawProbability μ step u) atTop) :
     Subsingleton (ReducedLp G 1) :=
-  corollary9_prob (by norm_num) hg hw (.inr hn) hu hl
+  vanishing_of_probabilistic_law (by norm_num) hg hw (.inr hn) hu hl
 
 theorem HasLpClass.lawless_all [Group.FG G] (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
     (hn : ¬Group.IsVirtuallyCyclic G) (hw : w ≠ 1) :
@@ -43,9 +43,9 @@ theorem HasLpClass.lawless_all [Group.FG G] (h : HasLpClass G p) (hp : 1 ≤ p.t
     apply Subgroup.closure_mono
     intro x hx
     exact mem_image.mpr ⟨⟨x,hx⟩,mem_filter.mpr ⟨mem_univ _,hw' _⟩,rfl⟩
-  exact (theorem_two_all h hp hgen hw' hn).lawless (by norm_num) I w hw
+  exact (risk_of_growth_dichotomy h hp hgen hw' hn).lawless (by norm_num) I w hw
 
-theorem corollary9 [Group.FG G] [Fact (1 ≤ p)] (hp : 1 ≤ p.toReal)
+theorem vanishing_of_law_fg [Group.FG G] [Fact (1 ≤ p)] (hp : 1 ≤ p.toReal)
     (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
     (hw : w ≠ 1) (hlaw : ∀ X : I → G, FreeGroup.lift X w = 1) :
     Subsingleton (ReducedLp G p) := by
@@ -57,11 +57,11 @@ theorem corollary9 [Group.FG G] [Fact (1 ≤ p)] (hp : 1 ≤ p.toReal)
 
 theorem ordinary_law_one [Group.FG G] (hn : ¬Group.IsVirtuallyCyclic G)
     (hw : w ≠ 1) (hlaw : ∀ X : I → G, FreeGroup.lift X w = 1) :
-    Subsingleton (ReducedLp G 1) := corollary9 (by norm_num) (.inr hn) hw hlaw
+    Subsingleton (ReducedLp G 1) := vanishing_of_law_fg (by norm_num) (.inr hn) hw hlaw
 
 /-- The endpoint also holds without finite generation whenever some
 finitely generated subgroup is not virtually cyclic. -/
-theorem corollary9_local [Fact (1 ≤ p)] (hp : 1 ≤ p.toReal)
+theorem vanishing_of_law_local [Fact (1 ≤ p)] (hp : 1 ≤ p.toReal)
     (hn : 1 < p.toReal ∨ ¬∀ K : Subgroup G, Group.FG K → Group.IsVirtuallyCyclic K)
     (hw : w ≠ 1) (hlaw : ∀ X : I → G, FreeGroup.lift X w = 1) :
     Subsingleton (ReducedLp G p) := by
@@ -89,4 +89,4 @@ theorem corollary9_local [Fact (1 ≤ p)] (hp : 1 ≤ p.toReal)
     exact hh.trans ((hlaw _).trans (map_one _).symm)
   exact Group.IsVirtuallyCyclic.of_injective (Subgroup.inclusion hle) (Subgroup.inclusion_injective hle)
 
-end MW
+end GroupBetti.MW

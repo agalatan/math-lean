@@ -3,7 +3,7 @@ import GroupBetti.Existence
 
 /-! # A common infinite subgroup for a positive-dimensional space of cocycles -/
 noncomputable section
-namespace MW.BP
+namespace GroupBetti.MW.BP
 open Burnside
 open scoped RealInnerProductSpace
 variable {G : Type*} [Group G] {a b : G} {l : ℕ}
@@ -88,8 +88,8 @@ theorem family (hp : l.Prime) :
       Group.ResiduallyFinite G ∧ IsPGroup l G ∧ 0 < betaOne G ∧ ¬ BPzero G ∧
       ∃ a b : G, Subgroup.closure ({a,b} : Set G) = ⊤ ∧
         1 - 1 / (2*(l:ℝ)) ≤ dim (reducedPairs a b) ∧ HasKernelFamily a b l := by
-  obtain ⟨G,inst,hfg,hr,ht,⟨a,b,hab,hd⟩,hb,_,hbp⟩ := LO.proposition17 hp
+  obtain ⟨G,inst,hfg,hr,ht,⟨a,b,hab,hd⟩,hb,_,hbp⟩ := LO.torsion_counterexample hp
   exact ⟨G,inst,hfg,hr,ht,hb,hbp,a,b,hab,by linarith [reducedPairs_lower hab],
     common_kernel hp ht hab hd⟩
 
-end MW.BP
+end GroupBetti.MW.BP

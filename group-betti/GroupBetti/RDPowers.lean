@@ -2,7 +2,7 @@
 import GroupBetti.RDBase
 
 /-! # Exact moment norms of finite group-algebra sums -/
-namespace MW.RD
+namespace GroupBetti.MW.RD
 open MW.VN
 variable {G : Type*} [Nonempty G]
 
@@ -31,4 +31,4 @@ theorem norm_moment (A : Op G) (j : ℕ) :
     ‖(star A * A)^j‖ = ‖A‖^(2*j) := by
   rw [norm_sa_pow (IsSelfAdjoint.star_mul_self A),CStarRing.norm_star_mul_self,pow_mul,sq]
 
-end MW.RD
+end GroupBetti.MW.RD

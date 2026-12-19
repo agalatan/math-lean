@@ -4,7 +4,7 @@ import GroupBetti.ReducedLp
 
 /-! # Probabilistic identities for the actual group, before FC descent -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Finset Filter Real Overlap
 open scoped ENNReal Pointwise Classical Topology
 variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {step : Ω → G}
@@ -60,7 +60,7 @@ theorem positive_limsup_fast (hg : Generates μ step) (hw : ∀ a, 0 < μ.w a)
     (hl : 0 < limsup (lawProbability μ step w) atTop) :
     Subsingleton (ReducedLp G p) := by
   refine (reducedLp_subsingleton_iff hp).mpr fun h => ?_
-  have hlim := (theorem_two_growth h hp hg hw hv).limit (by norm_num) hne
+  have hlim := (risk_of_growth h hp hg hw hv).limit (by norm_num) hne
   exact hl.ne (hlim.limsup_eq.symm)
 
 theorem positive_limsup (hg : Generates μ step) (hw : ∀ a, 0 < μ.w a)
@@ -68,7 +68,7 @@ theorem positive_limsup (hg : Generates μ step) (hw : ∀ a, 0 < μ.w a)
     (hl : 0 < limsup (lawProbability μ step w) atTop) :
     Subsingleton (ReducedLp G p) := by
   refine (reducedLp_subsingleton_iff hp.le).mpr fun h => ?_
-  have hlim := (theorem_two h hp hg hw).limit (by norm_num) hne
+  have hlim := (risk_of_lp_class h hp hg hw).limit (by norm_num) hne
   exact hl.ne (hlim.limsup_eq.symm)
 
-end MW
+end GroupBetti.MW

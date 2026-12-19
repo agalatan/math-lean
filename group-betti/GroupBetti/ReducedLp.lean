@@ -1,4 +1,5 @@
 -- group-betti/GroupBetti/ReducedLp.lean
+import GroupBetti.Statement.Cohomology
 import GroupBetti.General
 
 /-! # The real topological reduced cohomology quotient
@@ -11,116 +12,17 @@ with the pointwise power-sum criterion used in the probability estimates.
 -/
 
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open HeatTransfer Filter
 open scoped ENNReal Topology
 
 variable {G : Type*} [Group G] {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
-private def lpTranslate (g : G) (v : Seq G p) : Seq G p :=
-  ⟨fun x => v (g⁻¹*x), by
-    by_cases ht : p = ∞
-    · subst p
-      apply memℓp_infty
-      obtain ⟨C,hC⟩ := memℓp_infty_iff.mp v.property
-      refine ⟨C,?_⟩
-      rintro _ ⟨x,rfl⟩
-      exact hC ⟨g⁻¹*x,rfl⟩
-    · have h0 := ENNReal.toReal_pos (ne_of_gt (zero_lt_one.trans_le
-        (show 1 ≤ p from Fact.out))) ht
-      exact (memℓp_gen_iff h0).mpr
-        (((Equiv.mulLeft g⁻¹).summable_iff).mpr ((lp.memℓp v).summable h0))⟩
-
-private theorem lpTranslate_apply (g : G) (v : Seq G p) (x : G) :
-    lpTranslate g v x = v (g⁻¹*x) := rfl
-
-private def lpIso (g : G) : Seq G p ≃ₗᵢ[ℝ] Seq G p where
-  toFun := lpTranslate g
-  invFun := lpTranslate g⁻¹
-  left_inv v := by
-    apply lp.ext
-    funext x
-    simp [lpTranslate_apply]
-  right_inv v := by
-    apply lp.ext
-    funext x
-    simp [lpTranslate_apply]
-  map_add' v w := by apply lp.ext; rfl
-  map_smul' t v := by apply lp.ext; rfl
-  norm_map' v := by
-    by_cases ht : p = ∞
-    · subst p
-      rw [lp.norm_eq_ciSup,lp.norm_eq_ciSup v]
-      exact (Equiv.mulLeft g⁻¹).iSup_comp (g:=fun x => ‖v x‖)
-    have h0 := ENNReal.toReal_pos (ne_of_gt (zero_lt_one.trans_le
-      (show 1 ≤ p from Fact.out))) ht
-    rw [lp.norm_eq_tsum_rpow h0,lp.norm_eq_tsum_rpow h0 v]
-    congr 1
-    exact (Equiv.mulLeft g⁻¹).tsum_eq (fun x => ‖v x‖ ^ p.toReal)
-
-/-- Translation on real ℓᵖ. -/
-def lpRegular (G : Type*) [Group G] (p : ℝ≥0∞) [Fact (1 ≤ p)] :
-    G →* (Seq G p ≃ₗᵢ[ℝ] Seq G p) where
-  toFun := lpIso
-  map_one' := by
-    apply LinearIsometryEquiv.ext
-    intro v
-    apply lp.ext
-    funext x
-    change lpTranslate (1:G) v x = _
-    simp [lpTranslate_apply]
-  map_mul' g h := by
-    apply LinearIsometryEquiv.ext
-    intro v
-    apply lp.ext
-    funext x
-    change lpTranslate (g*h) v x = lpTranslate g (lpTranslate h v) x
-    simp [lpTranslate_apply,mul_assoc]
-
 @[simp] theorem lpRegular_apply (g : G) (v : Seq G p) (x : G) :
     lpRegular G p g v x = v (g⁻¹*x) := rfl
 
-/-- Crossed homomorphisms into the regular representation. -/
-def lpCocycles (G : Type*) [Group G] (p : ℝ≥0∞) [Fact (1 ≤ p)] :
-    Submodule ℝ (G → Seq G p) where
-  carrier := {b | ∀ g h : G, b (g*h) = b g + lpRegular G p g (b h)}
-  zero_mem' := by intro g h; simp
-  add_mem' := by
-    intro b c hb hc g h
-    simp only [Pi.add_apply, hb g h, hc g h, map_add]
-    abel
-  smul_mem' := by
-    intro r b hb g h
-    simp only [Pi.smul_apply,hb g h,smul_add,map_smul]
-
-/-- Every coboundary is a cocycle, with the fixed-point sign convention. -/
-def lpCoboundary (G : Type*) [Group G] (p : ℝ≥0∞) [Fact (1 ≤ p)] :
-    Seq G p →ₗ[ℝ] lpCocycles G p where
-  toFun v := ⟨fun g => v - lpRegular G p g v, by
-    intro g h
-    dsimp only
-    rw [map_mul,map_sub]
-    change v - lpRegular G p g (lpRegular G p h v) = _
-    abel⟩
-  map_add' v w := by
-    apply Subtype.ext
-    funext g
-    change v + w - lpRegular G p g (v + w) =
-      v - lpRegular G p g v + (w - lpRegular G p g w)
-    rw [map_add]
-    abel
-  map_smul' r v := by
-    apply Subtype.ext
-    funext g
-    change r • v - lpRegular G p g (r • v) = r • (v - lpRegular G p g v)
-    rw [map_smul,smul_sub]
-
-/-- The quotient of cocycles by the closure of coboundaries. -/
-abbrev ReducedLp (G : Type*) [Group G] (p : ℝ≥0∞) [Fact (1 ≤ p)] :=
-  lpCocycles G p ⧸ (LinearMap.range (lpCoboundary G p)).topologicalClosure
-
 theorem mem_lpCocycles (b : G → Seq G p) :
-    b ∈ lpCocycles G p ↔ Cocycle (fun g x => b g x) := by
+    b ∈ lpCocycles G p ↔ RegularCocycle (fun g x => b g x) := by
   constructor
   · intro h g k x
     exact congrArg (fun v : Seq G p => v x) (h g k)
@@ -191,4 +93,4 @@ theorem reducedLp_subsingleton_iff (hp : 1 ≤ p.toReal) :
     Subsingleton (ReducedLp G p) ↔ ¬ HasLpClass G p := by
   rw [hasLpClass_iff hp,← not_subsingleton_iff_nontrivial,not_not]
 
-end MW
+end GroupBetti.MW

@@ -6,7 +6,7 @@ The two limiting processes are separate. First fix a finite support test
 and pass along the sequence. Then approximate an orthogonal test vector
 in ℓ². No enumeration of the group is needed.
 -/
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open Filter Finset
 open scoped ENNReal lp Classical Topology
 noncomputable section
@@ -78,4 +78,4 @@ theorem mem_of_coordinates {W : Submodule ℂ (V G)} (hc : IsClosed (W : Set (V 
   simpa using h
 
 end
-end MW.VN
+end GroupBetti.MW.VN

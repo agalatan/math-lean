@@ -4,7 +4,7 @@ import GroupBetti.Order
 /-! # The finite probability estimate for two independent walks
 This contains both conditionings, a coordinate estimate, and the final
 Markov and visibility argument. The two laws can differ. -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap
 open scoped Classical
 noncomputable section
@@ -150,4 +150,4 @@ theorem probability (hK : 0 ≤ K) (hr : 1 ≤ r) (hs : 0 ≤ σ) (ht : 0 ≤ τ
       (by simp [nsmul_eq_mul,mul_add])
 
 end
-end MW.Order
+end GroupBetti.MW.Order

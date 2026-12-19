@@ -6,7 +6,7 @@ import GroupBetti.VisibleAdaptive
 For a fixed shift z the block starting at group element g examines
 h = g⁻¹zg. Its coordinate is g times the previously chosen sensor for h.
 -/
-namespace MW.Visible
+namespace GroupBetti.MW.Visible
 open Finset Real Overlap
 open scoped ENNReal Classical
 noncomputable section
@@ -38,4 +38,4 @@ def Shifted (B : G → G → ℝ) (θ : ℝ) : Prop :=
           u (sensor y z (walk step ω j))|)).card : ℝ) < ρ * n) ≤ K * exp (-(b * (n:ℝ)^θ))
 
 end
-end MW.Visible
+end GroupBetti.MW.Visible

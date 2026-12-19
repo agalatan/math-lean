@@ -8,7 +8,7 @@ axioms is needed. A transition costs one intervening coefficient and
 at most two walks, independently of the signs at its ends.
 -/
 
-namespace MW.Chain
+namespace GroupBetti.MW.Chain
 
 variable {G I : Type*} [Group G]
 variable {P : I → ℕ → G} {A : Finset G} {n d : ℕ}
@@ -90,4 +90,4 @@ theorem prefix_of_steps (len : G → ℕ) (h1 : len 1 = 0)
     rw [mul_inv_cancel_left] at hb
     exact hb.trans (Nat.add_le_add (ih (by omega)) (hstep u j hj))
 
-end MW.Chain
+end GroupBetti.MW.Chain

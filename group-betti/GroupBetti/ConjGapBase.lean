@@ -9,7 +9,7 @@ superset, the union of those conjugates. The sum over that superset
 then vanishes exactly by harmonicity.
 -/
 
-namespace Burnside
+namespace GroupBetti.Burnside
 open Filter Finset
 open scoped RealInnerProductSpace lp Topology
 
@@ -137,4 +137,4 @@ theorem conj_pairing_bound {D e : ℝ} {K : Finset G}
   have h := sum_le_sum (s:=B) (fun x hx => he x (hk x hx))
   simpa only [sum_const, nsmul_eq_mul, mul_comm e] using h
 
-end Burnside
+end GroupBetti.Burnside

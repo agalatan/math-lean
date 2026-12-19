@@ -8,7 +8,7 @@ There is no properness hypothesis. The representation may be a regular
 representation with arbitrary Hilbert multiplicity.
 -/
 
-namespace Burnside
+namespace GroupBetti.Burnside
 open Finset
 open scoped lp
 
@@ -92,4 +92,4 @@ theorem nonzero_reduced_conj_expands [CompleteSpace E]
   obtain ⟨u,v,huv⟩ := hne
   exact huv (hz.elim _ _)
 
-end Burnside
+end GroupBetti.Burnside

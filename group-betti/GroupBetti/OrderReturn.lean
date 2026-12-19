@@ -4,7 +4,7 @@ import GroupBetti.OrderSuffix
 /-! # The improved exponent after deleting returns
 We use a two-term exponential majorant and the exact binary recursion.
 This handles both atypically few retained blocks and the residual steps. -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap
 open scoped Classical
 noncomputable section
@@ -121,4 +121,4 @@ theorem Deleted.transfer (h : Deleted μ X ν Y d a) (hd : 0 < d)
   exact (avg_mark μ X n (Short (exp (v*n)))).symm.le.trans (he.trans (hbnd n))
 
 end
-end MW.Order
+end GroupBetti.MW.Order

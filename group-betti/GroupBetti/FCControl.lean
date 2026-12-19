@@ -4,9 +4,9 @@ import GroupBetti.FCMaximum
 
 /-! Generating sets, word length and regular cocycle estimates on the FC quotient. -/
 
-open Finset MW.HeatTransfer
+open Finset GroupBetti.MW.HeatTransfer
 open scoped lp
-namespace MW.FC
+namespace GroupBetti.MW.FC
 
 variable {G H : Type*} [Group G] [Group H]
 
@@ -17,10 +17,10 @@ theorem closure_image_top {U : Set G} {φ : G →* H}
   rw [← MonoidHom.map_closure, hgen, Subgroup.map_top_of_surjective φ hφ]
 
 /-- Merging all weights over each fibre preserves the generating condition. -/
-theorem push_generates {μ : Law G} {φ : G →* H} (hφ : Function.Surjective φ)
-    (hgen : Generates μ) : Generates (push μ φ) := by
+theorem push_generates {μ : StepMeasure G} {φ : G →* H} (hφ : Function.Surjective φ)
+    (hgen : SupportGenerates μ) : SupportGenerates (push μ φ) := by
   classical
-  unfold Generates at hgen ⊢
+  unfold SupportGenerates at hgen ⊢
   apply top_unique
   rw [← closure_image_top hφ hgen]
   apply Subgroup.closure_mono
@@ -46,7 +46,7 @@ theorem projected_generators [DecidableEq (Q G)] (h1 : (1 : G) ∈ S)
 /-- Word length on the quotient has balls controlled by the original alphabet.
 The energy estimate is simultaneous over all finite coordinate sets. -/
 theorem quotient_control (h1 : (1 : G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
-    (hgen : Subgroup.closure (S : Set G) = ⊤) (hb : Cocycle b)
+    (hgen : Subgroup.closure (S : Set G) = ⊤) (hb : RegularCocycle b)
     (hm : ∀ g, Memℓp (b g) 2) :
     ∃ (len : Q G → ℕ) (L : ℝ), MW.Length len ∧ (∀ s ∈ S, len (proj G s) ≤ 1) ∧
       (∀ T : ℕ, ∃ A : Finset (Q G), (∀ g, g ∈ A ↔ len g ≤ T) ∧ A.card ≤ S.card ^ (T+1)) ∧
@@ -76,7 +76,7 @@ theorem quotient_control (h1 : (1 : G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
 /-- A nonzero cocycle is detected by a single letter before projection. -/
 theorem nonzero_step (h1 : (1 : G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     (hgen : Subgroup.closure (S : Set G) = ⊤)
-    (hb : Cocycle b) (hn : ∃ g x, b g x ≠ 0) :
+    (hb : RegularCocycle b) (hn : ∃ g x, b g x ≠ 0) :
     ∃ s ∈ S, ∃ x, b (proj G s) x ≠ 0 := by
   classical
   by_contra! hzero
@@ -102,4 +102,4 @@ theorem nonzero_step (h1 : (1 : G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
   obtain ⟨g, x, hn⟩ := hn
   exact hn (hall g x)
 
-end MW.FC
+end GroupBetti.MW.FC

@@ -8,7 +8,7 @@ others so as to give it a fresh nonidentity image. The size of the tuple is
 unchanged. This is the generator selection argument of Proposition 11.
 -/
 
-namespace MW.Girth
+namespace GroupBetti.MW.Girth
 variable {G H ι : Type*} [Group G] [Group H]
 
 private theorem fresh [Finite ι] [Infinite H] (π : G →* H) (hπ : Function.Surjective π)
@@ -107,13 +107,13 @@ theorem choose_generators [Finite ι] [Infinite H] (π : G →* H) (hπ : Functi
 
 /-- No generator selection or dictionary is supplied. They are chosen once
 for the whole family of endpoints and for every requested girth. -/
-theorem corollary12_uniform [Infinite H] (π : G →* H) (hπ : Function.Surjective π)
+theorem uniform_coprime_girth [Infinite H] (π : G →* H) (hπ : Function.Surjective π)
     {l q : ℕ} (s : Fin l → G) (hg : Subgroup.closure (Set.range s) = ⊤)
     (hq : l < q) (hc : ∀ Y : G, Nat.Coprime q (orderOf Y)) :
     ∃ (t : Fin l → G) (A : Finset H), A.card ≤ (l+1)*(l+1) ∧ (1 : H) ∈ A ∧
       Subgroup.closure (Set.range t) = ⊤ ∧
       ∀ Y : G, Subgroup.closure (Set.range (shifted t Y q)) = ⊤ ∧
-        ∀ D, Avoid (π Y) (A : Set H) (q*D) → GirthGT (shifted t Y q) D := by
+        ∀ D, SingleAvoid (π Y) (A : Set H) (q*D) → GirthGT (shifted t Y q) D := by
   obtain ⟨t,ht,ht1,ht2⟩ := choose_generators π hπ s hg
   obtain ⟨A,hA,hsize⟩ := dictionary_size (π ∘ t)
   refine ⟨t,A,hsize,?_,ht,fun Y => ⟨shifted_generates ht Y (hc Y),?_⟩⟩
@@ -122,7 +122,7 @@ theorem corollary12_uniform [Infinite H] (π : G →* H) (hπ : Function.Surject
     exact Or.inl rfl
   · intro D ha
     rw [hA] at ha
-    exact (corollary12 π t ht ht1 ht2 hq Y (hc Y) D ha).2
+    exact (coprime_girth π t ht ht1 ht2 hq Y (hc Y) D ha).2
 
 /-- All orders supported on a fixed finite set of primes suffice. One may
 take M to be the product of those primes, with an element-dependent exponent. -/
@@ -143,10 +143,10 @@ The radius of the shifted tuple is bounded separately in shifted_radius. -/
 theorem unbounded_girth [Infinite H] (π : G →* H) (hπ : Function.Surjective π)
     {l M : ℕ} (hM : 0 < M) (s : Fin l → G) (hg : Subgroup.closure (Set.range s) = ⊤)
     (ht : ∀ Y : G, ∃ n : ℕ, Y ^ (M ^ n : ℕ) = 1)
-    (ha : ∀ (A : Finset H) (_ : (1 : H) ∈ A) (N : ℕ), ∃ x, Avoid x (A : Set H) N) :
+    (ha : ∀ (A : Finset H) (_ : (1 : H) ∈ A) (N : ℕ), ∃ x, SingleAvoid x (A : Set H) N) :
     ∀ D : ℕ, ∃ t : Option (Fin l) → G, Subgroup.closure (Set.range t) = ⊤ ∧ GirthGT t D := by
   obtain ⟨q,hq,hc⟩ := smooth_orders hM l ht
-  obtain ⟨t,A,_,hA,_,hu⟩ := corollary12_uniform π hπ s hg hq hc
+  obtain ⟨t,A,_,hA,_,hu⟩ := uniform_coprime_girth π hπ s hg hq hc
   intro D
   obtain ⟨x,hx⟩ := ha A hA (q*D)
   obtain ⟨Y,rfl⟩ := hπ x
@@ -160,12 +160,12 @@ theorem torsion5_uniform [Infinite H] (π : G →* H) (hπ : Function.Surjective
     ∃ (a b : G) (A : Finset H), A.card ≤ 9 ∧ (1 : H) ∈ A ∧
       Subgroup.closure ({a,b} : Set G) = ⊤ ∧
       ∀ Y : G, Subgroup.closure ({Y^3, a*Y, b*Y^2} : Set G) = ⊤ ∧
-        ∀ D, Avoid (π Y) (A : Set H) (3*D) → GirthGT (triple a b Y) D := by
+        ∀ D, SingleAvoid (π Y) (A : Set H) (3*D) → GirthGT (triple a b Y) D := by
   have hc (Y : G) : Nat.Coprime 3 (orderOf Y) := by
     obtain ⟨n,hn⟩ := ht Y
     exact Nat.Coprime.of_dvd_right (orderOf_dvd_iff_pow_eq_one.mpr hn)
         ((show Nat.Coprime 3 5 from by decide).pow_right n)
-  obtain ⟨t,A,hsize,hA,ht',hu⟩ := corollary12_uniform π hπ s hg (by decide : 2 < 3) hc
+  obtain ⟨t,A,hsize,hA,ht',hu⟩ := uniform_coprime_girth π hπ s hg (by decide : 2 < 3) hc
   have he : pair (t 0) (t 1) = t := by
     funext j
     apply (show ∀ i, pair (t 0) (t 1) i = t i by simp [Fin.forall_fin_two, pair])
@@ -179,4 +179,4 @@ theorem torsion5_uniform [Infinite H] (π : G →* H) (hπ : Function.Surjective
     exact hu Y
 
 
-end MW.Girth
+end GroupBetti.MW.Girth

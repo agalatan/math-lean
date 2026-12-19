@@ -7,7 +7,7 @@ import Mathlib.GroupTheory.ResiduallyFinite
 Real coefficients are used throughout. The dimension hypotheses are
 isolated explicitly at the end of this file. -/
 noncomputable section
-namespace MW.BP
+namespace GroupBetti.MW.BP
 open Burnside Finset Filter
 open scoped lp RealInnerProductSpace Topology
 
@@ -202,4 +202,4 @@ theorem Dimension.fixed (x : G) {l : ℕ} (hl : 0 < l) (hx : orderOf x = l) :
     intro w hw; simp [show w.2 = 0 from hw.2])]
   simp only [hv1,Prod.snd_zero,lp.coeFn_zero,Pi.zero_apply,add_zero]
 
-end MW.BP
+end GroupBetti.MW.BP

@@ -10,7 +10,7 @@ A single conull event works for all finite sums and all complex
 coefficients. The time marginals need no independence across n.
 -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Filter MeasureTheory Overlap Mixed
 open scoped ENNReal Classical Topology
 
@@ -62,7 +62,7 @@ theorem reduced_strong (hp : 1 < p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hy : Coupled P μ (FC.proj G ∘ step) Y)
     (hD : Length D) (hRD : RD.RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
     ∀ᵐ ω ∂P, Strong (Y ω) :=
-  (theorem_two ((hasLpClass_iff hp.le).mpr hne) hp hg hw).strong
+  (risk_of_lp_class ((hasLpClass_iff hp.le).mpr hne) hp hg hw).strong
     (by norm_num) hy hD hRD hC hS
 
 /-- The version including p = 1 assumes the superpolynomial growth hypothesis. -/
@@ -72,7 +72,7 @@ theorem growth_strong (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hy : Coupled P μ (FC.proj G ∘ step) Y)
     (hD : Length D) (hRD : RD.RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
     ∀ᵐ ω ∂P, Strong (Y ω) :=
-  (theorem_two_growth ((hasLpClass_iff hp).mpr hne) hp hg hw hv).strong
+  (risk_of_growth ((hasLpClass_iff hp).mpr hne) hp hg hw hv).strong
     (by norm_num) hy hD hRD hC hS
 
 theorem beta_strong [Group.FG G] (h : 0 < Burnside.betaOne G)
@@ -80,8 +80,8 @@ theorem beta_strong [Group.FG G] (h : 0 < Burnside.betaOne G)
     (hy : Coupled P μ (FC.proj G ∘ step) Y)
     (hD : Length D) (hRD : RD.RapidDecay D C s) (hC : 0 < C) (hS : 0 ≤ s) :
     ∀ᵐ ω ∂P, Strong (Y ω) := by
-  obtain ⟨_,_,len,B,hl,hs,hb,hr,_⟩ := theorem_one h hg hw
+  obtain ⟨_,_,len,B,hl,hs,hb,hr,_⟩ := exponential_of_trace h hg hw
   exact ae_strong hr zero_lt_one hb hl hs hy hD hRD hC hS
 
 end Quotient
-end MW
+end GroupBetti.MW

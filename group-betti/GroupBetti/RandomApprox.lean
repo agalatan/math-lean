@@ -8,7 +8,7 @@ operator ball of every integer radius. For a fixed sample in the resulting
 conull set, near minimizers of the distance give a full sequence.
 -/
 noncomputable section
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open Filter MeasureTheory TopologicalSpace
 open scoped ENNReal Classical Topology lp
 
@@ -87,4 +87,4 @@ theorem RandomVN.approx (B : RandomVN G P) (Y : ∀ n, Idx n → G) :
     rwa [← B.mul, mul_inv_cancel, B.one] at hh
   · simpa only [he] using ht
 
-end MW.VN
+end GroupBetti.MW.VN

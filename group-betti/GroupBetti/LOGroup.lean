@@ -2,7 +2,7 @@
 import GroupBetti.LOBase
 
 /-! # The diagonal image of a sequence of marked finite groups -/
-namespace MW.LO
+namespace GroupBetti.MW.LO
 open Filter
 open scoped Classical
 
@@ -60,4 +60,4 @@ theorem build_group {l : ℕ} (M : ℕ → Model l)
     rw [← map_pow,hker]
     exact fun n => (map_pow (M n).φ w _).trans (hk n)
 
-end MW.LO
+end GroupBetti.MW.LO

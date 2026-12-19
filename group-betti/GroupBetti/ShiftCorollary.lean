@@ -7,7 +7,7 @@ Averaging the number of detected coordinates instead of taking their union
 removes the factor n. Conditioning on the prefix also removes the number of
 sensors from the bound.
 -/
-namespace MW.Visible
+namespace GroupBetti.MW.Visible
 open Finset Real Overlap
 open scoped ENNReal Classical
 noncomputable section
@@ -15,7 +15,7 @@ noncomputable section
 variable {G Ω : Type*} [Group G] [Fintype Ω]
 
 /-- On event E, each successful test is forced to be a rare event. -/
-theorem counted_tests {X : Type*} (P : Law X) {n : ℕ} (hn : 0 < n)
+theorem counted_tests {X : Type*} (P : PathMeasure X) {n : ℕ} (hn : 0 < n)
     (J : Finset ℕ) (hj : J.card ≤ n)
     (E : X → Prop) (F : ℕ → X → Prop) {ρ b R : ℝ} (hρ : 0 < ρ) (hr : 0 ≤ R)
     (hbad : P.prob (fun x => ((J.filter (fun j => F j x)).card : ℝ) < ρ * n) ≤ b)
@@ -37,7 +37,7 @@ theorem counted_tests {X : Type*} (P : Law X) {n : ℕ} (hn : 0 < n)
         exact le_of_not_gt hb
       · rw [show ind (Good x) = 0 from ite_eq_right hg, mul_zero]
         exact sum_nonneg (fun _ _ => ind_nonneg _)
-    rw [Law.prob, ← avg_scale]
+    rw [PathMeasure.prob, ← avg_scale]
     refine (avg_mono P hu).trans ?_
     rw [avg_sum P J (fun j x => ind (E x ∧ F j x))]
     calc
@@ -50,7 +50,7 @@ theorem counted_tests {X : Type*} (P : Law X) {n : ℕ} (hn : 0 < n)
     linarith only [hsum]
   refine le_trans ?_ (add_le_add hbad hgood)
   change P.prob E ≤ P.prob Bad + P.prob Good
-  rw [Law.prob, Law.prob, Law.prob, ← avg_add]
+  rw [PathMeasure.prob, PathMeasure.prob, PathMeasure.prob, ← avg_add]
   apply avg_mono
   intro x
   by_cases he : E x <;> by_cases hb : Bad x <;> simp [Good, ind, he, hb]
@@ -102,7 +102,7 @@ theorem suffix_test {n j : ℕ} (hj : j ≤ n) {R : ℝ} (hR : 0 ≤ R)
   · rw [zero_mul]; exact mul_nonneg (ν.pos η) (hp _)
 
 omit [Fintype Ω] in
-theorem conjugation_discrepancy {B : G → G → ℝ} (hB : HeatTransfer.Cocycle B)
+theorem conjugation_discrepancy {B : G → G → ℝ} (hB : HeatTransfer.RegularCocycle B)
     {g z h : G} (he : g * h * g⁻¹ = z) (x : G) :
     difference z (B g) x - B z x = -B h (g⁻¹ * x) := by
   have hh : g * h = z * g := by rw [← he, inv_mul_cancel_right]
@@ -112,7 +112,7 @@ theorem conjugation_discrepancy {B : G → G → ℝ} (hB : HeatTransfer.Cocycle
   linarith
 
 /-- Finite-horizon form of the conjugation atom estimate. -/
-theorem conjugation_bound {B : G → G → ℝ} (hB : HeatTransfer.Cocycle B)
+theorem conjugation_bound {B : G → G → ℝ} (hB : HeatTransfer.RegularCocycle B)
     {n : ℕ} (hn : 0 < n) {h z : G} (y : G → G)
     {r ρ δ b R C : ℝ} (hr : 0 < r) (hρ : 0 < ρ) (hd : 0 < δ) (hR : 0 ≤ R) (hC : 0 ≤ C)
     (hatom : ∀ j ≤ n/2, ∀ u, (μ.iid (Fin (n-j))).pr (fun ω => walk step ω (n-j) = u) ≤ R)
@@ -145,7 +145,7 @@ theorem conjugation_bound {B : G → G → ℝ} (hB : HeatTransfer.Cocycle B)
 /-- Corollary 7. Both constants are independent of the conjugating target
 and the starting element. The factor involving the initial element only
 uses its cocycle energy. -/
-theorem conjugation_atoms (B : G → G → ℝ) (hB : HeatTransfer.Cocycle B)
+theorem conjugation_atoms (B : G → G → ℝ) (hB : HeatTransfer.RegularCocycle B)
     {θ A c : ℝ} (hshift : Shifted μ step B θ) (hθ : 0 < θ) (hA : 0 ≤ A) (hc : 0 < c)
     (hatom : ∀ i z, (μ.iid (Fin i)).pr (fun ω => walk step ω i = z) ≤
       A * exp (-c * (i:ℝ)^θ))
@@ -219,4 +219,4 @@ theorem conjugation_atoms (B : G → G → ℝ) (hB : HeatTransfer.Cocycle B)
   linarith only [hbad, hsmall, mul_pos hw he]
 
 end
-end MW.Visible
+end GroupBetti.MW.Visible

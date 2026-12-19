@@ -5,7 +5,7 @@ import GroupBetti.GrowthLaw
 /-! # The real-p order threshold needs no additional volume hypothesis
 A positive admissible exponent itself forces exponential volume growth,
 even upstairs, by comparing the quotient atoms to the original endpoints. -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap FC Filter
 open scoped Classical ENNReal Pointwise Topology
 noncomputable section
@@ -69,4 +69,4 @@ theorem period (h : HasLpClass G p) (hp : 1 ≤ p.toReal) (hg : Generates μ X)
   exact lp h hp hg (growth_of_gap (proj G) hpos).fast hv hgap
 
 end
-end MW.Order
+end GroupBetti.MW.Order

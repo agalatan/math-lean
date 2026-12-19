@@ -7,7 +7,7 @@ import GroupBetti.VRectangle
 
 /-! # Relative invariant subalgebra rigidity in the standard representation -/
 noncomputable section
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open Filter Finset Fourier
 open scoped Classical Topology lp InnerProductSpace
 variable {ι : Type*} [Preorder ι] [IsDirectedOrder ι] [Nonempty ι]
@@ -93,7 +93,7 @@ theorem rigidity [K.Normal] (hs : N ≤ groupVN (⊤ : Subgroup G)) (hK : Stable
 open scoped ENNReal
 open Burnside
 
-theorem corollary14_lp [K.Normal] {p : ℝ≥0∞} [Fact (1 ≤ p)]
+theorem relative_rigidity_of_lp [K.Normal] {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hp : 1 < p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite)
     (hs : N ≤ groupVN (⊤ : Subgroup G)) (hK : Stable K N) (hk : K ≠ ⊥) :
@@ -101,29 +101,6 @@ theorem corollary14_lp [K.Normal] {p : ℝ≥0∞} [Fact (1 ≤ p)]
   obtain ⟨t,ht⟩ := Fourier.net (G:=G) (fun A _ M =>
     ((hasLpClass_iff hp.le).mpr hne).avoid_icc hp hicc Unit A M)
   exact rigidity hs hK hk ht
-
-theorem of_class [K.Normal] (hc : HasClass G)
-    (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite)
-    (hs : N ≤ groupVN (⊤ : Subgroup G)) (hK : Stable K N) (hk : K ≠ ⊥) :
-    ∃! H : Subgroup G, K ≤ Subgroup.normalizer (H : Set G) ∧ N = groupVN H := by
-  let e := (MulEquiv.ofBijective (FC.proj G) (FC.proj_bijective_of_icc hicc)).symm
-  obtain ⟨t,ht⟩ := Fourier.net (G:=G) (fun A _ M =>
-    avoid_of_embedding e.toMonoidHom e.injective A
-      (fun x _ => e.surjective x) (fun B => hc.finite_avoid Unit B M))
-  exact rigidity hs hK hk ht
-
-
-theorem corollary14 [K.Normal] (hc : Nontrivial (ReducedH1 (regular G)))
-    (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite)
-    (hs : N ≤ groupVN (⊤ : Subgroup G)) (hK : Stable K N) (hk : K ≠ ⊥) :
-    ∃! H : Subgroup G, K ≤ Subgroup.normalizer (H : Set G) ∧ N = groupVN H :=
-  of_class (class_of_reduced hc) hicc hs hK hk
-
-theorem corollary14_beta [K.Normal] [Group.FG G] (hc : 0 < betaOne G)
-    (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite)
-    (hs : N ≤ groupVN (⊤ : Subgroup G)) (hK : Stable K N) (hk : K ≠ ⊥) :
-    ∃! H : Subgroup G, K ≤ Subgroup.normalizer (H : Set G) ∧ N = groupVN H :=
-  of_class (class_of_beta hc) hicc hs hK hk
 
 theorem full (hc : Nontrivial (ReducedH1 (regular G)))
     (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite)
@@ -139,6 +116,6 @@ theorem full (hc : Nontrivial (ReducedH1 (regular G)))
     intro K ε hε
     exact ⟨0,fun g _ => by simpa using hε⟩
   simpa only [top_le_iff,Subgroup.normalizer_eq_top_iff] using
-    (corollary14 hc hicc hs hK top_ne_bot)
+    (relative_rigidity_of_lp (p := 2) (by norm_num) hc hicc hs hK top_ne_bot)
 
-end MW.VN
+end GroupBetti.MW.VN

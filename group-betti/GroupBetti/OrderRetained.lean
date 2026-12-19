@@ -2,7 +2,7 @@
 import GroupBetti.OrderIdentity
 
 /-! # The retained walk after deleting all identity endpoints of d-step blocks -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap Filter
 open scoped Classical
 noncomputable section
@@ -87,4 +87,4 @@ theorem retained_no_returns (μ : Law Ω) (X : Ω → G) (d : ℕ) (h : returnMa
   by_cases e : endpt X d ω = 1 <;> simp [retained,e]
 
 end
-end MW.Order
+end GroupBetti.MW.Order

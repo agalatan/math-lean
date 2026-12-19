@@ -4,7 +4,7 @@ import GroupBetti.OverlapIID
 import GroupBetti.Shortcut
 
 /-! # From independent group increments to the visibility event in the shortcut proof -/
-namespace MW.Visible
+namespace GroupBetti.MW.Visible
 open Finset Real Overlap
 open scoped Classical
 noncomputable section
@@ -13,7 +13,7 @@ variable {Ω G : Type*} [Fintype Ω] [Group G]
 
 def expect (μ : Overlap.Law Ω) (f : Ω → ℝ) : ℝ := ∑ x, μ.w x * f x
 
-def onPaths (μ : Overlap.Law Ω) (n : ℕ) : Law (Fin n → Ω) where
+def onPaths (μ : Overlap.Law Ω) (n : ℕ) : PathMeasure (Fin n → Ω) where
   paths := univ
   mass := (μ.iid (Fin n)).w
   pos := fun x _ => (μ.iid (Fin n)).pos x
@@ -22,7 +22,7 @@ def onPaths (μ : Overlap.Law Ω) (n : ℕ) : Law (Fin n → Ω) where
 
 theorem onPaths_prob (μ : Overlap.Law Ω) (n : ℕ) (E : (Fin n → Ω) → Prop) :
     (onPaths μ n).prob E = (μ.iid (Fin n)).pr E := by
-  simp [Law.prob, Law.avg, onPaths, Overlap.Law.pr, ind, mul_ite]
+  simp [PathMeasure.prob, PathMeasure.avg, onPaths, Overlap.Law.pr, ind, mul_ite]
 
 theorem expect_image {Y : Type*} (μ : Overlap.Law Ω) (f : Ω → Y)
     (g : Y → ℝ) (A : Finset Y) (hA : ∀ x, f x ∈ A) :
@@ -247,4 +247,4 @@ theorem visibility (f : G → ℝ) (y : G) (u : G → ℝ)
 
 
 end
-end MW.Visible
+end GroupBetti.MW.Visible

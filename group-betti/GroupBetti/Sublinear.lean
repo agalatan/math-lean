@@ -8,13 +8,13 @@ A shortest word can use each prefix at most once. Truncate a common
 envelope for the generators, then use a finite convolution estimate.
 -/
 noncomputable section
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 open Finset Filter Real
 open scoped ENNReal Pointwise Topology
 
 variable {G : Type*} [Group G] [DecidableEq G] {S : Finset G}
 
-theorem distinct_prefixes {b : G → G → ℝ} (hb : Cocycle b)
+theorem distinct_prefixes {b : G → G → ℝ} (hb : RegularCocycle b)
     {f : G → ℝ} (hf : ∀ s ∈ S, ∀ x, ‖b s x‖ ≤ f x)
     (n : ℕ) (g : G) (hg : g ∈ S^n) (hs : ∀ i < n, g ∉ S^i) :
     ∃ P : Finset G, P.card ≤ n ∧ (∀ u ∈ P, ∃ i < n, u ∈ S^i) ∧
@@ -145,7 +145,7 @@ theorem convolution_bound {f : G → ℝ} {p η : ℝ} (hp : 1 < p)
 
 /-- In fact the estimate only needs a finite step alphabet. -/
 theorem sublinear_any (S : Finset G) {p : ℝ≥0∞} [Fact (1 ≤ p)]
-    (hp : 1 < p.toReal) {b : G → G → ℝ} (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) p) :
+    (hp : 1 < p.toReal) {b : G → G → ℝ} (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p) :
     ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∀ g ∈ S^n,
       ‖(⟨b g,hm g⟩ : lp (fun _ : G => ℝ) p)‖ ≤ ε*n := by
   intro ε he
@@ -189,9 +189,9 @@ theorem sublinear_any (S : Finset G) {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
 theorem sublinear (S : Finset G) (_h1 : (1:G) ∈ S) (_hsym : ∀ s ∈ S,s⁻¹∈S)
     {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : 1 < p.toReal) {b : G → G → ℝ}
-    (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) p) :
+    (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p) :
     ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∀ g ∈ S^n,
       ‖(⟨b g,hm g⟩ : lp (fun _ : G => ℝ) p)‖ ≤ ε*n :=
   sublinear_any S hp hb hm
 
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

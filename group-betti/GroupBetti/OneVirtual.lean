@@ -2,7 +2,7 @@
 import Mathlib.GroupTheory.SpecificGroups.VirtuallyCyclic
 
 /-! # Finite-index cyclic subgroups and virtual nilpotence -/
-namespace MW.Ends
+namespace GroupBetti.MW.Ends
 variable {G : Type*} [Group G]
 
 theorem virtually_cyclic (h : ∃ t : G, (Subgroup.zpowers t).FiniteIndex) :
@@ -19,4 +19,4 @@ theorem finite_cyclic (G : Type*) [Group G] [Finite G] :
     ∃ t : G, (Subgroup.zpowers t).FiniteIndex :=
   ⟨1, inferInstance⟩
 
-end MW.Ends
+end GroupBetti.MW.Ends

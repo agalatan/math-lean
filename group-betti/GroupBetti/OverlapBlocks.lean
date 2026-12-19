@@ -6,7 +6,7 @@ On each fixed choice of hit and witness indices we identify a block whose produc
 is determined by the outside steps or conjugates one fixed nonidentity element to
 another. This part is independent of the path law. -/
 
-namespace MW.Overlap
+namespace GroupBetti.MW.Overlap
 variable {G : Type*} [Group G]
 
 theorem seg_mul (P : ℕ → G) (a b c : ℕ) :
@@ -125,4 +125,4 @@ theorem classify {t j k i l n : ℕ} (ht : 1 ≤ t) (hjk : j + 4*t < k)
     omega
   exact ⟨max j i,min k l,by omega,by omega,Or.inr (by omega)⟩
 
-end MW.Overlap
+end GroupBetti.MW.Overlap

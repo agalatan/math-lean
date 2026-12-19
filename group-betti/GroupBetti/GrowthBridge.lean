@@ -11,11 +11,11 @@ directly. The penalty uses only a second moment, without a separate
 total-variation or Pinsker inequality.
 -/
 noncomputable section
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 open Finset Real
 open scoped Pointwise
 
-variable {G : Type*} [Group G] (μ : Law G) [DecidableEq G]
+variable {G : Type*} [Group G] (μ : StepMeasure G) [DecidableEq G]
 
 def entropy (n : ℕ) := ∑ g ∈ μ.S^n, ent (W μ n g)
 
@@ -73,7 +73,7 @@ private theorem ent_step (hw : ∀ s ∈ μ.S, 0 < μ.w s) {L δ : ℝ} (hL : 0 
   simp [ent]
 
 theorem entropy_gain (hw : ∀ s ∈ μ.S, 0 < μ.w s) {L δ : ℝ} (hL : 0 < L)
-    (hd : 0 < δ) {b : G → G → ℝ} (hb : Cocycle b) (hh : Harmonic μ b)
+    (hd : 0 < δ) {b : G → G → ℝ} (hb : RegularCocycle b) (hh : Harmonic μ b)
     (y : G) (ha : ∀ s ∈ μ.S, |b s y| ≤ L)
     (n : ℕ) (hz : ∀ x, (∑ g ∈ μ.S^n, W μ n g * b g x) = 0) :
     entropy μ n + δ*(∑ s ∈ μ.S, μ.w s * (b s y)^2) -
@@ -102,7 +102,7 @@ theorem entropy_gain (hw : ∀ s ∈ μ.S, 0 < μ.w s) {L δ : ℝ} (hL : 0 < L)
   exact hi
 
 theorem expGrowth_of_moment (hw : ∀ s ∈ μ.S, 0 < μ.w s)
-    {b : G → G → ℝ} (hb : Cocycle b) (hh : Harmonic μ b)
+    {b : G → G → ℝ} (hb : RegularCocycle b) (hh : Harmonic μ b)
     (y : G) {C : ℝ} (hC : 0 < C) (hp : 0 < ∑ s ∈ μ.S, μ.w s * (b s y)^2)
     (hz : ∀ n : ℕ, ∀ x, (∑ g ∈ μ.S^n, W μ n g * b g x) = 0)
     (hm : ∀ n : ℕ, ∀ x, (∑ g ∈ μ.S^n, W μ n g * (b g x)^2) ≤ C) :
@@ -153,7 +153,7 @@ open scoped ENNReal
 
 theorem expGrowth_of_reduced (hw : ∀ s ∈ μ.S, 0 < μ.w s)
     (hg : FastGrowth μ.S) (hgen : Subgroup.closure (μ.S : Set G) = ⊤)
-    {p : ℝ≥0∞} (hp : 1 ≤ p.toReal) {b : G → G → ℝ} (hb : Cocycle b)
+    {p : ℝ≥0∞} (hp : 1 ≤ p.toReal) {b : G → G → ℝ} (hb : RegularCocycle b)
     (hm : ∀ g, Memℓp (b g) p) (hn : ¬ AlmostInner p b) : ExpGrowth μ.S := by
   let r := ENNReal.ofReal (p.toReal+2)
   have hr : r.toReal = p.toReal+2 := ENNReal.toReal_ofReal (by positivity)
@@ -163,4 +163,4 @@ theorem expGrowth_of_reduced (hw : ∀ s ∈ μ.S, 0 < μ.w s)
     (by linarith : 2 ≤ r.toReal) hc hh hc' hne
   exact expGrowth_of_moment μ hw hc hh y hC hp' hz hm'
 
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

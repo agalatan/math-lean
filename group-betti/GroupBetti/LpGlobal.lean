@@ -9,7 +9,7 @@ are allowed. Countability is only needed to obtain a single discriminating
 sequence from the finite-family conclusions.
 -/
 
-namespace MW
+namespace GroupBetti.MW
 open HeatTransfer Filter Finset FC
 open scoped ENNReal Classical
 variable {G : Type*} [Group G] {p : ℝ≥0∞}
@@ -54,7 +54,7 @@ theorem HasLpClass.finite_avoid_global (h : HasLpClass G p) (hp : 1 < p.toReal)
     apply Subgroup.closure_mono
     intro x hx
     exact mem_image.mpr ⟨⟨x,hx⟩,mem_filter.mpr ⟨mem_univ _,hw _⟩,rfl⟩
-  have hl := theorem_two hc hp hgen hw
+  have hl := risk_of_lp_class hc hp hgen hw
   exact avoid_of_embedding φ hi A ha (fun B => hl.finite_avoid (by norm_num) I B M)
 
 theorem HasLpClass.discriminate_global (h : HasLpClass G p) (hp : 1 < p.toReal)
@@ -69,7 +69,7 @@ theorem HasLpClass.separates_global [Countable G] (h : HasLpClass G p)
 
 /-- Strengthening of Theorem 13 to all finite real exponents above one
 and arbitrary groups. -/
-theorem theorem13_lp [Fact (1 ≤ p)] (hp : 1 < p.toReal)
+theorem finite_dictionary_discrimination [Fact (1 ≤ p)] (hp : 1 < p.toReal)
     (hne : Nontrivial (ReducedLp G p)) :
     (centre G : Set G).Finite ∧ Mixed.MIF (Q G) ∧
       (∀ (I : Type*) [Fintype I] (A : Finset (Q G)) (M : ℕ),
@@ -81,4 +81,4 @@ theorem theorem13_lp [Fact (1 ≤ p)] (hp : 1 < p.toReal)
     Mixed.mif_of_avoid (fun A _ M => h.finite_avoid_global hp Unit A M),
     h.finite_avoid_global hp,h.lawless_global hp⟩
 
-end MW
+end GroupBetti.MW

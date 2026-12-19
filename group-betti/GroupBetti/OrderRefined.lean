@@ -2,7 +2,7 @@
 import GroupBetti.OrderReturn
 
 /-! # The return-deletion criterion at the retained conjugation limsup -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap
 open scoped Classical
 noncomputable section
@@ -108,4 +108,4 @@ theorem Deleted.gain (h : Deleted μ X ν Y d a) (hd : 0 < d)
     ((div_lt_iff₀' (by positivity : 0 < 1-a)).mp hw) hw'
 
 end
-end MW.Order
+end GroupBetti.MW.Order

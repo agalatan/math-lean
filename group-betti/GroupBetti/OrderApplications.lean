@@ -6,7 +6,7 @@ import GroupBetti.OrderKappa
 Both rates use the limsup on the FC quotient and bound the probabilities
 in the original group as well as in the quotient. -/
 
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap FC
 open scoped Classical ENNReal
 noncomputable section
@@ -43,7 +43,7 @@ private theorem finite_norm {b : G → G → ℝ} (hp : 0 < p.toReal)
   simpa only [Real.norm_eq_abs,L] using hs
 
 theorem harmonic {b : G → G → ℝ} (hp : 1 ≤ p.toReal)
-    (hb : HeatTransfer.Cocycle b) (hm : ∀ g, Memℓp (b g) p)
+    (hb : HeatTransfer.RegularCocycle b) (hm : ∀ g, Memℓp (b g) p)
     (hh : ∀ x, ∑ i, μ.w i * b (X i) x = 0)
     (hn : ∃ i x, 0 < μ.w i ∧ b (X i) x ≠ 0)
     (hv : 0 < v) (hgap : 2*(p.toReal-1)*v < log (1/kappa μ X)) :
@@ -130,4 +130,4 @@ theorem lp (h : HasLpClass G p) (hp : 1 ≤ p.toReal) (hg : Generates μ X)
   exact ⟨h',FastOrder.upstairs (X:=X) (proj G) h'⟩
 
 end
-end MW.Order
+end GroupBetti.MW.Order

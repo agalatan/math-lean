@@ -1,5 +1,5 @@
--- group-betti/GroupBetti/PaperVisible.lean
-import GroupBetti.PaperHeat
+-- group-betti/GroupBetti/VisibilityBounds.lean
+import GroupBetti.HarmonicReplacement
 import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 
 /-! # Visibility and conjugation probabilities in the FC quotient
@@ -10,7 +10,7 @@ count all indices in the first half, including repetitions of a location.
 -/
 
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Real Overlap FC Finset MeasureTheory
 open scoped ENNReal Classical
 
@@ -52,7 +52,7 @@ private theorem weaken {z : Option G} {y : G → G} {n : ℕ} {u : G → ℝ}
   intro j hj
   exact mem_filter.mpr ⟨(mem_filter.mp hj).1,hδ.trans_lt (mem_filter.mp hj).2⟩
 
-theorem uniform_visible (hB : HeatTransfer.Cocycle B)
+theorem uniform_visible (hB : HeatTransfer.RegularCocycle B)
     {r : ℝ≥0∞} (hr : r ≠ ∞) (hmem : ∀ x, Memℓp (B (step x)) r)
     (hmean : ∀ z, ∑ x, μ.w x * B (step x) z = 0)
     (hne : ∃ x y, 0 < μ.w x ∧ B (step x) y ≠ 0)
@@ -107,17 +107,17 @@ variable {G Ω : Type*} [Group G] [Fintype Ω] [DecidableEq G]
 /-- Proposition 6 for an arbitrary real r above p. In the definition of
 UniformTests, none denotes the unshifted channel and some z the difference.
 Every prefix index from 1 to ⌊n/2⌋ is used. -/
-theorem paper_visible (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+theorem fixed_target_visibility (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hg : Generates μ step) (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
     (hr : p.toReal < r) :
-    ∃ b : Q G → Q G → ℝ, HeatTransfer.Cocycle b ∧
+    ∃ b : Q G → Q G → ℝ, HeatTransfer.RegularCocycle b ∧
       (∀ x, ∑ i, μ.w i * b (proj G (step i)) x = 0) ∧
       (∀ g, Memℓp (b g) (ENNReal.ofReal r)) ∧
       (∃ i x, 0 < μ.w i ∧ b (proj G (step i)) x ≠ 0) ∧
       Visible.UniformTests μ (proj G ∘ step) b (theta G) := by
   have hr' : p.toReal < (ENNReal.ofReal r).toReal := by
     rwa [ENNReal.toReal_ofReal (by linarith : 0 ≤ r)]
-  obtain ⟨_,hi,ha,b,hb,hm,hl,hd⟩ := paper_descent hp hne hg hn hr'
+  obtain ⟨_,hi,ha,b,hb,hm,hl,hd⟩ := harmonic_descent hp hne hg hn hr'
   refine ⟨b,hb,hm,hl,hd,Visible.uniform_visible hb ENNReal.ofReal_ne_top
     (fun _ => hl _) hm hd (theta_pos G) (theta_le_one G) ha ?_⟩
   obtain ⟨A,t,hA,ht,hatom⟩ := ha
@@ -126,7 +126,7 @@ theorem paper_visible (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
 
 /-- Corollary 7 in any chosen finite symmetric generating set containing 1.
 The initial element ranges over its entire radius-m ball. -/
-theorem paper_conjugation_any (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+theorem conjugation_bound_at_target (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hg : Generates μ step) (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
     (hr : p.toReal < r) (S : Finset (Q G)) (h1 : 1 ∈ S)
     (hs : ∀ s ∈ S, s⁻¹ ∈ S) (hgen : Subgroup.closure (S : Set (Q G)) = ⊤) :
@@ -137,7 +137,7 @@ theorem paper_conjugation_any (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp
           W * h * W⁻¹ = z) ≤ C * (1+(len h:ℝ))^r * exp (-c * (n:ℝ)^(theta G)) := by
   have he : (ENNReal.ofReal r).toReal = r := ENNReal.toReal_ofReal (by linarith)
   have hr' : p.toReal < (ENNReal.ofReal r).toReal := by rwa [he]
-  obtain ⟨_,hi,⟨A,t,hA,ht,hatom⟩,b,hb,hm,hl,hd⟩ := paper_descent hp hne hg hn hr'
+  obtain ⟨_,hi,⟨A,t,hA,ht,hatom⟩,b,hb,hm,hl,hd⟩ := harmonic_descent hp hne hg hn hr'
   have H := Visible.visibility_shifted μ _ _ hb hg.projection hi ENNReal.ofReal_ne_top
     (fun _ => hl _) hm hd hA.le ht (theta_pos G) (theta_le_one G) hatom
   obtain ⟨len,L,hL,hst,_,h0,hc⟩ := HeatTransfer.finite_control h1 hs hgen
@@ -149,7 +149,7 @@ theorem paper_conjugation_any (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp
 
 /-- Corollary 7 in the actual word metric of the projected support.
 We take the step alphabet to be its positive support. -/
-theorem paper_conjugation (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+theorem uniform_conjugation_bound (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
     (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) (hr : p.toReal < r) :
     ∃ (L : Q G → ℕ) (C c : ℝ), (∀ g n, L g ≤ n ↔ g ∈ wordBall (proj G ∘ step) n) ∧
@@ -160,7 +160,7 @@ theorem paper_conjugation (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p
   obtain ⟨L,_,_,_,_,hL⟩ := actual_metric hg.projected hw
   obtain ⟨h1,hs,hgen⟩ := hg.projected.hull
   obtain ⟨C,c,hC,hc,len,hl,hst,h⟩ :=
-    paper_conjugation_any hp hne hg hn hr _ h1 hs hgen
+    conjugation_bound_at_target hp hne hg hn hr _ h1 hs hgen
   have hslen (i : Ω) : len ((proj G ∘ step) i) ≤ 1 :=
     hst _ (mem_insert_of_mem (mem_union_left _
       (mem_image_of_mem _ (mem_filter.mpr ⟨mem_univ _,hw i⟩))))
@@ -170,4 +170,4 @@ theorem paper_conjugation (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p
   apply mul_le_mul_of_nonneg_left _ hC.le
   exact Real.rpow_le_rpow (by positivity) (by gcongr) (by linarith)
 
-end MW
+end GroupBetti.MW

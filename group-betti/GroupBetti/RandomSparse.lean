@@ -8,7 +8,7 @@ conjugation orbits, with a prescribed size depending on the row.
 A countable diagonal then enforces the two requirements simultaneously.
 -/
 noncomputable section
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open Filter Finset Fourier
 open scoped Classical
 variable {G : Type*} [Group G] {I : Type}
@@ -115,4 +115,4 @@ theorem exists_sparse [Countable G]
   · intro g h l hg hh hl hne
     exact (H (.inr (g,h,l))).mono fun _ hn i => hn i hg hh hl hne
 
-end MW.VN
+end GroupBetti.MW.VN

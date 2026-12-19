@@ -9,15 +9,15 @@ nonzero classes. Enlarge the subgroup to contain both, and then one
 coordinate coset suffices. Zero extension of the implementing vector
 introduces only the small tails of the original cocycle.
 -/
-namespace MW
+namespace GroupBetti.MW
 open HeatTransfer Filter Finset
 open scoped ENNReal Topology Classical
 variable {G : Type*} [Group G] {p : ℝ≥0∞} {b : G → G → ℝ}
 
 def restrictLp (H : Subgroup G) (b : G → G → ℝ) (s x : H) := b s x
 
-theorem restrictLp_cocycle (H : Subgroup G) (hb : Cocycle b) :
-    Cocycle (restrictLp H b) := fun s t x => hb s t x
+theorem restrictLp_cocycle (H : Subgroup G) (hb : RegularCocycle b) :
+    RegularCocycle (restrictLp H b) := fun s t x => hb s t x
 
 theorem restrictLp_mem (H : Subgroup G) (hp : 0 < p.toReal)
     (hm : ∀ s, Memℓp (b s) p) (s : H) : Memℓp (restrictLp H b s) p :=
@@ -129,7 +129,7 @@ theorem HasLpClass.lawless_global (h : HasLpClass G p) (hp : 1 < p.toReal)
 
 theorem law_vanishing_global (hp : 1 < p.toReal) {I : Type*} [Fintype I]
     {w : FreeGroup I} (hne : w ≠ 1) (hlaw : ∀ X : I → G, FreeGroup.lift X w = 1)
-    (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) p) : AlmostInner p b := by
+    (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p) : AlmostInner p b := by
   by_contra hn
   have h : HasLpClass G p := ⟨b,hb,hm,hn⟩
   obtain ⟨X,hX⟩ := h.lawless_global hp I w hne
@@ -144,4 +144,4 @@ theorem reducedLp_vanishing_global [Fact (1 ≤ p)] (hp : 1 < p.toReal)
   rintro ⟨b,hb,hm,hn⟩
   exact hn (law_vanishing_global hp hne hlaw hb hm)
 
-end MW
+end GroupBetti.MW

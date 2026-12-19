@@ -1,11 +1,11 @@
 -- group-betti/GroupBetti/SymmetricRate.lean
-import GroupBetti.Paper
+import GroupBetti.DictionaryEstimates
 import GroupBetti.OrderUp
 import GroupBetti.OrderAlmostSure
 
 /-! # Symmetric laws and deletion of exact returns before taking a quotient -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Burnside Finset Overlap FC Real Filter
 open scoped ENNReal lp Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {X : Ω → G}
@@ -119,4 +119,4 @@ theorem symmetric_both (h : Nontrivial (ReducedH1 (regular G))) (hg : Generates 
     improved_rate hc hg (project_delete μ X 2 hu) hs.return_pos hu⟩
 
 end Order
-end MW
+end GroupBetti.MW

@@ -5,7 +5,7 @@ import GroupBetti.BPSpaces
 unbounded and not metrically proper. The quantitative input and the
 dimension rules used in Proposition 17 are explicit hypotheses. -/
 noncomputable section
-namespace MW.BP
+namespace GroupBetti.MW.BP
 open Burnside Finset Filter
 open scoped lp RealInnerProductSpace Topology
 
@@ -183,7 +183,7 @@ def LuckOsinInput (l : ℕ) : Prop :=
       2 - 1 / (2 * (l:ℝ)) ≤ D.dim (Z a b)
 
 /-- Proposition 17 conditional on the explicit Lück–Osin and dimension input. -/
-theorem proposition17 (hp : l.Prime) (hlo : LuckOsinInput.{u} l) :
+theorem torsion_counterexample (hp : l.Prime) (hlo : LuckOsinInput.{u} l) :
     ∃ (G : Type u) (_ : Group G), Group.ResiduallyFinite G ∧ IsPGroup l G ∧
       (∃ a b : G, Subgroup.closure ({a,b} : Set G) = ⊤) ∧ BadRegular G ∧ ¬BPzero G := by
   obtain ⟨G,inst,hr,hg,a,b,D,hgen,hd⟩ := hlo
@@ -192,4 +192,4 @@ theorem proposition17 (hp : l.Prime) (hlo : LuckOsinInput.{u} l) :
   have hc := large_pair D hp hg hgen (by linarith)
   exact ⟨G,inst,hr,hg,⟨a,b,hgen⟩,hc,hc.not_BPzero⟩
 
-end MW.BP
+end GroupBetti.MW.BP

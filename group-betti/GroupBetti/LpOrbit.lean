@@ -9,7 +9,7 @@ One finite test set admitting only bounded finite invariant subsets
 suffices to stabilize the FC-centre in all larger subgroups.
 -/
 
-namespace MW
+namespace GroupBetti.MW
 open HeatTransfer Filter Finset FC
 open scoped ENNReal Classical
 variable {G : Type*} [Group G] {p : ℝ≥0∞}
@@ -142,4 +142,4 @@ theorem HasLpClass.fc_stable (h : HasLpClass G p) (hp : 1 < p.toReal) :
   obtain ⟨_,ht⟩ := stable_max hs
   exact stable_fc ht
 
-end MW
+end GroupBetti.MW

@@ -5,7 +5,7 @@ import GroupBetti.OrderBlocks
 For the lower bound on the original exponent, sum the binary recursion
 at fixed conjugation input and output. This avoids interchanging a
 supremum with a sum of the probabilities for different block counts. -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap Filter
 open scoped Classical
 noncomputable section
@@ -127,4 +127,4 @@ theorem Geometric.le (hg : Geometric μ X C r) (hC : 0 < C) (hr : 0 < r) :
   simpa only [neg_neg,exp_log hr] using kappa_le hC ha
 
 end
-end MW.Order
+end GroupBetti.MW.Order

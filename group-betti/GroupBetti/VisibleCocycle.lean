@@ -3,7 +3,7 @@ import GroupBetti.VisiblePower
 import GroupBetti.Avoidance
 
 /-! # The unshifted visibility theorem on regular cocycles -/
-namespace MW.Visible
+namespace GroupBetti.MW.Visible
 open Finset Real Overlap
 open scoped Classical ENNReal
 noncomputable section
@@ -15,7 +15,7 @@ variable {Ω G : Type*} [Fintype Ω] [Group G]
 exponents and arbitrary stretched exponential endpoint decay, this
 produces a positive proportion of visible times in the first half.
 The target function can be different at each horizon. -/
-theorem visibility_cocycle (B : G → G → ℝ) (hB : HeatTransfer.Cocycle B)
+theorem visibility_cocycle (B : G → G → ℝ) (hB : HeatTransfer.RegularCocycle B)
     {r : ℝ≥0∞} (hr : r ≠ ∞) (hmem : ∀ x, Memℓp (B (step x)) r)
     (hmean : ∀ z, ∑ x, μ.w x * B (step x) z = 0)
     (hne : ∃ x y, 0 < μ.w x ∧ B (step x) y ≠ 0)
@@ -63,4 +63,4 @@ theorem independent_target {X Y : Type*} [Fintype X] [Fintype Y]
     _ = _ := by rw [← sum_mul,η.total,one_mul]
 
 end
-end MW.Visible
+end GroupBetti.MW.Visible

@@ -4,7 +4,7 @@ import Mathlib.Analysis.VonNeumannAlgebra.Basic
 
 /-! # The standard representation. -/
 noncomputable section
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open scoped lp Classical
 variable {G : Type*} [Group G]
 abbrev V (G : Type*) := ℓ²(G,ℂ)
@@ -29,4 +29,4 @@ def Stable (K : Subgroup G) (N : VonNeumannAlgebra (V G)) :=
   ∀ u ∈ K, ∀ a ∈ N, translate u a ∈ N
 def Standard (N : VonNeumannAlgebra (V G)) := ∀ a ∈ N, InLG a
 def trunc (a : Op G) (E : Finset G) : Op G := ∑ x ∈ E, (vec a x) • lhs x
-end MW.VN
+end GroupBetti.MW.VN

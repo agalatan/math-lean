@@ -8,7 +8,7 @@ import GroupBetti.OrderPositive
 The largest atom is a supremum over all conjugation inputs other than one
 and all outputs. The retained probability law is constructed on d-step paths.
 Every probability bound holds for every length n. -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap FC
 open scoped Classical ENNReal
 noncomputable section
@@ -21,7 +21,7 @@ def NoPositiveTorsion (μ : Law Ω) (X : Ω → G) : Prop :=
   ∀ l : List Ω, l ≠ [] → (∀ i ∈ l, 0 < μ.w i) → ¬ IsOfFinOrder (l.map X).prod
 
 /-- Lemma 15 and both alternatives of Theorem 16. -/
-theorem theorem16 [DecidableEq G] (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
+theorem order_rates_of_expansion [DecidableEq G] (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
     (hg : Generates μ X)
     (he : Burnside.Expands (HeatTransfer.symmetric (HeatTransfer.push μ X))) :
     let Y := proj G ∘ X
@@ -59,4 +59,4 @@ theorem theorem16 [DecidableEq G] (h : HasLpClass G p) (hp : 1 ≤ p.toReal)
     exact positive_infinite hh
 
 end
-end MW.Order
+end GroupBetti.MW.Order

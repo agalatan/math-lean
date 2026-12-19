@@ -5,7 +5,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 /-! # Explicit uniform parameter choices for exponential atom bounds
 An exponential allocation of the correction budget avoids the need for
 polynomial-times-geometric series estimates. -/
-namespace MW.Visible
+namespace GroupBetti.MW.Visible
 open Finset Real
 open scoped Classical
 noncomputable section
@@ -138,4 +138,4 @@ theorem exp_parameters {a C A c : ℝ} {r : ℕ → ℝ} (ha : 0 < a) (hC : 0 �
     omega
 
 end
-end MW.Visible
+end GroupBetti.MW.Visible

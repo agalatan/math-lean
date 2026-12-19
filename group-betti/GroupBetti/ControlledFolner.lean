@@ -4,7 +4,7 @@ import GroupBetti.GrowthRatio
 import GroupBetti.Sublinear
 
 /-! # Controlled Følner averaging for regular cocycles -/
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 open Finset Filter Real
 open scoped ENNReal Pointwise
 noncomputable section
@@ -13,7 +13,7 @@ variable {G : Type*} [Group G] [DecidableEq G] {S : Finset G}
 
 omit [DecidableEq G] in
 private theorem average_displacement {p : ℝ≥0∞} [Fact (1 ≤ p)]
-    {b : G → G → ℝ} (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) p)
+    {b : G → G → ℝ} (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p)
     (A : Finset G) (ha : 0 < (A.card : ℝ)) (s x : G) :
     let V : G → Seq G p := fun g => ⟨b g, hm g⟩
     let v := (A.card : ℝ)⁻¹ • ∑ g ∈ A, V g
@@ -41,7 +41,7 @@ private theorem average_bound {n a c : ℕ} {ε C : ℝ}
 averages over suitable balls are approximately fixed by every generator. -/
 theorem controlled_gen (h1 : (1:G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     (hg : ¬ FastGrowth S) {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : 1 < p.toReal)
-    {b : G → G → ℝ} (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) p)
+    {b : G → G → ℝ} (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p)
     (ε : ℝ) (hε : 0 < ε) :
     ∃ v : Seq G p, ∀ s ∈ S, ∃ d : Seq G p,
       (∀ x, d x = b s x - (v x - v (s⁻¹*x))) ∧ ‖d‖ ≤ ε := by
@@ -63,4 +63,4 @@ theorem controlled_gen (h1 : (1:G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     (average_bound ha hε hC hr)
 
 end
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

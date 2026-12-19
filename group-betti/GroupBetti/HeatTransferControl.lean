@@ -2,7 +2,7 @@
 import GroupBetti.HeatTransferLength
 
 /-! Word length bounds with arbitrary finite exponents. -/
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 open Finset
 open scoped ENNReal Pointwise
 
@@ -11,7 +11,7 @@ variable {G : Type*} [Group G] {S : Finset G}
 theorem finite_control (h1 : (1:G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     (hgen : Subgroup.closure (S : Set G) = ⊤)
     {p : ℝ≥0∞} (hp : 1 ≤ p.toReal) {b : G → G → ℝ}
-    (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) p) :
+    (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p) :
     ∃ (len : G → ℕ) (L:ℝ), MW.Length len ∧ (∀ s ∈ S, len s ≤ 1) ∧
       (∀ T : ℕ, ∃ A : Finset G, (∀ g, g ∈ A ↔ len g ≤ T) ∧ A.card ≤ S.card ^ (T+1)) ∧
       0 ≤ L ∧ ∀ g (F : Finset G), (∑ x ∈ F, |b g x|^p.toReal) ≤ (L * len g)^p.toReal := by
@@ -60,11 +60,11 @@ theorem finite_control (h1 : (1:G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
 theorem p_control (h1 : (1:G) ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     (hgen : Subgroup.closure (S : Set G) = ⊤)
     {q : ℕ} (hq : 1 ≤ q) {b : G → G → ℝ}
-    (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) (q:ℝ≥0∞)) :
+    (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) (q:ℝ≥0∞)) :
     ∃ (len : G → ℕ) (L:ℝ), MW.Length len ∧ (∀ s ∈ S, len s ≤ 1) ∧
       (∀ T : ℕ, ∃ A : Finset G, (∀ g, g ∈ A ↔ len g ≤ T) ∧ A.card ≤ S.card ^ (T+1)) ∧
       0 ≤ L ∧ ∀ g (F : Finset G), (∑ x ∈ F, |b g x|^q) ≤ (L * len g)^q := by
   have hp : 1 ≤ (q:ℝ≥0∞).toReal := by simp [hq]
   simpa only [ENNReal.toReal_natCast, Real.rpow_natCast] using finite_control h1 hsym hgen hp hb hm
 
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

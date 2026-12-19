@@ -8,7 +8,7 @@ The free blocks of the change of generators are measured in the free group
 on the sampled elements. Proofs use an integer-valued character to rule
 out cancellations of the large powers.
 -/
-namespace MW.Girth.Triangle
+namespace GroupBetti.MW.Girth.Triangle
 open FreeGroup
 variable {H I J : Type*} [Group H] [DecidableEq I] {X : I → H} {A : Set H}
 
@@ -479,7 +479,7 @@ theorem chain_radius (s : Fin l → G) (Y : Fin (m+1) → G) {M n : ℕ} (L : G 
 
 /-- Proposition 11, deterministic statement. For m+1 samples a simultaneous
 avoidance length O(l N^(m+2)) suffices to get girth at least N^(m+1). -/
-theorem proposition11 (π : G →* H) (s : Fin l → G)
+theorem growing_girth (π : G →* H) (s : Fin l → G)
     (hg : Subgroup.closure (Set.range s) = ⊤)
     (hi : Function.Injective (π ∘ s)) (hn : ∀ j, π (s j) ≠ 1)
     (Y : Fin (m+1) → G) (hp : 0 < N)
@@ -493,4 +493,4 @@ theorem proposition11 (π : G →* H) (s : Fin l → G)
   rw [hh]
   exact output_girth _ _ hi hn ha
 
-end MW.Girth.Triangle
+end GroupBetti.MW.Girth.Triangle

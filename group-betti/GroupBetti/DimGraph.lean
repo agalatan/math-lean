@@ -2,7 +2,7 @@
 import GroupBetti.DimBase
 
 /-! # A regularized inverse via graph projection -/
-namespace MW.BP
+namespace GroupBetti.MW.BP
 open scoped RealInnerProductSpace
 noncomputable section
 
@@ -69,4 +69,4 @@ theorem S_bound (T : Op G) (n : ℕ) (v : E G) : ‖S T n v‖ ≤ ‖v‖ := by
   nlinarith [S_energy T n v, norm_nonneg v, sq_nonneg ‖(n:ℝ) • T (S T n v)‖]
 
 end
-end MW.BP
+end GroupBetti.MW.BP

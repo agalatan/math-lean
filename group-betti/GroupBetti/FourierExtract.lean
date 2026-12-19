@@ -5,7 +5,7 @@ import GroupBetti.FourierLimit
 The product b* u a u⁻¹ is computed by its convergent coefficient series.
 Each coefficient is controlled by one term plus a uniform error bounded
 using the Bessel estimate for b away from its distinguished coordinate. -/
-namespace MW.Fourier
+namespace GroupBetti.MW.Fourier
 open Filter Finset
 open scoped Classical Topology
 noncomputable section
@@ -139,4 +139,4 @@ theorem relative_extraction {K : Subgroup G} [K.Normal] {k : G} (hk : k ∈ K) (
   simpa [pair,conj,mul_assoc] using K.mul_mem (hu' n) h
 
 end
-end MW.Fourier
+end GroupBetti.MW.Fourier

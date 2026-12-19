@@ -8,7 +8,7 @@ linear isometry intertwining every conjugation operator, including the
 operators for the original walk and its return-deleted versions.
 -/
 noncomputable section
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open FC Overlap Finset
 open scoped ENNReal lp Classical RealInnerProductSpace
 variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω} {X : Ω → G}
@@ -251,4 +251,4 @@ theorem norm_down_eq_up (μ : Law Ω) (X : Ω → G) (hf : (centre G : Set G).Fi
     ‖operator μ (proj G ∘ X)‖ = ‖operatorUp μ X‖ :=
   le_antisymm (norm_down_le_up μ X hf) (norm_up_le_down μ X hf)
 
-end MW.Order
+end GroupBetti.MW.Order

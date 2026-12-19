@@ -1,6 +1,9 @@
 -- group-betti/GroupBetti/Statement.lean
-import GroupBetti.ChainWord
-import GroupBetti.OverlapIID
+import GroupBetti.Statement.Cohomology
+import GroupBetti.Statement.Expansion
+import GroupBetti.Statement.Groups
+import GroupBetti.Statement.Walk
+import Mathlib.GroupTheory.SpecificGroups.VirtuallyCyclic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.GroupTheory.FreeGroup.Basic
 
@@ -15,12 +18,13 @@ nonempty reduced variable spellings, before taking its probability.
 
 noncomputable section
 namespace GroupBetti
-open MW MW.Overlap Real
+open MW MW.Overlap Real Burnside
+open scoped ENNReal
 open scoped Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω]
 
 /-- Words of radius at most T in the step alphabet and its inverses. -/
-def ball (step : Ω → G) (T : ℕ) : Set G :=
+def MW.wordBall (step : Ω → G) (T : ℕ) : Set G :=
   {u | ∃ l : List G, l.prod = u ∧ l.length ≤ T ∧
     ∀ x ∈ l, ∃ i : Ω, x = step i ∨ x = (step i)⁻¹}
 
@@ -31,15 +35,47 @@ def failure (μ : Law Ω) (step : Ω → G) (n k D : ℕ) (A : Set G) : ℝ :=
 /-- The coefficient radius applies separately at each occurrence. -/
 def ExponentialAvoidance (μ : Law Ω) (step : Ω → G) : Prop :=
   ∃ α c C : ℝ, 0 < α ∧ 0 < c ∧ 0 < C ∧ ∀ n k : ℕ, (k:ℝ) ≤ exp (α*n) →
-    GroupBetti.failure μ step n k ⌊exp (α*n)⌋₊ (GroupBetti.ball step ⌊α*n⌋₊) ≤ C*exp (-(c*n))
+    GroupBetti.failure μ step n k ⌊exp (α*n)⌋₊ (MW.wordBall step ⌊α*n⌋₊) ≤ C*exp (-(c*n))
 
 def DictionaryEstimate (μ : Law Ω) (step : Ω → G) (θ : ℝ) : Prop :=
   ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ (n k D T : ℕ) (A : Finset G),
-    (A : Set G) ⊆ GroupBetti.ball step T →
+    (A : Set G) ⊆ MW.wordBall step T →
     GroupBetti.failure μ step n k D A ≤
       C * ((2+n+k+D+A.card+T : ℕ) : ℝ)^C * exp (-(c*(n:ℝ)^θ))
 
 def OrdinaryLaw (G : Type*) [Group G] {I : Type*} (w : FreeGroup I) : Prop :=
   w ≠ 1 ∧ ∀ X : I → G, FreeGroup.lift X w = 1
+
+variable [DecidableEq G]
+
+/-- Exponential simultaneous avoidance from positive harmonic projection trace. -/
+def TraceClaim (μ : Law Ω) (step : Ω → G) [Group.FG G] : Prop :=
+  0 < betaOne G → Generates μ step → (∀ i, 0 < μ.w i) →
+    (FC.centre G : Set G).Finite ∧ (∀ x : FC.Q G, x ≠ 1 → (FC.orbit x).Infinite) ∧
+      ExponentialAvoidance μ (FC.proj G ∘ step)
+
+/-- Exponential avoidance up to the Hilbert exponent. -/
+def MixedWordsClaim (μ : Law Ω) (step : Ω → G) (p : ℝ≥0∞) [Fact (1 ≤ p)] : Prop :=
+  1 ≤ p.toReal → p.toReal ≤ 2 → Nontrivial (ReducedLp G p) →
+    (1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) → Generates μ step → (∀ i, 0 < μ.w i) →
+    (FC.centre G : Set G).Finite ∧ (∀ x : FC.Q G, x ≠ 1 → (FC.orbit x).Infinite) ∧
+      ExponentialAvoidance μ (FC.proj G ∘ step)
+
+/-- Positive lower bounds on p.toReal also exclude p = ∞. -/
+def DictionaryClaim (μ : Law Ω) (step : Ω → G) (p : ℝ≥0∞) [Fact (1 ≤ p)] : Prop :=
+  1 ≤ p.toReal → Nontrivial (ReducedLp G p) → Generates μ step → (∀ i, 0 < μ.w i) →
+    (1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) →
+    (FC.centre G : Set G).Finite ∧ (∀ x : FC.Q G, x ≠ 1 → (FC.orbit x).Infinite) ∧
+      DictionaryEstimate μ (FC.proj G ∘ step) (theta G)
+
+/-- No cardinality or finite generation hypothesis on the group. -/
+def LawClaim (G : Type*) [Group G] (p : ℝ≥0∞) [Fact (1 ≤ p)] {I : Type*}
+    [Fintype I] (w : FreeGroup I) : Prop :=
+  1 ≤ p.toReal → (1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) → OrdinaryLaw G w →
+    Subsingleton (ReducedLp G p)
+
+/-- The full free Burnside group, without a residual finiteness hypothesis. -/
+def BurnsideClaim (p : ℝ≥0∞) [Fact (1 ≤ p)] : Prop :=
+  1 ≤ p.toReal → Subsingleton (ReducedLp (FreeBurnside 2 5) p)
 
 end GroupBetti

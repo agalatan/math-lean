@@ -8,7 +8,7 @@ cyclic fixed subspace of dimension 1/k. Intersecting the evaluation
 kernels subtracts at most the sum of these costs.
 -/
 noncomputable section
-namespace MW.LO
+namespace GroupBetti.MW.LO
 open BP Burnside
 open scoped RealInnerProductSpace Classical
 
@@ -92,4 +92,4 @@ theorem estimate (M : Model l) {D : Rules} (h : Exact D M) :
     (fun w k hpow z => ev_fixed M.φ w k z hpow) h
   exact ⟨U,hc,fun z hz => ⟨_,ev_coc M.φ z,hk z hz,ev_a M.φ z,ev_b M.φ z⟩,hd⟩
 
-end MW.LO
+end GroupBetti.MW.LO

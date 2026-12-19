@@ -8,13 +8,13 @@ The controlled Følner argument is expressed directly as a dichotomy
 between fast growth and vanishing. No classification of slow growth
 groups is used.
 -/
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 open Finset Filter
 open scoped ENNReal Pointwise
 variable {G : Type*} [Group G] [DecidableEq G] {S : Finset G}
     {p : ℝ≥0∞} [Fact (1 ≤ p)] {b : G → G → ℝ}
 
-private theorem generator_error (hp : 0 < p.toReal) (hb : Cocycle b)
+private theorem generator_error (hp : 0 < p.toReal) (hb : RegularCocycle b)
     {ε : ℝ} {v : Seq G p}
     (h : ∀ s ∈ S, ∃ d : Seq G p, (∀ x, d x = b s x - (v x - v (s⁻¹*x))) ∧ ‖d‖ ≤ ε)
     (n : ℕ) {g : G} (hg : g ∈ S^n) :
@@ -46,7 +46,7 @@ private theorem generator_error (hp : 0 < p.toReal) (hb : Cocycle b)
 
 theorem almostInner_of_generator (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     (hgen : Subgroup.closure (S : Set G) = ⊤)
-    (hp : 0 < p.toReal) (hb : Cocycle b)
+    (hp : 0 < p.toReal) (hb : RegularCocycle b)
     (h : ∀ ε : ℝ, 0 < ε → ∃ v : Seq G p, ∀ s ∈ S, ∃ d : Seq G p,
       (∀ x, d x = b s x - (v x - v (s⁻¹*x))) ∧ ‖d‖ ≤ ε) : AlmostInner p b := by
   obtain ⟨len,_,_,_,hl⟩ := word_length_power h1 hsym hgen
@@ -68,7 +68,7 @@ theorem almostInner_of_generator (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ 
 
 theorem controlled_folner (h1 : 1 ∈ S) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
     (hgen : Subgroup.closure (S : Set G) = ⊤) (hg : ¬ FastGrowth S)
-    (hp : 1 < p.toReal) (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) p) : AlmostInner p b :=
+    (hp : 1 < p.toReal) (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p) : AlmostInner p b :=
   almostInner_of_generator h1 hsym hgen (by linarith) hb (controlled_gen h1 hsym hg hp hb hm)
 
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

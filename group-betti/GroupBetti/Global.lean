@@ -11,7 +11,7 @@ The key point is exact restriction of the FC-centre to each sufficiently
 large finitely generated subgroup.
 -/
 
-namespace MW
+namespace GroupBetti.MW
 open Burnside Finset FC
 open scoped Classical lp
 variable {G H I : Type*} [Group G] [Group H]
@@ -144,17 +144,6 @@ theorem HasClass.lawless (h : HasClass G) (I : Type*) [Fintype I]
   refine ⟨rep G ∘ U,?_⟩
   rwa [show proj G ∘ (rep G ∘ U) = U by funext i; exact proj_rep _]
 
-/-- Theorem 13 with no cardinality assumption on G, formulated directly
-using the reduced cohomology quotient. -/
-theorem theorem13 (hne : Nontrivial (ReducedH1 (regular G))) :
-    (centre G : Set G).Finite ∧ Mixed.MIF (Q G) ∧
-      (∀ (I : Type*) [Fintype I] (A : Finset (Q G)) (M : ℕ),
-        ∃ X : I → Q G, Avoid X A M) ∧
-      (∀ (I : Type*) [Fintype I] (w : FreeGroup I), w ≠ 1 →
-        ∃ X : I → G, FreeGroup.lift X w ≠ 1) := by
-  have h := class_of_reduced hne
-  exact ⟨h.finite_centre,h.mif,h.finite_avoid,h.lawless⟩
-
 theorem reduced_zero_of_law (I : Type*) [Fintype I] {w : FreeGroup I}
     (hne : w ≠ 1) (hlaw : ∀ X : I → G, FreeGroup.lift X w = 1) :
     Subsingleton (ReducedH1 (regular G)) := by
@@ -162,4 +151,4 @@ theorem reduced_zero_of_law (I : Type*) [Fintype I] {w : FreeGroup I}
   obtain ⟨X,hX⟩ := (class_of_reduced (not_subsingleton_iff_nontrivial.mp hn)).lawless I w hne
   exact hX (hlaw X)
 
-end MW
+end GroupBetti.MW

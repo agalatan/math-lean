@@ -1,4 +1,5 @@
 -- group-betti/GroupBetti/HeatTransferOverlap.lean
+import GroupBetti.Statement.Walk.Probability
 import GroupBetti.HeatTransferExponential
 import GroupBetti.OverlapHeat
 
@@ -11,11 +12,9 @@ open Filter Finset
 open scoped ENNReal Topology Pointwise
 
 noncomputable section
-namespace MW.HeatTransfer
+namespace GroupBetti.MW.HeatTransfer
 variable {G Ω : Type*} [Group G] [Fintype Ω] (μ : Overlap.Law Ω) (step : Ω → G)
   [DecidableEq G]
-
-def active : Finset Ω := univ.filter (fun a => 0 < μ.w a)
 
 omit [Group G] in
 theorem active_sum (f : G → ℝ) :
@@ -34,7 +33,7 @@ theorem active_sum (f : G → ℝ) :
       simp only [active,mem_filter,mem_univ,true_and,not_lt] at ha
       simp [le_antisymm ha (μ.pos a)]
 
-def push : Law G where
+def push : StepMeasure G where
   S := (active μ).image step
   w s := ∑ a ∈ active μ with step a = s, μ.w a
   pos _ _ := sum_nonneg fun a _ => μ.pos a
@@ -75,9 +74,9 @@ finite alphabet, with the growth assumption only on its positive support. -/
 theorem replacement_and_endpoint
     (hg : ExpGrowth ((active μ).image step)) {p r : ℝ≥0∞}
     (hp : 1 ≤ p.toReal) (hr : p.toReal < r.toReal)
-    {b : G → G → ℝ} (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) p)
+    {b : G → G → ℝ} (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p)
     (hn : ¬ AlmostInner p b) :
-    (∃ v : G → ℝ, Memℓp v r ∧ Cocycle (center b v) ∧
+    (∃ v : G → ℝ, Memℓp v r ∧ RegularCocycle (center b v) ∧
       (∀ x, ∑ a, μ.w a * center b v (step a) x = 0) ∧
       (∀ g, Memℓp (center b v g) r) ∧ ∃ g x, center b v g x ≠ 0) ∧
     ∃ B k : ℝ, 0 < B ∧ 0 < k ∧ ∀ (n : ℕ) (x : G),
@@ -91,13 +90,13 @@ theorem replacement_and_endpoint
   exact hat n x 1
 
 /-- View any finitely supported group law as a law on its support. -/
-def alphabet (ν : Law G) : Overlap.Law ν.S where
+def alphabet (ν : StepMeasure G) : Overlap.Law ν.S where
   w a := ν.w a.val
   pos a := ν.pos a a.property
   total := by simpa only [sum_coe_sort] using ν.mass
 
 omit [DecidableEq G] in
-theorem alphabet_endpoint (ν : Law G) (n : ℕ) (x : G) :
+theorem alphabet_endpoint (ν : StepMeasure G) (n : ℕ) (x : G) :
     ((alphabet ν).iid (Fin n)).pr (fun ω => Overlap.walk Subtype.val ω n = x) =
       kernel ν n x 1 := by
   induction n generalizing x with
@@ -113,4 +112,4 @@ theorem alphabet_endpoint (ν : Law G) (n : ℕ) (x : G) :
     simp only [← eq_inv_mul_iff_mul_eq,ih]
     rfl
 
-end MW.HeatTransfer
+end GroupBetti.MW.HeatTransfer

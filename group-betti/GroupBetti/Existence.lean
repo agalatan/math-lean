@@ -9,7 +9,7 @@ All finite models, dimension estimates and the limiting group are constructed he
 or in the imported modules. There is no group-existence hypothesis.
 -/
 noncomputable section
-namespace MW.LO
+namespace GroupBetti.MW.LO
 open BP Filter
 open scoped Classical Topology RealInnerProductSpace
 variable {l : ℕ}
@@ -41,7 +41,7 @@ theorem input (hp : l.Prime) : LuckOsinInput.{0} l := by
 
 /-- Proposition 17, together with the quantitative generator-pair bound,
 the positivity of the harmonic trace and the failure of BP₀. -/
-theorem proposition17 (hp : l.Prime) :
+theorem torsion_counterexample (hp : l.Prime) :
     ∃ (G : Type) (_ : Group G) (_ : Group.FG G),
       Group.ResiduallyFinite G ∧ IsPGroup l G ∧
       (∃ x y : G, Subgroup.closure ({x,y} : Set G) = ⊤ ∧
@@ -54,4 +54,4 @@ theorem proposition17 (hp : l.Prime) :
   have hle : 1 / (l:ℝ) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hl
   refine ⟨G,inst,hfg,hr,hg,⟨x,y,hgen,hd⟩,positive (a:=x) (b:=y) (by linarith),?_⟩
   exact bad_of_trace hp hg hgen (by linarith)
-end MW.LO
+end GroupBetti.MW.LO

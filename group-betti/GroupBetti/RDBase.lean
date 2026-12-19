@@ -3,7 +3,7 @@ import GroupBetti.VAlgebra
 
 /-! Finite group algebra elements under substitution in regular representations. -/
 noncomputable section
-namespace MW.RD
+namespace GroupBetti.MW.RD
 open MW.VN Finset
 open scoped Classical ComplexInnerProductSpace
 variable {D G : Type*} [Group D] [Group G]
@@ -30,4 +30,4 @@ theorem norm_vec_eval (φ : D →* G) (T : Finset D) (f : D → ℂ)
   refine sum_congr rfl fun x hx => congrArg (fun z => f x * z) (sum_congr rfl fun y hy => ?_)
   simp [hinj.eq_iff hy hx]
 
-end MW.RD
+end GroupBetti.MW.RD

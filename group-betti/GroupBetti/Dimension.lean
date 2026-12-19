@@ -5,7 +5,7 @@ import GroupBetti.DimRank
 
 /-! # Realization of all the dimension rules by the regular trace -/
 noncomputable section
-namespace MW.BP
+namespace GroupBetti.MW.BP
 
 def canonical (G : Type*) [Group G] : Dimension G where
   dim U := dim (liftPair U)
@@ -26,4 +26,4 @@ theorem bad_of_trace {G : Type*} [Group G] {a b : G} {l : ℕ} (hp : l.Prime)
   have H := large_pair (canonical G) hp hg hgen hd
   exact ⟨H,H.not_BPzero⟩
 
-end MW.BP
+end GroupBetti.MW.BP

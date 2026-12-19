@@ -5,7 +5,7 @@ import GroupBetti.OverlapWalk
 
 /-! # Independent right products and uniform avoidance -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Finset Overlap Real
 open scoped Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω}
@@ -67,4 +67,4 @@ theorem walkRisk_bound (w : WalkInput μ step f y a C b)
   · rw [threshold_tol]
     exact w.visible hp hc
 
-end MW
+end GroupBetti.MW

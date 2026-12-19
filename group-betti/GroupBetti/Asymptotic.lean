@@ -3,7 +3,7 @@ import GroupBetti.BoundedExponent
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-! # Absorbing polynomial losses in stretched exponential and power tails -/
-namespace MW
+namespace GroupBetti.MW
 open Filter Real
 
 private theorem poly_loss (d : ℕ) {K : ℝ} (hK : 0 ≤ K) {n : ℕ} (hn : 1 ≤ n) :
@@ -60,4 +60,4 @@ theorem absorb_rpow (d : ℕ) {K R c : ℝ} (hK : 0 ≤ K) (hc : (d:ℝ)+c < R) 
       congr 1
       ring
 
-end MW
+end GroupBetti.MW

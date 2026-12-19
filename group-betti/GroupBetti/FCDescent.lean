@@ -1,6 +1,6 @@
 -- group-betti/GroupBetti/FCDescent.lean
 import GroupBetti.HeatTransfer
-import Mathlib.GroupTheory.QuotientGroup.Basic
+import GroupBetti.Statement.Groups
 import Mathlib.GroupTheory.Finiteness
 
 /-! # Harmonic regular cocycles descend through the FC-centre
@@ -12,55 +12,22 @@ average of translates of conjugate values. Jensen iteration dominates
 their powers by the heat flow of a summable function.
 -/
 
-open Filter Finset MW.HeatTransfer
+open Filter Finset GroupBetti.MW.HeatTransfer
 open scoped ENNReal Topology
 
 noncomputable section
-namespace MW.FC
+namespace GroupBetti.MW.FC
 
 variable {G : Type*} [Group G]
 
-def orbit (h : G) : Set G := Set.range fun g => g * h * g⁻¹
+/-- The explicit conjugation orbit agrees with Mathlib's conjugacy class. -/
+theorem orbit_eq_conjugatesOf (h : G) : orbit h = conjugatesOf h :=
+  Set.ext fun k => (isConj_iff (a := h) (b := k)).symm
 
-theorem mem_orbit (h : G) : h ∈ orbit h := ⟨1, by simp⟩
-
-theorem conj_orbit {h k : G} (hk : k ∈ orbit h) (s : G) :
-    s * k * s⁻¹ ∈ orbit h := by
-  obtain ⟨g, rfl⟩ := hk
-  exact ⟨s * g, by group⟩
-
-/-- The subgroup of all elements with finite conjugacy class. -/
-def centre (G : Type*) [Group G] : Subgroup G where
-  carrier := {h | (orbit h).Finite}
-  one_mem' := by
-    refine (Set.finite_singleton (1 : G)).subset ?_
-    rintro _ ⟨x, rfl⟩
-    simp
-  mul_mem' := by
-    intro x y hx hy
-    change (orbit x).Finite at hx
-    change (orbit y).Finite at hy
-    refine ((hx.prod hy).image (fun p : G × G => p.1 * p.2)).subset ?_
-    rintro _ ⟨g, rfl⟩
-    exact ⟨(g * x * g⁻¹, g * y * g⁻¹), ⟨⟨g, rfl⟩, ⟨g, rfl⟩⟩, by dsimp; group⟩
-  inv_mem' := by
-    intro x hx
-    change (orbit x).Finite at hx
-    refine (hx.image (fun g => g⁻¹)).subset ?_
-    rintro _ ⟨g, rfl⟩
-    exact ⟨g * x * g⁻¹, ⟨g, rfl⟩, by dsimp; group⟩
-
-instance centre_normal : (centre G).Normal := by
-  constructor
-  intro h hh g
-  change (orbit h).Finite at hh
-  refine hh.subset ?_
-  rintro _ ⟨k, rfl⟩
-  exact conj_orbit (conj_orbit (mem_orbit h) g) k
-
-abbrev Q (G : Type*) [Group G] := G ⧸ centre G
-
-def proj (G : Type*) [Group G] : G →* Q G := QuotientGroup.mk' _
+/-- Membership in the FC-centre in terms of Mathlib's conjugacy class. -/
+theorem mem_centre_iff (h : G) : h ∈ centre G ↔ (conjugatesOf h).Finite := by
+  change (orbit h).Finite ↔ (conjugatesOf h).Finite
+  rw [orbit_eq_conjugatesOf]
 
 theorem onto : Function.Surjective (proj G) := QuotientGroup.mk_surjective
 
@@ -80,10 +47,10 @@ theorem icc (hf : (centre G : Set G).Finite) (x : Q G) (hx : x ≠ 1) :
       exact ⟨s⁻¹ * t, QuotientGroup.eq.mp ht.symm, by simp⟩
   exact hx (QuotientGroup.eq_one_iff _ |>.mpr hg)
 
-variable {b : G → G → ℝ} {μ : Law G} {r : ℝ≥0∞}
+variable {b : G → G → ℝ} {μ : StepMeasure G} {r : ℝ≥0∞}
 
 /-- Harmonicity on the diagonal action by conjugation and translation. -/
-theorem diagonal (hb : Cocycle b) (hh : Harmonic μ b) (h x : G) :
+theorem diagonal (hb : RegularCocycle b) (hh : Harmonic μ b) (h x : G) :
     b h x = ∑ s ∈ μ.S, μ.w s * b (s⁻¹ * h * s) (s⁻¹ * x) := by
   have he (s : G) :
       b (s⁻¹ * h * s) (s⁻¹ * x) = b h x + b s (h⁻¹ * x) - b s x := by
@@ -96,7 +63,7 @@ theorem diagonal (hb : Cocycle b) (hh : Harmonic μ b) (h x : G) :
 
 /-- Every element with a finite conjugacy class is killed by a harmonic
 regular cocycle, once the largest transition atom tends to zero. -/
-theorem zero_on_centre (hr : 1 ≤ r.toReal) (hb : Cocycle b) (hh : Harmonic μ b)
+theorem zero_on_centre (hr : 1 ≤ r.toReal) (hb : RegularCocycle b) (hh : Harmonic μ b)
     (hm : ∀ g, Memℓp (b g) r) {a : ℕ → ℝ}
     (hk : ∀ n x y, kernel μ n x y ≤ a n) (ha : Tendsto a atTop (𝓝 0))
     (h : G) (hfin : h ∈ centre G) (x : G) : b h x = 0 := by
@@ -134,7 +101,7 @@ theorem zero_on_centre (hr : 1 ≤ r.toReal) (hb : Cocycle b) (hh : Harmonic μ 
   exact norm_eq_zero.mp ((Real.rpow_eq_zero (norm_nonneg _) hr0.ne').mp
     (le_antisymm hz (Real.rpow_nonneg (norm_nonneg _) _)))
 
-theorem fixed_of_zero (hb : Cocycle b)
+theorem fixed_of_zero (hb : RegularCocycle b)
     (hz : ∀ h ∈ centre G, ∀ x, b h x = 0)
     {h : G} (hf : h ∈ centre G) (g x : G) : b g (h⁻¹ * x) = b g x := by
   have hh : g⁻¹ * h * g ∈ centre G := by
@@ -144,7 +111,7 @@ theorem fixed_of_zero (hb : Cocycle b)
     add_zero, zero_add] at h0
   exact h0.symm
 
-theorem finite_of_zero (hr : 0 < r.toReal) (hb : Cocycle b)
+theorem finite_of_zero (hr : 0 < r.toReal) (hb : RegularCocycle b)
     (hm : ∀ g, Memℓp (b g) r) (hn : ∃ g x, b g x ≠ 0)
     (hz : ∀ h ∈ centre G, ∀ x, b h x = 0) : (centre G : Set G).Finite := by
   obtain ⟨g, x, hx⟩ := hn
@@ -169,7 +136,7 @@ theorem proj_rep (x : Q G) : proj G (rep G x) = x := Function.surjInv_eq onto x
 /-- The cocycle on the quotient uses the common fibre value, without rescaling. -/
 def down (b : G → G → ℝ) (g x : Q G) := b (rep G g) (rep G x)
 
-theorem down_apply (hb : Cocycle b) (hz : ∀ h ∈ centre G, ∀ x, b h x = 0)
+theorem down_apply (hb : RegularCocycle b) (hz : ∀ h ∈ centre G, ∀ x, b h x = 0)
     (g x : G) : down b (proj G g) (proj G x) = b g x := by
   unfold down
   have h1 : g⁻¹ * rep G (proj G g) ∈ centre G :=
@@ -183,8 +150,8 @@ theorem down_apply (hb : Cocycle b) (hz : ∀ h ∈ centre G, ∀ x, b h x = 0)
   rw [mul_inv_rev, inv_inv, mul_assoc, inv_mul_cancel, mul_one] at f
   exact e.trans f
 
-theorem down_cocycle (hb : Cocycle b) (hz : ∀ h ∈ centre G, ∀ x, b h x = 0) :
-    Cocycle (down b) := by
+theorem down_cocycle (hb : RegularCocycle b) (hz : ∀ h ∈ centre G, ∀ x, b h x = 0) :
+    RegularCocycle (down b) := by
   intro g h x
   obtain ⟨g, rfl⟩ := onto g
   obtain ⟨h, rfl⟩ := onto h
@@ -200,7 +167,7 @@ theorem down_mem (hr : 0 < r.toReal) (hm : ∀ g, Memℓp (b g) r) (g : Q G) :
 
 variable {H : Type*}
 
-def push (μ : Law G) (f : G → H) : Law H := by
+def push (μ : StepMeasure G) (f : G → H) : StepMeasure H := by
   classical
   exact {
     S := μ.S.image f
@@ -210,7 +177,7 @@ def push (μ : Law G) (f : G → H) : Law H := by
   }
 
 omit [Group G] in
-theorem push_sum (μ : Law G) (f : G → H) (u : H → ℝ) :
+theorem push_sum (μ : StepMeasure G) (f : G → H) (u : H → ℝ) :
     ∑ y ∈ (push μ f).S, (push μ f).w y * u y = ∑ s ∈ μ.S, μ.w s * u (f s) := by
   classical
   unfold push
@@ -221,7 +188,7 @@ theorem push_sum (μ : Law G) (f : G → H) (u : H → ℝ) :
   rw [sum_mul]
   exact sum_congr rfl fun s hs => by rw [(mem_filter.mp hs).2]
 
-theorem down_harmonic (hb : Cocycle b) (hh : Harmonic μ b)
+theorem down_harmonic (hb : RegularCocycle b) (hh : Harmonic μ b)
     (hz : ∀ h ∈ centre G, ∀ x, b h x = 0) :
     Harmonic (push μ (proj G)) (down b) := by
   intro x
@@ -232,12 +199,12 @@ theorem down_harmonic (hb : Cocycle b) (hh : Harmonic μ b)
 
 /-- Full FC descent, with the original law pushed forward by summing
 the weights in each fibre. -/
-theorem descent (hr : 1 ≤ r.toReal) (hb : Cocycle b) (hh : Harmonic μ b)
+theorem descent (hr : 1 ≤ r.toReal) (hb : RegularCocycle b) (hh : Harmonic μ b)
     (hm : ∀ g, Memℓp (b g) r) (hn : ∃ g x, b g x ≠ 0)
     {a : ℕ → ℝ} (hk : ∀ n x y, kernel μ n x y ≤ a n)
     (ha : Tendsto a atTop (𝓝 0)) :
     (centre G : Set G).Finite ∧ (∀ x : Q G, x ≠ 1 → (orbit x).Infinite) ∧
-    Cocycle (down b) ∧ Harmonic (push μ (proj G)) (down b) ∧
+    RegularCocycle (down b) ∧ Harmonic (push μ (proj G)) (down b) ∧
     (∀ g, Memℓp (down b g) r) ∧ (∃ g x, down b g x ≠ 0) ∧
     (∀ g x, down b (proj G g) (proj G x) = b g x) := by
   have hr0 : 0 < r.toReal := by linarith
@@ -249,7 +216,7 @@ theorem descent (hr : 1 ≤ r.toReal) (hb : Cocycle b) (hh : Harmonic μ b)
   exact ⟨proj G g, proj G x, by rwa [down_apply hb hz]⟩
 
 /-- The probability operator intertwines pullback from the quotient. -/
-theorem push_iterate [Group H] (μ : Law G) (f : G →* H) (u : H → ℝ) (n : ℕ) (x : G) :
+theorem push_iterate [Group H] (μ : StepMeasure G) (f : G →* H) (u : H → ℝ) (n : ℕ) (x : G) :
     ((P (push μ f))^[n] u) (f x) = ((P μ)^[n] (u ∘ f)) x := by
   induction n generalizing x with
   | zero => rfl
@@ -307,12 +274,12 @@ theorem from_reduced {p : ℝ≥0∞}
     {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
     (hk : ∀ n x y, kernel μ n x y ≤ a n)
     (hs : Summable fun n => a n ^ (1 / p.toReal - 1 / r.toReal))
-    (hb : Cocycle b) (hm : ∀ g, Memℓp (b g) p) (hn : ¬ AlmostInner p b) :
+    (hb : RegularCocycle b) (hm : ∀ g, Memℓp (b g) p) (hn : ¬ AlmostInner p b) :
     ∃ hf : (centre G : Set G).Finite,
       (∀ x : Q G, x ≠ 1 → (orbit x).Infinite) ∧
       (∀ n x y, kernel (push μ (proj G)) n x y ≤ a n * hf.toFinset.card) ∧
       ∃ (v : G → ℝ) (c : Q G → Q G → ℝ), Memℓp v r ∧
-        Cocycle c ∧ Harmonic (push μ (proj G)) c ∧
+        RegularCocycle c ∧ Harmonic (push μ (proj G)) c ∧
         (∀ g, Memℓp (c g) r) ∧ (∃ g x, c g x ≠ 0) ∧
         ∀ g x, c (proj G g) (proj G x) = b g x - (v x - v (g⁻¹ * x)) := by
   have hp0 : 0 < p.toReal := by linarith
@@ -327,4 +294,4 @@ theorem from_reduced {p : ℝ≥0∞}
   obtain ⟨hf,hi,hc,hd,hm',ho,heq⟩ := descent (hp.trans hr.le) he hh hmem hne hk ha0
   exact ⟨hf,hi,push_kernel hf hk,v,down (center b v),hv,hc,hd,hm',ho,heq⟩
 
-end MW.FC
+end GroupBetti.MW.FC

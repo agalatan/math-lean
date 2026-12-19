@@ -4,7 +4,7 @@ import GroupBetti.OverlapTuple
 
 /-! # The finite probability inequality for arbitrary mixed equations -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 open Finset Overlap
 open scoped Classical
 variable {G Ω : Type*} [Group G] [Fintype Ω] {μ : Law Ω}
@@ -55,4 +55,4 @@ theorem risk_lt_one {X : Ω → G} {I : Type*} [Fintype I] [DecidableEq I]
   by_contra! he
   simp [risk, Law.pr, he, Law.total] at hh
 
-end MW
+end GroupBetti.MW

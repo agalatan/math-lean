@@ -3,7 +3,7 @@ import GroupBetti.DimBase
 
 /-! # Right shifts and orthogonal projection on the standard module -/
 noncomputable section
-namespace MW.BP
+namespace GroupBetti.MW.BP
 open Burnside
 open scoped ENNReal lp RealInnerProductSpace
 variable {G : Type*} [Group G]
@@ -88,4 +88,4 @@ theorem Inv.project {U : Sub G} (h : Inv U) : Eqv (π U) := by
   rw [← map_sub,LinearIsometryEquiv.inner_map_eq_flip]
   exact Submodule.starProjection_inner_eq_zero _ _ (h.closure x⁻¹ hw)
 
-end MW.BP
+end GroupBetti.MW.BP

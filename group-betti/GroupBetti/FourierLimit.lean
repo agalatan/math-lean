@@ -5,7 +5,7 @@ import GroupBetti.Fourier
 The analytic input at this stage is a uniform finite truncation estimate
 for the trace pairing. Convergence of the distinguished coefficient follows
 from the group geometry and finite Bessel estimates. -/
-namespace MW.Fourier
+namespace GroupBetti.MW.Fourier
 open Filter Finset
 open scoped Classical Topology
 noncomputable section
@@ -113,4 +113,4 @@ theorem diagonal (hu : Alternates u) (hv : Alternates (fun n => (u n)⁻¹))
   exact lt_of_mul_lt_mul_left (by convert h using 1; ring) hc.le
 
 end
-end MW.Fourier
+end GroupBetti.MW.Fourier

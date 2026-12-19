@@ -8,7 +8,7 @@ Approximation by the adjoint range gives the limit on the orthogonal
 complement of the kernel, even when the range is not closed.
 -/
 noncomputable section
-namespace MW.BP
+namespace GroupBetti.MW.BP
 open Filter
 open scoped RealInnerProductSpace Topology
 variable {G : Type*}
@@ -86,4 +86,4 @@ theorem kernel_limit (T : Op G) (v : E G) :
   simp only [map_sub,map_smul,inner_sub_left,real_inner_smul_left] at hh ⊢
   linear_combination -(n:ℝ) * hh
 
-end MW.BP
+end GroupBetti.MW.BP

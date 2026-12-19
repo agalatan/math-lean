@@ -2,7 +2,7 @@
 import GroupBetti.OrderBlocks
 
 /-! # Uniform order estimate for a walk followed by a fixed last factor -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap
 open scoped Classical
 noncomputable section
@@ -127,4 +127,4 @@ theorem sharp_tail [Nontrivial G] (hr : 1 ≤ r) (hC : NormBound f r C X)
     (prefix_tests hr hC hmean hfirst hB.le hpos (fun i z => (h i).regular hx z)) hd
 
 end
-end MW.Order
+end GroupBetti.MW.Order

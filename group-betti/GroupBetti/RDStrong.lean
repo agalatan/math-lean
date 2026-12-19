@@ -9,7 +9,7 @@ No coupling between different times is required in the applications.
 Eventual injectivity on polynomially growing balls yields convergence
 of the reduced norm of every fixed group-algebra element.
 -/
-namespace MW.RD
+namespace GroupBetti.MW.RD
 open MW.VN Finset Filter Real
 open scoped Classical Topology
 
@@ -50,4 +50,4 @@ theorem strong (hRD : RapidDecay len C s) (hC : 0 < C) (hs : 0 ≤ s)
     filter_upwards [hφ] with n hn
     exact moment_bound hRD hC hd hn.1 hn.2 T f (fun _ hx => le_sup hx)
 
-end MW.RD
+end GroupBetti.MW.RD

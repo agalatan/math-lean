@@ -3,7 +3,7 @@ import GroupBetti.GirthRates
 
 /-! # Random substitutions on growing free product balls -/
 noncomputable section
-namespace MW.Mixed
+namespace GroupBetti.MW.Mixed
 open Filter Finset Overlap Real
 open scoped ENNReal Classical Topology
 
@@ -42,9 +42,9 @@ theorem growing (hl : Length len) (hX : ∀ᶠ n in atTop, ∀ i, len (X n i) �
   rintro m u ⟨r,hr,hc⟩
   exact (hc.len_subst hl.one hl.inv hl.mul hx hn).trans (Nat.mul_le_mul_right _ hr)
 
-end MW.Mixed
+end GroupBetti.MW.Mixed
 
-namespace MW.Mixed
+namespace GroupBetti.MW.Mixed
 open Filter Finset Overlap Real
 open scoped ENNReal Classical Topology
 
@@ -73,4 +73,4 @@ theorem rpow_growing (hl : Length len) (ha : 0 < a)
   exact ⟨hn.1.mono fun u hu => freeLen_le.mp (Nat.le_floor hu),
     fun u => hn.2 _ u (freeLen_le.mp le_rfl)⟩
 
-end MW.Mixed
+end GroupBetti.MW.Mixed

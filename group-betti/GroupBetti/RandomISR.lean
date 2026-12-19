@@ -9,7 +9,7 @@ One conull set simultaneously supplies returns for all operators and decay
 at all off-diagonal coordinates. No ergodicity assumption is required.
 -/
 noncomputable section
-namespace MW.VN
+namespace GroupBetti.MW.VN
 open Filter MeasureTheory Fourier
 open scoped ENNReal Classical Topology lp
 variable {G Ω : Type*} [Group G] [Countable G] [MeasurableSpace Ω] {P : Measure Ω}
@@ -66,22 +66,4 @@ theorem RandomVN.rigidity_lp {p : ℝ≥0∞} [Fact (1 ≤ p)]
   B.rigidity (fun I _ A M => ((hasLpClass_iff hp.le).mpr hne).avoid_icc hp hicc I A M)
 
 
-open Burnside
-
-theorem RandomVN.rigidity_hilbert (hc : Nontrivial (ReducedH1 (regular G)))
-    (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite) :
-    ∀ᵐ ω ∂P, ∃! H : Subgroup G, B.N ω = groupVN H := by
-  let e := (MulEquiv.ofBijective (FC.proj G) (FC.proj_bijective_of_icc hicc)).symm
-  exact B.rigidity (fun I _ A M =>
-    avoid_of_embedding e.toMonoidHom e.injective A
-      (fun x _ => e.surjective x) (fun D => (class_of_reduced hc).finite_avoid I D M))
-
-theorem RandomVN.rigidity_beta [Group.FG G] (hc : 0 < betaOne G)
-    (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite) :
-    ∀ᵐ ω ∂P, ∃! H : Subgroup G, B.N ω = groupVN H := by
-  let e := (MulEquiv.ofBijective (FC.proj G) (FC.proj_bijective_of_icc hicc)).symm
-  exact B.rigidity (fun I _ A M =>
-    avoid_of_embedding e.toMonoidHom e.injective A
-      (fun x _ => e.surjective x) (fun D => (class_of_beta hc).finite_avoid I D M))
-
-end MW.VN
+end GroupBetti.MW.VN

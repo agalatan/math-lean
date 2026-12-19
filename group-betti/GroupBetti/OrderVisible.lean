@@ -5,7 +5,7 @@ import GroupBetti.VisibleRate
 /-! # Visibility in an arbitrarily short initial fraction of the first walk
 The number of testing blocks is a free parameter. Their candidate coordinates
 are deterministic, and the bound on their number does not depend on m. -/
-namespace MW.Order
+namespace GroupBetti.MW.Order
 open Finset Real Overlap Visible
 open scoped Classical
 noncomputable section
@@ -117,4 +117,4 @@ theorem prefix_tests (hr : 1 ≤ r) (hC : NormBound f r C X)
   exact hd.not_ge (hω _ (hall m hm j hj ω))
 
 end
-end MW.Order
+end GroupBetti.MW.Order

@@ -7,7 +7,7 @@ We group terms with coincident products in the source before applying
 the homomorphism. This lets a single support and a single coefficient
 function work simultaneously in the source and the target. -/
 noncomputable section
-namespace MW.RD
+namespace GroupBetti.MW.RD
 open MW.VN Finset
 open scoped Classical ComplexInnerProductSpace
 variable {D G I : Type*} [Group D] [Group G]
@@ -86,4 +86,4 @@ theorem power_eval {dlen : D → ℕ} (hd : Length dlen) (T : Finset D) (f : D �
     · rw [pow_succ',h2, triple]
       exact (eval_image _ W a b).symm
 
-end MW.RD
+end GroupBetti.MW.RD

@@ -4,7 +4,7 @@ import GroupBetti.OverlapTuple
 
 /-! # Explicit polynomial needed to pay for all the bad events -/
 noncomputable section
-namespace MW
+namespace GroupBetti.MW
 
 def budgetDegree (p : ℕ) := 8+16*p
 def budgetConstant (s p : ℕ) (L δ : ℝ) :=
@@ -100,4 +100,4 @@ theorem cost_bound (s a n k M T p : ℕ) {L δ : ℝ} (hL : 0 ≤ L) (hd : 0 < �
   exact overlap_bound k n a _ p hK hB (by linarith) (by linarith) ha
     (label_bound s a _ p hK ha hZ hc)
 
-end MW
+end GroupBetti.MW

@@ -7,7 +7,7 @@ The remaining budget at stage n is 1/(2^(n+1) l). Relation sets increase
 and kernels decrease. Every identity in the diagonal product is eventually
 forced in all finite p-models of the stage rules.
 -/
-namespace MW.LO
+namespace GroupBetti.MW.LO
 open Filter Finset
 open scoped Classical
 variable {l : ℕ}
@@ -75,4 +75,4 @@ theorem tower (hp : l.Prime) :
     filter_upwards [eventually_ge_atTop i] with n hn
     exact fun h => hi (hm hn w h)
 
-end MW.LO
+end GroupBetti.MW.LO
