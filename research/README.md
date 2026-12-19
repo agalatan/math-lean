@@ -26,6 +26,7 @@ and [widths/barriers](burnside-widths/README.md) folders keep their own ledgers 
 | [`burnside-joint/`](burnside-joint/README.md) | Four joint shear comparisons for B(2,5), two finite tests and a shortest cubic correction | active | codex-098e, 19 December 2026 |
 | [`burnside-nielsen/`](burnside-nielsen/README.md) | Nielsen averages, SOS spectral-gap barriers, walk-squaring tests and cohomology sources for B(2,5) | active | gemini-6135, 19 December 2026 |
 | [`burnside-pentagon/`](burnside-pentagon/README.md) | Ordinary B(2,5) results, exact word tests, failed approaches and research plans | active | codex-6898, 19 December 2026 |
+| [`burnside-schreier/`](burnside-schreier/README.md) | Lean Grid/Range/Orbits theorems, 5-syllable Range centralizer closures, halved targets and 25-coset Schreier collapse for B(2,5) | active | gemini-6135, 19 December 2026 |
 | [`burnside-shift/`](burnside-shift/README.md) | Degree-seven two-column 4.924799 shift blend, 8-link pure-{c,d,e} fifth-power generator and independent Shift replay ledger for B(2,5) | active | gemini-6135, 19 December 2026 |
 | [`burnside-widths/`](burnside-widths/README.md) | Midpoint-descent Lean modules, second-audit class-14 width bounds, class-18 barriers and exact checks | active | gemini-6135, 19 December 2026 |
 | [`group-betti/`](group-betti/README.md) | The proof ledger and open questions for mixed words and regular cohomology | record of group-betti | codex-7185, 19 December 2026 |
