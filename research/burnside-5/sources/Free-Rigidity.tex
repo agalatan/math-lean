@@ -1,0 +1,644 @@
+% burnside-5/research/sources/Free-Rigidity.tex — Burnside project manuscript, collected 2026-12-19
+% Free-Rigidity.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={Length and rigidity in the lower central series}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Length and rigidity in the lower central series}
+\fancyhead[R]{\small\color{navy}Free groups}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{2.8pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\nc}[2]{\langle\!\langle #1\rangle\!\rangle_{#2}}
+\newcommand{\EE}{E}
+\newcommand{\sect}[1]{\par\vspace{1.5ex}\noindent{\large\sffamily\bfseries\color{navy}#1}\par}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\renewcommand{\labelitemi}{$\bullet$}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{blue}\sffamily\bfseries RESEARCH NOTE \hfill 18 DECEMBER 2026}\par
+\vspace{2mm}\hrule\vspace{4mm}
+\noindent{\sffamily\bfseries\color{navy}\fontsize{24.88}{28}\selectfont
+Length and rigidity in the lower central series\par}
+\vspace{4mm}
+\noindent
+Let \(F\) be a free group with a fixed basis. Write
+\(\gamma_1(F)=F\) and \(\gamma_{k+1}(F)=[\gamma_k(F),F]\),
+using \([x,y]=x^{-1}y^{-1}xy\).
+Length counts basis letters and their inverses. A syllable is
+a maximal block of the same generator, recorded as a nonzero
+power, and ends are joined in cyclic syllable expressions.
+
+\section{A divisibility bound}
+Keren's unipotent trace argument \cite{Keren} gives at least
+\(2k\) cyclic syllables for a nontrivial word in \(\gamma_k\)
+of a free group. We impose an additional divisibility constraint.
+
+\begin{theorem}
+Let \(1\ne w\in\gamma_k\) of a free group in any rank, with
+\(k\ge2\). Write \(a_1,\ldots,a_h\) for the nonzero exponents
+in a cyclically reduced syllable expression. Then
+\[
+ h\ge2k,\qquad h+2\sum_i v_2(a_i)\ge4k-4,\qquad
+ |w|_{\rm cyc}\ge 3k-2+(k\bmod 2).
+\]
+\end{theorem}
+\begin{proof}
+Use distinct indeterminates \(z_j\) for the basis letters and put
+\[
+ P_j=(1,z_j)^\top(-z_j,1),\qquad x_j\mapsto I+tP_j.
+\]
+Write \(M(t)\) for the resulting determinant-one matrix of the
+word. All entries of \(M-I\) are divisible by \(t^k\), since orders
+add upon commutation. Thus \(\operatorname{tr}M-2=-\det(M-I)\)
+is divisible by \(t^{2k}\). Its coefficient at \(t^h\) is
+\[
+ \left(\prod_i a_i\right)\prod_i(z_{j_{i+1}}-z_{j_i})
+\]
+with cyclic indices \(j_i\) of the successive generators, by
+\(P_j^2=0\) and rank-one multiplication. The word uses at least
+two generators by its zero exponent sums, so this coefficient is
+nonzero. This proves \(h\ge2k\).
+
+Now set \(t=\pi T\), \(\pi=1+i\), working over
+\(\mathbb Z[i][T,z_1,\ldots,z_r]\) for the finite set of letters
+used. Reduction modulo \(\pi\) gives a polynomial ring over
+\(\mathbb F_2\). The commutator difference \(AB-BA\) of any two
+traceless two-by-two matrices over that ring is scalar, by direct
+multiplication.
+
+We claim that for \(k\ge2\) every image \(g\) of \(\gamma_k\)
+has \(g=I+\pi^{2k-2}A\), where \(A\) is scalar modulo \(\pi\).
+Such conditions define a normal subgroup in the image group,
+by multiplication and inversion. For \(k=2\), write two group
+elements as \(I+\pi B,I+\pi C\). Both \(B,C\) are traceless
+modulo \(\pi\) by the determinant formula. Their group
+commutator minus the identity is \(\pi^2(BC-CB)\) modulo
+\(\pi^3\), as needed. For the induction write
+\(A=aI+\pi B\). Since \(\operatorname{tr}A\) is divisible by
+\(\pi^{2k-2}\) and \(2a\) by \(\pi^2\), the matrix \(B\)
+is traceless modulo \(\pi\). For \(u=I+\pi C\) as above,
+\[
+ [g,u]-I=g^{-1}u^{-1}(gu-ug)
+              =\pi^{2k}g^{-1}u^{-1}(BC-CB).
+\]
+This proves the induction. In particular
+\(\pi^{4k-4}\mid\operatorname{tr}M(\pi T)-2\).
+The product of differences in the leading coefficient stays
+nonzero modulo \(\pi\), so its coefficient at \(T^h\) has
+valuation \(h+2\sum_i v_2(a_i)\). Hence
+\[
+ |w|_{\rm cyc}\ge h+\sum_i v_2(a_i)
+ \ge h/2+2k-2\ge3k-2.
+\]
+The cyclic length is even by the exponent sums.
+\end{proof}
+
+\section{The equality case}
+\begin{corollary}\label{transition}
+Suppose \(|w|_{\rm cyc}=3k-2+(k\bmod 2)\).
+Then \(h=2k\) or \(h=2k+2\), with the latter possibility
+only for odd \(k\). In cyclic order, the number of transitions
+between any two distinct basis generators is even, counting
+both directions together and ignoring signs. In particular
+one odd transition count improves the lower bound by two.
+\end{corollary}
+\begin{proof}
+Put \(v=\sum_i v_2(a_i)\) and \(d=h+2v-(4k-4)\).
+The proof gives \(h\ge2k,\ d\ge0\), and
+\[
+ h+d\le 2|w|_{\rm cyc}-(4k-4)=2k+2(k\bmod 2).
+\]
+Use \(M(\pi T)=I+\pi^{2k-2}A\) and \(A=aI+\pi B\)
+as in the proof. Then
+\[
+ \frac{\operatorname{tr}M(\pi T)-2}{\pi^{4k-4}}
+ =-\det A\equiv -a^2\pmod{\pi^2},
+\]
+since \(\pi\mid\operatorname{tr}B\). Modulo \(\pi^2\) every
+square has coefficients in \(\F_2\) and all variable exponents
+even. The coefficient of \(T^h\) has valuation \(d\), so
+\(d=1\) is impossible. For \(d=0\) the product of differences
+in the proof is a square modulo two. Unique factorization
+gives the transition assertion, since each unordered pair
+contributes a distinct irreducible linear factor.
+
+It remains to treat \(d=2\), forcing \(k\) odd, \(h=2k\)
+and \(v=k-1\). Let \(C_k\) be the coefficient of \(t^k\)
+in the original \(M(t)\). It is an integral sum of left-normed
+Lie brackets of \(k\) matrices \(P_j\). Indeed, taking the
+degree-\(r\) term of an element of \(\gamma_r\) is additive
+and commuting with a generator brackets that term with \(P_j\).
+For traceless two-by-two matrices one has
+\[
+ [[D,E],H]=2\bigl(\operatorname{tr}(EH)D-
+                       \operatorname{tr}(DH)E\bigr),
+\]
+by polarizing the determinant identity, or by multiplication.
+As \(\operatorname{tr}(P_iP_j)=-(z_i-z_j)^2\), iteration
+shows \(C_k/2^{(k-1)/2}\) is integral and reduces modulo two to
+\(\sum_i f_i^2 P_i\) for suitable polynomials \(f_i\).
+Its determinant is a square modulo two, since it is then
+\(\sum_{i<j} f_i^2 f_j^2 (z_i-z_j)^2\).
+Now the coefficient of \(t^{2k}\) in \(\operatorname{tr}M-2\)
+is \(-\det C_k\), also the leading coefficient. Dividing by
+\(2^{k-1}\) and reducing modulo two again makes the product of
+differences a square. Finally the cyclic length is even, so
+failure of the equality conditions costs at least two letters.
+\end{proof}
+
+
+
+
+\paragraph{A stronger conclusion.}
+We next prove that equality forces an expression on just two basis
+generators for \(k\ge4\). For \(k\ge6\) it also forces exactly
+\(2k\) cyclic syllables. This yields a strict improvement for
+\(k\equiv1\pmod4\) with \(k\ge9\). The final section checks small
+weights separately by a finite enumeration.
+% solvable54/half.tex
+\section{Rigidity at the minimum syllable count}
+\label{sec:half54}
+Keep the indeterminates \(z_j\) and matrices \(P_j\) of the
+divisibility bound. We work over the field \(K=\mathbb Q(z_1,\ldots,z_r)\),
+with a separate polynomial variable \(t\).
+
+\begin{lemma}
+An ordered product of \(s\) factors \(I+tA_i\), with nonzero
+square-zero two-by-two matrices over \(K\) and distinct image lines
+at consecutive positions, determines all the \(A_i\) uniquely.
+\end{lemma}
+\begin{proof}
+Every image line is also the kernel of its matrix. Thus the product
+has degree \(s\) with leading coefficient \(A_1\cdots A_s\) of
+rank one and image \(\operatorname{im}A_1\). This line determines
+\(A_1\) up to a nonzero scalar. For \(s\ge2\), multiplication on
+the left by \(A_1\) takes the coefficient of \(t^{s-1}\) to the
+leading coefficient, fixing the scalar. For \(s=1\) the matrix
+is already read off. Strip off the first factor and repeat.
+\end{proof}
+
+\begin{theorem}
+Suppose \(1\ne w\in\gamma_k\), \(k\ge2\), has exactly \(2k\)
+cyclic syllables. Then its cyclic reduction uses exactly two basis letters.
+When \(k\) is even the opposite exponents satisfy \(a_{i+k}=-a_i\).
+When \(k\) is odd there is a nonzero rational number \(c\) such that,
+after starting at an \(x\)-syllable,
+\[
+       a_{i+k}=c\,a_i\quad(i\text{ odd}),\qquad
+       a_{i+k}=c^{-1}a_i\quad(i\text{ even}).
+\]
+In the latter case \(c=\pm1\) if \(|w|_{\rm cyc}<3k\).
+\end{theorem}
+\begin{proof}
+Set \(A_i=a_iP_{j_i}\) and split the matrix word into two
+\(k\)-syllable halves \(P,Q\). Since \(PQ-I\) is divisible by \(t^k\),
+\[
+                         P-Q^{-1}=t^k R
+\]
+for a constant matrix \(R\), by the degrees of both products.
+Also \(R\) is traceless by the degree of the first possible term
+of \(\operatorname{tr}(PQ)-2\), and invertible by the nonzero
+coefficient of \(t^{2k}\) there. Comparing the determinants of
+\(P\) and \(P-t^kR\) gives
+\[
+   \operatorname{tr}(PR)=-t^k\det R,\qquad
+                         Q=P^{-1}+t^kR.
+\]
+Polarizing the two-by-two Cayley--Hamilton identity gives
+\(RP+PR=(\operatorname{tr}P)R+\operatorname{tr}(PR)I\).
+Since \(R^2=-(\det R)I\), this means \(RPR^{-1}=Q\).
+
+The lemma now shows \(R A_i R^{-1}=A_{i+k}\), also for indices
+in the second half since \(R^2\) is scalar. Thus opposite positions
+induce a permutation of the generator lines. The identity
+\[
+     \operatorname{tr}(A_i A_l)
+         =-a_i a_l(z_{j_i}-z_{j_l})^2
+         =\operatorname{tr}(A_{i+k} A_{l+k})
+\]
+shows that every unordered pair of different labels is fixed.
+With at least three labels the permutation would be the identity
+and \(R\) would fix at least three lines, forcing it to be scalar.
+This is impossible for a traceless invertible matrix. There must
+be two generators since the exponent sums vanish.
+
+The labels now alternate. For \(k\) even the traceless \(R\)
+fixes both lines. Its diagonal entries in this basis are opposites,
+so conjugation negates both kinds of square-zero matrices.
+For \(k\) odd the lines are interchanged and the trace identity
+forces reciprocal constant ratios on the two labels. If length
+is less than \(3k\), one of the \(k\) opposite pairs has both
+absolute exponents one. This proves the final assertion.
+\end{proof}
+
+% solvable54/local.tex
+\section{Local restrictions and involution quotients}
+Suppose \(w\ne1\) in \(\gamma_k(F)\), \(k\ge2\), for the
+rank-two free group with basis \(x,y\).
+In a cyclically reduced expression let \(n_x,n_y\) be the counts
+of letters of the two kinds, ignoring signs. Call a \(y\)-syllable
+\emph{oppositely flanked} if the two \(x\)-letters immediately
+before and after it have opposite signs. Define the analogous
+condition for an \(x\)-syllable.
+
+\begin{theorem}
+The following constraints hold in any free basis.
+\begin{enumerate}
+\item We have
+\[
+        n_x+\sum_{\substack{y^b\text{ oppositely}\\
+                              \text{flanked}}}v_2(b)\ \ge\ 2k-2
+\]
+and its counterpart with \(x,y\) interchanged.
+\item If \(n_y<2k-2\), then \(w\) vanishes in
+\(\langle x,y\mid x^2=1\rangle\), and similarly after
+interchanging \(x,y\).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Put \(\pi=1+i\), \(A=\left(\begin{smallmatrix}i&\pi\\0&-i
+\end{smallmatrix}\right)\), \(B(c)=I+\pi T c E_{21}\), and use
+\(x\mapsto A B(\lambda),y\mapsto B(1)\), with \(T,\lambda\)
+independent indeterminates. Both matrices have determinant one
+and are the identity modulo \(\pi\), so the same induction as in
+the divisibility bound applies. In particular \(\pi^{4k-4}\)
+divides the trace minus two coefficientwise.
+
+Since \(A^{-1}=-A\), up to a sign and cyclic rotation we obtain
+a matrix word
+\[
+                   A B(c_1)\cdots A B(c_{n_x}).
+\]
+Between two consecutive \(x\)-letters, with intervening exponent
+\(b\) of \(y\) possibly zero, the coefficient is
+\(c_j=b+\lambda\), \(b-\lambda\), or \(b\) according as both
+signs are positive, both negative, or opposite. In the last case
+\(b\ne0\) by free reduction. The coefficient of \(T^{n_x}\)
+in the trace is, up to sign, \(\pi^{2n_x}\prod c_j\) since
+\(\operatorname{tr}((A E_{21})^d)=\pi^d\).
+The factors involving \(\lambda\) are units with respect to the
+\(\pi\)-valuation. This proves the first assertion.
+
+For the second assertion specialize \(\lambda=0\). Passing to
+the quotient by \(x^2\) now changes the matrix at most by a sign.
+If the cyclic normal form there is nontrivial, it must involve
+both generators since the exponent sums vanish in the abelianization.
+Write this form \(xy^{b_1}\cdots xy^{b_q}\), all \(b_j\ne0\).
+The leading coefficient then gives
+\[
+              2k-2\le q+\sum v_2(b_j)\le\sum |b_j|\le n_y.
+\]
+This proves the claim.
+\end{proof}
+
+For instance, put \(h=2j\) and \(B=|w|_{\rm cyc}-(3k-2)\).
+The two inequalities together show that
+\[
+ \sum_{\text{syllables not oppositely flanked}}(|a_i|-1)
+ +\sum_{\text{oppositely flanked}}(|a_i|-1-v_2(a_i))
+ \le 2B-2(j-k).
+\]
+Indeed their sum bounds the total valuation on oppositely
+flanked syllables below by \(4k-4-|w|_{\rm cyc}\).
+In particular at the even-weight length bound every double
+syllable must be oppositely flanked.
+
+% solvable54/odd.tex
+\section{Two generators suffice at the length bound}
+
+\begin{theorem}
+For every \(k\ge4\), a nontrivial word in \(\gamma_k\) of
+cyclic length \(3k-2+(k\bmod 2)\) uses precisely two generators
+in its cyclically reduced expression. Consequently the presence
+of at least three generators in that expression increases the
+bound by two.
+\end{theorem}
+
+\begin{proof}
+By the equality conditions and Section~\ref{sec:half54}, it
+suffices to consider odd \(k\ge5\) with \(2r=2k+2\) syllables.
+Then \(r=k+1\) is even. Put \(e=(k-3)/2\).
+There are precisely \(2e\) double syllables and all others have
+absolute exponent one, by equality in the valuation bound.
+Assume there are at least three labels. Retain the notation
+\(A_i=a_iP_{j_i}\), and use indices modulo \(2r\). Write
+\(l_i\) for the image line of \(A_i\).
+
+\paragraph{The moving halves.}
+For each cyclic starting position \(i\) split the matrix word into
+halves \(U_i,V_i\) of \(r\) syllables. Put \(B_i=A_{i+r}\).
+Then
+\[
+ U_i-V_i^{-1}=t^k(S+tR_i),\qquad
+ S+tR_{i+1}=(I-tA_i)(S+tR_i)(I+tB_i).
+\]
+The first identity follows from the degrees, and the second from
+moving one syllable across each cut. In particular \(S\) does not
+depend on \(i\). It is traceless and divisible by \(2^{e+1}\),
+being the degree-\(k\) Lie coefficient of \(U_i V_i-I\) in odd
+weight, as in the proof of Corollary~\ref{transition}.
+If \(S=0\), the proof in Section~\ref{sec:half54} applies with
+\(r\) in place of \(k\), since that proof uses only matrix
+vanishing through degree \(r-1\). This contradicts the number of
+labels. Hence \(S\ne0\).
+
+Equating coefficients gives
+\[
+ R_{i+1}-R_i=S B_i-A_i S,\qquad
+ R_i B_i-A_i R_i=A_i S B_i.
+\]
+Let \(L_i=A_i\cdots A_{i+r-1}\). The leading terms give
+\(R_i=L_i-\operatorname{adj}(L_{i+r})\), since the adjugate
+of a two-by-two matrix is linear. The coefficientwise
+\(2\)-valuation of \(L_i\) is the number \(d_i\) of double
+syllables in that half, by the rank-one formula over
+\(\mathbb F_2[z_j:j\text{ a label}]\) with variables indexed by
+the labels. We have \(d_{i+r}=2e-d_i\), and \(d_i\) changes by
+at most one at each step. Thus some \(d_i=e\), making \(R_i\)
+divisible by \(2^e\). The first coefficient identity propagates
+this divisibility to all positions. If any \(d_i\ne e\), the
+unequal valuations of the two terms in \(R_i\) would make its
+valuation less than \(e\). Hence \(d_i=e\) throughout and
+\(|a_i|=|a_{i+r}|\).
+
+The matrices \(2^{-e}R_i\) have a common reduction \(R_*\)
+modulo two, invertible over the rational function field in the
+labels. Indeed \(\det R_i\) is minus the top coefficient of
+\(\operatorname{tr}(U_iV_i)-2\), of valuation exactly \(2e\).
+Dividing the second coefficient identity by \(2^e a_i\)
+and reducing gives
+\[
+              R_* P_{j_{i+r}}=P_{j_i} R_* .
+\]
+The same pairwise trace argument as before, now over
+characteristic two, forces \(j_{i+r}=j_i\) for every \(i\)
+since at least three labels occur.
+
+\paragraph{Signs.}
+Put \(B_i=s_i A_i\) with \(s_i=\pm1\), and let
+\(s=\prod_{i=1}^{r}s_i\). The signs have period \(r\).
+Write \(\lambda_i=\operatorname{tr}L_i\ne0\).
+Then
+\[
+ \lambda_{i+1}=s_i\lambda_i,\qquad
+ R_i=L_i-s\operatorname{adj}(L_i).
+\]
+The image and kernel of \(L_i\) are the distinct lines
+\(l_i,l_{i-1}\), respectively. In particular
+\(R_i A_i=\lambda_i A_i\), \(A_i R_i=-s\lambda_i A_i\).
+The second coefficient identity becomes
+\[
+                s_i\operatorname{tr}(S A_i)
+                           =(s_i+s)\lambda_i .
+\]
+The line \(l_i\) is fixed by \(S\), in the sense \(Sl_i\subseteq l_i\),
+exactly when \(s_i=-s\), since this is precisely
+\(\operatorname{tr}(S A_i)=0\).
+Every double syllable has this property. Otherwise the left
+side would be divisible by \(2^{e+2}\), whereas the right side
+has valuation \(e+1\).
+
+If \(s=-1\), all \(R_i\) are scalar. At a double syllable
+\(s_i=1\), so \(S A_i-A_i S\) is a traceless scalar and vanishes.
+Thus \(S\) is a nonzero multiple of \(P_{j_i}\), by commutation
+and tracelessness. At every other label \(j\) the line is not
+fixed, the exponents are units, and
+\(\operatorname{tr}(S P_j)=\pm2\lambda_i\).
+This is impossible for two other distinct labels, since their
+squared differences from \(z_{j_i}\) are not equal up to sign.
+
+\paragraph{Alternation when \(s=1\).}
+Now \(R_i\) has eigenvalues \(\lambda_i,-\lambda_i\) on
+\(l_i,l_{i-1}\). Call a position fixed if \(S\) fixes its line.
+There are both fixed and nonfixed positions since there is a
+double syllable and \(S\) is nonzero and traceless over \(K\).
+At a fixed position \(s_i=-1\), and
+\[
+             R_{i+1}-R_i=-S A_i-A_i S
+                      =-\operatorname{tr}(S A_i)I=0 .
+\]
+The eigenvalues switch, giving \(l_{i+1}=l_{i-1}\).
+In particular two fixed positions cannot be consecutive, as
+otherwise every position would be fixed.
+
+At a nonfixed position \(i\) following a fixed one, choose the
+basis of lines \(l_i,l_{i-1}\). For some \(b\ne0\) the matrices
+in this basis are
+\[
+ A_i=b E_{12},\qquad
+ S=\begin{pmatrix}z&0\\2\lambda_i/b&-z\end{pmatrix},\qquad
+ R_{i+1}=R_i+[S,A_i]_{\rm Lie}
+       =\begin{pmatrix}-\lambda_i&2bz\\0&\lambda_i\end{pmatrix}.
+\]
+Here the entry of \(S\) follows from the trace identity, and
+\([S,A_i]_{\rm Lie}=SA_i-A_iS\).
+The line \(l_{i+1}\) is spanned by \((bz/\lambda_i,1)^\top\),
+which is an eigenvector of \(S\) with eigenvalue \(z\).
+So fixed and nonfixed positions alternate throughout the cycle.
+
+Every nonfixed position has the same label, by the equality of
+the two neighbors of a fixed position. At least two fixed labels
+must therefore occur. If two successive fixed positions in their
+own cyclic list had the same label, the last matrix calculation
+would give \(z=0\), making \(S\) nonzero nilpotent with only one
+fixed line. Thus the fixed labels are distinct at successive
+positions in that list. Deleting the unique nonfixed generator
+leaves a nonempty cyclically reduced word still in \(\gamma_k\)
+but of strictly smaller length. This contradicts the general
+length bound and proves the theorem.
+\end{proof}
+
+% solvable54/oddend.tex
+\section{Eliminating the extra two syllables}
+\begin{theorem}
+For odd \(k\ge7\), a nontrivial word attaining the length bound
+has exactly \(2k\) cyclic syllables.
+\end{theorem}
+\begin{proof}
+Suppose instead that there are \(2k+2\) syllables. By the
+preceding theorem the labels alternate between two generators.
+Keep the notation for moving halves, so \(r=k+1=2d\).
+If \(S=0\), the even case of the half-turn argument gives
+\(a_{i+r}=-a_i\). Simultaneously inverting both generators
+therefore takes the cyclic word to a rotation of itself.
+This operation acts by \((-1)^k=-1\) on
+\(\gamma_k/\gamma_{k+1}\), whereas conjugation acts trivially.
+Since this free Lie layer is torsion-free, the word belongs to
+\(\gamma_{k+1}\), contradicting the length bound.
+
+Thus \(S\ne0\). The moving-half calculation up to the formula
+\(s_i\operatorname{tr}(S A_i)=(s_i+s)\lambda_i\)
+applies unchanged, since opposite labels already agree.
+One label, say \(y\), occurs in a double syllable and has its
+line fixed by \(S\). The other line cannot also be fixed.
+Indeed if both were fixed, every \(s_i=-s\), whence \(s=1\)
+since \(r\) is even. This would give all \(s_i=-1\), again
+forcing the word into \(\gamma_{k+1}\) by simultaneous inversion.
+Hence the \(x\)-syllables have exponent \(\pm1\), the \(x\)
+and \(y\) positions have signs \(s,-s\), respectively, in
+the notation for \(s_i\), and \(\lambda_{i+2}=-\lambda_i\).
+At an \(x\)-position \(a_i\operatorname{tr}(S P_x)=2\lambda_i\).
+Thus the actual \(x\)-exponents alternate in sign.
+
+After cyclic rotation the word is therefore a word \(v\) on
+two letters \(u,b\), evaluated at
+\[
+                           u=y,\qquad b=xyx^{-1}.
+\]
+It has \(2d\) alternating cyclic syllables in these letters,
+with \(2d-4\) double syllables and total length \(4d-4\).
+
+\paragraph{The first tensor in the new letters.}
+Use the free basis \(u,h=bu^{-1}\) in the abstract free group
+on \(u,b\). Give their Magnus variables \(U,H\) weights one
+and two. The leading weighted substitution into the original
+Magnus variables is \(U\mapsto Y,\ H\mapsto XY-YX\).
+It is injective on the free associative algebra. In the order
+\(X<Y\), the least monomials are obtained by concatenating
+the code words \(Y,XY\), with unique parsing. Hence the Magnus
+expansion of \(v-1\) has no terms of weight less than \(k=2d-1\).
+
+In ordinary degree this rules out every term below \(d\).
+At degree \(d\) at most one \(U\) can occur, and the term in
+\(H^d\) vanishes by setting \(u=1\), since the linear term
+already vanishes. The degree-\(d\) tensor is primitive for the
+ordinary tensor coproduct, by taking the leading term of the
+group-like Magnus expansion. Thus it is a Lie polynomial over
+\(\mathbb Q\), by the primitive-element theorem \cite{R}, and must be
+\[
+                  c[U,H,\ldots,H]=c[U,B-U,\ldots,B-U]
+\]
+in the two respective bases, where \(B\) is the Magnus variable
+of \(b\). The bracket is left-normed and has \(d-1\) repeated
+arguments. The coefficient \(c\) is an integer by the
+coefficient of \(UH^{d-1}\).
+
+\paragraph{Two incompatible coefficient measurements.}
+Substitute \(u=I+tE_{12}, b=I+tE_{21}\).
+By the trace computation at the top degree \(2d\), the absolute
+value of the trace coefficient there is \(2^{2d-4}\). It is
+also the absolute determinant of the degree-\(d\) tensor evaluated
+at \(U=E_{12}, B=E_{21}\), since no lower degrees occur.
+The bracket starts with
+\([E_{12},E_{21}-E_{12}]=\operatorname{diag}(1,-1)\).
+Each further bracket with \(E_{21}-E_{12}\) interchanges this
+diagonal matrix and \(E_{12}+E_{21}\) up to a sign and a factor
+two. Thus the absolute determinant is \(c^2 2^{2d-4}\),
+forcing \(|c|=1\).
+
+Now use the substitution
+\[
+ u=\begin{pmatrix}1&z\\0&1\end{pmatrix},\qquad
+ b=\begin{pmatrix}t&0\\0&1\end{pmatrix}.
+\]
+The top right entry of the word is \(z f(t)\) for an integral
+Laurent polynomial \(f\), a sum of one signed monomial per
+occurrence of \(u^{\pm1}\). At \(t=1\), the expansion starts
+with \(c(-1)^{d-1}(t-1)^{d-1}\), by the tensor just found,
+substituting \(U=zE_{12}, B=(t-1)E_{11}\).
+Hence \(f(t)=(t-1)^{d-1}g(t)\) with integral Laurent \(g\)
+satisfying \(g(1)=\pm1\). This makes \(g(-1)\) odd, so
+\(|f(-1)|\ge2^{d-1}\). Interchanging \(u,b\) gives the same
+bound on the number of occurrences of \(b^{\pm1}\), since
+\([E_{11},E_{12}-E_{11}]=E_{12}\) and further brackets with
+\(E_{12}-E_{11}\) preserve \(E_{12}\).
+Consequently \(4d-4\ge2^d\), impossible for \(d\ge4\).
+\end{proof}
+
+\paragraph{Sharpness at weight five.}
+The exception \(k=5\) is necessary. Take \(u=y,\ b=xyx^{-1}\)
+and \(h=bu^{-1}\in\gamma_2\). The word
+\[
+           u b u^{-2} b u b^{-2}
+        =(u h u^{-1})h(u h u^{-1})^{-1}h^{-1}
+\]
+lies in \(\gamma_5\), since \(u h u^{-1}\) differs from \(h\)
+by a member of \(\gamma_3\) and \([\gamma_3,\gamma_2]\le\gamma_5\).
+Its cyclically reduced expression in \(x,y\) has twelve syllables
+and fourteen letters. Thus the shortest length at weight five
+in every free group of rank at least two is exactly fourteen.
+
+% solvable54/exclusion.tex
+\section{An infinite progression and a finite check}
+\begin{corollary}
+In every free group, if \(k\equiv1\pmod4\) and \(k\ge9\), then
+\[
+           1\ne w\in\gamma_k\quad\Longrightarrow\quad
+                         |w|_{\rm cyc}\ge 3k+1.
+\]
+\end{corollary}
+\begin{proof}
+Equality at the original bound \(3k-1\) requires \(2k\) syllables
+by the preceding theorem. The opposite exponents have equal
+absolute values, with one common sign ratio. Invert one generator
+if necessary to make the opposite exponents equal, using that
+\(k\) is odd. The signed sum of the first \(k\) exponents must
+then be zero by the two exponent sums. Their absolute sum is
+\((3k-1)/2\), which is odd, a contradiction.
+\end{proof}
+
+\paragraph{Finite exclusion.}
+The case of exactly \(2k\) syllables at the original length bound
+can be excluded throughout \(4\le k\le20\) by a short computation.
+In particular throughout this range except at \(k=5\), the lower
+bound on cyclic length increases to \(3k+(k\bmod 2)\).
+
+Indeed by half-turn rigidity it suffices to enumerate the first
+\(k\) exponents on two alternating generators. Absolute exponents
+are all one or two. Otherwise the inequality
+\(|a|-1\ge v_2(a)\) loses at least one at both positions of an
+opposite pair, exceeding the available slack of at most one.
+The first half contains exactly \(\lfloor(k-1)/2\rfloor\) doubles
+by its total length. Start at a double, rename its generator \(x\),
+and invert both generators if necessary so the exponent is two.
+Opposite signs are reversed for even \(k\), and can be assumed
+equal for odd \(k\), as above. In the odd case require the signed
+sum of the half to be zero. The local inequalities allow at most
+\(k\bmod 2\) doubles in the first half that are not oppositely
+flanked, since these failures occur in opposite pairs.
+
+For the first half write
+\[
+ P(t)=\begin{pmatrix}a&b\\ c&d\end{pmatrix},
+ \qquad x\mapsto I+tE_{12},\quad y\mapsto I+tE_{21}.
+\]
+The second half \(Q(t)\) is \(P(-t)\) in even weight and the
+conjugate of \(P(t)\) by the coordinate interchange in odd weight.
+Since \(P(t)-Q(t)^{-1}\) is divisible by \(t^k\), its top left
+entry in even weight and top right entry in odd weight give the
+necessary identity
+\[
+             \begin{cases}a-d& k\text{ even},\\ b+c& k\text{ odd}
+             \end{cases}
+             \quad =\quad t^k\prod_{i=1}^k a_i .
+\]
+The verifier \texttt{solvable54/extreme.cpp} tests at \(t=2\)
+and then \(t=3\). Only six cases at weight seven pass the first
+test and none passes the second. Its signed 128-bit arithmetic is
+sufficient since each matrix update increases the largest absolute
+entry by a factor at most seven. Run
+\begin{verbatim}
+g++ -std=c++17 -O3 extreme.cpp -o extreme
+./extreme 20
+\end{verbatim}
+The columns give the weight, candidates after the sign tests,
+and survivors after each matrix evaluation.
+
+\begin{thebibliography}{1}
+\bibitem{Keren} D.~Keren, \emph{A unipotent witness: vanishing orders of word maps on \(SU(2)\) and lengths in the lower central series}, \href{https://arxiv.org/abs/2611.28382}{arXiv:2611.28382} (2026).
+\bibitem{R} C. Reutenauer, \emph{Free Lie Algebras}, Oxford, 1993.
+\end{thebibliography}
+\end{document}

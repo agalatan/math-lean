@@ -1,0 +1,822 @@
+% burnside-5/research/sources/Burnside-Descent.tex — Burnside project manuscript, collected 2026-12-19
+% Burnside-Descent.tex
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={Short words in the free Burnside group}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Short words in the free Burnside group}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\FC}{\operatorname{FC}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\FF}{\mathbb F_5}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{\color{navy}#1}\quad}
+\begin{document}
+\thispagestyle{empty}
+{\noindent\color{blue}\sffamily\bfseries RESEARCH NOTE\hfill GROUPS OF EXPONENT FIVE\par}
+
+\vspace{1em}
+{\noindent\LARGE\bfseries\color{navy}The first possible failure of finite\\[3pt]
+detection in \(B(2,5)\)\par}
+\medskip
+\noindent\textit{A short-word theorem, a generation test and four remaining words}\par
+\medskip
+Write \(F=\gen{x,y}\) for the free group, \(F^5=\gen{w^5:w\in F}\),
+\(B=F/F^5\), and \(R\) for the maximal finite quotient of \(B\).
+Use \(g^h=h^{-1}gh\), \([g,h]=g^{-1}g^h\), left-normed brackets and
+\(\gamma_1(G)=G\). A capital letter is an inverse. Length counts
+individual letters in the displayed basis, including inverse letters.
+By Havas, Wall and Wamsley \cite{HWW}, \(R\) has order \(5^{34}\)
+and class twelve. Put \(K=\ker(B\to R)\).
+
+\begin{theorem}\label{main}
+For every word \(w\) of length \(n\le41\),
+\[
+             \boxed{\quad w=1\text{ in }R\quad\Longleftrightarrow\quad
+                    w\in F^5 .\quad}
+\]
+Whenever these conditions hold, one can exhibit at most
+\(\max(0,n-4)\) fifth powers in \(F\) whose product is \(w\).
+If \(B\) is infinite, the minimum word length of a nonidentity
+element of \(K\) is exactly \(42\).
+\end{theorem}
+
+In particular the projection gives an isomorphism of rooted, labelled
+induced Cayley balls of radius \(20\). Equality between two vertices
+of that ball costs at most 40 letters, and checking an edge costs at
+most 41. If \(B\) is infinite, radius 21 already fails injectivity by
+splitting a shortest kernel word in half.
+
+\head{The four words.}
+Up to cyclic rotation, inversion and signed permutation of the two
+generators, these are the only length-42 words still capable of
+distinguishing \(B\) from \(R\). Here and in the programs write
+\(a=x,b=y\).
+\[
+\begin{array}{cl}
+ E_+&\texttt{aabAABaabABAbaBabABAbaaBAAbaaBAbABabaBAbAB}\\
+ E_-&\texttt{aabaBAbABabaBAbAABAAbAABAbaBabABAbaBaabaaB}\\
+ J_1&\texttt{aabAABaBBabAbbABababABABaBabAbABabbabABBAB}\\
+ J_2&\texttt{aabABABaBBabAbABababABBABaBabAABabbabAbbAB}
+\end{array}
+\]
+All four vanish in \(R\). Each \(E_\pm\) vanishes in \(B\) precisely
+when \(B\) is finite. We leave both \(J_i\) undecided. We have no
+product of fifth powers for any of the four.
+
+\head{A 40-letter example by hand.}
+The word
+\[\texttt{aabAbABBAABaBabbAABaBabbaabAbABBAABaBabb}\]
+admits a simple seven-factor proof. Put
+\[
+ s=\texttt{AABaBabb},\quad t=\texttt{aabAbABB},\quad
+ p=\texttt{AABaBa},\quad u=ts^{-1}.
+\]
+In the free group, direct cancellation gives
+\[
+ u^{-1}=(p b p^{-1})^5\,\big(A^2(Ba)a^2\big)^5\,A^5,
+ \qquad t s s t s=u(s^3u s^{-3})s^5 .
+\]
+Thus a word with no initial shortcut of the kind in Section~\ref{enumeration} can have a short proof by first
+comparing its unequal blocks. This observation suggests looking for
+five blocks with a common value in the exponent-five group, allowing
+cyclic cancellation at their boundaries.
+
+\newpage
+\section{A shortest word that detects generation}
+In this section \(a,b\) denote abstract inputs. Define
+\[
+ L(a,b)=\texttt{aBAbbAAbbABa},\qquad
+ \Delta(a,b)=L(a,b)L(b,a).
+\]
+Since \(L\) is a palindrome, \(\Delta(a,b)=1\) means
+\(L(a,b)=L(b^{-1},a^{-1})\).
+
+\begin{theorem}\label{det}
+In \(R\), one has \(\Delta(a,b)\ne1\) if and only if
+\(\gen{a,b}=R\). The length 24 of \(\Delta\) is minimal among
+words with this property. All shortest such words are equivalent
+under changes of free basis, conjugacy and inversion.
+In any group of exponent dividing five, \(\Delta(a,b)=1\)
+implies \(\gen{a,b}\) finite.
+\end{theorem}
+
+\begin{proof}
+\head{The implication in arbitrary groups.}
+We use two earlier results, with the Lean sources and finite traces
+included in the companion project \cite{Edge,Engel}.
+First, adjacent-pair descent says that \(\gen{u,v}\) is finite
+if and only if \(\gen{u,u^v}\) is finite. The same holds for
+\(\gen{[u,v],v}\).
+Second, the mixed Engel calculation \lean{Axis.class\_bound} shows
+that
+\[
+ [cdc,d^{-1}cd^{-1}]=1 \ \Longrightarrow\
+                 \gamma_5(\gen{c,d})=1 .
+\]
+This follows there by checking the eight weight-five brackets
+\([c,d,i,j,k]\) for \(i,j,k\in\{c,d\}\). A finitely generated
+nilpotent group of bounded exponent is finite.
+
+Take \(c=b^{-1}a,\ d=c^a\). The product
+\[
+ c d^{-1}c^{-1}d^{-1}c^{-1}d c^{-1}d c d c d^{-1}
+\]
+rotates by two factors to the displayed commutator. Its free reduction is
+\[
+              \texttt{BAbbAAbbABabABaaBBaaBAba},
+\]
+a rotation of \(\Delta\). Thus \(\Delta=1\) forces \(\gen{c,c^a}\) finite and hence
+\(\gen{a,b}=\gen{c,a}\) finite.
+
+\head{Proper subgroups.}
+Use the numbered coordinates \(g_1,\ldots,g_{34}\) of \cite{HWW},
+with \(x=g_1,y=g_2\). The first 14 coordinates give the quotient
+by \(\gamma_7(R)\). Every generating pair is an automorphic image
+of \((x,y)\), by the universal property and finiteness of \(R\).
+Maximal subgroups are preimages of lines in \(R/R'\), all in one
+orbit. We show that
+\(M=\gen{g_i:i\ne2}\) has class at most six.
+
+Starting with \(S_1=\{1,3,4,\dots,34\}\), let \(S_{k+1}\) be the
+union of supports of table commutators with one index in \(S_k\)
+and the other in \(S_1\), closed under supports of commutators
+between its own indices. Reversing the index order replaces a
+commutator by its inverse and does not change the required subgroup.
+The sets are nested. Consequently \(\gen{g_i:i\in S_{k+1}}\)
+is normal in \(M\), since commutation with generators of \(M\) lands
+in the next, smaller subgroup. Induction now gives
+\(\gamma_k(M)\le\gen{g_i:i\in S_k}\). The table gives
+\[
+ (|S_1|,\ldots,|S_7|)=(33,29,25,17,9,4,0),
+ \qquad S_6=\{23,29,32,34\}.
+\]
+The complete lists are printed by \lean{Detector.mjs}.
+Collection gives \(\Delta(x,y)\) zero through coordinate 14 and
+equal to \(2421\) in coordinates 15 through 18. Hence its value is
+nonidentity at every generating pair and trivial on proper subgroups.
+
+\head{Minimality.}
+The proper subgroup \(H=\gen{x,x^y}\) has order \(5^{14}\).
+Indeed the pivot indices for its ordered subgroup basis are
+\[
+ 1,3,4,6,9,11,15,16,19,23,24,29,32,34 .
+\]
+To obtain the lower bound insert the two generators and repeatedly
+take commutators of new pivots with the generators. To insert a word,
+cancel its first nonzero coordinate using a previous pivot, or
+normalize that coordinate to one by powering and keep the result.
+Products of the independent pivots give \(5^{14}\) distinct elements.
+The upper bound follows from the epimorphism
+\(R/\gamma_7(R)\twoheadrightarrow H\), now an isomorphism.
+Any detector must vanish on the indicated marking of \(H\).
+
+Reduce cyclically in \(C_5*C_5\), representing a syllable by
+one or two letters. A mixed word starts at a syllable boundary
+and splits at a boundary nearest the middle as \(P Q^{-1}\).
+At length at most 24 both pieces have length at most 13, with
+different initial and different final generators. Match equal
+14-coordinate values. The exact enumeration \lean{Short.mjs}
+has 587732 nonempty pieces per initial generator, 7920 matches
+and 32 classes under the signed symmetries, inversion and cyclic
+rotation. In 30 classes repeated strict fifth-power cuts as
+defined below prove triviality already in \(B\). The other two are
+\[
+ \texttt{aabABabABBAABBAbaBAbaabb},\qquad
+ \texttt{abABAbABAbaBAbaBabaBabAB}.
+\]
+They are represented respectively by \(\Delta(a,b)\) and
+\(\Delta(b,ba^{-1})\), up to rotation, signs and inversion after
+free reduction. The second change is a free basis change.
+Since neither class occurs at shorter length, no length-decreasing
+modulo-five preprocessing is possible in a shortest detector.
+This proves the assertion.
+\end{proof}
+
+\head{The two edge words.}
+Apply the detector to \((x,x^y)\) and \((x,(x^y)^{-1})\).
+On expanding, cyclically reducing and using signed symmetries one
+obtains \(E_+\) and \(E_-\) from the first page. Both pairs generate
+\(H\) in \(R\), so both equations hold there. In \(B\), either one
+forces finiteness of the edge, hence finiteness of \(B\) by adjacent
+descent. Conversely if \(B\) is finite then \(B=R\).
+
+\head{The seventh lower central factor.}
+There is a useful exact formula behind the detector. For \(a,b\in R\)
+let \(A,B_0\in\FF^2\) be their abelianizations as columns. Write
+\(\lambda(s,t)=(2s,4s,3t,4t)\) in coordinates 15 through 18. Then
+\[
+ \Delta(a,b)\bmod\gamma_8(R)
+      =\det(A,B_0)^3\,\lambda(A-B_0).
+\]
+For dependent columns both sides vanish. Otherwise a basis
+substitution acts on the seventh factor through its action in degree
+one, by multilinearity of brackets. The two columns of \(\lambda\)
+transform by \(\det(T)^3 T\) on their span. To verify this, the
+column images for interchange, squaring the first generator and
+sending \(x\) to \(xy\) are respectively
+\[
+        (0021,3100),\qquad (2400,0042),\qquad (2434,0034).
+\]
+These substitutions generate \(\mathrm{GL}_2(\FF)\).
+The check \lean{Detector.mjs} rebuilds the degree-seven generators
+using their defining commutators in the table. The value \(2421\)
+now gives the formula.
+
+Let \(D_\Delta\) be the subgroup generated by all values of
+\(\Delta\) in \(B\). One obtains
+\[
+  D_\Delta=\langle\!\langle\Delta(x,y),\Delta(x^{-1},y)\rangle\!\rangle_B,
+  \qquad \gamma_8(B)\le D_\Delta\le\gamma_7(B),
+  \qquad [B:D_\Delta]=5^{16}.
+\]
+In fact the first displayed normal generator alone has normal closure
+of index \(5^{21}\). To see this, killing its value makes the marked
+group finite by Theorem~\ref{det}, so its normal closure contains \(K\).
+Hence both indices can be computed in \(R\). There \(\gamma_7\)
+is elementary abelian. Close the span of the initial values under
+bracketing with \(x,y\), using the pivot procedure above. The single
+value gives 13 pivots, and the two give
+\(15,17,19,20,\ldots,34\). This verifies both indices and inclusion
+of \(\gamma_8\) in the two-value normal closure. The formula bounds
+the image of all values modulo \(\gamma_8\) by dimension two,
+so the two values suffice. This also proves that the two-value
+index cannot be attained with just one normal generator from this
+verbal subgroup, since its image in the seventh factor is central.
+
+\section{Exhaustion through length 42}
+\label{enumeration}
+A \emph{strict cut} rotates the word and replaces an initial piece
+\(p\) of \(r^5=pq\) by \(q^{-1}\), when \(|p|>|q|\). This costs
+one fifth power in \(F\), since \(p=r^5q^{-1}\).
+One can freely cancel and cyclically reduce. Rotating back or
+restoring a conjugation only conjugates the roots. A signed
+permutation of the generators carries products of fifth powers to
+such products, and inversion reverses the order and inverts the
+roots.
+
+Call a nonempty cyclically freely reduced word with no strict cut
+\emph{terminal}. In particular it has no run of length three. A
+single-generator terminal word cannot vanish in \(R\), by
+abelianization. Up through length 23 the computation in
+Theorem~\ref{det} excludes every terminal word vanishing in \(R\).
+Indeed each of its shorter classes already admits a strict cut,
+and a terminal word has each syllable in shortest form even across
+the end of the string.
+
+\head{Covering all remaining cyclic words.}
+Let \(w\) be a terminal word vanishing in \(R\), of length
+\(24\le n\le42\). Write \(w=P Q^{-1}\) with \(|P|=21\).
+The following choice of representative saves most of the storage.
+\begin{enumerate}
+\item If a doubled letter occurs, start \emph{between} equal
+letters. The first two letters of the new word are on different
+generators, so normalize them to \(ab\) by a signed permutation.
+Among all such choices in either orientation choose the least
+for \(a<A<b<B\). Then \(Q\) starts with \(Ab\) or \(AB\).
+\item Otherwise the word is alternating in its generators.
+Normalize the beginning to \(ab\). Now \(Q\) alternates and
+starts with \(b\) or \(B\).
+\end{enumerate}
+There is no need to know \(Q\) to reject certain first pieces.
+At any double internal to \(P\), start between its letters and
+read in either direction as long as one remains inside \(P\).
+Normalize the initial two letters as before whenever available.
+If that partial string is already smaller than the corresponding
+prefix of \(P\), the choice could not have been least. In the
+backward direction the normalization absorbs the inversion of all
+letters. This check is vacuous for alternating \(P\).
+
+\head{Matching.}
+The program \lean{Sphere.cpp} enumerates freely reduced pieces in
+these formats. Whenever a suffix of length \(\lfloor5k/2\rfloor+1\)
+has period \(k\), discard it, since this would be a strict cut.
+Only \(k\le8\) is needed inside a piece. The search stores first
+pieces and streams second pieces of all permitted lengths, allowing
+some unnecessary short pieces. Match the first 18 HWW coordinates
+of \(P,Q\). A 57-bit hash selects candidate pairs, with full
+collision chains and no overwriting. Equal values always match.
+Any extra candidates are checked by exact collection. Reject
+free cancellation at the join and cyclic strict cuts across either
+boundary, and identify signed rotations and inverses.
+
+\begin{center}
+\begin{tabular}{lr}
+\hline
+First pieces reaching length 21 &171\,708\,300\\
+First pieces retained after comparison &32\,953\,153\\
+Second pieces reaching length 21 &344\,491\,468\\
+Emitted pairs over all second lengths &199\,633\\
+Cyclic classes after cuts and identification &23\,443\\
+Zero in coordinates 1 through 22 &1\,101\\
+Zero in all 34 coordinates &196\\
+\hline
+\end{tabular}
+\end{center}
+
+To check the multiplication, write a normal form as a prefix in
+coordinates 1 through 5 followed by a tail. For right multiplication
+by a generator, multiply the prefix and add the conjugated tail.
+Through coordinate 18 the tail is abelian, so its conjugate is
+tabulated in independent blocks. Through 22 there are just three
+additional commutators in the tail. For prefix-product tail \(u\)
+and conjugated tail \(v\), the corrections in coordinates 19
+through 22 are
+\[
+          (4u_7v_6,\ 4u_8v_6,\ 3u_8v_6,\ 2u_8v_7).
+\]
+The block containing indices 6, 7 and 8 is conjugated as a unit.
+These are the rules of \lean{Sift.mjs}. Final collection by
+\lean{Deeper.cpp} uses the full table directly.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Of the 196 terminal representatives exactly 152 have length below
+42. The file \lean{Products.txt} supplies an ordered list of roots
+for each of them and for 40 representatives of length 42.
+The check concatenates the fifth powers and freely cancels, recovering
+the literal input. For every listed input of length \(m<42\) the
+number of factors is at most \(m-12\). The four omitted words are
+precisely the four on the first page. The entire argument up to the
+terminal list is an exhaustive finite calculation. Verification of
+each positive product needs only free cancellation.
+
+If cuts starting at length \(n\le41\) end at a nonempty terminal
+word of length \(m\), at most \(n-m\) cuts were made. Insert its list
+and restore all conjugations. If the word disappears, the last cut,
+if any, had input length at least five, since no nonempty freely
+reduced word of length below five vanishes in \(R\). Thus at most
+\(\max(0,n-4)\) cuts were needed. The converse follows from
+exponent five. The edge equations give the exact conditional
+minimum, and every nonterminal length-42 word vanishing in \(R\)
+reduces to a shorter one. This proves all assertions.
+\end{proof}
+% Symmetry.tex
+\section{Three sharp fixed-point tests}
+Let \(\sigma,\rho,\theta\) be the involutions of \(B\) specified by
+\[
+\begin{array}{c|cc|cl}
+ &x&y&\text{length}&\text{input}\\ \hline
+ \sigma& X& y &21& V=\texttt{XYxxyXYXyxYxyXYXyxxYX}\\
+ \rho& X^y& Y &20& U=\texttt{xYXyXYxxyXXYxxyXYXyx}\\
+ \theta&X&x^2yX^2&19&D=\texttt{YXXyXYxyxYXyXYxyxxY}
+\end{array}
+\]
+\begin{corollary}
+Each indicated input is nonidentity and fixed in \(R\).
+In \(B\) we have
+\[
+ |B|<\infty\quad\Longleftrightarrow\quad
+ \sigma(V)=V\quad\Longleftrightarrow\quad
+ \rho(U)=U\quad\Longleftrightarrow\quad\theta(D)=D .
+\]
+For each involution, every shorter word fixed in \(R\) is fixed in \(B\).
+\end{corollary}
+\begin{proof}
+Use edge letters \(a=x,b=x^y\) only in this proof. Let \(S\)
+interchange \(a,b\), and \(I\) invert both. On these inputs
+\(\sigma\) acts by \(I\) and \(\rho\) by \(IS\).
+The words
+\[
+ u=\texttt{aBAbbAAbbABa},\qquad v=\texttt{AbbABabABaaB}
+\]
+expand to \(U\) and \(Vy\). Direct reversal gives
+\(IS(u)=S(u)^{-1}\) and \(I(v)=S(v)^{-1}\).
+Both \(uS(u)\) and \(vS(v)\) are rotations of \(\Delta(a,b)\).
+The first two equivalences now follow from the edge test.
+
+Replacing \(b\) by \(b^{-1}\) in \(v\) gives
+\(\texttt{ABBAbaBAbaab}\), expanding to \(X D x y\).
+The replacement commutes with \(I\), so the corresponding equation
+uses \(\Delta(a,b^{-1})\) and is again an edge test. Conjugate
+\(\sigma\) by \(h(g)=x g X\) to obtain \(\theta\).
+The three nonidentity checks appear in \lean{Detector.mjs}.
+
+For \(\sigma\), an input of length at most 20 gives a defect
+\(z\sigma(z)^{-1}\) of length at most 40. For \(\rho\), simultaneous
+inversion followed by conjugation by \(y\) costs at most two extra
+letters, so lengths up to 19 also give defects of length at most 40.
+For \(\theta\), first apply \(h^{-1}\) to an input of length at most
+18 and use the result for \(\sigma\). Apply Theorem~\ref{main}.
+\end{proof}
+The short inputs do not decrease the length of the underlying cyclic
+relators. They give a different formulation of the same difficulty.
+
+\head{The two further words.}
+Let \(\tau\) fix \(x\) and invert \(y\). With \(a=x,b=y\), the two
+additional representatives rotate to
+\(b z_i b^{-1}\tau(z_i)^{-1}\), where
+\[
+ z_1=\texttt{AABaBBabAbbABababABA},\qquad
+ z_2=\texttt{AbbABaabABABaBBabAbA}.
+\]
+Thus they too are fixed-point equations for an involution,
+\(z\mapsto b^{-1}\tau(z)b\).
+No descent to a pair generating the edge has been proved for them.
+The two inputs have length 20. The same defect-length argument for
+\(\rho\) applies to this involution, so if either equation fails it
+too is a shortest discrepancy for that involution.
+
+\section{Square roots and the finite residual}
+Let \(G\) have exponent dividing five. Write \(K(G)\) for its finite
+residual, the intersection of its finite-index normal subgroups.
+Every element has the unique square root \(\sqrt g=g^3\).
+For an involution \(i\) of \(G\), every \(g\) decomposes uniquely
+as \(u f\) with \(i(u)=u^{-1}\) and \(i(f)=f\), since
+\[
+ u=\sqrt{g\,i(g)^{-1}},\qquad f=P_i(g)=(g\,i(g)^{-1})^2g .
+\]
+This construction lifts fixed points through equivariant quotients.
+
+\begin{proposition}
+If \(K(G)\ne1\) has finite index and \(G\) is finitely generated,
+every involution of \(K(G)\) has infinitely many fixed points.
+\end{proposition}
+\begin{proof}
+Set \(K_0=K(G)\). It has no proper finite-index subgroup, as the core
+of such a subgroup in \(G\) would contradict its definition. It is
+finitely generated and perfect, since its abelianization is finite.
+For the given involution write \(C\) for the fixed subgroup and \(I\)
+for the inverted set. Suppose \(C\) finite. Fix \(b\in I\) and for
+\(a\in I\) put
+\[
+ z=\sqrt{a^{-2}b^{-2}},\qquad r=az,\qquad M(a,b)=rb .
+\]
+Then \(i(z)=b^{-2}z^{-1}b^2\), so \(i(M)=M\). Moreover
+\[
+       r r^z=b^{-2},\qquad a r a^{-1}=b^{-2}r^{-1}.
+\]
+As \(r\in Cb^{-1}\) there are finitely many possible right sides.
+For each occurring \(r\), the second equation puts \(a\) in a coset
+of its centralizer. Since \(K_0=IC\), this covers \(K_0\) by finitely
+many cosets of conjugates of centralizers. By the finite coset cover
+lemma a centralizer has finite index and therefore equals \(K_0\).
+For that \(r\), \(r^2=b^{-2}\) makes \(b\) central as well.
+Hence \(I\) is central, and the centre has finite index. This
+contradicts nontriviality and perfection.
+\end{proof}
+
+\head{A formalized commutation criterion.}
+Put \(D_0(a,b)=(a^{b^{-1}})^{-1}a^b\).
+For \(M\) as in the proof, both replacements \(a\mapsto M(a,b)\)
+and \(a\mapsto D_0(a,b)\), keeping \(b\), preserve finiteness
+of the generated pair in both directions. For \(M\), use
+\(\gen{r,r^z}=\gen{M,b}\) and \(\gen{r,z}=\gen{a,b}\).
+For \(D_0\), use \([a^{b^{-1}},b^2]\) and commutator descent.
+In \(B\) set
+\[
+ t=x^y,\quad w=M(D_0(M(x,t),t),t),\qquad U_0=[w,(w^t)^y].
+\]
+Then \(\sigma(w)=w\), and
+\[
+                         U_0=1\quad\Longleftrightarrow\quad |B|<\infty.
+\]
+We give the argument to explain the new Lean verification of the
+earlier criterion \cite{Basis}.
+
+If \(U_0=1\), apply \(\sigma\) to get the same commutation with
+\(t^{-1}\) in place of \(t\). The shear
+\(\alpha(x)=x,\ \alpha(y)=xy\) fixes \(\gen{x,t}\) pointwise
+and acts on \(\gen{x,t}^y\) by conjugation by \(t\). Apply its
+powers and conjugate back, obtaining \([A,A^y]=1\) for
+\(A=\gen{w^t,w^{t^{-1}}}\). If \(v\in A\), put \(v_j=v^{y^j}\).
+The norm \(v_0v_1v_2v_3v_4=1\) gives
+\(v_0v_2v_3=v_1^{-1}v_4^{-1}\in C_B(A)\).
+The map \(v\mapsto v_2v_3\) is a homomorphism since the two
+subgroups commute. Its conjugation action on \(A\) is that of
+\(v^{-1}\), so inversion modulo \(Z(A)\) is a homomorphism.
+Thus \(A\) has class at most two and is finite.
+By adjacent descent at \((w^t,t^{-2})\), \(\gen{w,t}\) is finite.
+Undo the three replacements and one more adjacent descent.
+
+Conversely, \(w\in\gamma_6(B)\). Here is a way to see the slight
+gain over naive weight counting. With \(E_0(a,b)=a\) and
+\(E_{j+1}(a,b)=[E_j(a,b),b]\), one has \(x^{-1}t=E_1(y^{-1},t)\).
+Both replacements vanish on commuting inputs, so modulo the next
+weight each new value belongs to the cyclic subgroup generated by
+the bracket of the preceding leading value with \(t\).
+Indeed after killing that bracket modulo the next weight the
+inputs commute, and that bracket is central there.
+Thus \(w\) modulo \(\gamma_6\) belongs to the cyclic subgroup
+generated by \(E_4(y^{-1},t)\). The latter vanishes there by the
+HWW relation \([g_6,g_1]\in\gamma_6\) and substitution, since
+\(g_6=E_3(g_2,g_1)\). The class-five quotient of \(B\) is finite,
+so this calculation applies in it. Now
+\([w,w^h]=[w,[w,h]]\in\gamma_{13}\) for all \(h\), enough
+in the finite case.
+
+% Reflection.tex
+\section{Reflection and the outer automorphisms of a possible simple section}
+Let \(B=B(2,5)\), \(K=K(B)\) and let \(\iota\) invert \(x\)
+while fixing \(y\). Consider
+\[
+                      D=C_K(\iota).
+\]
+We obtain the following alternative using the sixth Engel word
+\(E_6(a,b)=[a,b,b,b,b,b,b]\).
+
+\begin{theorem}
+Assume \(B\) is infinite. Either there are \(u,v\in D\) with
+\(E_6(u,v)\ne1\), or the following assertions hold for
+\emph{every} two-generator just-infinite group \(J\) of exponent
+five and \emph{every} generating pair \((a,b)\) of \(J\).
+Here just-infinite means infinite with all proper quotients finite.
+\begin{enumerate}
+\item Every change of free basis descends to an automorphism of
+\(J\) at this pair. Its image in \(\operatorname{Out}(J)\)
+gives an embedding of the order-240 group
+\[
+ \mathcal A=\{V\in\operatorname{GL}_2(\mathbb F_5):
+                                \det V=\pm1\}.
+\]
+\item \(S=K(J)\) is a finitely generated infinite nonabelian simple
+group. Its outer automorphism group contains a subgroup with
+normal subgroup isomorphic to \(J/S\) and quotient \(\mathcal A\). Either
+\(J=S\) or \(J/S\) has generator rank two.
+\item The 24 nonzero marked primitive vectors modulo five give
+24 distinct conjugacy classes in \(J\), disjoint from the four
+distinct classes represented by nonzero powers of \([a,b]\).
+The subgroup \(\langle a,a^b\rangle\) is infinite of infinite
+index in \(J\), and its centralizer is trivial.
+\end{enumerate}
+\end{theorem}
+
+Consequently one asymmetric just-infinite marking would already
+give a nonvanishing sixth Engel word on the fixed subgroup inside
+the finite residual. The same holds for any such section with
+soluble outer automorphism group. In particular this implication
+does not require a finitely generated fixed subgroup.
+
+\begin{proof}
+Just-infinite quotients of an infinite finitely generated group
+exist by maximizing a normal subgroup of infinite index. A chain
+of such subgroups cannot have union of finite index, since a
+finite-index subgroup would be finitely generated.
+
+\paragraph{What a moved kernel gives.}
+Let \(\pi:B\to J\) take \((x,y)\) to \((a,b)\), with kernel
+\(N\). The image of \(K\) equals \(S\), by its finite index and
+absence of nontrivial finite quotients. If \(\iota(N)\ne N\),
+then \(\pi(\iota(N))\) is nontrivial, hence of finite index.
+The image of \(\iota(N\cap K)\) has finite index there.
+It is contained in \(S\), so equals \(S\). For \(z\in N\cap K\)
+the element
+\[
+              d=(z\iota(z)^{-1})^2z
+\]
+belongs to \(D\) by the unique square-root decomposition of the
+preceding section. Its image is \(\pi(\iota(z))^{-2}\).
+Consequently \(D\) surjects onto \(S\).
+
+The pair \((a,b)\) generates an infinite group. Set
+\(c=E_6(a,b)\), \(d_1=E_7(a,b)\). Both lie in \(S\) by the
+finite direction of the Engel theorem~\cite{Engel}. They generate an infinite
+subgroup by repeated adjacent-pair descent, so
+\(E_6(c,d_1)\ne1\). Lifting the two entries to \(D\) gives the
+first alternative. This argument also applies if any conjugate
+of \(\iota\) in \(\operatorname{Aut}(B)\) moves \(N\), by
+changing the marking.
+
+\paragraph{Forcing all basis changes.}
+Suppose the first alternative fails. Every conjugate of
+\(\iota\) then preserves \(N\).
+Their products supply the elementary shears. For example, writing
+\(s(x)=x,\ s(y)=xy\), we have \(\iota s\iota=s^{-1}\), so the
+normal closure of \(\iota\) contains \(s^2\), hence \(s\)
+since \(s^5=1\). Interchange gives the other elementary shear.
+Together with the reflection and inner automorphisms they supply
+all basis changes by Nielsen's theorem~\cite{Nielsen}.
+
+Modulo inner automorphisms this action factors through
+\(\mathcal A\) by the reduction modulo five used in
+\cite{Basis}. The principal level-five kernel in
+\(\operatorname{SL}_2(\mathbb Z)\) is normally generated by
+the fifth power of the unit shear, which acts trivially here.
+Indeed imposing the shear relation and killing \(-I\) gives a quotient
+of the triangle group \((2,3,5)\), of order 60. Before killing
+\(-I\) the order is at most 120, attained by reduction onto
+\(\operatorname{SL}_2(5)\).
+The element \(-I\) acts by simultaneous inversion on the pair.
+This is a nontrivial involution and cannot be inner in a group
+of exponent five. Every nontrivial normal subgroup of
+\(\mathcal A\) contains \(-I\).
+Indeed its intersection with \(\operatorname{SL}_2(5)\), if
+nontrivial, contains \(-I\) by simplicity of
+\(\operatorname{PSL}_2(5)\) and perfection of
+\(\operatorname{SL}_2(5)\). Otherwise it centralizes
+\(\operatorname{SL}_2(5)\), hence is scalar, giving the same
+conclusion. This proves injectivity.
+
+\paragraph{The simple section.}
+The finite-index subgroup \(S\) is finitely generated, has no
+nontrivial finite quotient and is perfect. Let \(M\) be a maximal
+proper normal subgroup of \(S\). If some \(g\in J\) moves it,
+each of its four other conjugates by powers of \(g\) maps onto
+the nonabelian simple group \(S/M\). Their intersection does
+too, by taking successive commutators. For an element \(z\)
+of that intersection outside \(M\), the ordered identity
+\(z z^g z^{g^2}z^{g^3}z^{g^4}=1\) gives a contradiction
+modulo \(M\). Thus \(M\) is normal in \(J\) and has infinite
+index there, forcing \(M=1\). This proves simplicity.
+
+The centralizer of \(S\) in \(J\) is trivial since it is normal
+and meets \(S\) trivially. Restriction therefore embeds
+\(\operatorname{Aut}(J)\) into \(\operatorname{Aut}(S)\).
+An automorphism fixing \(S\) pointwise can change a group element
+only by a member of its centralizer. Take the preimage of
+\(\mathcal A\) under the outer projection for \(J\), restrict
+to \(S\), and divide by \(\operatorname{Inn}(S)\).
+This gives the claimed subgroup of \(\operatorname{Out}(S)\).
+The Frattini quotient of \(J/S\) is a quotient of the natural
+two-dimensional \(\mathcal A\)-module. Irreducibility gives
+the stated generator ranks.
+
+\paragraph{Marked conjugacy classes.}
+A primitive word is a member of a free basis. Its conjugacy class
+upon evaluation depends only on its nonzero abelianization modulo
+five. Indeed two basis matrices with the same first column differ
+on the right by a matrix fixing the first basis vector, which can
+be lifted to a shear and possibly inversion of the second letter.
+Use the level-five kernel calculation again.
+The resulting equivalence on nonzero vectors given by equality
+of conjugacy classes is \(\mathcal A\)-invariant. Distinct
+multiples on a line are inequivalent, since an element of order five
+conjugating a nonidentity element to a power of itself induces
+the trivial automorphism of its cyclic subgroup. A collision of
+independent vectors would, by shearing while keeping one fixed,
+put a full affine line of five vectors into the same class as
+the first vector. In coordinates take the colliding vectors as
+\(e_1,e_2\). The class contains \(e_1+e_2\) and is invariant
+also under shears fixing \(e_2\), so contains \(2e_1\) by
+first taking \(2e_1+e_2\) and then removing \(e_2\).
+This is a contradiction. Basis changes preserve the commutator
+up to conjugacy and inversion, as is checked on the Nielsen
+generators. Thus its four nonzero powers form an invariant set
+of four conjugacy classes, disjoint from the transitive orbit
+of size 24.
+
+Finally \(\langle a,a^b\rangle\) is infinite by adjacent-pair
+descent. Its centralizer centralizes a finite-index normal subgroup
+by the centralizer lemma of \emph{Burnside-Engel}, so centralizes
+\(S\). The shear fixing \(a\) and sending \(b\) to \(ab\)
+fixes this edge pointwise. If the edge had finite index, this
+nontrivial automorphism would fix \(S\) pointwise, impossible.
+\end{proof}
+
+\paragraph{An exact test and simultaneous lifting.}
+For a single marking the kernel issue is an equivalence, valid
+without the Engel assumption.
+\[
+  \pi(D)=K(J)\qquad\Longleftrightarrow\qquad
+                   \iota(\ker\pi)\ne\ker\pi .
+\]
+Indeed if the kernel is invariant then the reflection induces a
+nonidentity automorphism of \(J\), hence also of \(S\) by the
+centralizer argument. The image of \(D\) is precisely the proper
+subgroup it fixes in \(S\), using the square-root projection to
+lift any fixed element. The argument proving simplicity of \(S\)
+and triviality of its centralizer used only just-infinitude.
+
+More generally, select any finite family of markings \(\pi_j\)
+with all the kernels of \(\pi_j\) and
+\(\pi_j\iota\) distinct. Then
+\[
+                 D\longrightarrow\prod_j K(J_j),
+                 \qquad d\longmapsto (\pi_j(d))_j
+\]
+is surjective. Indeed a kernel \(N\) here is determined by
+\(P=N\cap K\), since
+\[
+                   N=\{g\in B:[g,K]\le P\}
+\]
+by the trivial centralizer in its quotient. Hence the twice as
+many maps on \(K\) have distinct maximal normal kernels. For each
+factor, every other kernel maps onto that simple factor, and so
+does their intersection by successive commutators. This gives
+surjectivity on the full product from \(K\). One can therefore
+choose a single \(z\in K\) with all \(\pi_j(z)=1\) and arbitrary
+values of \(\pi_j\iota(z)\), and project as above. In particular
+one pair of fixed elements can witness failure of the sixth Engel
+law simultaneously in all these marked quotients.
+% Chain.tex
+\paragraph{Two fixed pairs or one normal generator.}
+There is a finite construction related to the preceding alternative.
+One can specify two pairs of elements of \(D=C_K(\sigma)\) with
+the following property. If both pairs generate finite subgroups,
+then the single commutator \(U_0\) normally generates \(K\) in
+\(B\). The construction may use an enumeration with no known
+practical time bound.
+
+Start at \(N_0=\langle\!\langle\alpha(U_0)\rangle\!\rangle_B\).
+Put \(\rho_1=\alpha\sigma\alpha^{-1}=\alpha^2\sigma\),
+\(\rho_2=\sigma\) and \(N_i=N_{i-1}\rho_i(N_{i-1})\).
+Both subgroups lie in \(K\). The four images of \(\alpha(U_0)\)
+under \(1,\rho_1,\rho_2,\rho_2\rho_1\) are the images of \(U_0\)
+under \(\alpha,\alpha\sigma,\alpha^{-1}\sigma,\alpha^{-1}\).
+In \(B/N_2\), conjugating each resulting commutation back by
+\(t^{\mp1}\) gives exactly the four equations
+\[
+           [w^{t^j},(w^{t^k})^y]=1,\qquad j,k\in\{1,-1\}.
+\]
+Thus the preceding class-two argument gives \(N_2=K\).
+No automorphism of this quotient is needed.
+
+Begin with \(r=E_6(x,y)\), \(s=r^y\) in \(N_2\).
+For \(i=2,1\) in turn choose representatives in
+\(\rho_i(N_{i-1})\) of \(r,s\) modulo \(N_{i-1}\).
+For either representative \(z\), the element
+\(P_{\rho_i}(z^2)\) belongs to \(K\), is fixed by \(\rho_i\)
+and is congruent to \(z\) modulo \(N_{i-1}\), since
+\(\rho_i(z)\in N_{i-1}\) and \(z^6=z\). Denote the two resulting
+elements by \(p,q\). Record this pair, applying \(\alpha^{-1}\)
+to both entries when \(i=1\), to get elements of \(D\). Continue
+with the pair
+\[
+              r'=E_6(r,s) E_6(p,q)^{-1},\qquad s'=(r')^s
+\]
+in \(N_{i-1}\). The representatives can be found by enumerating
+products of conjugates and free-group proofs by fifth powers.
+Each \(N_i\) has a specified finite list of normal generators,
+and the existence already proved guarantees termination.
+
+If both recorded pairs are finite, both corrections are trivial.
+If \(B/N_0\) were infinite, the initial pair would generate an
+infinite subgroup there by repeated descent. Each update would
+preserve this property. The last pair lies in \(N_0\), a
+contradiction. Hence \(N_0=K\) and applying \(\alpha^{-1}\)
+proves the assertion.
+% End.tex
+\section{Verification and the remaining problem}
+\head{Exact products.}
+The standalone files \lean{Factor.mjs} and \lean{Products.txt}
+take an input of at most 42 letters in \(a,A,b,B\), apply the cuts,
+restore the signed permutation and conjugators and return literal
+roots. Before printing, the program freely reduces the concatenation
+of their fifth powers and checks equality with the input in \(F\).
+The four unresolved classes are reported separately.
+
+\head{What Lean verifies.}
+In \lean{Products.lean}, \lean{ShortPowers.products} proves the
+free-group equalities on all 192 rows. It uses mathlib's
+\lean{FreeGroup.reduce.exact} and one \lean{native\_decide} check,
+so the native evaluator is part of the trust base.
+The companion project proves the palindrome equivalence
+\lean{Burnside.Palindrome.fixed\_iff}, including the actual involution,
+and the product-of-fifth-powers formulation. It inherits native
+checks of the two mixed Engel traces and the earlier finite table
+calculation. The square-root implication from commutation to
+finiteness and the infinite fixed-point proposition use only
+the standard Lean axioms. The finite converse for the commutation
+uses the earlier native table check. The new modules were compiled
+against prebuilt dependencies. A fresh compilation of the older
+\lean{Reversal} module exceeded available memory.
+
+\head{What the enumeration verifies.}
+The exhaustion in Section~\ref{enumeration}, the shortest-detector
+calculation and the finite-coordinate arguments are external to
+Lean. The supplied programs reproduce them from the HWW table.
+The full run regenerates all first pieces and candidate pairs.
+The quick replay starts at the saved candidate stream, so it
+cannot by itself certify exhaustiveness.
+
+\head{What remains.}
+An explicit product of fifth powers in \(F\) for either \(E_+\)
+or \(E_-\) would prove finiteness. To prove infinitude it would
+suffice to separate any one of the four words in a group satisfying
+the exponent-five law. Finite groups cannot do so. The two
+\(J_i\) give further short targets for studying the fixed subgroup,
+but at present their vanishing alone has no proved implication
+for finiteness. The count 192 measures the literal certificates
+found in the finite calculation. It is not a probability estimate
+for the remaining cases.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{HWW} G.~Havas, G.~E.~Wall and J.~W.~Wamsley,
+\href{https://staff.itee.uq.edu.au/havas/1974hww.pdf}{The two generator
+restricted Burnside group of exponent five},
+\emph{Bull. Austral. Math. Soc.} \textbf{10} (1974), 459--470.
+\bibitem{Nielsen} J.~Nielsen, \emph{Die Isomorphismengruppe der
+freien Gruppen}, Math. Ann. \textbf{91} (1924), 169--209.
+\bibitem{Engel} Earlier project note \lean{Burnside-Engel.tex},
+the adjacent-pair theorem, centralizers and Engel iteration.
+\bibitem{Edge} Earlier project note \lean{Burnside-OppositeEdges.tex},
+Section 6. See also the included \lean{Reversal.lean} and
+\lean{FortyTwo.lean}.
+\bibitem{Basis} Earlier project note \lean{Burnside-Basis.tex},
+basis changes modulo five and the square-root transformation.
+\end{thebibliography}
+\end{document}

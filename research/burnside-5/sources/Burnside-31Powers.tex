@@ -1,0 +1,1119 @@
+% burnside-5/research/sources/Burnside-31Powers.tex — Burnside project manuscript, collected 2026-12-19
+% Burnside-31Powers.tex
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={The 100-letter word and 31 short fifth powers}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}The 100-letter word}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\FC}{\operatorname{FC}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\FF}{\mathbb F_5}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{\color{navy}#1}\quad}
+\begin{document}
+\thispagestyle{empty}
+{\noindent\color{blue}\sffamily\bfseries RESEARCH NOTE\hfill GROUPS OF EXPONENT FIVE\par}
+
+\vspace{1em}
+{\noindent\LARGE\bfseries\color{navy}The 100-letter word and 31 short roots\par}
+\medskip
+\noindent\textit{Explicit fifth powers in infinite quotients of a free group}
+\par\medskip
+Let \(F=\langle x,y\rangle\) be free. Write \(X=x^{-1}\), \(Y=y^{-1}\),
+\([x,y]=x^{-1}y^{-1}xy\), \(F'=[F,F]\), and \(\gamma_1(F)=F\).
+Concatenate the following two lines to form \(T\).
+\begin{center}\ttfamily\small
+YxyXYXyxYxyxYXyXYxyxYXyxYxyXYXyyxYYxyxYXyXYxyXYXyx\\
+YxyXYXyXYxyxYXyXXyxxYxyxxYxxyxYxyxYXXyxYxxyxYXXyxY
+\end{center}
+The ordered list \(S\) of roots is
+\begin{center}\small\ttfamily
+X\quad Y\quad Xy\quad XY\quad XXy\quad XXY\quad Xyy\quad XYY\\
+XXyy\quad XXYY\quad XYxy\quad XYxY\quad XYXy\\
+XXyxy\quad XXyxY\quad XXyXy\quad XXyXY\quad XXYxy\\
+XXYXY\quad XYxyy\quad XYxYY\quad XYXyy\quad XYYxy\\
+XXyxyy\quad XXyxYY\quad XXyXyy\quad XXyXYY\\
+XXyyxY\quad XXyyXY\quad XXYxxy\quad XXYxYY .
+\end{center}
+Set \(N=\langle\!\langle s^5\mid s\in S\rangle\!\rangle_F\),
+\(G=F/N\), \(M=NF''\). A factor is \((hs^{\pm1}h^{-1})^5\).
+\begin{theorem}\label{main}
+There are explicit products of allowed factors equal to \(T\) in
+the following groups. Each row gives a separate construction.
+\begin{center}
+\begin{tabular}{lrl}
+\hline
+Group & Factors & Reader\\ \hline
+\(F/\gamma_{10}(F)\)& \(32\)&\lean{CheckCompact.mjs}\\
+\(F/M'\)&\(626\,552\,794\)&\lean{ReadProduct.mjs}\\
+\(F/(F'''\cap\gamma_{11}(F))\)&\(162\,864\,362\,260\)&\lean{Derived.mjs}\\ \hline
+\end{tabular}
+\end{center}
+Moreover \(T\in N\gamma_c(F'')\) for every \(c\ge1\).
+Every exact expression in \(F\) needs at least \(132\) factors.
+\end{theorem}
+The third product works simultaneously in the free soluble group of
+derived length three and through class ten. Its error in \(F\) is given explicitly in Sections~\ref{sub} and \ref{area}.
+The last assertion about widths persists even in class 201.
+The third product first fails at class eleven, as verified in Section~11.
+
+\head{The open step.}
+By the earlier word test \cite{transport}, \(T\in F^5\) is equivalent
+to finiteness of \(B(2,5)\), where \(F^5\) uses arbitrary roots.
+The stronger target here is \(T\in N\). None of the stated
+approximations proves it. In particular, the products in the
+intersection assertion can depend on \(c\).
+\newpage
+\section{The cover and a direct integer certificate}\label{cover}
+Write \(U=NF'\). Its cosets are the vertices of the graph on
+\(\FF^2\) with edges adding the two unit vectors.
+Number the vertices \(v=i+5j\), \(0\le i,j\le4\). Use the tree
+with paths \(a_v=x^iy^j\). Contracting this tree gives a free basis
+of \(U\) consisting of 26 chords
+\[
+ c_e=a_v z a_{v+\bar z}^{-1},\qquad z\in\{x,y\}.
+\]
+Order them by increasing \(2v+\mathbf1_{z=y}\), skipping tree edges.
+Reading a negative edge contributes the inverse of the corresponding
+positive chord. Let \(r_{s,v}=a_v s^5a_v^{-1}\), ordered by root,
+then vertex. These 775 loops normally generate \(N\) in \(U\), since
+any conjugator can be written as an element of \(U\) times \(a_v\).
+
+\begin{lemma}\label{minor}
+We have \(U/M=G'/G''\simeq \FF^6\). In particular
+\(Q=F/M=G/G''\) has order \(5^8\).
+\end{lemma}
+\begin{proof}
+Use the integral \(775\times26\) matrix of chord exponent sums.
+Its nullspace modulo five has dimension six. With indices starting at
+zero, take rows
+\[
+\begin{gathered}
+ 0,5,10,15,20,\quad25,26,27,28,29,\quad50,51,52,53,\\
+ 75,76,77,78,\quad100,101,102,103,\quad125,126,127,128 .
+\end{gathered}
+\]
+Their square matrix \(B_0\) has determinant of absolute value \(15625\).
+Thus these rows alone span a lattice of index \(5^6\), and reduction
+modulo five shows the full lattice has index at least \(5^6\).
+It follows that they span the full lattice, whose cokernel is
+elementary abelian. The checks are in \lean{loops.mjs},
+\lean{inverse.mjs} and \lean{Correct.mjs}.
+\end{proof}
+
+For the direct certificate we use a right action on \(V=\FF^8\).
+For \(v=(a,b,c,d,e,f,g,h)\) the two permutations are
+\[
+\begin{aligned}
+vx&=(a+1,b,c+b,d+c,e+\tbinom b2,f+d,g+e,h+\tbinom b3),\\
+vy&=(a,b+1,c,d,e+c,f,g+d,h+e).
+\end{aligned}
+\]
+These permutations generate the regular action of \(Q\). Indeed,
+the interchange rules checked in the width proof below exhibit every
+translation in the last six coordinates as a commutator, and these
+translations form an abelian normal subgroup with abelian quotient.
+The fifth powers of \(S\) act trivially, and the orbit of zero has
+\(5^8\) points. Hence the action factors through \(Q\), and the order
+in Lemma~\ref{minor} proves regularity. These rules also show that
+\(Q\) has class four.
+
+\head{The word as a finite list.}
+Run breadth-first search from zero in letter order \(x,y,X,Y\). Write
+\(t_q\) for the first word reaching \(q\). For each \(s\) in \(S\), visit
+the \(s\)-orbits in order of first encounter in that search.
+In each orbit retain the first vertex \(q\). The reader verifies that
+each orbit has length five. Decode \lean{Factors.bin.z} by zlib
+inflation followed by signed little-endian 32-bit decoding, one integer
+\(m_{s,q}\) for each of the \(31\cdot 78125\) orbits in this order.
+Our product is
+\[
+       C=\prod_{s,q}\bigl(t_q s^5 t_q^{-1}\bigr)^{m_{s,q}} .
+\]
+A negative exponent means a positive number of uses of the inverse
+root. The first two blocks are \((x^5)^{7419}\) and
+\(((yXy^{-1})^5)^{3913}\). The root of factor 500000, indexed
+from zero, is \texttt{xYYxxyyxYYXXyyX}.
+
+\begin{proposition}\label{direct}
+\(C^{-1}T\in M'\). The product has \(2\,414\,772\) nonempty blocks,
+\(\sum |m_{s,q}|=626\,552\,794\), \(\max |m_{s,q}|=7419\)
+and maximum conjugator length 17.
+\end{proposition}
+\begin{proof}
+For \(w\in M\) let \(d(w)\in\mathbb Z^{2|Q|}\) count signed traversals
+from zero in the directed Cayley graph. Its kernel is \(M'\).
+Indeed, \(M\) is the based fundamental group, whose abelianization
+is the integral cycle lattice. Alternatively, restrict edge counts
+to the chords of any spanning tree, obtaining ordinary exponent sums
+in a free basis of \(M\).
+The outward and returning paths of each conjugator cancel in the
+chain. Thus one only needs to subtract the chain of \(T\), then
+add \(m_{s,q}\) copies of the path of \(s^5\) starting at \(q\).
+The direct check \lean{ReadProduct.mjs} verifies closure of the
+loops and zero in every one of the \(781\,250\) coordinates.
+The total absolute number of edge updates with multiplicities is
+\(11\,308\,877\,340\), within exact integer range. This proof uses
+only the final list and the graph. The search is described separately.
+\end{proof}
+
+\section{Removing the cover from the error}\label{sub}
+The graph calculation leaves an error in \(M'=[NF'',NF'']\).
+There is a useful way to remove the extra \(N\)'s while retaining a
+readable sequence of factors.
+
+\begin{lemma}\label{substitution}
+Suppose \(\rho:M\to F''\) is a homomorphism with
+\(D(b)=b\rho(b)^{-1}\in N\) for every \(b\in M\). If \(C\in N\)
+and \(C^{-1}T\in M'\), then
+\[
+  P_0=D(T)\rho(C)\in N,\qquad
+  P_0^{-1}T=\rho(C^{-1}T)\in F''' .
+\]
+For a word \(b=b_1\cdots b_r\), writing \(h_i=b_1\cdots b_{i-1}\),
+one has the ordered identity
+\[
+ D(b)=\prod_{i=r,r-1,\ldots,1} h_iD(b_i)h_i^{-1}.
+\]
+\end{lemma}
+\begin{proof}
+One has \(\rho(C)=D(C)^{-1}C\), proving membership. Multiplication
+gives the error formula, and homomorphisms preserve commutators.
+The product identity follows by iterating
+\(D(bc)=bD(c)b^{-1}D(b)\). In particular
+\(D(b^{-1})=b^{-1}D(b)^{-1}b\).
+\end{proof}
+
+\paragraph{Inner substitution.}
+For a positive chord \(c_i\) of the 25-vertex graph, let \(e_x,e_y\)
+be its exponent sums. They are multiples of five. Set
+\[
+ L_i=x^{e_x}y^{e_y},\qquad \lambda(c_i)=L_i^{-1}c_i.
+\]
+This freely defines a homomorphism \(\lambda:U\to F'\), preserving
+each input modulo \(N\). Its defects are \(L_i\), products of allowed
+powers. The lemma's reversal formula applies equally to this map.
+
+\paragraph{Outer substitution.}
+In the \(Q\)-graph use the tree of Section~\ref{cover}. For each
+positive nontree edge \(q\xrightarrow{z}qz\), put
+\(b=t_q zt_{qz}^{-1}\). These \(390\,626\) words form a free basis
+of \(M\). Let \(v\) be the row of 26 exponent sums of \(b\) in \(U\).
+Write \(r_j\) for the 26 loops selected in Lemma~\ref{minor}, in its
+displayed order. Set
+\[
+ a=vB_0^{-1}\in\mathbb Z^{26},\quad
+ h_b=\prod_{j=1}^{26}r_j^{a_j},\quad
+ z_b=h_b^{-1}b\in U',\quad
+ \rho(b)=\lambda(z_b)\in F'' .
+\]
+Indeed \(M=NU'\), so \(v\) belongs to the row lattice. The program
+verifies the inverse multiplied by five and checks every division.
+As \(M\) is free on these chords, this defines the required
+homomorphism. Use
+\[
+       D(b)=h_b\bigl(z_b\lambda(z_b)^{-1}\bigr)
+\]
+to expand every defect. The word on the right is evaluated without
+cancelling intervening chord inverses. The resulting largest defect of
+a positive basis chord uses 123 allowed factors.
+
+\paragraph{The factor reader.}
+First output the 567 factors of \(D(T)\). Then for each positive
+loop \(r=t_qs^5t_q^{-1}\) in the certificate replace it by
+\(D(r)^{-1}r\), with the original signed multiplicity. Invert lists
+by reversing order and inverting the factors. The tree paths of the
+conjugator contribute no chord to the defect. The program
+\lean{Derived.mjs} counts the factors by traversing each block once.
+It expands just the blocks needed to return the requested indices.
+It gives \(\mathbf{162\,864\,362\,260}\) factors in \(P_0\). The list works
+in the infinite group \(F/F'''\). Its validity follows from the
+finite graph check and Lemma~\ref{substitution}, without a word
+problem oracle for that group.
+
+\section{Killing the degree-ten error without extra factors}\label{area}
+In a free group on two generators \(F''\le\gamma_5(F)\).
+Indeed, modulo \(\gamma_3(F)\) the commutator subgroup is generated
+by \(a=[y,x]\), and the bracket of two multiples of \(a\) vanishes
+in degree four. In degree five the images of \(F''\) are spanned by
+\[
+ U_5=[a,[a,x]],\qquad V_5=[a,[a,y]] .
+\]
+They are independent, for example by the different multidegrees of
+their nonzero associative leading terms. Thus \(F'''\le\gamma_{10}(F)\)
+and its image there is generated by \([U_5,V_5]\).
+
+\paragraph{Computing the error by two area calculations.}
+For vectors \(v_i\) let
+\(A(v)=\sum_{i<j}v_i\wedge v_j\), with signs on inverse letters.
+For concatenation add both areas and the wedge of the two total vectors.
+On a commutator of two words this gives twice the wedge of their
+totals. In particular, on the derived subgroup of a free group
+\(A/2\) is the exterior square of the homomorphism given by the
+letter vectors. This follows by expressing the input as a product of
+commutators and is valid over the integers.
+
+For the first application, assign to \(c_i\) three coefficients of the
+integral Magnus expansion of \(\lambda(c_i)\). In order, these are the
+coefficients of \(yx,yxx,xyy\), negating the last one. Here lowercase
+letters in a monomial denote the augmentation variables. They are the
+three coordinates of \(F'/\gamma_4(F)\) in the basis
+\(a,[a,x],[a,y]\), up to adding multiples of the first coordinate to
+the other two. Indeed the leading brackets in degree three are
+\(yxx-2xyx+xxy\) and \(2yxy-xyy-yyx\).
+Such additions do not change the first--second or first--third
+components of a wedge.
+Apply the area rule to \(z_b\) from Section~\ref{sub}. The two indicated
+components divided by two give the leading vector \(v_b\) of
+\(\rho(b)\) in \(U_5,V_5\). Brackets of two degree-three terms have
+weight at least six.
+
+For the second application, label positive \(M\)-chords by \(v_b\)
+and tree edges by zero. The total on \(T\) and on \(C\) is
+\((3070,-18690)\). The two signed areas, computed by \lean{Area.mjs},
+are
+\[
+ A_T=30\,636\,364,\qquad A_C=-660\,707\,207\,736\,816\,456.
+\]
+The chain equality is essential here. It puts \(C^{-1}T\) in \(M'\),
+so the internal contributions of the individual chord images cancel.
+Consequently \(P_0^{-1}T\), in degree ten, is
+\[
+ \delta[U_5,V_5],\qquad
+ \delta=(A_T-A_C)/2=330\,353\,603\,883\,726\,410 .
+\]
+The inner calculations use small integers. The largest absolute chord
+coordinate is 66125. Even a 100-edge path has area bounded by
+\(100\cdot99\cdot66125^2<2^{53}\). The program uses arbitrary-precision
+integers when concatenating blocks.
+
+\paragraph{Why the graph solve was changed.}
+The initial certificate with \(625\,431\,233\) factors had
+\(\delta=-372\,615\,999\,446\,957\,648\). All block totals were zero
+modulo five. Thus reordering blocks, which changes area by twice a
+determinant of totals, could not fix the residue. We added one
+constraint in the first lifting step. For each translated loop we
+computed its area modulo five, requiring their weighted sum to be
+\(A_T\equiv4\). The cross terms vanish modulo five. The final certificate
+checks the resulting integer directly.
+
+\paragraph{The correction.}
+In the graph list the fourth orbit has \(q=6,\ s=X,\ m=1647\).
+The substituted loop \(R=\rho(t_q X^5 t_q^{-1})\) has leading vector
+\((-5,0)\) and uses four factors. Replace its first copy by \(gRg^{-1}\)
+for \(g\in F''\) with leading vector \((0,k)\), where
+\[
+             k=\delta/5=66\,070\,720\,776\,745\,282 .
+\]
+Indeed the change in degree ten is \([kV_5,-5U_5]=\delta[U_5,V_5]\).
+The change belongs to \(F'''\), and conjugating by the earlier blocks
+does not affect its degree-ten component. The modified product \(P_1\)
+therefore satisfies
+\[
+             \boxed{\quad P_1^{-1}T\in F'''\cap\gamma_{11}(F).\quad}
+\]
+For a short description of \(g\), expand \(k=\sum_{i=0}^4 k_i3000^i\).
+For each \(i\) in increasing order take
+\([[y,x],[[y,x],y]]\), raising the first \(i\) letter inputs to 3000,
+the next to \(k_i\) and the rest to 1. Multiply these brackets.
+Multilinearity in degree five gives the specified vector.
+The reader \lean{Derived.mjs} applies this correction to indices
+51115 through 51118, inclusive. The separate test \lean{Twist.mjs}
+reads back those four roots and checks the two leading vectors and a
+degree-ten coefficient. No other factor changes.
+
+% Width.tex
+\section{A lower bound from translated loops}
+Let \(T\) be the 100-letter word and let \(S\) be the specified set of 31 roots.
+Count a conjugate of \(s^5\) or \(s^{-5}\), for \(s\in S\), as one factor,
+with no restriction on the conjugator.
+
+\begin{theorem}
+Any expression of \(T\) as a product of these factors has at least
+\(132\) factors. This holds even for equality in
+\(F/\gamma_{202}(F)\).
+\end{theorem}
+
+\begin{proof}
+Use a right permutation action on \(V=\mathbb F_5^8\).
+Use the two permutations of Section~\ref{cover}.
+Number the vertices by the base-five expansion with \(a\) the least
+significant digit. The certificate \texttt{width.bin.z} is a
+zlib-compressed list of signed little-endian 16-bit integers. It gives
+the weights of the outgoing \(x,y\) edges, in that order, at the successive
+vertices. Traversing an edge backwards gives the negative weight.
+Let \(I_v(w)\) be the sum along the path starting at \(v\) labelled by \(w\).
+The sum is unchanged by free reduction.
+
+The program \texttt{VerifyWidth.mjs} checks the two permutations and
+all \(12\,109\,375\) translated relator loops by direct integer arithmetic.
+It finds
+\[
+ vs^5=v,\qquad \max_{v\in V,\ s\in S}|I_v(s^5)|=1480,
+ \qquad 0T=0,\qquad I_0(T)=194119 .
+\]
+In a conjugated loop the two paths representing the conjugator cancel
+in the integral. The inverse loop has the negative weight. Thus each
+factor contributes at most 1480 in absolute value, whereas
+\(131\cdot1480=193880<194119\). This proves the discrete bound.
+
+\medskip
+For the class bound, let \(Q\) be the permutation group generated by
+\(g_1=x,g_2=y\), and let \(g_j\) be translation in coordinate \(j\)
+for \(3\le j\le8\). The verifier checks \(g_j^5=1\) and all interchange
+relations, with the nontrivial commutators for \(j>i\) given by
+\[
+ [g_2,g_1]=g_3,\quad [g_3,g_1]=g_4,\quad [g_3,g_2]=g_5,
+ \quad [g_4,g_1]=g_6,
+\]
+\[
+ [g_4,g_2]=[g_5,g_1]=g_7,\qquad [g_5,g_2]=g_8.
+\]
+These show that the extra translations belong to \(Q\) and that
+\(Q\) has class at most four.
+
+In the group algebra over \(\mathbb Z/5^8\mathbb Z\) put \(u_j=g_j-1\)
+and give these letters weights \((1,1,2,3,3,4,4,4)\), respectively.
+Give a factor of 5 weight 16. The collection rules preserve or increase
+weight. Indeed an inverted pair becomes \(u_i u_j\) plus, for a
+nontrivial commutator \(g_k\), the term
+\((1+u_i)(1+u_j)u_k\). Also
+\[
+ u_i^5=-5u_i-10u_i^2-10u_i^3-5u_i^4 .
+\]
+These reductions terminate by induction on the alphabet. On each
+branch, the multiplicity of the smallest letter cannot increase.
+While it is fixed, consider the gaps of higher letters before,
+between and after its occurrences. Each gap has finite maximum
+attainable length and finite reduction depth by induction and finite
+branching. Order the list of these pairs lexicographically from left
+to right. A reduction within a gap strictly decreases its pair.
+Interchanging an inverted pair involving the smallest letter removes
+the last letter of the gap on its left. This strictly decreases that
+gap's maximum attainable length, since any reduction of the shortened
+gap can also be performed while retaining the last letter. The other
+branches decrease multiplicity.
+
+Hence the augmentation ideal \(J\) satisfies \(J^{201}=0\).
+It is generated as an additive span by nonempty words in the \(u_i\),
+and every surviving ordered term has weight at most
+\(4(1+1+2+3+3+4+4+4)+7\cdot16=200\).
+
+For completeness, write \(\partial\) for the two Fox derivatives
+evaluated in this algebra, with
+\(\partial(uv)=\partial u+\bar u\partial v\), where bars denote the image in \(Q\).
+Then \(\partial(\gamma_j(F))\subseteq (J^{j-1})^2\), meaning two
+coordinates in \(J^{j-1}\), by induction from
+\[
+ \partial [u,v]=\bar u^{-1}\bar v^{-1}
+ ((1-\bar v)\partial u+(\bar u-1)\partial v)
+\]
+and \(\bar u-1\in J^j\) for \(u\in\gamma_j(F)\).
+For a start vertex \(v\), applying each derivative coordinate to the
+corresponding edge-weight function and evaluating at \(v\)
+gives the path integral modulo \(5^8\) upon summing the coordinates.
+Thus equality modulo \(\gamma_{202}(F)\) forces the same congruence
+for the integrals. The nearest integer to zero congruent to
+\(194119\) modulo \(390625\) is \(194119\), proving the claim.
+\end{proof}
+
+\section{How the integral solution was found}\label{fourier}
+One can check the list already given without this section. The
+following construction also controls the next derived quotient of
+the group \(G\).
+
+\paragraph{The smaller matrices.}
+Let \(A=U/M\simeq\FF^6\). After contracting each lift of the tree of
+the 25-vertex graph, the \(Q\)-graph becomes the \(A\)-cover of a rose
+with 26 loops. Write \(\partial\) for the chord chain in
+\(\mathbb Z[A]^{26}\). The cycle lattice is \(M/M'\).
+Write \(D\) for the matrix with the 775 rows \(\partial r_{s,v}\).
+The quotient of the cycle lattice by their \(\mathbb Z[A]\)-span is
+\[
+                         M/(NM')=G''/G'''.
+\]
+Each entry now involves just six commuting group coordinates.
+
+\begin{lemma}\label{ann}
+For every integral cycle \(b\), \(390625 b\) is in the row span of \(D\).
+\end{lemma}
+\begin{proof}
+Take a primitive fifth root \(\zeta\) and put \(\mathcal O=\mathbb Z[\zeta]\).
+For a linear functional \(\phi:A\to\FF\) evaluate each group element at
+\(\zeta^{\phi(g)}\). On a chord path, a positive step adds the phase of
+the prefix before the step, and a negative step subtracts the phase
+after the step, in the appropriate coordinate.
+For nonzero \(\phi\) delete the first column with \(\phi(c_i)\ne0\).
+A cycle is determined by the retained entries, since
+\(\sum_i b_i(\zeta^{\phi(c_i)}-1)=0\).
+Keep all columns at zero.
+
+For the resulting \(D_\phi\) the exact computation supplies an
+\(\mathcal O\)-matrix \(L_\phi\) with
+\[
+                         L_\phi D_\phi=25I .
+\]
+At zero the calculation is integral. To reproduce it, use the square
+row selections in \lean{minors.json}. Multiply an adjugate by the
+other conjugates of its determinant to clear the determinant norm,
+then combine by integer B\'ezout and divide out a common scalar.
+The verifier checks the matrix identity by multiplication. Before
+scaling up to 25 the cleared scalars are 5 in 170 cases and 25 in 17.
+
+Here is the justification for the reduction to 187 cases.
+The automorphism \(\alpha_v(u)=a_vua_v^{-1}\) of \(U\) permutes the
+relators up to \(U\)-conjugacy. On the cover it acts by replacing each
+chord by its word image and applying the induced automorphism to the
+coefficients. On cycles this has inverse given by \(\alpha_v^{-1}\).
+Consequently the row-span assertion at \(\phi\) transfers to
+\(\psi=\phi\circ\alpha_v\), using the relators
+\(\alpha_v^{-1}(r_{s,z})\). Their paths are translates of specified
+rows. Changes of \(\phi\) by a nonzero scalar are Galois conjugations.
+The orbit sizes \(1,4,20,100\) occur \(1,1,36,149\) times respectively.
+The programs enumerate the actual functionals, with all \(15625\)
+accounted for. This argument only needs the stated left inverse at
+the representatives.
+
+For each nonzero character line choose one such \(\psi\). If the
+coefficient of a relator at this character for \(25b\) is \(u\),
+assign to its translate by \(g\in A\) the integer
+\[
+                 \operatorname{Tr}_{\mathbb Q(\zeta)/\mathbb Q}
+                        (u\zeta^{-\psi(g)}).
+\]
+At zero use the integral coefficient on every translate.
+Character orthogonality multiplies each desired coefficient by
+\(|A|=15625\) and the other lines contribute zero. Equality in all
+characters implies equality in the integral group ring since it
+embeds in the rational group ring. This proves the lemma.
+\end{proof}
+
+\paragraph{Solving without the multiplier.}
+We first solve \(uD=\partial T\) modulo \(5^8\). For one digit write
+\(t_i=g_i-1\) for the six chosen basis elements of \(A\). Modulo five
+the group ring is
+\(\FF[t_1,\ldots,t_6]/(t_1^5,\ldots,t_6^5)\).
+Order terms by increasing total degree, then the integer with these
+exponents as base-five digits, then by chord index.
+Elimination through degree four, saving the expressions in the input
+rows, gives 72 minimal leading terms. Their numbers in degrees zero
+through four are \(20,7,18,18,9\). Their nonvanishing monomial
+multiples occupy \(390601\) positions. We subtract the full rows,
+using the truncated computation only to select pivots.
+
+For lifting, a solution in one digit can leave a residual after
+division by five which fails the next system. We reduce sample
+combinations through degree eight modulo five and keep also the
+next digit through degree four, using
+\(t_i^5=-5t_i-10t_i^2-10t_i^3-5t_i^4\).
+The extra four degrees accommodate one carry. The resulting
+25 independent corrections let us change the first digit before
+finishing its reduction. For the extra area equation we subtract
+from a sample coefficient vector another solution with the same
+image modulo five, chosen to lift to the next digit. The computed
+direction has doubled area 1 modulo five. We use it with multiplier
+4. At each step \lean{Local.cpp} remultiplies and checks divisibility
+before dividing. No claim about the general success of the pivot or
+sample search is required.
+
+Let \(b=(\partial T-uD)/390625\). This is an integral cycle.
+Apply Lemma~\ref{ann} to \(b\) and add its coefficients to \(u\).
+The largest absolute entry of \(b\) is 12. The program
+\lean{Integral.mjs} verifies the unscaled result in all chord
+coordinates.
+
+\paragraph{Shortening.}
+The first answer here uses \(279\,570\,350\,125\,298\) factors.
+At each character representative \lean{Dependencies.mjs} writes each
+row as an integral cyclotomic combination of independent rows chosen
+in \lean{bases.json}. In the character coordinates one may subtract
+\(|A|\) times any integral row dependency, making the conjugate
+changes on its Galois line. This leaves an integral answer after
+Fourier inversion. We first round coefficients outside the independent
+rows, then perform five sweeps of integer changes reducing the
+sum of squared magnitudes in the embeddings. The inverted list uses
+\(1\,076\,667\,078\) factors. Merging starting points on the same
+\(s\)-orbit and taking shortest tree paths gives the final list.
+Both changes preserve signed edge counts. All claims about the final
+list can be verified independently of coefficient selection and rounding.
+
+\section{A stable lower central series inside the second derived group}
+Here we use the marked group \(P\) from \cite{transport}, also used
+in the uniform construction below. Its 36-generator interchange
+table is the Havas--Wall--Wamsley table \cite{HWW} with two central
+coordinates appended, as specified by \lean{pair0.json} and
+\lean{pair1.json}. We use the verified facts that \(P\) has order
+\(5^{36}\), is the largest nilpotent quotient of \(G\), and kills \(T\).
+The displayed graph and substitution certificates above are independent
+of these facts.
+
+\begin{theorem}
+For \(c\ge3\) there are marked isomorphisms
+\[
+     G/G'''\simeq P/P''',\qquad G/\gamma_c(G'')\simeq P .
+\]
+In particular \(|G/G'''|=5^{33}\) and
+\(T\in N\gamma_c(F'')\) for every \(c\ge1\).
+\end{theorem}
+\begin{proof}
+Lemma~\ref{ann} shows that \(G''/G'''\) is a finite five-group, since
+the cycle lattice has finite rank. The successive lower central
+factors of \(G''\) are quotients of tensor powers of its abelianization
+via the bracket. Thus \(G/\gamma_c(G'')\) is a finite five-group
+for every \(c\), using also the quotient \(Q\). It factors through
+\(P\). The induced maps in both directions now identify it with
+\(P/\gamma_c(P'')\).
+The quotient \(Q\) is metabelian and class four, and the first eight
+coordinates of \(P\) present this same quotient. Thus \(P''\)
+is generated by coordinates 9 through 36. The table calculation below
+shows \(P'''=\langle g_{32},g_{33},g_{34}\rangle\) is central in
+\(P''\), so \(\gamma_3(P'')=1\). Finally the image of
+\(\gamma_c(F'')\) in \(G\) is \(\gamma_c(G'')\), proving the
+membership assertion.
+\end{proof}
+
+% SchreierLift.tex
+\section{An explicit lifting algorithm inside the second derived subgroup}
+Assume the results above for \(F,N,G=F/N\), the marked quotient
+\(P\) of order \(5^{36}\) and \(Q=G/G''\) of order \(5^8\).
+For each \(c\ge1\) and each input word \(k\) trivial in \(P\),
+the following algorithm returns a product of conjugates of the 31
+signed fifth powers with error in \(\gamma_c(F'')\).
+In particular this works for the 100-letter word. The matrices below
+specify a finite construction. We have not expanded that product.
+
+\paragraph{Two small layers.}
+Let \(H=\ker(F\to Q)=NF''\). By \(G/\gamma_3(G'')=P\),
+\[
+ H/(N\gamma_3(H))=P'',\qquad
+ E=H/(NH')=P''/P''',\qquad D=P'''.
+\]
+The subgroup starting at weight five of \(P\) is \(P''\), since the class-four
+quotient is metabelian and has order \(5^8\).
+The only nonempty commutator rows with both indices at least 9
+take values in \(D=\langle g_{32},g_{33},g_{34}\rangle\), and these
+three generators occur independently. Thus \(E,D\) are elementary
+abelian of dimensions 25 and 3. Use the images of the indices
+\(9,\ldots,31,35,36\) as the ordered basis of \(E\).
+
+\paragraph{An integral solve followed by a 297-dimensional correction.}
+Take a breadth-first Schreier tree for \(Q\), ordering letters
+\(x,y,X,Y\), with representative \(t_q\) for each vertex.
+Let \(b_i\) be the chord basis of \(H\), of size \(m=390626\).
+Write \(r_\ell=t_q s^5 t_q^{-1}\) for \((q,s)\in Q\times S\).
+These words normally generate \(N\) in \(H\). Form the integral matrix
+\(A\) whose columns are their exponent sums in that basis. Its cokernel
+is \(E\). Use Smith reduction with transformations, retaining a basis
+for \(\ker_{\mathbb Z} A\).
+
+For a word \(h\) on signed chords, let \(e_i\) denote the successive
+signed letter images in \(E\), and put
+\[
+ \Omega(h)=\tfrac12\sum_{i<j}e_i\wedge e_j\in
+ \bigwedge^2_{\mathbb F_5} E .
+\]
+This is unchanged by free reduction. It is additive on words with
+zero image in \(E\) and invariant under their conjugation in \(H\).
+On \(H'\) it is the usual map
+\(H'/\gamma_3(H)=\bigwedge^2_{\mathbb Z}H_{\rm ab}
+\to\bigwedge^2 E\), as the formula on a commutator shows.
+Let \(Bz=\sum_\ell z_\ell\Omega(r_\ell)\). Then
+\[
+ B(\ker_{\mathbb Z}A)=
+ \ker\bigl(\bigwedge^2 E\longrightarrow D\bigr).
+\]
+Indeed the left side is precisely \(\Omega(N\cap H')\), by taking
+products of conjugates in one direction and ordered products in the
+other. A vector mapping trivially to \(D\) lifts to a word of \(H'\)
+in \(N\gamma_3(H)\), proving the equality. The dimension is
+\(\binom{25}2-3=297\).
+
+Solve \(Az=\operatorname{ab}_H(k)\) and adjust \(z\) by integral
+kernel vectors so \(Bz=\Omega(k)\), using the first 297 independent
+images from the Smith kernel basis. The correction exists since
+\(k\in N\gamma_3(H)\). Now \(h=(\prod_\ell r_\ell^{z_\ell})^{-1}k\)
+belongs to \(H'\) with zero projected wedge. Its integral wedge,
+computed on signed chords before reduction to \(E\), belongs to
+\((\operatorname{im}A)\wedge H_{\rm ab}\). Indeed this is exactly
+the kernel of the exterior square of a quotient. Use the same Smith
+basis to express it as a sum of columns of \(A\) wedged with basis
+elements. Remove the corresponding factors \([r_\ell,b_i]\), each
+a product of two signed conjugates. The residual now lies in
+\(\gamma_3(H)\). All integer solves can take free coordinates zero,
+and finite-field solves use residues \(0,\ldots,4\).
+
+\paragraph{One uniform rule for every further step.}
+Write \(u=g_9,\ v=g_{10}\) in \(E\), and let \(V\) span the remaining
+basis. Then \([V,V]=0\) in \(D\). The map
+\(w\mapsto([w,u],[w,v])\) from \(V\) onto \(D^2\) has the following
+minor on rows \(11,12,13,14,15,17\), in that order.
+\[
+ \begin{pmatrix}
+ 0&0&0&1&0&4\\
+ 4&0&4&0&2&0\\
+ 1&0&2&0&2&1\\
+ 0&2&0&0&0&0\\
+ 0&0&0&0&0&2\\
+ 0&0&2&0&0&0
+ \end{pmatrix},
+ \qquad \det=48 .
+\]
+Consequently \(V=\ker[\cdot,u]+\ker[\cdot,v]\) within \(V\).
+In degree three, if \(w\in\ker[\cdot,u]\), choose \(t\in V\) with
+\([t,u]=d\) for any specified \(d\in D\). Jacobi on \(t,u,w\)
+gives \([d,w]=0\). The argument with \(v\) gives \([D,V]=0\).
+Choose \(w\in V\) with \(([w,u],[w,v])=(0,d)\), then \((d,0)\).
+Jacobi on \(w,u,v\) gives \([D,u]=[D,v]=0\).
+
+These are explicit substitutions modulo \(N\gamma_4(H)\).
+Lift each basis element of \(E\) by a fixed marked word in \(H\),
+and each element of \(D\) by a product of commutators in \(H'\).
+Replace a degree-two bracket by the lift of its value in \(D\)
+using the preceding solve on their difference. An error in
+\(\gamma_3(H)\) then enters \(\gamma_4(H)\) under the outer bracket.
+Similarly reduce degree-one arguments to \(E\) by the first solve.
+Expand multilinearly, using the inverse of the displayed minor for
+the choices in Jacobi. Multiples of five are handled by the same
+degree-one or degree-two replacements. Retain every removed factor
+from \(N\) with its conjugator. At each step the remaining word can
+be collected in the free chord group to the indicated weight by the
+ordinary Hall collection identities. This yields an expression for
+every triple bracket as an \(N\)-product times a product of conjugates
+of left-normed fourfold brackets in \(H\).
+
+For \(j\ge3\), apply this rule to the first three arguments of each
+left-normed \(j\)-fold bracket. Expanding the other \(j-3\) outer
+brackets raises the residual weight to at least \(j+1\). Repeat until
+weight \(c\). To keep the output as a single ordered product, move
+each removed factor \(r\in N\) to the left by
+\(ar=(ara^{-1})a\), using the inverse rule on inverted subwords.
+
+\paragraph{Returning to the requested subgroup.}
+For a terminal argument in \(H\) repeat the first integral solve
+with the 25-vertex cover of \(F\) by \(U=NF'\).
+Its cokernel is \(U/H\), so the argument becomes an \(N\)-product
+times a word of \(U'\). Write the latter as commutators in \(U\).
+Each argument in \(U\) becomes a word in \(F'\) by subtracting
+its two integral exponent sums with powers of \(x^5,y^5\).
+Move all the resulting \(N\)-factors to the left as before.
+The remaining arguments belong to \(F''\), so the final error is
+in \(\gamma_c(F'')\), which is normal in \(F\).
+The output depends on \(c\). This gives no finite termination
+of the substitutions at the identity.
+
+
+% Lift.tex
+\section{An explicit product for every fixed nilpotency class}
+Let \(F=\langle x,y\rangle\) be free and write \(\Delta=T\) for the
+100-letter word. In this section \(S=(s_1,\ldots,s_{31})\) denotes
+the ordered list of 31 short roots from the preceding calculation.
+We give a single algorithm which, on input \(c\ge1\), specifies
+a finite list of conjugates of \(s_i^{\pm1}\). The product of their
+fifth powers equals \(\Delta\) in \(F/\gamma_{c+1}(F)\).
+For every \(c\) the signed multiplicities in this list are
+\[
+\begin{split}
+(&1,3,2,-2,2,3,1,1,2,-1,-2,1,-2,-2,1,-2,\\
+ &0,0,-2,0,0,0,0,0,0,0,0,0,0,-2,0).
+\end{split}
+\]
+The unsigned lengths can be very large. The straight-line description
+allows retrieval of any individual factor without writing the list.
+
+\paragraph{Exact relations for the collector.}
+Use the 36-generator triangular table of \(P\).
+Give the generators values in \(F\) by setting \(g_1=x,g_2=y\).
+For \(3\le k\le34\) take the defining bracket \(g_k=[g_j,g_i]\)
+from the row with single tail \(k\). Put
+\(g_{35}=[g_{25},g_1]\) and
+\(g_{36}=g_{34}^{-3}[g_{27},g_2]\).
+Index the 666 words \(R\) by \(1\le i\le j\le36\), with
+\[
+ R_{ji}=g_jg_i(g_i g_j t_{ji})^{-1}\ (j>i),\qquad R_{ii}=g_i^5,
+\]
+where \(t_{ji}\) is the corresponding tail word. All 34 defining
+words are literally trivial.
+During collection, every positive rewrite \(u\mapsto v\) at prefix
+\(h\) gives the identity
+\(h u z=(h R_{ji}h^{-1})h v z\) in \(F\). Replacing an inverse of
+\(g_i\), for \(i=1,2\), by four positive letters uses \(R_{ii}^{-1}\).
+Record the factors in chronological order, replacing \(R_{ji}\) by
+a variable \(T_{ji}\) in each factor while keeping every prefix fixed.
+
+For each of the 8400 overlaps use the traces of the two reductions
+to their common normal form, including their first steps. Multiply the
+first trace by the inverse of the second, obtaining an expression
+\(C_r(T)\) with \(C_r(R)=1\) in the free group. Append 34 rows given
+by the individual variables of the defining words. Next append
+the collection traces of \(s_i^5\), which collect to the empty word,
+so \(C_r(R)=s_i^5\) for these rows. Separately let \(D(T)\) be the
+trace of the 100-letter word. Its normal form is empty, hence
+\(D(R)=\Delta\). All traces in \texttt{Lift.mjs} use insertion
+collection from the left with immediate power reduction.
+
+\paragraph{An integral calculation.}
+Write \(v(C)\) for the signed exponent vector in the 666 variables.
+The program verifies that the first 8434 rows have quotient lattice
+\(\mathbb Z^2\oplus(\mathbb Z/5)^{29}\). It finds 634 unit pivots
+by sparse elimination, then obtains one further unit pivot and 29
+singleton pivots of size five. The two remaining free coordinates
+are the original generator powers. After adding the 31 root rows,
+the program constructs integers \(\lambda_{ir}\) indexed by
+\(i=1,\ldots,666,*\). For each \(i\), put
+\[
+ W_i(T)=\prod_{r=1}^{8465} C_r(T)^{\lambda_{ir}},\qquad
+ A_i=\prod_{j=1}^{31}(s_j^5)^{\lambda_{i,8434+j}}.
+\]
+It checks all 667 integer identities
+\(v(W_i)=e_i\) for ordinary indices and \(v(W_*)=v(D)\) for the last.
+These checks use the original rows. Thus the choice of pivots and
+any optimization of the coefficients are immaterial to correctness.
+We have exact equalities \(W_i(R)=A_i\) in \(F\).
+
+\paragraph{The recursion.}
+Initialize \(T^{(0)}_i=1\). Given \(T=T^{(d-1)}\), set
+\[
+ T_i^{(d)}=A_iW_i(T)^{-1}T_i,\qquad
+ B_d=A_*W_*(T)^{-1}D(T).
+\]
+In computing \(T_i^{(d)}\) omit the defining words and keep \(g_1^5,g_2^5\)
+exactly. Also replace \(T_{ji}^{(d)}\) by one whenever its weight
+exceeds \(d\), where the weight is that of \(g_i\) on the diagonal
+and the sum of input weights otherwise. The table respects ordinary
+commutator weights, including weight ten on the final two letters,
+so each omitted \(R_{ji}\) lies in \(\gamma_{d+1}(F)\).
+
+Inductively \(T^{(d)}_i\equiv R_i\bmod\gamma_{d+1}(F)\). Indeed the
+errors at step \(d-1\) are central modulo \(\gamma_{d+1}(F)\).
+Replacing \(R\) by \(T\) in the two displayed expressions therefore
+makes no change in this quotient, because both variable exponent
+vectors are zero. At \(R\) the expressions equal \(R_i\) and \(\Delta\)
+respectively. This proves \(B_c\equiv\Delta\bmod\gamma_{c+1}(F)\).
+The proof that the signed root counts of \(B_c\) are those of \(A_*\)
+is the same cancellation in the additive group of formal counts.
+All factors are fifth powers of conjugates of signed roots since
+multiplication, inversion and conjugation preserve that form of product.
+
+\paragraph{Reproduction.}
+Run \texttt{node Lift.mjs 13 0 31 32 mid last} for the first 13 lengths
+and selected factors at class 13. The full class-13 list has about
+\(2.58\cdot10^{113}\) factors before any adjacent cancellation.
+The script uses zero-based factor indices and one-based numbers for
+roots in \(S\). Its output \(h,s,\epsilon\) specifies the factor
+\((h s^\epsilon h^{-1})^5\). For class \(c\) the inputs after \(c\)
+can be any list of decimal factor indices, \texttt{mid} or
+\texttt{last}. This is a different product for each \(c\). There is
+no conclusion of equality in \(F\) without the lower-central error.
+
+% Compact.tex
+\section{A separate product of 32 powers through class nine}
+There is a much smaller certificate for the first nine degrees.
+Use the same order of the 31 short roots \(S\). In the free group set
+\[
+ b(c)=c\quad(c=x,y),\qquad b(wc)=[b(w),c].
+\]
+Read each of the 32 entries in \texttt{compact9.json} as a pair
+\((u,((w_1,m_1),\ldots,(w_t,m_t)))\), in the order stored.
+The integers \(m_j\) are written as decimal strings. The entry
+represents a single root
+\[
+ h u h^{-1},\qquad h=b(w_1)^{m_1}\cdots b(w_t)^{m_t},
+ \qquad u\in S\cup S^{-1}.
+\]
+Thus even a long conjugator is specified exactly with no search
+parameters. For these entries the ordered product satisfies
+\[
+   \prod_{i=1}^{32}(h_i u_i h_i^{-1})^5
+   \equiv T \pmod{\gamma_{10}(F)}.
+\]
+It does not agree modulo \(\gamma_{11}(F)\). The counts of signed
+roots agree with the 31-coordinate vector in the uniform construction.
+
+\paragraph{Exact check.}
+Map \(x,y\) to \(1+X,1+Y\) in the ring of noncommutative formal
+series over \(\mathbb Z\). Compute inverse letters by geometric
+series, truncate after degree nine and evaluate each exponent by
+repeated squaring. The file \texttt{CheckCompact.mjs} checks the root
+dictionary, the signed counts and equality of all 1023 coefficients
+using arbitrary-precision integers. This proves the claimed congruence
+by the integral Magnus theorem for free groups. Indeed, the first
+homogeneous term of expected degree of a simple commutator is its Lie bracket, and the canonical
+map of the free Lie ring into the free associative algebra is injective.
+Together with the free Lie description of the lower central quotients,
+this gives the stated criterion by induction on degree.
+At degree ten the coefficient of \(X^9Y\) in the target minus the
+product is \(4363900480180\).
+
+\paragraph{Search method.}
+A conjugating commutator of weight \(k\) with leading Lie term \(h\)
+changes the degree \(k+1\) component of a fifth power by
+\(5[h,a]\), where \(a\) is the linear term of its root. Modulo five
+its first possible effect is in degree \(k+5\), where the change is
+\([h,a^5]\) in the associative algebra. For \(k=1,\ldots,4\) this
+couples an ordinary integral correction with a higher congruence.
+We solved the coupled congruences by grouping transverse shifts
+according to the six projective directions, matching their aggregate
+effects and solving the remaining quadratic system over the field of
+five elements. We then lifted the low corrections integrally by adding
+multiples of five to the conjugator exponents and corrected the later
+degrees using left-normed brackets at the generator roots. All claims
+about the successful product follow from the independent coefficient
+check.
+Run \texttt{node CheckCompact.mjs compact9.json 9} to reproduce it.
+
+% Barriers.tex
+\section{Two discrete obstructions on the path to the 100-letter word}
+Let \(w=T\) and let \(S\) be the 31 specified roots.
+In this section write \(A=C_5*C_5\), with generators \(x,y\).
+Count a syllable as one or two letters according to its shortest
+spelling. Let \(\ell_c\) be the minimum letter length under conjugation
+in \(A\). Allow cyclic rotations of each \(s\in S\) and its inverse.
+
+\begin{theorem}
+Suppose \(w=\prod_{i=1}^m g_i s_i^5 g_i^{-1}\) in \(A\), with the
+stated allowance on the \(s_i\). Then both conclusions hold.
+\begin{enumerate}
+\item Some \(g_i\) for a nontrivial relator has image of word length
+at least \(27\) in \(Q_9=R/\gamma_{10}(R)\), for \(R=R(2,5)\).
+\item For some \(j\), the partial product up to \(j\) has
+\(\ell_c\ge119\).
+\end{enumerate}
+In particular the bounds apply to products written in the free group,
+with unlimited auxiliary uses of \(x^5,y^5\) and free cancellations.
+\end{theorem}
+
+\paragraph{Radius proof.}
+Let \(a\in Q_9\) be the value of the first 42 letters of the freely
+reduced string for \(w\). Use a right action of \(A\) on
+\(Q_9\times\mathbb F_2\). The letter \(y\) acts by right multiplication
+in the first coordinate only. The letter \(x\) sends
+\[
+  (b,t)\longmapsto
+     (bx,t+\mathbf1_{b=a}+\mathbf1_{bx=a}).
+\]
+Both transformations have fifth power one. On any closed path in
+\(Q_9\), the net change of the second coordinate is the parity of the
+visits to \(a\) at changes of factor, counting the path cyclically.
+Indeed contributions cancel along an \(x\)-syllable, including at a
+join across the starting point. On \(w\) from \(1\), this change is
+one. Even in \(R/\gamma_8(R)\), exactly one change of factor visits
+the projected \(a\).
+
+For every allowed fifth-power loop \(s^5\), take all prefixes ending
+at a change of factor. Include the empty prefix when the final and
+first letters belong to distinct factors. Let \(D\) be the list of
+these prefixes, removing duplicate strings. Inverses may be omitted
+because the inverse path retraces the same loop in \(Q_9\).
+There are 2022 strings. The finite check in \texttt{Radius.cpp}
+proves
+\[
+        a^{-1}B_{17}\ \cap\
+        \bigcup_{r\in D}r^{-1}B_9=\varnothing
+        \quad\text{in }Q_9,
+\]
+where \(B_j\) is the word ball about \(1\). If a conjugator of
+length at most 26 in \(Q_9\) could carry a corner to \(a\),
+we would have \(a=u v^{-1}r\) with \(u\in B_{17},v\in B_9\).
+This gives a forbidden equality. The outgoing and returning
+conjugator paths cancel in the second coordinate, since \(s^5\)
+already closes in \(Q_9\). Thus every allowed factor with a short
+conjugator stabilizes \((1,0)\), whereas \(w\) moves it.
+
+The calculation uses the HWW table through indices 18, 22 and 28.
+Enumerate all normal forms in \(A\) of the stated lengths by alternating
+syllables. The left list has \(65\,488\,553\) entries, the right
+\(42\,658\,134\), retaining duplicates. There are \(29\,004\)
+matching pairs through index 18, 64 through index 22, and none
+through index 28. For the first comparison, coordinates 6 through 18
+form an elementary abelian normal subgroup and 15 through 18 are
+central. Write a collected form as \(h z\), with \(h\) supported on
+the first five indices. A right step by a letter \(t\) is computed
+as \((h t)z^t\) by tabulating the 3125 heads and the linear action
+on three successive triples of the abelian part. The remaining four
+coordinates are fixed. Four-bit digits suffice for pairwise addition
+of coordinates modulo five. The hash table retains the full key and
+all spellings at each key. The two later comparisons use direct
+triangular collection on the original words.
+
+\paragraph{Consequences for the actual roots.}
+In an exact product in the free group, cyclically reduce each
+conjugated root individually, writing it as \(h V h^{-1}\) with
+no free cancellation and \(V\) a cyclic rotation of a signed
+root. For some factor the projection of \(h\) has length at
+least 27, and \(V\) has at least two letters. Thus one freely
+reduced root has at least \(56\) letters and its fifth power at
+least \(64\).
+
+Even in \(A\), some conjugated root has letter length at least
+\(54\) and its fifth power at least \(62\). Indeed for each
+nontrivial relator choose a shortest conjugator over rotations of
+the cyclic syllables of its root. With a nonempty conjugator,
+exactly one junction merges syllables. A zero merge would allow
+a shorter conjugator by rotating the cancelled syllable.
+A nonzero merge can save at most the cost of the adjacent root
+syllable plus one. The other syllables of the root have total
+cost at least one, so the resulting length is at least twice the
+conjugator length. Taking the fifth power adds four full copies
+of the cyclic root.
+
+\paragraph{Partial product proof.}
+The check in \texttt{Length.cpp} uses only \(A\).
+Identify words up to conjugation and inversion, recording a
+cyclically reduced representative. Starting at \(w\), enumerate all
+classes reachable at cyclic length at most 118 by multiplication
+by an arbitrary conjugate of one allowed fifth power at each step.
+The resulting component contains \(2\,741\,911\) classes. The
+minimum cyclic length is 100. In particular it excludes the identity.
+Reversing the proposed sequence of partial products proves the
+second assertion.
+
+Here are the completeness details of that enumeration. At a class
+represented by \(U\), neighbors have representatives
+\[
+                  U t V t^{-1},
+\]
+where \(U,V\) range over cyclic rotations in syllables, \(V\)
+also ranges over the nontrivial relators and their inverses, and \(t\)
+is in normal form. All nontrivial relators have even syllable counts
+10 or 20. The explored words have at least 50 syllables. Inverting a
+chosen representative changes neither the set of neighbors nor the
+test, since the two factors in a product may be interchanged up to
+conjugacy. A rotation within a syllable of \(V\) is absorbed into
+\(t\). Choose \(t\) of minimum syllable count for each neighbor.
+
+For at least two connector syllables, there can be no cancellation
+of opposite syllables at the ends. For example, if the final
+syllable of \(U\) cancels the first of \(t\), move that syllable
+of \(U\) to its front and drop the first of \(t\), preserving
+the product up to conjugacy. The same applies at the other three
+joins. Each end of the connector now contributes one merge and
+one unmerged syllable. Its net cost is nonnegative because a
+nonzero merge can reduce the previous syllable cost by at most
+one. Each interior syllable costs twice its length. These are the
+bounds used to enumerate all such connectors.
+
+For a one-syllable connector the only extra case has one copy
+sandwiched between two syllables of its own factor. If their
+three-term product vanishes, rotate the two bordering syllables
+to obtain a connector of length zero. Otherwise the sandwich
+and the other copy cost at least two in place of at most four.
+Thus one-syllable connectors need examination only when
+\(\ell_c(U)+\ell_c(V)\le120\).
+
+Finally, if \(t\) is empty, move all cancellations to one join by
+simultaneously rotating the last syllable of \(U\) to the front
+and the first of \(V\) to the back whenever those syllables cancel.
+The remaining cancellation is the matching prefix of \(U\)
+and \(V^{-1}\). If \(k\) syllables cancel there and at least two
+syllables of \(V\) remain, the added length is bounded below by
+\[
+ \ell_c(V)-2\,\text{length of the cancelled prefix}
+ -\text{cost of the two remaining end syllables of }V-2 .
+\]
+Each boundary merge can save at most one additional letter of
+\(U\). A prefix tree tests all rotations matching the shortest
+prefix for which this bound permits the move, stopping the bound
+test when only one syllable remains. Every retained candidate is
+then multiplied and cyclically reduced exactly. All states are
+compared as complete strings.
+
+\section{The unresolved word and the scope of verification}
+Write \(L\) for the initial part of \(P_0\) before the selected copy
+of \(R\). The remaining word has the exact description
+\[
+  P_1^{-1}T=P_0^{-1}L\,(R g R^{-1}g^{-1})\,L^{-1}T .
+\]
+Equivalently it is \((P_0^{-1}P_1)^{-1}\rho(C^{-1}T)\).
+This supplies a particular element of \(F'''\cap\gamma_{11}(F)\)
+whose membership in \(N\) is equivalent to the original question.
+For membership in \(F^5\) the analogous equivalence also holds.
+
+\paragraph{The first surviving term for this product.}
+The error above is nontrivial. In the integral Magnus expansion of
+\(P_1^{-1}T\), the coefficients of \(xyxyxyxyxyx\) and
+\(yxyxyxyxyxy\) in degree eleven are respectively \(62\) and \(17\)
+modulo 101. This detects the failure of this list only.
+
+Here is an inexpensive verification. Work over
+\(\mathbb F_{101}[t]/(t^{12})\), substituting
+\(x=I+tE_{12}\), \(y=I+tE_{21}\). The two matrix units square
+to zero, so the alternating monomials are precisely the two detected
+in this odd degree. For each chord include only the terms through
+degree six of its image under \(\rho\), of the form
+\[
+                 t^5\begin{pmatrix}0&u\\v&0\end{pmatrix}
+                  +t^6\begin{pmatrix}d&0\\0&-d\end{pmatrix}
+\]
+after subtracting \(I\). Tracelessness in degree six follows from
+determinant one. To multiply paths, accumulate the totals of
+\((u,v,d)\) and also sum brackets over ordered pairs of steps
+\(i<j\). The bracket of two triples contributes
+\[
+ (u_i v_j-v_i u_j,\ 
+ 2(d_i u_j-u_i d_j),\ 2(v_i d_j-d_i v_j)).
+\]
+These are the first diagonal entry in degree ten and the two
+off-diagonal entries in degree eleven. Products of three positive
+degree terms start at weight 15. As in Section~\ref{area}, the
+equal chord counts cancel all single-letter terms. For the extra
+conjugation insert the triple of \(g\) and its negative around the
+chosen copy. They also cancel at the linear level.
+The program \lean{NextDegree.mjs} gives equal totals
+\((59,81,29)\) and bracket sums \((39,51,25)\) on the target and
+\((39,28,92)\) on the modified product after removing the common
+prefix \(D(T)\). Half their difference gives \((0,62,17)\).
+This proves that the displayed error is in
+\(\gamma_{11}(F)\setminus\gamma_{12}(F)\).
+
+
+
+\newpage
+\paragraph{A larger correction.}
+A natural next finite calculation is to replace the single area
+constraint by the full projected exterior square in the lifting
+algorithm. The 25-dimensional space \(E\) gives 300 alternating
+coordinates, three prescribed by \(D\). One can try to solve the
+remaining 297 using the homogeneous first-digit corrections and
+their translates. Each lift needs a fresh check of the final integral
+answer. Even completing this would leave the termination question.
+One cannot pass to an infinite product in a discrete free group.
+
+\paragraph{Verification boundary.}
+The proof of the earlier implication from a list of fifth powers
+to Burnside finiteness is in \lean{Adjusted.lean}, in the archive of
+\cite{transport}. The new module \lean{Substitution.lean} proves the
+abstract substitution and the reversed product formula, including the
+exact error identity. The module \lean{WidthBound.lean} proves the
+width inference for the literal list and target given the finite
+edge bounds, including the version for congruent integrals. Both
+modules compile with Lean 4.36.0. Their axiom reports use only
+\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+The large finite certificates, the area calculation and the
+augmentation-ideal argument are outside Lean. The archive separates
+the direct checks from the programs used to find the certificates.
+
+\begin{thebibliography}{9}
+\bibitem{transport} \emph{Two word tests for \(B(2,5)\) and the first
+obstruction to short roots}, preceding research note,
+\lean{Burnside-Transport.pdf} and \lean{Transport-Proofs.zip}.
+\bibitem{HWW} G.~Havas, G.~E.~Wall and J.~W.~Wamsley,
+\href{https://staff.itee.uq.edu.au/havas/1974hww.pdf}{The two generator
+restricted Burnside group of exponent five},
+\emph{Bull. Austral. Math. Soc.} \textbf{10} (1974), 459--470.
+\end{thebibliography}
+\end{document}

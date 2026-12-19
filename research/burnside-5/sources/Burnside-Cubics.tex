@@ -1,0 +1,2233 @@
+% burnside-5/research/sources/Burnside-Cubics.tex — Burnside project manuscript, collected 2026-12-19
+% Burnside-Cubics.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={Twenty-four fifth powers and a single bracket}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Twenty-four fifth powers and a single bracket}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{2.8pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\nc}[2]{\langle\!\langle #1\rangle\!\rangle_{#2}}
+\newcommand{\EE}{E}
+\newcommand{\sect}[1]{\par\vspace{1.5ex}\noindent{\large\sffamily\bfseries\color{navy}#1}\par}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\renewcommand{\labelitemi}{$\bullet$}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{blue}\sffamily\bfseries RESEARCH NOTE \hfill 18 DECEMBER 2026}\par
+\vspace{2mm}\hrule\vspace{4mm}
+\noindent{\sffamily\bfseries\color{navy}\fontsize{24.88}{28}\selectfont
+Twenty-four fifth powers\\and a single bracket\par}
+\vspace{4mm}
+\noindent
+Let \(F=\langle x,y\rangle\) be free. Capital letters denote inverse letters.
+The problem is to write
+\[
+  Z=\texttt{YxyxYXyxYxyXYXyXXYxyxYXyxYxyXYXyxYxyxYXyXXYxyXYXyx}
+\]
+as a finite product of fifth powers in \(F\).
+Use \(g^h=h^{-1}gh,\ [g,h]=g^{-1}g^h\),
+\(E_0(a,b)=a,\ E_{i+1}(a,b)=[E_i(a,b),b]\).
+Put \(S=E_3(y,x),\ T=E_4(y,x)\). Free reduction gives
+\[
+ x^{-3} Z x^3=[S,T]=[S,S^x].
+\]
+The reduction \cite{E}, formalized in
+\code{Burnside.Short.free\_finite\_iff}, gives
+\[
+ Z\in F^5 \quad\Longleftrightarrow\quad |B(2,5)|<\infty .
+\]
+Here \(G^5\) denotes the verbal subgroup, and \(\gamma_1(G)=G\).
+
+% power62/first.tex
+\sect{A product with one central error}
+Let \(F'=[F,F]\). All calculations below concern \(N_{13}=F/\gamma_{14}(F)\).
+Write \(X,Y\) for the degree-one generators in the associated graded
+Lie ring. Put
+\[
+ C=[X,Y],\quad D=[X,C],\quad E=[X,D],\quad
+ H=[C,Y],\quad J=[X,H],\quad K=[E,Y].
+\]
+Define \(V\) of bidegree \((7,4)\) by
+\[
+ \begin{aligned}
+ V={}&-[J,[X,[X,[C,D]]]]+[D,[D,K]]\\
+     &-2[[C,D],[X,K]]+2[D,[X,[C,[X,J]]]] .
+ \end{aligned}
+\]
+\begin{theorem}\label{positive}
+For the 24 explicit words in \code{Single-13-24.json}, put
+\(P=\prod_{i=1}^{24}R_i^5\). The integral Magnus expansions satisfy
+\[
+       P-Z=[C,V]\ne0\qquad\text{through degree thirteen}.
+\]
+Thus \(P=Z\) modulo \(\gamma_{14}(F)\gamma_4(F')\).
+\end{theorem}
+
+Only bidegree \((8,5)\) differs. The first nonzero coefficient in
+lexicographic order is \(+1\) at \(\texttt{XXXXYXYXXYYXY}\).
+The previous 24-factor calculation \cite{D} had two error brackets
+and 4,074 differing coefficients. Here there are 711.
+The width-28 certificate of \cite{S} still gives the best exact
+product in \(N_{13}\) in this series. We have no exact 24-factor
+product there and no proof of the identity in \(F\).
+\newpage
+
+% power62/positive.tex
+\section{The changed labels and the integer check}
+A row of the next table is a word with representative \(s\) and
+multiplier \(\lambda\). After \(s\) append the Lyndon group brackets
+for the following indices, in the order shown, using the corresponding
+digits as exponents with representatives in \([-2,2]\).
+\[
+\begin{array}{c|l}
+abc & xy,\ xxy,\ xyy\\
+def & xxxy,\ xxyy,\ xyyy\\
+ghijkl & xxxxy,\ xxxyy,\ xxyxy,\ xxyyy,\ xyxyy,\ xyyyy\\
+mn & x^5,\ y^5
+\end{array}
+\]
+The last two entries mean the indicated powers in the group.
+Brackets use \(x<y\) and the longest proper Lyndon suffix.
+The label \(abc\) records one quadratic and two cubic digits. In order
+on the nonhorizontal lines we have made the change
+\[
+  (000,000,300,021,031)\ \longrightarrow\ (040,410,123,313,143).
+\]
+The thirteen horizontal rows also change. The new rows are
+\[
+\begin{array}{cr|ccc@{\qquad}cr|ccc}
+s&\lambda&abc&def&ghijklmn&s&\lambda&abc&def&ghijklmn\\ \hline
+x&2&030&330&01142000&x&1&410&201&00000000\\
+x&2&000&330&24142000&xy&1&040&323&44404340\\
+x&1&040&330&40042000&xy&-1&040&323&24404310\\
+x&-1&004&131&00224100&xY&1&410&243&24440220\\
+x&1&024&001&40341100&xY&-1&410&243&04440230\\
+x&-2&100&111&10111200&y&1&123&140&10040010\\
+x&2&100&311&20111200&y&-1&123&140&40040040\\
+x&-1&220&204&23214200&xyy&1&313&142&13010010\\
+x&1&230&344&40342200&xyy&-1&313&142&43010040\\
+x&-2&310&024&40010100&xYY&1&143&424&10000020\\
+x&2&310&424&00010100&xYY&-1&143&424&40000030\\
+x&-1&440&411&10114000&&&&&\\
+\end{array}
+\]
+Read down the left column first. The horizontal rows satisfy
+\(f=a^2-c\) modulo five. The five weighted ordinary differences
+at weight five are \(2B_{\texttt{xxxxy}}\). The five transverse
+differences in this order are \((3,4,2,2,4)\), of sum zero in
+\(\mathbb F_5\).
+
+\begin{proof}[Proof of Theorem~\ref{positive}]
+Write \(\Delta=[C,V]\) in the truncated tensor algebra. We give
+the construction as well as an independent check. The files for
+the construction are in \texttt{single62}. Let \(U_i\) be the words
+above before application of their multipliers.
+In characteristic five project
+\(Z+\Delta-\prod_i U_i^{5\lambda_i}\) onto the 1,369 Lyndon word
+positions of degrees 5 through 13. Solve for this vector using
+the projections of the columns
+\[
+            \lambda_i\big((U_iB_w)^5-U_i^5\big)
+           \qquad(6\le |w|\le9).
+\]
+A change of weight \(j\) in one factor first affects its fifth
+power at degree \(j+4\). Two such changes cost at least
+\(6+6+3=15\). Interaction with a different fifth power costs at
+least \(10+5=15\). This proves linearity even for negative
+multipliers. Take weights \(9,8,7,6\) in that order, then rows
+in table order and Lyndon words in lexicographic order. At weight
+nine keep just the first row for each representative.
+The successive ranks are \(280,460,635,705\). The greedy solution
+in \texttt{fit.mjs} has 422 nonzero entries. Append each indicated
+bracket power to the respective \(U_i\), then apply its multiplier.
+For the resulting 23 roots write \(P_0\) for the product of their
+fifth powers. All tensor coefficients now agree with \(Z+\Delta\)
+through degree thirteen over \(\mathbb F_5\).
+
+The integral step is a separate calculation. Start with \(Q=1\).
+For \(j=1,\ldots,13\), form the weight-\(j\) part of
+\(Q^{-5}P_0^{-1}(Z+\Delta)-1\). In lexicographic Lyndon order
+read the coefficient \(b\) at word \(w\), check \(5\mid b\),
+append \(B_w^{b/5}\) to \(Q\), and subtract \(b\) times the
+leading tensor of \(B_w\) from the current part. Each part clears.
+This is checked anew at every weight, since mod-five solvability
+alone need not supply the integral correction. The resulting
+\(Q=R_{24}\) has 1,376 nonzero exponents. The final root starts
+in weight at least three modulo five.
+
+The JSON list uses pairs of a Lyndon word and a signed integer
+for each factor in a root. The independent program
+\texttt{Check-Single.mjs} evaluates the words with integer arithmetic
+and builds the Lie error by concatenation and subtraction.
+All \(16\,382\) positive-degree entries of the asserted equality
+agree. It also checks the low digits and finds 25 distinct prefix
+products including the empty prefix. The module
+\texttt{Burnside.OneBracket} checks the equality and inequality
+again in Lean, using the explicit expression for \(V\) on page one.
+
+Every summand of \(V\) is represented by a weight-eleven group
+commutator in \(\gamma_3(F')\). Indeed \(D,E,H,J,K\) are in
+the derived ideal, and bracketing with a generator preserves
+each lower central subgroup of \(F'\). Counting the occurrences
+of \(C\) after expansion gives at least three in each summand.
+Consequently \(\Delta\) is represented by an element of
+\(\gamma_4(F')\cap\gamma_{13}(F)\). Multiplication by this element
+adds exactly \(\Delta\) through degree thirteen. The integral
+Magnus criterion for the lower central series of a free group
+now gives the stated group congruence \cite{R}.
+\end{proof}
+
+\section{Equations in the truncated algebra}\label{logsec}
+\subsection{Coordinates and signed sums}
+Use \(x\mapsto1+X,\ y\mapsto1+Y\) over the integers and over
+\(K=\mathbb F_5\), with noncommuting indeterminates. We use
+the same symbols for words and their series. The representative
+of the horizontal line is \(x\), and the other representatives
+are ordered as
+\[
+                   xy,\ xy^{-1},\ y,\ xy^2,\ xy^{-2}.
+\]
+Write the nonzero root vector as \(\lambda\) times the vector
+of its representative \(s\). The sum of the multipliers on
+every line is zero. Indeed, the degree-five tensors are the
+fifth tensor powers of the vectors, and the six representative
+tensors are independent by interpolation. To see the independence,
+use the coefficients with \(j=0,\ldots,4\) letters \(X\) on the
+five directions \((k,1)\), then the pure \(X\) coefficient.
+The target starts in degree nine.
+
+Lift the multipliers to units modulo 25, using opposite lifts
+for opposite members of a pair. Normalize the root by raising
+it to the inverse of that lift modulo 25. This determines
+its series through degree thirteen over \(K\), since a 25th
+power is 1 there. A change of opposite lifts raises both
+normalized members to the same unit power, so agreement is
+well defined. A weighted difference is the sum of the two
+normalized coordinates multiplied by the original multipliers.
+
+Write the normalized series as \(s\) followed by ordered powers
+of Lyndon group brackets \(B_w\), with \(x<y\), first by weight
+and then lexicographically. Split a Lyndon word at its longest
+proper Lyndon suffix to form its bracket. Insert \(x^5,y^5\)
+at the end of weight five. The required coordinates are
+\[
+\begin{array}{c|l|l}
+ \text{weight}&\text{indices}&\text{symbols}\\\hline
+ 2&xy&a\\
+ 3&xxy,\ xyy&b,c\\
+ 4&xxxy,\ xxyy,\ xyyy&d,e,f\\
+ 5&xxxxy,\ xxxyy,\ xxyxy,\ xxyyy,\ xyxyy,\ xyyyy&g,h,i,j,k,l
+\end{array}
+\]
+We use the letter \(k\) for a scalar as well when the meaning
+is clear. Ordinary integral collection through weight nine
+gives these coordinates \cite{R}. After removing \(s\), the
+two generator exponents are multiples of five. Their pure
+fifths can be moved to weight five by collection, since the
+leading mod-five degree of a commutator is at least the sum
+of the leading degrees. Equivalently, at each step use the
+leading homogeneous primitive tensors in the mod-five series.
+Through weight nine the only extra restricted powers are
+\(X^5,Y^5\). Exponents on the other brackets can be reduced
+modulo five, since their fifth powers start in degree ten or
+later. The leading Lyndon tensors and the two pure tensors
+are independent in their respective degrees.
+
+\subsection{Linear tests}
+For a root \(R=1+A\) use the logarithm of its fifth power
+over \(K\) through degree thirteen,
+\[
+             \ell(R)= A^5-\tfrac12 A^{10}.
+\]
+The threefold products of terms starting in degree five vanish.
+The ordered logarithm is therefore a sum plus half the pairwise
+brackets. For \(H_i=\prod_{j>i}R_j^5\), replacing \(R_i\) by
+\(R_i^{H_i^3}\) in the sum adds exactly these brackets, since
+\(3=1/2\) in \(K\). The change starts in degree six or later
+on the root. Also \(\ell(R^t)=t\ell(R)\). We may thus use
+a weighted sum on the normalized roots, retaining the original
+data through weight five. For the target the logarithm is \(Z-1\).
+We test the 1,369 coefficients on ordinary Lyndon words of
+degrees five through thirteen. Only necessity is needed in the exclusions below.
+
+A coordinate of weight \(j\) costs \(j-1\) above the baseline
+degree five in \(\ell\). Indeed, each of the five factors costs
+at least one and a coordinate used \(h\) times contributes at
+least \(hj\) to their total degree before the other factors.
+For a root of vector zero and nonzero quadratic coefficient
+\(\rho\), normalize by its inverse to start with \(B_{xy}\).
+Such a root is called active. The baseline is ten and the
+cost is \(j-2\). The remaining zero-vector roots are invisible
+to this calculation.
+
+Use binomial monomials in the coordinates. A letter repeated
+\(h\) times denotes the factor \(\binom th\) in its coordinate
+\(t\in\{0,\ldots,4\}\). The cost budgets are eight and three.
+The coefficient column for a list of indices is the corresponding
+forward difference at zero, evaluated by \code{logs.mjs} and
+\code{line.py}. This follows by binomial expansion of the ordered
+powers and finite Newton interpolation. Terms with a binomial
+order at least five vanish on the chosen digits. For example,
+after fixing \(a=u_s\), the column for the remaining list \(J\)
+on line \(s\) becomes
+\[
+ D_s^{u_s}(J)=\sum_{j=0}^{8-\mathrm{cost}(J)}
+                \binom{u_s}j D_s(a^j J).
+\]
+Here \(D_s\) denotes the original difference column. A known
+coordinate can be substituted in every column this way.
+
+Throughout, freeing a moment means allowing its coefficient
+to vary independently. Projecting it out means passing to the
+quotient by its column. For a matrix \([U\ V\mid t]\), row reduce
+the \(U\) block and keep the remaining equations in \([V\mid t]\)
+on rows zero in \(U\). We call the sets obtained by projecting
+affine solution spaces \emph{images}. All rank tests are exact
+over \(K\).
+
+% power62/minimum.tex
+\section{How small can the single bracket be?}
+
+The calculation in this section explains how the changed labels led
+to the four terms on page one. It also locates an obstruction in the
+same calculation.
+
+\begin{theorem}\label{optimal}
+Keep the 23 representatives, multipliers and digits through \(f\)
+in the table of Section~1, and the five signed differences in all
+eight digits of weight five. Allow the 104 horizontal fifth digits,
+the 40 paired fifth midpoints and all higher digits to change.
+Keep a single inactive zero-vector root. Suppose the only discrepancy
+from \(Z\) through degree thirteen is \([C,W]\), where \(W\) is a
+linear combination of bracket monomials of bidegree \((7,4)\)
+with at least three disjoint subbrackets \([X,Y]\) up to sign.
+At least four monomials are needed. In particular zero discrepancy
+is impossible with these data.
+\end{theorem}
+
+Coefficients are arbitrary integers. The proof gives the same lower
+bound over \(K=\mathbb F_5\). Letters \(C,D,E,H,J,K\) in a Lie
+expression retain their meaning from page one. The final \(K\)
+in such an expression denotes the bracket, elsewhere it denotes
+the field.
+
+\begin{proof}
+Use the signed logarithmic equations in Section~\ref{logsec}.
+The 13 horizontal fifth vectors \(v_i\in K^8\) enter linearly and
+through 36 aggregate binomial moments
+\[
+ q_{uv}=\sum_i\lambda_i v_{iu}v_{iv}\quad(u<v),\qquad
+ q_{uu}=\sum_i\lambda_i\binom{v_{iu}}2.
+\]
+There are no nonlinear terms of higher order involving these vectors.
+The two weight-five digits of a product already exhaust the budget.
+Since differences are fixed, the paired fifth midpoints enter only
+linearly. Every digit of weight six or more likewise enters linearly,
+with its coefficients evaluated on the prescribed low rows. On each
+pair a single copy of each higher column suffices.
+
+For a convenient basis of possible corrections write
+\(C_{11}=C,\ C_{1,j+1}=[C_{1j},Y],\
+C_{i+1,j}=[X,C_{ij}]\). On the lexicographically ordered alphabet
+of pairs \((i,j)\), use standard Lyndon bracketing.
+Take the twenty such bracket words of total bidegree \((7,4)\)
+and length at least three. Write \(u\) for the twenty coefficients,
+and insert the columns of the outer bracket with \(C\).
+The containment needed for this basis is checked by explicit
+tensor reduction below.
+
+After eliminating the higher columns and midpoint columns, reduce
+first on the twenty error columns. Their rank in this quotient is
+14. The rows remaining after these pivots have the form
+\(Dv+Eq(v)+b=0\). For any matrix \(Z_0\) whose rows form a basis
+of the left kernel of \(E\), solve \(Z_0(Dv+b)=0\). There are 30
+free parameters. Substitute this parametrization into the full
+remaining system. The quadratic part vanishes identically, as
+checked by collecting the coefficients of the commuting parameter
+monomials. Four more independent affine equations remain.
+In the resulting 26 parameters \(\theta\), the fourteen pivot
+equations have the form
+\[
+                 G u=y+M\theta,\qquad \operatorname{rank}M=2 .
+\]
+This time too all quadratic coefficients vanish. Eliminating
+\(\theta\) gives twelve independent conditions \(A u=g\) with
+\[
+ g=(2,1,0,3,4,3,4,0,0,1,3,1)^{\mathsf T}
+\]
+in the ordering of \texttt{single62/minimal.py}. In particular
+\(g\ne0\). Even in the Lyndon alphabet the \(5^8\) solutions
+have a unique sparsest vector with six entries nonzero.
+
+To allow any binary bracketing, generate the nonzero Lie tensors
+recursively. For one required copy of \(C\), start at \(C\) and
+allow outer brackets with a single generator or combine two
+previous nontrivial trees. For \(r>1\) required copies also allow
+outer bracketing with either generator. At a split into two
+nontrivial children distribute the \(r\) requirements into any
+two positive parts. This is exhaustive since every nonzero
+nontrivial binary tree has a pair of sibling leaves of different
+types. Reversing the children changes only sign. At each step
+discard zero tensors and keep one per projective class over \(K\).
+Multilinearity justifies the latter operation. At \((7,4,3)\)
+this gives 186 tensors.
+After the outer bracket with \(C\), each reduces on the twenty
+columns above with zero remainder. Map its coordinates by \(A\)
+and allow all four nonzero scalar multiples.
+
+Including zero gives 585 distinct vectors in \(K^{12}\).
+Their pairwise sums give 138,945 distinct vectors. No sum of
+two belongs to the translate by \(g\) of the negatives of the
+first set. Two pairwise sums can add to \(g\). This excludes
+every representation with at most three terms. The construction
+of Section~1 realizes four over the integers.
+\end{proof}
+
+The Lean file \texttt{BracketVectors.lean} checks the final
+addition test on the 186 externally computed vectors, including an
+explicit four-term sum. The generation of the trees and the preceding
+matrix elimination are checked by the Python program.
+
+% power62/context.tex
+\section{Changing the paired cubic data}
+We now ask for the exact equation
+\[
+             Z=R_1^5\cdots R_N^5\quad\text{in }N_{13},\qquad N\le24.
+             \tag{1}
+\]
+Call a root horizontal if its vector of exponent sums modulo five
+is a nonzero multiple of \((1,0)\). The \emph{five-pair case}
+means exactly two roots on each of the five nonhorizontal lines.
+Write \(n\) for the number of horizontal rows and \(r_0\) for the
+number of roots with vector zero. Thus \(N=n+10+r_0\).
+At line \(j=\alpha/\beta\) with representative \(x^\alpha y^\beta\)
+the integral vectors of its two members sum to \(5(m_x,m_y)\).
+Set
+\[
+     t_j=m_x-jm_y,\qquad \tau_i=\sum_{j\in K} j^i t_j\quad(i\ge0),
+     \qquad j^0=1 .
+\]
+Here and in the remaining sections the scalars are in \(K=\mathbb F_5\).
+The \(t_j\) are the transverse differences. The common ordinary
+fifth difference \(\tau\) below is distinct from the totals \(\tau_i\).
+The hypothesis of zero total, \(\tau_0=0\), is weaker than the
+condition \(t_j=0\) on every line that was excluded in \cite{S}.
+
+\paragraph{Scope of the results.}
+For a root of vector zero, inactive means that the degree-two part
+of its Magnus expansion vanishes modulo five. Unless explicitly
+stated, the new support bounds assume all such roots are inactive.
+The product in Section~1 has this property. In the zero-total
+case with all five horizontal quadratic values occupied, the
+following sections rule out every nonzero constant pair of first
+cubic moments, and reduce nonconstant first moments to six precise
+configurations. We use this reduction to prove that even changing
+\emph{all five pairs} cannot repair the cubic support of Section~1.
+For nonzero total we give a different restriction on the mass
+at each pair of digits \(a,c\). The proofs are finite computations
+of necessary conditions. Except for the integer certificate and the
+Lean lemmas indicated explicitly, they are external to Lean.
+
+The marked direction is the \(x\)-axis of the given
+word. By the charge calculation and the agreement theorem in \cite{P},
+\(r_0\ge1\) and on each nonhorizontal line the normalized roots agree
+through weight four. We use the necessary part of the classification
+in \cite{G}. On a line represented by \(x^\alpha y^\beta\), put
+\(V=\alpha X+\beta Y\). The weighted difference in degree five is
+\[
+                 \tau(\operatorname{ad} X)^4Y+t_jX^5+h_j V^5,
+                 \qquad h_j=m_y/\beta.
+\]
+Only \(\tau\) is shared by the five lines. For all the exclusions below
+one may take \(h_j=0\). Indeed power a member of multiplier \(\lambda\)
+by \(1+5q\), where \(q=-h_j/\lambda\) in \(K\). The fifth power has
+changed by a 25th power, invisible through degree thirteen modulo five.
+This operation preserves the divided equations through degree four
+since the root itself agrees through degree four modulo five. Thus the
+old numbers \(n,r_0\) still apply to every necessary test. Equivalently
+one can add a compensating root of the form \(R^{-5q}\), which makes
+zero contribution to both tests. This distinction matters when using
+an argument that counts active roots.
+
+Here and below we use the letters \(a_s,b_s,c_s\) for the common
+quadratic and two cubic coordinates on the paired lines. In the
+order fixed above, they have the following form, with all entries in \(K\).
+Let \(\theta=1+2A+3B,\ \xi=2-A+B\). Then
+\[
+\begin{aligned}
+ a_s&=(A,B,3-2A+2B,-A+2B,2A-B)_s,\\
+ c_s&=(p,q,2B+3p+2q,\theta+4p+2q,\theta+2p+4q)_s,\\
+ b_s&=(r,s,t,\xi+2r+4s+4t,-\xi+4r+2s+t)_s .
+\end{aligned}
+\]
+Here \(k=A+B\) and \(\mu=2+B-A-t+3(r-s)\ne0\).
+Thus the paired cubic search has 2,500 cases at fixed \(A,B\),
+or 3,125 if we omit the last restriction. These formulas are
+Theorem 1 and equation (5) of \cite{G}, translated into bracket
+coordinates. When an argument below needs \(\tau\ne0\) we impose that hypothesis explicitly.
+
+% support61/setup2.tex
+\paragraph{The zero-vector contribution.}
+Divide the positive-degree part of the integral product by five
+through degree four, then reduce modulo five. The result is a sum
+of the truncated logarithms \(\log R_i\), since
+\(\binom5j/5=(-1)^{j-1}/j\) in \(K\)
+for \(1\le j\le4\), and every cross term vanishes after division.
+The target contributes zero. The ten nonconstant horizontal
+moments of cost at most three vanish by \cite{D,P}. The other
+pairs cancel. Thus the sum of the logarithms over vector-zero
+roots vanishes through weight four.
+Write \(z_w\) for the weighted moments of normalized active roots
+with weights \(\rho\). In particular \(z_\varnothing=0\).
+There cannot be exactly one active root. If every vector-zero root
+is active, the same equation in degrees three and four gives
+\(z_b=z_c=z_d=z_e=z_f=0\), since the first interaction of weights
+two and three has weight five. Two active roots alone have opposite
+weights and hence agree on those five digits. Only their eight
+single weight-five moments can then contribute.
+
+\paragraph{The horizontal calculation.}
+Use \(m_w\) for weighted horizontal binomial moments, including
+the mass \(m_\varnothing=0\). Raw moments are written with angle
+brackets. We retain all 275 moments in \(a,\ldots,l\) of cost at
+most eight. Their 134-coordinate projection through \(f\) includes
+the 47 pure entries in \(a,b,c\). For any proposed set of sites
+\((a,b,c)\), the pure vector must lie in the span of their evaluations.
+The same is true for the 19 pure entries of cost at most five
+multiplied by each of \(d,e,f\) and for the 14 entries of cost
+at most four multiplied by each of \(g,\ldots,l\).
+The unknown weights in the latter tests are the actual weights
+times the indicated digit. In the linear tests we may treat these
+unknowns as independent. A restriction to quadratic values in
+\(S\) also forces zero moment on every available multiple of
+\(\prod_{s\in S}(a-s)\) within budget.
+
+% support61/setup3.tex
+\paragraph{A second implementation of the projection.}
+Several tests use \code{sharp.py} or its variant \code{az.py}.
+Keep in a column \(z\) the common \(\tau\), the five \(t_j\),
+the 135 differences of weights six and seven, the retained
+moments, and a final one. Impose \(t_j=0\) or only the indicated
+linear restrictions on them. After removing the other free columns,
+the system has the form
+\[
+                  Pz+\sum_\nu r_\nu Q_\nu z=0.                         \tag{2}
+\]
+To obtain these matrices, expand the paired cubic entries and
+their binomial quadratics in the five parameters of the cubic
+formula. The nonconstant monomials, the fifteen quartics and the
+weight-five midpoints give the scalars \(r_\nu\). An affine shift
+of the quartics makes no difference when all fifteen are free.
+For a paired coordinate with weighted difference \(\Delta x\)
+and ordinary midpoint \(M_x\), use
+\[
+ \Delta\binom{x}{2}=(M_x-1/2)\Delta x,\qquad
+ \Delta(xy)=M_x\Delta y+M_y\Delta x .
+\]
+Given an affine parametrization \(z=Ty\) in homogeneous coordinates,
+project out the joint column space of all \(Q_\nu T\).
+Solve the remaining equations for \(y\) with final coordinate one,
+compose the result with \(T\), and repeat. Every actual solution
+survives each iteration, since each \(r_\nu Q_\nu Ty\) was in
+the projected span. All tests are in \(K\), including the exact
+rank comparisons of affine spaces via the offset column.
+
+% power62/notation.tex
+\section{Horizontal supports at zero transverse total}
+Here are the common inputs from Section~6 of \cite{S}.
+Write \(\langle w\rangle_a\) for a weighted sum on a fibre with
+fixed quadratic digit \(a\). A slot fixes both \(a\) and \(c\).
+An occupied slot can have zero total weight. Averages are never
+taken over a set of zero weight. For this section put
+\[
+ x=a-k/2,\qquad y=b-(3-2A+2B)a,\qquad z=c-\binom a2.
+\]
+At \(\tau_0=0\) every quadratic fibre has zero mass. For constants
+\(C,W\) and affine polynomials \(P,Q\),
+\[
+ \langle z\rangle_a=C,\quad\langle z^2\rangle_a=W,\quad
+ \langle y\rangle_a=P(x^2),\quad\langle yz\rangle_a=Q(x^2).
+\]
+In particular the first \(b,c\) moments are \(P(x^2),C\).
+The other identities used below are
+\[
+ \langle z^3\rangle=\langle xz^3\rangle=
+ \langle yz^2\rangle=\langle xyz^2\rangle=0,\qquad
+ \langle z^4\rangle=-\langle x^2 z^3\rangle .
+\]
+For \(w\) the affine dimension of the cubic support in a zero-mass
+fibre with vanishing first moments and \(Q_0\) its raw second
+moment matrix, the number of rows is at least
+\(2+2w-\operatorname{rank} Q_0\). Indeed, the span of the constant
+and the two coordinate vectors has dimension \(1+w\) and its
+radical has dimension \(1+w-\operatorname{rank} Q_0\) in the
+nondegenerate diagonal form given by the multipliers.
+All references to varying the paired labels use the parameters
+\(A,B,p,q,r,s,t\) from the preceding section, with
+\(\nu=3(1+B+p+q)\).
+
+% power62trans/out/transverse62.tex
+\subsection{\texorpdfstring{Excluding all 72 tables with nonzero first \(c\)-moment}{Excluding all 72 tables with nonzero first c-moment}}
+
+Assume the five-pair quadratic and cubic parametrizations, a common
+ordinary weight-five difference, and zero-vector roots starting in
+degree at least three modulo five. Write \(\tau_0=\sum_s t_s\) for the
+transverse total. The following bound allows the common paired
+cubics to vary over their entire parametrization.
+
+\paragraph{Claim.}
+Suppose \(\tau_0=0\). If the common horizontal first \(c\)-moment
+\(C=\langle c\rangle_a\) is nonzero, at least fourteen horizontal
+rows are necessary.
+
+\paragraph{The two projections.}
+We give a finite proof in \(\mathbb F_5\), with replay script
+\texttt{replay.sh} in the directory containing
+\texttt{transverse62.tex}. Use the 275 horizontal binomial moments
+of the preceding transverse calculation, retaining the five
+\(t_s\) as independent variables before imposing zero total.
+The calculation in \texttt{matrix.py} frees the paired weight-six
+and weight-seven differences and their products with the common
+cubic digits. It allows the joint cubic evaluation span for the
+ordinary weight-five scalar, and frees every mixed paired term
+involving the transverse digit, after the quadratic substitution.
+Thus all \(5^5\) paired cubic assignments for each \(A,B\) are
+included.
+
+Fix \(k=A+B\). To handle the five choices of \(A\) simultaneously
+apply the following change of horizontal digits \(A\) times, using
+the representative in \(\{0,\ldots,4\}\) in the substitution
+\[
+\begin{aligned}
+ (a,b,c,d,e,f)&\longmapsto(a,b-a,c,d-b,e-c,f),\\
+ (g,h,i,j,\ell_1,\ell_2)&\longmapsto
+ (g-d,h-e,i-\tbinom a2,j-f,\ell_1,\ell_2).
+\end{aligned}
+\]
+Here \(\ell_1,\ell_2\) denote the last two weight-five digits.
+Only polynomial substitution is needed. It preserves both moment
+lists below since each substituted term respects the cost bound
+and the indicated restrictions on higher digits. To compute the
+substitution matrix, evaluate the binomial basis before and after the
+change at the points given by its own multi-indices. The first
+evaluation matrix is invertible by triangularity.
+
+First keep the 188 moments with at most one digit above \(c\).
+Second adjoin the 30 moments with a quadratic binomial monomial in
+\(d,e,f\) against one of
+\(1,a,\binom a2,b,c\). For each list take the affine hull of the
+five transformed projections. The dimensions are 77 and 87,
+respectively, for every \(k\). Hence we have 111 and 131 affine
+equations, computed by \texttt{mixed.py} and \texttt{raw.py}.
+The first system uses only a mass and nine independent weighted
+higher digits per support point \((a,b,c)\). We also project it to
+mass moments alone to speed up the search.
+
+\paragraph{The low supports.}
+Use transformed coordinates and put
+\[
+ x=a-k/2,\quad y=b-(3+2k)a,\quad z=c-\binom a2,\quad
+ Z=z-W/(2C),\qquad W=\langle z^2\rangle_a .
+\]
+This gives exactly the centered \(y\) from the original moment
+calculation since \(3-2A+2B=3+2k+A\). We recall the table
+enumeration to specify the search. Divide all weights by \(C\).
+At each \(a\), the moments of \(Z\) of orders zero to four are
+\((0,1,0,H_a,G_a)\), with
+\[
+ \sum_a H_a=\sum_a aH_a=\sum_a(G_a+a^2H_a)=0 .
+\]
+Inverting the Vandermonde matrices and keeping at most thirteen
+nonzero masses gives the following counts. A slot is a pair
+\((a,Z)\), and a shape records the sorted numbers of nonzero slots
+on the five fibres.
+\[
+ \begin{array}{c|rrrrr}
+ \text{shape}&22222&22224&22233&22234&22333\\\hline
+ \text{tables}&2&10&10&20&30
+ \end{array}
+\]
+An additional occupied slot of mass zero costs at least two rows.
+It is possible only in shape \(22222\). For every choice of
+occupied slots let \(q_{aZ}\) be the normalized weighted sum of
+\(y\) there. Require
+\[
+ \sum_Z q_{aZ},\ \sum_Z Zq_{aZ}\ \in
+       \operatorname{span}\{1,x^2\},\qquad
+ \sum_{a,Z} Z^2q_{aZ}=\sum_{a,Z} aZ^2q_{aZ}=0 .
+\]
+These are the centered moment identities from the transverse
+calculation. The first two sums are functions of \(a\).
+The script \texttt{profiles.py} solves this linear system and
+enumerates the solutions. The five shifts \(W/(2C)\) are all tried.
+At a singleton of normalized mass \(m\), we have \(y=q_{aZ}/m\).
+In each support test, require that the original mass scale \(C\)
+can be nonzero.
+
+\paragraph{Ordinary and additional slots.}
+Without an additional slot of zero mass the number \(s\) of slots
+is \(10,12\) or \(13\). Mark \(13-s\) slots as possibly split.
+Every configuration is covered, since each nonsingleton consumes
+at least one extra row. At each mark first allow arbitrary higher
+sums and arbitrary \(b\)-moments above the first, keeping the mass
+and first moment. For \(s=10\) none of the \(750\,000\) tests per
+\(k\) passes. For \(s=12\) refine a surviving mark to either the
+single prescribed \(b\) or one of the six pairs of distinct
+\(b\)-values avoiding that weighted mean. In the latter case the
+two normalized weights are uniquely determined. No single value
+survives. For \(s=13\) use the singletons directly. The resulting
+counts from \texttt{visible.cpp} are given per \(k\).
+\[
+ \begin{array}{c|r|rr}
+ &\text{initial tests}& k=0\ \text{final}&k\ne0\ \text{final}\\\hline
+  s=12&1\,050\,000&800&1640\\
+  s=13&781\,250&0&80
+ \end{array}
+\]
+
+With an additional slot, \(q\) there is zero. Indeed \(Z^2\) has
+one common value \(p\) at all ten nonzero slots, whereas it differs
+from \(p\) at the additional one. Now sum \((Z^2-p)q\).
+If the additional slot has two rows, they have opposite weights
+and a common \(b\). One of the ten ordinary slots may split. If it
+splits into distinct \(b\)-values, try its six possible pairs and
+the five choices of \(b\) at the additional slot. There are
+\(37\,800\) survivors for \(k=0\), and \(90\,000\) for each other
+\(k\). With all ordinary slots single in \(b\), a common \(b\)
+at the additional slot fails even with arbitrary weighted higher
+sums. This also covers a repeated ordinary point.
+
+It remains to allow three rows at the additional slot. First free
+the higher sums and all \(b\)-moments above the first there. Of
+\(93\,750\) tests per \(k\), respectively
+\(1250,250,500,500,250\) survive for \(k=0,1,2,3,4\).
+The code \texttt{hidden.cpp} records these relaxed cases. The final
+test tries the five common \(b\)-values again and all ten triples
+of distinct values. Two distinct values are impossible since the
+mass and first moment vanish and one value would be a singleton.
+For a triple \(u,v,w\) the normalized weights are a nonzero
+multiple of \((v-w,w-u,u-v)\). This gives \(45\) choices per
+relaxed case.
+
+\paragraph{The quadratic obstruction.}
+Use the 131 equations of the second projection, converting repeated
+binomial digits to raw squares by \(2\binom d2+d=d^2\) and similarly
+for \(e,f\). Divide the equations by \(C\) and treat \(r=1/C\) as
+a variable. The known normalized masses enter as constants, and
+the old right-hand side is multiplied by \(r\).
+At each support point \(i\) use the nine normalized weighted
+higher sums as variables. Write \(v_i\) for the first three of
+these, corresponding to \(d,e,f\). For a singleton of normalized
+mass \(m_i\ne0\), the normalized second moment matrix must equal
+\[
+                               v_i v_i^{\mathsf T}/m_i .
+\]
+At a point of zero mass free all six entries independently.
+The 30 quadratic moments are the sums of these entries against
+the five lower monomials specified above.
+
+In \texttt{quadratic.cpp} first treat the 30 sums as formal
+variables. Eliminate the six higher sums above \(f\) per point
+and any free second moment entries at zero mass. Use the equations
+independent of the formal variables to solve affinely for
+\(r,(v_i)_i\). Substitute this solution and the displayed
+quadratic expressions in the remaining equations. Form the
+coefficient rows in the free parameters, using all monomials
+through degree two including the constant. Containment of \(1\)
+in their span is a contradiction. Containment of \(r\) also
+suffices since \(r\ne0\). Both are pure linear span tests.
+The exhaustive totals, including the repeated common-value tests,
+are
+\[
+ \begin{array}{lr}
+ \text{affine contradiction}&20\,000\\
+ \text{affine equations force }r=0&13\,750\\
+ \text{quadratic span contains }1&457\,680\\
+ \text{remaining quadratic span contains }r&37\,800\\\hline
+ \text{total excluded}&529\,230 .
+ \end{array}
+\]
+Thus no support of size at most thirteen, counting rows with
+multiplicity, can have \(C\ne0\) under the stated hypotheses.
+
+% beta62/beta.tex
+\subsection{Constant nonzero horizontal first moment in one coordinate}
+Assume the five-pair hypotheses, \(\sum_j t_j=0\), and that
+all zero-vector roots are inactive. Suppose that on every
+quadratic fibre \(a=u\) we have
+\(\langle b\rangle_u=\beta\ne0\) and
+\(\langle c\rangle_u=0\) for a common \(\beta\).
+Then at least fourteen horizontal rows are necessary.
+
+Indeed, use the affine projection with unrestricted paired
+quartics, imposing only the transverse total, as implemented by
+\(\texttt{point(data(A,B),A,B,1,True)}\) in
+\texttt{beta62/sharp.py}. Impose
+\(m_{aab}=m_{aaab}=m_{aaaac}=0\), as the common first moments
+require. Row reduction on each of the 25 choices of \((A,B)\)
+gives zero mass on every fibre, and
+\[
+ m_{a^jcc}=0\quad(0\le j\le3),\qquad
+ m_{ccc}=m_{bc}=m_{abc}=0,\qquad
+ m_{cccc}=3m_{aaccc}.
+\]
+In particular \(\langle c^2\rangle_u\) is independent of \(u\).
+If there are at most thirteen rows, every fibre needs at least
+two and some fibre has exactly two. This pair has opposite
+weights and a common \(c\), so all the second moments of \(c\)
+vanish. A fibre with at most three rows now has constant \(c\)
+by interpolation in \(1,c,c^2\), since each occupied level
+would need at least two rows.
+
+Only one fibre can have four or more rows and it has at most
+five. If this exceptional fibre occurs, \(m_{ccc}=0\)
+forces its third binomial moment of \(c\) to vanish. Thus
+\(m_{aaccc}=0\) and its fourth binomial moment also vanishes.
+Consequently each \(c\)-level has zero mass on this fibre as
+well and there are at most two such levels.
+
+Put \(h_u=\langle bc\rangle_u/\beta\). This is the actual
+\(c\)-value on every constant fibre, and
+\(\sum h_u=\sum u h_u=0\). For each of the 125 possible
+vectors impose the five moments of \(bc\) against
+\(\binom a j\), \(0\le j\le4\), as the corresponding
+multiples of \(\beta\). Test the support on the five specified
+lines, and also with any one line replaced by the full plane.
+Require the 47 pure moments and each of the moment vectors
+linear in a single digit \(d,\ldots,l\) to lie in the appropriate
+evaluation spans, discarding spaces forcing \(\beta=0\).
+
+No five-line choice passes. For \(k=A+B\), only the plane at
+\(u=3k\) can pass. There are 20 survivors if \(k=0\), and
+four for each other fixed assignment. For each of these replace
+the plane by two distinct levels of \(c\). All ten choices fail
+the same support test. Thus all \(1,800\) final tests across
+the 25 assignments reject. The calculation is reproducible with
+\texttt{bash beta62/replay.sh}.
+
+\paragraph{The eight weight-five columns.}
+Allow also the eight single changes of the active zero-vector
+roots in weight five, with all other active moments zero.
+We now prove that at least thirteen horizontal rows are necessary
+in the same first-moment case. Use the same projection, now with
+the 26 active moments retained, imposing the indicated eighteen
+zero coordinates. The identities used above all still hold.
+Repeat the tests in \texttt{beta62/activecheck.py}.
+
+For each \((A,B)\) with \(k\ne0\) there are five intermediate
+choices and no two-level survivor. For \(k=0\) there are 21
+intermediate choices and four choices after the two-level test.
+Each has exceptional fibre at zero with \(h_0=0\), and the
+two levels there are opposites \(x,-x\), \(x\ne0\). Each level
+on each fibre must consist of exactly two rows since there
+are six occupied levels and at most twelve rows. The first
+\(b\)-moment on each level at zero is \(\beta/2\), by the
+moment of \(bc\) there.
+
+Let \(g\) and \(p\) denote on one level the moments of \(b\)
+and \(\binom b2\). The six values of \(p\) are recovered
+by inversion of the five moments \(m_{a^jbb}\) and
+\(m_{bbc}\). The joint affine image of these six entries
+and \(\beta\) has dimension five. Removing \(\beta=0\)
+leaves 2,500 choices per support. For opposite multipliers
+\(\lambda,-\lambda\), the two positions are
+\[
+        b_\pm=\frac{2p+g}{2g}\pm\frac{g}{2\lambda}.
+\]
+We need only \(\lambda=1,2\), since exchanging the two positions
+gives the other two multipliers. There are thus 160,000 lists
+per support, or 3,200,000 in total. For each one, the moments
+linear in \(d,e,f\) must lie in their evaluation spans at
+the twelve positions, jointly with the prescribed pure moments.
+Eliminate the remaining affine parameters, keeping the equations
+with pivots on the single-digit moments. The consistency test
+in \texttt{beta62/fast.cpp} fails for every list. The vectorized
+and scalar versions reduce columns over the same field of five
+elements.
+
+\paragraph{At most eleven horizontal rows.}
+Allow arbitrary nonconstant active moments, with active mass
+zero. At most one triple can occur. Since \(m_{cc}=0\) and the
+pairs have constant \(c\), the triple also has zero second
+moment of \(c\). Thus every fibre has constant \(c\) by
+interpolation and the same 125 choices apply. With
+\(z_b=z_c=z_d=z_e=z_f=0\) the support test accepts none.
+Without these five equations every survivor has \(c=sa\)
+for a scalar \(s\). The slopes for each fixed quadratic
+assignment in order of \(k=0,1,2,3,4\) are
+\[
+  \{0,1,3,4\},\quad\{0,1\},\quad\{0\},\quad
+  \{0,4\},\quad\{0,3\}.
+\]
+
+\paragraph{Eliminating the nonzero slopes.}
+For each of the 30 surviving triples \((A,B,s)\) with \(s\ne0\),
+replace each horizontal factor \(\binom ak\binom cj\) by the
+binomial expansion of the function
+\(\binom ak\binom{sa}j\) in \(a\), taking the representative
+of \(sa\) between zero and four. The coefficient at index \(i\)
+is the \(i\)-th forward difference at zero. Apply this reduction
+also to products with higher horizontal digits before projecting
+them away. Keep all 26 active moments and the six coordinates
+\(\tau,t_0,\dots,t_4\) in the affine projection.
+
+Now enumerate all \(5^5\) paired cubic choices at each triple.
+In the original projected equations substitute the corresponding
+six constants
+\(1,b_j,c_j,\binom{b_j}2,b_jc_j,\binom{c_j}2\)
+for each direction. This restores the exact cubic products with
+the weight-five, six and seven differences. Allow all permitted
+products with common quartic digits and all weight-five midpoint
+terms to vary freely. The remaining equations are affine.
+For efficiency one can eliminate all these free columns and
+all directions of the horizontal and active moments that fix
+the six weight-five coordinates before iterating through the
+cubic choices. The resulting linear system is inconsistent in
+all 93,750 cases, as checked by \texttt{beta62/slopes.py}.
+Thus the only possible horizontal support with at most eleven
+rows in this case has \(c=0\) throughout.
+
+\paragraph{The zero slope with at most eleven horizontal rows.}
+Assume there are at most three active roots, or that \(z_b=0\).
+The latter suffices when all four possible zero-vector roots
+are active, by the divided equations. With \(c=0\) on the
+horizontal side the projection gives
+\[
+ z_b=\beta,\qquad z_c=z_{cc}=z_{bc}=0.
+\]
+Thus only the former case remains. Interpolation in \(1,c,c^2\)
+on the active roots forces a single active level of \(c\), and
+then \(z_{bc}=0\) forces this level to be zero. Impose all
+vanishing active moments involving \(c\).
+
+Write \(D_j(W)=\langle \binom aj W\rangle\) for an ordinary
+polynomial \(W\). The projected space makes both
+\(\langle e\rangle_u=r\beta\) and
+\(\langle f\rangle_u=s\beta\) independent of \(u\). Set
+\(x=m_{ee}, y=m_{aaee}\). For \(j=0,1,2\) it gives
+\[
+ D_j(ef)=D_j(bf)=D_j(f^2)=0,\qquad
+ (D_j(be))_j=(0,2x,0),\qquad (D_j(e^2))_j=(2x,x,2y).
+\]
+Put \(P=e-rb\) and \(Q=f-sb\). On any two-row fibre both
+are constant. All moments of \(P^2,PQ,Q^2\) over fibres
+are therefore supported on the same possible triple.
+For \(s\ne0\) the moments of \(PQ-(r/s)Q^2\) are
+\(-sD_j(be)\). Since the total vanishes, all three vanish
+and \(x=0\). The same argument for \(P^2-(r/s)^2Q^2\)
+gives \(y=0\).
+
+If \(s=0\), the possible triple has vanishing second moment
+of \(f\), so interpolation forces constant \(f\) there too.
+Writing \(f=F(a)\), the equations \(D_j(bf)=0\) imply that
+\(F\) is affine. Indeed the affine functions are the
+two-dimensional annihilator of the first three binomial
+functions under summation on the field. For all 25 choices of
+\(F\), substitute \(f=F(a)\) in the horizontal moments.
+Only \(F=0\) survives and this forces \(y=0\).
+The only possibility for \(x\ne0\) has \(A+B=1\).
+Each of its four values fails the cubic and product test below
+on all \(3125\) choices, for each of the five assignments.
+
+\paragraph{Affine restrictions away from zero.}
+Now \(x=y=0\), and the projection gives
+\[
+   (D_j(b^2))_j=(4,0,0),\qquad
+   m_d=0,\quad m_{ad}=1,\quad m_{aad}=2 .
+\]
+For \(v=e\) or \(f\), write \(l=r\) or \(s\), respectively.
+If \(l=0\), \(v\) is affine by the preceding argument.
+For \(e=\alpha+\gamma a\) one may impose the resulting
+linear consequences without enumerating the coefficients, using
+\(\alpha=3m_{bbe}\), \(\gamma=m_{de}\). For instance
+\(\langle eW\rangle=\alpha\langle W\rangle+
+\gamma\langle aW\rangle\) is linear when the two moments
+on the right are fixed. The moments involving \(\binom e2\)
+vanish, including \(m_{bee}\) by summing a quadratic in \(a\).
+
+For \(l\ne0\) the moments of \((v-lb)^2\) are
+\((4l^2,0,0)\), so a triple is required at zero. The sequence
+\(\langle b^2\rangle_u-4{\bf1}_{u=0}\) and the sequence
+\(\langle bv\rangle_u\) are affine in \(u\). Dividing their
+appropriate linear combination by \(\beta\) gives
+\[
+ v=lb+\alpha+\gamma a\quad(a\ne0),\qquad
+ \alpha=m_{adv}-l m_{abd},
+\]
+where the second assertion follows from
+\(\langle a^2 d\rangle=0\).
+Use the linear consequences
+\(\langle vW\rangle=l\langle bW\rangle+\alpha\langle W\rangle\)
+when \(W\) has a factor vanishing at zero,
+\(\langle W\rangle\) is fixed and \(\langle aW\rangle=0\).
+Repeat after each dimension drop.
+
+\paragraph{The product test and final split.}
+For each cubic choice use the same test as for nonzero slopes,
+now retaining the individual maps of the product columns.
+First solve with free products. In an affine solution project,
+for each direction \(j\), to \((\tau,t_j)\) and the nine
+weight-six differences there. The eleven products with any
+single common quartic digit must be in the linear span of this
+projection, including its offset. The two products with any
+single weight-five midpoint must lie in the analogous span
+on just \((\tau,t_j)\). The diagonal binomial correction is
+\(-\frac12\) times the corresponding difference. Restrict
+the product columns to these images and resolve in the previous
+affine space. Use up to five iterations, stopping on
+inconsistency or stabilization. All rejections are necessary
+conditions. The implementation uses independent rows on the
+full product image after imposing its annihilator, since
+restriction to those rows is injective on the image.
+
+Run this test first with \(r\) fixed, then for each survivor
+also with \(s\) fixed and the affine restrictions reimposed.
+The sole residual branch has \(A+B=2,\ r=1,\ f=0\), with
+125 paired cubic choices for each of the five assignments.
+For an independent last check start again with \(c=f=0\)
+and the indicated restrictions for \(r=1\).
+For each assignment 875 cubic choices fail before the first
+iteration and 2125 in the first iteration. In each remaining
+case split the affine solution successively by the values of
+\(\tau,t_0,\dots,t_4\), skipping constant coordinates.
+After each split repeat the product test within each part.
+None of the 625 cases leaves a solution.
+The checks are in \texttt{beta62/last.py},
+\texttt{beta62/residual.py} and \texttt{beta62/swift.cpp}.
+
+Thus under the five-pair and divided hypotheses the entire
+constant \((\beta,0)\), \(\beta\ne0\), branch is excluded
+at total length 24. Indeed thirteen horizontal rows leave
+at most one zero-vector root, necessarily inactive. Twelve
+leave at most two, and if both are active the eight-column
+case applies. With ten or eleven horizontal rows there are
+at most four zero-vector roots, as covered above.
+
+% power62curve/curve.tex
+\subsection{\texorpdfstring{Five fibres with nonconstant first \(b\)-moment}{Five fibres with nonconstant first b-moment}}
+Assume the five-pair case with no active zero-vector roots,
+\(\tau_0=\sum_jt_j=0\) and \(n\le13\) horizontal rows. Suppose
+all five quadratic fibres are occupied and \(C=0\). Here we treat
+the branch in which \(P\) is nonconstant, using the notation of
+Section 6 of the support paper. In particular
+\[
+  x=a-k/2,\qquad y=b-(3-2A+2B)a,\qquad z=c-\binom a2,
+  \qquad k=A+B.
+\]
+Write \(w_{a,c}=\langle b\rangle_{a,c}\) for the weighted first
+moment at a slot \((a,c)\). We prove the following necessary
+conditions.
+
+There are exactly thirteen horizontal rows. The slot \((0,0)\)
+contains three rows. Each of the other four slots \((a,0)\)
+contains a pair, and there is one more pair at \((h,u)\) with
+\(u\ne0\). Put \(v=w_{h,u}\). Then \(v\ne0\) and the only
+possibilities are
+\[
+\begin{array}{c|c|c|c}
+ k&(h,u)&v^{-1}(w_{0,0},w_{1,0},w_{2,0},w_{3,0},w_{4,0})&\nu\\\hline
+ 0&(4,1)&(3,1,0,0,0)&1\\
+ 1&(3,3)&(2,2,0,0,0)&1\\
+ 1&(3,2)&(0,0,2,0,2)&2\\
+ 2&(2,1)&(1,3,0,0,0)&4\\
+ 3&(1,4)&(0,0,1,0,3)&1\\
+ 4&(0,4)&(0,0,3,0,1)&0
+\end{array}
+\]
+The paired cubic parameters still satisfy
+\(\mu=2+B-A-t+3(r-s)\ne0\) and \(\nu=3(1+B+p+q)\).
+For each row of this table all four nonzero scales \(v\) and
+all 500 cubic tuples satisfying the indicated restrictions pass
+the tests below. These are counts in a relaxation.
+
+\paragraph{Slots.}
+By the moment identities every fibre has mass zero,
+\(\langle z\rangle_a=0\), \(\langle z^2\rangle_a=W\),
+\(\langle y\rangle_a=P(x^2)\), and \(\langle yz\rangle_a=Q(x^2)\),
+with \(P,Q\) affine. A nonzero \(W\) would require at least three
+rows per fibre. Thus \(W=0\). Each fibre needs at least two rows,
+and at most one has four or more. On a fibre with at most three
+rows, Vandermonde inversion gives zero mass at every \(c\), so
+\(c\) is constant there. Hence the identities
+\(\langle z^3\rangle=0\) and
+\(\langle z^4\rangle=-\langle x^2z^3\rangle\)
+force vanishing of the third and fourth moments even on the
+exceptional fibre. Inverting there as well shows that every slot
+has zero mass. There are five or six occupied slots.
+
+The script \texttt{sharp.py} builds an affine relaxation for the
+275 horizontal moments from the class-thirteen logarithmic columns.
+For specificity, the paired vector contains \(\tau\), five \(t_j\)
+and 135 differences of weights six and seven. Free the paired
+weight-eight and weight-nine differences, and the higher or pure
+fifth horizontal columns. Impose \(\sum_jt_j=0\).
+Expand the paired columns in the five common cubic parameters
+through quadratic order, retaining the fifteen unrestricted
+quartic directions and the forty weight-five midpoint directions.
+In a repeated fifth digit, the difference of the binomial
+moments equals its weighted difference times its midpoint minus
+one half of that difference. For each scalar multiplying the paired
+vector, free the product within the linear span of the projection of
+the current affine solution space onto the coordinates it uses.
+Solve again and repeat until the projected span has unchanged
+dimension or six passes have been performed. This procedure only
+uses necessary conditions. Project onto the horizontal moments,
+and set all moments involving only \(a,c\) to zero.
+
+In \texttt{proto.py} the joint projection to the two vectors
+\(\langle b\rangle_a,\langle bz\rangle_a\) has dimension four.
+Because each slot has mass zero, these are \(P(x^2),Q(x^2)\).
+Discard constant \(P\). For each remaining choice, enumerate all
+single slots or a single doubled fibre, determining \(w_{a,c}\) by
+\[
+ \sum_c w_{a,c}=P(x^2),\qquad \sum_c z w_{a,c}=Q(x^2).
+\]
+Require \(\sum_{a,c} z^2w_{a,c}=\sum_{a,c} a z^2w_{a,c}=0\)
+using the two identities for \(yz^2,xyz^2\). For each \(A,B\)
+this gives 1140 five-slot and 19080 six-slot profiles.
+
+\paragraph{Pair tests.}
+Restrict to the 188 moments with at most one digit above \(c\).
+Writing their affine parametrization as \(Y_0+Y_1t\), take a basis
+\(G\) of the left kernel of \(Y_1\). This gives 115 equations
+\(Gm=GY_0\) on the moment vector \(m\). Interpolation in \(b\)
+at each slot gives columns for the raw powers of orders one through
+four and for the nine digits \(d,\ldots,l\) times the raw powers
+of orders zero through two. The constant mass is already zero.
+Fix the first moment at each slot and free the other 30 columns.
+No five-slot profile passes.
+
+For six slots, mark the possible three-row slot, leaving its
+30 columns free. At each unmarked slot there must be an opposite
+pair. If \(w_{a,c}=0\) try the five common \(b\)-values. Otherwise
+try the ten unordered pairs of distinct values \(i,j\), fixing
+each raw moment of order \(d\) to
+\(w_{a,c}(j^d-i^d)/(j-i)\).
+Allow the nine higher sums independently at each selected value.
+The recursion in \texttt{Pat.cpp} rejects a partial assignment
+only if the remaining free columns cannot complete it. Record every
+profile and mark that admit some such choice. Further tests forget
+the particular choices of \(b\).
+
+\paragraph{A second-moment test.}
+Return to the 275 moments. For each nonempty digit list after
+removing \(a,c\), of remaining cost at most five, require its vector
+of moments against the available binomials in \(a,c\) to be in the
+span of evaluation at the six slots. For the list \(b\) impose the
+actual \(w_{a,c}\). For
+\[
+                 X=(b,e,f,j,k,l)^{\mathsf T}
+\]
+the first vector \(m_s=\langle X\rangle_s\) is uniquely determined
+at each slot \(s\), as checked by elimination. In a two-row slot,
+\[
+       \langle XX^{\mathsf T}\rangle_s
+            =m_s d_s^{\mathsf T}+d_s m_s^{\mathsf T}
+\]
+with \(d_s\) the midpoint. For three rows allow an additional
+symmetric term of rank at most one. Indeed in the diagonal form
+of the three nonzero row weights, the all-ones vector is isotropic.
+Extend it to a hyperbolic plane and take an orthogonal complement.
+The plane gives the displayed cross terms, and the complement
+has dimension one. This argument also covers \(m_s=0\).
+The script \texttt{mixed.py} imposes all available second moments
+against binomials in \(a,c\), converting repeated digits to raw
+squares. After eliminating the \(d_s\) and the free horizontal
+parameters, try the zero matrix and all
+\(\lambda rr^{\mathsf T}\) with
+\(\lambda\in\{1,2\}\) and \(r\in\mathbb F_5^6\) in the marked
+slot. These two scalars represent both square classes.
+The search in \texttt{rankone.py} prunes a prefix of \(r\)
+only by equations involving that prefix alone.
+
+\paragraph{Paired cubic substitution.}
+Keep the slot evaluation and first-moment constraints as above.
+The second-moment test is used to reject entire marked profiles.
+Rebuild the logarithmic equations, now restricting even the higher
+and pure fifth horizontal columns. Group them by the list left
+after removing \(a,c\) and take combinations given by the six
+evaluation vectors. Free paired products involving a quartic
+or two weight-five digits. Substitute the actual common paired
+cubics throughout the remaining columns, including the products
+with the transverse coefficients. After eliminating the free
+columns and horizontal parameters, test consistency in the
+141 paired coordinates. Keep only \(\mu\ne0\). The counts for
+each fixed \(A,B\) are
+\[
+\begin{array}{c|r|r|r|r|r}
+ k&\text{six slots after span test}&
+ \text{marked}&\text{Gram}&\text{final marks}&\text{with cubics}\\\hline
+ 0&484&40&4&4&2000\\
+ 1&404&40&8&8&4000\\
+ 2&512&36&8&4&2000\\
+ 3&440&24&8&4&2000\\
+ 4&496&20&4&4&2000
+\end{array}
+\]
+Every final mark is at \((0,0)\). With twelve rows any of the
+six slots could have been marked, so twelve rows are impossible.
+With thirteen the mark must be at the triple. The replay
+\texttt{bash replay.sh} runs \texttt{gen.py}, \texttt{Pat.cpp},
+and \texttt{sweep.py}. The script \texttt{summary.py} compares
+the entire output, including the 60000 tuples over all \(A,B\),
+with the first table.
+As an independent check, \texttt{audit.py} verifies the sign
+of the 25 binary targets against \(GY_0\) and checks each of
+the 180 residual rank-one decisions by direct substitution
+over the six-dimensional vector space for both square classes.
+
+% power62/rigidf.tex
+\subsection{\texorpdfstring{The quartic digit \(f\) is forced}{The quartic digit f is forced}}
+In fact each of the six possibilities above determines the digit
+\(f\) at \emph{every} row. The first five digits in the last
+column are the values at \(c=0\) in order of \(a=0,\ldots,4\),
+and the last entry gives the value at \((h,u)\).
+\[
+\begin{array}{c|c|c}
+ k&(h,u)& f\\\hline
+ 0&(4,1)&00000\ \ 4\\
+ 1&(3,3)&00000\ \ 1\\
+ 1&(3,2)&01441\ \ 4\\
+ 2&(2,1)&00000\ \ 0\\
+ 3&(1,4)&01441\ \ 0\\
+ 4&(0,4)&01441\ \ 1
+\end{array}
+\]
+
+Here is the calculation in \texttt{curve62/forcef.py}. It does
+not require a further search over the cubic parameters.
+In the slot projection, recover the vectors of first moments
+of \(b,d,e,f,h,i,j,k,l\) separately at each of the six sites by
+interpolation in \(a,c\). Denote these nine-component vectors by
+\(p_s\). In each of the 120 cases (six patterns, five choices of
+\(A\), four scales) the \(f\)-coordinate vanishes at every site,
+and the global binomial moment \(m_{ff}\) is zero.
+Thus \(f\) is constant on every two-row slot. The remaining
+three-row slot has zero mass and zero first and second moments of
+\(f\), hence \(f\) is constant there too. The latter interpolation
+step is \texttt{Burnside.Fiber.triple}.
+
+The joint affine image of the \(p_s\) has dimension three or four.
+For each point of this image use the second-moment equations with
+unknown vectors \(u_s\). The raw second matrix on a two-row site
+is \(u_sp_s^{\mathsf T}+p_su_s^{\mathsf T}\), and \(u_{s,f}\)
+equals the actual value of \(f\). At the triple allow an arbitrary
+additional matrix with row and column \(f\) zero. This is valid
+because the \(f\) row of the actual matrix is \(f p_s^{\mathsf T}\)
+and \(p_{s,f}=0\). Project onto the six \(u_{s,f}\) by eliminating
+all other columns. Every consistent projection is the single
+point in the table for its pattern. This proves the assertion.
+
+\subsection{An obstruction even after changing all paired labels}
+\begin{theorem}\label{repair}
+In the five-pair case, the thirteen weighted triples
+\((a,b,c)\) of Section~1 cannot occur in an exact product of
+24 fifth powers through degree thirteen. This holds for arbitrary
+digits of higher weight, arbitrary multipliers on the nonhorizontal
+pairs and arbitrary paired labels.
+\end{theorem}
+\begin{proof}
+There is just one zero-vector root. It is inactive by the divided
+equations. All fibre masses vanish, so \(\tau_0=0\) by the mass
+identity \(\langle1\rangle_a=-\tau_0\) of \cite{S}.
+The first \(c\)-moments are zero and the first \(b\)-moments in
+order are \(2,0,1,0,2\). The off-axis slot is \((0,4)\).
+The two preceding tables force
+\[
+           k=4,\qquad \nu=0,\qquad f=a^2-c.
+\]
+There are five choices of \(A\), with \(B=4-A\), and 500 choices
+of \(p,q,r,s,t\) for each. Here \(p+q=4-B\) and \(\mu\ne0\).
+
+For each choice, retain the two variable quartic digits \(d,e\)
+and the eight fifth digits separately on each horizontal row.
+Replace products involving two of these digits by free moments
+at each available monomial. Include all weight-six and higher
+horizontal columns, evaluated against the actual \(a,b,c,f\)
+on the rows, freeing the products with \(d,e\).
+More explicitly, for any such higher digit the available multipliers
+are functions of \(a,b,c\) and possibly single entries \(d,e,f\).
+Use the span of evaluations on the rows, adding the two unit
+directions for \(d,e\) whenever present. The placeholders used
+for \(d,e\) inside the evaluation vectors then have no effect.
+
+On each of the five pairs allow the full vector consisting of
+\(\tau\), \(t_j\) and its nine weight-six differences. Also retain
+all eighteen weight-seven differences and free the higher ones.
+The three common quartics and the eight weight-five midpoint
+entries are unknown. Apply the iterative product test of Section~4 to the resulting equations, without imposing
+any of the optional restrictions on these unknowns.
+In \texttt{single62/fixed.py} the first projection rejects
+2,400 of the 2,500 choices. The remaining hundred all have
+\(A=0\). Recomputing the product spans on their restricted
+solution spaces rejects every one of them. In particular it
+rejects the specific tuple \((p,q,r,s,t)=(0,0,4,1,2)\) used in
+the construction. This proves the obstruction.
+\end{proof}
+
+% power62/cross.tex
+\subsection{Changing all horizontal cubic values on the same six sites}
+
+\begin{theorem}\label{cross}
+In the five-pair case, retain the five paired labels of Section~1
+and take thirteen horizontal rows. Allow the horizontal \(b\)-digits
+and all multipliers to vary. Assume that the sites \((a,c)\), their
+multiplicities and their first \(b\)-moments are
+\[
+\begin{array}{c|rrrrrr}
+ (a,c)&(0,0)&(0,4)&(1,0)&(2,0)&(3,0)&(4,0)\\\hline
+ \text{rows}&3&2&2&2&2&2\\
+ w_{a,c}&0&2&0&1&0&2
+\end{array}
+\]
+and that the mass vanishes on each site. Then there is no exact
+product in (1), even allowing arbitrary higher digits.
+\end{theorem}
+\begin{proof}
+Again \(\tau_0=0\) and any zero-vector root is inactive.
+We have \(f=a^2-c\) by the preceding calculation.
+For each site \(s\) record a subset \(B_s\) of occupied \(b\)-values
+and a vector \(\rho_s\) with five entries,
+\(\rho_s(i)=\sum_{b=i}\lambda\) on this site.
+A zero first moment at a pair gives five possibilities with a
+singleton \(B_s\) and \(\rho_s=0\). A nonzero first moment gives
+ten possibilities, since the two distinct values determine the
+weights. At the triple the weights are
+\(\lambda,\lambda,-2\lambda\) in some order. The third value is
+the midpoint of the first two. Thus there are five constant
+possibilities and \(10\cdot4\) nonconstant ones, for a total of
+\[
+                    45\cdot10^3\cdot5^2=1\,125\,000
+\]
+patterns across the six sites.
+
+Write \(Z_i\) for the ten digits \(d,e,g,h,i,j,k,l,m,n\), with
+\(i\) here a position index. For the thirty possible locations
+\((s,b)\) use the masses \(\rho_s(b)\) and the ten weighted sums
+of \(Z_i\) at that location. In addition keep 83 second moments
+as free coordinates. These are the fifteen products of \(d,e\)
+against \(1,a,\binom a2,b,c\), the 32 mixed products of \(d,e\)
+with a fifth digit against \(1,a\), and the 36 products of fifth
+digits. As always, repeated digits use binomial powers.
+This lists all nonlinear terms in these ten variables by the
+weight bound. For horizontal digits above weight five use the
+evaluation span on all thirty locations, adding the free \(d,e\)
+columns as in Theorem~\ref{repair}.
+
+Impose the site masses and first moments and use the paired
+product test as before. Projection onto the thirty mass
+coordinates gives an affine space of dimension fourteen.
+The sixteen equations leave exactly 10,000 patterns, all with
+\[
+                 (|B_s|)_s=(3,2,1,2,1,2).
+\]
+In each one substitute the mass vector and set the ten sums to
+zero at every unoccupied location. Repeat the paired product
+test. For efficiency the program first projects the 141 paired
+variables to the joint affine image of the coefficients multiplying
+unknown paired digits. This image has dimension five. Keeping
+these five parameters, eliminate the other paired linear variables
+and combine dependent product columns. The result has 183
+equations and 42 product columns. When the five parameters
+are restricted, take only the span of the corresponding products.
+At most five repetitions are used. Stopping early only enlarges
+the solution set. This rejects 1,900 patterns.
+
+For the remaining patterns recover the actual row digits from
+the ten weighted sums. At a single row of mass \(\lambda\), divide
+by \(\lambda\). At two rows with the same \(b\), write \(p\) for
+the vector of sums, \(u\) for a free vector of midpoints, and
+\(\lambda,-\lambda\) for the weights. The two rows have vectors
+\(u\pm p/(2\lambda)\). Their raw second matrix is
+\(up^{\mathsf T}+pu^{\mathsf T}\), independent of \(\lambda\).
+The binomial adjustment on the diagonal depends only on \(p\).
+Consequently using weights \(1,-1\) at those two locations
+preserves the full test.
+
+Project the current affine system to the first and second moments
+being tested. Substitute the row expressions in the second
+moments. In the resulting quadratic equations take all linear
+combinations cancelling the homogeneous quadratic part. Solve
+the affine equations so obtained, substitute and repeat until the
+dimension stops decreasing or a contradiction is obtained. Using
+only \(d,e\) and their fifteen second moments rejects 6,500 more
+patterns. Using all ten digits and all 83 second moments rejects
+the remaining 1,600. The complete computation is in
+\texttt{single62/horiz.py} and \texttt{single62/batch.py}.
+\end{proof}
+
+Theorems~\ref{repair} and~\ref{cross} exclude two intersecting
+families. The first fixes the weighted horizontal triples, the
+second fixes the paired labels and six horizontal first moments.
+Their union leaves open simultaneous changes on both sides.
+
+\subsection{Fewer quadratic fibres}
+For the following three calculations assume inactive zero-vector
+roots. We use the four-fibre exclusion in \cite{S} under the three
+equations \(\tau_0=\tau_1=\tau_2=0\), as discussed in the closing
+section of that note.
+
+% power62z4/small62.tex
+\paragraph{Vanishing transverse total requires at least three quadratic values.}
+Assume the five-pair parametrizations, no active zero-vector contributions
+and only \(\tau_0=\sum_s t_s=0\) on the transverse differences.
+There is no bound on the number of horizontal rows in this argument.
+Use the joint relaxation of \texttt{sharp.py} at
+\texttt{tlevel=1} with all paired quartics free. In
+\texttt{w2.py} two additional output coordinates record
+\(\tau_1,\tau_2\). For each \(A,B\) apply the support polynomial test
+to each one- and two-element set of horizontal quadratic values.
+No singleton passes. With \(k=A+B\), the surviving two-element
+sets are \(\{0,3k\}\) for \(k\ne0\) and all four sets containing
+zero for \(k=0\). Altogether forty choices remain.
+
+For each choice retain its affine horizontal image and return to the
+original equations. Free the higher and pure-power horizontal
+columns. On the nonhorizontal lines free the differences in weights
+eight and nine, the available products of quartic digits with
+differences of weights five and six, and the weight-five midpoint
+terms involving either the ordinary or the transverse direction.
+Eliminate these columns and the directions of the horizontal image.
+Before specializing the cubic parameters, row compression leaves
+221 rows. In each of the \(5^5\) assignments of the paired cubic
+parameters, substitute their exact values into all remaining columns.
+Thus differences of weights six and seven use the corresponding
+cubic multipliers, and each weight-five difference uses its exact
+six binomial multipliers in the two cubics. Keep the 135 paired
+differences of weights six and seven, the common scalar \(\tau\),
+and five new transverse coefficients subject only to zero sum.
+The new coefficients need not reproduce the two recorded output
+coordinates. For all \(40\cdot3125=125000\) assignments the augmented
+system is inconsistent. These computations are in
+\texttt{small62.py}.
+
+% power62z4/quiet12.tex
+\paragraph{Four quadratic fibres under two transverse equations.}
+Suppose \(\tau_0=\tau_1=0\), with no active zero-vector contributions.
+Then four occupied horizontal quadratic fibres require at least thirteen
+rows. It suffices to treat \(\tau_2\ne0\), since the three-equation
+result already excludes thirteen or fewer rows if \(\tau_2=0\).
+
+Assume \(n\le12\). Work in the same one-equation relaxation as for
+the two-fibre test, then impose \(\tau_1=0\) and the support
+polynomial for a four-element set. On each fibre the mass and the
+moments of \(b,c,c^2\) vanish. The four moments of \(bc\) lie
+in a linear space of dimension at most one whose nonzero vectors
+have at least three nonzero entries. These statements follow by
+binomial inversion and row reduction in \texttt{quiet12.py}.
+A nonzero \(bc\) entry implies a second-moment matrix of rank two
+and therefore costs at least four rows. Three such fibres and a
+fourth cost fourteen, so all \(bc\) entries vanish. The restricted
+space gives
+\[
+ m_{ccc}=m_{accc}=m_{bcc}=m_{abcc}=0 .
+\]
+
+Only two fibres can have nonconstant \(c\), since any such fibre needs
+at least four rows by interpolation on \(1,c,c^2\). Interpolating
+at their quadratic values gives zero raw moments of \(c^3,bc^2\)
+on each fibre. Thus the five masses at the levels of \(c\) in
+any one fibre are equal. Their common value must be zero.
+Indeed the centered moment identity
+\(\langle z^4\rangle=-\langle x^2 z^3\rangle\) from the transverse
+calculation, with \(z=c-\binom a2\), gives \(\langle c^4\rangle=0\)
+by the lower vanishings. Two nonzero uniform fibres would need
+at least \(5+5+2+2=14\) rows. Each occupied slot \((a,c)\) now
+costs at least two rows. A fibre contains at most three such slots.
+The vanishing moments of \(b,bc,bc^2\) give zero first \(b\)-moment
+on every slot.
+
+Call a slot a point if \(b\) is constant there and a line otherwise.
+The costs are at least two and three respectively. A line with
+zero second \(b\)-moment costs at least four by interpolation.
+Use the 188 horizontal moments with at most one higher digit
+together with \(\tau_2\). After requiring vanishing fibre moments
+of \(b,c,bc,c^2\), this projection has 119 affine equations.
+The tests in \texttt{q12.cpp} and \texttt{q6.cpp} enumerate the
+four- and five-slot cases and the six-slot case respectively.
+Use the following columns for a slot. At a line free the raw
+moments of \(b\) of orders two through four, and the sums of
+each digit \(d,\ldots,l\) against \(1,b,b^2\). At a point retain
+only the single sum for each higher digit, at the specified value
+of \(b\). Test span membership with \(\tau_2\ne0\). Before
+specifying point values one may free their higher sums against
+\(1,b,b^2\) independently and increase the line cost when the
+second moment is already forced to zero. The test records the
+second moments and \(\tau_2\) by adjoining one tracking coordinate
+for each to the column elimination.
+
+No six-slot case passes. For \(k=A+B=0,1,2,3,4\), respectively,
+the numbers of surviving configurations per fixed \(A,B\) are
+\(0,0,751,0,375\). Each costs exactly twelve even with the
+basic costs two and three. Hence the points are opposite pairs
+and each line has three distinct values of \(b\). The following
+final linear test eliminates all \(5630\) configurations.
+
+Return to the full horizontal image, imposing the slot span
+conditions just described. For a slot \(i\) put
+\[
+ Q_i=\langle b^2\rangle_i,\qquad
+ D_i(s)=\langle s\rangle_i,\qquad B_i(s)=\langle bs\rangle_i
+ \quad(s=d,\ldots,l).
+\]
+The first two are recovered by interpolation on the occupied slots
+using the functions \[1,a,\binom a2,\binom a3,\binom a4,c,ac,\binom a2 c,\binom c2.\]
+At the points \(B_i(s)=b_i D_i(s)\), leaving the values on the
+lines to recover using \(1,a,\binom a2,c\). All the required
+evaluation matrices have full column rank. The \(Q_i\) are fixed
+and nonzero on the lines.
+
+Use each digit \(s\) for which \(D_i(s)=0\) and \(B_i(s)\) is fixed
+on every slot. Then \(s=u_i+v_i b\) on slot \(i\). At a point
+this follows by cancellation and \(v_i=0\) suffices. On a
+line the vectors \(1,b\) span the kernel of the weighted sum
+in three variables, and \(v_i=B_i(s)/Q_i\). For any digit \(t\)
+with all \(D_i(t)\) fixed, impose the available linear equations
+\[
+ \langle L s t\rangle=
+ \sum_i L(a_i,c_i)\big(u_iD_i(t)+v_i B_i(t)\big),
+ \qquad L\in\{1,a,\textstyle\binom a2,c\}.
+\]
+For \(s=t\), the raw square on the left is twice the binomial
+moment since \(D_i(s)=0\). Eliminate the \(u_i\) separately for
+each \(s\). The remaining affine equations are inconsistent in
+every case.
+
+% power62z4/six13.tex
+\paragraph{At thirteen rows the six-slot case is impossible.}
+Retain \(\tau_0=\tau_1=0\), four horizontal quadratic values and
+no active contributions. In the preceding slot argument the lower
+bound fourteen for three nonzero \(bc\) entries still suffices.
+Three fibres with nonconstant \(c\) would likewise need
+\(4+4+4+2=14\) rows. The remaining interpolation argument is
+unchanged. Each occupied slot again has zero mass and first
+\(b\)-moment. In particular there are at most six slots.
+
+For six slots there must be five pairs and a triple. If all slots
+are points then the preceding six-point span test still applies,
+since it freed every single higher-digit sum at each point.
+Thus the triple is a line containing three distinct \(b\)-values.
+Run the same enumeration with one line permitted. Before the
+slotwise affine test the counts for \(k=0,1,2,3,4\), respectively,
+are
+\[
+                  0,\quad625,\quad625,\quad2500,\quad6875
+\]
+per quadratic assignment. In every case the same interpolation
+recovers \(Q_i,D_i(s),B_i(s)\), with the line's \(Q_i\) fixed and
+nonzero. All \(53125\) configurations fail the same linear equations
+for the affine digits. At \(k=0\), \texttt{fastzero.cpp} prunes a partial assignment whenever the line second moment is already forced to vanish. For the other four values use \texttt{q136.cpp} and
+\texttt{six13.py}. Thus only four or five slots remain.
+
+\subsection{Zero first moments and affine transverse differences}
+
+% power62two/two62.tex
+\paragraph{Vanishing first moments on five fibres.}
+Take all five horizontal quadratic fibres, with both cubic first
+moments vanishing on each fibre and at most thirteen horizontal
+rows. Use the same hypothesis on the zero-vector rows as in the
+transverse projection. Suppose \(t_j\) is affine in \(j\), so its
+first three moments of orders zero through two vanish. In this
+paragraph allow all the common paired cubic labels. We show that
+\(c\) must vary within at least one fibre.
+
+Indeed the masses vanish. Write \(Q_a\) for the matrix of second
+moments of the two cubic digits. If the affine dimension in a
+fibre is \(w\), the rank inequality gives at least
+\(2+2w-\operatorname{rank}Q_a\) rows. The constant second
+\(c\)-moment must vanish, since otherwise fifteen rows would be
+needed. The mixed moment is affine in \((a-3k)^2\). If it is not
+identically zero, at least three matrices have rank two, already
+requiring sixteen rows. Thus only \(q_a=\langle b^2\rangle_a\)
+can remain, with at most three nonzero coordinates.
+
+Apply the transverse projection to the 188 moments with at most
+one digit from \(d,\ldots,l\). Enumerate \(q\) and test the spans
+on the following covers. When \(r=\#\{a:q_a\ne0\}\) is two or
+three, each nonzero fibre must lie in a horizontal line, with all
+other fibres points. Use every choice of constant \(c\) in these
+lines and all choices of the other points. There are eight
+profiles to test for \(k=0\) and five for each other \(k\).
+The only survivors, per fixed \(A,B\), are
+\[
+\begin{array}{c|c|c|r}
+ k&q&\text{line heights in order of increasing }a&\text{count}\\\hline
+ 2&(0,3,1,0,0)&(3,1)&125\\
+ 3&(2,0,0,3,4)&(0,3,2)&25\\
+ 4&(3,0,2,0,4)&(0,3,1)&25
+\end{array}
+\]
+A small Gram test eliminates all three rows of this table.
+For \(x=e,f,j,k,l\) the single-digit projection forces
+\(\langle x\rangle_a=0\) on each fibre of every survivor.
+Recover \(B_{x,a}=\langle bx\rangle_a\) by interpolating its
+moments against \(\binom a s\), \(0\le s<r\), on the nonzero
+fibres of \(q\). These suffice since the remaining fibres are
+points and \(B_{x,a}=0\) there. On a three-row fibre with
+\(q_a\ne0\), the orthogonal complement of the constant column
+is spanned by \(1,b\), for the nondegenerate diagonal form given
+by the row weights. Hence
+\[
+             \langle xy\rangle_a=B_{x,a}B_{y,a}/q_a .
+\]
+On a point fibre with two rows this moment vanishes. For \(x=y\)
+divide the displayed formula by two to obtain the binomial
+moment. If \(r=3\) there is no slack. For \(r=2\) select one
+arbitrary fibre \(u\) on which to omit this rule, since at most
+one fibre can have an extra row. Sum the formulas against all
+available \(\binom a s\) in the first case and against
+\(\binom a s-\binom u s\) in the second. Use only pairs for
+which at least one of the vectors \(B_x,B_y\) is already fixed
+throughout the projected affine space. These are linear tests.
+They give inconsistency in every case, as checked by
+\texttt{gram.py}.
+
+There is no profile with \(r=0\). For \(r=1\) the sole profile
+is \(q=(4,0,0,0,0)\). Assume \(c\) constant in each fibre. In
+addition to the line at zero, allow a line on one other fibre
+\(u\), using a single point on each of the other three fibres.
+These covers include the case of four point fibres. For each
+\(A,B\) the four respective counts for \(u=1,2,3,4\) are
+\(25,125,125,125\). Every such cover has \(c=0\) throughout.
+Projection gives zero means on each fibre for \(e,f,h,i,j,k,l\)
+except for \(i\) at zero, of mean four. It also gives zero
+moments against \(b,ab\) for \(e,f,k,l\).
+
+If the additional line is used at only one point, all the
+moments against \(a^s b^t\) of those seven digits with \(s,t>0\)
+vanish, including the binomial versions, since every nonzero
+fibre is a point. Use system \(u=0\) for this case. Otherwise
+the fibre sizes are forced to be \(3,4,2,2,2\), with the first
+two sizes at \(0,u\). Apply the four-row isotropy argument and
+the resulting horizontal identities for the two-line case in
+the previous support calculation. The fifth fibre contributes
+zero to all those identities by the zero means on point fibres.
+
+\paragraph{Coupled calculation.}
+In addition to the 135 paired differences in weights six and
+seven, use \(\tau,t_1,\ldots,t_5\), with the subscripts on the
+\(t\)'s here indexing the ordered lines. For each of the 2500
+paired cubic tuples with \(\mu\ne0\) at a fixed \(A,B\), impose
+the actual cubic digits. Leave weight eight and nine paired
+differences free. Keep all horizontal moments subject to the
+restrictions above, deleting higher horizontal columns containing
+\(c\) when \(c=0\) throughout. The only other terms needed are
+products. On a given paired line form a vector \(v\) of the nine
+weight-six differences, \(\tau\) and the transverse coefficient.
+Multiply it by the three common quartics. Also multiply its
+last two coordinates by the eight weight-five midpoint digits.
+For a repeated weight-five digit with difference \(D\) and
+midpoint \(M\), the binomial column uses \(D(M-1/2)\).
+For two distinct digits use \(D_1M_2+D_2M_1\).
+Thus the two products in each mixed column have the same
+coefficient.
+
+Start with the three transverse constraints. For each line relax
+each product vector to the span of the projection of the current
+affine solution space on that line's \(v\), using only the last
+two coordinates for the midpoint terms. Eliminate the product
+variables, project away the weight-seven differences and repeat.
+Whenever \(\tau\) is forced nonzero, insert the logarithmic
+quartic degree bounds from the rigidity theorem. In digit
+coordinates the quartics are then a fixed offset plus a linear
+combination of ten vectors, from polynomials of degrees at most
+\(3,2,2\) multiplied by \(\beta\). Keep the offset terms exactly.
+For each of the ten coefficients, relax its product with the
+joint vector of all five \(v\)'s to the \emph{joint} span.
+Every step retains all actual solutions. The counts entering
+successive tests, summed over \(A,B\), are
+\[
+\begin{array}{c|rrr|r}
+ u&1&2&3&\text{left}\\\hline
+ 0&62500&0&0&0\\
+ 1&62500&35625&625&0\\
+ 2&62500&40625&1250&0\\
+ 3&62500&43750&1875&0\\
+ 4&62500&45625&625&0
+\end{array}
+\]
+
+Thus for affine transverse data and the stated vanishing first
+moments, a solution requires \(q=(4,0,0,0,0)\), and \(c\) must
+vary on a fibre. By the rank bound this costs two additional
+rows, so \(n=13\). The unresolved covers have either a five-row
+plane at zero or a four-row line with nonconstant \(c\) on one
+other fibre. Replay with \texttt{bash replay.sh}.
+
+% power62alt/zeroC.tex
+\subsection{\texorpdfstring{A sixteen-row obstruction on the plane \(c=0\)}{A sixteen-row obstruction on the plane c=0}}
+We give a further obstruction for a family of paired labels, with
+no restriction on the distribution of mass along the \(b\)-axis in
+each quadratic fibre. Use the five-pair hypotheses with inactive
+zero-vector roots. Set \(A=p=r=s=0\) in the paired parameters,
+allowing \(B=k,t,q\) to vary independently, or equivalently
+\[
+  (k,\mu,\nu)\in\mathbb F_5^3,\qquad
+  t=2+k-\mu,\qquad q=2\nu-1-k .
+\]
+This section concerns these representatives themselves. No reduction
+from other labels is needed. The ordinary fifth difference \(\tau\)
+may be any nonzero scalar, and we free all transverse differences.
+
+\begin{theorem}
+Assume the horizontal digit \(c\) vanishes on every row, and
+\(\langle1\rangle_u=\langle b\rangle_u=0\) on each fibre
+\(a=u\). Then \(n\ge16\), hence \(N\ge27\).
+\end{theorem}
+\begin{proof}
+The following finite computations use \texttt{zeroC.py} with
+\texttt{logs13.json} and \texttt{gauss.so}. First delete every
+horizontal term containing \(c\), including those multiplying
+weight-six and weight-seven digits. Set every horizontal moment
+in \(a\) alone or in \(a\) times a single \(b\) to zero. Use
+binomial moments throughout, writing angle brackets for raw moments.
+The horizontal moments containing digits of weight at least six
+are otherwise independent. On each pair substitute the given
+labels up to weight three and free the differences starting in
+weight eight. Retain the common quartics and the weight-five
+midpoints as scalars \(z_j\). After fixing \(\tau\) and allowing
+the transverse differences, the equations have form
+\[
+                 LX+\sum_j z_j Q_jX=0
+\]
+with a homogenizing coordinate in \(X\). To restrict \(X=T v\),
+project out each column space of \(Q_jT\) and restrict by the
+resulting linear equations in \(v\). Iterate to stability. Then
+enumerate the image of the stacked maps \(Q_jT\) on this affine
+space. Each choice gives an ordinary linear system in the scalars
+and remaining variables. The script eliminates the common kernel
+of the stacked maps before enumeration.
+
+Of the \(500\) inputs only sixteen leave nonempty systems. The
+ordinary horizontal moment images, counting each successful choice
+separately, give \(85\) families. Put
+\(B_u=\langle\binom b2\rangle_u\).
+Interpolation in \(a\) on each system gives
+\[
+ B_u=\sigma+2[\,u=0\,],\quad
+ \langle d\rangle_u=-u^3,\quad
+ \langle i\rangle_u=4[\,u=0\,],\]\[
+ \langle e\rangle_u=\langle f\rangle_u=
+ \langle h\rangle_u=\langle j\rangle_u=
+ \langle k\rangle_u=\langle l\rangle_u=0.
+\]
+Here \(k\) inside a moment denotes the weight-five digit.
+All five values of \(\sigma\) occur in each image. Moreover
+\(\langle be\rangle_u,\langle bf\rangle_u\) are each constant in
+\(u\), since their moments against \(\binom aj\) for \(0\le j\le3\)
+vanish. Every fibre occurs by the \(d,i\) identities.
+
+Suppose \(n\le15\). On each fibre use the nondegenerate diagonal
+form with entries the nonzero row weights. The vector \(1\) is
+isotropic and orthogonal to \(b\). Thus a fibre needs at least
+two rows, at least three if \(B_u\ne0\), and at least four if
+\(B_u=0\) and \(b\) varies. If \(B_u\ne0\) the orthogonal complement
+of \(1,b\) modulo \(\operatorname{span}(1)\) is nondegenerate
+of dimension \(n_u-3\), where \(n_u\) is the fibre size. If
+\(B_u=0\) and \(b\) varies, the corresponding quotient by the
+isotropic plane spanned by \(1,b\) has dimension \(n_u-4\).
+
+\paragraph{All five \(B_u\) nonzero.}
+Every fibre has three rows. Thus for \(x=e,f\) we have
+\(x=E_u(x)+\beta_x b/(2B_u)\) on the fibre, where
+\(\beta_x=\langle bx\rangle_u\) is independent of \(u\). For
+\(x,y\in\{e,f\}\) impose
+\[
+ \left\langle \binom aj xy\right\rangle
+ =\sum_u \binom uj\frac{\beta_x\beta_y}{2B_u}
+ \qquad(0\le j\le2).
+\]
+On each of the \(255\) family and mass choices only
+\(\beta_e=\beta_f=0\) survives. To test constancy of \(e,f\)
+impose every available moment in \(a\) of
+\[
+ \langle xy\rangle_u=E_u(x)\langle y\rangle_u,\qquad
+ \left\langle\binom b2x\right\rangle_u=B_u E_u(x),
+ \qquad x=e,f,\quad y=d,e,f,h,i,j,k,l .
+\]
+These are linear since all the indicated first moments are fixed.
+No solution remains.
+
+\paragraph{\(\sigma=3\).}
+The minimum fibre sizes are \(2,3,3,3,3\) in order.
+The zero fibre has constant \(b\), so both \(\beta\)'s vanish.
+Allow one exceptional fibre \(v\) and impose the preceding constancy
+tests modulo its evaluation vector. When \(v=0\), still impose the
+full second test, since its left side vanishes there. The ten
+survivors have \(v\ne0\), \(m_{ee}=0\) and \(m_{bee}\ne0\).
+All other fibres have constant \(e\). Hence \(e\) on the exceptional
+fibre has zero square moment, and is orthogonal to \(1,b\).
+The quotient of dimension at most one forces \(e\) constant
+there as well, contradicting \(m_{bee}\ne0\).
+
+\paragraph{\(\sigma=0\).}
+The minimum sizes are \(3,2,2,2,2\). Let \(U\) consist of the
+nonzero fibres with nonconstant \(b\). Thus \(|U|\le2\), and
+at least two nonzero fibres have constant \(b\). Both \(\beta\)'s
+again vanish. For each of
+\[
+ bbb,\quad bx,\quad bbx\qquad (x=e,f,h,i,j,k,l)
+\]
+the vector of available binomial moments in \(a\) must lie in the
+span of evaluations on \(\{0\}\cup U\). These tests exclude
+\(U=\varnothing\).
+
+For \(|U|=2\) all fibres have their minimum sizes subject to \(U\).
+The digits \(e,f\) are constant outside \(U\), and on \(U\) are
+affine in \(b\) by the isotropic plane calculation. Write
+\(x=E_u(x)+F_u(x)b\) for \(x=e,f\), setting \(F_u(x)=0\) outside
+\(U\). Impose zero moments for \(ee,ef,ff\) through degree two
+in \(a\), which follow from these expressions. There remain \(510\)
+tests. Recover \(\langle by\rangle_u\), \(y=h,i,j,k,l\), and
+\(\langle\binom b3\rangle_u\) by interpolation on \(\{0\}\cup U\).
+These are fixed in the surviving systems. For
+\(\langle bd\rangle_u\) the first four interpolation coordinates
+are fixed. Enumerate the fifth. Impose every available moment in
+\(a\) of
+\[
+ \langle xy\rangle_u=E_u(x)\langle y\rangle_u+
+ F_u(x)\langle by\rangle_u,\qquad
+ \left\langle\binom b2x\right\rangle_u
+ = B_u E_u(x)+3 F_u(x)\langle b^3\rangle_u
+\]
+for \(x=e,f,\ y=d,h,i,j,k,l\). The second formula uses \(B_u=0\)
+where \(F_u(x)\ne0\). There is no solution.
+
+Finally \(U=\{u\}\) leaves only the following values, five
+families per row. All have \(m_{ee}=m_{aee}=m_{aaee}=0\).
+\[
+\begin{array}{c|rrrrr}
+u&m_{abbb}&m_{abbe}&m_{eh}&m_{aeh}&m_{aei}\\\hline
+3&0&4&1&4&2\\
+4&4&0&1&0&2
+\end{array}
+\]
+The minimum total is thirteen. Outside \(u\), only fibres with
+an extra row can have nonconstant \(e\). Hence at most three
+fibres may have nonzero square moment for \(e\). The three
+displayed zero moments and interpolation force every such
+square moment to vanish. On \(u\), if there are at most five
+rows, the isotropic plane quotient has dimension at most one,
+so \(e\) is affine in \(b\).
+
+For \(u=3\) this is impossible, since \(m_{abbb}=0\) gives
+\(\langle b^3\rangle_u=0\) while \(m_{abbe}\ne0\). Thus this
+fibre takes six rows and every other fibre has constant \(e\).
+This gives \(m_{aeh}=3m_{eh}\), a contradiction.
+For \(u=4\), six rows there would give \(m_{aeh}=4m_{eh}\),
+also impossible. With at most five rows, \(m_{abbb}\ne0\)
+and \(m_{abbe}=0\) force the slope of \(e\) to vanish. Since
+\(m_{aei}\ne0\) and \(\langle i\rangle_v=0\) for \(v\ne0\),
+another nonzero fibre \(v\) must have nonconstant \(e\).
+It needs at least four rows, as \(1,e\) span an isotropic
+plane there. This uses both extra rows, giving
+\(0=m_{aeh}=v m_{eh}=v\), a final contradiction.
+\end{proof}
+
+\section{Horizontal supports at nonzero transverse total}
+Throughout this section require the five-pair case, at most
+thirteen horizontal rows and inactive zero-vector roots.
+Here \(M=-\tau_0\ne0\) by the mass identity. The letter \(C\)
+will denote a normalized second moment.
+
+% nonzero62/nz.tex
+\paragraph{Nonzero transverse total.}
+Put $k=A+B$.  The following calculation permits all the paired cubic
+parameters, and arbitrary fifth-power digits in the transverse pairs.
+We use weights $1,2,2,3,3,3,4,\ldots,4$ for the horizontal digits
+$a,b,c,d,\ldots,l$. In the ordinary log equations, eliminate the horizontal
+columns containing a pure fifth digit or a digit above $l$.  In each pair
+translate the first digit by its common quadratic label.  Keep the pure
+fifth difference, and eliminate the remaining difference columns with
+the following relaxations. Products of higher digits with lower digits
+are free except for products of the first ordinary weight-five difference
+with $1,b,c,\binom b2,bc,\binom c2$.  For these last products span
+the six-component evaluation vectors in all five pairs, over the
+$5^5$ allowed cubic label choices.  Here an ordinary weight-five digit
+means Lie degree five, hence cost four. The implementation in
+\texttt{matrix.py} uses the equal lower digits of the two members of
+a pair and the previously derived common pattern for the first
+ordinary weight-five difference.
+
+Apply $A$ times the triangular substitution
+\[
+ (b,d,e,g,h,i,j)\longmapsto
+ (b-a,d-b,e-c,g-d,h-e,i-\tbinom a2,j-f)
+\]
+with all right sides evaluated before substitution. This is simply a
+change of horizontal digit variables. It acts linearly on binomial
+moments by interpolation, since it preserves the cost filtration.
+For each fixed $k$ take the affine hull over $A$.  Retain the 47 pure
+moments in $a,b,c$, and the 141 moments containing a single occurrence of
+one of $d,\ldots,l$. This projection has affine dimension 78.
+For a second computation retain also 30 moments quadratic in $d,e,f$.
+
+Write $\langle P\rangle=\sum\lambda P$ and put
+\[
+ x=a-3k,\qquad y=b-(3+2k)a,\qquad z'=c-\tbinom a2.
+\]
+The linear identities verified by \texttt{check.py} give constant fibre
+mass $M\ne0$, and constant first and second fibre moments in $z'$.
+Set $s=\langle z'\rangle_x/M$ and $z=z'-s$, so the normalized fibre
+moments start with $1,0,C$. The fibre sums in $y,yz$ each belong to
+$\operatorname{span}(1,x^2)$. Furthermore
+\[
+ \langle z^3\rangle=\langle xz^3\rangle
+ =\langle z^4+x^2z^3\rangle
+ =\langle yz^2\rangle=\langle xyz^2\rangle=\langle xy^2z'\rangle=0.
+\]
+The ordered pairs $(\langle xy^2\rangle,\langle x^3y^2\rangle)$ for
+$k=0,\ldots,4$ are $(0,0),(3,2),(1,1),(4,4),(2,3)$ respectively.
+
+For normalized fibre moments $1,0,C,H_x,G_x$, invert the five-point
+Vandermonde matrix.  Enumerate $H,G$ subject to
+$\sum H_x=\sum xH_x=\sum(G_x+x^2H_x)=0$.  Denote the resulting normalized
+masses by $m(x,z)$.  With at most thirteen nonzero entries the numbers of
+tables are $386,11,77,112,41$ in order of $C$.  Set aside the table
+$m(x,z)={\bf1}_{z=0}$. Every other table has at least ten nonzero
+entries. Add any occupied zero-mass slots, charging two rows each.
+For each $s$ first test the projection omitting $b$, allowing free
+weighted sums of $d,\ldots,l$ at each occupied slot. Enumerate the
+remaining possible $M$ and the kernel of the displayed linear
+restrictions on the slot sums of $y$. For each slot enumerate all
+distributions on its five $y$-values with the prescribed mass and first
+moment. Each value may be absent, have one of four nonzero masses at
+cost one, or be occupied with zero mass at cost two. Higher
+multiplicities can only increase the cost. The three constraints on
+$y^2$ leave the counts shown below.
+
+For a fixed support, solve the first-moment equations by allowing one
+free vector of weighted label sums at each occupied $(a,b,c)$.
+If a site has mass $w\ne0$ and occurs once, the raw quadratic moment
+matrix for its vector $v$ of weighted sums must equal $vv^t/w$.
+At a multiple site allow the entire matrix freely. Substitute the affine
+solution of the first equations and allow all products of its free
+variables independently. This gives another necessary linear system.
+The first quadratic filter uses $d,f$ alone and only at minimum cost
+thirteen. The final filter uses $d,e,f$, trying every subset of sites
+where the available spare rows could allow multiplicity. For the latter
+three labels there are 35 first and 18 additional quadratic equations
+after the pure moments. Rejection by any projected system suffices.
+\[
+\begin{array}{c|r|r|r|r|r}
+ k&\text{after }y^2&\text{after }f&\text{after }d,f&
+ \text{after all first}&\text{after }d,e,f\\\hline
+ 0&109395000&85605000&51700&1320&0\\
+ 1&10510500&8051700&340010&660&0\\
+ 2&10275500&8004700&25010&660&0\\
+ 3&10275500&8004700&25010&660&0\\
+ 4&10275500&8004700&25010&8960&0
+\end{array}
+\]
+Here the $d,f$ column includes the first and quadratic filters in these
+two labels. The resulting necessary condition for nonzero transverse
+total is therefore $m(x,z)={\bf1}_{z=0}$. These counts are reproduced
+by \texttt{replay.sh} in \texttt{nonzero62}.
+
+% power62trans/four/four.tex
+\paragraph{Four additional slots of zero mass.}
+In the branch of nonzero transverse total, suppose that the
+normalized mass table is \(1_{z=0}\), with
+\[
+ x=a-3k,\qquad y=b-(3+2k)a,\qquad z=c-\tbinom a2-s
+\]
+after the shear described above. Write \(M\ne0\) for the original
+mass on each fibre and divide all weights by \(M\).
+Assume there are four occupied slots \((x_i,z_i)\) with \(z_i\ne0\).
+With at most thirteen rows, each such slot has exactly two opposite
+weights and every slot at \(z=0\) has a single row.
+
+Let \(v_i\) be the normalized first \(y\)-moment at the \(i\)th
+additional slot. The core row at \(x\), meaning the one at \(z=0\),
+has
+\[
+ y_x=p+q x^2-\sum_{i:x_i=x}v_i .
+\]
+The five sums \(\sum_{i:x_i=x}z_i v_i\) are affine in \(x^2\), and
+\(\sum_i z_i^2 v_i=\sum_i x_i z_i^2 v_i=0\). These are the earlier
+centered moment equations. Iterate over the \(\binom{20}{4}\)
+slot sets and the \(5^4\) vectors \(v\). Besides zero, only three or
+four nonzero entries can occur. Erasing entries with \(v_i=0\)
+and removing duplicates leaves 112 configurations of length three
+and 360 of length four, as computed by \texttt{extra.py}.
+
+If \(v_i=0\) the two members have identical \(y\). Otherwise
+they have distinct values \(u_i,w_i\), with opposite normalized
+weights \(\pm v_i/(u_i-w_i)\) in the indicated order. Write
+\(S_i=u_i+w_i\). For each \(p,q\) and each choice of sums impose
+\[
+\begin{aligned}
+ P&=\sum_x x y_x^2+\sum_i x_i v_i S_i=\alpha_k/M,\\
+ R&=\sum_x x^3 y_x^2+\sum_i x_i^3 v_i S_i=\beta_k/M,\\
+ 0&=sP+\sum_i x_i z_i v_i S_i .
+\end{aligned}
+\]
+Here \((\alpha_k,\beta_k)\) are the original moments of
+\(xy^2,x^3y^2\), respectively
+\((0,0),(3,2),(1,1),(4,4),(2,3)\) in order of \(k\).
+The last identity uses the vanishing moment of \(xy^2(z+s)\).
+For \(k\ne0\) the equations determine both \(M\) and \(s\).
+For \(k=0\) try all shifts and retain the mass scale as a variable.
+Each prescribed sum with \(v_i\ne0\) allows the two pairs
+\(S_i/2\pm1\) and \(S_i/2\pm2\).
+
+Use the same 188 and 218 moments as for the 72-table exclusion,
+retaining arbitrary transverse total. After the shear and affine
+hull for each \(k\), the dimensions are now 78 and 88.
+All support tests below are linear span tests on the 188 moments,
+except for the final quadratic check. A preliminary test may retain
+only the indicated higher digits or only pivot coordinates for
+the higher columns. These projections are used only for exclusion.
+
+\emph{Zero vector \(v\).} Necessarily \(k=0\) by the odd moments
+of \(y_x^2\). For each of the 125 choices \(s,p,q\), quotient
+by the joint core mass column and all core higher columns. Each
+additional slot requires only one \(b\)-value since
+its mass is zero. Of \(125\binom{20}{4}5^4=378\,515\,625\) tests,
+the projection with \(d,e\) retains \(393\,000\), and the full
+test retains none. See \texttt{zero2.cpp}.
+
+\emph{Four nonzero entries.} If all four slots have the same \(x\),
+free the entire fibre including all masses. On the other four fibres
+use the prescribed core values, with the common mass left variable.
+None of the \(625\) tests per \(k\) passes in \texttt{blank.cpp}.
+For the remaining configurations, testing the sums as above gives
+\(34\,560\,000\) choices for \(k=0\) and \(30\,080\,000\) per
+nonzero \(k\). Successive tests with \(f\) and \(e\) leave
+\(800\,000\) for \(k=0\) and \(640\,000\) for each other \(k\).
+No case passes the joint test in \texttt{four.cpp}.
+
+\emph{Three nonzero entries.} For each of the 112 configurations,
+choose \(s,p,q\) and one of the 85 remaining choices of the fourth
+slot and its common \(b\). At the three slots with nonzero \(v_i\)
+first free all higher columns and all mass moments above the first.
+Keep the prescribed mass and first moment. Of the \(1\,190\,000\)
+tests per \(k\), respectively
+\(9000,25800,15600,15600,15600\) survive.
+Restore the sums and distinct pairs as above and test the actual
+weighted supports. Finally use the 218-moment quadratic obstruction
+with \(1/M\) as the nonzero variable. Allow independent quadratic
+entries at the single point of zero mass.
+For \(k=0\), the actual support tests reduce \(1\,800\,000\)
+cases to \(480\,000\), all forcing \(1/M=0\) by the quadratic
+span test. For each nonzero \(k\), the \(960\,000\) supports all
+give quadratic contradictions. This calculation is in
+\texttt{threeq.cpp}. Thus four additional slots are impossible.
+Run \texttt{bash replay.sh} in the directory containing this
+fragment. The fast span tests use C++20 with SSSE3.
+
+% nonzero62/lower.tex
+\paragraph{Six residual support patterns.}
+Still assume nonzero transverse total. Suppose $m(x,z)={\bf1}_{z=0}$.
+Call the five slots $z=0$ the core.  Let $E$ be the set of occupied
+off-core slots, in the coordinates $(a,c)$. Each costs at least two
+rows. The following reduction is independent of the four-slot analysis.
+With at most twelve horizontal rows there must be exactly twelve, and
+$E$ must be one of the following six triples.  We list the numbers of
+weighted $(a,b,c)$ supports surviving necessary tests at each triple.
+The rightmost column is for each individual nonzero $k$.
+\[
+\begin{array}{c|l|r|r}
+s&E&k=0&k\ne0\\\hline
+0&(2,0),(3,0),(4,0)&750&3750\\
+0&(2,4),(3,1),(4,3)&750&3750\\
+1&(0,0),(1,0),(2,0)&1000&5000\\
+1&(0,0),(3,0),(4,0)&1000&5000\\
+3&(0,0),(1,0),(4,0)&1000&5000\\
+4&(0,0),(1,0),(3,0)&1000&5000
+\end{array}
+\]
+Only $(a,c)=(0,0)$ has more than one $b$-value. At this slot there
+are two distinct values if $s=0$ and three if $s\ne0$. Indeed a core
+slot with two values costs two, and an off-core slot with more than
+one value and zero mass and first moment costs at least three. As a
+consequence every support lies on
+\[
+ (c-\tbinom a2-s)c=0
+ \qquad\text{or, in the second row,}\qquad
+ (c-\tbinom a2)(c-2a)=0 .
+\]
+
+Here are details of the verification. The scripts \texttt{extras.py},
+\texttt{mixed.py} and \texttt{export.py} first handle at most thirteen
+rows with $|E|\le3$. The no-$b$ projection eliminates $|E|\le1$.
+To remove the core from the first-moment equations, allow all five
+pure powers $1,b,\ldots,b^4$ and the three powers $1,b,b^2$
+multiplying each higher digit independently in every core slot.
+This leaves 59 equations. The kernel for the slot sums of $y$ always
+contains the two dimensions given by $U+Vx^2$ on the core and zero
+off the core. When that kernel is larger, freeing all pure and first
+moments in all extra slots still gives an inconsistent system.
+Consequently the weighted $b$-sum in each extra slot vanishes.
+
+Choose the extra slots containing more than one occupied $b$-value.
+For each such slot enumerate the five masses with zero sum and zero
+first moment, charging an occupied value of mass zero twice. In these
+slots allow unrestricted higher-digit sums against $1,b,b^2$.
+In the remaining extra slots try each common $b$ and use the exact
+ratios $1:b:b^2$ for the three higher-digit sums.  This gives another
+linear membership test. If the total cost, including one row at each
+core slot, is already thirteen, the core has zero contribution to both
+odd moments $\langle xy^2\rangle,\langle x^3y^2\rangle$, since its
+$y$-values are even functions of $x$. This completes the extra-slot
+reduction.
+
+For the twelve-row bound, enumerate all $U,V$ and core masses $M$,
+and all core distributions allowing the remaining spare rows. Use
+the quadratic filter above for successive digit sets up to all nine
+ordinary higher digits, retaining all 275 moments in the final test.
+There is one refinement for an occupied value of zero mass.
+If it consists of an opposite pair with digit vectors $u,v$ and
+weights $w,-w$, set $D=w(u-v)$ and $S=(u+v)/2$.
+Its raw second moment matrix is $DS^t+SD^t$.  Since $D$ is an affine
+function of the first-moment parameters, it suffices to add columns
+for the coefficients of $S$ and its products with those parameters.
+At sites possibly receiving an extra row, free all second moments
+as before. The surviving supports have minimum cost twelve.
+The counts and support identities are verified by running
+\texttt{lower.sh} after \texttt{replay.sh} in \texttt{nonzero62}.
+
+\paragraph{A limitation of the relaxation.}
+For $A=B=0$, \texttt{witness.py} gives twelve explicit weighted rows
+in the pattern with $s=4$, satisfying
+all 275 projected moment conditions simultaneously. Its direct check
+uses the fixed $(A,B)$ projection before taking the shear hull.
+For the same precise rows, restoring the shared paired cubic labels
+and their products with the higher differences rejects all $3125$
+specializations. This distinguishes the relaxed support calculation
+from an actual lift. The assertion concerns those particular higher
+digits only. It gives no exclusion of alternative assignments on the
+same support.
+
+% restored62/restored.tex
+\paragraph{Restoring paired cubic labels for $k=0$.}
+Within the twelve-row residual family, suppose $A+B=0$.
+For each of the five choices of $A$ the preceding calculation leaves
+$5500$ weighted supports to combine with $3125$ choices of paired
+cubic labels. We can reduce these $17\,187\,500$ combinations to
+$10\,000$. Exactly $5000$ remaining combinations have $s=0$, and the
+other $5000$ have $s=3$. In particular both patterns at $s=1$ and the
+pattern at $s=4$ are excluded. The higher horizontal digits are
+allowed to vary throughout this test.
+
+Here is the calculation in \texttt{restored62}. Fixing the paired
+labels $b_i,c_i$ restores the common coefficients of a degree-six
+difference and its products with $b_i,c_i$. In the notation of
+\texttt{specialize.py}, block $i$ now has coefficients
+$J_i+b_iX_i+c_iY_i$. The six entries accompanying a pure fifth
+difference are likewise constrained to be one scalar times
+$(1,b_i,c_i,\binom{b_i}2,b_ic_i,\binom{c_i}2)$, as are the entries
+for the common ordinary fifth difference, with a single scalar across
+all five blocks in the latter case. Higher differences are still
+relaxed.
+
+After undoing the shear on the horizontal moments, eliminate the
+unrestricted columns. As functions on the affine hull of the 275
+moments, the row spaces through which the remaining equations depend
+on the horizontal data, taken together for all five $A$ and including
+the constant function, have dimension 44. Choose the 43 nonconstant
+coordinates by row reduction. In these coordinates the paired data
+for each cubic choice give an affine subspace. For each horizontal
+support compute a second affine subspace in the same coordinates.
+To do this append the 43 output functions to the 47 second-moment
+equations, substitute the first-moment solution and allow independent
+products as above. Eliminate the coefficient columns using the 47
+equations first. The remaining columns in the output block and the
+residual offset describe the horizontal affine image.
+
+Keep a combination only if the two affine spaces intersect. To accelerate
+the check, first test the affine hull of a block of horizontal images
+against a paired image. A disjoint block can be discarded. Otherwise
+bisect down to individual supports. This test remains a necessary
+condition only. The output records the zero-based support index and
+the lexicographic index of the paired cubic tuple.
+
+% power62/finish.tex
+\section{What remains}
+
+For the construction on page one the changed cubic tuple is
+\((p,q,r,s,t)=(0,0,4,1,2)\) with \(A=0,B=4\), giving
+\((k,\mu,\nu)=(4,3,0)\). The horizontal first moments are
+\(P(x^2)=1-x^2\) and \(C=0\). These data explain the choice
+of the last of the six configurations. In particular the triple
+at the origin has \(b\)-digits \(3,0,4\) and weights \(2,2,1\).
+The three slots with nonzero first \(b\)-moment have off-axis
+scale two. The search fixed these data, solved for the remaining
+quartic coordinates by the second and third moment equations,
+and allowed an error variable in the last degree. The rank
+calculation in Theorem~\ref{optimal} makes the final optimization
+reproducible independently of the search.
+
+\paragraph{Changing both sets of cubic digits.}
+Theorem~\ref{repair} makes a further search over higher digits alone
+unnecessary for those weighted triples. Theorem~\ref{cross}
+shows that if the six sites and their first moments are retained,
+both the paired labels and the weighted horizontal triples must
+change. In a six-slot configuration,
+a pair of total weight zero with first \(b\)-moment \(p\ne0\)
+can be parametrized by a midpoint \(u\) and a nonzero multiplier
+\(\lambda\). Its two \(b\)-values are \(u\pm p/(2\lambda)\).
+If \(p=0\) they coincide. At the triple two of the weights must
+be equal, since three distinct nonzero elements of \(\mathbb F_5\)
+cannot sum to zero. Label the weights \(\lambda,\lambda,-2\lambda\).
+Write the three \(b\)-values as
+\[
+ u+p/(4\lambda)+v,\quad u+p/(4\lambda)-v,\quad u-p/(4\lambda).
+\]
+Thus one can enumerate weighted \(b\)-values directly, substituting
+the forced \(f\)-digit before allowing \(d,e\) or any higher
+coordinates to vary. In particular, two paired labels leading to
+the same horizontal pattern can be tested against a common
+matrix of evaluated horizontal columns. Only the paired columns
+change. This is a smaller search than varying all thirteen
+\(b\)-digits independently.
+
+For nonzero transverse total, the unresolved thirteen-row
+configurations have two or three occupied off-core slots under
+the hypotheses of that section. The case of vanishing horizontal
+first moments and non-affine transverse differences also needs
+further work. Configurations outside the five-pair case require
+separate arguments. None of the bounds gives a general lower
+bound of 25.
+
+\paragraph{Verification.}
+The archive is cumulative. Its \texttt{README.md} gives commands
+to reconstruct and check the new product, rerun the exclusions,
+and verify the Lean declarations. The Lean equality uses
+\texttt{native\_decide} with integer coefficients, so it trusts
+the native compiler. The group-theoretic interpretation of the
+coefficient identity uses the Magnus theorem in the text.
+The large rank and support calculations use separate programs.
+The result for the word in the free group itself remains open.
+
+\begin{thebibliography}{9}
+\bibitem{E} \emph{One Engel relation in groups of exponent five},
+companion note, Sections 1--4.
+\bibitem{H} \emph{Thirty fifth powers through degree thirteen},
+companion note, Sections 1, 3 and 8.
+\bibitem{D} \emph{Twenty-four fifth powers and the degree-thirteen error},
+companion note, Sections 1--3.
+\bibitem{P} \emph{Five pairs of fifth powers in class thirteen},
+companion note, Sections 1--3.
+\bibitem{G} \emph{Rigidity of the fifth differences in class thirteen},
+companion note, Sections 1--9.
+\bibitem{S} \emph{Twenty-eight fifth powers in class thirteen}, companion note, Sections 3--7.
+\bibitem{R} C.~Reutenauer, \emph{Free Lie Algebras}, London Mathematical
+Society Monographs, New Series 7, Clarendon Press, 1993.
+\end{thebibliography}
+\end{document}

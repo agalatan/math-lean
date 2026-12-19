@@ -1,0 +1,1020 @@
+% burnside-5/research/sources/Burnside-Pentagon.tex — Burnside project manuscript, collected 2026-12-19
+% Burnside-Pentagon.tex
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={Fifth powers and the pentagon}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Fifth powers and the pentagon}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\FC}{\operatorname{FC}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\FF}{\mathbb F_5}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{\color{navy}#1}\quad}
+\begin{document}
+\thispagestyle{empty}
+{\noindent\color{blue}\sffamily\bfseries RESEARCH NOTE\hfill GROUPS OF EXPONENT FIVE\par}
+
+\vspace{1em}
+{\noindent\LARGE\bfseries\color{navy}A 42-letter identity in \(B(2,5)\)\\[4pt]
+and the geometry of the shear\par}
+\medskip
+\noindent\textit{Two free-group certificates, a sharp root length and a centralizer obstruction}\par
+\medskip
+Let \(F=\gen{a,b}\) be free, let \(B=F/\gen{w^5:w\in F}\), and
+write \(R\) for its largest finite quotient. We use capitals for
+inverse letters, \(g^h=h^{-1}gh\), and \([g,h]=g^{-1}g^h\).
+In the marked presentation of Havas, Wall and Wamsley \cite{HWW},
+\(R\) has order \(5^{34}\) and class twelve.
+
+\begin{theorem}\label{positive}
+For the word
+\[
+  \boxed{J_1=\texttt{aabAABaBBabAbbABababABABaBabAbABabbabABBAB}}
+\]
+there are explicit roots \(r_1,\ldots,r_{23}\) such that
+\(J_1=r_1^5\cdots r_{23}^5\) in \(F\). Their lengths sum to
+522. In particular \(J_1=1\) for every substitution into every group
+of exponent dividing five.
+\end{theorem}
+
+The identity has a short conceptual proof in Section~\ref{proof}.
+The exact free equality is printed in Section~\ref{literal} and
+checked by the Lean kernel independently of any finite-group table.
+There is no assertion of minimality for the number 23.
+
+\head{Where this leaves the problem.}
+The short-word calculation in \cite{descent} left four
+length-42 classes, up to cyclic rotation, inversion and signed
+permutation of the generators. Three now remain.
+\[
+\begin{array}{cl}
+ E_+&\texttt{aabAABaabABAbaBabABAbaaBAAbaaBAbABabaBAbAB}\\
+ E_-&\texttt{aabaBAbABabaBAbAABAAbAABAbaBabABAbaBaabaaB}\\
+ J_2&\texttt{aabABABaBBabAbABababABBABaBabAABabbabAbbAB}
+\end{array}
+\]
+All three die in \(R\). By the earlier descent argument, either
+\(E_+=1\) or \(E_-=1\) in \(B\) would suffice for finiteness.
+We do not prove either equality or decide \(J_2\).
+
+\head{Why the roots matter.}
+In the original list of 31 short relations, a proof of \(J_1\) would
+cost at least 42 conjugates of relators or their inverses. We also
+give a second product of 25 powers in which all but one root are
+primitive or conjugate to a basic commutator up to inversion. The
+remaining root has cyclic length ten. This length is optimal even
+if all roots with zero exponent vector modulo five are allowed
+alongside the primitive ones. These lower bounds use finite
+calculations explained below.
+
+\newpage
+\section{The fifth power that collapses}\label{proof}
+
+Adjoin an element \(s\) of order five, acting on the right by
+\(a^s=ab,\ b^s=b\). This defines \(S=B\rtimes\gen{s}\)
+because the substitution has inverse \(a\mapsto ab^{-1}\) and
+its fifth iterate is the identity. Write \(\deg:S\to\FF\) for the
+projection with \(\deg s=1\).
+
+\begin{lemma}\label{center}
+If \(c^5=1\) and \(\deg c\ne0\), the entire centralizer of \(c\)
+has exponent dividing five.
+\end{lemma}
+\begin{proof}
+For \(g\in C_S(c)\), choose \(j\) with \(g c^{-j}\in B\).
+Then \(1=(g c^{-j})^5=g^5\).
+\end{proof}
+
+Set \(u_i=s^{a^i}\), with indices in \(\mathbb Z/5\). The shear
+relations give \(s^a=sb^{-1}\), hence
+\[
+ [u_i,u_{i+1}]=1,\qquad b^{a^i}=u_i u_{i+1}^{-1}.
+\]
+Thus any three consecutive vertices generate a group of exponent
+dividing five by Lemma~\ref{center}. In particular put
+\[
+ f_i^+=u_{i-1}u_i^{-1}u_{i+1},\qquad
+ f_i^-=u_{i+1}u_i^{-1}u_{i-1}.
+\]
+
+\begin{lemma}\label{inner}
+For every \(i\), \(f_i^+\) commutes with \(f_{i+2}^-\).
+\end{lemma}
+\begin{proof}
+It suffices to take \(i=0\). Write \(r=f_0^+\) and \(c=f_2^-\).
+The two normal forms are
+\[
+             r=\texttt{abAB}\,s,\qquad c=\texttt{AABaaB}\,s .
+\]
+In multiplying \(v s^j\) by \(w s^k\), append the word obtained
+from \(w\) by \(a\mapsto ab^{-j}, b\mapsto b\). This gives
+\(c r c^{-1}r^{-1}=\texttt{AABaaBabAbAbAbaBaaBA}\).
+Rotate this string to \(\texttt{bAbAbAbaBaaBAAABaaBa}\).
+Left multiplication by \((\texttt{bA})^{-5}\) and free reduction
+give \(\texttt{aBaaBaaBAAABaaBa}\).
+Left multiplication by \((\texttt{aBa})^{-5}\) and cyclic free
+reduction now give \(\texttt{AAAAA}\). All three steps are
+valid in every exponent-five group.
+\end{proof}
+
+\begin{proof}[Proof of the identity in Theorem~\ref{positive}]
+Both \(r\) and \(u_2\) commute with \(c\), by Lemma~\ref{inner}
+and the definition of \(c\). Moreover \(c^5=1\) and \(\deg c=1\).
+Consequently
+\[
+               \boxed{\quad\gen{r,u_2}\ \text{has exponent dividing five}.\quad}
+\]
+This proves a family of identities. Take \(g=r u_2=u_4 b^{-1}u_2\).
+The normal form of \(g\) is \(\texttt{abAABaBB}\,s^2\).
+Expanding \(g^5\) by the same multiplication rule and reducing
+runs of \(b\) modulo five yields the five successive pieces
+\[
+\begin{gathered}
+\texttt{abAABaBB}\quad\texttt{abAbbABab}\quad\texttt{abABABaB}\\
+\texttt{abAbABabb}\quad\texttt{abABBABa}.
+\end{gathered}
+\]
+Their concatenation is \(J_1\) with the initial \(a\) moved to
+the end. Therefore \(J_1=1\) in \(B\).
+\end{proof}
+
+\newpage
+\section{An exact product in the free group}\label{literal}
+Read the rows in order. With capitals indicating inverses, the
+\(i\)-th row is the entire root \(r_i\), including its conjugation.
+\begin{center}\small
+\begin{tabular}{r@{\quad}l}
+\hline
+\(i\)&\(r_i\)\\\hline
+1 &\texttt{aabAABaBBabAbbABabbaBBaBAbbAbaaBAA}\\
+2 &\texttt{aabAABaBBabAbbABaBBaBAbbAbaaBAA}\\
+3 &\texttt{aabAABaBBabAbAbbAbaaBAA}\\
+4 &\texttt{aabAABaBBaaaBAA}\\
+5 &\texttt{aabAAAbbAbAbbABaBaBBaaaBAA}\\
+6 &\texttt{aabAAAbbAbAbaBaBabAAbABaBaBBaaaBAA}\\
+7 &\texttt{aabAAAbbABaaaBAA}\\
+8 &\texttt{aabAAAbaBaBabABaaaBAA}\\
+9 &\texttt{aabAAAbaBAbABabABaaaBAA}\\
+10 &\texttt{aabAAAbaBAba}\\
+11 &\texttt{ABabABabaBAba}\\
+12 &\texttt{ABabABABAba}\\
+13 &\texttt{ABababaabaabABABAABABAba}\\
+14 &\texttt{ABababaabABABAba}\\
+15 &\texttt{ABabba}\\
+16 &\texttt{ABBAB}\\
+17 &\texttt{babbababABBAB}\\
+18 &\texttt{babbaBABBABabbabABBAB}\\
+19 &\texttt{babbaBABBAbbAbaBaaBAbAAbABaBBabbabABBAB}\\
+20 &\texttt{babbaBABBAbbAbaBaBaBBabbabABBAB}\\
+21 &\texttt{babbaBABBAbbABabbabABBAB}\\
+22 &\texttt{babbaBABBAbaBaBAbAbABabaBaBabAbABabbabABBAB}\\
+23 &\texttt{babbaBABBAbaBaBAbAbABABaBabAbABabbabABBAB}\\
+\hline
+\end{tabular}
+\end{center}
+\begin{proof}[Verification of the free equality]
+Read each row five times, pushing letters onto one stack and
+popping its last letter instead whenever the incoming letter is
+its inverse. The final stack spells \(J_1\) exactly. This is the
+calculation in \lean{Verify.mjs}. In \lean{J1.lean} the same
+cancellation is done from right to left. The lemma
+\lean{eval\_push} proves preservation of evaluation, and
+\lean{checked} computes the literal reduced word by kernel
+reduction. The theorem \lean{in\_free\_group} specializes the
+result to the free group on two generators. No decision procedure
+for \(B\) is used.
+\end{proof}
+
+\head{How to find a certificate.}
+Write \(g^5=D_0\cdots D_4\) with the five pieces above, and let
+\(z=\texttt{abAAAbaBAbaa}\) be the \(B\)-word for \(gc^{-2}\).
+The following short words give intermediate conjugations.
+\[
+\begin{array}{c|l}
+j&H_j\\\hline
+0,5&1\\
+1&\texttt{bbAbAbaBAbaa}\\
+2&\texttt{BABABaba}\\
+3&\texttt{bAAbaa}\\
+4&\texttt{BBABBABabABaba}
+\end{array}
+\]
+They come from \(s^{2j}c^{-e_j}\), with \(e_j\equiv 2j\pmod5\)
+chosen between \(-2\) and \(2\). The commutation proof gives
+\(H_j^{-1}D_jH_{j+1}=z\) in \(B\). In \(F\) define
+\(P_j=H_j^{-1}D_jH_{j+1}z^{-1}\). The five freely reduced lengths
+are \(0,35,20,33,32\), respectively. The exact telescoping formula is
+\[
+  D_0\cdots D_4
+    =\left(\prod_{j=0}^4 z^j P_j z^{-j}\right)z^5 .
+\]
+This reduces the search to short words. Adjacent factors may
+subsequently be interchanged via \(U V=V(V^{-1}UV)\), keeping
+them fifth powers and often shortening their roots.
+
+\head{A different optimization.}
+The tenth root has cyclic length twelve. Rotate it to
+\(\texttt{aaabAAAbaBAb}\) and reduce both long runs modulo five.
+The resulting root \(\texttt{AAbaabaBAb}\) has length ten.
+Keeping the two corrections by powers of \(a\) at each copy,
+then shortening conjugators and removing inverse pairs, gives
+the 25-root product in \lean{J1-ten.txt}. The corresponding
+kernel verification is \lean{J1Ten.lean}. In both products all
+other roots are, up to rotation of their cyclic reductions and
+inversion, in the list
+\[
+\begin{gathered}
+ \texttt{a},\ \texttt{b},\ \texttt{ab},\ \texttt{aB},\
+ \texttt{aab},\ \texttt{aaB},\ \texttt{abb},\ \texttt{aBB},\\
+ \texttt{aabab},\ \texttt{aaBaB},\ \texttt{bbaba},\
+ \texttt{bbAbA},\ \texttt{abAB}.
+\end{gathered}
+\]
+All except the last are primitive. For instance
+\(\texttt{aabab}=a(ab)^2\) uses the basis \(a,ab\).
+The last has zero exponent vector.
+
+% Twists.tex
+\section{Exchanging the two kinds of vertices}
+
+Write \(S=B\rtimes\langle s\rangle\) with \(a^s=ab,b^s=b\),
+and set \(u_i=s^{a^i}\),
+\(f_i^+=u_{i-1}u_i^{-1}u_{i+1}\),
+\(f_i^-=u_{i+1}u_i^{-1}u_{i-1}\).
+We use the commutation \([f_0^+,f_2^-]=1\) established above.
+
+\begin{proposition}
+There is an automorphism \(\Phi\) of \(S\), preserving \(B\), given by
+\[
+  \Phi(s)=f_0^+,\qquad \Phi(a)=A=aba,\qquad
+  \Phi(b)=A^{-2}(ba)^{-1}.
+\]
+In particular \(\Phi\) takes the consecutive list
+\(u_0,u_1,u_2,u_3\) to \(f_0^+,f_2^-,f_4^+,f_1^-\).
+\end{proposition}
+
+\begin{proof}
+Put \(z=aba^{-1}b^{-1}\), so \(f_0^+=z s\) and \(z^s=z\).
+Multiplication gives
+\[
+ A^{f_0^+}=z^{-1}(ab^2a b)z
+ =(ba)^3 b a^{-1} b^{-1}=A^{-1}(ba)^{-1},
+\]
+using \((ba)^5=1\). Thus the first shear relation is preserved.
+Since \(A=a^2 u_2^{-1}u_1\), conjugation by \(A\) takes
+\(f_0^+\) to \(f_2^-\). This gives
+\(\Phi(b)=(f_2^-)^{-1}f_0^+\), which commutes with \(f_0^+\).
+The element \(f_0^+\) has order five because it is a product on three
+consecutive vertices. The assignments therefore define an
+endomorphism. On \(B\) the pair change is invertible already
+as a Nielsen transformation. From \(A,D=A^{-2}(ba)^{-1}\)
+one recovers \(ba=(A^2D)^{-1}\), then \(a=A^3D\) and
+\(b=(ba)a^{-1}\). Since the induced map on \(S/B\) is the
+identity, the endomorphism is invertible.
+
+For the other two images first note
+\([f_i^-,f_{i+2}^+]=1\) by conjugating the original orientation
+by \(u_{i+1}^{-1}\). Hence \(f_4^-\) commutes with
+\((f_1^+)^{-1}=u_2^{-1}u_1u_0^{-1}\). It follows that
+\[
+ (f_2^-)^A=(f_4^-)^{u_2^{-1}u_1}=(f_4^-)^{u_0}=f_4^+,
+ \qquad (f_4^+)^A=(f_1^+)^{u_2^{-1}u_1}=f_1^- .
+\]
+\end{proof}
+
+On the abelianization of the pentagon subgroup the action is
+\(e_i\mapsto e_{2i-1}-e_{2i}+e_{2i+1}\), where \(e_i\)
+is the image of \(u_i\). Indeed \(A\) differs from \(a^2\) by
+an element of that subgroup. Squaring this linear map sends
+\(e_i\) to \(e_{-i}\), so it exchanges the two sets of five
+vertex classes up to permutation.
+
+\section{Order five in the finite extension}\label{geometry}
+
+Put \(S_R=R\rtimes\gen{s}\) with the same shear. It descends
+because \(R\) is the largest finite quotient. Let \(U\) denote
+the subgroup generated by the \(u_i\), adding a subscript \(B\)
+or \(R\) as needed. Set \(V=\FF^5\), with standard basis \(e_i\)
+indexed cyclically, and put
+\[
+ L(v)=\sum_i v_i,\qquad C(v)=\sum_i v_i v_{i+1}v_{i+3},
+ \qquad W=\FF^5/\gen{(1,1,1,1,1)}.
+\]
+Define \(\delta:V\times V\to W\) by the five coordinates
+\(v_i w_{i+2}-v_{i+2}w_i\) modulo constants. For a word with
+successive signed letters having vectors \(v_1,\ldots,v_n\)
+write
+\[
+     v=\sum_j v_j,\qquad A=\tfrac12\sum_{j<k}\delta(v_j,v_k),
+     \qquad I_v=\delta(v,V).
+\]
+Here \(A\) is the central coordinate of the word in a group
+of nilpotency class two. The letters have vectors \(\pm e_i\).
+Call \(e_i\) and \(e_{i-1}-e_i+e_{i+1}\) the ten nodes. When
+\(L(v)\ne0\) the normalized vector is \(v/L(v)\).
+
+\begin{theorem}\label{classify}
+In \(U_R\) an element has fifth power one precisely in the
+following cases.
+\begin{enumerate}
+\item \(L(v)=0\).
+\item \(L(v)\ne0\) and the normalized vector is a node.
+\item \(L(v)\ne0\), \(C(v)=0\), the normalized vector is not a
+node and \(A\in I_v\).
+\end{enumerate}
+All other elements have order 25. Exactly \(817/3125\) of
+the elements of \(U_R\) have fifth power one.
+\end{theorem}
+
+\begin{proof}
+\head{Lower central factors.}
+Let \(Y\) be the normal closure of \(b\) in the underlying
+group \(B\) or \(R\). It is generated by \(b_i=b^{a^i}\)
+and \(U=Y\rtimes\gen{s}\). Conjugation by \(s\) fixes \(Y/Y'\)
+since \((ab)^i\) differs from \(a^i\) by an element of \(Y\).
+Hence it fixes every lower central factor of \(Y\), by generation
+by commutators. This gives
+\(\gamma_j(U)=\gamma_j(Y)\) for \(j\ge2\).
+
+In \(R\), \(Y\) consists of all normal forms with first coordinate
+zero. Give \(g_1,\ldots,g_{34}\) the respective weights
+\[
+\begin{gathered}
+ 0,1,1,1,2,1,2,3,2,3,2,3,3,4,3,3,4,4,\\
+ 3,4,4,5,3,4,4,5,5,6,4,5,6,5,6,6.
+\end{gathered}
+\]
+Every index in a commutator tail has weight at least the sum
+of the input weights. This is checked on the table \cite{HWW}.
+The subgroups on indices of weight at least \(j\) are normal,
+and their commutators add the indices of the filtration.
+It follows that \(\gamma_7(U_R)=1\) and \(\gamma_6(U_R)\) is
+contained in the elementary abelian group on \(28,31,33,34\).
+
+Coordinates \(2,3,4,6\) give four independent characters on \(Y\).
+The product of the five \(b_i\) is one, by telescoping, so
+\(\dim Y/Y'=4\). Thus the five \(u_i\) freely span \(U_R^{\rm ab}\)
+over \(\FF\). In the second factor only \(d_i=[u_i,u_{i+2}]\)
+are needed, by the five neighboring commutations.
+There is one relation \(\sum_i d_i=0\) in additive notation.
+Indeed \(b_0b_2b_4b_1b_3=1\) by expanding \((b a^{-2})^5\).
+To collect this product in class two, each \(b_i\) has linear
+coordinate \(e_i-e_{i+1}\) and central coordinate zero.
+The half-sum of their pairwise brackets in the indicated order is
+\((1,1,1,1,1)\) before quotienting by the relation. This proves it.
+Here class-two collection with the half-bracket is legitimate
+since all generator and commutator fifth powers vanish in that
+quotient. Equivalently the formula is obtained by interchanging
+letters and counting half the signed inversions when their total
+linear part is zero.
+
+Projecting \(d_i\) to \(5,7,9,11\) gives rank four and these
+coordinates vanish on \(\gamma_3(U_R)\). This proves that the
+stated relation is the only one. We have identified the class-two
+quotient with \(V\times W\), the product adding
+\(\delta(v,w)/2\) to the central coordinate. In particular
+\(I_v\) is exactly the change in \(A\) available by conjugation.
+The same class-two quotient works over \(B\). The upper bounds
+on both dimensions used only exponent five in \(B\), and the
+projection to \(R\) realizes them.
+
+\head{Variation of a fifth power.}
+For \(g\in U_R,\ h\in\gamma_2(U_R)\) we have
+\[
+         (gh)^5=g^5[h,g,g,g,g] .
+\]
+Indeed put \(c=[h,g],d=[c,g],e=[d,g],f=[e,g]\).
+The elements \(c,d,e,f\) commute pairwise by weight, and
+\[
+        h^{g^i}=h c^i d^{\binom i2} e^{\binom i3} f^{\binom i4}.
+\]
+In the product of these five terms for \(i=4,3,2,1,0\), moving
+the copies of \(h\) to the left introduces only \([c,h]\)
+and \([d,h]\), central within \(\gamma_2(U_R)\). Their exponents
+are \(\sum i^2=30\) and \(\sum i\binom i2=35\).
+The displayed exponents add to \(5,10,10,5,1\) for \(h,c,d,e,f\)
+respectively. Every factor belongs to \(Y\), proving the claim.
+The same variation holds for \(hg\) by replacing \(h\) with
+\(h^g\) in the formula. Its value depends linearly on \(h\)
+modulo \(\gamma_3\) by multilinearity of the associated graded
+bracket. Thus the fifth power depends only on \((v,A)\).
+
+\head{Small finite computation.}
+For \(L=0\) we are in \(Y\). Otherwise we can raise the element
+to a power coprime to five to assume \(L=1\). This scales both
+\(v\) and \(A\) by the same nonzero scalar. For each of the 625
+vectors put \(g=u_0^{v_0}\cdots u_4^{v_4}\).
+Collect \(z=g^5\) and the five columns \(D_i=z^{-1}(d_i g)^5\).
+The following are exact ranks over \(\FF\), using coordinate
+columns with the identity represented by zero.
+\[
+\begin{array}{lrrrr}
+\hline
+ \text{condition}&\#&\dim I_v&\operatorname{rk}D&
+ \operatorname{rk}[D\mid z]\\\hline
+ C\ne0&425&4&3&4\\
+ \text{node}&10&2&0&0\\
+ C=0,\ \text{smooth}&190&3&1&1\\\hline
+\end{array}
+\]
+In the first row \(z_{22}=C(v)\ne0\) and the variations are
+supported in weight six. In the last two rows \(z\) lies in the
+weight-six coordinate space, where the operations are linear.
+To reproduce the table, \lean{All.cpp} multiplies normal forms
+\(p s^i\) by \(q s^j\) as \(p q^{s^{-i}}s^{i+j}\), storing the
+five simultaneous shear images of each coefficient.
+\lean{Geometry.mjs} checks the weights, coordinates and all ranks.
+
+In the last row the solutions form an affine hyperplane in \(W\).
+They are stable under translation by \(I_v\) by conjugacy, hence
+are a single coset of \(I_v\). The automorphism \(b\mapsto b^{-1}\),
+\(s\mapsto s^{-1}\), \(a\mapsto a\) inverts each \(u_i\). Follow
+this by inversion of the element, preserving its order. On the
+class-two quotient the composite takes \((v,A)\) to \((v,-A)\).
+The coset is therefore its own negative, and equals \(I_v\).
+Finally, all fifth powers lie in \(Y\), so all orders divide 25.
+The required fraction is
+\[
+      \frac15+\frac45\,\frac{10+190/5}{625}=\frac{817}{3125}.
+\]
+\end{proof}
+\section{The cubic and the five lines}
+The change of coordinates
+\[
+ X_i=L-2(v_i+v_{i+1})\quad(0\le i<5),\qquad X_5=-L
+\]
+is an isomorphism onto the hyperplane \(\sum X_i=0\). Its kernel
+vanishes by alternating around an odd cycle. Expansion over \(\FF\)
+gives \(\sum X_i^3=C(v)\). Thus we recover the equation of the
+Segre cubic \cite{segre}. At a singular point all \(X_i^2\) must
+be equal. In projective coordinates this gives three plus signs
+and three minus signs, up to simultaneous negation. All ten
+points have \(L\ne0\), giving precisely our normalized nodes.
+
+On these nodes draw an edge for \(\delta(v,w)=0\), \(v\ne w\).
+Writing \(n_i=e_{i-1}-e_i+e_{i+1}\), substitution gives the
+Petersen graph with edges
+\[
+ e_i\sim e_{i+1},\qquad e_i\sim n_i,\qquad n_i\sim n_{i+2}.
+\]
+It matters that the graph here is initially in a quotient. The
+commutation in Lemma~\ref{inner} gives actual lifts of its inner
+edges, with opposite orientations on the two ends.
+
+\begin{proposition}
+Among the 200 normalized solutions to \(C(v)=0\), exactly 175
+commute modulo \(\gamma_3\) with at least one node, allowing
+the node itself. Each of these 175 vectors has a representative
+of order five already in \(U_B\). For each of the 165 smooth
+vectors among them, every class modulo \(\gamma_3\) of order-five
+elements in \(U_R\) above that vector admits such a lift.
+\end{proposition}
+\begin{proof}
+The kernel of \(\delta(e_i,-)\) is spanned by \(e_i,e_{i-1},e_{i+1}\).
+Likewise the kernel for \(n_i\) is spanned by \(n_i,n_{i-2},n_{i+2}\).
+Both are three-dimensional by the rank table. For the former
+take products of the three corresponding \(u\)'s. For the latter
+take products of \(f_i^+,f_{i-2}^-,f_{i+2}^-\). All elements in
+each list commute with its first member, by Lemma~\ref{inner}
+and its reverse orientation. Thus Lemma~\ref{center} supplies the
+lifts. In the smooth case the class-two solutions form one
+conjugacy orbit by Theorem~\ref{classify}, and every conjugator
+lifts. This gives existence in each such class, with no assertion
+about all representatives of the class.
+
+Enumerating the 625 normalized vectors by \lean{Geometry.mjs}
+leaves exactly the following 25 points outside these ten planes
+on the cubic. Each row is an affine line, written in the \(v\)
+coordinates, and is the set of normalized vectors commuting
+modulo \(\gamma_3\) with any one of its members.
+\[
+\begin{array}{ccccc}
+40214&41303&42442&43031&44120\\
+04412&14303&24244&34130&44021\\
+03413&14402&20441&31430&42424\\
+03143&12044&21440&30341&44242\\
+02144&13034&24424&30314&41204
+\end{array}
+\]
+Indeed each row has linear span of dimension two, and the rank
+table makes the full kernel two-dimensional at each member.
+\end{proof}
+
+The normalized vector for \(u_4 b^{-1}u_2\) is \(23303\), which
+commutes with \(01410=n_2\). For \(u_4 b^{-2}u_2\) it is
+\(41303\), on the first exceptional line. This distinguishes the
+two cases before any search for a word representing a centralizer.
+
+\section{Four vertices at a time}
+The exact initial test for the nonzero-degree cases can be read
+off with just 22 HWW coordinates. In those coordinates the fifth
+power of an arbitrary word is \(g_{22}^{L^2 C}\). It is enough
+to check ordered products because the variation formula has
+weight six. The program \lean{Pentagon.mjs} checks the formula
+on all \(5^5\) exponent vectors. It gives 1700 nonidentity values.
+Here \(Q\) denotes the quotient retaining those 22 coordinates.
+
+Omit vertex 3 by a rotation and use nonzero powers of
+\(u_4,u_0,u_1,u_2\), with exponents \(p,q,r,t\), respectively.
+The ordering does not affect the conjugacy class. Indeed write
+the four blocks as \(A,B,C,D\), so \(AB=BA,BC=CB,CD=DC\).
+Rotating to start with \(A\), the order \(ABCD\) connects by one
+commuting swap and a cyclic rotation to each of
+\(ACDB,ACBD,ABDC\). The order \(ABDC\) connects to \(ADCB\),
+and the latter to \(ADBC\).
+The formula reduces to \(C=pt(q+r)\).
+
+Of the 256 exponent choices, 52 have total sum zero and give
+fifth power one already over \(B\) because the word then lies in
+\(B\). A further 156 have \(L(q+r)\ne0\) and give nonidentity
+fifth powers even over \(Q\). The other 48 have \(q+r=0\) and
+\(p+t\ne0\). All 48 give fifth power one over \(R\), by direct
+collection in all 34 coordinates. We now identify the exact
+questions left over \(B\).
+
+The automorphism \(a\mapsto a, b\mapsto b^k,s\mapsto s^k\)
+for \(k\ne0\) scales all exponents by \(k\). We may set \(p=1\)
+and rename \(q=m\), obtaining
+\[
+          \big(u_4 u_2^t b^m\big)^5=1,
+    \qquad t\in\{1,2,3\},\qquad m\in\mathbb F_5^* .
+\]
+The reflection \(u_i\mapsto u_{1-i}\) is obtained from
+\(a\mapsto a^{-1}, b\mapsto a b^{-1}a^{-1}, s\mapsto s\)
+by conjugation by \(a\). Together with scaling it identifies
+\((t,m)\) with \((1/t,-m/t)\). This leaves two cases for \(t=1\)
+and four for \(t=2\).
+
+For an explicit word back in \(B\), put \(A_0=b^{a^{-1}}\),
+\(A_2=b^a\), \(l=1+t\). The product
+\(b^{m-t}A_0 A_2^{-t}s^l\) is conjugate to the one above.
+Indeed \(A_0=u_0^{-1}u_4\), \(A_2=u_2^{-1}u_1\), and rotating
+the initial \(u_1^{t-m}\) to the end and the final \(u_0^l\) to
+the front gives the stated exponents by neighboring commutations.
+The shear fixes \(A_0,b\) and sends \(A_2\) to \(A_2^b\).
+The fifth power thus expands, up to cyclic rotation, to
+\[
+          \prod_{i=0}^4 A_0 b^{li} A_2^{-t} b^{m-t-li}.
+\]
+Reducing powers of \(b\) modulo five gives precisely \(J_1,J_2\)
+up to rotation at \((t,m)=(1,4),(1,3)\), respectively. For
+\(t=2\) the four resulting words have length 47. The script prints
+them and checks their vanishing in \(R\). 
+\paragraph{Two literal products of fifth powers.}
+Two of these four longer words do vanish in \(B\). At \(t=2\)
+the file \texttt{PentagonRoots.txt} gives an ordered product of 66
+fifth powers for \(m=2\) and 200 for \(m=4\). Each row begins
+with the cyclically reduced 47-letter word, followed by its roots.
+The script verifies the literal free equality by concatenating
+the fifth powers and cancelling inverse letters. The lists were
+found by changing generators, removing long pieces of fifth powers,
+and pulling back the resulting certificates. These are upper bounds.
+
+Together with Theorem~\ref{positive}, this gives 76 affirmative
+cases over \(B\) for each four-vertex support and 156 negative
+ones already over \(Q\). The other 24 reduce to three questions,
+each accounting for eight choices by scaling and reflection.
+They are \(J_2\) and the two words below for \(t=2,\ m=1,3\),
+respectively.
+\[
+\begin{gathered}
+\texttt{abAABBaBabABBABBababAbABBaBBabABABBaabAbbABBabb}\\
+\texttt{abAABBababABBABBaBBabAbABBaabABABBabbabAbbABBaB}
+\end{gathered}
+\]
+We make no independence claim about these questions.
+\section{Obstructions to commuting witnesses}
+Here we use the finite image \(S_R=R\rtimes\langle s\rangle\).
+Write
+\[
+ w_{t,m}=b^{m-t}(aba^{-1})(a^{-1}b^{-t}a)s^{1+t}.
+\]
+These are the conjugates used for the four-vertex tests.
+For \((t,m)=(1,2),(1,3),(2,3)\), the image of the centralizer
+of \(w_{t,m}\) in the pentagon abelianization is exactly the
+line spanned by \(w_{t,m}\). For \((2,1)\) there is a second
+direction, but no conjugate of any \(u_i\) or \(f_i^\pm\)
+commutes with \(w_{2,1}\). The exclusions hold already in
+\(S_R\) and hence also in \(S\).
+
+\begin{proof}
+In \(S_R\) the pentagon subgroup is \(Y\rtimes\langle s\rangle\),
+where \(Y\) is the normal closure of \(b\) in \(R\). The four
+coordinates \(2,3,4,6\) give the abelianization of \(Y\). Indeed
+all commutator tails on indices at least 2 miss these four
+coordinates. The five conjugates of \(b\) generate \(Y\) and
+have product one, giving the reverse dimension bound.
+The shear acts trivially there, so adding the shear coordinate
+gives the pentagon abelianization. In particular this finite
+image retains all five independent counts in the original group.
+
+For \(w=z s^j\) the verifier \texttt{Twists.cpp} computes
+\(C_R(w)\) as the fixed subgroup of
+\(g\mapsto (g^{s^j})^{z^{s^j}}\).
+Start with the 34 ordered generators and their images. After
+imposing equality through coordinate \(k-1\), the discrepancy
+in coordinate \(k\) is additive on the surviving subgroup,
+since this coordinate is central modulo later ones.
+Choose the last row with nonzero discrepancy, use its powers
+to clear earlier rows and remove it. Each remaining row keeps
+its distinct leading coordinate. Their ordered products have
+the full size of the kernel, since a nonzero discrepancy costs
+exactly one factor of five. This proves completeness by induction.
+The resulting pivot list is
+\[
+              8,14,17,18,22,28,31,33,34
+\]
+for the three cases indicated first. With \(t=1,2\) and
+\(m=1,2,3,4\), every other case has the additional initial
+pivot 2. In the first three cases this pivot disappears precisely
+at coordinate 29. Every centralizing element in \(S_R\) can
+be multiplied by a power of \(w\) to land in \(R\). The pivot
+lists therefore give the asserted dimensions.
+
+For the last exclusion take \(w=w_{2,1}\). All \(u_i\) are
+conjugate to \(u_0\) and all \(f_i^\pm\) to \(f_0^+\).
+Write \(h\) for either representative. Any conjugate is an
+\(R\)-conjugate, since a conjugator can be multiplied on the
+left by a power of \(h\) to clear its shear coordinate. We seek
+\[
+ g^{-1}h g=w^2 c,\quad c\in C_R(w),\quad g\in R.
+\]
+The exponent 2 matches the shear coordinate. Equivalently
+\(g^h=g T\) where \(T=c^{-1}w^{-2}h\).
+Enumerate \(c^{-1}\) by left multiplication by the centralizer
+rows in increasing pivot order, choosing its exponent when that
+coordinate is reached. The later choices do not affect earlier
+coordinates.
+
+At each stage a single lift \(g\) suffices per branch. Indeed
+two solutions through coordinate \(k-1\) differ on the left by
+an element fixed by conjugation by \(h\) through that coordinate.
+The preceding elimination for \(C_R(h)\) either supplies a row
+of nonzero discrepancy at \(k\), whose powers correct the lift,
+or shows that the discrepancy cannot be changed. In the latter
+case discard a branch only if equality fails.
+For \(h=u_0\) the successive branch counts are \(1,5,2,0\).
+For \(h=f_0^+\) they are
+\[
+                1,5,2,1,1,1,1,5,5,5,5,5,1,5,0.
+\]
+This excludes both kinds of witnesses. It does not decide the
+order of the target itself.
+\end{proof}
+\section{How short can the roots be?}\label{lower}
+Call a root \emph{allowed} in this section if it is primitive
+in \(F\) or has zero exponent vector modulo five. An exceptional
+root means any other root. This convention is independent of
+any chosen basis. Cyclic length will always be measured in the
+original basis \(a,b\).
+
+\begin{theorem}\label{cost}
+Each of \(E_+,E_-,J_1,J_2\) requires at least two nonprimitive
+roots and at least one exceptional root in any product of fifth
+powers. If there is exactly one exceptional root in a product
+for \(J_1\), it has cyclic length at least ten, and equality is
+attainable. For \(J_2\) the corresponding lower bound is sixteen.
+
+If only conjugates of the 31 specified relators and their inverses
+are used, the following are lower bounds on their numbers.
+\[
+\begin{array}{c|rrrr}
+ &E_+&E_-&J_1&J_2\\\hline
+ \text{number required}&23&11&42&40
+\end{array}
+\]
+\end{theorem}
+
+We give the finite calculations for the lower bounds. They are
+separate from the Lean proofs of the two exact products.
+For compatibility with the programs use \(x=a,y=b\) with
+upper case for inverses. Write \(k=\FF\).
+The 31 short roots, in their original order, are
+\begin{center}\small\ttfamily
+X\quad Y\quad Xy\quad XY\quad XXy\quad XXY\quad Xyy\quad XYY\\
+XXyy\quad XXYY\quad XYxy\quad XYxY\quad XYXy\\
+XXyxy\quad XXyxY\quad XXyXy\quad XXyXY\quad XXYxy\\
+XXYXY\quad XYxyy\quad XYxYY\quad XYXyy\quad XYYxy\\
+XXyxyy\quad XXyxYY\quad XXyXyy\quad XXyXYY\\
+XXyyxY\quad XXyyXY\quad XXYxxy\quad XXYxYY .
+\end{center}
+\paragraph{The relation space.}
+Put \(L=\ker(F\to R)\) and
+\[
+       D=L/[F,L]L^5,\qquad \widehat R=F/[F,L]L^5 .
+\]
+The extension \(\widehat R\) has class at most thirteen.
+It has central elementary abelian kernel \(D\). The function
+\(q:R\to D\) taking a fifth power of a lift is well defined,
+as different lifts differ by a central element killed by five.
+For all integers \(j\) one has \(q(t^j)=j q(t)\).
+Write \(c(w)\) for the class in \(D\) of \(w\in L\).
+Thus the necessary equation for a product is
+\(c(w)=\sum q(\bar r_i)\).
+
+We recall how the calculations in \texttt{Actions.mjs} are made
+explicit. Use the 595 power and interchange rules on the 34
+marked generators of \(R\). Each rewrite contributes one copy
+of its rule value in \(D\), independently of the prefix by
+centrality. Set the 32 defining rule values to zero. Identify
+the two traces at each power or interchange overlap. These
+equations present \(D\) over \(k\). Indeed the rule values
+generate because the table presents \(R\). Conversely, using
+the vector space presented by these equations as central
+coordinates gives a consistent collection procedure. Disjoint
+rewrites commute, the equations handle the overlapping ones,
+and a power overlapping itself adds the same vector on
+either side. Collection terminates by triangularity. The resulting
+extension has the prescribed vectors as its rule values, and
+its defining lifts are generated by \(x,y\), giving the inverse
+map on \(D\).
+
+Elimination leaves dimension 33. A basis is given by the
+\(q(\bar s)\) for the listed 31 roots followed by
+\(\texttt{XYxyXy},\texttt{XYxYxyy}\).
+The four coordinate vectors, with each row read as 33 digits, are
+\begin{center}\ttfamily
+334012332401031401400000000000000\\
+000000000010001004000000000000000\\
+142204001243043232124303302321200\\
+244111212322324341100024401413100
+\end{center}
+For example, the second is \(e_{11}+e_{15}-e_{18}\)
+with one-based indices.
+Any endomorphism of \(R\) acts on \(D\) by choosing lifts of
+its generator images. Indeed \(L\) is fully invariant by the
+universal property of the finite restricted group. The resulting
+action on \(D\) is independent of lifts because elements of \(L\)
+have exponent vectors divisible by five. It carries \(q(t)\)
+to \(q\) of the corresponding image. This allows inverse
+generator images to be computed by four positive copies when
+evaluating fifth powers.
+
+\paragraph{Which substitutions have to be checked?}
+The image of free basis changes is generated by interchange,
+inverting \(x\), and \(y\mapsto xy\). For all automorphisms of
+\(R\) use interchange, \(y\mapsto xy\), \(x\mapsto x^2\), and
+the 64 changes
+\[
+ x\mapsto xg_j\quad\text{or}\quad y\mapsto yg_j,\qquad
+                        3\le j\le34
+\]
+fixing the other generator. These last changes generate the
+subgroup \(U\) acting trivially on \(R/R'\).
+Indeed all the specified pairs generate by their images modulo
+\(R'\), hence define automorphisms. The first three generate
+the full linear group on \(R/R'\). To obtain any prescribed
+pair in \(xR'\times yR'\), correct the images successively
+modulo \(\gamma_{i+1}R\) for \(i=2,\ldots,12\). The generators
+\(g_j\) of weight \(i\) span the \(i\)-th layer, and a change
+by such an element acts on that layer as the identity. Thus
+each correction can be made without altering the earlier ones.
+
+\paragraph{Zero exponent vectors.}
+Let \(V\subset D\) be the span under \(\operatorname{Aut}(R)\)
+of \(q(\overline{\texttt{XYxy}})\). This contains the fifth
+powers of all lifts of elements of \(R'\). To see this,
+every element of \(R'\setminus\gamma_3 R\) is a commutator
+of a generating pair. First prescribe its nonzero second-layer
+coordinate by the determinant of the pair. For each \(i\ge3\),
+multiplying the two entries by elements of \(\gamma_{i-1}R\)
+changes the commutator modulo \(\gamma_{i+1}R\) by arbitrary
+sums of brackets of that layer with the two generators, which
+span \(\gamma_iR/\gamma_{i+1}R\). This finishes the induction.
+
+For \(\gamma_3 R\), the program checks that the rule values
+of \(g_j^5\) are zero in \(D\) for \(4\le j\le34\).
+Its full inverse image in \(\widehat R\) is generated by these
+lifts and the central kernel, all of order dividing five. It
+has class at most four, since the noncentral generators are
+given by brackets of weight at least three and the ambient
+group has class at most thirteen. Regularity of groups of
+class less than five gives exponent dividing five. This proves
+the assertion on \(V\).
+
+\paragraph{Linear tests.}
+Let \(W_d\) be the span of all free basis translates of
+\(q(\bar s)\) for \(|s|\le d\). For \(d=1,4,5\) one may start
+with the first \(1,13,23\) roots respectively. Indeed cyclic
+reduction, inversion and generator symmetries suffice to list
+the words after reducing exponents modulo five. A cyclic power
+of a shorter word contributes a multiple of its class. With two
+syllables the powers have exponents \(\pm1,\pm2\). With four
+syllables at most one exponent can have absolute value two
+at length at most five. These are precisely the mixed cases
+covered by the lists up to rotation, signs and interchange.
+
+In the remainder of this section \(V,W_d\) denote subspaces of
+\(D\), independently of the notation in Section~\ref{geometry}.
+The dimensions given by \lean{OrbitTest.mjs} are
+\[
+ \dim V=4,\quad\dim W_1=10,\quad
+ \dim(W_1+V)=14,\quad \dim(W_4+V)=20 .
+\]
+None of the four targets belongs to \(W_4+V\). In particular
+each requires an exceptional root. In fact at least one root
+has nonzero exponent vector modulo five and cannot be made
+cyclically shorter than five in any free basis.
+
+\begin{proof}[Proof of the root bounds in Theorem~\ref{cost}]
+Let \(T\) be the kernel of the action of \(\operatorname{Aut}(R)\)
+on \(R/R'\). Its orbit of \(q(\bar x)\) includes \(q(r)\) for
+every \(r\) whose abelianization equals that of \(x\), by the
+generating-pair criterion in a finite five-group. Similarly
+for the other directions, allowing scalar multiples in the span.
+For a root of direction \([i:j]\) write \(D_{[i:j]}\) for the
+span of its whole fiber under this test, namely the \(T\)-span
+of \(q(\bar t)\) for one choice of \(t\) of that direction.
+It suffices to take the first six listed roots. For either
+\(J_i\) the only one of the six spaces
+\[
+             W_4+V+D_{[i:j]}
+\]
+containing the target is the one for the \(y\)-direction.
+Consequently any sole exceptional root for \(J_1\) or \(J_2\)
+must have this direction.
+
+Now directly enumerate cyclically reduced strings of length at
+most 15 of that direction. We may discard three consecutive equal
+letters, including across the cyclic boundary, since replacing
+them by the inverse square preserves the value in \(R\) and
+shortens the string. The one-letter case is treated separately
+by the enumeration. Rotation and inversion merely preserve or
+negate \(q\), and independent sign changes on \(x,y\) act on
+both sides. This leaves 8045 representatives in \lean{OneRoot.mjs}.
+For each, collect the root in \(R\), then take the fifth power
+of that normal form in the central extension. The test in
+\lean{Exact.mjs} compares with the signed target orbit in
+\(D/(W_1+V)\). For \(J_2\) no representative passes.
+For \(J_1\) none passes below ten and just one passes at ten,
+\(\texttt{xxyxYXyXXy}\). This is in the orbit of the ten-letter
+root from Section~\ref{literal}. The product there proves sharpness.
+
+\head{Counting nonprimitive roots.}
+Suppose all roots but one are primitive. We already know that
+the remaining root has nonzero exponent vector modulo five.
+By a free basis change we can take this vector to the vector of
+\(x\), since \(\mathrm{SL}_2(k)\) is transitive on nonzero vectors.
+The free basis orbit of the target in \(D/W_1\) must then meet
+the projected \(T\)-orbit of \(q(\bar x)\).
+The latter orbit before projection has 78,125 entries in its
+12-dimensional span. The numbers of these entries projecting
+into the four target orbits are respectively \(3,0,0,0\).
+The finite calculation in \lean{FullOrbit.mjs} forms a basis
+for the span by inserting independent orbit rows, computes the
+induced generator matrices and closes the orbit until no new
+entry occurs. This excludes the last three targets.
+
+For \(E_+\) there is a second, independent test.
+Use the affine representation of Bou-Rabee and Hooper
+\cite[Theorem 3.18]{BH}. With a primitive fifth root \(\zeta\)
+and indices \(0,\ldots,4\), the two linear maps are
+\(D_0 e_j=\zeta^j e_j\) and \(P e_j=e_{j-1}\), with translations
+\(0\) and \(e_1-e_3\) respectively. Every primitive fifth power
+is killed. The value of \(E_+\) is translation by
+\[
+           5(\zeta^2-\zeta^3)e_1+5(1-\zeta^4)e_3.
+\]
+This follows by multiplying the affine maps, or by
+\lean{Affine.mjs}. A fifth power of an affine map with linear
+part \(M\) is translation by a vector fixed by \(M\), since the
+linear group here has exponent five. For an exceptional root,
+\(M\) is a noncentral monomial matrix \(\zeta^l D_0^i P^j\).
+If \(j\ne0\), its nonzero fixed vectors have support five.
+If \(j=0\), then \(i\ne0\), and they have support one. Neither
+is possible for the displayed translation. This completes the
+two-nonprimitive-root bound.
+\end{proof}
+
+\begin{proof}[Proof of the 31-relator bounds]
+For each target let \(d_i\) count occurrences of the \(i\)-th
+relator minus occurrences of its inverse, with arbitrary
+conjugations allowed. Put \(v_i\in\mathbb Z^2\) equal to the
+ordinary exponent vector of its root. The 33-dimensional
+calculation forces each \(d_i\) modulo five. Also
+\(\sum d_i v_i=0\) in \(\mathbb Z^2\), as all four targets
+are balanced. The number of factors is at least \(\sum |d_i|\).
+
+For clarity, let \(b_i\) be the balanced residues from \(-2\)
+to \(2\), taken from the first 31 entries in the respective row.
+Minimize the total cost over \(d_i=b_i+5h_i\) with the two
+integer equalities above. The successive values in target order
+are
+\[
+\begin{array}{c|rrrr}
+ &E_+&E_-&J_1&J_2\\\hline
+ \sum |b_i|&22&3&41&38\\
+ \sum b_i v_i&(5,0)&(0,0)&(-15,-5)&(-5,-5)\\
+ \min\sum |d_i|&23&3&42&40
+\end{array}
+\]
+The program \lean{Costs.mjs} stores the minimum extra cost at
+each partial sum of \(h_i v_i\), initially zero at the origin.
+It adds \(|b_i+5h_i|-|b_i|\) at each step. These increments are
+nonnegative, so discarding totals above twelve and \(|h_i|>4\)
+cannot lose a better value than any displayed minimum.
+
+\head{An edge count for \(E_-\).}
+Use the Cayley graph on the first 18 HWW coordinates.
+Each conjugated relator contributes a left translate of its
+closed path to the integer edge chain. The conjugating path
+cancels its own reverse. Put integer weights \(y_1,\ldots,y_{42}\)
+on the successive oriented edges of \(E_-\), with negative weights
+on reverse edges and zero elsewhere. Its unoriented edges are
+distinct, as checked by the program.
+
+Let \(p_i,n_i\) be the maximal scores of the translated positive
+and negative \(i\)-th relators, including zero as an option.
+Only translations aligning at least one edge with the target need
+be examined. If the respective positive edge basepoints are
+\(v,w\), the translation is \(wv^{-1}\). This is the entire
+enumeration in \lean{Weights.cpp}. For any proposed \(d\) at
+cost at most ten, at most
+\(\lfloor(10-\sum|d_i|)/2\rfloor\) extra opposite pairs can occur.
+A necessary inequality is therefore
+\[
+ \sum_j y_j\ \le\
+ \sum_i\big(\max(d_i,0)p_i+\max(-d_i,0)n_i\big)
+ +\left\lfloor\frac{10-\sum|d_i|}{2}\right\rfloor
+          \max_i(p_i+n_i).
+\]
+There are only six possible signed vectors. The following table
+gives their nonzero or potentially nonzero entries, with the
+excess of the left side over the right for the corresponding
+weight row of \lean{Weights.json}.
+\[
+\begin{array}{rrrr|r}
+ d_{11}&d_{15}&d_{18}&d_{30}&\text{excess}\\\hline
+ -4&1&-1&0&1\\
+ 1&-4&4&0&11\\
+ 1&1&-1&-5&2\\
+ 1&1&-1&0&1\\
+ 1&1&-1&5&1\\
+ 6&1&-1&0&2
+\end{array}
+\]
+The weights were found by linear programming. Verification just
+uses integer arithmetic. This proves the claimed lower bound of
+eleven. These bounds do not assert that any target belongs to the
+normal closure of the 31 relators.
+\end{proof}
+
+\section{What would decide the question?}
+For a proof of finiteness the most direct remaining objective
+is one of \(E_\pm\). For example put \(t=a^b\) and
+\(L(u,v)=\texttt{aBAbbAAbbABa}\) evaluated at \(a=u,b=v\).
+The previous adjacent-pair argument \cite{descent} reduces
+finiteness to the single equation \(L(a,t)L(t,a)=1\).
+The new argument suggests looking for a larger group in which
+one can collect such an equation as a fifth power with a known
+commuting partner. The short conjugations \(H_j\) in
+Section~\ref{literal} are an alternative way of translating that
+idea back to the free group.
+
+For \(J_2\), a search for a commuting witness of independent
+pentagon degree is now excluded. A search allowing primitive
+and zero-vector roots and only one additional root must start at
+cyclic length sixteen. Neither restriction applies to a product
+with several arbitrary exceptional roots. That distinction is
+important when interpreting a failed search.
+
+\head{Verification scope.}
+The two positive \(J_1\) products have standalone Lean proofs.
+The larger finite computations are reproducible programs and
+use the marked HWW presentation. They have not been formalized
+in Lean. The accompanying archive contains the input table, the
+two Lean files, the integer edge certificates and the commands
+for regenerating the finite calculations.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{HWW} G.~Havas, G.~E.~Wall and J.~W.~Wamsley,
+\href{https://staff.itee.uq.edu.au/havas/1974hww.pdf}{The two generator
+restricted Burnside group of exponent five},
+\emph{Bull. Austral. Math. Soc.} \textbf{10} (1974), 459--470.
+\bibitem{BH} K.~Bou-Rabee and W.~P.~Hooper,
+\href{https://arxiv.org/abs/1708.02093}{The extrinsic primitive
+torsion problem}, Theorem 3.18, equation (24).
+\bibitem{segre} I.~Dolgachev,
+\href{https://sites.lsa.umich.edu/idolga/wp-content/uploads/sites/1334/2024/08/segre15.pdf}{Corrado Segre and nodal cubic threefolds},
+Section 2.
+\bibitem{descent} Earlier project note, \emph{The first possible
+failure of finite detection in \(B(2,5)\)}, with the
+\lean{Descent-Checks} and \lean{Descent-Lean} archives.
+\end{thebibliography}
+\end{document}

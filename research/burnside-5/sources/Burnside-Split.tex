@@ -1,0 +1,1494 @@
+% burnside-5/research/sources/Burnside-Split.tex — Burnside project manuscript, collected 2026-12-19
+% Burnside-Split.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={Fifth powers and the split quartet}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Fifth powers and the split quartet}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{2.8pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\nc}[2]{\langle\!\langle #1\rangle\!\rangle_{#2}}
+\newcommand{\EE}{E}
+\newcommand{\sect}[1]{\par\vspace{1.5ex}\noindent{\large\sffamily\bfseries\color{navy}#1}\par}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\renewcommand{\labelitemi}{$\bullet$}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{blue}\sffamily\bfseries RESEARCH NOTE \hfill 18 DECEMBER 2026}\par
+\vspace{2mm}\hrule\vspace{4mm}
+\noindent{\sffamily\bfseries\color{navy}\fontsize{24.88}{28}\selectfont
+Fifth powers and the split quartet\\[2pt]{\fontsize{17}{21}\selectfont A 56-factor certificate and an obstruction in class fifteen}\par}
+\vspace{4mm}
+\noindent
+Let \(F=\langle x,y\rangle\) be free. Capital letters denote inverse letters.
+The problem is to write
+\[
+  Z=\texttt{YxyxYXyxYxyXYXyXXYxyxYXyxYxyXYXyxYxyxYXyXXYxyXYXyx}
+\]
+as a finite product of fifth powers in \(F\).
+Use \(g^h=h^{-1}gh,\ [g,h]=g^{-1}g^h\),
+\(E_0(a,b)=a,\ E_{i+1}(a,b)=[E_i(a,b),b]\).
+Put \(S=E_3(y,x),\ T=E_4(y,x)\). Free reduction gives
+\[
+ x^{-3} Z x^3=[S,T]=[S,S^x].
+\]
+The reduction \cite{E}, formalized in
+\code{Burnside.Short.free\_finite\_iff}, gives
+\[
+ Z\in F^5 \quad\Longleftrightarrow\quad |B(2,5)|<\infty .
+\]
+Here \(G^5\) denotes the verbal subgroup, and \(\gamma_1(G)=G\).
+
+
+
+% intro.tex
+\sect{Two results on the 50-letter word}
+Put \(N_d=F/\gamma_{d+1}(F)\). The smallest list we have constructed
+for \(Z\) in \(N_{13}\) has length 24 \cite{T}. In \(N_{14}\)
+the previous bound was 64 \cite{B}. We give an explicit product of
+\textbf{56 fifth powers} in \(N_{14}\), with an integral check of
+every coefficient. The appendix prints the compact list needed to
+reconstruct the product.
+
+For a second result, classify the roots by their exponent vectors
+modulo five. The nonzero vectors occupy up to six projective lines.
+Call the \(x\)-axis horizontal. Count roots with multiplicity.
+\begin{theorem}\label{main}
+Suppose all five nonhorizontal lines occur in a product of fifth
+powers representing \(Z\). There must be at least thirteen
+nonhorizontal roots in either of the following situations.
+\begin{enumerate}
+\item The equality holds in \(N_{14}\) and the product has at most
+24 factors.
+\item The equality holds in \(N_{15}\), with no restriction on
+the total length.
+\end{enumerate}
+\end{theorem}
+The two assertions use different calculations. In class fourteen
+we keep the number of horizontal roots and impose support bounds
+on their moments. One degree further, linear consequences of
+bilinear equations suffice even with arbitrary horizontal support.
+Under the additional assumption that the normalized roots on
+each nonhorizontal line agree through degree four, we also rule
+out three lines of size two in class fifteen.
+
+The theorem still permits omissions of nonhorizontal lines and
+larger nonhorizontal counts. The existence of a 24-factor product
+in \(N_{14}\) remains open here, as does the free-group problem.
+\clearpage
+
+% build14/build14.tex
+\section{An explicit product through degree fourteen}
+
+Use the Magnus substitutions \(x\mapsto 1+X,y\mapsto 1+Y\) with noncommuting
+letters. Equality in \(N_d\) is equivalent to equality over the integers
+through degree \(d\). Indeed commutators add filtration degrees and
+the first nonzero layer in lower central collection is an integral
+sum of Lyndon Lie forms. Their leading words are triangular with
+unit diagonal \cite{R}.
+\begin{theorem}
+In the free nilpotent quotient of class fourteen on \(x,y\), the word
+\(Z\) is a product of \(56\) fifth powers.
+\end{theorem}
+
+\begin{proof}
+The ordered list in \texttt{Product-14-56.json} is a certificate.
+A pair \([w,k]\) denotes the \(k\)-th power of the group Lyndon bracket
+\(B_w\), split at its longest proper Lyndon suffix, with
+\([a,b]=a^{-1}b^{-1}ab\). Multiply each row from left to right to
+obtain one root. The program \texttt{integral.mjs} evaluates the roots
+and the literal target separately over the integers. All \(32\,766\)
+positive-degree Magnus coefficients through degree fourteen agree.
+All 57 prefixes are distinct at this precision. The Magnus criterion gives the assertion.
+
+Here are construction details that allow the full list to be recovered
+from a much smaller table. The thirteen horizontal rows retain the multipliers and
+the first six digits of the class-thirteen list. Their weight-five
+digits may vary individually. For the five nonhorizontal directions
+\(xy,xY,y,xyy,xYY\), respectively, the new list uses
+\(4,5,4,4,4\) pairs of opposite multipliers. Each pair agrees
+through weight four. Its two lists of weight-five digits may differ.
+The first pair in each direction keeps its first six digits from
+the class-thirteen list.
+
+Each entry \([s,t,r]\) in \texttt{low.json} specifies the word \(s\)
+followed by powers with the fourteen digits of \(r\), represented
+in \([-2,2]\). Use all Lyndon brackets of lengths two through five
+in increasing length and then lexicographic order, followed by
+\(x^5,y^5\). Append further bracket powers and raise the whole
+result to \(t\).
+
+Write \(1+u\) for the unsigned low root and \(1+v\) for an insertion
+of weight \(d\ge 6\) in the mod-five Magnus algebra. Its column for
+the product of fifth powers is
+\[
+ t\sum_{j=0}^4 u^j(1+u)v u^{4-j}.
+\]
+Indeed two insertions in a fifth power cost at least \(6+6+3=15\).
+The single insertion costs at least ten, so another fifth-power
+augmentation costs at least fifteen in combination with it.
+This proves linearity even for negative multipliers. The coefficients
+of a column depend on the low digits only through degree \(11-d\).
+
+The program \texttt{fit.mjs} visits rows in order and, within each,
+weights \(10,9,8,7,6\), using Lyndon words in lexicographic order
+and adding \(B_{xy}^{5}\) last at weight ten. For a given insertion
+it keeps the first row with each direction and relevant low digits,
+since multipliers are nonzero. On the \(2530\) Lyndon words of
+lengths five through fourteen, the resulting \(3981\) columns have
+rank \(2106\). Use the first independent columns and set the rest
+to zero. This gives \(1685\) nonzero insertions. The program then
+checks every mod-five coefficient of the actual ordered product \(P\).
+
+Finally solve \(Q^5=P^{-1}Z\) integrally by increasing weight.
+For each Lyndon word \(w\) in the current weight, take its coefficient
+in \(Q^{-5}P^{-1}Z-1\), divide by five and append the corresponding
+power of \(B_w\) to \(Q\). In that weight the change subtracts five
+times the chosen exponent times the leading Lie form of \(B_w\).
+Triangularity preserves all earlier positions. The program checks
+each division and the full weight after every pass. The last root
+has \(2538\) entries and begins
+\[
+ x^{110} y^{-65} B_{xy}^{-22325} B_{xxy}^{-1266480} B_{xyy}^{3874110}.
+\]
+The final integral comparison uses the actual ordered words.
+\end{proof}
+
+% build14/search56.tex
+\paragraph{Search for the low table.}
+The search worked over \(\mathbb F_5\). In each of the five horizontal
+pairs and the horizontal triple having a common quadratic digit, write
+\(t_i\) for the signed multipliers. Add \(m+\alpha_i d\) to the
+weight-five and weight-six coordinates of row \(i\). For a pair of
+multipliers \((t,-t)\) take \(\alpha= (1,-1)/(2t)\), and for the
+triple \((2,2,1)\) take \(\alpha=(2,2,3)\). Use the same rule for
+transverse pairs, starting with zero coordinates in these weights.
+In each group
+\[
+ \sum_i t_i=\sum_i t_i\alpha_i^2=0,\qquad
+ \sum_i t_i\alpha_i=1.
+\]
+A digit of weight \(j\) in one of the five slots of a fifth power
+costs at least \(j-1\) extra degrees. The available budget is nine,
+so the only nonlinear terms in these new variables use weights
+\((5,5)\) or \((5,6)\), with coefficients depending at most on the
+direction and the quadratic digit. Such terms cannot interact with
+another fifth-power augmentation at this precision. The displayed
+sums therefore cancel pure squares in \(m\) and in \(d\), leaving
+a bilinear system after elimination of the weight-seven and higher
+columns. Projecting away the span of all coefficients of \(m\)
+first gives affine constraints on \(d\). Substituting these constraints
+and repeating the projection can further restrict \(d\). For the
+successful choice of sixteen additional transverse pairs, the final
+linear solve for the common shifts had rank \(166\) on \(27\cdot17\)
+variables. Only the resulting weight-five digits need to be recorded,
+as the replay solves afresh from weight six upwards.
+
+% build14/extra56.tex
+\paragraph{Choosing the last two pairs.}
+The first fourteen additional pairs were fixed. For the last two, the
+search used directions \(xYY\) and \(xY\) and varied the six digits of
+weights two through four. A preliminary linear calculation relaxed
+all bilinear terms, and allowed arbitrary insertions of weight eight
+and higher, in all directions. After eliminating variables already
+available, a site contributed a matrix with \(35\) columns. Its rows
+represented weight-seven changes and signed differences in weights
+five and six. The search looked for a dependence allowing at least
+one of \(2d_2+d_3\) and \(d_4+d_5\) to be nonzero at the second new
+site, with the six weight-five Lyndon coordinates numbered from one.
+This was an empirical selection rule. For each of \(12\,500\) first
+sites giving row rank \(13\), project the second matrix modulo that
+row space and test all \(15\,625\) second sites by finite-field
+elimination. The matrix is affine in the final three digits at fixed
+first three digits, allowing reuse of the projected columns. Among the
+\(195\,312\,500\) combinations scanned, the successful choice had
+respective digits \((0,4,4,2,0,3)\) and \((4,3,0,2,2,0)\).
+It passed the full bilinear solve. The integral check is independent
+of these search heuristics.
+
+\section{Equations in the truncated algebra}\label{sec:methods}
+\subsection{Coordinates and signed sums}
+Use \(x\mapsto1+X,\ y\mapsto1+Y\) over the integers and over
+\(K=\mathbb F_5\), with noncommuting indeterminates. We use
+the same symbols for words and their series. The representative
+of the horizontal line is \(x\), and the other representatives
+are ordered as
+\[
+                   xy,\ xy^{-1},\ y,\ xy^2,\ xy^{-2}.
+\]
+Write the nonzero root vector as \(\lambda\) times the vector
+of its representative \(s\). The sum of the multipliers on
+every line is zero. Indeed, the degree-five tensors are the
+fifth tensor powers of the vectors, and the six representative
+tensors are independent by interpolation. To see the independence,
+use the coefficients with \(j=0,\ldots,4\) letters \(X\) on the
+five directions \((k,1)\), then the pure \(X\) coefficient.
+The target starts in degree nine.
+
+Lift the multipliers to units modulo 25, using opposite lifts
+for opposite members of a pair. Normalize the root by raising
+it to the inverse of that lift modulo 25. This determines
+its series through degree fourteen over \(K\), since a 25th
+power is 1 there. A change of opposite lifts on a pair raises both
+normalized members to the same unit power, so agreement is
+well defined. A weighted difference is the sum of the two
+normalized coordinates multiplied by the original multipliers.
+
+Write the normalized series as \(s\) followed by ordered powers
+of Lyndon group brackets \(B_w\), with \(x<y\), first by weight
+and then lexicographically. Split a Lyndon word at its longest
+proper Lyndon suffix to form its bracket. Insert \(x^5,y^5\)
+at the end of weight five. The required coordinates are
+\[
+\begin{array}{c|l|l}
+ \text{weight}&\text{indices}&\text{symbols}\\\hline
+ 2&xy&a\\
+ 3&xxy,\ xyy&b,c\\
+ 4&xxxy,\ xxyy,\ xyyy&d,e,f\\
+ 5&xxxxy,\ xxxyy,\ xxyxy,\ xxyyy,\ xyxyy,\ xyyyy&g,h,i,j,k,l
+\end{array}
+\]
+We use the letter \(k\) for a scalar as well when the meaning
+is clear. Ordinary integral collection through weight ten
+gives these coordinates \cite{R}. After removing \(s\), the
+two generator exponents are multiples of five. Their pure
+fifths can be moved to weight five by collection, since the
+leading mod-five degree of a commutator is at least the sum
+of the leading degrees. Equivalently, at each step use the
+leading homogeneous primitive tensors in the mod-five series.
+The additional restricted powers through weight ten are
+\(X^5,Y^5\) and \((XY-YX)^5\). We denote the coordinates on the
+two pure powers by \(m,n\) and put the extra \(B_{xy}^5\) at the
+end of weight ten. All remaining coordinates are on ordinary Lyndon
+brackets. In weight ten the leading word of the extra power is
+\((XY)^5\), distinct from every Lyndon word. The leading words give
+independence and the exponents may all be taken in \(\{0,\ldots,4\}\)
+after collecting the higher multiples.
+\subsection{Linear tests}
+For a root \(R=1+A\) use the logarithm of its fifth power
+over \(K\) through degree fourteen,
+\[
+             \ell(R)= A^5-\tfrac12 A^{10}.
+\]
+The threefold products of terms starting in degree five vanish.
+The ordered logarithm is therefore a sum plus half the pairwise
+brackets. For \(H_i=\prod_{j>i}R_j^5\), replacing \(R_i\) by
+\(R_i^{H_i^3}\) in the sum adds exactly these brackets, since
+\(3=1/2\) in \(K\). The change starts in degree six or later
+on the root. Also \(\ell(R^t)=t\ell(R)\). We may thus use
+a weighted sum on the normalized roots, retaining the original
+data through weight five. For the target the logarithm is \(Z-1\).
+We test the 2,530 coefficients on ordinary Lyndon words of
+degrees five through fourteen. These are necessary tests.
+
+A coordinate of weight \(j\) costs \(j-1\) above the baseline
+degree five in \(\ell\). Indeed, each of the five factors costs
+at least one and a coordinate used \(h\) times contributes at
+least \(hj\) to their total degree before the other factors.
+For a root of vector zero and nonzero quadratic coefficient
+\(\rho\), normalize by its inverse to start with \(B_{xy}\).
+Such a root is called active. The baseline is ten and the
+cost is \(j-2\). The remaining zero-vector roots are invisible
+to this calculation.
+
+Use binomial monomials in the coordinates. A letter repeated
+\(h\) times denotes the factor \(\binom th\) in its coordinate
+\(t\in\{0,\ldots,4\}\). The cost budgets are nine and four.
+The coefficient column for a list of indices is the corresponding
+forward difference at zero, evaluated by \code{logs.mjs} and
+\code{line.py}. This follows by binomial expansion of the ordered
+powers and finite Newton interpolation. Terms with a binomial
+order at least five vanish on the chosen digits. For example,
+after fixing \(a=u_s\), the column for the remaining list \(J\)
+on line \(s\) becomes
+\[
+ D_s^{u_s}(J)=\sum_{j=0}^{9-\mathrm{cost}(J)}
+                \binom{u_s}j D_s(a^j J).
+\]
+Here \(D_s\) denotes the original difference column. A known
+coordinate can be substituted in every column this way.
+
+Throughout, freeing a moment means allowing its coefficient
+to vary independently. Projecting it out means passing to the
+quotient by its column. For a matrix \([U\ V\mid t]\), row reduce
+the \(U\) block and keep the remaining equations in \([V\mid t]\)
+on rows zero in \(U\). We call the sets obtained by projecting
+affine solution spaces \emph{images}. All rank tests are exact
+over \(K\).
+
+
+% methods.tex
+\subsection{How to reproduce the eliminations}
+We write \(\langle f\rangle_s=\sum_i\lambda_i f(r_i)\) on
+a line, where \(r_i\) is the digit list of the normalized root. An
+empty line has zero moments. We call \(\langle1\rangle_s\) its mass.
+We use the following elementary reduction repeatedly. Suppose
+\[
+             Lw+\sum_{\nu} f_\nu Q_\nu w=0,\qquad w=Ty,
+\]
+where the last coordinates of \(y,w\) are one. Pass to the quotient
+by \(\sum_\nu\operatorname{im}(Q_\nu T)\). Solve the remaining
+linear equations on \(y\) and compose \(T\) with the affine
+parametrization obtained. Repeat to stability or contradiction.
+This can enlarge the solution set, so failure is conclusive.
+Directions of the variable part of \(y\) killed by all \(Q_\nu T\)
+can be eliminated using \(LT\) alone. For positive conclusions we
+either restore the actual products of coordinates or directly test
+the full series.
+
+The earlier results used below are the agreement and charge
+calculations of \cite{P}, the classification of nonzero fifth
+differences in \cite{G}, and the coefficient invariant of \cite{H}.
+For clarity, set
+\[
+ h_A(i,j)=[u^iv^j](u-v)\sum_{d,e\ge0}[X^dYX^eY]A\,u^dv^e.
+\]
+For \(A=g-1\), \(g\in F^5\gamma_9(F)\), put
+\[
+ \Delta(g)=\tfrac15h_A(3,1)\bmod5,\quad
+ \Phi(g)=\sum_{t=1}^4\frac{\binom5t}5
+           \big(h_A(8-t,1)+h_A(3,6-t)\big)\bmod5 .
+\]
+The charge is \(\Theta_j=(\Delta-\Phi)\circ\tau_j\), with
+\(\tau_j(x)=x,\ \tau_j(y)=yx^{-j}\). It is additive here,
+vanishes on \(\gamma_{10}\), takes \(Z\) to one, and kills
+\(R^5\) unless the root vector satisfies \(\alpha-j\beta=0\).
+The division in \(\Delta\) uses integral coefficients.
+The charge argument is used only for the integral target.
+
+% balance.tex
+\section{The remaining case with twelve nonhorizontal roots}
+\subsection{Balancing pure fifth coordinates}
+These are the operations of \cite{F,B}. Apply them on one line
+at a time, or separately on opposite pairs when the line splits.
+On each nonempty nonhorizontal line take lifts of the multipliers
+summing to zero modulo 25. For the weighted sums of the two pure
+fifth coordinates \(m,n\) we may assume
+\[
+                        \langle m\rangle_s=\langle n\rangle_s=0 .
+\]
+Indeed the total exponent vector on the line is zero modulo five.
+Change one actual root \(R\) to \(R^{1+5q}\) to cancel the second
+component modulo 25. The inverse fifth power of \(R^{5q}\) compensates
+exactly and has zero vector. Next multiply a root \(V\) on the right
+by \(x^{5t}\) to cancel the first component modulo 25. Since
+\[
+ (Vx^{5t})^5=\left(\prod_{i=1}^{5}(V^i x^t V^{-i})^5\right)V^5,
+\]
+we can compensate by extra horizontal or zero-vector roots. The
+normalized exponent vector on the line equals the representative
+vector plus \(5(m,n)\) modulo 25. This gives the two asserted
+equalities. All these operations preserve all digits through weight four. We keep the original integral hypothesis in this step.
+
+% lower.tex
+\subsection{Which multiplicities must be tested?}
+We use two previously computed results, supplied with their
+proofs and replays in the nested companion archive.
+With all five nonhorizontal lines occupied, \cite{F}, Sections
+4--6, gives at least twelve nonhorizontal roots. At twelve,
+the pattern of three pairs and two triples is excluded for every
+length by \cite{B}. For four pairs and a quartet the alternatives
+are as follows.
+\begin{itemize}
+\item The quartet agrees through weight three in the normalized
+coordinates. In this case only the quartic digit \(d\) can vary
+after moving the line to \(y\). Its first two moments vanish.
+The quartet calculation of \cite{F} leaves two normalized
+possibilities, recalled in the degree-fifteen calculation below.
+The horizontal support calculation of \cite{B} requires at least
+25 roots in this case.
+\item The quartet splits into two opposite pairs with distinct
+labels through weight three. Within each of the resulting six
+pairs the normalized roots agree through weight four.
+\end{itemize}
+For clarity we recall the second reduction from \cite{B},
+including the parameters of its finite computation. In this
+recollection, the scripts are in the earlier \code{split65}
+folder. The new calculation starts by restoring the actual
+transformed target. The field parameter \(T\) below is local
+to the calculation and distinct from the Engel word on page one.
+
+% split65/split13.tex
+\subsection{The quartet splitting below weight four}
+Suppose the quartet splits at weight two or three. Move its line to
+\(y\) by the shear \(y\mapsto x^j y\), which fixes \(Z\) since it fixes \([y,x]\). We have six opposite pairs agreeing
+internally through weight four, two on \(y\). Balance the two pure
+fifth coordinates separately on each pair by the operations described above. These operations preserve all digits through
+weight four, and add only horizontal or zero-vector factors.
+
+We first record a necessary condition using only degree thirteen
+after the split. In the
+order \(xy,xY,y,xyy,xYY,y\) write \(a_i,b_i,c_i\) for the common
+quadratic and two cubic digits of each pair, with indices starting
+at one. Apply
+\[
+  \sigma(x)=xB_{xxy}^r,\qquad
+  \sigma(y)=yB_{xxy}^s B_{xyy}^t
+\]
+followed by conjugation by \(h=x^u y^v\), all five parameters
+represented by integers from zero to four. Conjugation adds
+\(\alpha v-\beta u\) to \(a_i\) for the representative
+\((\alpha,\beta)\). Thus we can set \(a_1=a_2=0\). For these fixed
+conjugation parameters, varying \(r,s,t\) adds
+\((\alpha r+\beta s,\beta t)\) to the cubic digits. We set
+\(b_1=b_2=c_1=0\). Both operations preserve agreement on each pair
+and its weighted fifth differences, as they act trivially on the
+associated graded. The target becomes \(h^{-1}\sigma(Z)h\).
+
+\paragraph{Conclusion.}
+For some \(q,T\in\mathbb F_5\) the four outer pairs have exactly
+the following necessary form.
+\[
+\begin{array}{c|ccc}
+ & a & b & c\\\hline
+ xy &0&0&0\\
+ xY &0&0&q\\
+ xyy&0&2-T&1+2q\\
+ xYY&0&T-2&1+4q
+\end{array}
+\]
+Put \(P=(3,T,2q)\) and let \(P_1,P_2\) be the two distinct
+\((a,b,c)\)-labels on \(y\). They are collinear with \(P\).
+If \(a_3\ne a_6\), one of the two labels equals \(P\).
+
+All six weighted differences in weight five have support only
+on the coordinate \(g\) for \(B_{xxxxy}\), with the same line
+total \(\tau\) on the five lines. For the individual coefficients
+\(z_1,z_2\) on \(y\),
+\[
+ z_1+z_2=\tau,\qquad z_1P_1+z_2P_2=\tau P .
+\]
+If neither \(P_i\) equals \(P\) and their \(c\)-digits differ,
+then \(\tau=0\). In particular all five nonhorizontal charges
+vanish. Indeed the formula for a pair has no lower contributions
+by internal agreement, and the charge row kills \(g\). This
+applies before normalization as well, since the balancing transfers
+also leave the charges unchanged. Thus an original integral product
+requires a zero-vector factor, and at width 24 it has at most
+eleven horizontal factors.
+
+\paragraph{Calculation.}
+Use the logarithmic equations in \texttt{lower.py}, with
+\texttt{sigma.mjs} generating all 3125 transformed targets. Free
+the differences of these targets from \(Z\), of rank 38 before
+elimination. The horizontal nonconstant columns and weight-nine
+single columns have rank 744, unchanged on adding every zero-vector
+column. In this quotient the target differences have rank three.
+Only terms involving at least one coordinate of weight five or
+more remain on the six pairs. The resulting augmented row rank
+is 513.
+
+Substitute \(a\) separately on each pair and eliminate weight eight.
+Let the right variables be the six vectors of ordinary weight-five
+differences, the \(6(9+18)\) single sums of weights six and seven,
+the three target parameters and a final one. Every product of
+two digits of weights at least five is a fifth by fifth product.
+Use the pair midpoint identities. The remaining equations are
+linear in the right variables with multipliers given by quartic
+digits, fifth midpoints and cubic monomials of degree at most two.
+Use affine iteration, freeing the joint column space of all
+nonconstant multiplier matrices on the current parametrization.
+For computations with partial assignments, substitute each
+specialized digit and combine like monomials before iterating.
+A direction invisible to all nonconstant multipliers and to the
+recorded fifth sums can be eliminated from the constant matrix.
+This is the same projection as in the class-fourteen paper.
+
+For the first test free all cubic multipliers. Of the 375 quadratic
+assignments with \(a_1=a_2=0,\ a_3\le a_6\), 272 fail on the second
+iteration, 92 on the third and six on the fourth. The remaining
+five have \(a_4=a_5=0\) and \(3\in\{a_3,a_6\}\).
+Order the pairs to set \(a_3=3\). Impose the three fixed cubic
+digits and specialize the others successively. With digits numbered
+from one, the counts in each branch are
+\[
+\begin{array}{c|rrrrrrrrr}
+a_6\ne3 & c_2&c_4&c_5&c_3&b_3&b_4&b_5&c_6&b_6\\\hline
+\text{per }a_6&5&25&5&5&25&25&25&125&625\\[2pt]
+a_6=3 & c_2&c_4&c_5&c_3&c_6&b_4&b_5&b_3&b_6\\\hline
+ &5&25&5&25&55&275&251&1055&1380
+\end{array}
+\]
+In the last branch order the labels by \(c\), breaking ties by
+\(b\), and require distinct labels. Before these two reductions
+the corresponding counts are 105 and 1655. The program checks
+the displayed formulas on all surviving affine images of the
+fifth differences. Their linear spans have dimension one in all
+2500 cases of unequal \(a\), and dimension one in 750 and zero in
+630 of the remaining cases. These are necessary tests only.
+% split65/split14.tex
+\paragraph{The fourteenth degree.}
+In the notation just established, necessarily \(\tau\ne0\).
+Consequently one of the following two cases holds.
+\begin{enumerate}
+\item The two labels differ in \(a\) or \(c\). Then one label
+is \(P\), and its pair carries the entire fifth difference.
+The other label is unrestricted by the following table. Only
+the following triples survive.
+\[
+\begin{array}{c|rrrrrrrr}
+q&0&0&1&1&2&2&2&3\\
+T&1&3&0&1&0&1&3&3\\
+\tau&4&1&1&1&3&3&4&4
+\end{array}
+\]
+\item The two labels differ only in \(b\). They are
+\((3,b,2q),(3,b',2q)\) with \(b\ne b'\). If one label equals \(P\), these are the sets of possible
+\(\tau\), with \(T=2\) excluded throughout.
+\[
+\begin{array}{c|cccc}
+q\backslash T&0&1&3&4\\\hline
+0&3&4&1,2&2\\
+1&1,2&1,3,4&1,4&1,2,4\\
+2&1,2,3&2,3&1,4&1,3\\
+3&1,2&1,3&2,4&1\\
+4&3&2&2,4&2
+\end{array}
+\]
+If neither label equals \(P\), again \(T\ne2\). In the
+parametrization below the test allows all nonzero \(\tau\)
+except for the values in this table.
+\[
+\begin{array}{c|cc}
+ (\lambda,\delta)&(q,T)&\text{excluded }\tau\\\hline
+ (2,2),(2,3)&(3,0)&4\\
+ (3,1)&(3,0)&1\\
+ (3,2)&(0,0)&1\\
+ (3,1)&(2,3)&2\\
+ (3,2)&(3,3)&2
+\end{array}
+\]
+\end{enumerate}
+Both lists concern necessary conditions only.
+
+Here are the additional checks. As before use all transformed targets.
+Through degree fourteen their differences have rank 66, falling to
+nine after freeing the horizontal nonconstant terms, all zero-vector
+columns and weight-ten single columns, jointly of rank 1493.
+The residual augmented system including all products with at
+least one digit of weight five or above has rank 925.
+Substitute the six quadratic digits and eliminate weight nine.
+The right variables now include the \(6(9+18+30)\) single sums
+through weights six, seven and eight. In addition to fifth by
+fifth products impose the midpoint rule also on fifth by sixth
+products. As before, each available product involving at least one
+fifth or higher digit is linear in the right variables after fixing
+the low digits and midpoints. In particular a sixth midpoint can
+only multiply a fifth difference.
+
+To check \(\tau=0\) in \texttt{upper.py}, fix all cubic labels
+on the four outer pairs, and also the standard label \(P\) on
+\(y\) when the quadratic digits differ there. In this last case
+affine iteration rejects all \(4\cdot25\) choices before the
+extra cubic label is used. For equal quadratic digits 23 of the
+25 outer choices already fail. On the other two, substituting
+\(c_3,c_6,b_3,b_6\) among the previous candidates, with iteration
+after each step, leaves successively \(8,2,8,0\) possibilities.
+This proves the assertion.
+
+For nonzero \(\tau\) use \texttt{cases.py} and \texttt{tau.py}.
+There are 3000 cases with one label \(P\) and a difference in
+\(a\) or \(c\). For the remaining \(25\cdot10=250\) cases the
+two labels differ only in \(b\). The coefficients are
+\(\lambda\tau,(1-\lambda)\tau\). If the first label is \(P\),
+use \(\lambda=1\). Otherwise, interchanging the pairs if necessary,
+use \(\lambda=2,3\) and
+\[
+ b=T+(1-\lambda)\delta,\qquad
+ b'=T-\lambda\delta .
+\]
+Here \(\delta\ne0\), and for \(\lambda=3\) it suffices to take
+\(\delta=1,2\). These choices cover all unordered distinct pairs.
+After the prescribed substitutions, iteration and elimination of
+invisible directions, keep \(\tau\) as a linear functional on
+the right variables. Reduce the left multiplier matrices to a
+basis. With the constant coordinate last, apply affine iteration
+on each side alternately until the dimensions stabilize or an
+inconsistency is reached, testing the nonzero condition as well.
+The 3250 settings give the following remaining tensor sizes.
+For the final size the two sides have been exchanged.
+\[
+\begin{array}{c|rrr}
+\text{equations}&\text{left}&\text{right}&\text{settings}\\\hline
+34&23&8&1900\\
+72&29&8&100\\
+33&23&7&380\\
+32&23&7&76\\
+33&25&7&114\\
+66&29&7&20\\
+65&29&7&4\\
+66&31&7&6\\
+30&17&9&1
+\end{array}
+\]
+Enumerate all right vectors with last entry one. For each, the
+last column of the contracted matrix must be in the span of the
+other columns. The checker \texttt{checktau.cpp} first applies
+this test on up to 64 rows then verifies any survivor by a second
+elimination on all rows. It rejects the exceptional exchanged
+tensor entirely. Otherwise it records all attainable values of the
+tracked functional. The replay compares the resulting sets with
+the tables above. In total 1160 settings survive this necessary test, 960 with a difference in \(a\) or \(c\), and 200 with a difference only in \(b\).
+
+Counting \(\tau\) separately leaves 1578 possibilities.
+
+% split66/split66.tex
+\subsection{Fixing the transformed target in the six-pair calculation}
+The 1578 settings in the split case of the previous paper
+can be reduced to 65, independently of the number of horizontal
+and zero-vector roots. Every survivor has
+\(a_3=a_6=3,\ c_3=c_6=2q\). Thus the split can occur only in \(b\).
+
+Use the notation of that calculation. The normalized target is
+\(h^{-1}\sigma(Z)h\), where \(h=x^u y^v\) and
+\[
+  \sigma(x)=xB_{xxy}^r,\qquad
+  \sigma(y)=yB_{xxy}^s B_{xyy}^t .
+\]
+Previously the span of the differences of these 3125 targets from
+\(Z\) was free. Now retain the nine coefficients \(\theta\) of
+the target difference in the quotient by the same rank-1493 space
+of horizontal, zero-vector and weight-ten single columns. The
+calculation \texttt{target.py} uses reduced row bases over
+\(\mathbb F_5\), first for the unprojected differences of rank 66,
+then for the projected differences of rank nine. Pivot positions
+give the coordinates in each change of basis. In these coordinates
+put
+\[
+ \Gamma\theta=
+ (\theta_3,\ 2\theta_1+3\theta_2+\theta_4,\
+               \theta_1+4\theta_2+\theta_5).
+\]
+Throughout the 3125 actual substitutions this depends only
+on the exponent \(v\), as follows.
+\[
+ \begin{array}{c|ccccc}
+ v&0&1&2&3&4\\ \hline
+ \Gamma\theta&(0,0,0)&(2,0,1)&(1,0,1)&(2,2,1)&(0,3,2)
+ \end{array}
+\]
+
+Here is the test in \texttt{cases.py} and \texttt{exact.py}.
+Repeat the degree-fourteen affine iteration with the previous
+low labels. When eliminating irrelevant directions keep both
+\(\tau\) and \(\theta\) as linear functions on the homogeneous
+right vector. At each of the 1160 surviving choices of labels
+write the remaining equations as
+\[
+       Az+\sum_i m_i B_i z=0,\qquad z_{\rm last}=1.
+\]
+Write \(z=Jw+Kx\) where the columns of \(K\) span the common
+kernel of every \(B_i\), the \(\tau\)-row and the last-coordinate
+row, and \(J\) supplies a coordinate complement including the last
+coordinate. Eliminate \(AKx\) and reduce the left coefficient
+matrices to a basis. Apply the previous alternating linear
+restrictions to both sides, recording the parametrization of
+\(w\). Enumerate the surviving right vectors by testing whether
+the left system is consistent. The script checks that their
+nonzero \(\tau\)-values recover the earlier list exactly.
+
+For each such \(w\), return to
+\[
+   AKx+\sum_i m_i B_iJw=-AJw .
+\]
+Solve in \(x,m_i\) simultaneously and project onto
+\(\theta(Jw+Kx)\). In every instance this affine image has
+codimension three, and \(\Gamma\theta\) is constant on it.
+Since \(\Gamma\) has rank three, its value completely specifies
+the image. Check membership in the five-element table above.
+The counts in \texttt{run.py} are
+\[
+\begin{array}{c|rrr}
+\text{first difference}&\text{labels}&
+ \text{right vectors with }\tau\ne0&\text{matching vectors}\\\hline
+ a&800&4000&0\\
+ c\text{ with common }a&160&800&0\\
+ b\text{ alone}&200&10265&345
+\end{array}
+\]
+The 345 matching vectors yield 67 distinct records in
+\texttt{split66.csv}. They give 65 choices including \(\tau\)
+and 48 forgetting \(\tau\). Each record fixes \(v\) and leaves
+\(r,s,t,u\) unrestricted in this test. The file uses
+\((a_6,q,T,\lambda,d,b_6,\tau,v)\) in the earlier ordering.
+For \(\lambda=1\), \(b_3=T\) and the auxiliary entry \(d\) is
+\(c_6\). Otherwise \(d=b_3-b_6\) and
+\(b_3=T+(1-\lambda)d\). The weighted fifth differences on the
+two vertical pairs are \(\lambda\tau\) and \((1-\lambda)\tau\).
+This gives a necessary list only.
+
+% front.tex
+\section{Counting the horizontal roots in class fourteen}
+Assume the split case. Write \(n_x\) for the number of horizontal
+roots and \(n_0\) for the number of zero-vector roots. These counts
+are taken in the original product. We will prove
+\[
+ n_x\ge10,\qquad
+ n_x=10\ \Longrightarrow\ n_0\ge3,\qquad
+ n_x=11\ \Longrightarrow\ n_0\ge2.
+\]
+Together with \(n_0\ge1\) from the charge, these imply
+\(n_x+n_0\ge13\).
+
+\paragraph{Recovering the original counts.}
+Keep the pure fifth balance in the \(y\) coordinate. Raising a
+root to \(1+5q'\) leaves its fifth power unchanged modulo five
+through degree fourteen, since the quotient is a 25th power of
+that root. The compensating factor is also invisible in the
+divided equations through weight four. Undo the right
+multiplications by \(x^{5t'}\) and omit the compensating factors.
+This returns the original number of horizontal terms.
+The only possible change through weight five on a normalized
+pair is now in \(m\), since \(x^{5t'}\) starts with
+\(1+t'X^5\) and the transformation acts trivially on leading forms.
+The five parameters of the transformation were chosen using only
+digits through weight three. Thus the same transformed target and
+the same list of records apply. Allow arbitrary \(m\)-differences
+and the ensuing higher terms on the six pairs.
+
+\paragraph{Zero-vector constraints.}
+Through degree eight the six pairs cancel in the logarithmic
+equations and zero vectors do not contribute. The ten nonconstant
+horizontal columns of cost at most three are independent on the
+63 Lyndon positions of weights five through eight, as in \cite{B}.
+Hence the corresponding ten moments vanish. In degrees one through
+four divide the integral product minus one by five and reduce
+modulo five. The result is a sum of the truncated logarithms
+\(\sum_{j=1}^4(-1)^{j+1}(R-1)^j/j\) of the original roots, by
+the binomial coefficients of the fifth power. This sum is zero.
+The six pairs cancel, and all horizontal terms vanish by the ten
+moments and zero mass. Hence the active mass is zero. One
+zero-vector root must therefore be inactive if it is the only one.
+With two active roots the normalized logarithms agree through
+weight four, so all their normalized digits there agree.
+
+\paragraph{Notation for the support tests.}
+For a set of horizontal roots its mass is the sum of its
+multipliers in \(K\). We record the values \((a,c)\) as a
+\emph{slot} and \((a,b,c)\) as a \emph{site}. In support lists
+we record both occupancy and mass. A first projection keeps
+the 291 nonconstant horizontal binomial monomials of cost at
+most nine with at most one entry from \(d,\ldots,n\) and none
+of higher weight. The pure terms depend only on the sites.
+After sites and masses are fixed, every remaining term in this
+projection is linear in a weighted sum at a site. This gives
+a test by row reduction. We give the enumeration in detail in
+the first case and reuse it below. The 67 records have 41
+distinct quadruples \((q,T,\tau,v)\).
+
+% small66/small.tex
+\subsection{Up to nine horizontal rows with a nonzero slot mass}
+\label{sec:small66}
+
+\begin{proposition}
+Use the split-quartet normalization with two distinct vertical
+labels differing only in \(b\). Assume \(T\ne2\) and the displayed
+common fifth sums and their \(b\)-weighted identity on the vertical
+pairs. In the degree-fourteen equations allow arbitrary active
+contributions of total mass zero. If there are at most nine horizontal
+rows, then every horizontal slot \((a,c)\) has mass zero.
+\end{proposition}
+
+\begin{proof}
+We work after substitution and conjugation, preserving the number
+of horizontal rows by allowing the \(m\)-sums to vary on each
+nonhorizontal pair. For each fixed \(v\) in the conjugator \(x^u y^v\)
+we allow the affine hull of the 625 targets obtained by varying the
+three substitution parameters and \(u\). In the logarithmic equations
+on the 2,530 ordinary Lyndon coordinates we free the 71 nonconstant
+active columns.
+
+\paragraph{Combining nonhorizontal data.}
+Write each digit list as its initial part in \(a,b,c\) followed by
+a list \(J\) of higher digits. Columns on a pair require at least
+one digit \(g,m\) or one of weight at least six. Indeed the remaining
+digits agree within that pair by zero difference and opposite
+weights. For \(J=g\) use the common line total and evaluate the low
+factors at the four outer labels and at \(P=(3,T,2q)\) on the
+vertical line. This is exact there for orders zero and one in \(b\)
+by the weighted identity. For order two on that line free the column.
+Take the joint span of the resulting columns over all \(q,T\) with
+\(T\ne2\). For any other \(J\) take such a span separately on
+each line, allowing an arbitrary vertical \(b\) while keeping
+\(a=3,c=2q\). Thus the calculation permits every allowed difference
+of the two vertical \(b\)-values without enumerating it.
+
+\paragraph{Support calculation.}
+First project to the 291 nonconstant horizontal moments containing
+at most one digit among \(d,\ldots,n\) and no digit above weight
+five, giving 98 affine equations for every \(v\). A site is
+\((a,b,c)\), and a slot is \((a,c)\). Both cost at least one row
+for nonzero mass and at least two for zero mass if occupied.
+Recover the common fibre mass and the five first and five second
+binomial moments of \(c\) by inverting the evaluations of
+\(1,a,\ldots,\binom a4\) in binomial coordinates. Enumerate the
+joint affine image of these entries. On each \(a\)-fibre try the
+\(5^5\) distributions of mass on \(c\) giving the required
+moments. Check all remaining pure \(a,c\) moments and allow
+every affordable subset of occupied slots of mass zero.
+We retain only lists with at least one nonzero entry.
+
+Expand the evaluation columns in the binomials of \(b\) separately
+at each slot. Keep its known mass and allow independent coefficients
+on every remaining column, including the moments of higher digits
+against powers of \(b\). For a consistent system enumerate its
+affine image on the first \(b\)-moments at the slots. Refine each
+slot by trying the \(5^5\) distributions on \(b\) with the required
+mass and first moment. For mass \(m_0\ne0\) and first moment \(e\),
+equivalently translate a distribution of first moment zero by
+\(e/m_0\). Check the second through fourth binomial moments
+in the projected equations. Complete the list by adding occupied
+sites of mass zero in the specified slots under the budget, with
+at least one site per slot. The replay chooses one site wherever
+all five masses vanish, then tries an additional site whenever
+affordable. It verifies that the spare budget after this initial
+choice is at most three. For every site list use the pure terms
+with the actual masses and allow independent higher sums at each site.
+
+\[
+\begin{array}{c|r|rr|rr}
+ &\text{slot lists}&\multicolumn{2}{c|}{b\text{ refinements}}
+ &\multicolumn{2}{c}{\text{site lists}}\\
+ v&\text{retained}&\text{tried}&\text{retained}&\text{tried}&\text{retained}\\\hline
+0&3\,936&674\,400&214\,000&598\,000&9\,600\\
+1&3\,940&854\,500&20\,400&20\,400&4\,800\\
+2&3\,940&854\,500&20\,400&20\,400&9\,600\\
+3&3\,940&854\,500&20\,400&20\,400&4\,800\\
+4&3\,940&674\,500&20\,400&20\,400&4\,800\\
+\end{array}
+\]
+The initial slot test has \(12\,840\) inputs per \(v\).
+Every surviving site list has nine sites of nonzero mass.
+Hence each of the nine sites contains exactly one row.
+
+\paragraph{The quartic digits.}
+Return to the same projection, now retaining also the six
+binomial products of two quartic digits, with all their available
+low multipliers. This gives 118 equations for \(v=0\) and 117
+for each other \(v\). On a fixed surviving list, substitute all
+low digits and masses. Eliminate the single fifth digits.
+For a row of mass \(w\), put \(x_i=wD_i\), where \(D=(d,e,f)\).
+Temporarily treat the six second moments as independent. Projecting
+these out gives an affine space for the 27 entries \(x_i\) on
+the nine rows. In the remaining equations substitute this space
+and the actual second moments
+\[
+  wD_iD_j=w^{-1}x_ix_j\quad(i<j),\qquad
+  w\binom{D_i}{2}=\tfrac12\big(w^{-1}x_i^2-x_i\big).
+\]
+Form all linear combinations annihilating the quadratic parts,
+solve the resulting affine equations and substitute again. Each
+strict reduction lowers dimension. All \(33\,600\) site lists
+give contradictions.
+\end{proof}
+
+Run \texttt{bash replay.sh} in \texttt{small66}. The dense
+binary64 matrix product in the initial projection has integer
+inputs from zero to four and inner dimension at most 2,530, so is
+exact. The support checks use elimination over \(\mathbb F_5\)
+with a cached basis for the shared prefix of two successive lists.
+
+% nine.tex
+\subsection{Up to nine horizontal roots with all slot masses zero}
+Fix each of the 41 quadruples. Allow the affine span of the
+625 transformed targets at the prescribed \(v\), all 71
+nonconstant active columns and the same freedoms on the six pairs
+as above with \(q,T,\tau\) fixed. The 291-moment projection
+has 110 independent affine equations. The empty support fails.
+We try all
+\(\sum_{i=1}^4\binom{25}i=15\,275\)
+nonempty subsets of at most four slots, since each costs at least
+two roots. Only four-slot lists survive. The refinements in
+\code{zero9.py} leave exactly 1,000 lists for each quadruple,
+each with six sites. The following identity is checked on every
+one of their sites.
+\begin{equation}\label{graph}
+              c=va-\tfrac12v(v+1).
+\end{equation}
+
+\paragraph{Recomputing the columns on the graph.}
+Substitute \eqref{graph} in the original horizontal columns
+\emph{before} projecting. Specifically, for fixed \(a=A\) and
+each residual monomial \(J\) without \(a,c\), combine the columns
+as
+\[
+  \sum_{i,k}\binom Ai\binom{vA-v(v+1)/2}k D_x(a^i c^k J),
+\]
+summing over the budget, omitting the global constant already
+known to have zero mass. Keep pure \(b\)-terms and terms in \(b\)
+times one digit of weights four through seven. Free the others
+separately at each \(A\). At each site insert the actual mass
+on pure terms and allow independent sums on the other retained
+digits. On the nonhorizontal lines we may also free weight-nine
+and higher single columns with their quadratic multipliers.
+Test the 625 actual targets using the same reduced system.
+
+For 40 quadruples there are no matches. At
+\((q,T,\tau,v)=(3,4,2,0)\), 200 lists admit 125 targets
+each. Now restore \((\lambda,b_3,b_6)=(3,2,1)\). For the
+vertical \(g\) column use the exact multiplier
+\[
+ \tau\left(\lambda\binom{b_3}j+(1-\lambda)\binom{b_6}j\right)
+\]
+for each order \(j\) in \(b\). For any other eligible suffix
+use independent sums on each of the two pairs with their
+prescribed \(b\)'s. All 1,000 lists fail. The computations
+are in \code{graph.py} and \code{finish9.py} in \code{horizontal}.
+This finishes the proof for \(n_x\le9\), with no bound on \(n_0\).
+
+% active66/horizontal.tex
+\subsection{At most two zero-vector roots and ten horizontal roots}
+
+\begin{proposition}
+In the split quartet case with the two vertical labels differing
+only in \(b\), degree fourteen rules out every product with
+at most ten horizontal roots and at most two zero-vector roots.
+\end{proposition}
+\begin{proof}
+Use the normalization of the split calculation, retaining the
+original horizontal count. As in the site calculation, undo the
+transfers of the \(x^5\) coordinate and allow the weighted
+\(m\) sums freely. For two active roots the divided equations
+through weight four give opposite weights and agreement on
+\(b,c,d,e,f\). Indeed the nonhorizontal pairs cancel in these
+equations and the ten horizontal moments of cost at most three
+vanish by independence through degree eight. One active root
+alone is impossible. Allow all nonconstant active moments
+containing a digit of weight at least five independently, and
+set every other active moment to zero.
+
+Fix the exponent \(v\) of \(y\) in the conjugator \(x^uy^v\).
+Allow the affine span of the 625 targets at this \(v\). Use all
+\(q\) and all \(T\ne2\) together, with \(\tau\) free.
+On a pair only terms containing \(g,m\) or a digit of weight
+at least six can contribute. Indeed the remaining fifth digits
+agree internally. Factor each index list into an initial
+monomial in \(a,b,c\) and a suffix. For the suffix \(g\),
+substitute the four outer labels and the vertical label
+\(P=(3,T,2q)\), adding the columns over the five directions
+before taking their simultaneous span over \(q,T\).
+This uses the total and the first \(b\) moment on the vertical
+pairs. The vertical terms with \(\binom b2 g\), including
+the one multiplied by \(a\), are instead allowed independently.
+For every other eligible suffix take the span separately on
+each direction, using arbitrary vertical \(b\) at \((a,c)=(3,2q)\).
+
+Apply the horizontal test with 291 moments and row budget ten.
+There are 72,825 candidates for occupied slots \((a,c)\) with
+their masses, for each \(v\). After the first slot test apply
+the following additional test whenever all slot masses are zero.
+Every such list has four or five slots. Put \(W=(b,d,e,f)^t\),
+and use all available moments in \(a,c,W\) of degree at most two
+in \(W\), projecting from the original equations. For each slot
+write \(D=\langle W\rangle\), \(R=\langle WW^t\rangle\), using
+\((R_{ii}-D_i)/2\) for a repeated binomial digit.
+Solve the affine system and enumerate its image on all the
+\(D\)'s. On an opposite pair with midpoint \(u\) one has
+\[
+                     R=Du^t+uD^t.
+\]
+This is now a linear restriction. With five slots impose it
+everywhere. With four slots impose it on any two, trying all six
+choices, since each slot requires at least two rows.
+
+For \(v=4\) the two remaining all-zero-mass slot lists, encoded
+by \(5a+c\), are
+\[
+             (1,4,16,21),\qquad (3,11,19,21).
+\]
+Repeat the quadratic test on them after fixing \(q\) throughout
+the paired column spans. All ten tests fail. Finally perform
+the refinements over \(b\) and the site tests, retaining the
+original 291-moment projection even when \(c=0\) everywhere.
+The columns below count lists passing the first slot test,
+the subset with all masses zero before and after the quadratic
+test with \(q\) still free, the total lists sent to refinement,
+and the refinements and site lists before and after their tests.
+\[
+\begin{array}{c|r|rr|r|rr|rr}
+v&\text{slots}&\multicolumn{2}{c|}{\text{zero}}&
+\text{sent}&\multicolumn{2}{c|}{\text{refinements}}&
+\multicolumn{2}{c}{\text{sites}}\\\hline
+0&7754&7570&24&208&637504&22120&37000&0\\
+1&5901&5669& 2&234&584242& 2000&50000&0\\
+2&5987&5695& 3&295&760663& 3100&57500&0\\
+3&5896&5668& 3&231&583063& 2100&52500&0\\
+4&5909&5673& 2&236&575500& 1800&45000&0
+\end{array}
+\]
+The replay is \texttt{active66/replay.sh}.
+\end{proof}
+
+% eleven.tex
+\subsection{Eleven horizontal roots and one zero-vector root}
+The single zero-vector root is inactive. Fix \(q,T\) and initially
+allow all \(\tau\) and the affine span of all 3125 shifts. Set
+all active moments to zero. Project to the same 291 moments.
+This gives 141 equations, in addition to zero horizontal mass.
+The pure \(a,c\) projection has 14 equations on the nonconstant terms
+and is common to all 20 choices. Enumerating its affordable slot
+lists gives \(96\,025\) inputs. The following counts are the
+same for each of the four possible \(T\)'s at fixed \(q\).
+\[
+\begin{array}{c|r|rr|rr}
+ &\text{slot lists}&\multicolumn{2}{c|}{b\text{ refinements}}
+ &\multicolumn{2}{c}{\text{site lists}}\\
+ q&\text{retained}&\text{tried}&\text{retained}&\text{tried}&\text{retained}\\\hline
+0&1425&39913&4260&66500&26250\\
+1&1348&37812&4150&47750&26250\\
+2&1448&40312&4270&72750&26250\\
+3&1506&42114&4250&60250&26250\\
+4&1473&41113&4150&47750&26250
+\end{array}
+\]
+Every retained refinement exhausts the budget even before choosing
+the locations of the zero-mass sites. More precisely, the number
+of nonzero site masses plus twice the number of slots in which
+all five site masses vanish is eleven. We therefore need only
+choose one site in each such slot. Every surviving site list
+has seven sites. They meet all five \(a\)-fibres and satisfy
+\[
+             c=la-\tfrac12l(l+1)
+\]
+for a slope \(l\in K\). There are 1,250 lists for \(l=0\) and
+6,250 for each other slope. These facts are checked in
+\code{enumerate11.py} and \code{sites.py}.
+
+Return to the 41 quadruples. Combine columns by the graph
+as in \eqref{graph} with \(v\) replaced by \(l\). Retain the
+pure terms and the terms in \(b\) times at most one digit of
+weight four or five or the first digit of weight six. Free all
+other horizontal sums separately on each \(a\)-fibre.
+For \(l\ne v\) even freeing the retained sums independently
+on each fibre leaves no match among the 625 actual targets.
+For \(l=v\) use the affine span of those targets and impose
+each site list. Forty quadruples give no match. The exception
+\((q,T,\tau,v)=(3,1,4,2)\) leaves fifty lists. Restoring
+\((\lambda,b_3,b_6)=(2,2,3)\) or \((2,0,4)\) as in the
+nine-root calculation eliminates all fifty in both cases.
+This is checked in \code{end11.py}.
+
+\begin{proof}[Conclusion for class fourteen]
+With twelve nonhorizontal roots, the common-cubic case already
+requires at least 25 factors. In the split case the three
+horizontal support calculations and the charge give the same
+bound. This proves part 1 of Theorem~\ref{main}.
+\end{proof}
+\section{Removing the length restriction in class fifteen}
+
+% degree15/split15.tex
+\subsection{Excluding a quartet and four pairs in degree fifteen}
+
+Suppose an integral fifth-power product for \(Z\) holds through
+class fifteen. The nonhorizontal multiplicities cannot be a
+permutation of \((4,2,2,2,2)\). The numbers of horizontal and
+zero-vector roots are unrestricted. We give the computational
+proof in \texttt{replay.sh}.
+
+\paragraph{The new homogeneous term.}
+Work in the Magnus algebra over \(\mathbb F_5\), dropping degrees
+above fifteen. For a root \(1+A\) use the logarithm
+\[
+             \ell(A)=A^5+2A^{10}+2A^{15}.
+\]
+It is additive on powers of a fixed fifth power. As before,
+conjugate each root by the cube of the product of all later fifth
+powers, in the convention \(R^H=H^{-1}RH\). This preserves all
+digits through weight five. The sum of the resulting logarithms
+equals the logarithm of the product modulo the span of triple
+products of leading fifth terms. Indeed, modulo such products,
+the logarithm of a product is the sum plus half the ordered
+brackets, and conjugation adds exactly these brackets with
+coefficient \(3=1/2\). All discarded products of three terms use
+only their parts of degree five. Four terms would have degree at
+least twenty. The target logarithm is just the shifted target
+minus one, since its first possible degree is nine.
+
+Allow all \(6^3\) products \(Q_iQ_jQ_k\) freely in degree
+fifteen, where \(Q_i=(\alpha_i X+\beta_iY)^5\) for the six
+projective representatives. This absorbs \(A^{15}\) as well.
+A zero-vector root starting in weight three contributes the
+fifth power of a linear combination of the leading brackets of
+\(B_{xxy},B_{xyy}\). Allow the six projective choices freely.
+Roots starting later contribute zero. For zero-vector roots
+starting in weight two use normalized representative \(B_{xy}\)
+and all columns of budget five with costs \(j-2\).
+
+Take the 4712 ordinary Lyndon-word coefficients in degrees five
+through fifteen. In the nonzero directions the root is needed
+through weight eleven, so add the ordinary weight-eleven
+coordinates after the previous list ending with \(B_{xy}^5\).
+The budget is ten with costs \(j-1\). As in degree fourteen,
+binomial orders are at most four per digit. The forward
+differences use 17686 evaluations in \texttt{fifteen.mjs}.
+The 222 extra columns above have joint rank 87. In
+\texttt{sig15.mjs} the 3125 transformed targets have affine
+rank 108. Generator images through degree eleven suffice since
+the target begins in degree nine.
+
+\paragraph{Low data.}
+Move the quartet to \(y\) by the shear fixing the target and
+perform the same balancing operations as in the previous
+reductions. For a quartet split below weight four use the 67
+records above. In the common-cubic case use the quartet proposition
+of the class-fourteen paper. From each of its ten settings with
+\(p=r=s=0\) take \(u=3(A-B)\), \(v=-3(A+B)\), so conjugation by
+\(x^uy^v\) sets \(a_1=a_2=0\). Restore \(b_1=b_2=c_1=0\) by
+the cubic translations. These can be included in the original
+single substitution \(\sigma\), since their actions through degree
+three add and commute with conjugation there. The change to a
+quartic is common within the quartet. The change to a fifth
+digit is affine in the old quartics there, so weighted fifth sums
+are preserved. Direct collection through degree three in
+\texttt{norm.py} gives, with the normalized outer labels as above,
+\[
+\begin{array}{c|c|c}
+(k,\nu,\mu,\tau)&(q,T,\tau,v)&(a_3,b_3,c_3)\\\hline
+(2,4,4,1)&(1,3,1,4)&(3,3,2)\\
+(4,0,4,3)&(0,3,3,3)&(3,3,0)
+\end{array}
+\]
+The quartet varies only in \(d\) among its quartic digits. Its
+first two moments in \(d\) vanish.
+
+\paragraph{Projection.}
+Free all nonconstant horizontal columns, all zero-vector columns and
+the extra degree-fifteen columns. On the nonhorizontal lines set
+\(a=(0,0,3,0,0)\), sharing the vertical column list between the
+two vertical pairs in the split case. Write \(D=(d,e,f)\).
+Free weight-ten and weight-eleven single columns and every
+retained column with two quartic entries and a fifth entry.
+On the common-cubic quartet also free the third binomial moment
+of \(d\). Other terms using only digits through weight four
+cancel by agreement or vanishing moments. For a pair, among
+the fifth digits only \(g\) can have nonzero weighted difference,
+so discard terms involving no \(g\) or higher-weight digit.
+On the common-cubic quartet also retain all products of two
+fifth digits and all products of \(d\) with fifth digits.
+In particular a monomial with two quartic entries and a fifth
+entry is retained before freeing if the fifth entry is \(g\)
+or, on that quartet, one of the quartic entries is \(d\).
+The following ranks include the extra 222 columns in the free
+space. The last column is the rank of the remaining columns
+augmented by the target and its 108 directions after projection.
+\[
+\begin{array}{c|rrr}
+ &\text{free rank}&\text{remaining columns}&
+ \text{augmented rank}\\\hline
+ \text{split}&3285&4745&1144\\
+ \text{common cubics}&3303&4850&1139
+\end{array}
+\]
+For each record substitute the cubic digits and the prescribed
+fifth differences. Allow the affine span of the 625 targets with
+the specified \(v\). Eliminate the weight-nine single sums.
+
+\paragraph{Bilinear equations.}
+For each pair keep the \(9+18+30=57\) single sums of weights
+six through eight as right variables. The common quartics and the
+midpoints in weights five through seven are left variables. Two
+high digits \(H,J\) of weights at least five can occur together
+only at weights \((5,5),(5,6),(5,7),(6,6)\), up to exchange.
+On a pair use
+\[
+ \langle HJ\rangle=\bar H\langle J\rangle+
+                   \bar J\langle H\rangle,\qquad
+ \left\langle\binom H2\right\rangle
+       =(\bar H-1/2)\langle H\rangle .
+\]
+On the common-cubic quartet keep the same single sums and
+add 65 right variables \(w_H=\langle dH\rangle\) for weights
+five through eight. The independent columns \(\mathbf1,d\)
+span a totally isotropic plane for the nondegenerate diagonal
+form of the four weights. Choose a dual isotropic plane as in
+the quartet proposition. With \(m_H,n_H\) the coefficients on
+\(\mathbf1,d\), respectively, this gives
+\[
+ \langle HJ\rangle=m_H\langle J\rangle+m_J\langle H\rangle+
+                      n_H w_J+n_J w_H .
+\]
+For equal entries subtract \(\langle H\rangle\) and halve.
+Use \(m_H,n_H\) as left variables. The remaining quartic
+multipliers \(e,f\) are common. Thus the homogeneous right
+lengths, including a final one, are 343 and 351 respectively.
+
+Apply the same affine iteration on the right, eliminating
+directions seen only by the constant matrix, then take a basis
+of the left multiplier matrices. In the resulting tensor,
+take linear combinations of equations killing every term with
+a nonconstant entry on one side, solve the resulting linear
+constraints on the other side and substitute. Alternate the
+sides. The shapes before alternation, including the two
+constant coordinates, and the counts in \texttt{stage15.py}
+and \texttt{stagecommon.py} are
+\[
+\begin{array}{c|rrr|r}
+ &\text{equations}&\text{left}&\text{right}&\text{cases}\\\hline
+ \text{split}&187&60&16&59\\
+ &177&57&15&4\\
+ &188&63&16&3\\
+ &188&62&16&1\\
+ \text{common cubics}&159&79&19&2
+\end{array}
+\]
+Every case is inconsistent in these alternating linear tests.
+Only necessary conditions were used, so this proves the exclusion.
+
+% scope.tex
+\begin{proof}[Conclusion for class fifteen]
+Any product in class fifteen projects to class fourteen with
+the same multiplicities. At twelve nonhorizontal roots the two
+triples were excluded without a length bound. The preceding
+calculation excludes the quartet in both cases, proving part 2
+of Theorem~\ref{main}.
+\end{proof}
+
+% three.tex
+\subsection{An exclusion with arbitrary multiplicities on two lines}
+\begin{proposition}
+Suppose a product in \(N_{15}\) represents \(Z\), all five
+nonhorizontal lines are occupied, and on each such line the
+normalized roots agree through weight four. Then at most two
+of these lines contain exactly two roots. There is no bound
+on the multiplicities on the other lines.
+\end{proposition}
+\begin{proof}
+Choose three lines with two roots each. Translate slopes by the
+shear fixing \(Z\) and order the remaining two slopes to be
+\(0,\delta\) where \(\delta=1,2\). Their representatives
+are \(y\) and either \(xy\) or \(xYY\). We do not assume any
+agreement above weight four. The three-pair calculation of
+\cite{B}, up to its table of seven rows, applies with these
+hypotheses. After balancing, the weighted fifth sums are
+\(\tau g\) on every nonhorizontal line. In that table the
+quadratic and cubic data are encoded by \(A,k,\nu,\mu\). For
+clarity write \(B=k-A,\ q_0=2\nu-1-B,\ t_0=2+B-A-\mu\),
+\(D=2-A+B,\ E=1+2A+3B\). After three cubic translations,
+the five labels in the ordinary order are given by
+\[
+\begin{aligned}
+ a&=(A,B,3-2A+2B,-A+2B,2A-B),\\
+ b&=(0,0,t_0,D+4t_0,-D+t_0),\\
+ c&=(0,q_0,2B+2q_0,E+2q_0,E+4q_0).
+\end{aligned}
+\]
+As for the quartet, use \(u=3(A-B), v=-3k\) and combine all
+cubic translations into the single original substitution.
+The program \code{norm3.py} checks the transformation on all
+five \(A\)'s for every row below. It gives the same outer labels
+as in the split calculation and the single label \((3,T,2q)\)
+on \(y\).
+\[
+\begin{array}{c|c}
+(k,\nu,\mu,\tau)&(q,T,\tau,v)\\\hline
+(0,2,1,4)&(3,1,4,0)\\
+(0,3,2,2)&(0,0,2,0)\\
+(2,0,4,1)&(3,3,1,4)\\
+(2,4,2,1)&(1,0,1,4)\\
+(4,0,1,1)&(0,1,1,3)\\
+(4,0,4,4)&(0,3,4,3)\\
+(4,2,1,1)&(4,1,1,3)
+\end{array}
+\]
+Make the degree-fifteen projection with the 222 additional
+columns as before. Substitute \(a\), free the weight-ten and
+weight-eleven single sums, and retain every product of two
+digits of weights at least five, whether or not either has
+zero sum. The free rank is 3276. There are 5195 remaining
+columns, of augmented rank 1164 including the transformed
+targets. Substitute the cubic labels and \(\tau\). Use the
+affine hull of the 625 targets at the designated \(v\).
+
+On the two unrestricted lines allow every second moment in
+weights at least five to vary independently, combining its low
+multipliers first. On the other three use the midpoint formula.
+Eliminate weight-nine sums. As left variables use the common
+quartics, their degree-two binomial monomials treated as
+independent, and the necessary midpoints on the three pairs.
+The right vector consists of \(5\cdot57\) single sums of
+weights six through eight and a final one. The scripts
+\code{preppair.py}, \code{testlow.py} and \code{stagelow.py}
+give tensors of size \(85\times20\times13\) in the two settings
+with \((q,T)=(0,0)\), and \(84\times18\times13\) in the other
+twelve settings. Alternating linear restrictions contradict
+all fourteen systems. Here the unrestricted second moments
+are essential to the scope of the conclusion.
+\end{proof}
+% broad.tex
+\paragraph{Second proof with the fifth sum initially free.}
+One can bypass the seven-row table. Use only the lower
+calculation through degree thirteen in \cite{B}. It gives
+the same expressions in \(A,k,\nu,\mu\) after the initial
+cubic translations, now with all four parameters free,
+and the same fifth direction with \(\tau\) possibly zero.
+The program \code{normbroad.py} checks that the 625 choices
+yield exactly 125 triples \((q,T,v)\), with the normalized
+outer labels as before. Both placements of the two unrestricted
+lines give 250 settings in total.
+
+Use the same projection, now retaining \(\tau\) as one more
+right variable. In \code{testbroad.py} and \code{broader.py},
+48 settings fail during the right iteration and another
+130 during alternation. At the 72 remaining settings, return
+to the projected equations \emph{before} iteration, and substitute
+each of the five values of \(\tau\) into both the constant
+and multiplier matrices. Of these 360 systems, 120 fail at the
+right iteration. The other 240 fail during alternation. Their
+pre-alternation shapes and counts are
+\[
+\begin{array}{c|c|c|r}
+ \text{equations}&\text{left}&\text{right}&\text{count}\\\hline
+84&18&13&228\\
+62&18&10&8\\
+55&17&9&4
+\end{array}
+\]
+Thus this argument also proves the proposition without
+using any of the earlier degree-fourteen three-pair tests.
+\section{Verification and further work}
+\paragraph{What is checked in Lean.}
+The file \code{Product56.lean} contains two native checks. The statements \code{fullLength}
+and \code{throughFourteen} in \code{Burnside.Exact56}
+check the length of the decoded list and the equality of the
+two integral coefficient arrays using \code{native\_decide}.
+The evaluator indexes a binary word by a leading one and one
+bit per letter. It omits the constant coefficient. The group
+interpretation uses the Magnus criterion given in the first
+section. The independent program \code{Check56.mjs} reads the
+JSON list directly.
+
+The second file, \code{Shift66.lean}, uses base-five encodings of
+the 15,065 offsets, a common six-row basis of directions and
+the 3125 target coordinates. The theorem \code{necessary} proves
+that membership of a listed target in a listed affine image
+forces a surviving record and a split only in \(b\). It uses
+invariance of \(\Gamma\) along the six directions. The theorem
+\code{filtered} verifies the counts \(345,67,65,48\).
+The derivation of the projected data, the support tests and
+the class-fifteen eliminations use external programs. Neither
+Lean file asserts Theorem~\ref{main} as a group-theoretic result.
+
+\paragraph{Replay.}
+The archive \code{Burnside-Split-checks.zip} contains the
+programs and the inputs, with commands in \code{README.md}.
+The files \code{render.mjs} and \code{export.mjs} reconstruct
+the two Lean sources. In \code{split66}, the input table
+\code{tau.json} comes from \cite{B}. The output \code{residual.json}
+is used by the horizontal graph tests. The deduplicated
+\code{split66.csv} is used by the degree-fifteen tests. The other
+two horizontal projections deliberately relax the labels to
+larger sets and use no data file from this elimination. The
+optional last-pair search uses supplied projected matrices.
+The positive certificate can be verified without those matrices
+or any of the exclusions.
+
+\paragraph{What to try next.}
+For a smaller product one can keep the original thirteen
+horizontal rows and reduce the number of added pairs to fifteen,
+which would yield 54 factors with the final correction. A direct
+test is to vary quartic digits on several existing pairs at once
+and screen the joint change of rank before solving the bilinear
+system. A rank drop alone does not ensure the target is hit, so
+the affine column must be retained in that test.
+
+For lower bounds, thirteen nonhorizontal roots on five lines
+leave precisely the partitions
+\((5,2,2,2,2),(4,3,2,2,2),(3,3,3,2,2)\).
+In the last case with common cubics, \cite{B} forces the
+quartic variation onto \(d\) alone. For each triple with
+\(\langle d^2\rangle\ne0\), use the basis formed by
+\(\mathbf1\), a centered \(d\) and a dual isotropic vector.
+The additional term in the product formula is then
+\(\langle dH\rangle\langle dJ\rangle/\langle d^2\rangle\)
+in these coordinates. Specializing the mixed sums in weight five
+first makes all terms involving them linear in the higher sums.
+The \((6,6)\) terms in degree fifteen require a further
+quadratic test. Cases with missing nonhorizontal lines require
+separate analysis. Finally, a product in a single nilpotent
+quotient supplies no free-group identity.
+
+\begin{thebibliography}{9}
+\bibitem{B} \emph{Fifth powers and a triple obstruction},
+companion note, especially the sections on three pairs and on
+twelve nonhorizontal roots.
+\bibitem{F} \emph{Fifth powers in class fourteen},
+companion note, Sections 3--7.
+\bibitem{T} \emph{Twenty-four fifth powers in class thirteen},
+companion note, Sections 1--3.
+\bibitem{E} \emph{One Engel relation in groups of exponent five},
+companion note, Sections 1--4.
+\bibitem{H} \emph{Thirty fifth powers through degree thirteen},
+companion note, Sections 1, 3 and 8.
+\bibitem{P} \emph{Five pairs of fifth powers in class thirteen},
+companion note, Sections 1--3.
+\bibitem{G} \emph{Rigidity of the fifth differences in class thirteen},
+companion note, Sections 1--9.
+\bibitem{R} C.~Reutenauer, \emph{Free Lie Algebras}, London Mathematical
+Society Monographs, New Series 7, Clarendon Press, 1993.
+\end{thebibliography}
+% table.tex
+\clearpage
+\appendix
+\section{Compact data for the 56-factor identity}
+Read the left block downward, then the right block downward.
+Each entry specifies a representative \(s\), a signed multiplier \(t\)
+and a string of fourteen base-five digits. The three groups in the
+string give \(abcdef\), \(ghijkl\), and \(mn\), in the order of the
+digit table in Section~\ref{sec:methods}. All digits use their
+representatives in \([-2,2]\) for the integral construction.
+\[
+\renewcommand{\arraystretch}{1.13}
+\begin{array}{rcrl@{\hspace{8mm}}rcrl}
+i&s&t&\text{digits}&i&s&t&\text{digits}\\\hline
+1&\texttt{x}&2&\mathtt{010230}\,\mathtt{444414}\,\mathtt{42}&29&\texttt{y}&-1&\mathtt{334312}\,\mathtt{233312}\,\mathtt{00}\\
+2&\texttt{x}&2&\mathtt{030330}\,\mathtt{321414}\,\mathtt{22}&30&\texttt{xyy}&1&\mathtt{033422}\,\mathtt{301340}\,\mathtt{12}\\
+3&\texttt{x}&1&\mathtt{040010}\,\mathtt{213301}\,\mathtt{40}&31&\texttt{xyy}&-1&\mathtt{033422}\,\mathtt{423044}\,\mathtt{41}\\
+4&\texttt{x}&1&\mathtt{130430}\,\mathtt{311433}\,\mathtt{40}&32&\texttt{xYY}&1&\mathtt{433033}\,\mathtt{434210}\,\mathtt{34}\\
+5&\texttt{x}&-1&\mathtt{120000}\,\mathtt{403030}\,\mathtt{14}&33&\texttt{xYY}&-1&\mathtt{433033}\,\mathtt{141310}\,\mathtt{21}\\
+6&\texttt{x}&1&\mathtt{200130}\,\mathtt{141043}\,\mathtt{42}&34&\texttt{xy}&1&\mathtt{233040}\,\mathtt{202430}\,\mathtt{22}\\
+7&\texttt{x}&-1&\mathtt{200430}\,\mathtt{140420}\,\mathtt{13}&35&\texttt{xy}&-1&\mathtt{233040}\,\mathtt{303120}\,\mathtt{33}\\
+8&\texttt{x}&2&\mathtt{201240}\,\mathtt{400214}\,\mathtt{30}&36&\texttt{xY}&1&\mathtt{411141}\,\mathtt{311102}\,\mathtt{33}\\
+9&\texttt{x}&-2&\mathtt{241220}\,\mathtt{012214}\,\mathtt{40}&37&\texttt{xY}&-1&\mathtt{411141}\,\mathtt{244403}\,\mathtt{22}\\
+10&\texttt{x}&1&\mathtt{340410}\,\mathtt{432222}\,\mathtt{11}&38&\texttt{y}&1&\mathtt{444010}\,\mathtt{332242}\,\mathtt{40}\\
+11&\texttt{x}&-1&\mathtt{340110}\,\mathtt{122040}\,\mathtt{41}&39&\texttt{y}&-1&\mathtt{444010}\,\mathtt{223313}\,\mathtt{10}\\
+12&\texttt{x}&1&\mathtt{420240}\,\mathtt{323104}\,\mathtt{01}&40&\texttt{xyy}&1&\mathtt{133202}\,\mathtt{413340}\,\mathtt{20}\\
+13&\texttt{x}&-1&\mathtt{420140}\,\mathtt{130133}\,\mathtt{23}&41&\texttt{xyy}&-1&\mathtt{133202}\,\mathtt{142210}\,\mathtt{30}\\
+14&\texttt{xy}&1&\mathtt{000130}\,\mathtt{314102}\,\mathtt{34}&42&\texttt{xYY}&1&\mathtt{031043}\,\mathtt{310220}\,\mathtt{30}\\
+15&\texttt{xy}&-1&\mathtt{000130}\,\mathtt{001110}\,\mathtt{20}&43&\texttt{xYY}&-1&\mathtt{031043}\,\mathtt{240330}\,\mathtt{20}\\
+16&\texttt{xY}&1&\mathtt{200323}\,\mathtt{100210}\,\mathtt{20}&44&\texttt{xy}&1&\mathtt{333443}\,\mathtt{432130}\,\mathtt{40}\\
+17&\texttt{xY}&-1&\mathtt{200323}\,\mathtt{331122}\,\mathtt{34}&45&\texttt{xy}&-1&\mathtt{333443}\,\mathtt{123420}\,\mathtt{10}\\
+18&\texttt{y}&1&\mathtt{204131}\,\mathtt{021300}\,\mathtt{22}&46&\texttt{xY}&1&\mathtt{044223}\,\mathtt{232031}\,\mathtt{43}\\
+19&\texttt{y}&-1&\mathtt{204131}\,\mathtt{112244}\,\mathtt{43}&47&\texttt{xY}&-1&\mathtt{044223}\,\mathtt{323024}\,\mathtt{12}\\
+20&\texttt{xyy}&1&\mathtt{442303}\,\mathtt{122410}\,\mathtt{40}&48&\texttt{y}&1&\mathtt{003130}\,\mathtt{002044}\,\mathtt{00}\\
+21&\texttt{xyy}&-1&\mathtt{442303}\,\mathtt{411323}\,\mathtt{40}&49&\texttt{y}&-1&\mathtt{003130}\,\mathtt{003011}\,\mathtt{00}\\
+22&\texttt{xYY}&1&\mathtt{312124}\,\mathtt{031320}\,\mathtt{31}&50&\texttt{xyy}&1&\mathtt{221200}\,\mathtt{144141}\,\mathtt{43}\\
+23&\texttt{xYY}&-1&\mathtt{312124}\,\mathtt{420201}\,\mathtt{04}&51&\texttt{xyy}&-1&\mathtt{221200}\,\mathtt{411414}\,\mathtt{12}\\
+24&\texttt{xy}&1&\mathtt{141021}\,\mathtt{434404}\,\mathtt{10}&52&\texttt{xYY}&1&\mathtt{044203}\,\mathtt{133331}\,\mathtt{34}\\
+25&\texttt{xy}&-1&\mathtt{141021}\,\mathtt{104213}\,\mathtt{21}&53&\texttt{xYY}&-1&\mathtt{044203}\,\mathtt{422224}\,\mathtt{21}\\
+26&\texttt{xY}&1&\mathtt{330440}\,\mathtt{121210}\,\mathtt{04}&54&\texttt{xY}&1&\mathtt{430220}\,\mathtt{220444}\,\mathtt{02}\\
+27&\texttt{xY}&-1&\mathtt{330440}\,\mathtt{023410}\,\mathtt{20}&55&\texttt{xY}&-1&\mathtt{430220}\,\mathtt{330111}\,\mathtt{03}\\
+28&\texttt{y}&1&\mathtt{334312}\,\mathtt{241311}\,\mathtt{30}&&&&\\
+\end{array}
+\]
+To reconstruct the product, apply the first-independent-column
+rule of Section 1 to these 55 rows. Use the same signed digit
+convention for the resulting insertions. Append insertions on
+the right of the unsigned root in the stated decreasing weight
+order, then apply \(t\). Compute the last root by the integral
+triangular division there. The complete ordered list, including
+the last root, is stored as \code{Product-14-56.json}.
+\end{document}

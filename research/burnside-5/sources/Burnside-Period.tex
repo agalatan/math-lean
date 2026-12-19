@@ -1,0 +1,1202 @@
+% burnside-5/research/sources/Burnside-Period.tex — Burnside project manuscript, collected 2026-12-19
+% Burnside-Period.tex
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={Periods in groups of exponent five}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Periods in groups of exponent five}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\FC}{\operatorname{FC}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\FF}{\mathbb F_5}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{\color{navy}#1}\quad}
+\begin{document}
+\thispagestyle{empty}
+{\noindent\color{blue}\sffamily\bfseries RESEARCH MANUSCRIPT\hfill GROUPS OF EXPONENT FIVE\par}
+
+\vspace{1em}
+{\noindent\LARGE\bfseries\color{navy}The periods of a product and two squares\par}
+\medskip
+\noindent\textit{A dynamical test for a fifth power in the exponent-five shear}\par
+\bigskip
+
+Let \(G\) be any group satisfying \(v^5=1\) for every \(v\).
+Start with two elements. Replace the first by the square of
+their product and the second by its square, using the old values
+in both operations.
+\begin{theorem}\label{cycles}
+The permutation
+\[
+             \boxed{\quad T(x,y)=\big((xy)^2,y^2\big)\quad}
+\]
+satisfies \(T^{100}=1\). If \(y\ne1\), the least period of
+\((x,y)\) is either \(20\) or \(100\). It is \(20\) whenever
+\(\gen{x,y}\) is finite. If \(y=1\), the period is four for
+\(x\ne1\) and one otherwise.
+\end{theorem}
+The universal bound and the two possibilities for \(y\ne1\) are
+verified in Lean. The finite-case calculation uses the presentation
+of Havas, Wall and Wamsley \cite{HWW}. A single orbit of length
+\(100\) would prove that the free Burnside group \(B=B(2,5)\)
+is infinite. We have no such orbit.
+
+\head{Why the period can grow.}
+A word \(z\) in the two free generators controls the twentieth
+iterate by an inner automorphism. The equation \(z=1\) is the
+unresolved equation \(g^5=1\) from \cite{lines} in a different
+free basis. The pair map loses a possible central value of \(z\).
+We give a three-coordinate map with a fifth iterate that records
+\(z\) itself, and an exact order test in rank four.
+
+\head{A larger family.}
+In the largest finite quotient \(R\) of \(B\), two elementary
+automorphisms generate a group of exponent five, order \(5^{11}\)
+and class six. This gives a family of identities for finite
+groups. We also obtain a square-root criterion for \(g^5=1\),
+a sharp class-eight counterexample to a relaxation of it, and
+an identity for its leading lower central term.
+
+\head{Conventions.}
+Write \(v^t=t^{-1}vt\), \([v,t]=v^{-1}v^t\) and use uppercase
+letters for inverses in word strings. Commutators are left normed.
+Write \(K(B)=\ker(B\to R)\), where \(R\) has order \(5^{34}\)
+and class twelve. Any map from \(B\) to a finite group factors
+through \(R\). Write \(\gamma_1(H)=H\) and
+\(\gamma_{i+1}(H)=[\gamma_i(H),H]\) for the lower central series.
+All uses of finite detection below are one-way.
+
+\newpage
+\section{The shear and the pentagon}
+
+Write $a,b$ for the original free generators of $B$.
+Adjoin an element \(s\) of order five, acting on the right by
+\(a^s=ab,\ b^s=b\). This defines \(S=B\rtimes\gen{s}\)
+because the substitution has inverse \(a\mapsto ab^{-1}\) and
+its fifth iterate is the identity. Write \(\deg:S\to\FF\) for the
+projection with \(\deg s=1\).
+
+\begin{lemma}\label{center}
+If \(c^5=1\) and \(\deg c\ne0\), the entire centralizer of \(c\)
+has exponent dividing five.
+\end{lemma}
+\begin{proof}
+For \(g\in C_S(c)\), choose \(j\) with \(g c^{-j}\in B\).
+Then \(1=(g c^{-j})^5=g^5\).
+\end{proof}
+
+Set \(u_i=s^{a^i}\), with indices in \(\mathbb Z/5\). The shear
+relations give \(s^a=sb^{-1}\), hence
+\[
+ [u_i,u_{i+1}]=1,\qquad b^{a^i}=u_i u_{i+1}^{-1}.
+\]
+Thus any three consecutive vertices generate a group of exponent
+dividing five by Lemma~\ref{center}. In particular put
+\[
+ f_i^+=u_{i-1}u_i^{-1}u_{i+1},\qquad
+ f_i^-=u_{i+1}u_i^{-1}u_{i-1}.
+\]
+
+\begin{lemma}\label{inner}
+For every \(i\), \(f_i^+\) commutes with \(f_{i+2}^-\).
+\end{lemma}
+\begin{proof}
+It suffices to take \(i=0\). Write \(r=f_0^+\) and \(c=f_2^-\).
+The two normal forms are
+\[
+             r=\texttt{abAB}\,s,\qquad c=\texttt{AABaaB}\,s .
+\]
+In multiplying \(v s^j\) by \(w s^k\), append the word obtained
+from \(w\) by \(a\mapsto ab^{-j}, b\mapsto b\). This gives
+\(c r c^{-1}r^{-1}=\texttt{AABaaBabAbAbAbaBaaBA}\).
+Rotate this string to \(\texttt{bAbAbAbaBaaBAAABaaBa}\).
+Left multiplication by \((\texttt{bA})^{-5}\) and free reduction
+give \(\texttt{aBaaBaaBAAABaaBa}\).
+Left multiplication by \((\texttt{aBa})^{-5}\) and cyclic free
+reduction now give \(\texttt{AAAAA}\). All three steps are
+valid in every exponent-five group.
+\end{proof}
+
+Conjugation by \(u_{i+1}^{-1}\) interchanges the orientations in
+the commutation just proved. In particular \(\gen{f_0^+,u_2}\)
+has exponent five since both generators commute with \(f_2^-\).
+This recovers the \(J_1\) identity of \cite{pent}. Denote by
+\(U_B\) the subgroup generated by all five \(u_i\), and by \(Y_B\)
+its kernel of degree. Thus \(Y_B=\gen{b_i:0\le i<5}\) with
+\(b_i=b^{a^i}\). Indeed \(s\) normalizes the normal closure of \(b\)
+in \(B\), and \(u_{i+1}=b_i^{-1}u_i\).
+
+\section{An independent commuting direction}
+\begin{theorem}\label{newpair}
+Put \(g=u_3u_2u_0^{-1}u_2u_4^{-1}\) and \(h=u_1u_2u_3^{-1}u_4^{-1}\).
+Then \([g,h]=1\),
+\(h=\big((b b^a)(b b^a)^a\big)^a\), and
+\[
+           (gh^j)^5=g^5\in C_B(h)\qquad(j\in\mathbb Z).
+\]
+Under \(S\to R\rtimes\gen{s}\) this common fifth power is trivial.
+\end{theorem}
+\begin{proof}
+Put \(\beta(a)=ab,\ \beta(b)=b\). In the normal form \(v s^i\),
+multiplication by \(w s^j\) appends \(\beta^{-i}(w)\) to the
+coefficient. Define
+\[
+ L_2=\texttt{ABaB},\quad L_3=\texttt{aabAbA},\quad
+ L_4=\texttt{abA}.
+\]
+The three elements \(u_2,u_3,u_4\) have normal forms \(L_i s\),
+using indices \(2,-2,-1\). Hence \(g=G s,\ h=H\) where
+\[
+ G=L_3\beta^{-1}(L_2^2 L_4^{-1}),\qquad
+ H=b^{-1}\beta^{-1}(L_2 L_3^{-1}) L_4^{-1}.
+\]
+Free reduction of \(\beta(G^{-1}H^{-1}G)H\) gives
+\[
+  \texttt{abAbAbabAbaabAbAbabababAAABaBABaBaBAABaBBaBBaBAA}.
+\]
+This is exactly the product of the fifth powers of the following
+ten roots in order, as an equality in the free group.
+\begin{center}\small\ttfamily
+\begin{tabular}{rl}
+1 & abAbAbabAbaabAbAbabababABABABABaBaBAABaBABaBaBA \\
+2 & abAbAbabAbaabAbAbaaBaBAABaBABaBaBA \\
+3 & abAA \\
+4 & aaBaBAA \\
+5 & aabAbbAbbAbbAbaaBaBBaBBaBAA \\
+6 & aabAbbAbbAbABaBBaBBaBAA \\
+7 & aabAbbAbbAbaaaBaBAABaBAbAbaabAbAAABaBBaBBaBAA \\
+8 & aabAbbAbbAbaaaBAABaBBaBBaBAA \\
+9 & aabAbbAbbAbaabAbAbABaBaBAABaBBaBBaBAA \\
+10 & aabAbbAbbAbaabAbAbaaBABaBaBAABaBBaBBaBAA \\
+\end{tabular}
+\end{center}
+For a direct check, read the roots from top to bottom and push
+five copies of each onto a stack, cancelling adjacent inverses.
+The script \lean{Word.mjs} performs the comparison.
+The proof of \lean{Pentagon.Commuting.commutation} checks the
+comparison in the Lean kernel and derives the group equation.
+
+Since \(u_2,u_3\) commute, \(h=(u_1u_3^{-1})(u_2u_4^{-1})
+=b_1b_2^2b_3\), as claimed. The substitution \(P(a)=a,\ P(b)=bb^a\)
+is an automorphism of \(B\), since \(bb^a=(ba^{-1})^2 a^2\)
+and the inverse sends \(b\) to \((b a^{-2})^3 a\). Thus
+\(h=P^2(b)^a\) has order five. Commutation proves the common-power
+claim. The finite assertion is checked directly by
+\lean{PalGroup.mjs}. With \(G\) as above it collects
+\(\prod_{i=0}^4\beta^{-i}(G)\) in the 34-generator presentation
+of \cite{HWW}, obtaining the identity.
+\end{proof}
+The argument to this point recalls \cite{lines}, with the
+finite check reduced to one word. If \(g^5\ne1\),
+\(\gen{g,h}\cong C_{25}\times C_5\), since \(g^5\) dies
+in the finite image while \(h\) survives, and degree separates
+\(g\) from \(B\). If \(g^5=1\), this group is \(C_5^2\).
+Both alternatives are formalized without using the finite
+presentation, by a character separating \(h\) from \(g^5\).
+
+% PalAction.tex
+\section{A seven-letter substitution and its square root}
+
+Use \(g=u_3u_2u_0^{-1}u_2u_4^{-1}\), \(h=u_1u_2u_3^{-1}u_4^{-1}\)
+and \(s=u_0\) as in \cite{lines}. Put
+\[
+ c=gh^2,\qquad w=c^5=g^5,\qquad C=c s^{-1}\in B .
+\]
+The commutation of \(g,h\) implies \(h^c=h\).
+The pair \((a,h)\) freely generates \(B\) in the variety of groups
+of exponent dividing five. Indeed \(h=P^2(b)^a\), where \(P\) fixes
+\(a\) and sends \(b\) to \(bb^a=(ba^{-1})^2a^2\), with inverse
+\(b\mapsto (ba^{-2})^3a\).
+
+\paragraph{The substitution.}
+Write \(\delta(v)=v^c\). In the new marking the whole action is
+\[
+        \boxed{\quad \delta(a)=h^{-1}a^{-2}h a^{-2}h^{-1},
+                   \qquad \delta(h)=h.\quad}
+\]
+To prove this it suffices to show
+\(a^g=h a^3 h a^3 h^2\). Write \(g=G s\), where
+\(G=\texttt{aabAbAbABaBABaBBaBA}\) and
+\(h=\texttt{AbAbbAbAA}\). Capitals denote inverse letters.
+Let \(\beta(a)=ab,\ \beta(b)=b\). In the free group the defect
+\[
+       \beta(G^{-1}aG)(h a^3 h a^3 h^2)^{-1}
+\]
+is the product of the fifth powers of the following nine roots in order.
+\begin{center}\small\ttfamily
+\begin{tabular}{rl}
+1 & abAbAbabAbaBaBABaBaBA\\
+2 & abAbAbabAABaBaBA\\
+3 & abAbAbaaBaBAABaBABaabAbaabAbAABaBaBA\\
+4 & abAbAbaaBaBAAAABaBaBA\\
+5 & abAbAbaBaBaBA\\
+6 & abAA\\
+7 & a\\
+8 & AbAbaBaBa\\
+9 & ABaBa
+\end{tabular}
+\end{center}
+The two sides freely reduce to the same 56 letters, as checked
+by \texttt{node PalAction.mjs}.
+
+\paragraph{Two involutions.}
+The reflection \(\rho(a)=a^{-1},\rho(s)=s\) on the shear extension
+has \(\rho(b)=(b^{a^{-1}})^{-1}\). The formula on \(a,b\) is
+involutory and respects \(a^s=ab,\ b^s=b\). Thus
+\(\rho(u_i)=u_{-i}\). Neighboring commutations give
+\(\rho(h)=h^{-1}\) and \(\rho(g)=gh^{-1}\), so \(\rho(c)=c\).
+In particular \(\rho\) is simultaneous inversion in the new marking
+and fixes both \(C\) and \(w\).
+
+There is also an involution \(\iota\) fixing \(a\) and inverting
+\(b,s\), hence inverting every \(u_i\). Put
+\[
+ A=(u_3u_4)^{-1},\qquad B_0=(u_1u_2)^{-1},\qquad t=A h^2.
+\]
+Then \(h=B_0^{-1}A\), \(\rho(t)=t\) and \(\iota(t)=t^{-1}\).
+The involution \(J(v)=\iota(v)^t\) commutes with \(\rho\).
+Since \(g=F A\) with \(F=u_2u_3s^{-1}u_2u_3\) and
+\(\iota(F)=F^{-1}\), one has \(c=F t\), so
+\(J(c)=c^{-1}\). Also \(\iota(h)=A h^{-1}A^{-1}\), giving
+\(J(h)=h^{-1}\). Thus the possible obstruction belongs to
+\[
+ w\in C_{K(B)}(h)\cap C_{K(B)}(\rho),\qquad J(w)=w^{-1}.
+\]
+
+\paragraph{The square root.}
+Compose automorphisms from right to left. Let \(D\) square both
+\(a,h\) and put \(L(a)=hah,\ L(h)=h\). Then \(D^2=\rho\),
+which commutes with \(L\). Put \(M=DLD^{-1}\). It fixes \(h\)
+and sends \(a\) to
+\((h^2a^2h^2)^3=h^{-2}a^{-2}h a^{-2}h^{-2}\).
+Hence \(\delta=M L\). Define
+\[
+ \mathcal R=L^{-1}D,\qquad \mathcal R(a)=(h^{-1}a h^{-1})^2,\qquad \mathcal R(h)=h^2 .
+\]
+It follows that
+\[
+ \mathcal R^2=L^{-1}M^{-1}\rho=\delta^{-1}\rho,\qquad
+ \mathcal R^{10}=\operatorname{inn}(w)^{-1}\rho,\qquad
+ \mathcal R^{20}=\operatorname{inn}(w)^{-2},
+\]
+where \(\operatorname{inn}(w)(v)=v^w\). Since \(\mathcal R\) commutes
+with \(\rho\), it commutes with \(\delta\). Consequently
+\(\mathcal R(w)w^{-1}\in Z(B)\), and \(\mathcal R^2(w)=w\). The action of \(\mathcal R\)
+on the abelianization is a scalar 2 times a nontrivial unipotent
+matrix, of order twenty. Thus
+\[
+ \operatorname{ord}(\mathcal R)=
+ \begin{cases}
+ 20&\text{if } w\in Z(B),\\
+ 100&\text{if } w\notin Z(B).
+ \end{cases}
+\]
+The central ambiguity matters here.
+
+\paragraph{Removing the ambiguity.}
+Adjoin two free generators \(X,Y\) in the same variety, so that
+the original \(B\) embeds by the retraction killing \(X,Y\).
+Extend \(\mathcal R\) to an automorphism \(\widehat{\mathcal R}\) of \(B(4,5)\) by
+\[
+                X\mapsto Y,\qquad Y\mapsto X C^{-1}.
+\]
+The inverse uses \(\mathcal R^{-1}\) on \(B\), takes \(Y\) to \(X\) and
+takes \(X\) to \(Y \mathcal R^{-1}(C)\). Then
+\[
+ \widehat{\mathcal R}^{10}(X)
+ =X\prod_{j=0}^4 \mathcal R^{2j}(C^{-1})
+ =X\prod_{j=0}^4 c^j C^{-1} c^{-j}
+ =X(C^{-1}c)^5 c^{-5}=X w^{-1}.
+\]
+Here \(\rho(C)=C\) and \(C^{-1}c=s\).
+Thus \(\widehat{\mathcal R}^{20}(X)=Xw^{-2}\), and
+\(\widehat{\mathcal R}^{20}(Y)=Y \mathcal R(w)^{-2}\). Since \(\mathcal R^{20}\) fixes
+\(w,\mathcal R(w)\), these identities give
+\[
+   \boxed{\quad \operatorname{ord}(\widehat{\mathcal R})=20
+                   \ \Longleftrightarrow\ g^5=1,\qquad
+                 \operatorname{ord}(\widehat{\mathcal R})=100
+                   \ \Longleftrightarrow\ g^5\ne1.\quad}
+\]
+In the largest finite quotient of \(B(4,5)\) the induced
+automorphism has order exactly twenty, since \(w\) dies and the
+first two abelianized generators already give this order.
+
+\paragraph{Independent sign changes in a standard marking.}
+Let \(\tau\) fix \(a\) and invert \(h\), so \(\rho\tau\) is the
+other independent sign change. In this marking the involution above
+satisfies \(J=M\tau\) on \(B\). To see this, write
+\(b_i=b^{a^i}\). First
+\[
+ a^A=a(A^a)^{-1}A=a u_0u_3^{-1}=a b_0b_1b_2.
+\]
+Using \(h=b_1 b_2^2 b_3\) and
+\(\prod_{i=0}^4 b_i^r=1\) for \(r=1,2\), we have
+\[
+ h^{a^{-2}}h=b_4 b_0^2 b_1^2 b_2^2 b_3
+             =b_4^{-1}b_3^{-1}=b_0b_1b_2.
+\]
+Consequently \(a^A=a^{-2}h a^{-2}h\) and
+\(J(a)=a^{A h^2}=h^{-2}a^{-2}h a^{-2}h^{-2}=M(a)\),
+as required.
+
+Put \(W=L^{-2}(w)\). Then
+\[
+  W\in C_{K(B)}(h)\cap C_{K(B)}(\rho),\qquad
+  \tau(W)=(\rho\tau)(W)=W^{-1}.
+\]
+Indeed \(\delta^{-1}J=L^{-1}\tau=L^2\tau L^{-2}\)
+inverts \(w\), and \(L\) commutes with \(\rho\) and fixes \(h\).
+In particular \(g^5\ne1\) requires a nontrivial element of
+this simultaneous centralizer inverted by each independent sign
+change. Thus proving that \(\tau\) fixes
+\(C_B(h)\cap C_B(\rho)\) pointwise would suffice to prove \(g^5=1\).
+
+In the largest finite quotient \(R\), the subgroup
+\(C_R(h)\cap C_R(\rho)\) is elementary abelian of order \(5^3\)
+and is fixed pointwise by both \(\tau\) and \(L\).
+For this computation take \(a,h\) as the two HWW generators,
+which is allowed by the change of marking. The pivots for \(C_R(h)\)
+and then its \(\rho\)-fixed subgroup are respectively
+\[
+  2,14,17,24,27,28,31,33,34\qquad\text{and}\qquad 14,31,34.
+\]
+Run \texttt{node SignCentral.mjs} beside \texttt{HWW.json}.
+For each automorphism \(f\), impose \(f(v)=v\) one coordinate at
+a time. On the subgroup satisfying the earlier coordinates the
+next difference is additive because the next coordinate is central
+modulo the later ones. If the difference is nonzero, eliminate the
+last row with nonzero difference, multiplying earlier rows by its
+powers to make their differences zero. The surviving leading
+coordinates are unchanged, so their ordered products reach the
+whole kernel of index five. The script tests the two actions and
+commutators on the final three rows. This calculation gives no
+lifting assertion about the centralizer of \(h\) in \(B\).
+
+\section{Exact periods on pairs and triples}
+
+If \(V\in B\), write \(V_*(x,y)\) for its evaluation under the
+homomorphism \(a\mapsto x,\ h\mapsto y\) into an arbitrary group
+of exponent dividing five. In particular set
+\[
+             z(x,y)=w_*(x,y),\qquad d(x,y)=C_*(x,y).
+\]
+These formulas specify ordinary two-variable words. Concretely,
+to pass from an expression in \(a,b\) to one in this marking,
+apply \(P^{-2}\) to \(a V a^{-1}\), then substitute \(x,y\)
+for \(a,b\). This substitution sends \(a\) to \(x\) and \(h\) to
+\(y\). We have \([z(x,y),y]=1\). Introduce the maps
+\[
+\begin{aligned}
+ F(x,y)&=(y^{-1}x^{-2}y x^{-2}y^{-1},y),\\
+ \widehat F(x,y,v)&=(F(x,y),\,v d(x,y)).
+\end{aligned}
+\]
+For \(p=(x,y)\) use \(p^u=(x^u,y^u)\).
+
+\begin{theorem}\label{transport}
+For every triple one has
+\[
+   \widehat F^5(p,v)=(p^{z(p)},\,v z(p)),\qquad
+   \widehat F^{25}(p,v)=(p,v).
+\]
+For \(y\ne1\) the least period of the triple is five if
+\(z(p)=1\) and twenty-five otherwise. The pair has least
+\(F\)-period five if \([z(p),x]=1\) and twenty-five otherwise.
+\end{theorem}
+\begin{proof}
+Evaluation at \(F(p)\) is evaluation at \(p\) after the
+automorphism \(\delta\). Conjugation by \(c^5=w\) gives the
+first two coordinates. For the last coordinate use, in \(S\),
+\[
+ \prod_{i=0}^4 C^{c^i}=(C c^{-1})^5 c^5=w,
+ \qquad C c^{-1}=c s^{-1}c^{-1}.
+\]
+Thus the multiplier is \(z(p)\), even if it is central.
+It stays constant at the successive fifth iterates by conjugation
+equivariance, proving the twenty-fifth iterate formula.
+
+It remains to exclude fixed points for \(y\ne1\). If \(F(p)=p\)
+then \(yxy=x^{-2}yx^{-2}\). With \(A=x^2\) and \(D=yx\), this
+gives \(AD^2A=D\), hence \((AD^2)^2=D^3\). A square root is
+unique, obtained by cubing. Therefore \(AD^2=D^{-1}\) and
+\(x^2=A=D^2\). Thus \(x=D\), giving \(y=1\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{cycles}]
+Write
+\[
+  R_0(x,y)=((y^{-1}xy^{-1})^2,y^2),\qquad
+  \Theta(x,y)=(yxy^{-1},y^{-2}).
+\]
+These are bijections, with
+\(\Theta^{-1}(x,y)=(y^{-2}xy^2,y^2)\).
+Multiplication gives \(T\Theta=\Theta R_0\). The identity
+\(\mathcal R^2=\delta^{-1}\rho\) on the free generators gives
+\(R_0^2=F^{-1}\rho\) on pairs, where \(\rho\) now inverts
+both entries. Substitution on pairs reverses the order of
+composition, and the factors here commute. In particular
+\(R_0^4=F^{-2}\), \(R_0^{20}=F^{-10}\). Hence
+\[
+ \boxed{\qquad T^{20}(x,y)=
+      (z(x,y^2)^2\,x\,z(x,y^2)^{-2},y).\qquad}
+\]
+Indeed \(z(x,y^2)\) centralizes \(y\), as \(y=(y^2)^3\), so
+the conjugation in the first entry of \(\Theta^{-1}\) leaves
+this word unchanged. The bound \(100\) follows.
+If \(y\ne1\) the second coordinate has period four. Period
+four for the pair would force \(F^2\) to fix \(\Theta^{-1}(x,y)\),
+which contradicts Theorem~\ref{transport}. The remaining divisors
+of \(100\) divisible by four are \(20,100\), distinguished by
+whether \(z(x,y^2)\) centralizes \(x\). When the generated subgroup is finite, the word \(z\) vanishes by Theorem~\ref{newpair}.
+For \(y=1\) the map just squares \(x\).
+\end{proof}
+
+\begin{corollary}
+On the free group \(B\), the identity \(T^{20}=1\) on pairs
+is equivalent to \(w\in Z(B)\). The identity
+\(\widehat F^5=1\) on triples is equivalent to \(w=1\).
+For both tests it is enough to evaluate at a single point,
+respectively \((a,h^3)\) and \((a,h,1)\).
+\end{corollary}
+\begin{proof}
+For the first test use \((h^3)^2=h\), the boxed formula and
+\([w,h]=1\). If \(w\) is central, every evaluation commutes
+with both entries of its own marking. The second test follows
+from the last coordinate.
+\end{proof}
+
+
+\section{The substitution group in the finite quotient}
+
+For fixed \(y\in G\) consider the two permutations
+\[
+             U_y(x)=xy,\qquad V_y(x)=(x^3 y)^2 .
+\]
+They are right translation and its conjugate by squaring. Write
+\(I_y(x)=yxy^{-1}\). It commutes with both. A useful form of
+the preceding dynamics is the single-variable recurrence
+\[
+          x_{n+1}=(x_n^3 y)^2 y^2 .
+\]
+Its step is \(U_y^2 V_y=I_y F_y\), where \(F_y(x)\) is the
+first entry of \(F(x,y)\). Thus its fifth iterate is exactly
+\(x\mapsto x^{z(x,y)}\). If \(y\ne1\) no point is fixed.
+Indeed, writing \(t=x^3\), a fixed point would give
+\((ty)^2=t^2y^{-2}\), hence \(t^{-1}yt=y^2\). Iterating
+conjugation five times forces \(y=y^{32}=y^2\).
+
+\begin{theorem}\label{groupH}
+In the finite quotient \(R\) the automorphisms
+\(L:a\mapsto hah\) and \(M:a\mapsto(h^2a^2h^2)^3\), both
+fixing \(h\), generate a group \(H_R\) of order \(5^{11}\).
+Its lower central ranks are \(2,1,2,3,1,2\), and its exponent
+is five. Consequently if \(G\) is finite then, for every
+\(y\in G\), the permutation group
+\(\gen{U_y,V_y}\) has order dividing \(5^{11}\), class at most
+six and exponent dividing five.
+\end{theorem}
+
+\begin{proof}
+We detail the finite calculation, which is independent of the
+test of \(g^5\) in the same quotient. Use \(a,h\) as generators
+one and two of the presentation in \cite{HWW}. Index its
+coordinates by \(1,\ldots,34\) in the published power-commutator
+order. Write \(R_i\) for the tail starting at coordinate \(i\),
+so \(R_{35}=1\). These are central series factors of order five.
+The two substitutions are triangular. For each of the 34
+generators \(a_i\) the program checks that
+\(a_i^{-1}f(a_i)\in R_{i+1}\) for \(f=L,M\). The images are
+computed from the two free generators by the defining commutators.
+
+For an automorphism \(f\) in this group store \(f(a)\).
+The pivot is the first nonzero coordinate of \(a^{-1}f(a)\).
+The group fixing \(a\) modulo \(R_i\) acts trivially on
+\(R/R_i\), and its coordinate \(i\) in this difference is
+additive under composition. A commutator with any group element
+moves the pivot strictly later. To see the latter, modulo
+\(R_{i+1}\) a row with pivot \(i\) multiplies \(a\) by a central
+element in \(R_i/R_{i+1}\) and fixes \(h\). Every other row fixes
+that central factor and sends \(a\) to a word of \(a\)-exponent
+one modulo five.
+
+The program \lean{PalGroup.mjs} inserts a row by cancelling a
+coincident pivot by right multiplication, proceeding to the next
+nonzero coordinate. Each new pivot is stored. Its fifth power
+and all commutators with stored rows are inserted recursively.
+Thus the survivors have independent leading coordinates, and their
+ordered powers span by collection, since the power and interchange
+corrections involve only later rows. The program checks these
+conditions again on the final lists. For the next lower central
+term start with commutators of surviving rows with \(L,M\) and
+close under commutation with \(L,M\) as well. This gives
+\[
+\begin{array}{c|l|c}
+ i&\text{pivots for }\gamma_i(H_R)&\log_5|\gamma_i(H_R)|\\ \hline
+ 1&2,4,5,10,15,17,18,24,26,28,33&11\\
+ 2&5,10,15,17,18,24,26,28,33&9\\
+ 3&10,15,17,18,24,26,28,33&8\\
+ 4&17,18,24,26,28,33&6\\
+ 5&26,28,33&3\\
+ 6&28,33&2\\
+ 7&\varnothing&0
+\end{array}
+\]
+
+Here is why 125 power checks suffice in addition to the row
+powers. Write \(\Gamma_i=\gamma_i(H_R)\). Then
+\(\Gamma_3\) has class at most two and is generated by elements
+of order five. Its exponent divides five by the class-two power
+formula. For \(u\in\Gamma_3\) and \(t\in H_R\), the four elements
+\(u,[u,t],[u,t,t],[u,t,t,t]\) commute by their weights.
+Consequently
+\[
+ \prod_{i=0}^4 u^{t^i}
+   = u^5 [u,t]^{10}[u,t,t]^{10}[u,t,t,t]^5=1.
+\]
+It follows that \((u t^{-1})^5=t^{-5}\). Representatives modulo
+\(\Gamma_3\) are \(L^i M^j [L,M]^k\) with \(0\le i,j,k<5\).
+All 125 fifth powers collect to the identity.
+
+Finally, on \(G\) the maps \(L_y,M_y\) obtained by word
+evaluation satisfy the relations of the opposite group of
+\(H_R\), since every marking \(a\mapsto x,h\mapsto y\) factors
+through \(R\). In permutation notation
+\[
+ L_y=I_y U_y^2,\qquad M_y=I_y^{-2}V_y.
+\]
+Hence \(U_y=L_y^3 I_y^{-3}\) and \(V_y=M_y I_y^2\).
+The central corrections do not increase the order bound.
+Indeed the abelianization of \(H_R\) is \(C_5^2\), freely
+generated there by \(L^3,M\). Sending them to \(-3,2\)
+defines a character to \(\FF\). Multiply the evaluation of
+each group element by the corresponding power of \(I_y\).
+This gives a homomorphism from the opposite group onto
+\(\gen{U_y,V_y}\).
+\end{proof}
+
+All these finite identities hold for arbitrary \(G\) at any
+point \(x\) for which \(\gen{x,y}\) is finite. Thus even a
+single failure of a fifth power among the two permutations in
+Theorem~\ref{groupH} would certify infinitude. Only the particular
+step \(U_y^2V_y\) has been shown here to have universal period
+dividing twenty-five.
+
+% Midpoint.tex
+\section{A square root between two established solutions}
+\label{sec:midpoint}
+
+Return to the original generators \(a,b\). The letters
+\(A,D,d\) in this section denote group elements and \(Q\)
+denotes a function. For group elements $q,z$ write
+\[
+             N_{q,z}(y)=\prod_{i=0}^4 y z^{q^i},
+\]
+with factors ordered by increasing $i$. Use the three consecutive
+conjugates $p=b^{a^{-1}}$, $q=b$, $r=b^a$ in $B$, and put
+\[
+ Q=N_{q,p^{-1}},\qquad A=r^3,\quad D=q r^3,\quad
+ d=\sqrt{D A}=(qr)^3 .
+\]
+Here the square root is the third power, since the argument has
+order dividing five.
+\begin{theorem}\label{thm:midpoint}
+One has $Q(A)=Q(D)=1$. Moreover $Q(d)$ is conjugate in the shear
+extension to $g^5$. Thus the remaining question for $g$ is exactly
+whether $Q(\sqrt{D A})=1$ for these two solutions.
+\end{theorem}
+\begin{proof}
+Recall $u_i=s^{a^i}$, $a^s=ab$, $b^s=b$, so that
+\[
+ p=u_4u_0^{-1},\quad q=u_0u_1^{-1},\quad r=u_1u_2^{-1}.
+\]
+The element $u_1=s b^{-1}$ centralizes $q,r$ and takes
+$p$ to $p^{q^{-1}}$, since $s$ centralizes $p$. Hence
+\[
+             Q(y)=(y p^{-1}u_1)^5\quad(y\in\gen{q,r}).
+\]
+For $y=q^{j-1}r^3$ with $j=1,2$, move the last $u_1$ to the
+front to obtain $u_0^{j-1}u_1^{-j}u_2^2u_0u_4^{-1}$.
+Rotate $u_0^{j-1}$ to the end and slide it left past $u_4^{-1}$.
+Commuting $u_1^{-j}$ past $u_2^2$ gives $u_2^2 q^j u_4^{-1}$.
+For $j=1$, $q u_4^{-1}=(f_0^+)^{-1}$, so the pair
+$u_2,f_0^+$ supplies the fifth power. For $j=2$ move $u_0^2$
+past $u_4^{-1}$, rotate it to the front, and move $u_1^{-2}$
+past $u_2^2$. The result is
+$(u_0^2 u_1^{-2} u_2^2)u_4^{-1}$.
+The pair $f_1^+,u_4$ centralizes $f_4^-$ by
+Lemma~\ref{inner} with orientations interchanged and the
+neighboring commutations.
+Apply the automorphism $a\mapsto a$, $b\mapsto b^2$,
+$s\mapsto s^2$, which respects the shear and has inverse
+given by cubing in the last two places. The scaled pair belongs
+to the centralizer of the scaled $f_4^-$, of order five and
+nonzero degree. Lemma~\ref{center} proves the second identity.
+
+Finally $d=(u_2u_0^{-1})^2$, so
+\[
+        d p^{-1}u_1=u_2 u_0^{-1} u_2 u_4^{-1} u_1 .
+\]
+From the formulas for $g,h$ one gets
+$g h^{-1}=u_3u_2u_0^{-1}u_3u_1^{-1}$.
+Shift every index by $-1$ by conjugation by $a^{-1}$, rotate
+the first three factors to the end and move $u_1$ left through
+$u_2 u_0^{-1} u_2$. Rotating $u_1$ to the end gives the
+displayed representative. Since $g$ commutes with $h$ and
+$h^5=1$, this proves the claim.
+\end{proof}
+
+\paragraph{A second form in five conjugates.}
+Set $t_i=a^{b^i}$ and $X=t_0^{-1}t_1t_2^{-1}t_3$.
+Expansion gives $X=(r^{-1}q^{-1})^2q^{-1}=d q^{-1}$.
+Rotating the initial $t_0^{-1}$ to the end gives
+\[
+ \prod_{i=0}^4 X^{t_i}\ \sim\ \prod_{i=0}^4 X t_i t_{i+1}^{-1}
+       =\prod_{i=0}^4 d (p^{-1})^{q^{i+1}}\ \sim\ Q(d),
+\]
+where $\sim$ denotes conjugacy and $t_5=t_0$.
+
+\subsection*{The endpoint equations alone do not suffice}
+\begin{proposition}\label{prop:midcounter}
+In a finite group of exponent five and class five there are
+$a,q,z$ with
+\[
+  N_{q,z}(a)=N_{q,z}(qa)=1,\qquad
+  N_{q,z}\big((qa^2)^3\big)\ne1 .
+\]
+\end{proposition}
+\begin{proof}
+The notation $a,q,z$ is local. Start with the nonunital free
+associative algebra on $A,Q,Z$ over $\FF$, truncated after
+degree five. Let $\lambda$ be the coefficient of $QAQZQ$
+minus that of $QAZQQ$. Factor by the homogeneous two-sided ideal
+\[
+ I=\{v:\lambda(u v w)=0\text{ for all words }u,w
+                         \text{ including the empty word}\},
+\]
+and call the quotient $J$. Its degree-five layer has dimension
+one. Only contiguous subwords of the two indicated monomials can
+survive. In particular $J$ is finite dimensional.
+The group $1+J$ has exponent five. Indeed $(1+v)^5=1+v^5$,
+and only the linear part of $v$ contributes to $v^5$. The two
+coefficients of this fifth power are equal since their words
+have identical letter counts. The filtration $1+J^i$ bounds
+the class by five. Equality follows from the commutator
+$[1+Q,1+A,1+Q,1+Z,1+Q]$, whose degree-five part is the
+left-normed associative Lie bracket with $\lambda$-value $2$.
+
+Put $a=1+A$, $q=1+Q$, $z=1+Z$. For any $y\in 1+J$ the
+expression $N_{q,z}(y)-1$ has no terms below degree five.
+To see this before taking the quotient, the degree-$k$ term
+of $y q^{-i} z q^i-1$, for $1\le k\le4$, is polynomial in $i$
+of degree at most $k-1$, by the binomial formula applied to
+$q^{-i}Z q^i$. Choosing $h$ nonconstant terms of total degree
+$k$ gives a polynomial of total degree at most $k-h$ summed
+over $0\le i_1<\cdots<i_h<5$. Such a sum vanishes in $\FF$.
+Indeed each inner summation raises the degree bound by at most
+one, by summing in the binomial polynomial basis. The last
+polynomial has degree at most $k-1\le3$, so its sum over
+$\FF$ is zero.
+
+It remains to compute the two coefficients in degree five.
+For $y=a$ both vanish because the first $A$ cannot be preceded
+by $Q$ before the first $Z$. For $y=(q a^m)^n$ the contributions
+from $Z$ in the $i$th factor are
+\[
+ m\sum_{j=1}^{k} j(k-i-j)L,\qquad
+ m\sum_{j=1}^{k} j\binom{L}{2},\qquad
+ k=n(i+1),\quad L=5n-k+i .
+\]
+Indeed placing the unique $A$ in block $j$ before this $Z$
+gives $m q^j A q^{k-i-j} Z q^L$. Summing over $0\le i\le4$
+yields $(0,0)$ for $(m,n)=(1,1)$ and $(0,2)$ for $(2,3)$.
+Thus both endpoint equations hold, whereas the square root
+has nonzero defect.
+\end{proof}
+This example leaves open the equation $Q(d)=1$ in
+Theorem~\ref{thm:midpoint}, where $p,q,r$ are consecutive
+conjugates by one element.
+% Conjugates.tex
+\subsection*{Independent conjugators still do not suffice}
+\begin{proposition}\label{prop:separate-conjugators}
+There is a finite group of exponent five and class eight with
+elements $q,p,r$ with $p=q^u$ and $r=q^v$ for commuting
+conjugators $u,v$ generating $C_5^2$ such that, for
+every $k=1,2,3,4$, putting
+\[
+ Q_k=N_{q^k,p^{-k}},\qquad A_k=r^{3k},\qquad D_k=q^k A_k,
+\]
+one has
+\[
+ Q_k(A_k)=Q_k(D_k)=1,\qquad
+                   Q_k(\sqrt{D_k A_k})\ne 1.
+\]
+\end{proposition}
+\begin{proof}
+Use the same two-sided ideal construction as in
+Proposition~\ref{prop:midcounter}, this time truncating the
+nonunital associative algebra after degree eight. Define
+$\lambda$ to vanish on all words except the following ten, with
+the listed coefficients in $\FF$.
+\[
+\begin{array}{cr@{\qquad}cr}
+ AQQQAQZQ&1&AQQQAQQZ&4\\
+ AQQAQZQQ&3&AQQAQQZQ&1\\
+ AQQAQQQZ&1&AQAQZQQQ&1\\
+ AQAQQZQQ&1&AQAQQQZQ&3\\
+ AAQQZQQQ&4&AAQQQZQQ&1
+\end{array}
+\]
+Let $J$ be the resulting quotient. To check $v^5=0$ in $J$
+for arbitrary $v$, expand the condition $\lambda(u v^5 w)=0$
+as a polynomial in the coefficients of $v$. Each of the ten words
+contributes once for each split into a prefix $u$, five nonempty
+blocks and a suffix $w$. Use the prefix, suffix and unordered
+multiset of the five blocks as the key. There are
+$10\binom{9}{6}=840$ splits and 161 distinct keys. The sum of
+the listed coefficients at every key is zero modulo five.
+Thus $1+J$ has exponent five. It has class at most eight by the
+degree filtration. The left-normed group commutator whose entries
+are $1+$ the successive letters of $AQQQAQZQ$ has degree-eight
+coefficient functional equal to $3$, so the class is eight.
+
+Take $q=1+Q$, $p=q^{1+Z}$ and $r=q^{1+A}$.
+Neither $AZ$ nor $ZA$ occurs in a listed word, so both products
+are zero in $J$. Thus $1+Z$ and $1+A$ commute. Their degree-one
+parts survive independently, since either letter can be completed
+to a listed word and replacing it by the other changes the letter
+counts. Hence the two conjugators generate $C_5^2$.
+To test a group word
+$g$, evaluate $\lambda(u(g-1)w)$ for every prefix and suffix
+that leave a nonempty middle in one of the ten words. For the
+two endpoint words all entries vanish. For the square-root word
+only the entry with both prefix and suffix empty survives,
+and its value is $k$. The finite sums here and the preceding
+key check are reproduced by \lean{Conjugates.mjs}. It multiplies
+polynomials by concatenation and drops terms that are not
+contiguous subwords of the ten displayed words, since they are
+in the two-sided ideal. Only after checking the fifth powers
+does it evaluate inverses by fourth powers.
+\end{proof}
+In the original question $p$ and $r$ arise from opposite powers
+of the \emph{same} conjugator. The example uses two independent
+conjugators and does not address this additional constraint.
+% EndpointBridge.tex
+\subsection*{Four endpoint equations control the eighth layer}
+There is a relation between the obstruction above and the
+other powers already known in the pentagon. For this calculation
+take arbitrary $q,u,v$ in a group of exponent five and write
+$p=q^u$, $r=q^v$, $H=\gen{q,u,v}$. The conjugators need not
+commute. Put
+\[
+  E_{t,j}=N_{q^{4-t},p^{-1}}(q^j r^t),\qquad
+  M=N_{q,p^{-1}}((qr)^3).
+\]
+\begin{proposition}
+In $H$ one always has $M\in\gamma_8(H)$, and
+\[
+ M\equiv E_{1,0}^2 E_{1,3}^{-1} E_{2,2}^{-1} E_{3,1}^{-1}
+                           \pmod{\gamma_9(H)}.
+\]
+\end{proposition}
+Thus the example above attains the first possible class of
+a nonidentity square-root defect for separately conjugate $p,r$.
+The additional endpoint equations rule out the
+class-eight defect in the preceding example. For the original
+$p=b^{a^{-1}},q=b,r=b^a$ the four terms on the right are
+all trivial. For clarity write
+\[
+ W_{t,m}=u_4 q^m u_2^t,\qquad \ell=1+t.
+\]
+Using \(u_4=p s\), \(u_2=r^{-1}q^{-1}s\) and the commutation
+of \(r\) with \(q^{-1}s\), we have
+\(W_{t,m}=p q^{m+1}r^{-t}q^{-\ell}s^\ell\).
+The shear fixes \(p,q\) and sends \(r\) to \(r^q\). Thus
+\[
+ W_{t,m}^5=\prod_{i=0}^4
+  p q^{m+1+\ell i} r^{-t} q^{-\ell(i+1)} .
+\]
+Apply the automorphism \(b\mapsto b^{-1}\), \(a\mapsto a\)
+of \(B\). Cyclically move the first \(p^{-1}\) to the end and
+renumber the five blocks. This gives
+\(E_{t,-1-m}\) up to conjugacy, since
+\(4-t\equiv-\ell\bmod 5\).
+
+When \(m=-1\), \(W_{t,m}=f_0^+ u_2^t\) has order dividing
+five by Lemmas~\ref{center} and~\ref{inner}. When \(m=t\),
+the element \(W_{t,m}=u_4 q^t u_2^t\) is a product of \(u_4\)
+and the image of \(f_1^+\) under scaling \(u_i\mapsto u_i^t\).
+Both factors centralize the scaled \(f_4^-\), just as in
+Theorem~\ref{thm:midpoint}. This proves the required cases
+for \(t=1,2\). The last term, \(E_{3,1}\), is \(Q(D)\).
+
+\begin{proof}
+Use the augmentation ideal $I$ in $\FF[H]$. A word congruent
+to \(1\) modulo \(I^n\) lies in \(\gamma_n(H)\). Indeed the
+image of the word satisfies the corresponding congruence in
+\(H/\gamma_n(H)\), a finitely generated nilpotent group of
+exponent dividing five, hence a finite \(5\)-group. There the
+dimension subgroups satisfy \(D_1=H/\gamma_n(H)\) and
+\(D_j=D_{\lceil j/5\rceil}^{\,5}[D_{j-1},D_1]\) for \(j>1\)
+by \cite[Theorem~3.6(iv)]{Sakurai}. The fifth powers vanish,
+so \(D_n=\gamma_n(D_1)=1\). This proves the implication for
+both \(n=8\) and \(n=9\).
+
+Here is the finite verification in \lean{EndpointBridge.mjs}.
+In the free associative algebra through degree eight, substitute
+$u=1+Z$, $v=1+A$, $q=1+Q$, expanding inverses by the geometric
+series. All five words are $1$ modulo degree five by the sum
+argument in Proposition~\ref{prop:midcounter}. Their products
+therefore linearize through degree eight. The expression
+\[
+ (M-1)-2(E_{1,0}-1)+(E_{1,3}-1)+(E_{2,2}-1)+(E_{3,1}-1)
+\]
+has 318 nonzero terms. Put $C=q^{-1}p$, $D'=q^{-1}r$ and use
+the relators $(g-1)^5$ for
+\[
+         g=q C^i (D')^j,\quad q(D')^j C^i
+                     \qquad(0\le i,j\le4).
+\]
+Multiply on the left and right by all monomial pairs of combined
+length at most three. The row rank is 131. Add the rows
+\[
+  L\left(\sum_{i=0}^4 Q^i T Q^{4-i}\right)R,
+\]
+where $T=A$ and $LR$ is a permutation of $ZQQ$, or $T=Z$
+and $LR$ is a permutation of $AQQ$. They vanish after substitution
+because the inner sum is the coefficient of $s$ in
+$(Q+sT)^5$. Indeed the degree-five part arises from
+$(q v^s-1)^5$ or $(q u^s-1)^5$. All higher parts vanish
+against the three context letters. Summing the polynomial
+values against $-s^3$ over $\FF$ extracts the coefficients
+of $s$ and $s^5$. The latter is $T^5$, already zero since
+$u^5=v^5=1$.
+The rank rises to 143 and the displayed expression reduces to
+zero. Every row thus maps to zero modulo $I^9$, as required.
+
+For the assertion about $M$ alone, repeat the check through
+degree seven. Keep the ordinary powers and add the inner sums
+above with $LR$ now a permutation of $ZQ$ for $T=A$, or of
+$AQ$ for $T=Z$. These rows vanish modulo $I^8$ by the same
+coefficient argument. The rank through degree seven is 38 and
+$M-1$ reduces to zero through that degree. Apply the dimension
+subgroup formula once more.
+\end{proof}
+% Swap.tex
+\section{A single interchange between the two fifth-power tests}
+
+In this section \(c\) denotes \(b\), and \(w\) below
+will denote a new group element. Use \(A=u_4,D=u_2\) and set
+\[
+ t=c^{-2},\qquad P=A t,\qquad Q=t A=P^{t^{-1}}.
+\]
+Here \(P,Q\) are elements, with notation local to this section.
+Consider the three questions from \cite{lines} given by
+the signed word \(J_2\), the 47-letter case with parameters
+\((2,3)\), and the exceptional lift
+\(g=u_3u_2u_0^{-1}u_2u_4^{-1}\).
+The following fifth powers test them in the indicated order.
+\[
+ \begin{array}{c|c}
+ J_2 &(PD)^5\\
+ (2,3)&(PD^2)^5\\
+ g &(D^{-1}P Q)^5
+ \end{array}
+\]
+To relate the notation to \cite{pent}, its test \((t',m)\)
+is \((A D^{t'} c^m)^5=1\). Conjugation of \(A c^m D^{t'}\)
+by \(u_0^m\) gives precisely \(A D^{t'} c^m\) because
+\(u_0\) centralizes \(A,c\) and sends \(D\) to \(D^c\).
+The first two entries therefore correspond to \((1,3)\)
+and \((2,3)\). The former is the 42-letter test called \(J_2\)
+in \cite{pent}.
+The first also equals one if and only if \((QD)^5=1\),
+since conjugation by \(u_0^{-2}\) fixes \(P\) and takes
+\(D\) to \(t^{-1}D t\).
+
+\begin{proposition}
+Up to automorphism and conjugacy, the last two tests are
+\[
+                (D^{-1}Q P)^5,\qquad (D^{-1}P Q)^5 .
+\]
+More precisely, put \(w=D^{-1}Q P\) and
+\(e=[P,Q]=[P,[P,t^{-1}]]\). Then
+\[
+ \boxed{\quad (D^{-1}P Q)^5
+        =w^5\,e^{w^4} e^{w^3} e^{w^2} e^w e.\quad}
+\]
+Thus a single explicit norm of a triple commutator measures the
+difference between the two representatives.
+\end{proposition}
+\begin{proof}
+Scaling \(u_i\mapsto u_i^2\) takes \(P D^2\) to
+\(A^2 c D^{-1}\). Rotate to \(D^{-1}A^2 c\).
+Conjugating by \(u_0^{-2}\) and rotating once more gives
+\[
+             D^{-1}t A^2 c t^{-1}
+                  =D^{-1}t A^2 t=D^{-1}Q P,
+\]
+since \(t^2=c\). On the other hand conjugation by \(a^2\)
+sends \(g\) to
+\[
+ u_0 A D^{-1} A u_1^{-1}
+   = u_0(A D^{-1}A c)u_0^{-1}.
+\]
+Rotating gives \(D^{-1} A c A=D^{-1}P Q\).
+Finally \(Q=P[P,t^{-1}]\), which proves the expression for
+\(e\). Since \(D^{-1}P Q=w e\), expansion gives the formula.
+There is no assumption here that the norm or either fifth power
+vanishes.
+\end{proof}
+% Twins.tex
+\section{Two index-five subgroups and the automorphisms of the plane group}
+
+Write \(B=B(2,5)\), let \(R\) be its largest finite quotient, and use
+the shear extension with \(a^s=ab\), \(b^s=b\) and \(s^5=1\).
+Put \(u_i=s^{a^i}\) and
+\[
+ A=u_4,\quad D=u_2,\quad c=b=u_0u_1^{-1},\quad
+ F=A c^{-1},\quad G=cD,\qquad
+ X=b^a,\quad Y=b^{a^{-1}}.
+\]
+Consider
+\[
+ Q=\langle u_4,u_0,u_1,u_2\rangle,\qquad
+ E=\langle X,Y,c\rangle,\qquad K=\langle A,D,c\rangle.
+\]
+Here \(Q\) is a subgroup and \(K\) is distinct in meaning
+from the finite residual \(K(B)\).
+We use the plane-group theorem of \cite{lines} that
+\(K\) is normal of index \(125\) in
+\(U_B=\langle u_i:0\le i<5\rangle\), with the same index
+in the finite image. Subscripts \(R\) denote images in the
+finite shear extension.
+
+\begin{theorem}
+The group \(Q\) has both decompositions
+\[
+               Q=E\rtimes\langle u_0\rangle
+                =K\rtimes\langle u_0\rangle.
+\]
+The groups \(E_R\) and \(K_R\) both have lower central factor
+dimensions \((3,3,8,8,5,4)\) and order \(5^{31}\).
+Nevertheless there is no epimorphism in either direction
+between \(E\) and \(K\).
+\end{theorem}
+
+\begin{proof}
+The identities \(A=Y u_0\), \(D=X^{-1}c^{-1}u_0\) and
+\(u_1=c^{-1}u_0\) show that adjoining \(u_0\) to either
+subgroup generates \(Q\). The shear fixes \(Y,c\) and
+sends \(X\) to \(X^c\), so \(E\) is normal in \(Q\)
+and is its degree-zero subgroup. For \(K\), normality
+and \(u_0\notin K\) follow from the plane-group theorem,
+whose quotient is generated by the two independent
+images of \(u_0,u_3\) modulo its centre. This also works
+in the finite image. Hence both finite subgroups have
+order \(5^{31}\), since \(|U_R|=5^{34}\).
+
+Both finite groups have exponent five. For \(E_R\) this follows
+from inclusion in \(R\), and for \(K_R\) it is the finite plane
+calculation of \cite{lines}. For \(H=E_R\) or \(K_R\) put
+\(L_i(H)=\gamma_i(H)/\gamma_{i+1}(H)\).
+For a projective point \([v]\) in \(L_1(H)\), define
+\[
+ r_H([v])=\operatorname{rank}
+ \big( L_3(H)\longrightarrow L_4(H),\quad w\longmapsto[w,v]\big).
+\]
+This is independent of the lifts and invariant under
+group isomorphism. The marked Havas--Wall--Wamsley
+presentation gives the following counts.
+\[
+\begin{array}{c|rrrr}
+   &r=4&r=6&r=7&r=8\\ \hline
+ E_R&1&5&0&25\\
+ K_R&1&4&21&5
+\end{array}
+\]
+Here are details of the calculation, reproduced by
+\texttt{node Twins.mjs} using \texttt{HWW.json}.
+Write \(g_1=a,g_2=b\) in that presentation and assign
+the following weights to the shear and to the coordinates
+other than \(g_1\).
+\[
+\begin{array}{c|l}
+ 1&s,2,3,4,6\\
+ 2&5,7,9,11\\
+ 3&8,10,12,13,15,16,19,23\\
+ 4&14,17,18,20,21,24,25,29\\
+ 5&22,26,27,30,32\\
+ 6&28,31,33,34
+\end{array}
+\]
+For brackets involving the shear compute \(g_i^s\) recursively
+from the defining single-generator commutators, starting
+with \(a^s=ab\), \(b^s=b\). Collection verifies that the
+bracket of any two listed generators has weight at least
+the sum of their weights. The subgroups generated by the
+coordinates of weight at least \(i\) thus form a central
+filtration with the displayed factor bases.
+
+In the associated graded algebra, start with the spans of
+\((X,Y,c)\) and \((D,A,c)\) in weight one. Repeatedly bracket
+the current span with the initial span, taking a basis each
+time. For both subgroups the dimensions are
+\(3,3,8,8,5,4\). These give lower bounds for the sizes of
+the corresponding filtered factors. They exhaust the group
+orders, and the iterated brackets come from the corresponding
+lower central subgroups. Descending from weight six therefore
+identifies the induced filtration with the lower central series.
+Finally for each of the 31 projective vectors, normalized by
+setting the first nonzero coordinate to one, bracket a basis of
+weight three with that vector and row reduce in weight four.
+This gives the table.
+
+The rank distributions distinguish the finite groups. Both
+\(E\) and \(K\) have finite index in the shear extension, so
+their largest finite quotients are exactly \(E_R\) and \(K_R\).
+Indeed the core in the extension of a finite-index kernel
+still has finite index, and its intersection with \(B\)
+contains \(\ker(B\to R)\). An epimorphism between the original
+groups would induce an epimorphism between their largest
+finite quotients, necessarily an isomorphism by their orders.
+\end{proof}
+
+\begin{theorem}
+For either \(H=K\) or \(H=K_R\), the image of
+\(\operatorname{Aut}(H)\) on its abelianization is
+\(C_4\times C_4\). One factor consists of scalar matrices,
+and the other is generated by the cycle
+\[
+                    A\longmapsto F\longmapsto D
+                     \longmapsto G\longmapsto A
+\]
+on the images of the four distinguished generators.
+In particular the degree-zero subgroup of \(K\) is characteristic.
+\end{theorem}
+\begin{proof}
+The three generators have order five, so the abelianization of
+\(K\) equals that of \(K_R\) by the dimension calculation.
+Every automorphism descends to the largest finite quotient.
+Use coordinates in the order \((D,A,c)\). The rank computation
+above gives the following three intrinsic subsets.
+\[
+\begin{array}{c|l}
+ r=6 & 010,014,100,101\\
+ r=4 & 143\\
+ r\in\{4,8\} & 001,140,141,142,143,144
+\end{array}
+\]
+The first set is precisely the four projective generators
+\(A,F,D,G\), and the last is the line of degree zero.
+After a scalar adjustment an automorphism preserves the degree
+functional, hence permutes the four degree-one vectors themselves.
+Their unique linear dependence is \(A+D=F+G\), up to a scalar.
+Thus the permutation preserves the partition
+\(\{\{A,D\},\{F,G\}\}\).
+
+Put \(P=D-A\) and \(T=G-F\). These vectors form a basis of
+the degree-zero plane and transform by signed permutations.
+The unique rank-four point is \([P+2T]\). Since \(2^2=-1\)
+in \(\mathbb F_5\), its stabilizer in the eight signed
+permutations consists of the four rotations. This bounds
+the projective image by a cyclic group of order four.
+
+For attainment, the scaling \(u_i\mapsto u_i^k\) for
+\(k\in\mathbb F_5^*\) preserves \(K\) and supplies the scalars.
+Use also the automorphism \(\Phi\) of \cite{pent}, defined by
+\(\Phi(s)=f_0^+\), \(\Phi(a)=aba\),
+\(\Phi(b)=(aba)^{-2}(ba)^{-1}\), where
+\(f_i^+=u_{i-1}u_i^{-1}u_{i+1}\) and
+\(f_i^-=u_{i+1}u_i^{-1}u_{i-1}\).
+Follow it by conjugation by \(a^2\), giving \(\psi\).
+Each \(\psi(u_i)\) is conjugate in \(U_B\) to
+\(f_{2i+2}^+\) because \(aba\equiv a^2\pmod{U_B}\).
+In particular \(\psi(A),\psi(D)\) belong to \(K\) by normality.
+The formulas \(\Phi(u_0)=f_0^+\), \(\Phi(u_1)=f_2^-\)
+give \(\psi(c)=f_2^+(f_4^-)^{-1}\). Both factors before
+inversion map to \(\overline u_0\,\overline u_3\) in
+\(U_B/K\), so \(\psi(c)\in K\).
+As \(\psi\) preserves \(U_B\), equality \(\psi(K)=K\)
+follows from the index. The abelianization of \(K\) embeds
+in the abelianization of \(U_B\), since its three generators
+have independent images there. On this space
+\(\psi(A)=F\), \(\psi(D)=G\), and
+\(\psi(c)=A-D-c\), giving the stated cycle.
+Both automorphisms descend to the finite quotient.
+\end{proof}
+\section{Verification and scope}
+
+\paragraph{Formal statements.}
+The Lean proofs are in the namespaces \lean{Pentagon.Primitive}
+and \lean{Pentagon.Period}. In the former, \lean{action\_x} and
+\lean{action\_h} give the substitution in the marking \(a,h\).
+In the latter, \lean{twentieth} computes the conjugating element
+using \(\Theta^{-1}\), \lean{hundredth} proves the universal bound
+and \lean{cycles} gives the two possible least periods for
+\(y\ne1\). The declarations \lean{liftF5} and \lean{liftF25}
+prove the iterate formulas for the extra coordinate.
+The equivalence \lean{all\_lifts} tests \(g^5=1\) on the free
+group. These results use the exponent law alone. The code names
+the marking in the original free group and applies its inverse
+automorphism before evaluating a word in another group.
+The proof of the bound \(100\) does not assume that \(g^5=1\).
+
+\paragraph{Exact checks outside Lean.}
+The word products can be replayed by \lean{Word.mjs} and
+\lean{PalAction.mjs}. The finite group calculations in
+\lean{PalGroup.mjs}, \lean{SignCentral.mjs} and \lean{Twins.mjs}
+use \lean{HWW.json}, a transcription of the commutator data from
+\cite{HWW}. The scripts \lean{Midpoint.mjs},
+\lean{Conjugates.mjs} and \lean{EndpointBridge.mjs} implement
+the truncated polynomial computations over \(\FF\).
+The finite period conclusion uses the marked finite quotient
+and a direct calculation in that quotient. The geometric
+arguments about the plane group also use the results of
+\cite{pent,lines}. These dependencies are separate from the
+formal universal period bounds.
+
+\paragraph{Open questions.}
+The calculation of \(g^5\) in the finite image leaves its value
+in \(B\) open. To establish \(g^5=1\) by the square-root criterion,
+one must use more than the endpoint identities for independently
+conjugate inputs. The congruence modulo \(\gamma_9\) only controls
+a finite layer. The swap formula likewise leaves the commutator
+norm to be evaluated. We have neither a word product proving
+\(g^5=1\) nor a marking of period \(100\). Finiteness of
+\(B(2,5)\) remains unresolved here.
+
+\begin{thebibliography}{9}
+\bibitem{HWW}
+G.~Havas, G.~E.~Wall and J.~W.~Wamsley,
+\href{https://staff.itee.uq.edu.au/havas/1974hww.pdf}{The two
+generator restricted Burnside group of exponent five},
+\emph{Bull. Austral. Math. Soc.} \textbf{10} (1974), 459--470.
+\bibitem{Sakurai}
+T.~Sakurai, \href{https://arxiv.org/abs/1701.03799}{Central
+elements of the Jennings basis and certain Morita invariants},
+arXiv:1701.03799, Theorem~3.6(iv).
+\bibitem{pent}
+Companion research manuscript, \emph{A 42-letter identity in
+\(B(2,5)\) and the geometry of the shear},
+\lean{Burnside-Pentagon.tex}.
+\bibitem{lines}
+Companion research manuscript, \emph{Commuting lifts on the
+exceptional lines of the exponent-five pentagon},
+\lean{Burnside-Lines.tex}.
+\end{thebibliography}
+\end{document}
