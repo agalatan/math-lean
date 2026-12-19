@@ -40,12 +40,14 @@ SHARED_LEAN = (
     "scripts/ci_merge.sh",
 )
 SHARED_TEX = (".github/workflows/check.yml", "scripts/build_pdf.sh")
+NOT_PROJECTS = ("research",)   # work in progress, never built: a lakefile there does not make a project
 TEX_SUFFIXES = (".tex", ".bib", ".sty", ".cls", ".bst")
 
 
 def projects(root=ROOT):
     """Top-level directories with a lakefile.toml, sorted."""
-    return sorted(p.parent.name for p in root.glob("*/lakefile.toml") if not p.parent.name.startswith("."))
+    return sorted(p.parent.name for p in root.glob("*/lakefile.toml")
+                  if not p.parent.name.startswith(".") and p.parent.name not in NOT_PROJECTS)
 
 
 def library(project, root=ROOT):

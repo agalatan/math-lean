@@ -4,6 +4,10 @@ How this repository stores what is known about a problem. The Lean theorems are 
 else (ideas, partial proofs, computations, dead ends) is recorded so that the next worker, human or AI, starts from
 an organised record and not from a pile of session files.
 
+Work that belongs to no project yet (explorations, side developments, drafts) is deposited in the top-level
+[`research/`](../research/README.md), under few rules, and claims nothing. What follows is about the record of a
+project.
+
 Each project keeps its record in `<project>/research/`:
 
 | path | what |

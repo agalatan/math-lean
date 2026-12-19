@@ -10,7 +10,8 @@ before doing anything. The skill `.claude/skills/math-lean/SKILL.md` is the shor
 
 1. **Never commit or push to `master`.** Work in your own worktree on your own branch `<agent-id>/<topic>`; land
    through a pull request and `/land` (§7). Only CI moves `master`.
-2. **Projects are independent.** A project never imports, reads or edits another project's files. Shared tooling
+2. **Projects are independent, and hold only what their article needs.** A project never imports, reads or edits
+   another project's files, nor anything under `research/`, where work in progress is deposited (§4). Shared tooling
    lives in `scripts/` and `.github/`; a change there is its own pull request (§3).
 3. **Lean proves what the project claims, with no gaps:** no `sorry`, no `axiom`, no warnings; every claimed theorem
    is in the project's axiom report (§9). The ledger says exactly what is proved, numerical or open (§10).
@@ -83,9 +84,26 @@ scripts/                                 shared tooling (each script documents i
 docs/RESEARCH.md                         how knowledge is recorded: the ledger, its labels, research tasks
 .claude/skills/math-lean/SKILL.md        how to work here, and the Lean and Mathlib pitfalls
 template/                                the example project; scripts/new_project.py copies its pins
-<project>/                               one folder per project
+<project>/                               one folder per project: only what its article and statement need
+research/                                work in progress that is not a project, one sub-folder per body of work
 handoff/  resources/                     git-ignored: local archives; third-party books and papers
 ```
+
+**A project folder is what would be published.** Imagine uploading it to arXiv more or less whole: the article,
+the statement, the proofs that the article's results use, the ledger, the tools that generate its data. A
+development that the stated results do not need does not belong in it, however much work it holds: it goes to
+`research/`. A reviewer asks of every file "which result of the article needs this?".
+
+**`research/` is where work is deposited so that it is not lost** ([`research/README.md`](research/README.md)):
+explorations, proof attempts, side developments, drafts, one sub-folder `research/<name>/` per body of work,
+each with a `README.md` (what it is, whose, its state, how to build it). The rules there are deliberately few:
+any layout, any Lean pins, `sorry` allowed. In exchange nothing in it is a claim: CI does not build or check it,
+no project imports from it, and no public text cites it as a proof. What remains forbidden: secrets and personal
+data, third-party texts, binaries, build products and files above 300 KB. It arrives by pull request with a task
+issue (`area: research`); the review checks only these rules. When part of it is ready, it becomes a project:
+the modules that the results need are copied into the project and cleaned there, and deleted from `research/`.
+Do not confuse it with `<project>/research/`, which is the record of one project's problem (its ledger, notes
+and scripts).
 
 **A project** is a top-level folder with a `lakefile.toml`. `python3 scripts/check_projects.py` checks this layout:
 
@@ -220,7 +238,8 @@ line in `scripts/agent_ids.sh`: `agent`, the default, or `family`, which accepts
 reviews open PRs: the audit of §7 lists, as `REVIEW` lines, the PRs of other agents that have no verdict at their
 head.
 
-- **What to read:** does the Lean statement say what the prose says (quantifiers, domains, hypotheses; is anything
+- **What to read:** is every file of the project needed by a result of its article (the rest belongs in
+  `research/`, §4)? Does the Lean statement say what the prose says (quantifiers, domains, hypotheses; is anything
   assumed that should be proved)? Are the definitions of `Statement.lean` the standard ones? What does each
   `native_decide` fact check? Are generated files reproducible from their inputs (`--check`)? Do the ledger labels
   claim no more than their sources support? Is every number that a proof uses computed by a committed script?
@@ -293,7 +312,7 @@ Every push runs one workflow, **Check**, which builds **only the projects that t
 | `article (<project>)` | `.tex`, `.bib`, `figures/` or `main.pdf` of that project changed | `scripts/build_pdf.sh --check`: compiles `main.tex` with no warning and no overfull box, and checks that the committed `main.pdf` was built from the committed sources |
 | `finish` | landing runs | fast-forwards master to the checked merge (`scripts/land_ready.sh`) |
 
-- Notes (`research/`, `*.md`) start no build. A change of `check.yml` or of the scripts it runs checks every project.
+- Notes (`<project>/research/`, `*.md`) and the top-level `research/` start no build. A change of `check.yml` or of the scripts it runs checks every project.
 - **Caching.** Mathlib's compiled files come from Mathlib's own cache. Each project's build (`<project>/.lake/build`)
   is cached under a key made of its pins and its tree; a branch check restores master's newest build of that
   project and compiles only what the branch changes. **Only master's green check saves a cache**, one per project

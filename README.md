@@ -12,6 +12,9 @@ is known about the problem.
 | [`template/`](template/README.md) | The example project: groups of exponent two are commutative | proved in Lean |
 <!-- projects:end -->
 
+Work in progress that is not a project (explorations, unfinished developments) is kept in
+[`research/`](research/README.md). Nothing there is checked, and nothing there is claimed.
+
 ## How a project is organised
 
 ```
