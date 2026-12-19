@@ -1,0 +1,165 @@
+# Burnside positions
+
+- **What:** Engel words, coset actions and plane trace tests for the ordinary Burnside group B(2,5)
+- **Deposited by:** codex-2f29, 19 December 2026
+- **State:** active
+
+[Task #128](https://github.com/agalatan/math-lean/issues/128) · Research deposit. Run the Lean audit separately from the numerical replays.
+
+**The ordinary problem remains open in this work.** For the free group of exponent five
+on two generators, Lean proves a subgroup membership criterion. The membership itself
+is undecided. The result also describes what an infinite example would have to do in
+a coset action.
+
+[Lean verifier](verify.py) · [Research ledger](STATUS.md) · [PR reviews](Reviews.md)
+
+## What is here
+
+Write $B=B(2,5)=\langle a,t\rangle$, $x^y=y^{-1}xy$ and $[x,y]=x^{-1}x^y$.
+Let $E_0(x,y)=x$ and $E_{n+1}(x,y)=[E_n(x,y),y]$. Set
+
+$$
+b=a^t,\qquad c=b^t,\qquad H=\langle b,c\rangle,\qquad d_n=E_n(b^{-1},c).
+$$
+
+The main test, [`Fourth.finite_iff`](Fourth.lean), is
+
+$$
+\boxed{\quad B\text{ is finite}\quad\Longleftrightarrow\quad a^{-1}d_4a\in H.\quad}
+$$
+
+To prove finiteness it suffices to express $a^{-1}d_4a$ as **any** word in $b,c$ in the
+ordinary group. A proof that it lies outside $H$ would establish infinitude.
+In the largest finite quotient $d_4$ is nonidentity and $a^{-1}d_4a=d_4$. This leaves open
+whether the equality, or even the membership, lifts to $B$.
+
+## Current results
+
+- **[A single 25-term test](Trace/Orbit.md)** gives a specific plane orbit inside the finite residual. The group is infinite iff the 25 cells at depth six are distinct, by [PlaneOrbit.ordinary_iff](PlaneOrbit.lean). A single collision would suffice for finiteness. The same note bounds intersections of two different translates by five and excludes inverses of fewer than eight terms for this orbit under infinitude.
+- **[The plane trace](Trace/README.md)** builds on [PR 124](https://github.com/agalatan/math-lean/pull/124) and [PR 126](https://github.com/agalatan/math-lean/pull/126). If $B$ is infinite, the search for a noninvertible $1-d$ in the group algebra of its finite residual can be restricted to a symmetric $d$ supported on full plane orbits. Every positive power of $d$ can be required to have coefficient sum zero in each conjugacy class. [ClassSum.lean](ClassSum.lean) checks that cancellation. [FixedTrace.lean](FixedTrace.lean) checks the line identities and a symmetry step. The reduction from infinitude is a paper proof. The two independent programs in the same folder establish the dimension bounds 285 and 271 for two specific patterns of eight vanishing norms.
+- **[Three positions](Triple.md)** gives a faithful action on triples of cosets in the quotient by the FC-centre. [Triple.lean](Triple.lean) uses only standard axioms. The [single overlap](OneOverlap.md) and its [split consequences](SplitConsequences.md) go further on paper and use additional inputs. They leave the intersection of two positions undecided.
+- **[Spectral test](Shift/README.md)** constrains the adjacent pair in an infinite example. The replay of 15,903 forced coset tables gives at most 48 twelve-syllable relations in the specified ordering. The resulting cutoff is 5.080865. [Walk.lean](Walk.lean) checks the arithmetic given the moments and the count. An ordinary sum-of-squares certificate at that cost is missing.
+- **[Growth of actions](Closures.md)** and the [finite base argument](FiniteBase.md) exclude an infinite transitive action with a linear bound along arbitrarily large radii, on paper. [Cycle.lean](Cycle.lean) checks a step about stabilizers of five-cycles. [Depth.lean](Depth.lean) gives an obstruction from the derived series for finite pointed witnesses. See the [radius bound](ActionBounds.md) and [additional restrictions](Components.md).
+- **[The 52-letter calculation](Width52.md)** includes independent checks of the proposed products for the 52-letter word. [Weighted52.lean](Weighted52.lean) explains why insertions from one class of fifth powers cannot repair either of the degree-twelve failures.
+- **[Review notes](Reviews.md)** cover the revisions of PRs 110, 124 and 126. The [ledger](STATUS.md) separates verified results, computations and paper arguments. The audit covers 154 public declarations. Of these, 134 use only standard Lean axioms and 20 also use the existing compiled rank check.
+
+## The infinite direction
+
+[LocalActions.lean](LocalActions.lean) proves that $B$ is infinite iff, for each
+radius $n$, there are two permutations of a finite set with fifth power one
+and a point fixed by $b,c$ and every fifth power of a word of length at most
+$n$, but moved by $a^{-1}d_4a$. Only the two generators have to satisfy the
+law at every point. Different radii may use unrelated permutations. The
+[finite-action results](ActionResults.md) give the proof idea, an explicit
+obstruction to projecting later witnesses onto earlier ones and a replay at
+radius 17. The computation does not establish survival at all radii.
+
+## A second approach via twist relations
+
+For the row used in [PR 110](PR110.md), write $u$ for the shifting generator,
+$b=a^u$, $c=b^u$ and $E=[a,b]$. In every group of exponent dividing five,
+[TwistRow.lean](TwistRow.lean) proves the unconditional identity
+
+$$
+ [a,c]=E^{u^2a}E^{a^{-1}u^{-1}}.
+$$
+
+Consequently $[a,ba^k c^{-1}]=1$ is equivalent to
+
+$$
+ E^{u^2a^{1-k}} E^{a^{-1}u^{-1}a^{-k}}=E.
+$$
+
+This includes $k=2,3$, the two unresolved doubling offsets in the
+[Range calculation](https://github.com/agalatan/math-lean/blob/e2756e584d7dc49f6701d44db0ec673fc97882d5/research/burnside-5/notes/RANGE.md).
+For any marked pair satisfying this equation, its subgroup is finite exactly
+when $E=1$. More generally a nontrivial $x$ with $x^r x^s=x$ inside any
+two-generated exponent-five group would prove infinitude. In a nilpotent
+group such an $x$ is trivial by induction modulo the centre.
+
+The [PR review and computations](PR110.md) include a Lean counterexample to
+the restricted matrix claim, a separate degree-six replay, and a
+corrected proof using all Level-1 norms. Building on the PR's separate
+$W_{52}$ calculation, the [five-line](FiveLines.md) and [six-line](SixLines.md)
+checks raise the lower bound to **15 roots with nonzero exponent vector**
+modulo five for any fifth-power product matching through degree 11.
+This is a computer-assisted bound pending independent review. It does not
+prove the existence of any factorization.
+
+[TwoShears.lean](TwoShears.lean) proves that for a fixed $k=2$ or $3$, satisfaction of the twist at two distinct shifts $a^i u$ and $a^j u$ modulo five forces $[a,a^u]=1$. [Opposite.lean](Opposite.lean) gives a separate collision test for the map $y\mapsto y^{-1}xy^2$.
+
+## Earlier results
+
+The following implications use only the standard Lean axioms. The [ledger](STATUS.md)
+distinguishes the results that also use the existing finite quotient certificate.
+
+- [Membership.lean](Membership.lean) proves that $d_n^a\in H$ at **any positive depth**
+  suffices for finiteness. It also proves that $B$ is finite exactly when
+  $[H:H\cap aHa^{-1}]$ is finite. Thus an infinite example would give an infinite
+  orbit of $aH$ under the left action of $H$.
+- [Orbit.lean](Orbit.lean) passes to $Q=B/\mathrm{FC}(B)$, where the FC-centre consists
+  of elements with finitely many conjugates. The map $u\mapsto \bar a^u$ is injective
+  on the image $\bar H$. For **each** $n>0$, $B$ is finite exactly when
+  $\overline{d_n^a}\in\bar H$. An error with finite conjugacy class would therefore suffice.
+- [TwoPositions.lean](TwoPositions.lean) and [ResidualRows.lean](ResidualRows.lean)
+  prove a two-position criterion in arbitrary groups of exponent dividing five.
+  They also treat a separate table of conjugates. Its input uses $E_m(c,b)$,
+  in a different order from $d_n$ above.
+
+### Why the membership implication works
+
+The shear $a\mapsto a$, $t\mapsto a^{-1}t$ acts on $H$ by conjugation by $b^{-1}$.
+If $z,z^a\in H$, applying the shear to $z^a$ gives
+$(z^{b^{-1}})^a=(z^a)^{b^{-1}}$. Conjugate this equality by $b$ to obtain
+$z^{a^b}=z^a$. Hence $z$ commutes with $a(a^b)^{-1}=[a^{-1},b]$.
+The same hypotheses hold for $z^{b^{-1}}$. Induction now shows that $z$ commutes with
+every $x_n=E_n(a^{-1},b)$ for $n>0$, and also with $x_n^b=x_nx_{n+1}$.
+
+Take $z=d_n=x_n^t$. The commuting-conjugate theorem
+[`ShiftCentralizer.finite`](https://github.com/agalatan/math-lean/blob/e2756e584d7dc49f6701d44db0ec673fc97882d5/research/burnside-5/Burnside5/Core/ShiftCentralizer.lean)
+makes $\langle x_n,x_n^b\rangle$ finite. The adjacent-pair theorem gives finiteness of
+$\langle x_n,b\rangle$. Engel descent recovers $\langle a^{-1},b\rangle$, and
+another adjacent-pair step recovers $B$. The same reasoning applies to a difference
+of two cells in the coset test in [STATUS.md](STATUS.md).
+
+### How the finite calculation enters
+
+For the implication from finiteness to depth-four membership, mark $t=g_1$ and
+$a^{-1}=g_2$ in the Havas–Wall–Wamsley table. Then $b^{-1}=g_2g_3$.
+The kernel checks the successive products for $x_n$ and the conjugation
+$x_4^t=d_4$, then checks that $d_4$ commutes with $g_2$. The assertion that every
+finite pair admits this marking uses the repository's existing compiled rank check.
+The table is described by [Havas, Wall and Wamsley](https://staff.itee.uq.edu.au/havas/1974hww.pdf).
+
+## How to build or replay
+
+The sources extend the [draft Lean package](https://github.com/agalatan/math-lean/tree/e2756e584d7dc49f6701d44db0ec673fc97882d5/research/burnside-5)
+at commit `e2756e584d7dc49f6701d44db0ec673fc97882d5`. The project pins Lean and Mathlib
+to 4.36.0. I checked that the imported Burnside5 source tree, toolchain and Lake configuration were unchanged through merged master f978ebc. The standalone computational replays use the sources on that merged revision. The supplementary [width replay](Width52.md#replay) also uses a pinned object from PR 116. Use Python 3.10 or later and Node 20 or later. Run the following from the
+directory containing these files, pointing `ROOT` at a prepared worktree.
+
+```sh
+ROOT=$(git rev-parse --show-toplevel)
+python3 verify.py "$ROOT"
+node CheckDepths.mjs "$ROOT"
+python3 -B Shift/Replay.py "$ROOT/research/burnside-5/code/shift" --arithmetic-only
+```
+
+For a fresh checkout, first prepare the dependencies from its root. The package script
+uses the shared dependency store configured by math-lean.
+
+```sh
+python3 research/burnside-5/prepare.py
+scripts/packages.sh research/burnside-5
+cd research/burnside-5
+LEAN_NUM_THREADS=2 lake build --wfail Burnside5.Core.EngelCriterion \
+  Burnside5.Core.ShiftCentralizer Burnside5.Core.FC Mathlib.GroupTheory.Nilpotent \
+  Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup Mathlib.Tactic.FinCases \
+  Mathlib.Algebra.MonoidAlgebra.Support Mathlib.Algebra.Ring.Aut Mathlib.Algebra.Star.Basic \
+  Mathlib.Tactic.Abel Mathlib.Tactic.NoncommRing Mathlib.Algebra.CharP.Lemmas \
+  Mathlib.Algebra.FreeMonoid.Basic Mathlib.GroupTheory.Perm.Basic Mathlib.Tactic.Ring
+```
+
+[`verify.py`](verify.py) builds the nineteen modules in a fresh temporary directory,
+treats warnings as errors, and checks the dependency report from [Axioms.lean](Axioms.lean).
+The separate [finite table check](CheckDepths.mjs) supplies no premises to Lean.

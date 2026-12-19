@@ -1,0 +1,157 @@
+--- GlobalExp5Models.cpp
++++ SubgroupLaw.cpp
+@@ -1,10 +1,2 @@
+-// gemini-6135, #103 (Refs #65)
+-// Self-contained exact verifier for higher-degree associative global-exponent-five models
+-// 1 + J / (I + J^(D+1)) over F_5 (D = 4, 5, 6; dimensions 780, 3905, 19530) of the index-25
+-// subgroup U = <y, [p,y], q_2, q_3, q_4>.
+-//
+-// Compile & run (keep assertions enabled; do not pass -DNDEBUG):
+-//   c++ -O3 -std=c++17 -Wall -Wextra -Werror code/GlobalExp5Models.cpp -o /tmp/GlobalExp5Models
+-//   /tmp/GlobalExp5Models          # default fast verification (D = 4, 5 + Seed65/aB3/Wmix at D = 6)
+-//   /tmp/GlobalExp5Models --full   # also includes AllLen3 (22,750 norms) at D = 5 and D = 6
+-
++// codex-2f29, subgroup-law variant of gemini-6135's #103 verifier.
++// C++17, with assertions enabled. See PR110.md for the change in relations.
+@@ -438,0 +431,70 @@
++
++    // Exact exponent-5 law on words in the markers, modulo degree >= 7.
++    // Every nonzero linear term can be rescaled to projective normal form
++    // by powering a word by n=1..4. For g = 1 + t we have
++    // (g^n - 1)^5 = n*t^5 mod J^7. A zero linear term is automatic.
++    // With linear term c, g is the ordered product prod_i (1+X_i)^c_i
++    // up to degree-2 corrections in span{X_i X_j - X_j X_i}. These
++    // skew corrections are achieved by multiplying by group commutators.
++    if (max_deg == 6 && !unit_global_exp5) {
++        int nproj = 0, npolar = 0;
++        std::array<std::array<int,70>,70> piv{};
++        for (int mask = 1; mask < 3125; ++mask) {
++            int tmp = mask, first = 0;
++            std::array<int, 5> c{};
++            for (int i = 0; i < 5; ++i) {
++                c[i] = tmp % 5;
++                tmp /= 5;
++                if (!first) first = c[i];
++            }
++            if (first != 1) continue;
++            nproj++;
++            auto L = S.zero();
++            for (int i = 0; i < 5; ++i) L[i+1] = c[i];
++            auto z = L;
++            for (int i = 0; i < 5; ++i) {
++                z[(i+1)*5+i+1] = c[i]*(c[i]-1)/2 % 5;
++                for (int j = i+1; j < 5; ++j)
++                    z[(i+1)*5+j+1] = c[i]*c[j] % 5;
++            }
++            auto z2 = S.mul(z, z);
++            S.add_to_ideal(S.mul(S.mul(z2,z2), z), S.start[5]);
++            // Degree-6 skew corrections only depend linearly on the 70
++            // homogeneous degree-4 monomials in c. Keep spanning rows.
++            std::array<int,70> row{};
++            int k = 0;
++            for (int a=0; a<5; ++a)
++             for (int b=a; b<5; ++b)
++              for (int d=b; d<5; ++d)
++               for (int e=d; e<5; ++e)
++                row[k++] = c[a]*c[b]*c[d]*c[e] % 5;
++            assert(k == 70);
++            bool retain = false;
++            for (k=0;k<70;++k) if (row[k]) {
++                int f = row[k];
++                if (!piv[k][k]) {
++                    for (int j=k;j<70;++j) piv[k][j] = row[j]*RECIP[f] % 5;
++                    retain = true;
++                    break;
++                }
++                for (int j=k;j<70;++j)
++                    row[j] = (row[j]+(5-f)*piv[k][j])%5;
++            }
++            if (!retain) continue;
++            npolar++;
++            for (int i=1;i<=5;++i) for (int j=i+1;j<=5;++j) {
++                auto Q = S.zero();
++                Q[i*5+j] = 1;
++                Q[j*5+i] = 4;
++                // Compute B_5 = sum L^k Q L^(4-k) by recurrence.
++                auto B = Q, A = L;
++                for (int d=1;d<=4;++d) {
++                    B = S.mul(B,L);
++                    S.add_scaled(B,S.mul(A,Q));
++                    A = S.mul(A,L);
++                }
++                S.add_to_ideal(std::move(B),S.start[6]);
++            }
++        }
++        assert(nproj == 781 && npolar == 70);
++    }
+@@ -560,3 +622,2 @@
+-int main(int argc, char** argv) {
+-    bool full = (argc > 1 && (std::string(argv[1]) == "--full" || std::string(argv[1]) == "--len3"));
+-    bool len3 = (argc > 1 && std::string(argv[1]) == "--len3");
++
++int main() {
+@@ -565,62 +626,2 @@
+-
+-    auto seed65_aB = seed65;
+-    {
+-        std::string w = tracer.make_norm_word("aB", 3);
+-        for (int i = 0; i < 5; ++i) seed65_aB.push_back(tracer.trace(i, w));
+-    }
+-
+-    auto all_len2 = seed65;
+-    for (const auto& root : tracer.reduced_row_words(2)) {
+-        for (int step = 0; step < 5; ++step) {
+-            std::string w = tracer.make_norm_word(root, step);
+-            for (int i = 0; i < 5; ++i) all_len2.push_back(tracer.trace(i, w));
+-        }
+-    }
+-
+-    auto all_len2_wmix = all_len2;
+-    {
+-        std::string w = tracer.make_norm_word("aab", 3);
+-        for (int i = 0; i < 5; ++i) all_len2_wmix.push_back(tracer.trace(i, w));
+-    }
+-
+-    // D = 4 baseline reproduction
+-    auto r4_seed = run_case("Seed65", 4, tracer, seed65, seed65, true);
+-    assert(r4_seed.rank == 459 && r4_seed.kc_pivot == 279 && r4_seed.kc_eq_kd && r4_seed.gamma4_zero);
+-    auto r4_ab = run_case("Seed65+aB3", 4, tracer, seed65, seed65_aB, true);
+-    assert(r4_ab.rank == 460 && r4_ab.kc_pivot == -1);
+-
+-    // D = 5 exact global-exponent-5 unit-group models (dim 3,905)
+-    auto r5_seed = run_case("Seed65", 5, tracer, seed65, seed65, true);
+-    assert(r5_seed.rank == 2921 && r5_seed.kc_pivot == 279 && r5_seed.gamma4_zero);
+-
+-    auto r5_ab = run_case("Seed65+aB3", 5, tracer, seed65, seed65_aB, true);
+-    assert(r5_ab.rank == 2928 && r5_ab.kc_pivot == 1304 && r5_ab.kc_eq_kd && r5_ab.gamma4_zero);
+-
+-    auto r5_l2 = run_case("AllLen2_2500", 5, tracer, seed65, all_len2, true);
+-    assert(r5_l2.rank == 2974 && r5_l2.kc_pivot == 1304 && r5_l2.kc_eq_kd && r5_l2.gamma4_zero);
+-
+-    auto r5_wm = run_case("AllLen2+Wmix", 5, tracer, seed65, all_len2_wmix, true);
+-    assert(r5_wm.rank == 3008 && r5_wm.kc_pivot == -1 && r5_wm.gamma4_zero);
+-
+-    if (full) {
+-        if (len3) {
+-            auto all_len3 = seed65;
+-            for (const auto& root : tracer.reduced_row_words(3)) {
+-                for (int step = 0; step < 5; ++step) {
+-                    std::string w = tracer.make_norm_word(root, step);
+-                    for (int i = 0; i < 5; ++i) all_len3.push_back(tracer.trace(i, w));
+-                }
+-            }
+-            auto r5_l3 = run_case("AllLen3_22750", 5, tracer, seed65, all_len3, true);
+-            assert(r5_l3.rank == 3055 && r5_l3.kc_pivot == -1);
+-        }
+-
+-        // D = 6 exact global-exponent-5 unit-group model on Seed65 (dim 19,530).
+-        // Since Seed65+aB3, AllLen2_2500, AllLen2+Wmix, and AllLen3_22750 are quotients of Seed65,
+-        // gamma_4(V) = 0 in Seed65 at D = 6 automatically implies gamma_4(V) = 0 at D = 6 in all of them.
+-        auto r6_seed = run_case("Seed65", 6, tracer, seed65, seed65, true);
+-        assert(r6_seed.rank == 16800 && r6_seed.kc_pivot == 279 && r6_seed.gamma4_zero);
+-    }
+-
+-    std::cout << "ALL GlobalExp5Models CHECKS PASSED!\n";
+-    return 0;
++    auto r = run_case("Seed65 subgroup laws", 6, tracer, seed65, seed65, false);
++    assert(r.rank == 16706 && r.kc_pivot == 279 && r.kc_eq_kd && r.gamma4_zero);
