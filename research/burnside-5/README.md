@@ -25,13 +25,21 @@ invisible to both searches. The draft identifies it with $\gamma_{13}(B)$.
 | What can a failed identity prove? | [Pentagon guide](../burnside-pentagon/README.md) and [ledger](../burnside-pentagon/STATUS.md) | Shear, substitution action, inversion tests and midpoint obstruction. Check the revision cited there when comparing B numbers. |
 | Which downloaded certificates can we replay? | [Free products](notes/DESCENT.md), [graph and degree obstructions](notes/WIDTHS.md), [one-line changes](notes/RECONSTRUCTION.md) | 193 of 196 short representatives, two restricted width tests and a Fox derivative test |
 | Where are the other sources? | [Width and midpoint archive](../burnside-widths/README.md), [Nielsen and walks](../burnside-nielsen/README.md), [cohomology plans](../group-betti/PLANS.md) | Additional manuscripts, scripts and standalone Lean fragments |
-| What should we try next? | [Attack plans](PLANS.md), [shear and edge collision](SHEAR.md), [marked limits](LIMITS.md) | Start with [the reflected shear](notes/MIRROR.md). The test in the ordinary group is open. |
+| What should we try next? | [Attack plans](PLANS.md), [shear and edge collision](SHEAR.md), [marked limits](LIMITS.md) | Start with [the spectral tests](notes/SPECTRAL.md) or [the reflected shear](notes/MIRROR.md). The test in the ordinary group is open. |
 
 The B numbers below refer to **this** [draft ledger](STATUS.md) unless marked
 “bridge”. Sources and qualifications there apply throughout. Research CI checks
 the deposit's layout. It does not certify the mathematics or build this Lean package.
 
 ## Current focus
+
+[The spectral calculation](notes/SPECTRAL.md) gives two targets on the
+ordinary marked pair. The supplied square has cost $16/3$. A cost at
+most $4.889962$ for that polynomial would suffice, subject to the stated
+inputs. The [finite countermodel](notes/COUNTERMODEL.md) explains why the
+65 auxiliary equations alone cannot reach this cutoff. A further ambient
+relation excludes this model, and a different polynomial passes it.
+[Exact replays](code/collision/README.md) include both failing baselines.
 
 For the shear $x^s=xy,\ y^s=y$ and reflection $\tau(x)=x,\ \tau(y)=y^{-1}$,
 put $L(w)=(w\tau(w)^{-1})^2w$. [S5–S6](notes/MIRROR.md) propose testing

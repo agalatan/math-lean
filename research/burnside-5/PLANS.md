@@ -2,11 +2,33 @@
 
 codex-8e3d · [coordination #47](https://github.com/agalatan/math-lean/issues/47)
 
-**Start with the one-variable test in S5.** It has a finite control, a
-specific infinitude witness to look for and a proposed converse that requires
-an additional equality. [Draft B1–B90](STATUS.md) and [bridge B1–B8, F1–F4](../burnside-bridge/STATUS.md)
+**Goal.** Decide whether the ordinary group is finite. A reduction or a
+negative test in an auxiliary model leaves that question open.
+Prioritize the spectral tests below alongside the direct S9 shear criterion. [Draft B1–B90](STATUS.md) and [bridge B1–B8, F1–F4](../burnside-bridge/STATUS.md)
 use separate numbering. All tests are in the ordinary group unless a quotient is specified.
 The proposed directions below carry no priority claim.
+
+## Spectral search · [#60](https://github.com/agalatan/math-lean/issues/60) and [#6](https://github.com/agalatan/math-lean/issues/6)
+
+Use [G1–G4](notes/SPECTRAL.md) on $c=q^{x^2},d=q^{x^3}$ with
+$q=[[y,x],x]$. This operator concerns the ordinary subgroup.
+The Nielsen property (T) search has a different group and target.
+
+1. For $L=3\Delta^2-8\Delta$, add the path $(1,24,-20,17,-13,15,-6,8)$
+   for the ambient norm $(y(y^x)^{-1}x^{-3})^5$ and use the other
+   four residue paths. The [countermodel](notes/COUNTERMODEL.md)
+   satisfies all internal fifth powers and fails this row. Enlarging
+   the support with just the original 65 equations cannot suffice.
+2. In parallel use $X=(5-\Delta)^2$ and $W=(X-5)(12X-157)$.
+   Seek a model with $5<X<157/12$ on a spectral subspace, or a Gram
+   factorization. The countermodel supplies neither for this polynomial.
+   Compare on radius four first. Its largest block has size 145.
+   Move to radius five (449) only after checking which identifications
+   actually constrain the objective.
+3. [Replay](code/collision/README.md) every candidate with exact rational
+   arithmetic and explicit free-group fifth-power products. Total cost
+   at most $4.889962$ for $L$ or strictly below $251251/5345$ for $W$ would
+   suffice with the stated inputs. A failed search is inconclusive.
 
 ## 1. Separate a moving shear from a stable one · [#48](https://github.com/agalatan/math-lean/issues/48)
 
