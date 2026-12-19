@@ -106,8 +106,15 @@ handoff/  resources/                     git-ignored: local archives; third-part
 ```
 
 **Start a project** with `python3 scripts/new_project.py <name> "<Title>"` (lower-case words joined by hyphens),
-then `scripts/setup_github.sh` for its label. A new project is its own PR: the folder, a ledger that states the
-problem exactly with its sources, and a `Statement.lean` that states it in Lean.
+then `scripts/setup_github.sh` for its label.
+
+**The first PR of a project holds its statement and nothing else:** the folder as the script creates it, the
+README, a ledger that states the problem exactly with its sources, and a `Statement.lean` that gives the
+definitions and states the main claims as definitions of type `Prop` (no `sorry`), with the lemma that each new
+definition agrees with the standard notion. It is reviewed for one question: is this the right statement? The
+proofs follow in later PRs, each small enough to read, once that PR has landed. The `scaffold` theorem stays in
+the axiom report until the first result replaces it. Work that existed before it was brought here may arrive
+complete only if the user says so in its task issue; its statement is still reviewed first, in the same PR.
 
 ## 5. Starting work, and building
 

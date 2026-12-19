@@ -39,10 +39,11 @@ scripts/packages.sh odd-order && (cd odd-order && lake build --wfail)
 scripts/setup_github.sh                                          # label `project: odd-order`
 ```
 
-Then, before any proof: write the problem exactly, with its sources, into `research/STATUS.md`; state it in
-`<Lib>/Statement.lean` with Mathlib's own definitions; replace the `scaffold` placeholder in `Axioms.lean` and
-`axioms/required.txt`. The first PR of a project is the statement and the ledger, reviewed for "is this the right
-statement?" before proofs pile up on a wrong one.
+Then, before any proof: write the problem exactly, with its sources, into `research/STATUS.md`, and state it in
+`<Lib>/Statement.lean` with Mathlib's own definitions (the main claims as `def … : Prop`, never with `sorry`).
+The first PR of a project is the statement, the README and the ledger, and nothing else (AGENTS.md §4): it is
+reviewed for "is this the right statement?" before proofs pile up on a wrong one. The `scaffold` placeholder in
+`Axioms.lean` and `axioms/required.txt` is replaced by the first PR that proves a result.
 
 ## Map of a project
 
