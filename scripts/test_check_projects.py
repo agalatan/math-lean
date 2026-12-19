@@ -160,6 +160,31 @@ class Structure(unittest.TestCase):
             readme.write_text("no markers\n")
             self.assertIn("needs the lines", index.stale(root))
 
+    def test_article_structure(self):
+        good = ("\\author{A}\\begin{abstract}x\\end{abstract}\n\\appendix\\section{The Lean formalization}\\label{app:lean}\n"
+                + "".join(f"\\subsection{{{t}}}\n" for t in check_projects.LEAN_SUBSECTIONS)
+                + "Main: \\lean{OddOrder.main}. % \\lean{OddOrder.commented}\n\\section*{Use of AI tools}\nText.\n")
+
+        def article(text, **changes):
+            return errors({"main.tex": text, "main.pdf": "", **changes})
+
+        self.assertEqual(article(good), [])
+        self.assertOne(article(good.replace("\\section*{Use of AI tools}", "")), "missing the section")
+        self.assertOne(article(good.replace("\\author{A}", "")), "missing an \\author line")
+        self.assertOne(article(good.replace("\\subsection{What is trusted}\n", "")), "needs \\subsection{What is trusted}")
+        swapped = good.replace("\\subsection{The statement}\n", "").replace(
+            "Main:", "\\subsection{The statement}\nMain:")
+        self.assertEqual([e.split("needs ")[1].split(",")[0] for e in article(swapped)],
+                         [f"\\subsection{{{t}}}" for t in check_projects.LEAN_SUBSECTIONS[1:]])
+        self.assertOne(article(good.replace("OddOrder.main}", "OddOrder.aux}")
+                               + "\\lean{OddOrder.main}"), "\\lean{OddOrder.aux} has no `#print axioms` line")
+        self.assertOne(article(good.replace("\\lean{OddOrder.main}", "the theorem")),
+                       "the main result OddOrder.main is not cited")
+        moved = good.replace("\\section*{Use of AI tools}\nText.\n", "").replace(
+            "\\appendix", "\\section*{Use of AI tools}\n\\appendix")
+        self.assertOne(article(moved), "comes after the appendix on Lean")
+        self.assertEqual(len(article("\\begin{document}x\\end{document}")), 6)
+
     def test_notes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
