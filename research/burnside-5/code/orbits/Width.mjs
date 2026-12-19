@@ -1,4 +1,4 @@
-// codex-8e3d, #87. F_5 Magnus tests for products with at most seven roots.
+// codex-8e3d, #87 and #90. F_5 Magnus tests for products with at most eight roots.
 import assert from 'node:assert/strict'
 
 // Binary indices 1w with X encoded by 0 and Y by 1. Degree at most 11.
@@ -110,3 +110,60 @@ function test(dirs,modes,r10,r11) {
 }
 test([x,y],['same','split'],87,213)
 for (let t=0;t<5;t++) test([x,y,mul(mul(x,y),pow(D,t))],['same'],90,216)
+
+// At four directions every line is a matched pair. The fourth slope is arbitrary.
+const xy=mul(x,y), idx=[0,1,2,3,4]
+function extended(modes,rank) {
+  const a=new Span(11)
+  for(const [g,m] of modes) columns(g,6,m,v=>a.insert(v))
+  assert.equal(a.p.size,rank)
+  assert(a.insert(lie(X,d5)))
+  assert(a.insert(lie(Y,d5)))
+  console.log(modes.map(([g,m])=>m).join('/'),rank,'augmented',a.p.size)
+  return a
+}
+for(const t of [2,3,4]) {
+  const dirs=[x,y,xy,mul(x,pow(y,t))]
+  const four=new Span(7)
+  for(const g of dirs) columns(g,2,'all',v=>assert(four.insert(v)))
+  assert.equal(four.p.size,20)
+  extended(dirs.map(g=>[g,'split']),317)
+}
+// Three directions with a pair on xy. A split four-root line can also
+// be placed on xy, with the other pairs on x and y.
+extended([[x,'same'],[y,'same'],[xy,'split']],237)
+// The remaining (5,3) case has five distinct quadratic coordinates
+// on the first line. Include all differences beyond the cubic prefix.
+const aug=extended([[x,'split'],[y,'same']],169)
+const base=new Span(11)
+columns(x,6,'split',v=>base.insert(v))
+columns(y,6,'same',v=>base.insert(v))
+// Even the possible degree-eleven commutator lies in this base space.
+assert(!base.insert(lie(log5(x),log5(mul(x,D)))))
+function contains(a,v) {
+  const b=new Span(11)
+  b.p=new Map(a.p)
+  return !b.insert(v)
+}
+const hits=[]
+const logs=idx.map(i=>idx.map(p=>idx.map(q=>
+  log5([x,pow(D,i),pow(C[3][0],p),pow(C[3][1],q)].reduce(mul)))))
+// Both cubic coordinates are quadratic functions of i with zero constant.
+for(const h of idx) for(const j of idx) for(const b of idx) for(const c of idx) {
+  const v=idx.map(i=>logs[i][(h*i*i+b*i)%5][(j*i*i+c*i)%5]).reduce((u,w)=>add(u,w))
+  if(contains(aug,v)) {
+    assert(contains(base,v))
+    hits.push([h,j,b,c])
+  }
+}
+assert.deepEqual(hits,[[0,3,0,2]])
+console.log('625 quadratics, hits already in base',hits)
+
+// The rank method alone has a limit. Three zero-vector roots and two
+// cancelling triples have the target mod five through degree eleven.
+const zero=[d,inv(cmConj(d,x)),cm(d,x)]
+function cmConj(g,t) { return mul(mul(inv(t),g),t) }
+const cancel=g=>[g,g,inv(mul(g,g))]
+const nine=[...zero,...cancel(x),...cancel(y)]
+assert.deepEqual(nine.map(g=>pow(g,5)).reduce(mul),target)
+console.log('Nine-factor match mod five through degree 11 only')
