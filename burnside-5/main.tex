@@ -4,6 +4,8 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
 \newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\lean}[1]{\texttt{\small\detokenize{#1}}}
 \newcommand{\F}{\mathbb F_5}
@@ -23,7 +25,10 @@ class twelve. We also describe a permutation of pairs with possible
 periods $20$ and $100$ when the second coordinate is nontrivial.
 We prove that the obstruction determining the twentieth iterate
 is constant along the orbit, and exclude period $100$ in all
-finite groups. We also characterize infinitude by an infinite
+finite groups. The reverse product of the first twenty entries
+recovers the square of the obstruction. A related permutation
+has exact period $20$ on every pair with nontrivial second entry.
+We also characterize infinitude by an infinite
 reverse commutator sequence in a simple group of exponent five.
 The finiteness of $B$ remains open.
 \end{abstract}
@@ -392,6 +397,123 @@ and the assertion follows on taking the inverse square. Thus
 Since $X_0,Y$ vary freely, the identity that the displayed product always equals one
 is equivalent to $g^5=1$.
 
+\section{Recovering the obstruction from the orbit itself}
+
+\begin{theorem}
+Write $(x_i,y_i)=T^i(x,y)$ in any group of exponent dividing five.
+Then
+\[
+  \boxed{x_{19}x_{18}\cdots x_1x_0=I(x,y)^2.}
+\]
+In particular $I$ is the cube of this reverse product. The lift
+$\mathcal W(x,y,t)=((xy)^2,y^2,t x^{-1})$ has hundredth iterate
+equal to the identity. Its twentieth iterate fixes a triple if and
+only if $I(x,y)=1$. On the free group of exponent five the universal
+twentieth-iterate identity for this lift is equivalent to $g^5=1$.
+\end{theorem}
+
+\begin{proof}
+Put $L=R_0\Theta^{-1}$ and $b_*(a,h)=a h^{-1}$.
+We have $LT=R_0L$, and
+\[
+ L(x,y)=((yx)^2,y^{-1}),\qquad
+ b_*(L(x,y))=(yx)^2 y=x^{-1}((xy)^2)^{-1}.
+\]
+Thus two multipliers of the lift give one copy of $b_*$.
+Use the marking $(a,h)$ and set
+\[
+ B_*=a h^{-1},\qquad
+ Z_*=(a h^{-1}c)(a^{-1}h c).
+\]
+Since $\mathcal R^2(u)=c\rho(u)c^{-1}$, the product of $2n$
+copies at alternate steps satisfies
+\[
+ \prod_{j=0}^{2n-1}\mathcal R^{2j}(B_*)= Z_*^n c^{-2n}.
+\]
+Indeed the first two factors give $Z_* c^{-2}$, and the next
+pair is its conjugate by $c^{-2}$ in our right-action convention.
+
+We claim that $Z_*^5=1$. Put $K_*=a^{-3}(a h^{-1}c)a^{-3}$.
+Then $K_*\rho(K_*)=a^2 Z_*a^{-2}$. With the same pentagon
+alphabet as before, $h^{-1}c=gh$ gives
+\[
+ K_*=\texttt{aeCeBdeAB},\qquad
+ \rho(K_*)=\texttt{abDbEcbAE}.
+\]
+Here $\rho$ fixes $s$ and reflects the indices.
+After cancelling $\texttt{ABab}$ and replacing $\texttt{deD}$
+by $\texttt{e}$, move $\texttt{c}$ past $\texttt{b}$ and
+interchange the final $\texttt{AE}$. The product becomes
+\[
+ (\texttt{aeC})\,\texttt{eBebEb}\,(\texttt{aeC})^{-1}.
+\]
+The middle word centralizes $u_0$ and has fifth power one.
+Taking $n=5$ gives $w^{-2}$, whose value at $L(x,y)$ is
+$I(x,y)^{-2}$ by exact invariance. This is the ordered product
+$x_0^{-1}\cdots x_{19}^{-1}$, giving the assertion.
+
+In the notation $D_u(x,y)=(uxu^{-1},uyu^{-1})$, it follows that
+\[
+ \mathcal W^{20}(x,y,t)=\big(D_{I^2}(x,y),t I^{-2}\big).
+\]
+The remaining claims follow since $I$ is constant along the orbit,
+has fifth power one, and is the evaluation of $w$ after an invertible
+change of marking. See \lean{Pentagon.Period.walk20},
+\lean{walk100} and \lean{walk_all}.
+\end{proof}
+
+\begin{theorem}
+The permutation
+\[
+             \Psi(x,y)=\big((yx)^2,x^{-1}y^2 x\big)
+\]
+has twentieth iterate equal to the identity in every group of
+exponent dividing five. If $y\ne1$, the least period is exactly $20$.
+\end{theorem}
+
+\begin{proof}
+The projection $(x,y,t)\mapsto D_t(x,y)$ intertwines
+$\mathcal W$ with $\Psi$, so the formula for $\mathcal W^{20}$
+gives the bound. If $\Psi^{10}$ fixes a pair, the second entry
+is conjugate to its inverse, since $2^{10}=-1$ modulo five.
+A conjugation of odd order cannot exchange two distinct elements.
+Hence $y=1$.
+
+Suppose $\Psi^4$ fixes $(x,y)$. Evaluate the marking $(a,h)$
+at $L(x,y)$, writing $f$ for this homomorphism on $B$.
+For $d=x_0^{-1}\cdots x_3^{-1}=f(Z_*c^{-2})$ we have
+$D_d T^4(x,y)=(x,y)$. Apply $L$, which commutes with
+simultaneous conjugation. Since $\mathcal R^4(u)=c^2u c^{-2}$,
+we obtain
+\[
+                 f(Z_*uZ_*^{-1})=f(u)\qquad(u\in B).
+\]
+The two sides agree on the marked generators and hence everywhere.
+The expression inside $f$ is in $B$ even though $Z_*$ has degree two.
+
+Put $p=aba^{-1}$ in the original marking, and let
+$r=p b p b^{-1}p^{-1}b^{-1}$. The middle word
+$\texttt{eBebEb}$ above is $r s^2$, since
+$u_4=p s$, $u_1=b^{-1}s$, and $s$ centralizes $p,b$.
+The conjugator relating it to $Z_*$ can be taken in $B$ by
+removing a right power of $s$. After precomposing $f$ with this
+inner automorphism we thus have the same invariance with $r s^2$.
+In the following equations work in the image. Testing invariance
+on $b,p,ab^2$ gives
+\[
+                [r,b]=[r,p]=1,\qquad r a=a b^2r .
+\]
+For $v=r^{-1}p$ we obtain $v b v=b v b$.
+Conjugation by $v b v$ exchanges $v,b$, forcing $v=b$.
+Thus $r=p b^{-1}$ and $p,b$ commute. Conjugating this formula
+for $r$ by $a$ gives $b(b^a)^{-1}=b^2r=bp$.
+Consequently $b^a=p^{-1}$ and $b^{a^2}=b^{-1}$, so $b=1$.
+This also holds for the original $f$ since the change was inner.
+As $h$ is a product of conjugates of $b$, we get $f(h)=y^{-1}=1$.
+Every proper divisor of $20$ divides $4$ or $10$.
+See \lean{Pentagon.Period.twist_cycles}.
+\end{proof}
+
 \section{A simple group generated by a reverse commutator sequence}
 
 Write \(B=B(2,5)\) and \([x,y]=x^{-1}y^{-1}xy\).
@@ -505,6 +627,161 @@ reduced words, and replacing that pair by \(([u,v],u)\)
 is an invertible change in its free basis.
 Every finite subset therefore lies in a free group of rank two.
 Perfection follows from the relators.
+
+\section{Local obstructions for reverse commutators}
+Continue to write $a_i=[a_{i+1},a_{i+2}]$. For products of five
+successive letters abbreviate $(a_i,\ldots,a_{i+4})$ to $(a,b,c,d,e)$.
+Use capitals for inverses.
+
+\paragraph{Reflection.}
+In an arbitrary group the two equalities $abcde=edcba=1$ reflect
+the relation $b=[c,d]$ into $b=[a,e]$. Indeed
+\[
+ e=DCBA=BCDBA=aeBA,
+\]
+where $DC=BCD$ and $BC=aed$. Rotating both products, $a=[b,c]$
+therefore implies $a=[e,d]$. Since $c=[d,e]$, one gets $a=c^{-1}$ and
+$c^b=c[c,b]=c^2$. If $b^5=c^5=1$ then $c=c^{32}$ forces $c=1$ and
+thus $a=1$. In particular an exponent-five group cannot contain $u\ne1$
+with
+\[
+             u=[u^t,u^{t^2}].
+\]
+Indeed the five terms $u^{t^j}$ have both product identities by the fifth
+powers of $ut^{-1}$ and $tu$, respectively. This proof applies equally
+when the shift is implemented in a larger exponent-five group.
+
+\paragraph{Four consecutive letters.}
+A short hand proof excludes the forward product of four consecutive
+letters in a nontrivial reverse orbit. In a group of exponent five
+suppose $b=[c,d]$, $c=[d,e]$, and $bcde=1$. Then $e=(bcd)^{-1}$ and
+\[
+      dc=e^{-1}de=bcd\,c^{-1}b^{-1},\qquad
+      bcd=dcbc=cdc .
+\]
+The last equality uses $dcb=cd$. Setting $u=cd$ gives
+$b^u=c$ and $c^u=c^d=cb$. Conjugation by $u$ therefore inverts
+$[b,c]$, since $[c,cb]=[c,b]=[b,c]^{-1}$. Its fifth iterate is
+the identity, so $[b,c]$ equals its inverse and is trivial.
+Thus $a=[b,c]=1$. Consequently every product
+$a_i a_{i+1} a_{i+2} a_{i+3}$ normally generates the group
+of a nontrivial reverse orbit. For $i=0$ the same conclusion
+follows by adjoining $a_{-1}=[a_0,a_1]$ to the sequence and applying
+the preceding quotient argument. The local implication is
+\texttt{Burnside.Backwards.four\_collapse}.
+
+\paragraph{One product suffices.}
+The following stronger local exclusion is computational. In exponent five,
+\[
+       a=[b,c],\quad b=[c,d],\quad c=[d,e],\quad edcba=1
+           \quad\Longrightarrow\quad a=b=c=1,\quad e=d^{-1}.
+\]
+In fact eliminate $a,b,e$ using $b=[c,d]$, $a=[b,c]$ and $e=(dcba)^{-1}$.
+On the letters $c,d$ impose $c^{-1}[d,e]$ and only the fifth powers of
+\[
+              c,\ d,\ cd,\ cD,\ ccd,\ ccD,\ cdd,\ cDD.
+\]
+Right coset enumeration gives index one over $\langle d\rangle$. Thus
+the group is cyclic and the three commutators are trivial. The same
+enumeration for the cyclic presentations of periods three and four
+gives index one over the first letter, with only the individual fifth
+powers and cyclic commutator relations imposed. Consequently neither
+period occurs in a nontrivial reverse orbit.
+
+The standalone checker \lean{tools/BackwardsCheck.mjs} uses 18, 60 and
+6018 vertices, respectively, for the two periods and the one-product
+test. Every vertex denotes a right coset. A fresh vertex at the end of
+an edge denotes the corresponding translated coset, without assuming
+distinctness. An edge implies its reverse edge. A cyclically permuted
+relator or inverse relator labels a closed path from every vertex, so
+one missing edge can be filled from the two ends of the path, and a
+completely traced path identifies its endpoints. Equating vertices
+equates the endpoints of edges with matching labels. The final test
+checks that the base vertex is fixed by every letter. These deductions
+certify index one without requiring an assumption that unseen cosets
+do not exist. The one-product test and the two small-period tests are
+separate from the Lean proof of reflection.
+
+In particular the reverse product $a_{i+4}a_{i+3}a_{i+2}a_{i+1}a_i$
+normally generates the group generated by any nontrivial reverse sequence.
+A quotient killing it kills a letter, so is trivial.
+
+\section{A simple group with an automorphism of order five}
+There is a second reverse construction that preserves a specified
+automorphism on passage to a simple quotient. Its recurrence uses
+a fixed conjugator, so the role of the automorphism differs from
+that of the shift in the previous construction.
+
+\begin{theorem}
+$B(2,5)$ is infinite if and only if there are an infinite simple
+group $S$, an automorphism $T$ of order five, and elements
+$b_i\in S$ indexed by $i\in\mathbb Z$, such that
+\[
+ S\rtimes_T C_5\text{ has exponent five},\qquad
+ b_0\ne1,\qquad b_i=b_{i+1}^{-1}T(b_{i+1}),\qquad
+ S=\langle b_i:i\in\mathbb Z\rangle .
+\]
+Write $x$ for the generator acting on the right by $T$. Then every
+$H_i=\langle b_i,x\rangle$ is infinite and
+\[
+ D_i=H_i\cap S
+   = \langle b_i,b_{i-1},b_{i-2},b_{i-3}\rangle,\qquad
+ S=\bigcup_{i\ge0}D_i,\qquad D_i\le K(D_{i+6}).
+\]
+In particular either the $D_i$ are eventually all of $S$, giving
+two-generator markings $(b_i,x)$ of the entire extension for all
+sufficiently large $i$, or $S$ is a strictly ascending union along
+a subsequence of proper four-generated subgroups.
+\end{theorem}
+
+\begin{proof}
+Start with an infinite marked group $\langle y,x\rangle$ of exponent
+five. Write $\Delta(g)=[g,x]$. The Engel pair criterion says
+$\langle g,x\rangle$ is finite exactly when $\langle\Delta(g),x\rangle$
+is finite, and finiteness forces $\Delta^6(g)=1$.
+In the group of sequences modulo eventual equality, keep $x$ constant
+and let $b_i$ at index $n\ge\max(i,0)$ be $\Delta^{n-i}(y)$.
+All letters are nonidentity, and $b_i=\Delta(b_{i+1})$.
+The group $L$ generated by all letters is invariant under $T(g)=g^x$,
+since $T(b_i)=b_i b_{i-1}$ and $T^5=1$.
+The split extension $L\rtimes_T C_5$ has exponent five even if $x$
+already lies in $L$. Indeed it embeds into the product of the
+original sequence group and $C_5$ by sending the extra generator
+to $(x,1)$, with the second coordinate written additively.
+
+Every proper $T$-invariant normal subgroup of $L$ omits each $b_i$.
+Otherwise in the corresponding quotient extension some $H_i$ would be
+cyclic. The pair criterion makes every $H_j$ finite, and then
+$b_j=\Delta^6(b_{j+6})=1$ for every $j$.
+Thus a maximal proper $T$-invariant normal subgroup exists by Zorn's
+lemma. Call the quotient $S$. Its abelianization vanishes because
+$T-1$ is surjective there by the recursion, while $(T-1)^5=0$
+over $\mathbb F_5$.
+
+Suppose $U$ is a proper nontrivial normal subgroup of $S$.
+Its five translates have trivial intersection by maximality.
+Choose a subset $A\subset\mathbb Z/5$ of largest size such that
+$V=\bigcap_{j\in A} T^jU$ is nontrivial. Then $A$ is nonempty and
+proper. For each nonzero $k$, the set $A\cup(A+k)$ is strictly larger,
+so $V\cap T^kV=1$. These normal subgroups therefore commute.
+For $v\in V$ the norm $vT(v)\cdots T^4(v)=1$ expresses $v$ as a
+product of terms centralizing $V$. Thus $V$ is abelian, and so is
+the subgroup generated by all five translates of $V$. This subgroup
+is $T$-invariant and normal, hence is $S$, contradicting perfection.
+This proves simplicity. The surviving letters force $T$ to have
+order five and every $H_i$ to be infinite, which also proves the
+converse implication.
+
+The normal subgroup $D_i$ of $H_i$ is generated by the five
+$T^j(b_i)$. The norm eliminates the last, and the triangular rule
+$T(b_j)=b_j b_{j-1}$ converts the first four into the four displayed
+successive letters. This proves the union assertion.
+In every finite quotient of $H_{i+6}$ the sixth Engel identity
+kills $b_i$ and its translates. The same holds for finite quotients
+of $D_{i+6}$ by taking the core of their kernels in $H_{i+6}$,
+since $D_{i+6}$ has index five. Finally finite generation of the union
+is equivalent to stabilization of this ascending chain.
+\end{proof}
 
 \section{Fixed subgroups of the lifted action}
 
@@ -666,6 +943,314 @@ of \cite{Lines} also give the full class-two quotient
 of \(U_B\). All vectors on \(\ell\) have kernel of dimension
 two. Thus even the transformed component of \(s\) cannot
 meet the component of \(c\).
+
+\section{An order-five fixed point of the order-four action}
+
+Write \(\eta=\mathcal R^{25}\) and \(\rho=\eta^2\).
+Since \(\mathcal R^2=\delta^{-1}\rho\), where
+\(\delta\) is conjugation by \(c\), we have
+\(\eta(z)=\mathcal R(z)^{c^{-12}}\).
+
+\begin{theorem}
+There is an explicit \(x\in B\) fixed by \(\rho\) such that
+\[
+              [s^x,\eta(s^x)]=1 .
+\]
+In particular \((s^x\eta(s^x))^3\) is fixed by \(\eta\),
+has degree one and has order five in \(S\).
+\end{theorem}
+
+\begin{proof}
+Use the letters \(\texttt{a},\ldots,\texttt{e}\) for
+\(u_0,\ldots,u_4\) as in the two norm calculations.
+The involution \(\rho\) fixes \(s\) and sends each \(u_i\)
+to \(u_{-i}\). Put
+\[
+ p=a^2 u_4 u_1^{-1}u_2^{-1},\qquad
+ q=a^4 u_2^{-1},\qquad
+ d=\mathcal R(p)q^{-1},\qquad t=\mathcal R(s)^d .
+\]
+The two earlier cancellations give more than the fifth powers.
+Keeping their conjugators gives
+\[
+ (U c^{-1})^{-1}=s^p,\qquad
+ V c^{-1}=\texttt{cAdeADaDC}.
+\]
+Hence \(t=(cV^{-1})^{q^{-1}}\). Conjugating first by \(u_2\)
+and then shifting by one gives
+\[
+ t=\texttt{eBebAEb}=\texttt{eBebEbA}.
+\]
+In particular \([s,t]=1\).
+
+The second key identity is
+\[
+             \mathcal R(d)d=c E_0,\qquad
+             E_0=\texttt{EbE}.
+\]
+Indeed
+\[
+ q^{-1}p=a^{-2}\texttt{aeBC}=a^{-2}h^{a^3}=h a^3,
+ \qquad \mathcal R(q^{-1}p)=h a h^{-1}.
+\]
+The last equality uses \((h^{-1}a h^{-1})^5=1\).
+Thus, by \([g,h]=1\),
+\[
+\begin{aligned}
+ c^{-1}\mathcal R(d)d
+  &=\rho(p)c^{-1}\mathcal R(q^{-1}p)q^{-1}\\
+  &=a^{-2}\texttt{bED}\, h^{-1} g^{-1} a h^{-1} u_2 a\\
+  &=\texttt{dBA baED bEcEA aeDCd}\\
+  &=\texttt{EbE}.
+\end{aligned}
+\]
+Here the first shift of subscripts is by two and the second by
+one. To obtain the last line cancel \(\texttt{BAba}\), use
+\(\texttt{dED}=\texttt{E}\), cancel \(\texttt{EAae}\)
+and use \(\texttt{cDCd}=1\).
+
+Set \(Z=st\). The short words above show
+\[
+       Z=(\rho(E_0)E_0)^{-1},\qquad
+       \rho(Z)=E_0 Z E_0^{-1}.
+\]
+Both \(s,t\) have order five and commute, so \(Z^5=1\).
+Now \(m=E_0 Z^3\) has degree zero and
+\[
+       \rho(m)m=\rho(E_0) E_0 Z^6=1.
+\]
+Let \(u=m^3\), \(v=u s^{-3}\), and
+\(d'=\mathcal R(u)d v^{-1}\).
+Both \(u,v\) commute with \(s\), and
+\(\rho(u)^{-1}u=u^2=m\). Consequently
+\[
+\begin{aligned}
+ \mathcal R(s)^{d'} &= t^{v^{-1}}\in C_S(s),\\
+ \mathcal R(d')d'
+ &=c\rho(u)c^{-1}\mathcal R(d)\mathcal R(v^{-1}u)d v^{-1}\\
+ &=c\rho(u)E_0 t^3 v^{-1}
+   =c\rho(u)m u^{-1}=c .
+\end{aligned}
+\]
+Finally \(\deg d'=3\), so \(r=c^{12}d'\) belongs to \(B\).
+Using only \(c^{25}=1\) for the order bound on \(c\), we obtain
+\[
+ \eta(r)=c^{24}\mathcal R(d')c^{-12}
+        =d'^{-1}c^{-12}=r^{-1}.
+\]
+Take \(x=r^2\). Since \(r^5=1\), we have
+\(\eta(x)x^{-1}=r\) and \(\rho(x)=x\).
+This gives
+\[
+         \eta(s^x)^{x^{-1}}
+        =\mathcal R(s)^{c^{-12}r}
+        =\mathcal R(s)^{d'}\in C_S(s).
+\]
+The two commuting order-five elements are interchanged by
+\(\eta\). Their product cubed has the asserted properties.
+\end{proof}
+
+\section{An equivariant pair of commuting conjugates}
+
+The witness can also be chosen with the expected symmetry under
+the other involution \(J\). Recall from \emph{Burnside-Period}
+that \(\iota\) fixes \(a\) and inverts \(s,b\), and that
+\[
+ T=(u_3u_4)^{-1}h^2,\qquad J(z)=\iota(z)^T,\qquad
+ \iota(T)=T^{-1},\qquad J(c)=c^{-1}.
+\]
+The letter \(T\) denotes this element only in this section.
+Use \(p,q,d,t,E_0,Z,m,u,v,d',r,x\) from the preceding proof.
+
+\begin{theorem}
+There is \(x_0\in B\) such that \(s_0=s^{x_0}\) and
+\(s_1=\eta(s_0)\) commute, are interchanged by \(\eta\)
+and are both inverted by \(J\). Hence
+\[
+      z=(s_0s_1)^3,\qquad
+      z^5=1,\quad \deg z=1,\quad \eta(z)=z,\quad J(z)=z^{-1}.
+\]
+\end{theorem}
+\begin{proof}
+Put \(W_0=\mathcal R(T)cT^{-1}\). Since
+\(J\mathcal R J=\rho\mathcal R^{-1}=\delta\mathcal R\),
+we have
+\[
+ \iota(\mathcal R(y))=W_0^{-1}\mathcal R(\iota(y))W_0 .
+\]
+We claim that
+\[
+               W_0\iota(d)=\rho(d)s .
+\]
+On substituting \(d=\mathcal R(p)q^{-1}\), this is equivalent to
+\[
+ \mathcal R(\rho(p)^{-1}\iota(p)T)
+        =\rho(q)^{-1}s\,\iota(q)T c^{-1}.
+\]
+The argument on the left is
+\[
+ \texttt{deB}\,a^{-1}\texttt{EbcDE}\,h^2
+  =a^{-1}\texttt{cdAE}\,h^3=a^{-1}h^a h^3 .
+\]
+Its image equals \(h^{-1}a^2h^{-2}a\), since for
+\(A=\mathcal R(a)=(h^{-1}a h^{-1})^2\) it is
+\(A^{-2} h^2 A h\). On moving the powers of \(a\) to the left
+the latter word becomes
+\[
+ a^{-2}\texttt{cbAE aeDC aeDC}
+       =a^{-2}\texttt{beDaDC}.
+\]
+In this reduction first cancel \(\texttt{AEae}\), then use
+\(\texttt{cbDC}=\texttt{bD}\) and commute \(\texttt{e}\)
+past \(\texttt{Da}\). The right side of the claimed equality gives
+the same word, since \(T c^{-1}=\texttt{DCaDC}\) and
+\[
+ \rho(q)^{-1}s\,\iota(q)T c^{-1}
+   =\texttt{d}\,a^{-1}s a^{-1}\texttt{cDCaDC}
+   =\texttt{db}\,a^{-2}\texttt{DaDC}.
+\]
+
+Next put \(\theta(y)=\mathcal R(y)^d\).
+Then \(\theta^2(y)=\rho(y)^{E_0}\) by
+\(\mathcal R(d)d=c E_0\), so \(\theta\) interchanges \(s,t\).
+Applying \(\mathcal R\) to that same identity yields
+\(\theta(E_0)=d^{-1}\rho(d)E_0\). Thus
+\(\mathcal R(m)d=\rho(d)m\).
+As \(\iota(E_0)=E_0^{-1}\) and
+\(\iota(Z)=E_0 Z^{-1}E_0^{-1}\), we have
+\(\iota(m)=m^{-1}\) and \(\iota(u)=u^{-1}\). Therefore
+\[
+\begin{aligned}
+ W_0\iota(d')
+   &=\mathcal R(u)^{-1}\rho(d)s\,s^{-3}u\\
+   &=\mathcal R(u)^{-1}\rho(d)m s^3u^{-1}
+     =\mathcal R(u)d v^{-1}=d',
+\end{aligned}
+\]
+using \(m=u^2\), \([s,u]=1\).
+In particular \(\iota\) commutes with the map
+\(y\mapsto\mathcal R(y)^{d'}\).
+
+To return to the original action, set
+\[
+          D_0=T^{-1}\iota(x)^{-1}x .
+\]
+This element is inverted by \(J\). It is fixed by \(\eta\)
+as well. Indeed \(\iota(c)=T c^{-1}T^{-1}\) and
+\(W_0\iota(d')=d'\) give
+\[
+ \iota(r)=T c^{-13}\mathcal R(T)^{-1}d'
+         =T\eta(T)^{-1}r.
+\]
+Use \(\eta J=J\eta\) and \(\eta(x)=r x\) to obtain
+\[
+ \eta(D_0)=T^{-1}\iota(\eta(x))^{-1}T\eta(T)^{-1}\eta(x)
+          =D_0 .
+\]
+Let \(y=D_0^{13}\), so \(y^2=D_0\) since \(S\) has exponent
+dividing 25. We have \(\eta(y)=y\) and \(J(y)=y^{-1}\).
+Also \(\deg D_0=2\), so \(x_0=s x y^{-1}\) has degree zero.
+As \(s_0=(s^x)^{y^{-1}}\), conjugating the previous pair by
+\(y^{-1}\) preserves commutation and interchange under \(\eta\).
+Finally
+\[
+ J(s_0)=(s^{-1})^{T J(x)y}=(s^{-1})^{x y^{-1}}=s_0^{-1}
+\]
+since \(T J(x)=\iota(x)T=xD_0^{-1}\).
+Commutation of \(J,\eta\) gives the same inversion on \(s_1\).
+\end{proof}
+
+\section{A five-generator subgroup containing the obstruction}
+
+Use the signed element \(z\) above and put
+\[
+ v=c z^{-1},\qquad v_i=v^{z^i},\qquad
+ N=\langle v_0,\ldots,v_4\rangle,\qquad H=C_B(\eta).
+\]
+Thus \(N\le H\), since \(v\) has degree zero and both \(c,z\)
+are fixed by \(\eta\). The identity
+\[
+                   w=v_0v_4v_3v_2v_1
+\]
+is the expansion of \((vz)^5\). Also \(J(v_i)=v_{1-i}^{-1}\).
+In particular \(N\) is stable under \(J\).
+
+\begin{proposition}
+The following alternatives hold.
+\[
+ \dim N/N' =
+ \begin{cases}
+ 4&\text{if }w\in N',\\
+ 5&\text{if }w\notin N'.
+ \end{cases}
+\]
+The second case implies that \(B\) is infinite.
+Furthermore,
+\[
+ K(B)=\langle\gamma_3(H)\rangle^B,\qquad
+ B\text{ finite}\quad\Longleftrightarrow\quad
+ H\text{ has nilpotency class at most two}.
+\]
+\end{proposition}
+
+\begin{proof}
+Use the original HWW marking \(a,b\) for the calculation.
+Writing \(N_R\) for the image of \(N\) in \(R\), one obtains
+\[
+\begin{array}{c|l}
+ \text{Subgroup}&\text{Leading coordinates}\\ \hline
+ C_R(\eta)&6,7,8,19,20,21,22,34\\
+ N_R&6,7,8,19,20,21,22\\
+ N_R'=C_R(\eta)'&19,20,22
+\end{array}
+\]
+The latter group is central in \(C_R(\eta)\).
+In particular \(C_R(\eta)\) is the direct product of \(N_R\)
+and the central subgroup on coordinate 34. As \(N_R/N_R'\)
+has dimension four and the five vectors \(v_i\) sum to zero
+there, that sum spans the space of relations in the finite
+abelianization. The space of relations in \(N/N'\) is contained
+in it, proving the dichotomy.
+
+Since the finite fixed subgroup has class two,
+\(L=\langle\gamma_3(H)\rangle^B\) lies in \(K(B)\).
+It is invariant under \(\eta\). Fixed points of \(\eta\)
+lift through \(B\to B/L\) by first lifting for \(\rho\),
+then for \(\eta\) on the fixed subgroup of \(\rho\).
+Thus the induced fixed subgroup in \(B/L\) is the image of
+\(H\) and has class at most two. The finite two-group theorem
+of \emph{Burnside-fixed-points} implies that \(B/L\) is
+nilpotent, hence finite. This proves \(L=K(B)\).
+\end{proof}
+
+There is an exact quadratic formula modulo \(\gamma_3(N)\).
+Let \(P=(v^2z)^5w^{-2}\). Then \(P\in N'\) and
+\[
+                (v^i z)^5=w^i P^{\binom i2}
+                  \pmod{\gamma_3(N)} .
+\]
+Indeed the left side expands to \(v_0^i v_4^i v_3^i v_2^i v_1^i\).
+Collecting \(w^i\) into this order introduces a fixed product of
+commutators for each pair of copies of \(w\), and each such
+commutator is central in \(N/\gamma_3(N)\).
+The projection of \(P\) to \(N_R\) has coordinate 22 equal to one.
+Thus among the five products with \(0\le i\le4\), exactly the first
+two have fifth power one in the finite image. The test at \(i=1\)
+is precisely the unknown equation \(w=1\) in \(B\).
+
+\paragraph{Reproduction.}
+Run \lean{node tools/EtaCollect.mjs} from the project directory.
+The program implements the displayed words, the fixed subgroup
+calculation by successive central coordinates and subgroup
+collection with closure under commutators. It also checks why
+a conjugator is useful. In the finite shear extension no element
+of degree one centralizes both \(s\) and \(\eta(s)\).
+To see this write such an element as \(f s\), where
+\(f\in C_R(s)\). With \(q=\eta(s)\), the remaining equation is
+\(f=f^q s^q s^{-1}\). The same central-coordinate elimination,
+applied to the coset of pairs
+\((f,f^q)(1,s^q s^{-1})\), encounters an inconsistent equation
+at coordinate 21.
 
 \section{Two star products in the same subgroup}
 
@@ -922,11 +1507,325 @@ the logarithm of the subgroup order. At each subsequent
 stage it takes commutators with the initial generating list
 and closes under conjugation by that list.
 
+\section{Two copies of the star subgroup}
+
+Keep the notation for the two stars. In particular
+\(c=b\), \(t=c^{-2}\), \(P=A t\), \(Q=t A\),
+\(v=P D^{-1}\), and \(H=\langle v^{D^i}:0\le i<5\rangle\).
+Write \(K=\langle A,D,c\rangle\) for the plane group, and put
+\[
+ K_0=K\cap B,\qquad M=\ker(B\to R),\qquad
+ x=u_0,\quad y=u_1,\quad F=A c^{-1},\quad G=cD.
+\]
+Here \(K_0\) denotes the degree kernel within this plane.
+The plane-group theorem gives \(M\le K_0\), and
+\([B:K_0]=5^4\), since \(|K_R|=5^{31}\) and
+\(|R|=5^{34}\).
+
+\begin{theorem}
+There is an automorphism \(\theta\) of the shear extension
+preserving both \(B\) and \(K\), with
+\[
+ \theta(A)=c A c^{-2},\qquad
+ \theta(c)=D^{-1} c A c^{-2},\qquad
+ \theta(D)=cD .
+\]
+It satisfies
+\[
+ \theta(v)=v^{-1}c^{-2},\qquad
+ \boxed{\quad K_0=\langle H,\theta(H)\rangle .\quad}
+\]
+\end{theorem}
+\begin{proof}
+Use the automorphism \(\Phi\) of \emph{Fifth powers and
+the pentagon} with \(\Phi(a)=aba\),
+\(\Phi(u_0)=f_0^+\), \(\Phi(u_1)=f_2^-\), and
+\(\Phi(u_2)=f_4^+\). Follow it by conjugation by \(a^2\)
+to obtain \(\psi\). Then
+\[
+ \psi(D)=G,\qquad
+ \psi(c)=f_2^+(f_4^-)^{-1}
+ =u_1D^{-1}u_3 u_3^{-1}A u_0^{-1}=G^{-1}A.
+\]
+Also \(\psi(A)=F^{u_1^{-1}D}=F^G\), since
+\(aba=a^2 D^{-1}u_1\), and conjugating \(F\) by
+\(u_1^{-1}\) has the same effect as conjugating it by \(c\).
+Write \(i_z(q)=q^z\), with compositions acting from right
+to left. Set
+\[
+ \xi=i_{G^{-1}A}\,\psi\, i_{x^{-1}},\qquad
+ \theta=i_{y^2}\,\xi .
+\]
+Conjugation by \(x\) fixes \(A,c\) and takes \(D\) to \(D^c\).
+It follows by substitution that
+\[
+ \xi(A)=c^{-1}A,\qquad \xi(c)=G^{-1}A,\qquad \xi(D)=G.
+\]
+These images generate \(K\), as the last two recover \(A\)
+and the first then recovers \(c\). Conjugation by \(y\) fixes
+\(c,D\) and sends \(A\) to \(A^{c^{-1}}\), giving the asserted
+formulas. In particular \(\xi(v)=D A^{-1}\).
+
+Now set \(r=\theta(v)\), \(H_1=\theta(H)\),
+and \(J=\langle H,H_1\rangle\). Both subgroups lie in
+\(K_0\). Since \(c=(v r)^2\), we have \(c\in J\).
+The group \(H_1\) is normalized by \(G=cD\), whence
+\[
+ H_1^{D^{-1}}=H_1^c\le J.
+\]
+Together with \(H^D=H\) and \(D^5=1\) this proves
+\(J^D=J\). Adjoining \(D\) to \(J\) recovers \(A=v D c^2\)
+and hence all of \(K\). The degree kernel is therefore \(J\).
+\end{proof}
+
+\section{The mutual commutator has finite index}
+
+We use the convention that \([H,H_1]\) is generated by
+all \([u,v]\) with \(u\in H\), \(v\in H_1\).
+This is normal in their join by the commutator identities.
+
+\begin{lemma}
+If \(q\in B\) and the quotient of \(B\) by the normal
+closure of \(q\) is finite, the subgroup
+\(\langle [m,q]:m\in M\rangle\) equals \(M\).
+\end{lemma}
+\begin{proof}
+This subgroup is normal in \(M\), since
+\([mn,q]=[m,q]^n[n,q]\). If it were proper, choose a maximal
+proper normal subgroup \(N\) of \(M\) containing it. This is
+possible since \(M\) is finitely generated. It has no proper
+finite-index subgroup, by taking the core in \(B\) and using
+the largest finite quotient. Thus \(M/N\) is infinite
+nonabelian simple.
+
+For clarity, every \(b'\in B\) stabilizes \(N\). Otherwise
+the four groups \(N^{(b')^i}\) for \(1\le i\le4\) are
+distinct from \(N\), and each maps onto \(M/N\).
+So does their intersection, by taking successive commutators
+and using perfection of \(M/N\). For \(m\) in this intersection
+but outside \(N\) we obtain a contradiction by reducing
+\[
+       1=(m(b')^{-1})^5=\prod_{i=0}^4 m^{(b')^i}
+\]
+modulo \(N\). Now the action of \(B\) by conjugation on
+\(M/N\) kills \(q\), so its image is finite. But the image
+contains the inner automorphism group of the infinite
+nonabelian simple group \(M/N\), a contradiction.
+\end{proof}
+
+\begin{theorem}
+Put \(H_1=\theta(H)\) and \(C=[H,H_1]\). Then
+\[
+ M\le C,\qquad [B:C]=5^{12},\qquad
+ \gamma_3(C)=C''=M.
+\]
+In particular finiteness of \(B\) is equivalent to \(C\)
+having nilpotency class at most two, and also to solvability
+of \(C\). The quotient \(K_0/C\) is the direct product of
+the images of \(H,H_1\), each nonabelian of order \(5^4\).
+\end{theorem}
+\begin{proof}
+Both \(v\) and \(\theta(v)\) are images of a free generator
+under automorphisms of \(B\). Indeed
+\[
+ \xi(v)^{-1}=A D^{-1}=b^{a^{-1}}b b^a.
+\]
+Conjugating by \(a\) gives \(b b^a b^{a^2}=(b a^{-1})^3 a^3\),
+which is a free generator in the marking with \(a\) unchanged.
+The inverse substitution takes \(b\) to \((b a^{-3})^2a\).
+Killing either \(v\) or \(\theta(v)\) thus leaves a cyclic
+quotient. The lemma shows that the two normal closures in
+\(K_0\) of \(H\) and \(H_1\) both contain \(M\).
+They commute modulo \(C\) since their images there are
+commuting subgroups generating the quotient. As
+\(M\) is perfect, we obtain \(M\le C\).
+
+Collection in the marked finite presentation gives
+\[
+\begin{array}{c|c|c}
+\text{group}&\log_5\text{ of order}&\text{lower central dimensions}\\ \hline
+ (K_0)_R&30&6,6,7,5,4,2\\
+ C_R&22&15,7
+\end{array}
+\]
+The groups generated by \(C_R\) with either star subgroup
+have order \(5^{26}\), and adjoining instead the derived
+group of either star subgroup to \(C_R\) gives order \(5^{23}\).
+These computations are included in \lean{tools/TwoCopies.mjs}.
+The order and direct product assertions now follow by
+counting. Since \(C_R\) has class two and \(M\le C\) is
+perfect, both \(\gamma_3(C)\) and \(C''\) equal \(M\).
+\end{proof}
+
+This finite-index assertion concerns the mutual commutator.
+It leaves the index of \(H\) itself open.
+
+\section{A square of fifth-power tests}
+
+Retain \(P,Q\) and put \(e=[P,Q]=[P,[P,t^{-1}]]\).
+For each row multiplier \(m\) and each column word \(n\),
+the corresponding entry in the table denotes the test
+\((m n)^5=1\), up to automorphism, inversion and conjugation.
+Write \(J\) for the signed \(J_2\) test, \(L\) for the
+47-letter test with parameters \((2,3)\), and \(g\) for
+the test of the exceptional lift.
+\[
+ \boxed{\begin{array}{c|cc}
+     & QP & PQ\\ \hline
+  D^{-1} & L & g \\
+  A^{-1}D^{-2} & J & L
+ \end{array}}
+\]
+In particular both rows use precisely the same commutator.
+Writing \(w_m=m QP\), one has identically
+\[
+   (m P Q)^5 = w_m^5\,e^{w_m^4} e^{w_m^3}
+                             e^{w_m^2} e^{w_m} e.
+\]
+
+\begin{proof}
+The first row is the interchange argument of
+\emph{The periods of a product and two squares}.
+Explicitly, \(D^{-1}P Q=D^{-1}A c A\) is conjugate to
+\(g\) after shifting indices by two. Scaling \(u_i\)
+to \(u_i^2\) takes \(P D^2\) to \(A^2 c D^{-1}\).
+Conjugate by \(x^{-2}\) and rotate to get
+\(D^{-1}t A^2 t=D^{-1}Q P\).
+
+For the second row, \(\theta(PD)=D P^{-1} c^{-1} D c D\),
+which rotates to \(P^{-1} D^c D^2\). Put
+\[
+ W=P^{-1}(D^{c^2})^3,\qquad
+ f=(D^{c^2})^{-3}D^cD^2=c^{-2} D^2 c D c D^2.
+\]
+Then \(W\) represents the inverse of the 47-letter test,
+since it is conjugate to \(P^{-1}D^{-2}\) by \(x^2\),
+and \(W f\) represents the signed test.
+
+Let \(\alpha\) be the reflection \(u_i\mapsto u_{1-i}\)
+followed by scaling \(u_i\mapsto u_i^{-2}\). Thus
+\(\alpha(A)=D^{-2}\), \(\alpha(D)=A^{-2}\),
+\(\alpha(c)=c^2\). Directly
+\[
+ f^{D^{-2}}=D^2 c^{-2}D^2 c D c=\alpha(e)^{-1}.
+\]
+Applying \(\beta=i_x\alpha^{-1}i_{D^{-2}}\) gives
+\[
+ \beta(f)=e^{-1},\qquad
+ \beta(W)=i_x(A^{-1} c D^{-2}c^{-1} A c A)
+          =A^{-1}D^{-2} P Q .
+\]
+This proves the second row. The displayed norm follows
+by expanding \((w_m e)^5\). No vanishing of either norm
+is assumed.
+\end{proof}
+
+\section{One commutator of the interchange element}
+
+The element \(e=[P,Q]\) from the square admits its own
+single-relation test for finiteness. It uses a conjugate of
+\(e\) inside the same plane group, with no passage to a quotient
+of the star subgroup.
+
+\begin{theorem}
+For every \(j\in\mathbb Z\), put \(T_j=Q^j P\). Then
+\[
+ \boxed{\quad B\text{ is finite}\quad\Longleftrightarrow\quad
+         [e,e^{T_j}]=1 .\quad}
+\]
+For each fixed \(j\), the normal closure of this one element
+in \(M\) is \(M\). The same conclusions hold for \(P^j Q\)
+in place of \(Q^j P\).
+\end{theorem}
+\begin{proof}
+Use the adjacent-conjugates theorem of \emph{One Engel
+relation in groups of exponent five}. For any two elements
+\(a_1,b_1\) of a group of exponent five the subgroup
+\(\langle a_1,b_1\rangle\) is finite if and only if
+\(\langle a_1,a_1^{b_1}\rangle\) is finite.
+Put
+\[
+ Y=b^{a^{-1}},\qquad p=Y c^{-2},\qquad
+ q=c^{-2}Y=p^{c^2},\qquad z=q^j p .
+\]
+The shear fixes \(p,q\) pointwise. As \(P=p s\) and
+\(Q=q s\), one has \(e=[p,q]\) and \(e^{T_j}=e^z\).
+Also \([z,q]=[p,q]=e\). In any quotient of \(B\) the
+following chain preserves finiteness in both directions.
+\[
+\begin{aligned}
+ \langle b,a^{-1}\rangle
+ &\longleftrightarrow \langle b,Y\rangle
+   =\langle p,c^2\rangle
+ \longleftrightarrow \langle p,q\rangle
+   =\langle z,q\rangle\\
+ &\longleftrightarrow \langle z,z^q\rangle
+   =\langle z,e\rangle
+ \longleftrightarrow \langle e,e^z\rangle .
+\end{aligned}
+\]
+Thus imposing \([e,e^z]=1\) forces the quotient to be finite.
+Interchanging \(p,q\) from the third pair onward replaces
+\(e\) by \(e^{-1}\), which gives the same commutation test.
+
+For the converse, in the finite image we have
+\(e=[P,[P,t^{-1}]]\in\gamma_3(U_R)\).
+For every \(k\in U_R\),
+\(
+ [e,e^k]=[e,[e,k]]\in\gamma_7(U_R)=1
+\)
+by the class-six calculation. Thus the relator belongs to
+\(M\). If its normal closure in \(M\) were proper, a maximal
+proper normal subgroup of \(M\) containing the relator would
+be normal in \(B\) by the earlier argument. This would give
+an infinite quotient of \(B\) satisfying the relation.
+\end{proof}
+
+\begin{proposition}
+For \(L=K_0,K,U_B\) let \(E_L\) be the normal closure of
+\(e\) in \(L\). Then
+\[
+ E_L'=M,\qquad
+ \dim_{\mathbb F_5}(E_L/M)=12,13,14
+\]
+respectively. In particular the five elements used in the
+interchange norm belong to a subgroup \(E_K\) of index
+\(5^{21}\) in \(B\) whose derived subgroup is the entire
+finite residual.
+\end{proposition}
+\begin{proof}
+Killing \(e\) in \(B\) forces finiteness by the theorem,
+so \(M=[M,e]\le E_{K_0}\) by the lemma. The calculation
+\([e,e^k]=1\) in \(U_R\) shows that the image of
+\(E_{U_B}\) is elementary abelian. Perfection of \(M\)
+therefore gives the asserted derived subgroups.
+
+For the dimensions, \lean{tools/TwoCopies.mjs} closes the
+single generator \(e\) under \((K_0)_R\), and then closes
+the five conjugates by powers of \(w=D^{-1} QP\) under
+the same group. These give the first and second subgroups
+because \(K=K_0\langle w\rangle\) and \(w^5\in K_0\).
+For the third subgroup it suffices to close under the
+five conjugates of \(b\) by powers of \(a\), since
+\(s\) fixes \(e\) and normalizes their subgroup.
+\end{proof}
+
+\paragraph{Which conjugates the norms reach.}
+For the two row multipliers \(m\) of the square, the ten
+elements \(e^{w_m^i}\), \(0\le i<5\), span a subspace of
+dimension seven in \(E_K/M\). Adjoining any one of
+\(e^{Q^j P},e^{P^j Q}\) raises the dimension to eight,
+as checked in \lean{tools/TwoCopies.mjs}. Thus none of the
+conjugates in the single-relation test belongs to the subgroup
+generated by the two lists of norm factors. This obstruction
+concerns generation by the lists alone.
+
 \section{Scope of verification and open problems}
 The formal statements and the axiom audit are in
 \lean{Burnside5/MainResult.lean} and \lean{Axioms.lean}.
 The unrestricted period bound, the eight-letter multiplier,
-both norm cancellations and \lean{Pentagon.Period.T_invariant}
+both norm cancellations, the one-letter lift, the exact cycle
+length for $\Psi$ and \lean{Pentagon.Period.T_invariant}
 use only the standard Lean axioms. The finite-case period theorem,
 the free-group criteria and the reverse commutator equivalences
 also use finite decisions checked by Lean's native evaluator.
@@ -934,12 +1833,14 @@ The exact list of compiler-generated facts is in
 \lean{axioms/native.txt}. The coset enumeration program produces
 candidate traces which are checked in Lean.
 
-The constructions with a shift automorphism and a one-relator group
-are arguments on paper. The last two sections use separate
-calculations of fixed subgroups and lower central factors.
-Both programs read the same commutator table as the Lean collector.
-Their checks and the mathematical consequences drawn from them
-are outside the Lean audit. See \lean{research/STATUS.md}.
+The two local hand arguments are in \lean{BackwardsNorm}
+and \lean{BackwardsFour}. The one-product enumeration is an
+independent JavaScript check. The shift, one-relator group and
+reverse Engel construction are arguments on paper.
+The fixed subgroup and plane calculations use separate programs
+reading the same commutator table as the Lean collector.
+These calculations and the mathematical consequences drawn
+from them are outside the Lean audit. See \lean{research/STATUS.md}.
 
 Neither the reverse sequence nor a pair of period $100$ has been
 constructed. In particular invariance under $\mathcal R$ does not

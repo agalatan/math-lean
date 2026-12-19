@@ -5,6 +5,9 @@ import Burnside5.Pentagon.FinitePeriod
 import Burnside5.Pentagon.RootInvariant
 import Burnside5.Pentagon.ShortLift
 import Burnside5.Core.Backwards
+import Burnside5.Core.BackwardsFour
+import Burnside5.Core.BackwardsNorm
+import Burnside5.Pentagon.TwistCycles
 
 /-! The exact reductions and a separate dynamical consequence. -/
 namespace Burnside5

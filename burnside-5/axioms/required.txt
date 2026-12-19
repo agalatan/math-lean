@@ -38,3 +38,8 @@ Pentagon.Period.step25
 Pentagon.Period.all_lifts
 Pentagon.Edges.iff_universal
 ShortPowers.products
+Pentagon.Period.walk20
+Pentagon.Period.walk_all
+Pentagon.Period.twist_cycles
+Burnside.Backwards.no_inner
+Burnside.Backwards.four_collapse
