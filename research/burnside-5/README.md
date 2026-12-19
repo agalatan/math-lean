@@ -19,7 +19,7 @@ invisible to both searches. The draft identifies it with $\gamma_{13}(B)$.
 
 | Question | Read | Scope |
 |---|---|---|
-| What exactly has been tried? | [Ledger](STATUS.md), [51 manuscripts](MANUSCRIPTS.md), [inputs](INVENTORY.md) | Draft B1–B90, 32 numbered questions and failed shortcuts |
+| What exactly has been tried? | [Ledger](STATUS.md), [manuscripts](MANUSCRIPTS.md), [inputs](INVENTORY.md) | Draft B1–B90, 32 numbered questions and failed shortcuts |
 | Which assertions have formal statements? | [Draft overview and build](DEVELOPMENT.md), [statement](Burnside5/Statement.lean), [principal results](Burnside5/MainResult.lean), [axiom report](Axioms.lean) | 19 principal declarations. Nine use only standard Lean axioms according to the source audit. The others also use compiler decisions. |
 | Can a smaller presentation suffice? | [Bridge guide](../burnside-bridge/README.md) and [ledger](../burnside-bridge/STATUS.md) | Separate B1–B8, F1–F4 and O1–O4. Its two commutator tests use the adjacent-pair input and finite calculations. |
 | What can a failed identity prove? | [Pentagon guide](../burnside-pentagon/README.md) and [ledger](../burnside-pentagon/STATUS.md) | Shear, substitution action, inversion tests and midpoint obstruction. Check the revision cited there when comparing B numbers. |
@@ -32,6 +32,13 @@ The B numbers below refer to **this** [draft ledger](STATUS.md) unless marked
 the deposit's layout. It does not certify the mathematics or build this Lean package.
 
 ## Current focus
+
+**[A single function on two generators](notes/FOUR.md).** Take $g=[b,P,P]$
+in the Joint marking. It suffices to bound the number of values of
+$[P,P^w]$ for $w$ in $\langle g,g^P\rangle$. The finite-range equivalence
+and a fourth-power counting inequality are
+[checked locally in Lean](code/joint/Four.lean) with standard axioms.
+The polynomial growth criterion below applies to this function as well.
 
 **[How fast do the Joint outputs grow?](notes/GRID.md)** A polynomial
 bound even along a subsequence of radii on a single residual coset would
