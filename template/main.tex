@@ -24,6 +24,8 @@ Let $G$ be a group with $g^2 = 1$ for every $g \in G$. Then $g^{-1} = g$ for eve
 From $g \cdot g = 1$, the element $g$ is a right inverse of $g$, and inverses in a group are unique.
 \end{proof}
 
+The converse also holds: if $g^{-1} = g$ for every $g \in G$, then $g \cdot g = g^{-1} g = 1$.
+
 \begin{theorem}\label{thm:main}
 Let $G$ be a group with $g^2 = 1$ for every $g \in G$. Then $G$ is commutative.
 \end{theorem}
@@ -34,9 +36,10 @@ $ab = (ab)^{-1} = b^{-1} a^{-1} = ba$.
 
 \section{The Lean proof}
 
-Lemma~\ref{lem:inv} is \texttt{Template.inv\_eq\_self} and Theorem~\ref{thm:main} is
+Lemma~\ref{lem:inv} is \texttt{Template.inv\_eq\_self}, its converse is
+\texttt{Template.exponentTwo\_of\_inv\_eq\_self}, and Theorem~\ref{thm:main} is
 \texttt{Template.commutative\_of\_exponentTwo}; the hypothesis and the conclusion are the definitions
-\texttt{Template.ExponentTwo} and \texttt{Template.Commutative} of \texttt{Template/Statement.lean}. Both proofs
+\texttt{Template.ExponentTwo} and \texttt{Template.Commutative} of \texttt{Template/Statement.lean}. The proofs
 depend only on Lean's standard axioms.
 
 \end{document}
