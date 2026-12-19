@@ -1,0 +1,467 @@
+% Source Burnside-Shift/Burnside-Shift.tex supplied 2026-12-19, recorded by codex-8e3d for #66.
+% Burnside-Shift/Burnside-Shift.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=24mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{123657}
+\definecolor{blue}{HTML}{195678}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}The ordinary Burnside problem}
+\fancyhead[R]{\small\color{navy}Spectral shifts and integral walks}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\hd}[1]{\par\medskip{\bfseries\color{blue}#1}\par}
+\newcommand{\titlep}[1]{{\LARGE\bfseries\color{navy}#1\par}\medskip}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\F}{\mathbb F}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\dd}{\delta_o}
+\newcommand{\sh}{\lambda_*}
+\begin{document}
+\thispagestyle{empty}
+{\small\bfseries\color{blue} RESEARCH NOTE \hfill ORDINARY EXPONENT FIVE}
+\vspace{1em}
+
+\titlep{Spectral shifts in \(B(2,5)\)}
+{\large An integral walk inequality and obstructions to a certificate}
+
+\hd{Result}
+The requested shift below \(625/179\) remains open. There is a stronger
+criterion for finiteness. With the notation below,
+\[
+ \boxed{\quad B\text{ infinite}\quad\Longrightarrow\quad
+     \inf{\rm spec}_{\ell^2(V)} L < -\frac{492473}{100000}.\quad}
+\]
+The bound is strict. The proof uses a degree-seven integer polynomial
+in the adjacency operator of a coset graph and only six even moments.
+It improves the previous test on 681 words.
+
+Let \(B=B(2,5)=\gen{x,y}\), \(g^h=h^{-1}gh\), \([g,h]=g^{-1}g^h\),
+\(p=[y,x]\), \(q=[p,x]\), \(q_i=q^{x^i}\). Put
+\[
+ \begin{gathered} U=\gen{a,b,c,d,e}=\gen{y,[p,y],q_2,q_3,q_4},\qquad V=\gen{c,d},\\
+ N_g=\sum_{i=0}^4g^i,\quad \Delta=10-N_c-N_d,\quad L=3\Delta^2-8\Delta .\end{gathered}
+\]
+A certificate in the ordinary group algebra has the form
+\[
+ L+\lambda\,1=\sum_j\xi_j^*\xi_j+E,\qquad
+ \eta=\sum_{g\in U}|E_g|,\qquad \sh=492473/100000.
+\]
+Use the involution sending group elements to their inverses. Every group element acts unitarily. Compression from \(\ell^2(U)\)
+to \(\ell^2(V)\) therefore gives \(L+(\lambda+\eta)I\ge0\).
+One can omit errors whose image in the largest finite quotient \(R\)
+lies outside \(V_R\), since their compression is zero. Thus
+\(\lambda+\eta\le\sh\) suffices for finiteness. This implication does
+not supply such a certificate. Completing the square still gives
+\(L+16/3=(3\Delta-4)^*(3\Delta-4)/3\).
+
+\hd{Inputs and scope}
+We use two earlier results, as in \emph{A degree-two spectral test for
+\(B(2,5)\)}. First, for exponent five, finiteness of \(\gen{z,t}\),
+\(\gen{z,z^t}\) and \(\gen{[z,t],t}\) is equivalent by the adjacent-pair
+theorem. Apply it successively to \(q,p,y\) with \(t=x\) to obtain
+\(V\) finite iff \(B\) finite. Second, \(V_R\cong{\rm UT}_3(\F_5)\).
+The script \code{Pair.mjs} checks the marked pair using the supplied
+Havas--Wall--Wamsley table. If \(B\) is finite then \(B=R\), and the
+two cyclic averages give
+\({\rm spec}(\Delta)\subseteq\{0,5,10,5\pm\sqrt5\}\), so \(L\ge0\).
+Indeed on a nontrivial central character \(P=N_c/5,Q=N_d/5\)
+satisfy \(PQP=P/5,\ QPQ=Q/5\), and otherwise they commute.
+
+The only finite computations needed for the new criterion are the
+short relations on page 2 and the integer arithmetic on page 3.
+Pages 4--8 and the supplement analyze which proof searches can reach it.
+
+\newpage
+\titlep{The first ten steps of the coset graph}
+\hd{Short alternating relations}
+Assume \(B\) infinite. No nonempty reduced word of at most eight
+syllables in \(C_5*C_5\) vanishes at \(c,d\). At ten cyclically
+alternating syllables the only relations are
+\((c^i d^j)^5\) and their rotations, \(i,j\in\{1,2,3,4\}\).
+
+Here are the finite checks. For at most eight syllables use
+\code{Syllable8.mjs} from the previous note. For ten, write the
+exponents in order as \(a_1,b_1,\ldots,a_5,b_5\). The image in \(V_R\)
+forces, in \(\F_5\),
+\[
+ \sum a_i=\sum b_i=\sum_{i\le j} a_i b_j=0.
+\]
+Normalize by rotation, inversion, exchange of generators and independent
+rescaling by nonzero residues. Reversal follows by inversion and
+simultaneous negation. Rescaling merely chooses generators of the same
+two cyclic groups. The constant pairs form the fifth-power case.
+The script \code{Ten.mjs} enumerates all \(4^8\) lists with first two
+entries one, applies the filter and checks the remaining 31 classes.
+\[
+\begin{array}{lrrr}
+\toprule
+\text{length and filter}&\text{classes}&
+  \text{index at most }625&\text{other bound}\\ \midrule
+2,4,6,8\text{, all}&349&348&15625\\
+10\text{, Heisenberg, nonpower}&31&30&15625\\ \bottomrule
+\end{array}
+\]
+For ten syllables the exceptional list is \(\mathtt{1111223234}\).
+We rescale the second generator for \(\mathtt{1122132143}\).
+Each upper bound uses a forced enumeration of right cosets of the
+first cyclic group, with the candidate relation and actual fifth powers.
+A fresh name can always denote the endpoint of the requested edge.
+Scanning any cyclic relator with one missing edge forces it. Closing a
+fully traced relator forces its endpoints to agree. Propagating inverse
+edges and coincidences preserves the map to the true cosets throughout.
+A complete table therefore maps onto them. These bounds would make
+\(V\) finite, which is impossible under the assumption.
+
+\hd{From two projections to a graph}
+Take the bipartite graph with one edge \(v\in V\) between
+\(\gen c v\) and \(\gen d v\), with adjacency \(A\). It is simple
+and 5-regular. Let \(S\) sum incident edge values at each vertex.
+Then \(S^*S=N_c+N_d\) in the left regular representation, and
+\(SS^*=5I+A\). Suppose \(L+\sh I\ge0\). The nonzero spectra of these
+two products coincide, and the missing value at zero is harmless since
+\(3(10)^2-8(10)+\sh>0\). Consequently
+\[
+ g(A)\ge0,\qquad g(t)=3t^2-22t+35+\sh.
+\]
+Changing sign on one part gives \(g(-A)\ge0\). The operators commute,
+so with \(X=A^2\), \(0\le X\le25I\), we have
+\[
+ H(X)=g(A)g(-A)=9X^2+\beta X+(35+\sh)^2\ge0,\qquad
+ \beta=6(35+\sh)-484 .
+\]
+\newpage
+\titlep{An integer column beats the moment test}
+Let \(p_0=1,\ p_1=t,\ p_2=t^2-5,\ p_j=tp_{j-1}-4p_{j-2}\)
+for \(j\ge3\). Then \(p_j(A)\) counts nonbacktracking walks.
+Write \(\tau(T)=\gen{T\dd,\dd}\) at a fixed vertex \(o\).
+
+There is no nonbacktracking closed walk of positive length below ten.
+Indeed stripping an initial and terminal reversed path would give a
+shorter cyclically nonbacktracking walk, hence a forbidden alternating
+relation. At length ten there is therefore no such tail. Choose the
+first incident edge in five ways. At each subsequent turn, including
+the closing turn, multiply the edge label on the left by a nonzero
+power of the appropriate generator. The ten turns must give an
+alternating relation. There are exactly sixteen choices by page 2.
+Hence \(\tau(p_{10}(A))=80\). The recurrence gives
+\[
+\begin{array}{c|rrrrrr}
+j&0&1&2&3&4&5\\ \hline
+\tau(X^j)&1&5&45&485&5725&71525 .
+\end{array}
+\]
+As a first test, at shift \(4.9\) the quadratic form of the corresponding
+\(H\) on \(A(2X-7)\dd\) is \(-1283/4\). For the stronger test
+we return to \(\sh=4.92473\).
+
+\hd{The key extra constraint}
+Set
+\[
+ F=p_7(A)-5p_5(A)=A Q(X),\qquad Q(X)=X^3-30X^2+261X-584.
+\]
+The column \(F\dd\) is finitely supported and integral. Each entry
+obeys \(n^2\ge n\), even when it is negative. Its sum is \(F(5)\),
+where here \(F(5)\) means evaluation of the adjacency polynomial.
+Therefore
+\[
+ \boxed{\quad \tau(XQ(X)^2)=\|F\dd\|^2
+       \ge 5\cdot4^6-5(5\cdot4^4)=14080.\quad}
+\]
+\hd{Eliminate the two unknown moments}
+Choose \(r=369/100,\ u=15/100\) and
+\[
+ s=60+\beta/9-2(r+u)=11321419/450000>25 .
+\]
+Consider
+\[
+ D(X)=XQ(X)^2+\tfrac19 H(X)(s-X)(X-r)^2(X-u)^2 .
+\]
+The coefficients of \(X^7,X^6\) vanish by construction. Since the added
+operator is positive, the six moments must give \(\tau(D)\ge14080\).
+Instead direct rational arithmetic gives
+\[
+ \tau(D)=\frac{2280492677877451939268748899}{162000000000000000000000}
+ <14078 .
+\]
+This proves the claim. The check in \code{Bipartite.mjs} expands all
+polynomials using integers after clearing denominators. No estimate of
+the number of twelve- or fourteen-step cycles is needed.
+
+\newpage
+\titlep{What a successful certificate must prove}
+\hd{A finite test for any given table of coefficient equalities}
+Let the rows be words \(s\) in the markers, including \(1,c^i,d^i\)
+for \(1\le i\le4\). A coefficient table identifies some differences
+\(s^{-1}t=u^{-1}v\) using proved word equalities. Add rows as needed
+to record the error and all intermediate identifications. Compute
+residual mass after these identifications, optionally dropping differences
+outside \(V_R\). We claim that if this table certifies
+\(\lambda+\eta<625/179\), the equalities alone force a short collision.
+
+Let \(\alpha,\beta\) range over the 169 formal reduced words of at most
+three syllables in \(c,d\). Form names \(s\alpha\). Identify names equal
+by formal free-product reduction, in particular on the pure rows.
+For each table identification close the equivalence relation under
+\[
+  s\alpha\sim t\beta\quad\Longleftrightarrow\quad u\alpha\sim v\beta.
+\]
+Both rules are valid in the group. Iterate until no change. The pure
+one-syllable and identity rows cover all 681 formal words of radius four.
+If two distinct such words merge, the short-relation result proves
+finiteness. Even without a Gram matrix, this is a valid proof procedure.
+
+To prove the claim suppose there is no such merge. Let \(h(\alpha)\)
+be \(12,9,4,1\) according to its length \(0,1,2,3\). Assign row \(s\)
+the unit vector
+\[
+    X_s=1432^{-1/2}\sum_\alpha h(\alpha)\,\delta_{[s\alpha]} .
+\]
+There are no repetitions for fixed \(s\). Indeed include all tautologies
+\(s^{-1}s=1^{-1}1\) when closing the table. The construction makes
+\(\gen{X_s,X_t}\) depend only on the identified difference.
+For differences outside \(V_R\) it vanishes by projection to \(R\).
+On the pure rows this Gram matrix agrees with the free-product translates
+of \(h/\sqrt{1432}\). The five sphere sizes are \(1,8,32,128,512\)
+and the values of \(\Delta h\) are \(24,17,7,1,-1\). Hence its pairing
+with \(L\) is
+\[
+ (3\cdot5096-8\cdot2536)/1432=-625/179 .
+\]
+The pairing with every sum of squares is nonnegative, and the error
+pairing has absolute value at most \(\eta\). This contradicts the
+hypothesis. This extraction result concerns the old strict cutoff.
+The stronger criterion on page 3 uses additional information.
+
+\hd{A certified mixed equality}
+The scripts \code{Link22.mjs} and \code{CheckSOS.mjs} produce and
+independently replay an example with 23 fifth powers in the free group.
+Uppercase letters mean inverses. In \(B\) it gives
+\[
+ \mathtt{ddCdd}=\mathtt{EdcEDcddEddcDEcdE}.
+\]
+The file \code{link.json} pairs the proof with the baseline square to
+test certificate input. The extraction check leaves all 681 probes distinct. Its shift remains \(16/3\).
+\newpage
+\titlep{The radius-five calculation}
+\hd{Which identifications were tested}
+Take all 71,381 words of letter length at most five in \((C_5)^{*5}\)
+on \(a,b,c,d,e\), with nonzero powers represented by \(1,2,-2,-1\).
+Write bars for images in \(R\). Keep entries \(s^{-1}t\) for which
+\(\bar s V_R=\bar t V_R\). Zeroing the other blocks preserves positivity.
+All retained labels of the same marker normal form are identified.
+For each two distinct labels \(w,z\) with \(\bar w=\bar z\), expand
+their normal forms in \(x,y\), then cyclically reduce \(wz^{-1}\)
+in \(C_5*C_5\). Count letters there with the same power convention.
+The cutoff is 52. This is a restriction on the comparisons admitted
+to the table, not a bound on how they might be proved.
+
+\[
+\begin{array}{lr}
+\toprule
+\text{distinct retained marker differences}&474\,777\\
+\text{unordered pairs with equal image in }R&928\,489\,230\\
+\text{pairs passing the cutoff}&459\,552\\
+\text{cyclic marker types up to inversion}&3\,088\\
+\text{cyclic ambient types up to inversion}&14\\ \bottomrule
+\end{array}
+\]
+To implement the blocks, multiply on the right by powers of
+\(c,c^{-1}d,[c,d]\) to clear coordinates \(4,6,19\) in that order.
+These triangular pivots give a unique representative of each coset.
+If \(\bar s r_s=\bar t r_t\) then \(\bar s^{-1}\bar t=r_s r_t^{-1}\).
+The scripts \code{Rows.mjs}, \code{Links.mjs}, \code{Cut.cpp} and
+\code{Profiles.mjs} implement this count. The last script checks the
+literal expansions and recomputes every passing cyclic reduction.
+
+\hd{Five cases would each decide the problem}
+Nine ambient types consist of the empty word and explicit fifth powers.
+The other five are represented by the expansions of
+\[
+\begin{array}{c|l}
+50&\mathtt{CdEcDe},\quad\mathtt{CddEDceD}\\
+52&\mathtt{CCDcddcD},\quad\mathtt{CDCdcDcd},\quad\mathtt{CDcDCdcd}.
+\end{array}
+\]
+The last three are nonempty reduced words of at most eight syllables
+in \(c,d\). For the first two put \(m=c^{-1}d\). The first is
+\(m(m^x)^{-1}m^{-1}m^x\), so its vanishing makes
+\(\gen{m,m^x}\) abelian. Since \(m=[c,x]\), adjacency gives the result.
+For the second use \(t=c^{-1}x\). Then \(c^t=d,\ m=[c,t]\)
+and \(m^t=ed^{-1}\). The word is exactly \([m^{-1},m^t]\).
+Again adjacency gives finiteness of \(\gen{c,t}\), hence of \(V\).
+Conversely all five hold in \(R\) by the marked comparisons, so they
+hold in \(B\) if finite.
+
+\newpage
+\titlep{A sharp dual bound and the next obstruction}
+\hd{The nine easy types have exact optimum \(16/3\)}
+For every comparison of the nine types, delete \(a,b,e\) from its
+marker word. The result cyclically reduces to the identity or to
+\((cd)^5\) up to rotation and inversion, checked in \code{Profiles.mjs}.
+Thus any unitaries \(C,D\) with \(C^5=D^5=(CD)^5=I\) model every such
+comparison by sending \(a,b,e\) to \(I\).
+
+Put \(\zeta=e^{2\pi i/5},\ C={\rm diag}(1,\zeta,\bar\zeta),\
+ D=WCW^*\). In the basis \(e_1,(e_2+e_3)/\sqrt2,(e_2-e_3)/\sqrt2\)
+take
+\[
+ W=\begin{pmatrix}r&s&0\\s&-r&0\\0&0&\eta\end{pmatrix},\qquad
+ r=11/15,\quad s=\sqrt{1-r^2},\quad
+ |\eta|=1,\quad |\eta-r|^2/4=r^2(3-\sqrt5)/2.
+\]
+The required last value lies between \((1-r)^2/4\) and \((1+r)^2/4\).
+With \(\theta=2\pi/5\) the trace difference \({\rm tr}(CD)-{\rm tr}(C)\)
+is \(2r^2(1-\cos\theta)-|\eta-r|^2(1-\cos 2\theta)/2=0\).
+Trace and determinant determine the characteristic polynomial in
+\({\rm SU}(3)\), so \(CD\) is conjugate to \(C\).
+The invariant lines have overlap \(r\). Thus \(\Delta\) has eigenvalue
+\(5(1-r)=4/3\), giving \(L=-16/3\) on a unit eigenvector \(v\).
+
+Use row vectors \(\pi(s)v\) in orthogonal copies indexed by
+\(\bar s V_R\), where \(\pi\) denotes the substitution above.
+Their Gram entries respect all nine types of identifications and vanish
+across blocks. Pairing as on page 4 proves \(\lambda+\eta_{\rm err}\ge16/3\).
+The baseline attains equality. Longer comparisons or extra inferred
+equalities are outside this bound. This is a dual model for a finite
+table, not a representation of \(U\).
+
+\hd{An intrinsic necessary condition for a better certificate}
+Write \(K=\ker(V\to V_R)=\gamma_3(V)\), since the class-two quotient
+has order at most 125. If \(K\) is not perfect then
+\(K/[K,V]\ne0\). Indeed \(K_{\rm ab}\) is an \(\F_5[V_R]\)-module and
+the augmentation ideal is nilpotent. This last assertion follows by
+induction on a finite 5-group, factoring out a central subgroup of order
+five whose generator minus one has fifth power zero.
+
+The automorphism \(x\mapsto x^{-1},y\mapsto y^{x^2}\) interchanges
+\(c,d\) up to simultaneous conjugation by \((p^{x^3})^{-1}\), by direct
+substitution. Thus both \([c,d,c]\) and \([c,d,d]\) are nonzero in
+\(K/[K,V]\) if it is nonzero, since they span. Map this central layer
+onto a line keeping both nonzero, then rescale \(d\) to make them equal
+(the two values scale by \(k,k^2\)). This gives the order-625 group of
+the supplement, with unchanged cyclic averages. Projecting sums of squares
+onto \(V\) preserves squares in sums by splitting each factor over left
+cosets. The supplement therefore implies that a certificate below
+\((7\sqrt5-5)/2\) requires \(K\) perfect. Perfectness alone does not
+prove \(K=1\).
+\newpage
+\titlep{A larger dual model with placed equations}
+\hd{The equations}
+Use a separate row alphabet \(\mathtt{abcde}\) for \(y_i=y^{x^i}\),
+\(0\le i<5\), with shift \(\sigma(y_i)=y_{i+1}\) and capitals for
+inverses. In this alphabet
+\[
+ N(w,k)=\prod_{j=0}^4\sigma^{kj}(w)=(wx^{-k})^5=1
+\]
+in \(B\). For the five starts use representatives
+\(t_i=1,\mathtt E,\mathtt D,\mathtt d,\mathtt B\). The symbol for
+\(t_i y_j t_{i+j}^{-1}\) is \(5i+j+1\), indices modulo five.
+Omit the trivial tree edges \(10,14,4,22\). The markers numbered
+26 through 30 are the paths from zero labelled
+\(\mathtt a,\mathtt{BAba},\mathtt{DcDe},\mathtt{EdEa},\mathtt{AeAb}\).
+The thirteen families of the supplement use the pairs
+\[
+\begin{gathered}
+ (\mathtt A,4),(\mathtt A,3),(\mathtt A,2),(\mathtt A,1),(\mathtt{AA},4),
+ (\mathtt{AA},2),(\mathtt{AB},0),\\
+ (\mathtt{Ac},1),(\mathtt d,0),(\mathtt{aD},2),(\mathtt{ac},1),
+ (\mathtt{aC},1),(\mathtt{ad},2).
+\end{gathered}
+\]
+Now use \emph{all} freely reduced row words of lengths one and two,
+all five \(k\)'s and all five starts. Take these 2,500 loops, the five
+marker definitions, the 26 generator fifth powers and the mixed equation
+from page 4. Including every cyclic rotation gives 2,311 distinct strings.
+Require them to act trivially on a base space and on its images under
+each generator and inverse. This gives \(53\cdot2311=122483\) tests.
+
+\hd{Exact model}
+For \emph{any} order-five unitaries \(C,D\) on a common space, these
+tests can be met with \(c,d\) acting by \(C,D\) on the base space.
+The script \code{Fold.mjs} with \code{--one} verifies a partial graph
+of 152,159 vertices and 383,092 directed edges, each carrying a word
+in the free product of the two cyclic groups. Give each vertex a copy
+of the space. An edge for a symbol maps between the copies by its word.
+The script checks every inverse, every required path and the two
+prescribed loops at the base. It also checks that every defined run
+of five equal symbols returns with trivial product. Hence each remaining
+open chain has at most four edges. Complete it to a five-cycle on new
+copies using the inverse product on the closing edge. Other unused
+actions are identities. This makes all generators have fifth power one.
+
+For a comparison \(s^{-1}t=u^{-1}v\) it suffices that
+\(v^{-1}us^{-1}t\) fix the base pointwise. Products and inverses of
+the placed relators still do so. Taking the unitaries of page 6 gives
+the sharp bound \(16/3\) for these tests by the same vector pairing.
+The supplement's order-625 choice even permits all pure two-marker
+fifth powers at the base while retaining the bound \((7\sqrt5-5)/2\).
+Arbitrary conjugates need not fix the base. Thus this conclusion differs
+from the global presentation obstruction in the supplement.
+
+\hd{Extension through four row letters}
+For the unitaries of page 6 we can additionally impose all the rotations
+coming from row words of lengths three and four at the base. This uses
+\(8,200\cdot25=205,000\) translated norms in total. The larger check
+\code{--one --long} uses \(C^5=D^5=(CD)^5=I\) to verify 341,675
+placed loops on a graph of 742,361 vertices. Thus even these placements
+leave the optimum at \(16/3\).
+\newpage
+\titlep{What would be needed at shift five}
+\hd{A limit of the six moments}
+Suppose we try to deduce a contradiction at shift 5. The polynomial on
+page 2 now factors as
+\[
+  H_5(X)=9X^2-244X+1600=(9X-100)(X-16).
+\]
+There is a probability measure supported on \(0\le X\le25\) with
+\(H_5(X)\ge0\), the same six moments as on page 3, and even the
+inequality for the integer column used there. Here it is explicitly.
+\[
+\begin{array}{c|rrrrrr}
+\toprule
+X&0&3&4&11&16&25\\
+3783780\,\mu(X)&934479&749700&986700&1017900&94325&676\\
+\bottomrule
+\end{array}
+\]
+Indeed \(\int XQ(X)^2\,d\mu=39040\). This only tests those scalar
+constraints. The measure need not come from any graph.
+
+\hd{The twelfth moment}
+Continue to assume \(B\) infinite. Let \(J\) count all ordered lists of
+twelve nonzero residues giving a relation alternating between \(c\) and
+\(d\), starting with \(c\). Count all lists before any normalization.
+The number starting with \(d\) agrees by rotation. Then
+\[
+    \tau(p_{12}(A))=5J+240,\qquad \tau(X^6)=929805+5J.
+\]
+The term \(5J\) counts the walks whose end and beginning also form a
+nonbacktracking turn. Every other walk has exactly one edge of tail,
+since removing two would leave a forbidden shorter walk. For each of
+the five choices of tail there are sixteen ten-turn lists. Of the five
+choices for the initial edge of the inner walk, two are excluded by the
+tail, one on departure and one on return. They are distinct because the
+closing turn is nontrivial. This gives \(5\cdot16\cdot3=240\).
+
+The two positive tests at a hypothetical shift of five give
+\[
+\begin{aligned}
+0&\le\tau\big(H_5(X)(5X^2-25X+11)^2\big)=-658415+1125J,\\
+0&\le\tau\big(X(25-X)H_5(X)(5X-18)^2\big)=2676560-1125J .
+\end{aligned}
+\]
+The swap automorphism up to conjugacy on page 6 makes the list set
+invariant under rotation by one place. Every orbit has size twelve.
+Any proper period dividing twelve would give a repeated block of even
+length two, four or six, whose repetition count is prime to five.
+This forces a forbidden shorter relation. Therefore
+\[
+   \boxed{\quad 588\le J\le2376,\qquad 12\mid J.\quad}
+\]
+In particular a proof that at most 48 such cyclic orbits can coexist
+under infinitude would raise the sufficient cutoff to five. This is
+a separate objective from constructing the sum of squares. A proof
+of that cutoff alone would still leave the certificate to be found.
+\end{document}

@@ -8,27 +8,41 @@ Prioritize the spectral tests below alongside the direct S9 shear criterion. [Dr
 use separate numbering. All tests are in the ordinary group unless a quotient is specified.
 The proposed directions below carry no priority claim.
 
-## Spectral search · [#60](https://github.com/agalatan/math-lean/issues/60) and [#6](https://github.com/agalatan/math-lean/issues/6)
+## Spectral search · [#65](https://github.com/agalatan/math-lean/issues/65) and [#6](https://github.com/agalatan/math-lean/issues/6)
 
-Use [G1–G4](notes/SPECTRAL.md) on $c=q^{x^2},d=q^{x^3}$ with
-$q=[[y,x],x]$. This operator concerns the ordinary subgroup.
+On $c=q^{x^2},d=q^{x^3}$ with $q=[[y,x],x]$ take
+$\Delta=10-N_c-N_d$, $L=3\Delta^2-8\Delta$, $X=(5-\Delta)^2$ and
+$W=(X-5)(12X-157)$. These operators concern the ordinary subgroup.
 The Nielsen property (T) search has a different group and target.
 
-1. For $L=3\Delta^2-8\Delta$, add the path $(1,24,-20,17,-13,15,-6,8)$
-   for the ambient norm $(y(y^x)^{-1}x^{-3})^5$ and use the other
-   four residue paths. The [countermodel](notes/COUNTERMODEL.md)
-   satisfies all internal fifth powers and fails this row. Enlarging
-   the support with just the original 65 equations cannot suffice.
-2. In parallel use $X=(5-\Delta)^2$ and $W=(X-5)(12X-157)$.
-   Seek a model with $5<X<157/12$ on a spectral subspace, or a Gram
-   factorization. The countermodel supplies neither for this polynomial.
-   Compare on radius four first. Its largest block has size 145.
-   Move to radius five (449) only after checking which identifications
-   actually constrain the objective.
-3. [Replay](code/collision/README.md) every candidate with exact rational
-   arithmetic and explicit free-group fifth-power products. Total cost
-   at most $4.889962$ for $L$ or strictly below $251251/5345$ for $W$ would
-   suffice with the stated inputs. A failed search is inconclusive.
+1. **Look for a forced word equality first.** Use mixed conjugates in
+   the 26-symbol presentation. Start with the short placed equations
+   at images under two-letter prefixes, then add longer prefixes only
+   where a trace has a gap. For a path with one missing edge, impose
+   that edge and its inverse. Propagate forced endpoint merges and
+   track the fifth powers used in each derivation. A nontrivial
+   returned label has to survive the pure exponent-five laws.
+   [The placed models](notes/PLACEMENTS.md) already include the five
+   paths of the ambient `aB` norm at step 3. The four fully traced
+   gaps in the short graph close without forcing a useful relation.
+2. **Check the output against the finite quotient and short scans.**
+   [The extraction test](notes/EXTRACTION.md) gives 2,713 pure probes
+   after the sixteen forced identifications. A further merge suffices.
+   For a length-twelve output keep its marking and entire orbit.
+   One excluded list, an excluded pair, or more than 168 distinct
+   ordered lists [suffice](notes/TWELVE.md). A timeout says nothing.
+   Direct targets include the five hard types on
+   [page 5 of Shift](sources/Burnside-Shift.tex). The other nine types
+   alone leave both spectral optima unchanged.
+3. **Use a spectral search on a table that evades the obstructions.**
+   First test if the [dual models](notes/PLACEMENTS.md) extend.
+   Merely increasing support within the 341,675 tested placements
+   cannot improve either baseline. Failure to extend one model is
+   inconclusive. [Replay](code/collision/README.md) a candidate using
+   exact rational arithmetic and explicit free-group fifth-power
+   products. With the stated inputs, total cost **at most 5.061238**
+   for $L$ or **strictly below $251251/5345$** for $W$ suffices.
+   Neither certificate is in hand.
 
 ## 1. Separate a moving shear from a stable one · [#48](https://github.com/agalatan/math-lean/issues/48)
 
