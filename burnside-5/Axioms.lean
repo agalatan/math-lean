@@ -123,11 +123,15 @@ import Burnside5
 #print axioms Burnside5.Burnside.Edge.ordinary_four
 #print axioms Burnside5.Burnside.Edge.separation
 #print axioms Burnside5.Burnside.Edge.separation_fc
+#print axioms Burnside5.Burnside.Engel.conjugate_test
 #print axioms Burnside5.Burnside.Engel.dichotomy
 #print axioms Burnside5.Burnside.Engel.fiber_bound
+#print axioms Burnside5.Burnside.Engel.finite_block
+#print axioms Burnside5.Burnside.Engel.finite_join
 #print axioms Burnside5.Burnside.Engel.finite_partners
 #print axioms Burnside5.Burnside.Engel.free_finite_iff
 #print axioms Burnside5.Burnside.Engel.free_six
+#print axioms Burnside5.Burnside.Engel.infinite_family
 #print axioms Burnside5.Burnside.Engel.internal
 #print axioms Burnside5.Burnside.Engel.pair_iff_six
 #print axioms Burnside5.Burnside.Engel.six_mem
@@ -150,6 +154,7 @@ import Burnside5
 #print axioms Burnside5.Burnside.Fibers.pattern_bound
 #print axioms Burnside5.Burnside.Fibers.self_cover
 #print axioms Burnside5.Burnside.Fibers.universal_pattern
+#print axioms Burnside5.Burnside.Fibonacci.free_mem
 #print axioms Burnside5.Burnside.Fibonacci.ordinary_of_ji
 #print axioms Burnside5.Burnside.FiniteTest.certificates
 #print axioms Burnside5.Burnside.FiniteTest.ell_equation
@@ -276,6 +281,7 @@ import Burnside5
 #print axioms Burnside5.Burnside.OneBracket.throughThirteen
 #print axioms Burnside5.Burnside.OrbitSearch.finite_iff_certificate
 #print axioms Burnside5.Burnside.OrbitSearch.infinite_strict_growth
+#print axioms Burnside5.Burnside.PC.Good.of_finite
 #print axioms Burnside5.Burnside.PC.Short.short_pass
 #print axioms Burnside5.Burnside.PC.Short.vmid
 #print axioms Burnside5.Burnside.PC.cache_eq
@@ -411,6 +417,7 @@ import Burnside5
 #print axioms Burnside5.Burnside.SignedLog.unchanged
 #print axioms Burnside5.Burnside.Simultaneous.length
 #print axioms Burnside5.Burnside.Simultaneous.throughThirteen
+#print axioms Burnside5.Burnside.Single.adjacent
 #print axioms Burnside5.Burnside.Single.free_internal
 #print axioms Burnside5.Burnside.Single.free_ordinary
 #print axioms Burnside5.Burnside.SingleShear.uniform_finite_tests
@@ -550,9 +557,11 @@ import Burnside5
 #print axioms Burnside5.Pentagon.Period.cycles
 #print axioms Burnside5.Pentagon.Period.exact_fifth
 #print axioms Burnside5.Pentagon.Period.finite_lift
+#print axioms Burnside5.Pentagon.Period.finite_of_four_conj
 #print axioms Burnside5.Pentagon.Period.fixed_twist10
 #print axioms Burnside5.Pentagon.Period.hundredth
 #print axioms Burnside5.Pentagon.Period.infinite_of_hundred
+#print axioms Burnside5.Pentagon.Period.inner_period
 #print axioms Burnside5.Pentagon.Period.inv_square_cycles
 #print axioms Burnside5.Pentagon.Period.liftF25
 #print axioms Burnside5.Pentagon.Period.liftF5
@@ -573,6 +582,7 @@ import Burnside5
 #print axioms Burnside5.Pentagon.Period.twist_cycles
 #print axioms Burnside5.Pentagon.Period.twist_four
 #print axioms Burnside5.Pentagon.Period.twist_snd_conj
+#print axioms Burnside5.Pentagon.Period.twisted_periods
 #print axioms Burnside5.Pentagon.Period.u_cancel
 #print axioms Burnside5.Pentagon.Period.v_cancel
 #print axioms Burnside5.Pentagon.Period.vary100
