@@ -16,7 +16,6 @@ main=$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-common-d
 [ -z "${AGENT_ID:-}" ] || is_agent_id "$AGENT_ID" || { echo "AGENT_ID must look like claude-b21e" >&2; exit 2; }
 
 git -C "$main" fetch -q --prune origin
-git -C "$main" config merge.ours.driver true   # main.pdf is merge=ours (.gitattributes)
 if [ "$(git -C "$main" branch --show-current)" = master ]; then
   if [ -z "$(git -C "$main" status --porcelain)" ]; then
     git -C "$main" merge -q --ff-only origin/master && echo "master: $(git -C "$main" log -1 --format='%h %s' master)"

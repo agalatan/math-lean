@@ -8,12 +8,13 @@
 \title{Groups of exponent two are commutative}
 
 \begin{document}
-\maketitle
 
 \begin{abstract}
 The template project of the repository \texttt{math-lean}: a one-page article beside a Lean proof of its theorem,
 to show how the two are kept together.
 \end{abstract}
+
+\maketitle
 
 \section{The theorem}
 
@@ -36,10 +37,13 @@ $ab = (ab)^{-1} = b^{-1} a^{-1} = ba$.
 
 \section{The Lean proof}
 
-Lemma~\ref{lem:inv} is \texttt{Template.inv\_eq\_self}, its converse is
-\texttt{Template.exponentTwo\_of\_inv\_eq\_self}, and Theorem~\ref{thm:main} is
-\texttt{Template.commutative\_of\_exponentTwo}; the hypothesis and the conclusion are the definitions
-\texttt{Template.ExponentTwo} and \texttt{Template.Commutative} of \texttt{Template/Statement.lean}. The proofs
-depend only on Lean's standard axioms.
+The definitions are in \texttt{Template/Statement.lean}; the proofs depend only on Lean's standard axioms.
+\begin{itemize}
+\item The hypothesis is \texttt{Template.ExponentTwo}.
+\item The conclusion is \texttt{Template.Commutative}.
+\item Lemma~\ref{lem:inv} is \texttt{Template.inv\_eq\_self}.
+\item Its converse is \texttt{Template.exponentTwo\_of\_inv\_eq\_self}.
+\item Theorem~\ref{thm:main} is \texttt{Template.commutative\_of\_exponentTwo}.
+\end{itemize}
 
 \end{document}

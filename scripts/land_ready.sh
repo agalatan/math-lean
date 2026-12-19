@@ -50,7 +50,6 @@ fi
 
 # 3. recreate exactly the checked merge
 git config user.name "math-lean-ci"; git config user.email "math-lean-ci@users.noreply.github.com"
-git config merge.ours.driver true   # main.pdf is merge=ours (.gitattributes): CI rebuilds it
 git fetch -q origin master "$source"
 git checkout -q -B merge-candidate "$base"
 git merge -q --no-ff --no-edit "$source" -m "Merge ${BRANCH} (PR #${PR}, landed by CI)"
@@ -84,7 +83,7 @@ if [ "$push_rc" = 0 ]; then
     gh issue close "$n" --comment "Closed by PR #${PR} (landed as ${merged:0:7}, reviewed by ${reviewer})" || true
   done
   # the workflow-token push starts no run on master: dispatch master's check of exactly what this landing changed
-  # (it saves the build caches of the changed projects and commits their rebuilt articles) and the conflict sweep
+  # (it saves the build caches of the changed projects) and the conflict sweep
   gh workflow run check.yml --ref master -f before="$base" || true
   gh workflow run ready-sweep.yml --ref master || true
   gh pr comment "$PR" --body "[math-lean-ci] Landed as \`${merged:0:12}\` (reviewed by ${reviewer}): ${check_url}" || true

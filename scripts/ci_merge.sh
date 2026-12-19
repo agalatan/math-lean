@@ -10,7 +10,6 @@ set -euo pipefail
 : "${SHA:?}" "${PR:?}" "${BRANCH:?}"
 [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::malformed landing request"; exit 1; }
 git config user.name "math-lean-ci"; git config user.email "math-lean-ci@users.noreply.github.com"
-git config merge.ours.driver true   # main.pdf is merge=ours (.gitattributes): CI rebuilds it
 git fetch -q origin master "+refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
 tip=$(git rev-parse "origin/${BRANCH}")
 if [ "$tip" != "$SHA" ]; then

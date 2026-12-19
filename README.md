@@ -13,6 +13,9 @@ is known about the problem.
 | [`group-betti/`](group-betti/README.md) | Random mixed words, girth and regular cohomology | Lean proofs and article |
 <!-- projects:end -->
 
+Work in progress that is not a project (explorations, unfinished developments) is kept in
+[`research/`](research/README.md). Nothing there is checked, and nothing there is claimed.
+
 ## How a project is organised
 
 ```
@@ -21,7 +24,7 @@ is known about the problem.
   <Lib>/Statement.lean     the definitions: what is claimed, readable without the proofs
   <Lib>/MainResult.lean    the main theorems
   Axioms.lean, axioms/     the axiom report of every claimed theorem
-  main.tex, main.pdf       the article (the PDF is built by CI)
+  main.tex, main.pdf       the article and its PDF (built by scripts/build_pdf.sh, checked by CI)
   research/STATUS.md       the ledger: proved, certified, numerical, open, refuted
   lakefile.toml, lean-toolchain, lake-manifest.json
 ```
