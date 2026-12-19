@@ -131,7 +131,7 @@ def verify(cert, target):
     if target == "L":
         short, full = total <= SHORT, total <= CUTOFF
     else:
-        short, full = total < 4, total < W_CUTOFF
+        short = full = total < W_CUTOFF
     return dict(target=target, shift=str(Fraction(shift, den)), mass=str(Fraction(mass, den)),
                 total=str(total), short=short, sufficient=full)
 

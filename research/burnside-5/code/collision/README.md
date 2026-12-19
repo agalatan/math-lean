@@ -40,7 +40,8 @@ identified and transitive consequences are merged. Extra coincidences
 can lower the true residual mass. The reported total is the shift plus
 the remaining absolute coefficient sum, divided by the denominator.
 `short` only uses the short obstruction, `sufficient` also allows the
-ten-syllable bound. Both require the stated upstream results.
+ten-syllable bound for L. For W the two tests agree and need only the
+short lemma and the forced powers. Both require the stated upstream results.
 
 ## Original inputs and optional replays
 

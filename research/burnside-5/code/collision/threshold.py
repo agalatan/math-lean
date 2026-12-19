@@ -43,7 +43,7 @@ def determinant(r, offset):
 
 SHORT = Fraction(441095, 100000)
 CUTOFF = Fraction(4889962, 1000000)
-W_CUTOFF = Fraction(1314, 85)
+W_CUTOFF = Fraction(251251, 5345)
 
 
 def replay():
@@ -52,13 +52,18 @@ def replay():
     assert [5*n for n in free[:4]] == [5, 45, 485, 5725]
     assert 5 * (free[-1] + 16 + 10) == 71575
     mu = [1] + [5*n for n in free]
-    mu[-1] += 5 * (16 + 10)
-    # W = (X-5)(12X-157). Only the final entry needs an upper bound.
+    # Lower bound from the 16 forced powers only. In the final test w[3]
+    # has a negative coefficient, so this gives an upper bound on the trace.
+    mu[-1] += 5 * 16
+    assert mu[-1] == 71525
     w = [12*mu[i+2] - 217*mu[i+1] + 785*mu[i] for i in range(4)]
-    assert w == [240, -20, -1220, -2700]
+    assert w == [240, -20, -1220, -3300]
+
     def weighted(m):
-        return 81*m[1] + 18*m[2] + m[3]
-    assert weighted(w) == -26280 and weighted(mu) == 1700
+        a, b, d = (25*m[i] - m[i+1] for i in range(3))
+        return 81*a - 252*b + 196*d  # (25-X)(14X-9)^2
+
+    assert weighted(w) == -5025020 and weighted(mu) == 106900
     assert Fraction(-weighted(w), weighted(mu)) == W_CUTOFF
     assert 30**2 * 5 > 67**2  # 12*(15+5 sqrt(5))/2 > 157
     print('Free returns', free)

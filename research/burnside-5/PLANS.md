@@ -27,7 +27,7 @@ The Nielsen property (T) search has a different group and target.
    actually constrain the objective.
 3. [Replay](code/collision/README.md) every candidate with exact rational
    arithmetic and explicit free-group fifth-power products. Total cost
-   at most $4.889962$ for $L$ or strictly below $1314/85$ for $W$ would
+   at most $4.889962$ for $L$ or strictly below $251251/5345$ for $W$ would
    suffice with the stated inputs. A failed search is inconclusive.
 
 ## 1. Separate a moving shear from a stable one · [#48](https://github.com/agalatan/math-lean/issues/48)

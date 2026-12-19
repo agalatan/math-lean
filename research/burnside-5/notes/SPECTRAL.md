@@ -209,17 +209,29 @@ such sum is positive.
 
 In the infinite case put $w_j=5\operatorname{tr}(PX^jW)$.
 Using the moments gives
-$(w_0,w_1,w_2)=(240,-20,-1220)$ and $w_3\le-2700$.
-Hence $w_1/\mu_1=-4$ already contradicts positivity using only the
-short lemma. With the ten-syllable scan, test against $PX(9+X)^2$.
-The normalized trace is at most
+$(w_0,w_1,w_2)=(240,-20,-1220)$ from the eight-syllable lemma.
+Hence $w_2/\mu_2=-1220/45$ already contradicts positivity.
+For a stronger test, every $(c^i d^j)^5$ for $1\le i,j\le4$ gives a
+return in addition to the free returns. Thus $\mu_5\ge5(14289+16)=71525$
+and $w_3=12\mu_5-217\mu_4+785\mu_3\ge-3300$. This lower bound does
+not require the ten-syllable exclusions or the Heisenberg filter.
+
+Test against $Z=5P(25-X)(14X-9)^2$, a positive operator since
+$X\le25I$ and $P$ commutes with $X$. Expanding gives
 
 $$
- \frac{81w_1+18w_2+w_3}{81\mu_1+18\mu_2+\mu_3}
- \le \frac{-26280}{1700}=-\frac{1314}{85}.
+ \operatorname{tr}(Z)=81\cdot20-252\cdot80+196\cdot640=106900,
 $$
 
-Thus cost **strictly below** $1314/85$ for $W$ suffices for finiteness.
+$$
+ \operatorname{tr}(ZW)
+ =81\cdot6020-252\cdot720+196(-30500-w_3)
+ \le -5025020.
+$$
+
+Thus cost **strictly below** $251251/5345$ (about $47.006735$) for $W$
+suffices for finiteness. Indeed $W+rI\ge0$ would force
+$\operatorname{tr}(ZW)+r\operatorname{tr}(Z)\ge0$.
 The square-completion baseline is $9409/48$ since
 $48W+9409=(24X-217)^2$. The units and baselines differ between the
 two targets. Neither baseline suffices.
