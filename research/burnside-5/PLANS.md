@@ -235,6 +235,20 @@ table. Its first entry there equals the cube of a fifth Engel word.
   the common freedom in the six degree-six columns. A linear fit
   permits more combinations than an actual product. Require an
   explicit free reduction for a positive result.
+* **Products of norms and reflected coefficients.** Use
+  [S41–S45](notes/LEFTNORMS.md) from [#121](https://github.com/agalatan/math-lean/issues/121).
+  First try to cancel one more coefficient in the 500-term expansion
+  of $N_c N_d c^i N_d N_c$ for $i=1,2$ using mixed translates in
+  the spectral presentation. Keep the four values together, since
+  their 100 shorter terms agree. For a structural attack, classify
+  transitions between the 1,311 norms that can keep a vector outside
+  the $K$-fixed space. A bound on the length of every such path
+  would imply finiteness. Finite quotients alone lose all these paths.
+  For the shear use the three additive traces with scaling-invariant
+  coefficients. Try to express their inverses by reflected orbit sums.
+  The inner $E_6$ test is separate. Seek either a certificate or a
+  size-independent obstruction to the normalized inverse, starting
+  at six free orbits in addition to the identity.
 * **Cyclic trace and substitution.** For [S37–S40](notes/WEIGHTS.md)
   from [#118](https://github.com/agalatan/math-lean/issues/118),
   try $r=g-1$ with $g$ the S28 word and with its two generator
