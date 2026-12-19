@@ -1,0 +1,985 @@
+% burnside-5/research/sources/Burnside-ThreePoints.tex — Burnside project manuscript, collected 2026-12-19
+% Burnside-ThreePoints.tex
+% Burnside-lines.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,
+ pdftitle={The finite residual of B(2,5)},
+ pdfsubject={Three points and one fiber}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}The finite residual of B(2,5)}
+\fancyhead[R]{\small\color{navy}Research notes\quad / \quad 17 December 2026}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{2.8pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\setcounter{tocdepth}{1}
+\makeatletter
+\renewcommand*\l@section{\vskip 4pt\@dottedtocline{1}{1em}{1.9em}}
+\makeatother
+\raggedbottom
+\renewcommand{\labelitemi}{$\bullet$}
+\newcommand{\division}[2]{\clearpage\phantomsection
+ \addcontentsline{toc}{part}{#1\space\space #2}
+ \noindent{\color{navy}\sffamily\bfseries\Large #1\quad #2}\par
+ \vspace{2pt}\hrule\vspace{1ex}}
+\begin{document}
+% lines/note.tex
+\thispagestyle{empty}
+\noindent{\color{blue}\sffamily\bfseries RESEARCH NOTE \hfill 17 DECEMBER 2026}\par
+\vspace{2mm}\hrule\vspace{4mm}
+\noindent{\sffamily\bfseries\color{navy}\fontsize{24.88}{28}\selectfont
+Three points and one fiber in $B(2,5)$\par}
+\vspace{3mm}
+\noindent
+Let $B=B(2,5)=\langle x,y\rangle$, $R$ its largest finite quotient
+and $K$ the kernel. Put $\theta(x)=x^{-1}$ and $\theta(y)=y$.
+Use $a^b=b^{-1}ab$, $[a,b]=a^{-1}a^b$, and write
+\[
+ F_6=C_{\gamma_6(B)}(\theta),\qquad H=C_K(\theta),\qquad
+ \delta(z)=[z,z^x].
+\]
+The earlier fixed-point test is reproduced after this note,
+including its finite checks. Here we reduce its domain by a factor
+of $5^{13}$ in the finite image.
+
+\paragraph{One fiber theorem.}
+Choose \emph{any} $c\in F_6$ and put $\mathcal C=cH$.
+Then
+\[
+ \boxed{\quad K=\langle\delta(z):z\in\mathcal C\rangle^K.\quad}
+\]
+If $B$ is infinite, the set $D$ of $z\in\mathcal C$ with
+$\delta(z)\ne1$ satisfies
+\[
+ \boxed{\quad \langle D\rangle=\langle c,H\rangle.\quad}
+\]
+In fact every member of $\mathcal C$ is a product of at most
+four powers of elements of $D$. This remains true if failure
+means $\delta(z)\notin N$ for any specified proper normal
+subgroup $N$ of $K$. In particular, even after deleting the
+members of any proper subgroup of $\langle c,H\rangle$ from
+$\mathcal C$, the remaining defects normally generate $K$ inside $K$.
+
+\paragraph{A marked pair.}
+There is an explicit choice of $c$ for which every
+$\langle x,z\rangle$, $z\in\mathcal C$, maps onto the same
+group of order $3125$. For this fiber,
+\[
+ B\text{ is finite}\quad\Longleftrightarrow\quad
+ |\langle x,z\rangle|=3125\quad\text{for all }z\in\mathcal C .
+\]
+An exceptional pair is infinite or has order at least $15625$.
+The unresolved issue is whether any exceptional pair exists.
+
+\paragraph{Method.}
+The key is a three-point implication for two homomorphisms into a
+group. It applies to weak commutativity, as in
+\href{https://arxiv.org/abs/1706.06937}{Bridson and Kochloukova},
+but requires no presentation of the weak commutativity group.
+The proof and a sharp counterexample follow.
+\clearpage
+\section*{1\quad Three points force the other two}
+Let $f,g:S\to G$ be homomorphisms and call $s$ good when
+$[f(s),g(s)]=1$. Assume $a^5=1$ and $a$ is good.
+For every $t\in S$, the set
+\[
+               \{i\in\mathbb F_5:a^it\text{ is good}\}
+\]
+has size zero, one, two or five.
+
+\paragraph{Proof.}
+Write $A=f(a), B_0=g(a), T=f(t), U=g(t)$. Since $A$ commutes
+with $B_0$, goodness at $i$ is exactly
+\[
+  L_i=R_i,\qquad L_i=T^{B_0^i},\quad R_i=U^{A^i} T U^{-1}.
+\]
+Indeed cancel $A^i B_0^i$ on the left of
+$A^i T B_0^i U=B_0^i U A^i T$.
+Any three distinct residues form an arithmetic progression in some
+order. For example, translate and scale two of them to $0,1$ and
+check $2,3,4$ as the third. Write the three indices $r,r+h,r+2h$.
+For their successive differences we have
+\[
+ L_{i+h}L_i^{-1}=(T^{B_0^h}T^{-1})^{B_0^i},\qquad
+ R_{i+h}R_i^{-1}=(U^{A^h}U^{-1})^{A^i}.
+\]
+At $i=r$ the two differences equal a common $d$. At $i=r+h$
+they give $d^{B_0^h}=d^{A^h}$. Since the two conjugations commute,
+their iterates on $d$ agree. Thus the differences agree at every
+index. Starting with $L_r=R_r$ gives equality around the cycle.
+\hfill$\square$
+
+\paragraph{Passing from a fiber to its kernel.}
+Now assume $S$ has exponent dividing five, $H\lhd S$ and
+$\mathcal C=cH$. Goodness is unchanged by raising an input to
+any nonzero power modulo five. Suppose the entire fiber is good.
+For $a\in\mathcal C$, $t\in H$ and $i\ne0$, one has
+\[
+                  b_i=(a^i t)^{1/i}\in\mathcal C.
+\]
+Here and below $1/i$ denotes the inverse residue. The four
+nonzero points are good, hence $t$ is good too.
+
+\paragraph{The converse obstruction.}
+If $t\in H$ is bad, every good $a\in\mathcal C$ has at least two
+bad $b_i$ among the four displayed inputs. Each map $a\mapsto b_i$
+is a bijection of $\mathcal C$, with inverse
+$b\mapsto(b^i t^{-1})^{1/i}$. If $b_i,b_j$ are bad at distinct
+indices, then
+\[
+                  a=(b_i^i b_j^{-j})^{1/(i-j)}.
+\]
+The exponent on the right can be chosen from $\{\pm1,\pm2\}$,
+proving the four-power bound. No averaging or finiteness of the
+fiber is required.
+\clearpage
+\section*{2\quad Consequences for the finite residual}
+Let $N\lhd K$ be proper. All the defects on $F_6$ lie in
+$\gamma_{13}(B)=K$. We use the earlier result, proved in the
+companion part below, that
+\[
+                  K=\langle\delta(t):t\in H\rangle^K.
+\]
+Choose a maximal proper normal subgroup $M$ of $K$ containing
+$N$. This is possible by finite generation. The five-factor
+argument in the companion part shows that $M$ is normal in $B$.
+Apply the three-point result with $S=F_6$ and
+\[
+ f(s)=sM,\qquad g(s)=s^xM\qquad\text{in } B/M.
+\]
+There is a bad $t\in H$ by the displayed normal generation.
+Consequently the inputs in $\mathcal C$ with defects outside
+$M$ generate $\langle\mathcal C\rangle=\langle c,H\rangle$
+with the stated bound on $\mathcal C$. They also have defects
+outside $N$. Taking $N$ to be a putative proper normal closure
+proves both normal-generation statements, including the version
+with a proper subgroup deleted. For $K=1$ these statements are
+automatic.
+
+\paragraph{An explicit fiber of maximal orbit size.}
+Put $q=[x,y]$ and take
+\[
+ w=[q,[y,[y,q]]],\qquad c=(w\theta(w)^{-1})^2w.
+\]
+This fixed projection preserves the initial form
+$u_{10}=[Q,[Y,[Y,Q]]]$, with $Q=[X,Y]$, since its $X$-degree
+is even. In the graded basis of the companion calculation,
+\[
+             [u_{10},X,X,X]=2u_{25}+4u_{26}\ne0
+\]
+by \texttt{lines/grades.mjs}. For each $z\in cH$ the image
+$\bar z=\bar c$ commutes with $\bar z^{\bar x}$ by weight.
+The five-conjugate argument below shows that its orbit generates
+an elementary abelian group. On this group let $T$ be conjugation
+by $\bar x$. The norm gives $(T-1)^4=0$, and the displayed
+degree-nine bracket gives $\bar c(T-1)^3\ne0$. Thus the cyclic
+module has dimension exactly four. Since $\bar x$ is nontrivial
+modulo the derived group, the marked image is
+$\mathbb F_5^4\rtimes C_5$ with one unipotent Jordan block.
+
+If $\delta(z)=1$ upstairs, the same orbit and norm argument bounds
+$|\langle x,z\rangle|$ by $5^5$, forcing an isomorphism to this
+image. Conversely equality of orders implies injectivity and hence
+$\delta(z)=1$. This proves the claimed dichotomy. In particular,
+if $B$ is infinite then the inputs producing larger pairs generate
+$\langle c,H\rangle$.
+\clearpage
+
+% lines/example.tex
+\section*{3\quad Two points genuinely fail}
+The following finite example has the same involution symmetry
+as the test. It concerns the general propagation lemma only.
+
+Let $A$ be the unital free associative algebra over $\mathbb F_5$
+on $a,t,x$ truncated by setting all words of length five to zero.
+Let $J$ be its positive-degree ideal. The group $1+J$ has exponent
+dividing five since $(1+v)^5=1+v^5=1$. Put
+\[
+             p=1+a,\qquad q=1+t,\qquad s=(1-x)^{-1}(1+x).
+\]
+The automorphism fixing $a,t$ and negating $x$ fixes $p,q$
+and inverts $s$. For $v\in1+J$ write
+\[
+              d(v)=v v^s-v^s v .
+\]
+This algebra difference starts in degree at least three, since
+$v^s-v\in J^2$. Factor $A$ by the two-sided ideal $I$ generated
+by $d(p),d(q),d(pq)$. The automorphism descends because for fixed
+$v$ its image of $d(v)$ is $-d(v)^{s^{-1}}$.
+
+\paragraph{A four-coefficient witness.}
+On $A$ take the functional
+\[
+        \lambda=-[aatx]+2[atxa]-[taax]+[txaa],
+\]
+where a bracket means extraction of the indicated word coefficient.
+Then
+\[
+       \lambda(I)=0,\qquad \lambda(d(p^i q))=i(i-1).
+\]
+Here is a short way to check the arithmetic. In the terms with
+exactly one $x$, write $v=1+V$. Then
+$d(v)=2(V^2x-2VxV+xV^2)$ in those terms.
+For $p^i q$ substitute $V_1=ia+t$ and
+$V_2=\binom i2 a^2+iat$, retaining only
+$V_1 V_2+V_2 V_1$ in the square and
+$V_1xV_2+V_2xV_1$ in the middle product.
+For the ideal generators the only additional checks are left or
+right multiplication by one letter, using $V_1=a,t,a+t$ respectively.
+In each case the functional gives zero. The script
+\texttt{lines/sharp.mjs} checks these evaluations directly and also
+row-reduces the ideal, of dimension $21$.
+
+In $1+J/I$ the direction $p$ commutes with $p^s$. The inputs
+$p^i q$ commute with their $s$-conjugates exactly at $i=0,1$.
+This proves sharpness even for an inner conjugation and fixed
+inputs in a finite group of exponent five.
+
+\paragraph{Reproduction.}
+Run \texttt{node verify-lines.mjs} from the extracted source directory.
+This runs the new examples and the finite checks for the following
+companion note. The unrestricted group arguments are proofs for human
+review. The open step is to exclude the larger pairs in Section 2.
+
+\clearpage
+% dual/main.tex
+\thispagestyle{empty}
+\noindent{\color{blue}\sffamily\bfseries RESEARCH NOTE \hfill 17 DECEMBER 2026}\par
+\vspace{2mm}\hrule\vspace{4mm}
+\noindent{\sffamily\bfseries\color{navy}\fontsize{24.88}{28}\selectfont
+A fixed-point test for $B(2,5)$\par}
+\vspace{3mm}
+\noindent\textbf{Theorem 1.}
+Let $G$ have exponent dividing five, $\theta$ be an automorphism
+with $\theta^2=1$, and $F=C_G(\theta)$. For any $x$ with
+$\theta(x)=x^{-1}$,
+\[
+ \boxed{\quad [z,z^x]=1\quad(z\in F)\quad\Longrightarrow\quad
+ x\in L(G).\quad}
+\]
+Here $L$ is the locally finite radical. There is no assumption on
+finite quotients or the size of $F$. The fact that fixed inputs form
+a subgroup permits polarization at $st$ and at $st^2$.
+
+% j-core/prelim.tex
+\paragraph{The finite residual.}
+In these notes $B=B(2,5)$ is the quotient of the free group on $x,y$
+by the subgroup generated by all fifth powers. We use Havas, Wall and
+Wamsley's determination of the largest finite quotient $R$, of order
+$5^{34}$ and class twelve, and write $K=\ker(B\to R)$.
+Every subgroup of finite index contains $K$ by its coset action.
+In particular $K$ has no nontrivial finite quotients. It is finitely
+generated by Schreier's lemma, so its abelianization is finite and
+therefore trivial. Thus $K$ is perfect. The finite computations below
+do not by themselves decide if $K=1$.
+
+
+We also have $K=\gamma_{13}(B)$. Indeed the quotient by this term
+is finite by finite generation, nilpotence and bounded exponent,
+and $R$ has class twelve. We write $a^b=b^{-1}ab$ and $[a,b]=a^{-1}a^b$,
+taking longer commutators left-normed. A superscript subgroup
+denotes normal closure in that subgroup.
+
+\paragraph{Theorem 2.}
+On $B$ take $\theta(x)=x^{-1}$, $\theta(y)=y$. Put
+$F_j=C_{\gamma_j(B)}(\theta)$. For every $j\ge6$,
+\[
+ \boxed{\quad K=\langle [z,z^x]: z\in F_j\rangle^K.\quad}
+\]
+Thus $B$ is finite exactly when $z$ commutes with $z^x$ for every
+$z\in F_6$. The cutoff six is sharp. For this domain, eight is
+the minimum length in $x^{\pm1},z^{\pm1}$ of a word that vanishes
+on all these pairs in $R$ yet is nontrivial in the free product
+$C_5*C_5$. Length counts $z$ as one letter.
+
+\paragraph{Scope.}
+The missing assertion is the universal commutation in $B$ itself.
+This changes the domain of the test compared with the earlier
+inverted-input criterion. It does not reduce the earlier list of
+three explicit equations to two. The proof of Theorem 1 uses two
+structural consequences of the earlier computations, reproduced
+in the appendix. The rest of its proof is by group identities.
+
+\paragraph{Notation.}
+The fixed projection $P_\theta(w)=(w\theta(w)^{-1})^2w$ fixes
+every fixed element and has image in $F$, since for
+$a=w\theta(w)^{-1}$ one has $\theta(a)=a^{-1}$ and $a^{-3}=a^2$.
+Thus fixed elements lift through invariant quotients.
+\clearpage
+\section{Five conjugates and polarization}
+Pass to $G/L(G)$, whose locally finite radical is trivial.
+The hypothesis survives by fixed lifting. We use the following
+facts in this quotient, proved in Sections~\ref{sec:central}
+and~\ref{sec:negative}.
+\begin{enumerate}
+\item Every abelian subgroup inverted by $\theta$ and normalized by
+$F$ is trivial.
+\item $C_G(F)=1$.
+\end{enumerate}
+Continue to write $G,F,x$ for the resulting objects. For $z\in F$
+write $z_i=z^{x^i}$ with subscripts in $\mathbb F_5$.
+
+\paragraph{The orbit is abelian.}
+Adjacent $z_i$ commute, and $z_0z_1z_2z_3z_4=1$ by
+$(zx^{-1})^5=1$. The product $z_i z_{i+1}$ centralizes $z_{i+3}$,
+since it is the inverse of the complementary triple in cyclic order.
+It centralizes $z_i$ and $z_{i+1}$ as well. Put $k_i=[z_i,z_{i+2}]$.
+Then
+\[
+ k_{i+1}=[z_i^{-1},z_{i+3}]=k_{i+3}^{\,z_i^{-1}} .
+\]
+Each $k_j$ commutes with $z_{j+1}$. The right side therefore
+commutes with $z_{i+4}$, which commutes with $z_i$.
+Hence $k_j$ also commutes with $z_{j+3}$. Now $k_{i+3}$
+commutes with $z_{i+1}$ and with $z_i z_{i+1}$, hence with $z_i$.
+The recurrence makes all $k_i$ equal to one central $k$ in the
+orbit subgroup. Collect $(z_0\cdots z_4)^2$ in this class-two group.
+The product $z_0^2\cdots z_4^2$ is also one, by the norm for $z^2$.
+Three pairs at distance two and two at distance three give the
+correction $k^{-3+2}$, so $k=1$.
+
+\paragraph{Polarization.}
+For each $i$ and $s,t\in F$ we have $st s_i t_i=s_i t_i st$.
+Multiply on the left by $(ss_i)^{-1}$ and on the right by
+$(tt_i)^{-1}$. This gives
+\[
+                 t^{s_i}t^{-1}=t_i^s t_i^{-1}=:b .
+\]
+Repeating with $t^2$ gives $btbt^{-1}=bt_i bt_i^{-1}$. Thus $b$
+commutes with $t_i t^{-1}$, and so
+\[
+                     [t_i t^{-1},t_i^s]=1.                 \tag{1}
+\]
+If $t\in N=C_F(x)$ then $t^{s_i}=t^s$, so $t^s\in N$ by taking
+$i=1$. In particular $N$ is normal in $F$. It centralizes
+$s_i s^{-1}$ and hence also $s^{-1}s_i$ by normality.
+\clearpage
+\section{Removing the cubic term}
+Suppose $e\in F$ has $e_i=e d^i$ with $[e,d]=1$.
+Then $\theta(d)=d^{-1}$. Equation (1) at $i=1,2$ shows that
+$d$ commutes with both $e_1^s$ and $e_2^s$ for every $s\in F$,
+hence with $d^s$. The subgroup generated by the $F$-conjugates
+of $d$ is abelian, inverted and $F$-normalized. Thus $d=1$.
+
+In the elementary abelian orbit subgroup of $z$, use additive
+notation and let $T$ denote conjugation by $x$ on the right.
+The norm says $z(T-1)^4=0$. Take
+\[
+ e=z_1+z_{-1}-2z=z(T-1)^2 T^{-1}.
+\]
+It is fixed by $\theta$ and $e(T-1)^2=0$, so $e_i=e+i e(T-1)$.
+The preceding argument gives $e(T-1)=0$, whence $z(T-1)^3=0$.
+Returning to products, the binomial formula gives
+\[
+ z_i=z\,u(z)^i v(z)^{i^2},\qquad v(z)^2=z_1z_{-1}z^{-2}\in N.
+\]
+Both coefficients lie in the orbit subgroup, and $v(z)\in N$
+since square roots are third powers.
+
+\paragraph{A group of class at most two.}
+Put $f_i(t)=t^{-1}t_i$ and $D=\langle f_i(t):t\in F,\ i\in\mathbb F_5\rangle$.
+Then $f_i(ts)=f_i(t)^s f_i(s)$, so $F$ normalizes $D$.
+We saw that $N$ centralizes $D$. Since $v(t)^2=f_1(t)f_{-1}(t)$,
+we have $v(t)\in D\cap N\le Z(D)$.
+In $D/Z(D)$, all $f_i(t)=f_1(t)^i$. Comparing the two expressions
+for $f_2(ts)$ gives
+\[
+              (f_1(t)^s f_1(s))^2=(f_1(t)^s)^2 f_1(s)^2.
+\]
+Thus $f_1(ts)$ commutes with $f_1(s)$ there. Varying $t,s$
+proves $D'\le Z(D)$.
+
+\paragraph{The action.}
+On the abelian right $F$-module $D/D'$ each map $f=f_i$ satisfies
+\[
+           f(ts)=f(t)s+f(s),\qquad f(t)t=f(t).
+\]
+We give the short polarization argument that $F'$ acts trivially.
+Expanding $f(ts)t=f(ts)s^{-1}$ gives
+$f(s)(t-1)=-f(t)(s-1)t$. Replace $t$ by $t^2$ and use
+$f(t^2)=2f(t)$ to get $f(t)(s-1)(t-1)=0$.
+Hence $f(s)(t-1)=-f(t)(s-1)$. Expanding both sides of
+$f(t)(uv-1)=-f(uv)(t-1)$ now yields
+\[
+                 f(u)(t-1)v=f(u)v(t-1).
+\]
+The values of the $f_i$ generate $D/D'$, so the action is abelian.
+
+Consequently $F'$ also acts trivially on $D'$, since this is
+generated by commutators and $D'\le Z(D)$.
+
+% dual/app.tex
+If $D'\ne1$, the abelian action on $D'$ gives a nonzero fixed
+vector by the module observation in Section~\ref{sec:solvable}.
+Indeed the norm for conjugation by each $s\in F$ gives $(s-1)^4=0$
+on this elementary abelian group. This contradicts $C_G(F)=1$.
+Now $D$ itself is abelian and the identical argument gives $D=1$.
+Thus $x$ centralizes $F$, so $x=1$ in the radical-free quotient.
+This proves Theorem 1. \hfill$\square$
+
+\clearpage
+\section{Normal generation in the unrestricted group}
+The defects $[z,z^x]=[z,[z,x]]$ for $z\in F_j$ lie in
+$\gamma_{2j+1}(B)\le K$ for $j\ge6$. Since $K$ is perfect it lies
+in every lower central term. It suffices to use $z\in C_K(\theta)$.
+
+Let $U$ be the normal closure in $B$ of those latter defects.
+It is $\theta$-stable because
+\[
+ \theta([z,z^x])=[z,z^{x^{-1}}]=([z,z^x]^{-1})^{x^{-1}}.
+\]
+In $H=K\langle x\rangle/U$ every fixed element belongs to $K/U$,
+since the quotient of order five is inverted. Such an element lifts
+to $C_K(\theta)$, so Theorem 1 places $xU$ in $L(H)$.
+Now $H$ is subnormal in $B/U$ since its image in the finite
+$5$-group $R$ is subnormal and it contains the kernel. At each normal
+inclusion the smaller radical is characteristic, so it lies in the
+larger radical. Hence $xU\in L(B/U)$ and the quotient by this radical
+is cyclic of order at most five. Thus $B/U$ is locally finite, hence
+finite. This proves $U=K$.
+
+\paragraph{Internal normal closure.}
+Let $N$ be any maximal proper normal subgroup of $K$.
+% dual/normal.tex
+To see why $B$ normalizes $N$, first observe that $S=K/N$ is
+nonabelian simple and infinite, since $K$ has no nontrivial
+finite quotient. Every finite list of distinct maximal normal
+subgroups of $K$ gives a surjection from $K$ to the product of
+their simple quotients. Indeed, inductively the kernel for the
+preceding factors must map onto the next simple factor. Otherwise
+that factor would be a quotient of the preceding product and hence
+of a single factor, by considering the commuting normal images.
+This would repeat a kernel. If $g\in B$ moves $N$, its orbit has
+length five. Choose $k\in K$ outside $N$ but inside the other four
+kernels. In $(kg)^5 g^{-5}$ exactly one of the five conjugates
+of $k$ lies outside $N$, contradicting exponent five.
+
+Thus every such $N$ is normal in $B$. If the internal normal closure
+were proper, finite generation of $K$ would put it in such an $N$,
+contradicting $U=K$. This proves the formula in Theorem 2.
+
+\paragraph{Simultaneous detection.}
+For a finite nonempty list of these $N$ one can choose a single
+$z\in C_K(\theta)$ with $[z,z^x]$ outside their union.
+Close the list under $\theta$. For each orbit choose a witness at
+one representative, which works on the orbit by the conjugate-inverse
+formula and $B$-normality. Use the images of that witness on all
+factors in its orbit. Lift the resulting fixed tuple through the
+product surjection to $w\in K$, then take $z=P_\theta(w)$.
+Conjugation by $x$ descends to each factor, as required.
+\clearpage
+\section{Sharpness of the test}
+Use the graded basis of Section~\ref{sec:torus}. The image of $F_6$
+in $R$ has order $5^{13}$ because fixed points lift at every step
+and exactly thirteen basis elements of degrees at least six have
+even $X$-degree. Write $Q=[X,Y]$. In degree five take
+\[
+ u_8=[Q,[Y,Q]],\qquad [u_8,[u_8,X]]=2u_{31}\ne0.
+\]
+The first element is fixed by $\theta$. Replace its group commutator
+lift by its fixed projection. The resulting $z\in F_5$ has defect
+with the indicated nonzero initial form in degree eleven. Thus no
+$j\le5$ works.
+
+In degree six use $u_{10}=[Q,[Y,[Y,Q]]]$, also fixed. A fixed
+lift $z\in F_6$ satisfies
+\[
+                [u_{10},X]=u_{14}-u_{15}\ne0.
+\]
+Consequently the images of $x,z$ generate a nonabelian group in
+$R$. Its class-two quotient by the third lower central term is
+still nonabelian by nilpotence. There the abelianization has rank
+two and the commutator has order five.
+
+\paragraph{No shorter word.}
+Take a nontrivial word in $C_5*C_5$ of letter length at most seven.
+Reduce cyclically and use shortest powers in each syllable.
+To vanish at the preceding pair, its two exponent sums must be
+zero modulo five. A single syllable is impossible. Otherwise each
+letter type occurs at least twice, with runs of length at most two.
+An exponent sum of absolute value five would require at least three
+runs of that type and at least three other letters, exceeding seven.
+Both sums are therefore zero over the integers. Total length is even,
+at most six, so one type occurs exactly twice with opposite signs.
+Up to cyclic permutation and interchange the word is
+$x^a z x^{-a} z^{-1}$ with $0<|a|\le2$. This survives in the
+class-two quotient. The eight-letter word
+$z^{-1}x^{-1}z^{-1}xz x^{-1}zx$ attains the bound. \hfill$\square$
+
+\paragraph{Checks and context.}
+Run \texttt{node verify-dual.mjs} in the source directory.
+The graded checks above are in \texttt{dual/grades.mjs}.
+The appendix reproduces the earlier structural proofs so the use
+of finite presentations is explicit. For background on commutation
+of corresponding elements in copies of a group see
+\href{https://arxiv.org/abs/2610.07330}{arXiv:2610.07330}.
+Here the copies are the conjugates $F^{x^i}$ in one group, and
+the involution reverses their cyclic order.
+
+\appendix
+\division{Appendix}{Structural inputs and finite checks}
+% j-core/inputs.tex
+\paragraph{Two facts used in the proof.}
+A locally finite group of exponent dividing five is locally nilpotent.
+Conversely a finitely generated nilpotent group of finite exponent is
+finite, so the two radicals agree here. Extensions of locally finite
+groups are locally finite, by applying Schreier's lemma to a finitely
+generated subgroup and its finite image. Consequently the quotient
+by the locally finite radical has trivial locally finite radical.
+We use Traustason's theorem that if $[g,b,b,b]=1$ for every $g$ in
+a group of exponent five, then $b$ belongs to this radical.
+
+Write $\gamma_1(H)=H$, $\gamma_{j+1}(H)=[\gamma_j(H),H]$.
+For a finite exponent-five group $H$ we use Sanov's $4$-Engel
+identity throughout the lower central graded Lie algebra over
+$\mathbb F_5$, including inputs of different degrees.
+One quick verification uses the augmentation ideal $I$ in
+$\mathbb F_5[H]$. By the Jennings--Lazard dimension subgroup formula,
+$H\cap(1+I^j)=\gamma_j(H)$, so the map $g\mapsto g-1$ embeds the
+graded Lie algebra in the graded associative algebra.
+For $h_i\in\gamma_{j_i}(H)$, $0\le i\le4$, take inclusion-exclusion
+in $(\prod_{i\in S}h_i-1)^5=0$ over subsets $S$ in index order.
+Modulo $I^{1+\sum j_i}$, only the terms using every $h_i-1$ once
+survive. Thus the associative sum over all $5!$ permutations is zero.
+It is exactly the sum of the $4!$ left-normed brackets with the zeroth
+input first. In the expansion, a word with that input in position
+$r+1$ has coefficient $(-1)^r\binom4r=1$ in the field.
+Multilinearity and $4!\ne0$ give the identity.
+
+% dual/local.tex
+\section{An involution and one commuting pair}
+\label{sec:one-involution}
+Throughout, $G$ is any group of exponent dividing five and $i$ is an
+automorphism with $i^2=1$. Put $F=C_G(i)$. We make no assumption on
+finite quotients of $G$.
+
+For comparison, P.~Shumyatsky,
+\href{https://doi.org/10.4153/CJM-1999-030-7}{\emph{Nilpotency of
+some Lie algebras associated with $p$-groups}}, Canad. J. Math.
+\textbf{51} (1999), 658--672, obtains local finiteness for periodic
+residually finite groups without involutions admitting an involutory
+automorphism with abelian fixed subgroup. The exponent-five argument
+here allows non-residually-finite groups. The proof uses two small
+coset enumerations to access the Lazard correspondence before local
+finiteness is available.
+
+\paragraph{Projection to the fixed subgroup.}
+Write $a^b=b^{-1}ab$, $[a,b]=a^{-1}a^b$, with longer brackets
+left-normed. Define
+\[
+ P_i(w)=(w\,i(w)^{-1})^2 w.
+\]
+Every $w$ has a unique decomposition $w=pf$ with $i(p)=p^{-1}$ and
+$f\in F$. Indeed $p^2=w i(w)^{-1}$ determines $p$ since the square
+root is the third power. This $p$ is inverted and $f=p^{-1}w=P_i(w)$
+is fixed. The formula commutes with equivariant homomorphisms and
+fixes $F$ pointwise. Thus fixed points lift through any equivariant
+quotient, including quotients with infinite kernel.
+
+\paragraph{The pair lemma.}
+Suppose $i(a)=a^{-1}$ and $i(b)=b$. Then
+\[
+  [b,P_i(aba)]=1
+   \quad\Longrightarrow\quad
+  |\langle a,b\rangle|\le 5^7,\qquad
+  \gamma_5(\langle a,b\rangle)=1 .
+\]
+Let $\mathcal P_m$ denote fifth powers of all nonempty cyclically
+reduced words through length $m$ in the indicated generators and
+inverses. Writing $c=P_i(aba)$, the fact that $(aba)c^{-1}$ is inverted
+gives a homomorphism onto the pair group from
+\[
+ \mathcal D=\langle a,b,c\mid \mathcal P_3,\ [b,c],\
+               (aba)c^{-1}(a^{-1}ba^{-1})c^{-1}\rangle.
+\]
+The first table of \texttt{attack/pair-check.mjs} proves
+$[\mathcal D:\langle b,c\rangle]\le3125$, using $16534$ labels
+and $13409$ identifications. Since $b,c$ commute and have orders
+dividing five, $|\mathcal D|\le5^7$.
+
+To see the class, take the free nilpotent Lie algebra of class four on
+$A,B$ over $\mathbb F_5$, of dimension $2+1+2+3=8$. Kill the central
+line $[B,[A,[A,B]]]$. Its Baker--Campbell--Hausdorff group has
+order $5^7$ and exponent five by the class-less-than-$p$ Lazard
+correspondence. The involution negating $A$ and fixing $B$ has fixed
+subalgebra spanned by $B,[A,[A,B]]$, which commute. Therefore this
+group is a quotient of $\mathcal D$, taking $a,b$ to $A,B$ and $c$
+to the specified fixed part. The two generators generate by the
+subalgebra correspondence. The order bound proves an isomorphism,
+giving the lemma. The independent sign changes on $A,B$ also give
+a Klein four action without common nonidentity fixed points, since
+the killed line was the only even-even bidegree.
+
+For the correspondence used here, see S.~Cicalò, W.~A.~de Graaf
+and M.~Vaughan-Lee, \emph{An effective version of the Lazard
+correspondence}, J. Algebra \textbf{352} (2012), 430--450.
+
+\paragraph{How to check the index bounds.}
+The same direct algorithm applies to both tables.
+Each positive label denotes an actual right coset, starting with the
+subgroup itself. Subgroup generators give loops at the initial label.
+The algorithm stores inverse edges together with edges. Endpoints
+forced equal by a completed defining relation are identified, as are
+targets of edges from the same coset with the same letter. If a
+relator loop has exactly one missing edge, tracing from the two
+ends determines it. When deductions stop, a fresh label may be
+assigned to a missing edge without presuming distinctness. These
+operations maintain the interpretation by actual cosets. A closed
+table therefore gives an upper bound by reading any representative
+from the initial label. The code checks the final transitions, inverse
+edges and subgroup loops. The matching finite models certify the
+opposite inequalities.
+
+% attack/central.tex
+\section{A centralizer lemma without an abelian hypothesis}
+\label{sec:central}
+\noindent\textbf{Proposition.}
+Let $G$ have exponent dividing five and let $i$ be an involutory
+automorphism. Put $F=C_G(i)$. If $i(z)=z^{-1}$ and $[z,F]=1$, then
+\[
+                      [g,z,z]=1\qquad(g\in G).
+\]
+In particular, if $G$ has trivial locally finite radical, then
+$C_G(F)=Z(F)$.
+
+\smallskip
+\noindent\emph{Proof.}
+For an arbitrary inverted $a$, set
+\[
+             c=z,\qquad b=P_i(ca),\qquad d=P_i(aba).
+\]
+Then $b,d\in F$ and $[b,c]=[d,c]=1$. The two defining equations for
+the fixed parts give
+\[
+              c a c^{-1}=b a b,\qquad
+              (aba)d^{-1}(a^{-1}ba^{-1})d^{-1}=1.
+\]
+The second table of \texttt{attack/pair-check.mjs} uses these four
+relations and $\mathcal P_3$ on $a,b,c,d$. The subgroup
+$\langle c\rangle$ has index at most $625$, with $2447$ labels and
+$1822$ merges. Thus the presented group has order at most $5^5$.
+
+To match this bound, take the class-four Lie algebra over
+$\mathbb F_5$ with basis $A,C_0,C_1,C_2,C_3$ in which the $C_j$
+span an abelian ideal and $[C_j,A]=C_{j+1}$ for $0\le j<3$, with
+$[C_3,A]=0$. The associated Lazard group has order $5^5$ and is
+generated by $a=A$ and $c=C_0$. Simultaneous negation of $A$ and
+$C_0$ induces an involution whose fixed space is spanned by $C_1,C_3$.
+Thus $c$ commutes with the fixed subgroup. Defining $b,d$ as above
+gives a surjection from the presented group onto this model, and
+the order bound makes it an isomorphism. The normal closure of $c$
+in the model is abelian, so $[a,c,c]=1$ in the presented group,
+hence in $G$. For arbitrary $g=a t$ with $a$ inverted and $t\in F$,
+the result follows since $t$ commutes with $c$.
+
+In any group a left $2$-Engel element has abelian normal closure.
+Indeed $[g,z]=(z^g)^{-1}z$ centralizing $z$ implies that $z$ commutes
+with every conjugate of itself. Thus our $z$ belongs to the locally
+finite radical. If that radical is trivial, decompose any element of
+the $i$-invariant subgroup $C_G(F)$ into its inverted and fixed parts.
+The first is trivial by what we just proved, and the second belongs
+to $Z(F)$.
+\hfill$\square$
+
+% next-simple/solvable.tex
+\section{Solvable fixed subgroup of one involution}
+\label{sec:solvable}
+
+\noindent\textbf{Theorem.}
+Let $G$ have exponent dividing five and let $i$ be an involutory
+automorphism. If $F=C_G(i)$ is solvable, then $G$ is locally finite.
+
+\subsection*{A module observation}
+Suppose a solvable group $S$ of exponent dividing five and derived
+length at most $d$ acts on a right $\mathbb F_5$-vector space $M$,
+possibly of infinite dimension. Assume
+\[
+                  M(s-1)^4=0\qquad(s\in S).
+\]
+Then
+\[
+            M(s_1-1)\cdots(s_{4^d}-1)=0\qquad (s_j\in S).
+\]
+In particular a nonzero such module has a nonzero fixed vector.
+
+For an abelian $S$ let $I$ be the augmentation ideal of
+$\mathbb F_5[S]$. First take $S$ finitely generated. It is then
+elementary abelian of finite rank, so $I$ is nilpotent, being generated
+by finitely many commuting elements with fifth power zero.
+Applying the hypothesis to the products of subsets of $s_1,\ldots,s_4$
+and taking the alternating sum gives
+\[
+            4! M(s_1-1)\cdots(s_4-1)\subseteq MI^5.
+\]
+Indeed, modulo $I^2$ the difference between such a product and $1$
+is the sum of the corresponding $s_j-1$. After taking fourth powers
+modulo $I^5$, inclusion-exclusion leaves just the displayed product
+with coefficient $4!$. Thus $MI^4=MI^5$, and nilpotence gives
+$MI^4=0$. Passing to finitely generated subgroups proves this for
+every abelian $S$.
+
+For $d=0$ the assertion is immediate. For $d\ge 1$ let
+$U=S^{(d-1)}$ and let $I_U$ denote the augmentation ideal of
+$\mathbb F_5[U]$. The spaces $MI_U^j$ are $S$-stable since $U$ is
+normal, and $MI_U^4=0$. Each of the four successive factors is a
+module for $S/U$ satisfying the same fourth-power hypothesis.
+Induction shows that a product of $4^{d-1}$ differences takes
+each layer into the next, proving the bound.
+A fixed vector is obtained by taking a nonzero vector in the last
+nonzero term of the resulting augmentation filtration.
+
+This applies when $M$ is an elementary abelian normal subgroup in
+a group of exponent dividing five and the action is by conjugation.
+Indeed $(ms)^5=1$ gives $m(1+s+\cdots+s^4)=0$ in additive module
+notation, and $1+s+\cdots+s^4=(s-1)^4$ in characteristic five.
+In particular a solvable group of exponent dividing five and
+derived length at most $d$ is nilpotent of class at most
+$(4^d-1)/3$. To see this, apply induction to the quotient by its
+last derived subgroup $U$, then use the action of that quotient on
+$U$. At most $4^{d-1}$ further lower central steps kill $U$.
+
+\subsection*{The central elements of the fixed subgroup}
+Factor out the locally finite radical of $G$. The fixed subgroup
+of the quotient is still solvable by lifting, and the quotient has
+trivial locally finite radical. Retain the notation $G,F,i$.
+In particular, the preceding observation makes $F$ nilpotent.
+
+Let $b\in Z(F)$. For every inverted $x$, put $z_x=[x,b,b,b]$.
+The pair certificate from Section~\ref{sec:one-involution} applies
+since $b$ commutes with $P_i(x b x)\in F$. Thus $\langle x,b\rangle$
+has class at most four, $z_x$ centralizes both generators, and
+$i(z_x)=z_x^{-1}$ by multilinearity of the fourth commutator.
+
+Define
+\[
+ D=\langle y\in C_G(b):i(y)=y^{-1}\rangle,\qquad
+ W=\{w\in Z(D):i(w)=w^{-1}\}.
+\]
+We claim $z_x\in W$. Indeed $z_x\in D$ by what was just proved.
+For any of the displayed generators $y$ of $D$, the element $yxy$
+is inverted and
+\[
+         [yxy,b,b,b]=[x,b,b,b]^y=z_x^y
+\]
+since $[y,b]=1$. The left side centralizes $yxy$ by the same pair
+argument. Consequently $z_x$ centralizes $y^2 x$ and also $x$,
+hence centralizes $y^2$ and therefore $y$. This proves the claim.
+
+The group $W$ is elementary abelian as it lies in $Z(D)$ and the
+inverted elements there form a subgroup. It is normalized by $F$
+since $F$ centralizes $b$ and its elements are fixed by $i$.
+The module observation applied to $W$ under conjugation by $F$
+therefore gives $C_W(F)\ne1$ if $W\ne1$. But each element of
+$C_W(F)$ is inverted and centralizes the entire fixed subgroup.
+Section~\ref{sec:central} gives $C_W(F)=1$ because the locally finite
+radical is trivial. Hence $W=1$ and every $z_x$ vanishes.
+
+Now any $g$ can be written $g=xt$ with $x$ inverted and $t\in F$,
+so $[g,b,b,b]=[x,b,b,b]^t=1$. Traustason's theorem on left
+$3$-Engel elements in groups of exponent five gives $b=1$.
+Thus $Z(F)=1$, and nilpotence forces $F=1$. The involution acts
+by inversion, so $G$ is abelian and must be trivial. This proves
+local finiteness of the original group.
+\hfill$\square$
+
+\subsection*{Consequence for the unrestricted problem}
+For the finite residual $K$ of $B(2,5)$ and every involutory
+automorphism $i$ of $K$ one has, for every integer $d\ge 1$,
+\[
+                    K=\langle C_K(i)^{(d)}\rangle^K.
+\]
+Indeed the quotient by the displayed normal closure inherits the
+involution and has solvable fixed subgroup by lifting. The theorem
+makes that quotient locally finite, hence finite because $K$ is
+finitely generated. It must be trivial since $K$ has no nontrivial
+finite quotients.
+
+\section{The graded Lie algebra of the largest finite quotient}\label{sec:torus}
+% attack/coordinates.tex
+\paragraph{Graded coordinates.}
+The script \texttt{next-simple/swap.mjs} uses only upper bounds from
+antisymmetry, Jacobi and the polarized $4$-Engel identity. In each
+bidegree through total degree twelve, make a column for every unordered
+pair of distinct earlier basis elements of that combined bidegree.
+Each column represents their bracket in index order. Expand every
+Jacobi relation on triples of those earlier elements, and every
+polarized Engel relation on a first element and four further elements,
+of the desired total bidegree. Multilinearity permits checking basis
+inputs only. All intermediate brackets have smaller degree, so their
+coordinates have already been determined. Row elimination over
+$\mathbb F_5$ leaves the following dimensions by total degree:
+\[
+                  2,1,2,3,2,4,4,4,6,3,2,1.
+\]
+At this point the retained symbols span, since the graded algebra is
+generated in degree one. There could a priori be more relations,
+even between different bidegrees. But the displayed numbers sum to
+$34$, and $R$ has order $5^{34}$ and class twelve. Thus every bound
+is exact and every retained symbol is independent. The leading part
+of every substitution is computed by substituting its linear part
+on the degree-one generators.
+
+% j-core/index.tex
+Throughout we number these retained symbols $u_0,\ldots,u_{33}$
+in script order. Take $u_0=X$, $u_1=Y$, then increase the total
+degree, then the $X$-degree. In each bidegree the nonpivot columns
+are taken in increasing lexicographic order of index pairs, using
+the first available column as pivot. The letters $x,y$ also denote
+their initial forms $X,Y$ when working in the Lie algebra.
+
+% attack/negative.tex
+\section{Central fixed elements without any solvability hypothesis}
+\label{sec:negative}
+
+\noindent\textbf{Theorem.}
+Let $G$ have exponent dividing five, $i^2=1$ in its automorphism
+group, $F=C_G(i)$ and $L$ the locally finite radical of $G$.
+Then
+\[
+                         Z(F)\le L.
+\]
+In fact every abelian subgroup $W$ inverted by $i$ and normalized
+by $F$ lies in $L$, and every element of $W$ is left $3$-Engel in $G$.
+No finiteness condition is imposed on $F$.
+
+\paragraph{A finite pair.}
+Fix $z\in W$ and an arbitrary element $x$ inverted by $i$.
+Put $H=\langle x,z\rangle$ and $U=\langle z,C_H(i)\rangle$.
+The crucial bound is
+\[
+                            [H:U]\le25 .
+\]
+To verify it, use just $\mathcal P_3$ on two generators $a,b$
+mapping to $x,z$. As subgroup words use $b$ and the nontrivial
+reductions of $P_i(w)$ with $w$ running over words of lengths one to
+six starting and ending in $a^{\pm1}$, reduced in the free product
+$C_5*C_5$ with each run of length at most two. Here
+$P_i(w)=(w\,\operatorname{rev}(w))^2w$ where reversal keeps the
+sign of each letter. These words map into $U$. The coset algorithm
+of Section~\ref{sec:one-involution}, in
+\texttt{next-simple/negative-index.mjs}, uses $257$ subgroup words,
+$2273$ labels and $2248$ identifications. The closed table has $25$
+cosets.
+
+Take the core $N$ of $U$ in $H$. It is normal of finite index and
+$i$-stable. Since $U\le WF$ and $i$ is trivial modulo $W$ there,
+$D=[N,i]=\langle n^{-1}i(n):n\in N\rangle$ lies in $W\cap N$.
+It is normal in $N$, by expanding $(nh)^{-1}i(nh)$ for $h\in N$.
+Its normal closure $D^H$ is a product of finitely many abelian
+normal subgroups of $N$, hence locally finite. It is also $i$-stable.
+In $H/D^H$, the involution acts trivially on the image of $N$.
+The conjugations by $x,z$ on this image therefore equal their
+inverses. Having orders dividing five, both are trivial.
+The image of $N$ is central, finitely generated by finite index and
+of exponent dividing five. Thus $H/D^H$ is finite and $H$ is
+locally finite. Since it has two generators, $H$ is finite.
+
+\paragraph{A nilpotent calculation.}
+Let $R$ now have free generators named $x,z$, and let $i$ invert both.
+The group $H$ is a quotient of
+\[
+             Q=R/\langle [z,z^f]:f\in C_R(i)\rangle^R.
+\]
+Indeed $R$ maps onto $H$ equivariantly and the images of $z$ and
+$z^f$ belong to $W$. The automorphism $s$ fixing $x$ and inverting
+$z$ descends to $Q$, since it commutes with $i$ and commuting
+elements have commuting inverses.
+
+With graded generators $X,Z$, we have the additional Lie relations
+\[
+             [Z,[X,Z],Z]=0,\qquad [Z,[X,[X,[X,Z]]],Z]=0 .
+\]
+For each inner entry of degree two or four, take an $i$-fixed lift
+in the appropriate lower central subgroup of $R$, possible since $i$
+acts by the positive sign there. The relations are then leading
+terms, up to sign, of $[z,z^f]=1$ using $z^f=z[z,f]$.
+
+The script \texttt{next-simple/negative-graded.mjs} adds these
+relations to the bidegree calculation of Section~\ref{sec:torus}.
+It gives the upper bounds
+\[
+\begin{array}{c|rrrrrrr}
+ \text{degree}&1&2&3&4&5&6&7\\\hline
+ \text{dimension}&2&1&2&2&1&1&0
+\end{array}
+\]
+with only $(3,2)$ in degree five and $(4,2)$ in degree six.
+As $Q$ is nilpotent, $\gamma_7(Q)=1$. The involution $s$ fixes
+$\gamma_5(Q)$ pointwise. It acts trivially on each of the last
+two layers by the even number of $Z$ entries, and an involution
+acting trivially on both a normal subgroup and its quotient fixes
+everything in this odd-exponent group. Indeed the difference
+$g^{-1}s(g)$ belongs to the subgroup and is both fixed and inverted.
+
+Put $M=\langle z\rangle^Q$. It is generated by the $z^{x^j}$.
+Modulo $\gamma_3(Q)$ these generators are $z[z,x]^j$.
+Thus their pairwise commutators lie in $\gamma_3(Q)$ and their
+degree-three terms are multiples of $[Z,[Z,X]]$.
+The first extra Lie relation shows that all their triple brackets
+vanish modulo $\gamma_5(Q)$. Equivalently $\gamma_3(M)\le\gamma_5(Q)$,
+since the pairwise commutators are central in the image of $M$
+modulo $\gamma_5(Q)$. But $s$ inverts each of the indicated
+generators of $M$. It acts by the negative sign on
+$\gamma_3(M)/\gamma_4(M)$ and also fixes it pointwise.
+Consequently this layer is zero, and nilpotence gives
+$\gamma_3(M)=1$. In particular $[x,z,z,z]=1$ in $Q$ and hence in $H$.
+
+\paragraph{From inverted inputs to all inputs.}
+Write $g=xt$ with $t\in F$ and $x$ inverted. Then $z^{t^{-1}}\in W$,
+so the pair calculation gives $[x,z^{t^{-1}},z^{t^{-1}},z^{t^{-1}}]=1$.
+Since $[xt,z]=[x,z]^t[t,z]$ and $[t,z]\in W$ commutes with $z$,
+the two further commutators give
+\[
+ [xt,z,z,z]=[x,z^{t^{-1}},z^{t^{-1}},z^{t^{-1}}]^{t[t,z]}=1.
+\]
+Traustason's theorem proves $W\le L$.
+
+Finally pass to $G/L$. The image of $Z(F)$ remains central in the
+fixed subgroup by fixed-point lifting. For any central fixed element
+$b$ there, the construction of $D,W,z_x$ in Section~\ref{sec:solvable}
+up to and including $z_x\in W$ uses only centrality of $b$ in the
+fixed subgroup. The abelian inverted subgroup $W$ is normalized by the
+fixed subgroup, so the result just proved makes $W$ trivial in this
+quotient. Thus $[g,b,b,b]=1$ for every $g$ as before, and $b=1$
+by Traustason's theorem. This proves $Z(F)\le L$.
+\hfill$\square$
+
+\paragraph{A consequence for finite conjugacy classes.}
+In a group $G$ as above with trivial locally finite radical, the fixed
+subgroup $F$ has no nonidentity element with finite conjugacy class
+in $F$. Otherwise the normal closure in $F$ of that element is
+finitely generated with center of finite index, by intersecting
+the centralizers of its finitely many conjugates. Its center is
+finitely generated and finite, so this normal closure is a nontrivial
+finite $5$-group. The conjugation image of $F$ on its center is
+also a finite $5$-group, hence fixes a nonidentity element by orbit
+counting. This contradicts $Z(F)=1$.
+
+% attack/sources.tex
+\section*{Inputs from the literature}
+\begin{itemize}
+\item G.~Havas, G.~E.~Wall and J.~W.~Wamsley,
+\href{https://doi.org/10.1017/S0004972700041137}{\emph{The two generator
+restricted Burnside group of exponent five}}, Bull. Austral. Math. Soc.
+\textbf{10} (1974), 459--470. Order and class of $R$.
+\item G.~Traustason,
+\href{https://doi.org/10.1016/j.jalgebra.2014.05.017}{\emph{Left
+3-Engel elements in groups of exponent 5}}, J. Algebra \textbf{414}
+(2014), 41--71, Theorem 3.1. Every left $3$-Engel element in an
+exponent-five group lies in its Hirsch--Plotkin radical.
+This is the locally finite radical here, since every finite group
+of exponent five is nilpotent, and a finitely generated nilpotent
+group of finite exponent is finite.
+\item M.~R.~Vaughan-Lee, \emph{Lie rings of groups of prime exponent},
+J. Austral. Math. Soc. Ser. A \textbf{49} (1990), 386--398.
+The introduction recalls Sanov's $(p-1)$-Engel identity in the associated
+Lie ring. The Lazard and Shumyatsky references are in Section~\ref{sec:one-involution}.
+\end{itemize}
+
+\end{document}

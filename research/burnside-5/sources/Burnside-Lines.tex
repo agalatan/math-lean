@@ -1,0 +1,1665 @@
+% burnside-5/research/sources/Burnside-Lines.tex — Burnside project manuscript, collected 2026-12-19
+% Burnside-Lines.tex
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={Commuting lifts and fixed words}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Commuting lifts and fixed words}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\FC}{\operatorname{FC}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\FF}{\mathbb F_5}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{\color{navy}#1}\quad}
+\begin{document}
+\thispagestyle{empty}
+{\noindent\color{blue}\sffamily\bfseries RESEARCH NOTE\hfill GROUPS OF EXPONENT FIVE\par}
+
+\vspace{1em}
+{\noindent\LARGE\bfseries\color{navy}Commuting lifts on the exceptional lines\\[4pt]
+of the exponent-five pentagon\par}
+\medskip
+\noindent\textit{Ten fifth powers, a 42-letter test and symmetric words}\par
+\medskip
+
+Let \(B=B(2,5)\) be the free group of exponent five on \(a,b\).
+Write \(R\) for its largest finite quotient, of order \(5^{34}\) and
+class twelve \cite{HWW}. Put \(K(B)=\ker(B\to R)\).
+We write \(g^h=h^{-1}gh,\ [g,h]=g^{-1}g^h\), use left-normed
+commutators and use capital letters for inverses in strings.
+
+\head{The new identity.}
+Adjoin the shear \(s\) of order five, acting by \(a^s=ab,\ b^s=b\).
+Put \(u_i=s^{a^i}\), indexing modulo five. We prove in this extension
+of the unrestricted group that
+\[
+ \boxed{\quad [g,h]=1,\qquad
+ g=u_3u_2u_0^{-1}u_2u_4^{-1},\quad
+ h=u_1u_2u_3^{-1}u_4^{-1}.\quad}
+\]
+The element \(h\) is the image of \(b\) under an automorphism of
+\(B\). The five elements \(gh^j\) have a common fifth power in
+\(K(B)\cap C_B(h)\). Their cyclic translates supply representatives
+of all 25 exceptional directions of \cite{pent}. Proving \(g^5=1\)
+would supply order-five lifts over every one of these directions.
+
+\head{The original target.}
+The specific word
+\[
+ J_2=\texttt{aabABABaBBabAbABababABBABaBabAABabbabAbbAB}
+\]
+is the defect of a different representative. We reduce its vanishing
+to equality of two explicit triple commutators. The new commuting
+lift cannot be conjugate to the old representative, even over \(R\).
+For its direction, precisely one fifth of the order-five lifts over
+\(R\) have an independent commuting partner. In another direction
+on the same line the fraction drops to \(1/125\).
+
+\head{The finite calculation.}
+There are 1626 inclusion-maximal subgroups of exponent five in the
+finite pentagon group \(U_R=\gen{u_i:0\le i<5}\) over \(R\).
+They form 246 conjugacy classes, 101 of them singletons. The five
+classes of smallest subgroup order correspond to the exceptional lines.
+
+\head{The finiteness question.}
+We also give a word fixed by twenty automorphisms that normally
+generates \(K(B)\) inside \(K(B)\), and a test depending only on
+an unordered pair of conjugate cyclic subgroups. Neither finiteness
+nor the vanishing of \(g^5\) or \(J_2\) is established here.
+\newpage
+\section{The shear and the pentagon}
+
+Adjoin an element \(s\) of order five, acting on the right by
+\(a^s=ab,\ b^s=b\). This defines \(S=B\rtimes\gen{s}\)
+because the substitution has inverse \(a\mapsto ab^{-1}\) and
+its fifth iterate is the identity. Write \(\deg:S\to\FF\) for the
+projection with \(\deg s=1\).
+
+\begin{lemma}\label{center}
+If \(c^5=1\) and \(\deg c\ne0\), the entire centralizer of \(c\)
+has exponent dividing five.
+\end{lemma}
+\begin{proof}
+For \(g\in C_S(c)\), choose \(j\) with \(g c^{-j}\in B\).
+Then \(1=(g c^{-j})^5=g^5\).
+\end{proof}
+
+Set \(u_i=s^{a^i}\), with indices in \(\mathbb Z/5\). The shear
+relations give \(s^a=sb^{-1}\), hence
+\[
+ [u_i,u_{i+1}]=1,\qquad b^{a^i}=u_i u_{i+1}^{-1}.
+\]
+Thus any three consecutive vertices generate a group of exponent
+dividing five by Lemma~\ref{center}. In particular put
+\[
+ f_i^+=u_{i-1}u_i^{-1}u_{i+1},\qquad
+ f_i^-=u_{i+1}u_i^{-1}u_{i-1}.
+\]
+
+\begin{lemma}\label{inner}
+For every \(i\), \(f_i^+\) commutes with \(f_{i+2}^-\).
+\end{lemma}
+\begin{proof}
+It suffices to take \(i=0\). Write \(r=f_0^+\) and \(c=f_2^-\).
+The two normal forms are
+\[
+             r=\texttt{abAB}\,s,\qquad c=\texttt{AABaaB}\,s .
+\]
+In multiplying \(v s^j\) by \(w s^k\), append the word obtained
+from \(w\) by \(a\mapsto ab^{-j}, b\mapsto b\). This gives
+\(c r c^{-1}r^{-1}=\texttt{AABaaBabAbAbAbaBaaBA}\).
+Rotate this string to \(\texttt{bAbAbAbaBaaBAAABaaBa}\).
+Left multiplication by \((\texttt{bA})^{-5}\) and free reduction
+give \(\texttt{aBaaBaaBAAABaaBa}\).
+Left multiplication by \((\texttt{aBa})^{-5}\) and cyclic free
+reduction now give \(\texttt{AAAAA}\). All three steps are
+valid in every exponent-five group.
+\end{proof}
+
+Conjugation by \(u_{i+1}^{-1}\) interchanges the orientations in
+the commutation just proved. In particular \(\gen{f_0^+,u_2}\)
+has exponent five since both generators commute with \(f_2^-\).
+This recovers the \(J_1\) identity of \cite{pent}. Denote by
+\(U_B\) the subgroup generated by all five \(u_i\), and by \(Y_B\)
+its kernel of degree. Thus \(Y_B=\gen{b_i:0\le i<5}\) with
+\(b_i=b^{a^i}\). Indeed \(s\) normalizes the normal closure of \(b\)
+in \(B\), and \(u_{i+1}=b_i^{-1}u_i\).
+
+\section{An independent commuting direction}
+\begin{theorem}\label{newpair}
+Let \(g,h\) be as on the first page. Then \([g,h]=1\),
+\(h=\big((b b^a)(b b^a)^a\big)^a\), and
+\[
+           (gh^j)^5=g^5\in C_B(h)\qquad(j\in\mathbb Z).
+\]
+Under \(S\to R\rtimes\gen{s}\) this common fifth power is trivial.
+\end{theorem}
+\begin{proof}
+Put \(\beta(a)=ab,\ \beta(b)=b\). In the normal form \(v s^i\),
+multiplication by \(w s^j\) appends \(\beta^{-i}(w)\) to the
+coefficient. Define
+\[
+ L_2=\texttt{ABaB},\quad L_3=\texttt{aabAbA},\quad
+ L_4=\texttt{abA}.
+\]
+The three elements \(u_2,u_3,u_4\) have normal forms \(L_i s\),
+using indices \(2,-2,-1\). Hence \(g=G s,\ h=H\) where
+\[
+ G=L_3\beta^{-1}(L_2^2 L_4^{-1}),\qquad
+ H=b^{-1}\beta^{-1}(L_2 L_3^{-1}) L_4^{-1}.
+\]
+Free reduction of \(\beta(G^{-1}H^{-1}G)H\) gives
+\[
+  \texttt{abAbAbabAbaabAbAbabababAAABaBABaBaBAABaBBaBBaBAA}.
+\]
+This is exactly the product of the fifth powers of the following
+ten roots in order, as an equality in the free group.
+\begin{center}\small\ttfamily
+\begin{tabular}{rl}
+1 & abAbAbabAbaabAbAbabababABABABABaBaBAABaBABaBaBA \\
+2 & abAbAbabAbaabAbAbaaBaBAABaBABaBaBA \\
+3 & abAA \\
+4 & aaBaBAA \\
+5 & aabAbbAbbAbbAbaaBaBBaBBaBAA \\
+6 & aabAbbAbbAbABaBBaBBaBAA \\
+7 & aabAbbAbbAbaaaBaBAABaBAbAbaabAbAAABaBBaBBaBAA \\
+8 & aabAbbAbbAbaaaBAABaBBaBBaBAA \\
+9 & aabAbbAbbAbaabAbAbABaBaBAABaBBaBBaBAA \\
+10 & aabAbbAbbAbaabAbAbaaBABaBaBAABaBBaBBaBAA \\
+\end{tabular}
+\end{center}
+For a direct check, read the roots from top to bottom and push
+five copies of each onto a stack, cancelling adjacent inverses.
+The script \lean{Word.mjs} performs the comparison.
+The proof of \lean{Pentagon.Commuting.commutation} checks the
+comparison in the Lean kernel and derives the group equation.
+
+Since \(u_2,u_3\) commute, \(h=(u_1u_3^{-1})(u_2u_4^{-1})
+=b_1b_2^2b_3\), as claimed. The substitution \(P(a)=a,\ P(b)=bb^a\)
+is an automorphism of \(B\), since \(bb^a=(ba^{-1})^2 a^2\)
+and the inverse sends \(b\) to \((b a^{-2})^3 a\). Thus
+\(h=P^2(b)^a\) has order five. Commutation proves the common-power
+claim. The finite assertion follows from Theorem~\ref{classify}
+below, using the centered representatives in the next paragraph.
+\end{proof}
+
+For a vector \(v\in\FF^5\) define the palindrome
+\[
+  p(v)=u_4^{3v_4}u_3^{3v_3}u_2^{3v_2}u_1^{3v_1}
+        u_0^{v_0}u_1^{3v_1}u_2^{3v_2}u_3^{3v_3}u_4^{3v_4}.
+\]
+The exponents in each opposing pair add to \(v_i\) modulo five.
+With \(z=u_4^2u_3^2\), neighboring commutations give
+\[
+  p(40214)^z=g,\qquad p(01144)^z=h.
+\]
+We write coordinate strings in the order \(0,1,2,3,4\).
+The corresponding five vectors of \(g h^j\), in order, are
+\[
+        40214,\quad 41303,\quad 42442,\quad 43031,\quad 44120 .
+\]
+Each palindrome has zero central coordinate in the class-two
+model below, by reversal. Their vectors have zero mutual bracket,
+so the centered products also have zero central coordinate. Each
+displayed vector satisfies the cubic equation. This proves the
+finite assertion once that model is established.
+
+\paragraph{What a counterexample here would imply.}
+If \(g^5\ne1\), then \(\langle g,h\rangle\cong C_{25}\times C_5\).
+Indeed \(g^5\) has order five in \(B\) and its finite image is
+trivial, whereas \(h\) survives. In this case even the centralizer
+of the original generator \(b\) contains a nonidentity member
+of \(K(B)\), by the automorphism above. If \(g^5=1\), then
+\(\langle g,h\rangle\cong C_5^2\) by independence of the vectors.
+In either case \(h\) has degree zero. The centralizer argument of
+Lemma~\ref{center} cannot be applied with \(h\) as witness.
+
+\section{Order five in the finite extension}\label{geometry}
+
+Put \(S_R=R\rtimes\gen{s}\) with the same shear. It descends
+because \(R\) is the largest finite quotient. Let \(U\) denote
+the subgroup generated by the \(u_i\), adding a subscript \(B\)
+or \(R\) as needed. Set \(V=\FF^5\), with standard basis \(e_i\)
+indexed cyclically, and put
+\[
+ L(v)=\sum_i v_i,\qquad C(v)=\sum_i v_i v_{i+1}v_{i+3},
+ \qquad W=\FF^5/\gen{(1,1,1,1,1)}.
+\]
+Define \(\delta:V\times V\to W\) by the five coordinates
+\(v_i w_{i+2}-v_{i+2}w_i\) modulo constants. For a word with
+successive signed letters having vectors \(v_1,\ldots,v_n\)
+write
+\[
+     v=\sum_j v_j,\qquad A=\tfrac12\sum_{j<k}\delta(v_j,v_k),
+     \qquad I_v=\delta(v,V).
+\]
+Here \(A\) is the central coordinate of the word in a group
+of nilpotency class two. The letters have vectors \(\pm e_i\).
+Call \(e_i\) and \(e_{i-1}-e_i+e_{i+1}\) the ten nodes. When
+\(L(v)\ne0\) the normalized vector is \(v/L(v)\).
+
+\begin{theorem}\label{classify}
+In \(U_R\) an element has fifth power one precisely in the
+following cases.
+\begin{enumerate}
+\item \(L(v)=0\).
+\item \(L(v)\ne0\) and the normalized vector is a node.
+\item \(L(v)\ne0\), \(C(v)=0\), the normalized vector is not a
+node and \(A\in I_v\).
+\end{enumerate}
+All other elements have order 25. Exactly \(817/3125\) of
+the elements of \(U_R\) have fifth power one.
+\end{theorem}
+
+\begin{proof}
+\head{Lower central factors.}
+Let \(Y\) be the normal closure of \(b\) in the underlying
+group \(B\) or \(R\). It is generated by \(b_i=b^{a^i}\)
+and \(U=Y\rtimes\gen{s}\). Conjugation by \(s\) fixes \(Y/Y'\)
+since \((ab)^i\) differs from \(a^i\) by an element of \(Y\).
+Hence it fixes every lower central factor of \(Y\), by generation
+by commutators. This gives
+\(\gamma_j(U)=\gamma_j(Y)\) for \(j\ge2\).
+
+In \(R\), \(Y\) consists of all normal forms with first coordinate
+zero. Give \(g_1,\ldots,g_{34}\) the respective weights
+\[
+\begin{gathered}
+ 0,1,1,1,2,1,2,3,2,3,2,3,3,4,3,3,4,4,\\
+ 3,4,4,5,3,4,4,5,5,6,4,5,6,5,6,6.
+\end{gathered}
+\]
+Every index in a commutator tail has weight at least the sum
+of the input weights. This is checked on the table \cite{HWW}.
+The subgroups on indices of weight at least \(j\) are normal,
+and their commutators add the indices of the filtration.
+It follows that \(\gamma_7(U_R)=1\) and \(\gamma_6(U_R)\) is
+contained in the elementary abelian group on \(28,31,33,34\).
+
+Coordinates \(2,3,4,6\) give four independent characters on \(Y\).
+The product of the five \(b_i\) is one, by telescoping, so
+\(\dim Y/Y'=4\). Thus the five \(u_i\) freely span \(U_R^{\rm ab}\)
+over \(\FF\). In the second factor only \(d_i=[u_i,u_{i+2}]\)
+are needed, by the five neighboring commutations.
+There is one relation \(\sum_i d_i=0\) in additive notation.
+Indeed \(b_0b_2b_4b_1b_3=1\) by expanding \((b a^{-2})^5\).
+To collect this product in class two, each \(b_i\) has linear
+coordinate \(e_i-e_{i+1}\) and central coordinate zero.
+The half-sum of their pairwise brackets in the indicated order is
+\((1,1,1,1,1)\) before quotienting by the relation. This proves it.
+Here class-two collection with the half-bracket is legitimate
+since all generator and commutator fifth powers vanish in that
+quotient. Equivalently the formula is obtained by interchanging
+letters and counting half the signed inversions when their total
+linear part is zero.
+
+Projecting \(d_i\) to \(5,7,9,11\) gives rank four and these
+coordinates vanish on \(\gamma_3(U_R)\). This proves that the
+stated relation is the only one. We have identified the class-two
+quotient with \(V\times W\), the product adding
+\(\delta(v,w)/2\) to the central coordinate. In particular
+\(I_v\) is exactly the change in \(A\) available by conjugation.
+The same class-two quotient works over \(B\). The upper bounds
+on both dimensions used only exponent five in \(B\), and the
+projection to \(R\) realizes them.
+
+\head{Variation of a fifth power.}
+For \(g\in U_R,\ h\in\gamma_2(U_R)\) we have
+\[
+         (gh)^5=g^5[h,g,g,g,g] .
+\]
+Indeed put \(c=[h,g],d=[c,g],e=[d,g],f=[e,g]\).
+The elements \(c,d,e,f\) commute pairwise by weight, and
+\[
+        h^{g^i}=h c^i d^{\binom i2} e^{\binom i3} f^{\binom i4}.
+\]
+In the product of these five terms for \(i=4,3,2,1,0\), moving
+the copies of \(h\) to the left introduces only \([c,h]\)
+and \([d,h]\), central within \(\gamma_2(U_R)\). Their exponents
+are \(\sum i^2=30\) and \(\sum i\binom i2=35\).
+The displayed exponents add to \(5,10,10,5,1\) for \(h,c,d,e,f\)
+respectively. Every factor belongs to \(Y\), proving the claim.
+The same variation holds for \(hg\) by replacing \(h\) with
+\(h^g\) in the formula. Its value depends linearly on \(h\)
+modulo \(\gamma_3\) by multilinearity of the associated graded
+bracket. Thus the fifth power depends only on \((v,A)\).
+
+\head{Small finite computation.}
+For \(L=0\) we are in \(Y\). Otherwise we can raise the element
+to a power coprime to five to assume \(L=1\). This scales both
+\(v\) and \(A\) by the same nonzero scalar. For each of the 625
+vectors put \(g=u_0^{v_0}\cdots u_4^{v_4}\).
+Collect \(z=g^5\) and the five columns \(D_i=z^{-1}(d_i g)^5\).
+The following are exact ranks over \(\FF\), using coordinate
+columns with the identity represented by zero.
+\[
+\begin{array}{lrrrr}
+\hline
+ \text{condition}&\#&\dim I_v&\operatorname{rk}D&
+ \operatorname{rk}[D\mid z]\\\hline
+ C\ne0&425&4&3&4\\
+ \text{node}&10&2&0&0\\
+ C=0,\ \text{smooth}&190&3&1&1\\\hline
+\end{array}
+\]
+In the first row \(z_{22}=C(v)\ne0\) and the variations are
+supported in weight six. In the last two rows \(z\) lies in the
+weight-six coordinate space, where the operations are linear.
+To reproduce the table, \lean{All.cpp} multiplies normal forms
+\(p s^i\) by \(q s^j\) as \(p q^{s^{-i}}s^{i+j}\), storing the
+five simultaneous shear images of each coefficient.
+\lean{Geometry.mjs} checks the weights, coordinates and all ranks.
+
+In the last row the solutions form an affine hyperplane in \(W\).
+They are stable under translation by \(I_v\) by conjugacy, hence
+are a single coset of \(I_v\). The automorphism \(b\mapsto b^{-1}\),
+\(s\mapsto s^{-1}\), \(a\mapsto a\) inverts each \(u_i\). Follow
+this by inversion of the element, preserving its order. On the
+class-two quotient the composite takes \((v,A)\) to \((v,-A)\).
+The coset is therefore its own negative, and equals \(I_v\).
+Finally, all fifth powers lie in \(Y\), so all orders divide 25.
+The required fraction is
+\[
+      \frac15+\frac45\,\frac{10+190/5}{625}=\frac{817}{3125}.
+\]
+\end{proof}
+\section{The cubic and the five lines}
+The change of coordinates
+\[
+ X_i=L-2(v_i+v_{i+1})\quad(0\le i<5),\qquad X_5=-L
+\]
+is an isomorphism onto the hyperplane \(\sum X_i=0\). Its kernel
+vanishes by alternating around an odd cycle. Expansion over \(\FF\)
+gives \(\sum X_i^3=C(v)\). Thus we recover the equation of the
+Segre cubic \cite{segre}. At a singular point all \(X_i^2\) must
+be equal. In projective coordinates this gives three plus signs
+and three minus signs, up to simultaneous negation. All ten
+points have \(L\ne0\), giving precisely our normalized nodes.
+
+On these nodes draw an edge for \(\delta(v,w)=0\), \(v\ne w\).
+Writing \(n_i=e_{i-1}-e_i+e_{i+1}\), substitution gives the
+Petersen graph with edges
+\[
+ e_i\sim e_{i+1},\qquad e_i\sim n_i,\qquad n_i\sim n_{i+2}.
+\]
+It matters that the graph here is initially in a quotient. The
+commutation in Lemma~\ref{inner} gives actual lifts of its inner
+edges, with opposite orientations on the two ends.
+
+\begin{proposition}
+Among the 200 normalized solutions to \(C(v)=0\), exactly 175
+commute modulo \(\gamma_3\) with at least one node, allowing
+the node itself. Each of these 175 vectors has a representative
+of order five already in \(U_B\). For each of the 165 smooth
+vectors among them, every class modulo \(\gamma_3\) of order-five
+elements in \(U_R\) above that vector admits such a lift.
+\end{proposition}
+\begin{proof}
+The kernel of \(\delta(e_i,-)\) is spanned by \(e_i,e_{i-1},e_{i+1}\).
+Likewise the kernel for \(n_i\) is spanned by \(n_i,n_{i-2},n_{i+2}\).
+Both are three-dimensional by the rank table. For the former
+take products of the three corresponding \(u\)'s. For the latter
+take products of \(f_i^+,f_{i-2}^-,f_{i+2}^-\). All elements in
+each list commute with its first member, by Lemma~\ref{inner}
+and its reverse orientation. Thus Lemma~\ref{center} supplies the
+lifts. In the smooth case the class-two solutions form one
+conjugacy orbit by Theorem~\ref{classify}, and every conjugator
+lifts. This gives existence in each such class, with no assertion
+about all representatives of the class.
+
+Enumerating the 625 normalized vectors by \lean{Geometry.mjs}
+leaves exactly the following 25 points outside these ten planes
+on the cubic. Each row is an affine line, written in the \(v\)
+coordinates, and is the set of normalized vectors commuting
+modulo \(\gamma_3\) with any one of its members.
+\[
+\begin{array}{ccccc}
+40214&41303&42442&43031&44120\\
+04412&14303&24244&34130&44021\\
+03413&14402&20441&31430&42424\\
+03143&12044&21440&30341&44242\\
+02144&13034&24424&30314&41204
+\end{array}
+\]
+Indeed each row has linear span of dimension two, and the rank
+table makes the full kernel two-dimensional at each member.
+\end{proof}
+
+The normalized vector for \(u_4 b^{-1}u_2\) is \(23303\), which
+commutes with \(01410=n_2\). For \(u_4 b^{-2}u_2\) it is
+\(41303\), on the first exceptional line. This distinguishes the
+two cases before any search for a word representing a centralizer.
+% Plane.tex
+\section{Five normal subgroups of index 125}
+Write
+\(\pi:U\to V\times W\) for the quotient modulo \(\gamma_3(U)\).
+Its product law adds half the bracket \(\delta\) to the central
+coordinate. We work first in \(U_B\), so all group identities
+in the following proposition are unrestricted.
+
+\begin{proposition}\label{prop:normalplane}
+Put
+\[
+ A=u_4,\qquad D=u_2,\qquad c=b=u_0u_1^{-1},\qquad
+ F=A c^{-1}=f_0^+,\qquad G=cD=f_1^+.
+\]
+Then \(AD=FG\). Every two of \(A,D,F,G\) generate a subgroup
+of exponent five. The group
+\[
+ K=\langle A,c,D\rangle=\langle A,D,F,G\rangle
+\]
+is normal in \(U_B\), and the quotient is the order-125 Heisenberg
+group over \(\mathbb F_5\). More precisely,
+\[
+ K=\pi^{-1}(P\times M),\qquad
+ P=\{(r,-r,t,0,p)\},\qquad M=\{w\in W:w_1=w_3\}.
+\]
+\end{proposition}
+
+\begin{proof}
+A common centralizer witness for each pair is displayed below.
+Every witness has degree one and order five. Its centralizer
+therefore has exponent five by clearing the degree.
+\[
+\begin{array}{c|cccccc}
+ \text{pair}& A,D & A,F & D,G & A,G & D,F & F,G\\ \hline
+ \text{witness}&u_3&u_0&u_1& f_4^- & f_2^- & f_3^-
+\end{array}
+\]
+Here we used \([f_i^+,f_{i+2}^-]=[f_i^-,f_{i+2}^+]=1\).
+
+Write \(z=u_3\). Conjugation by \(u_0\) fixes \(A,c\) and takes
+\(D\) to \(D^c\). Conjugation by \(u_1\) fixes \(c,D\) and takes
+\(A\) to \(A^{c^{-1}}\). The generators
+\(A,D\) are already in \(K\). To treat \(z\), which fixes \(A,D\),
+start from
+\[
+ [f_2^-,f_4^+]=[zD^{-1}u_1,zA^{-1}u_0]=1.
+\]
+Replace \(u_0\) by \(cu_1\). Cancel the initial \(z\) and the
+final \(u_1\) on both sides and use \([D,u_1z]=1\). This gives
+\[
+ (u_1z)A^{-1}c(u_1z)^{-1}=DA^{-1}cD^{-1}.
+\]
+Conjugating by \(u_1\) gives \(A^{-1}zcz^{-1}=DcA^{-1}D^{-1}\).
+In particular
+\[
+ \boxed{\ c^{z^{-1}}=ADcA^{-1}D^{-1},\qquad
+ c^z=D^{-1}A^{-1}cDA.\ }
+\]
+This proves normality. In terms of the four distinguished
+generators the two actions on \(K\) take the simple form
+\[
+\begin{array}{c|cccc}
+ & A&D&F&G\\ \hline
+ u_0 & A & D^c & F & G^c\\
+ z   & A & D   & F^{AD} & G^{AD}.
+\end{array}
+\]
+
+In \(U_B/K\) put \(x=\overline u_0=\overline u_1\),
+\(y=\overline u_3\). The images of \(b_i=b^{a^i}=u_i u_{i+1}^{-1}\)
+are \((1,x,y^{-1},y,x^{-1})\). These generate the quotient,
+so it has exponent dividing five. In \(B\), expand
+\(((b_0b_1b_0^j)a^{-2})^5=1\) for \(j=1,-1\). The product
+\(\prod_{i=0}^4 b_{2i} b_{2i+1} b_{2i}^j\) is therefore trivial.
+After passage to the quotient this reads
+\[
+ xy^{-1}x^{-1}y^{-1}xyx^{-1}y=1,\qquad
+ xyxy^{-1}x^{-1}yx^{-1}y^{-1}=1.
+\]
+The left sides are cyclic rotations of the cyclic reductions
+of \([[x,y],y]\) and \([[x,y],x]\), respectively.
+The quotient has class at most two and hence order at most 125.
+
+Conversely, on the class-two quotient the map
+\[
+ (v,w)\longmapsto ((v_0+v_1,v_3),w_1-w_3)
+\]
+is a surjection to \(\mathbb F_5^2\times\mathbb F_5\) with product
+\((h,r)(k,t)=(h+k,r+t+\det(h,k)/2)\).
+Indeed the determinant equals \(\delta_1-\delta_3\).
+The map kills the three generators of \(K\).
+This proves equality and the preimage description.
+\end{proof}
+
+\begin{theorem}\label{thm:planeclassification}
+In \(U_R\) the maximal normal subgroups of exponent five
+are exactly the following 101 groups.
+\begin{enumerate}
+\item The degree-zero subgroup \(Y_R\), of order \(5^{33}\).
+\item The 85 preimages of \(\langle v\rangle\times I_v\), each of
+order \(5^{29}\), for smooth degree-one points of the cubic outside
+the five rotations of \(P\).
+\item The full preimages of the ten nodal lines in \(V\),
+each of order \(5^{30}\).
+\item The five rotations of \(K_R\), each of order \(5^{31}\).
+\end{enumerate}
+Even without normality, every exponent-five subgroup of
+\(U_R\) of order at least \(5^{31}\) is contained in \(Y_R\)
+or equals one of the five rotations of \(K_R\).
+In \(U_B\) every normal subgroup of exponent five with nonzero
+degree and image of dimension at least two in \(V\) is contained
+in a rotation of \(K\).
+\end{theorem}
+\begin{proof}
+The degree-zero and nodal cases follow directly from the finite criterion.
+On \(P\) we have \(C=0\) by substitution. For \(v\in P\),
+\(I_v\subseteq M\) by the determinant formula. For a smooth
+direction of nonzero degree this is equality by the rank-three
+condition. Thus all of \(K_R\) has exponent five. The orders
+follow from \(|U_R|=5^{34}\).
+
+Let \(H\le U_R\) have exponent five and image \(T\) in \(V\),
+with \(L(T)\ne 0\). Set \(d=\dim T\) and write
+\(N=\{w:(0,w)\in\pi(H)\}\). The affine space
+\(T_1=\{v\in T:L(v)=1\}\) lies on the cubic. If \(d\ge 2\),
+its smooth points span \(T\). Indeed, in the coordinates
+\(X_i=1-2(v_i+v_{i+1})\) and \(X_5=-1\) a node has
+entries \(\pm1\), so any affine line contains at most two
+nodes. The smooth points therefore affinely span each line.
+For every smooth \(v\in T_1\), multiplication by \((0,w)\),
+\(w\in N\), in the finite order criterion gives \(N\subseteq I_v\).
+
+If \(H\) is normal and \(d\ge 2\), then
+\(\delta(T,V)\subseteq N\). Fix one smooth \(v\in T_1\) and
+let \(\lambda\ne0\) annihilate \(I_v\). The alternating form
+\(\lambda\delta\) has radical containing \(T\), so its rank
+is at most two. We record why this forces the plane above.
+Write \(\lambda(w)=\sum_i\lambda_i w_i\), with
+\(\sum_i\lambda_i=0\). Its skew matrix is supported on the
+five-cycle with edges \(\{i,i+2\}\). Two disjoint nonzero
+edges would give an invertible principal submatrix of size four,
+since the induced path on their endpoints has just one perfect
+matching. Hence the support is precisely two incident edges
+with opposite coefficients. Up to rotation and scaling this
+means \(\lambda(w)=w_1-w_3\). Its radical is \(P\) and
+\(\ker\lambda=M\). Thus \(T\subseteq P\) and \(N\subseteq M\).
+Every smooth degree-one lift in \(H\) has area in \(M\).
+These lifts generate \(H\) modulo the kernel of projection to
+\(V\), which also has area in \(M\). This proves \(H\le K_R\)
+after rotation. The same containment in \(U_B\) follows by
+taking the image in \(U_R\) and using the preimage formula.
+
+For \(d=1\) a nodal direction gives a nodal preimage. A smooth
+direction gives \(N\subseteq I_v\). With normality,
+\(N=I_v\), so the entire inverse image of
+\(\langle v\rangle\times I_v\) is allowed. To determine
+maximality one must decide whether this direction belongs
+to one of the five rotated planes.
+A rotated plane contains exactly four normalized nodes, namely
+the rotations of the images of \(A,D,F,G\), and hence 21 smooth
+normalized points. Two different planes cannot share a smooth
+point of degree one, since its \(I_v\) would determine both
+hyperplanes \(M\). This leaves \(190-5\cdot21=85\) smooth
+directions outside these planes. The preimages for these
+directions are normal because their area subspace is \(I_v\).
+The preceding containments show that all the listed groups
+are maximal among normal subgroups of exponent five. In
+particular, the nodal preimages have area subspace \(W\),
+so cannot be contained in any of the five plane groups.
+
+Finally suppose \(|H|\ge 5^{31}\), dropping normality.
+Here \(d\le 3\). In fact the restriction of the homogeneous
+cubic to \(T\) vanishes identically since its dehomogenization
+on \(T_1\) has degree less than five in each variable and
+vanishes on all points. The cubic has no linear factor.
+To see this directly, if \(C=\ell Q\), comparison of cubes
+and squared-variable terms first shows that \(Q\) has zero
+diagonal coefficients, then that no variable in the support
+of \(\ell\) occurs in \(Q\). Thus every monomial of \(C\)
+would contain exactly one variable in that support. Each
+variable occurs three times in the five monomials, an
+impossibility.
+
+As \(|\gamma_3(U_R)|=5^{25}\), we need
+\(d+\dim N\ge 6\). The bound \(N\subseteq I_v\) at every
+smooth point forces \(d=3\) and \(N=I_v\) for all smooth
+\(v\in T_1\). Since these points span \(T\), we again obtain
+\(\delta(T,V)\subseteq N\). The same alternating-form
+argument places \(H\) inside a rotation of \(K_R\). Equality
+follows by counting.
+\end{proof}
+
+\paragraph{A lower bound without the finite table.}
+The Lean proof of the quotient assertion uses a smaller model.
+Use the Heisenberg group with the central coordinate doubled, so
+the product adds the determinant. Take five copies, with \(a\)
+shifting their coordinates on the right, and set
+\(s=(x,x,1,y,1)\) for standard generators \(x,y\).
+Then \(b=s(s^a)^{-1}=(1,x,y^{-1},y,x^{-1})\), and the shear
+relations hold. Arrays generated by shifts of \(b\) have form
+\((v,-Tv,c)\) in the three coordinates, with
+\(T=\tau+\tau^{-1}\) for the cyclic shift \(\tau\), and both
+\(v,c\) of sum zero. Multiplication preserves these properties
+since \(T\) is self-adjoint. In taking a fifth power with
+nonzero shift, the extra central term is the alternating area
+of the five vectors read in that cyclic step. Its bilinear form
+on zero-sum sequences is invariant under simultaneous shift
+because cyclically rotating a closed polygon preserves area.
+Thus \(T\) is self-adjoint also for this alternating form,
+and pairing \(v\) with \(Tv\) gives zero. This proves that
+\(\gen{a,b}\) has exponent five. The zeroth component on the
+pentagon kills \(K\) and maps onto the Heisenberg group.
+
+\section{All maximal subgroups of exponent five in the finite image}
+
+We use maximality by inclusion among subgroups of exponent
+dividing five.
+\begin{theorem}
+There are exactly \(1626\) maximal subgroups of exponent five
+in \(U_R\), comprising \(246\) conjugacy classes. Here \(d,c\)
+are the dimension of the projection to \(V\) and codimension of
+the central part in \(W\).
+\[
+\begin{array}{lrr|rrr}
+ \text{type}&d&c&\log_5|H|&\#\text{classes}&\text{class size}\\\hline
+ Y_R&4&0&33&1&1\\
+ \text{node}&1&0&30&10&1\\
+ \text{smooth point}&1&1&29&85&1\\
+ \text{line}&2&2&29&130&5\\
+ \text{exceptional line}&2&4&27&5&125\\
+ \text{plane with a central direction}&3&3&29&10&25\\
+ \text{rotation of }K_R&3&1&31&5&1
+\end{array}
+\]
+\end{theorem}
+\begin{proof}
+The criterion in Theorem~\ref{classify} depends only on the
+class-two quotient. Thus every maximal group contains
+\(\gamma_3(U_R)\). If its image \(T\) in \(V\) has nonzero
+degree, set \(T_1=\{v\in T:L(v)=1\}\) and put
+\[
+  N_T=\bigcap_{v\in T_1\ \mathrm{smooth}} I_v ,
+\]
+using \(W\) for the empty intersection. The central part of a
+maximal group with projection \(T\) must equal \(N_T\), since all
+these central directions can be adjoined. Necessarily
+\(\delta(T,T)\subseteq N_T\). With this condition, the subgroup
+modulo \(N_T\) is the graph of a linear map
+\[
+ f:T\longrightarrow W/N_T,\qquad
+ f(v)\in I_v/N_T\quad(v\in T_1\ \mathrm{smooth}).
+\]
+Conversely every such graph gives a group by taking full preimages
+in \(T\times W\), then in \(U_R\). Its order is \(5^{29+d-c}\),
+since \(\gamma_3(U_R)\) has order \(5^{25}\).
+
+For a smooth \(v\), take a nonzero covector \(\lambda_v\)
+annihilating \(I_v\). Then \(c\) is the rank of the \(\lambda_v\)
+and the dimension \(h\) of the allowed maps is
+\[
+ h=dc-\operatorname{rank}\{v\otimes\lambda_v:v\in T_1
+                      \text{ smooth}\}.
+\]
+Conjugation supplies the maps \(v\mapsto\delta(v,z)\bmod N_T\)
+for \(z\in V\). Their dimension is the rank of the forms
+\(z\mapsto\lambda(\delta(t,z))\), with \(t,\lambda\) running
+through bases of \(T,N_T^\perp\).
+
+Here are the full intermediate counts of affine subspaces on
+\(L=1,\ C=0\). The last column counts those with a larger
+containing subspace of the same \(c\).
+\[
+\begin{array}{cccrr}
+ d&c&h&\text{total}&\text{extendible}\\\hline
+ 1&0&0&10&0\\
+ 1&1&0&190&105\\
+ 2&1&0&150&150\\
+ 2&2&1&130&0\\
+ 2&3&2&150&150\\
+ 2&4&3&5&0\\
+ 3&1&0&5&0\\
+ 3&3&2&10&0
+\end{array}
+\]
+The checks in \lean{Maximal.mjs} use all 200 points and recursively
+adjoin a point outside each affine subspace. Given a base point
+\(p\) of the old space and new point \(q\), take all translates
+by \(k(q-p)\) for \(k\in\FF\). Keep an extension only if it lies
+on the cubic and \(q\) is its first new point in a fixed ordering.
+Every extension has such a first point. Sort and deduplicate by
+the full list of points. This gives 435 lines, 15 planes and no
+higher spaces. In every case the bracket condition holds and the
+conjugation rank equals \(h\). Thus there is just one conjugacy
+class over each space.
+
+For a larger projection \(T'\) we have \(N_{T'}\le N_T\). Hence
+a strict extension is possible only for equal codimensions.
+Conversely when they agree, inclusion holds for the zero maps and
+therefore, by conjugation, every group at \(T\) has an extension.
+Deleting the extendible rows gives the stated counts, since each
+class has size \(5^h\). The five lines of codimension four are
+exactly those tabulated in the cubic calculation.
+\end{proof}
+
+
+\section{Exactly how often a commuting partner exists}
+
+An independent partner for \(x\in U_R\) is a commuting element
+whose image in \(V\) is outside the span of the image of \(x\).
+Here the partner may have degree zero.
+
+\begin{theorem}
+Take all elements of order five with specified image
+\(v_j=40214+j\cdot01144\) in \(V\). The fraction that admit
+an independent partner is
+\[
+ \begin{array}{c|ccccc}
+ v_j&40214&41303&42442&43031&44120\\\hline
+ \text{fraction}&1/5&1/5&1/125&1/5&1/5 .
+ \end{array}
+\]
+The same table applies to all cyclic rotations.
+\end{theorem}
+\begin{proof}
+Put \(D_i=\gamma_i(U_R)\), \(p=p(40214)\), \(q=p(01144)\),
+\(p_j=pq^j\). Conjugation is transitive on the allowed central
+coordinates over each \(v_j\), so we may count just the lifts
+\(x\in p_jD_3\) of central coordinate zero. The kernel of
+\(\delta(v_j,-)\) is spanned by \(v_j\) and \(01144\). By taking
+powers and multiplying by a power of \(x\), any independent
+partner can be made to have vector \(01144\). In fact it must
+then lie in \(qD_3\). To see this, compare with \([p_j,q]=1\)
+modulo \(D_4\). An extra factor in \(D_2\) must be in the kernel
+of the bracket with \(p_j\) from \(D_2/D_3\) to \(D_3/D_4\),
+which is zero by the first rank column below.
+
+The dimensions of \(D_i/D_{i+1}\) for \(i=2,\ldots,6\) are
+\(4,8,8,5,4\). In particular \(|D_3|=5^{25}\),
+\(|D_4|=5^{17}\). Here are the ranks for \(t\mapsto[t,x]\) on
+the indicated successive factors, and on \(D_3\) itself.
+\[
+\begin{array}{l|rrrr|r}
+ x&2\to3&3\to4&4\to5&5\to6&D_3\to D_4\\\hline
+ p_j,\ j\ne2 &4&7&5&4&16\\
+ p_2&4&7&4&3&14\\
+ q&4&8&5&4&17
+\end{array}
+\]
+We give details justifying uniformity of the last column.
+The full map is a homomorphism since \([D_3,D_4]=1\), and it
+factors through the vector space \(D_3/D_6\). The target is
+elementary abelian. Write \(M\) for the matrix of the map for
+one of the listed representatives. Replacing \(x\) by \(x r\)
+with \(r\in D_3\) adds the map \(Z_r:t\mapsto[t,r]\), supported
+from weight three to weight six. It vanishes on \(D_4\).
+The rank of \(M\) is the sum of its graded ranks. In particular
+\[
+              M(D_4/D_6)=\operatorname{im}M\cap D_5 .
+\]
+Indeed the left side has dimension at least the sum of the
+last two graded ranks, and the right side has exactly that dimension.
+This intersection is unchanged on adding \(Z_r\) to \(M\) provided
+\(Z_r(\ker M)\subseteq M(D_4/D_6)\). This condition is also necessary
+for the rank to stay the same, by projecting to \(D_4/D_5\) and
+using that \(Z_r\) vanishes on the domain of weights four and five.
+More explicitly, the inverse image of \(D_5\) is
+\(\ker M+D_4/D_6\) for both maps. Thus eight basis changes suffice
+to check every \(r\), by linearity in \(r\bmod D_4\).
+
+The programs \lean{Ranks.cpp} and \lean{Companions.mjs} check
+the ranks, including the eight perturbations in each case. They
+use the weights in Section~\ref{geometry}. Brackets of each
+weight with weight one span the next layer in the table, proving
+equality of this filtration with the lower central series.
+All full matrices are read in weights four through six, where
+multiplication is coordinate addition.
+
+Now count commuting pairs between \(p_j D_3\) and \(qD_3\).
+For a fixed \(y\in qD_3\), \([p_j,y]\in D_4\), and varying
+\(p_j\) by right multiplication by \(t\in D_3\) multiplies the
+commutator by \([t,y]\). The last rank 17 gives exactly \(5^8\)
+solutions. For a fixed \(x\in p_jD_3\), either there are no
+partners in \(qD_3\), or there are \(5^{25-r_j}\), where
+\(r_j=16\) or \(14\) is the appropriate rank. Dividing the two
+counts gives \(5^{r_j-17}\), as claimed.
+\end{proof}
+
+\paragraph{Why the commuting pair does not settle \(J_2\).}
+The word \(u_4b^{-2}u_2\) has degree two and its normalized
+vector is \(41303\). For this element the image of its centralizer
+in \(V\) is one-dimensional, by the calculation in \cite{pent},
+replayed in \lean{Twists.cpp}. Raising to the third power gives
+degree one without changing the centralizer over \(R\).
+The element \(gh\) has that vector and does have a partner.
+Thus conjugation cannot take one representative to the other.
+
+% Norm.tex
+% Intersection.tex
+\section{One fifth power in five normal subgroups}
+
+Write \(K_i=K^{a^i}\) for the five plane groups of
+Proposition~\ref{prop:normalplane} over \(B\), and set
+\[
+  W_i=\gen{z^5:z\in K_i},\qquad M=K(B),\qquad
+  W_*=\bigcap_{i=0}^4 W_i .
+\]
+Each \(W_i\) is normal in \(U_B\), and \(W_i\le M\) by the
+finite order criterion. Here \(M\le K_i\) for all \(i\), since
+each plane group is the full inverse image of its finite image.
+The subgroup \(W_*\) is normal in \(B\), since \(b\in U_B\)
+and \(a\) permutes the five groups.
+
+\begin{proposition}
+The intersection of any four \(W_i\) equals \(W_*\). For the
+commuting pair of Theorem~\ref{newpair} one has
+\[
+                     g^5\in W_*\cap C_B(h).
+\]
+\end{proposition}
+\begin{proof}
+If \(w\) belongs to four of the \(W_i\), then four of the
+elements \(w^{a^k}\) belong to \(W_0\). Their ordered product
+together with the missing element in its correct position is
+\((wa^{-1})^5=1\). Hence the missing element lies in \(W_0\) too.
+
+For \(j=0,1,3,4\), the vectors of \(g h^j\) lie respectively
+in the planes of \(K_3,K_0,K_4,K_1\). This follows by checking
+the zero at position \(i+3\) and the opposite entries at
+\(i,i+1\). The centered products have area zero, so belong
+to those groups, as do the original products by normality.
+Their fifth powers are identical in the unrestricted group,
+and the first assertion gives the missing membership as well.
+\end{proof}
+
+\paragraph{An alternative involving simple quotients.}
+Suppose \(W_0\ne M\). Then there is a two-generator just-infinite
+quotient of \(B\) on which the shear descends and for which the
+corresponding plane group has exponent five in the shear extension.
+
+To see this, choose a maximal proper normal subgroup \(P\) of
+\(M\) containing \(W_0\). This is possible since \(M\) is finitely
+generated. The group \(M\) has no proper finite-index subgroup,
+by taking the core in \(B\). Thus \(M/P\) is infinite nonabelian
+simple. For \(r\in B\) or \(r=u_4\), we have \(r^5=1\) and
+\((m r^{-1})^5\in P\) for every \(m\in M\). In the second case
+this uses \(m,r\in K_0\). If \(r\) moves \(P\), each of the
+other four conjugates maps onto \(M/P\), and so does their
+intersection by successive commutators and perfection of \(M/P\).
+Choose \(m\) in that intersection outside \(P\). Reducing
+\(\prod_{k=0}^4 m^{r^k}\) modulo \(P\) now gives a contradiction.
+Hence \(P\) is normal in \(B\) and stable under \(u_4\), and so
+also stable under \(s\).
+
+Finally divide \(B/P\) by the centralizer of \(M/P\). The image of
+\(M/P\) is unchanged, has trivial centralizer and has finite index.
+The centralizer is shear-stable. Every nontrivial normal subgroup of
+the resulting group contains the simple subgroup, proving the claim.
+Conversely such a marked quotient forces \(W_0\ne M\), since it kills
+\(W_0\) while the image of \(M\) has finite index and is infinite.
+This tests all fifth powers in a plane at once. The single relation
+\(g^5=1\) makes a weaker demand.
+
+
+\section{The remaining powers as commutators}
+For \(t=1,2\), use the elements \(A=u_4,D=u_2,c=b\), and put
+\[
+ h=AD^t,\qquad x_i=c^{h^{-i}},\qquad
+ H_t=\langle x_0,\ldots,x_4\rangle,\qquad
+ P_t(m)=x_0^m x_1^m x_2^m x_3^m x_4^m.
+\]
+Here \(H_t\le Y_B\) has exponent five. The pair \(A,D\)
+gives \(h^5=1\), so \(P_t(m)=(c^m h)^5\). In particular
+this represents the four-vertex test up to conjugacy.
+Indeed conjugation by \(u_0^{-m}\) takes \(h c^m\) to
+\(A c^m D^t\). Thus
+\[
+                 P_t(-1)=P_t(t)=1.
+\]
+The first follows from the pair \(F,D\). For the second,
+apply the scaling \(u_i\mapsto u_i^t\) to
+\(A^{1/t}G\) in the pair \(A,G\).
+The first identity already expresses \(x_4\) in terms of
+the other four generators.
+
+Here \(h\) is local notation for \(AD^t\), distinct from the partner
+in Theorem~\ref{newpair}. To identify the original word, put
+\(A_0=b^{a^{-1}},\ A_2=b^a,\ l=1+t\). The element
+\(b^{m-t}A_0A_2^{-t}s^l\) is conjugate to \(A c^m D^t\).
+Indeed \(A_0=u_0^{-1}u_4,\ A_2=u_2^{-1}u_1\), and moving the
+initial \(u_1^{t-m}\) to the end and the final \(u_0^l\) to the
+front gives the claimed product by neighboring commutations.
+The shear fixes \(A_0,b\) and takes \(A_2\) to \(A_2^b\).
+The fifth power expands up to cyclic rotation to
+\[
+          \prod_{i=0}^4 A_0 b^{li} A_2^{-t} b^{m-t-li}.
+\]
+At \(t=1,m=-2\), reducing powers of \(b\) gives \(J_2\) up
+to rotation. The automorphism \(u_i\mapsto u_{1-i}^{-1}\)
+fixes \(c\) and takes \(AD\) to \((AD)^{-1}\), so
+\(P_1(-2)=1\) if and only if \(P_1(2)=1\). The automorphism
+comes from reflecting the indices by
+\(a\mapsto a^{-1},\ b\mapsto a b^{-1}a^{-1},\ s\mapsto s\),
+then conjugating by \(a\) and applying simultaneous vertex inversion
+\(a\mapsto a,\ b\mapsto b^{-1},\ s\mapsto s^{-1}\).
+At \(t=2\) the two outstanding cases of \cite{pent} are \(m=1,3\).
+
+
+\begin{proposition}\label{prop:exactdefect}
+For \(t=1\) set
+\[
+ p=x_0x_1,\quad v=x_2,\quad q=x_3x_4,\quad
+ r=[x_0,x_1],\quad d=[x_3,x_4].
+\]
+Then the \(J_2\) test has the exact factorization
+\[
+ \boxed{\ P_1(2)=e T U^{-1}e^{-1},\qquad e=p^2 v r,\ }
+ \quad
+ T=[r,x_1v],\qquad U=[d,v x_3]^{d^{-1}x_3^{-1}p}.
+\]
+In particular it suffices to prove a single equality of
+triple commutators, with the indicated conjugation.
+\end{proposition}
+\begin{proof}
+The two known powers say
+\[
+ p v q=1,\qquad (q d^{-1})v(p r^{-1})=1.
+\]
+The latter is the reverse product. Since \(q=v^{-1}p^{-1}\),
+these imply \(d p v r=v p\).
+Use \(x_0^2x_1^2=p^2 r^{x_1}\) and
+\(x_3^2x_4^2=q d^{x_3^{-1}} q\). Substitution gives
+\[
+ P_1(2)=p^2 v r^{x_1 v} d^{x_3^{-1}p} p^{-1} q.
+\]
+Now \(r^{x_1 v}=rT\), and
+\[
+ U=d^{v p}(d^{x_3^{-1}p})^{-1}.
+\]
+Consequently \(P_1(2)=e T U^{-1} d^{v p} p^{-1} q\).
+The remaining product \(e d^{v p} p^{-1} q\) is one by
+\(d p v r=v p\) and \(p v q=1\).
+\end{proof}
+
+% Literal.tex
+\paragraph{The sign used in the literal Lean statement.}
+One can bypass the reflection entirely. In the exact factorization
+take \(t=1\) and replace every \(x_i\) by
+\[
+           y_i=(AD)^i b^{-1}(AD)^{-i}.
+\]
+The two known powers simply exchange roles. With \(T,U\) evaluated
+on the \(y_i\), the theorem \lean{Pentagon.Realization.literal\_J2\_iff}
+in \lean{J2.lean} proves
+\[
+                    J_2(a,b)=1\quad\Longleftrightarrow\quad T=U
+\]
+for the literal 42 letters in the free Burnside group. In particular
+there are no remaining power hypotheses in that declaration.
+The proof conjugates the product into \(A b^{-2}D\), then expands
+the fifth power using the shear. The five coefficient strings are
+\[
+\begin{gathered}
+ \texttt{abABABaBB}\quad\texttt{abAbABab}\quad\texttt{abABBABaB}\\
+ \texttt{abAABabb}\quad\texttt{abAbbABa}.
+\end{gathered}
+\]
+Moving the last \(a\) to the front gives exactly \(J_2\).
+
+A finite test excludes a possible shortcut. In the HWW group the
+two sides have the same \emph{nonidentity} value, checked directly
+by \lean{Ranks.cpp} with the negative sign above. The value is
+\[
+ g_{17}g_{18}g_{20}^3g_{21}^4g_{22}^3g_{25}g_{26}^2
+ g_{28}g_{29}^3g_{30}^2g_{31}^3g_{32}^3g_{33}^3 .
+\]
+Thus proving either side trivial separately is impossible.
+
+\begin{proposition}\label{prop:cubicdefect}
+For both values of \(t\), set
+\[
+ Z_t=[[x_0,x_1],x_1x_2]\,[[x_3,x_4],x_2x_3]^{-1}.
+\]
+Then
+\[
+ \boxed{\quad P_t(m)\equiv Z_t^{\,m(m+1)(m-t)}
+                      \pmod{\gamma_4(H_t)}.\quad}
+\]
+Thus every defect lies in \(\gamma_3(H_t)\). In particular,
+in the indicated common coordinates the two outstanding
+47-letter tests satisfy
+\(P_2(1)P_2(3)\in\gamma_4(H_2)\).
+\end{proposition}
+\begin{proof}
+Work modulo \(\gamma_4(H_t)\), writing
+\([a,b,c]=[[a,b],c]\). The relation \(P_t(-1)=1\)
+puts every \(P_t(m)\) in the commutator subgroup,
+an elementary abelian group. Set
+\(v_i(m)=x_{i+1}^m\cdots x_4^m\). Moving one copy of
+each \(x_i\) to the right gives
+\[
+ P_t(m)^{-1}P_t(m+1)=\prod_{i=0}^4 x_i^{v_i(m)}.
+\]
+Use \([x,yz]=[x,z][x,y]^z\) to expand
+\[
+ [x_i,v_i(m)]=
+ \prod_{j>i}[x_i,x_j]^m [x_i,x_j,x_j]^{\binom m2}
+ \prod_{i<j<k}[x_i,x_j,x_k]^{m^2}.
+\]
+Collecting these factors after \(P_t(1)\) conjugates each
+by \(v_i(1)\), changing only terms linear in \(m\).
+The first difference of \(P_t(m)\), in additive coordinates,
+is therefore quadratic. Summation gives a polynomial of
+degree at most three. Its cubic coefficient is
+\[
+ Z=\prod_{i<j}[x_i,x_j,x_j]
+       \prod_{i<j<k}[x_i,x_j,x_k]^2,
+\]
+since \(1/6=1\) and \(1/3=2\) in \(\mathbb F_5\).
+The three roots \(0,-1,t\) give the claimed scalar polynomial.
+
+To simplify \(Z\), put
+\(r_j=[x_0\cdots x_{j-1},x_j]\) for \(1\le j\le4\).
+Modulo \(\gamma_3\), the coefficient of \(m\) in the
+first difference above is \(\prod_j r_j\), which must
+vanish since \(Z\in\gamma_3\). Also \(r_4=1\) and
+\(r_3=[x_3,x_4]\) modulo \(\gamma_3\), using
+\(\prod_i x_i\in\gamma_2\). In additive notation for the
+graded brackets, this yields
+\[
+ \begin{aligned}
+ Z&=\sum_{j=1}^4 [r_j,x_j+2\textstyle\sum_{k>j}x_k]\\
+  &=[r_1,x_1+x_2]-[r_3,x_2+x_3],
+ \end{aligned}
+\]
+where \(r_2=-r_1-r_3\). This is exactly \(Z_t\).
+\end{proof}
+
+\paragraph{What the two norm identities alone can prove.}
+The cubic obstruction is genuine for the abstract assumptions
+\(h^5=P_t(-1)=P_t(t)=1\) and \(H_t\) of exponent five.
+For a small model use \(N=\operatorname{UT}_4(\mathbb F_5)\)
+and let \(h\) rotate the factors of \(N^5\) so that the first
+entry of \(c^{h^{-i}}\) is entry \(i\) of \(c\), numbered
+from zero. Take
+\[
+ x=1+E_{34},\qquad y=1+E_{12}+E_{23},\qquad
+ z=1+E_{24},\qquad w=1+E_{14},\qquad k=t-1,
+\]
+\[
+ c=\big(z^k,x,y,xz^{-k},(xyx)^{-1}w^{-k}\big).
+\]
+Here \(N\) has class three and exponent five by strict
+upper triangularity. The first entry of \(P_t(m)\) is
+\[
+ z^{km}x^m y^m x^m z^{-km}(xyx)^{-m}w^{-km}
+       = w^{m^3-m-km^2-km}=w^{m(m+1)(m-t)}.
+\]
+Indeed \(x\) commutes with \(z\), conjugating \(y^m\)
+on the left by \(z^{km}\) contributes \(w^{-km^2}\),
+and direct multiplication gives
+\(x^m y^m x^m(xyx)^{-m}=w^{m^3-m}\).
+The other entries are cyclic rotations of a product with
+central value, hence have the same value.
+This realizes a nonzero cubic coefficient for either \(t\).
+The model concerns only these norm identities. It supplies
+no counterexample in the Burnside group.
+% FixedOrbit.tex
+\section{A single normal generator fixed by a group of order twenty}
+
+Write \(x,y\) for the free generators of \(B=B(2,5)\) in this section,
+and \(K=\ker(B\to R)\). Use the automorphisms
+\[
+ s:(x,y)\mapsto(x,xy),\quad
+ i:(x,y)\mapsto(x^{-1},y),\quad
+ j:(x,y)\mapsto(x^y,y^{-1}).
+\]
+Here \(i,j\) are commuting involutions, each conjugating \(s\) to
+\(s^{-1}\), by inspection on the generators. Hence \(P=\langle
+s,i,j\rangle\) has order twenty, already attained on the abelianization.
+The shear and the sign changes act together on the edge
+\(\langle x,x^y\rangle\). The shear fixes it pointwise, \(i\) inverts
+both generators and \(j\) interchanges them.
+
+For \(u,v\) in a group of exponent dividing five put
+\[
+\begin{split}
+ p&=\sqrt{uv^{-1}},\quad f=p^{-1}u,\quad
+ c=(\sqrt f)^{-1}p\sqrt f,\qquad
+ \mathcal S(u,v)=(f,c),\\
+ M(u,v)&=u\sqrt{u^{-2}v^{-2}}\,v.
+\end{split}
+\]
+Every square root here means the third power. Define
+\[
+ (a_0,b_0)=\mathcal S(x,x^y),\qquad
+ (a_{r+1},b_{r+1})=\mathcal S(b_r^{a_r},b_r^{a_r^{-1}}),\qquad
+ z_r=M(b_r,a_{r+1}).
+\]
+These are explicit group words, with no choices of representatives.
+
+\begin{theorem}
+For every \(r\ge2\) one has
+\[
+ \boxed{\quad z_r\in C_K(P),\qquad
+   \langle z_r\rangle^B=\langle z_r\rangle^K=K.\quad}
+\]
+Superscripts on subgroups denote normal closures. In particular
+\(B\) is finite if and only if \(z_2=1\). The cutoff is sharp for
+this sequence. In the Havas--Wall--Wamsley coordinates of \(R\),
+\(z_0\) has first nonzero coordinate 11 and
+\(z_1=g_{29}^4g_{34}^3\).
+\end{theorem}
+
+\begin{proof}
+\emph{The splitting.}
+The formulas give \(u=\sqrt f\,c\sqrt f\) and
+\(v=\sqrt f\,c^{-1}\sqrt f\). Thus the output generates precisely
+the same subgroup as the input. If an involution exchanges \(u,v\),
+it inverts \(p\), fixes \(f\) and inverts \(c\). If a second
+involution inverts both \(u,v\), it inverts both \(f,c\).
+For the last assertion, its value on \(p\) is \(f^{-1}p^{-1}f\),
+by squaring, and substitution gives the two signs.
+
+Record the signs of \(i,j\), in that order. The first pair
+\(a_0,b_0\) has signs \((-,+),(-,-)\). Given two distinct
+nontrivial sign characters \(\alpha,\beta\) on \(a_r,b_r\),
+choose one involution fixing \(a_r\) and inverting \(b_r\), and
+another fixing \(b_r\) and inverting \(a_r\). On the two inputs
+of \(\mathcal S\) the former inverts both, the latter interchanges
+them. The new characters are therefore \(\beta,\alpha\beta\).
+The shear fixes all entries throughout. In particular \(b_r,a_{r+1}\)
+have the same character. Since \(M(u,v)\) is fixed under simultaneous
+inversion of the two inputs, \(z_r\) is fixed by \(P\).
+Indeed if \(w=\sqrt{u^{-2}v^{-2}}\) then
+\(\sqrt{u^2v^2}=u^2 w v^2\), as is seen by squaring.
+
+\emph{The mixed pair.}
+Let an involution \(h\) invert \(a\) and fix \(b\). Write
+\[
+ P_h(w)=(w h(w)^{-1})^2w,\qquad T_a(b)=P_h(b^a).
+\]
+The condition \(f=P_h(w)\) is equivalent to \(h(f)=f\) and
+\(w f^{-1} h(w)=f\). This follows by the unique square root of
+\(w h(w)^{-1}\). Consequently, for fixed \(b,d\),
+\[
+ d=T_a(b)
+ \ \Longleftrightarrow\
+ d(b^{a^{-1}})^{-1}d=b^a
+ \ \Longleftrightarrow\
+ a d a b^{-1}a^{-1}d a^{-1}=b
+ \ \Longleftrightarrow\
+ b=P_h(a d a).
+\]
+This proves that \(T_a\) is a permutation on the fixed subgroup,
+with the displayed inverse. Also \(M(b,d)=1\) if and only if
+\([b,d]=1\), by squaring \(b^{-1}d^{-1}\). If \(M(b,T_a(b))=1\),
+the mixed-pair lemma in \emph{Burnside-fixed-points}, applied to \(a,d\)
+with \(d=T_a(b)\), bounds \(|\langle a,d\rangle|\) by \(5^7\).
+The inverse formula gives \(\langle a,b\rangle=\langle a,d\rangle\).
+
+\emph{The implication to finiteness.}
+Pass to \(B/\langle z_r\rangle^B\), where all three automorphisms
+still act, possibly with kernel. Taking for \(h\) the involution
+fixing \(b_r\) and inverting \(a_r\), one has
+\(a_{r+1}=T_{a_r}(b_r)\). Hence \(\langle a_r,b_r\rangle\)
+is finite in this quotient. Every recursion step preserves
+finiteness in both directions. Indeed the adjacent-pair theorem
+of \emph{Burnside-Engel} applied to \(b^{a^{-1}},a^2\)
+compares \(\langle b^{a^{-1}},b^a\rangle\) with
+\(\langle b^{a^{-1}},a^2\rangle=\langle a,b\rangle\).
+The initial edge uses the same theorem on \(x,y\).
+Thus the quotient is finite and \(K\le\langle z_r\rangle^B\).
+
+\emph{The finite direction.}
+If \(a\in\gamma_m(B)\), \(b\in\gamma_n(B)\), then in the next
+pair \(f\in\gamma_n(B)\), \(c\in\gamma_{m+n}(B)\).
+Indeed \(b^a,b^{a^{-1}}\) agree modulo \(\gamma_{m+n}(B)\).
+The initial weight bounds are \((1,2)\), so the next two are
+\((2,3)\), \((3,5)\). Also
+\[
+              b^{-1}T_a(b)=M((a^b)^{-1},a)
+                    \in\gamma_{2m+n}(B).
+\]
+The equality follows by expanding the two words. The membership
+holds since \([a^b,a]\in\gamma_{2m+n}(B)\).
+Thus \([b,T_a(b)]\in\gamma_{2m+2n}(B)\), and \(M(b,T_a(b))\)
+belongs to the same subgroup by the commutation criterion.
+In particular \(z_2\in\gamma_{16}(B)\) and the weights increase.
+The class-twelve quotient \(R\) kills all these \(z_r\) for \(r\ge2\).
+
+\emph{Normal generation inside \(K\).}
+The group \(K\) is finitely generated by finite index and has no
+proper subgroup of finite index, by taking the core in \(B\).
+Suppose the normal closure in \(K\) were proper. By finite generation
+it lies in a maximal proper normal subgroup \(N\) of \(K\).
+Then \(K/N\) is infinite nonabelian simple. If \(g\in B\) moves
+\(N\), each of its four other conjugates under \(\langle g\rangle\)
+maps onto \(K/N\), and their intersection also does by taking
+successive commutators. Pick \(v\) in that intersection outside \(N\).
+The identity \(v v^g v^{g^2}v^{g^3}v^{g^4}=1\) contradicts reduction
+modulo \(N\). Thus \(N\) is normal in \(B\), contradicting the
+normal generation in \(B\) already proved.
+\end{proof}
+
+\paragraph{The displacement of an automorphism.}
+The two formulas for \(T_x\) and its inverse show that
+\(x\mapsto x,\ y\mapsto T_x(y)\) is an automorphism of \(B\)
+acting trivially on the abelianization. With \(h=i\) both
+substitutions commute with \(i\), so the two inverse formulas
+apply to both composites. Also this automorphism commutes with
+the shear, since \(T_x(y)=y M((x^y)^{-1},x)\).
+Put
+\[
+             v_0=y,\qquad v_{n+1}=v_n^{-1}T_x(v_n).
+\]
+For \(n\ge1\) the words \(v_n\) are fixed by \(i,s\).
+By the displayed formula with \(M\), the adjacent-pair theorem
+and the \(M\) replacement of \emph{Burnside-Descent},
+\(\langle x,v_n\rangle\) is finite exactly when \(B\) is finite.
+In \(R\) one finds
+\[
+ v_3=1,\quad [v_1,v_2]=g_{23}g_{29}^2g_{32},\quad
+ |\langle v_1,v_2\rangle|=5^3,\quad
+ \langle v_0,v_1,v_2\rangle=C_R(i),\quad |C_R(i)|=5^{17}.
+\]
+Thus \(v_3\) is another single normal generator of \(K\), by
+the same quotient argument and the same last paragraph of the proof.
+For \(B\) itself no assertion is made that three elements
+generate the fixed subgroup.
+
+\paragraph{Finite checks.}
+Run \texttt{node FixedOrbit.mjs} beside \texttt{HWW.json}.
+It collects every indicated word by moving an appended generator
+to its ordered position, using the commutator rows to reinsert
+each displaced suffix. For subgroup sizes it reduces by first
+nonzero coordinates and adjoins pair commutators until closed.
+A commutator has later leading position than either input, so
+the resulting triangular generators collect in order, and distinct
+ordered exponent vectors differ at their first differing pivot.
+The fixed subgroup has at most seventeen pivots since a leading
+coordinate must have positive sign under \(i\). All seventeen
+are attained by the subgroup generated by the three words above.
+The finite checks establish sharpness and the assertions about
+the \(v_n\) in \(R\). The weight bound for \(z_2\) and the proof
+of its normal generation do not use these extra calculations.
+
+\subsection*{Extending the action to order forty}
+
+Set \(u(x)=x^2,\ u(y)=y\). Then \(u^2=i\), \(uj=ju\) and
+\(usu^{-1}=s^2\). Thus \(Q=\langle u,j\rangle\cong C_4\times C_2\)
+normalizes the shear group and
+\(P^+=\langle s,Q\rangle\) has order forty. The edge
+\(E=\langle x,x^y\rangle\) is \(Q\)-stable, since \(u\) squares
+both generators and \(j\) swaps them. Put
+\[
+           A=C_E(P^+)=C_E(Q),\qquad D=C_{\gamma_5(E)}(Q).
+\]
+Write \(D^{(d)}\) for the derived series beginning with \(D^{(0)}=D\).
+
+\begin{theorem}
+One has \(D=A\cap K\), \([A:D]=5\), and for all integers \(d\ge0\),
+\[
+ \boxed{\quad K=\langle D^{(d)}\rangle^K
+               =\langle C_K(P^+)^{(d)}\rangle^K.\quad}
+\]
+In particular
+\[
+ B\text{ finite}\quad\Longleftrightarrow\quad
+ D=1\quad\Longleftrightarrow\quad
+ A\cong C_5\quad\Longleftrightarrow\quad A\text{ solvable}.
+\]
+In fact \(D=C_{\gamma_8(E)}(Q)\) since on each graded layer
+\(u\) acts by the scalar \(2^n\) in degree \(n\).
+Replacing \(\gamma_5(E)\) by \(\gamma_4(E)\) in the triviality
+test fails already in \(R\).
+\end{theorem}
+
+\begin{proof}
+Let \(E_R\) be the image of \(E\) in \(R\).
+The finite calculation in \texttt{FixedOrbit.mjs} gives
+\[
+\begin{array}{c|rrrrr}
+ n&1&2&3&4&5\\\hline
+ \log_5|\gamma_n(E_R)|&14&12&11&9&6\\
+ \log_5|C_{\gamma_n(E_R)}(Q)|&1&1&1&1&0
+\end{array}
+\]
+For reproducibility the respective pivot sets in the first, fourth
+and fifth columns are
+\[
+\begin{gathered}
+ 1,3,4,6,9,11,15,16,19,23,24,29,32,34,\\
+ 11,15,16,19,23,24,29,32,34,\qquad 19,23,24,29,32,34.
+\end{gathered}
+\]
+The lower central steps use the normal closure of pair commutators
+of triangular generating sets, closing under commutation with the
+edge generators until the dimension stops increasing. This suffices
+since in the quotient by that normal closure the generating sets
+commute. The actions on leading coordinates are triangular. Among
+all the edge pivots only 11 admits a nonzero leading coordinate
+fixed by \(i,j,u\). Applying \(P_i\), then \(P_j\), then \(P_u\)
+to \(z_0\) gives precisely this pivot in \(R\). These projections
+are legitimate since \(u^2=i\) acts trivially at the last step.
+The weight argument for \(z_0\), now with \(m=n=1\) inside \(E\),
+gives \(z_0\in\gamma_4(E)\). This proves the claimed fixed orders
+and also exhibits a lift of the nontrivial fixed line.
+
+The natural map \(E/\gamma_5(E)\to E_R/\gamma_5(E_R)\) is an
+isomorphism. The target has order \(5^8\), while the four graded
+dimensions in the source are bounded by \(2,1,2,3\) from the
+free Lie algebra on two generators, or by the basic commutators
+through weight four. Hence \(E\cap K\le\gamma_5(E)\).
+Since \(\gamma_5(E_R)\) has trivial \(Q\)-fixed subgroup and
+\(A\) maps onto the fixed line in \(E_R\), we have \(D=A\cap K\)
+and \([A:D]=5\).
+
+For the normal generation take \(N=\langle D^{(d)}\rangle^B\),
+a \(Q\)-invariant normal subgroup contained in \(K\).
+Let \(H\) be the image of \(\gamma_5(E)\) inside \(B/N\).
+Fixed-point lifting for the equivariant surjection
+\(\gamma_5(E)\to H\) gives \(C_H(Q)=\operatorname{image}(D\to H)\).
+Indeed take fixed points successively under \(i,j,u\), lifting
+at each step by the same three projections. No lifting through
+the order-five shear is used. Thus \(C_H(Q)^{(d)}=1\).
+
+We use the theorem of \emph{Burnside-fixed-points},
+\emph{Solvability lifts through every finite two-group}. If a finite
+\(2\)-group acts on an arbitrary group of exponent dividing five
+and the fixed subgroup is solvable, the whole group is nilpotent.
+The action may have a kernel. Hence \(H\) is nilpotent. It is also
+finitely generated since \(\gamma_5(E)\) has finite index in the
+two-generator group \(E\). Thus \(H\) is finite. The image of \(E\)
+is then finite and adjacent descent shows \(B/N\) finite.
+Consequently \(N=K\). The maximal normal subgroup argument above
+passes to normal generation in \(K\). Finally
+\(D\le C_K(P^+)\le K\) gives the second equality.
+\end{proof}
+
+The order-forty assertion concerns normal generation by a subgroup.
+The explicit single generator \(z_2\) was constructed for the
+order-twenty subgroup.
+
+\paragraph{A sharp two-input identity.}
+Let \(\Pi=P_u P_j P_i\), applying \(P_i\) first. Then
+\[
+  \boxed{\quad B\text{ finite}\quad\Longleftrightarrow\quad
+  \Pi([b,c])=1\quad\text{for all }b,c\in E'.\quad}
+\]
+Indeed \(E'/\gamma_3(E)\) is cyclic, generated by the class
+of \([x^y,x]\), so \([E',E']\le\gamma_5(E)\). Each indicated
+projection thus belongs to \(D\). Conversely \(A\le E'\)
+since \(i\) acts by inversion on \(E/E'\). For \(b,c\in A\)
+the projection fixes \([b,c]\). The indicated values therefore
+contain all the commutators generating \(A'\), which contains
+\(D'\). In particular the values normally generate \(K\)
+in \(K\). Taking both inputs from \(E\) instead of \(E'\) fails
+already in \(R\), where \(\Pi([x,[[x^y,x],x]])\) has pivot 11.
+% OrbitIndex.tex
+\section{Three members of the palindrome orbit suffice}
+
+Return to $B=\langle x,y\rangle$. Write $K$ for its finite
+residual, $\theta$ for simultaneous inversion, and use
+$r(x)=y$, $r(y)=x^{-1}$, $t(x)=x$, $t(y)=x^3 y x^3$, with
+composition from right to left. Put
+\[
+ m=x^{-2}y^{-1}xy^{-1}xy^2,\qquad
+ T=\langle m,(trtr)(m),(t^3r)(m)\rangle,\qquad
+ U=\langle y,T\rangle.
+\]
+The element $m$ is the fixed projection of $x^{-2}y^2$ under
+$\theta$. Both $r$ and $t$ commute with $\theta$, so $T$ lies
+in the fixed subgroup and in the subgroup $\Omega$ generated by
+the orbit of $m$ under $\langle r,t\rangle$.
+We claim that
+\[
+ [B:U]=25,\qquad
+              K\le \langle y^h:h\in T\rangle .
+\]
+The three fixed entries are the minimum possible number for an
+index at most $25$, even allowing the entire fixed subgroup as a
+source of entries.
+
+For the upper bound use only fifth powers of cyclically reduced
+words of lengths one to three. With $a=x$, $b=y$ and capitals
+denoting inverses, the four subgroup words are
+\[
+ \texttt{b},\qquad \texttt{AABaBabb},\qquad
+ \texttt{AAbabaBabbabbAA},\qquad \texttt{aBaaBabAbaa}.
+\]
+The coset enumeration in \texttt{OrbitIndex.mjs} uses 80 labels
+and 55 identifications. It checks every transition, subgroup loop
+and relator at closure. Each new identification follows from a
+relator loop or uniqueness of the target of an edge. Thus $25$
+is an upper bound before passing to any finite quotient.
+
+For the matching lower bound pass to the Lazard group of the free
+class-four nilpotent Lie algebra on $X,Y$ over $\mathbb F_5$,
+mapping $x,y$ to $X,Y$. The homogeneous dimensions are $2,1,2,3$.
+Simultaneous inversion acts by the degree sign. The subalgebra
+generated by $Y$ and the even layers has dimension six. It is
+spanned by $Y$, $C=[X,Y]$, $[C,Y]$ and the entire degree-four
+space. Its derived ideal has basis $[C,Y],[C,Y,Y]$, so the
+associated group has generator rank four. Every candidate subgroup
+maps inside this index-$25$ subgroup. Index at most $25$ forces
+equality of images and requires at least three entries besides $y$.
+
+To prove the assertion about $K$, let $D=[K,\theta]$ be generated
+by all $k^{-1}\theta(k)$ for $k\in K$. This is a normal subgroup
+of $K$ by expanding $(kh)^{-1}\theta(kh)$. In fact $D=K$.
+Otherwise, since $K$ is finitely generated and perfect, there is a
+maximal proper normal subgroup $P$ of $K$ containing $D$, with
+$K/P$ nonabelian simple. Every such $P$ is normal in $B$. Indeed
+if $g$ moves $P$, its four other conjugates by powers of $g$
+map onto $K/P$. Their intersection also maps onto $K/P$ by
+successive commutators. Choosing $z$ in the intersection outside
+$P$ contradicts the ordered product $zz^g\cdots z^{g^4}=1$
+modulo $P$. Now $\theta$ fixes $K/P$ pointwise and so preserves
+$P$. In $B/P$ conjugation on $K/P$ by each of $x,y$ is equal to
+its inverse, since $\theta$ inverts the two generators. Both actions
+have order dividing five, so they are trivial. This would make
+$K/P$ central, a contradiction.
+
+As $K\le U$, reducing modulo $\langle y^h:h\in T\rangle\lhd U$
+makes $\theta$ trivial on the image of $K$, proving the second
+assertion. It passes to every marked two-generator quotient of $B$,
+since the image of $K$ there is exactly its finite residual. In
+particular, when $T$ has finite image the finite residual is
+contained in a subgroup generated by at most $|R(3,5)|$ conjugates
+of $y$ by these fixed words. The finiteness of this list by itself
+does not prove finiteness of the generated subgroup.
+
+\paragraph{Exact index of the subgroup of conjugates.}
+Put $F=C_B(\theta)$. The lower bound above applies to
+$\langle y,F\rangle$ too, whence $U=\langle y,F\rangle$.
+Consequently
+\[
+ V:=\langle y^h:h\in T\rangle
+  =\langle y^h:h\in\Omega\rangle
+  =\langle y^h:h\in F\rangle
+  =\langle y\rangle^U.
+\]
+The exact invariants are
+\[
+ [B:V]=5^8,\qquad V/V'\cong C_5^9,
+ \qquad U/V\text{ has class three and order }5^6.
+\]
+In particular the fixed conjugates of $y$ generate a finite-index
+subgroup even if the palindrome orbit is infinite. At least nine
+of these conjugates are required to generate it.
+To check the assertions it suffices to work in $R$, since
+$K\le V$ and perfection gives $K\le V'$. In \texttt{OrbitClosure.mjs}
+use the four subgroup words above and the HWW table.
+Triangular insertion cancels each previous pivot by repeated
+left multiplication and inserts the commutators with each new pivot.
+The commutator of two pivot rows uses strictly later coordinates,
+so a closed list of $j$ pivots has order $5^j$. Repeatedly adjoining
+commutators with a generating set computes normal closure. The pivot
+counts for the images of $U,V,V'$ are $32,26,17$, respectively.
+The successive lower central subgroups of $U/V$ have orders
+$5^6,5^3,5,1$.
+
+\paragraph{The residual inside $V$.}
+The same calculation gives orders $5^{26},5^{17},5^9,5^2,1$
+for the lower central subgroups of the image of $V$ in $R$.
+The image of $V''$ is cyclic of order five, central in the
+image of $U$. Its pivot row is $g_{31}g_{33}^4$. Perfection of
+$K$ and $K\le V$ now give the equalities in the unrestricted group
+\[
+ K=\gamma_5(V)=[V'',V]=[V'',U]=V''',\qquad [V'':K]=5.
+\]
+In particular finiteness of $B$ is equivalent to $[V'',y]=1$.
+Indeed $T$ normalizes $V''$, so that condition implies
+$[V'',y^h]=1$ for every $h\in T$, and these conjugates generate $V$.
+The reverse implication follows immediately from the displayed
+equalities.
+
+\section{An invariant of two cyclic subgroups}
+
+The previous tests involve a choice of marking. Here is a way to
+remove the choice of generators of an edge. In the free source on
+\(x,y\), let
+\[
+ \mathcal J=\{w:w(x^2,y)=w(x,y)=w(x,y^2)=w(y,x)\}.
+\]
+The equalities are in \(B\). For two cyclic groups \(C,D\) of order
+five in any group of exponent five, with generators \(c,d\), define
+\[
+             \mathcal J(C,D)=\{w(c,d): w\in\mathcal J\}.
+\]
+This subgroup is independent of the order of the two groups and
+of the generators chosen, since \(2\) generates \(\FF^\times\).
+Even the value of each individual \(w\) is independent of these
+choices. The fixed-point projections in \cite{fixed} give a word
+enumeration of \(\mathcal J\), so the definition needs no test
+of equality in the free Burnside group.
+
+\begin{theorem}
+Let \(G=\gen{c,t}\) have exponent five with \(c\ne1\),
+and \(C=\gen c,\ D=C^t\). Put \(J=\mathcal J(C,D)\).
+Then \(J\le K(G)\), and for every \(r\ge0\),
+\[
+             \boxed{\quad K(G)=\langle J^{(r)}\rangle^{K(G)}.\quad}
+\]
+Here \(K(G)\) is the finite residual. In particular
+\(G\) is finite if and only if \(J=1\), equivalently if and only
+if \(J\) is solvable. If \(G\) is infinite then \(J\) has a
+nonsolvable image in every infinite quotient of \(G\).
+\end{theorem}
+\begin{proof}
+We recall the two ingredients of the torus calculation in
+\cite{fixed}. Write \(\Lambda=\langle\rho,\eta,\iota\rangle\)
+for squaring the first generator, squaring the second, and swapping
+them. It has order 32. The common fixed subgroup in \(R\) has
+order five and lies in \(\gamma_8(R)\). In the graded Lie algebra
+the first two actions are \(2^i,2^j\) in bidegree \((i,j)\).
+The only eligible bidegree is \((4,4)\), of dimension two.
+The swap has one fixed line there. Equivalently, on HWW basis
+elements 20 and 21 its columns are \((3,4),(3,2)\) in this layer.
+Fixed points lift by the successive involution projections.
+
+Also for all \(r\ge1\),
+\(\langle\mathcal J^{(r)}\rangle^{K(B)}=K(B)\).
+Indeed the derived groups lie in \(K(B)\), and the quotient by
+their normal closure there has solvable \(\Lambda\)-fixed subgroup
+by fixed-point lifting. The finite two-group theorem of \cite{fixed}
+and perfection of \(K(B)\) force the quotient to be trivial.
+
+Each \(w\in\mathcal J\) lies in \(\gamma_8(B)\), since this holds
+in \(R\) and \(K(B)\) is perfect. The image of \(\gen{c,c^t}\)
+on passing to \(G/K(G)\) has class at most six by the edge
+calculation in \cite{descent}. Thus \(J\le K(G)\). Write
+\(E=\gen{c,c^t}\). Every epimorphism from \(B\) to a group \(L\)
+maps \(K(B)\) onto \(K(L)\). Its image has finite index and every
+finite quotient of \(L\) kills it. Applying this to \(B\to E\)
+shows that the \(G\)-normal closure of \(J^{(r)}\) contains
+\(K(E)\), also for \(r=0\). In the quotient by this normal closure
+the edge becomes finite. Adjacent-pair descent makes the entire
+quotient finite. Thus the normal closure in \(G\) is \(K(G)\).
+Every maximal proper normal subgroup of \(K(G)\) is normal in \(G\)
+by the five-conjugate argument already given, so normal generation
+holds inside \(K(G)\). The same proof applies to the induced
+marking of every infinite quotient.
+\end{proof}
+
+In the free group the image on the edge lies in the previously
+defined \(D=C_{\gamma_5(E)}(Q)\), since the words are fixed by
+simultaneous squaring and interchange. The argument does not need
+the substitutions squaring just one edge generator to be
+automorphisms of \(E\). Their use is confined to the free source.
+
+\section{What has been checked and what remains}
+
+\paragraph{Lean.}
+The accompanying Lean 4.36.0 project proves the pentagon
+commutations, the full \(J_1\) identity, the automorphism \(\Phi\)
+of \cite{pent}, the six pairs in Proposition~\ref{prop:normalplane},
+normality and the isomorphism with the Heisenberg quotient.
+It verifies the new pair in Theorem~\ref{newpair} and the
+mixed fifth-power equality. The independent file \lean{Norm.lean}
+proves the group factorization in Proposition~\ref{prop:exactdefect}
+and the implication in both directions under the three power
+hypotheses. The file \lean{J2.lean} supplies the hypotheses,
+proves the signed expansion and checks the full equivalence
+for the free Burnside generators. All checked declarations
+use at most the standard Lean axioms.
+
+\paragraph{Finite computations and dependencies.}
+The subgroup counts, ranks and orbit calculations are exact
+replayable computations outside Lean. They use the marked finite
+presentation of \cite{HWW}. The fixed-word arguments use the
+prior results of \cite{fixed,engel,descent}, with those dependencies
+retained. In particular the finite two-group theorem used here
+comes from an earlier computer-assisted proof in this project.
+
+\newpage
+\section*{Remaining questions}
+\paragraph{The signed word.}
+For the original \(J_2\) target the exact equality \(T=U\)
+remains. The unitriangular examples specify the limit of reasoning
+from the two vanishing norms alone. Any proof must use additional information about this orbit.
+For example one can work with the commuting pairs of
+Proposition~\ref{prop:normalplane} together with the action of
+\(u_3\) on \(b\). The three original relations in
+\lean{PentagonNorm.reduce} have already been used.
+
+\paragraph{The exceptional directions.}
+For the new commuting lifts,
+\(g^5=1\) would cover all 25 missing directions and hence every
+smooth class-two order-five class by conjugation. This would be
+an existence statement about representatives.
+
+\paragraph{Finiteness.}
+To settle finiteness
+one may instead target the single equation \(z_2=1\) or solvability
+of the group of symmetric values on the edge. None of these
+implications identifies the new fifth power with either of the
+two original finiteness tests \(E_\pm\) of \cite{descent}.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{HWW} G.~Havas, G.~E.~Wall and J.~W.~Wamsley,
+\href{https://staff.itee.uq.edu.au/havas/1974hww.pdf}{The two generator
+restricted Burnside group of exponent five},
+\emph{Bull. Austral. Math. Soc.} \textbf{10} (1974), 459--470.
+\bibitem{segre} I.~Dolgachev,
+\href{https://sites.lsa.umich.edu/idolga/wp-content/uploads/sites/1334/2024/08/segre15.pdf}{Corrado Segre and nodal cubic threefolds},
+Section 2.
+\bibitem{pent} Previous project note, \emph{A 42-letter identity
+in \(B(2,5)\) and the geometry of the shear}, with the pentagon checks.
+\bibitem{fixed} Previous project note, \emph{Fixed points in groups
+of exponent five}, especially the mixed-pair lemma, solvability
+lifting and the group of 32 automorphisms.
+\bibitem{engel} Previous project note, \emph{Burnside-Engel},
+on the three-conjugate theorem and adjacent-pair descent.
+\bibitem{descent} Previous project note, \emph{The first possible
+failure of finite detection in \(B(2,5)\)}, with the
+\lean{Descent-Checks} and \lean{Descent-Lean} archives.
+\end{thebibliography}
+\end{document}

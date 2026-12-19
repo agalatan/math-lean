@@ -1,0 +1,1286 @@
+% Burnside-Bridge.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{ink}{HTML}{125B79}
+\hypersetup{colorlinks,linkcolor=ink,urlcolor=ink,citecolor=ink,pdftitle={Five conjugates in the ordinary Burnside group}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Five conjugates in the ordinary Burnside group}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{3.2pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\FF}{\mathbb F_5}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{\color{navy}#1}\quad}
+\begin{document}
+\thispagestyle{empty}
+{\noindent\color{ink}\sffamily\bfseries RESEARCH NOTE\hfill THE ORDINARY BURNSIDE PROBLEM\par}
+\vspace{1em}
+{\noindent\LARGE\bfseries\color{navy}Five conjugates in the ordinary\\[3pt]
+Burnside group of exponent five\par}
+\vspace{.7em}
+\noindent\textit{An index computation, a two-generator test, and the obstruction inside one orbit}\par
+\medskip
+\noindent
+Write \(B=B(2,5)=\gen{x,y}\), \(R=R(2,5)\) for its largest finite
+quotient, and \(M=\ker(B\to R)\). Use \(g^h=h^{-1}gh\) and
+\([g,h]=g^{-1}g^h\). Put \(Y=\gen{y^B}\) and write
+\[
+ b_i=y^{x^i},\qquad (a,b,c,d,e)=(b_{-1},b_0,b_1,b_2,b_3).
+\]
+Indices are taken modulo five. The orbit subgroup of the earlier
+shear calculations admits the following description entirely in \(B\).
+\[
+ v_i=c^{-i}b^{-i}a b^{i-1} c^{i+1},\qquad
+ v=v_0,\qquad H=\gen{v_i:0\le i<5},\qquad N=\gen{v^Y}.
+\]
+Here \(\gen{v^Y}\) is the normal closure in \(Y\).
+
+\begin{theorem}\label{main}
+Put \(q=d^c\). In the ordinary free group of exponent five,
+\[
+ \boxed{N=\gen{H,H^c,H^{c^{-2}},H^{q^{-1}},H^{q^{-2}}}},
+ \qquad [B:N]=5^5 .
+\]
+Five is the minimum number of \(B\)-conjugates of \(H\) generating
+\(N\). No family \(\{H^{g^i}:i\in\FF\}\) does so.
+Nine elements generate \(N\), all conjugate to \(v\) in \(Y\), and
+fewer than nine elements cannot suffice. Furthermore
+\[
+ N/M\text{ has lower central ranks }(9,8,8,4),
+ \qquad \gamma_5(N)=M .
+\]
+\end{theorem}
+
+\begin{theorem}\label{test}
+Set
+\[
+ h=ab^{-1},\quad w=ab^{-1}a^{-1}b,\quad
+ r=w^h=a^{-1}bab^{-1},\qquad t=wr^{-1},\qquad L=[N,t].
+\]
+The two elements \(t,w\) occur together in a minimal generating
+tuple of \(N\). One has
+\[
+ \boxed{M=[L,L]=[L,t]},\qquad L/M\simeq C_5^9 .
+\]
+The following conditions are equivalent.
+\[
+ B\text{ finite}\quad\Longleftrightarrow\quad
+ [t,t^w]=1\quad\Longleftrightarrow\quad[t,t^h]=1
+ \quad\Longleftrightarrow\quad L\text{ abelian}.
+\]
+Either commutator normally generates \(M\) inside \(M\).
+\end{theorem}
+
+\noindent
+The commutations remain unproved. In particular, perfectness of \(M\)
+does not imply its triviality. The first theorem identifies an actual
+finite-index subgroup in which one can work on that question.
+Section 10 gives a finite presentation mapping onto this subgroup.
+
+\clearpage
+\section{The orbit and its normal closure}
+In the extension by \(s^5=1\), where \(x^s=xy,\ y^s=y\), put
+\(u_i=s^{x^i}\), \(D=u_2\), \(A=u_4\). Then
+\(b_i=u_i u_{i+1}^{-1}\), and neighboring \(u_i\) commute. Directly
+\(v=Ab^{-2}D^{-1}\) and \(v_i=D^ivD^{-i}\). In fact \(D=u_1c^{-1}\)
+and \(u_1^{-1}\) fixes \(b,c\) under conjugation and takes \(a\)
+to \(a^b\). This gives the formula on page one. Conjugation by
+\(D^{-1}\) preserves \(Y\), since the shear and inner automorphisms
+of \(B\) do. Denote the shift of the orbit by \(T\).
+
+We use the Havas--Wall--Wamsley table for \(R\) \cite{HWW}, of order
+\(5^{34}\) and class twelve, and the earlier adjacent-pair theorem
+\cite{prev}. For any elements of a group of exponent dividing five,
+\begin{equation}\label{adj}
+ \gen{z,p}\text{ finite}\quad\Longleftrightarrow\quad
+ \gen{z,z^p}\text{ finite}.
+\end{equation}
+The new computations use ordinary integer arithmetic and the supplied
+table. No claim of formal verification is made for this note.
+
+\begin{lemma}\label{rows}
+All \(v_i\) are conjugate to \(v\) in \(Y\). The element \(v\) belongs
+to a free generating pair of \(B\).
+\end{lemma}
+\begin{proof}
+For \(f\in Y\) and \(k\ne0\) in \(\FF\) the identity
+\[
+ \prod_{i=0}^4 f^{x^{ki}}=(fx^{-k})^5=1
+\]
+gives, in particular, \(cadbe=acebd=1\).
+Consequently
+\[
+ v^{c^{-1}}=cab^{-1}=e^{-1}b^{-1}d^{-1}b^{-1},\qquad
+ v_1^{c^{-1}}=b^{-1}ac=b^{-1}d^{-1}b^{-1}e^{-1}.
+\]
+The second is the conjugate of the first by \(e^{-1}\). Apply \(T\)
+repeatedly for the assertion about all five entries.
+
+For the free marking start from \(z=e,\ p=x^2\), so that
+\(z^p=b,\ z^{p^2}=d\). Set \(g=zp,\ f=z z^p\). Then
+\(f^g=z^{p^2}z^p\), so \(Q=f f^g=ebdb\). Keeping \(g\) fixed,
+the map \(u\mapsto u u^g\) has inverse \(l\mapsto(lg^{-2})^3g\)
+since \((u u^g)g^{-2}=(ug^{-1})^2\). Thus \((Q,g)\) is a free
+marking. Finally \(v^{c^{-1}}=(Q^{-1})^e\). Inversion and
+simultaneous inner conjugation preserve free markings.
+\end{proof}
+
+\section{Two coset enumerations}
+Throughout, a bar denotes the image in \(R\). In compact words
+on the row \(a,b,c,d,e\), capitals denote inverses. Define the
+ordered tuple \(n_1,\ldots,n_9\) by
+\[
+ \texttt{aBc},\ \texttt{Bca},\ \texttt{BaBcb},\ \texttt{caB},\
+ \texttt{BBcab},\ \texttt{cBa},\ \texttt{Bac},\ \texttt{eacBE},\
+ \texttt{BcBab}.
+\]
+Each is conjugate in \(Y\) to a cyclic rotation of \(\texttt{aBc}\)
+or \(\texttt{Bac}\). Lemma~\ref{rows} therefore puts them in \(N\).
+The same is true of every entry in the five copies in
+Theorem~\ref{main}.
+
+\head{Upper bounds.}
+The row generates \(Y\), and \([B:Y]=5\). On the abstract five
+letters use just the following relations. For every freely reduced
+word \(f\) of length one to three, use \(f^5=1\) and
+\[
+ f\,\rho^k(f)\,\rho^{2k}(f)\,\rho^{3k}(f)\,\rho^{4k}(f)=1,
+ \qquad 1\le k\le4 ,
+\]
+where \(\rho\) cycles the letters. For ordinary fifth powers one may
+restrict to cyclically reduced roots. These relations all hold in
+\(Y\) by the norm formula. The two right coset enumerations in
+\texttt{Cosets.mjs} give
+\[
+\begin{array}{l|r|r|r}
+ \text{subgroup loops}&\text{names}&\text{merges}&\text{survivors}\\\hline
+ n_1,\ldots,n_9&1547&922&625\\
+ v_i^g,\quad g=1,c,c^{-2},q^{-1},q^{-2}&1152&527&625
+\end{array}
+\]
+To see why these are upper bounds, start at the subgroup coset and
+trace each required loop. A fresh vertex denotes the coset reached
+by the specified edge, without any requirement of distinctness.
+Scan relators cyclically and in both directions. If one edge is
+missing, its two endpoints are forced. If no edge is missing, the
+two ends of the scan agree. Merge these names and propagate
+coincidences by uniqueness of the edges and their inverses.
+The final check verifies that all edges exist and that every
+translated relator closes. Every word can be traced from the base,
+so the number of survivors bounds the number of actual cosets.
+
+\head{Lower bound and exactness.}
+The calculation in \texttt{Orbit.mjs} gives
+\[
+ |\overline Y|=5^{33},\quad |\overline N|=5^{29},\quad
+ \operatorname{cl}(\overline Y)=6,\quad
+ \operatorname{ranks}(\overline N)=(9,8,8,4).
+\]
+For reproducibility, collect in the order \(g_1,\ldots,g_{34}\)
+of the table with \(x=g_1,\ y=g_2\). Insert rows by their leading
+nonzero coordinate, multiplying by inverse pivot rows to cancel
+repeated coordinates. Close under commutators of pivot rows.
+This yields a subgroup since adjacent rows can be interchanged
+at the cost of strictly later coordinates. Distinct ordered products
+with exponents zero through four are distinct by the first
+different pivot. Normal closure further adjoins commutators with
+the specified conjugating generators until the order stops growing.
+Apply this to \(v\) with the five row generators, and then to the
+successive lower central terms. Thus the image supplies the lower
+bound \(625\) in \(Y\) for each enumeration, proving both generation
+claims. In particular \(N\) contains \(M\) by taking its core in \(B\).
+The quotient \(Y/N\) has class two and derived group of order five
+with elementary abelianization of rank three by the same calculation.
+Equivalently it is the product of the order-\(125\) Heisenberg
+group with \(C_5\), by the rank-two alternating commutator form
+on a three-dimensional space.
+
+Since \(M\) is finitely generated and has no proper finite-index
+subgroup, it is perfect. Indeed its abelianization is finite and
+a proper finite-index subgroup would give one in \(B\) missing
+some element of \(M\). Thus \(M\) lies in every lower central term
+of \(N\), proving \(\gamma_5(N)=M\) and
+\(N^{\rm ab}=\overline N^{\rm ab}\simeq\FF^9\).
+This also proves minimality of the nine generators.
+
+\section{Why five conjugates are necessary}
+The first layer \(Y/Y'\) is generated by the five row elements
+with sum zero. It has dimension four, already attained in \(R\).
+For example the elementary abelian group
+\(\FF^5/\gen{(1,1,1,1,1)}\) with its cyclic coordinate shift
+gives this lower bound, since the corresponding semidirect product
+has exponent five. The image of \(N\) in this layer is the line of
+\(a-b+c\). No nonidentity rotation fixes this line. Indeed, an
+order-five operator preserving it would fix it pointwise and
+the difference of the rotated and original vectors is not constant.
+As \(H\) contains \(v\), any \(B\)-conjugate of \(H\) inside \(N\)
+is therefore conjugate by an element of \(Y\).
+
+In \(N^{\rm ab}\) let \(V\) be the image of \(H\). The action of
+\(Y\) factors through \(Y/N\). The following are the data of the
+finite linear calculation.
+\[
+ \dim V=3,\qquad |\{V^g:g\in Y\}|=125,\qquad
+ \begin{array}{c|rrr}
+ \dim(V+V^g)&3&4&5\\\hline
+ \text{distinct planes }V^g&1&4&120
+ \end{array}
+\]
+Three translates have span of dimension at most seven. No four
+span the nine-dimensional space. In addition
+\[
+ \begin{array}{c|rrr}
+ \dim\sum_{i=0}^4 V^{g^i}&3&4&6\\\hline
+ \text{elements }gN&5&20&600
+ \end{array}
+\]
+so the use of two different conjugating directions in the theorem
+is essential.
+
+Here are the details of the exhaustion in \texttt{Orbit.mjs}.
+Choose the rows of \(\overline N\) whose pivots are absent from
+\(\overline N'\), and combine them with a basis of \(\overline N'\).
+Stripping these pivots in increasing order and keeping just the
+nine selected exponents gives coordinates in \(N^{\rm ab}\).
+Compute the five matrices by conjugating these nine rows by
+\(a,b,c,d,e\). Starting at \(V\), close under the five matrices,
+identifying subspaces by reduced echelon form. By translating the
+whole family we can assume it contains \(V\). For each unordered
+pair of other spaces, form its sum with \(V\). If its dimension is
+below seven it cannot reach nine by adding a fourth, since any
+new space meets \(V\) in dimension at least one. For each remaining
+triple test every fourth space. The last table uses closure of the
+five matrices under multiplication, giving 625 matrices.
+This completes the proof of Theorem~\ref{main}.
+
+\section{A mixed commutation with full normal closure}
+The four entries used in Theorem~\ref{test} satisfy
+\[
+ n_1=ab^{-1}c,\qquad n_7=b^{-1}ac,\qquad
+ n_6=cb^{-1}a,\qquad n_4=cab^{-1}.
+\]
+Thus \(w=n_1 n_7^{-1}\), \(r=n_6^{-1}n_4\). Replace \(n_1,n_4\)
+by \(w,r\), and then replace \(r\) by \(t=wr^{-1}\).
+These changes are reversible using the other generators, so \(w,t\)
+occur in a generating tuple of size nine. Also all four original
+entries belong to \(\gen{H,H^{c^{-1}},H^{c^{-2}}}\).
+Indeed they are \(v_0,v_1^{c^{-1}},v_1^{c^{-2}},v_0^{c^{-1}}\),
+respectively.
+
+\begin{proof}[Proof of Theorem~\ref{test}]
+The following chain works at every marked pair in every group of
+exponent dividing five. In the chain \(\sim\) means that finiteness
+of the two subgroups is equivalent. Put \(j=b^{-1}a=h^b\).
+Then \(w=hj^{-1}\) and \(r=j^{-1}h=w^h\). By \eqref{adj},
+\begin{align*}
+ \gen{x,y}&\sim\gen{a,b}=\gen{h,b}\sim\gen{h,j}
+       =\gen{h,w}\sim\gen{w,r}=\gen{w,t}\sim\gen{t,t^w}.
+\end{align*}
+For the other test, \(t=w(w^h)^{-1}= [w^{-1},h]\).
+In fact \(\gen{t,h}\sim\gen{w,h}\). To see this, one direction is
+immediate and for the other use
+\(\gen{h,h^{w^{-1}}}\le\gen{h,t}\), since
+\(t=(h^{w^{-1}})^{-1}h\). Apply \eqref{adj} once more to
+\(\gen{t,h}\). Thus either required commutation forces finiteness.
+
+For necessity, \(w\in\gamma_2(Y)\) and \(t\in\gamma_3(Y)\).
+Consequently \(t^u=t[t,u]\) commutes with \(t\) modulo
+\(\gamma_7(Y)\) for every \(u\in Y\). This proves both
+commutations in \(R\) and therefore in every finite image.
+The table calculation also gives
+\[
+ \gen{\bar w,\bar r}\simeq {\rm UT}_3(\FF),\qquad
+ \gen{\bar t,\bar t^{\,\bar h}}\simeq
+ \gen{\bar t,\bar t^{\,\bar w}}\simeq C_5^2 .
+\]
+In particular a commutation of \(w,r\) themselves would be false.
+
+For the residual statements we use an elementary fact. If \(P\)
+is maximal among proper normal subgroups of \(M\), then
+\(P\triangleleft B\). Indeed \(M/P\) is nonabelian simple
+by perfectness. If \(g\in B\) moves \(P\), the four other conjugates
+under \(g\) all map onto \(M/P\). Their intersection does too, since
+it contains their iterated commutators and the image is perfect.
+Choose \(m\) in that intersection outside \(P\).
+The product \(\prod_{i=0}^4m^{g^i}=(mg^{-1})^5=1\)
+then gives \(m\in P\), a contradiction. Such a maximal overgroup
+exists for any proper normal subgroup of \(M\), since \(M\) is
+finitely generated.
+
+Let \(\delta\) be either commutator. Its normal closure in \(B\)
+is \(M\) because killing it gives a finite group by the chain above,
+and \(\delta\in M\). If the closure in \(M\) were smaller, the
+preceding fact would give a proper \(B\)-normal subgroup of \(M\)
+containing it, which is impossible.
+
+We also have \([M,t]=M\). Indeed \([M,t]\) is normal in \(M\) by
+\([mn,t]=[m,t]^n[n,t]\). If it were proper, a maximal \(P\) as
+above would make \(t\) centralize \(M/P\) in \(B/P\).
+The normal closure of \(t\) in \(B\) contains \(M\), since \(t=1\)
+forces finiteness. Thus \(M/P\) would be abelian.
+It follows that \(M\le L\) and \(M\le[L,t]\), while
+\(M\le[L,L]\) by perfectness. Now \(L\le\gamma_4(Y)\), so both
+last subgroups map trivially into \(\overline Y\), of class six.
+Finally \(\overline L\) has order \(5^9\) by closing the commutators
+of a basis of \(\overline N\) with \(\bar t\) under
+\(\overline N\)-conjugation. This proves the theorem.
+\end{proof}
+
+\head{A useful distinction.}
+The two criteria use the same \(t\) but different conjugating
+elements. Cyclic free reduction in \(x,y\), with capitals for inverses,
+gives the following representatives, respectively for \(h,w\).
+\begin{center}\small\ttfamily
+xYXyxyXYYxyXyxYXyxYYXyxyXYYxyyXYxYXyyxYXyxYXYxyyXY\\
+xYXyxyXYYxyXyxYXYxyXyxYYXyxyXYxyXYxYXyyxYXYxyXyxYXYxyyXYxYXy
+\end{center}
+For \(F\) free on \(x,y\) and \(I=\ker(F\to R)\), their coordinates
+in \(I/[F,I]I^5\) in the basis of \cite{star} are
+\[
+ \texttt{320243323112024441004424401413100},\qquad 0^{33}.
+\]
+The basis consists of the fifth powers of the following roots.
+\begin{center}\small\ttfamily
+X\quad Y\quad Xy\quad XY\quad XXy\quad XXY\quad Xyy\quad XYY\\
+XXyy\quad XXYY\quad XYxy\quad XYxY\quad XYXy\\
+XXyxy\quad XXyxY\quad XXyXy\quad XXyXY\quad XXYxy\\
+XXYXY\quad XYxyy\quad XYxYY\quad XYXyy\quad XYYxy\\
+XXyxyy\quad XXyxYY\quad XXyXyy\quad XXyXYY\\
+XXyyxY\quad XXyyXY\quad XXYxxy\quad XXYxYY\quad XYxyXy\quad XYxYxyy
+\end{center}
+The calculation in \texttt{Targets.mjs} attaches a central coordinate
+of order five to each of the 595 power or interchange rules of the
+table, setting the 32 defining coordinates to zero. Equating collections
+at the two power overlaps and at decreasing triples leaves dimension
+33. The 33 listed powers give full rank, as in the presentation
+argument of \cite{star}. Conjugation does not affect a coordinate
+and inversion negates it. Summing least absolute residues gives a
+lower bound of 37 factors for the first word using conjugates of the
+first 31 powers or their inverses. For the second word this test is
+silent. Both expansions are consequences of the same four entries
+of a minimal generating tuple. Neither calculation provides the
+missing free-group factorization.
+
+\section{Two copies, including the squaring substitution}
+Write \(P=Ab^{-2}\) and \(U=u_1\). For \(j\in\FF\) let
+\(H_j=H^{U^j}\), \(p_j=P^{U^j}\) and
+\(v_{j,i}=v_i^{U^j}=D^ip_jD^{-i-1}\).
+Since \(A=as\), \(U=sb^{-1}\) and \(s\) centralizes \(a,b\),
+\[
+ p_j=h_j s,\qquad h_j=b^j a b^{-j-2}.
+\]
+In fact \(H_j=H^{c^j}\) since \(U=cD\) with \(c,D\) commuting.
+For distinct \(j,k\), the subgroup \(\gen{H_j,H_k}\) contains
+\[
+ W=v_{j,0}v_{k,0}^{-1}=h_j h_k^{-1},\qquad
+ W^{h_j}=v_{k,4}^{-1}v_{j,4}=h_k^{-1}h_j .
+\]
+As \(h_k=h_j^{b^{j-k}}\), the adjacent-pair argument applied to
+\((W,h_j)\), then to \((h_j,b^{j-k})\), then to \((b,x^{-1})\),
+proves
+\[
+        |\gen{H_j,H_k}|<\infty\quad\Longleftrightarrow\quad
+        |B|<\infty .
+\]
+This is compatible with Theorem~\ref{main}. Testing finiteness
+requires fewer copies than generating \(N\).
+
+For \(\sigma_\lambda(x)=x,\ \sigma_\lambda(y)=y^\lambda,\
+\sigma_\lambda(s)=s^\lambda\) with \(\lambda\in\FF^\times\),
+one has \(\sigma_2(P)=p_0p_2\), giving
+\[
+ \sigma_2(v_i)=v_{0,2i}v_{2,2i+1},\qquad
+ \gen{H,\sigma_2(H)}=\gen{H_0,H_2}.
+\]
+Similarly \(\sigma_{-1}(P)=p_3^{-1}\), and
+\(\sigma_{-1}(v_i)=v_{3,-i-1}^{-1}\).
+For this last pair \(W=ab^{-2}a^{-1}b^2\) and
+\(W^{h_0}=a^{-1}b^2ab^{-2}\) are interchanged by
+\(\sigma_{-1}\). The same proof as for \(w,r\) applies.
+
+\section{Seven words inside a single copy}
+We return to \(H\) and its quotient \(H_R=\overline H\). Define
+\[
+ K=M\cap H,\qquad D_K=[K,H]\gen{T(k)k^{-1}:k\in K},\qquad A_K=K/D_K .
+\]
+The two products \(S_k=\prod_{j=0}^4 v_{jk}\) for \(k=1,-1\)
+are trivial in \(B\) by \cite{prev}. The products for \(k=2,-2\)
+are called the stars. Their vanishing in \(H_R\) follows by collection.
+In this section only, the letters in typewriter font denote
+\(v_0,\ldots,v_4\), in order, and capitals denote inverses.
+For a signed letter let its vector be the corresponding signed
+basis vector in \(\FF^4\), using \(e_4=-\sum_{j=0}^3 e_j\).
+For a word with successive vectors \(r_i\) write \(\Delta\)
+for component \(01\) minus component \(23\) of
+\(\sum_{i<j}r_i\wedge r_j\). A word trivial in \(H_R\)
+with nonzero \(\Delta\) is called detecting.
+\[
+\begin{array}{c|l|c@{\qquad}c|l|c}
+ &w&\Delta&&w&\Delta\\\hline
+1&\texttt{aBAAcdCEADCaD}&1&5&\texttt{aCBEaaDEDeCdca}&1\\
+2&\texttt{aBBCBBdcEBAeD}&2&6&\texttt{aCBaCEaCDcEcae}&2\\
+3&\texttt{aBcAeedeeCDbe}&2&7&\texttt{aBBeeBCAeBceeB}&3\\
+4&\texttt{aBcaDCaECCDcda}&4&8&\texttt{aBCecBEbEAbAea}&4
+\end{array}
+\]
+Put \(w_*=\texttt{aCCBcEcAECDAe}\).
+
+\head{Inputs from the preceding notes.}
+The marked class-four presentation of \(H_R\) over the two
+pentagons uses the eight displayed words and their shifts.
+By \cite{star}, \(K\) is perfect exactly when \(A_K=0\),
+equivalently when all eight words lie in \(\gamma_5(H)\).
+For the universal marked orbit with shift, the corresponding
+central quotient over \(H_R\) has kernel \(E\) of dimension eight
+with basis these words. Thus \(A_K\) is a quotient of \(E\).
+In the universal quotient the star vectors are
+\(\texttt{20124124},\texttt{31314101}\).
+These assertions use the class-four presentation and the vanishing
+of the possible fifth layer over \(H_R\), as proved in \cite{star}.
+The checks in \texttt{Reflect.mjs} repeat the tensor eliminations.
+The shortest detecting words have length thirteen with the four
+types \(w_1,w_2,w_3,w_*\) up to cyclic permutation, inversion and
+shift \cite{prev}.
+
+\begin{theorem}\label{seven}
+In the actual orbit the following are equivalent.
+\begin{enumerate}
+\item \(K\) is perfect.
+\item \(w_1,w_2,w_4,w_5,w_6,w_7,w_8\) belong to \(\gamma_5(H)\).
+\item There is no marked quotient over \(H_R\) of order \(5^{13}\)
+compatible with both the shift and the reflection below.
+\end{enumerate}
+There are \(19\,532\) candidate marked kernels in the last test.
+In the abstract family with these two symmetries and the two ordinary
+pentagons, seven representatives are necessary. Among detecting
+lists the minimum total length is \(96\).
+\end{theorem}
+\begin{proof}
+Follow \(\sigma_{-1}\) by conjugation by \(U^2\) and then
+by \(D^{-1}\). The result acts by \(\sigma(v_i)=v_{-i}^{-1}\),
+using the formulas of the last section. Thus \(\sigma^2=1\)
+on \(H\) and \(\sigma T\sigma=T^{-1}\). This symmetry respects
+the presentation of the universal group and the marked kernel.
+In particular \(\sigma(w_2)\) is a rotation of \(w_3\) through
+three letters, and \(\sigma(w_1)\) a rotation through eight letters
+of \(T^3(w_*^{-1})\). These identities already hold as strings.
+This proves the equivalence of the first two conditions.
+
+In row notation the eight images in \(E\), computed by applying
+this substitution before the same reduction, are
+\[
+\begin{array}{cccc}
+\texttt{43300000}&\texttt{00100000}&\texttt{01000000}&\texttt{02240000}\\
+\texttt{03304000}&\texttt{01100400}&\texttt{04400040}&\texttt{02200004}.
+\end{array}
+\]
+Here one can work in the 340 coordinates of tensor degrees one
+through four on four letters. Replace the fifth letter by the
+inverse product required by \(S_1\), use the class-four
+Baker--Campbell--Hausdorff law, and eliminate the reverse relation,
+the brackets of the eight rows and their shifts with the generators,
+and the shift differences. The resulting eight pivots, indexed
+from zero, are \(7,43,46,50,195,211,255,259\).
+The positive eigenspace is the line of \(w_2+w_3\) and the negative
+eigenspace has dimension seven. Both stars are negative eigenvectors.
+
+A nonzero equivariant quotient of \(E\) admits an equivariant
+quotient of dimension one, by diagonalizing the involution.
+Conversely any compatible quotient of order \(5^{13}\) over
+\(H_R\) has a central, shift-fixed kernel of order five, since
+a five-group acts trivially on a cyclic group of order five by
+automorphisms. The possible hyperplanes are therefore counted by
+\[
+             1+(5^7-1)/4=19\,532 .
+\]
+Exactly \(5^6=15\,625\) retain \(S_2\), and \(4\cdot5^5=12\,500\)
+retain both stars since their vectors are independent.
+A representative and all its symmetric images contribute at most
+one dimension to the negative eigenspace. The four shortest
+detecting types together supply at most two such dimensions.
+Thus the cost is at least \(2\cdot13+5\cdot14=96\), attained
+by the list. If the span is proper, dividing the universal extension
+by that invariant span supplies a counterexample to sufficiency
+in the abstract family.
+\end{proof}
+
+\head{Restriction from the larger subgroup.}
+Every finite quotient of \(N\) kills \(M\), by finite index.
+Consequently any marked central extension surviving the test in
+Theorem~\ref{seven} would yield a map on \(H\) that cannot extend
+to a map of \(N\) into any finite group, even after embedding the
+target in a larger finite group. This pinpoints the extra requirement
+for using the five copies. One has to control the relations that mix
+those copies.
+\section{The normal closure tower of the actual orbit}
+Write \(M=\ker(B\to R)\), so \(K=M\cap H\).
+\begin{theorem}
+In \(B\) one has
+\[
+  [M,v_i]=M\qquad (0\le i<5).
+\]
+Here commutator notation means the subgroup generated by the indicated
+commutators. For any distinct \(i,j\),
+\[
+ K\text{ perfect}\quad\Longleftrightarrow\quad [K,v_i][K,v_j]=K .
+\]
+Set \(X_0=B\), \(X_{n+1}=\langle H^{X_n}\rangle\), the normal closure
+of \(H\) in \(X_n\). The orders of \(X_n/M\), starting at zero, are
+\[
+        5^{34},\ 5^{33},\ 5^{29},\ 5^{23},\ 5^{18},\ 5^{13},\ 5^{12}.
+\]
+The tower stabilizes at \(X_6=HM\). In particular \(H\) is subnormal
+in \(B\) precisely when it has finite index, and then \(K=M\).
+\end{theorem}
+\begin{proof}
+Put \(b_j=y^{x^j}\), \(Y=\langle y^B\rangle\). Since
+\(A=b_{-1}s\) and \(D=b_1^{-1} b_0^{-1}s\), one has
+\(v=b_{-1}b_0^{-1}b_1\). In the quotient by its normal closure
+we obtain
+\[
+ b_{j+1}=b_j b_{j-1}^{-1},\qquad
+ b_{j+3}=b_{j+1}b_j^{-1}b_{j+1}^{-1}.
+\]
+Thus \(b_j\) is conjugate to its inverse, forcing \(b_j=1\) since
+every conjugation has odd order. This proves \(\langle v^B\rangle=Y\), of index five. In particular \(X_1=Y\) and \(X_2=N\).
+If \([M,v]\) were proper, the maximal-normal-subgroup argument in
+Theorem~\ref{test} would give a nonabelian simple quotient of \(M\)
+centralized by \(v\), hence by all of \(Y\), a contradiction.
+Applying the shift proves the other four equalities.
+
+Write \(N_i=[K,v_i]\triangleleft K\). Suppose \(K\) is perfect and
+\(N_i N_j\) is proper. Since \(K\) has finite index in \(H\), it
+is finitely generated. Choose a maximal proper normal overgroup
+\(P\) of \(N_i N_j\) in \(K\). The same norm argument gives
+\(P\triangleleft H\). In the conjugation action on \(K/P\), both
+\(v_i,v_j\) act trivially. The three remaining elements have product
+one in forward and reverse order by the two pentagon relations.
+They therefore generate an abelian group, contrary to the inner
+action of the nonabelian simple group \(K/P\).
+Conversely \(N_i N_j=K\) gives \([K,H]=K\). As \(H/[K,K]\) is
+a finite \(5\)-group, iteration gives \(K=[K,K]\).
+
+The relation \([M,v]=M\) implies inductively that all \(X_n\)
+contain \(M\). Thus normal closure can be computed in \(R\).
+In \texttt{Stabilizer.mjs}, starting in the image of \(Y\), take a
+triangular basis for the orbit subgroup, adjoining commutators with
+the current ambient subgroup until the rank stops increasing.
+The ranks of these successive closures are \(29,23,18,13,12\).
+The rank-thirteen group is the direct product of the orbit subgroup
+with the central factor generated by \(g_{33}\) in the conjugated
+coordinates obtained by taking \(\widehat v_i=x^2 v_i x^{-2}\) for the five representatives \(\widehat v_i\).
+The rank-twelve group is \(H_R\) itself, so the tower stabilizes.
+If \(H\) is subnormal then the tower reaches \(H\), by induction
+along any subnormal chain from \(B\) to \(H\). Conversely any
+finite-index subgroup contains \(M\) by taking its core, and is
+subnormal since \(R\) is nilpotent.
+\end{proof}
+
+\paragraph{Why one letter is different.}
+If \(K\) is perfect and \(L=K/N_0\ne 1\), then
+\[
+              K/\bigcap_i N_i\simeq L^5 .
+\]
+Indeed, each other \(N_j\) maps onto \(K/N_i\) by the theorem,
+so their intersection also maps onto it by iterated commutators
+and perfection. This supplies all five single-coordinate subgroups.
+Conjugation by \(D\) permutes the factors cyclically. Taking \(m\in K\)
+whose image is supported in just one coordinate gives
+\((mD)^5\ne 1\) since its norm is nontrivial in each coordinate.
+Thus failure of the single-letter test for a perfect \(K\) forces an
+element of order twenty-five in the plane \(\langle A,c,D\rangle\).
+
+\paragraph{Normalizers inside the original group.}
+The normalizer of \(H_R\) in \(R\) is a semidirect product of \(H_R\)
+by an elementary abelian group of order \(5^5\), and acts trivially
+on \(H_R^{\rm ab}\). Consequently the actual normalizer in \(B\)
+acts trivially on \(H^{\rm ab}\), since the latter maps isomorphically
+onto \(H_R^{\rm ab}\). In particular no inner conjugation from \(B\)
+normalizing \(H\) implements the shift even on the first layer.
+
+Here are details of the finite check. Work in the conjugated coordinates
+above. The pivots of the orbit subgroup \(J\) are
+\(2,5,8,10,14,17,20,22,26,28,31,34\), and those outside its derived
+subgroup are \(2,5,10,20\). Let \(R_i\) be the tail starting at
+coordinate \(i\). At each nonpivot \(i\) in ascending order, require
+normalization modulo \(R_{i+1}\), given normalization modulo \(R_i\).
+For a current normalizer element \(n\), the discrepancy of \(h^n\)
+in \(JR_i/JR_{i+1}\) is a homomorphism in \(h\in J\), since
+\(R_i/R_{i+1}\) is central and \(JR_{i+1}\triangleleft JR_i\).
+It is therefore enough to test the four indicated rows of \(J\)
+in descending pivot order. On the subgroup satisfying the preceding
+tests each new discrepancy is additive in \(n\) because modulo \(R_i\),
+conjugation of the current row changes it only by products of later rows
+and derived elements, all of discrepancy zero. Rows with pivot
+at least \(i\) have zero discrepancy automatically. Thus each nonzero
+test drops the current order by five. Remove the last generator with
+nonzero value, correcting earlier generators by its powers. These
+corrected generators and \(J\) have distinct pivots, hence already
+give the whole kernel by the order count. The seventeen eliminations
+in \texttt{Stabilizer.mjs} leave complementary rows with pivots
+\(18,24,27,32,33\). The program checks that these commute and
+their commutators with \(J\) lie in its derived subgroup.
+
+\paragraph{Six ambient steps and four internal steps.}
+For a subgroup \(C\), write \([L,{}_0 C]=L\) and
+\([L,{}_{n+1} C]=[[L,{}_n C],C]\) for recursively generated subgroups.
+Set \(Y_0=B\), \(Y_{n+1}=[Y_n,v]\). In the actual group,
+\[
+  [Y_n,v_i]=[Y_n,H]=Y_{n+1}\quad(\text{each }i),\qquad
+  X_n=Y_n H,\qquad Y_6=M.
+\]
+Here is the calculation of the successive orders. The entries are
+base-five logarithms, and bars denote images modulo \(M\).
+\[
+\begin{array}{c|rrrrrrr}
+ n&0&1&2&3&4&5&6\\ \hline
+ \overline{Y_n}&34&32&28&20&12&4&0\\
+ \overline{X_n}&34&33&29&23&18&13&12\\
+ \overline{Y_n}\cap H_R&12&11&11&9&6&3&0
+\end{array}
+\]
+Indeed, \(M=[M,v]\) implies every \(Y_n\) contains \(M\), and
+each is normalized by \(v\). Compute \(\overline{Y_{n+1}}\)
+by taking the normal closure in \(\overline{Y_n}\) of commutators
+of its generators with the first orbit letter. This suffices by the
+commutator product identity. The check in \texttt{Stabilizer.mjs}
+also puts the commutators of these generators with every basis row
+of \(H_R\) in \(\overline{Y_{n+1}}\). Hence \(H\) normalizes
+each \(Y_n\) and acts trivially on each successive quotient. The
+subgroups are therefore also invariant under the shift, inductively
+using \(Y_{n+1}=[Y_n,H]\). This gives the equalities for all
+five letters. Taking the normal closure of \(H\) in \(Y_n H\)
+now gives \(Y_{n+1}H\), proving the last two rows by the product
+formula. The check also gives \(\gamma_j(H)\le Y_{j+1}\) for
+\(2\le j\le5\).
+
+For any distinct \(i,j\) put \(C=\langle v_i,v_j\rangle\).
+Internally, the successive images of \([H,{}_n C]\) have ranks
+\(12,8,5,1,0\), as the same calculation verifies for the two
+possible distances. There is an exact equivalence
+\[
+ K\text{ perfect}
+ \quad\Longleftrightarrow\quad
+ H\cap [B,{}_6\langle v\rangle]=[H,{}_4 C].
+\]
+Indeed the left side of the subgroup equality is \(K\), while
+the right side lies in \(\gamma_5(H)\le K\). If \(K\) is perfect,
+the two-letter result gives \([K,C]=K\), proving equality.
+Conversely equality gives \(K=\gamma_5(H)\), so the class-four
+criterion of \cite{star} applies. The intersection equality
+is still required in the unrestricted group.
+
+\section{Replacing the shift by inner conjugation}
+
+In this section write \(q=v^{c^{-1}}\), so \(q=(bdbe)^{-1}\) and
+\(v_1^{c^{-1}}=q^{e^{-1}}\) by Lemma~\ref{rows}.
+All formulas for \(v_i\) in the letters \(b_i\) pass to every
+marked quotient of \(B\), even when the shear does not descend.
+
+\begin{proposition}
+In every marked quotient of $B$, the following are equivalent.
+\begin{enumerate}
+\item The image of $H$ is cyclic.
+\item $v_0=v_1$.
+\item $[y,y^x]=1$.
+\item The normal closure of $y$ is abelian.
+\end{enumerate}
+In these cases the whole quotient has order at most $5^5$,
+and this bound is attained.
+\end{proposition}
+\begin{proof}
+The first two entries are conjugate by Lemma~\ref{rows}. If they belong
+to a cyclic subgroup, conjugacy forces equality, since conjugation
+has order dividing five and cannot induce a nontrivial automorphism
+of a cyclic group of order five.
+
+The equation $v_0=v_1$ says $[ab^{-1},bc]=1$. For the short finite
+check take the abstract group on $a,b,c,d,e$ with this relation and
+its four cyclic shifts, fifth powers of words of length at most two,
+and the eight relations
+\[
+ \prod_{i=0}^4 b_{ki-1}^r=1
+        \qquad(k=1,2,3,4,\quad r=1,2).
+\]
+These hold on the actual row by the exponent law. Right coset
+enumeration over $\langle ab^{-1},bc\rangle$ leaves $25$ names
+from $5656$ in \texttt{Cyclic.mjs}. The subgroup has order at most
+$25$ by commutation, so the abstract group has order at most $5^4$.
+Its abelianization already has that order, since the only linear
+relation is that the sum of the five letters vanishes. The row
+is therefore abelian. To check the index, the program imposes
+the subgroup words at the base vertex and propagates translated
+relations by cyclic rotations and inverses. The last missing edge
+in a relation is forced by its two traced ends. Fully traced
+relations identify their endpoints. Every fresh vertex denotes an
+actual translated coset, without assuming distinctness. The closed
+table therefore gives an upper bound.
+
+Conversely if $[y,y^x]=1$, all adjacent row entries commute. Thus $abced=1$, so $d=e^{-1}c^{-1}b^{-1}a^{-1}$.
+Use also the step-two product $acebd=1$.
+After substituting this expression for $d$ one gets
+$acebe^{-1}c^{-1}b^{-1}a^{-1}=1$, thus $ceb= bce$.
+As $b,c$ commute this implies $[b,e]=1$. Rotating gives all
+commutators. The row generates the normal closure, and if it is
+abelian then the formula for $v_i$ is independent of $i$.
+The bound follows by adjoining $x$ and is attained by the cyclic
+coordinate shift on $\mathbb F_5^5/\langle(1,1,1,1,1)\rangle$
+in the split extension by $C_5$. Every nonzero step has zero
+norm on this quotient, so the group has exponent five.
+\end{proof}
+
+\paragraph{A specific central extension from every inner transport.}
+Now work in $R$ and write $q$ for its marked value.
+For each $k\in R$ satisfying $q^k=v_1^{c^{-1}}$, set
+$r_i=q^{k^i}$. This realizes the first two entries of the
+conjugated row by an inner action.
+
+\begin{theorem}
+All $5^9$ such $k$ give the same criterion on the actual subgroup
+$H$. The assignment $v_i\mapsto r_i$ defines a homomorphism
+$H\to R$ for one, or equivalently for every, such $k$ if and only if
+$\dim \gamma_2(H)/\gamma_3(H)\ge4$.
+More precisely, for every word $w$ trivial on the marked $H_R$ one has
+\[
+ w(r_0,\ldots,r_4)=z_j^{\Delta(w)},\quad
+ z_0=g_{28}^2 g_{33}^3,\quad
+ z_{\pm1}=g_{28}^3 g_{34}^4,\quad z_{\pm2}=g_{28}g_{33}g_{34},
+\]
+where $k=q^j m e^{-1}$, $m\in C_R(q)\cap\gamma_6(R)$.
+The subgroup of $R\times R$ on the simultaneous generators
+$(\overline v_i,r_i)$ is a marked central extension of $H_R$
+of order $5^{13}$ with both stars trivial.
+\end{theorem}
+\begin{proof}
+By the centralizer calculation below, $C_R(q)$ is elementary abelian of order $5^9$
+and lies in $\langle q\rangle\gamma_6(R)$. This gives the asserted
+unique parameters. When $m=1$ all five choices of $j$ generate the
+same orbit subgroup, namely the normal closure of $q$ in
+$\langle q,e\rangle=\langle q,q^j e^{-1}\rangle$.
+Its lower central ranks are $(4,4,3,1)$, by the table check.
+
+Vary $m$ with $j$ fixed. The terms of the row for $m=1$ are
+congruent to $q$ modulo $\gamma_3(R)$, since $q,e$ have proportional
+abelianizations. For such a term $s$ the discrepancy $[s,m]$
+lies in $\gamma_9(R)$ because $[q,m]=1$. Write
+$k_0=q^j e^{-1}$, so $k=m k_0$. If
+$r_i=s_i \epsilon_i$, where $s_i=q^{k_0^i}$, then
+\[
+ \epsilon_{i+1}=\big([s_i,m]\epsilon_i\big)^{k_0},
+ \qquad \epsilon_0=1 .
+\]
+This follows because $[\gamma_9,\gamma_6]=1$ in class twelve.
+It proves inductively that the errors lie in $\gamma_9$ and depend
+additively on $m$. The discrepancy of any fixed word is also
+additive, by moving these errors to the right in their abelian
+normal subgroup. In a fivefold commutator the change has weight at
+least thirteen, so the new row subgroup still has class at most
+four.
+
+The file \texttt{InnerTransport.mjs} checks the eight word values
+in the formula, which suffice for each $j$ at zero and the eight
+basis elements of the centralizer in weight at least six. Their
+leading coordinates are $14,17,24,27,28,31,33,34$, computed by
+eliminating on $[m,q]$. To verify the centralizer order, repeat with
+all 34 coordinate generators in descending order. For each row
+multiply by previously stored rows to cancel the first nonzero
+coordinate of $[m,q]$ whenever possible. Commutator discrepancies
+are additive at a common leading position, since conjugation changes
+only later positions. Each row either gives a centralizing element
+or a distinct discrepancy pivot. The resulting triangular list
+parametrizes the group by ordered powers. A product with a nonzero
+exponent at any discrepancy row cannot centralize $q$, by its first
+nonzero discrepancy. The nine centralizing rows commute. The eight
+from index 11 onward, together with $q$, give nine independent
+pivots in the centralizer. Each $z_j$ centralizes $q,e$ and commutes
+with $\gamma_6$ by weight. Therefore the values of the eight words
+on the simultaneous row are central and fixed by the simultaneous
+shift. The two ordinary products hold since they are norms on
+the second factor. The marked class-four presentation of the first
+factor now shows that the kernel of projection is generated by
+$(1,z_j)$, with order five.
+
+The kernel character on relators is additive, invariant under
+cyclic shift and conjugation, and factors through the class-four
+relation space. The same holds for $\Delta$ by the class-two
+calculation, or by the coefficient of $01-23$ in the wedge model.
+They agree on the eight basis words and hence on all relators.
+Both stars vanish on the second factor by the norm identity for
+the inner action. Finally, the indicated assignment is defined
+on $H$ exactly when every actual relator has $\Delta=0$, the
+criterion for second rank at least four by Theorem 14
+of \cite{prev}. In brief, modulo the ordinary pentagons the
+class-two commutator layer is a single length-five cyclic module
+for $T-1$. Its kernel over $H_R$ is the unique two-dimensional
+submodule, and $\Delta$ cuts it down to the unique line. A relation
+outside that line kills the whole two-dimensional submodule.
+\end{proof}
+
+\paragraph{The next commutation problem.}
+The normal closure of $[v_0,v_1]$ in $R$ equals that of the entire
+derived subgroup of $H_R$, since the former is contained in the
+latter and each has order $5^{21}$ by collection. Hence imposing
+either condition on $B$ gives a group with largest finite quotient
+of order $5^{13}$, in which the image of $H$ has order $5^3$.
+For the first condition, $[Q,Q^e]=1$ by the primitive formula,
+so $\langle Q,e\rangle=\langle b d b,e\rangle$ has order at most
+$5^5$ by the commuting row argument. This does not yet bound the
+whole group.
+
+\section{The stabilizer of the marked orbit subgroup in the finite group}
+
+
+Return to the shear notation \(A=u_4, D=u_2\).
+The following calculation asks whether other ambient symmetries
+can further reduce Theorem~\ref{seven}.
+An automorphism of \(B\) preserving \(H\) need not a priori respect
+the choice of shift. This matters because the definition of \(D_K\)
+uses that shift.
+
+\begin{theorem}
+The stabilizer \(\mathcal S\) of \(H_R\) in \(\operatorname{Aut}(R)\)
+has order \(2\cdot5^{31}\). Its image on \(R^{\rm ab}\) consists
+precisely of
+\[
+       x\longmapsto x+m y,\qquad y\longmapsto\lambda y,
+       \qquad m\in\FF,\quad\lambda\in\{1,-1\}.
+\]
+Every automorphism of \(B\) preserving \(H\) preserves \(D_K\).
+Its action on \(A_K\) is the identity for \(\lambda=1\), and for
+\(\lambda=-1\) it is induced by the reflection
+\(\sigma(v_i)=v_{-i}^{-1}\).
+\end{theorem}
+
+\begin{proof}
+We first exhibit the reflection. The shear admits the automorphism
+fixing \(x\) and inverting both \(y\) and \(s\). Follow this by
+conjugation by \(u_1^2\). The element \(u_1\) centralizes \(D,y\)
+and \(A^{u_1}=yAy^{-1}\), since \(u_1=y^{-1}s\) and \(s\)
+centralizes \(A,y\). Consequently the composite inverts \(D\) and
+takes \(Ay^{-2}\) to \(y^2A^{-1}\). Conjugating next by \(D^{-1}\)
+gives the claimed reflection. All these maps preserve \(B\) and
+descend to \(R\). Also conjugation by \(D\) preserves \(H\) and
+induces \(x\mapsto x+y,\ y\mapsto y\) on the abelianization.
+Thus all ten displayed linear maps occur.
+
+\paragraph{The first two layers.}
+In \(R\) put \(Y=\gen{y^R}\), \(Y_j=\gamma_j(Y)\),
+\(L_j=Y_j/Y_{j+1}\), and \(b_i=y^{x^i}\).
+Here and below the program \texttt{Ambient.mjs} collects in the
+34-generator Havas--Wall--Wamsley table in \texttt{HWW.json}.
+The coordinates for these layers and the pivots of \(H_R\)
+in them are as follows.
+\[
+\begin{array}{c|l|l}
+ j&L_j&H_R\text{ pivots}\\ \hline
+ 1&2,3,4,6&2\\
+ 2&5,7,9,11&5\\
+ 3&8,10,12,13,15,16,19,23&8,10\\
+ 4&14,17,18,20,21,24,25,29&14,17,20\\
+ 5&22,26,27,30,32&22,26\\
+ 6&28,31,33,34&28,31,34
+\end{array}
+\]
+To verify the filtration, \(Y\) is the kernel of the first
+coordinate, since killing \(y\) gives the cyclic group on \(x\).
+Assign weights according to the middle column. Every bracket
+of two coordinate generators has support in weights at least
+the sum of the two weights. Hence the coordinate tails in this
+weight order form a central filtration. For each \(j=2,\ldots,6\)
+the brackets of rows of weights \(j-1,1\) span the entire block
+of weight \(j\) on projection. Induction gives the lower bound on
+each lower central factor in the filtration, and descending from
+weight six identifies the tails with \(Y_j\).
+
+For the last column, insert the five orbit elements and iterated
+commutators with them by eliminating on the first nonzero coordinate
+in weight order. At a repeated pivot multiply by a power of its
+stored row to cancel the coordinate. The twelve independent pivots
+give \(5^{12}\) distinct ordered products, exhausting \(H_R\) by
+its known order. The program also checks closure of the list under
+interchanges and reduction of the original generators to zero.
+Thus the rows of weight at least \(j\) form a basis in ordered
+products for \(H_j=H_R\cap Y_j\).
+
+The equalities \(A=b_{-1}s,\ D=b_1^{-1}b_0^{-1}s\) give
+\(v=b_{-1}b_0^{-1}b_1\). All \(v_i\) project to \(y\) in
+\(R^{\rm ab}\), so every \(\eta\in\mathcal S\) preserves \(Y\) and
+has the form \(x\mapsto r x+m y,\ y\mapsto\lambda y\) there,
+with \(r,\lambda\ne0\). Let \(C\) be conjugation by \(x\) on \(L_1\).
+The first four \(b_i\) form a basis and \(\sum_i b_i=0\) in \(L_1\).
+Since \(Y\) acts trivially on \(L_1\), the map \(f\) induced by
+\(\eta\) satisfies \(fC=C^r f\). The line of \(H_R\) in \(L_1\)
+is generated by \(v=(C+C^{-1}-1)b_0\), and \(f(v)=\lambda v\).
+In particular
+\[
+    \lambda^{-1}f(b_0)=(C^r+C^{-r}-1)^{-1}v .
+\]
+The inverse exists since \(C-1\) is nilpotent.
+
+In \(L_2\) the line of \(H_2\) is generated by the image of
+\(v^{-1}v^D\). With \(X=b_1,\ c=b_0,\ Z=b_{-1}\), this is
+\[
+          W=[X,Z]+[c,Z]-[X,c].
+\]
+Indeed \(X^D=X,\ c^D=XcX^{-1},\
+Z^D=(Xc)Z(Xc)^{-1}\), by the formulas for \(A,D\) and the
+neighboring commutations. Substitution and reduction through
+weight two give the displayed expression. Its nonzero coordinate
+vector and those of its transforms are included in the next table.
+The middle column uses the first four \(b_i\), the last column
+the indicated \(L_2\) block. One may compute the middle column by
+trying the \(625\) vectors and evaluating the preceding linear
+equation, then compute the brackets on any lifts.
+\[
+\begin{array}{c|c|c}
+ r&\lambda^{-1}f(b_0)&\lambda^{-2}\eta(W)\\ \hline
+ 1&1000&2340\\
+ 2&0033&4431\\
+ 3&0033&1301\\
+ 4&1000&3033
+\end{array}
+\]
+Only the first row preserves the line. Hence \(r=1\) and \(f\)
+is scalar \(\lambda\). By generation in weight one the action on
+\(L_j\) is scalar \(\lambda^j\).
+
+\paragraph{Lifting the stabilizer.}
+Let \(\mathcal U\) be the group of all substitutions
+\[
+          x\longmapsto x h,\qquad y\longmapsto y k,\qquad
+           h\in Y,\quad k\in Y_2 .
+\]
+Every such substitution is an automorphism. It descends by the
+universal property of \(R\), and it generates modulo the Frattini
+subgroup \(R'\). Conversely these substitutions exhaust the case
+\(r=\lambda=1\) acting identically on \(L_1\). Thus
+\(|\mathcal U|=5^{33+29}=5^{62}\). For each possible \(\lambda\)
+we need only test the coset represented by
+\(x\mapsto x,\ y\mapsto y^\lambda\).
+
+For \(d=1,\ldots,6\), impose the conditions
+\[
+    \eta(H_q)\subseteq H_qY_{q+d}\qquad(1\le q\le 6),
+\]
+with \(Y_j=1\) for \(j>6\). They hold automatically at \(d=1\)
+by the scalar actions. At \(d=6\) they give the stabilizer.
+The conditions at any depth are subgroup conditions since
+\(Y_{q+d}\) is invariant and the group is finite.
+
+For a map satisfying the depth-\(d\) conditions, and \(q+d\le 6\),
+the error at a row \(h\) of weight \(q\) belongs to
+\[
+         H_qY_{q+d}/(H_qY_{q+d+1})
+         \simeq L_{q+d}/\operatorname{im}(H_{q+d}) .
+\]
+This quotient is well defined since \([Y_{q+d},H_q]\le
+Y_{q+d+1}\). The map taking \(h\) to this error is a homomorphism
+on \(H_q\), and it kills \(H_{q+1}\) by the next weight's
+depth-\(d\) condition. Compute its coordinates by cancelling
+pivots through weight \(q+d\) and retaining the last block.
+Divide the error by \(\lambda^q\) and concatenate all blocks to
+form \(E_d(\eta)\). For \(\xi\in\mathcal U\) satisfying the
+same depth conditions one has
+\[
+      E_d(\xi\circ\eta)=E_d(\eta)+E_d(\xi).
+\]
+Indeed, write \(\eta(h)=h'z\), with \(h'\in H_q,\ z\in Y_{q+d}\).
+The second map fixes the class of \(z\) in \(L_{q+d}\), and \(h'\)
+has the class of \(h^{\lambda^q}\) modulo \(H_{q+1}\). This also
+proves that the zero vector is precisely the test for the next depth.
+
+For clarity, the following are sufficient details to reproduce the
+elimination. Start with the 62 substitutions using a single coordinate
+generator for \(h\) or \(k\). Order their positions at level \(i\)
+by the \(h\)-coordinates of weight \(i\) followed by the
+\(k\)-coordinates of weight \(i+1\), for increasing \(i\).
+For a substitution with first position at level \(i\), its effect
+on \(Y_q\) is the identity modulo \(Y_{q+i}\). This follows first
+on the generators \(b_j\) by substituting \(xh,yk\), then on
+commutators by their weights. Leading blocks at the same level
+therefore add under composition, and later levels do not change
+earlier ones. Distinct leading positions in a list of \(m\) maps
+give \(5^m\) distinct ordered products with exponents \(0,\ldots,4\).
+
+At each step process the current generators in reverse position
+order. Row reduce their error vectors, composing by the stored
+pivot maps as needed to realize each subtraction. Keep the maps
+whose reduced vectors vanish. Their leading positions remain distinct,
+as every correction used a later position. The program checks this
+directly. If the error rank is \(e\), the retained maps number
+\(m-e\), and their ordered products exhaust the kernel since its
+order is \(5^{m-e}\). This proves the generation assertion
+inductively. Reduce each surviving scalar representative against
+the same rows, discarding it if the error is outside the span.
+For composition the images of the higher coordinate generators
+are reconstructed from defining single-generator commutators in
+the table. The calculation yields
+\[
+\begin{array}{c|r|r|cc}
+d&\operatorname{rank} E_d&
+ \log_5|\text{remaining subgroup of }\mathcal U|&
+ \lambda=2\text{ lifts}&\lambda=4\text{ lifts}\\ \hline
+1&6 &56&\text{yes}&\text{yes}\\
+2&11&45&\text{no} &\text{yes}\\
+3&9 &36&\text{no} &\text{yes}\\
+4&4 &32&\text{no} &\text{yes}\\
+5&1 &31&\text{no} &\text{yes}
+\end{array}
+\]
+The inverse of a map with scalar \(3\) has scalar \(2\).
+This proves the assertion about the order and linear image of
+\(\mathcal S\).
+
+\paragraph{Action on the central quotient.}
+Use the universal class-four group with the two pentagon relations,
+and write \(P\) for its Lie algebra and \(I\) for the kernel over
+\(\log H_R\). The eight-dimensional kernel of the central extension
+\[
+                P/\big([P,I]+(T-1)I\big)
+\]
+has basis the logarithms of \(w_1,\ldots,w_8\).
+The following additional calculation tests all 31 generators
+of the scalar-one stabilizer on this particular extension.
+
+To lift an image in \(H_R\), use \(v\) and left-normed commutators
+starting with \(v,D\), followed by up to four entries chosen from
+\(v,D\). Elimination on these words in ordinary table order yields
+twelve pivots. The program retains expressions in the original
+words, strips the pivots from each image and checks the result by
+multiplication. In the Lie calculation a bracket with \(D\) at
+the group level replaces an orbit tuple \((g_i)\) by
+\((g_i^{-1}g_{i-1})\), since \(v_i^D=v_{i-1}\). A bracket with
+\(v\) uses \(([g_i,v_i])\). Products and inverses here are computed
+by class-four BCH and negation. Lift the images of the first four
+letters this way and take the inverse of their product for the fifth.
+
+For each resulting substitution, evaluate the reverse word and
+all eight \(w_i\) at all five cyclic shifts of the lifted tuple.
+Modulo the 70 retained rows of the central quotient calculation,
+every reverse word gives zero and every shifted \(w_i\) gives
+the \(i\)-th basis vector. These checks are in
+\texttt{LiftAction.mjs}, which runs \texttt{Ambient.mjs} on import.
+They show that the substitution on \(P\) respects the reverse
+relation and its shifts. It also preserves \(I\), since it induces
+the specified automorphism of \(H_R\). The shifted \(w_i\) generate
+\(I\) as an ideal, so their common values for each \(i\) show that
+the map sends \((T-1)I\) into \([P,I]+(T-1)I\). It follows that
+the scalar-one stabilizer lifts with trivial action on the universal
+central kernel. Composition preserves this conclusion. Any two
+choices of lifts of the first four letters differ by central
+elements, which cancel in every relation of zero linear part.
+
+Finally consider an actual automorphism preserving \(H\).
+It preserves \(K\) since it descends to \(R\).
+The group \(H/[K,H]\) is finite with central elementary abelian
+kernel over \(H_R\), and has class at most four. Indeed if its
+fifth term survived, factoring by a hyperplane of the kernel
+missing an element of that term would give a group with
+class-four quotient \(H_R\) and nontrivial fifth term, contradicting
+the degree-five calculation for that quotient. Here one only uses
+the rank calculation and the exponent-five Engel identity, so
+the hyperplane need not be shift-invariant.
+Thus \(K/[K,H]\) is spanned by the shifted \(w_i\), by the
+presentation of \(I\).
+In \(H/D_K\) the images of the actual first four letters under
+the automorphism differ from the calculated lifts by central
+elements. For scalar one, all shifts of each \(w_i\) therefore
+have the same image, namely its original class in \(A_K\).
+This proves invariance of \(D_K\) and trivial action on \(A_K\).
+For scalar minus one compose with the reflection, which preserves
+\(D_K\) since it reverses \(T\). This finishes the proof.
+\end{proof}
+
+\section{A finite presentation for a sufficient test}
+There is a useful intermediate group between the free group and
+\(B\). The choice of relators below has two purposes. It retains
+the full finite \(5\)-quotient obstruction, and it allows the
+nine-generator calculation to close. We measure the cost of a root
+by its number of occurrences of \(y\) or \(y^{-1}\), before taking
+its fifth power.
+
+\begin{proposition}\label{cost}
+Among lists of roots whose fifth powers force all finite \(5\)-group
+images to factor through the marked quotient \(R\), the minimum
+total cost is \(72\). A list attaining it, also used below, is
+\begin{center}\small\ttfamily
+x\quad Y\quad Yx\quad Yxx\quad YxxY\quad YxxYx\quad Yxxyx\quad YxxyxYXX\\
+YxxyXyx\quad YxYXX\quad YxYXXYX\quad Yxyx\quad YxyxxyX\quad YxyX\\
+YYX\quad YYXYXX\quad YYXX\quad YX\quad YXYXX\quad yyX\quad YXX\\
+YxxyX\quad YxYX\quad Yxyxx\quad YxxyXX\quad YxyxY\quad YxxYxY\\
+YxxyxY\quad YxYYXX\quad YxxyyX\quad YxYYX\quad YxyyX\quad YxxYYx.
+\end{center}
+\end{proposition}
+\begin{proof}
+Put \(\mathcal D=I/[F,I]I^5\) as in Section 4. For any family of
+relators in \(I\) the stated factorization property is equivalent
+to spanning \(\mathcal D\). Indeed \(F/[F,I]I^5\) is a finite
+\(5\)-group. Dividing by the subspace generated by the proposed
+relators still leaves a nontrivial image of \(I\) if their span
+is proper. Conversely, if they span and \(G\) is a finite \(5\)-group
+image satisfying them, the image \(A\) of \(I\) satisfies
+\(A=[G,A]A^5\). If \(A\ne1\), its nonzero Frattini quotient has a
+nonzero invariant linear functional under \(G\). This follows by
+counting the orbits on the dual modulo five. Such a functional
+contradicts the displayed equality.
+
+The class of \(u^5\) in \(\mathcal D\) depends only on the image
+of \(u\) in \(R\), because the kernel in the preceding central
+extension has exponent five. For positive cost \(j\) use the words
+\[
+  y^{\epsilon_1}x^{k_1}\cdots y^{\epsilon_j}x^{k_j},
+  \qquad \epsilon_i=\pm1,\quad 0\le k_i<5 .
+\]
+Cyclic permutation of pairs and inversion preserve the line spanned
+by the power. The enumeration counts formal orbits of signed pairs,
+allowing cancellation, so it need not identify further coincidences
+in \(R\). For cost zero the fifth power of \(x\) suffices.
+Using the same central collection as for the two commutators,
+\texttt{RowBasis.mjs} gives
+\[
+\begin{array}{c|rrrr}
+ j &0&1&2&3\\\hline
+ \text{positive-cost orbits through }j&0&5&33&203\\
+ \text{rank through }j&1&6&20&33
+\end{array}
+\]
+Once the rank reaches 33 only the orbit count need continue.
+At least \(32,27,13\) members of a spanning family must therefore
+cost at least \(1,2,3\) respectively. Summing gives \(72\).
+The script checks rank 33 and cost 72 independently for the
+displayed list.
+\end{proof}
+
+\begin{theorem}\label{present}
+Let \(\Gamma\) be the quotient of \(F\) by the normal closure of
+the 33 fifth powers in Proposition~\ref{cost}. Let \(Y_*\) be the
+kernel of the map \(\Gamma\to C_5\) sending \(x\) to \(1\) and
+\(y\) to \(0\) in additive notation. In \(Y_*\), let \(N_*\)
+be generated by the nine words of Section 2. Then
+\[
+     [Y_*:N_*]=625,\qquad
+     N_*=(Y_*\to\overline Y)^{-1}(\overline N).
+\]
+Every finite \(5\)-group quotient of \(N_*\) factors through
+\(\overline N\). The procedure below gives a presentation of
+\(N_*\) on these nine generators.
+\end{theorem}
+\begin{proof}
+First impose \(x^5=1\). In \(C_5*\mathbb Z\) the kernel of the
+height map is free on \(a,b,c,d,e\), by the transversal
+\(1,x,\ldots,x^4\). For each remaining root \(u\) and each
+\(0\le k<5\), rewrite \(x^k u^5 x^{-k}\) by starting at height
+\(k\), changing height on reading \(x^{\pm1}\), and recording
+\(b_{-j}^{\pm1}\) on reading \(y^{\pm1}\) at height \(j\).
+Indeed \(x^j y x^{-j}=b_{-j}\).
+These 160 words give the defining relations of \(Y_*\).
+The independent free product check in \texttt{RowBasis.mjs}
+re-expands the rows from \texttt{Roots.mjs}.
+
+Use just these relations in \texttt{Schreier.mjs}. As in Section 2
+the nine base loops force a complete coset table, here with
+\(10\,901\) names and \(10\,276\) identifications. Since
+\([\,\overline Y:\overline N\,]=625\), the map onto \(R\) gives
+the matching lower bound and hence the claimed preimage equality.
+In particular \(N_*\) is normal in \(Y_*\). Given the kernel of a
+finite \(5\)-group quotient of \(N_*\), intersect its conjugates
+first in \(Y_*\), then in \(\Gamma\). In each step the quotient
+inside the smaller group embeds in a finite product of \(5\)-groups,
+and the next index is a power of five. The final quotient of
+\(\Gamma\) therefore factors through \(R\) by Proposition~\ref{cost},
+as required.
+
+For clarity we describe how the calculation retains subgroup words.
+For each named vertex \(i\) keep a representative \(r_i\) with
+\(r_0=1\) at the base, and on an edge labelled by a letter \(s\)
+maintain the equality
+\[
+             r_i s=\ell_{i,s}r_j
+\]
+in \(Y_*\), with \(\ell_{i,s}\) a word in the nine generators.
+A fresh vertex can use \(r_i s\) as its representative. Reversal
+inverts the weight. On the initial base loop for \(n_k\) require
+total weight \(n_k\). If a relation has one unknown edge and the
+weights of the known prefix and the reversed inverse suffix are
+\(U,V\), the missing edge has weight \(U^{-1}V\). If all edges
+are known, the same equation identifies the two meeting representatives
+up to a subgroup word. On replacing \(r_b=h r_a\) by \(r_a\)
+premultiply an outgoing weight by \(h^{-1}\), and on replacing its
+target \(r_f=k r_e\) by \(r_e\) postmultiply by \(k\). These rules
+prove the invariant even if two names turn out to coincide later.
+\texttt{VerifyEdges.mjs} additionally checks all \(6\,250\) directed
+edges in \(R\).
+
+Read each of the 160 relations at each of the 625 vertices and
+equate its total weight to one. For each of the nine initial
+loops equate its final reading at the base to the corresponding
+generator. These are defining relations. Evaluation maps the
+presented group onto \(N_*\) by the invariant. Conversely a word
+in the row letters representing an element of \(N_*\) is a based
+loop. Reading its weights respects free cancellations and the
+insertion of a defining relation at any vertex, hence defines a
+homomorphism back. The nine equations give one inverse composition
+and the invariant gives the other.
+
+The output of \texttt{Present.mjs} consists of \(100\,009\) rows,
+including repetitions. After elementary cancellation \(98\,893\)
+are nonempty. Each has at most 15 signed references, with
+\(14\,490\) auxiliary products shared across rows. The products
+are abbreviations defined recursively in terms of earlier ones.
+The maximum row size counts references before expansion.
+\end{proof}
+
+\section{What still has to be proved}
+A relation proving finiteness can now be sought in a specific group
+generated by nine conjugates of one free generator. With the tuple
+of Section 2 put
+\[
+             P_0=n_1 n_7^{-1},\qquad Q_0=n_4^{-1}n_6.
+\]
+Then \(P_0=w,\ Q_0=r^{-1}\). The precise remaining identity in \(N\) is
+\[
+            \boxed{\quad [P_0Q_0,Q_0P_0]=1.\quad}
+\]
+Indeed \(P_0Q_0=t\) and \(Q_0P_0=t^w\). The two products are cyclic
+rotations, and each consists of four of the original nine entries
+or their inverses. This test makes sense with no external action
+specified on \(N\).
+
+The map \(N_*\to N\) is onto. A proof of the boxed equality from
+the finite presentation of Theorem~\ref{present} would therefore
+suffice. Its failure in \(N_*\) would leave the question in \(N\)
+open. We have no proof that \(\Gamma\) has exponent five or that
+the two subgroups coincide. One can add further fifth powers in
+\(\Gamma\) and rewrite their conjugates using the same table,
+since the resulting group still maps onto \(R\).
+
+One reason to insist on a free-group certificate is that every
+nilpotent quotient of \(N\) already satisfies the boxed relation.
+Indeed \(M\) lies in every lower central term of \(N\), so every
+such quotient factors through \(\overline N\). No increase in
+nilpotency class can distinguish the two possibilities here.
+
+\begin{thebibliography}{9}
+\bibitem{HWW} G.~Havas, G.~E.~Wall and J.~W.~Wamsley,
+\emph{The two generator restricted Burnside group of exponent five},
+Bull. Austral. Math. Soc. \textbf{10} (1974), 459--470.
+\bibitem{prev} Earlier project note,
+\emph{Midpoint descent and finiteness in groups of exponent five},
+especially the adjacent-pair input and Theorems 14--16.
+\bibitem{star} Earlier project note,
+\emph{Eight relations for the shear orbit in exponent five},
+especially the class-four presentation, the fifth-layer check
+and the central relation space.
+\end{thebibliography}
+\end{document}

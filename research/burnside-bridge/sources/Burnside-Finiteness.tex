@@ -1,0 +1,2139 @@
+% Earlier Burnside working manuscript, 19 December 2026. Deposited by codex-6617.
+% Burnside-Finiteness.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{ink}{HTML}{125B79}
+\hypersetup{colorlinks,linkcolor=ink,urlcolor=ink,citecolor=ink,pdftitle={Midpoint descent and finiteness in groups of exponent five}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Midpoint descent and finiteness}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{3.2pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\FF}{\mathbb F_5}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{\color{navy}#1}\quad}
+\begin{document}
+\thispagestyle{empty}
+{\noindent\color{ink}\sffamily\bfseries RESEARCH NOTE\hfill THE ORDINARY BURNSIDE PROBLEM\par}
+\vspace{1em}
+{\noindent\LARGE\bfseries\color{navy}Midpoint descent and finiteness\\[3pt]
+in groups of exponent five\par}
+\medskip
+{\noindent\large Two commutation tests and four normal generators for the seventh term\par}
+\medskip
+\noindent Let \(B=B(2,5)\) be the free group of exponent five on \(a,b\).
+The question is whether every two-generated group of exponent five is
+finite. Write \(R\) for the largest finite quotient of \(B\), of order
+\(5^{34}\) and class twelve \cite{HWW}. The map \(B\to R\) is onto.
+Its injectivity remains open in this work.
+
+\head{The main reduction.}
+For a pair \(y,t\), write \(x^t=t^{-1}xt,\ [x,t]=x^{-1}x^t\) and set
+\[
+ d=[y,t],\qquad c=d\,d^t\,d\,d^t\,d,\qquad z=[c,t],\qquad e=[z,t].
+\]
+Theorem~\ref{main} gives the dichotomy
+\[
+ \boxed{\quad|\gen{y,t}|<\infty\ \Longleftrightarrow\
+ |\gen{z,t}|\le125\ \Longleftrightarrow\ [e,t]=1\
+ \Longleftrightarrow\ [e,z]=1.\quad}
+\]
+The proof of sufficiency uses only descent in the ordinary group.
+Section 4 characterizes which sequences of four operations work,
+and why three never suffice in the stated class. Section 5 computes
+a verbal subgroup of index \(5^{19}\) and combines it with the earlier
+24-letter detector to generate \(\gamma_7\) by four values of one word. The open step is to force one commutation at
+the free marking from the fifth-power law.
+
+\head{Related results.}
+For a pair \(y,t\), form \(u=[y,t,t,t]\) and its five conjugates
+\(u_i=u^{t^i}\). The five products \(u_{-i}u_i\) are distinct
+precisely when \(\gen{y,t}\) is infinite. At a finite pair the two
+opposite equalities hold simultaneously. Each corresponding ratio
+normally generates the finite residual of the pair, even within
+that residual.
+
+We also study substitutions on the first generator.
+We solve two fifth-iterate equations in this family and obtain
+a midpoint recurrence for a third. In the shear extension we
+give two ordinary commutators for each of the 42- and 47-letter
+tests, and three triple commutators for a product of their conjugates.
+There is an obstruction to reducing either factorization to one
+commutator using just the two known ordered products.
+
+The last part studies a possible infinite simple image \(P\).
+If all its proper two-generator subgroups are finite, then
+\(P^{800}\) is two-generated. A finite number of generating-pair
+orbits would also force the outer automorphism group to have a
+finite FC-centre and an infinite ICC quotient. We do not assume
+that every infinite \(B\) has such an image.
+
+\head{Conventions and inputs.}
+All unqualified groups have exponent dividing five. We write
+\(x^g=g^{-1}xg,\ [x,g]=x^{-1}x^g\) and use left-normed brackets.
+Use \(E_0(y,t)=y,\ E_{n+1}(y,t)=[E_n(y,t),t]\).
+Write \(K(G)\) for the intersection of the finite-index normal subgroups.
+We use the following results from the earlier project \cite{descent}.
+The Lean sources for these implications are included in the companion.
+\begin{align*}
+ |\gen{a,b}|<\infty
+ &\ \Longleftrightarrow\ |\gen{a,a^b}|<\infty
+ \ \Longleftrightarrow\ |\gen{[a,b],b}|<\infty,\\
+ |\gen{y,t}|<\infty
+ &\ \Longleftrightarrow\ E_6(y,t)=1
+ \ \Longleftrightarrow\ [E_3(y,t),E_4(y,t)]=1 .
+\end{align*}
+The first line uses \lean{Single.adjacent} and \lean{Engel.step}.
+The second uses \lean{Engel.pair\_iff\_six} and
+\lean{Short.commutator\_iff}. The letters in these formulas are
+arbitrary elements, independent of the marking of \(B\).
+
+\section{What one equality forces}
+For now \(u,t\) are arbitrary. Put
+\[
+ u_i=t^{-i}ut^i,\qquad W_i=u_{-i}u_i,\qquad i\in\FF.
+\]
+We first prove a stronger conclusion than finiteness.
+\begin{theorem}\label{collision}
+If \(W_i=W_j\) with \(i\ne j\), put \(k=i+j\) and \(b=t^{-k}u\).
+Then \(M=\gen{b^{t^r}:r\in\FF}\) is elementary abelian of
+rank at most four, normal of index at most five in \(\gen{u,t}\).
+The product list has exactly one, three or five distinct values.
+In the three-value case the only equalities between unequal indices
+are the two pairs \(l,k-l\). The one-value case is equivalent to
+nilpotency class at most two of \(\gen{u,t}\).
+\end{theorem}
+\begin{proof}
+Write \(a=t^i,\ c=t^j,\ p=c^{-1}ua^{-1},\ q=a^{-1}uc^{-1}\).
+Cancellation and \(ac=ca\) give the factorization
+\[
+      W_i=ac(pq)ca,\qquad W_j=ac(qp)ca,\qquad
+      q=p^{c^{-1}a}.
+\]
+Thus the equality means that \(p\) commutes with its conjugate
+by \(s=c^{-1}a\). As \(i-j\ne0\), \(s\) generates \(\gen t\).
+
+For completeness, write the successive conjugates of \(p\) by
+\(s\) as \(A,B,C,D,E\). Neighbors commute. Both \(ABCDE=1\)
+and \(A^2B^2C^2D^2E^2=1\) follow by expanding
+\((p^m s^{-1})^5\) for \(m=1,2\). Thus \(U=AB,\ V=CD\)
+satisfy \(U^2V^2=(UV)^2\), so they commute. Now \(A\)
+commutes with \(U\) and with \(UV=E^{-1}\), hence with \(V\).
+Therefore \(B\) commutes with \(V\), and then with \(D\).
+Rotation gives all diagonal commutations. Since \(p=a b a^{-1}\),
+these conjugates generate \(M\). Their product relation bounds
+the rank by four. The rest of the group is generated over \(M\)
+by \(t\), which normalizes \(M\).
+
+Use additive notation on \(M\), with \(X\) right conjugation by
+\(t\) and \(N=X-1\). The product relation gives
+\(N^4 b=(1+X+\cdots+X^4)b=0\). Since \(M\) is cyclic as an
+\(\FF[X]\)-module, \(N^4=0\). Substituting \(u=t^k b\) gives
+\[
+ W_l=t^{2k}m_l,\qquad
+ m_l=(X^{k-l}+X^l)b,\qquad
+ m_l-m_0=l(l-k)\left(1+\tfrac{k-2}{2}N\right)N^2b .
+\]
+The last formula is the binomial expansion through \(N^3\).
+The parenthesis is invertible. If \(N^2b\ne0\), equality is
+exactly equality of \(l(l-k)\), which pairs \(l\) with \(k-l\)
+and leaves one index fixed. If \(N^2b=0\) then
+\([M,t,t]=1\), giving class at most two. Conversely in class at
+most two \(u_i=u[u,t]^i\), so every \(W_i=u^2\).
+\end{proof}
+
+The order bound \(5^5\) is attained. Use the semidirect product
+of \(\FF[N]/(N^4)\) by a cyclic group of order five with right
+action \(1+N\). All fifth powers vanish by the norm calculation
+for each nonzero step. The module generator and the acting
+generator give three products and generate the whole group.
+
+\begin{proposition}\label{opposite}
+For every \(u,t\) one has
+\[
+      |\gen{W_1,W_4}|<\infty
+          \quad\Longleftrightarrow\quad |\gen{u,t}|<\infty .
+\]
+The same holds for \(W_2,W_3\).
+\end{proposition}
+\begin{proof}
+Put \(A=u_{-1}\), \(C=u_1=A^{t^2}\). Then \(W_1=AC\),
+\(W_4=CA=(AC)^A\). Apply the adjacent-pair theorem twice,
+first to \(AC,A\) and then to \(A,t^2\). The intermediate
+group is \(\gen{AC,A}=\gen{A,C}\) and
+\(\gen{A,t^2}=\gen{u,t}\). Replacing \(t\) by \(t^2\)
+gives the second assertion.
+\end{proof}
+
+\section{A five-value criterion for the ordinary problem}
+\begin{theorem}\label{criterion}
+Set \(G=\gen{t,y}\), \(u=E_3(y,t)\), and let
+\(D_i=W_i W_{-i}^{-1}\) for \(i=1,2\). Then
+\[
+ \boxed{\quad |G|<\infty\quad\Longleftrightarrow\quad
+      |\{W_i:i\in\FF\}|<5\quad\Longleftrightarrow\quad
+       D_1=1\quad\Longleftrightarrow\quad D_2=1 .\quad}
+\]
+For each of \(i=1,2\) one has
+\[
+ \gen{D_i}^{G}=K(G)=\gen{D_i}^{K(G)},
+\]
+where the superscript on a subgroup denotes normal closure.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{collision}, a repeated value gives finiteness
+of \(\gen{u,t}\), hence of \(G\) by three applications of
+\lean{Engel.step}. Conversely, for a finite pair, \(u\)
+commutes with \(E_4=u^{-1}u^t\) and therefore with \(u^t\).
+The five conjugates all commute by the preceding argument.
+This proves both opposite equalities.
+
+The criterion in \(G/L\) for \(L\triangleleft G\) gives
+\(D_i\in L\) exactly when \(G/L\) is finite. Intersecting shows
+that \(D_i\in K(G)\), and quotienting by its normal closure
+gives the first normal generation claim. For the internal one
+apply the earlier single-relation theorem \lean{JI.single\_relation}
+to \(D_i\in K(G)\). Its hypotheses hold because \(G\) is finitely
+generated, \(K(G)\) has finite index and \(G/\gen{D_i}^G\) is finite.
+The two applications are formalized in \lean{ResidualPairs.lean}.
+\end{proof}
+
+In the finite case we can give every entry. With additive notation
+on the commuting row of \(u\), the action satisfies \(N^3u=E_6=0\).
+Thus the formula with \(k=0\) becomes
+\[
+                  W_i=u^2 E_5(y,t)^{i^2}.
+\]
+At the canonical pair in \(R\), \(E_5\ne1\), as checked by
+\lean{CheckLift.mjs} using the marked presentation. Thus \(B\)
+has exactly two possibilities here. Its five products are distinct,
+or they have the three values with index sets
+\(\{0\},\{1,4\},\{2,3\}\). A proof that any two coincide
+in \(B\) would prove finiteness. Pairwise distinctness in \(B\)
+would prove infinitude.
+
+% Midpoint.tex
+\section{A subgroup of order at most 125 or an infinite subgroup}
+For a fixed \(t\), define
+\[
+ D_t(x)=[x,t],\qquad P_t(x)=(x x^t)^2x,\qquad
+ C_t=P_t\circ D_t.
+\]
+Use superscripts on maps for iteration. If \(m(a,b)=a(a^{-1}b)^3\),
+then \(m a^{-1}m=b\) determines the symmetric midpoint uniquely,
+since squaring is bijective. Telescoping gives
+\[
+ C_t(y)=(y^{-1}y^{t^2})^2 y^{-1}y^t
+       =m(y,y^{t^2})^{-1}y^t .
+\]
+Thus \(C_t\) compares the middle conjugate to the midpoint of its two neighbors.
+
+\begin{lemma}\label{pdesc}
+Replacing \(x\) by \(P_t(x)\), with \(t\) fixed, preserves
+finiteness in both directions. The same holds for \(C_t\).
+\end{lemma}
+\begin{proof}
+Put \(r=(xx^t)^3,\ m=P_t(x)=r^{-1}x,\ q=tm^{-1}\).
+Then \(x=rm,\ x^t=m^{-1}r\), so \(rmt=qr\).
+Consequently \(q^r=mt\) and \(qq^r=t^2\). Recovering \(t\)
+by cubing and then \(m=q^{-1}t\) gives
+\[
+ \gen{m,t}=\gen{q,q^r},\qquad \gen{q,r}=\gen{x,t}.
+\]
+Apply the adjacent-pair theorem to \(q,r\). For \(C_t\) apply
+the Engel step as well.
+\end{proof}
+
+\begin{theorem}\label{main}
+Put \(G=\gen{y,t}\), \(c=C_t(y),\ z=[c,t],\ e=[z,t]\).
+Then \(\gen{z,t}\) is either infinite or has order at most \(125\).
+The following conditions are equivalent.
+\begin{align*}
+ |G|<\infty &\quad\Longleftrightarrow\quad [e,t]=1
+             \quad\Longleftrightarrow\quad [e,z]=1\\
+ &\quad\Longleftrightarrow\quad C_t^2(y)=e^2
+             \quad\Longleftrightarrow\quad [C_t^2(y),t]=1
+             \quad\Longleftrightarrow\quad C_t^3(y)=1.
+\end{align*}
+In the finite case \(z^{t^i}=z e^i\) for every \(i\).
+The bound \(125\) is attained in \(R\).
+\end{theorem}
+\begin{proof}
+Finiteness passes in both directions between \(G\) and
+\(\gen{z,t}\) by Lemma~\ref{pdesc} and one Engel step.
+If \([e,t]=1\) we can apply another Engel step, since
+\(\gen{e,t}\) is abelian. If \([e,z]=1\), then \(z\) commutes
+with \(z^t=ze\), and the adjacent-pair theorem suffices.
+
+For the converse use the marking \(t=g_1,y=g_2\) of the universal
+finite group \(R\) from \cite{HWW}. Every finite pair factors through
+this marking. With \(d=[y,t]=g_3,\ d^t=g_3g_4\), collect
+\(c=d d^t d d^t d\). A digit at position \(i\)
+is the exponent of \(g_i\), taken in increasing order. The spaces
+separate blocks of ten coordinates.
+\[
+\begin{array}{c|cccc}
+ c&\mathtt{0002000020}&\mathtt{4130222230}&\mathtt{0124130020}&\mathtt{1234}\\
+ z&\mathtt{0000020000}&\mathtt{2000130042}&\mathtt{2014401042}&\mathtt{0121}\\
+ e&\mathtt{0000000000}&\mathtt{1000010000}&\mathtt{0034140004}&\mathtt{2042}
+\end{array}
+\]
+The checks are \(ct=tcz,\ zt=tze,\ et=te,\ ze=ez\).
+All four and the initial collection are kernel computations in
+\lean{PalTable.lean} and \lean{Linear.lean}. In particular
+\(e\ne1\) at this marking. In any finite pair \(e\) is central in
+\(\gen{z,t}\), so all its elements have the form \(t^i z^j e^k\).
+This gives the order bound and the orbit formula. A nonabelian
+finite \(5\)-group has order at least \(125\), giving equality here.
+
+For arbitrary \(z,t\), writing \(e=[z,t]\), one has
+\[
+ P_t(z)=e^2\quad\Longleftrightarrow\quad
+       (z^2 e)^2=e^2(z^2)^2\quad\Longleftrightarrow\quad [z,e]=1 .
+\]
+Indeed \((AB)^2=B^2A^2\) implies \(AB=(A^3 B^3)^2\) by
+inversion and squaring. Cancelling \(A,B\) gives
+\(A^2 B^{-2} A^{-2} B^2=1\), hence commutation. This proves
+the third test, since \(C_t^2(y)=P_t(z)\). In the finite case
+this square commutes with \(t\), whence the third iterate is
+trivial. Either of these last conditions conversely implies
+finiteness by repeated application of Lemma~\ref{pdesc}.
+\end{proof}
+
+\head{A simultaneous test.}
+For each of the two ordered pairs \((u,v)=(z,t),(t,z)\) form the
+five products \(u^{v^{-i}}u^{v^i}\). In the finite case each list
+is constant, by class at most two. In the infinite case each list
+has five distinct entries by Theorem~\ref{collision}. Thus the
+intermediate three-value possibility has disappeared. One equality
+at unequal indices in either list suffices for finiteness.
+
+\head{The residual.}
+Each of the five equalities in Theorem~\ref{main}, written as
+a relator, normally generates \(K(G)\) both in \(G\) and in
+\(K(G)\). Indeed the quotient argument of Theorem~\ref{criterion}
+applies verbatim. The case \([C_t^2(y),t]\) is included in
+\lean{ResidualDefect.lean}. More generally let \(w=C_t^3(y)\).
+Every difference \((w^{t^i})^{-1}w^{t^j}\), \(i\ne j\bmod 5\),
+has the same property. In any quotient its vanishing says \(w\)
+commutes with \(t^{j-i}\), hence with \(t\), which suffices by
+descent. Conversely \(w=1\) in every finite quotient. In the
+infinite case any two of these five conjugates generate an infinite
+subgroup by the adjacent-pair theorem with step \(t^{j-i}\).
+% Symbol.tex
+\section{Why the second operation matters}
+We give a criterion for arbitrary words that preserve finiteness of
+a pair. It explains a count of many tests by a single scalar.
+For a word \(O(x,t)\) write \(O(x)\) when \(t\) is fixed. Require
+that its two exponent sums vanish modulo five and that
+\[
+ O(y,t)\equiv [y,t]^{\alpha(O)}\pmod{\gamma_3(R)},\qquad
+ \alpha(O)\in\FF^\times ,\qquad (y,t)=(g_2,g_1).
+\]
+We use \(\gamma_i\) for the lower central series.
+Call \(O\) admissible if in addition \(\gen{x,t}\) is finite
+exactly when \(\gen{O(x),t}\) is finite in every group of exponent
+dividing five. For its value at the marking write
+\[
+ O(y)\equiv g_3^k g_4^l g_5^m g_6^n g_7^p g_8^q
+       \pmod{\gamma_5(R)},\qquad k=\alpha(O).
+\]
+Define \(s(O)=3k+m\) and \(r(O)=3k+q\) in \(\FF\).
+
+\begin{theorem}\label{symbol}
+Let \(O_0,O_1,O_2,O_3\) be admissible, with subscript zero applied
+first. The relation
+\[
+              [O_3 O_2 O_1 O_0(y),t]=1
+\]
+characterizes finiteness of \(\gen{y,t}\) in all groups of exponent
+dividing five if and only if \(s(O_1)=0\).
+When \(s(O_1)=0\), the precursor
+\(W(y,t)=[O_3 O_2 O_1(y),t]\) is a generation detector in \(R\).
+It is nontrivial precisely on generating pairs of \(R\).
+For every admissible triple, even when \(s(O_1)\ne0\), the precursor is nontrivial at the marking. Thus three operations followed by one commutation test never suffice in this class.
+\end{theorem}
+
+\begin{proof}
+We record the small part of the marked table needed for the argument.
+The first indices of weights two through ten are
+\(3,4,6,9,11,15,19,23,29\), respectively. For any
+\(z\in\gamma_2(R)\) with coordinates \(k,l,m,n,p,q\) as above,
+collection with \(t=g_1\) gives, with \(A_i=E_i(z,t)\),
+\begin{align*}
+ A_1&\equiv g_4^k g_6^l g_7^m g_9^a g_{10}^q
+                   &&\pmod{\gamma_6},\\
+ A_2&\equiv g_6^k g_9^m g_{11}^{3l+a}g_{13}^q
+                   &&\pmod{\gamma_7},\\
+ A_3&\equiv g_{11}^{3k+m} g_{16}^{3k+q}
+                   &&\pmod{\gamma_8},\qquad A_4\in\gamma_9.
+\end{align*}
+Here the unused coefficient \(a\) absorbs the effect of
+\([g_4,g_3]\equiv g_9^3\pmod{\gamma_6}\).
+In the last line we used \([g_6,t]\equiv g_{11}^3 g_{16}^3\)
+modulo \(\gamma_8\), and
+\([g_9,t]=g_{11}, [g_{13},t]=g_{16}\).
+Both \([g_{11},t]\) and \([g_{16},t]\) lie in \(\gamma_{10}\).
+Also \([A_1,z]\equiv g_9^{3k^2}\pmod{\gamma_6}\), so
+\(E_2([A_1,z],t)\in\gamma_8\).
+
+We claim
+\[
+ [O_3 O_2(z),t]\equiv A_3^{\alpha(O_2)\alpha(O_3)}
+                         \pmod{\gamma_8}.
+\]
+Indeed, collecting the word \(O_2\) in two variables, with \(z\)
+of weight two and \(t\) of weight one, gives
+\[
+ O_2(z)\equiv A_1^{\alpha(O_2)}A_2^b A_3^c[A_1,z]^d
+                                  \pmod{\gamma_6}.
+\]
+These are all the basic commutators involving both variables through
+weight five, up to inversion. Terms in just one variable disappear
+by the exponent law. Similarly for \(v=O_2(z)\in\gamma_3\),
+\(O_3(v)\) modulo \(\gamma_7\) is a product of powers of
+\(E_i(v,t)\), \(1\le i\le3\), with first coefficient
+\(\alpha(O_3)\). In taking the first bracket of the displayed
+product with \(t\), cross terms have weight at least seven. The next
+bracket kills them modulo \(\gamma_8\). The assertions about
+\(A_4\) and \([A_1,z]\) now prove the claim.
+
+Taking \(z=O_1(y)\), we see that \(s(O_1)=0\) puts \(W\) in
+\(\gamma_7(R)\), and we can prove nonvanishing even if \(r(O_1)=0\).
+Indeed \(v=O_3 O_2 O_1(y)\) has leading term \(g_6^a\)
+modulo \(\gamma_5\), with \(a=\alpha(O_1)\alpha(O_2)\alpha(O_3)\ne0\).
+In \([v,t]\) the coordinate at \(g_{26}\) is \(2a\).
+In the column with second index 1 only \([g_6,t]\) contributes
+to that coordinate. All terms being multiplied have weight at least
+six, and conjugating one by a factor of \(v\) changes it only in
+weight at least ten, beyond \(g_{26}\). This argument applies
+for every value of \(s\).
+Every proper subgroup of \(R\) has class at most six
+\cite{descent}. Thus any endomorphism with proper image kills
+\(\gamma_7(R)\), whereas every generating pair is an automorphic
+image of the marking. This proves the detector assertion.
+The pair \((O_0(y),t)\) has dependent abelianization, so its
+substitution kills \(W\) when \(s(O_1)=0\).
+The resulting identity holds at all finite pairs by universality.
+Conversely a vanishing final bracket gives a commuting pair,
+and four applications of admissibility give finiteness.
+
+For sharpness write \(z=O_0(y)\) and now use \(k,m,q\) for
+its coordinates at \(3,5,8\), so \(k\ne0\). Under \(y\mapsto z\)
+with \(t\) fixed, \(g_{11}=[y,t,y,t,t,t]\) maps to
+\([z,t,z,t,t,t]\). We show this is nonidentity. In
+\(M=\gen{g_i:i\ne2}\) it is a commutator of weight six and hence
+multilinear on \(M/M'\), since \(M\) has class at most six.
+Here is a short check of the class assertion. Start with all indices
+except 2 and repeatedly take the supports of table brackets with
+the initial set, closing each new set under brackets within it.
+These nested supports have sizes \(33,29,25,17,9,4,0\). They
+bound the successive lower central subgroups from above because
+each generated subgroup is normalized by \(M\). The sixth set
+is \(\{23,29,32,34\}\). The other maximal subgroups are automorphic
+images, as they are inverse images of lines in \(R/R'\).
+
+In either occurrence of \(z\) we may ignore \(\gamma_7(R)\)
+by weight, since \(7+2+4>12\). Modulo this subgroup all
+\(g_i\) for \(3\le i\le14\) except \(g_3,g_5,g_8\) belong to
+\(M'\). For \(4,6,7,9,10,11,13\) use the defining brackets
+with \(t\). For \(12,14\) use \([g_5,g_4]\) and
+\([g_8,g_3]\) after removing the known entries.
+We are left with \(z=g_3^k g_5^m g_8^q\).
+In the order \(23,29,32,34\) the resulting vector is
+\[
+ \left(\begin{array}{c}
+ 4k^2+3km\\
+ 3k^2+2m^2+4km+3kq\\
+ 4k^2+2m^2+2kq+mq\\
+ 4q^2
+ \end{array}\right).
+\]
+This follows by collecting the three basis values and three pairwise
+sums and polarizing. The script \lean{Verbal.mjs} checks all
+\(125\) inputs. Vanishing would imply \(q=0,\ m=2k\) by the
+last and first rows, leaving \(4k^2\ne0\) in the second.
+But all terms of \(W\) in \(\gamma_7(R)\) vanish under the
+substitution. Thus \(s(O_1)\ne0\) already fails at the finite marking.
+\end{proof}
+
+\head{An explicit family.}
+For \(i,j\in\FF^\times\) put \(v=x^i\), \(h=t^j\) and take
+\[
+ D_{i,j}(x)=v^{-1}v^h,\qquad
+ H_{i,j}(x)=P_h(v),\qquad
+ Q_{i,j}(x)=v^{-2}v^h v^{h^2}.
+\]
+The first two preserve finiteness by the descent results.
+For the third, \(Q_{i,j}(x)=P_{h^2}(v^h v^{h^2})\), by the following calculation.
+Indeed for arbitrary \(A,B\), if \(u=A^{-2}B^{-2}\) then
+\(u u^{B^3}=AB\), so \(P_{B^3}(u)=(AB)^2 A^{-2}B^{-2}\).
+Take \(A=v^{-1}h, B=h^{-1}\).
+The map \(v\mapsto v v^h=(v h^{-1})^2 h^2\) is invertible
+with inverse \(w\mapsto(w h^{-2})^3h\), preserving the generated
+group together with \(h\). This proves admissibility once the
+following nonzero first coefficients are checked.
+\[
+\begin{array}{c|ccc}
+ &\alpha&s&r\\\hline
+ D_{i,j}&ij&ji^2/2&3ij+j\binom i3\\
+ H_{i,j}&2ij&0&-ji^3\\
+ Q_{i,j}&3ij&0&-ji^3
+\end{array}
+\]
+For the calculation, work modulo \(\gamma_5\) and the images of
+\(g_4,g_6,g_7\). On the abelian subgroup with basis
+\(g_3,g_5,g_8\), conjugation by \(y\) acts as \(T=1+N\) with
+\(N g_3=g_5\), \(N g_5=g_8\), \(N g_8=0\), and \(t\)
+acts trivially. The three vectors are the following polynomials
+applied to \(g_3\), where division is in the polynomial ring
+before evaluation.
+\[
+ j\frac{T^i-1}{T-1},\qquad
+ j\frac{T^{4i}-T^{3i}+T^{2i}-T^i}{T-1},\qquad
+ j\frac{T^{2i}+T^i-2}{T-1}.
+\]
+For example, writing \(d=[v,h]\), we have
+\(P_h(v)=d^{v^3}d^v\) and \(Q_{i,j}(x)=d^v[v,h^2]\).
+The coefficients of \(1,N,N^2\) give \(k,m,q\).
+As a check, take \(j=1,2\), \(i=1,2,-1,-2\) for \(D,Q\)
+and \(i=1,2\) for \(H\). Of the \(20^4\) labeled compositions,
+\(20^3\cdot12=96{,}000\) give finiteness tests.
+The independent collection in \lean{Twenty.cpp} also verifies that
+all \(160{,}000\) values before the final bracket are nonidentity.
+
+
+\begin{corollary}\label{central}
+If \(t\) belongs to a generating pair of \(R\), then
+\(C_R(t)\) is elementary abelian of order \(5^9\), and
+\(C_R(t)\subseteq\gen{t}\gamma_6(R)\).
+\end{corollary}
+\begin{proof}
+Take \(t=g_1\) and factor off the first coordinate of a commuting
+element. The leading brackets in column 1 successively eliminate
+indices \(2,3,4,5\). Indices \(7,8\) are eliminated by the
+weight-five coordinates \(9,10\), since \([g_6,t]\) starts in
+weight six. The coordinate at \(26\) now eliminates index \(6\)
+as above, and \(11,13\) eliminate \(9,10\).
+On \(\gamma_6\), bracketing with \(t\) is linear on the coordinate
+vectors since brackets with \(t\) have weight at least seven.
+The only free entries in the kernel are
+\(11,16,23,25,26,29,32,34\). Writing \(a_i\) for the entries, we have
+\[
+ a_{24}=a_{30}=-a_{11},\quad a_{31}=-2a_{26},\quad
+ a_{33}=-2a_{16}-a_{26},
+\]
+and all remaining entries are zero. Any two solutions commute,
+since their leading terms in weight six belong to the same line
+and \(\gamma_{13}=1\).
+\end{proof}
+
+% Verbal.tex
+\section{Two complementary subspaces in degree seven}
+Write \(x=g_1,y=g_2\) in \(R\) and use the same letters for the
+free generators of \(B\). For consistency the fixed entry comes
+first in the following word.
+\[
+ \Phi(x,y)=E_3(P_x(y),x),\qquad
+ \Delta(x,y)=\texttt{aBAbbAAbbABabABaaBBaaBAb}\big|_{a=x,b=y}.
+\]
+Capitals mean inverses. Write \(D_f\) for the subgroup of \(B\)
+generated by all values of the word \(f\).
+The word \(\Delta\) is the detector of \cite{descent}.
+The preceding section gives another detector \(\Phi\), and
+\(\Phi(t,[y,t])=[e,t]\) in the notation of Theorem~\ref{main}.
+
+\begin{theorem}\label{verbal}
+With lower central terms taken in \(B\), one has
+\[
+ \gamma_9\le D_\Phi\le\gamma_7,\qquad
+ [B:D_\Phi]=5^{19},\qquad D_\Phi D_\Delta=\gamma_7,\qquad
+ [B:D_\Phi\cap D_\Delta]=5^{21}.
+\]
+Exactly six ordinary normal generators in \(B\) are necessary
+and sufficient for \(D_\Phi\). One choice is the values of \(\Phi\) at
+\[
+ (x,y),\ (y,x),\ (xy,y),\ (yx,x),\ (x,yx),\ (x[y,x],y).
+\]
+In contrast, the single value \(\Phi(x,y)\) has normal closure of
+index \(5^{24}\).
+\end{theorem}
+\begin{proof}
+Killing \(\Phi(x,y)\) makes the marked group finite by the
+Engel steps and Lemma~\ref{pdesc}. Its normal closure therefore
+contains \(K=K(B)\). The same holds for \(\Delta(x,y)\)
+by \cite{descent}. Also \(K\le\gamma_i(B)\) for every \(i\),
+since finitely generated nilpotent groups of finite exponent are
+finite. Thus all the subgroup computations lift from \(R\).
+
+The section \(\gamma_7(R)\) is a vector space of dimension twenty
+because \(R\) has class twelve. In its first four coordinates (indices
+\(15\) through \(18\)), with \(U,V\) the abelianization columns
+of an input pair and \(\delta=\det(U,V)\), the two words give
+\begin{align*}
+ \Phi &\longmapsto 4\delta^3\mu(U),& \mu(s,t)&=(0,s,t,t),\\
+ \Delta &\longmapsto \delta^3\lambda(U-V),&
+ \lambda(s,t)&=(2s,4s,3t,4t).
+\end{align*}
+Indeed evaluation at \(x,y\) gives \(0400\) and \(2421\).
+Substitution acts by the degree-one matrix on the graded Lie ring.
+The formulas follow by checking interchange, squaring \(x\), and
+sending \(x\) to \(xy\), which generate \(\mathrm{GL}_2(\FF)\).
+On the basis \(0100,0011\) the respective pairs of images are
+\((0044,0400),(0100,0033),(0111,0011)\).
+The \(\lambda\) calculation is reproduced in \lean{Verbal.mjs}.
+Dependent columns give zero by the proper subgroup bound.
+The images of the two linear maps are complementary. The previous
+calculation \(D_\Delta\supseteq\gamma_8\) and
+\([B:D_\Delta]=5^{16}\) is also checked there. This already
+proves the product assertion.
+
+Here are more details for the full twenty coordinates. In \(R\)
+the image of \(D_\Phi\) is exactly the subspace given by
+\[
+ a_{15}=a_{19}=0,\quad a_{18}=a_{17},\quad
+ a_{21}=a_{20}+a_{17},\quad a_{22}=3a_{17}.
+\]
+In particular the projection to degree seven does not determine
+the subgroup. To verify the equations, collect the marked value,
+which has digits \(04000000323400412011\) from index 15 on.
+Close its span under the three substitutions above and the maps
+multiplying either generator on the right by \(g_i\) for
+\(3\le i\le34\). Each substitution matrix is obtained by rebuilding
+the \(g_i\) in increasing order from defining commutators.
+These maps generate the automorphisms. Indeed they generate on
+degree one, and maps inducing the identity there act trivially on
+every graded piece. If such a map fixes the generators modulo
+\(\gamma_j\), compose with the indicated multiplications of weight
+\(j\) to remove both errors modulo \(\gamma_{j+1}\). The corrections
+add on this quotient. Induction terminates at class twelve.
+All other endomorphisms kill the marked value by the detector
+property.
+
+The elimination in \lean{Verbal.mjs} checks the five equations
+above on every basis vector obtained and gives the following
+pivot indices. Here \(A\) denotes the image of \(D_\Phi\) in \(R\).
+\[
+\begin{array}{l|l}
+ \text{span}&\text{indices}\\\hline
+ \text{automorphism orbit of }\Phi(x,y)&16,17,20,23\text{--}34\\
+ \text{six values under conjugation}&16,17,20,23\text{--}34\\
+ \text{one value under conjugation}&16,20,24,26,29\text{--}34\\
+ {[A,R]}&20,24,26,29\text{--}34
+\end{array}
+\]
+For the last row it suffices to take the images of the two linear
+maps \(u\mapsto[u,x],[u,y]\) on \(A\), since for a product of
+operators the image of its difference from the identity is
+contained in the sum of those images. Hence
+\(\dim A/[A,R]=15-9=6\), proving minimality. The rank and
+intersection formulas now follow by taking indices.
+\end{proof}
+
+\head{Where finiteness enters.}
+The subgroups in Theorem~\ref{verbal} give an exact equality in
+the ordinary group,
+\[
+ [D_\Phi,D_\Delta]=D_\Phi'=D_\Delta'=K .
+\]
+Indeed their images commute in \(R\), while \(K\) is perfect.
+For the latter fact, \(K\) is finitely generated because it has
+finite index. Its abelianization has finite exponent, hence is
+finite, so \(K'\) has finite index in \(B\) and contains \(K\).
+In particular finiteness would follow from proving
+\([D_\Phi,D_\Delta]=1\). This equality of subgroups is stronger
+as a demand on the proof than checking four marked commutators
+in the finite table. One has to control the conjugates.
+
+A more local formulation uses \(\rho(y,t)=[C_t^2(y),t]\).
+Set \(a=\rho(y,t)\), \(b=a^t\) in \(G=\gen{y,t}\).
+Then \(a,b\in K(G)\), and a second evaluation
+\(\rho(a,b)\) normally generates \(K(G)\) inside \(K(G)\).
+In fact finiteness passes from \(\gen{a,b}\) to \(\gen{a,t}\)
+by adjacency and then to \(G\) by two midpoint steps and an
+Engel step. Apply the same proof in every quotient, followed by
+\lean{JI.single\_relation}. In particular
+\[
+       D_\rho(K(G))=K(G),
+\]
+where the left side uses only inputs from the residual itself.
+This explains a limitation of iteration. Even a relation evaluated
+entirely on elements invisible to finite quotients can carry the full
+normal generation problem. The theorems \lean{inner\_test} and
+\lean{inner\_normal} formalize the second evaluation.
+
+% Combined.tex
+\subsection{One two-variable word for the entire seventh term}
+In fact the two degree-seven subspaces can be combined without
+losing control of \(K\). Put
+\[
+ \Theta(x,y)=\Delta(x,y)\Phi(y,x)\Phi(x,y)^{-1}.
+\]
+\begin{theorem}\label{four}
+For every two-generator group \(G=\gen{x,y}\) of exponent dividing
+five, the following equality holds in the ordinary group.
+\[
+ \boxed{\quad\gamma_7(G)=D_\Theta(G)=
+  \gen{\Theta(x,y),\Theta(y,x),\Theta(x^{-1},y),\Theta(y,x^{-1})}^{G}.\quad}
+\]
+The superscript denotes normal closure. Four normal generators
+are necessary for \(B\). The first two equalities
+\(\Theta(x,y)=\Theta(y,x)=1\) alone already imply finiteness.
+In \(R\) the word \(\Theta\) is nontrivial precisely on generating pairs.
+\end{theorem}
+\begin{proof}
+Write \(A=L(x,y),\ B_0=L(y,x)\) with
+\(L(a,b)=\texttt{aBAbbAAbbABa}\). Then \(\Delta(x,y)=AB_0\).
+If the first two relations hold, then
+\[
+ AB_0=\Phi(x,y)\Phi(y,x)^{-1},\qquad B_0 A=(AB_0)^{-1}.
+\]
+Conjugation by \(A\) inverts \(AB_0\). Its fifth iterate is both the
+identity and inversion on that element, so \(AB_0=1\).
+This part works with any word in place of \(\Phi\).
+
+We recall why this forces finiteness, since that implication is
+what allows us to lift the calculation. Set \(u=y^{-1}x,\ v=u^x\).
+Free cancellation gives
+\[
+ x^{-1}\Delta(x,y)x
+ =uv^{-1}u^{-1}v^{-1}u^{-1}vu^{-1}vuvuv^{-1}.
+\]
+Its vanishing is equivalent to commutation of \(uvu\) with
+\(v^{-1}uv^{-1}\), by cyclic rotation and the commutator convention.
+The earlier mixed Engel certificate \cite{descent} gives class at
+most four for \(\gen{u,v}\) under this hypothesis. The group is
+therefore finite. Adjacency gives finiteness of
+\(\gen{u,x}=\gen{x,y}\). The Lean proof \lean{Combined.finite}
+uses the equivalent six-letter reversal and the same two earlier
+finite traces. This establishes the assertion at the first two relations.
+
+It suffices to prove the remaining equality for \(B\), since verbal
+subgroups, lower central terms and the indicated normal closures
+pass onto their counterparts under epimorphisms. The normal closure
+of the four displayed values contains \(K(B)\) by the preceding
+argument in the quotient. In \(R\), each value belongs to
+\(\gamma_7(R)\), and their four degree-seven columns in order are
+\[
+                  2032,\qquad 2310,\qquad 2023,\qquad 2340 .
+\]
+They are independent over \(\FF\). Equivalently, the first two
+columns separate \(\lambda(x-y)\) and \(\mu(x+y)\), and the other
+two separate \(\lambda(x+y)\) and \(\mu(x-y)\), up to nonzero scalars.
+Thus for the normal closure \(N\) in \(R\) one has
+\(\gamma_7(R)=N\gamma_8(R)\). In \(R/N\) equality of two
+consecutive terms implies that they both vanish by nilpotency.
+This proves the claim. Minimality follows from the dimension of
+\(\gamma_7(R)/\gamma_8(R)\), on which conjugation acts trivially.
+Finally the first column is nonzero and the word vanishes on all
+proper subgroups of \(R\), proving detection.
+\end{proof}
+
+This yields an exact description of the gap between the finite and
+ordinary groups. The verbal subgroup \(D_\Theta(B)\) has index
+\(5^{14}\), and its commutator subgroup is \(K(B)\).
+Finiteness is therefore equivalent to commutation of all
+\(\Theta\)-values. At the same time a single two-variable law
+\(\Theta=1\) characterizes class at most six among two-generator
+groups of exponent dividing five. In particular imposing this
+law would discard part of the known finite group.
+% Slopes.tex
+\section{Two exact fifth iterates}
+The map \(v\mapsto v v^h\) used earlier also solves two iteration
+problems in the unrestricted group. Fix \(y\) and let
+\[
+ F_j(x,y)=y^j x^{-2}y x^{-2}y^j .
+\]
+In abelianization this translates \(x\) by \((2j+1)y\).
+The case \(j=2\) equals \(W_1\) of Section 1 with
+\(u=x^{-2},t=y^2\). We write \(F_j^n\) for iteration in \(x\).
+
+\begin{theorem}
+Put \(r=(yx^{-2})^3 x\), \(k=(xy)^3\). Then
+\[
+ F_1^n(x,y)=r^n x,\qquad
+ F_0^n(x,y)=\big((x^2 k)^n k\big)^2 y^{-1}.
+\]
+Both iterations return after five steps, with minimal period five
+at every point when \(y\ne1\).
+\end{theorem}
+\begin{proof}
+The equation \(y=r r^x\) uniquely determines \(r\), since
+\((rx^{-1})^2=yx^{-2}\). Multiplication gives \(F_1(x,y)=rx\),
+and \(r^{rx}=r^x\) shows that the same \(r\) works at every step.
+When \(y\ne1\), this \(r\) has order five. Now \(K_y(x)=(xy)^3\)
+has inverse \(k\mapsto k^2y^{-1}\), and
+\[
+ K_y(F_0(x,y))=x^{-2}y=F_1(K_y(x),y).
+\]
+Replacing \(x\) by \(k\) in the formula for \(r\) gives
+\(x^2 k\). This proves the second formula and the period assertion.
+See \lean{TwoSlopes.lean}.
+\end{proof}
+% Lift.tex
+\section{The case of zero translation and a midpoint identity}
+Fix a group of exponent dividing five. In this section the letters
+\(b,t\) are local coordinates. Write
+\[
+ F_2(x,y)=y^2 x^{-2} y x^{-2} y^2,\qquad
+ t=y^2,\qquad b=t x^2 .
+\]
+Here \(F_2\) denotes the new first entry and \(y\) stays fixed.
+It acts as the identity on abelian groups. The coordinate change
+is invertible, with \(x=(t^{-1}b)^3\) and \(y=t^3\).
+
+\begin{theorem}
+Put \(b_i=b^{t^i}\) and \(q=b_2b_1=t^{-2}(bt)^2\). Then
+\[
+ b'=t F_2(x,y)^2=q b q^{-1},\qquad
+ F_2(x,y)=x \quad\Longleftrightarrow\quad [b,b_1]=1.
+\]
+Moreover \(\langle b,b'\rangle\) is finite exactly when
+\(\langle x,y\rangle\) is finite.
+\end{theorem}
+\begin{proof}
+Set \(u=x^{-2}=b^{-1}t\), so \(x=u^2\) and
+\[
+ F_2(x,y)=t u t^{-2}u t=b_{-1}^{-1}b^{-1}t^2.
+\]
+Squaring and multiplying on the left by \(t\) gives
+\(b'=b_3^{-1}b_4^{-1}b_1^{-1}b_2^{-1}\).
+Since \(1=(bt)^5=b_0b_4b_3b_2b_1\), this is \(q b q^{-1}\).
+For the second assertion, direct multiplication gives
+\[
+ x^{-1}F_2(x,y)=u^{-1}(b_1 b^{-1} b_1^{-1} b)u .
+\]
+Finally \(q^{t^2}=b_4b_3=b^{-1}q^{-1}\). Consequently
+\[
+ \langle b,q\rangle=\langle q,q^{t^2}\rangle,\qquad
+ \langle q,t^2\rangle=\langle b,t\rangle=\langle x,y\rangle.
+\]
+By the adjacent-pair theorem, the finiteness of
+\(\langle b,b^{q^{-1}}\rangle\) is equivalent to that of
+\(\langle b,q\rangle\), and the latter is equivalent to that of
+\(\langle q,t^2\rangle\).
+\end{proof}
+
+\paragraph{The lift.}
+Write \(r(b,t)=t^{-2}(bt)^2b^{-2}\).
+Replacing \(q\) by \(r(b,t)\) leaves the conjugation of \(b\)
+unchanged. This choice has the advantage that \(r(t,b)=r(b,t)^{-1}\).
+For variable \(z\) define
+\[
+ A_{b,t}(z)=r(z b z^{-1},t)z=t^{-2}(z b z^{-1}t)^2 z b^{-2}.
+\]
+The projection \(z\mapsto z b z^{-1}\) intertwines \(A_{b,t}\)
+with the transformation \(b\mapsto b'\) on this conjugacy class.
+
+In the group symmetric space, reflection about \(w\) sends
+\(u\) to \(w u^{-1}w\). The unique midpoint \(m(u,v)\) is
+characterized by \(m u^{-1}m=v\), hence
+\(m=(v u^{-1})^3 u\). This midpoint is symmetric, and left and
+right translations and inversion preserve it by the defining
+equation. With \(L(z)=t^2 z b^2\), we have \(L^5=1\).
+
+\begin{theorem}
+The lift satisfies
+\[
+ \boxed{\quad A_{b,t}(z)=m\big(L(z),L^{-1}(z)\big).\quad}
+\]
+It fixes \(z\) precisely when \([z b z^{-1},t]=1\), and
+\[
+ A_{t,b}(z^{-1})=A_{b,t}(z)^{-1},\qquad
+ A_{b,t}^{-1}=A_{b^{-1},t}=A_{b,t^{-1}} .
+\]
+\end{theorem}
+\begin{proof}
+Write \(k=z b z^{-1}t\), \(w=A_{b,t}(z)\). Then
+\[
+ w L(z)^{-1} w
+   =t^{-2} k^2(z b^{-4}z^{-1}t^{-4})k^2 z b^{-2}
+   =t^{-2} k^5 z b^{-2}=L^{-1}(z).
+\]
+This proves the midpoint formula. Rearrangement gives
+\(z(t^2 w b^{-2})^{-1}z=t^{-2} w b^2\), so replacing \(b\)
+by \(b^{-1}\) reverses the step. Inverting both parameters
+exchanges the two endpoints, and inverting \(z\) and interchanging
+the parameters inverts and exchanges them. These are the asserted
+symmetries. The swap at \(z=1\) gives the formula for \(r\).
+
+Finally \(r(v,t)=1\) means \((vt)^2=t^2 v^2\). Inverting gives
+\((vt)^3=v^3 t^3\), so \(vt=(v^3 t^3)^2\). Cancelling \(v\) on the
+left and \(t\) on the right yields
+\(v^2 t^{-2} v^{-2} t^2=1\). Thus \(v,t\) commute, and the converse
+is immediate. Apply this to \(v=z b z^{-1}\).
+\end{proof}
+
+\paragraph{An ordered product of five terms.}
+For \(h_0,t\) let
+\[
+ h_{i+1}=(h_i h_i^t)^3,\qquad
+ P(h_0,t)=h_0h_1h_2h_3h_4 .
+\]
+Here the cube takes a square root of the product. It differs from
+the symmetric-space midpoint used above.
+
+\begin{theorem}
+For \(h_0=(z b z^{-1}t)^3\) one has
+\[
+       A_{b,t}^{5}(z)=P(h_0,t)^{-1}z .
+\]
+In particular \(A_{b,t}^{5}=1\) for all \(b,t\) if and only if
+\(P(h,t)=1\) for all \(h,t\). This identity implies the
+fifth-iterate identity for \(F_2\).
+\end{theorem}
+\begin{proof}
+Set \(E(z)=(z b z^{-1} t)^2 z\). Then \(E=L A_{b,t}\), and
+\(L\) commutes with \(A_{b,t}\) by midpoint equivariance. Thus
+\(E^5=A_{b,t}^5\). If \(h=(z b z^{-1} t)^3\), then
+\(E(z)=h^{-1}z\) and
+\[
+ E(z)b E(z)^{-1} t
+    =h^{-1}(h^2 t^{-1})h t=h h^t .
+\]
+Iteration proves the product formula. Taking \(z=1\) and
+\(b=h^2t^{-1}\) realizes any starting value \(h\).
+Projecting the lifted identity at \(z=1\) proves the last assertion.
+For a fixed starting pair the projected return only requires
+\(P((bt)^3,t)\) to centralize \(b\).
+\end{proof}
+
+\paragraph{Verification and scope.}
+The coordinate changes, conjugation, displacement, fixed-point
+criterion and formula for \(q^{t^2}\) are proved in
+\texttt{Middle.lean}. The finiteness comparison above also uses
+the earlier adjacent-pair theorem. The lift, its projection,
+midpoint equation, symmetries and product criterion are proved
+in \texttt{SymmetricLift.lean}. In a separate finite calculation,
+\texttt{CheckLift.mjs} collects \(P(h,t)\) to the identity
+on the two marked generators of the Havas--Wall--Wamsley group.
+It follows by the universal property of the largest finite quotient
+that the identity holds in every finite group of exponent dividing
+five. Its validity in the unrestricted free group remains open.
+% Dual.tex
+\paragraph{The relation between the two recurrences.}
+Write \(H_s(x)=\sqrt{x x^s}\) for the step used in the ordered
+product. Since \(x x^s=(x s^{-1})^2 s^2\), this permutation has
+inverse \(H_s^{-1}(h)=(h^2s^{-2})^3s\). Substituting
+\(s=y^{-2}\) and reducing powers gives
+\[
+ F_2(x,y)=y H_{y^{-2}}^{-1}(x)y^{-1}.
+\]
+Conjugation by \(y\) commutes with \(H_{y^{-2}}\).
+Consequently the fifth iterate of \(F_2(\cdot,y)\) returns \(x\)
+if and only if \(H_{y^{-2}}^5(x)=x\), as proved in
+\texttt{Dual.lean}. More explicitly, writing \(h_{i+1}=H_s(h_i)\)
+and \(P=P(h_0,s)\), the equations
+\(h_i^s=h_i^{-1}h_{i+1}^2\) telescope to
+\[
+ P^s=h_0^{-2}P h_5^2 .
+\]
+Hence \(h_5=h_0\) if and only if \([P,s h_0^{-2}]=1\).
+% NoTwo.tex
+\paragraph{Excluding two-cycles.}
+In fact \(A_{b,t}^2(z)=z\) forces \(A_{b,t}(z)=z\) in every
+group of exponent dividing five. We first prove
+\[
+                 [u^2 V,V u^{-1}]=1\quad\Longrightarrow\quad
+                 [u,V]=1.
+\]
+The hypothesis expands to \(u^2V^2u^{-1}=V u V\). With
+\(a=uV\) and \(c=V\), this reads
+\(c^{-1}a c^2=a^{-1}c a^2\).
+Set \(d=a^{-1}c\) and \(d_i=a^i d a^{-i}\).
+Replacing \(c\) by \(a d\) gives \(d^2=d_1d_2\).
+Hence
+\[
+       1=(d a)^5=d_0d_1d_2d_3d_4=d^3d_2^2 .
+\]
+As \(d^3=d^{-2}\) and squaring is injective, \(d=d_2\).
+It follows that \(d\) commutes with \(a^2\), hence with \(a\).
+Thus \(a,c\) commute, proving the implication.
+
+Now put \(v=z b z^{-1}\), \(t_i=t^{v^i}\).
+A return after two steps says \(A_{b,t}(z)=A_{b^{-1},t}(z)\),
+so \(r(v,t)=r(v^{-1},t)\). Cancelling \(t^{-2}\) gives
+\(t_4t_3=t_1t_2\), or \(t_3t_2=t_0t_1\) after shifting
+by \(-1\). Thus \(q=t_0t_1\) satisfies \(q^{t v^2}=q\).
+With \(u=t v^{-1}\) and \(V=v^2\), we have
+\(q=u^2V\) and \((t v^2)^{-1}=V u^{-1}\).
+The implication above gives \([u,V]=1\), so \([v,t]=1\)
+and the fixed-point criterion applies.
+% Sharp.tex
+\paragraph{Why the form of the cyclic action matters.}
+For a permutation \(D\) with \(D^5=1\) preserving midpoints, put
+\(A_D(v)=m(Dv,D^{-1}v)\). In nilpotency class at most two,
+\(A_D^5=1\) for every such \(D\). The assertion fails in class
+three, even for an automorphism \(D\).
+Indeed in class at most two the rule
+\[
+              u+v=uv[u,v]^{-3}
+\]
+is abelian addition. Commutativity uses \(2\cdot3=1\) modulo
+five and associativity uses bilinearity of the central commutator.
+Integer multiples are powers, so the resulting group is a vector
+space over \(\mathbb F_5\). In these coordinates
+\(w u^{-1} w=2w-u\), and the midpoint is the usual average.
+Consequently, for the shifted list \(X_i=D^i v\), applying
+\(A_D\) at every entry is the linear operation
+\((S+S^{-1})/2\), where \(S\) is cyclic shift. Its fifth power
+is the identity by the binomial theorem in characteristic five.
+
+For sharpness let \(N\) send the ordered basis of
+\(\mathbb F_5^3\) to \(e_2,e_3,0\), and put \(J=1+N\).
+The group \(G_0\) with product
+\[
+             (i,u)(j,v)=(i+j,u+J^i v)
+\]
+has class three because \(N^3=0\ne N^2\), and exponent five
+because \(1+J^i+\cdots+J^{4i}=(J^i-1)^4=0\).
+Take \(D\) to be the cyclic shift on \(G_0^5\).
+Write \((i,u)\) as the digit \(i\) followed by the three digits
+of \(u\). The following rows are successive iterates of \(A_D\).
+\[
+\begin{array}{c|ccccc}
+0&1000&0100&0000&0000&0000\\
+1&0300&3000&0300&0000&3000\\
+2&3000&0300&4000&4431&0400\\
+3&0100&1000&2113&2224&1211\\
+4&1133&1130&4120&4431&1421\\
+5&1003&0100&0002&0004&0001
+\end{array}
+\]
+Each entry after the first row is the midpoint of the two cyclic
+neighbors above it. For a direct check, the midpoint of
+\((i,u),(j,v)\) is
+\[
+    \left(k,\ u+(1+J^{k-i})^{-1}(v-u)\right),
+      \qquad k=(i+j)/2 ,
+\]
+by its defining equation. The fifth row of iterates differs
+from the starting tuple. This example concerns a coordinate
+permutation, and leaves the left-right translation test open.
+% StarIntro.tex
+\section{Returning to the two literal words}
+We now use the shear extension \(B\rtimes\gen{s}\) with
+\(s^5=1,\ a^s=ab,\ b^s=b\). Only the kernel \(B\) is known
+here to have exponent dividing five. In this part \(u_i=s^{a^i}\)
+and indices are taken modulo five. The two words in \(B\) are
+\[
+\begin{aligned}
+ J_2&=\texttt{aabABABaBBabAbABababABBABaBabAABabbabAbbAB},\\
+ L_{47}&=\texttt{abAABBababABBABBaBBabAbABBaabABABBabbabAbbABBaB} .
+\end{aligned}
+\]
+The following sections analyze their expressions in one subgroup
+of the kernel. We recall two inputs from \cite{lines}. An element
+of order five projecting to \(s\) has centralizer of exponent
+dividing five, since one can clear the projection by a commuting
+power of the element. In the notation \(A=u_4,D=u_2,c=b\),
+the element \(u_0\) centralizes both \(A,c\) and
+\(u_0u_4^{-1}u_3\) centralizes both \(A,cD\).
+Both witnesses have order five and project to \(s\).
+The same reasoning applies to the marking \(a,b^3,s^3\)
+and replaces \(u_i\) by \(u_i^3\).
+The resulting identities are checked in \lean{StarCover.lean}.
+The two lists around the pentagon with steps \(2,-2\)
+are called stars. The shorter literal identity remains open here.
+% StarAudit.tex
+\section{The shortest relations detecting the extra star coordinate}
+In this section write \(A=u_4,D=u_2,c=b\), and set
+\[
+ v=Ac^{-2}D^{-1},\quad v_i=D^ivD^{-i},\quad H=\langle v_i: i\in\mathbb F_5\rangle.
+\]
+Write \(H_R\) for its image over the Havas--Wall--Wamsley finite quotient.
+We have \(\prod_i v_i=\prod_i v_{-i}=1\) in the unrestricted group,
+with products in the order \(i=0,\ldots,4\). Indeed these are respectively
+\((Ac^{-2})^5\), killed by the witness \(u_0\), and \((Ac^{-2}D^{-2})^5\),
+obtained by cubing every vertex in \((A^2 c D)^5=1\) for the good pair
+\(A,cD\). The two products with step \(2,-2\) are the signed \(J_2\)
+test and the 47-letter test with parameters \((2,3)\), up to conjugacy.
+Let
+\[
+ V=\langle e_0,e_1,e_2,e_3,e_4\mid\textstyle\sum_i e_i=0\rangle_{\mathbb F_5}.
+\]
+For a signed word \(w\) on the \(v_i\) write \(x_j=\pm e_i\) for its
+successive letters and \(R(w)=\sum_{j<k}x_j\wedge x_k\).
+Use the basis \(01,02,03,12,13,23\) of \(\bigwedge^2V\).
+Call a relation in \(H_R\) detecting if
+\[
+                         R(w)_{01}\ne R(w)_{23}.
+\]
+\begin{theorem}
+The shortest detecting relations in \(H_R\) have length 13.
+Up to cyclic rotation, inversion and simultaneous cyclic shift of
+the indices, they are exactly the following words, with \(a,b,c,d,e\)
+standing locally for \(v_0,\ldots,v_4\) and capitals for inverses.
+\[
+ \texttt{aBAAcdCEADCaD},\quad \texttt{aBBCBBdcEBAeD},\quad
+ \texttt{aBcAeedeeCDbe},\quad \texttt{aCCBcEcAECDAe}.
+\]
+The dimension \(d=\dim\gamma_2(H)/\gamma_3(H)\) belongs to
+\(\{3,4,5\}\). It equals three if and only if some detecting relation
+of arbitrary length holds in \(H\). In particular, proving one of
+the four displayed words in \(H\) suffices to force \(d=3\).
+\end{theorem}
+\begin{proof}
+The verification below gives \(\dim H_R^{\rm ab}=4\) and second lower
+central rank three. Thus \(H^{\rm ab}=V\), since the first product
+relation gives the upper bound. In the free class-two exponent-five
+group on the first four generators, multiplication in
+\(V\times\bigwedge^2V\) adds one half of the wedge of the two inputs
+to the central coordinate. This follows directly by collecting
+the generators and their six central commutators. Eliminate the
+fifth generator using the first product relation. The reverse
+relation then kills
+\(r=\sum_{i<j}e_i\wedge e_j=(1,1,1,1,1,1)\) and the image of
+the eliminated generator becomes \((e_4,0)\). All additional
+class-two relations are generated by the central values
+\(R(w)/2\) of actual group relators. Let \(T e_i=e_{i+1}\)
+and \(z_i=e_i\wedge e_{i+1}\). Modulo \(r\) the five \(z_i\)
+are a basis by expansion, so the second layer before any further
+relations is a cyclic module of length five for \(T-1\).
+The kernel for \(H_R\) in this module is the unique invariant
+two-dimensional subspace, spanned by
+\[
+ Z=\sum_i z_i=(2,1,2,1,1,2),\qquad
+ U=\sum_i i z_i=(4,4,2,1,3,0).
+\]
+Indeed \((T-1)U=-Z\) and \((T-1)Z=0\). The difference of columns
+\(01\) and \(23\) kills \(Z,r\) and is nonzero on \(U\). Hence the
+actual kernel for \(H\) fills both dimensions precisely when it contains
+a detecting relation. Both steps \(2,-2\) have images in the line
+of \(Z\) by cyclic invariance. Thus those tests alone cannot force
+this rank drop.
+
+For the finite search \texttt{StarAudit.cpp} uses the marked HWW
+table. Its smaller collection table takes the first four \(v_i\),
+the first three adjacent commutators and five explicit tail elements.
+The program verifies every interchange and power in HWW.
+The triangular table gives the upper bound \(5^{12}\) and elimination
+to twelve distinct leading coordinates gives the lower bound. The
+last five elements commute and are spanned by commutators of the
+middle three with the first four, by a rank-five calculation.
+Hence the presentation is exact and the asserted first two ranks
+follow. Enumerating all reduced strings of length at most seven
+with no three consecutive equal letters gives 5,652,821 strings
+including the empty word. Sort by their exact collected elements.
+Every shortest detecting relator is cyclically reduced, since
+its vector is zero and rotation preserves its area. Likewise three
+equal letters could be shortened to the inverse square without
+changing the area modulo five. Split the word into halves of lengths
+differing by at most one, inverting the second half. The two
+nonempty strings have the same collected element, different first
+letters and different last letters. The program checks all such
+collisions of combined length at most thirteen, filters the area
+and canonicalizes by the stated symmetries. Each surviving
+representative is checked again by direct HWW multiplication.
+\end{proof}
+A detecting relation found in the finite image need not hold in
+the unrestricted group. Conversely, an obstruction to just the
+four shortest words would leave longer detecting relations possible.
+\section{Two stars through degree three}
+Write \(S_k=\prod_{i=0}^4 v_{ki}=(vD^k)^5\). We give exact
+formulas in \(H\), followed by an obstruction in
+\(A_*=\gamma_2(H)/\gamma_4(H)\), written additively. This is an
+elementary abelian group since \(H\) has exponent five. Let \(T\)
+denote conjugation by \(D^{-1}\), sending \(v_i\) to \(v_{i+1}\).
+Write \([a,b,c]=[[a,b],c]\).
+\begin{theorem}
+Set \(X=[v_1,v_2],\ Y=[v_3,v_4],\ Z'=[v_1,v_4]\),
+and \(L=X Y^{v_1v_2}\). Then in the unrestricted group
+\begin{align*}
+ S_2&=(X^{v_3v_4})^{-1}Y^{-1}((Z')^{v_3})^{-1},\\
+ S_{-2}&=L (Z')^{v_2},\\
+ S_2 S_{-2}
+   &=[X,v_3v_4]^{-1}[Y,v_2v_1]^X
+      [Z',v_2 L^{-1}v_3^{-1}]^{v_3 L}.
+\end{align*}
+In \(A_*\) put
+\[
+ B_{ij}=[v_i,v_j]-\tfrac12[v_i,v_j,v_i v_j],\qquad
+ \ell=\dim\mathbb F_5[T] B_{01}.
+\]
+Then
+\[
+ S_2-S_{-2}^{v_0}=3(T-1)^4 B_{01},\qquad
+ \ell\in\{4,5\}.
+\]
+In particular \(\ell=4\) if and only if the two stars agree
+modulo \(\gamma_4(H)\). A value of five implies infinitude of \(B\).
+The two stars both vanish modulo \(\gamma_4(H)\) precisely when
+\(\ell=4\) and the displayed triple-commutator product vanishes
+there.
+\end{theorem}
+\begin{proof}
+For the exact identities successively interchange pairs of indices
+\((1,2),(3,4),(1,4)\) in the order \(01234\), using
+\(xy=yx[x,y]\). The final order is \(02413\) and the conjugating
+suffixes are \(v_3v_4,1,v_3\). Starting from \(04321\) and
+interchanging the same unordered pairs gives \(03142\) with suffixes
+\(1,v_1v_2,v_2\). Both initial products are trivial. Multiplying
+the formulas and using \(v_1 v_2 X^{-1}=v_2 v_1\) gives the third
+identity. These exact steps are also proved in \texttt{Stars.lean}.
+The companion \texttt{StarCover.lean} proves the two initial relations in
+the actual shear extension and verifies
+\(S_2=a^{-1}J_2(a,b)a\) for the literal 42-letter word.
+The file \texttt{StarLiteral.lean} also verifies the second star
+\(S_{-2}=(A c^{-2}D^2)^5=q L_{47}q^{-1}\), where
+\[
+ q=\texttt{abABABBabbabAbbABBaB},\]\[
+ L_{47}=\texttt{abAABBababABBABBaBBabAbABBaabABABBabbabAbbABBaB}.
+\]
+In this display the letters are the original free generators. Thus
+the theorem \texttt{literal\_both} connects both literal
+words directly to the three triple commutators.
+
+For any ordering of the five letters write \(P\) for the corresponding
+product and \(Q\) for its reverse. Both belong to \(H'\). We claim
+that in \(A_*\)
+\[
+               P-Q=\sum_{i\text{ before }j} B_{ij}.
+\]
+Reverse the list by moving its first letter to the end and recursively
+reversing the remaining list. For each crossing, the commutator is
+conjugated by the suffix after the crossing, so contributes
+\([v_i,v_j]+[v_i,v_j,\text{suffix}]\).
+This suffix consists of entries originally outside positions \(i,j\).
+Reversing by recursively moving the last letter to the front gives
+instead the entries originally between those positions. Since the
+total of all entries in the abelianization is zero, averaging over
+the two procedures gives the claim.
+
+The alternating array \(B_{ij}\) has row sums zero. Indeed expand
+the commutator of \(v_i\) with the forward list \(01234\) and its
+reverse, both having product one. The identity
+\([x,yz]=[x,z][x,y]^z\) gives upon averaging
+\[
+     0=\sum_j [v_i,v_j]-\tfrac12\sum_j[v_i,v_j,v_j].
+\]
+The sum \(\sum_j[v_i,v_j]\) thus lies in the third layer, so
+\(\sum_j[v_i,v_j,v_i]=0\) in \(A_*\) as well.
+Hence \(e_i\wedge e_j\mapsto B_{ij}\) is well defined on
+\(\bigwedge^2V\), and kills \(r\) by the forward and reverse relations.
+By expansion
+\[
+ \sum_{i<j}e_{2i}\wedge e_{2j}=3Z+3r.
+\]
+The reverse of \(02413\) has product \(S_{-2}^{v_0}\). We obtain
+the asserted formula by applying the alternating array and using
+\(1+T+\cdots+T^4=(T-1)^4\). It is important to retain the
+conjugation at this step. If either \(S_2=S_{-2}^{v_0}\) or
+\(S_2=S_{-2}\) in \(A_*\), then the two stars agree modulo
+\(\gamma_3(H)\). Their product already belongs to that subgroup by
+the exact formula, so each individually belongs to it since two
+is invertible modulo five. The conjugation then has no effect in
+\(A_*\), proving equivalence of the two conditions.
+
+Finally \(T^5=1\) gives \(\ell\le5\). In the finite table above,
+the last eight rows commute pairwise. The commutators of the
+last five rows with the \(v_i\) span the fourth layer of rank one.
+Adjoining the five symmetrized brackets \(B_{i,i+1}\) raises
+the rank to five. These calculations are checked in
+\texttt{StarAudit.cpp}, so the orbit has rank four in the finite
+image. This proves \(\ell\ge4\), and the cyclic module of length
+\(\ell\) is killed by \((T-1)^4\) precisely when \(\ell=4\).
+\end{proof}
+\section{Two ordinary commutators suffice}
+For each star separately the factorization can be compressed.
+The bound is sharp as a consequence of the two known relations,
+even with a cyclic shift and an exponent-five orbit subgroup.
+\begin{theorem}
+In \(H\) one has the exact identities
+\[
+ S_2=[v_2,v_1]^{v_3v_4}[v_4,v_1v_3],\qquad
+ S_{-2}=[v_3,v_4]^{v_2v_1}[v_1,v_4v_2].
+\]
+Consequently the literal signed test is precisely
+\[
+  J_2=1\quad\Longleftrightarrow\quad
+   [v_2,v_1]^{v_3v_4}=[v_1v_3,v_4].
+\]
+There is a finite group of exponent five and class three generated
+by five elements \(v_i\) with a cyclic shift automorphism of order five
+and with \(S_{\pm1}=1\), in which neither \(S_2\) nor \(S_{-2}\) is a
+single commutator.
+\end{theorem}
+\begin{proof}
+The identity
+\[
+ (abcd)^{-1}bdac=[b,a]^{cd}[d,ac]
+\]
+is free cancellation. Apply it to the last four entries in each of
+the two known products, in their indicated order.
+The Lean theorems \texttt{literal\_compression} and
+\texttt{signed\_iff} in \texttt{StarPair.lean} verify these steps
+including the identification of both literal words.
+
+For sharpness first form the class-two group
+\(V\times(\bigwedge^2V/\langle r\rangle)\) with the half-wedge
+law above. In this group take \(v_i=(e_i,0)\). Then
+\(S_{\pm1}=1\) and the two stars have central coordinates
+\(\pm Z\), up to ordering of the signs.
+If a star is a commutator of two elements with vectors \(p,q\),
+then
+\[
+                    p\wedge q=\pm Z+\lambda r.
+\]
+The Pfaffian \(w_{01}w_{23}-w_{02}w_{13}+w_{03}w_{12}\) of the
+right side is \(\lambda^2\) in \(\mathbb F_5\), so \(\lambda=0\).
+Both functionals \(e_i\mapsto1\) and \(e_i\mapsto i\) on \(V\)
+annihilate \(Z\) by contraction, hence vanish on \(p,q\)
+because \(p,q\) are independent.
+
+Now add a simultaneous projection to
+\(N=\operatorname{UT}_4(\mathbb F_5)\). Put
+\[
+ E=E_{14},\quad M_i=E_{34}+i(E_{12}+E_{23}),\qquad
+ t_i=I+M_i+3M_i^2+M_i^3.
+\]
+Take the second components of the five generators to be
+\(t_0(I+2E),t_1,t_2,t_3,t_4\).
+Multiplication of these four-by-four matrices before the correction
+gives
+\[
+ \prod_{i=0}^4 t_{ki}=
+ \begin{cases}
+ I+3E & k=\pm1,\\
+ I+2E & k=\pm2.
+ \end{cases}
+\]
+After the correction the ordinary products are trivial and each
+star maps to \(I+4E\). For any element of the subgroup generated by
+the five pairs, the first superdiagonal of its second component is
+the vector of the two functionals above, in the order
+\((i,i,1)\) on \(e_i\). Thus the putative commutator factors
+both have zero first superdiagonal. Such matrices commute because
+the product of any two of their strictly upper triangular parts is
+zero. This contradicts the nontrivial image of the star.
+
+Finally, if the five pairs are \(g_i\), use generators
+\((g_i,g_{i+1},\ldots,g_{i+4})\) in the fifth direct power.
+The cyclic shift acts on this subgroup, and the known products
+remain trivial as each shifted product is a cyclic permutation.
+The first projection retains the obstruction. The subgroup has
+exponent five and class at most three by construction. It has class
+three since its projection to \(N\) contains a nontrivial triple
+commutator, obtained by bracketing the images of the first and
+second generators and then bracketing with the second once more.
+\end{proof}
+This obstruction concerns the abstract orbit hypotheses.
+It does not show that either star has positive commutator length
+in the actual subgroup of the free Burnside group.
+% Checks.tex
+\section{Verification and the remaining identity}
+The accompanying Lean project includes the earlier descent arguments,
+the marked table and the finite-group reduction. Its main entry point
+is \lean{BurnsideFiniteness.lean}. In particular the theorems
+\lean{PalindromeStep.for\_free} and
+\lean{PalindromeStep.for\_free\_linear} concern the ordinary quotient
+of a free group by the normal closure of all fifth powers.
+
+The proof of sufficiency in \lean{finite\_if} and
+\lean{finite\_if\_linear} uses only the standard Lean axioms.
+The new table equalities \lean{table} and \lean{commuting} use
+kernel reduction. The necessity direction inherits the earlier
+\lean{native\_decide} rank check in \lean{PC.rank\_test}.
+The combined detector also uses the two earlier native checks \lean{Axis.passA} and \lean{Axis.passB}. The archive records the axiom lists. The classification of general
+operations, the verbal subspace calculation, the centralizer count,
+the lower bounds on word length and the appendix use ordinary
+proofs and independent finite calculations outside Lean.
+
+Within the twelve-operation subfamily \(D_{i,j},H_{i,j}\)
+with \(j=1,2\), with \(i=\pm1,\pm2\) for \(D\) and \(i=1,2\)
+for \(H\), there are \(6912\) successful labeled tests.
+The shortest of their commutators after cyclic reduction in
+\(C_5*C_5\) has length \(104\), attained eight times.
+The check \lean{FourLength.mjs} counts a syllable of exponent
+\(\pm2\) as two letters. The script \lean{Shorten.mjs}
+replaces a prefix \(p\) of a fifth power \(pq\) by \(q^{-1}\)
+and reduces again. It reaches length \(89\) on this family.
+These are results for the stated procedures. We have no product
+of fifth powers in the free group for either the 42-letter test
+or the earlier 50-letter normal generator.
+
+The most direct target in this paper remains
+\[
+                [\, [z,t],z\,]=1,\qquad
+                z=[m(y,y^{t^2})^{-1}y^t,t].
+\]
+Equivalently, one can seek a single repeated product for either
+ordered pair in the simultaneous test of Section 3.
+A finite calculation cannot resolve this last question, since
+every finite image already satisfies it.
+
+\clearpage
+\appendix
+\noindent{\color{navy}\large\bfseries Appendix. Conditional restrictions on simple images}\par
+The remainder gives an independent approach to a possible infinite
+image. Its extra hypothesis on proper two-generator subgroups has
+not been derived from infinitude of \(B\).
+% Orbit480.tex
+\section{A bound of 480 for the number of markings}
+\label{sec:orbit480}
+
+The next result restricts a possible simple quotient. Its hypothesis
+on proper subgroups is essential to the argument. We do not know
+whether a quotient satisfying it exists.
+
+\begin{theorem}\label{thm:orbit480}
+Let \(P\) be an infinite two-generator simple group of exponent
+five in which every proper two-generator subgroup is finite.
+Then \(P^{480}\) is two-generated. More precisely, the number
+\(m\) of \(\operatorname{Aut}(P)\)-orbits of ordered generating
+pairs is infinite or a multiple of \(160\) at least \(480\).
+\end{theorem}
+
+The earlier bound of \(160\) comes from two finite groups of
+substitutions. We show that the two smallest possible orbit counts,
+\(160\) and \(320\), conflict with how these substitutions change
+conjugacy classes. The argument uses the twelve vertices of an
+icosahedron. Passing to the six projective directions would wrongly
+identify a primitive word with a power of another primitive word.
+The proof is on paper. The accompanying script checks the graph
+calculation independently.
+
+\subsection{Finite centralizers and the two groups of substitutions}
+
+Write \(X_y=\{x:\langle x,y\rangle=P\}\),
+\(A_y=\operatorname{Aut}(P)_y\), and \(m_y=|A_y\backslash X_y|\).
+Assume \(m\) is finite. We use two previously proved properties
+of exponent-five groups. The subgroups \(\langle x,y\rangle\)
+and \(\langle y,y^x\rangle\) are finite simultaneously, and
+finiteness implies \([x,{}_6y]=1\).
+These are the adjacent-pair and sixth Engel theorems
+(\texttt{Burnside.Single.adjacent} and
+\texttt{Burnside.Engel.pair\_iff\_six}, relative to the project
+namespace).
+
+For \(X_y\ne\varnothing\), the map \(x\mapsto y^x\)
+takes \(X_y\) onto \(X_y\cap y^P\) by the adjacent-pair
+theorem and the assumption on \(P\). Each fiber is a coset of
+\(C_P(y)\), and every point of the target has trivial stabilizer
+in \(A_y\). Hence
+\[
+ m_y=|C_P(y)|\,|A_y\backslash (X_y\cap y^P)|\le m .
+\]
+In particular \(C_P(y)\) is finite. Each fiber of
+\(x\mapsto[x,y]=(y^x)^{-1}y\) has at most \(|C_P(y)|\)
+members. The sixth Engel theorem therefore bounds
+\(|P\setminus X_y|\) by \(|C_P(y)|^6\). Every nontrivial conjugacy
+class is infinite by simplicity. Thus every nonidentity element
+is conjugate to a member of \(X_y\), and occurs in a generating
+pair. The centralizer and complement bounds apply to all such
+elements. Every proper subgroup has order at most \(m^6\), by
+fixing any nonidentity element in it.
+
+Each nonidentity element belongs to a unique maximal proper
+subgroup. Indeed, otherwise choose distinct maximal subgroups
+\(U,V\) with nontrivial intersection \(I\) of largest order.
+The proper subgroup \(N_P(I)\) meets both \(U,V\) in subgroups
+strictly larger than \(I\), by the normalizer condition in finite
+\(5\)-groups. A maximal subgroup containing \(N_P(I)\) must
+therefore equal both \(U\) and \(V\). Each maximal subgroup \(M\)
+is self-normalizing by simplicity. In particular
+\(M\cap M^g=1\) for \(g\notin M\), and \(X_y=P\setminus M\)
+whenever \(1\ne y\in M\).
+
+We give a short direct argument excluding involutions
+in the automorphism group of \(P\). If \(\alpha\) is such an involution,
+its fixed subgroup \(F\) is finite. Put
+\(I=\{z:\alpha(z)=z^{-1}\}\).
+Every \(u\) has the form \(f z\) with \(f\in F,z\in I\).
+Indeed take \(z=(\alpha(u)^{-1}u)^3\) and \(f=u z^{-1}\).
+Thus \(I\) is infinite. Fix \(1\ne x\in I\).
+For every \(y\in I\) write \(xy=fz\). Applying \(\alpha\)
+gives \(x^{-1}y^{-1}=f y^{-1}x^{-1}f\), or
+\[
+                 y(xf)y^{-1}=f^{-1}x.
+\]
+Here \(xf\ne1\) because \(I\cap F=1\). Each of the finitely
+many choices of \(f\) allows only finitely many \(y\), by the
+centralizer bound. This is a contradiction.
+
+Independent nonzero powers of the entries and interchange generate
+a group of order \(32\) acting freely on the set of markings
+modulo automorphisms. Indeed a nontrivial stabilizer would contain
+an involution. This would induce an involution on \(P\), since
+fixing the actual pair would force a trivial generator or two
+generators of the same cyclic subgroup. Thus \(32\mid m\).
+Similarly squaring the first entry gives \(4\mid m_y\).
+Since centralizer orders are powers of five, we have
+\[
+              4|C_P(y)|\mid m_y .
+\]
+
+On the free exponent-five group with generators \(a,b\), take
+the elementary substitutions
+\[
+ A=(b,a^{-1}),\qquad U=(a,ba^{-1}),\qquad D=(a,b^{-1}).
+\]
+We compose automorphisms right to left. The subgroup they generate
+modulo inner maps is
+\[
+ \Gamma=\{M\in\operatorname{GL}_2(\mathbb F_5):
+                  \det M=\pm1\},\qquad |\Gamma|=240 .
+\]
+Indeed, direct substitution modulo inner maps gives
+\(A^4=U^5=(AU)^3=[A^2,U]=1\),
+\(D^2=1\), \(DAD=A^{-1}\), \(DUD=U^{-1}\).
+Modulo \(A^2\), the first two generators thus give a quotient
+of the rotation triangle group \((2,3,5)\), of order \(60\).
+For the upper bound one can also enumerate the right cosets of
+\(o=\langle U\rangle\) in that quotient. Write
+\(r_i=oAU^i\), \(t_i=r_2AU^i\), \(l=t_3A\), with indices
+modulo five. The relation \(AUAU=U^{-1}A\) applied at
+\(o,r_2,r_3,t_4\) gives the table
+\[
+ A:\ (o,r_0)(r_1,r_4)(r_2,t_0)(r_3,t_1)(t_2,t_4)(t_3,l),
+ \qquad lU=l.
+\]
+These twelve cosets suffice. The upper bound \(240\) is attained
+on abelianization since the two elementary shears generate
+\(\operatorname{SL}_2(\mathbb F_5)\), and \(D\) has determinant
+\(-1\).
+
+The group \(\Gamma\) acts on the markings, as precomposition
+by an inner map amounts to conjugation in \(P\).
+Any stabilizer of even order would contain an involution,
+conjugate to \(A^2\) or \(D\) by diagonalizing over
+\(\mathbb F_5\) and rescaling an eigenvector. Both would
+induce involutions on \(P\) at a suitable marking. A stabilizer
+of order divisible by five would, after changing the marking,
+contain \(U\) by Sylow conjugacy. The induced shear on a
+generating pair \((x,y)\) fixes \(x\) and \(yxy^{-1}\).
+They generate \(P\) by the adjacent-pair theorem, so this
+too is impossible. Stabilizers have order one or three,
+and the elementary orbits have sizes \(240\) or \(80\).
+Consequently \(160=\operatorname{lcm}(80,32)\mid m\).
+
+\subsection{Reduction to cyclic maximal subgroups}
+
+Suppose \(m\) is \(160\) or \(320\). For a maximal subgroup
+\(M\) of order \(q\), taking \(1\ne y\in Z(M)\) gives
+\(C_P(y)=M\), hence \(4q\mid m_y\). Thus \(q=5\) or
+\(25\), and all maximal subgroups are abelian.
+
+Fix \(1\ne y\in M\) and restrict \(A_y\) to its finite-index
+subgroup fixing \(M\) pointwise. Call this subgroup \(A_0\).
+For every \(1\ne z\in M\), the map \(x\mapsto z^x\)
+from \(P\setminus M\) onto \(z^P\setminus M\) has fibers of size
+\(q\), since \(C_P(z)=M\) and distinct conjugates of \(M\)
+intersect trivially. The target action of \(A_0\) is free.
+The sets \(z^P\setminus M\) for distinct \(z\) are disjoint by
+self-normalization and commutativity of \(M\).
+Thus exactly \((q-1)/q\) of the \(A_0\)-orbits have first entry
+in a conjugate of \(M\). This proportion is unchanged for
+\(A_y\), since the union is invariant and every free \(A_y\)-orbit
+splits into the same number of \(A_0\)-orbits.
+
+If both orders occur, consider the pairs whose second generator
+lies in a maximal subgroup of order \(25\) and first generator
+in one of order five. This nonempty set of markings has cardinality
+at most \(m/25<16\) by summing the preceding proportion over
+second-entry orbits. But it is invariant under the free action of
+the sixteen independent powers. If all maximal subgroups have
+order \(25\), each \(m_y\) is a multiple of \(100\), also
+impossible since they sum over second-entry representatives to
+\(m\). Therefore all maximal subgroups have order five, and
+exactly \(1/5\) of the markings have generators whose cyclic
+subgroups are not conjugate.
+
+\subsection{Two distances on the icosahedron}
+
+For each elementary orbit choose one representative. Use the
+twelve vertices
+\[
+       V=(\mathbb F_5^2\setminus\{0\})/\{\pm1\}.
+\]
+Color a vertex \(v\) by the conjugacy class in \(P\) of the cyclic
+subgroup generated by the first entry of the transformed pair
+for a matrix in \(\Gamma\) with first column \(v\), up to sign.
+This is well-defined. Matrices fixing the first column up to
+sign are generated in the corresponding basis by the shear and
+the two sign changes, which fix that cyclic subgroup up to
+conjugacy. A change of representative may relabel the colors.
+In particular the partition into colors is invariant under
+the stabilizer. When the orbit has size \(80\), an element of
+order three acts on \(V\) in four cycles of length three. It has
+no eigenvalue \(1\) or \(-1\) since its minimal polynomial
+is \(X^2+X+1\) over \(\mathbb F_5\).
+
+Call two vertices adjacent for determinant \(\pm1\), distant
+for determinant \(\pm2\), and opposite for distinct proportional
+vectors. There are \(30\) unordered pairs of each of the first
+two kinds and six opposite pairs. At a vertex \(v\) the five
+neighbors can be indexed by \(u+i v\), \(i\in\mathbb F_5\),
+for any one neighbor \(u\). They form a pentagon, since adjacent
+indices differ by \(\pm1\). For a marked pair \((x,y)\) with
+second vertex \(v\), their colors in this order are those of
+\(xy^i\), using the first vertex as \(u\). Changing signs or the
+initial neighbor preserves this cyclic order up to reversal and
+rotation.
+
+In each orbit write \(d\) for the number of differently colored
+adjacent pairs, \(e\) for the analogous count for distant pairs,
+and \(w\) for orbit size divided by \(80\).
+Uniformly sampling a matrix in \(\Gamma\) samples both the
+marking in the orbit and the ordered adjacent pair uniformly.
+It follows that
+\[
+             \sum w d=6\sum w .
+\]
+There is a second equality
+\[
+             \sum w e=\sum w d .
+\]
+Indeed, on all markings the permutation \((x,y)\mapsto(x,y^2)\)
+interchanges adjacent and separated positions among the five
+neighbors, by reindexing \(i\mapsto2i\). Each adjacent or distant
+pair has precisely two common neighbors. To see this, prescribing
+the two determinants to be \(\pm1\) gives four solutions before
+identifying signs, since the two vectors are independent.
+Averaging over centers therefore gives the equality. The same
+permutation balances the count of centers having exactly two
+neighbors of their own color in adjacent positions with the
+count having exactly two in separated positions.
+
+Put \(u=d+e\), the number of differently colored nonopposite
+pairs. The two candidate values of \(m\) give respectively
+\[
+  (\textstyle\sum w,\sum w d,\sum w u)
+       =(2,12,24)\quad\text{or}\quad(4,24,48).
+\]
+For weight three, a nonconstant coloring with \(u\le16\)
+must have class sizes \(11,1\), giving \(u=10\).
+Indeed a class of size \(s\) with \(2\le s\le10\) contributes
+at least \(s(12-s)-\min(s,12-s)\ge18\) cross pairs,
+and twelve singletons give \(60\).
+Weight three would then use \(30\) of the available \(48\),
+leaving \(18\).
+
+For weight one a nonconstant coloring always gives \(u\ge24\).
+A class of size greater than four is fixed setwise by the
+order-three stabilizer and hence has size six or nine.
+Size six gives at least \(30\), whereas for size nine the three
+remaining vertices form one three-cycle and no two are opposite.
+This gives \(24\) if those vertices have a common color, and
+\(27\) otherwise. If every class has size at most four, each
+vertex has at least seven differently colored nonopposite
+vertices, giving \(u\ge42\).
+
+Thus weight three contributes only constant colorings. For
+weight one, equality \(u=24\) requires class sizes \(9,3\).
+The three minority vertices are a triangle or an independent
+set by cyclic symmetry, giving \(d=9\) or \(15\) respectively.
+This excludes the first candidate \((2,12,24)\).
+If two such colorings occur for the second candidate, one
+must have each shape. In the triangle case the three minority
+vertices each have two same-color neighbors in adjacent positions.
+In the independent case they have none. A majority vertex never
+has exactly two same-color neighbors, since a pentagon can
+contain neither a triangle nor an independent triple. This
+contradicts the balance of the two-position counts.
+
+The only remaining possibility is a single nonconstant orbit
+of weight one with \(u=48\). No vertex in it has all five
+neighbors of its own color. Otherwise the class has size
+at least six. Size nine was excluded by its value of \(u\),
+and a six-element class would be the closed neighborhood of
+its center. The center is the unique vertex adjacent to all
+five others in this class, so the order-three stabilizer would
+fix it, an impossibility.
+
+Consequently this single orbit of size \(80\) consists exactly
+of markings where the second vertex and its neighbors do not
+all have the same color. That property is preserved by squaring
+the second entry. The orbit is already invariant under signs
+and interchange, so it is invariant under the free monomial
+action of order \(32\). Since \(32\nmid80\), we have the last
+contradiction.
+
+\paragraph{From markings to a direct power.}
+Choose \(480\) epimorphisms from the free exponent-five group
+onto \(P\) with distinct kernels. For each coordinate the
+intersection of the other kernels maps onto \(P\) there.
+Indeed every other kernel maps onto \(P\) by simplicity and
+distinctness, and successive commutators of these kernels lie
+in their intersection while still mapping onto the perfect
+group \(P\). Thus the simultaneous map contains every coordinate
+factor. This proves Theorem~\ref{thm:orbit480}.
+% Orbit640.tex
+\section{Using the conjugacy classes of the actual generators}
+\label{sec:orbit640}
+
+\begin{theorem}\label{thm:orbit640}
+Under the hypotheses of Theorem~\ref{thm:orbit480}, the direct
+power \(P^{640}\) is two-generated.
+\end{theorem}
+
+We give a proof with a finite calculation. The independently
+runnable file \texttt{Orbit640.mjs} checks the partition count and
+the two small arrays below. This section uses the conclusions and
+notation of the preceding proof.
+
+\subsection{The only possible two-color configuration}
+
+Assume \(m=480\). As before, \(4|M|\le m\) bounds every
+maximal subgroup order by \(25\). If both orders five and
+twenty-five occur, the number of markings with second generator
+of type twenty-five is divisible by both \(100\) and \(16\)
+and is therefore \(400\). Exactly \(16\) of these have first
+generator of type five, since their number is positive, at most
+\(400/25\), and divisible by sixteen. Interchange gives another
+\(16\) with the types reversed. Color the vertices by type.
+Then \(\sum w d=30\cdot32/80=12\) and \(\sum w u=24\),
+which was excluded in the preceding section. All maximal subgroups
+having order twenty-five would imply \(100\mid480\). Thus all
+have order five.
+
+Return to coloring by the conjugacy class of the cyclic subgroup.
+We now have \(\sum w=6\), \(\sum w d=\sum w e=36\).
+We record the exact partition of the five neighbors and the center
+into colors. For each vertex, label its color zero and use fresh
+positive integers in order of first appearance for the other
+colors around the pentagon. Take the lexicographically least
+five-digit string over rotations and reversals. Denote the result
+by \(a\), and the corresponding result after reindexing neighbors
+by \(i\mapsto2i\) by \(b\). On all markings the weighted counts
+of \(a\) and \(b\) agree for each string, by squaring the second
+generator. Constant colorings make zero contribution to every
+difference.
+
+Here are full enumeration instructions for the first finite check.
+List set partitions of twelve vertices by assigning the first
+vertex zero and each successive vertex any integer from zero to one
+plus the previous maximum. For each of the \(4{,}213{,}597\)
+partitions, compute \(d,e\) from the determinants. Ignore the
+constant partition. Allow weight three if \(d,e\le12\).
+Allow weight one if the partition is invariant under
+\[
+              R(x,y)=(-y,x-y).
+\]
+This suffices by conjugacy of order-three subgroups.
+Record \(w,wd,we\), class sizes, and the vector of differences
+of the counts of \(a,b\), multiplied by \(w\).
+List multisets of records with total weight at most six and
+both edge totals equal to \(36\). Retain those with zero total
+difference vector. The only possible list of nonconstant orbits,
+up to the recorded sizes and counts, has two members, each with
+\[
+          w=1,\qquad d=e=18,\qquad
+          \text{color class sizes }6,6.
+\]
+The remaining orbits are constant. Call a pair in one of these
+two orbits a \emph{nonconstant pair}.
+
+In either nonconstant orbit every opposite pair has the same
+color since all \(6\cdot6=36\) differently colored pairs
+are already counted by \(d+e\). Each color class is invariant
+under \(R\). Hence the two colors are exactly the two orbits
+of \(R\) on projective directions. Explicitly take representatives
+\[
+ a=(1,0),\quad b=(2,1),\qquad
+ R^i a,\ 2R^i a,\ R^i b,\ 2R^i b\qquad(0\le i<3).
+\]
+The two triples from \(a\) have the first color, the two from
+\(b\) the second. Every center has two neighbors of its own color.
+Their positions are adjacent for the first color and separated
+for the second, by taking determinants. Every closed star thus
+contains both colors. Squaring either generator preserves being
+nonconstant and the set of two colors, by first placing that
+generator at the center. This also holds for arbitrary nonzero
+powers and interchange.
+
+\subsection{The exponents in one pentagon}
+
+We distinguish conjugacy of elements, written \(\sim\), from
+equality of colors. Distinct nonidentity powers of the same
+element are never conjugate, since a conjugation of order dividing
+five cannot act nontrivially on a cyclic group of order five.
+An oriented vector gives a well-defined conjugacy class of
+elements. The stabilizer of the actual first column is generated
+by the shear and inversion of the other column. Reversing the
+vector inverts the element.
+
+Choose a reference element for each color and label each oriented
+vector by the exponent of that reference element to which its
+word is conjugate. These labels are constant along each oriented
+\(R\)-triple. Indeed the automorphism induced on \(P\) by a lift
+of \(R\) preserves each color and has inner cube. Its multiplier
+on the four exponents thus has order dividing three, hence is one.
+Normalize the labels on the triples from \(a\) and \(b\) to one,
+leaving the labels on \(2a,2b\) to determine.
+
+Put the second generator \(y\) at the center. For adjacent matching
+positions \(i,i+1\), the conjugacy classes of \(xy^i,xy^{i+1}\)
+are those of \(y,y^{-1}\), respectively. Indeed the three oriented
+vectors \(a,Ra,R^2a\) sum to zero and have equal labels, and
+likewise for their doubles. For instance, for center \(a\)
+and first vector \(Ra\), the positions zero and one give
+\(Ra,-R^2a\). Translation of the starting position or reversal
+with inversion gives the same rule. On replacing the center by
+\(y^2\), the matching positions become \(3i,3i+3\).
+Thus at separated matching positions \(j,j+2\) the exponents
+relative to the center are \(2,-2\), in that order. This applies
+to every separated pair by the inverse reindexing.
+Taking center \(b\) and first vector \(a\), the positions one
+and three are separated and \(a+b=2R^2 b\). Thus the label of
+\(2b\) is two.
+
+To determine the label of \(2a\), consider any center of the
+second color. For the other three neighbors the label at the
+middle of their three positions, in the order obtained by steps
+of size two, and the two outer labels can also be compared by
+squaring the center. More explicitly take center \(a\), first
+vector \(Ra\). The three nonmatching positions \(2,3,4\)
+give vectors \(b,2R^2 b,Rb\) and labels \(1,2,1\).
+The middle label is twice each of the other two. This rule
+holds for center \(a\) and all its rotations and sign changes.
+For center \(2a\) the positions have doubled vectors,
+so their labels are \(2,-1,2\), with the same rule.
+Squaring the center transports the rule to every separated
+configuration. In particular with center \(b\) and first vector
+\(a\), the three nonmatching positions \(0,2,4\) give
+\(a,2Ra,R^2a\), with middle position two. This forces the
+label of \(2a\) to be two as well.
+
+Equivalently, if \(p\) is the arithmetic midpoint in
+\(\mathbb F_5\) of the two matching positions, then
+\[
+ \begin{array}{ll}
+  xy^j\sim y^{-2(j-p)} & \text{at the two matching positions},\\
+  xy^j\sim (xy^p)^3 & \text{at the two other positions outside }
+                            p\text{ of the nonmatching color}.
+ \end{array}
+\]
+Here \(p\) itself has the nonmatching color. The script also
+verifies these formulas for all directed bases. In particular,
+if \(x,y\) have different colors, then \(xy\) has one of those
+two colors and can never be conjugate to the inverse of the
+factor with that color. For example \(xy\sim y^{-1}\) would
+make the other matching position zero.
+
+\subsection{Two arrays for the same product}
+
+Choose \(x,y\) of different colors \(X,Y\). Such pairs exist
+by the orbit proportion. Interchange them if necessary so that
+\(c=[x,y]\) has color different from \(X\). Interchange inverts
+the commutator. Put \(v=x^y\). Then \((x,v)\) generates
+\(P\) by the adjacent-pair theorem, and it is nonconstant since
+\(x^{-1}v=c\). Use indices \(1,2,3,4\) modulo five.
+
+First consider the colors and conjugacy classes of \(x^i v^j\).
+In row \(i\), the center is \(v\) and position zero has
+relative exponent \(i\), since \(x\sim v\). The midpoint
+formula gives \(p=i/2\), so the other matching position is
+\(j=i\). Off the diagonal all entries have the color of \(c\).
+Write \(x^i v^j\sim c^{L_{ij}}\) there. In each row the exponent
+at \(j=i/2\) is twice the other two exponents. The same holds
+in columns by cyclic conjugation. Since \(L_{41}=1\), these
+conditions give
+\[
+          L=\begin{pmatrix}
+              *&4&3&4\\ 1&*&3&3\\ 2&2&*&4\\ 1&2&1&*
+            \end{pmatrix}.
+\]
+This can be checked by trying the \(4^4\) row midpoint labels.
+
+Next let \(A_{ij}=1\) if \(x^i y^j\) has color \(Y\), and
+zero for \(X\). Each row has two ones, each column two zeros,
+and \(A_{ij}=A_{-i,-j}\) by inversion and conjugacy.
+Let \(r_i\) be the unsigned difference, one or two, of the
+two positions of ones in row \(i\), and \(s_j\) the corresponding
+difference for zeros in column \(j\). At the pair
+\((x^i,y^j)\) the matching differences are
+\(r_i/j\) and \(s_j/i\) up to sign. They are of opposite
+types, so
+\[
+                    (i r_i)^2\ne (j s_j)^2 .
+\]
+These conditions leave six binary arrays by testing the
+\(2^8\) choices for the first two rows. If \(A_{ij}=1\), the
+entry is conjugate to \(y^{b_{ij}}\), where
+\(b_{ij}=-2(j-p_i)\) and \(p_i\) is the row midpoint.
+
+Finally compare, for \(i\ne j\),
+\[
+             x^i v^j=(x^i y^{-1})(x^j y).
+\]
+In each of the six arrays there is a position with
+\(A_{i4}\ne A_{j1}\). These two factors have different colors,
+so the left side must have color \(X\) or \(Y\). As it has
+the color of \(c\), this forces \(c\sim y^k\) for some
+\(1\le k\le4\). For each array and each such \(k\), the finite
+check finds an off-diagonal position with \(A_{i4}\ne A_{j1}\)
+at which
+\[
+      k L_{ij} = -
+      \begin{cases}
+           b_{i4} & A_{i4}=1,\\
+           b_{j1} & A_{j1}=1 .
+      \end{cases}
+\]
+One can reproduce this last check by taking each of the twelve
+off-diagonal entries in turn, retaining those with unequal bits
+and listing the indicated negative exponent divided by \(L_{ij}\).
+Every array gives all four nonzero residues.
+The product is then conjugate to the inverse of its factor
+of color \(Y\), contrary to the pentagon rule. This excludes
+\(m=480\). The divisibility and direct product argument of
+Theorem~\ref{thm:orbit480} prove Theorem~\ref{thm:orbit640}.
+% Orbit800.tex
+\section{An additional count using the commutator}
+\label{sec:orbit800}
+
+\begin{theorem}\label{thm:orbit800}
+Under the hypotheses of Theorem~\ref{thm:orbit480}, the direct
+power \(P^{800}\) is two-generated.
+\end{theorem}
+
+\begin{proof}
+Suppose \(m=640\). Now a maximal subgroup \(M\) of order \(q\)
+might have order \(125\). The earlier proportion \((q-1)/q\)
+still holds for nonabelian \(M\). In the pointwise stabilizer
+argument take representatives \(z\) of the nonidentity
+\(M\)-conjugacy classes. Two members of \(M\setminus\{1\}\)
+conjugate in \(P\) are conjugate already in \(M\), by trivial
+intersection with distinct conjugates of \(M\).
+Also \(C_P(z)=C_M(z)\). Thus the disjoint proportions sum to
+\[
+       \sum_z \frac{1}{|C_M(z)|}
+          = \frac{1}{q}\sum_z |z^M|=\frac{q-1}{q}.
+\]
+If \(q=125\), other orders cannot occur, since \(640/125<16\).
+But with all maximal subgroups of order \(125\) the proportion
+would give a nonintegral count \(640/125\).
+For orders five and twenty-five the proof for \(480\) applies
+unchanged. In the mixed case the total for second generators
+of type twenty-five is again \(400\), forcing \(\sum w d=12\)
+and \(\sum w u=24\). Thus all maximal subgroups have order five.
+
+Use the partition check of the preceding section with total weight
+eight and \(\sum w d=\sum w e=48\).
+There are two additional restrictions on the records.
+First, a pattern with \(a=b\) occurs on a number of markings
+divisible by forty. Indeed the following forty substitutions form
+a group on markings modulo simultaneous conjugation,
+\[
+   (x,y)\longmapsto(x^\varepsilon y^k,y^j),
+   \qquad \varepsilon\in\{1,-1\},\quad k\in\mathbb F_5,
+         \quad j\in\mathbb F_5^* .
+\]
+Composition has the usual triangular matrix rule, since a
+left power of \(y\) may be moved to the right by simultaneous
+conjugation. A nontrivial stabilizer would contain an element of
+order five or two. The first is a shear, and the second is conjugate
+by a shear to a nontrivial diagonal sign change, as is seen by
+diagonalizing the triangular matrix. Both have been excluded.
+All forty substitutions preserve a self-paired pattern, since
+they rotate, reverse or double the neighbor indices.
+Thus for such a pattern the weighted number of centers carrying it
+is divisible by six, the conversion factor from centers to markings
+being \(80/12\). Constant orbits contribute multiples of twelve
+and can be omitted.
+
+Second, reject any family in which one nonconstant orbit has
+all its pattern pairs \(\{a,b\}\) disjoint from those in the
+other orbits, including the constant pattern. The second-generator
+square preserves the unordered pattern pair. Such an orbit would
+therefore be invariant under all monomial substitutions, though
+neither \(80\) nor \(240\) is divisible by \(32\).
+
+The check in \texttt{Orbit800.mjs} uses these two restrictions.
+In the first check allow weight three when \(d,e\le16\).
+Record also the self-paired pattern counts and the set of unordered
+pattern pairs for each partition. Every surviving list has exactly
+two nonconstant orbits of weight one. In both, \(d=e=24\), every
+color has at most six vertices, and no closed star is monochromatic.
+
+Let \(\mathcal U\) be the resulting set of \(160\) nonconstant
+markings. It is invariant under powers of either generator, by
+the absence of monochromatic closed stars. Precisely
+\(160(30-24)/30=32\) of its markings have generators of the same
+color. Exactly eight of these have conjugate generators as
+elements, since taking the four powers of the second generator
+runs through all possible relative exponents.
+
+On the other hand, the color of \([x,y]\) is constant for a fixed
+representative under all the elementary substitutions. Indeed
+they preserve its conjugacy class up to inversion. Since each
+color has at most six vertices, in at least \(80\) of the
+\(160\) markings the color of \([x,y]\) differs from that of
+\(x\). Send these markings to \((x,x^y)\). Their images are
+generating pairs with conjugate entries and are nonconstant,
+because \(x^{-1}x^y=[x,y]\) has another color.
+Each fiber on markings has at most five points by the
+centralizer count at the start of the argument. But the eight
+available targets can thus receive at most forty markings.
+This contradiction proves the theorem.
+\end{proof}
+% FC.tex
+\section{Finite conjugacy classes in the outer automorphism group}
+\label{sec:fcouter}
+
+The same orbit count gives a structural obstruction in the outer
+automorphism group. For a group \(D\) write
+\[
+  \operatorname{FC}(D)=\{d\in D : [D:C_D(d)]<\infty\}.
+\]
+This is a characteristic subgroup, since the intersection of two
+finite-index centralizers still has finite index.
+
+\begin{theorem}\label{thm:fcouter}
+Let \(P\) be an infinite two-generator simple group of exponent
+five in which every proper two-generator subgroup is finite.
+Put \(\Omega=\operatorname{Out}(P)\).
+If there are finitely many automorphism orbits of ordered generating
+pairs, then \(\operatorname{FC}(\Omega)\) is finite and the infinite
+quotient \(\Omega/\operatorname{FC}(\Omega)\) has only infinite
+nonidentity conjugacy classes.
+
+More precisely, there are two nonidentity elements \(x,z\) of \(P\)
+such that, writing \(H_v\) for the stabilizer in \(\Omega\) of the
+\(P\)-conjugacy class of \(v\), one has
+\[
+ \begin{gathered}
+  |H_x\cap H_z|=\infty,\\
+  H_z\cap\operatorname{FC}(H_x)
+    = H_x\cap\operatorname{FC}(H_z)=1.
+ \end{gathered}
+\]
+Consequently if \(\operatorname{FC}(\Omega)\) is infinite, every
+finite direct power of \(P\) is two-generated. This holds in
+particular when \(\Omega\) is virtually abelian.
+\end{theorem}
+
+\begin{proof}
+Assume the number \(m\) of orbits is finite. We use only the
+following consequences of the adjacent-pair and sixth Engel
+theorems, proved in the preceding section. All proper subgroups
+have bounded finite order. Each nonidentity element belongs to a
+unique maximal proper subgroup \(M\), and \(N_P(M)=M\).
+Two elements in distinct maximal subgroups, both nonidentity,
+therefore generate \(P\).
+
+\medskip\noindent\textbf{Counting with a maximal subgroup.}
+Fix \(M\), set \(q=|M|\) and \(X=P\setminus M\), and let
+\(A\) be the pointwise stabilizer of \(M\) in
+\(\operatorname{Aut}(P)\). For any \(1\ne v\in M\), its
+stabilizer preserves \(M\) and contains \(A\) with finite index.
+The stabilizer of \(v\) acts freely on \(X\) with at most \(m\)
+orbits, by considering the generating pairs \((v,g)\). Thus
+\(A\) and every finite-index subgroup of \(A\) act freely on
+\(X\) with finitely many orbits.
+
+We use a simple counting rule. An equivariant map between free
+sets with finitely many orbits and with \(q\) preimages per point
+of its image has \(q\) source orbits over each image orbit.
+Indeed each source orbit maps bijectively onto its image orbit.
+Apply this to
+\[
+  (M\setminus\{1\})\times X\longrightarrow X,\qquad
+                   (t,g)\longmapsto g^{-1} t g .
+\]
+The image lies in \(X\) since \(M^g\cap M=1\) for \(g\in X\).
+For a given image point the conjugate \(M^g\) is unique, so
+the possible second entries are precisely \(Mg\), and each
+determines \(t\). Thus only \((q-1)/q\) of the \(A\)-orbits
+are hit. A missed point belongs to a maximal subgroup \(N\)
+not conjugate to \(M\).
+
+Choose \(1\ne x\in Z(M)\) and \(1\ne z\in Z(N)\), possible
+since these are nontrivial finite \(5\)-groups.
+In particular \(C_P(x)=M\) and \(C_P(z)=N\). The subgroup of
+\(A\) preserving the class \(z^P\) has only finitely many orbits
+on that class. Indeed \(z^P\subset X\), and an automorphism carrying
+one member to another preserves the whole class. Since \(z^P\)
+is infinite by simplicity and the kernel of \(A\to\Omega\) is
+finite, \(H_x\cap H_z\) is infinite.
+
+\medskip\noindent\textbf{Counting the lifts of an outer automorphism.}
+Suppose \(1\ne u\in\operatorname{FC}(H_x)\).
+Represent it by an automorphism \(\alpha\) fixing \(x\), adjusting
+by an inner automorphism as necessary. In particular
+\(\alpha(M)=M\). The group \(A\) acts by conjugation on the
+automorphisms fixing \(x\), and the orbit of \(\alpha\) is
+finite. Its projection to \(H_x\) is finite by assumption, and
+two lifts of the same outer automorphism fixing \(x\) differ
+by an inner automorphism from \(C_P(x)=M\).
+Hence \(A_0=C_A(\alpha)\) has finite index in \(A\).
+
+For \(r\in P\) write \(i_r(v)=r v r^{-1}\).
+Consider the \(A_0\)-equivariant map
+\[
+    D\colon M\times X\longrightarrow P,\qquad
+    D(t,g)=g^{-1}t\alpha(g).
+\]
+The identity
+\[
+      i_{D(t,g)}\alpha=i_{g}^{-1}(i_t\alpha)i_g
+\]
+shows that this lift of \(u\) fixes \(x^g\).
+It cannot fix \(x\) as well, since \(x,x^g\) generate \(P\)
+and \(u\ne1\). Thus \(D(t,g)\in X\).
+If \(D(t,g)=D(t',g')\), the lift fixes both \(x^g\) and
+\(x^{g'}\), so \(M^{g}=M^{g'}\) and \(g'=k g\) with \(k\in M\).
+Conversely each such \(k\) gives precisely one choice
+\(t'=k t\alpha(k)^{-1}\).
+The same count now gives \emph{all} the \(A_0\)-orbits of \(X\),
+since there are \(q\) copies in the domain.
+It follows that every lift \(i_r\alpha\) fixes a conjugate of
+\(x\), including the case \(r\in M\), where it fixes \(x\)
+itself. None can fix \(z\), which generates \(P\) together
+with any conjugate of \(x\). Hence \(u\notin H_z\).
+Interchanging the two maximal subgroups proves both assertions
+about the intersection.
+
+\medskip\noindent\textbf{From stabilizers to the full group.}
+There are finitely many automorphism orbits on all ordered
+pairs of elements of \(P\). Indeed every nonidentity element
+occurs in some generating pair, and for each fixed nonidentity
+first entry only finitely many second entries fail to generate
+with it. Thus \(\Omega\) has finitely many orbits on ordered
+pairs of conjugacy classes. For any one class \(C\), its
+stabilizer has finitely many orbits on classes. Each such orbit
+meeting \(\operatorname{FC}(\Omega)C\) is finite, since
+\(h(u C)=(h u h^{-1})C\) for \(h C=C\).
+So \(\operatorname{FC}(\Omega)C\) is finite.
+An element of \(\operatorname{FC}(\Omega)\) fixing both \(x^P\)
+and \(z^P\) lies in \(H_z\cap\operatorname{FC}(H_x)=1\).
+The two finite orbits therefore give the asserted finiteness.
+The quotient by this finite subgroup is infinite. An element with
+finite conjugacy class there lifts to an element with finite conjugacy
+class in \(\Omega\), since each fibre is finite. Thus that element
+is the identity in the quotient.
+
+Finally, infinitely many distinct generating-pair orbits yield
+epimorphisms onto every finite direct power by the simultaneous
+surjection argument of the preceding section. An infinite virtually
+abelian group has infinite FC-centre, and a finite outer group
+is already impossible under \(m<\infty\) by the infinite
+intersection just proved.
+\end{proof}
+% References.tex
+\begin{thebibliography}{9}
+\bibitem{HWW} G.~Havas, G.~E.~Wall and J.~W.~Wamsley,
+\href{https://staff.itee.uq.edu.au/havas/1974hww.pdf}{The two generator
+restricted Burnside group of exponent five},
+\emph{Bull. Austral. Math. Soc.} \textbf{10} (1974), 459--470.
+\bibitem{descent} Earlier project note,
+\emph{The first possible failure of finite detection in \(B(2,5)\)}.
+The relevant Lean sources and finite table checks are included in
+the companion archive.
+\bibitem{lines} Earlier project note,
+\emph{Commuting lifts on the exceptional lines of the exponent-five pentagon}.
+The companion includes the realization of the shear extension.
+\end{thebibliography}
+\end{document}

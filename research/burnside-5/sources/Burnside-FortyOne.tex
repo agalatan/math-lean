@@ -1,0 +1,3792 @@
+% burnside-5/research/sources/Burnside-FortyOne.tex — Burnside project manuscript, collected 2026-12-19
+% Burnside-FortyOne.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={Forty-one fifth powers in class fourteen}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Forty-one fifth powers in class fourteen}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{2.8pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\nc}[2]{\langle\!\langle #1\rangle\!\rangle_{#2}}
+\newcommand{\EE}{E}
+\newcommand{\sect}[1]{\par\vspace{1.5ex}\noindent{\large\sffamily\bfseries\color{navy}#1}\par}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\renewcommand{\labelitemi}{$\bullet$}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{blue}\sffamily\bfseries RESEARCH NOTE \hfill 18 DECEMBER 2026}\par
+\vspace{2mm}\hrule\vspace{4mm}
+\noindent{\sffamily\bfseries\color{navy}\fontsize{24.88}{28}\selectfont
+Forty-one fifth powers in class fourteen\\[2pt]{\fontsize{17}{21}\selectfont The boundary at fourteen nonhorizontal roots}\par}
+\vspace{4mm}
+\noindent
+Let \(F=\langle x,y\rangle\) be free. Capital letters denote inverse letters.
+The problem is to write
+\[
+  Z=\texttt{YxyxYXyxYxyXYXyXXYxyxYXyxYxyXYXyxYxyxYXyXXYxyXYXyx}
+\]
+as a finite product of fifth powers in \(F\).
+Use \(g^h=h^{-1}gh,\ [g,h]=g^{-1}g^h\),
+\(E_0(a,b)=a,\ E_{i+1}(a,b)=[E_i(a,b),b]\).
+Put \(S=E_3(y,x),\ T=E_4(y,x)\). Free reduction gives
+\[
+ x^{-3} Z x^3=[S,T]=[S,S^x].
+\]
+The reduction \cite{E}, formalized in
+\code{Burnside.Short.free\_finite\_iff}, gives
+\[
+ Z\in F^5 \quad\Longleftrightarrow\quad |B(2,5)|<\infty .
+\]
+Here \(G^5\) denotes the verbal subgroup, and \(\gamma_1(G)=G\).
+
+
+
+% intro.tex
+\sect{Fourteen nonhorizontal roots}
+Put \(N_d=F/\gamma_{d+1}(F)\). Classify each root of a fifth power by
+its exponent vector modulo five. Let \(n_0\) count zero vectors,
+\(n_H\) nonzero vectors on the \(x\)-axis, and \(n_N\) vectors
+off that axis. There are five nonhorizontal lines. The width
+is the total number of factors.
+
+\begin{theorem}\label{main}
+There is an explicit product of 41 fifth powers for \(Z\) in
+\(N_{14}\). On the 23 cubic sites of the earlier 42-factor
+product \cite{W}, with arbitrary higher coordinates and
+arbitrary zero-vector factors, the minimum width is 41.
+\end{theorem}
+\begin{theorem}\label{boundary}
+Suppose a product for \(Z\) in \(N_{14}\) has width at most 24
+and occupies all five nonhorizontal lines. Then \(n_N\ge14\).
+At equality the only possible partitions of \(n_N\) are
+\[
+            (6,2,2,2,2)\qquad\text{and}\qquad (4,4,2,2,2).
+\]
+At equality, fix any of the five lines and any quadratic digit. The sum
+of the multipliers of the roots there is zero modulo five.
+In the first partition the sextuple splits through weight
+three. In the second both quartets do.
+At any such width, some nonhorizontal line must contain two
+different normalized labels through weight three.
+\end{theorem}
+For a proof at equality we first determine the possible weighted
+masses at each quadratic digit. Three of the five partitions are excluded.
+The proof also gives a sharp lower bound of 33 on \(n_N\) for
+a family of 100 quadratic assignments with agreement through
+weight three. In that family at least 43 factors in total are needed.
+
+The unrestricted width-24 question in \(N_{14}\) remains open.
+A product of width 24 is known in \(N_{13}\) \cite{T}.
+Even an identity in \(N_{14}\) leaves the problem in \(F\) open.
+\clearpage
+% build41/build41.tex
+\section{Forty-one fifth powers in class fourteen}
+\begin{proposition}
+In \(N_{14}\) the word \(Z\) is a product of 41 fifth powers.
+The minimum is exactly 41 if the nonzero-vector roots are restricted
+to the 23 cubic sites in the previous 42-factor example.
+\end{proposition}
+\begin{proof}
+Use \texttt{Product-14-41.json}. Each root lists pairs \([w,n]\)
+representing factors \(B_w^n\) in order, with the Lyndon split at
+the longest proper Lyndon suffix and \([a,b]=a^{-1}b^{-1}ab\).
+The direct integer check \texttt{build41/integral.mjs}
+compares the product of their fifth powers with the original
+50-letter word. All \(32\,766\) positive-degree Magnus coefficients
+through degree fourteen agree. The 42 prefixes are distinct at
+this precision. This proves the identity by the Magnus criterion.
+
+The first forty rows have the same set of triples \((a,b,c)\)
+on each representative as the earlier 41 nonzero-vector rows.
+The last root starts with
+\[
+ x^{-95}y^{-70}B_{xy}^{-23430}B_{xxy}^{-1404390}
+ B_{xyy}^{-1332760}.
+\]
+In particular its vector is zero modulo five. The 23-site lower
+bound in the preceding work now gives equality.
+\end{proof}
+
+\paragraph{Changing the horizontal triple.}
+In the old triple two members of weights 2 and 1 had the same
+site. Replace them by one of weight 3, taking the other member
+of weight 2 as one of weight \(-3\) in the field. This operation
+preserves the cubic masses. Solve again for the quartic digits.
+The starting table in \texttt{slice.json} now has twenty opposite
+pairs, three horizontal and seventeen nonhorizontal. All pairs
+share their quadratic digit. Only the horizontal pairs differ at
+weight three. In particular all seventeen binary multiplier
+changes of the previous construction are still available.
+
+For clarity, write the two vectors from weight four on in each
+nonhorizontal pair as \(p+\delta/(2t),p-\delta/(2t)\), with
+multipliers \(t,-t\). In the additive search the cost of each
+varying digit is at least three, with total allowance nine.
+Even powers of the displacement cancel. The linear part is
+unchanged when doubling \(t\) and halving the displacement.
+The only remaining change comes from the contribution
+\(C(\delta)/(4t^2)\) of a homogeneous cubic \(C\) in the quartic
+digits. Thus the bits contribute known additive vectors.
+
+\paragraph{A second projection.}
+Move the first two quartic midpoints independently at all
+twenty pairs. Also replace the target by its image under
+\[
+  x\mapsto xB_{xxxy}^{a_1}B_{xxyy}^{a_3}B_{xyyy}^{a_5},
+  \qquad
+  y\mapsto yB_{xxxy}^{a_2}B_{xxyy}^{a_4}B_{xyyy}^{a_6}.
+\]
+The target starts in degree nine. Two quartic corrections
+cost at least six more degrees, so this introduces six linear
+parameters. In the solution \(a=(2,0,3,3,3,1)\).
+Undoing the substitution through weight five just negates its
+six exponents. The program \texttt{undo.mjs} collects the resulting
+digits before the direct high insertion calculation.
+
+Use the signed logarithm equations as a search filter.
+Project off weight seven and above, a space of dimension 1,889.
+Only weight seven can interact with a moving quartic digit.
+Here the corresponding product coefficients are already in
+the space eliminated, as can be tested by projecting them too.
+For each pair use the signed difference and midpoint on weights
+five and six, each a vector of length 17. The matrix multiplying
+the 340 midpoint variables depends affinely on the differences
+and on the horizontal quartic shifts. Indeed, products of two
+digits of weights at least five depend only on the common quadratic
+label below weight five, and the two midpoint squares cancel.
+
+Project off all possible coefficients of the midpoint variables
+and impose the resulting linear equations. Among the remaining
+parameters choose 18 determining the midpoint matrix and 15
+further parameters spanning the remaining variation in the
+quartic shifts and target substitutions, setting other free
+parameters to zero. This leaves 237 equations. Project off seven
+dimensions containing the bit columns and the pure quadratic
+terms in the 15 parameters. After eliminating variables with
+constant coefficients and removing dependent equations, the
+system has the form
+\[
+             A(v)z+q(v)=0,\qquad
+             v\in\mathbb F_5^{18},\quad z\in\mathbb F_5^{159},
+\]
+with 171 equations, \(A\) affine and \(q\) quadratic.
+A direct trial still faces 13 conditions at rank 158.
+
+The useful observation is that seven coordinates of \(v\)
+have matrix variations with combined image dimension only 14.
+That image also contains their pure quadratic terms.
+Quotient by it and fix just the other eleven coordinates.
+The remaining problem is linear in \(159+7\) variables
+with 157 equations. At the successful trial the rank was 155.
+The seven coordinates ranged over an affine line, so it
+sufficed to try five values and restore the fourteen equations
+by linear algebra. This gave a successful assignment to the
+18 and 15 parameters.
+
+\paragraph{Replaying the solution.}
+After those choices the midpoint matrix has rank 205 in
+dimension 237. In the 32 residual equations the 17 bit
+columns have rank six. The program \texttt{slice.mjs} finds
+14 binary solutions, takes mask 13555, and uses affine back
+substitutions to recover \texttt{raw41.json} through weight five.
+After undoing the substitution, \texttt{fit.mjs} solves the
+linear insertion problem in weights six through ten on 2,530
+Lyndon coordinates. Its 3,490 columns have rank 2,060 and
+it uses 1,649 insertions. It also checks the product modulo
+five on every coefficient. Finally \texttt{integral.mjs}
+collects the last root with 2,538 entries by successive
+division by five and checks the full product over the integers.
+The proof of the identity is independent of the search filters.
+% projection41/projection.tex
+The optional replay \texttt{projection41/search.mjs} starts with
+the 237 equations and the eleven selected trial coordinates.
+It verifies the elimination down to 171 equations and the
+14-dimensional span for the seven remaining coordinates.
+All five points on the affine line survive restoration at rank
+158. Choose the point with first coordinate zero. Substituting
+the saved fifteen parameters then reproduces the binary equations
+and affine midpoint formulas of \texttt{slice.json}.
+
+\paragraph{Fourteen integral lifts.}
+Each of the fourteen masks gives a full product by the same
+procedure, with insertions and last root recomputed individually.
+Counting the central example once, \texttt{Sites.mjs} checks
+fourteen distinct lists by evaluation through degree three on
+each actual root. All have six horizontal factors, 34
+nonhorizontal factors and one zero-vector factor. On the five
+nonhorizontal lines the counts are \(6,6,8,8,6\).
+Distinct lists need not represent inequivalent decompositions.
+All fourteen product checks also have Lean certificates.
+
+\section{Equations in the truncated algebra}\label{sec:methods}
+\subsection{Coordinates and signed sums}
+Use \(x\mapsto1+X,\ y\mapsto1+Y\) over the integers and over
+\(K=\mathbb F_5\), with noncommuting indeterminates. We use
+the same symbols for words and their series. The representative
+of the horizontal line is \(x\), and the other representatives
+are ordered as
+\[
+                   xy,\ xy^{-1},\ y,\ xy^2,\ xy^{-2}.
+\]
+Write the nonzero root vector as \(\lambda\) times the vector
+of its representative \(s\). The sum of the multipliers on
+every line is zero. Indeed, the degree-five tensors are the
+fifth tensor powers of the vectors, and the six representative
+tensors are independent by interpolation. To see the independence,
+use the coefficients with \(j=0,\ldots,4\) letters \(X\) on the
+five directions \((k,1)\), then the pure \(X\) coefficient.
+The target starts in degree nine.
+
+Lift the multipliers to units modulo 25, using opposite lifts
+for opposite members of a pair. Normalize the root by raising
+it to the inverse of that lift modulo 25. This determines
+its series through degree fourteen over \(K\), since a 25th
+power is 1 there. A change of opposite lifts on a pair raises both
+normalized members to the same unit power, so agreement is
+well defined. A weighted difference is the sum of the two
+normalized coordinates multiplied by the original multipliers.
+
+Write the normalized series as \(s\) followed by ordered powers
+of Lyndon group brackets \(B_w\), with \(x<y\), first by weight
+and then lexicographically. Split a Lyndon word at its longest
+proper Lyndon suffix to form its bracket. Insert \(x^5,y^5\)
+at the end of weight five. The required coordinates are
+\[
+\begin{array}{c|l|l}
+ \text{weight}&\text{indices}&\text{symbols}\\\hline
+ 2&xy&a\\
+ 3&xxy,\ xyy&b,c\\
+ 4&xxxy,\ xxyy,\ xyyy&d,e,f\\
+ 5&xxxxy,\ xxxyy,\ xxyxy,\ xxyyy,\ xyxyy,\ xyyyy&g,h,i,j,k,l
+\end{array}
+\]
+We use the letter \(k\) for a scalar as well when the meaning
+is clear. Ordinary integral collection through weight ten
+gives these coordinates \cite{R}. After removing \(s\), the
+two generator exponents are multiples of five. Their pure
+fifths can be moved to weight five by collection, since the
+leading mod-five degree of a commutator is at least the sum
+of the leading degrees. Equivalently, at each step use the
+leading homogeneous primitive tensors in the mod-five series.
+The additional restricted powers through weight ten are
+\(X^5,Y^5\) and \((XY-YX)^5\). We denote the coordinates on the
+two pure powers by \(m,n\) and put the extra \(B_{xy}^5\) at the
+end of weight ten. All remaining coordinates are on ordinary Lyndon
+brackets. In weight ten the leading word of the extra power is
+\((XY)^5\), distinct from every Lyndon word. The leading words give
+independence and the exponents may all be taken in \(\{0,\ldots,4\}\)
+after collecting the higher multiples.
+\subsection{Linear tests}
+For a root \(R=1+A\) use the logarithm of its fifth power
+over \(K\) through degree fourteen,
+\[
+             \ell(R)= A^5-\tfrac12 A^{10}.
+\]
+The threefold products of terms starting in degree five vanish.
+The ordered logarithm is therefore a sum plus half the pairwise
+brackets. For \(H_i=\prod_{j>i}R_j^5\), replacing \(R_i\) by
+\(R_i^{H_i^3}\) in the sum adds exactly these brackets, since
+\(3=1/2\) in \(K\). The change starts in degree six or later
+on the root. Also \(\ell(R^t)=t\ell(R)\). We may thus use
+a weighted sum on the normalized roots, retaining the original
+data through weight five. For the target the logarithm is \(Z-1\).
+We test the 2,530 coefficients on ordinary Lyndon words of
+degrees five through fourteen. These are necessary tests.
+
+A coordinate of weight \(j\) costs \(j-1\) above the baseline
+degree five in \(\ell\). Indeed, each of the five factors costs
+at least one and a coordinate used \(h\) times contributes at
+least \(hj\) to their total degree before the other factors.
+For a root of vector zero and nonzero quadratic coefficient
+\(\rho\), normalize by its inverse to start with \(B_{xy}\).
+Such a root is called active. The baseline is ten and the
+cost is \(j-2\). The remaining zero-vector roots are invisible
+to this calculation.
+
+Use binomial monomials in the coordinates. A letter repeated
+\(h\) times denotes the factor \(\binom th\) in its coordinate
+\(t\in\{0,\ldots,4\}\). The cost budgets are nine and four.
+The coefficient column for a list of indices is the corresponding
+forward difference at zero, evaluated by the supplied modular programs. This follows by binomial expansion of the ordered
+powers and finite Newton interpolation. Terms with a binomial
+order at least five vanish on the chosen digits. For example,
+after fixing \(a=u_s\), the column for the remaining list \(J\)
+on line \(s\) becomes
+\[
+ D_s^{u_s}(J)=\sum_{j=0}^{9-\mathrm{cost}(J)}
+                \binom{u_s}j D_s(a^j J).
+\]
+Here \(D_s\) denotes the original difference column. A known
+coordinate can be substituted in every column this way.
+
+Throughout, freeing a moment means allowing its coefficient
+to vary independently. Projecting it out means passing to the
+quotient by its column. For a matrix \([U\ V\mid t]\), row reduce
+the \(U\) block and keep the remaining equations in \([V\mid t]\)
+on rows zero in \(U\). We call the sets obtained by projecting
+affine solution spaces \emph{images}. All rank tests are exact
+over \(K\).
+
+
+% methods.tex
+\subsection{How to reproduce the eliminations}
+We write \(\langle f\rangle_s=\sum_i\lambda_i f(r_i)\) on
+a line, where \(r_i\) is the digit list of the normalized root. An
+empty line has zero moments. We call \(\langle1\rangle_s\) its mass.
+We use the following elementary reduction repeatedly. Suppose
+\[
+             Lw+\sum_{\nu} f_\nu Q_\nu w=0,\qquad w=Ty,
+\]
+where the last coordinates of \(y,w\) are one. Pass to the quotient
+by \(\sum_\nu\operatorname{im}(Q_\nu T)\). Solve the remaining
+linear equations on \(y\) and compose \(T\) with the affine
+parametrization obtained. Repeat to stability or contradiction.
+This can enlarge the solution set, so failure is conclusive.
+Directions of the variable part of \(y\) killed by all \(Q_\nu T\)
+can be eliminated using \(LT\) alone. For positive conclusions we
+either restore the actual products of coordinates or directly test
+the full series.
+
+% balance.tex
+% normal.tex
+\subsection{Substitutions and projected matrices}
+The shear \(y\mapsto x^j y,\ x\mapsto x\) fixes \([y,x]\).
+It therefore fixes \(Z\) and translates the finite slopes
+\(\alpha/\beta\) by \(j\), where \((\alpha,\beta)\) is a
+representative. Record the following normalization for use after
+choosing the lines. Apply
+\[
+  \sigma(x)=xB_{xxy}^r,\quad \sigma(y)=yB_{xxy}^s B_{xyy}^t,
+  \qquad h=x^uy^v,
+\]
+then conjugate by \(h\). This changes the target to
+\(h^{-1}\sigma(Z)h\). The shift on \(a\) is
+\(\alpha v-\beta u\), so we can set \(a_1=a_2=0\).
+For fixed conjugation the changes in the two cubic digits from
+varying the substitution are \(\alpha r+\beta s,\beta t\).
+Thus \(b_1=b_2=c_1=0\) can be imposed as well. If a further
+factor \(B_{xyy}^{r'}\) is allowed in \(\sigma(x)\), both
+cubic digits can be fixed at each of two independent positions.
+All parameters are represented by integers from zero to four.
+Here a position means a representative and a prescribed initial
+list of digits. In a block with several roots the normalization
+can use a chosen member.
+
+For a pair of opposite weights and digits \(H,J\), let
+\(\bar H,\bar J\) be their unweighted midpoints. Then
+\[
+ \langle HJ\rangle=\bar H\langle J\rangle+\bar J\langle H\rangle,\qquad
+ \left\langle\binom H2\right\rangle
+   =(\bar H-1/2)\langle H\rangle.
+\]
+We use \(M_j\) for the degree-fourteen equations after freeing
+the nonconstant horizontal moments, all zero-vector contributions
+and every nonhorizontal moment involving a digit of weight above
+\(j\). Remove dependent rows of the remaining augmented system.
+The constant column uses \(1-Z\), so all equations have right
+side zero with the last input coordinate one. We use \(g\) both
+for the first ordinary fifth digit and its basis vector. When
+we refer to common cubics we include agreement of \(a\) as well.
+\subsection{Balancing pure fifth coordinates}
+These are the operations of \cite{F,B}. Apply them on one line
+at a time, or separately on opposite pairs when the line splits.
+On each nonempty nonhorizontal line take lifts of the multipliers
+summing to zero modulo 25. For the weighted sums of the two pure
+fifth coordinates \(m,n\) we may assume
+\[
+                        \langle m\rangle_s=\langle n\rangle_s=0 .
+\]
+Indeed the total exponent vector on the line is zero modulo five.
+Change one actual root \(R\) to \(R^{1+5q}\) to cancel the second
+component modulo 25. The inverse fifth power of \(R^{5q}\) compensates
+exactly and has zero vector. Next multiply a root \(V\) on the right
+by \(x^{5t}\) to cancel the first component modulo 25. Since
+\[
+ (Vx^{5t})^5=\left(\prod_{i=1}^{5}(V^i x^t V^{-i})^5\right)V^5,
+\]
+we can compensate by extra horizontal or zero-vector roots. The
+normalized exponent vector on the line equals the representative
+vector plus \(5(m,n)\) modulo 25. This gives the two asserted
+equalities. All these operations preserve all digits through weight four. We keep the original integral hypothesis in this step.
+
+% wide/wide.tex
+\subsection{The cost of keeping the cubic sites}
+Call the representative and three digits \((s,a,b,c)\) of a
+normalized nonzero-vector root its \emph{site}.
+The 40 nonzero-vector rows above use 23 sites, six horizontal
+and seventeen nonhorizontal.
+\begin{proposition}
+Among products for \(Z\) in \(N_{14}\) using only these sites and
+arbitrary zero-vector roots, the minimum length is 41.
+At length 41 each horizontal site occurs once, each nonhorizontal
+site twice with opposite multipliers, and one root has zero vector.
+\end{proposition}
+\begin{proof}
+Work modulo five. For \(R=1+u\) use the logarithm
+\(L(R)=u^5+2u^{10}\) of its fifth power.
+The additive equations are necessary with unchanged sites.
+Indeed the logarithm of the product adds the correction
+\(\frac12\sum_{i<j}[L(R_i),L(R_j)]\), with associative commutator.
+This is absorbed by conjugating each root by the product of the
+later fifth powers cubed. Such conjugations preserve the digits
+through weight four. This follows directly by expanding, since
+three factors of degree five cost fifteen.
+
+For each site take four unknowns, its total multiplier and the
+three weighted sums of its quartic digits. The 86 functionals in
+\texttt{wide/dual.json} act on Lyndon coefficients of degrees five
+through fourteen in increasing degree and lexicographic order.
+On each site their values on \(L(R)\) are affine in the quartic
+digits, independent of all higher digits. They vanish on
+zero-vector roots. The replay \texttt{wide/wide.mjs} checks these
+statements by 10,514 evaluations. At each site it takes all
+nondecreasing lists of insertions of weights \(j\ge4\) with
+\(\sum(j-1)\le9\). On a zero-vector root with nonzero commutator
+digit normalize that digit to one and take \(j\ge3\) with
+\(\sum(j-2)\le4\). Other zero-vector roots are invisible.
+These grids suffice by the binomial expansion, since the base costs
+are five and ten respectively.
+
+Applying the functionals to the target gives a system of rank 86
+on 92 unknowns. Enumerating its \(5^6\) solutions gives zero mass
+and nonzero quartic sum at every nonhorizontal site. Thus each
+needs at least two rows. A horizontal site costs at least one
+if its mass is nonzero, at least two if only its quartic sum is
+nonzero. The total of these costs is six, ten or twelve in
+respectively \(12\,500,150,2\,975\) solutions. In the first case
+all six masses are nonzero.
+
+In every solution the total quartic vector is \((3,2,0)\).
+Through degree four the contributions \((R^5-1)/5\) add modulo
+five, since all cross terms are divisible by 25.
+With quartic digits set to zero the mass-weighted sum on the sites
+is zero, checked by evaluating \(u+2u^2+2u^3+u^4\).
+Restoring the quartics gives coefficients 3 and 2 at
+\(X^3Y\) and \(X^2Y^2\), whereas \(Z\) starts in degree nine.
+A zero-vector root is necessary. This gives
+\(34+6+1=41\) and the equality conditions. In particular the bound
+holds for all choices of the seventeen bits.
+The calculation starting at the 86 equations is also checked in
+\texttt{wide/SiteCosts.lean}. Given the supplied coefficient matrix
+and the six horizontal contributions with zero quartics, it performs
+elimination and verifies the counts and the total quartic vector.
+The dual construction and its evaluations are external to Lean.
+\end{proof}
+% common.tex
+\section{Agreement through weight three}\label{common}
+Write \(D=(d,e,f)^{\mathsf T}\), \(G=(g,h,i,j,k,l)^{\mathsf T}\) and
+\(S_s=\langle DD^{\mathsf T}\rangle_s\).
+A block means roots with common specified lower digits and total
+multiplier zero. We call a zero-vector root active if its weight-two
+coordinate is nonzero modulo five. Such roots can start contributing
+in degree ten. Inactive ones disappear from the mod-five test but
+can still affect divided integral coefficients.
+
+Assume that all roots on each nonhorizontal line have a common
+normalized triple \((a,b,c)\), which can differ between lines.
+For now suppose that all five lines occur. We use the following
+inputs, whose proofs and checks are included via \cite{W}.
+The first quartic sums vanish on each line and \(n_0\ge1\)
+by \cite{P,B}. Write the five quadratic digits in order as
+\((0,0,P,Q,R)\) after normalization. By Proposition~10 of
+\cite{W}, among the 125 triples the four
+\[
+ (0,3,2),\quad (1,2,3),\quad (2,1,4),\quad (4,4,1)
+\]
+are impossible. One triple is \((3,0,0)\), and twenty others can
+be moved to \((A,0,0)\), \(A\ne3\), by shearing and normalizing again.
+We call the other 100 triples generic. For them the balanced fifth
+sums vanish and \(S_s\) has at most its first diagonal entry nonzero.
+Those five entries range over an affine line, with at least three
+nonzero at every point.
+% mixed71/mixed.tex
+\subsection{Mixed quartic and fifth moments}
+For the 100 remaining quadratic assignments of the affine-line
+calculation in the length-42 note \cite{W}, let
+\[
+      U=2h+i,\qquad V=j+k
+\]
+be the indicated linear forms in the six ordinary fifth digits
+\(G=(g,h,i,j,k,l)\). We use the same common cubic hypothesis
+and normalization. On each nonhorizontal line the representative
+vector is written \((\alpha,\beta)\).
+
+\begin{proposition}
+For all 100 assignments the following five mixed moments are forced
+on every nonhorizontal line.
+\[
+ \left\langle
+ \begin{pmatrix}e\\f\end{pmatrix}
+ \begin{pmatrix} U & V\end{pmatrix}
+ \right\rangle
+   = \begin{pmatrix}\alpha&3\beta\\\beta&0\end{pmatrix},
+ \qquad
+                  \langle dV\rangle=2\alpha .
+\]
+In particular at least 33 roots have nonhorizontal vector.
+\end{proposition}
+\begin{proof}
+Set \(m=n=0\) individually. This uses no bound on horizontal
+or zero-vector factors. The affine-line calculation gives
+\(\langle G\rangle=0\) and
+\(\langle DD^{\mathsf T}\rangle=\delta e_de_d^{\mathsf T}\)
+on each line, where \(D=(d,e,f)^{\mathsf T}\) and
+\(\delta=\langle d^2\rangle\). We do not need to prescribe
+any value of \(\delta\) to obtain the mixed moments.
+
+Use \texttt{mixed71/verify.py} through degree fourteen.
+As before free all nonconstant horizontal and active moments
+and weight-ten singles, and allow the affine span of the
+3125 targets. The free and augmented ranks are 1493 and 928.
+For each quadratic assignment insert \(a\) and free weight-nine
+singles, all third quartic moments, all products of two digits
+of weights at least five and all products of a quartic with
+a digit of weight at least six. Retain the five binomial
+\(dd\) entries, all 90 mixed entries of
+\(\langle DG^{\mathsf T}\rangle\), the singles of weights six to
+eight and the target coordinates on the right. Use the unknown
+cubics and their second binomial monomials as left multipliers.
+In particular a given mixed entry occurs with the \emph{same}
+value in the constant and cubic-multiplied terms.
+Apply right affine iteration. In each of the 100 cases the
+image on the 95 second moments has affine dimension 15.
+The program verifies that the five stated contractions on
+each line have zero linear part there and the indicated
+constant terms.
+
+For a line of size \(r\), use the nondegenerate diagonal form
+of its weights. In the nondegenerate quotient
+\(\mathbf1^\perp/\langle\mathbf1\rangle\) of dimension \(r-2\),
+the two columns \(e,f\) span a totally isotropic plane.
+Indeed they pair with \(U,V\) by a matrix of determinant
+\(-3\beta^2\ne0\), and every column used has zero first sum.
+Thus \(r-2\ge4\). If \(\delta\ne0\), the plane is contained
+in the nondegenerate orthogonal complement of \(d\) there,
+giving \(r-3\ge4\). At least three of the five \(\delta\)'s
+are nonzero by the affine-line calculation. Summing gives
+\(5\cdot6+3=33\).
+\end{proof}
+% count71/count.tex
+\subsection{Horizontal cost for the 100 assignments}
+\begin{proposition}
+For the same 100 assignments,
+\[
+                    n_H\ge 7,\qquad n_H+n_0\ge 10 .
+\]
+Thus every such product has at least 43 factors.
+\end{proposition}
+\begin{proof}
+Use the four cubic translations to set both cubic digits on
+each of the first two lines to zero. This preserves the
+quadratic assignments and all second quartic matrices since it
+translates the quartics by constants on a line. It also preserves
+the vanishing ordinary fifth sums. As in the previous horizontal
+tests set \(n=0\) on each nonhorizontal root, leaving terms
+involving \(m\) unrestricted. The contributions from all
+nonhorizontal lines cancel through degree eight. Thus we use
+the same active restrictions as in the common cubic calculation
+of the length-42 note \cite{W}. The active mass is
+zero. At most one zero-vector root permits no active root, and
+at most two permit only active terms involving a digit of weight
+at least five, by the first divided equations.
+
+Run \texttt{sh count71/replay.sh}. Use the 25 affine target
+families, retaining initially the 88 target directions and
+constant separately. On nonhorizontal lines omit pure lower
+terms and the single quartic and ordinary fifth terms with
+their lower multipliers. Of the second quartic moments retain
+only the binomial \(dd\) entries. For these and their pure
+quadratic multipliers use the affine span of the 500 possible
+vectors
+\[
+                  \left(3\delta_i\binom{a_i}{j}\right)_{i,j}
+\]
+from the affine-line calculation. Here \(j\) ranges from zero
+to three, and \(3=1/2\) in the field. Free all remaining
+nonhorizontal terms independently, respecting the known zero
+digits. Use the same slot and site tests on horizontal moments
+through weight five. The counts in the table are per target
+family and identical across all 25. The respective active
+allowances are unrestricted, at most two and none.
+\[
+\begin{array}{l|rrr}
+ \text{Horizontal budget}&6&7&8\\\hline
+ \text{First projection rank}&73&81&81\\
+ \text{Slot lists}&2665&3465&16215\\
+ \text{After first projection}&351&50&7968\\
+ \text{After the additional test on zero-mass slots}&0&24&32\\
+ \text{Site records after removing duplicates}&0&0&8000
+\end{array}
+\]
+All slot lists entering site refinement have fewer than four
+spare rows.
+
+At budget eight, use a shear to bring the quadratic assignment
+to one of 20 orbit representatives before applying the
+normalizations. The script computes these orbits by collection
+through degree three. For each representative substitute the
+quadratic digits, and on the last two lines also substitute
+\((c_4,c_5)\) in all 25 ways. In each system combine equal
+suffixes with their known multipliers. Free each remaining
+unknown multiplier product separately. For \(dd\) with all
+multipliers known, use the affine span over the five allowed
+\(\delta\) vectors. In particular this retains the dependence
+of the \(dd\) terms on the two prescribed cubic digits.
+
+On the horizontal side keep pure lower terms and terms involving
+only one digit above weight three, through weight six. Free the
+unmultiplied weight-six singles as well. For each orbit
+representative intersect the 25 equation spaces in these columns
+and the target columns, by reducing one space modulo the next
+and taking dependencies. For each surviving site record test
+the prescribed masses and free sums of the digits of weights
+four through six on its occupied sites. Across the 20 orbit
+representatives the intersections leave 39,000 records. Testing
+each against the individual systems for \((c_4,c_5)\) leaves
+none.
+
+Finally \(n_0\ge1\) by the common cubic result. The three
+exclusions give the stated bound on \(n_H+n_0\). Add the
+mixed-moment bound of 33.
+\end{proof}
+% count71/seven.tex
+\paragraph{Seven horizontal roots with arbitrary active count.}
+In fact \(n_H\ge8\) for these same assignments.
+Run \texttt{python3 seven.py} in \texttt{count71} after its main
+replay. At horizontal budget seven with unrestricted nonconstant
+active terms there are 12,500 site records. The intersections
+over \((c_4,c_5)\) leave 54,250 records summed over the orbit
+representatives. The separate systems leave 46,400 records
+counted with these two digits.
+
+For each of these records try \(c_3\) and require the first
+cubic equation of the affine-line calculation. To use its
+three-translation normalization write \(r\) for the exponent
+of \(B_{xyy}\) in the image of \(x\). In passing from three
+translations to four, preserving \(c_1=0\), the increment in
+the \(c\) digit on a line is \((\alpha-\beta)r\). Hence in
+the earlier equations one must use
+\[
+ (\widehat c_2,\widehat c_3,\widehat c_4,\widehat c_5)
+       =(-2r,c_3+r,c_4+r,c_5-3r).
+\]
+Neither the \(b\) digits nor the second quartic matrices change.
+Keep the affine span of the allowed \(dd\) vectors in each
+system, combining all known multipliers. This leaves 18,700 records
+counted with the three cubic digits. Finally try the 25
+pairs \((b_4,b_5)\). The second cubic equation determines
+\[
+ b_3=-3b_4-2b_5-\widehat c_2+\widehat c_4+\widehat c_5
+       -1-2P-4Q-2P^2-3Q^2-3R^2.
+\]
+The intersection of the resulting equation spaces already
+eliminates every remaining record.
+% sharp71/sharp.tex
+\subsection{Sharpness with unrestricted horizontal count}
+The lower bound of 33 is attained in class fourteen if the
+horizontal and zero-vector counts are unrestricted. Here the
+minimum is over the union of the 100 assignments.
+
+\begin{proposition}
+There is a product of fifth powers equal to the given target in
+the integral free nilpotent group of class fourteen having exactly
+33 nonhorizontal factors, with respective counts
+\((7,7,6,7,6)\). Their common labels are
+\[
+ (0,0,0),\quad(0,0,0),\quad(0,4,0),\quad(0,1,1),\quad(1,3,1).
+\]
+The construction uses another 288 horizontal factors and one
+zero-vector factor.
+\end{proposition}
+
+\begin{proof}
+Run \texttt{node sharp71/sharp.mjs}. In
+\texttt{sharp71/sharp-full.json} a row \((s,w,L)\) defines
+\(R=s\prod_{t\in L}B_t\), in list order, with
+\(\mathtt{x5},\mathtt{y5},\mathtt{xy5}\) denoting
+\(x^5,y^5,B_{xy}^5\). In the mod-five Magnus algebra through degree
+fourteen the program verifies
+\[
+                  \sum_{i=1}^{321} w_i\ell(R_i)=Z-1
+\]
+on all 32,767 word coefficients including the constant. The same
+check gives the line counts and labels and zero mass and quadratic
+sum on every line. To pass to the ordered product, put
+\[
+ H_i=\prod_{j>i}R_j^{5w_j},\qquad
+ S_i=(R_i^{w_i})^{H_i^{-3}},\qquad
+ P=\prod_i S_i^5,
+ \qquad u^v=v^{-1}uv .
+\]
+Conjugation adds \(-3\) times the pairwise commutators to the
+sum of logarithms, cancelling the ordering term since
+\(1/2=3\) in the field. Thus \(P=Z\) modulo five to this order.
+The change by conjugation leaves the normalized labels unchanged.
+
+Here one integral correction suffices. Through degree two the
+coefficients of \(P-1\) are divisible by 25. Indeed for
+\(A_i=R_i-1\) the contribution of the unmodified power is
+\(5w_i A_i+\binom{5w_i}{2}A_i^2\). The conjugations and cross
+terms make changes divisible by 25. The two displayed terms sum
+to zero modulo 25 by the mass and quadratic sum on each line,
+using \(\binom{5w_i}{2}\equiv-5w_i/2\pmod{25}\).
+The same program checks that \(Z\) is trivial in integral class two.
+
+Solve \(Q^5=P^{-1}Z\) in increasing weight. Each weight correction
+is obtained by dividing the leading discrepancy in the integral
+Lyndon basis by five and appending the resulting bracket powers to
+\(Q\). This step changes the fifth power by five times that leading
+correction. In weights one and two the discrepancies are divisible
+by 25, so the resulting \(Q-1\) starts in degree at least three
+modulo five. Thereafter \(Q^5=1\) modulo five through degree
+fourteen at every step. Thus the remaining discrepancies are
+divisible by five in every word coefficient and hence in Lyndon
+coordinates by unit triangularity. This proves that the construction
+finishes with \(Q\) of zero vector.
+\end{proof}
+
+\paragraph{Search method.}
+At the minimum, modulo constants, the columns \(e,f\) form one
+half of a hyperbolic basis. On a seven-member line, \(d\) spans the
+extra orthogonal direction when \(\delta\ne0\). On a six-member
+line, \(d\) is a linear combination of \(e,f\) modulo constants.
+We used the latter relations also against digits of weights six
+and seven. We fixed the mixed matrix \(\langle DG^{\mathsf T}\rangle\)
+and wrote each fifth digit in the resulting basis. The mixed matrix
+fixes its coordinates on the two dual vectors and on the extra
+direction when present. Its constant and the coefficients of
+\(e,f\) remain free, so the entire fifth-by-fifth Gram matrix
+is affine in those coefficients. This leaves bilinear equations
+against weight-six digits. After linear elimination and sampling,
+third quartic moments were realized by a table of weighted point sets
+on the affine \((e,f)\)-plane. The remaining insertions of weights
+six through ten are linear. The full-series verification above is
+independent of this search.
+
+\subsection{The exceptional assignments}
+For the twenty assignments shearing to \((A,0,0)\), \(A\ne3\),
+the following fifth-sum condition is forced by Proposition~10 of
+\cite{W}. We recall the proof of its horizontal consequence from
+Proposition~11 there. The site enumeration used below is that of
+\cite{W}, Section~4. A slot fixes \(a,c\) and a site also fixes \(b\).
+For a reminder of the test, assign to each occupied slot its total
+multiplier. A zero total costs at least two rows. Project first
+onto the equations in the slot masses and the higher moments with
+the higher terms free by slot. On lists with all slot masses zero
+use the additional test of \cite{W} on second moments. Refine the
+survivors by distributing each mass across the five \(b\)'s,
+including every affordable set of further occupied sites of
+zero mass. The last linear test frees higher sums separately at
+each occupied site. Details of the projections and the enumeration
+are in the accompanying programs and in the nested archive.
+% wide70/exception.tex
+\begin{proposition}\label{otherA70}
+On the nonhorizontal lines \(xy,xY,y,xyy,xYY\), suppose the
+quadratic digits are \(0,0,A,0,0\) with \(A\ne3\), the cubic
+label is constant on each line and the three first quartic
+sums vanish on each line. Assume that the weighted first sums
+of \(g,h,i,j,k,l\) are a common scalar times
+\[
+  \begin{pmatrix}
+  1&1&3&1&4&1\\
+  1&4&2&1&4&4\\
+  0&0&0&0&0&0\\
+  1&2&1&4&1&3\\
+  1&3&4&4&1&2
+  \end{pmatrix}.
+\]
+Then \(n_H\ge8\). Equality requires at least three zero-vector
+roots. No bound on multiplicities is used.
+\end{proposition}
+\begin{proof}
+Normalize the cubic labels on \(xy,xY\) to zero by the four
+translations as in Proposition~8 of \cite{W}. The changes in
+the first fifth sums are combinations of the line masses and
+first quartic sums, hence zero. As in Proposition~6 of \cite{W},
+the nonhorizontal contributions vanish through degree eight
+and the divided equations give zero active mass. First allow
+arbitrary nonconstant active moments.
+
+Run \texttt{wide70/exception.py} at horizontal budget eight.
+Factor each nonhorizontal term into a binomial multiplier in
+\(a,b,c\) and its higher suffix, setting \(n=0\) on each
+nonhorizontal root. Pure lower terms and those with a
+single quartic suffix vanish. For the six single fifth
+suffixes in the display, combine all unmultiplied terms into
+one column. For each nonconstant multiplier on either of the
+last two lines combine the same six terms using that row of
+the display and allow a fresh scalar. The corresponding terms
+on the vertical vanish. Free all remaining suffixes and
+their binomial multipliers independently, substituting the
+known digits. Initially even the vertical digit \(A\) is
+unspecified.
+
+Use the same 25 target families and slot and site tests as in
+Proposition~8 of \cite{W}. The first projection has rank 78.
+There are 415375 slot lists and every list reaching site
+refinement has fewer than four spare rows. After sorting and
+removing duplicates the site counts for each \(r\), in order
+\(v=0,1,2,3,4\), are \(6000,2175,0,0,0\). Restore \(A\)
+and use the enlarged first projection through weight six.
+For each of \(A=0,1,2,4\) this leaves 9000 records across
+all 25 target families, all with \(v=1\). Every such record
+has eight occupied sites of nonzero mass.
+
+With at most two zero-vector roots the first divided equations
+force any active pair to be opposite with identical normalized
+coordinates through weight four, as in
+Proposition~6 of \cite{W}. Retain only active terms involving
+a digit of weight at least five and repeat the enlarged first
+projection on the surviving sites. Each of the four counts
+drops to zero.
+\end{proof}
+% wide70/ninth.tex
+\begin{proposition}\label{otherAnine}
+Under the hypotheses of Proposition~\ref{otherA70}, nine
+horizontal roots require at least two active roots. In
+particular \(n_H+n_0\ge11\).
+\end{proposition}
+\begin{proof}
+The previous bound for eight horizontal roots and the common
+cubic bound \(n_0\ge1\) reduce the last assertion to the first.
+The active mass vanishes. We exclude horizontal budget nine when
+there are no active roots.
+
+Keep all horizontal moments using digits of weight at most five,
+freeing the higher ones. Keep the 88 target coordinates and the
+constant column as separate columns throughout the next step.
+For each fixed \(A\), form 125 systems by fixing \(b_4,c_4,c_5\)
+after normalizing the first two cubic labels to zero. On the
+vertical line free all binomial multipliers in the two cubic
+digits. On the last line free the multipliers in \(b_5\).
+For a single ordinary fifth suffix use the displayed direction
+of Proposition~\ref{otherA70}. Thus the terms independent of
+\(b_5\) give one column across all five lines, and each
+positive binomial power of \(b_5\) gives one additional
+column. Eliminate all nonhorizontal columns, keeping horizontal
+and target coordinates in the same order in every system.
+
+Intersect the 125 row spaces, obtaining dimension 121 for each
+\(A\). Intersect these four spaces, obtaining dimension 117.
+Indeed, a row in the intersection is a necessary equation
+regardless of which label assignment occurs. To compute each
+intersection, reduce the rows of a basis \(T\) modulo the
+second space, obtaining a residual matrix \(R\). The desired
+space consists of the rows \(\lambda T\) with \(\lambda R=0\).
+
+Now specialize to the usual 25 affine target families. In
+each the remaining rank is 115 and the first projection has
+rank 101. The replay in \texttt{wide70/ninth.py} uses the slot
+and site tests of Proposition~6 of \cite{W}. The counts summed
+over the target families are
+\[
+\begin{array}{l|r}
+ \text{Slot lists}&602875\\
+ \text{After freeing the higher sums by slot}&21525\\
+ \text{After the additional test on zero-mass slots}&20120\\
+ \text{Site mass assignments passing the pure equations}&800\\
+ \text{Site tests including occupied zero-mass sites}&20000\\
+ \text{Passed}&0 .
+\end{array}
+\]
+Every list entering site refinement has at most three spare
+rows. This calculation uses no limit on nonhorizontal
+multiplicities and no restriction on the second quartic
+matrices.
+\end{proof}
+
+\begin{corollary}\label{noc}
+If all five nonhorizontal lines occur and \(n_N\ge14\),
+agreement on each line through weight three implies width at
+least 25.
+\end{corollary}
+\begin{proof}
+For generic triples the bound is 43. The twenty exceptional
+triples cost at least \(14+11\). On the standard assignment
+\((3,0,0)\), Corollary~9 of \cite{W} gives \(n_H+n_0\ge10\)
+with equality only when \(n_0=0\), which is excluded by the
+common-cubic charge result.
+\end{proof}
+\section{The fourteen-root boundary}
+\paragraph{Organization of the proof.}
+The classification below allows only two types of mass table.
+A nonzero table uses five rows on the uniform line and at
+least two on each outer line. This uses thirteen of the
+fourteen rows. The last row either increases an outer pair
+to a triple or doubles one of the five uniform cells.
+The key is to retain second products on the exceptional
+line until after specialization of the cubic labels.
+The following table gives the tests that finish these cases.
+\begin{center}\small
+\begin{tabular}{lll}
+\hline
+Last row & Final test & Consequence\\\hline
+Outer triple & Proposition~\ref{width72} & \(n_H+n_0\ge11\)\\
+Double, equal cubic labels & Proposition~\ref{widthdupe72} & \(n_H+n_0\ge11\)\\
+Double, distinct cubic labels & Section~\ref{off72} and Proposition~\ref{splitplane72} & impossible\\\hline
+\end{tabular}
+\end{center}
+For the zero table, we analyze the five multiplicity partitions.
+The proof of Theorem~\ref{boundary} below assembles the reductions,
+including the sections that follow it.
+% k71/k71.tex
+\paragraph{Correction to the earlier split-quintet replay.}
+For \((5,2,2,2,2)\) the test for nonzero common first
+quartic vector in Section 6 of \emph{Thirteen nonhorizontal roots}
+uses the midpoint identity on pairs. In the earlier
+\texttt{five67/Ktest.py} the index cutoff on one of its two
+terms also dropped weight-six digits. The corrected
+\texttt{k71/Ktest.py} skips only the two pure fifth coordinates
+on that side. For a quartic digit \(D_i\) and a weight-six
+digit \(H\) it includes both
+\(\overline{D_i}\langle H\rangle\) and
+\(\overline H\langle D_i\rangle\).
+The corrected replay gives identical counts for every
+\(a_6\ne3\), with five choices after \(c_2\) and none with
+nonzero first vector after \(c_4\). The conclusion at thirteen
+nonhorizontal roots is unchanged.
+
+The earlier lower bound \(n_N\ge14\) at width at most 24 with
+all five lines occupied is Theorem~1 of \cite{W}. We now study
+equality. Throughout the calculations with a uniform line,
+dividing by a common multiplier means dividing all weighted
+moments and retaining the reciprocal multiplier on the target.
+% fourteen70/fourteen.tex
+\subsection{Fourteen nonhorizontal roots on five lines}
+\label{fourteen70}
+Suppose all five nonhorizontal lines are occupied, with exactly
+fourteen roots in total on these lines. Use the coordinates,
+normalizations and projected moment matrices of \cite{Q}.
+For line \(i\) and quadratic digit \(a\), write \(m_{ia}\) for
+the sum of the root multipliers in this cell, in \(\mathbb F_5\).
+
+\paragraph{Mass classification.}
+Either every \(m_{ia}\) is zero, or one line has a common nonzero
+mass in all five cells and every other line has zero masses.
+In this assertion there is no restriction on the number of
+horizontal or zero-vector factors.
+
+Here is a finite proof. All computations are in \texttt{fourteen70},
+with entry point \texttt{sh replay.sh}. Use the 2530 Lyndon
+coordinates of the additive logarithm through degree fourteen.
+As in \cite{Q}, free every nonconstant horizontal moment,
+all terms on zero-vector roots, the span of rank 88 of target
+differences under the allowed translations and conjugations,
+and every nonhorizontal moment involving a digit of weight
+greater than seven. This leaves \(M_7\) of rank 479 on 4955
+moment columns and the signed target \(t\). Freeing further
+columns gives \(M_5\) and then \(M_2\). Here and below freeing
+columns means imposing all combinations of the row equations
+that annihilate them.
+
+Each line has total mass zero by degree five. In \(M_2\)
+the target column is zero, and projection of the solution
+space on the five first moments \(\sum_a a m_{ia}\) gives
+the constant vectors. Write \(\xi\) for the common value.
+For \(\xi\ne0\) divide by \(\xi\). The signed target always
+carries the inverse of the divisor, as corrected in \cite{Q}.
+In \texttt{masses.py} generate the five-entry mass vectors
+with sum zero and the prescribed first moment. A vector
+of support \(s\) costs at least \(\max(2,s)\) roots.
+For all budgets of total cost at most fourteen, match the
+\(M_2\) image of the first two vectors against the negative
+image of the last three. For \(\xi=0\) this gives the zero
+table, 20 uniform tables as in the assertion, and 8000 tables
+of sorted support sizes \((0,3,3,3,3)\). For normalized
+\(\xi=1\) the numbers of tables with \(10,12,13,14\)
+nonzero cells are respectively \(50,3750,6500,44500\).
+
+In the last four families and the family of 8000 tables use
+the 125 transformations on cells from \cite{A}, a shear
+\(y\mapsto x^k y\) followed by conjugation by \(x^u y^v\).
+Apply the multiplier correction for the representative of
+the new line. For the 8000 also divide by common scale.
+The algorithm removes the full orbit of each table from
+the set and verifies containment at each removal.
+There are respectively \(2,30,52,356\) and \(16\) representatives.
+For each one, add any cells of mass zero to be occupied,
+using at least two rows each. Enumerate the multisets of
+nonzero weights in each occupied cell with the given sum,
+using fourteen rows in total. In the case of ten nonzero
+cells one need not test the lists with no further occupied
+cell. Indeed even with arbitrary moments beyond \(a\)
+at these ten cells, the \(M_5\) system is inconsistent on
+all 50 tables. The last test uses \texttt{check\_ten}.
+
+\paragraph{Enumeration of cubic digits.}
+Use the four cubic translations to zero both cubic digits
+of one row on each of two distinct lines.
+In \(M_5\) the signed target vanishes, so a single choice
+of its scalar suffices independently of the normalization.
+At each occupied cell substitute \(a\) and free every term
+involving a digit above the cubics. With \(b,c\) the cubic digits,
+first retain only the affine equations in their 28 entries,
+then restore the equations through quadratic order in these
+entries, freeing all higher terms. A repeated letter denotes a
+binomial coefficient. At every substitution, solve again the
+row combinations killing the homogeneous quadratic parts,
+until stable or inconsistent. Enumerate the resulting quadratic
+systems exactly. In \texttt{poly.cpp}, reserve three final
+coordinates \(z\) in dimensions three through nine. Precompute
+for each equation and each linear form \(\ell\) and scalar \(v\)
+the subset of the 125 points with \(Q(z)+\ell(z)=v\), where
+\(Q\) is its homogeneous quadratic part in \(z\). After fixing
+the other variables, intersect the indicated subsets.
+Small dimensions and empty systems are handled directly.
+
+For each resulting list, test \(M_5\) again with all three
+digits fixed. In the expansion after factoring off those
+digits, a suffix with only a constant lower multiplier can
+be freed globally. Also free all products of two or more
+digits above the cubics, with independent lower multipliers.
+This last projection removes rank 43 from 179 and leaves
+136 equations, with eleven single higher entries per row.
+The following counts are obtained by \texttt{batch.py}.
+\[
+\begin{array}{c|r|r|r|r}
+ \xi &\text{occupied cells}&\text{weight lists}&
+ \text{cubic lists}&\text{after linear test}\\\hline
+ 1&11&15810&2250000&0\\
+ 1&12&10200&7769136&0\\
+ 1&13&2132&2294916&0\\
+ 1&14&356&333992&0\\
+ 0&13&160&275800&36
+\end{array}
+\]
+To accelerate the linear test, let \(M\) have the 154 single
+columns transposed as rows and \(v\) be the pure contribution
+as a row. The variations of \(M\) with \(b,c\) span a
+45-dimensional space. Choose a basis matrix \(W\) of its
+annihilator and 45 pivot coordinates \(I\) on the variation
+space. Row-reduce the fixed \(MW^{\mathsf T}\), recording the
+transformation \(T\). If its rank is \(r\), first express
+\(vW^{\mathsf T}\) in the first \(r\) transformed rows, with
+coordinates \(f\), rejecting if impossible. Then test whether
+\(v_I-f(TM)_{\le r,I}\) belongs to the span of
+\((TM)_{>r,I}\). This is equivalent to membership of \(v\)
+in the row space of \(M\), since the combined coordinates
+are invertible.
+
+For the remaining 36 lists use \(M_7\). As in \cite{Q},
+put the pure fifth digits \(m,n\) to zero individually,
+allowing horizontal and zero-vector compensation. After
+factoring the known lower multipliers, globally free any
+suffix with only constant multiplier if nonlinear or of
+weight at least six. At the individual rows keep the three
+quartic entries \(D=(d,e,f)\) and their six binomial second
+entries, freeing all further terms. Use the system with the
+target coefficient still variable. First project away the
+84 second entries and parametrize the affine solutions in
+the 42 singles and the target coefficient. Restore the exact
+second entries, substituting this parametrization and again
+iterating the affine combinations of the quadratic equations.
+All 36 are inconsistent by \texttt{quart.py}. This proves
+the mass classification.
+
+% fourteen70/fourteen.tex
+\subsection{The uniform case with an extra row}
+Shear the exceptional line to \(y\) as in \cite{Q}, divide
+by the common nonzero mass \(\lambda\), and retain
+\(j=\lambda^{-1}\) on the target. Each of the four other
+lines \(xy,xY,xyy,xYY\), in this order, has a single occupied
+cell of mass zero. The minimum costs are \(5+4\cdot2=13\).
+The extra row either makes one of the pairs a triple
+or doubles one of the five cells on \(y\).
+Normalize the outer quadratic labels to \((0,0,x',y')\)
+by conjugation. Then the following conditions hold.
+\begin{itemize}
+\item All members of each outer line have the same \(b,c\).
+Their divided weighted sum of \(D\) vanishes, and so does
+the sum of \(D\) over all members of \(y\).
+\item Use the cubic translations to put the first outer
+\(b,c\) and the vertical mean values \(b(0),c(3)\) to zero.
+The vertical means, i.e. weighted sums at each mass-one
+cell, are
+\[
+ b(a)=\binom{a+1}{2},\qquad
+ c(a)=p(a-3)+q(a-3)^2 .
+\]
+If a vertical cell at \(a=s\) is doubled, its \(b\) labels
+are identical. Write its weights as \(\eta,1-\eta\) and
+let \(r\) be the first \(c\) minus the second. Set
+\(\sigma=\eta(1-\eta)r^2\), or zero if there is no doubling.
+When \(x'=y'=0\),
+\[
+                pq=(1+3s)\sigma
+\]
+with right side zero if there is no doubling.
+\end{itemize}
+
+Here are verification details. In \texttt{aggregate.py}
+work in \(M_7\) and substitute the nine cell positions.
+Within each cell free all moments other than the first
+sums in \(b,c\), using the given masses. For each of the
+25 outer quadratic settings, the affine system in the 18
+sums and \(j\) has dimension five. The eight outer sums
+vanish. Directly its image satisfies
+\(b(a)-b(0)=\binom{a+1}2\), \(\sum c(a)=\sum a c(a)=0\).
+The latter two equations cut out precisely the polynomials
+of degree at most two on the field. Thus the cubic
+translations can give the asserted normalization.
+
+Now restore the second sums in each cell. For an outer pair
+the first sums already imply equality. An outer triple
+has weights \(w,w,-2w\) up to order, so its first two
+cubic vectors are the third plus and minus some \(z\).
+The second matrix is \(2wzz^{\mathsf T}\).
+For a doubled vertical cell the correction to the second
+matrix of the mean is \(\eta(1-\eta)zz^{\mathsf T}\)
+with \(z\) the difference. Thus at just one of the nine
+positions add a correction
+\(m(3u^2,uv,3v^2)\) in binomial coordinates. Test zero
+and every projective \((u,v)\) with every nonzero \(m\).
+For all \(p,q,j\) with \(j\ne0\), \texttt{variance.py}
+checks that the only possible nonzero correction is vertical
+with direction \((0,1)\), and verifies precisely the stated
+condition on \(pq\). In particular the outer triple is
+constant through the cubics.
+
+For outer quartic sums, normalize instead by both of the
+first two outer cubic vectors. Off the plane \(x'=y'=0\),
+use \(M_5\), freeing the vertical terms and the higher terms
+with unknown outer cubic multipliers as in \cite{Q}.
+All twelve sums vanish (\texttt{offplane.py}). On the plane
+use \(M_7\), freeing all outer products of quartic and
+higher digits and all singles above weight four. Substitute
+all 625 choices for the last two outer cubic vectors and
+first free the vertical terms. A nonzero image for the
+twelve sums requires both remaining vectors to be \((0,1)\),
+and then the four sums are equal and of the form
+\((u,0,v)\) (\texttt{pplane.py}).
+In this case restore the actual vertical cubic labels,
+allowing arbitrary constants in the two mean formulas.
+For \(r=0\) one may combine the repeated cell since all
+higher moments remain free there. For \(r\ne0\) take
+\(\eta=2,3\) and respectively four or two choices of \(r\)
+up to ordering. This gives \(225+3750=3975\) tables.
+For each one \texttt{pcheck.py} projects out every nonempty
+higher suffix at each vertical label and the remaining system
+forces \(u=v=0\).
+
+\paragraph{The divided charge.}
+Return to the first normalization of the cubic digits.
+In \(M_7\) substitute all vertical labels through the cubics,
+combining a doubled cell with \(r=0\).
+The list length is \(25+750\) choices off the plane and
+\(9+150\) on the plane. On each outer line substitute the
+known quadratic label and use the quartic sum condition.
+Free the remaining terms, with unknown cubic multipliers
+treated independently. When \(r\ne0\) all outer lines are
+pairs and the terms involving only quartic digits above
+the cubics cancel as well. On the vertical line keep just
+\(D,h,i\) as single higher entries, each with its known
+lower multipliers, freeing the other suffixes individually.
+The affine solution image has zero vertical sum of \(D\)
+in all cases. For the \(24\cdot775\) off-plane settings
+the sum of \(2h+i\) is also zero (\texttt{charge3.py}).
+
+For the slope-zero charge \(\Theta\) of \cite{Q}, the target
+value is one and only the vertical and zero-vector factors
+can contribute. The vertical contribution divided by
+\(\lambda\) is the sum of \(2h+i\), since the lower terms
+\(3a+4b+3c+2ab+d\) sum to zero. This uses the degree bounds
+on the means and \(\sum_a a^k=0\) for \(0\le k<4\).
+The transfers used to kill the pure fifth digits preserve
+these lower and ordinary fifth coordinates. Hence with no
+zero-vector factor we require the vertical sum of \(2h+i\)
+to equal \(j\). In particular \(x'=y'=0\).
+
+% fourteen70/fourteen.tex
+\paragraph{Excluding a product with no zero-vector root.}
+Continue under this last hypothesis. We call a vertical cell
+split if its two \(c\) labels differ. Consider in order the
+nine vertical tables with no split and the 150 with a split.
+In \texttt{plane5.py} restore the ordinary fifth singles
+on the outer lines, now with actual cubic multipliers.
+Vary the cubic vectors on the last three outer lines in
+succession. Before a vector is fixed, free the span over
+all its possible values. At each step project away these
+outer columns, keeping the previous vertical unknowns.
+Reject if \(j\) is identically zero or if the charge equation
+cannot hold with \(j\ne0\). For the latter test it suffices
+that its residual be a nonzero multiple of \(j\) as affine
+forms. The numbers of surviving cubic tables are 25 and 630.
+
+Return to the 438 equations of \texttt{quart.py} after the
+global projection. For each of the 25 tables the extra row
+can occur at any of the nine cells. For each of the 630 the
+split position is known. In \texttt{plane6.py} restore the
+exact second entries of \(D\) on each vertical singleton
+and on both members of a split. Free all higher products
+on a triple or on a cell doubled without a split. Keep
+\(D,h,i\) on the vertical and impose the charge equation,
+freeing all other vertical suffixes. On each ordinary outer
+pair the pure quartic terms cancel and all terms involving a
+higher digit are freed, with known lower multipliers.
+Iterating the affine combinations leaves \(81\) of \(225\)
+and \(230\) of \(630\) settings.
+
+Next restore the six ordinary fifth singles and all second
+entries formed from \(D\) and these singles. The exception
+is still the triple or the cell doubled without a split,
+where second entries are free. Use the actual lower
+multipliers and free the terms involving digits of weight
+six or more. At a vertical row of weight \(w\) the variables
+are weighted entries \(z_u=wu\). Use
+\[
+  wuv=w^{-1}z_u z_v,\qquad
+  w\binom u2=3w^{-1}z_u^2-3z_u .
+\]
+On each ordinary outer pair use signed sums \(\Delta u\)
+and unweighted midpoints \(\bar u\). Then
+\[
+ \Delta(uv)=\bar u\,\Delta v+\bar v\,\Delta u,\qquad
+ \Delta\binom u2=(\bar u-3)\Delta u,
+\]
+with zero quartic differences. Project away the products,
+solve first in the singles with the charge equation, append
+the midpoint variables and restore the products. Iterate
+the affine equations, including after each of the four
+specializations of \(j\). In \texttt{plane9.py} the 230
+split cases all fail. The other group leaves exactly 20
+settings, all doubled on \(y\) without a split, with
+\[
+ b_{\rm out}=(0,2,4,3),\quad c_{\rm out}=(0,0,1,1),
+ \quad q=0,\qquad p\in\mathbb F_5,\qquad s\ne3 .
+\]
+
+In \texttt{plane13.py} separate the doubled row with weights
+\((2,4)\) or \((3,3)\), restoring all second entries on both
+members. Repeat the preceding calculation through specialization
+of \(j\). In every one of the \(20\cdot2\cdot4=160\) cases
+we now use one additional operation. With final homogeneous
+coordinate one, let \(T\) map the current variables to the
+18 weighted vertical quartic entries. Their affine image
+has dimension eight. If \(H\) is the kernel of the linear
+part, extended by final coordinate zero, take all combinations
+of the symmetric equation matrices \(Q\) for which \(QH=0\).
+These quadratic equations depend only on the quartic image,
+since adding an element of \(H\) does not change their values.
+Restrict to the eight pivot variables and the final one.
+There are six independent equations. In every case exactly
+3125 of the \(5^8\) points solve them, and their augmented
+rows have rank six. Thus they form an affine five-space.
+In \texttt{extra.py} pull back the homogeneous linear
+relations on their 18 weighted entries to the full system
+and repeat the affine iteration. All 160 cases fail.
+This proves that at least one original root has vector zero.
+
+Finally the ten nonconstant horizontal moments of cost at
+most three vanish as in \cite{Q}. Indeed the outer contributions
+cancel, and the vertical contributions through that cost depend
+only on the means above, the quartic sums and powers of \(a\)
+through degree three. The first ten horizontal columns are
+independent through degree eight. The integral logarithm
+through degree four divided by five therefore gives zero
+total active multiplier, exactly as in the zero-vector argument
+of \cite{Q}. Here all terms through weight four in the
+nonzero-vector root logarithms are covered by these moments
+and the line masses. Returning from the pure fifth transfers
+does not affect them. At width at most 24 this uniform case therefore has
+\(n_H\le9\), since at least one zero-vector factor is
+necessary. Equality requires a single inactive zero-vector
+root. This argument does not rule out smaller horizontal counts.
+% uni71/sixh.tex
+\subsection{Horizontal restrictions in the uniform case}\label{u6}
+Here \(x',y'\) have the meaning of the preceding quadratic-cell
+calculation. Thus the four outer quadratic digits are
+\((0,0,x',y')\). In the uniform case at width at most 24 one has
+\[
+                        6\le n_H\le9 .
+\]
+When \(x'=y'=0\), one has the stronger bound
+\(n_H\ge7\). In particular this holds with an outer
+triple, by Proposition~\ref{extra71} below.
+
+\begin{proof}
+The upper bound follows from the divided charge. To prove
+the rest, normalize both cubic digits on \(xy,xY\) to zero
+by the four translations. Use \(n=0\) on every nonhorizontal
+root by choice of lift. The two vertical mean polynomials now
+have the form
+\[
+             b(a)=b_*+\binom{a+1}2,\qquad
+             c(a)=o+p(a-3)+q(a-3)^2.
+\]
+Indeed the additional cubic changes translate the two means
+by constants on the vertical line. This preserves the variance
+and \(pq\). The weighted vertical quartic sum stays zero since
+changes of quartic digits from the translations depend affinely
+on \(a\), and \(\sum_a 1=\sum_a a=0\) in the field. The first
+quartic sums on the other lines remain zero as well.
+
+Use \texttt{uni71/checku.py} and the same horizontal slot and
+site tests as in Section~\ref{common}. Allow all nonconstant
+active terms. Initially retain horizontal moments through
+weight five. Outside the horizontal line free the following
+columns separately.
+\begin{itemize}
+\item On the four outer lines use every suffix involving at
+least two digits of weight four or above, or one digit of weight
+at least five, with independent lower multipliers after dropping
+any term containing a known zero digit.
+\item On the vertical line use every term with a higher suffix
+except a single quartic without a lower multiplier. For pure
+lower terms use the span of the summed columns of the five
+mean labels over all \(5^4\) choices of \(b_*,o,p,q\). Add
+independent columns for every lower monomial containing at least
+two \(c\)'s. This covers the correction for a doubled label,
+since the two members agree in \(a,b\).
+\end{itemize}
+The initial free rank before absorbing the active and pure vertical
+columns is 2399. At fixed target parameters \(r',v\) the first
+projection has rank 34. With five horizontal rows the slot test
+starts with 465 lists per target family. None of the 25 families
+has a surviving site record. Empty support is excluded as well since the projected constant column is nonzero. With budget six there are 4865 slot
+lists per family and a combined 265000 site records after removal
+of duplicates within each family. Every list passed to site
+refinement has fewer than four spare rows.
+
+Now suppose \(x'=y'=0\). Retain horizontal terms with at most
+one digit of weight above three through weight six, freeing
+the unmultiplied weight-six singles. As in \cite{W}, this gives
+twenty higher columns per site. Restore both zero quadratics.
+The 800 surviving records drop to 100 after restoring the
+vertical \(b(a)\) in terms with higher suffixes. All have
+\(b_*=1\), \((r',v)=(4,2)\), and three distinct nonzero-mass
+sites on each of the slots
+\[
+                           (a,c)=(1,3),(3,2).
+\]
+Here \(r'\) is the exponent of \(B_{xyy}\) in the substitution
+for \(x\).
+
+Allow each of the four possible triple locations or none.
+On outer pairs all pure quartic products with lower multipliers
+cancel. Substitute \(c_4,c_5\), then \(b_4,b_5\) in the higher
+terms on the last two outer lines. Only
+\((b_4,c_4)=(b_5,c_5)=(0,h)\), \(h\ne0\), remain. Suppose no
+vertical \(c\) splits. For each of the four \(h\)'s restore the
+45 possible vertical mean tables, since \(pq=0\). Combine their
+pure lower terms into a single column for the unknown mass, and
+combine the remaining terms using the actual lower multipliers
+on each of the five cells, allowing each higher suffix
+independently. The 180 tests per triple placement, including the
+option of no triple, leave no record.
+
+\paragraph{The doubled cell with different cubic labels.}
+In fact \(x'=y'=0\) forces \(n_H\ge7\). Suppose a split
+still persists with \(n_H=6\). The previous calculation gives
+\(b_*=1\), and the outer cubic vectors are
+\((0,0),(0,0),(0,h),(0,h)\) in the usual order,
+with \(h\ne0\). At the split position \(s\) take weights
+\(\eta,1-\eta\) and put the two \(c\)'s equal to the mean
+plus \((1-\eta)r,-\eta r\), respectively.
+Up to order, take \(\eta=2,\ r=1,2,3,4\) or
+\(\eta=3,\ r=1,2\). Enumerate \(s,o,p,q\) with
+\[
+                 pq=(1+3s)\eta(1-\eta)r^2 .
+\]
+This gives 750 settings per \(h\), including all five vertical
+constant terms \(o\).
+
+Apply the quadratic test of \texttt{fourteen70/plane9.py}
+with one change in the equations. Omit the charge constraint
+and impose the three vanishing vertical quartic sums.
+At this stage free the horizontal and zero-vector terms
+again as in \(M_7\), allowing the pure fifth digits on the
+nonhorizontal rows to be set to zero with compensation.
+The horizontal calculation is used only to restrict the
+quadratic and cubic data, which the transfers preserve.
+Use the signed target with variable coefficient
+\(j=\lambda^{-1}\ne0\).
+
+For clarity, keep the 24 ordinary fifth sums on the four
+outer pairs and the \(6\cdot9\) weighted entries in the
+quartic and ordinary fifth digits on the six vertical members.
+Use exact second entries on each such member and the
+midpoint identities on the four pairs, freeing the terms
+above weight five after evaluation of the lower multipliers.
+As before, project out the second products, solve for
+the singles, then restore the products with the 36 midpoint
+variables and iterate all combinations annihilating the
+homogeneous quadratic parts. Reject on inconsistency or
+identical vanishing of \(j\).
+
+In \texttt{fourteen70/six.py} the initial linear projection
+rejects 120 settings with \(h=1\). The quadratic iteration
+rejects the remaining 630 for \(h=1\) and all 750 for each of
+\(h=2,3,4\), before any specialization of \(j\).
+Thus six horizontal factors are impossible on this plane.
+\end{proof}
+% four71/four.tex
+\subsection{Cubic agreement for four triples and a pair}
+Suppose the nonhorizontal multiplicities in a product for \(Z\)
+through degree fourteen are \(3,3,3,3,2\), with a single
+quadratic digit \(a\) on each line. Then both cubic digits are
+also constant on each of these lines. The argument allows
+arbitrarily many horizontal and zero-vector factors.
+
+\paragraph{First restrictions.}
+Use a shear fixing \(Z\) to put the pair on \(y\).
+Order the four triples as \(xy,xY,xyy,xYY\), with \(Y=y^{-1}\).
+By conjugation set the first two outer \(a\)'s to zero. Allow the
+four cubic translations on the generators before conjugation,
+so in each cubic coordinate one can prescribe a translation
+independently on the first two triples. This follows from
+independence of their representative vectors. Balance both pure
+fifth coordinates individually on the five lines by powering and
+the \(x^5\) transfers. These operations preserve the coordinates
+through weight four. Compensating factors are allowed here.
+
+Use \(M_7\) and \(M_9\) with the affine span of the \(15625\)
+transformed targets. All horizontal nonconstant columns and all
+zero-vector columns are free. The first calculation uses
+\texttt{four71/check.py}. For each of the \(125\) choices of
+remaining quadratic digits substitute them into \(M_7\), delete
+the pure quadratic terms by zero mass, and project to moments of
+\(b,c\) through order two. All first moments vanish. Thus on the
+pair both cubic coordinates are constant. Set its second moments
+to zero. In \(120\) cases the second moments on the four triples
+then vanish too. In the other five cases all four outer
+quadratic digits are zero and the four ordinary matrices
+\[
+  \left\langle (b,c)^{\mathsf T}(b,c) \right\rangle
+\]
+are equal. The vertical quadratic digit \(A\) is arbitrary.
+
+On each triple the diagonal form of its three nonzero weights
+is nondegenerate. Its isotropic vector \(\mathbf 1\) gives
+a nondegenerate quotient
+\(\mathbf 1^\perp/\langle\mathbf 1\rangle\) of dimension one.
+The displayed matrix is the Gram matrix of the images of \(b,c\).
+If it vanishes then both coordinates are constant. If it is
+nonzero it has rank one, with image equal to the direction of
+the affine line of cubic labels on that triple. Thus in the
+remaining case all four triples vary in the same direction.
+Returning to \(M_7\) and retaining the first quartic sums
+as well as the common cubic second moments, one obtains zero
+first quartic sums for \(A\ne3\). For \(A=3\) the only possible
+first sums are a common vector \((\xi,0,0)\) on the five lines.
+
+\paragraph{Centres and directions.}
+Parametrize the four parallel lines by
+\[
+ (b,c)=(t,rt+j)\quad (r\in\mathbb F_5),
+ \qquad\text{or}\qquad (b,c)=(j,t).
+\]
+Write \(r=\infty\) for the latter case. Then
+\(\langle t^2\rangle=\rho\ne0\) is the same on each triple.
+The three weights of any one triple have the form
+\(w,w,-2w\) up to order. Indeed three distinct nonzero
+residues cannot sum to zero. Since \(\langle t\rangle=0\),
+the three \(t\)'s have the form \(v+k,v-k,v\), with
+\(k\ne0\). Thus \(\langle t^3\rangle=3v\rho\).
+Use the cubic translations to put the centres of the first
+two triples at the origin, so \(v=j=0\) there. These
+translations preserve all conclusions about first quartic
+sums since they act by adding constants through weight four
+on each line with fixed quadratic digit.
+
+For every \(A,r\) try the 25 remaining pairs of offsets \(j\).
+In \texttt{four71/directions.py}, substitute the parametrization
+into \(M_7\), interpolating the powers of \(t\) by evaluation
+at all five residues. No degree above four occurs. Keep
+the common second moment \(\rho\), the two remaining third
+moments and, for \(A=3\), the common first moment \(\xi\).
+Free all other unfixed moments. On the pair both cubic
+coordinates and both quartic coordinates \(e,f\) are common.
+Allow any cubic label there by freeing the span of all 25
+evaluated coefficients for each unfixed moment, retaining
+only the coefficient at the origin for the first \(d\) moment
+and freeing all differences from it. For each \(A\) only two
+settings permit \(\rho\ne0\), and \(\xi\) is forced zero.
+The two possibilities for the four triples in their indicated
+order are therefore
+\[
+\begin{array}{c|c|c}
+ r & (j_1,j_2,j_3,j_4) & (v_1,v_2,v_3,v_4)\\\hline
+ 0 &(0,0,1,1)&(0,0,o,-o),\quad o\in\mathbb F_5\\
+ \infty &(0,0,0,0)&(0,0,1,1)
+\end{array}
+\]
+In particular the pair now agrees through weight four.
+
+\paragraph{Restoring quartic and fifth products.}
+Use \(M_9\). At each of the six profiles in the table fix
+\(A\) and the two cubic digits of the pair. Divide the
+equations and all weights by \(\rho\), putting a free nonzero
+coefficient \(1/\rho\) on the signed target. On a triple
+write \(u=t-v,\ s=k^2\in\{1,4\}\). The divided weights
+at \(k,-k,0\) are \(1/(2s),1/(2s),-1/s\).
+Use brackets \([\,\cdot\,]\) for divided sums. Thus
+\([1]=[u]=[u^3]=0,\ [u^2]=1,\ [u^4]=s\).
+Write \(D=(d,e,f)^{\mathsf T}\), and let \(G\) be the column
+of the six ordinary fifth coordinates. Since \([D]=0\),
+on these three points
+\[
+ D=Q+uP,\quad P=[uD],\quad Q=[u^2D],\qquad
+ G=G_2+uG_1+(u^2-s)G_0,\quad G_i=[u^iG].
+\]
+The complete product list at order two is
+\[
+\begin{aligned}
+ {}[DD^{\mathsf T}]&=PP^{\mathsf T},&
+ {}[uDD^{\mathsf T}]&=PQ^{\mathsf T}+QP^{\mathsf T},\\
+ {}[DG^{\mathsf T}]&=QG_0^{\mathsf T}+PG_1^{\mathsf T},&
+ {}[uDG^{\mathsf T}]&=QG_1^{\mathsf T}+PG_2^{\mathsf T},\\
+ {}[GG^{\mathsf T}]&=G_1G_1^{\mathsf T}+G_0G_2^{\mathsf T}
+ +G_2G_0^{\mathsf T}-sG_0G_0^{\mathsf T}.
+\end{aligned}
+\]
+Also \([u^3D]=sP\). On the pair use its common \(D\),
+its fifth midpoint \(B\) and \(z=[G]\). Its mixed product
+is \(Dz^{\mathsf T}\) and its fifth product is
+\(Bz^{\mathsf T}+zB^{\mathsf T}\).
+For each repeated digit \(x\) replace the square by
+\((x^2-x)/2\) inside the relevant moment.
+
+After substituting the lower labels free every term with a
+digit above weight five and every product of three quartics.
+This leaves only the listed products and singles by the
+cost bound nine. First free the products containing a fifth
+digit and the two terms \([u^4]\) and \([u^3D]\) involving
+\(s\). This test is independent of the four squared radii.
+Of the \(6\cdot5\cdot25=750\) cases, only the 125 with \(o=0\)
+survive. Restore the freed products of order two and the two
+terms involving \(s\), trying all \(2^4\) choices of radii.
+All \(2000\) tests fail.
+
+Both stages of \texttt{four71/final.py} first eliminate
+the columns of the quadratic monomials, solve the remaining
+affine equations and substitute the solution in the products.
+Symmetrize, eliminate the homogeneous quadratic parts again
+and repeat to stability or contradiction. A zero image for
+the target coefficient is also a contradiction. This proves
+cubic agreement without a charge hypothesis.
+% split71/split71.tex
+\subsection{A quartet and two triples}\label{split71}
+Consider multiplicities \((4,3,3,2,2)\) with zero mass at each
+quadratic digit on every nonhorizontal line. We show that
+either each nonhorizontal line has common cubic labels or
+\[
+                 n_H\ge9,\qquad n_H+n_0\ge12 .
+\]
+There is no bound on horizontal or zero-vector inputs in the
+reduction to the two-block conditions of
+\emph{Fifth powers in class fourteen, a product of length 42},
+Section 4. We give details of the changes to Section 6 of
+\emph{Thirteen nonhorizontal roots}, whose notation we use.
+The calculations are in \texttt{split71}.
+
+\paragraph{First moments and the vertical split.}
+Move the quartet to \(y\) by a shear. Each outer line has one
+quadratic digit. Write \(D=(d,e,f)\) and \(K=\langle D\rangle\)
+at a position of zero mass.
+If the quartet splits in \(a\), it has two opposite pairs.
+The first cubic moment calculation in the cited section allows
+all remaining moments independently and still gives zero first
+cubic moments on all six positions. Thus all pairs agree through
+the cubics. Following that section, in \(M_5\) substitute \(a\),
+free terms with quartic or higher digits or at least three
+cubic factors, and retain the three binomial second cubic
+moments on each triple. For all \(6250\cdot6\) quadratic assignments
+and choices of two triple positions, the six columns are independent
+with zero target (\texttt{initial.py}).
+Thus each triple agrees internally through the cubics, since
+\(1,b,c\) span a totally isotropic subspace for the nondegenerate
+diagonal form of its multipliers.
+
+Project onto the six first quartic vectors as in that section.
+The same 100 assignments permit a nonzero image in \(M_4\), each
+giving a homogeneous plane in \(M_7\). Try the six projective
+directions, retaining all cubic multiples of the vectors \(K\).
+Free products with two or more quartics on \emph{all four}
+outer lines and on vertical positions with nonzero \(K\).
+The 600 systems again have no solution. Of these 400 fail after
+freeing quadratic monomials and 200 after iterated affine
+substitution and elimination.
+
+Suppose now that the quartet has a common \(a\).
+Use the first and second cubic moment tests of the three-triple
+case in Section 5 of \emph{Thirteen nonhorizontal roots}.
+They use just two cancelling pairs and three unrestricted
+second moment lists. Hence both triples agree internally
+through weight three, and on the quartet \(1,b,c\) span a
+totally isotropic space of dimension at most two.
+If the labels split, they lie on an affine line, and by
+interpolation the alternatives are two opposite pairs or four
+distinct points.
+
+For four distinct labels the third moments are nonzero, forcing
+zero first quartic moments by the first quartic test of Section 6
+there. Project in \(M_5\) as there, allowing all products with at
+least two quartics on all four outer lines. Of 3125 assignments
+just 100 permit nonzero third cubic moments, supported on \(ccc\).
+Thus the vertical labels are \((b_0,c_0+t)\), \(1\le t\le4\),
+with masses proportional to \(t\). Write
+\(D(t)=D_0+tD_1+t^2D_2\) using the zero first moment.
+In \(M_7\), free products with two or more quartics on both
+triples and initially on the quartet. At each of the 25 choices
+of origin, the equations are independent of \(D_0\) and give
+an affine line of slopes \(D_1\), with \(D_2=0\).
+Restore the quartet products for each slope. The weighted
+sum selects minus the cubic coefficient in \(t\), affine in
+\(D_0\) since the ordinary degree is at most four. All
+\(100\cdot6\cdot25\cdot5=75000\) systems fail.
+
+For two vertical pairs split in cubics only, nonzero line totals
+of \(K\) are already excluded by the cited calculation allowing
+all products with two or more quartics on every line.
+With zero totals, free such products on every outer line
+and all quartic products apart from the first moments on
+the quartet. In \(M_5\) the projection onto \(bD,cD\) on
+the quartet vanishes at all 3125 assignments. Thus the two
+vertical first quartic vectors vanish separately. This proves
+internal quartic agreement on all four pairs in each split case.
+
+\paragraph{The two quartic second matrices.}
+Order the six positions as \(xy,xY,y,xyy,xYY,y\).
+Balance the pure fifth digits on each position and normalize
+\(a_1=a_2=b_1=b_2=c_1=0\) by the three cubic substitutions and
+conjugation of the cited section. Each operation preserves
+internal agreement through the cubics and translates the quartic
+digits by a vector constant within a position. In particular
+the zero first moments persist. Use its degree-thirteen projection
+with all 3125 transformed targets, of difference rank 38 initially
+and three modulo the horizontal, zero-vector and weight-nine
+single columns of joint rank 744. The augmented rank is 516.
+
+After substituting \(a\) and eliminating the weight-eight singles,
+take as right variables the 36 ordinary fifth sums, 12 binomial
+second quartic moments on the two triples, 162 single sums
+of weights six and seven, three target coordinates and a final one.
+Use the pair midpoint identity on fifth products. On each triple
+free products of two digits of weights at least four, at least
+one of them of weight at least five. The remaining budget on
+these products is at most one, so no cubic multipliers occur.
+Apply right affine iteration with the three cubic normalizations
+imposed. For each of six choices of triple positions there
+are 375 assignments with \(a_3\le a_6\). Of these, 272 fail.
+The linear span of the projection of the affine solutions onto
+the 12 extra coordinates has dimension zero, one or two for
+55, 44 and 4 assignments respectively (\texttt{var1.py}).
+
+For each of the last 48 assignments retain this span.
+To recover the allowed mixed products, write the weights on
+a triple as \(w,w,-2w\). This ordering exists since three distinct
+nonzero elements cannot sum to zero. The zero first moment gives
+quartics \(D_0+u,D_0-u,D_0\). Thus
+\[
+ S=\langle DD^{\mathsf T}\rangle=2wuu^{\mathsf T},\qquad
+ \langle DH\rangle=D_0\langle H\rangle+u\,w(H_1-H_2)
+\]
+for each scalar digit \(H\) of weight five or six.
+Double the diagonal binomial entries to get \(S\).
+For each triple, the columns of all matrices in the projected
+span generate a space of dimension at most one. This space
+contains \(u\) even when \(S=0\). Thus keep the common multiplier
+\(D_0\) and free only corrections to \(\langle DH\rangle\)
+in that space. Products of fifth digits on the triples remain
+free.
+
+In \texttt{var2.py} repeat right affine iteration, now considering
+only solutions with a nonzero second matrix on at least one triple.
+Of \(6\cdot48=288\) systems, 192 are inconsistent and 24 give the
+zero second matrices immediately. Specialize \(c_2,c_4,c_5\)
+successively, iterating after each digit and dropping any system
+whose projected second moments vanish. Of the 72 remaining
+quadratic assignments, 24 are exhausted after \(c_4\) and 48
+after \(c_5\). Thus \(S=0\) on both triples, so \(u=0\) on both.
+
+\paragraph{The fifth sums.}
+The following degree-thirteen calculation allows arbitrary
+block sizes. All six blocks must have zero mass and constant
+digits through weight four, and the two vertical blocks must
+have distinct labels through weight three.
+
+Repeat the degree-thirteen iteration with zero second quartic
+matrices and free fifth by fifth products on all four outer
+lines (\texttt{low.py}). This also frees the vertical fifth
+products. Indeed two fifth digits use the entire budget of
+eight. They must occur in distinct factors of \((R-1)^5\),
+leaving three linear factors. Thus each binomial second column
+is homogeneous cubic in the representative vector. For any
+such column \(C\),
+\[
+             C(0,1)=-\sum_{j\in\mathbb F_5^*}j C(1,j).
+\]
+The variables are the same except
+for the twelve entries now zero. Of 375 assignments with
+\(a_3\le a_6\), the numbers rejected in iterations one through
+four are \(12,256,76,6\). Of 25 remaining, 20 are outside
+\((0,0,3,0,0,a_6)\) and its vertical swaps. They all have
+\(a_3=a_6\). Specialize the cubics in order, repeating right
+iteration after each entry,
+\[
+\begin{array}{c|l}
+ a_3=a_6&c_2,c_4,c_5,c_3,c_6,b_4,b_5,b_3,b_6\\
+ a_3\ne a_6&c_2,c_4,c_5,c_3,b_3,b_4,b_5,c_6,b_6 .
+\end{array}
+\]
+For equal quadratic digits order the vertical labels by \(c\)
+then \(b\) and require distinctness, otherwise put \(a_3=3\).
+All twenty extra assignments fail. At each unequal \(a_6\)
+there are 625 remaining tuples with one-dimensional fifth
+image. At \(a_6=3\) there are 1500 tuples, 750 each with
+one-dimensional or zero fifth image.
+
+The replay checks the following formulas on the full affine
+images. The outer labels in order \(xy,xY,xyy,xYY\) are
+\[
+ (0,0,0),\quad(0,0,q),\quad(0,2-T,1+2q),\quad(0,T-2,1+4q).
+\]
+The two vertical labels \(P_1,P_2\) are collinear with
+\(P=(3,T,2q)\). All ordinary fifth sums are multiples of
+\(g\), with common outer coefficient \(\tau\) and vertical
+coefficients satisfying
+\[
+             z_1+z_2=\tau,\qquad z_1P_1+z_2P_2=\tau P .
+\]
+When \(a_6\ne3\), one label equals \(P\). If neither equals
+\(P\) and their \(c\)'s differ, all six sums vanish.
+
+\paragraph{The zero-sum extension of the horizontal test.}
+We apply Section 4 of the length-42 note, case 2 of its
+proposition on horizontal bounds. If one vertical label equals
+\(P\), the identities and distinctness show that it carries the
+whole sum. If neither equals \(P\) and the two \(c\)'s agree,
+collinearity gives \(a_3=a_6=3\) and \(c_3=c_6=2q\).
+Both cases are in the statement of the proposition.
+
+The last case has \(a_3=a_6=3\) and all six fifth sums zero,
+with arbitrary vertical \(b,c\). The proof of the proposition
+already covers it. Indeed the additional cubic substitution
+putting \(q=0\), the undoing of the transfers of \(x^5\), the
+choice of lifts putting \(n=0\), the charge test and the
+restrictions on active roots all use only within-block
+constancy and the stated fifth sums here. In the actual
+horizontal test look at the split case in
+\texttt{five70/verify.py}, first \texttt{family(n)} and then
+\texttt{family(n,3)}. The suffix consisting of \(g\) alone
+has zero contribution even with arbitrary cubic multipliers
+because its sum is zero on each block. This is obtained by
+setting the coefficient of the combined column and the
+additional vertical \(b\)-terms to zero. Every other allowed
+vertical suffix has all its cubic multipliers free, including
+after restoring the two quadratic digits to \(3,3\).
+The omitted suffixes cancel on each block by the common lower
+digits, zero mass and zero ordinary fifth sums. In particular
+there is no restriction on the two vertical cubic labels in
+this zero-sum calculation. The same horizontal exclusions
+therefore apply in all three cases.
+
+\begin{proof}[Proof of Theorem~\ref{boundary}]
+By the preceding correction and \cite{W} one has \(n_N\ge14\).
+The agreement assertion now follows from Corollary~\ref{noc}.
+At equality each of the five lines costs at least two, since
+its multipliers sum to zero. Distributing four more roots gives
+five partitions. In \(3,3,3,3,2\) and \(4,3,3,2,2\) no line can
+carry a uniform nonzero mass. Thus all quadratic cells have
+zero mass by Section~\ref{fourteen70}. For the first partition
+each line then has just one quadratic digit. The four-triple
+calculation forces cubic agreement, a contradiction.
+For the second partition, Section~\ref{split71} gives either
+the same contradiction or width at least \(14+12=26\).
+For \(5,3,2,2,2\), the uniform case is excluded
+by Proposition~\ref{width72}. In the zero-mass case the
+quintet has one quadratic digit and five distinct cubic
+labels by the exclusions in the next section. Indeed, one
+label gives common cubics on all five lines by the first
+and second moment tests. Two or four labels are ruled
+out explicitly below. If there are three distinct labels,
+polynomials of degree at most two separate the three points,
+so the same moment tests force zero mass at each point.
+This would cost at least six rows. For five distinct labels
+the standard quadratic assignment alone survives the initial
+tests, and the vertical charge calculation excludes it.
+
+This leaves the two stated partitions. At \(4,4,2,2,2\)
+all cells have mass zero. At least one quartet must split
+through the cubics, and Section~\ref{single4422} forces both
+to split. At \(6,2,2,2,2\) a uniform nonzero line would have
+to be the sextuple. Proposition~\ref{widthdupe72} excludes
+equal cubic labels at the doubled digit. Section~\ref{off72}
+and Proposition~\ref{splitplane72} exclude unequal labels.
+In the zero-mass case the first cubic moment on each outer pair
+vanishes by the sextuple calculation, so at least two labels occur
+on the sextuple as claimed.
+\end{proof}
+
+\section{Zero mass in every quadratic cell}
+% vertical71/vertical71.tex
+\subsection{A vertical pair and triple with an outer triple}
+For \((5,3,2,2,2)\) suppose every nonhorizontal quadratic cell has zero
+mass. Assume also that the quintet has exactly two labels through
+weight three or that its quadratic digit splits. We show that
+\(n_H\ge9\) and \(n_H+n_0\ge12\).
+
+Move the quintet to \(y\). If the quadratic digit splits,
+there are exactly two vertical cells, a pair and a triple.
+Use the same first and second cubic moment tests as in the
+quartet calculation, now with one triple in a vertical
+cell and the other on an outer line. The first moments vanish
+separately. In \(M_5\) the six second columns are independent
+with zero target on all \(6250\cdot2\cdot4=50000\) assignments
+(\texttt{vertical71/abc.py}). Thus both triples have common
+cubics, as do the pairs. If the quadratic digit does not split,
+use the common-quadratic first and second tests as before,
+allowing second moments on the quintet and the outer triple.
+They give common cubics on the outer lines. On the quintet
+the vanishing first moments separate the two labels, giving
+mass zero on each. In either case we have six positions as
+in the preceding calculation. Put the vertical triple last.
+
+\paragraph{First quartic moments.}
+For equal vertical quadratic digits the previous zero-total
+and mixed-moment tests apply unchanged. They allowed all
+higher quartic products on the vertical and products with at
+least two quartics on all outer lines. For distinct quadratic
+digits use the calculation for the split quintet in
+\emph{Thirteen nonhorizontal roots}, Section 6. If the last
+first vector \(K_6\ne0\), the projective-direction test used
+above for the quartet applies. Indeed the vertical position
+with nonzero \(K_6\) already allows arbitrary products with
+at least two quartics and the same is true on all outer lines.
+Thus the only possible nonzero case left by those calculations
+has
+\[
+ a=(0,0,3,0,0,a_6),\quad a_6\ne3,\qquad
+ K_1=\cdots=K_5=K,\quad K_6=0
+\]
+after normalization.
+Apply the corrected degree-thirteen iteration with three extra
+variables for \(K\), retaining the six binomial second moments
+on \emph{each} triple. On both triples free mixed terms with a
+quartic and a digit of weight five or six. Use the midpoint
+identity for those terms and for quartic products on the pairs.
+Free products of two fifth digits everywhere. For all
+\(4\cdot4=16\) choices of the outer triple and \(a_6\), the
+replay \texttt{vertical71/k2.py} gives five choices after
+\(c_2\) and none after \(c_4\) with \(K\ne0\).
+Thus all six first vectors vanish.
+
+\paragraph{The two second matrices.}
+Repeat the degree-thirteen iteration from the quartet and two
+triples, with one triple in the sixth position and the other
+on an arbitrary outer line. The vertical positions now play
+different roles. For each of the four choices of the outer
+triple, take all 625 ordered assignments to the four free
+quadratic digits. In \texttt{vertical71/var1.py}, 440 fail and
+96 give zero second matrices. The span of the projection to
+the twelve quartic second moments has dimension one for 73
+and two for 16 assignments. Enumerate the at most 25 vectors
+in that span. Double the diagonal binomial entries and keep
+vectors for which both raw matrices have rank at most one.
+On replacing the span by that of the retained vectors, the
+column space for each triple has dimension at most one.
+Use these spaces to restore the mixed products exactly as
+for the previous pattern, still freeing fifth products on the
+two triples. The test in \texttt{vertical71/var2.py} specializes
+\(c_2,c_4,c_5\), then \(c_3,c_6\), interchanging the last two
+when \(a_6=3\ne a_3\). After each specialization, repeat the
+affine iteration, dropping cases with zero second matrices.
+For each outer placement, 76 of the 89 assignments fail before
+specialization. For four assignments the last possible nonzero
+second matrix disappears upon fixing \(c_5\), for four upon
+fixing \(c_3\) and for five upon fixing \(c_6\). This forces
+quartic agreement on both triples.
+
+The block sizes no longer matter in the fifth-sum calculation
+for the preceding pattern. In particular the 36 vertical
+second fifth columns interpolate from the four outer directions
+as checked in \texttt{vertical71/allgg.py}. Apply that calculation
+and the zero-sum extension of the horizontal test to obtain
+the two bounds.
+% fourlabels/fourlabels.tex
+\subsection{Excluding four distinct labels on the quintet}
+In pattern \((5,3,2,2,2)\) with zero mass at every nonhorizontal
+quadratic cell, the quintet cannot have exactly four distinct
+labels through weight three. This exclusion in class fourteen
+allows arbitrary horizontal and zero-vector inputs.
+
+Indeed a quadratic split gives only two labels as above.
+Otherwise use the common-quadratic first and second cubic
+moment tests, with unrestricted second moments on the quintet
+and the triple. The triple has common cubics. On the quintet
+the three columns \(1,b,c\) span a totally isotropic subspace
+of the nondegenerate diagonal form of the multipliers. Its
+dimension is at most two, so the four points lie on an affine
+line. Parametrize from the missing point by
+\(t\in\mathbb F_5^*\). The four masses are proportional to
+\(t\), since the first three power sums including the mass
+vanish. The proportionality factor is nonzero because three
+of the points are singletons.
+
+The third cubic moments cannot all vanish since
+\(\sum_{t\ne0}t^4=-1\). In \(M_5\) after substituting \(a\),
+retain these four moments on the quintet and the first quartic
+vectors on the five lines. Free all other terms involving
+quartic or higher digits and all fourth cubic products.
+The test in \texttt{fourlabels/first.py} forces zero third
+cubic moments on 25 of the 3125 assignments and zero first
+quartic vectors on all 3100 others. Thus the first quartic
+sums vanish, and all outer pairs agree through weight four.
+In \(M_5\) use the four-point
+test for the quartet above, allowing arbitrary products with
+at least two quartics on all outer lines. The same 100
+quadratic assignments survive, with third moments supported
+on \(ccc\). Thus the labels are \((b_0,c_0+t)\).
+In the homogeneous projection rescale the masses to \(t\).
+Replace the two quartic vectors at the doubled point by
+their weighted mean, which exists since its mass is nonzero.
+All terms linear in those vectors are unchanged. The four
+mean values have the form \(D_0+tD_1+t^2D_2\) by the zero
+first sum. Use \(M_7\), freeing all products with at least
+two quartics on the outer triple. Initially free such
+products on the quintet as well. For each of the 25 choices
+of \((b_0,c_0)\) the equations leave \(D_0\) free, give an
+affine line of slopes \(D_1\), and force \(D_2=0\).
+
+Keep three-quartic products free. To restore two-quartic
+products, correct the raw second matrix at the doubled point by
+\[
+ A=\frac{w_1w_2}{w_1+w_2}
+      (D'-D'')(D'-D'')^{\mathsf T},
+\]
+where \(w_1,w_2\) and \(D',D''\) are its rescaled weights and
+quartic vectors. Use half the diagonal entries in binomial
+coordinates. The only possible multipliers after substituting
+\(a\) are \(1,b,c\), evaluated at this same point.
+The remaining mean terms are affine in \(D_0\), since summing
+with weights \(t\) extracts minus the cubic coefficient in
+ordinary degree at most four.
+
+For each of the \(100\cdot4\cdot25\cdot5\cdot4=200000\)
+choices of quadratic assignment, outer triple, missing point,
+slope and doubled point, \texttt{fourlabels/allfour.py} computes
+the affine image on the six correction entries. Each image
+is a plane whose linear span has dimension three. None meets
+the rank-at-most-one locus. In binomial coordinates the replay
+tests zero and all vectors
+\[
+  \lambda (u^2,2uv,2uw,v^2,2vw,w^2),
+  \qquad \lambda\in\{1,2\},\qquad (u,v,w)\ne(0,0,0),
+\]
+which suffice by the two square classes. This contradicts the
+displayed formula for \(A\).
+% five71/five.tex
+\subsection{Five distinct cubic labels with an outer triple}
+For multiplicities \(5,3,2,2,2\), assume a common quadratic
+digit on each line and five different cubic labels on the quintet.
+Move the quintet to \(y\) and use the normalization
+\(a_1=a_2=b_1=b_2=c_1=0\) in order \(xy,xY,y,xyy,xYY\).
+The common-quadratic first and second cubic moment tests with
+two exceptional lines give zero first and second moments.
+Consequently all four outer lines have common cubics.
+On the quintet \(1,b,c\) span a totally isotropic space,
+so the five labels run over an affine line. Their weights
+are constant, since a function orthogonal to \(1,t,t^2\)
+on the five parameters is affine, and here has no zeros.
+
+Write \(a=(0,0,P,Q,R)\). For each location of the outer
+triple we exclude 104 of the 124 nonstandard choices
+\((P,Q,R)\ne(3,0,0)\). At the standard choice the first
+quartic sums vanish on all lines and the vertical quartic
+vector is affine in the cubic parameter. The triple on
+\(xy^w\) has all three quartic vectors on an affine line
+parallel to \((1,3w,w^2)^{\mathsf T}\), allowing a constant
+triple. In particular at the standard choice the arbitrary
+vertical support bound of the class-fourteen length-42 paper
+applies. At length at most 24 this requires exactly ten
+horizontal factors and no zero-vector factor.
+
+\paragraph{Standard choice.}
+The check in \texttt{five71/check.py} uses the five-distinct
+calculation in that paper with the following changes. The
+initial projection in degree fourteen still gives a common
+first quartic sum \((K,0,0)\), since it frees all higher
+products. Use the same balanced pure fifth sums, the same
+3125 shifted targets with their differences freed, and the 30
+vertical lines \((t,z+vt)\) and \((z,t)\).
+In the first test free all products containing at least
+two digits of weight at least four on the triple, with
+all their multipliers. On the other outer lines use the
+pair midpoint formulas for products involving a quartic
+and free products of two higher digits. On the quintet
+retain the single sums with their binomial multipliers in
+\(t\), freeing higher products. Record \(K\) times each
+cubic monomial multiplying it as a new variable. After
+right affine iteration no one of the \(5^5\) assignments
+of the remaining outer cubic digits gives a vector in
+the linear span of this recorded image after division by
+\(K\ne0\). Thus \(K=0\) in all \(4\cdot30\) cases.
+
+Retain now the six second binomial entries of the quartics
+on the triple with their cubic multipliers, continuing to
+free all mixed and higher products there. On the pairs use
+the midpoint formulas for all products of two upper digits.
+On \(y\) use the six second binomial entries with multipliers
+\(1,t\) in addition to the earlier single sums.
+Right affine iteration forces the first quartic vector
+moments with multipliers \(t,\binom t2\) on \(y\) to vanish.
+Interpolation gives the affine conclusion. Doubling the
+diagonal entries on the triple gives a matrix in the span
+of \(vv^{\mathsf T}\), \(v=(1,3w,w^2)^{\mathsf T}\), in
+every case. Indeed on a triple of weights \(s,s,-2s\)
+and zero first quartic sum the three quartic labels are
+\(D_0+u,D_0-u,D_0\), with second matrix \(2suu^{\mathsf T}\).
+This gives the assertion about the direction.
+
+There is a further restriction for the standard choice at
+length at most 24. Write \(G\) for the ordered ordinary fifth
+digits \(g,h,i,j_5,k_5,l\). On each nonhorizontal line the
+charge is
+\[
+  \langle 2h+i-s(j_5+k_5)\rangle,\qquad
+  (s_1,s_2,s_3,s_4,s_5)=(1,4,0,3,2)
+\]
+in line order. This uses the divided charge formula from
+the class-fourteen paper. The extra terms involving \(ab,ac\)
+vanish since \(a\) is fixed on each line and the first cubic
+moments vanish. All lower moments through weight four vanish
+as well. Thus undoing the cubic substitution and conjugation
+has no effect on the weighted degree-five term, and balancing
+preserves the displayed combinations. With no zero-vector
+factor each of the five charges must be one.
+For each location of the triple, the span of this charge
+vector in the second affine calculation has dimension zero,
+one or two on respectively four, one and 25 of the vertical
+lines. Thus at least four of the 30 lines are impossible.
+
+In fact the four lines \((z,t)\) with \(z\ne2\) are
+impossible. In \texttt{one.py} impose all five charges equal
+to one before iteration. Fix both pure fifth coordinates to
+zero separately by balancing. Retain the affine expression
+\(D(t)=D_0+tD_1\) on the quintet in the mixed products,
+and on the triple use \(D=D_*+rv\) for the stated direction
+\(v\). Thus a mixed sum with a higher digit \(H\) there is
+\(D_*\langle H\rangle+v\langle rH\rangle\), with the latter
+sum a further right variable. Free the products of two
+higher digits on the quintet and the triple. Of the pure
+cubic and quartic terms on the quintet only the fourth
+cubic moments and the products of three cubic factors with
+a quartic can contribute by summation. The same affine
+iteration rejects the four stated lines per triple location.
+
+\paragraph{Other quadratic choices.}
+Here the projection to the first quartic sums in the earlier
+five-distinct proof in \emph{Thirteen nonhorizontal roots}
+already gives zero. This projection frees all products
+containing two quartics. Use the degree-thirteen iteration
+of that proof, with six additional right variables for
+the triple's second quartic entries. This is
+\texttt{five71/s55.py} and \texttt{off.py}.
+Keep every fourth cubic moment on the quintet and all
+products there involving quartic and lower digits, freeing
+those containing higher digits apart from the two balanced
+sums. Use the pair identities on the three pairs. On the
+triple keep single higher sums with cubic multipliers and
+the six second entries with their cubic multipliers.
+Free mixed quartic and higher products there, including
+the products of two fifth digits. The 104 contradictions
+per triple location use only affine iteration.
+% fiveextra71/extra.tex
+\paragraph{Degree fourteen on the twenty other profiles.}
+Continue with the five distinct labels and the outer triple.
+Put \(E\) for the triple's representative, and write
+\[
+ (P,Q,R)=(3,0,0)+k h,\quad k\ne 0.
+\]
+The degree-thirteen iteration above leaves precisely the following
+five choices of \(h\) for each \(E\). The table associates
+a representative \(J\) to each choice.
+\[
+\begin{array}{c|ccccc}
+ J & y&xyy&xYY&xy&xY\\\hline
+ h &(1,0,0)&(0,1,0)&(0,0,1)&(1,3,4)&(1,1,2)
+\end{array}
+\]
+Writing \(E=xy^w\), the second quartic matrix of the triple
+lies in the span of \(vv^{\mathsf T}\), \(v=(1,3w,w^2)^{\mathsf T}\).
+Indeed \texttt{fiveextra71/off2.py} checks that the 20 cases
+all survive the earlier iteration and that doubling diagonals
+gives this containment. Thus \(D=D_*+rv\) on the triple.
+
+Use \(M_9\), allowing the affine span of all 15625 targets
+and balancing both pure fifth coordinates individually.
+Continue to take \(b_1=b_2=c_1=0\). For this projection,
+\texttt{w.py} frees the singles of weight nine after
+substitution of the quadratic digits. On the pairs use
+all midpoint identities. On the triple retain the scalar
+\(\delta\) in \(\langle DD^{\mathsf T}\rangle=\delta vv^{\mathsf T}\)
+and use the mixed identity with \(\langle rH\rangle\)
+from the standard case. Cubic multipliers are left factors
+for these right variables and for single higher sums.
+Free products of three quartics or two digits above weight
+four on the triple. On the quintet free products of three
+quartics and products of at least two digits of weight
+at least four with one exceeding four. Keep all other
+moments with their cubic multipliers as separate right
+variables, observing cancellation as above.
+
+For the vertical direction \((u_1,u_2)\) with first nonzero
+entry one, the five fourth cubic binomial moments are
+\(\lambda((-1)^j u_1^{4-j}u_2^j)_{j=0}^4\), by summing
+over the field. Comparing these six possible directions with
+the span after affine iteration permits just the coordinate
+axes, plus \((1,-w)\) when \(E=J\).
+The iteration gives \(\delta=0\) unless \(E=J\), hence constant
+quartics on that triple when \(E\ne J\). Vertical first
+quartic sums with first or second cubic multipliers vanish,
+except possibly the \(e,f\) sums with \(\binom c2\) when \(J=y\).
+Consequently \(D(t)\) is affine on the quintet, except when
+\(J=y\) and \((b,c)=(z,t)\), where it can have the additional
+term \(t^2(0,p,q)^{\mathsf T}\). This follows by interpolating
+the three coordinates to degree at most four and summing
+against \(1,t,\binom t2\).
+
+For each remaining direction try all five intercepts.
+In \texttt{run.py} substitute these expressions for \(D(t)\)
+in all single quartic moments and in mixed products with a
+higher digit \(H\), using the coefficients of \(D(t)\) as
+left factors. Use right moments \(\langle\binom tjH\rangle\)
+and expand the products of cubic multipliers with powers
+of \(t\) by finite differences. Products of two or more quartics on
+the quintet, with their applicable multipliers, vanish in
+the affine case and are freed in the other case. Retain the
+other outer rules and impose constant quartics on the
+triple when already proved. Among \(880\) tests, affine
+iteration with \(\lambda\ne0\) permits only the following
+\(220\) cases.
+\[
+  (b,c)=(t,z),\qquad E=J\quad\text{or}\quad J\in\{y,xY\}.
+\]
+In particular \(D(t)\) is always affine. Further,
+\(\delta\) and the ordinary fifth sums on all five lines
+vanish except possibly for \(E=J=xy\).
+
+Now make the extra cubic translation of the horizontal
+bound to set \(c_2=0\). More explicitly, writing \(c_2=q\),
+increase the exponents of \(B_{xyy}\) in the images of
+\(x,y\) by \(2q,3q\) respectively, before conjugation.
+This preserves \(c_1=0\), both \(b\) normalizations and all
+quadratic digits, since it adds \(q(2\alpha+3\beta)\)
+to \(c\) on a representative of vector \((\alpha,\beta)\).
+The quartic correction depends only on the representative
+and the quadratic digit. In fact replacing a letter by a
+cubic correction raises degree by two, hence no cubic digit
+affects that correction. Conjugation is held fixed and
+collecting the new cubic before the quartics makes at most
+a further constant change on each line. Thus all the
+restrictions on \(D\) and the form \((t,z)\) are preserved,
+with the intercept allowed to change. Rebalance the pure
+fifths and make no use of previous fifth-sum restrictions.
+
+Apply the same iteration to these 220 cases, with constant
+quartics on the triple except when \(E=J=xy\).
+The calculation in \texttt{fixed.py} leaves 128 cases.
+For those, fix the remaining four cubic digits on
+\(xyy,xYY\) in all \(625\) ways. In the system on the
+current affine image evaluate the left factors that are
+purely cubic multipliers and free the column images for
+all other nonconstant left factors. The program first
+removes unused right directions by linear elimination.
+Explicitly, stack the right maps of all terms with
+nonconstant left factor, also retaining \(\lambda\) and
+the monitored moments. Project off the images under
+the constant term of the kernel of this stack on the
+translation space. Pivot columns of the stack and the
+affine origin now suffice to represent all remaining
+possibilities. None of the \(80000\) resulting systems
+has a solution with \(\lambda\ne 0\).
+
+This excludes every nonstandard quadratic choice for
+five distinct labels with an outer triple, without a
+bound on horizontal or zero-vector factors.
+% fivecharge71/charge.tex
+\paragraph{Vanishing of the vertical charge in the standard case.}
+Return to \((P,Q,R)=(3,0,0)\). In this case too we can make
+the fourth cubic translation setting \(c_2=0\). It preserves
+the affine quartics on the quintet and the direction on
+the triple. All thirty affine cubic lines on the quintet are
+allowed after translation. Balance both pure fifth coordinates
+on each root as in the preceding calculation.
+
+The vertical charge in these coordinates is
+\(\chi=\langle 2h+i\rangle_y\). Indeed the other terms
+in the divided coefficient for \(y\) sum to zero by the
+common quadratic digit, zero first cubic and quartic sums
+and zero mass. Suppose \(\chi\ne0\). Divide every weighted
+sum in the equations by \(\chi\) and allow a free coefficient
+of the signed target in addition to the span of target
+differences. The cubic labels, midpoint and quartic coefficients
+on the left of the mixed products do not change. The new
+quintet weight is still nonzero.
+
+Use exactly the affine-quartic iteration and then the outer
+cubic assignment test above, with \(\delta\) allowed for
+each triple. Impose the single equation that the divided
+vertical charge is one before iteration. The replay in
+\texttt{fivecharge71/standard.py} leaves, for each triple
+location, only the six cubic lines passing through \((2,0)\).
+For each of those, all 625 choices of the two remaining
+outer cubic labels are inconsistent with a nonzero quintet
+weight. This proves \(\chi=0\) without restricting horizontal
+or zero-vector multiplicities.
+
+At length at most 24, Corollary~9 of \cite{W} requires
+\(n_0=0\), and the vertical charge must therefore be one.
+This contradiction finishes the exclusion of all cases with
+five distinct labels and an outer triple.
+% fivecharge71/standard.tex
+\paragraph{The standard case gives a bound of 26.}
+Take \((P,Q,R)=(3,0,0)\) and set \(c_2=0\) by the fourth
+cubic translation. We use no charge hypothesis or bound on
+horizontal or zero-vector factors. Try all 30 affine cubic
+lines on the quintet, retaining the affine quartics proved
+above. Allow \(\delta\) on the triple in each case.
+
+Run the same degree-fourteen affine iteration and test the
+four free outer cubic digits as above. For each passing
+assignment substitute those four values in the system on
+the current affine image. Collect terms with the same remaining
+left multiplier and iterate again. The counts of assignments
+per triple location are
+\[
+\begin{array}{c|r|r}
+ \text{Vertical labels} & \text{Assignment test}&
+ \text{Further iteration}\\\hline
+ (t,z+vt),\ v\ne0&0&0\\
+ (t,0)&225&5\\
+ (t,z),\ z\ne0&60&0\\
+ (z,t)&230&5
+\end{array}
+\]
+The check in \texttt{fivecharge71/standard.py} gives
+\(\delta=0\) on every remaining image. Hence each outer
+line has constant quartics. For some \(T\in\mathbb F_5\)
+the four outer cubic labels, in order, are
+\[
+ (0,0),\quad(0,0),\quad(2-T,1),\quad(T-2,1).
+\]
+On the quintet \((b,c)=(t,0)\) or \((T,t)\). All five
+ordinary fifth sums equal a common \(\tau e_g\), allowing
+\(\tau=0\). Put \(p=T\) in the first case and \(p=0\)
+in the second. The vertical moments satisfy
+\[
+ \langle tG\rangle=p\tau e_g,\qquad
+ \left\langle\binom t2G\right\rangle\in
+ \begin{cases}
+  \mathbb F_5 e_g &(t,0),\\
+  \{\lambda e_k\}&(T,t).
+ \end{cases}
+\]
+Here \(e_g,e_k\) are the first and fifth coordinate vectors.
+
+To apply the horizontal calculation, undo the extra cubic
+translation. With \(c_2=q\) this restores the last two outer
+second coordinates to \(1+2q,1+4q\), and the vertical labels
+to \((t,2q)\) or \((T,t')\), where \(t'=t+2q\).
+The ordinary fifth sums are unchanged. Indeed a cubic insertion
+raises degree by two, so the change in weight five depends
+only on the common lower data through weight two and affinely
+on the cubic label. Collecting the cubic correction past the
+quadratic introduces a constant on each line. Thus the
+correction is constant on each outer line and affine in \(t\)
+on the quintet. Both its vertical sum and its sum with
+multiplier \(t\) vanish. The pure fifth coordinates are
+unaffected by cubic insertions, and the same balancing
+operations may be used. Consequently the vertical first
+moment is now \(T\tau e_g\) or \(2q\tau e_g\), respectively.
+
+These are precisely the inputs used for the running cubic
+coordinate in the proof of Proposition~7 of \cite{W}.
+That test uses only the moments
+\(\langle G\rangle,\langle tG\rangle\), allows the combined
+column coefficient to vanish, and uses no pair-size
+restriction once the outer quartic and fifth conditions
+hold. Hence \(n_H\ge9\) and \(n_H+n_0\ge12\). The
+fourteen nonhorizontal factors give a total length of
+at least 26 in the standard case.
+% single4422/single4422.tex
+\subsection{Two quartets with just one split}\label{single4422}
+Assume multiplicities \((4,4,2,2,2)\) with zero mass at each
+quadratic digit on every nonhorizontal line. Suppose exactly one
+quartet splits through weight three. We prove
+\[
+                    n_H\ge9,\qquad n_H+n_0\ge12 .
+\]
+In particular this case requires at least 26 factors. We allow
+arbitrary quartic variation on the quartet with a common cubic
+label. Unlike a triple, a quartet with vanishing first and
+second quartic moments need not be constant.
+
+\paragraph{Reduction without quartic constancy.}
+Use Section 6 of \emph{Thirteen nonhorizontal roots}, moving the
+split quartet to \(y\) by a shear. In its calculation replace the
+triple by the common-label quartet. We explain precisely how far
+that calculation applies. If \(a\) splits on the vertical line,
+the first cubic moment test gives agreement through the cubics on
+each of its two pairs and on the outer pairs. Otherwise the first
+and second cubic tests, which allow two unrestricted second moment
+lists, give an affine line of vertical cubic labels. Interpolation
+leaves two opposite pairs or four distinct points. The four-point
+exclusion there still applies. Indeed the only information required
+on the exceptional outer line is that it has one cubic label and
+that its first quartic vector vanishes by the first quartic test.
+All terms with at least two quartics there were freed in the
+50000 slope tests of \texttt{split67/initial.py}.
+
+For two vertical pairs the tests on \(K=\langle D\rangle\),
+\(D=(d,e,f)\), likewise free all products with at least two
+quartics on the exceptional outer line. This applies both to
+the 2400 tests for a split in \(a\) and to the line-total and
+mixed \(bD,cD\) tests for a split only in the cubics. Thus
+\(K=0\) separately at all six positions and all pairs agree
+internally through weight four.
+
+Balance the pure fifth digits on the six positions and normalize
+\(a_1=a_2=b_1=b_2=c_1=0\) as there. The degree-thirteen iteration
+in \texttt{split67/low.py} keeps six independent binomial second
+moments of \(D\) on the exceptional outer line, with their cubic
+multipliers. It frees products of two digits of weights at least
+four with at least one of weight at least five on that line after
+substitution of \(a\). Three quartics exceed the budget eight.
+Thus no multiplicity assumption on this line enters the iteration.
+Its six extra coordinates vanish on every surviving affine image.
+Since \(K=0\), this gives \(S=\langle DD^{\mathsf T}\rangle=0\).
+We stop before the inference of constancy for a triple.
+
+The same iteration gives the four outer labels, in order
+\(xy,xY,xyy,xYY\),
+\[
+ (0,0,0),\quad(0,0,q),\quad(0,2-T,1+2q),\quad(0,T-2,1+4q).
+\]
+All ordinary fifth sums are multiples of \(g\), with common outer
+coefficient \(\tau\). The vertical labels \(P_1,P_2\) are collinear
+with \(P=(3,T,2q)\) and their coefficients satisfy
+\[
+ z_1+z_2=\tau,\qquad z_1P_1+z_2P_2=\tau P .
+\]
+Their quadratic digits are \(3,A\). If one label equals \(P\),
+it carries the whole sum. Otherwise \(A=3\) and either both
+\(c\)'s equal \(2q\) or all six sums vanish. We retain this
+last possibility throughout.
+
+\paragraph{Extending the horizontal test.}
+Use the horizontal bounds of \emph{Fifth powers in class fourteen,
+a product of length 42}, Section 4, with one change. On \emph{all}
+four outer blocks we allow arbitrary multiplicities and arbitrary
+quartics subject to \(K=S=0\). The vertical blocks are internally
+constant through the quartics. As there, increase the two
+\(B_{xyy}\) exponents in the direct substitution by \(2q,3q\)
+respectively to put \(q=0\). This translates the quartics by a
+constant within each block, preserving \(K=S=0\). It also preserves
+ordinary fifth sums, since an altered cubic substitution in a
+quartic bracket first contributes in weight six and the conjugator
+is unchanged. Undo the horizontal transfers and choose lifts with
+\(n=0\), leaving \(m\) free. These changes preserve the ordinary
+sums by the same blockwise lift calculation. The divided charge,
+vanishing through degree eight, and active-root restrictions there
+use only the common lower labels, zero first quartic vectors and
+the indicated fifth sums. In particular \(n_0\ge1\).
+
+The new replay is \texttt{bash single4422/replay.sh}.
+In \texttt{split.py}, factor every nonhorizontal binomial monomial
+into its \(a,b,c\) multiplier and remaining suffix. Drop suffixes
+containing \(n\), the empty suffix, single and double quartics and
+single digits \(h,\ldots,l\). For \(g\) combine the five lines at
+the prescribed outer labels and \(P\), with coefficient \(\tau\).
+For \(A=3\) also free vertical terms on \(g\) with at least two
+\(b\)'s and no \(c\). The two identities above give the constant
+and linear terms, and when neither label is \(P\) both \(c\)'s
+are zero or both coefficients vanish. On the vertical line also
+drop pure quartic products of order three and products of one
+quartic with \(h,\ldots,l\), by internal constancy. For all
+remaining vertical suffixes substitute \(a=3,A\) and free every
+cubic multiplier separately. On each outer line free every
+remaining suffix at its prescribed label, including all products
+of three quartics and all quartic times fifth products. Take the
+span over the five \(T\)'s.
+
+Free horizontal terms involving any digit above weight five.
+At horizontal budgets \(8,9,10\) allow respectively unrestricted
+zero-vector roots, at most two, and at most one. Free respectively
+all nonconstant active terms, only terms involving a digit of weight
+at least five, and none. Take the affine span of the 3125 targets
+at fixed conjugation parameter \(v\). Apply the slot \((a,c)\)
+and site \((a,b,c)\) enumeration of the cited section, including
+the second-matrix test on zero-mass slot lists. The table gives
+first-projection ranks and counts summed over \(v\) for each
+individual \(A\). The selected lists enter site enumeration.
+\[
+\begin{array}{c|r|r|r|r|r}
+ A&\text{Budget}&\text{Rank}&\text{Slot lists}&\text{Selected}&\text{Site passes}\\\hline
+ 3&8&96&83075&1060&0\\
+  &9&113&97475&3429&0\\
+  &10&124&364125&116&0\\\hline
+ \ne3&8&91&83075&1060&950\\
+  &9&107&97475&3429&0\\
+  &10&113&364125&148&0
+\end{array}
+\]
+All site passes have \(v=1\). Fix also the \(B_{xyy}\) exponent
+\(r\) in the image of \(x\), leaving 625 targets. The first
+projection at the sites rejects all \(4\cdot5\cdot950=19000\)
+tests. This proves both asserted bounds.
+% fourlabels/both.tex
+\subsection{Two quartets with one quadratic digit each}\label{both72}
+Suppose both quartets split through weight three, but each has
+a common quadratic digit. Shear one to \(y\) and denote the
+other by \(s\). Normalize the quadratic digits to
+\((0,0,P,Q,R)\) in the order \(xy,xY,y,xyy,xYY\).
+On either quartet the first and second cubic moment tests
+from Section~\ref{split71} still apply, since there are now
+three pairs and only two unrestricted second moment lists.
+As there, each quartet consists of two opposite pairs at two
+sites, or four distinct labels on an affine line, with weights
+proportional to a parameter ranging over the nonzero field
+elements.
+
+\begin{proposition}
+Unless \((P,Q,R)=(3-z,z,-z)\) for some \(z\), the two
+quartets have the same number of sites. If this number is four,
+each has constant \(c\), and
+\[
+  \left\langle \binom b3\right\rangle_s
+     =\epsilon_s\left\langle\binom b3\right\rangle_y,\qquad
+ \epsilon_{xy}=\epsilon_{xY}=-1,\qquad
+ \epsilon_{xyy}=\epsilon_{xYY}=1 .
+\]
+For every \((P,Q,R)\ne(3,0,0)\), all five first quartic
+vectors vanish.
+\end{proposition}
+
+\begin{proof}
+In \texttt{fourlabels/both.py} enumerate all \(5^5\) quadratic
+lists on the five lines, classifying them by the normalized
+triple. This normalization subtracts the unique linear form
+of the representative vector fitting the first two entries.
+Keep the original target in the equations. Let \(C_i\) be
+the weighted vector of binomial entries \(bbb,bbc,bcc,ccc\)
+on line \(i\). Use \(M_5\), substituting the quadratic digits
+and projecting onto \(C_y,C_s\) and the fifteen first quartic
+entries. The other three lines have common cubics by the
+vanishing of their first moments. Free all remaining terms
+of fourth cubic order or containing higher digits. Of the
+\(4\cdot3125\) tests, 100 correspond to the standard assignment.
+In the rest the projection onto the first quartic entries is
+zero. Thus each ordinary pair agrees through weight four.
+
+Now free every term involving a digit above weight four.
+All terms on the three pairs cancel. On both quartets keep
+all pure cubic moments of order three and four and every
+remaining product involving quartics. Project onto
+\((C_y,C_s)\). The resulting homogeneous image has dimension
+five in the 400 nonstandard tests with \(P=3-Q,\ R=-Q\).
+In the other 12,000 it is generated by
+\[
+               (1,0,0,0,\epsilon_s,0,0,0).
+\]
+Two opposite pairs at two sites have zero third moments.
+For four distinct labels the leading power sum is a nonzero
+multiple of the cube of their direction, since
+\(\sum_{t\ne0}t^4=-1\). In particular vanishing of the last
+entry of \(C_i\) forces the direction to have zero \(c\)
+component in this case. This gives both conclusions.
+\end{proof}
+% double71/double.tex
+\subsection{Two quartets split at weight two}\label{double}
+In the partition \(4,4,2,2,2\), every quadratic cell has mass
+zero since a uniform nonzero line would cost five. Assume that
+each quartet splits over two distinct quadratic digits. All
+seven cells are now opposite pairs. Shear one quartet to \(y\),
+and call the other quartet line \(s\). Use conjugation to set
+the quadratic digits on the first two of the three remaining
+lines, in the usual order, to zero. There are \(10^2\cdot5=500\)
+quadratic assignments for each choice of \(s\).
+
+\begin{proposition}
+For each cell \(i\) put \(J_i=\langle(b,c)\rangle_i\) and
+\(K_i=\langle D\rangle_i\). If any \(J_i\ne0\), the three
+single-pair lines all have quadratic digit zero. The seven
+vectors \(J_i\) span one line. The sums of \(J_i\) on each
+of the five nonhorizontal lines are the same nonzero vector
+\(J\), and
+\[
+                        \sum_i a_i J_i=3J .
+\]
+At most 72 quadratic assignments per choice of \(s\) allow
+this alternative. If instead all \(J_i=0\) but some \(K_i\ne0\),
+each of the three single-pair lines has digit zero, \(y\) has
+a cell of digit 3, and \(s\) one of digit zero. The \(K_i\)
+are identical on these five specified cells and vanish on the
+other two.
+\end{proposition}
+\begin{proof}
+Use \texttt{double71/double.py}. Free all horizontal and
+zero-vector terms including their constants, the differences
+of the 25 targets under conjugation, and all suffixes involving
+a digit above weight seven. The free rank is 2021, with 479
+independent remaining rows. For each assignment substitute the
+quadratic digits, keeping one copy of each resulting column
+per cell. Pure quadratic terms vanish by the cell masses.
+
+For the first test project onto the fourteen entries \(J_i\),
+freeing every other suffix. With just the cubic digits, 84
+assignments give dimension one and 16 give dimension two. With
+digits through weight five or seven these counts become 56
+and 16. The images are linear. The program checks the identities
+on all \(56+6\cdot16=152\) projective directions. Respectively
+96, 48 and 8 have five, six and seven nonzero cell vectors.
+In the second test the two roots in each cell agree through
+weight three. Drop all purely cubic suffixes and project onto
+the 21 entries \(K_i\), freeing every other suffix containing
+a digit of weight at least four. At weights four and seven
+there are just 16 assignments with nonzero image, all of
+dimension three with the stated equalities. These counts
+hold for each of the four choices of \(s\).
+\end{proof}
+In particular if the single-pair lines cannot be normalized
+to three zeros, all seven pairs agree internally through
+weight four. The proof does not eliminate these agreements.
+% six71/six.tex
+\subsection{Quadratic cells of a sextuple}
+Suppose the nonhorizontal multiplicities are \(6,2,2,2,2\)
+and each quadratic cell has mass zero. Move the sextuple to
+\(y\). Normalize by conjugation so that on \(xy,xY,xyy,xYY\)
+the outer quadratic digits are \(0,0,X,Y_0\), respectively.
+Let \(A\) be the set of occupied quadratic digits on \(y\),
+and \(m=|A|\). Then \(m\le3\). A cell refers to a fixed
+line and quadratic digit. A site also fixes the cubic digits
+\((b,c)\). We obtain the following necessary conditions, with
+no restrictions on horizontal or zero-vector factors.
+
+All four outer pairs have common cubics. If
+\((X,Y_0)\ne(0,0)\), they have common quartics as well.
+Write \(B(a)=\binom{a+1}2\).
+
+\paragraph{Three cells.}
+Each of the three vertical pairs has constant \(b\).
+Either they all have constant \(c\) within each pair, or
+they all have two different \(c\)'s. In the latter case
+\(b(a)-B(a)\) is constant on \(A\), and the first moments
+\(z_a=\langle c\rangle_a\) satisfy
+\[
+                    \sum_{a\in A} z_a=\sum_{a\in A} a z_a=0 .
+\]
+
+\paragraph{Two cells.}
+The first cubic moments vanish separately in each vertical
+cell. Its ordinary second matrix has only a possible \(cc\)
+entry. The two entries vanish together. When they vanish,
+a cell of size two or three has constant cubics. A cell of
+size four either has mass zero at every site or has four
+distinct cubic labels on an affine line, with weights
+proportional to \(t\) in a parameter omitting \(t=0\).
+Except possibly when \(X=Y_0=0\) and \(3\in A\), these
+four labels must have constant \(b\).
+When either second entry is nonzero, both cells are triples,
+both have constant \(b\) and each has three distinct values
+of \(c\). In this last case, if \((X,Y_0)\ne(0,0)\),
+then the two \(cc\) entries agree and \(b(a)-B(a)\) is
+constant. If \(X=Y_0=0\), nonzero second entries require
+\(3\notin A\).
+
+\paragraph{One cell.}
+Write \(A=\{a\}\). Either every site has zero mass or the
+following list applies to the sites of nonzero mass.
+\begin{enumerate}
+\item Five sites lie on a single affine line of cubic labels
+and have equal masses. Exactly one of the sites is repeated.
+Outside \((X,Y_0,a)=(0,0,3)\), the five quartic means
+are polynomial of degree at most two in the line parameter.
+\item Four sites have constant \(b\), and
+\[
+  (X,Y_0,a)=(X,-X,3-X),\qquad X\ne0 .
+\]
+For \(c=c_0+t,\ t=1,2,3,4\), the masses are proportional
+to \(t\). Even an additional site of mass zero must have
+the same \(b\). If no additional site occurs, the quartic
+means are affine in \(t\).
+\end{enumerate}
+Here at a site of nonzero mass the mean is the weighted sum
+divided by that mass.
+
+\paragraph{Moment calculations.}
+Use \(M_7\) with all \(15625\) transformed targets, and
+balance the two pure fifth coordinates individually. As in the
+four-triple case, compensations are allowed. The computation
+in \texttt{six71/classify.py} tries the \(25\binom5m\)
+choices of \(X,Y_0,A\). Substitute the quadratic digits and
+keep the nine binomial moments in \(b,c\) through order three
+and the three first quartic sums on every cell. Free the
+remaining moments independently at each cell.
+The first cubic sums vanish on the outer pairs, giving their
+agreement. Impose zero second and third moments on these pairs.
+The first quartic sums there vanish if \(X\) or \(Y_0\)
+is nonzero, which gives the quartic assertion.
+
+On the vertical cells this gives the first moment conclusions
+for \(m=3\). For \(m=2\), the vertical second moments have
+joint image of linear span one on 246 assignments, supported on
+the two \(cc\) coordinates with both projections nonzero.
+They vanish for \(X=Y_0=0,\ 3\in A\). Vanishing of all
+first and second cubic moments on up to four rows gives
+collinearity by total isotropy of the columns \(1,b,c\).
+On at most three distinct labels interpolation makes all masses
+zero. Four distinct labels give the stated weights by the
+three moment equations. In the case of two nonzero \(cc\)
+entries both cells have size at least three. On each triple
+the one-dimensional quotient used in the four-triple proof
+gives constant \(b\). Nonzero second moment then requires
+three distinct \(c\)'s.
+
+For the cases \(m=2,3\) with the indicated varying \(c\)'s,
+put both cubic coordinates to zero on \(xy\), the coordinate
+\(c\) to zero on \(xY\) and \(b\) to zero on the vertical cell
+of least digit in \(0,\ldots,4\). These four translations
+are independent in the required pairs. In
+\texttt{six71/fixb.py} try all \(5^{m-1}\) remaining vertical
+\(b\)'s. Substitute them and retain only the vertical sums of
+\(\binom{c}{4-m}\), cancelling lower pure moments. On each
+outer pair cancel pure cubic terms, also cancelling products
+with only quartic and lower digits if \((X,Y_0)\ne(0,0)\).
+Allow the remaining terms independently after substitution.
+For \(m=3\) a single list can have a nonzero image in each
+of 250 cases. For \(m=2\) there is one list in 240 cases,
+five in six cases and none in four. All unique lists give
+the asserted formula for \(b\).
+
+In the two-cell case where all second moments vanish, imposing
+these zero entries also forces all first quartic sums to vanish
+separately, except possibly when \(X=Y_0=0\) and \(3\in A\).
+With a quartet and a pair outside those exceptions, normalize
+the cubic coordinates on \(xy,xY\) to zero. Retain the third
+moments of the quartet and allow all its remaining terms
+independently, cancelling those known to vanish. At each pair
+cancel pure products of the common digits up to weight four,
+freeing the higher terms with their remaining multipliers.
+Of the 492 assignments with the quartet cell specified,
+340 admit a nonzero third moment and then only the \(ccc\)
+coordinate occurs (\texttt{third.py}). Four distinct points
+with weights proportional to \(t\) have a nonzero third moment
+of the parameter. Hence their direction has zero \(b\) coordinate.
+
+\paragraph{The geometry of one cell.}
+For \(m=1\) the first and second cubic moments vanish.
+The first quartic sums on all five lines vanish except possibly
+at \((X,Y_0,a)=(0,0,3)\), where the third cubic moments vanish.
+In the other 124 cases set both cubic labels on \(xy,xY\)
+to zero. Free all higher terms on the outer pairs after
+cancelling products in common digits and substituting the
+known digits. On \(y\) retain only third cubic moments,
+omitting terms already known to vanish.
+In \texttt{third.py} precisely the four listed profiles
+admit nonzero third moments and only the \(ccc\) entry occurs.
+
+Consider just sites of nonzero mass, with the nondegenerate
+diagonal form of their masses. Then \(U=\langle1,b,c\rangle\)
+is totally isotropic. If it has dimension three there are
+exactly six such sites and \(U=U^\perp\). The vanishing
+of all third moments involving \(b\) implies \(bU\subset U\).
+Each fibre indicator of \(b\) is a polynomial in \(b\), so
+\(U\) splits as a direct sum over those fibres. A singleton
+fibre is impossible by isotropy, and every larger fibre
+contributes at least two dimensions from \(1,c\) restricted
+to it. Thus \(b\) is constant, a contradiction.
+Hence the sites are collinear. Interpolation gives the
+alternatives of four and five sites. On five the mass function
+is affine by its first three vanishing moments and therefore
+constant since no value is zero. On four the third moment
+of the parameter is nonzero, forcing the direction of \(c\)
+and the four profiles above.
+
+\paragraph{Quartic means.}
+The check in \texttt{atoms.py} uses one more projection
+outside the exceptional profile \((0,0,3)\). Set both
+cubic coordinates on \(xy\) to zero. Use the independent
+translation on \(y\) to put the missing point of four sites
+or the repeated point of five at the origin. On all lines
+free every term with a digit above weight four. Cancel all
+remaining outer terms and free the terms with three quartic
+factors on \(y\). Divide by the common mass scale on the
+vertical sites, so their weights are \(t\) or \(1\), and
+allow a free coefficient on the signed target.
+
+On five sites try the six directions at all 124 profiles.
+Write the quartic means as polynomials of degree at most four
+and free the second quartic entries individually at every
+site. The cubic and quartic coefficients of the polynomials
+vanish in all 744 tests. On four sites use \(b=0,c=t\).
+If an additional site off \(b=0\) occurs, it contains an
+opposite pair. Try each of the 20 positions. Freeing the
+second quartic entries at every site forces zero first
+quartic sums at that extra site, hence quartic agreement
+there. Its remaining contribution cancels.
+
+With no such contribution, and also when only the four
+nonzero sites occur, free their individual second quartic
+entries. The four means have the form \(D_0+tD_1\) with
+at most five possible \(D_1\)'s. An additional site off
+\(b=0\) would make all four nonzero sites singletons.
+Restore the second entries using those means. For each
+of the five slopes the equations are affine in \(D_0\).
+Indeed the quadratic part in \(D_0\) is multiplied by
+the sum of \(t\) times a polynomial of degree at most one,
+which vanishes. All twenty systems are inconsistent.
+This excludes the additional site off the line and proves
+the assertions.
+% three71/three.tex
+\subsection{Three opposite pairs at distinct vertical quadratic digits}
+In the notation of the sextuple calculation, suppose \(m=3\)
+and all vertical sites have zero mass. Set both cubic digits
+to zero on \(xy,xY\) by the four cubic translations.
+\begin{proposition}
+Necessarily \(X=Y_0=0\), and \(3\in A\). All seven pairs
+agree internally through weight four. For some \(T\) the
+labels \((a,b,c)\) of the four outer pairs, followed by
+the pair of vertical quadratic digit three, are
+\[
+ (0,0,0),\quad(0,0,0),\quad(0,2-T,1),\quad
+ (0,T-2,1),\quad(3,T,0).
+\]
+On these five pairs the balanced ordinary fifth sums are
+\(\tau g\) with a common scalar. The remaining two sums vanish.
+Also \(\tau=0\) implies \(T=0\), and \(T=2\) implies \(\tau=1\).
+\end{proposition}
+\begin{proof}
+The programs in \texttt{three71} allow unrestricted horizontal
+and zero-vector terms. Use all 15,625 shifted targets and
+balance the two pure fifth coordinates individually.
+
+\paragraph{First quartic vectors.}
+Use \texttt{quartic.py} in degree fourteen, freeing all terms
+involving digits above weight seven. The free rank is 2021,
+with 479 independent remaining rows. Each pair agrees in
+cubics by hypothesis and the sextuple calculation.
+After substituting the seven quadratic labels, cancel all
+pure cubic terms. Project onto the 21 entries of
+\(K_i=\langle D\rangle_i\), allowing all other terms to
+vary independently. Of the 250 assignments, the 240 with
+\((X,Y_0)\ne(0,0)\) give zero and the remaining ten give planes.
+
+On each plane try all six projective directions. Free all
+terms with a digit of weight above four and, on pairs with
+\(K_i\ne0\), products with at least two quartics.
+When \(K_i=0\) the pair agrees in quartics, so all these
+products cancel. The target vanishes in this projection.
+In each surviving term with a single quartic the multiplier
+in \(b,c\) is the same on both members. Cubic-order
+multipliers have zero columns after projection. Use the fixed
+direction for the seven \(K_i\), solving for the common
+cubic digits per pair. Project away quadratic monomials,
+substitute the resulting affine parametrization, and repeat.
+For \(3\in A\) all 36 directions fail. For the other 24
+directions, enumeration in the final three affine parameters
+leaves 45 cubic assignments each.
+
+Restore the terms through weight seven, with the resulting
+cubic digits substituted. Keep the second quartic entries.
+After division by the unknown nonzero scale of the direction,
+write \(K_i\) for the chosen representative. For a midpoint
+\(M_i\) the ordinary second matrix after division equals
+\(K_i M_i^{\mathsf T}+M_iK_i^{\mathsf T}\).
+The diagonal binomial entries are therefore
+\((M_{ij}-1/2)K_{ij}\). Free all remaining terms and allow
+the target an arbitrary nonzero coefficient. These linear
+systems exclude all 1,080 assignments.
+
+\paragraph{Balanced fifth sums.}
+Run \texttt{fifth.py} in degree thirteen. The free horizontal,
+zero-vector and weight-nine single columns have rank 744.
+The target difference rank drops from 48 to four. After
+substitution of the quadratic digits project away weight-eight
+singles and outer products of fifth digits. The right variables
+are the 42 ordinary fifth sums, 189 sums in weights six and
+seven, four target coordinates and a final one. Cubics and
+quartics are common within pairs, so their binomial multipliers
+act on these sums. For vertical fifth products use the pair
+midpoint identity. Right affine iteration excludes 144
+assignments on step three and 96 on step four. Exactly
+the ten with \(X=Y_0=0\) remain.
+
+Specialize first the \(c\)'s on \(xyy,xYY\), then their
+\(b\)'s, iterating after each digit. When \(3\in A\) next
+specialize \(c,b\) on that cell. At each of these six
+assignments precisely the five displayed choices of \(T\)
+remain, with the stated fifth sums verified on the full affine
+images. When \(3\notin A\), the four outer labels have
+the stated form with \(T\ne2\), and all fifth sums vanish.
+
+\paragraph{Zero fifth sums.}
+With all fifth sums zero the pairs agree through weight five.
+Run \texttt{zero.py} in degree fourteen. Cancel terms through
+weight five, free weight-ten singles, and project away
+weight-nine singles after substitution. Each remaining term
+has only one digit above weight five. Use its sum on the right
+and the known or unknown lower multipliers on the left.
+Apply right affine iteration to all 46 cases from the previous
+step. The sixteen cases without digit three fail at the second
+iteration. Of the other thirty, only the six with \(T=0\)
+survive. This proves in particular that digit three is necessary.
+
+\paragraph{The case \(T=2\).}
+Restore the fifth sums in \texttt{unit.py} and add \(\tau\)
+on the right. Use the known cubic labels at the five positions
+carrying this sum and the fifth midpoints on the left. Products
+of fifth digits use the midpoint formula. For a sixth digit
+\(H\), allow the free correction along \(g\) in
+\[
+        \langle GH\rangle
+           =\overline G\langle H\rangle+\tau g\,\overline H
+\]
+on those same positions. On the other two positions \(G\)
+is constant. At each of the six assignments right affine
+iteration gives \(\tau=1\).
+\end{proof}
+% extra71/extra.tex
+\section{A uniform quintet together with a triple}\label{sec:extra71}
+We study multiplicities \(5,3,2,2,2\) on the five nonhorizontal
+lines. Assume the quintet has all five quadratic digits with equal
+nonzero weight \(\lambda\), and each other line has a common
+quadratic digit. We impose no limit on horizontal or zero-vector
+roots. This section gives necessary conditions only.
+
+\begin{proposition}\label{extra71}
+Move the quintet to \(y\) by the shear and use the outer order
+\(xy,xY,xyy,xYY\). After normalizing the first two outer
+quadratics to zero, all four outer quadratics are zero.
+Every outer line has a common cubic label.
+Normalize the first outer cubic label to zero and put
+\(b(0)=c(3)=0\) on the quintet. Then
+\[
+ b(a)=\binom{a+1}{2},\qquad
+ c(a)=p(a-3)+q(a-3)^2,\qquad pq=0 .
+\]
+On each pair the quartics agree. Write \(w=\beta/\alpha\) on the triple, taking values
+\(1,4,2,3\) in the order above. Its three quartic vectors
+belong to an affine line parallel to
+\[
+                    v_w=(1,3w,w^2)^{\mathsf T}.
+\]
+\end{proposition}
+\begin{proof}
+Use the matrix \(M_7\) of \emph{The uniform quintet in class
+fourteen}. Divide by \(\lambda\), retaining the coefficient
+\(\rho=\lambda^{-1}\ne0\) of the signed target and the pure
+quintet contribution with coefficient one. We allow all shifts
+in the usual span of dimension 88. Write the outer quadratic
+digits as \((0,0,x',y')\).
+
+First work with nine cells, four on the outer lines and five
+on the quintet. Substitute the quadratics and project away
+terms involving any higher digit than the cubics.
+Free the cubic monomials of degree at least two.
+For each of 25 quadratic settings, the first sums of the two
+cubics on every outer line are zero. Hence the pairs have
+constant cubics. On the triple, permute the weights into the
+order \((r,r,-2r)\), possible because three distinct nonzero
+residues cannot sum to zero. Restore its three cubic second
+moments as independent unknowns and restore those on each
+quintet member as actual quadratics. Still free all higher cubic
+monomials. Substitute the affine solution of the first test.
+Take row combinations killing homogeneous quadratics, impose
+the resulting affine equations and repeat. In all \(25\cdot4\)
+settings of the quadratics and triple location the three
+second moments vanish (\texttt{extra71/low.py}). With the first
+sums zero, a cubic digit on the triple has values \(m+h,m-h,m\).
+Its weighted binomial second sum is \(rh^2\), so \(h=0\).
+
+The cubic and first quartic tests of \emph{The uniform quintet
+in class fourteen}, Section 3, now apply. In the cubic test
+each outer cell contributes zero to every pure lower term.
+In the first quartic test the only retained outer quartic
+variables are weighted first sums and products with the common
+lower multipliers. Higher products are free. Replacing a pair
+by a triple therefore preserves both necessary tests. We obtain
+the two displayed cubic formulas, initially with \(pq=0\)
+required only when \(x'=y'=0\). The first quartic sums vanish
+on every outer line. The four cubic translations implement
+the stated normalization as in that calculation.
+
+\paragraph{The quartic direction.}
+Set the two pure fifth coordinates to zero separately on each
+nonhorizontal row by the powering and horizontal compensation
+of the same paper. This is allowed because horizontal and
+zero-vector terms are unrestricted here. It preserves the
+coordinates through weight four.
+Fix \(p,q,x',y'\) and the triple location. Use the right affine
+iteration of the 45-table calculation of that paper. We specify
+the changes in \texttt{extra71/solve.py}. On the quintet retain
+the nine individual digits \(d,\ldots,l\) and six second
+quartic entries per member, taking the affine consequences
+of their quadratic relations at every iteration. On the outer
+lines retain first sums in weights five through seven, with
+lower multipliers. On the pairs use the usual midpoint formula.
+On the triple instead retain each higher product as a separate
+right variable, with its common lower multipliers. This includes
+all six second quartic entries. A right parametrization that
+forces \(\rho=0\) is rejected.
+
+For every setting still possible, conversion to ordinary
+squares projects the second matrix of the triple into
+\(\mathbf F_5 v_wv_w^{\mathsf T}\), as checked by
+\texttt{coarse} in \texttt{off.py}. Indeed the diagonal
+conversion just doubles each binomial entry. The three
+quartic vectors have the form \(M+H,M-H,M\) by the first
+sums. Their second matrix is \(2rHH^{\mathsf T}\), proving
+the assertion about the direction. Write \(H=\eta v_w\).
+
+\paragraph{The quadratic products of a triple.}
+For each higher digit \(U\) of the triple, write its three
+values \(m_U+\xi_U,m_U-\xi_U,t_U\), and set
+\(P_U=(m_U+t_U)/2\) and \(z_U=2r(m_U-t_U)\).
+The exact identity
+\[
+       \langle UV\rangle=P_Uz_V+P_Vz_U+2r\xi_U\xi_V
+\]
+replaces the pair formula. On the diagonal one subtracts \(z_U\)
+and divides by two for the binomial entry.
+For the quartic digits \(D_i\), one has \(P_{D_i}=M_i\),
+\(z_{D_i}=0\) and \(\xi_{D_i}=\eta(v_w)_i\).
+The weighted cubic products of quartic digits are
+\[
+ \langle D_iD_jD_k\rangle=
+  2r\eta^2\bigl(M_i(v_w)_j(v_w)_k+
+              M_j(v_w)_i(v_w)_k+M_k(v_w)_i(v_w)_j\bigr).
+\]
+Convert to binomial entries by the ordinary polynomial
+identities for repetitions.
+
+In \texttt{cov.py} put \(u=(\eta,\xi_g,\ldots,\xi_l)^{\mathsf T}\)
+and \(R=2ruu^{\mathsf T}\). Use the 28 upper triangular entries
+of \(R\) as right variables. Also use the nine columns
+\(2ru\xi_J\) for weight-six digits \(J\), and the scalars
+\(2r\eta\xi_J\) for weight-seven digits \(J\). The cost limit
+nine requires no other entries. The \(P_U\) are left multipliers.
+Repeat right affine iteration. Whenever it stabilizes, intersect
+the current affine projection to \(R\) with all symmetric matrices
+of rank at most one. For this test use zero and the four nonzero
+scalar multiples of \(vv^{\mathsf T}\) for each vector with first
+nonzero coordinate one. There are \(5^7=78125\) candidates
+including zero. Keep their affine consequences, confine every
+weight-six column to the span of their images, and set the
+weight-seven scalars to zero if every remaining matrix has
+first column zero. Repeat until stable or inconsistent.
+
+For \((x',y')\ne(0,0)\), if necessary separate the cases
+\(\eta=0\) and \(\eta\ne0\) in the matrix test, then specialize
+the first cubic digit of the second outer line to each field
+value. The replay in \texttt{extra71/off.py} rejects every
+one of \(24\cdot25\cdot4=2400\) settings. This proves
+\(x'=y'=0\), so the restriction \(pq=0\) now applies.
+\end{proof}
+
+\subsection{A conic of surviving cubic labels}
+Index just the four outer lines from one to four in the order
+of Proposition~\ref{extra71}. Put
+\[
+  C=(c_2,c_3-1,c_4-1),\qquad
+  B=(b_2-2,b_3+1,b_4-3),\qquad e=(1,4,2)
+\]
+and consider the nonsingular conic in the projective plane over
+\(\mathbf F_5\) defined by
+\[
+                       Q(x,y,z)=xy+xz+3yz=0.
+\]
+Write \(\langle v\rangle=\mathbf F_5 v\).
+
+\begin{proposition}\label{conic71}
+In the preceding normalization \(Q(C)=0\), and the following
+conditions on \(B\) hold.
+\begin{enumerate}
+\item For \(C\ne0\) outside \(\langle e\rangle\),
+\(B\in\operatorname{span}(C,e)\setminus\langle C\rangle\).
+\item For \(0\ne C\in\langle e\rangle\),
+\(B\) belongs to the plane \(x+2y+3z=0\) and lies outside
+\(\langle C\rangle\).
+\item For \(C=0\), either \(Q(B)\ne0\) or
+\(B\in\langle e\rangle\).
+\end{enumerate}
+Thus for nonzero \(C\) the projective point of \(B\) lies on
+the secant through \([C]\) and \([e]\), using the tangent
+at \([e]\) when the points coincide, and differs from \([C]\).
+\end{proposition}
+
+\begin{proof}
+For each of the nine pairs \((p,q)\) and four triple locations,
+use the same matrix incorporating the quartic direction.
+In this test free the quadratic entries of \(R\) from the
+preceding proof as well as the mixed columns and scalars involving
+digits of weights six and seven.
+Keep the affine consequences of the vertical quartic second
+moments and apply right affine iteration. Then discard the
+remaining quadratic identities. Compress the tensor as in
+the 45-table test, eliminating directions invisible to the
+nonconstant left multipliers and the functional \(\rho\).
+Specialize the outer digits in order
+\(c_2,c_3,c_4,b_2,b_3,b_4\), merging identical multipliers
+and repeating the affine elimination. At the end alternate
+affine iteration on both sides. The successive counts across
+the 36 initial cases in \texttt{extra71/on.py} are
+\[
+ 36,\quad 180,\quad 900,\quad 2452,\quad
+ 4244,\quad 16032,\quad 21060,\quad 21060.
+\]
+The replay compares each resulting list with all \(5^6\)
+inputs to the displayed conditions and finds exact equality.
+There are 24 nonzero vectors on the conic, each with
+\(25-5=20\) choices for \(B\). For \(C=0\) there are
+\(125-25+5=105\) choices. This gives
+\(24\cdot20+105=585\) labels in each list. The comparison
+is a necessary test and makes no assertion of realizability.
+\end{proof}
+% extra72/extra.tex
+\section{Excluding a uniform quintet with an outer triple}\label{outer72}
+Consider the profile \((5,3,2,2,2)\) on the five nonhorizontal
+lines. Assume the quintet has all five quadratic digits, each
+with the same weight \(\lambda\ne0\), and each other line has
+a constant quadratic digit. We prove
+\[
+                        n_H+n_0\ge 11 .
+\]
+Thus this profile cannot realize a product of length 24.
+
+\subsection{The remaining five outer labels}
+Use the normalization and the conic test of Section~\ref{sec:extra71}. In particular the quintet is
+on \(y\) with digits
+\[
+ b(a)=\binom{a+1}{2},\qquad c(a)=p(a-3)+q(a-3)^2,\qquad pq=0 .
+\]
+The outer lines, in order \(xy,xY,xyy,xYY\), have zero
+quadratic digits, constant cubics and zero weighted quartic
+sums. Their slopes are \(1,4,2,3\) in this notation.
+
+\begin{proposition}\label{five72}
+There is a \(t\in\mathbb F_5\) such that the four outer labels are
+\[
+ (b_1,b_2,b_3,b_4)=(0,t,1-t,2t-1),\qquad
+ (c_1,c_2,c_3,c_4)=(0,0,1,1).
+\]
+The quartics on the triple agree. On the quintet their sum
+is zero. Choose the multiplier lifts on all nonhorizontal
+lines to set the pure fifth digit \(n\) to zero. Write \(G_s\)
+for the weighted sum on line \(s\) of the six ordinary fifth
+digits \(g,h,i,j,k,l\). Then
+\[
+    \lambda^{-1}G_s=\tau e_g+\beta e_i+V_s(q)
+\]
+for common scalars \(\tau,\beta\), where \(\beta=0\) unless
+\(t=2\) and \(q\ne0\), and
+\[
+\begin{aligned}
+ V_y(q)&=(1,q,3q,2q^2,-2q^2,3q^3),\\
+ V_w(q)&=\mathbf 1_{w=3q}(1,w,3w,w^2,-w^2,w^3)
+          \qquad(w=1,4,2,3).
+\end{aligned}
+\]
+There is no bound on the number of horizontal or zero-vector factors here.
+\end{proposition}
+
+\begin{proof}
+We give the finite calculation in \texttt{extra72}.
+Work with \(M_7\) of rank 479, divide by \(\lambda\)
+and use the pure fifth transfers of the conic test, which
+allow \(m=n=0\) on each nonhorizontal root. Starting with
+the specified \(n=0\) lift, the remaining correction by a
+power of \(x^5\) affects only \(m\) through weight five.
+Thus it preserves \(G_s\). In this part horizontal and
+zero-vector terms are free.
+
+For the triple with weights \((r,r,-2r)\) in the divided
+system, the first two quartic vectors have the form
+\(M\pm\eta(1,3w,w^2)\), and the third is \(M\).
+Write \(\xi\) for the vector of half differences of the six
+ordinary fifth digits on the first two rows. Retain all 28
+upper triangular entries of
+\[
+                  R=2r(\eta,\xi)^{\mathsf T}(\eta,\xi)
+\]
+as well as the target coefficient \(\rho=\lambda^{-1}\)
+during tensor compression. This retention of \(R\) strengthens
+the conic test.
+
+More explicitly, use the right affine iteration with the
+quartic second moments on the quintet and the rank test on the
+triple, including the mixed columns, from Section~\ref{sec:extra71}.
+Write the equations as
+\((A+\sum_j u_jB_j)z=0\), with left multipliers \(u_j\)
+and augmented right variables \(z\). For \(z=Tz'\) take
+all row combinations annihilating the columns of every
+\(B_jT\) and impose the resulting affine equations on \(z'\).
+In compression one may project out the image under \(A\)
+of a direction annihilated by all \(B_j\) and the retained
+functionals. Specialize the six nonfixed outer cubic digits,
+merging equal remaining multipliers. Alternate affine iteration
+and the following operation until stable. Intersect the current
+affine projection to \(R\) with all \(78125\) symmetric
+\(7\)-by-\(7\) matrices of rank at most one, and pull back
+the affine hull equations of this intersection. Reject
+inconsistency or a forced \(\rho=0\). The replay
+\texttt{scan.py} checks that in each of the 36 cases
+\((p,q,\text{triple location})\), exactly the five displayed
+labels remain out of 585.
+
+For each of these 180 settings rebuild the equations. On each
+quintet member retain all nine digits \(d,\ldots,l\) and all
+45 binomial second products, including mixed quartic and ordinary
+fifth terms. After each affine substitution, impose every
+combination of these 225 identities whose homogeneous quadratic
+part vanishes. It suffices to compute all entries of the
+symmetric bilinear form of that part in a basis for the
+linear image of the 45 first digits. Continue to impose the
+rank and mixed column tests on the triple. The replay
+\texttt{fifths.py} checks that the first row of \(R\) vanishes,
+the quartic sum on the quintet vanishes, and the five vectors
+of first ordinary fifth sums have the asserted form.
+In particular \(2r\eta^2=0\), so \(\eta=0\).
+\end{proof}
+
+\subsection{The horizontal calculation}
+\begin{proposition}\label{width72}
+Under the same assumptions, \(n_H\ge8\) and \(n_H+n_0\ge11\).
+\end{proposition}
+\begin{proof}
+The divided charge of the uniform
+case requires \(n_0\ge1\). Nonhorizontal terms cancel through
+degree eight by the common outer quartics, the zero quartic
+sum on \(y\), and the vanishing sums of polynomials in \(a\)
+of degree at most three. Hence the horizontal moments through
+cost three vanish. By the first divided equations the total
+active mass is zero. When there are at most two zero-vector
+roots an active pair has opposite weights and identical
+normalized digits through weight four. This follows by
+subtracting their normalized logarithms successively in
+weights two through four, as in the common cubic case.
+
+Test the following three budgets \(N\) in \texttt{orders.py}.
+For \(N=7\) allow arbitrary nonconstant active terms, covering
+every \(n_H\le7\). For \(N=8\) allow only active terms involving
+a digit of weight at least five. For \(N=9\) omit active terms.
+For a counterexample to \(n_H+n_0\ge11\) these cover
+\(n_H=8,9\) respectively. The charge bound excludes
+\(n_H\ge10\) for such a counterexample. Use the original factors
+with \(n=0\) on nonhorizontal rows and leave \(m\) free.
+
+At fixed \(t,p,q\) substitute the known lower labels. Combine
+the pure quintet term with the \(V_s\) terms of
+Proposition~\ref{five72} in one column for \(\lambda\). Use
+two more columns for \(\lambda\tau,\lambda\beta\), omitting
+the latter when forced zero. For single higher digits on the
+quintet with prescribed sums, allow the four differences of
+their columns from the last member's column independently.
+On each outer line pure quartic terms cancel. In products of a
+quartic with an ordinary fifth digit use the common quartic
+times the prescribed fifth sum, allowing each quartic times
+each of the three scalars independently on that line.
+Free all remaining higher suffixes separately with their
+known lower multipliers. In particular ordinary fifth second
+products are free on every outer line. Take the span over the
+nine choices of \(p,q\) at fixed \(t\).
+
+Retain the horizontal moments through weight five, the 88
+target directions and the constant. Intersect the five
+equation spaces for the five \(t\)'s. Use the affine hull
+of the shifted targets at each fixed exponent of the last
+conjugation by \(y\), in the order of \texttt{shift.mjs}.
+There are five families. Apply the previous horizontal
+slot and site tests with slots \((a,c)\) and sites
+\((a,c,b)\), including the additional quadratic test for
+lists whose slot masses all vanish. The first projection
+retains moments with at most one digit above weight three.
+Every list reaching site refinement has fewer than four
+spare rows. Counts of lists and site records below are totals
+over the five target families.
+\[
+\begin{array}{l|rrr}
+ N&7&8&9\\\hline
+ \text{Dimension of the intersection}&118&137&149\\
+ \text{First projection rank per family}&79&95&100\\
+ \text{Slot lists}&17325&78475&97475\\
+ \text{After the first test}&175&10630&2500\\
+ \text{After the additional test}&105&10&1305\\
+ \text{Site records}&250&0&5000\\
+ \text{After restoring }t&0&0&0
+\end{array}
+\]
+The 250 and 5000 records occur only at final conjugation
+parameters 1 and 4 respectively. For the last row test
+each record against each of the five individual equation
+spaces, again using the first projection with independent
+sums of higher digits at its occupied sites. This rules
+out every remaining record and proves the assertion.
+\end{proof}
+% dupe72/dupe.tex
+\section{A doubled vertical cell with equal cubic labels}\label{dupe72}
+Now consider the profile \((6,2,2,2,2)\) with uniform mass
+\(\lambda\ne0\) in the five quadratic cells on the line of
+size six, moved to \(y\). Each other line has a common quadratic
+digit. Write \(s\) for the quadratic digit of the doubled
+vertical cell and assume its two members agree in both cubic
+digits. We allow them to differ in the quartics.
+
+\begin{proposition}\label{doublelabels72}
+Use the normalization of the preceding section. All four outer
+quadratic digits vanish, and the same five outer cubic labels
+as in Proposition~\ref{five72} are necessary. There are no
+restrictions on the numbers of horizontal and zero-vector
+roots in this assertion.
+\end{proposition}
+\begin{proof}
+Initially the outer quadratic digits are \((0,0,x',y')\).
+The vertical labels still satisfy
+\[
+ b(a)=\binom{a+1}2,\qquad c(a)=p(a-3)+q(a-3)^2 .
+\]
+By the uniform mass calculation in Section~\ref{fourteen70}, \(pq=0\) is necessary when
+\(x'=y'=0\). The quartics on each outer pair agree, and
+the weighted vertical quartic sum vanishes.
+
+Use \(M_7\) and divide by \(\lambda\), allowing pure fifth
+transfers as in the previous proof. On outer pairs apply
+the midpoint identities, using the common quartics and the
+midpoints as left multipliers, with right variables the
+weighted sums of singles. At each vertical cell retain the
+weighted sums of the nine digits \(d,\ldots,l\). Also retain
+the six quartic second entries. Impose the affine consequences
+of the second entry identities at the four undoubled cells,
+leaving the doubled cell's entries free. Free the remaining
+vertical higher suffixes after evaluating lower multipliers.
+This uses the agreement of the two lower labels on the
+doubled cell.
+
+Here is the enumeration in \texttt{dupe72/classify.py}.
+Of the 609 choices for \(p,q,x',y'\), right affine iteration
+without any second identities removes 400. Of the \(209\cdot5\)
+choices after specifying \(s\), restoring the four sets of
+second identities removes 500 more. Compress the remaining
+systems as before, retaining \(\lambda^{-1}\). Specialize
+the six remaining outer cubic digits, merging equal multipliers
+and repeating affine elimination, then apply affine iteration
+on both sides. Off the plane \(x'=y'=0\) use the order
+\(b_2,c_2,c_3,c_4,b_3,b_4\), and on it use
+\(c_2,c_3,c_4,b_2,b_3,b_4\). The counts after each
+specialization and the final iteration are
+\[
+       545,\quad 225,\quad 961,\quad 421,\quad 753,\quad
+       769,\quad 805,\quad 805 .
+\]
+All survivors have \(x'=y'=0\). For 44 of the 45 triples
+\((p,q,s)\) just the five asserted labels remain. For
+\((0,0,3)\) the list has length 585.
+
+Rebuild each system with all 45 second products of the nine
+digits on each vertical cell. Again take affine consequences
+of the second identities only on the four singletons.
+In \texttt{projection.py} this removes 580 settings, leaving
+exactly the five asserted labels for every \((p,q,s)\).
+\end{proof}
+
+\begin{proposition}\label{widthdupe72}
+For this doubled cell profile, \(n_H\ge8\) and
+\(n_H+n_0\ge11\). In particular the total length is at least 25.
+\end{proposition}
+\begin{proof}
+From each of the 225 affine parametrizations just obtained, take
+the linear span of the augmented projection
+\[
+  \left(1,\lambda^{-1}G_{xy},\lambda^{-1}G_{xY},
+   \lambda^{-1}G_{xyy},\lambda^{-1}G_{xYY},\lambda^{-1}G_y\right).
+\]
+Here \(G\) denotes the weighted first ordinary fifth sums as
+above. As before the \(x^5\) transfers preserve these digits.
+Take the sum of these subspaces over \(s\) at fixed \(p,q,t\).
+For each \(p,q\) the resulting dimensions at \(t=0,1,2,3,4\)
+are \(3,3,6,3,3\) respectively.
+
+Use the same active restrictions and target families as in
+Proposition~\ref{width72}. The hypotheses used there for
+the divided equations still hold, and the uniform case
+still requires \(n_0\ge1\). Each vector of the last subspace
+gives one column combining the pure vertical term with the
+ordinary fifth sums, since one can multiply the augmented
+vector by \(\lambda\). Use four differences per vertical
+single digit with prescribed sum as before. In each outer
+pair use the exact midpoint formula also on products of
+ordinary fifths. Thus for each quartic and ordinary fifth
+midpoint one may use the entries of the same subspace
+multiplied by an independent scalar. For a repeated fifth
+digit \(u\) include the linear correction
+\(-\langle u\rangle/2\) in its binomial second entry.
+Treat all other terms as in the preceding horizontal calculation.
+
+Take the span over \(p,q\) at fixed \(t\), and intersect the
+five resulting equation spaces. The replay in
+\texttt{dupe72/orders.py} gives exactly the same counts as
+the table of Proposition~\ref{width72}, including the zero
+counts after restoring \(t\) at each budget. This proves both
+claims.
+\end{proof}
+% off72/off.tex
+\subsection{The four outer quadratic digits coincide}\label{off72}
+Here is the remaining half of the plane restriction. When the
+uniform line has a doubled cell, all four outer quadratic
+digits vanish in the normalization of Section~\ref{fourteen70}.
+This calculation places no upper bound on the number of
+horizontal or zero-vector factors.
+
+\begin{proof}
+Keep the normalized means \(b(0)=c(3)=0\), the zero cubic
+label on \(xy\), and the quadratic table \(0,0,x',y'\) on
+the outer lines. Divide by the common vertical mass and
+retain a nonzero variable \(\rho\) on the target. Fix
+\(p,q\) and the doubled position \(s\). In \(M_7\) set
+the two pure fifth coordinates to zero on every nonhorizontal
+row using the transfers of \cite{Q}. Use the following
+relaxation.
+\begin{itemize}
+\item At the doubled position use only the common \(a,b\),
+the total mass and the mean of \(c\). In a pure lower term
+free each binomial power of \(c\) of order at least two.
+For each nonempty higher suffix free the sum with each
+binomial power of \(c\), including order zero. Thus both
+coincident and distinct labels are covered.
+\item At the other four vertical positions substitute the
+actual lower labels. Keep the nine digits \(d,\ldots,l\)
+and the six binomial second entries of \(D\) at each.
+Free every other nonempty higher suffix at each position.
+\item On the four outer pairs the pure quartic terms cancel,
+including products. Keep the 33 weighted sums in weights
+five through seven per pair, excluding the two pure fifth
+digits. A product with quartic entries is the sum for its
+higher digit multiplied by the common quartic monomial.
+For products of two digits above the quartics use the pair
+midpoint identities of Section~\ref{fourteen70}. These exhaust
+the possibilities since the cost is at most nine.
+\end{itemize}
+In homogeneous coordinates the right vector consists of
+\(4\cdot33\) sums, \(\rho\), \(4\cdot9\) vertical singles,
+\(4\cdot6\) vertical second entries and a final one.
+Each other multiplier on an outer pair is a left variable,
+with identical monomials grouped. Write the equations as
+\(Lz+\sum_i u_i A_i z=0\). For a current right
+parametrization \(z=Tt\), take all row combinations killing
+the columns of every \(A_iT\) and impose the resulting
+affine equations on \(LTt\). At the same time impose all
+affine consequences obtained by substituting the twelve
+vertical quartic digits into the 24 binomial second entries
+and cancelling the homogeneous quadratic parts. It suffices
+to test those parts on a column basis of the linear variation
+of the twelve digits, by polarization. Repeat to stability,
+rejecting inconsistency or identically zero \(\rho\).
+
+In \texttt{off72/verify.py} take the 25 choices of \(p,q\),
+the five choices of \(s\) and all 24 nonzero pairs
+\((x',y')\). The first iteration to stability rejects 2500
+of the 3000 cases, leaving precisely \(y'=3x'\ne0\).
+For each remaining case specialize the first cubic digit
+on \(xY\) to each field value, combine equal left multipliers
+again and restart from the previous affine space.
+All \(500\cdot5\) tests fail.
+\end{proof}
+
+Together with Proposition~\ref{extra71}, this proves the plane
+restriction for the whole uniform family. Consequently the
+variance identity for \(pq\) always applies, and the bound
+from Section~\ref{u6} is always \(7\le n_H\le9\) at width at
+most 24.
+% uni71/upper.tex
+\subsection{Seven horizontal roots}\label{seven72}
+We record an independent restriction obtained before imposing
+all the vertical second products. It illustrates how a small
+horizontal budget constrains the target parameters directly.
+The next section closes this branch without using this test.
+
+Assume the uniform case, width at most 24 and \(n_H=7\).
+The extra row must double a vertical cell by
+Proposition~\ref{width72}. Return to the cubic normalization
+of Section~\ref{u6}, with both cubic labels on \(xy,xY\)
+zero. We use \(r',v\) for the exponent of \(B_{xyy}\)
+in the substitution for \(x\) and the exponent of \(y\)
+in the conjugator.
+
+\begin{proposition}
+The seven horizontal roots occupy exactly three slots \((a,c)\)
+at distinct \(a\)'s. Two are opposite pairs at individual sites.
+The third is a triple with three distinct \(b\)'s, and its
+mass and first \(b\) moment vanish. If \(H=\sum t_i b_i^2\)
+on the triple with multipliers \(t_i\), then \(H\ne0\).
+For \(v\ne2\) the only possibilities are
+\[
+\begin{array}{c|c|c|c}
+ v&\text{triple}&\text{pair slots}&H\\\hline
+ 1&(3,3+r')&(2,4+r'),(4,2+r')&3\\
+ 3&(1,r')&(2,3+r'),(4,3+r')&2
+\end{array}
+\]
+If \(v=2\), then \(b_*=1\), the two final outer cubic
+labels both equal \((0,h)\) for some \(h\ne0\), and the
+two members of the doubled vertical cell agree through
+weight three.
+\end{proposition}
+
+\begin{proof}
+Repeat the slot and site test of Section~\ref{u6} at budget
+seven, imposing the four zero outer quadratics from the start.
+In \texttt{uni71/seven.py} the 25 target families give 52,050
+records in the first test through weight five, reduced to
+43,350 on restoring the weight-six terms with at most one
+digit above the cubics. With \(b_*\) fixed in order from zero
+to four in the vertical terms with higher suffixes, the counts
+are
+\[
+             2250,\quad17200,\quad2500,\quad2500,\quad2500 .
+\]
+All records have five sites except for 200 at \(b_*=1\)
+and \((r',v)=(4,2)\). For those 200 the same test as for six
+roots forces both final outer labels to be \((0,h)\),
+\(h\ne0\). Restoring the vertical table when the doubled
+cell agrees through the cubics eliminates all 200 for every
+\(h\). When it disagrees, the last calculation in
+Section~\ref{u6} applies verbatim because its horizontal terms
+were free.
+
+On the remaining records direct inspection gives the stated
+slot structure and vanishing moments. The two sites of zero
+total mass each require two rows, so no additional row can
+occur at the three sites of nonzero mass. The Vandermonde
+matrix on the three distinct \(b\)'s is invertible, giving
+\(H\ne0\). In \texttt{uni71/sevenlast.py} substitute each
+record in the table for \(v\ne2\). For \(v=2\) all 14,700
+records before removing the 200 exceptions have \(b_*=1\).
+Specializing the two final outer labels leaves precisely
+the four choices stated, each with 1880 records before
+removing exceptions. The test on the split vertical cell
+again applies. Restoring each unsplit table and taking unions
+over the tables within each \(h\) leaves respectively
+\(898,976,810,896\) records, with the target family included
+in the record. These are necessary tests only.
+\end{proof}
+% spl72/spl.tex
+\section{A doubled vertical cell with distinct cubic labels}\label{spl72}
+\begin{proposition}\label{splitplane72}
+In the uniform mass case with fourteen nonhorizontal roots, suppose
+that a vertical cell is doubled and the two members have different
+\(c\) labels. If \(x'=y'=0\), there is no product for \(Z\), even
+allowing arbitrary numbers of horizontal and zero-vector factors.
+\end{proposition}
+\begin{proof}
+Use the same normalization as for the doubled cell with equal
+labels. At the doubled position \(a=s\) take weights
+\(\eta,1-\eta\) after division by \(\lambda\). Write \(r\)
+for the first \(c\) minus the second. The two values of \(c\)
+are the mean plus \((1-\eta)r,-\eta r\), respectively.
+The values of \(b\) agree. We have
+\[
+ b(a)=\binom{a+1}2,\qquad
+ \overline c(a)=p(a-3)+q(a-3)^2,\qquad
+ pq=(1+3s)\eta(1-\eta)r^2
+\]
+by the uniform case of Section~\ref{fourteen70}. Up to interchanging the members, take \(\eta=2\)
+and \(r\ne0\), or \(\eta=3\) and \(r\in\{1,2\}\).
+There are 150 choices for \((p,q,s,\eta,r)\).
+
+Run \texttt{sh spl72/replay.sh}. Use the quartic test and
+tensor compression of the doubled cell calculation, now with
+all six vertical rows separate. For a row of divided weight
+\(w\), use weighted first variables \(z_U=wU\), so that
+\[
+ wUV=w^{-1}z_Uz_V,\qquad
+ w\binom U2=3w^{-1}z_U^2-3z_U.
+\]
+Use these identities for all six sets of quartic second
+products, taking their affine consequences at each right
+iteration. Impose the three zero sums of the vertical
+quartics. As before the outer pairs agree through the
+quartics. The signed target retains coefficient
+\(\rho=\lambda^{-1}\). Specialize the outer digits in order
+\(c_2,c_3,c_4,b_2,b_3,b_4\). The counts before specialization,
+after each step and after the final affine iteration on both
+sides are
+\[
+ 150,\quad 750,\quad 3750,\quad 6630,\quad
+ 3150,\quad 4034,\quad 2350,\quad 2350 .
+\]
+The remaining outer digits have the form
+\[
+ b_{\rm out}=(0,t,1-t,2t-1),\qquad
+ c_{\rm out}=(0,u,1+2u,1-u).
+\]
+The replay in \texttt{classify.py} checks the following exact
+description of these intermediate lists.
+\[
+\begin{array}{c|c|c|c}
+ \text{Condition}& u & t & \text{Number of vertical settings}\\\hline
+ q=0,\ \eta=2 &r&\mathbb F_5&20\\
+ q=0,\ \eta=3 &0&\mathbb F_5&10\\
+ q\ne0,\ \eta=2 &\mathbb F_5&\mathbb F_5\setminus\{2\}&80\\
+ q\ne0,\ \eta=3,\ r^2=q^2 &\mathbb F_5&\mathbb F_5&20\\
+ q\ne0,\ \eta=3,\ r^2\ne q^2 &\mathbb F_5&2&20
+\end{array}
+\]
+
+Finally use \texttt{probe.py} on the 2350 settings. In \(M_7\)
+set \(m=n=0\) by the same transfers and use the actual lower
+multipliers. Free suffixes with only a constant lower multiplier
+if nonlinear or of weight at least six. This removes rank 41
+and leaves 438 equations. On each row free suffixes other than
+singles and second products of \(d,\ldots,l\). Use the 24 ordinary
+fifth sums on the outer pairs and all \(6\cdot9\) weighted
+vertical singles. First solve the linear equations obtained
+by projecting out the products, retaining the zero vertical
+quartic sums. Append the 36 independent outer midpoint
+variables. Restore the products using the midpoint identities
+on pairs and the displayed formulas on the vertical rows.
+At each affine substitution, impose every row combination
+with vanishing homogeneous quadratic part. Reject
+inconsistency or a forced \(\rho=0\). This iteration rejects
+all 2350 settings. It uses no fifth charge constraint.
+\end{proof}
+% miss71/miss.tex
+\section{Four occupied lines with common cubic labels}
+Assume one direction is missing, with agreement through weight
+three on each occupied nonhorizontal line and width at most 24.
+By \cite{W}, Theorem~2 and Section~6, exactly four lines occur.
+Move the missing line to \(y\). With \(a_1=a_2=b_1=b_2=c_1=0\),
+the four lines have \(a=0\), zero first quartic sums and zero
+balanced fifth sums. In order \(xy,xY,xyy,xYY\), put \(r=1,4,3,2\).
+Then \(S_r=S+r\eta e_de_d^{\mathsf T}\), at least three are nonzero,
+and the sizes are \(3,3,3,2\), \(4,3,3,2\) or \(3,3,3,3\).
+\begin{proposition}
+Every \(S_r\) is supported on the \(dd\) entry alone. The digits
+\(e,f\) are constant within each line. For \(q=c_2\) and \(b=b_4\),
+\[
+ (b_4,c_4)=(b,1+2q),\qquad (b_5,c_5)=(-b,1+4q).
+\]
+If one matrix vanishes, write \(S_r=(r-p)\eta e_de_d^{\mathsf T}\)
+with \(p\) its slope. The following lists of possible
+\((b,\eta)\) apply independently of \(p\).
+\[
+\begin{array}{c|l|l}
+q&\text{Pair at }p&\text{Four triples}\\\hline
+0&(1,1),(3,1)&(1,1),(1,4),(3,1)\\
+1&(0,1),(3,2),(4,2),(4,3)&(0,1),(2,1),(2,4),(3,2),(3,3),(4,2),(4,3)\\
+2&(3,1)&(0,1),(0,3),(0,4),(1,1),(1,4),(3,1)\\
+3&(2,2)&(0,1),(1,3),(2,2)\\
+4&(2,2)&(2,2),(2,4),(4,1)
+\end{array}
+\]
+\end{proposition}
+
+\begin{proof}
+With a pair the support assertion follows from the affine formula.
+On a triple, the quotient of \(\mathbf1^\perp\) by the constants has
+dimension one. On a quartet it has dimension two. In the latter
+case \(d\) has nonzero norm, so its orthogonal complement in
+that quotient is a nondegenerate line. Therefore \(e,f\) are
+constant on the quartet. On four triples with \(\eta\ne0\),
+the two by two minors of \(S_r\) vanish at four values of \(r\),
+hence identically. Their linear coefficients give zero \(e,f\)
+block, and rank at most one gives the assertion.
+With \(\eta=0\) the remaining possibility is a common nonzero
+rank-one matrix. Thus there is a common direction \(w\) for the
+quartic differences. Write \(D=P+t w\) on each line with \(w\)
+normalized at its first nonzero coordinate and \(P\) zero there.
+
+\paragraph{First elimination.}
+In \texttt{miss71/all.py} use the degree-fourteen preparation of
+the mixed-moment calculation, omitting the vertical columns.
+For each of 31 directions retain \(\langle t^2\rangle\) up
+to the binomial factor, the six entries of \(\langle tG\rangle\)
+and the singles of weights six to eight per line. Thus the mixed
+matrix is \(w\langle tG^{\mathsf T}\rangle\). Free weight-nine
+singles and every other product of at least two digits of
+weights four or higher. Apply right affine iteration, then fix
+\(c_2,c_4,c_5,b_4,b_5\) successively and repeat, dropping zero
+second-matrix images. This leaves 25 assignments for \(w=e_d\)
+and five for each other direction. All satisfy the displayed
+cubic equations.
+
+\paragraph{Restoring the products.}
+If \(w\ne e_d\), there must be four triples, each with
+\(\delta=\langle t^2\rangle\ne0\). On such a triple write
+\(G=Q+t z\), since the columns have zero sum and \(1,t\)
+span the two-dimensional space of zero-sum columns.
+Set \(M=\langle tG\rangle\). Then
+\[
+ M=\delta z,\qquad
+ \langle GG^{\mathsf T}\rangle=zM^{\mathsf T},\qquad
+ \langle DH\rangle=P\langle H\rangle+w\langle tH\rangle,\qquad
+ \langle GH\rangle=Q\langle H\rangle+z\langle tH\rangle .
+\]
+Here \(H\) is any single higher digit within cost nine. For
+third quartic moments use
+\[
+ \langle D_iD_jD_k\rangle=
+ \delta(P_iw_jw_k+w_iP_jw_k+w_iw_jP_k)
+ +w_iw_jw_k\langle t^3\rangle .
+\]
+Convert repeated indices to binomial moments. Use \(P,Q,z\)
+as left multipliers, with all moments on the right, and
+repeat the affine iteration. All \(30\cdot5\) systems fail.
+
+For \(w=e_d\) and one vanishing matrix, use the same test.
+On the line at \(p\) the quartic vector is constant. For a pair
+\(G\) is constant too. For a triple there free its \(GG\)
+and \(GH\) products. On a possible quartet at another slope
+free those same products, keeping the formulas in \(D\) and
+the free mixed vector \(M\). This relaxation also allows a
+triple in place of that quartet. For each of 25 assignments
+choose the exceptional slope, then choose the quartet position
+or indicate four triples. Project first onto the three nonzero
+ordinary second entries, specialize them to each possible
+nonzero tuple and repeat the affine iteration. The 196 remaining
+cases of \texttt{miss71/pair.py} give the table above, each
+entry repeated twelve times in the first column and four times
+in the second. These are necessary tests only.
+\end{proof}
+% finish.tex
+\section{What remains at width 24}
+At the fourteen-root boundary with all five lines occupied,
+the preceding calculations exclude each way of realizing a
+nonzero quadratic mass.
+In the uniform family the extra outer triple costs at least 25 by
+Proposition~\ref{width72}. The doubled cell with equal labels
+costs at least 25 by Proposition~\ref{widthdupe72}.
+For distinct labels in the doubled cell, Section~\ref{off72} and
+Proposition~\ref{splitplane72} give a contradiction
+regardless of the number of horizontal and zero-vector factors.
+Every cell therefore has zero mass. The five multiplicities
+are even. Two cases remain.
+\begin{itemize}
+\item In \(4,4,2,2,2\), both quartets must split through weight
+three by Corollary~\ref{noc} and Section~\ref{single4422}.
+When neither quartet splits at weight two, Section~\ref{both72}
+relates their third moments. A single quadratic split with a
+cubic split on the other quartet remains to be tested.
+The case of two quadratic splits has
+the seven-pair restrictions of Section~\ref{double}. Here the
+next step is to restore the first fifth moments together with
+the actual midpoint products on each pair.
+\item In \(6,2,2,2,2\) it remains to control the quartic and
+fifth moments on the sextuple. The cubic restrictions above
+separate the cases of one, two and three quadratic cells.
+\end{itemize}
+For the sextuple with three pairs at three different
+quadratic digits and internal cubic agreement on each, the distinguished pair and the four outer
+pairs have the familiar common fifth sum. The two additional
+pairs have zero fifth sum. In a horizontal support test one can
+therefore omit their pure terms through weight five. To go
+further, keep their weight-six and weight-seven sums with one
+common set of lower multipliers for each pair, and restore the
+quartic midpoint products. These two pairs are exactly where
+the calculation for six cells stops applying.
+For a shorter product, at least one normalized cubic site
+must lie outside the 23 used in Section~1. In a separate
+exploratory search for width 40, 71 tests on 15 low tables
+examined 47,734,375 projected assignments. The 3035 passes
+all failed on restoring equations. The logs in
+\texttt{search40} record this search. These counts give no
+lower bound.
+Widths through 24 with more than fourteen nonhorizontal factors
+or with a missing line also require further work.
+
+\paragraph{Verification scope.}
+The archive gives the complete ordered integer product, the
+other thirteen products, and replay programs. Lean 4.36.0
+checks the truncated product arrays using \texttt{native\_decide}.
+It also checks the binary identities, mask list, the finite
+enumeration from the supplied site matrix, the independence
+implication for the mixed matrix, the conic counts, the five partitions,
+finite moment identities, the five-point weight lemma and the counts
+150 and 2350 from the explicit split-cell parameter formulas.
+Construction of the matrices, the additional eliminations,
+and the mathematical passage from Magnus coefficients to the
+group quotient are outside those Lean checks. No assertion
+of minimality is made for unrestricted fifth powers.
+\begin{thebibliography}{13}
+\bibitem{W} \emph{Fifth powers in class fourteen. A product of
+length 42 and a restriction at length 24}, companion note,
+\texttt{Burnside-FortyTwo.tex}.
+\bibitem{Q} \emph{The uniform quintet in class fourteen},
+companion note, Sections 3--5.
+\bibitem{V} \emph{Fifth powers through class sixteen},
+companion note, Sections 1 and 8.
+\bibitem{A} \emph{Thirteen nonhorizontal roots},
+companion note, Sections 2--8.
+\bibitem{S} \emph{Fifth powers and the split quartet},
+companion note, Sections 2--5.
+\bibitem{B} \emph{Fifth powers and a triple obstruction},
+companion note, especially the sections on three pairs and on
+twelve nonhorizontal roots.
+\bibitem{F} \emph{Fifth powers in class fourteen},
+companion note, Sections 3--7.
+\bibitem{T} \emph{Twenty-four fifth powers in class thirteen},
+companion note, Sections 1--3.
+\bibitem{E} \emph{One Engel relation in groups of exponent five},
+companion note, Sections 1--4.
+\bibitem{H} \emph{Thirty fifth powers through degree thirteen},
+companion note, Sections 1, 3 and 8.
+\bibitem{P} \emph{Five pairs of fifth powers in class thirteen},
+companion note, Sections 1--3.
+\bibitem{G} \emph{Rigidity of the fifth differences in class thirteen},
+companion note, Sections 1--9.
+\bibitem{R} C.~Reutenauer, \emph{Free Lie Algebras}, London Mathematical
+Society Monographs, New Series 7, Clarendon Press, 1993.
+\end{thebibliography}
+\appendix
+\section{Reconstruction table}
+Use \texttt{build41/fit.mjs} followed by \texttt{build41/integral.mjs}
+as in Section~1. In the table \(Y=y^{-1}\). The first six
+digits specify \(a,b,c,d,e,f\) and the next eight specify
+\(g,h,i,j_5,k_5,l,m,n\). Each digit is lifted to its least
+absolute residue, with the last two exponents multiplied by five.
+The signed multiplier is applied to the root, after insertion.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{rcrll@{\qquad}rcrll}
+ & $s$ & $t$ & 2--4 & 5 & & $s$ & $t$ & 2--4 & 5\\\hline
+1 & \texttt{x} & $3$ & $\mathtt{402441}$ & $\mathtt{32214423}$ & 21 & \texttt{y} & $2$ & $\mathtt{324233}$ & $\mathtt{31401440}$\\
+2 & \texttt{x} & $-3$ & $\mathtt{432441}$ & $\mathtt{22440330}$ & 22 & \texttt{y} & $-2$ & $\mathtt{324423}$ & $\mathtt{12134040}$\\
+3 & \texttt{x} & $4$ & $\mathtt{021432}$ & $\mathtt{04314101}$ & 23 & \texttt{y} & $1$ & $\mathtt{021333}$ & $\mathtt{13420300}$\\
+4 & \texttt{x} & $-4$ & $\mathtt{041222}$ & $\mathtt{12334003}$ & 24 & \texttt{y} & $-1$ & $\mathtt{021223}$ & $\mathtt{43232340}$\\
+5 & \texttt{x} & $3$ & $\mathtt{344223}$ & $\mathtt{43024004}$ & 25 & \texttt{xyy} & $1$ & $\mathtt{001331}$ & $\mathtt{02303204}$\\
+6 & \texttt{x} & $-3$ & $\mathtt{304213}$ & $\mathtt{33112402}$ & 26 & \texttt{xyy} & $-1$ & $\mathtt{001011}$ & $\mathtt{04210023}$\\
+7 & \texttt{xy} & $2$ & $\mathtt{242042}$ & $\mathtt{02203122}$ & 27 & \texttt{xyy} & $2$ & $\mathtt{132424}$ & $\mathtt{01410041}$\\
+8 & \texttt{xy} & $-2$ & $\mathtt{242242}$ & $\mathtt{01021241}$ & 28 & \texttt{xyy} & $-2$ & $\mathtt{132134}$ & $\mathtt{12322233}$\\
+9 & \texttt{xy} & $2$ & $\mathtt{024232}$ & $\mathtt{42342104}$ & 29 & \texttt{xyy} & $1$ & $\mathtt{224031}$ & $\mathtt{34101012}$\\
+10 & \texttt{xy} & $-2$ & $\mathtt{024242}$ & $\mathtt{40332422}$ & 30 & \texttt{xyy} & $-1$ & $\mathtt{224241}$ & $\mathtt{21031144}$\\
+11 & \texttt{xy} & $1$ & $\mathtt{111412}$ & $\mathtt{44131114}$ & 31 & \texttt{xYY} & $2$ & $\mathtt{340132}$ & $\mathtt{44431431}$\\
+12 & \texttt{xy} & $-1$ & $\mathtt{111222}$ & $\mathtt{22423210}$ & 32 & \texttt{xYY} & $-2$ & $\mathtt{340142}$ & $\mathtt{23404012}$\\
+13 & \texttt{xY} & $1$ & $\mathtt{403234}$ & $\mathtt{12411424}$ & 33 & \texttt{xYY} & $2$ & $\mathtt{434331}$ & $\mathtt{10202021}$\\
+14 & \texttt{xY} & $-1$ & $\mathtt{403314}$ & $\mathtt{04032033}$ & 34 & \texttt{xYY} & $-2$ & $\mathtt{434001}$ & $\mathtt{42444344}$\\
+15 & \texttt{xY} & $2$ & $\mathtt{222012}$ & $\mathtt{33441012}$ & 35 & \texttt{xYY} & $1$ & $\mathtt{110021}$ & $\mathtt{31111434}$\\
+16 & \texttt{xY} & $-2$ & $\mathtt{222442}$ & $\mathtt{11244402}$ & 36 & \texttt{xYY} & $-1$ & $\mathtt{110341}$ & $\mathtt{42141133}$\\
+17 & \texttt{xY} & $2$ & $\mathtt{140312}$ & $\mathtt{31201231}$ & 37 & \texttt{y} & $1$ & $\mathtt{223002}$ & $\mathtt{20014110}$\\
+18 & \texttt{xY} & $-2$ & $\mathtt{140232}$ & $\mathtt{43203113}$ & 38 & \texttt{y} & $-1$ & $\mathtt{223432}$ & $\mathtt{33021240}$\\
+19 & \texttt{y} & $2$ & $\mathtt{130202}$ & $\mathtt{31023410}$ & 39 & \texttt{xyy} & $1$ & $\mathtt{343244}$ & $\mathtt{20400241}$\\
+20 & \texttt{y} & $-2$ & $\mathtt{130242}$ & $\mathtt{43344100}$ & 40 & \texttt{xyy} & $-1$ & $\mathtt{343114}$ & $\mathtt{32114114}$\\
+\end{tabular}\end{center}
+For example, the first low word before cubing begins
+\(x B_{xy}^{-1} B_{xyy}^2 B_{xxxy}^{-1}B_{xxyy}^{-1}B_{xyyy}\).
+All higher insertions and the entire last root are given by
+the signed bracket lists in \texttt{Product-14-41.json}.
+The quick direct check, run alongside this file, is
+\begin{center}\texttt{node Check41.mjs Product-14-41.json}\end{center}
+\end{document}

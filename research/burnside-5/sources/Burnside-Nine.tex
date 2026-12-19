@@ -1,0 +1,1282 @@
+% burnside-5/research/sources/Burnside-Nine.tex — Burnside project manuscript, collected 2026-12-19
+% Burnside-Nine.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={Twenty-four fifth powers through degree eleven}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}Twenty-four fifth powers through degree eleven}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{2.8pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\nc}[2]{\langle\!\langle #1\rangle\!\rangle_{#2}}
+\newcommand{\EE}{E}
+\newcommand{\sect}[1]{\par\vspace{1.5ex}\noindent{\large\sffamily\bfseries\color{navy}#1}\par}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\renewcommand{\labelitemi}{$\bullet$}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{blue}\sffamily\bfseries RESEARCH NOTE \hfill 18 DECEMBER 2026}\par
+\vspace{2mm}\hrule\vspace{4mm}
+\noindent{\sffamily\bfseries\color{navy}\fontsize{24.88}{28}\selectfont
+Twenty-four fifth powers\\through degree eleven\par}
+\vspace{4mm}
+\noindent
+Let \(F=\langle x,y\rangle\) be free. Capital letters denote inverse letters.
+The problem is to write
+\[
+  Z=\texttt{YxyxYXyxYxyXYXyXXYxyxYXyxYxyXYXyxYxyxYXyXXYxyXYXyx}
+\]
+as a finite product of fifth powers in \(F\).
+Use \(g^h=h^{-1}gh,\ [g,h]=g^{-1}g^h\),
+\(E_0(a,b)=a,\ E_{i+1}(a,b)=[E_i(a,b),b]\).
+Put \(U=E_3(y,x),\ V=E_4(y,x)\). Free reduction gives
+\[
+ x^{-3} Z x^3=[U,V]=[U,U^x].
+\]
+The earlier reduction \cite{E}, formalized in
+\code{Burnside.Short.free\_finite\_iff}, gives
+\[
+ Z\in F^5 \quad\Longleftrightarrow\quad |B(2,5)|<\infty .
+\]
+Here \(G^5\) denotes the verbal subgroup, and \(\gamma_1(G)=G\).
+
+
+
+
+
+
+% power55/intro.tex
+\sect{Main result}
+Write \(\ell_d\) for the least number of fifth powers representing \(Z\)
+in the free nilpotent quotient \(F/\gamma_{d+1}(F)\).
+Let \(D_5\) be generated normally by fifth powers of words of length
+at most five. Put
+\[
+ K=D_5\gamma_3(F''),\quad M=[[K,F],F],\quad
+ H_d=M\cap F''\cap\gamma_{d+1}(F).
+\]
+Write \(\ell_d^*\) for the corresponding length in \(F/H_d\).
+All roots in these two definitions are unrestricted.
+\[
+\begin{array}{c|ccc}
+ d&9&10&11\\\hline
+ \ell_d&6&7&10\text{ to }24\\
+ \ell_d^*&6&7&10\text{ to }24
+\end{array}
+\]
+The ranges denote bounds. In particular we give 24 specific free words
+\(A_i\) with
+\[
+ \boxed{\quad (A_1^5\cdots A_{24}^5)^{-1} Z
+            \in M\cap F''\cap\gamma_{12}(F).\quad}
+\]
+This imposes equality in the full free metabelian quotient
+and in the two-step extension \(F/M\) alongside all integral Magnus
+coefficients through degree eleven. The first coefficient of the
+product minus \(Z\) that fails is \(-303997\) at \(X^9YXY\).
+The free-group equation remains open.
+
+The two families from \cite{I} require at least 26 factors even
+to achieve the degree-nine condition with \(M\).
+The efficient construction uses a different set of roots.
+A mixed calculation modulo five and twenty-five explains
+why the class-nine length jumps from the trivial value zero in class
+eight to six.
+
+\section{Reading the twenty-four factors}
+Write \(B(w)\) for standard Lyndon bracketing with \(x<y\), splitting
+at the longest proper Lyndon suffix. In the Magnus expansion, capital
+letters now denote variables, \(x=1+X,y=1+Y\). The leading part of
+\(B(w)-1\) has first word \(w\) with coefficient one, in the
+corresponding capital letters. The integral basis theorem for the free
+Lie ring \cite{R} identifies equality through degree \(d\) with equality
+modulo \(\gamma_{d+1}(F)\). Indeed the first nonzero homogeneous Lie
+coordinate of the error injects into the tensor algebra.
+
+First form a preliminary product \(P=\prod_i a_i^5\). For the first
+23 roots use the following dictionary. The symbol \(b_j\) denotes
+\(B(w_j)\). Every row is read from left to right.
+\begingroup\small\renewcommand{\arraystretch}{1.13}
+\[
+\begin{array}{cl|cl|cl}
+j&w_j&j&w_j&j&w_j\\\hline
+1&\texttt{x} & 7&\texttt{xxxyyxy} & 13&\texttt{xxxxyxy}\\
+2&\texttt{xy} & 8&\texttt{xxxxy} & 14&\texttt{xxxyxyy}\\
+3&\texttt{xxxy} & 9&\texttt{xxy} & 15&\texttt{y}\\
+4&\texttt{xyxyxyyy} & 10&\texttt{xxxyxy} & 16&\texttt{xxyyxyyxyy}\\
+5&\texttt{xxyyyxyyy} & 11&\texttt{xxxxxy} & 17&\texttt{xxxyxxyy}\\
+6&\texttt{xxyyxy} & 12&\texttt{xxyxy} & &\\
+\end{array}
+\]
+\[
+\begin{array}{rl|rl}
+i&a_i&i&a_i\\\hline
+1&b_{1}b_{2}^{2}b_{3}b_{4}b_{5}^{2}b_{6}^{-2}b_{7}^{-2} & 13&b_{3}^{-1}b_{9}^{-1}b_{1}^{-1}b_{3}^{-1}b_{9}^{-1}b_{1}^{-1}\\
+2&b_{8}^{-2}b_{2}^{-2}b_{1}^{-1} & 14&b_{1}b_{9}^{3}\\
+3&b_{3}^{-1}b_{9}^{-1}b_{2}^{-1}b_{1}^{-1}b_{4}^{-1}b_{6}b_{5} & 15&b_{9}^{-2}b_{1}^{-1}\\
+4&b_{1}b_{2}b_{10}^{-2}b_{8}b_{11}^{2} & 16&b_{1}b_{15}b_{13}^{-2}b_{4}b_{5}^{2}b_{16}^{-2}\\
+5&b_{3}^{-1}b_{2}^{-1}b_{1}^{-1} & 17&b_{15}^{-1}b_{1}^{-1}\\
+6&b_{1}b_{2}b_{9} & 18&b_{1}b_{15}^{-1}b_{13}^{-1}b_{4}\\
+7&b_{1}b_{2}^{3}b_{3}b_{1}b_{2}^{3}b_{3}b_{6}b_{4}^{-2} & 19&b_{15}b_{1}^{-1}\\
+8&b_{2}^{-3}b_{1}^{-1}b_{2}^{-3}b_{1}^{-1} & 20&b_{15}b_{13}b_{17}^{2}\\
+9&b_{1}b_{11}^{-2}b_{10}b_{12}^{-1}b_{13}b_{14}^{2}b_{7}^{-1} & 21&b_{15}^{-1}\\
+10&b_{1}b_{9}b_{8} & 22&b_{1}b_{15}b_{15}b_{13}^{2}\\
+11&b_{1}b_{3}^{2} & 23&b_{15}^{-1}b_{15}^{-1}b_{1}^{-1}\\
+12&b_{3}^{-1}b_{1}^{-1} & &\\
+\end{array}
+\]
+\endgroup
+For \(a_{24}\) apply the triangular algorithm in
+Section~\ref{sec:upper55} through degree eleven to the residual
+\((a_1^5\cdots a_{23}^5)^{-1}Z\). This gives 238 bracket powers,
+starting with \[B(\texttt{xxxxy})^{-20}B(\texttt{xxyxy})
+B(\texttt{xxxxxy})^{-95}.\] The complete list is in
+\code{Twenty-four-products.json}. For the boxed result change
+\(a_1,a_{24}\) according to Section~\ref{sec:winding}. The resulting words are in \code{exact-winding-24.json}.
+
+\paragraph{The two group tests.}
+We use the presentations and kernel identities proved in \cite{I},
+Sections 1 and 3. With \(J=K^5[K,F]\), \(B_0=J^5[J,F]\), put
+\[
+ Q=F/K,\qquad A_2=F/B_0,\qquad
+ |Q|=5^{56},\quad |A_2|=5^{104},\qquad B_0\cap\gamma_3(F)=M .
+\]
+The notation \(B_0\) separates this subgroup from Lyndon brackets.
+The first 56 digits in \(A_2\) give \(Q\).
+Thus it suffices to check equality in \(A_2\) together with equality
+through degree two to ensure that the error is in \(M\).
+For \(Z\) the normal form in \(A_2\) is
+\(g_{42} g_{47}^{3} g_{55}^{3} g_{71}^{3}g_{74}\).
+The preliminary 24-factor product has this form, and its first
+degree-twelve error is \(791450\) at \(X^{11}Y\). We explain the
+smaller products first because their construction gives the method for
+the last root and exposes the obstruction in small width.
+% alt55/lower.tex
+\section{Five factors are impossible in class nine}
+\label{sec:five-impossible}
+
+\begin{theorem}\label{thm:five-impossible}
+Suppose \(Z=A_1^5\cdots A_m^5\) modulo \(\gamma_{10}(F)\).
+Then \(m\ge6\). More precisely at least five roots have nonzero
+exponent-sum vector modulo five, and if exactly five do, a further
+root with zero vector is necessary.
+\end{theorem}
+
+\begin{proof}
+Suppose at most five vectors are nonzero. We use Magnus variables
+\(x=1+X,y=1+Y\) and work over \(k=\mathbb F_5\) through degree nine
+unless coefficients modulo 25 are specified.
+The error of a fifth power is \(A^5-1=(A-1)^5\).
+These errors add on multiplication, and a root with zero vector
+contributes nothing. The degree-five equation says that on each
+projective line the sum of the vectors is zero. Indeed the six
+tensors \((X+jY)^5\), \(j\in k\), and \(Y^5\) are independent, by
+the Vandermonde matrix on words \(X^{5-i}Y^i\), \(0\le i\le4\),
+and then the coefficient of \(Y^5\).
+Hence at most two lines occur.
+
+\paragraph{Choice of axes.}
+Extend to two distinct lines if necessary. Apply an automorphism
+of \(F\) taking these lines to the coordinate axes and taking the
+original \(X\) to \(aX+bY\) with \(a\ne0\) at the linear level.
+Indeed we may order the two axes so that the original \(X\)-line
+is not sent to the \(Y\)-line. Rescaling gives determinant one,
+and elementary matrices over \(k\) lift to Nielsen transformations.
+Let \(Z'\) denote the transformed target. It lies in \(\gamma_9(F)\).
+Its degree-nine term contains no monomial with fewer than two
+\(Y\)'s, and its part with exactly two is \(\lambda\) times the
+original leading term, with \(\lambda=a^5\ne0\).
+To see this, the first bracket \([Y,X]\) in each Engel term
+is unchanged by determinant one. In the remaining five brackets
+one must take \(aX\) every time to keep the count of \(Y\)'s at two.
+
+Roots supported on the \(Y\)-axis cannot contribute to words with
+at most two \(Y\)'s through degree nine. In \((A-1)^5\) at least
+three factors would have to be pure \(X\)-terms, each of degree at
+least five since the \(x\)-exponent sum is zero modulo five.
+
+\paragraph{The two-letter coefficient calculation.}
+Index the \(X\)-axis roots by \(i=1,\ldots,n\). Choose units
+\(s_i\) modulo 25 reducing to their nonzero \(x\)-coordinates
+modulo five, and put \(R_i=A_i^{b_i}\), \(b_i s_i\equiv1\pmod{25}\).
+Thus \(R_i\) has vector \((1,0)\) and the original fifth-power error
+is \(s_i(R_i^5-1)\) in the truncation.
+Write \(\langle h\rangle=\sum_i s_i h_i\) over \(k\).
+In particular \(\langle1\rangle=0\).
+
+For a series \(T\) use the coefficient polynomials
+\[
+ F_T(A,B)=\sum_{j,l\ge0}[X^jYX^l]T\, A^jB^l,
+ \qquad G_T(s,t)=\sum_{j,l\ge0}[X^jYYX^l]T\, s^j(-t)^l .
+\]
+Here \([w]T\) extracts the coefficient of \(w\).
+For \(T_i=R_i-1\) abbreviate \(F_i=F_{T_i}\), \(G_i=G_{T_i}\) and write
+\[
+ F_i(s,0)=u_i s+v_i s^2+w_i s^3+O(s^4).
+\]
+Then
+\[
+ F_i(0,-t)=u_i t+v_i t^2+(v_i+w_i)t^3+O(t^4).
+\]
+Indeed each occurrence of \(y^{\pm1}\), with sign \(\epsilon\) and
+preceding \(x\)-exponent \(h\), contributes
+\(\epsilon(1+A)^h(1+B)^{e-h}\) to \(F_i(A,B)\), where
+\(e\equiv1\pmod5\) is the total \(x\)-exponent.
+Thus \(F_i(0,-t)=(1-t)^e F_i(t/(1-t),0)\). The constant term
+vanishes by the vector normalization.
+
+The pure \(X\)-part of \(T_i\) is \(X+O(X^5)\).
+The one-\(Y\) terms, with trailing \(X\)-exponent zero, therefore give
+\(s^4\langle F_i(s,0)\rangle=0\) up to degree eight in \(s\).
+In particular
+\(\langle u\rangle=\langle v\rangle=\langle w\rangle=0\).
+For two adjacent \(Y\)'s the contribution of \(T_i^5\), through
+degree seven in \(s,t\), is
+\[
+ (s+t)^4 G_i(s,t)+
+ H(s,t) F_i(s,0)F_i(0,-t),\qquad
+ H=s^3-s^2t+st^2-t^3.
+\]
+The first term chooses both letters from a single factor and
+the second chooses them from two consecutive factors. The sums
+over the pure factors on the left and right are
+\(\sum_{j=0}^4 s^j(-t)^{4-j}=(s+t)^4\) and
+\(\sum_{j=0}^3 s^j(-t)^{3-j}=H\).
+Terms \(O(X^5)\) in pure factors cannot enter, since \(G_i\)
+has zero constant term and both one-letter series start in
+degree at least one.
+The target gives \(\lambda s^3t^3(s-t)\), by evaluating the two
+products of the Engel terms with their middle gap set to zero.
+Thus
+\begin{equation}\label{eq:adjacent55}
+ (s+t)^4\langle G_i\rangle+
+ H\langle F_i(s,0)F_i(0,-t)\rangle
+ =\lambda s^3t^3(s-t)
+ \quad\bmod (s,t)^8 .
+\end{equation}
+
+Since \(H(s,-s)=4s^3\), reduction modulo \((s+t)^4\)
+in homogeneous degrees five and six gives
+\(\langle u^2\rangle=\langle uv\rangle=0\).
+Consequently \(\langle G_i\rangle\) vanishes through degree two.
+In degree seven the product multiplying \(H\) has homogeneous
+degree-four part
+\[
+ \langle uw\rangle st(s^2+t^2)+\langle v^2\rangle s^2t^2.
+\]
+These two polynomials are independent modulo \((s+t)^4\),
+since every combination is divisible by \(st\).
+The identity over \(k\)
+\[
+ s^3t^3(s-t)=H\bigl(st(s^2+t^2)-s^2t^2\bigr)
+             +(s+t)^4(-s^2t+st^2)
+\]
+now yields
+\[
+ \langle uw\rangle=\lambda,\qquad
+ \langle v^2\rangle=-\lambda,\qquad
+ \langle G_i\rangle_3=\lambda(-s^2t+st^2),
+\]
+where subscript three selects the homogeneous part.
+
+The form \((p,q)\mapsto\langle pq\rangle\) on \(k^n\)
+is nondegenerate. The vectors \(1,u\) span a totally isotropic
+plane. Independence follows from \(\langle w\rangle=0\)
+and \(\langle uw\rangle\ne0\). Its orthogonal complement
+contains also \(v\), of nonzero norm. Hence \(n-2\ge3\).
+Under our assumption there are exactly five nonzero vectors,
+all on the \(X\)-axis.
+
+\paragraph{The integral obstruction.}
+Suppose these five are all the roots. Work now through degree five
+over \(\mathbb Z/25\mathbb Z\). Errors of fifth powers still add. In a product
+of two errors contributing through degree five both factors have
+degrees below five and coefficients divisible by five. Therefore
+the normalization using \(b_i s_i\equiv1\pmod{25}\) remains valid.
+In degree five the part of \(T_i^5\) containing two \(Y\)'s
+is zero modulo 25, because the linear coefficient of \(Y\) in
+\(T_i\) is divisible by five. Since the target vanishes through
+degree five, expansion of \((1+T_i)^5-1\) and division of the
+selected coefficients by five give
+\[
+ 0=\left\langle G_{T_i+2T_i^2+2T_i^3+T_i^4}\right\rangle_3
+ \quad\text{over }k.
+\]
+For each power \(T_i^j\) with \(2\le j\le4\) the two-letter
+calculation above uses \(\langle G_i\rangle\) in degrees at
+most two and \(\langle F_i(s,0)F_i(0,-t)\rangle\) in degrees
+at most three. Both vanish. This leaves \(\langle G_i\rangle_3=0\),
+contradicting~\eqref{eq:adjacent55}. An additional zero-vector
+root is necessary.
+\end{proof}
+
+% alt55/upper.tex
+\section{Six explicit fifth powers}
+\label{sec:upper55}
+Recall our Lyndon convention from Section 1.
+Define
+\[
+  C=B(\texttt{xy}),\quad D=B(\texttt{xxy}),\quad
+  E=B(\texttt{xxxy}),\quad T=B(\texttt{xxyxy}).
+\]
+The first five roots are
+\[
+ \begin{aligned}
+ r_1&=(xD)^2,& r_2&=(xD^{-1})^2,&
+ r_3&=(xET^{-1})^{-4},\\
+ r_4&=xC^{-1}E^{-1},& r_5&=Cx^{-1}.
+ \end{aligned}
+\]
+Their vectors lie on the \(X\)-axis, with weights
+\((2,2,-4,1,-1)\). This choice follows the two-letter
+equations of Section~\ref{sec:five-impossible}.
+For their normalized bases before powering, the \(u\)-values
+are \((0,0,0,-1,-1)\). The first two bases have
+\(v=1,-1\) and the last two have the same \(v\), giving
+\(\langle v^2\rangle=4\). The opposite pair differentiates
+the two choices of \(E\)-coordinate, giving
+\(\langle uw\rangle=1\). The weight-five bracket \(T\)
+then completes the degree-nine equation modulo five.
+
+The final root is the ordered product of \(B(w)^b\) using
+the following rows from top to bottom in the left table and then
+from top to bottom in the right table.
+\[
+\begin{array}{lr}
+ w&b\\\hline
+ \texttt{xxxy}&25\\
+ \texttt{xxxxy}&265\\
+ \texttt{xxyxy}&-4\\
+ \texttt{xxxxxy}&1800\\
+ \texttt{xxxyxy}&-39\\
+ \texttt{xxxxxxy}&9485\\
+ \texttt{xxxxyxy}&-297\\
+ \texttt{xxxyxxy}&-78\\
+ \texttt{xxxxxxxy}&41944\\
+ \texttt{xxxxxyxy}&-1743
+\end{array}
+\qquad\quad
+\begin{array}{lr}
+ w&b\\\hline
+ \texttt{xxxxyxxy}&-853\\
+ \texttt{xxxyxyxy}&4\\
+ \texttt{xxyxxyxy}&7\\
+ \texttt{xxxxxxxxy}&162446\\
+ \texttt{xxxxxxyxy}&-8442\\
+ \texttt{xxxxxyxxy}&-5516\\
+ \texttt{xxxxyxxxy}&4792\\
+ \texttt{xxxxyxyxy}&17\\
+ \texttt{xxxyxxyxy}&270\\
+ \texttt{xxxyxyxxy}&236
+\end{array}
+\]
+\begin{theorem}\label{thm:upper55}
+In \(F/\gamma_{10}(F)\) we have
+\[
+                  Z=r_1^5r_2^5r_3^5r_4^5r_5^5r_6^5 .
+\]
+Thus the fifth-power length of \(Z\) in this group is exactly six.
+\end{theorem}
+\begin{proof}
+Here is an integer check reproducible by \texttt{alt55/six.mjs}.
+In the free associative algebra over \(\mathbb Z\) truncate
+after degree ten. Start with \(x=1+X,y=1+Y\).
+Invert a series \(1+L\) by the geometric sum
+\(\sum_{j=0}^{10}(-L)^j\). Let \(P\) be the product of the
+first five fifth powers and put \(R=P^{-1}Z\).
+The coefficients of \(R-1\) through degree nine vanish modulo five.
+To generate the displayed table, start with \(q=1\).
+For \(d=1,\ldots,9\), take the degree-\(d\) term of \(q^{-5}R-1\).
+At each Lyndon word \(w\) of length \(d\) in increasing
+lexicographic order, read its current coefficient \(a\).
+Check \(5\mid a\), multiply \(q\) on the right by
+\(B(w)^{a/5}\), and subtract \(a\) times the leading degree-\(d\)
+term of \(B(w)-1\) from the current polynomial.
+At every degree the polynomial becomes zero. This update works
+because the new power changes \(q^5\) first in degree \(d\),
+by precisely the term subtracted. One obtains \(q=r_6\).
+
+Direct multiplication of the six fifth powers gives the same
+integer coefficients as \(Z\) through degree nine. In a free
+group this implies equality modulo \(\gamma_{10}\), by the
+Lyndon basis in the associated graded Lie ring. The difference
+of the product and \(Z\) at \(X^9Y\) is \(-2829585\).
+The lower bound follows from Theorem~\ref{thm:five-impossible}.
+\end{proof}
+
+% mult55/lift.tex
+\subsection{A lift that preserves the number of factors}
+Take the five preliminary roots of the six-factor construction.
+Make the following two right multiplications, in the indicated order.
+Here \(B\) denotes standard Lyndon bracketing.
+\[
+\begin{aligned}
+ r_1&\longmapsto r_1 B(\texttt{xxyyxy}) B(\texttt{xxyyyxy})^{-1}
+                        B(\texttt{xxyyxyyxyy})^2,\\
+ r_4&\longmapsto r_4 B(\texttt{xxyyxy})^2 B(\texttt{xxyyyxy})
+                        B(\texttt{xyxyxyyy}).
+\end{aligned}
+\]
+These changes have weight at least six. Therefore they leave
+the fifth powers unchanged through degree nine over \(\mathbb F_5\).
+Indeed in \((r-1)^5\) every summand involving a change has
+degree at least \(6+4=10\). Recompute the final root with
+the same integral Lyndon algorithm. The resulting product
+has six factors, and all its integral coefficients through
+degree nine agree with those of \(Z\). The coefficient of
+\(X^9Y\) in the product minus the target is \(-2829585\).
+
+There is an additional independent equality. In the 104-generator
+presentation of \(A_2\), the product and \(Z\) both collect to
+\[
+              g_{42} g_{47}^{3} g_{55}^{3} g_{71}^{3}g_{74}.
+\]
+In particular the error belongs to \(M\cap\gamma_{10}(F)\)
+by the previously established identity
+\(\ker(F\to A_2)\cap\gamma_3(F)=M\).
+
+For reproducibility, the 23 additional central basis letters
+are numbered in increasing order of the free columns of the
+second system. For every power and interchange row append
+its unit error vector reduced by the unit pivots, expressed in
+this basis. The verifier collects the first 17 exponents one by
+one and stores the abelian tail additively, including the carries
+from positions 57 and 58. To append an early generator
+\(g_i\), split off the suffix on higher indices, conjugate it
+by \(g_i\) using the prescribed rows, and increment the digit at
+\(i\). When it reaches five insert its power tail before the
+conjugated suffix. Collection of that suffix involves only
+strictly higher indices. A table caches each such operation
+on the suffix ending at index 17, indexed by its base-five
+digits. All exponents of the last root are evaluated as integers.
+
+The search for the multipliers uses the changes
+\(r^{-5}(rB(w))^5\), for individual Lyndon words of weights
+six through ten, as candidate columns over \(\mathbb F_5\).
+It solves the associated linear equations and checks the actual
+group products afterwards. Correctness of the displayed witness
+uses only the final collections and integral expansions.
+
+% alt55/ten.tex
+\section{The seventh factor in class ten}
+\label{sec:ten55}
+\begin{theorem}\label{thm:seven55}
+The fifth-power length of \(Z\) in \(F/\gamma_{11}(F)\) is seven.
+\end{theorem}
+
+\subsection{Construction}
+Use the same standard Lyndon bracketing as in Section~\ref{sec:upper55}.
+For a row \((s,u,v,t,r,p,q)\) form the root
+\[
+ \big(x B(\texttt{xy})^u B(\texttt{xxy})^v
+ B(\texttt{xxxy})^t B(\texttt{xxxxy})^r
+ B(\texttt{xxyxy})^p B(\texttt{xxxyxy})^q\big)^s .
+\]
+Use the following six rows in order.
+\[
+\begin{array}{r|rrrrrr}
+s&u&v&t&r&p&q\\\hline
+ 1& 1& 1&0& 1&2&-1\\
+ 1& 1&-1&0& 0&0&0\\
+-2& 1& 0&1& 0&0&0\\
+ 1&-1& 1&2&-1&2&0\\
+ 1&-1&-1&0& 0&0&0\\
+-2&-1& 0&0& 0&0&0
+\end{array}
+\]
+Apply the same integral triangular algorithm to the remaining
+error, now through degree ten. The resulting seventh root has
+33 Lyndon factors. The exact table is in \texttt{alt55/seven.json}.
+The generator \texttt{alt55/seven.mjs} checks divisibility at
+each step and directly multiplies the seven fifth powers.
+The first discrepancy in the product minus \(Z\) is the
+coefficient \(-117700\) at \(X^{10}Y\).
+
+\subsection{Exclusion of six roots}
+Suppose six roots suffice. There are at most three projective
+lines by the degree-five equation. The rank checks below are in
+\texttt{alt55/ten.mjs}.
+
+\paragraph{Three lines.}
+Each line carries exactly two roots with opposite vectors.
+Write their powers as \(A^5,B^{-5}\), where \(A,B\) have the
+same vector. Through degree nine modulo five the contributions add.
+If \(A-B\) first has a possible term \(D\) in degree \(d\ge2\),
+then the degree-\((d+4)\) term of the difference of the two fifth
+powers is
+\[
+ \sum_{i=0}^4 L^i D L^{4-i}=(\operatorname{ad}L)^4D ,
+\]
+where \(L\) is the common vector as a linear polynomial. Scaling
+\(L\) by a nonzero scalar does not affect the expression.
+The possible \(D\) are spanned by the ordinary Lyndon brackets
+of degree \(d\), with \(X^5,Y^5\) adjoined at \(d=5\).
+Indeed one may collect \(AB^{-1}\) through class five.
+For its Magnus expansion to vanish below degree \(d\) after
+subtracting one, the exponents in all lower weights must be
+multiples of five by triangularity. Of these only first-weight
+powers can reappear through degree five in characteristic five.
+
+For all twenty triples from \(X,Y+jX\) with \(j\in\mathbb F_5\),
+concatenate the three lists of columns at each \(d=2,3,4,5\).
+Their ranks are respectively \(3,6,9,21\). Thus the first
+three matrices are injective, successively forcing equality
+of paired roots through degrees two, three and four modulo five.
+At \(d=5\) the target is outside the column span in all twenty
+cases, a contradiction.
+
+\paragraph{Two lines.}
+The two-letter coefficient argument of
+Theorem~\ref{thm:five-impossible} applies to any support of
+at most two lines. The chosen \(X\)-axis alone requires at
+least five roots. At least two more are needed on the other
+axis.
+
+\paragraph{One line.}
+If the line differs from that of the original \(X\), place it
+on the \(Y\)-axis with the original \(X\) going to the \(X\)-axis.
+This contradicts the nonzero part of the target with exactly
+two \(Y\)'s. Thus use the original \(X\)-axis.
+The same orthogonality and integral arguments of
+Theorem~\ref{thm:five-impossible} require at least five nonzero
+vectors and at least one zero vector. Hence there are five
+nonzero vectors and one zero vector.
+
+Normalize the five roots by powering as before. In the next
+calculation \(u,v,t\) are the coordinates on the bracket lifts
+\(B(\texttt{xy}),B(\texttt{xxy}),B(\texttt{xxxy})\) in the
+normalized roots, in contrast to the earlier polynomial
+coordinates. Use the complete list \(B(w)\) in increasing
+degree from two to six, then lexicographic order within each
+degree. Insert \(x^5,y^5\) after the weight-five brackets.
+Each normalized root is represented through degree six
+modulo five by \(x\) times the ordered product of these lifts
+raised to exponents from \(0,\ldots,4\). To see this,
+collect in the integral free nilpotent group. Exponents of
+commutators of weight at least two may be reduced modulo five.
+When the extra powers of \(x^5,y^5\) are moved past earlier
+factors, their weight-six commutators with the generators
+give ordinary Lie terms, since
+\([X^5,Y]=(\operatorname{ad}X)^5Y\) in characteristic five.
+Terms of the root above degree six cannot enter the fifth
+power through degree ten.
+
+For a normalized root \(R\) write \(P=R^5-1\).
+The weighted sum \(\sum_i s_i P_i\) gives the product error
+modulo five through degree ten. In fact the only additional
+term is \(\binom{\sum_i s_i}{2}X^{10}=0\), since all five
+normalized leading terms are \(X^5\).
+The zero-vector root supplies an arbitrary scalar multiple
+of \((XY-YX)^5\), which we allow freely.
+
+Assign a coordinate of weight \(d\) the cost \(d-1\).
+Expand \(P=(R-1)^5\) in the binomial basis of the coordinates.
+Only indices of total cost at most five contribute.
+Indeed a factor using \(j\) copies of the nonconstant part of
+a lift of weight \(d\) costs at least \(j(d-1)\) beyond the
+baseline degree one of that factor. Multiplying binomial
+polynomials yields indices bounded by the sum of indices,
+by counting unions of subsets. This argument works integrally
+before reducing modulo five.
+
+The checker evaluates each column by the iterated forward
+difference at zero for its index. It keeps coefficients at
+Lyndon words of degrees five through ten. The matrix of 60
+columns together with the zero-root column has rank 56.
+The following coordinates of every solution are fixed, as
+verified by elimination and checking the nullspace. Brackets
+\(\langle\cdot\rangle\) again mean the weighted sum on the line.
+\[
+\begin{aligned}
+ &\left\langle\binom uj\right\rangle=0\quad(1\le j\le4),
+ &\langle v\rangle=\langle uv\rangle=
+       \left\langle\binom u2 v\right\rangle=0,\\
+ &\left\langle\binom v2\right\rangle=2,\qquad
+   \left\langle u\binom v2\right\rangle=0,
+ &\langle t\rangle=0,\quad\langle ut\rangle=1,\quad
+   \left\langle\binom u2 t\right\rangle=2 .
+\end{aligned}
+\]
+Together with \(\langle1\rangle=0\), the first four equations
+give zero total weight at every \(u\)-value by interpolation.
+Since \(\langle ut\rangle\ne0\), there must be two values,
+one \(U\) on a triple and one \(V\) on a pair. The two
+\(v\)-sums vanish separately, so \(v\) is constant on the pair.
+Thus the entire second binomial moment of \(v\) comes from
+the triple and \(2U=0\). On the other hand
+\[
+ 2=\left\langle\binom u2 t\right\rangle
+    =\tfrac12(U+V-1)\langle ut\rangle
+    =\tfrac12(U+V-1).
+\]
+This gives \(V=-U=0\), a contradiction. This proves
+Theorem~\ref{thm:seven55}.
+
+% mult55/sevenGold.tex
+\subsection{Seven factors through degree ten with the simultaneous constraint}
+
+The seven-factor construction admits a lift with error in
+\(M\cap\gamma_{11}(F)\). Write \(B_w\) for standard Lyndon
+bracketing and index the first six roots by
+\((u,v)\in(1,-1)\times(1,-1,0)\) in the indicated nested order.
+Let \(t_v=1\) for \(v=\pm1\) and \(t_0=-2\). Start with
+\[
+ R_{u,v}=x B_{xy}^u B_{xxy}^v B_{xxxy}^{a}
+ B_{xxxxy}^{u[v=1]} B_{xxyxy}^{2[v=1]}
+ B_{xxxyxy}^{-[u=v=1]},\]
+\[ a=[u=1,v=0]+2[u=-1,v=1].
+\]
+Here square brackets are indicators. Take the roots
+\[
+ h_{u,v}=(R_{u,v}B_{xxyy}^{uv}B_{xyyy}^{-2u})^{t_v} H_{u,v}.
+\]
+In order, the six right corrections \(H_{u,v}\) are
+\[
+\begin{aligned}
+ &B_{xxyyyxy}^2 B_{xyxyxyyy} B_{xyxyyy}^2,\\
+ &B_{xyxyyy}^{-2},\quad 1,\\
+ &B_{xxyyyxy} B_{xyxyyy}^2 B_{xyxyxyyy}^{-2}B_{xxyyyxyyy}^{-2},\\
+ &B_{xyxyyy}^{-2},\quad 1 .
+\end{aligned}
+\]
+The fourth-weight adjustment preserves the fifth-power product
+modulo five through degree ten. Indeed its contribution in
+\((R-1)^5\) has only one insertion of a fourth-weight term, since
+two insertions cost at least eleven degrees. The remaining
+budget is two degrees, so the resulting change is a linear
+combination of the two adjustment exponents multiplied by
+\(1,u,u^2,v\). All these weighted sums vanish, using
+\(\sum_v t_v=\sum_v t_v v=0\) and \(\sum_u u=0\).
+Likewise the sixth-weight adjustments have zero sum and the
+higher ones are invisible in this truncation. Cross terms
+between changes and other fifth powers start above degree ten.
+
+For direct verification use \texttt{sevenGoldseed.json}, which
+lists these six roots after expanding the outer powers.
+On their residual apply the integral Lyndon algorithm through
+degree ten. The resulting seventh root starts with
+\(B_{xxxy}^{10} B_{xxxxy}^{65} B_{xxyxy}^{-4}\) and has 98
+terms in total. The commands
+\texttt{node d10.mjs sevenGold} and
+\texttt{node verify.mjs sevenGoldlift.json} verify the full
+integral expansion and collect the product in \(A_2\) to
+\(g_{42} g_{47}^{3} g_{55}^{3} g_{71}^{3} g_{74}\).
+As this is the image of \(Z\) and the errors have trivial
+class-two projection, the asserted inclusion follows.
+The coefficient of \(X^{10}Y\) in the product minus \(Z\) is
+\(-117700\), so this particular product fails in class eleven.
+
+% alt55/eleven.tex
+\section{A jump at class eleven}
+\begin{theorem}
+If \(Z=\prod A_i^5\) modulo \(\gamma_{12}(F)\), at least ten
+of the \(A_i\) have nonzero vector modulo five.
+\end{theorem}
+\begin{proof}
+Work through degree eleven over \(\mathbb F_5\).
+Put \(L(R)=P-P^2/2\) for \(P=R^5-1\).
+The logarithm of the product is the sum of the \(L(A_i)\)
+plus half the sum of the ordered brackets
+\([L(A_i),L(A_j)]\), \(i<j\), since triple products vanish.
+Equivalently it is the sum of the individual logs after
+conjugating each root by the third power of the product of
+the succeeding fifth powers. Indeed conjugation by that word
+adds exactly those half-brackets, since \(3=1/2\) in the field.
+These conjugations preserve the vectors. Also
+\(L(R^s)=s L(R)\) and the target log is \(Z-1\).
+
+Label the six directions \(0,1,\ldots,5\), with representatives
+\(x,y,yx,yx^2,yx^3,yx^4\), respectively. The change
+\(y\mapsto yx^k\) cyclically permutes labels one through five
+and takes \(Z\) to a conjugate. Each Engel term in its defining
+bracket is conjugated by \(x^k\). We may thus take one case per
+orbit of subsets. Use the normalization, bracket lifts, and
+binomial expansion of Section~\ref{sec:ten55}, now taking each
+direction's representative in place of \(x\), extending the
+list of lifts through weight seven, and retaining cost at most
+six. The term in \(P^2\) satisfies the same cost bound, since
+it has the higher baseline degree ten. Keep the coefficients
+at Lyndon words in the degrees tested. A zero-vector root
+can contribute only the columns represented by
+\[
+ L(C),\qquad L(C B(\texttt{xxy})),\qquad L(C B(\texttt{xyy})),
+ \qquad C=[x,y].
+\]
+Indeed its initial degree is at least two. Only degrees two
+and three can enter through degree eleven. If the weight-two
+coefficient is nonzero normalize it to one by powering, after
+which the degree-three parameters enter linearly.
+
+\paragraph{At most three directions.}
+Enlarge the allowed support to three. For each direction use
+the 136 evaluations of \(L\) at the nonnegative indices of
+cost at most six. Their span includes every column by triangular
+binomial inversion, also in characteristic five.
+The verifier \texttt{alt55/eleven.mjs} includes the three
+zero-vector columns. For supports \(012,013,123,124\) the
+respective ranks in degrees five through eleven are
+\(318,318,319,319\). None contains the projected target.
+
+\paragraph{Four directions with at most nine nonzero vectors.}
+Every occupied line has at least two vectors. Thus all lines
+are pairs except possibly one triple. For this part truncate
+through degree ten. Denote the lists of coordinates in weights
+two to six by \(u,v,t,r,s\), of sizes \(1,2,3,8,9\).
+Use weighted sums on each line separately with the weights
+of the normalized roots. Each line has weight sum zero.
+
+Here the supports up to translation are \(0123,0124,1234\).
+For each support, form columns by forward differences at zero
+of \(L\) on each representative. The ranks of the four lists
+of single differences for \(u,v,t,r\), taken across the lines
+in their respective first degrees six to nine, are
+\(4,8,12,28\). In degree six the first \(u\) moments therefore
+vanish. On a pair \(u\) is constant. On the possible triple,
+one must also test \(\binom u2\) in degree seven.
+Adjoining this column from any one line to the eight \(v\)
+columns gives rank nine. Thus the first \(v\) moments and the
+second binomial moment of \(u\) vanish. Vandermonde inversion
+at at most three values of \(u\) makes \(u\) constant on the
+triple as well. Degree eight now forces the first \(t\)
+moments to vanish.
+
+In degree nine only \(r\) and possible second binomial moments
+of \(v\) on the triple remain. Adding these three columns
+from any one line gives rank 31. Every consistent solution
+has all three added coefficients zero. Each component of
+\(v\) is therefore constant on the triple by the same
+Vandermonde argument. On the pairs this already followed
+from the first moments.
+
+It follows that in combined degrees nine and ten the only
+columns needed are \(r,s,ur\) and the first zero-vector column.
+Indeed any term involving \(t\) has only a single such coordinate
+by cost, and its coefficient is a polynomial in the constant
+\(u,v\) on that line. The same checker finds rank 82 on
+every support and rejects the target even allowing the \(ur\)
+moments independently. Finally five or more directions already
+require ten nonzero vectors.
+\end{proof}
+
+% mult55/higher.tex
+\subsection{Fourteen factors through degree ten and twenty-four through eleven}
+
+There are products of lengths 14 and 24 with errors respectively
+in \(M\cap\gamma_{11}(F)\) and \(M\cap\gamma_{12}(F)\).
+Both assertions have short finite certificates. For the former
+read \texttt{tenMseed.json}, and for the latter read
+\texttt{foldMseed.json}. The entries of \texttt{first} give the
+first 13 or 23 roots in order. Within a root multiply the
+\(B(w)^a\) in the order of its pairs \([w,a]\), where \(B\) is
+standard Lyndon bracketing.
+
+Here is the construction. Start with roots
+\(x\prod B(w)^{a_w}\) with \(|w|\ge2\). In the mod-five Magnus
+algebra take the fifth power minus one as a column. For the first
+search use nonnegative exponents subject to
+\(\sum_w (|w|-1)a_w\le5\). An elimination against \(Z-1\)
+through degree ten uses thirteen nonzero columns. The products
+are checked separately since in degree ten the cross terms of
+the fifth-power errors can contribute. When all linear parts
+are multiples of \(X\), these terms lie on \(X^{10}\).
+The actual total exponent sum is made zero.
+
+Through degree eleven use the analogous budget six and augment
+the linear search by columns
+\[
+  (sB(v))^5s^{-5}-1,\qquad
+  s\in\{y,xy,xy^{-1},xy^2\},\qquad |v|=7.
+\]
+Their first possible nonzero degree modulo five is eleven. One
+solution uses four such differences, with \(v=\texttt{xxxxyxy}\)
+and coefficients \(1,-2,-1,2\) in the displayed order of \(s\).
+Realize each coefficient by putting it on \(B(v)\) in the first
+root of that pair. For the part beginning with \(x\), group
+terms having identical factors of weights at most four. The
+contributions of the remaining factors in one column are linear
+through degree eleven, since using two terms of weight at least
+five in a fifth power minus one costs at least thirteen degrees.
+Thus, if a group has nonzero total coefficient \(t\) modulo
+five, take its weighted mean of the high exponents over
+\(\mathbb F_5\) and raise the resulting root to the power \(t\).
+This gives fifteen roots in addition to the four pairs. Check
+the actual ordered product after grouping, since the linear
+system alone need not account for all cross terms.
+
+For both lists, adjust the early roots by commutators of weights
+six through ten to obtain the required value in \(A_2\).
+In degree ten a pair of opposite weight-six perturbations on
+nonzero multiples of \(X\) preserves the mod-five expansion.
+the change for a single perturbation with leading term \(D\)
+is \(\operatorname{ad}_X^4D\), since a nonzero scalar has
+fourth power one in \(\mathbb F_5\). In the degree-eleven
+calculation one can append the degree-ten and degree-eleven
+changes to the columns used for the finite-group lift. These
+Magnus changes remain linear because two perturbations cost
+at least \(6+6+3=15\) degrees. The supplied seeds already
+include these adjustments.
+
+Finally apply the integral Lyndon algorithm to the remaining
+error to construct the last root. The programs
+\texttt{d10.mjs} and \texttt{d11.mjs} check every required
+division and every integral coefficient through the claimed
+degree. The last roots have respectively 50 and 238 Lyndon
+factors. In \(A_2\) the two completed products collect to
+\(g_{42}g_{47}^3g_{55}^3g_{71}^3g_{74}\), the same normal form
+as \(Z\). As both integral agreements include degree two, the
+errors belong to \(M\). The first discrepancies for product
+minus target are respectively \([X^{10}Y]=347093\) and
+\([X^{11}Y]=791450\). Thus neither certificate asserts equality
+in the free group.
+
+% power55/winding.tex
+\section{Removing the whole metabelian error}\label{sec:winding}
+For the 24-factor product the first error at \(X^{11}Y\) is visible
+in the free metabelian group. We can remove every such coefficient
+at all degrees in one step. The same operation applies to the
+six- and seven-factor products with the simultaneous constraint.
+Here is a version that uses only two root positions.
+
+\paragraph{The winding polynomial.}
+Put \(\Lambda=\mathbb Z[s^{\pm1},t^{\pm1}]\) and
+\(I=(s-1,t-1)\). Left conjugation \(\rho_g(h)=ghg^{-1}\)
+acts on \(F'/F''\) by the monomial \(m_g=s^{e_x(g)}t^{e_y(g)}\),
+where \(e_x,e_y\) are exponent sums. Identify \(F'/F''\)
+with \(\Lambda\) by sending \(c=[x,y]\) to 1. Denote the map by
+\(\omega\). Indeed the grid covering the two-petalled rose has
+fundamental group \(F'\). Its first homology consists of finite
+integral edge cycles, freely generated by the boundaries of the unit
+squares. Existence and uniqueness of the filling follow by attaching
+all those squares to obtain the contractible plane.
+
+For a word \(w\) let \(E(w)\) record its vertical edges, with a
+positive edge based at \((i,j)\) recorded as \(s^it^j\), a negative
+one with the negative sign and the same lower endpoint. Then
+\[
+ E(ab)=E(a)+m_a E(b),\qquad E(c)=(s-1)/(st),\qquad
+ \omega(w)=st E(w)/(s-1)\quad(w\in F').
+\]
+Thus for each preliminary product \(P\) the desired change has
+polynomial \(W=\omega(ZP^{-1})=-st E(P)/(s-1)\).
+In general \(\omega(\gamma_{d+1})\subset I^{d-1}\), since each
+additional commutator introduces another difference.
+
+\paragraph{A lift into \(K\).}
+Write \(\partial_g h=\rho_g(h)h^{-1}\). In additive quotients
+this acts by \(\rho_g-1\).
+Every \(f\in I^e\), \(e\ge3\), has a word lift
+\[
+ \sigma(f)\in K\cap\gamma_{e+2}(F),\qquad \omega(\sigma(f))=f.
+\]
+To see this take \(T_i\) obtained from \(c\) by successively applying
+\(i\) differences in \(x\) and then \(3-i\) in \(y\).
+We supply four \(V_i\in F''\cap\gamma_5(F)\) with the same images
+as \(T_i\) in \(Q\). For a nonempty string \(w\) form
+\(D(a)=[[c,a],c]\) for a letter \(a\) and
+\(D(wa)=[D(w),a]\). Row \(i\), counting from zero, of
+\code{section.json} gives \(V_i\) as an ordered product of
+\(D(w)^k\). The lengths of these four lists are \(30,37,34,30\).
+The finite calculation \code{section.mjs} checks equality directly
+on all 56 digits. It finds the rows by solving successively for
+weights five to fourteen, bracketing the retained independent
+columns with \(x,y\) for the next weight.
+
+Start the lift of the degree-three monomials with
+\(T_i V_i^{-1}\). For higher exponents \((a,b)\), apply
+\(\partial_x\) to the lift for \((a-1,b)\) when \(a>0\),
+otherwise apply \(\partial_y\) to the lift for \((0,b-1)\).
+This increases lower central weight by at least one.
+Clear negative exponents of \(f\) by a monomial \(s^ut^v\),
+expand at \((1,1)\), multiply the corresponding powers of the lifts
+in order of increasing total degree and then increasing first exponent,
+and conjugate on the left by \(x^{-u}y^{-v}\). This proves the claim.
+Only the pure \(x\)-difference seed is needed in the examples below.
+
+\begin{lemma}\label{lem:stable}
+For \(k\in K\cap\gamma_3(F)\) and \(g\in F\), one has \((kg)^5=g^5\)
+in \(F/M\).
+\end{lemma}
+\begin{proof}
+In the presentation for \(A_2\), the kernel over \(Q\) is the
+commuting tail beginning at 57. Coordinates 57 and 58 record
+the exponent sums divided by five modulo five on \(K\), by the
+choice of \(x^5,y^5\) as the first two lifts in \cite{I}.
+Every later coordinate generator has fifth power one. Thus \(k^5\in B_0\).
+Since \(k^5\in\gamma_3(F)\), the kernel identity gives \(k^5\in M\).
+In \(F/M\) the commutator \([k,g]\) is central, and has fifth
+power one by conjugating \(k^5=1\). Collecting \((kg)^5\) proves
+the lemma.
+\end{proof}
+
+\begin{proposition}\label{prop:wind}
+Let \(d\ge9\). Suppose a product \(P=\prod a_i^5\) agrees with
+\(Z\) modulo \(M\cap\gamma_{d+1}(F)\).
+Suppose \(m_{a_j}=s\) and \(m_{a_o}=1\) for \(j<o\).
+If \(W=(s-1)^4 f\) with \(f\in I^{d-5}\), one can change
+just these two roots so that the new error belongs to \(H_d\).
+\end{proposition}
+\begin{proof}
+Use the original prefixes \(C_i=\prod_{l<i}a_l^5\) and
+\(g_i=C_i a_i C_i^{-1}\). Set
+\[
+ q(z)=1+2z+2z^2+z^3,\quad r(z)=q(-z),\quad
+ h_j=\sigma(f),\qquad h_o=\big(r(\partial_{g_o})
+                          q(\partial_{g_j})h_j\big)^{-1}.
+\]
+An operator polynomial applied to an actual word means the
+ordered product of the iterated differences raised to the indicated
+integer powers, starting with the constant term. Apply the inner
+polynomial first. Replace \(a_i\) by \(C_i^{-1}h_i C_i a_i\)
+for \(i=j,o\). Both changes have weight at least \(d-3\) and
+belong to \(K\), so Lemma~\ref{lem:stable} preserves the \(M\) test.
+The new product times \(P^{-1}\) equals the ordered product
+\[
+ \prod_{i=j,o}(h_i g_i)^5g_i^{-5}
+ =\prod_{i=j,o}\prod_{b=0}^4\rho_{g_i}^{\,b}(h_i).
+\]
+The prefixes on the left telescope. In an additive quotient the
+individual operator is
+\[
+ N(1+z)=\sum_{b=0}^4(1+z)^b=5q(z)+z^4,
+ \qquad q(z)r(z)=1-z^6 .
+\]
+On the abelian group \(\gamma_{d-3}/\gamma_{d+1}\) every fourth
+difference vanishes. The two effects therefore cancel. In the winding
+module \(z_o=0\) and \(z_j=s-1\), so their sum is
+\[
+ \big(5q(s-1)+(s-1)^4\big)f-5q(s-1)f=W .
+\]
+Thus the desired metabelian equality holds exactly.
+\end{proof}
+
+\paragraph{Actual data.}
+For each of our simultaneous products the direct edge calculation
+gives \(W=s^{-u}(s-1)^4\sum_{a=p}^q c_a(s-1)^a\), with no
+\(t\)-dependence. The last column gives the first coefficient
+of the corrected product minus \(Z\), at \(X^{d-2}YXY\).
+\[
+\begin{array}{c|c|c|r|c|r}
+d&(j,o)&u&c_p &[p,q]&\text{new coefficient}\\\hline
+9&(4,6)&7&2829585 &[4,23]&176554\\
+10&(1,7)&8&117700 &[5,14]&45493\\
+11&(1,24)&9&-791450 &[6,20]&-303997
+\end{array}
+\]
+For \(o=24\) the list of the \(c_a\) in order is
+\[
+\begin{aligned}
+(&-791450,-1123914,-1339472,-1345845,-1141682,\\
+ &-816510,-490178,-245140,-100946,-33649,-8855,\\
+ &-1771,-253,-23,-1).
+\end{aligned}
+\]
+These data satisfy \(p=d-5\). The program \code{winding.mjs}
+computes the polynomials from the preliminary roots and writes the
+new words. A separate program evaluates the horizontal edges of the
+new words. A finite cycle with all horizontal coefficients zero is
+zero. This also checks the conclusion without the lifting argument.
+% power55/twelve.tex
+\section{What must change at degree twelve}
+Here is a local obstruction that allows arbitrary higher coefficients
+in every root. It applies equally to the preliminary and corrected
+24-factor products, since their individual roots agree through
+degree seven. We work modulo five. Fix the given order and preserve
+the degree-one and degree-two Magnus coefficients of each root.
+For a new choice \(\widehat a_i\), the difference \(a_i^{-1}\widehat a_i\)
+then has a cubic part indexed by \((u_i,v_i)\), the coefficients
+of \(B(\texttt{xxy}),B(\texttt{xyy})\) in that weight.
+
+\begin{theorem}
+If the new 24 fifth powers give \(Z\) through degree twelve,
+at least five positions among 1 through 23 have
+\((u_i,v_i)\ne(0,0)\). If equality holds, only the following
+eight assignments survive the necessary tests. Position 24 is
+unconstrained by this calculation.
+\end{theorem}
+
+For a concise table use \(\epsilon=1\) or \(2\) and \(j=9\) or \(11\).
+At positions \(1,j,12\) take respectively
+\((2+\epsilon,0),(\epsilon,4),(2,1)\). The other two positions
+are given by either row below, with entries reduced modulo five.
+\[
+\begin{array}{c|c|c|c}
+ i&(u_i,v_i)&i'&(u_{i'},v_{i'})\\\hline
+ 3&(1+\epsilon,1)&6&(2\epsilon,4)\\
+ 4&(2\epsilon+1,4)&5&(\epsilon,1)
+\end{array}
+\]
+All unlisted positions up to 23 have zero cubic change.
+
+\begin{proof}
+For each position evaluate \(a_i\) times an ordered list of lifts,
+using the coordinates of Section~\ref{sec:ten55} in weights three
+through eight. Include \(x^5,y^5\) after weight five. These lifts
+suffice by integral collection. The exponents in weights one and two
+of the relative word are multiples of five. Weight-two fifth
+powers only begin in degree ten. Moving \(x^5,y^5\) past a weight-three
+lift has its first effect in degree eight, an ordinary Lie term by
+the characteristic-five adjoint identity. Higher weights commute
+with them in this truncation. No term in the root of degree above
+eight affects a fifth power through degree twelve.
+
+Let \(\delta_i\) be the change in the \(i\)-th fifth power, beginning
+in degree seven. With \(P_{<i},P_{>i}\) the old prefix and suffix,
+the full change through degree twelve is
+\[
+ \sum_i P_{<i}\delta_iP_{>i}.
+\]
+Only the constant and degree-five pieces of the prefixes and suffixes
+are needed. For the last root, both old and new have no linear or
+quadratic part, so their fifth powers are trivial in this truncation.
+Project the equation to the 724 Lyndon words of degrees seven to
+twelve, keeping the right hand side \(Z-P\).
+
+As before, the binomial cost bound is seven. With the two cubic
+coordinates set to zero there are 98 nonconstant evaluation columns
+per position, of joint rank 505. There are also nine pure cubic
+evaluations at \(1\le u+v\le3\), \(u,v\ge0\), and 49 mixed evaluations
+per position. Each mixed evaluation has exactly one higher
+coordinate set to one. Its weight is four, five or six.
+Subtract both corresponding pure evaluations to obtain the mixed
+part. For a weight-four coordinate the dependence of this part on
+\((u,v)\) has total degree at most two. For weights five and six
+it is linear. All these assertions use the bound on cost, including
+the terms involving the prefix and suffix.
+
+\paragraph{First elimination.}
+Factor out the 505-dimensional space, leaving 219 coordinates.
+For each subset of at most five of the first 23 positions, allow
+all its mixed columns and project modulo their span. For each
+position chosen, there are 24 possible nonzero pairs. Evaluate the
+pure cubic column at each pair by the formula
+\[
+ f(u,v)=\sum_{a+b\le3}\binom ua\binom vb
+             (\Delta_1^a\Delta_2^b f)(0,0)
+\]
+with forward differences. Split the positions into two lists and
+look up complementary sums. The code hashes a linear projection to
+16 coordinates and compares the full reduced vectors on every hit.
+For each match reimpose the selected \((u,v)\) on the mixed columns
+by the same formula, with degree two or one. Allow the resulting
+mixed columns independently of the pure higher columns. This test
+leaves zero assignments for sizes one to four and twenty for size
+five. Size zero already fails the rank-505 test.
+
+\paragraph{Second elimination.}
+The same higher coordinate must multiply its pure linear column
+and the corresponding specialized mixed column. Implement this by
+factoring out only the columns of weight at least seven and the
+second differences in the higher coordinates, of joint rank 361.
+There are 363 coordinates left. The second differences involve
+two weights four, or weights four and five, and cannot involve
+any cubic coordinate. Add to each first difference in weights
+four through six its mixed column at the prescribed pair.
+Test membership of the remaining right hand side in this span.
+Twelve trials give rank 159 and reject the right hand side.
+The other eight give rank 166 and are precisely the table above.
+The computation is reproduced by \code{replay-nine.sh twelve}.
+\end{proof}
+
+There is still a concrete nonlinear test. For each assignment the
+coefficients of the independent second differences must be
+\(\binom{z_i}{2}\) or \(z_i z_j\) in the corresponding higher
+coordinates at a single position. With the weight-four coordinates
+fixed, the remaining equations through degree twelve over
+\(\mathbb F_5\) are linear. A solution must then pass the full
+integral and group tests. This obstruction leaves open changes
+of the linear or quadratic data and other factorizations.
+% lo55/proof.tex
+\section{An independent exclusion using the divided cubic term}
+\label{sec:mix55}
+For clarity we recall the two families of \cite{I}, Section 3.
+Here
+\[
+ h_1=\texttt{XXYxYXyyxyXyXYY},\qquad h_2=\texttt{yXyxYYXYxYxyyxx}.
+\]
+Write \(N_j(9)\) for the minimum total number of factors with
+the following restrictions.
+The first factor is literally \(h_j^5\), the remaining roots are
+conjugates of integer powers of the marked words in \(\mathcal S\),
+and the required error belongs to \(M\cap\gamma_{10}(F)\).
+The set \(\mathcal S\) is
+
+\begingroup\small\setlength{\arraycolsep}{4pt}
+\[
+\begin{array}{llllllll}
+ \texttt{x}&\texttt{y}&\texttt{XY}&\texttt{XYXy}&\texttt{XYYXY}&\texttt{XyyXY}&\texttt{XYxY}&\texttt{XYxy}\\
+ \texttt{XYYxY}&\texttt{XYYxy}&\texttt{XXYXY}&\texttt{XXYXy}&\texttt{XXyxy}&\texttt{XXYxy}&\texttt{Xy}&\texttt{XYYXy}\\
+ \texttt{XyyXy}&\texttt{XXyXY}&\texttt{XXyXy}&\texttt{XXyxY}&\texttt{XXYxY}&\texttt{XYY}&\texttt{XYxYY}&\texttt{XYxyy}\\
+ \texttt{Xyy}&\texttt{XXY}&\texttt{XXy}&\texttt{XXYY}&\texttt{XXyy}
+\end{array}
+\]
+\endgroup
+
+\begin{theorem}\label{t:mix55}
+Both \(N_1(9)\) and \(N_2(9)\) are at least \(26\).
+\end{theorem}
+
+\begin{proof}
+Combine the central equations from that note with two truncations
+of the Magnus expansion, putting \(x=1+X,y=1+Y\).
+For a root \(a\) use the pair
+\[
+  P(a)=\left( [a^5-1]_{\le9}\bmod 5,\quad
+          \frac{[a^5-1]_{\le3}}{5}\bmod 5\right).
+\]
+Writing \(u=a-1\), the second component equals \(u+2u^2+2u^3\)
+through degree three. Both components add on products of fifth
+powers, in the second case because every cross term through
+degree three is divisible by 25 before division. Each correction
+of signed multiplicity \(t\) contributes \(tP(a)\).
+The right side is \((Z-1,0)\) with the same truncations
+since \(Z\in\gamma_9(F)\). Retain only the Lyndon word coordinates
+of degrees seven through nine in the first component and
+\(X^2Y,XY^2\) in the second, projecting after all conjugations.
+
+For each type \(s\) of nonzero abelian vector modulo five use
+the transverse generator \(e_s\) from the earlier note.
+Put \(A_{sp}=P(s^{e_s^p})\), \(0\le p<5\).
+Write \(D_g A=g^{-1}Ag-A\) componentwise, and
+\(c=[x,y],\ f=[x,c],\ g=[c,y]\).
+Each occurrence of phase \(p\) contributes \(tA_{sp}\) plus
+a linear combination of the seven columns
+\[
+ D_c A_{sp},\quad D_f A_{sp},\quad D_g A_{sp},\quad
+ D_{[x,f]}A_{sp},\quad D_{[x,g]}A_{sp},\quad
+ D_{[g,y]}A_{sp},\quad D_c^2 A_{sp}.
+\]
+Indeed multiply the conjugator on the left by a power of \(s\)
+to remove the abelian direction of \(s\) modulo five, then remove
+fifth powers to make the abelian vector exactly \(p\operatorname{ab}(e_s)\).
+Neither operation affects the two equations or the central action.
+In the remainder of the conjugator, collect through weight four.
+Only the square of the weight-two difference can enter as a
+product of two differences. Only \(D_c\) among the seven columns
+contributes to the second component. Allow all seven coefficients
+independently. The sole exceptional word \(s=c\) has zero first
+component and starts at degree two in the second. Its contribution
+is exactly
+\[
+ m_c P(c)+z_{cx}D_xP(c)+z_{cy}D_yP(c),
+\]
+where \(m_c\) is the multiplicity modulo five and the two \(z\)'s
+are the signed sums of the two abelian coordinates of the
+conjugators.
+
+For each of the 625 multiplicity vectors \(m\) from the central
+calculation solve the next linear system for the first moments
+\(z_s=\sum tp\) including the two exceptional coordinates.
+Its rank is 21 on 30 variables. The correction budget is 24.
+A type costs at least one for nonzero \(m_s\), at least two for
+zero \(m_s\) with nonzero first moment, and zero otherwise.
+Enumerate the nine free coordinates and discard vectors
+exceeding the budget.
+
+For each nonexceptional type record the frequency vector
+\(v_{sp}=\sum_{\text{phase }p}t\in\mathbb F_5\).
+Its sum and first moment are prescribed. Charge one for each
+nonzero entry, and charge the minimum exceptional cost just stated.
+First allow all seven direction columns for every phase of every
+type. Their span has dimension 65. In the quotient by this span,
+use the differences
+\[
+ B_{sp}=A_{sp}-A_{s0}-p(A_{s1}-A_{s0}).
+\]
+They span dimension 13. Select the 13 pivot coordinates after
+reduction, and test the equation for \(\sum v_{sp} B_{sp}\)
+there, moving the prescribed constant, first moment and exceptional
+terms to the right.
+
+The enumeration tabulates all \(5^5\) possibilities per type,
+grouped by the two prescribed moments and by cost above the minimum.
+For zero total and nonzero first moment enumerate the possible
+excess cost for each type. All other nonexceptional types have
+a unique minimum-cost option. Enumerate partitions of the remaining
+excess, including every smaller excess down to zero. A part
+represents a change to an option of that excess on one of the
+latter types. For a fixed allocation this leaves a list of
+choices for each part and for each initially ambiguous type.
+Divide the lists into two groups, store the sums from one and
+look up complementary sums from the other. Compare all 13
+coordinates on matching hash buckets. Use distinct types for
+distinct parts and put types for equal parts in increasing order
+in the concatenated enumeration. This covers all possibilities
+since equal parts are interchangeable.
+
+Next allow the first direction column only at supported
+frequencies, leaving all other columns free everywhere. Then
+restrict the first three in this way. In each test allow a
+further arbitrary phase of zero net frequency if at least
+two units of budget remain. Such a phase needs at least two
+active occurrences. The minimum charged cost after the frequency
+test is 21, so there is room for at most one such phase.
+Repetitions at a supported phase are already allowed by linearity.
+\[
+\begin{array}{c|r|r|r|r}
+ & (m,z) & \text{frequencies} &
+  \text{first column restricted}&\text{first three restricted}\\\hline
+ h_1&1232340&8455&230&0\\
+ h_2&67980&811700&840&0
+\end{array}
+\]
+For the last two tests, reduce modulo the everywhere-free
+columns and project onto the pivot positions of the remaining
+columns, giving 19 and 41 coordinates respectively. The
+calculation is reproduced by \texttt{lo55/replay.sh} with the
+central data \texttt{columns.json} from the earlier note.
+\end{proof}
+
+\section{Verification and scope}
+The archive gives the standalone sources and the data for the
+preceding notes. Run \code{bash replay-nine.sh main} for the products
+and the ranks in the lower bounds, \code{bash replay-nine.sh restricted}
+for the marked families and \code{bash replay-nine.sh twelve} for the
+local obstruction. The discovery calculation leading to the twenty-four
+roots can also be rerun with the argument \code{discovery}.
+
+For each straight-line certificate the first two nodes, indexed
+from zero, are \(x,y\). Each later node is a list of pairs
+\((j,k)\), meaning multiply the indicated powers of earlier nodes
+in order. The \code{roots} array consists of indices, and the final
+node is exactly the product of their fifth powers.
+The independent checker \code{Check-Twenty-four.mjs} uses homogeneous
+arrays of integers and generalized binomial expansions. It evaluates
+the 4094 nonconstant coefficients through degree eleven and the next
+degree, and also checks that all 25 prefixes are distinct through
+degree eleven. In particular no nonempty consecutive block can be
+removed while retaining this agreement. This gives no global
+minimality claim for 24.
+
+The Lean module \code{Burnside.NormLift} proves the norm and inverse
+identities, the additive cancellation, the old-prefix product identity,
+the passage of a group defect to a norm on an abelian image, and
+stability for a central commutator with an element of fifth power one.
+Its fifteen theorems are included in the axiom audit. The numerical
+certificates, the free Lie and grid arguments, the specialized quotient
+calculations and the width bounds of this article are outside Lean.
+The earlier Lean reduction of the Burnside problem to the word is
+included separately in the same project.
+
+\begin{thebibliography}{9}
+\bibitem{I} \emph{Fifth powers and cancellation intervals}, companion
+note, 18 December 2026. The proof files and presentation data are
+included in this archive.
+\bibitem{E} \emph{One Engel relation in groups of exponent five},
+companion note, 18 December 2026, Sections 1--4.
+\bibitem{R} C.~Reutenauer, \emph{Free Lie Algebras}, London Mathematical
+Society Monographs, New Series 7, Clarendon Press, 1993.
+\end{thebibliography}
+\end{document}

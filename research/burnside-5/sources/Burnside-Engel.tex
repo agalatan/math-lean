@@ -1,0 +1,990 @@
+% burnside-5/research/sources/Burnside-Engel.tex — Burnside project manuscript, collected 2026-12-19
+% Burnside-Engel.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,fancyhdr}
+\usepackage[bookmarksnumbered,pdfencoding=auto]{hyperref}
+\definecolor{navy}{HTML}{143B55}
+\definecolor{blue}{HTML}{115B84}
+\hypersetup{colorlinks,linkcolor=blue,urlcolor=blue,citecolor=blue,pdftitle={One Engel relation in groups of exponent five}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}One Engel relation}
+\fancyhead[R]{\small\color{navy}Groups of exponent five}
+\fancyfoot[R]{\small\thepage}
+\setlength{\parskip}{2.8pt plus 1pt minus 1pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\nc}[2]{\langle\!\langle #1\rangle\!\rangle_{#2}}
+\newcommand{\EE}{E}
+\newcommand{\sect}[1]{\par\vspace{1.5ex}\noindent{\large\sffamily\bfseries\color{navy}#1}\par}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\renewcommand{\labelitemi}{$\bullet$}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{blue}\sffamily\bfseries RESEARCH NOTE \hfill 18 DECEMBER 2026}\par
+\vspace{2mm}\hrule\vspace{4mm}
+\noindent{\sffamily\bfseries\color{navy}\fontsize{24.88}{28}\selectfont
+One Engel relation in groups\\of exponent five\par}
+\vspace{4mm}
+\noindent
+Let \(F=\langle x,y\rangle\) be free, \(B=F/F^5\), and \(K(G)\) the
+intersection of all finite-index subgroups of \(G\).
+We use \(a^b=b^{-1}ab\), \([a,b]=a^{-1}a^b\), and
+\[
+ E_0(a,b)=a,\qquad E_{j+1}(a,b)=[E_j(a,b),b].
+\]
+The subgroup \(F^5\) consists of all finite products of fifth powers.
+It is normal because inverses and conjugates of fifth powers are fifth powers.
+
+\sect{Main result}
+For any pair \(a,b\) in any group of exponent dividing five,
+\[
+\boxed{\quad |\langle a,b\rangle|<\infty
+ \iff E_6(a,b)=1
+ \iff E_n(a,b)=1\ \text{for some }n\ge1 .\quad}
+\]
+Only the given pair is tested. The proof of sufficiency uses three
+conjugates of \(a\), an elementary argument with two evaluations of
+\(B\), and the center of a finite \(5\)-group. The finite-group
+direction uses the restricted Burnside group.
+
+\sect{One ordinary relator}
+Write \(\nc{r}{G}\) for the normal closure of the single element \(r\)
+in \(G\). For every \(G=\langle a,b\rangle\) of exponent dividing five
+and every \(n\ge6\),
+\[
+   \nc{E_n(a,b)}{K(G)}=\nc{E_n(a,b)}{G}=K(G).
+\]
+We give two other choices, including a cyclically reduced word of length
+50. The same two explicit elements of \(K(G)\) generate an infinite
+subgroup in every nontrivial quotient of \(K(G)\).
+
+\sect{Kostrikin's question}
+Problem 11.48 in the \emph{Kourovka Notebook} \cite{Kou} asks whether
+\(E_6(x,y)\in F^5\), recording the implication from a negative answer
+to infinitude. We obtain the equivalence
+\[
+             E_6(x,y)\in F^5\quad\Longleftrightarrow\quad |B|<\infty .
+\]
+Moreover, any expression of \(E_6(x,y)\) in \(F\) as a product of fifth
+powers requires \textbf{at least eleven factors}. We use the six cyclic covers of
+degree five and truncated noncommutative power series. We have neither constructed a product nor
+excluded products of arbitrary length.
+
+\medskip
+\noindent\textit{Verification.} Lean 4 checks the equivalence, the relators
+and the results about quotients. For the lower bound it checks the final count
+and a separate matrix calculation. Section~\ref{sec:audit} specifies the remaining proof obligations
+and the trust assumptions. We make no claim of historical priority.
+\clearpage
+% high/sharp.tex
+\section{Three conjugates and the sharp index}
+\label{sec:triple-sharp}
+
+Write \(g^h=h^{-1}gh\) and \([g,h]=g^{-1}g^h\).
+In a group \(G=\langle x,y\rangle\) of exponent dividing five put
+\(x_i=x^{y^i}\), with indices in \(\mathbf F_5\).
+
+\begin{theorem}\label{thm:triple-sharp}
+For any three distinct indices \(i,j,k\),
+\[
+ [G:\langle x_i,x_j,x_k\rangle]\le 125.
+\]
+Equality holds at the free generators of \(B(2,5)\) for every choice
+of the three indices. If \(x\) belongs to the finite residual \(K(G)\),
+then \(\langle x_i,x_j,x_k\rangle=K(G)\).
+\end{theorem}
+
+\begin{proof}
+Every three-element subset of \(\mathbf F_5\) is a three-term
+arithmetic progression. Indeed one can send its two omitted positions
+to \(3,4\) by an invertible affine map. Replacing \(x,y\) by
+\(x_r,y^s\) with \(s\ne0\) reindexes the five positions by
+\(i\mapsto r+si\) and preserves generation. It therefore suffices for
+the upper bound to take the first three positions.
+
+\paragraph{A common normal subgroup.}
+Set
+\[
+ (a,b,c,d,e)=(x_0,x_1,x_2,x_3,x_4),\qquad
+ A=\langle a,b,c\rangle,\quad D=\langle b,d,e\rangle,\quad
+ H=A\cap D.
+\]
+The normal closure \(N\) of \(x\) is generated by \(A,D\), with
+\([G:N]\le5\). For any element \(z\) and any integer \(s\) we have
+\[
+ \prod_{i=0}^4 z^{y^{si}}=(zy^{-s})^5y^{5s}=1
+\]
+in the indicated order. Applying this identity to the five positions
+in reverse order and in steps of two gives, for every integer \(q\),
+\[
+ P_q=e^q d^q=(c^q b^q a^q)^{-1}\in H,\qquad
+ e^q b^q d^q=(a^q c^q)^{-1}\in H.
+\]
+Consequently
+\[
+ (ed)^{d^q}=P_q^{-1}P_{q+1}\in H,\qquad
+ (b^{d^q})^q=P_q^{-1}e^q b^q d^q\in H.
+\]
+It follows that \(b^{d^q}\in H\), since a nonzero power modulo five
+generates the same cyclic subgroup, and for \(q\equiv0\) we have
+\(b\in H\). The subgroup generated by these conjugates of \(b,ed\)
+is normalized by \(d\) and contains \(b,ed\), so it is normal in
+\(D=\langle b,ed,d\rangle\) with cyclic quotient generated by the
+image of \(d\). Thus \(H\) is normal in \(D\) and \(D/H\) is cyclic
+of order at most five. Reindexing by \(i\mapsto4+2i\) gives the list
+\((e,b,d,a,c)\) and exchanges \(A,D\). Hence \(H\) is also normal in
+\(A\), and is normal in \(N\).
+
+\paragraph{The quotient by the intersection.}
+In \(Q=N/H\), writing bars for images, the five positions have images
+\[
+ (\bar a,1,\bar a^{-1},\bar d,\bar d^{-1}).
+\]
+Indeed \(b,ed,ac\in H\). For \(z\in N\), the tuple
+\((\overline{z^{y^i}})_{i=0}^4\) cannot have exactly one nonidentity
+entry, by the ordered product identity. This uses the quotient map
+only after taking the conjugates in \(N\).
+
+For \(z=[a,d]\), the only possible nonidentity entries are at \(0,4\).
+At position \(4\) the image of \(c^{y^4}=b\) is trivial, so the tuple
+for \([[a,d],c]\) is trivial. Likewise the tuple for \([a,e]\) is
+supported on \(0,3\) and \(d^{y^3}=b\), so the tuple for
+\([[a,e],d]\) is trivial. At position zero these conclusions say
+\[
+ [[\bar a,\bar d],\bar a^{-1}]=
+ [[\bar a,\bar d^{-1}],\bar d]=1.
+\]
+Since \([\bar a,\bar d^{-1}]^{\bar d}=[\bar a,\bar d]^{-1}\),
+the commutator \([\bar a,\bar d]\) centralizes both generators of
+\(Q\). Every element of \(Q\) can be collected in the form
+\(\bar a^i \bar d^j [\bar a,\bar d]^k\) with \(0\le i,j,k<5\).
+As \(A/H=\langle\bar a\rangle\), this gives
+\([N:A]\le25\) and \([G:A]\le125\).
+
+Every finite-index subgroup contains the finite residual, by the
+action on its cosets. If \(x\in K(G)\), all five conjugates belong
+to \(K(G)\), proving the last assertion of the theorem.
+
+\paragraph{A finite quotient attaining the bound.}
+Work over \(\mathbf F_5\). Put
+\[
+ V=\mathbf F_5^5/\langle(1,1,1,1,1)\rangle,\qquad
+ Tv_i=v_{i+1},\qquad W=\Lambda^2V/(\Lambda^2V)^T,
+\]
+where \(v_i\) is the image of the \(i\)-th coordinate vector and the
+superscript denotes the fixed subspace. The operator \(T\) on
+\(\Lambda^2 V\) has order dividing five. Its fixed space has dimension
+at least two since \((T-1)^5=0\) on a six-dimensional space.
+For the reverse inequality, \(T-1\) sends the vectors
+\(v_0\wedge v_1,v_0\wedge v_2,v_0\wedge v_3,v_1\wedge v_2\)
+to four independent vectors. Their coordinates on the first four
+basis elements in the order \(01,02,03,12,13,23\), as columns, are
+\[
+ \begin{pmatrix}
+ -1&0&1&0\\
+ 0&-1&0&0\\
+ 0&0&-1&0\\
+ 1&0&-1&-1
+ \end{pmatrix}.
+\]
+Thus \(\dim W=4\).
+
+Write \(\pi:\Lambda^2V\to W\) for the quotient map. Make \(M=V\times W\)
+a group by
+\[
+ (v,w)(v',w')=
+ \bigl(v+v',\,w+w'+\tfrac12\pi(v\wedge v')\bigr).
+\]
+Bilinearity gives associativity, inversion is negation and powers
+are scalar multiples. The commutator is \((0,\pi(v\wedge v'))\).
+The diagonal action of \(T\) preserves the product. Adjoin an element
+\(y\) of order five with \(m^y=Tm\), forming a semidirect product
+\(P\) of order \(5^9\). The elements \(x=(v_0,0)\) and \(y\)
+generate \(P\), since the five conjugates span \(V\) modulo \(W\)
+and their commutators span \(W\).
+
+To check the exponent, take \(m=(v,w)\) and \(s\ne0\) in
+\(\mathbf F_5\). Write \(a_i=T^{si}v\). The ordered product of
+\(T^{si}m\) for \(0\le i\le4\) is
+\[
+ \left(\sum_i a_i,\,
+       \sum_i T^{si}w+\tfrac12\pi\left(\sum_{i<j}a_i\wedge a_j\right)\right).
+\]
+The first sum vanishes by the definition of \(V\). The second
+vanishes because the sum of the translates of any lift of \(w\)
+to \(\Lambda^2V\) is fixed by \(T\). The ordered wedge sum is fixed
+by \(T^s\), since rotating a list of vectors with sum zero leaves
+its ordered wedge sum unchanged. It is therefore fixed by \(T\) and
+its image under \(\pi\) is zero. This proves \((my^{-s})^5=1\),
+and \(M\) already has exponent five.
+
+For any three positions, the subgroup they generate in \(P\) is
+contained in \(U\times\pi(\Lambda^2U)\), where \(U\) is the span
+of the three corresponding \(v_i\). Its order is at most \(5^{3+3}\).
+The quotient \(B(2,5)\to P\) gives the lower bound \(5^9/5^6=125\).
+\end{proof}
+
+\section{Passing from one pair to the next}
+\label{sec:pass}
+
+Suppose \(G=\langle a,y\rangle\). Set \(N=\langle a^G\rangle\),
+\(H=\langle a,a^y\rangle\), and \(L=\gamma_3(N)\), where
+\(\gamma_1(U)=U,\ \gamma_{i+1}(U)=[\gamma_i(U),U]\).
+The subgroup \(L\) is normal in \(G\) and has finite index, since
+\(N\) is generated by five elements and \(N/L\) has class at most two
+and exponent dividing five.
+
+\begin{lemma}\label{lem:central}
+Every element centralizing \(H\) centralizes \(L\).
+\end{lemma}
+\begin{proof}
+Use capital letters for the free generators of a copy
+\(B=\langle X,Y\rangle\), and let \(P=\langle X^B\rangle\).
+For \(z\in C_G(H)\), compare the two evaluations
+\[
+ f(X)=g(X)=a,\qquad f(Y)=y,\quad g(Y)=yz .
+\]
+They agree on \(D=\langle X^{Y^{-1}},X,X^Y\rangle\). Indeed
+\(a^{yz}=a^y\) and \(a^{z^{-1}y^{-1}}=a^{y^{-1}}\).
+In the proof of Theorem~\ref{thm:triple-sharp}, the quotient by the
+common normal subgroup has class at most two. Rotating the list shows
+that \(\gamma_3(P)\le D\). For \(v\in\gamma_3(P)\), both \(v\) and
+\(v^Y\) lie in \(D\), whence
+\[
+       f(v)^y=f(v^Y)=g(v^Y)=f(v)^{yz}.
+\]
+The elements \(f(v)^y\) fill \(L\), which proves the lemma.
+The comparison takes place in the source group. No endomorphism of
+\(G\) sending \(y\) to \(yz\) has been presumed.
+\end{proof}
+
+\begin{lemma}\label{lem:adjabel}
+If \(a\) commutes with \(a^y\), then \(N\) is abelian.
+\end{lemma}
+\begin{proof}
+Write \(a,b,c,d,e\) for the five translates of \(a\). Neighbors commute.
+Put \(P=ab,\ Q=cd\). The product identities for the translates of \(a\)
+and \(a^2\) give \(PQ=e^{-1}\) and \(P^2 Q^2=(PQ)^2\), hence \(PQ=QP\).
+Now \(a\) commutes with \(P\) and with \(PQ\), so also with \(Q\).
+Thus \(b=a^{-1}P\) commutes with \(Q\) and with \(c\), hence with \(d\).
+Rotating gives every missing commutation.
+\end{proof}
+
+\begin{theorem}\label{thm:adj}
+In a group of exponent dividing five,
+\[
+ |\langle a,y\rangle|<\infty\quad\Longleftrightarrow\quad
+ |\langle a,a^y\rangle|<\infty.
+\]
+More precisely, if \(H\) has class at most \(c\ge1\), then \(L\) has
+class at most \(c-1\).
+\end{theorem}
+\begin{proof}
+Put \(M_i=\nc{\gamma_i(H)}{G}\). In \(G/M_{i+1}\) the image of
+\(\gamma_i(H)\) centralizes the image of \(H\).
+Lemma~\ref{lem:central} applied there yields
+\([M_i,L]\le M_{i+1}\), since \(L\) is normal. Also \(M_2=N'\)
+by Lemma~\ref{lem:adjabel} in \(G/M_2\).
+Starting with \(L\le M_2\), induction gives
+\(\gamma_j(L)\le M_{j+1}\) for every \(j\ge1\).
+If \(\gamma_{c+1}(H)=1\), we get \(\gamma_c(L)=1\).
+In particular if \(H\) is finite, then it is a finite \(5\)-group
+and such a \(c\) exists. The finite-index subgroup \(L\) is finitely
+generated. Being nilpotent of finite exponent, it is finite by
+collection in its successive lower central factors. Thus \(G\)
+is finite. The reverse implication is immediate.
+\end{proof}
+
+\paragraph{The alternate proof used by Lean.}
+If there were an infinite \(G\) with \(H\) finite, take a just-infinite
+quotient \(J\) of \(G\). This means that \(J\) is infinite and each
+nontrivial normal subgroup has finite index. To obtain it, take a maximal
+normal subgroup of infinite index. A chain of such subgroups has union of
+infinite index, since a subgroup of finite index in \(G\) is finitely
+generated. In the proof of Lemma~\ref{lem:central} replace
+\(\gamma_3(P)\) by the normal core of \(D\), which has finite index by
+the elementary triple argument. The image of this core is normal of
+finite index. Its centralizer in \(J\) is trivial, since otherwise
+their intersection would be abelian of finite index, forcing \(J\)
+finite. Thus the image of \(H\) has trivial center. A finite \(5\)-group
+with trivial center is trivial, hence the image of \(a\) vanishes
+and \(J\) is cyclic. This contradiction proves the finiteness implication.
+
+\section{A single Engel relation}
+\label{sec:criterion}
+
+Since \(\langle b,b^a\rangle=\langle b,[b,a]\rangle
+=\langle [a,b],b\rangle\), Theorem~\ref{thm:adj} gives
+\[
+ |\langle a,b\rangle|<\infty
+ \iff |\langle E_j(a,b),b\rangle|<\infty
+ \iff |\langle E_j(a,b),E_{j+1}(a,b)\rangle|<\infty . \tag{1}
+\]
+The first equivalence follows by iteration and the second by retaining
+\(E_j\) in a further application of the theorem. If any \(E_j=1\),
+the middle subgroup is cyclic of order at most five.
+This implication is independent of the restricted Burnside problem.
+
+\paragraph{The finite direction.}
+We use the Havas--Wall--Wamsley presentation \cite{HWW} of
+\(R=B/K(B)\), of order \(5^{34}\) and class 12. In its ordered
+generators \(g_1,\ldots,g_{34}\), put \(e_i=E_i(g_2,g_1)\).
+The three initial rows and two collections give
+\[
+  e_1=g_3,\quad e_2=g_4,\quad e_3=g_6,\quad
+  e_4=[g_6,g_1],\quad e_5=g_{23}^2g_{29}^4g_{32}^2,\quad e_6=1 .
+\]
+Explicitly, with \(q=[g_6,g_1]\), \(r=g_{23}^2g_{29}^4g_{32}^2\),
+the collected equations are \(qg_1=g_1qr\) and \(rg_1=g_1r\).
+They imply the last two identities. Every pair in a finite group
+of exponent dividing five is an image of this marked pair of \(R\).
+Thus (1) proves the equivalences on the first page. The nonzero
+normal form of \(e_5\) shows the threshold six is sharp.
+Havas \cite{Ha} attributes the sixth Engel identity for the restricted
+group to Kostrikin.
+
+\begin{corollary}
+For each \(n\ge6\) and each \(G=\langle a,b\rangle\) as above,
+\(\nc{E_n(a,b)}{G}=K(G)\).
+In particular, adjoining the one relation \(E_n(x,y)=1\) to the
+exponent-five presentation of \(B\) gives \(R\).
+\end{corollary}
+\begin{proof}
+Every finite quotient kills \(E_n\), so its normal closure is contained
+in \(K(G)\). Conversely the quotient by that closure is finite by (1).
+The finite residual is contained in every normal subgroup of finite index.
+\end{proof}
+
+\paragraph{A word with 50 letters.}
+Put \(u=E_3(y,x)\), \(v=E_4(y,x)=[u,x]\). By (1), commutation of
+\(u,v\) forces finiteness of \(\langle x,y\rangle\). In the restricted
+group \(u=g_6\), and the indices occurring in the row for \(v\) are
+\[
+           11,16,19,23,24,25,26,29,30,31,32,33,34.
+\]
+Every one has trivial commutator with \(g_6\). Thus \([u,v]\) vanishes in
+every finite quotient. In the ordinary free group one has
+\([u,v]=x^{-3}Z x^3\), with \(X=x^{-1},Y=y^{-1}\) and
+\[
+ \boxed{\texttt{YxyxYXyxYxyXYXyXXYxyxYXyxYxyXYXyxYxyxYXyXXYxyXYXyx}} .
+\]
+This displayed word \(Z\) is cyclically reduced. Its ordinary normal
+closure is \(K(B)\). Its membership in \(F^5\) is equivalent to that of
+\(E_6(x,y)\). No minimality of the length is asserted.
+
+\paragraph{A table-free choice of the word given the class bound.}
+Set \(a_{-1}=y,\ a_0=x,\ a_{i+1}=[a_i,a_{i-1}]\).
+The pair at each step generates the same subgroup as
+\(a_i,a_i^{a_{i-1}}\), so a zero term forces finiteness.
+The lower central weights guaranteed by commutator calculus are
+\(1,1,2,3,5,8,13\). Thus \(a_5\in\gamma_{13}(B)=K(B)\) and the
+same argument gives \(\nc{a_5}{B}=K(B)\).
+
+\section{Internal normal generation and arbitrary quotients}
+\label{sec:internal}
+
+Here \(G=\langle a,b\rangle\), \(K=K(G)\). The restricted theorem
+gives \([G:K]<\infty\). Hence \(K\) is finitely generated. It has no
+proper subgroup of finite index, since such a subgroup would have finite
+index in \(G\). In particular \(K\) is perfect, because its abelianization
+is finite.
+
+\begin{lemma}\label{lem:lift}
+Every maximal proper normal subgroup \(M\) of \(K\) is normal in \(G\).
+Consequently any \(w\in K\) with \(\nc{w}{G}=K\) satisfies
+\(\nc{w}{K}=K\).
+\end{lemma}
+\begin{proof}
+If \(M\) moves under conjugation by \(t\in G\), the five conjugates
+\(M_i=M^{t^i}\) are distinct. Each \(M_i,\ i\ne0\), maps onto the
+nonabelian simple group \(K/M\). So does their intersection, since
+it contains an iterated commutator of the four subgroups and the
+quotient is perfect. Choose \(z\in\bigcap_{i=1}^4 M_i\) outside \(M\).
+All \(z^{t^j}\) with \(1\le j\le4\) are in \(M\), contradicting
+\(\prod_{j=0}^4 z^{t^j}=1\). This proves normality. If the internal
+normal closure were proper it would lie in a maximal proper normal
+subgroup by finite generation. Normality in \(G\) contradicts the
+assumed ambient generation.
+\end{proof}
+
+This applies to every relator above. It also removes the compactness
+hypothesis from the earlier question about a single value
+\([a,a^k]\) with \(k\in K\). Take \(k=E_6(b,a)\), \(d=E_7(b,a)\). Then
+\[
+       [a,a^k]=[a,[a,k]]=[a,d^{-1}]=d E_8(b,a)d^{-1}.
+\]
+Thus this particular value normally generates \(K\) inside \(K\).
+
+\begin{theorem}\label{thm:universal}
+Let \(j\ge6\), \(u=E_j(a,b)\), \(v=E_{j+1}(a,b)\).
+For every \(n\ge0\) one has \(\nc{E_n(u,v)}{K}=K\).
+Every nontrivial homomorphism out of \(K\) maps \(u,v\) to a pair
+generating an infinite subgroup.
+\end{theorem}
+\begin{proof}
+Both entries belong to \(K\). Killing \(E_n(u,v)\) in \(G\) forces
+the image of \(\langle u,v\rangle\) to be finite by the Engel
+criterion, also for \(n=0\). Now (1) forces the whole quotient finite.
+Lemma~\ref{lem:lift} gives the internal conclusion. A map taking the pair
+to a finite subgroup kills \(E_6(u,v)\), hence kills \(K\).
+\end{proof}
+
+The same explicit pair therefore works in every nontrivial quotient,
+including quotients by subgroups normal only in \(K\). In particular
+no nontrivial quotient of \(K\) can be an Engel group or have all of
+its two-generator subgroups finite.
+
+
+\section{How many fifth powers?}
+\label{sec:directions}
+Return to the free group \(F\), and put \(w=E_6(x,y)\).
+An upper bound of any size on the number of fifth powers giving \(w\)
+would settle the finiteness question. We give a lower bound, interpreted
+as a necessary condition on any expression. Barmak \cite{Bar} excludes
+two powers and exhibits three in the free metabelian quotient.
+His recursion \(e_{i+1}=y e_i y^{-1}e_i^{-1}\), \(e_0=x\), gives
+\(e_i=E_i(x^{-1},y^{-1})^{-1}\), which preserves power length.
+
+\begin{theorem}\label{thm:eleven}
+Suppose \(w=A_1^5\cdots A_m^5\) in \(F\). Write \(v_i\) for the
+image of \(A_i\) in \(V=F_{\rm ab}/5F_{\rm ab}\).
+Then \(m\ge11\). At least four distinct lines occur among the
+nonzero \(v_i\). If the line of \(y\) does not occur, all five other
+lines occur.
+\end{theorem}
+
+We count directions only for the nonzero vectors. Put
+\(L_k=\langle (1,k)\rangle\) for \(k\in\F_5\) and
+\(L_\infty=\langle (0,1)\rangle\). A root with vector zero is
+counted separately.
+
+\subsection{A constraint on each line}
+For any line \(L=\ker\chi\), with \(0\ne\chi:V\to\F_5\), let
+\(\zeta\) be a primitive fifth root of unity and
+\(\lambda=\zeta-1\) in \(\mathcal O=\mathbb Z[\zeta]\).
+There is a crossed derivative \(D:F\to\mathcal O^2\) specified on
+\(x,y\) by the two standard basis vectors and extended by
+\[
+ D(gh)=D(g)+\zeta^{\chi(g)}D(h).
+\]
+Here \(\chi\) also denotes its pullback to \(F\).
+The inverse rule follows from \(D(1)=0\), so this is well defined
+by freeness. Since \([x,y]\in\ker\chi\),
+\[
+ 5\sum_{v_i\in L} D(A_i)=D(w)
+    =(\zeta^{-\chi(y)}-1)^5 D([x,y]).
+ \tag{2}
+\]
+Indeed the geometric sum for each fifth power is either five or zero.
+The first coordinate of \(D([x,y])\) is
+\(\zeta^{-\chi(x)}(\zeta^{-\chi(y)}-1)\).
+Thus the right hand side is nonzero for each finite slope \(L_k\).
+
+Since \(\lambda^4\in5\mathcal O\) by the cyclotomic polynomial, the
+right hand side belongs to \(5\lambda\mathcal O^2\). Divide by five
+and reduce modulo \(\lambda\). The residue field is \(\F_5\) and
+the derivative reduces to abelianization. We obtain
+\[
+ \boxed{\quad \sum_{v_i\in L}v_i=0\quad\text{for every line }L .\quad} \tag{3}
+\]
+Thus each occupied direction has at least two roots. Moreover,
+if any finite slope is missing, (2) requires at least one zero-vector
+root.
+
+\subsection{Excluding small sets of directions}
+\label{sec:magnus}
+The substitution \(x\mapsto xy^k\) translates the finite slopes and
+takes \(w\) to \(w^{y^k}\). Conjugating all roots back leaves their
+vectors unchanged. If at most four finite slopes occur and the
+vertical direction is absent, translate so the slopes lie in
+\(\{0,1,2,3\}\). Use the free basis \(a=x,b=xy\), so \(y=a^{-1}b\).
+In the new basis the four slopes are \(0,\infty,3,1\).
+If the vertical direction occurs and at most two finite slopes occur,
+enlarge the finite set to two and translate it to either \(\{0,1\}\)
+or \(\{0,2\}\). In these cases take \(a=x,b=y\).
+
+The last column below gives a linear functional \(\ell\) evaluated
+on the indicated word minus one. The functional annihilates the
+two-sided ideal of all permitted fifth powers minus one.
+\[
+\begin{array}{c|c|r|r|r|r|r}
+ \text{word}&\text{allowed slopes}& n&
+ |\operatorname{supp}\ell|&\text{roots tested}&
+ \text{contexts}&\ell(w-1)\\ \hline
+ E_6(a,a^{-1}b)&0,1,3,\infty&7&7&25&6&2\\
+ E_6(a,b)&0,1,\infty&12&458&1680&469&4\\
+ E_6(a,b)&0,2,\infty&12&454&1680&469&4
+\end{array}
+\]
+In each row roots of vector zero are also allowed.
+
+
+\paragraph{The algebra.}
+Map \(a,b\) to \(1+X,1+Y\) in the associative \(\F_5\)-algebra
+truncated above degree \(n\) with additional relations \(X^5=Y^5=0\).
+Let \(J\) be the ideal of positive degree. Both generators have
+order five and \(1+J\) is a finite \(5\)-group.
+For any unit \(A\in1+J\) write \(P(A)=A^5-1=(A-1)^5\).
+It suffices on each nonzero line to use the vector \((1,k)\) or
+\((0,1)\). Raising a root to a power prime to five normalizes its
+vector, and the original root is a power of the normalized one in
+this finite group. Thus its \(P\) belongs to the ideal generated by
+the normalized \(P\).
+
+\paragraph{The finite list.}
+For \(g\in\{1,b\}\cup\{ab^k\}\) as permitted by the row, use the roots
+\[
+       A=g\prod_i c_i^{z_i},\qquad z_i\ge0,\qquad
+       \sum_i (d_i-1)z_i\le n-5.                         \tag{4}
+\]
+Here the \(c_i\) run through \([a,b]\) followed by arbitrary further
+left-normed commutations with \(a,b\), of weights \(2\le d_i\le n-4\),
+in increasing weight and then lexicographic order.
+Without the budget, these ordered products suffice modulo
+\(1+J^{n-3}\). Indeed the generated group has abelianization of exponent
+five. After removing \(g\) one collects successively in the lower
+central quotients. Simple commutators generate each such quotient
+by bilinearity, and weight \(d\) commutators lie in \(1+J^d\).
+One can take nonnegative exponents by finiteness. Changing the root
+in degree \(n-3\) or higher does not change \(P\) through degree \(n\),
+because each of the four other factors has degree at least one.
+
+To justify the budget, expand \(c_i^{z_i}\) by the binomial theorem
+in \(c_i-1\). In any one of the five factors \(A-1\), a term using
+\(r_i\) copies of \(c_i-1\) has degree at least
+\(1+\sum_i(d_i-1)r_i\), also when all \(r_i=0\).
+Products of binomial functions \(\binom{z}{r}\) are integral linear
+combinations of binomial functions of index at most the sum of the
+indices, by counting unions of subsets. This step precedes reduction
+modulo five. Hence \(P(A)\) is a linear combination of products
+\(\prod_i\binom{z_i}{s_i}\) with \(\sum_i(d_i-1)s_i\le n-5\).
+Evaluation on this same downward closed set is unit triangular in
+any ordering extending coordinatewise order. Thus the tested values
+span every required value, even for exponents exceeding five.
+
+\paragraph{The dual witnesses.}
+The file \code{high/certificates.json} specifies each functional
+as a map from monomials to coefficients. Lowercase letters there
+stand for \(X,Y\). For example the degree-seven witness is
+\[
+ [X^4Y]-[X^3Y^2]+[X^4Y^2]-[X^3Y^3]
+ +3[X^3YX^2Y]+[X^3Y^2XY]+[X^2Y^3XY],
+\]
+where brackets extract coefficients. The independent verifier
+\code{high/verify-directions.mjs} uses only contiguous subwords
+of the support. Discarding the other words is legitimate since they
+span a monomial ideal. Products are computed by summing over the
+splits of each word into a prefix and a suffix. The verifier checks
+\(\ell(U P(A) V)=0\) for all roots (4) and all monomials \(U,V\)
+for which a support word can have the form \(U m V\), \(|m|\ge5\).
+All other contexts are zero automatically. It then checks the three
+nonzero entries in the last column by direct multiplication and
+inversion. In the quotient by the ideal of the \(P(A)\), all the
+allowed fifth powers equal one, whereas the tested word survives.
+This proves the two assertions about directions in
+Theorem~\ref{thm:eleven}.
+
+\section{Excluding the last short products}
+\label{sec:shortproducts}
+Suppose \(m\le10\). Five occupied directions including \(L_\infty\)
+would require ten nonzero roots and a zero root by (2).
+Six directions require twelve roots. By the previous section and
+(3), the remaining possibilities are exactly the following shapes.
+\begin{enumerate}
+\item Four directions including \(L_\infty\), with two roots in
+each and possibly a third on one line, together with zero-vector
+roots. The three finite slopes may be translated to \(0,1,2\) or
+\(0,1,3\), by considering the complementary pair.
+\item All five finite slopes, with two roots in each and no other
+roots.
+\end{enumerate}
+We give a finite linear algebra proof ruling out both shapes.
+The calculation is small because an opposing pair of fifth powers
+is close to the identity one degree further than either factor.
+
+\subsection{The successive equations}
+Now work in the \emph{full} noncommutative polynomial algebra over
+\(\F_5\) through degree ten, with \(x=1+X,\ y=1+Y\). In particular,
+\(X^5,Y^5\) are retained. The notation \(O(d)\) means membership in
+\(J^d\). A root of vector zero has fifth power \(1+O(10)\), with
+degree-ten term a multiple of \((XY-YX)^5\). To see this, the
+degree-two term of the root minus one is a multiple of \(XY-YX\),
+since its exponent sums are multiples of five.
+
+
+Fifth powers can be sorted into blocks by their direction since
+\(UV=V U^V\) and conjugation preserves the vector of a root.
+Every block has zero degree-five sum by (3), so after subtracting one
+its contribution starts in degree six. The block contributions add
+through degree ten. For a pair write the roots \(P,(PH)^{-1}\),
+where \(H=1+O(2)\). Its contribution is
+\[
+ P^5(PH)^{-5}-1=\Delta(P,H),\qquad
+ \Delta(P,H):=P^5-(PH)^5,
+ \tag{5}
+\]
+since the difference starts in degree six and the inverse fifth power
+is \(1+O(5)\). Equalities hereafter are in the truncated algebra.
+
+\paragraph{Spaces of corrections.}
+For a word \(U=1+O(d)\), the possible degree-\(d\) parts of \(U-1\)
+form a vector space \(C_d\). In the range needed the dimensions are
+\[
+ \begin{array}{c|rrrrr}d&2&3&4&5&6\\\hline
+ \dim C_d&1&2&3&8&9\end{array}
+\]
+Here are elementary ways to check the span and the basis.
+Collect a word in basic commutators through weight six. The initial
+parts of basic commutators of weight \(j\) are the corresponding Hall
+Lie polynomials, linearly independent over \(\F_5\) by the integral
+Hall basis theorem, or by elimination in degrees at most six.
+A nonzero integer exponent divisible by \(5^e\) but not by \(5^{e+1}\)
+moves the first term of a weight \(j\) commutator to degree \(j5^e\),
+by the fifth power formula. The only extra terms through degree six
+are \(X^5,Y^5\). They are independent of the ordinary weight-five
+commutators, which have mixed letters. This proves the span.
+The scripts select bases by retaining independent leading terms of
+repeated commutators with \(x,y\), adjoining \(x^5,y^5\) at degree
+five. Bilinearity and Jacobi give the same span. Each selected column
+therefore comes with a group word lifting it.
+
+\paragraph{The linear systems.}
+At stage \(d=2,\ldots,6\) match degree \(d+4\) of \(w-1\).
+Changing \(H\) by right multiplication by \(1+h+O(d+1)\),
+\(h\in C_d\), changes that degree of (5) by
+\[
+       -\sum_{i=0}^4 L^i h L^{4-i},
+       \qquad L=(P-1)_1 .                               \tag{6}
+\]
+Indeed \(P^5-1=(P-1)^5\), and exactly one changed factor can enter
+in that degree. The column is invariant under rescaling \(L\) by a
+nonzero scalar. For each direction the map in (6) is injective
+except at \(d=5\), where it has a one-dimensional kernel spanned by
+\(L^5\), as checked by elimination. This kernel can be discarded
+even at the next stage. Replacing \(Q=PH\) by \(Q^{1+5k}\) changes
+the degree-five parameter by \(kL^5\), while \(Q^{25}=1\) in this
+algebra.
+
+Stage two gives zero on every line. Thus \(H=1+O(3)\). At stage
+three the solutions below force \(H\) to start in degree three on
+some lines. On such lines, from \(d=4\) on we must also vary \(P\)
+in degree \(d-2\). Indeed each surviving term of the difference
+(5) uses an \(H-1\) of degree at least three in place of a linear
+term. Varying \(P\) in degree \(d-2\) can first affect degree
+\(5+2+(d-3)=d+4\), and does so linearly. Compute each column simply by
+subtracting (5) before the variation from (5) after it.
+The right hand side at each step is the desired coefficient vector
+minus the contributions from the lifts already chosen.
+Take any solution and multiply the current lifts on the right
+by the basis words to the indicated powers.
+Higher terms of the lifts are immaterial since the next stages allow
+all higher corrections.
+
+\subsection{Four directions and pairs}
+For a pair on the vertical line start with \(P=y^s\), \(1\le s\le4\).
+Use a separate relative word \(H\) on each of the four lines. The
+computation \code{high/pairs.mjs} gives the following results for
+both slope sets and all four \(s\).
+\[
+ \begin{array}{c|r|r|r|r}
+ d&\text{degree tested}&\text{columns}&\text{rank}&
+       \text{augmented rank}\\\hline
+ 2&6&4&4&4\\
+ 3&7&8&8&8\\
+ 4&8&13&13&13\\
+ 5&9&30&30&30\\
+ 6&10&40&34&35
+ \end{array}
+\]
+The first four solutions are unique with the kernel removed.
+The relative corrections on every finite slope are zero through
+\(d=5\). This is why only \(P\) on the vertical line needs variable
+higher terms. On that line \(H-1\) starts in degree three and the
+degree-two correction to \(P\) is zero. At stage six the forty
+columns consist of \(4\cdot9\) relative changes, three base changes
+on the vertical line, and the common zero-vector column. The
+augmented rank rules out the pairs.
+
+
+\subsection{Allowing one triple}
+Three nonzero scalars summing to zero in \(\F_5\) must contain two
+equal ones. Arrange these first. Write the three roots as
+\(AZ,AZ^{-1},B^{-2}\), with \(Z=1+O(2)\) and \(A,B\) having the
+same vector. This uses unique square roots in the finite \(5\)-group
+of word images. For the first two roots \(U,V\), solve
+\(Z^2=V^{-1}U\) and put \(A=UZ^{-1}\).
+In the truncated algebra the contribution of the triple equals
+\[
+ \Delta(A^2,A^{-2}B^2)-D(A,Z),\qquad
+ D(A,Z)=\Delta(A,Z)+\Delta(A,Z^{-1}).                   \tag{7}
+\]
+Indeed \((AZ)^5,(AZ^{-1})^5,A^5\) all have the same degree-five
+part after subtracting one. The cross term in the product of the
+first two agrees with that in \(A^{10}\). The difference is
+\(-D(A,Z)\), which starts above degree five, so multiplication by
+\(B^{-10}\) does not affect it. We can therefore use exactly the pair
+variables \(P=A^2,H=A^{-2}B^2\) plus the correction in (7).
+
+If \(Z=1+O(t)\), \(t\ge2\), \(D\) first contributes at degree
+\(5+2(t-1)\), quadratically in the degree-\(t\) part. This follows
+by expanding \((AZ-1)^5\) and its mate. The terms linear in
+\(Z-1\) cancel against the corresponding terms for \(Z^{-1}\),
+up to degree at least \(4+2t\). The quadratic leading term has
+two replaced letters and three copies of \((A-1)_1\).
+For basis lifts \(U,V\) its mixed column is obtained from
+\(D(A,UV)-D(A,U)-D(A,V)\) in the appropriate degree.
+
+Here are the checks in \code{high/triples.mjs}.
+\begin{enumerate}
+\item At stage three add one quadratic column for \(C_2\).
+The rank becomes nine and its coefficient is zero. Thus
+\(Z=1+O(3)\). A rescaling of the base rescales this column
+by a nonzero cube. Stage four is unchanged.
+\item For a finite-slope triple add at stage five the three
+quadratic columns for \(C_3\). The rank becomes 33 and all three
+coefficients are zero, so \(Z=1+O(4)\). This eliminates \(D\)
+through degree ten. The last inconsistent system for pairs applies.
+\item For a vertical triple use each of the 25 choices in \(C_3\).
+Write \(Z_0\) for its lift in the chosen order. The square root
+\(A\) can be replaced inside \(D\) through degree ten by \(y^{3s\bmod5}\),
+since the degree-two correction to \(P=y^s+O(3)\) was zero.
+A change in degree three of \(A\) raises the first possible degree of
+\(D\) from nine to at least eleven.
+Move the known \(D(A,Z_0)\) to the right. Exactly five choices for
+each slope set and each \(s\) pass stage five. At stage six also
+allow all three changes of \(Z\) in degree four, using the mixed
+columns with \(Z_0\). Each of the resulting forty systems is
+inconsistent.
+\end{enumerate}
+The degree-four changes just described contribute linearly in degree
+ten. A second such change would first appear in degree eleven.
+The checks allow arbitrary contributions of all zero-vector roots
+in their common one-dimensional space.
+
+\subsection{Five finite slopes}
+This case needs separate attention since (2) no longer requires a
+zero-vector root. On each line orient the pair so that its first
+root has vector \(s_k(1,k)\), \(s_k\in\{1,2\}\). Swapping with
+conjugation permits this choice. Start with \(P_k=(xy^k)^{s_k}\),
+and vary all five base words. The following table is the same for
+all 32 choices. The file \code{high/five.mjs} carries out the checks.
+\[
+ \begin{array}{c|r|r|r|r}
+ d&\text{columns}&\text{rank}&\text{augmented rank}&
+         \text{systems}\\\hline
+ 2&5&5&5&32\\
+ 3&10&10&10&32\\
+ 4&20&19&19&32\\
+ 5&45&38&38&160\\
+ 6&67&47&48&160
+ \end{array}
+\]
+Stage two gives zero and all five relative words acquire a nonzero
+degree-three term at stage three. At stage four enumerate the five
+solutions on the affine line. At stage five choose one solution and
+retain its seven homogeneous parameters. At stage six, in addition to
+the \(5(9+3)\) current columns, include the changes of the degree-ten
+output when the stage-five solution is varied along those seven
+basis vectors.
+
+To justify this last linearization, a retained variation changes
+\(H\) in degree five and \(P\) in degree three. Two changes in \(H\)
+cost at least \(5+4+4=13\), a change in each costs at least
+\(5+4+2=11\), and two changes in \(P\) in the difference cost at least
+\(5+2+2+2=11\). Degrees here are lower bounds, with the extra two in
+the last expression coming from \(H-1\). Products of correction lifts
+can be used in any fixed order, since each additional occurrence only
+increases these bounds. Thus the seven columns capture every solution
+at the previous stage. All 160 final systems are inconsistent.
+This proves Theorem~\ref{thm:eleven}. \hfill\(\square\)
+
+\paragraph{Reproducing the ranks.}
+All entries are in \(\F_5\). The coefficient array of degree \(j\)
+has \(2^j\) positions in lexicographic order, \(X\) before \(Y\).
+Flatten these arrays by prepending a leading binary one to each word,
+coding \(X,Y\) by zero and one. Multiplication concatenates words,
+truncating only above degree ten. Scan columns in order and retain
+each independent one, with pivot the first nonzero coordinate.
+Retaining the column operations gives particular solutions and
+homogeneous directions. No search cutoff on the lengths of possible
+roots enters the proof.
+
+
+\section{An independent obstruction from cyclic covers}
+\label{sec:cover}
+This section gives a shorter proof of the lower bound seven without
+the degree-twelve certificates. It gives an additional constraint
+for any number of factors.
+
+\begin{proposition}
+For every line \(L\) at least three of the \(v_i\) lie outside \(L\).
+\end{proposition}
+\begin{proof}
+Take \(H=\ker(\chi:F\to\F_5)\) as in (2). Exactly one outside root
+is impossible by abelianization. Suppose there are two, say \(A,B\)
+in their original order. Modulo \(H^5\) we have \(w=A^5B^5\).
+The subgroup \(D=H^5\nc{A^5}{H}\) is normal in \(F\) since \(A\)
+normalizes it and \(A,H\) generate \(F\). Modulo \(D\), \(w=B^5\)
+commutes with \(B\). For any \(r\) outside \(H\), write \(r=B^jh\)
+with \(h\in H\). Then \(w^r=w^h\) modulo \(D\). Thus every
+homomorphism from \(H\) to an exponent-five group killing \(A^5\)
+must make the images of \(w,w^r\) conjugate. With no outside roots
+both images would be trivial, with no condition on \(A\).
+
+\paragraph{Solving for one generator.}
+Take a free basis \(u,r\) of \(F\) with \(u\in H\), \(r\notin H\).
+A Schreier basis of \(H\) is
+\[
+   u_i=u^{r^i}\quad(0\le i\le4),\qquad s=r^5.
+\]
+If \(A\) has exponent sums \(p,q\) in \(u,r\), then \(q\ne0\bmod5\)
+and the coordinates of \(A^5\) in \(H_{\rm ab}\) are
+\((p,p,p,p,p,q)\). Indeed conjugation by \(A\) fixes \(A^5\)
+and cyclically permutes the first five coordinates, and mapping to
+\(F_{\rm ab}\) gives the actual entries. In any finite \(5\)-group
+of exponent dividing five one can assign all the \(u_i\) arbitrarily
+and solve \(A^5=1\) for \(s\). Solve first modulo the center by induction
+on the order. Changing the lift by a central element \(c\) changes
+the value by \(c^q\), which gives the required correction.
+In abelianization the solution is \(s=t\sum_i u_i\), \(t=-p/q\)
+over \(\F_5\).
+
+\paragraph{When \(\chi(y)=0\).}
+Set \(u=y,r=x\). Then
+\(w=E_5(u_1^{-1}u_0,u_0)\).
+In the restricted group assign \(u_0=g_1,\ u_1=g_1g_2^{-1}\),
+\(u_2=u_1,\ u_3=u_4=1\). The image of \(w\) is the nonidentity
+element \(e_5\) of Section~\ref{sec:criterion}, while \(w^r\) maps
+to one. Neither calculation uses \(s\).
+
+\paragraph{When \(\chi(y)\ne0\).}
+Choose \(r=y,\ u=xy^{-k}\) with \(\chi(u)=0\).
+Conjugate the whole equation by \(y^{-k}\) so the word is \(E_6(u,r)\).
+Use the finite exponent-five group of upper unitriangular matrices
+of size four over \(\F_5\). Write entries in the order
+\(12,23,34,13,24,14\), and set \(M(a,b)=(a,a,b,0,0,0)\),
+\(P=M(1,0),\,Q=M(0,1)\). Assign the five images as follows.
+\[
+ \begin{array}{c|ccccc}
+       &u_0&u_1&u_2&u_3&u_4\\\hline
+ t\ne0&P&Q&1&1&1\\
+ t=0&P&Q&M(4,2)&1&M(1,3)
+ \end{array}
+\]
+The first superdiagonals sum to \((1,1,1)\), so the image of \(s\)
+has the form \((t,t,t,d,e,f)\). In the case without outside roots
+use \(t=0,\ s=1\).
+Apply the operation \((z_i)\mapsto(z_i^{-1}z_{i+1})\) six times
+to the eight entries
+\[
+       u_0,u_1,u_2,u_3,u_4,u_0^s,u_1^s,u_2^s.
+\]
+The two outputs \(W,W'\) are the images of \(w,w^r\).
+Writing \(J_0=W^{-1}W'\), direct multiplication gives
+\[
+\begin{array}{c|c|c}
+ &W&J_0\\\hline
+ t\ne0&W_{12}=W_{23}=W_{34}=0&(J_0)_{24}=3t\\
+ t=0&W\text{ central}&(0,0,0,0,0,2).
+\end{array}
+\]
+These 625 checks are in \code{CoverMatrix.all\_cases} and
+\code{high/factors.mjs}. In the first row a conjugate can change
+only entry \(14\) of \(W\). In both rows \(W,W'\) fail to be
+conjugate, as required.
+\end{proof}
+
+If \(m\le6\), (3) permits at most three occupied lines. A finite
+slope is missing, so (2) forces a zero-vector root. At most five
+nonzero roots then occupy at most two lines. A line of largest
+occupancy leaves at most two roots outside, contrary to the proposition.
+
+
+\section{Verification and next questions}
+\label{sec:audit}
+
+\paragraph{Logical dependencies.}
+The project uses Lean 4.36.0 with a pinned mathlib revision.
+The namespace below is \code{Burnside}. Run \code{lake env lean Audit.lean}
+after building, or see \code{formal/audit.txt} for signatures and
+axiom reports. The formal argument uses its own finite-quotient
+upper bound by induction on central extensions, with the table and
+rank certificate from the accompanying longer article.
+\begin{itemize}
+\item \code{Triple.pure\_index}, \code{Triple.central\_core},
+\code{Single.adjacent}, \code{Engel.finite\_of\_zero} and
+\code{Kourovka.sufficient} use only the standard logical axioms
+\code{propext}, \code{Classical.choice}, \code{Quot.sound}.
+The implication from an explicit list of fifth powers to finiteness
+does not use the finite-group computation.
+\item \code{Kourovka.equivalence}, \code{Engel.ordinary},
+\code{Engel.internal},\linebreak \code{Short.free\_ordinary},
+\code{Short.free\_internal} and \code{Cascade.infinite\_image}
+add just the compiled decision for \code{PC.rank\_test}.
+The short spelling and the two special collections use kernel
+reduction. The separate sharp upper bound \code{Triple.index}
+uses a compiled coset check.
+\item The exterior-square lower model, the quantitative class argument
+of Section~\ref{sec:pass} and the nonidentity claim for \(e_5\)
+are written arguments. The last uses consistency of the published
+presentation. None of these is required by the Lean equivalence.
+\item Theorem~\ref{thm:eleven} is a computer-assisted written proof.
+\code{Counts.eleven} checks the last counting implication from
+the direction and multiplicity conditions. The Fox argument,
+the uniform passage to finite series, and the rank and dual
+calculations remain outside Lean. The independent cyclic-cover
+argument has the kernel-checked matrix calculation
+\code{CoverMatrix.all\_cases}. No factor-count hypothesis is used in
+the formal relator theorems.
+\end{itemize}
+
+\paragraph{A limitation of finite tests.}
+For any finite image \(Q\) of \(F\), the quotient \(Q/Q^5\) is
+finite of exponent dividing five, so the image of \(w\) always lies
+in \(Q^5\). Thus a single finite image can obstruct a fixed length or a
+specified set of directions. It cannot obstruct all products. The same
+holds for finitely many simultaneous finite tests by taking their
+product. One possible route to infinitude would be an unbounded
+sequence of lower bounds on length, with a different finite test
+at each stage. Neither the present calculations nor compactness alone
+give such a sequence.
+
+\paragraph{Concrete continuations.}
+At length eleven the four-direction configurations still needing
+attention have nonzero multiplicities \(4,2,2,2\) or \(3,3,2,2\),
+and one zero vector. For five directions one must test five pairs
+and a zero vector, or five finite slopes with one triple and four
+pairs. The second variation in (7) suggests retaining the quadratic
+equations on the extra parameters instead of replacing them by
+independent columns when several triples occur. For a positive
+solution, the 50-letter \(Z\) gives a second target for an explicit
+product certificate. One successful exact freely reduced identity
+for either word suffices. For a structural approach, the accompanying
+note on unipotence proves a finiteness criterion for images of \(B\)
+over \(\F_5\). The missing step is a representation detecting the
+residual while satisfying that criterion.
+
+\begin{thebibliography}{9}
+\bibitem{Bar} J.~A.~Barmak,
+\href{https://mate.dm.uba.ar/~jbarmak/windinginv4.pdf}{The winding invariant},
+Corollary 9 and Proposition 66.
+\bibitem{Ha} G.~Havas,
+\href{https://doi.org/10.1080/00927878108822567}{Commutators in groups expressed
+as products of powers}, \emph{Comm. Algebra} \textbf{9} (1981), 115--129.
+\bibitem{HWW} G.~Havas, G.~E.~Wall and J.~W.~Wamsley,
+\href{https://staff.itee.uq.edu.au/havas/1974hww.pdf}{The two generator
+restricted Burnside group of exponent five},
+\emph{Bull. Austral. Math. Soc.} \textbf{10} (1974), 459--470.
+\bibitem{Kou} A.~I.~Kostrikin, Problem 11.48 (1990), in
+\href{https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/11/21tkt.pdf}{The Kourovka Notebook},
+21st edition, p.~52.
+\end{thebibliography}
+\end{document}

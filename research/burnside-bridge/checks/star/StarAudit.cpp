@@ -1,0 +1,185 @@
+// StarAudit.cpp
+// Build with g++ -O3 -std=c++17 StarAudit.cpp -o StarAudit
+#include <bits/stdc++.h>
+using namespace std;
+#ifdef NDEBUG
+#error Run with assertions enabled
+#endif
+namespace hww {
+#include "p34.h"
+// D=u2, v= A c^{-2} D^{-1}. Conjugates are formed as D^i v D^{-i}.
+P alpha[5][35];
+void setup(){
+ init();
+ for(int q=0;q<5;q++){
+    P *t=alpha[q];t[1]=x*powp(y,q);t[2]=y;
+    for(int j=1;j<=34;j++)for(int i=1;i<j;i++)if(T[j][i].size()==1)t[T[j][i][0]]=c(t[j],t[i]);
+ }
+}
+P shear(P p,int q){P r{};for(int i=1;i<=34;i++)for(int j=0;j<p[i];j++)r=r*alpha[q][i];return r;}
+struct S {P z{}; int j=0;};
+S operator*(const S& a,const S& b){return {a.z*shear(b.z,(5-a.j)%5),(a.j+b.j)%5};}
+S operator~(const S& a){return {iv(shear(a.z,a.j)),(5-a.j)%5};}
+S u(int i){S a={powp(x,(i+5)%5),0};return ~a*S{{},1}*a;}
+S sp(S a,int r){S g{};for(;r-->0;)g=g*a;return g;}
+P decode(string s){assert(s.size()==34);P p{};for(int i=1;i<=34;i++)p[i]=s[i-1]-'0';return p;}
+P B[13],V[5];
+void setupBasis(){
+ setup();
+ S D=u(2), v=u(4)*S{powp(y,3),0}*~D;
+ for(int i=0;i<5;i++){
+   S r=sp(D,i)*v*sp(D,5-i);assert(r.j==0);V[i]=r.z;
+   if(i<4)B[i+1]=V[i];
+ }
+ for(int i=0;i<3;i++)B[i+5]=c(V[i],V[i+1]);
+ B[8]=decode("0000000000000300410244022304343444");
+ B[9]=decode("0000000000000000000001000030022403");
+ B[10]=decode("0000000000000000000000000001004044");
+ B[11]=decode("0000000000000000000000000000001034");
+ B[12]=decode("0000000000000000000000000000000001");
+ // Independent leading coordinates of the twelve rows
+ // prove that their group has at least 5^12 elements.
+ P pivot[35]{};
+ for(int i=1;i<=12;i++){
+   P z=B[i];assert(powp(z,5)==P{});
+   int k=1;for(;k<=34;k++)if(z[k]){
+     if(!pivot[k][k]){pivot[k]=z;break;}
+     for(int l=0;z[k];l++){assert(l<4);z=z*pivot[k];}
+   }
+   assert(k<=34);
+ }
+}
+P eval(const vector<int>& w){P z{};for(int i:w){assert(i>=1&&i<=12);z=z*B[i];}return z;}
+}
+using P=array<unsigned char,13>;vector<int> T[13][13],W[10];
+void ins(P &a,int i){
+ P old=a;a[i]=(a[i]+1)%5;int j=i+1;
+ while(j<=12&&(!a[j]||T[j][i].empty()))j++;
+ if(j>12)return;
+ fill(a.begin()+j,a.end(),0);
+ for(;j<=12;j++)for(int k=0;k<old[j];k++) {ins(a,j);for(int l:T[j][i])ins(a,l);}
+}
+int pack(P v,int i=12,int j=1){int h=0;for(int k=i;k>=j;k--)h=h*5+v[k];return h;}
+P unpack(int h,int j=1){P v{};for(int i=j;h;i++,h/=5)v[i]=h%5;return v;}
+P tableA[10][625],tableB[10][3125];
+P step(P p,int i){P a=tableA[i][pack(p,4)],b=tableB[i][pack(p,9,5)];for(int j=5;j<=12;j++)a[j]=(a[j]+b[j]+(j>9?p[j]:0))%5;return a;}
+int inv(int t){return (t+5)%10;}
+string letters="abcdeABCDE";
+string word(int w){string r;for(;w;w/=11)r+=letters[w%11-1];reverse(begin(r),end(r));return r;}
+string invert(string y){reverse(begin(y),end(y));for(char&c:y)c^=32;return y;}
+string canon(string w){
+ string best=w;
+ for(auto t:{w,invert(w)})for(int i=0;i<t.size();i++)if(islower(t[i])){
+  string r=t.substr(i)+t.substr(0,i);int d=r[0]-'a';
+  for(char&c:r)c=letters[((c|32)-'a'-d+5)%5+(isupper(c)?5:0)];
+  if(best[0]!='a'||r<best)best=r;
+ }
+ return best;
+}
+int wedge(string w){
+ int x[4]={},z[4][4]={};for(char c:w){
+   int i=(c|32)-'a',e=islower(c)?1:-1;
+   for(int k=0;k<4;k++)for(int j=k+1;j<4;j++)z[k][j]+=e*(x[k]*((i==j)-(i==4))-x[j]*((i==k)-(i==4)));
+   for(int k=0;k<4;k++)x[k]+=e*((i==k)-(i==4));
+ }
+ for(int q:x)assert(q%5==0);
+ int p=(z[0][1]-z[0][2]+1000)%5,q=(z[0][1]-z[2][3]+1000)%5;
+ return q?2:p?1:0;
+}
+using entry=pair<int,int>;vector<entry> pool;
+void rec(int depth,int value,P v,int last,int count){
+ pool.emplace_back(pack(v),value);
+ if(depth==0)return;
+ for(int k=0;k<10;k++){
+   if(last==inv(k)||(last==k&&count==2))continue;
+   rec(depth-1,value*11+k+1,step(v,k),k,last==k?count+1:1);
+ }
+}
+P mul(P a,P b){
+ for(int i=1;i<=12;i++) for(int j=0;j<b[i];j++) ins(a,i);
+ return a;
+}
+P inverse(P v){v=mul(v,v);return mul(v,v);}
+P bracket(P a,P b){return mul(inverse(mul(b,a)),mul(a,b));}
+int rankDerived(vector<P> rows){
+ int rank=0;
+ P piv[13]{};
+ for(P z:rows){
+   for(int i=1;i<5;i++)assert(z[i]==0);
+   for(int i=5;i<=12;i++)if(z[i]){
+     if(!piv[i][i]){piv[i]=z;rank++;break;}
+     while(z[i])for(int j=5;j<=12;j++)z[j]=(z[j]+piv[i][j])%5;
+   }
+ }
+ return rank;
+}
+void checkOrbit(){
+ P v[5]{};
+ for(int i=0;i<5;i++)for(int j:W[i])ins(v[i],j);
+ vector<P> rows;
+ for(int k=8;k<=12;k++)for(int j=0;j<5;j++){
+   P tail{};tail[k]=1;
+   rows.push_back(bracket(tail,v[j]));
+ }
+ assert(rankDerived(rows)==1);
+ for(int i=0;i<5;i++){
+   auto x=v[i],y=v[(i+1)%5],z=bracket(x,y);
+   auto b=bracket(z,mul(x,y));
+   rows.push_back(mul(z,mul(b,b)));
+ }
+ assert(rankDerived(rows)==5);
+ cout<<"Fourth layer rank 1, symmetrized orbit rank 4 modulo the fourth layer.\n";
+}
+void checkPresentation(){
+ hww::setupBasis();
+ for(int j=1;j<=12;j++)for(int i=1;i<j;i++){
+   for(int l:T[j][i])assert(l>j);
+   if(i>=5||j>=10)assert(T[j][i].empty());
+   assert(hww::eval(T[j][i])==hww::c(hww::B[j],hww::B[i]));
+ }
+ for(int i=0;i<5;i++)assert(hww::eval(W[i])==hww::V[i]);
+ // The subgroup generated by v_i fills the whole table. The following
+ // commutators span the final elementary abelian group of order 5^5.
+ int rank=0;P piv[13]{};
+ for(int j=5;j<=7;j++)for(int i=1;i<=4;i++){
+   P z{};for(int k:T[j][i]){assert(k>=8);ins(z,k);}
+   for(int k=8;k<=12;k++)if(z[k]){
+     if(!piv[k][k]){piv[k]=z;rank++;break;}
+     while(z[k])for(int l=8;l<=12;l++)z[l]=(z[l]+piv[k][l])%5;
+   }
+ }
+ assert(rank==5);
+ cout<<"Checked HWW presentation, subgroup order 5^12.\n";
+}
+int main(){
+#include "table.h"
+ for(int i=0;i<4;i++)W[i]={i+1};
+ checkPresentation();
+ checkOrbit();
+ // For right multiplication by a letter t split p=xyz in blocks 1..4, 5..9, 10..12.
+ // Then p t=(x t)(t^{-1}y t) z since z is central and blocks 5..12 are abelian.
+ for(int i=0;i<5;i++)for(auto j=W[i].rbegin();j!=W[i].rend();j++)for(int k=0;k<4;k++)W[i+5].push_back(*j);
+ for(int i=0;i<10;i++){
+   for(int k=0;k<625;k++){auto v=unpack(k);for(int j:W[i])ins(v,j);tableA[i][k]=v;}
+   for(int k=0;k<3125;k++){auto v=unpack(k,5);for(int j:W[i])ins(v,j);P b{};for(int j:W[inv(i)])ins(b,j);for(int j=1;j<=12;j++)for(int l=0;l<v[j];l++)ins(b,j);tableB[i][k]=b;}
+ }
+ mt19937 gen(1);
+ for(int k=0;k<100;k++){auto v=unpack(gen()%244140625),vv=v;int i=gen()%10;for(int j:W[i])ins(vv,j);assert(step(v,i)==vv);}
+ for(int i:{1,4,2,3}){P v{};for(int k=0;k<5;k++)v=step(v,i*k%5);assert(v==P{});}
+ pool.reserve(5700000);
+ rec(7,0,{},-1,0);sort(pool.begin(),pool.end());
+ cout<<pool.size()<<" reduced words of radius seven.\n";
+ set<string> found;
+ for(int i=0;i<pool.size();i++)for(int j=i+1;j<pool.size()&&pool[i].first==pool[j].first;j++){
+    string a=word(pool[i].second),b=word(pool[j].second);
+    if(a.empty()||b.empty()||a.back()==b.back()||a.front()==b.front()||abs(int(a.size())-int(b.size()))>1||a.size()+b.size()>13)continue;
+    string w=a+invert(b);if(wedge(w)!=2)continue;
+    auto r=canon(w);if(!found.insert(r).second)continue;
+    hww::P g{};for(char c:r){
+       auto u=hww::V[(c|32)-'a'];g=hww::operator*(g,isupper(c)?hww::iv(u):u);
+    }
+    assert(g==hww::P{});assert(wedge(r)==2);
+    cout<<r.size()<<" "<<r<<"\n";
+ }
+ assert((found==set<string>{"aBAAcdCEADCaD","aBBCBBdcEBAeD","aBcAeedeeCDbe","aCCBcEcAECDAe"}));
+}
