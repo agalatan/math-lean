@@ -33,15 +33,11 @@ theorem dictionary [DecidableEq G] (μ : MW.Overlap.Law Ω) (step : Ω → G) :
 theorem vanishing_of_law {I : Type*} [Fintype I] (w : FreeGroup I) :
     LawClaim G p w := by
   rintro hp hn ⟨hw,hlaw⟩
-  by_cases hc : ∀ K : Subgroup G, Group.FG K → Group.IsVirtuallyCyclic K
-  · rcases hp.eq_or_lt with he | hp'
-    · have hpt : p ≠ ⊤ := by rintro rfl; simp at he
-      have h1 : p = 1 :=
-        (ENNReal.toReal_eq_toReal_iff' hpt ENNReal.one_ne_top).mp (by simpa using he.symm)
-      subst p
-      exact locally_cyclic_zero hc (hn.resolve_left (by norm_num))
-    exact reducedLp_vanishing_global hp' hw hlaw
-  exact vanishing_of_law_local hp (.inr hc) hw hlaw
+  by_contra h
+  have hc := not_subsingleton_iff_nontrivial.mp h
+  obtain ⟨_,_,hl,hq⟩ := above_one hp hc (law_range hp hc hn)
+  obtain ⟨X,hX⟩ := ((hasLpClass_iff hl.le).mpr hq).lawless_global hl I w hw
+  exact hX (hlaw X)
 
 theorem burnside : BurnsideClaim p := by
   intro hp

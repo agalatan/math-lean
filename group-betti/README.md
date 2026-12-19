@@ -2,7 +2,8 @@
 
 Take independent endpoints of a finitely supported generating walk on a group $G$.
 Project them to the quotient by the elements with finite conjugacy class.
-When the first harmonic projection has positive trace, the endpoints simultaneously avoid
+When the first reduced regular cohomology is nonzero for some $1\le p\le2$
+(excluding virtually cyclic groups at $p=1$), the endpoints simultaneously avoid
 all reduced mixed relations with up to $\lfloor e^{an}\rfloor$ variable letters,
 $k\le e^{an}$ walks and coefficients of length at most $\lfloor an\rfloor$ **each**.
 For some $a,c,C>0$ the probability of any such relation at time $n$ is at most $Ce^{-cn}$.
@@ -10,18 +11,26 @@ The walk need not be symmetric or lazy.
 
 ## Results and scope
 
-- `GroupBetti.mixed_words` gives the exponential estimate. The trace criterion for finitely
-  generated groups is `MW.betaOne_pos_iff`.
+Here $V_p(G)$ denotes first reduced cohomology with real regular coefficients. Open
+`GroupBetti` for the names below. The five propositions are grouped in the statement file.
+
+- `GroupBetti.mixed_words_le_two` proves the estimate above. `GroupBetti.mixed_words` takes
+  positive harmonic projection trace instead. Only positivity is used. It is independent of
+  the symmetric generating set by `MW.harmonicTrace_pos_independent`. We make no numerical
+  identification of the trace with a homological Betti number.
+- `MW.includeReduced_injective_le_two` proves injectivity of the coordinate inclusion
+  $V_p(G)\to V_q(G)$ on reduced cohomology for every finite $q>p$ in this range, even for
+  groups that are not finitely generated. `MW.torsion_one_zero` proves $V_1(G)=0$ for every
+  torsion group, including those of unbounded exponent.
 - `GroupBetti.dictionary` gives a finite coefficient estimate from nonzero real reduced
   regular cohomology in degree one, for $1\le p<\infty$ with virtually cyclic groups
   excluded at $p=1$. The decay exponent is $1$ under finite-set expansion and $1/3$ otherwise.
 - `GroupBetti.vanishing_of_law` covers arbitrary groups satisfying a nontrivial ordinary
-  law, with the same endpoint exception. For bounded exponent the exception drops out
-  (`MW.bounded_exponent_zero_all`). In particular, `GroupBetti.burnside` proves
-  vanishing for the full $B(2,5)$ throughout this range. This leaves property (T) and
-  finiteness undecided.
-- `MW.BP.family` constructs, for each prime $\ell$, a two-generator residually finite
-  torsion $\ell$-group and an infinite subgroup $K$. In the real two-column regular model
+  law, excluding only infinite virtually cyclic groups at one. For bounded exponent the exception drops out
+  (`MW.bounded_exponent_zero`). In particular, `GroupBetti.burnside` proves
+  vanishing for the full $B(2,5)$ for every finite $p\ge1$ with real regular coefficients.
+- `MW.torsion_profile` constructs, for each prime $\ell$, a two-generator residually finite
+  torsion $\ell$-group with $V_q(G)\ne0$ for all finite $q\ge2$ and an infinite subgroup $K$. In the real two-column regular model
   the space $U$ of cocycle pairs vanishing on $K$ satisfies
   $1/(2\ell)\le\dim_G U\le 1/\ell$. Every nonzero member gives an unbounded
   nonproper cocycle.
@@ -30,12 +39,12 @@ The walk need not be symmetric or lazy.
 
 | Start here | Contents |
 |---|---|
-| [Statement](GroupBetti/Statement.lean) | Word balls, failure event, estimates and ordinary laws |
-| [Main results](GroupBetti/MainResult.lean) | Four entry points with their hypotheses |
+| [Statement](GroupBetti/Statement.lean) | The five claims and their definitions, independent of the proof modules |
+| [Main results](GroupBetti/MainResult.lean) | Proofs of the five public propositions |
 | [Root module](GroupBetti.lean) | All proofs, including consequences and examples |
 | [Manuscript](main.tex) | The article and an appendix matching results to Lean |
 | [Research ledger](research/STATUS.md) | Full theorem index, variants, scope and open questions |
-| [Axiom report](Axioms.lean) | Declarations checked against the [required list](axioms/required.txt) |
+| [Axiom report](Axioms.lean) | All reported theorems and the [required main results](axioms/required.txt) |
 
 ## Build
 

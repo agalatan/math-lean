@@ -3,7 +3,7 @@ import GroupBetti.WordAtomsScales
 import GroupBetti.Directed
 import GroupBetti.HeatTransferLength
 
-/-! # Positive first Betti number and actual generating tuples
+/-! # Positive harmonic trace and actual generating tuples
 We discharge the quotient and separation assumptions. For a generating
 pair the two given generators themselves serve as the markers.
 -/
@@ -125,7 +125,7 @@ theorem coprime_girth (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
   exact ⟨L,t,B,b,c,hL,ht,hb,hc,h⟩
 
 /-- For *any* original generating pair a, b in a torsion 5-group
-of positive first Betti number, the triple (Y³, aY, bY²) generates
+of positive harmonic trace, the triple (Y³, aY, bY²) generates
 and has exponential girth with exponentially small failure probability. -/
 theorem torsion5 (h : 0 < Burnside.betaOne G) (hg : Generates μ step)
     (hp : ∀ x, 0 < μ.w x) (a b : G) (hab : Subgroup.closure ({a,b} : Set G) = ⊤)

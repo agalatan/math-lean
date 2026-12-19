@@ -6,7 +6,7 @@ import GroupBetti.Burnside.Vanishing
 
 noncomputable section
 
-/-! The harmonic projection formula for the first ℓ²-Betti number. -/
+/-! Vanishing of the harmonic projection and its diagonal trace. -/
 
 namespace GroupBetti.Burnside
 open scoped lp RealInnerProductSpace

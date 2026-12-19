@@ -999,8 +999,13 @@ for its left cosets. The union of the rays \(tz^j\), \(j\ge0\), is
 a cut as above, since left multiplication permutes the cosets and
 shifts the integer coordinate on each by a constant.
 
-The conclusion for \(B(2,5)\) concerns regular coefficients and leaves
-property (T) undecided. For nonamenable groups regular coboundaries
+For the full quotient of the free group by its subgroup of fifth
+powers, the conclusion is precisely
+\[
+  \overline H^1(B(2,5),\ell^p(B(2,5);\mathbb R))=0
+       \qquad(1\le p<\infty)
+\]
+for the left regular action. For nonamenable groups regular coboundaries
 are closed. Indeed almost invariant \(\ell^p\) unit vectors would give
 almost invariant probability densities by taking absolute \(p\)-th
 powers, so the coboundary map is bounded below on some finite set.
@@ -1981,9 +1986,7 @@ at every finite exponent $q>2$.
 
 \paragraph{Scope.}
 For $l=5$ this example separates torsion of $5$-power order from bounded
-exponent in the regular cohomology problem. The vanishing result for
-$B(2,5)$ leaves property~$(\mathrm T)$ for arbitrary unitary coefficients
-open. It would also be useful to know whether the exponential girth
+exponent in the regular cohomology problem. It would be useful to know whether the exponential girth
 bound in a linear ball holds for generating tuples of \emph{fixed}
 size in every group with $\B>0$, beyond Corollary~\ref{primegirth},
 and how close the block bounds in Theorem~\ref{period} come to the
@@ -1992,36 +1995,40 @@ optimal order exponent for the torsion examples of~\cite{LO}.
 \appendix
 \section{The Lean formalization}
 
-Import \texttt{GroupBetti} to access the results below. The table gives
-declarations in the namespace \texttt{MW}. Several statements share one
-proof. For example, \texttt{quantitative\_scales} gives both the atom bound
-and the two bounds for non-solutions.
+The five public propositions are in \texttt{GroupBetti.Statement}.
+Its imports within the project contain only definitions and their
+supporting lemmas. Import \texttt{GroupBetti} for the proofs.
+All names below are relative to the namespace \texttt{GroupBetti}.
 
 \begin{center}
 \small
 \renewcommand{\arraystretch}{1.12}
 \begin{tabular}{@{}lll@{}}
 \hline
-Result & Subject & Lean declarations in \texttt{MW} \\
+Result & Subject & Lean declaration \\
 \hline
-\ref{headline} & Exponential avoidance & \texttt{main}, \texttt{hilbert\_of\_le\_two} \\
-\ref{main} & Finite dictionaries & \texttt{theorem2\_strong} \\
-\ref{atoms}, \ref{scales} & Atoms and witnesses & \texttt{quantitative\_scales} \\
-\ref{heat}, \ref{fc} & Heat and FC descent & \texttt{harmonic\_pair} \\
-\ref{vis} & Visibility & \texttt{paper\_visible}, \texttt{paper\_visible\_independent} \\
-\ref{conj} & Conjugation & \texttt{paper\_conjugation} \\
-\ref{overlap} & Path intersections & \texttt{paper\_overlap\_independent} \\
-\ref{laws} & Laws & \texttt{corollary9\_prob}, \texttt{corollary9\_global} \\
-\ref{generators} & Generating tuples & \texttt{proposition11}, \texttt{proposition11\_rate} \\
-\ref{primegirth} & Prime restrictions & \texttt{corollary12}, \texttt{Positive.torsion5} \\
-\ref{countable} & Mixed identities & \texttt{theorem13\_all} \\
-\ref{isr} & Invariant algebras & \texttt{VN.corollary14\_all} \\
-\ref{mov}, \ref{period} & Orders and return blocks & \texttt{Order.paper\_orders} \\
-\ref{bad} & Torsion examples & \texttt{LO.construct}, \texttt{BP.family}, \texttt{torsion\_profile} \\
+\ref{headline} & Exponential avoidance & \texttt{mixed\_words\_le\_two} \\
+\ref{headline} & Positive trace hypothesis & \texttt{mixed\_words} \\
+\ref{main} & Finite dictionaries & \texttt{dictionary} \\
+\ref{atoms}, \ref{scales} & Atoms and witnesses & \texttt{MW.quantitative\_scales} \\
+\ref{heat}, \ref{fc} & Heat and FC descent & \texttt{MW.harmonic\_pair} \\
+\ref{vis} & Visibility & \texttt{MW.independent\_target\_visibility} \\
+\ref{conj} & Conjugation & \texttt{MW.uniform\_conjugation\_bound} \\
+\ref{overlap} & Path intersections & \texttt{MW.independent\_set\_overlap} \\
+\ref{laws} & Ordinary laws & \texttt{vanishing\_of\_law} \\
+\ref{laws} & Probabilistic laws & \texttt{MW.vanishing\_of\_probabilistic\_law} \\
+\ref{generators} & Growing generating tuples & \texttt{MW.growing\_girth} \\
+\ref{generators} & Fixed size & \texttt{MW.fixed\_size\_girth} \\
+\ref{primegirth} & Prime restrictions & \texttt{MW.coprime\_girth} \\
+\ref{countable} & Mixed identities & \texttt{MW.mixed\_discrimination} \\
+\ref{isr} & Invariant algebras & \texttt{MW.VN.relative\_rigidity} \\
+\ref{mov}, \ref{period} & Orders and return blocks & \texttt{MW.Order.order\_rates} \\
+\ref{bad} & Torsion examples & \texttt{MW.torsion\_profile} \\
 \hline
 \end{tabular}
 \end{center}
 
+\begingroup\raggedright
 \paragraph{Scope.}
 The real space \texttt{MW.ReducedLp} uses the closure of coboundaries
 for convergence in norm on each finite set. For finitely generated $G$,
@@ -2029,28 +2036,35 @@ for convergence in norm on each finite set. For finitely generated $G$,
 a chosen finite symmetric generating set containing $1$.
 \texttt{MW.betaOne\_pos\_iff} proves that this trace is positive exactly when reduced regular Hilbert
 cohomology is nonzero. Lean uses this cohomological hypothesis directly
-for Theorem~\ref{countable} and Corollary~\ref{isr}. The numerical
-comparison with a homological definition of $\B$ lies outside the
+for Theorem~\ref{countable} and Corollary~\ref{isr}. The numerical comparison with a homological definition of $\B$ lies outside the
 formalization. The random algebra result
-\texttt{MW.VN.RandomVN.rigidity\_all} assumes an equivariant family
+\texttt{MW.VN.RandomVN.rigidity\_of\_regular\_class} assumes an equivariant family
 over a probability-preserving action, with measurable hits by bounded
 columns and measurable squared projection coordinates.
 
 \paragraph{Additional entry points.}
-\begingroup\raggedright
-The public form of Theorem~\ref{headline} for $p\le 2$ is
-\texttt{GroupBetti.mixed\_words\_le\_two}.
+The equivalence between a zero class and approximation on finite
+sets is \texttt{MW.lp\_class\_zero\_iff}. Independence of trace
+positivity from the symmetric generators is
+\texttt{MW.harmonicTrace\_pos\_independent}.
 In \texttt{MW}, the results of Section~\ref{persistence} are
 \texttt{torsion\_one\_zero}, \texttt{expansion\_le\_two} and
 \texttt{includeReduced\_injective\_le\_two}.
 The last is an injectivity statement on the actual quotient spaces.
 The cut criterion is \texttt{reduced\_one\_cut\_iff}.
 The bounded-exponent and free Burnside statements are
-\texttt{bounded\_exponent\_zero\_all} and \texttt{reduced\_B25\_all}.
-For random unitaries see \texttt{paper\_trace} and \texttt{paper\_unitaries}.
-The almost sure order estimates are \texttt{Order.period\_ae},
-\texttt{Order.period\_ae\_projected} and \texttt{Order.one\_ae}.
-For the symmetric return improvement see \texttt{Order.symmetric\_both}.\par\endgroup
+\texttt{MW.bounded\_exponent\_zero} and \texttt{GroupBetti.burnside}.
+For random unitaries see \texttt{MW.trace\_stabilization} and \texttt{MW.strong\_convergence}.
+The almost sure order estimates are \texttt{MW.Order.period\_ae},
+\texttt{MW.Order.period\_ae\_projected} and \texttt{MW.Order.one\_ae}.
+For the symmetric return improvement see \texttt{MW.Order.symmetric\_both}.\par\endgroup
+
+\paragraph{Preparation and verification.}
+ChatGPT and Codex assisted in developing the arguments, writing this
+manuscript and implementing the Lean proofs. The axiom report lists
+the formal results checked by Lean. The exposition, historical
+attributions and comparisons with the literature are separate from
+that check.
 
 \begingroup\small
 \begin{thebibliography}{99}

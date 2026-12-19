@@ -130,8 +130,7 @@ theorem first_not_one
   norm_num at h
   linarith
 
-/-- A strict threshold suffices. For a two-generator p-group it
-corresponds to first ℓ²-Betti number strictly greater than 1−1/p. -/
+/-- A strict bound on the dimension of cocycle pairs suffices. -/
 theorem large_pair (hp : l.Prime) (hg : IsPGroup l G)
     (hgen : Subgroup.closure ({a,b} : Set G) = ⊤)
     (hd : 2 - 1 / (l:ℝ) < D.dim (Z a b)) :

@@ -71,7 +71,7 @@ def DictionaryClaim (μ : Law Ω) (step : Ω → G) (p : ℝ≥0∞) [Fact (1 �
 /-- No cardinality or finite generation hypothesis on the group. -/
 def LawClaim (G : Type*) [Group G] (p : ℝ≥0∞) [Fact (1 ≤ p)] {I : Type*}
     [Fintype I] (w : FreeGroup I) : Prop :=
-  1 ≤ p.toReal → (1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G) → OrdinaryLaw G w →
+  1 ≤ p.toReal → (1 < p.toReal ∨ ¬(Infinite G ∧ Group.IsVirtuallyCyclic G)) → OrdinaryLaw G w →
     Subsingleton (ReducedLp G p)
 
 /-- The full free Burnside group, without a residual finiteness hypothesis. -/

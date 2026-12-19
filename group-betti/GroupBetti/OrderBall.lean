@@ -207,7 +207,7 @@ theorem torsion_orders (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
   exact ⟨a,c,C,ha,hc,hC,hb,fun _ _ => h.ae_log (theta_pos G) hc htor,
     h.maxima hc hg hw htor⟩
 
-/-- Under positive first Betti number the lower bound is exponential,
+/-- Under positive harmonic trace the lower bound is exponential,
 allowing infinite-order witnesses. -/
 theorem beta_witness [Group.FG G] (h : 0 < Burnside.betaOne G)
     (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i) :

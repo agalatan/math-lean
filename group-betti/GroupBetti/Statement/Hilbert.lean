@@ -248,7 +248,7 @@ def harmonicProjection (S : Finset G) : EdgeSpace S →L[ℝ] EdgeSpace S :=
   V.topologicalClosure.starProjection
 
 /-- The diagonal trace at the identity, with one summand per generator.
-For a symmetric generating set this is the harmonic formula for β₁⁽²⁾. -/
+The public results use positivity, independent of the symmetric generating set. -/
 def harmonicTrace (S : Finset G) : ℝ := by
   classical
   exact ∑ s : S,
@@ -256,7 +256,7 @@ def harmonicTrace (S : Finset G) : ℝ := by
       if t = s then lp.single 2 (1 : G) (1 : ℝ) else 0)
     ⟪harmonicProjection S e, e⟫
 
-/-- A choice of the generator set is internal to the definition. -/
+/-- Harmonic trace for one chosen marking. Numerical identification with a homological Betti number is outside this formalization. -/
 def betaOne (G : Type*) [Group G] [Group.FG G] : ℝ :=
   harmonicTrace (exists_symmetric_generators G).choose
 

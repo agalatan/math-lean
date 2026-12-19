@@ -1,5 +1,6 @@
 -- group-betti/GroupBetti/Inclusion.lean
 import GroupBetti.Persistence
+import Mathlib.LinearAlgebra.Pi
 
 /-! # The inclusion on reduced cohomology, with the original representatives -/
 noncomputable section
@@ -13,7 +14,7 @@ private theorem le_exponent (hp : 1 ≤ p.toReal) (hq : p.toReal < q.toReal) : p
   (ENNReal.toReal_le_toReal (ENNReal.toReal_pos_iff.mp (zero_lt_one.trans_le hp)).2.ne
     (ENNReal.toReal_pos_iff.mp (zero_lt_one.trans (hp.trans_lt hq))).2.ne).mp hq.le
 
-omit [Group G] in
+omit [Group G] [Fact (1 ≤ q)] in
 private theorem inclusion_bound (hp : 1 ≤ p.toReal) (hq : p.toReal < q.toReal)
     (v : Seq G p) :
     ‖(⟨v,(lp.memℓp v).of_exponent_ge (le_exponent hp hq)⟩ : Seq G q)‖ ≤ ‖v‖ := by
@@ -38,14 +39,14 @@ private theorem inclusion_bound (hp : 1 ≤ p.toReal) (hq : p.toReal < q.toReal)
     (lp.norm_apply_le_norm (ENNReal.toReal_pos_iff.mp hp0).1.ne' v x)
     (sub_nonneg.mpr hq.le)) (by positivity)
 
-set_option maxHeartbeats 800000 in
-/-- The inclusion keeps all values and all coordinates. -/
+/-- Restrict Mathlib's coordinate inclusion to the cocycle submodules. -/
 def includeCocycle (G : Type*) [Group G] (hp : 1 ≤ p.toReal) (hq : p.toReal < q.toReal) :
-    lpCocycles G p →ₗ[ℝ] lpCocycles G q where
-  toFun c := ⟨fun g => ⟨c.val g,(c.val g).property.of_exponent_ge (le_exponent hp hq)⟩,
-    (mem_lpCocycles _).mpr ((mem_lpCocycles c.val).mp c.property)⟩
-  map_add' _ _ := by apply Subtype.ext; funext; apply lp.ext; rfl
-  map_smul' _ _ := by apply Subtype.ext; funext; apply lp.ext; rfl
+    lpCocycles G p →ₗ[ℝ] lpCocycles G q :=
+  ((lp.linearMapOfLE ℝ (fun _ : G => ℝ) (le_exponent hp hq)).compLeft G).restrict
+    (p := lpCocycles G p) (q := lpCocycles G q) (by
+      intro c hc
+      apply (mem_lpCocycles _).mpr
+      exact (mem_lpCocycles c).mp hc)
 
 private theorem include_zero (hp : 1 ≤ p.toReal) (hq : p.toReal < q.toReal)
     (c : lpCocycles G p) (h : (Submodule.Quotient.mk c : ReducedLp G p) = 0) :
@@ -70,6 +71,7 @@ def includeReduced (G : Type*) [Group G] (hp : 1 ≤ p.toReal) (hq : p.toReal < 
     ReducedLp G p →ₗ[ℝ] ReducedLp G q :=
   Submodule.mapQ _ _ (includeCocycle G hp hq) (by
     intro c hc
+    change includeCocycle G hp hq c ∈ (LinearMap.range (lpCoboundary G q)).topologicalClosure
     exact (Submodule.Quotient.mk_eq_zero _).mp
       (include_zero hp hq c ((Submodule.Quotient.mk_eq_zero _).mpr hc)))
 
