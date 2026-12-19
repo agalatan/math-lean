@@ -15,6 +15,22 @@ the bridge commutator $\delta$. Two different bit strings on an edge give one
 equality to try, $[Y^{-1}X,Y^{-1}h]=1$. We found it by enumerating the finite
 table. Its first entry there equals the cube of a fifth Engel word.
 
+* **Direct criterion.** [S8–S9](notes/RETURNS.md) reduce the full problem
+  to a finite acceptor for commutation with the shear. Start with the
+  coset reader for $M$. A proposed proof must handle the entire loop
+  subgroup. Checking each chosen generator separately misses the
+  polarization identity on products. Seek a set of loop pairs on
+  which polarization persists under concatenation, or an exponent-five
+  model where it fails for an explicit element of $M$.
+* **Smaller observable.** [S10](notes/COSET.md) allows a bound on
+  $[Q(w),[x,L(w)]]$ on a single residual coset. Try using both telescoping
+  products together. For the [scaled input](notes/ORIENTATIONS.md) test
+  linear dependence of the five factors modulo their own derived group.
+  Dimension five gives infinitude. A smaller dimension leaves the
+  cubic term and deeper commutators to control.
+* **Root filter.** [S11](notes/REVERSAL.md) rules out S4 certificates
+  using fewer than two nonreversible roots with nonzero $b$-sum.
+  Include $aba^{-1}b^2$ as a first root escaping the wreath model.
 * **New test.** [S5–S6](notes/MIRROR.md) replace the bridge norm by
   $Q(w)=([x,L(w)]s)^5$, with $L(w)=(w\tau(w)^{-1})^2w$, $\tau(x)=x$,
   $\tau(y)=y^{-1}$ and $x^s=xy$. Every value maps to 1 in $R$.
