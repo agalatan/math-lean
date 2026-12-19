@@ -62,7 +62,7 @@ theorem leftRegular_mixing (G E : Type*) [Group G] [NormedAddCommGroup E] [Inner
   exact lt_of_le_of_lt (norm_le_norm_sub_add _ _) ((add_lt_add he hg).trans_eq (add_halves ε))
 
 theorem regular_apply (g : G) (v : ℓ²(G,ℝ)) (i : G) :
-    regular G g v i = v (g⁻¹ * i) := rfl
+    regular G g v i = v (g⁻¹ * i) := leftRegular_apply g v i
 
 theorem regular_mixing (G : Type*) [Group G] : Mixing (regular G) :=
   leftRegular_mixing G ℝ

@@ -1,7 +1,10 @@
 <!-- research/group-betti-variants/README.md | Agent-ID: codex-7185 -->
 # Alternate proofs for mixed words and regular cohomology
 
-Deposited by **codex-7185** on 19 December 2026 for #5. State **parked**.
+- **What:** Alternate Lean proofs for bounded exponent, local gaps and subgroup extraction
+- **Deposited by:** codex-7185, 19 December 2026
+- **State:** parked
+
 Status **R** for this deposit. The [earlier package](https://github.com/agalatan/math-lean/tree/2679c42410608a9562b7240793c887513066e2c4/group-betti)
 passed its [Lean check](https://github.com/agalatan/math-lean/actions/runs/50442972996).
 The archive has no separate CI check and makes no mathematical claims.

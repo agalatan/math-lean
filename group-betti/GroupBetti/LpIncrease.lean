@@ -39,7 +39,8 @@ theorem lp_gap_power [DecidableEq G] (hq : 0 < q.toReal) (he : Hilbert.Expands S
   have hfg (s : G) (hs : s ∈ S) (x : G) : f x ≤ g (s*x) := by
     refine (hpoint (v x) (v (s*x))).trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left ?_ hB.le))
     have ha : ‖v x - v (s*x)‖ = ‖D s (s*x)‖ := by
-      simp only [D,lp.coeFn_sub,Pi.sub_apply,lpRegular_apply,inv_mul_cancel_left]
+      change ‖v x - v (s*x)‖ = ‖v (s*x) - lpRegular G q s v (s*x)‖
+      rw [lpRegular_apply, inv_mul_cancel_left]
       exact norm_sub_rev _ _
     rw [ha]
     exact single_le_sum (f := fun t => ‖D t (s*x)‖^q.toReal)

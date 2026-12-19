@@ -43,7 +43,8 @@ private instance : Group (Aff Q) where
     · exact one_mul _
     · intro z
       change ((0 : Maps Q) + act 1 u.val) z = _
-      simp [act_apply]
+      rw [zero_add, act_apply]
+      simp
   mul_one u := by
     apply Aff.ext'
     · exact mul_one _

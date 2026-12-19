@@ -40,7 +40,8 @@ theorem standard_groupVN (H : Subgroup G) : Standard (groupVN H) := by
   have he : rightShift g (e 1) = e g := by
     apply lp.ext
     funext y
-    simp [rightShift_apply,e_apply,mul_inv_eq_one]
+    rw [rightShift_apply]
+    simp [e_apply, mul_inv_eq_one]
   rw [← he]
   change (a * rightShift g) (e 1) x = _
   rw [← Set.mem_centralizer_iff.mp ha _ hc]

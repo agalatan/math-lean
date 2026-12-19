@@ -37,7 +37,7 @@ theorem shift_regular (x g : G) (v : H G) :
   apply lp.ext
   funext y
   change shift x (regular G g v) y = regular G g (shift x v) y
-  simp only [shift_apply,regular_apply,mul_assoc]
+  rw [shift_apply, regular_apply, regular_apply, shift_apply, mul_assoc]
 
 def Riso (x : G) : E G ≃ₗᵢ[ℝ] E G where
   toFun := R x

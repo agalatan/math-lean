@@ -74,7 +74,7 @@ def leftRegular (G E : Type*) [Group G] [NormedAddCommGroup E] [InnerProductSpac
     apply lp.ext
     funext i
     change shift (1 : G) v i = v i
-    simp [shift_apply]
+    rw [shift_apply, inv_one, one_mul]
   map_mul' g h := by
     apply LinearIsometryEquiv.ext
     intro v
