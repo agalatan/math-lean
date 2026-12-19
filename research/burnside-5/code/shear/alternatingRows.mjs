@@ -156,3 +156,6 @@ for (const [m,z,len] of [[a,t,[64,48]],[p,a,[56,42]],[prod(a,t),a,[56,42]]]){
   assert.deepEqual(matches,[[2,4]]);
   console.log({m,z,len,w:u,r:v,matches});
 }
+
+// Shared by the first-edge calculation in edgeLaw.mjs (codex-8e3d, #133).
+export {M,N,gen,comm,conj,mul,inv,power,w,r,normal,flag,key,tail};

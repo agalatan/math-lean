@@ -235,6 +235,17 @@ table. Its first entry there equals the cube of a fifth Engel word.
   the common freedom in the six degree-six columns. A linear fit
   permits more combinations than an actual product. Require an
   explicit free reduction for a positive result.
+* **First-edge law.** [S63–S65](notes/EDGELAW.md)
+  ([#133](https://github.com/agalatan/math-lean/issues/133)) separate
+  the two input regimes. On independent inputs try to force a finite
+  subgroup from the eight S65 equations on $m,n$. Use the additional
+  equations on their adjacent descendants, since a direct coset scan
+  of the eight equations has not closed. A second target is to put
+  $[N_W,B]$ inside the verbal subgroup for $E$. The degree-seven
+  calculation rules out deriving the full $W$ or $F$ law. For the
+  marked question seek substitute conjugators for the missing shifts,
+  or an argument using only $t=a^b$. Do not import the independent
+  law into this step.
 * **Alternating commutator and first edge.** [S59–S62](notes/ALTERNATING.md)
   ([#131](https://github.com/agalatan/math-lean/issues/131)) give two
   approaches. On $t=a^b$, $c=a^t$, $d=a^c$ try to show that $[a,d]$
