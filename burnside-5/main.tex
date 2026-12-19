@@ -39,6 +39,9 @@ commutator, return after four steps up to simultaneous conjugation
 is equivalent to finiteness of $B$. For a specified conjugator,
 equality in the second coordinate alone suffices. We identify the
 finite residual for the equation on the first coordinate alone.
+A weighted product of two translates that commutes with the seed
+forces finiteness of the marked pair. We obtain a further exact
+product test at the third commutator stage.
 We also characterize infinitude by an infinite
 reverse commutator sequence in a simple group of exponent five.
 The finiteness of $B$ remains open. Lean~4 verifies the word
@@ -988,6 +991,198 @@ adjacent-pair theorem \(n\) times. This is
 \lean{Burnside5.Pentagon.Period.engel_collision}.
 None of these arguments supplies the collision on the free pair.
 
+\subsection{Two weighted translates}
+
+There is more freedom than just taking a difference. All
+indices and weights in the next theorem are read modulo five.
+
+\begin{theorem}
+Take \(a_i=a^{t^i}\) in any group of exponent dividing five.
+Let \(i,j\) be distinct and nonzero and \(r,s\) nonzero.
+Then
+\[
+             [a,a_i^r a_j^s]=1
+             \quad\Longrightarrow\quad
+             |\langle a,t\rangle|<\infty .
+\]
+If \(ir+js\ne0\) the row is abelian. If \(ir+js=0\) the
+generated group has class at most four.
+\end{theorem}
+\begin{proof}
+Inverting the product interchanges the indices and negates
+both weights. This allows us to arrange \(j/i=-1\) or \(2\).
+Change the pair to \(a^r,t^i\), which generates the same
+subgroup. These changes preserve vanishing of the weighted
+sum. In the new row \(a,b,c,d,e\) it suffices to treat the
+products \(be^m,bc^m\) with \(m=s/r\). The condition is now
+\(1-m=0\) or \(1+2m=0\), respectively.
+For \(m=-1\) use the difference theorem on the inverse row.
+The other reductions use these four implications.
+\[
+\begin{array}{c|c|c}
+\text{element commuting with }a&
+ \text{consequence}&\text{cancellations}\\\hline
+ b^2e &[a,b]=1&111\\
+ b^2c &[a,cd^{-1}]=1&33\\
+ bc   &[a,c]=1&2\\
+ bc^2 &[a,dc]=1&5
+\end{array}
+\]
+The certificates use the same rotation and cancellation
+rule, allowing longer words, starting with norms and the commutation hypothesis
+for \(a\) and its square. See the four proofs
+\lean{Burnside5.Burnside.Fibonacci.Orbit.weighted_opposite},
+\lean{Burnside5.Burnside.Fibonacci.Orbit.weighted_consecutive},
+\lean{Burnside5.Burnside.Fibonacci.Orbit.consecutive_product}
+and \lean{Burnside5.Burnside.Fibonacci.Orbit.balanced_consecutive}.
+For example \(a=(bc\,de)^{-1}\), so if \(a\) commutes with
+\(bc\), then \(bc\) commutes with its translate \(de\).
+The translates of \(bc\) commute and contain \(a\) in the
+subgroup they generate.
+
+For \(m=3\), replace every row entry by its cube and use
+the first or second line. In the second line the difference
+theorem on the inverse row applies. For \(be^2\), invert both
+the product and the row and reverse the step to use the first
+line. These give commutation. The two remaining cases reduce
+to commutation with \(be\) or \(dc\). This proves the
+normalized alternatives in
+\lean{Burnside5.Burnside.Fibonacci.opposite_cases} and
+\lean{Burnside5.Burnside.Fibonacci.consecutive_cases}.
+
+For either remaining case the product has the form
+\(a_{-k}a_k\), with \(k=-1\) or \(2\). Put \(S=a^{-1}\)
+and \(T=t^k a^{-1}\). Direct expansion gives
+\[
+ [[S,T^{-1}],T]=a_{-k}a_k a^{-2}.
+\]
+Thus \([[[S,T^{-1}],T],S]=1\). This is the centered
+Engel relation on another generating pair, so the class
+bound follows from the centered Engel theorem. A finitely
+generated nilpotent group of exponent five is finite.
+See \lean{Burnside5.Burnside.Fibonacci.centered_product_iff},
+\lean{Burnside5.Burnside.Fibonacci.centered_product_class_four}
+and \lean{Burnside5.Burnside.Fibonacci.finite_of_centered_product}.
+The change of generators and the full finiteness implication
+are \lean{Burnside5.Burnside.Fibonacci.weighted_pair_eq}
+and \lean{Burnside5.Burnside.Fibonacci.weighted_finite}.
+The division into the two values of the weighted sum is the
+preceding deduction from the normalized cases.
+\end{proof}
+
+\paragraph{Sharp orders, on paper.}
+In the commuting case the order is at most \(5^5\) by the
+norm, attained by the four-dimensional shift module described
+in the first-coordinate calculation below. In the centered
+case the successive lower central factors have dimensions at
+most \(2,1,2,2\). Indeed in degree four we can span by the three
+brackets starting with \([S,T]\) and ending with \(SS,ST,TT\),
+by the Jacobi identity in the associated graded Lie ring.
+The centered equation kills the middle bracket. This gives
+the bound \(5^7\). For equality use \(S=1+X,T=1+Y\) in
+\(1+J\), where \(J\) is the nonunital free associative
+\(\F\)-algebra truncated after degree four. Fifth powers are
+trivial. The indicated brackets before imposing the centered
+relation have independent initial forms, of ranks \(2,1,2,3\)
+in degrees one through four. This follows by expanding the
+commutators, which have different multidegrees within each
+degree and nonzero leading terms. Quotient the group they
+generate by the centered relation, a nonzero central element
+of degree four.
+
+For clarity, the converse reduction needed to attain this bound
+in the \(bc^2\) case also holds. Suppose that \(a\) commutes
+with \(dc\), so the group has class at most four. Work modulo
+its central fourth lower central subgroup. Write \(u=[a,t]\),
+\(v=[u,t]\), \(z=[u,a]\). Here \(v,z\) are central and
+\(b=au,\ c=au^2v,\ d=au^3v^3\). Collecting gives
+\[
+  dc=a^2v^4z^3,\qquad bc^2=a^3v^2z^4=a^2(dc)^3 .
+\]
+Thus \(a\) commutes with \(bc^2\) in the original group.
+The invertible changes of marking now give sharpness in
+each case.
+
+\paragraph{Twenty-five conjugates.}
+Set \(b=a^t,\ c=a^{t^2}\). For an infinite pair \(a,t\)
+the following array has pairwise distinct entries.
+\[
+    \left((c^s b^r)\,a\,(c^s b^r)^{-1}\right)_{r,s\in\F}.
+\]
+Indeed equality with the entry at \(m,n\) implies that \(a\)
+commutes with \(b^{-r}c^{n-s}b^m\).
+Replace \(t\) by \(t'=ta^m\). The first two translates become
+\(b'=b^{a^m}\) and \(c'=c^{b^m a^m}\), and
+\[
+ (b')^{m-r}(c')^{n-s}=(b^{-r}c^{n-s}b^m)^{a^m}.
+\]
+This product commutes with \(a\). The theorem forces
+finiteness if both weights are nonzero. If exactly one is
+nonzero, commutation of two individual translates suffices.
+Since \(\langle a,t'\rangle=\langle a,t\rangle\), both
+differences must vanish. See
+\lean{Burnside5.Burnside.Fibonacci.two_powers} and
+\lean{Burnside5.Burnside.Fibonacci.grid_injective}.
+
+In particular put \(a=E_{n+3}(y,x)\), \(t=x\) for any
+\(n\ge0\). The array is constant if the original pair \(x,y\)
+is finite, by commutation of the Engel row. It has twenty-five
+distinct entries otherwise, by the adjacent-pair theorem.
+Likewise any one of the weighted commutations in the theorem
+is an exact test of finiteness on this row. These are
+\lean{Burnside5.Burnside.Fibonacci.grid_iff} and
+\lean{Burnside5.Burnside.Fibonacci.weighted_engel}.
+The dichotomy still leaves the choice of alternative open.
+
+\subsection{A product equation at the third commutator stage}
+
+Start with any \(y,x\) and put
+\[
+  p=[y,x],\qquad q=[p,y],\qquad e=[q,p],\qquad
+  f=[e,q],\qquad e_i=e^{q^i}.
+\]
+Thus \((e,q)\) is the result of applying
+\((u,v)\mapsto([u,v],u)\) three times.
+\begin{theorem}
+For distinct nonzero \(i,j\in\F\) and nonzero \(r,s\in\F\)
+satisfying \(ir+js=0\),
+\[
+ \boxed{\quad |\langle y,x\rangle|<\infty
+      \quad\Longleftrightarrow\quad e_i^r e_j^s=e^{r+s}
+      \quad\Longleftrightarrow\quad [f,q]=1 .\quad}
+\]
+In particular one can take \(e^q e^{q^{-1}}=e^2\).
+\end{theorem}
+\begin{proof}
+At every step \(\langle [u,v],u\rangle=\langle u,u^v\rangle\),
+so finiteness passes in both directions. If the product
+equation holds, then \(e\) commutes with the product. Apply the
+weighted theorem to \(e,q\). If \([f,q]=1\), the second Engel
+term for \(e,q\) is trivial, again sufficient.
+
+Conversely, mark a finite pair by \(g_1=x,g_2=y\) in the
+finite presentation calculation. Then \(p=g_3,q=g_5\), and
+\(e\) is the value of the table entry at \((5,3)\). Let \(h\)
+be the value of the following word in the table generators.
+\[
+  g_{22}^2 g_{26}g_{27}^2g_{28}g_{30}^2g_{31}^3
+         g_{32}^4g_{33}g_{34}^4 .
+\]
+Collection gives \(e q=q e h,\ h q=q h,\ e h=h e\).
+The three comparisons of collected words are checked by
+kernel reduction in \lean{Burnside5.Burnside.DiagonalRow.products}.
+Thus \(h=f\) is central in \(\langle e,q\rangle\).
+Induction gives \(e_i=e f^i\), and the balance condition
+cancels the two powers of \(f\).
+\end{proof}
+See \lean{Burnside5.Burnside.DiagonalRow.finite_stage},
+\lean{Burnside5.Burnside.DiagonalRow.product_iff},
+\lean{Burnside5.Burnside.DiagonalRow.square_iff} and
+\lean{Burnside5.Burnside.DiagonalRow.second_iff}.
+The existence of a table marking for a finite pair still
+uses the previous native rank calculation. For the ordinary
+free group no proof of the product equation is known here.
+
 \subsection{What can be read from just the first coordinate?}
 Put \(b=u^{x^2}\) with \(u,z\) as in the theorem.
 Then \(u=(x^z)^{-1}x\), hence
@@ -1121,6 +1316,132 @@ image therefore maps onto this group of the same order.
 The remaining issue is whether the displayed commutation test
 in the proposition forces \([q,q^v]=1\) in the ordinary group.
 This cannot be decided by finding further finite quotients.
+
+\subsection{An obstruction to direct changes of generators}
+The following argument is on paper. In this subsection \(R\)
+denotes a relator, and \(q,v\) are the free generators of \(B\).
+Put \(q_i=q^{v^i}\) and
+\[
+ R=[q_1q^{-1},q q_1 q_3^{-1}q],\qquad
+ L_{i,j;r,s}(a,t)=[a,(a^{t^i})^r(a^{t^j})^s].
+\]
+All indices and weights below are nonzero modulo five and \(i\ne j\).
+\begin{proposition}
+No composition of Nielsen moves and taking nonzero powers of
+individual generators gives a marking \((a,t)\) of \(B\) for which
+\(L_{i,j;r,s}(a,t)\) is conjugate to a nonzero power of \(R\).
+\end{proposition}
+\begin{proof}
+Let \(\rho\) invert the two generators simultaneously. All the indicated
+moves commute with \(\rho\) modulo inner automorphisms. Indeed for
+the move \(q\mapsto qv\), \(v\mapsto v\), the discrepancy is conjugation
+by \(v^{-1}\), and swaps and powers commute with \(\rho\) exactly.
+
+To distinguish the relators, take \(M=\mathbb F_5[D]/(D^4)\), \(e_i=D^i\),
+\(X=\exp D\), and \(W=\bigwedge^2 M/(\bigwedge^2 M)^X\).
+Writing \(e_{ij}=e_i\wedge e_j\), the fixed space has basis
+\(e_{03}-e_{12},e_{23}\), by direct expansion. The quotient has basis
+\[
+ E_0=e_{01},\quad E_1=e_{02},\quad E_2=e_{03}=e_{12},\quad E_3=e_{13}.
+\]
+Give \(M\times W\) the product
+\((u,c)(w,d)=(u+w,c+d+\tfrac12u\wedge w)\), and adjoin \(v\) of
+order five acting on the right by \(X\). The resulting group has
+exponent five. Indeed for any nonzero step both module norms vanish
+by dimension four. The extra term in the norm, proportional to
+\(\sum_{k<\ell} X^{ik}u\wedge X^{i\ell}u\), is invariant under
+\(X^i\) since cyclically rotating a zero-sum list preserves this sum.
+It therefore vanishes in \(W\). Evaluate \(q=(e_0,0)\).
+
+Simultaneous inversion induces the operation
+\(u(D)\mapsto-u(-D)\) on \(M\), its exterior square on \(W\),
+and inversion on \(\langle v\rangle\). These operations respect
+the product and the action, and send both marked generators to
+their inverses.
+The marking has independent images modulo the commutator subgroup.
+In a class-three quotient, \(L_{i,j;r,s}\) is \([a,[a,t]]^{ri+sj}\),
+whereas \(R\) is \([q,[q,v]]^{-2}\). The two basic commutators of
+weight three are independent. Indeed set \(D^3M\) and the span of
+\(E_1,E_2,E_3\) to zero in the constructed group. The commutators
+correspond up to sign to \(E_0\) and \(e_2\). Hence \(ri+sj\ne0\)
+and \(a\in M\times W\). Write its projection to \(M\) as
+\(\alpha P(D)e_0\), where \(\alpha\ne0\), \(P=1+pD+hD^2+kD^3\),
+and write the image of \(t\) modulo \(M\times W\) as \(v^l\), \(l\ne0\).
+Since \(\rho(a)\) is conjugate to \(a^{-1}\), we have
+\(P(-D)=X^n P(D)\) for some \(n\). Taking the truncated logarithm gives
+\(k=ph-p^3/3\).
+
+For a vector in \(W\) with nonzero leading coordinate, normalize it
+as \(E_0+u E_1+w E_2+z E_3\) and set
+\[
+ I=w-u^2,\qquad J=z-uw+2u^3/3.
+\]
+The map \(\bigwedge^2 P\) replaces \((u,w,z)\) by
+\((u+p,w+2pu+p^2,z+pw+p^2u+p^3/3)\), so preserves both quantities.
+This covers conjugation as well, since \(X\) is a polynomial of this
+form. In \(W\), \(R\) has coordinates \((3,4,0,1)\), hence
+\((I,J)=(1,0)\). For the weighted word remove the factor
+\(\alpha^2\bigwedge^2P\) to obtain the wedge of \(e_0\) with
+\((r X^{li}+s X^{lj})e_0\). Thus
+\[
+ u=l\frac{ri^2+sj^2}{2(ri+sj)},\qquad
+ w=l^2\frac{ri^3+sj^3}{6(ri+sj)},\qquad z=0.
+\]
+With \(i=r=l=1\), the values of \((I,J)\) are
+\[
+\begin{array}{c|cccc}
+ j\backslash s & 1 & 2 & 3 & 4\\ \hline
+ 2 &(3,0)& * &(1,2)&(1,3)\\
+ 3 &(2,0)&(4,4)& * &(4,1)\\
+ 4 & * &(0,3)&(0,2)&(1,0)
+\end{array}
+\]
+where stars mark zero leading coordinate. Restoring \(i\) and \(l\)
+scales the invariants by \((li)^2\) and \((li)^3\) respectively, with
+the table now indexed by \(j/i,s/r\). Only \(j=-i,\ s=-r\) remains.
+
+Finally \(\rho(R)\) is conjugate to \(R^{-1}\).
+To see this, cyclically rotate the commutator to obtain
+\[
+ q_1^2 q_3^{-1}q^2 q_1^{-1}q^{-1}q_3q_1^{-1}q^{-1}.
+\]
+It is a product of the two palindromes
+\[
+ v^{-1}q^2 v^{-2} q^{-1} v^{-2} q^2 v^{-1},\qquad
+ q^{-1}v q^{-1}v^2 q v^2 q^{-1}v q^{-1}.
+\]
+Thus in the remaining case the word \(L_{1,-1;r,-r}(x,y)\) on
+free generators must also be carried to a conjugate of its inverse
+by simultaneous inversion. We have absorbed \(i\) into \(y\).
+This would make \([x,BC]\) conjugate to \([x,CB]\), where
+\(B=(x^r)^y\) and \(C=(x^{-r})^{y^{-1}}\). Put
+\(f=B x^{-r}\), \(g=x^r C=f^{y^{-1}}\). Conjugating the latter
+commutator by \(x^{-r}\) reduces the claim to conjugacy of
+\([x,fg]\) and \([x,gf]\).
+
+We show this is impossible in the Havas--Wall--Wamsley quotient
+through class six \cite{HWW}. Write \(c=[y,x]\), \(d=[c,x]\),
+\(e=[c,y]\). In the associated graded group the leading terms of
+\(f\) and \(g\) in weight two are \(-r c\). Hence \([x,fg]\) has
+leading term \(2r d\) in weight three. Since
+\([f,g]=[f,[f,y^{-1}]]\) exactly, the discrepancy between
+\([x,fg]\) and \([x,gf]\) in weight six is, up to sign,
+\(r^2[[e,c],x]\), and there is no earlier discrepancy.
+
+In the HWW table the weight-four brackets \([d,x],[d,y]\) are
+independent and the weight-five bracket \([d,c]\) is nonzero.
+A possible conjugator must therefore have zero coordinates in
+weights one and two. Its weight-three component is a combination
+of \(d,e\), so the change in weight six can only be a multiple
+of \([d,e]\). But \([[e,c],x]\) and \([d,e]\) are independent there.
+Explicitly the table has \([d,x],[d,y]\) leading in coordinates
+6 and 7, \([d,c]\) in coordinate 9, \([e,c]\) in coordinate 10,
+\([[e,c],x]\) in coordinate 13 and \([d,e]\) in coordinate 12.
+This proves the contradiction.
+\end{proof}
+The obstruction concerns direct identities of words. It leaves open
+a deduction of a weighted relation using several conjugates of the
+first-coordinate relator.
 
 \section{A simple group generated by a reverse commutator sequence}
 
@@ -2389,6 +2710,51 @@ be normal in \(B\) by the earlier argument. This would give
 an infinite quotient of \(B\) satisfying the relation.
 \end{proof}
 
+\paragraph{Weighted products in the interchange row.}
+This is a further application on paper. The letters \(p,q,e\)
+here have their local meanings in the interchange theorem.
+Keep $e=[p,q]$ and $z=q^j p$ or $p^j q$ from the interchange
+criterion, and put $e_i=e^{z^i}$. For every choice of distinct
+nonzero indices $i,k$ and nonzero weights $r,s$,
+\[
+      B\text{ is finite}\quad\Longleftrightarrow\quad
+      [e,e_i^r e_k^s]=1 .
+\]
+Indeed the weighted theorem forces $\langle e,z\rangle$ finite,
+which implies the result by the same adjacent-conjugates chain.
+The converse holds since all the translates of the interchange element commute in
+the largest finite quotient.
+
+For $j=1,-1$ there is an exact product criterion with no outer
+commutator. For any one choice of $i,k,r,s$ as above with
+$ir+ks=0$,
+\[
+    B\text{ is finite}\quad\Longleftrightarrow\quad
+       e_i^r e_k^s=e^{r+s}.
+\]
+In particular $e_1 e_{-1}=e^2$ suffices. To check the converse,
+in the marked largest finite quotient the derived group of
+$\langle p,q\rangle$ is elementary abelian on the four vectors
+\[
+      e,\quad X=[e,p],\quad Y=[e,q],\quad Z=[X,p].
+\]
+The remaining commutators are
+$[X,q]=[Y,p]=[Z,p]=[Z,q]=1$ and $[Y,q]=Z^{-1}$,
+as verified by \code{tools/TwoCopies.mjs}. In additive notation
+the two commuting differences of the actions of $p,q$ from the
+identity have product zero and opposite squares, and every triple
+product vanishes. It follows that
+\[
+   [[e,q^j p],q^j p]=(1-j^2)Z
+\]
+with the opposite sign after exchanging $p,q$ in the multiplier.
+Thus at the two stated slopes the formula $e_i=e+i[e,z]$ holds
+in additive notation and proves the product identity.
+At the other slopes the term $\binom i2 [[e,z],z]$ is also present.
+For $ir+ks=0$, its coefficient in the weighted product is
+$r i(i-k)/2\ne0$, so no other slope satisfies that identity
+even in the largest finite quotient.
+
 \begin{proposition}
 For \(L=K_0,K,U_B\) let \(E_L\) be the normal closure of
 \(e\) in \(L\). Then
@@ -3464,8 +3830,10 @@ with the normalizer of the intersection before taking the join.
 This avoids selecting two maximal finite subgroups first.
 
 \emph{Scope.} The kernel orbit counts, simultaneous direct powers,
-the fixed subgroup and plane calculations and the simple reverse
-Engel construction are outside this formalization. The article
+the fixed subgroup and plane calculations, the simple reverse
+Engel construction, the sharp orders for weighted products, the
+finite image of the first-coordinate equation and the obstruction
+to direct changes of generators are outside this formalization. The article
 distinguishes the native checks from independent computations.
 No Lean declaration asserts that \(B\) is finite or infinite.
 

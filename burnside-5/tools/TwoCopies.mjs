@@ -127,3 +127,25 @@ for(let j=0;j<5;j++)for(const [a0,b0] of [[Q,P],[P,Q]]){
   assert.equal(closure(normRows.concat([asB(act(f,element))])).length,8);
 }
 console.log('Norm orbit rank 7, rank with any of the test conjugates 8.');
+
+// The interchange commutator and its two diagonal directions.
+const commE=(v,w)=>diff(v,act(v,w))
+const p=prod(P,inverse(s)), q=prod(Q,inverse(s))
+assert.deepEqual(commE(p,q),f)
+const F=closure([asB(p),asB(q)])
+const U=closure([asB(f)],F)
+assert.equal(F.length,6)
+assert.equal(U.length,4)
+for(const x of U)for(const y of U)assert.deepEqual(comm(x,y),zero())
+const X=commE(f,p), Y=commE(f,q), Z=commE(X,p)
+assert.equal(closure([f,X,Y,Z].map(asB)).length,4)
+assert.deepEqual(commE(X,q),[zero(),0])
+assert.deepEqual(commE(Y,p),[zero(),0])
+assert.deepEqual(commE(Y,q),inverse(Z))
+assert.deepEqual(commE(Z,p),[zero(),0])
+assert.deepEqual(commE(Z,q),[zero(),0])
+for(const [v,w] of [[p,q],[q,p]])for(let j=0;j<5;j++){
+ const z=prod(power(v,j),w)
+ assert.equal(closure(orbit(f,z)).length,(j===1||j===4)?2:3)
+}
+console.log('Derived rank 4. The two diagonal directions have orbit rank 2, the others rank 3.')
