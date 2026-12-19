@@ -223,6 +223,16 @@ table. Its first entry there equals the cube of a fifth Engel word.
   $V,U+Z$ of S29 in a class-four quotient of the subgroup $L$.
   A quotient of the ambient group cannot do this. Require a proof
   that the map descends to $L$.
+* **Fifth powers for the two relations.** Apply [S30–S31](notes/PAIRWIDTH.md)
+  from [#109](https://github.com/agalatan/math-lean/issues/109) to
+  the search on $W_1,W_2$. Even allowing an arbitrary correction
+  in $\gamma_5$ of the free pair, start at eleven roots on at least
+  five lines. At eleven, separate five pairs plus one zero vector
+  from four pairs plus a triple. For either individual word the
+  latter case requires all five finite slopes. Test each pattern
+  with fixed degree-two coordinates and then the matched degree-three
+  conditions. A linear fit permits more combinations than an actual
+  product. Require an explicit free reduction for a positive result.
 * **Two midpoint steps.** Use [S18–S20](notes/MIDPOINT.md) in
   [#99](https://github.com/agalatan/math-lean/issues/99). The five-state
   candidate accepts exactly the words of zero $x$-sum modulo five.
