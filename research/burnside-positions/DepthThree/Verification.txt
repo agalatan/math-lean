@@ -1,0 +1,68 @@
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Rebuilt TwoPositions.lean
+Rebuilt InnerMatches.lean
+Rebuilt InnerCyclic.lean
+Rebuilt InnerFC.lean
+Rebuilt InnerEscape.lean
+Rebuilt InnerDepth.lean
+Rebuilt InnerLoop.lean
+Rebuilt InnerZeros.lean
+Rebuilt InnerCentral.lean
+Burnside5.Burnside.InnerMatches.tower_commutes [propext]
+Burnside5.Burnside.InnerMatches.mark_seq [propext]
+Burnside5.Burnside.InnerMatches.depth_three_of_commute [propext]
+Burnside5.Burnside.InnerMatches.depth_three_table [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.InnerMatches.map_third [propext]
+Burnside5.Burnside.InnerMatches.descend [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.InnerMatches.third_quotient [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.InnerMatches.third_local [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.InnerMatches.third_of_pair [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.InnerMatches.third_mem [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.InnerMatches.third_normal [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.InnerMatches.third_iff [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Burnside5.Burnside.InnerMatches.free_third [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Burnside5.Burnside.InnerMatches.free_normal [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Burnside5.Burnside.InnerMatches.finite_image [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Burnside5.Burnside.Cover.pmul [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.wmul [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.k_cases [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.fiveK [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.pfive [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.perm [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.Good.mul [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.Sadd [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.Sshift [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.Asum [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.Bsum [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.zero_c [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.row [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.shift5 [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.zero_shift [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.flat_power [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.Flat.mul [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.flat_one [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.samples [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.bad [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.data [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.same [Quot.sound, propext]
+Burnside5.Burnside.Cover.shear_sum [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.restricted [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.two_lines [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.pulse_data [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.off [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.pulse_samples [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.off_zero [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.part_zero [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.two_per_direction [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cover.six [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Grid.triple [Quot.sound, propext]
+Burnside5.Burnside.Grid.pair [Quot.sound, propext]
+Burnside5.Burnside.Grid.extract [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Grid.interpolate [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Mixed.nilpotence [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Mixed.vanish [Classical.choice, Quot.sound, propext]
+53 theorems, 49 standard only, 4 with inherited rank fact
+TenZ passed marked 32 vanish
+TenZDepth passed Coefficients at depth three in the order-5^21 quotient [ 1, 4, 2, 0, 3, 1, 0, 2, 2, 0 ]
+364 associativity tests, rank 68
+10 fifth powers, total rank 78
