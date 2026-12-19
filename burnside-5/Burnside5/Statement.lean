@@ -77,14 +77,14 @@ def WordCriteria : Prop :=
   (Finiteness ↔ ∃ roots, factors roots = target ∧ 5 ≤ (slopes roots).length)
 
 def StructuralCriteria : Prop :=
-  (∀ (G : Type) [Group G], (∀ a : G, a ^ 5 = 1) → ∀ x y : G,
+  (∀ (G : Type*) [Group G], (∀ a : G, a ^ 5 = 1) → ∀ x y : G,
     Finite (Subgroup.closure ({x,y} : Set G)) ↔ engel x y 6 = 1) ∧
   (¬ Finiteness ↔ ∃ (H : Type) (_ : Group H), (∀ a : H, a ^ 5 = 1) ∧ IsSimpleGroup H ∧
     ∃ u : ℕ → H, (∀ n, u n = engel (u (n+1)) (u (n+2)) 1) ∧ u 0 ≠ 1 ∧
       Subgroup.closure (Set.range u) = ⊤)
 
 def OrbitCriteria : Prop :=
-  ∀ (G : Type) [Group G], (∀ a : G, a ^ 5 = 1) → ∀ p : G × G,
+  ∀ (G : Type*) [Group G], (∀ a : G, a ^ 5 = 1) → ∀ p : G × G,
     step^[100] p = p ∧ (∀ t, liftedStep^[100] (p,t) = (p,t)) ∧
     (Function.minimalPeriod step p = 100 → ¬ Finiteness) ∧
     (p.2 ≠ 1 →

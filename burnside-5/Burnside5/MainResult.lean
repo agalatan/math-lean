@@ -1,5 +1,6 @@
 -- burnside-5/Burnside5/MainResult.lean
 import Burnside5.Tools.BasisReflection
+import Burnside5.Core.BalancedExamples
 import Burnside5.Core.Backwards
 import Burnside5.Core.BackwardsFour
 import Burnside5.Core.BackwardsNorm
@@ -146,22 +147,25 @@ theorem engel_eq {G : Type*} [Group G] (x y : G) (n : ℕ) :
     rw [engel, Burnside.Engel.seq, ih]
     rfl
 
-theorem pair_criterion {G : Type} [Group G] (h : ∀ a : G, a ^ 5 = 1) (x y : G) :
+theorem pair_criterion {G : Type*} [Group G] (h : ∀ a : G, a ^ 5 = 1) (x y : G) :
     Finite (Subgroup.closure ({x,y} : Set G)) ↔ engel x y 6 = 1 := by
   rw [engel_eq]
-  exact Burnside.Engel.pair_iff_six h x y
+  refine ⟨?_, Burnside.Engel.finite_of_zero h⟩
+  intro fin
+  obtain ⟨H,g,hh,_,f,a,b,rfl,rfl⟩ := Burnside.small_pair h fin
+  rw [← Burnside.Engel.naturality, Burnside.Engel.six_of_finite hh, map_one]
 
 theorem periods {G : Type*} [Group G] (h : ∀ a : G, a ^ 5 = 1)
     (p : G × G) (hp : p.2 ≠ 1) :
     Function.minimalPeriod step p = 20 ∨ Function.minimalPeriod step p = 100 :=
   Pentagon.Period.cycles h p hp
 
-theorem finite_period {G : Type} [Group G] (h : ∀ a : G, a ^ 5 = 1)
+theorem finite_period {G : Type*} [Group G] (h : ∀ a : G, a ^ 5 = 1)
     (p : G × G) (hp : p.2 ≠ 1) (hf : Finite (Subgroup.closure ({p.1,p.2} : Set G))) :
     Function.minimalPeriod step p = 20 :=
   Pentagon.Period.period_of_finite_pair h p hp hf
 
-theorem hundred_implies_infinite {G : Type} [Group G] (h : ∀ a : G, a ^ 5 = 1)
+theorem hundred_implies_infinite {G : Type*} [Group G] (h : ∀ a : G, a ^ 5 = 1)
     (p : G × G) (he : Function.minimalPeriod step p = 100) : ¬ Finiteness :=
   Pentagon.Period.infinite_of_hundred h p he
 

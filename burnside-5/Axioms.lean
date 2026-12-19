@@ -813,3 +813,12 @@ import Burnside5
 #print axioms Burnside5.Burnside.PrimitiveCentralizer.finite_off
 #print axioms Burnside5.statement_criteria
 #print axioms Burnside5.Burnside.PrimitiveCentralizer.conjugate_iff
+#print axioms Burnside5.Burnside.BalancedRows.all_powers
+#print axioms Burnside5.Burnside.BalancedRows.powers_iff
+#print axioms Burnside5.Burnside.BalancedRows.balanced_iff
+#print axioms Burnside5.Burnside.BalancedRows.parameter
+#print axioms Burnside5.Burnside.BalancedRows.centralizer_iff
+#print axioms Burnside5.Burnside.BalancedRows.two_slopes
+#print axioms Burnside5.Burnside.BalancedRows.finite_of_eq
+#print axioms Burnside5.Burnside.BalancedRows.separates
+#print axioms Burnside5.Burnside.DiagonalRow.finite_of_product

@@ -2,6 +2,7 @@
 import Burnside5.Core.PCStep
 import Burnside5.Pentagon.Cycles
 import Burnside5.Pentagon.ZLiteral
+import Burnside5.Core.SmallPair
 
 namespace Burnside5
 
@@ -92,20 +93,21 @@ theorem finite_twentieth [Finite G] (h : Realization.Five G) (p : G × G) :
     T^[20] p = p := by
   rw [twentieth h, FiniteCheck.kills_z h, one_pow, byConj_one]
 
-theorem pair_twentieth (h : Realization.Five G) (p : G × G)
-    (hp : Finite (Subgroup.closure ({p.1,p.2} : Set G))) : T^[20] p = p := by
-  let A := Subgroup.closure ({p.1,p.2} : Set G)
-  let q : A × A := (⟨p.1,Subgroup.subset_closure (by simp)⟩,
-    ⟨p.2,Subgroup.subset_closure (by simp)⟩)
-  let f : A × A → G × G := fun v => (v.1.val,v.2.val)
-  have hf : Semiconj f T T := fun _ => rfl
-  have ha : Realization.Five A := fun u => Subtype.ext (h u.val)
-  have e := hf.iterate_right 20 q
-  rw [finite_twentieth ha] at e
+variable {U : Type*} [Group U]
+
+theorem pair_twentieth (h : Realization.Five U) (p : U × U)
+    (hp : Finite (Subgroup.closure ({p.1,p.2} : Set U))) : T^[20] p = p := by
+  obtain ⟨H,g,ha,_,f,a,b,xa,yb⟩ := Burnside.small_pair h hp
+  let r : H × H → U × U := fun v => (f v.1,f v.2)
+  have hr : Semiconj r T T := by
+    intro v
+    simp only [r,T,map_pow,map_mul]
+  have e := hr.iterate_right 20 (a,b)
+  rw [finite_twentieth ha, show r (a,b) = p from Prod.ext xa yb] at e
   exact e.symm
 
-theorem period_of_finite_pair (h : Realization.Five G) (p : G × G) (ne : p.2 ≠ 1)
-    (hp : Finite (Subgroup.closure ({p.1,p.2} : Set G))) :
+theorem period_of_finite_pair (h : Realization.Five U) (p : U × U) (ne : p.2 ≠ 1)
+    (hp : Finite (Subgroup.closure ({p.1,p.2} : Set U))) :
     minimalPeriod T p = 20 := by
   have d := (show IsPeriodicPt T 20 p from pair_twentieth h p hp).minimalPeriod_dvd
   rcases cycles h p ne with ok | bad
@@ -113,7 +115,7 @@ theorem period_of_finite_pair (h : Realization.Five G) (p : G × G) (ne : p.2 �
   · rw [bad] at d
     exact absurd d (by decide)
 
-theorem infinite_of_hundred (h : Realization.Five G) (p : G × G)
+theorem infinite_of_hundred (h : Realization.Five U) (p : U × U)
     (e : minimalPeriod T p = 100) : ¬ Finite B := by
   intro hf
   have hz : z = 1 := FiniteCheck.kills_z Realization.five (MonoidHom.id B)

@@ -1,5 +1,6 @@
 // burnside-5/tools/trace.mjs
-// node tools/trace.mjs <case> writes a candidate to stdout. --check regenerates all six.
+// node tools/trace.mjs <case> writes a candidate to stdout. --check checks all seven.
+import {readFileSync} from "node:fs"
 import {createHash} from "node:crypto"
 // Todd-Coxeter enumeration with proof recording. The verifier need not trust
 // the order of scans, enumeration heuristics, or the absence of further folds.
@@ -180,7 +181,7 @@ function compute(name,def) {
       live.push(a);
       for(let l=0;l<n;l+=2) {const t=paths[a][l];assert(t>=0&&root(tgt(t))===tgt(t));hits.push(t);}
     }
-    assert.equal(live.length,name==="e"?125:625);
+    assert.equal(live.length,(name==="e"||name==="triple")?125:625);
   }
   // Drop every fact outside of the transitive dependency graph.
   const keep=new Uint8Array(proofs.length), verts=new Set([0,...live]), used=new Set();
@@ -236,7 +237,17 @@ function twelve(name){
   for(let i=0;i<3;i++)targets=targets.flatMap(w=>["x","y"].map(l=>comm(w,l)));
   return {alphabet:"xXyY",base:[axis],subgroup:[],targets,powerLength:4};
 }
+function triple(){
+  return {alphabet:"xXyY",base:[],subgroup:["x","Yxy","YYxyy"],targets:[],powerLength:5}
+}
+function tripleLiteral(){
+  const source=readFileSync(new URL("../Burnside5/Core/Triple.lean",import.meta.url),"utf8")
+  const match=source.match(/^private def table := decode false (".*")$/m)
+  assert(match,"missing triple certificate literal")
+  return Buffer.from(JSON.parse(match[1]))
+}
 const checksums = {
+  "triple": "226ad1ff2c967ddacee7d4a169536692b46deb9c626176a9b1ad087a999cc70d",
   "axis": "9e80d169634fa7f77746147d1d0ddb6aa5179f9f4642d843943557c78ed17074",
   "axis2": "2867cd6e0b91792f8a4cf7fa6fbe3db8a3d2a524e1f628eb4db7a95c5d25e13b",
   "local": "64e62a5b3b136d5de67f72202b5f4b656b2df047f1584b6ec5f7d6260dac2b61",
@@ -245,10 +256,11 @@ const checksums = {
   "e": "0dc0b55de873a3f75a4aebc69d541643d4d3704db97a165bc761ab853c3d2b5f"
 }
 const arg=process.argv[2]
-assert(arg==="--check" || Object.hasOwn(checksums,arg),"expected local, axis, axis2, b, d, e or --check")
+assert(arg==="--check" || Object.hasOwn(checksums,arg),"expected local, axis, axis2, b, d, e, triple or --check")
 for (const name of arg==="--check"?Object.keys(checksums):[arg]){
-  const buf=compute(name,name.startsWith("axis")?twelve(name):name==="local"?local():square(name))
+  const buf=compute(name,name.startsWith("axis")?twelve(name):name==="local"?local():name==="triple"?triple():square(name))
   assert.equal(createHash("sha256").update(buf).digest("hex"),checksums[name])
+  if(name==="triple" && arg==="--check")assert(buf.equals(tripleLiteral()),"triple table and trace differ")
   if(arg==="--check")console.log(name,buf.length,"bytes, OK")
   else process.stdout.write(buf)
 }

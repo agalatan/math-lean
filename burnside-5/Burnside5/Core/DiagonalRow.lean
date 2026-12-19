@@ -1,5 +1,5 @@
 -- burnside-5/Burnside5/Core/DiagonalRow.lean
-import Burnside5.Core.Weighted
+import Burnside5.Core.BalancedRows
 
 namespace Burnside5.Burnside.DiagonalRow
 open Subgroup
@@ -77,6 +77,18 @@ private theorem weighted (h : Five G) (e q : G)
     exact a.symm
   rw [rr,pow_mul,h,one_pow,mul_one]
 
+/-- The implication needed for a positive certificate uses no native decisions. -/
+theorem finite_of_product (h : Five G) (y x : G) (i j r s : ℕ)
+    (hi : i%5 ≠ 0) (hj : j%5 ≠ 0) (ne : i%5 ≠ j%5)
+    (hr : r%5 ≠ 0) (hs : s%5 ≠ 0) (balance : (i*r+j*s)%5 = 0) :
+    let p := cm y x
+    let q := cm p y
+    let e := cm q p
+    (cj e (q^i))^r * (cj e (q^j))^s = e^(r+s) → Finite (closure ({y,x} : Set G)) := by
+  intro p q e z
+  have f := BalancedRows.finite_of_eq h e q i j r s hi hj ne hr hs balance z
+  exact (next h y x).mp ((next h p y).mp ((next h q p).mp f))
+
 theorem product_iff {D : Type} [Group D] (h : Five D) (y x : D) (i j r s : ℕ)
     (hi : i%5 ≠ 0) (hj : j%5 ≠ 0) (ne : i%5 ≠ j%5)
     (hr : r%5 ≠ 0) (hs : s%5 ≠ 0) (balance : (i*r+j*s)%5 = 0) :
@@ -85,9 +97,6 @@ theorem product_iff {D : Type} [Group D] (h : Five D) (y x : D) (i j r s : ℕ)
       let q := cm p y
       let e := cm q p
       (cj e (q^i))^r * (cj e (q^j))^s = e^(r+s) := by
-  let p := cm y x
-  let q := cm p y
-  let e := cm q p
   constructor
   · intro f
     let L := closure ({y,x} : Set D)
@@ -96,13 +105,7 @@ theorem product_iff {D : Type} [Group D] (h : Five D) (y x : D) (i j r s : ℕ)
     have hL : Five L := fun w => Subtype.ext (h w.val)
     obtain ⟨u,v⟩ := finite_stage hL a b
     exact congrArg Subtype.val (weighted hL _ _ u v i j r s balance)
-  · intro z
-    have k : Commute e ((cj e (q^i))^r * (cj e (q^j))^s) := by
-      change (cj e (q^i))^r * (cj e (q^j))^s = e^(r+s) at z
-      rw [z]
-      exact (Commute.refl e).pow_right _
-    have f := Fibonacci.weighted_finite h e q i j r s hi hj ne hr hs k
-    exact (next h y x).mp ((next h p y).mp ((next h q p).mp f))
+  · exact finite_of_product h y x i j r s hi hj ne hr hs balance
 
 theorem square_iff {D : Type} [Group D] (h : Five D) (y x : D) :
     Finite (closure ({y,x} : Set D)) ↔
