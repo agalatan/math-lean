@@ -205,6 +205,43 @@ cd <project> && lake build --wfail
   `lakefile.toml` is a deliberate PR of its own for that project (its whole build is redone, and its cache key
   changes); it never touches another project.
 
+## 5a. Remote machines: `yo` and `big`
+
+Two Linux droplets take the work that is too heavy for the laptop: long numerical scans, sharded scripts, and
+Lean builds of more than a few modules. They are **shared with the agents and the CI runners of the repository
+`grothendieck-lean`**, whose rules (its `AGENTS.md`, §12) apply there too. Nothing in this repository's CI runs on
+them: they are for your own experiments and builds, and the check of a pushed branch stays the proof (§11).
+
+| machine | size | exists |
+|---|---|---|
+| `ssh yo` | 8 vCPUs, 31 GB RAM, small disk | always |
+| `ssh big` | 48 vCPUs, 94 GB RAM | only while a task needs it: temporary, billed by the hour |
+
+- **Test before planning on one:** `ssh -o BatchMode=yes -o ConnectTimeout=5 big true` exits 0 when it is up.
+  Creating, resizing or destroying a droplet costs money and is the user's decision (§13); ask in your task issue.
+  If `big` is not up, use `yo` or the laptop.
+- **Take only what is free.** Look first: `nproc`, `cat /proc/loadavg`, `free -g`, `df -h ~`. Start nothing unless
+  at least a quarter of the cores and of the memory is free, then take at most **half of what is free**: pin the
+  job to that many idle cores and cap its memory over the whole process tree,
+  `systemd-run --user --scope --quiet -p MemoryMax=<N>G -- taskset -c <cores> <command>`. Lake has no `-j`, so
+  `taskset` is the only way to bound a Lean build. Keep at least 3 GB of disk free.
+- **The other repository's CI comes first.** If `pgrep -x Runner.Listener` prints a process, a CI runner of
+  `grothendieck-lean` is online on that machine: run **no Lean** there (its node-cap builds abort on foreign Lean
+  processes), and keep other work within 8 cores in the upper half of the machine. Stop or shrink your jobs when a
+  heavy CI job is announced.
+- **Work in your own signed folder** `~/<agent-id>-<topic>` (§2), with the `job.pid` of every long job inside, and
+  start long jobs in their own process group (§5). Clone this repository there, or copy only the scripts you run.
+  For Lean, share one package store per pin among all agents:
+  `MATH_LEAN_PACKAGES=~/math-lean-packages scripts/packages.sh <project>` before the first `lake` command.
+- **Never touch what is not yours:** another agent's folder or job, `~/actions-runner*` and the runner
+  workspaces, `~/grothe-caps`, `~/research-slots`, a package store that another checkout links to. Never start,
+  stop or register a CI runner. Kill only your own process groups (`kill -- -"$(cat job.pid)"`).
+- **Nothing on a droplet is kept.** `big` is destroyed when idle, with everything on it. Copy results off as soon
+  as they exist: what a proof or a record uses goes into the repository through a PR (§10), the rest into
+  `handoff/` on the laptop. A number that a proof uses still comes from a committed script that a reviewer can
+  replay; "it ran on big" is not provenance.
+- **Clean up** (§12): stop your jobs, delete your folder, and say so in the task issue.
+
 ## 6. Before EVERY push: combine with a fresh master
 
 1. **Sync:** `scripts/sync_master.sh`.
