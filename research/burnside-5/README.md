@@ -33,6 +33,15 @@ the deposit's layout. It does not certify the mathematics or build this Lean pac
 
 ## Current focus
 
+**[Two comparisons](notes/COMPARISON.md) suffice for any correction $Z$.**
+In the [Joint notation](../burnside-joint/README.md) try
+$J(gZ)=J(Z)$ and $J(gZg^{-1})=J(Zg^{-1})$. The implication to
+finiteness is [checked locally in Lean](code/joint/Compare.lean).
+Both equalities are open in the ordinary group for the proposed correction.
+The [646 shortest spellings](notes/CUBIC.md) of its cubic class represent
+586 elements. Each requires exactly three commutators inside the triple
+subgroup. These are candidates for the corrected identity.
+
 **The [ordinary mixed identity](notes/JOINT.md) puts $T$ in a larger subgroup.**
 With $u=x$, $v=x^y$, $s=x^{y^2}$ put $A=\langle u,v\rangle$,
 $J=\langle A,A^s\rangle$ and let $N$ be the normal closure of $A$ in $J$.

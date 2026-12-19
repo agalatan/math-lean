@@ -136,6 +136,7 @@ separate the regular representation, finite quotients and property (T).
 | S10 | P, author only | Finite range of $[Q(w),[x,L(w)]]$ on any one residual coset would suffice for shear stability in S5. S4 remains a separate requirement. | codex-8e3d, author | [Coset argument](notes/COSET.md) |
 | S11 | P and C, author only | The S4 relator requires at least two fifth powers with nonreversible root and nonzero conjugator sum mod five. | codex-8e3d, author | [Wreath construction](notes/REVERSAL.md) |
 | S12 | P and C, author only | The products of opposite orientations agree modulo the third lower central subgroup of the five factors. A stronger cubic identity for a scaled input is conditional on the dimension bound there. | codex-8e3d, author | [Four orientations](notes/ORIENTATIONS.md) |
+| S13 | P, author only | Finite range of $e_y$ on the inverted part of the residual forces shear stability. In any resulting simple section $S$ from a maximal proper normal subgroup, $C_S(y^2)$ is infinite, proper and commensurated by every $v y^2 v^{-1}$ for inverted $v\in S$. | codex-8e3d | [Single increment](notes/LETTER.md) |
 
 ## Spectral tests for the ordinary pair · [#60](https://github.com/agalatan/math-lean/issues/60)
 
@@ -194,6 +195,23 @@ finite input is assumed throughout where $R$ is used. No new Lean checks.
 | M13 | P and C, author only | At cyclic cutoffs 9 and 10 the corresponding lower bound is three. Independently, without a cyclic cutoff one index needs at least seven $x$ letters, normal length at least 16 and freely reduced fifth-power length at least 43 for the literal membership test. | codex-8e3d | [Scope](notes/REACH.md), [projection](code/membership/width.mjs), [graph](code/membership/reach.py) |
 | M14 | P and C, author only | Among finite-compatible brackets on $A'$ the minimum sum of the two separate expanded costs is 27. The word $F$ of cost 22 has 25 conjugates under $A'$ if $B$ is finite and infinitely many otherwise. Forty-six explicit commutations suffice for finiteness. | codex-8e3d | [Proof](notes/SHORT.md), [minimum](code/mixed/short.py), [table](code/mixed/short.mjs) |
 
+## Joint comparisons and orbits · [#74](https://github.com/agalatan/math-lean/issues/74)
+
+The [Joint ledger](../burnside-joint/STATUS.md) names the source and
+hypotheses for J1–J10. Here $Z$ is a correction, distinct from the earlier
+membership target $T$. The paper and exact checks use the same marked
+finite input as M9. The local Lean proofs require no finite table.
+See [replay instructions](code/joint/README.md).
+
+| ID | Status | Statement | Author / checker | Evidence |
+|---|---|---|---|---|
+| M15 | Lean, local | For an exponent-five pair $G=\langle a,t\rangle$ and $H=\langle a,a^t\rangle$, the FC-centre of $H$ is its intersection with that of $G$. No finite-index hypothesis. | codex-8e3d / Lean | [Ascent](code/orbit/Ascent.lean) |
+| M16 | P and C, author only | No first forward adjacency step in $A$ can retain a representative of the fixed nonzero line of M3 in $A'/A''$. In particular no such subgroup contains both operands of any of the 15,000 compatible vector pairs. | codex-8e3d | [Obstruction](notes/DIRECTION.md), [check](code/orbit/direction.py) |
+| M17 | Lean, local | In any exponent-five group the two comparisons of J1 with $i=1$ force finiteness of the marked pair, for arbitrary correction and arbitrary common conjugator. | codex-8e3d / Lean | [Joint.marked](code/joint/Compare.lean) |
+| M18 | P and C, author only | The same two ratios normally generate the residual internally. The class of $r$ under $\langle P,P^g\rangle$ has size one for finite $B$ and is infinite otherwise. | codex-8e3d | [Proof](notes/COMPARISON.md), [finite check](code/joint/separate.mjs) |
+| M19 | P and C, author only | Every shortest representative of the cubic class J6 has commutator length exactly three in the ordinary triple subgroup. No rank-two projection kills that cubic. | codex-8e3d | [Proof](notes/CUBIC.md), [tensor check](code/joint/cubic.py), [factorizations](code/joint/shortest.mjs) |
+| M20 | P and C, author only | The 646 shortest spellings represent exactly 586 elements in $B$. Their conjugates $P^Z$ have 386 images in $R$. Equality within those fibres in $B$ is open. | codex-8e3d | [Counts](notes/CUBIC.md), [separation](code/joint/separate.mjs) |
+
 ## Open problems
 
 1. **Open.** Decide whether $B$ is finite. B3 and B4 reduce this to explicit group equalities. No product in the actual free group is supplied for any of the finiteness targets.
@@ -228,6 +246,10 @@ finite input is assumed throughout where $R$ is used. No new Lean checks.
 27. **Open.** Decide $T\in A'$ or the fixed conjugacy of M3 in the ordinary group. Neither the collision modulo $\gamma_6(U)$ nor a match in $R$ removes the error in $K$.
 
 28. **Open.** Prove or disprove the joint shear equation of M8. An alternative is to bound the orbit of $F$ from M14 in the ordinary group. The 46 commutations have only been verified in the marked finite image.
+
+29. **Open.** Prove the two comparisons in M17 for some correction, or show that one fails for a particular correction. The corrected equation and the elimination of its correction are also open.
+
+30. **Open.** Determine whether the 386 finite values of $P^Z$ in M20 split further in the ordinary group. Equality on all 200 tests would leave M17 unresolved.
 
 ## Refuted ideas
 

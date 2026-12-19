@@ -4,6 +4,7 @@ These are research sources from the Burnside project. Read the [ledger](STATUS.m
 
 | Manuscript | TeX source |
 |---|---|
+| Joint shear and the cubic correction | [Burnside-Joint.tex](../burnside-joint/manuscript/Burnside-Joint.tex) and [companion files](../burnside-joint/INVENTORY.md) |
 | Finiteness criteria, fifth-power length and the primitive quotient | [Burnside-2-5.tex](sources/Burnside-2-5.tex) |
 | Fixed points, explicit relations and the sixth Engel word | [Burnside-progress.tex](sources/Burnside-progress.tex) |
 | Fixed points in groups of exponent five | [Burnside-fixed-points.tex](sources/Burnside-fixed-points.tex) |
