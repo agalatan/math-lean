@@ -78,6 +78,8 @@ reviewed for "is this the right statement?" before proofs pile up on a wrong one
   scratch file; keep scratch files out of `<Lib>/` or the layout check will ask who imports them).
 - The laptop is shared: one heavy job at a time; long jobs in their own process group
   (`set -m; nohup … & echo $! > job.pid`, stop with `kill -- -"$(cat job.pid)"`). Never `pkill -f`, never `killall`.
+- Heavy scans and larger builds go to the shared droplets (`ssh yo`; `ssh big` when it is up): your own folder
+  `~/<agent-id>-<topic>`, at most half of what is free, no Lean while a CI runner is online there (AGENTS.md §5a).
 - The Lean language server (the `lean-lsp` tools) compiles the imports of the file it opens: use it after
   `scripts/packages.sh` and a first `lake build` of the project.
 
