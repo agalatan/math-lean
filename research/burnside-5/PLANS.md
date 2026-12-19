@@ -245,6 +245,18 @@ table. Its first entry there equals the cube of a fifth Engel word.
   reduce three to two, try to obtain a second centralization of
   a conjugate of that ratio using the original edge. The triple
   argument requires both. Do not assume the independent law here.
+* **The two conjugators.** [S76](notes/TWOLOWER.md) and
+  [S77–S80](notes/TWOCOPY.md)
+  ([#147](https://github.com/agalatan/math-lean/issues/147)) leave
+  $Z=I^u(I^v)^{-1}$ **open**. For the fixed word, match a factor
+  across the midpoint of the reduced path before searching for its
+  neighbours. Allow at least 14 factors and a root of length at
+  least 28 with fifth power length at least 68. Try longer expansions
+  on the 54-letter row representative. For the forward implication
+  alone, keep $v$ fixed and seek $ZX_1^{-1}$ as a product of
+  $K$-conjugates of $X_s X_1^{-1}$ and their inverses. Start with
+  $s$ from the adjacent tests of [S62](notes/ALTERNATING.md#s62-adjacent-markings-and-the-first-edge).
+  Equality in the finite image is automatic for every candidate.
 * **Single shifted relation.** [S72–S75](notes/TEN.md)
   ([#145](https://github.com/agalatan/math-lean/issues/145)) leave
   the ten-letter comparison **open** under $I(m,n)=1$ alone.

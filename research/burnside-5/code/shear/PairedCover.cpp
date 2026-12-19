@@ -175,7 +175,24 @@ Word read_word(){
     return w;
 }
 
-int main(){
+int main(int argc,char** argv){
+    // codex-8e3d, #147. Read the tenRows.mjs --relative case.
+    if(argc==2 && string(argv[1])=="--relative"){
+        string name,extra;
+        int cap,expected,survivors,n;
+        cin>>name>>cap>>expected>>survivors>>n;
+        assert(cin && name=="relative" && cap==15 && expected==97121 && survivors==125 && n==282);
+        Relators r;
+        for(int i=0;i<n;i++)r.add(read_word());
+        assert(read_word()==Word{0});
+        assert(!(cin>>extra));
+        Scan s;
+        const int live=s.run(r,100000,{Word{0}});
+        cout<<name<<" names "<<s.nodes.size()-1<<", survivors "<<live<<endl;
+        assert(int(s.nodes.size())-1==expected && live==survivors);
+        return 0;
+    }
+    assert(argc==1);
     for(int test=0;test<2;test++){
         string name;
         int n;
