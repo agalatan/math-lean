@@ -1,0 +1,525 @@
+% research/burnside-joint/manuscript/Burnside-Joint.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=24mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{123657}
+\definecolor{blue}{HTML}{195678}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}The ordinary Burnside problem}
+\fancyhead[R]{\small\color{navy}Joint shear}
+\fancyfoot[R]{\small\thepage}
+\linespread{1.085}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\hd}[1]{\par\medskip{\bfseries\color{blue}#1}\par}
+\newcommand{\titlep}[1]{{\LARGE\bfseries\color{navy}#1\par}\medskip}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\F}{\mathbb F}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\begin{document}
+\thispagestyle{empty}
+{\small\bfseries\color{blue} RESEARCH NOTE \hfill ORDINARY EXPONENT FIVE}
+\vspace{1em}
+
+\titlep{The joint shear and a rigid correction}
+{\large A 19-letter word and four comparisons in the ordinary group}
+
+Use $g^z=z^{-1}gz$, $[g,z]=g^{-1}g^z$, with longer brackets left nested.
+In $B=B(2,5)=\gen{x,y}$ put
+\[
+ \begin{gathered}
+ u=x,\quad v=x^y,\quad s=x^{y^2},\qquad \alpha(x)=x,\quad \alpha(y)=xy,\\
+ p=[y,x],\quad q=[p,x],\quad q_i=q^{x^i},\quad c=q_2,\quad d=q_3,\\
+ E=d^s,\qquad V=E^{-1}(c^{-1})^s,\qquad F=E^2 V,\qquad W=[E,V]=[E,F].
+ \end{gathered}
+\]
+The problem is to prove $W=[\alpha(E),\alpha(V)]$ in $B$. It remains open.
+Write $E_1=\alpha(E),\,V_1=\alpha(V),\,F_1=\alpha(F)$, and
+$P=E_1^{V_1}=E_1^{F_1}$. In the following string only,
+$\mathtt{a,b,c}$ stand for $u,v,s$ and capitals denote inverses. Put
+\[
+                T=\mathtt{AABAACCaBcAAbcbcBCb}.
+\]
+\hd{The simultaneous change}
+In each of two groups where the requested identity \emph{fails}, we prove
+\[
+       \boxed{\quad [E,V]=[E_1,V_1[P,T]] .\quad}                \tag{1}
+\]
+The groups are the full elementary central cover of the largest finite
+quotient $R$, and a class-seven exponent-five group of order $5^{88}$
+satisfying the mixed relation from the previous note under an infinite
+family of substitutions. Even after replacing $V$ by $F$, neither
+single change works in either test. Jointly the tests determine a unique
+cubic class for $T$. The string has minimum length in that class.
+
+\hd{An exact ordinary-group theorem}
+For $Z$ on $u,v,s$ write $J(Z)=[E_1,V_1[P,Z]]$. There is an explicit
+$g$ on the next page such that
+\[
+ \boxed{\quad B\text{ is finite}\quad\Longleftrightarrow\quad
+ J(g^i T g^{-j})=J(Tg^{-j})\quad(i=1,2,\ j=0,1).\quad}          \tag{2}
+\]
+No comparison with $W$ is required on the right. All six entries
+are $W$ in both tests. The proof of sufficiency even permits arbitrary
+$T$. Establishing the comparisons in $B$ is the remaining step.
+The tests have different presentations. Neither supplies a counterexample
+to the identity in $B$.
+
+\newpage
+\titlep{Four comparisons suffice}
+Put $A=\gen{u,v}$, $C=u^s$, $D=v^s$, $L=A^s$ and $h=D^{-1}v$.
+The shear fixes $A$ pointwise and sends $s$ to $s^v=sh$. It acts
+on $L$ by conjugation by $h$. Direct substitution gives
+\[
+ d=uvu^{-1}v^{-1},\quad c=udu^{-1},\quad w=d^{-1}cdc^{-1},
+ \qquad W=w^s,\quad h^{s^{-1}}=(q_4^y)^{-1}.
+\]
+In particular $P=d^{c^{-1}sh}$. Choose
+\[
+        b=x^{c^{-1}sh},\quad g=[b,P,P],\quad
+        r=P^g P^{-1},\quad D_*=\gen{r,r^g}.
+\]
+Here $P\in\gamma_2(\gen{u,v,s})$ and $g\in\gamma_5(\gen{u,v,s})$.
+
+\hd{Proof of (2)}
+The important cancellation holds for every $Z$ in every group:
+\[
+      E_1 J(Z)=P^{[P,Z]}=P^{P^Z}.
+\]
+Consequently each comparison in (2) says exactly
+\[
+              [P^{g^j},\, (P^{g^i}P^{-1})^T]=1.              \tag{3}
+\]
+Indeed equality $P^a=P^b$ means that $ab^{-1}$ centralizes $P$.
+Now $P^{g^2}P^{-1}=r^g r$. The four comparisons give
+$[\gen{P,P^g},D_*^T]=1$, hence $[r,D_*^T]=1$.
+By the commuting-translate radical theorem recalled below,
+$r\in\operatorname{LF}(D_*)$. The remaining quotient is cyclic.
+Thus $D_*$ is finitely generated and locally finite, hence finite.
+
+The adjacent-pair theorem (\code{Burnside.Single.adjacent}) says
+that finiteness of
+$\gen{a,a^z}$ implies finiteness of $\gen{a,z}$.
+It gives finiteness of $\gen{r,g}=\gen{g,g^{P^{-1}}}$, then of
+$\gen{P,g}$. Since $\gen{[a,z],z}=\gen{z,z^a}$, two more
+steps give finiteness of $\gen{b,P}$, conjugate to $\gen{x,d}$.
+Undoing $d=q^{x^3},q=[p,x],p=[y,x]$ proves finiteness of $B$.
+
+Conversely, when $B$ is finite, $B=R$ and $\gen{u,v,s}$ has class six
+by the calculation on the next page. Hence $[P,g]=1$ and (3) follows.
+This proves (2). The same proof gives a two-equation criterion
+$[r,r^T]=[r,(r^g)^T]=1$ for any fixed $T$.
+
+\newpage
+\titlep{Where the correction acts}
+Let $M=\gen{u,v,s}$. Its image in $R$ has successive lower central
+subgroups of orders $5^k$ for
+\[
+                  k=31,28,25,17,9,4,0.
+\]
+To reproduce this, \code{TripleSeven.mjs} closes the marked generators
+under commutators and sifts by leading coordinates. To form each next
+subgroup it uses all brackets of the two triangular bases. The replay checks that each resulting
+subgroup is normalized by $u,v,s$. This proves equality with the required
+commutator subgroup. Indeed, the basis elements commute across the two
+lists modulo the subgroup just constructed, and each inserted bracket
+belongs to the required subgroup.
+
+\hd{Two different tests}
+Let $\mathcal F$ be free on $x,y$, $I=\ker(\mathcal F\to R)$,
+and $\widehat R=\mathcal F/[I,\mathcal F]I^5$. Use the actual word
+lifts in $\widehat R$. Its triple group has class at most seven because
+the kernel is central. For the other test take the group $G/\gamma_8(G)$
+of the appendix \emph{One norm kills the seventh factor}, before adding
+the 22-letter norm. In this test use the three letters directly,
+$d=uvu^{-1}v^{-1}$, $c=udu^{-1}$ and $h=[s,v]$.
+In both tests $E,h$ have weight at least two and $F$ at least three,
+as $F=(dc^{-1})^s$. Set $\Delta=W^{-1}[E_1,F_1]=[W,h]$.
+
+\hd{The linear equation}
+Modulo the eighth term, for $t$ of weight at least three, one has
+\[
+ W^{-1}J(t)=\Delta\, [[E,t],E]^{-1}.                           \tag{4}
+\]
+Indeed $J(t)=[E_1,F_1[P,t]]$ and $[P,t]$ has weight at least five.
+Its commutator with $W^h$ vanishes and $P,E_1$ both agree with $E$
+modulo weight four. This proves (4) by commutator expansion. Also
+$g^i t g^{-j}$ gives the same answer because $g$ has weight at least five.
+For $T$ one may discard central factors before applying this argument.
+This observation matters in $\widehat R$, where lifts need not have order five.
+
+In the ordinary group no truncation is needed for the identity
+$E_1J(T)=P^{P^T}$. If (1) holds there, the original question becomes
+exactly $[P,P^T]=1$. Both steps remain unproved there.
+\newpage
+\titlep{The unique cubic class}
+Work in the free class-three exponent-five group on $a,b,c$, locally
+denoting $u,v,s$. The central third factor has dimension eight.
+The nine brackets $[i,j,k]$ for $ij=ab,ac,bc$ and $k=a,b,c$ span it
+with the Jacobi relation. For instance the upper bound follows from
+commutator collection and Jacobi. The degree-three tensors have rank eight,
+giving the matching lower bound.
+
+\hd{Solving (4)}
+Map the third factor into the direct product of the two test groups by
+$t\mapsto [[E,t],E]$. This is a linear map into the central seventh layers.
+Changing $t$ by a fourth-layer word does nothing. Fifth powers in the
+triple group are central in the first test because they vanish in $R$,
+and trivial in the second. Thus the map is well defined.
+The following ranks are computed in \code{TripleSeven.mjs}.
+\[
+\begin{array}{lrrr}
+\toprule
+ & \widehat R & G/\gamma_8(G) & \text{combined}\\\midrule
+ \text{nine bracket columns}&3&5&8\\
+ \text{also both single-change errors}&3&5&8\\
+ \text{single-change errors alone}&2&2&2\\\bottomrule
+\end{array}
+\]
+The two errors here are $X=W^{-1}[E_1,F]$ and $Y=W^{-1}[E,F_1]$.
+Both have weight seven, and $XY=\Delta$ by expansion.
+The target $\Delta$ has a preimage
+\[
+  t_*=[a,b,a^{-1}b^{-2}c]\,[a,c,a^{-1}b^2 c]\,[b,c,b^{-1}c^{-2}].
+\]
+Direct evaluation checks the target on the short representative $T$,
+which has the same cubic class. Rank eight proves uniqueness.
+In particular the changes $(E,F)\mapsto(E_1,F_1[P,T])$ have respective
+errors $X$ and $X^{-1}$ when made separately. They cancel together.
+
+\hd{Minimality}
+\code{Short.cpp} works in noncommutative tensors through degree three,
+using $a\mapsto 1+A$ and geometric inverses. This detects equality in
+the free class-three exponent-five group by the same basis argument
+as in the appendix. It stores all reduced left halves of length at most
+nine and matches them against $t_*$ times right halves. The search
+omits three equal consecutive letters, since two inverse letters suffice.
+No match occurs through total length 18. The search to half length ten
+returns the 19 letters on page 1. Keys retain selected coordinates only.
+Every equal pair has equal keys, and each reported match is checked
+on all coordinates. This minimum concerns the specified cubic correction.
+
+\newpage
+\titlep{Why a sequence of single changes can fail}
+Here is an exponent-five example retaining the shear, its entire orbit,
+and the desired endpoint equality. In it the endpoints cannot be
+connected by \emph{any} sequence of changes of one operand at a time
+preserving the commutator. Intermediate operands may use all shear
+conjugators. The example is a subgroup quotient of $\widehat R$.
+It is an obstruction to a method and makes no assertion of failure in $B$.
+
+\hd{The group and the action}
+Let $h_i=D^{-i}v^i$ for $0\le i<5$, $h_0=1$, and take lifts of
+$E,F,h_1,\ldots,h_4$ to $\widehat R$, using their ordered base words.
+Write $M_0$ for the group generated by these six lifts and
+$E_i=E^{h_i},F_i=F^{h_i}$. In $B$ the shear has the formulas
+\[
+ E\mapsto E^h,\qquad F\mapsto F^h,\qquad h_i\mapsto h^{-1}h_{i+1}
+\]
+with indices modulo five, since $h_i=s^{-1}\alpha^i(s)$.
+The graph check below proves that these same assignments on the chosen
+lifts define an automorphism of $M_0$. The fifth iterate is the identity
+by telescoping. Write
+\[
+ \Lambda=[E,E_1],\quad B_*=[[E,h],h],\quad K=[W,E],\quad U=[W,h].
+\]
+In this calculation $W=[E,F]$ on the lifts. Collection gives
+\[
+ \begin{gathered}
+ |M_0|=5^{20},\qquad |M_0'|=5^{14},\qquad
+ \gamma_3(M_0)=\gen{\Lambda,B_*,K,U,X}\cong C_5^5,\qquad \gamma_4=1,\\
+ [E_i,F_j]=W X^i Y^j,\quad XY=U,\qquad [F_i,F_j]=1,\\
+ [E_i,E_j]=\Lambda^{j-i}(UK^{-1})^{\binom j2-\binom i2}.
+ \end{gathered}
+\]
+Here $X,Y,K$ are independent in the central kernel, while $W,\Lambda$
+have independent images in $R$. All generators have fifth power one.
+Class three then gives exponent five. For example, collect a fifth
+power of a product: the nontrivial exponents in weights two and three
+are multiples of five by the binomial coefficients of orders two and
+three. The basis check also verifies fifth powers of all pivots.
+
+Pass to $\overline M=M_0/\gen{K,U}$ of order $5^{18}$. Both $K$ and $U$
+are shear-fixed, by centrality of the third layer and the displayed
+grid formulas. All five diagonal commutators are now $W$.
+
+\newpage
+\titlep{Exactly five components through the grid}
+Join ordered pairs of commutator $W$ if they agree in one entry.
+Work in $\overline M$. Denote the image of $M_0'$ by $N$ and the
+image of the third layer by $Z$. In $\overline M/N$ take the six
+basis elements $E,F,b_7,b_9,b_{11},b_{38}$ given by the indicated
+pivots in \code{Lift.mjs}. The last is central. Reduce using a basis of $N$
+adapted to $Z$ to get the following brackets in $N/Z$.
+\[
+\begin{array}{c|ccccc}
+ &F&b_7&b_9&b_{11}&b_{38}\\\hline
+ E&030000000&300000000&024000000&001300000&0\\
+ F&0&014330000&001300200&000000002&0
+\end{array}
+\]
+Put $M_*=\gen{E,F,b_{38},N}$. If one entry is in $M_*$ with nonzero
+$(E,F)$ coordinates $(a,b)$, the other entry must also be in $M_*$.
+Indeed the three columns on $b_7,b_9,b_{11}$ of the row combination
+with coefficients $a,b$ are independent modulo the first column
+of the $E$ row. For $b\ne0$ use positions five, nine and four, and
+for $b=0$ use positions one, three and four. The $E,F$ determinant
+must be one. This proves confinement along any path starting on the grid.
+
+\hd{A conserved slope}
+In $M_*$, $W$ is central. For $n\in N$ the bracket table on the next
+page gives $[n,E]=\Lambda^{-I(n)}X^{J(n)}$, $[n,F]=X^{I(n)}$.
+Both forms vanish on $M_*'=\gen{W,\Lambda,X}$. Extend them by zero
+on $E,F,b_{38}$. For a pair with coordinates $(a,b,i,j)$ and
+$(a',b',i',j')$, the complete equations for its bracket to be $W$ are
+\[
+ ab'-ba'=1,\qquad ai'-ia'=0,\qquad ib'-bi'+ja'-aj'=0 .
+\]
+Equivalently, on this pair $i=k a$ and $j=k b+t a$ for unique $k,t$,
+with the same formulas on the primed entry. Each entry determines $k$. We use $i/a$ if $a\ne0$, and $j/b$ otherwise. Thus $k$ cannot change along
+a path. The pair $(E_m,F_m)$ has $k=m$ by the bracket formulas.
+
+Conversely, for fixed $k,t$ all determinant-one frames are connected by
+elementary column additions, each a single change. Any lift within
+a coordinate fibre can be substituted in one step. At a frame containing
+$(0,1,0,k)$ one may change $t$ freely on the other entry. Hence there
+are exactly five components meeting $M_*^2$. The conclusion applies
+also to $(E_m,V_m)$, since $F_m=E_m^2V_m$ is one allowed change.
+
+\newpage
+\titlep{Checking the cover and the slope}
+Use the Havas--Wall--Wamsley table in \code{HWW.json} with $x=g_1,y=g_2$,
+as in \emph{The six-letter membership test}. Adjoin a central vector of
+exponent five to each rule $g_jg_i\to g_i g_j h_{ij}$ for $j>i$,
+and to $g_i^5\to1$. Here $h_{ij}$ uses indices strictly above $j$.
+Pick one defining swap with $h_{ij}=g_k$ for each $k=3,\dots,34$
+and set its vector to zero. This is possible by choosing lifts successively.
+
+\hd{Full rank}
+There are 595 rule variables. The defining choices and overlap
+equations have rank 562 modulo five. The 7,106 overlaps are decreasing
+triples, a power followed by a smaller letter, and a larger letter
+followed by a power. Equal-letter power overlaps agree by centrality.
+\code{Central.mjs} checks the rank and the 33-dimensional solution in
+\code{tails.json}. The fifth powers of the 33 listed roots give the
+standard basis. Collection terminates by ordering first by the count
+of the smallest letter, then lexicographically by the intervening
+higher-letter words including both ends, recursively. Moving a smallest
+letter to the left shortens its preceding gap in this well-founded order.
+Disjoint reductions commute. The overlap check therefore gives unique
+normal forms. Each generator has an inverse by its power rule.
+
+The universal kernel $I/[I,\mathcal F]I^5$ is generated by rule values
+since the table presents $R$. It satisfies all these equations, so
+has dimension at most 33. The exhibited group attains 33 and is generated
+by the two lifts. This proves the claimed universality.
+
+\hd{Subgroup and graph checks}
+\code{Lift.mjs} inserts a new pivot after removing all available leading
+coordinates by inverse powers. It normalizes the new digit to one.
+Powers and pair brackets are checked on the final basis. Brackets have
+strictly later pivots, so ordered pivot products are a subgroup and
+their distinct leading digits give the order. Running each operation
+also on the proposed images verifies that every reduction to one
+reduces to one on the image side. This proves the graph assertion.
+In the basis $\Lambda,B_*,K,U,X$ the brackets $[n,E]$, $[n,F]$ on
+the noncentral base pivots of $M_0'$ have the following values.
+\[
+\begin{array}{c|rrrrrr}
+ n&15&19&23&24&25&30\\\hline
+ [n,E]&20300&00200&00330&00440&00043&00103\\
+ {}[n,F]&00003&0&0&0&0&0
+\end{array}
+\]
+All omitted entries vanish. Quotienting by $K,U$ gives the asserted forms.
+
+\newpage
+\titlep{The ordinary implication and its limits}
+Let $Q=\gen{q_i:i\in\F_5}$. The original shear equality says
+$[W,h]=1$, equivalently $[w,(q_4^y)^{-1}]=1$.
+Applying the shears, which fix $A$ pointwise, gives $[w,Q^y]=1$.
+The radical argument below yields $w\in\operatorname{LF}(Q)$.
+Thus $c,d$ commute modulo the radical and $\gen{c,d}$ is finite.
+Adjacency now gives finiteness of $\gen{q,x}$, then of $\gen{p,x}$
+and of $B$. Conversely a finite $B$ equals $R$, where $[W,h]=1$ by
+collection. This explains why the last step cannot be inferred
+from either of the two finite tests.
+
+\hd{The corrected identity as two ordinary questions}
+Consider the following equations, with $P$ and $T$ from page 1:
+\[
+                  P^{P^T}=E_1 W,\qquad [P,P^T]=1 .
+\]
+Together they are equivalent to finiteness. Indeed the two imply
+$P=E_1W$, which is the original identity. If $B$ is finite, then
+$[P,P^T]=1$ follows from the triple class bound, since $P$ has
+weight two and $T$ has weight at least three. In both tests the
+first equation holds and the second fails, precisely by $\Delta$.
+This also gives $\Delta=[P,P^T]^{-1}$ in the tests.
+The four comparisons on page 2 avoid having to prove either equation
+as a separate hypothesis.
+
+\hd{The additional ordinary relation}
+For orientation, the mixed word from the preceding paper is
+\[
+              \mathtt{bDDCdAccddBADABadbaCDcACbaBa}=1,
+\]
+where $\mathtt{a,b,c,d}=u,v,C,D$. Its free cancellation certificate
+is replayed by \code{MixedIdentity.mjs}. In the three-letter alphabet
+of page 1 the additional relation is
+$\mathtt{ABcbbAbbcBAcbABBcBBAbc}=1$.
+The appendix derives it from ordinary fifth powers. In the auxiliary
+presentation it eliminates the full seventh factor. It leaves the
+possibility of a perfect residual. The central cover test has a
+different limitation: it permits nontrivial central fifth powers.
+
+\hd{Reading the appendices}
+The next pages analyze the two rows in $B$. The appendices give the
+class-seven calculation, the radical argument, additional membership
+criteria, a conditional simple quotient and examples separating
+single changes. All finite-image conclusions use the same supplied
+table and the established identification of $R$ from the earlier work.
+\newpage
+\titlep{Two independently shifted rows}
+Put $U_i=u^{v^i}$ and $S_i=s^{v^i}$ for $i\in\F_5$. Set
+\[
+ P=\gen{U_i},\qquad Q=\gen{S_i},\qquad H=\gen{P,Q},\qquad K=[P,Q].
+\]
+The shear $\alpha_j$ shifts $S_i$ by $j$ and fixes the first row.
+Conjugation by $v^j$ shifts both, so we can shift the rows independently.
+The automorphism $x\mapsto x^{y^2},y\mapsto y^{-1}$ exchanges them.
+The automorphism $x\mapsto x^r,y\mapsto y$ sends each row letter
+$Z_i$ to $Z_{ri}^r$ for $r\ne0$.
+
+Since $\alpha_1$ acts on $L$ by conjugation by $D^{-1}v$, the original equation
+is exactly $[w,S_1 S_0^{-1}]=1$. Indeed
+$(D^{-1}v)^{s^{-1}}=v^{-1}s v s^{-1}$. In the local alphabet
+$\mathtt{abcde}$ for $U_0,\ldots,U_4$ and $\mathtt{fghij}$ for
+$S_0,\ldots,S_4$, we have
+\[
+ w=\mathtt{eaEEaeAA},\qquad [w,S_1 S_0^{-1}]=\mathtt{aaEAeeAEfGeaEEaeAAgF}.
+\]
+This uses $d=U_0U_4^{-1}$ and $c=udu^{-1}$. For this
+open equation, rewriting the proved mixed relation by moving
+$v$ to the right gives
+$\mathtt{JBfAFaaiEJfAbGfeJEafAFAfea}=1$.
+
+\hd{A finite quotient in the ordinary group}
+We claim $[B:H]=5^4$ and $H/K$ is the direct product of the two row
+images, each of order $5^4$. First $H$ is normalized by $v$, so
+our coset check below gives $[B:H]\le5^4$.
+In $H/K$ the rows commute. Project the displayed mixed word onto
+each row by deleting the other. The resulting two values are inverses,
+hence central. Relabelling the second row in the first alphabet gives
+\[
+ \mathtt{BaEAbAea},\qquad \mathtt{EdEaBaEa}.
+\]
+Both words and all their transforms $Z_i\mapsto Z_{ri+j}^r$
+therefore vanish in either row modulo the centre of $H/K$.
+The script \code{RowBound.mjs} bounds the resulting row order by $3125$.
+It uses the 40 transformed words and the cyclic norms of row words
+of length one or two for every step. Scanning from both ends of a
+relator forces its last missing edge or identifies the two endpoints.
+New names can denote existing elements. The 3,301 names leave 3,125
+with every edge filled, and all inverse edges and relators are checked.
+
+Thus $H/K$ has centre of finite index and is finite by finite
+generation and bounded exponent. In particular $K$ has finite index
+in $B$, so it contains the kernel of $B\to R$ by taking the core.
+
+\newpage
+\titlep{One correction in the cross subgroup}
+Write $F_{ij}=[U_i,S_j]$, and use increasing order in the product.
+\[
+ B_0=\prod_{j=0}^4 F_{0j}^{\,j},\qquad
+ Z_0=[F_{21},(F_{24}^{\,u})^2 F_{33}^{\,s}].
+\]
+We have proved the following statements in the ordinary group.
+\[
+ \boxed{\quad w\notin\gen{F_{ij}},\qquad
+             (B_0 Z_0)^{-1}w\in\gamma_3(K).\quad}
+\]
+In particular $w\in K$ and $w\equiv B_0\pmod{K'}$.
+Conjugating by $s$ gives the same single correction for $[E,V]$
+modulo $\gamma_3(K)^s$. This is a joint calculation on the whole
+commutator. Its residual is still uncontrolled.
+
+\hd{Verification}
+The triangular basis procedure applied to the supplied table by
+\code{AllCross.mjs} gives the following base-five logarithms of
+orders in $R$. Superscript $H$ on a subgroup denotes normal closure.
+\[
+\begin{array}{c|rrrrrrrr}
+ &H&P^H&Q^H&K&K'&\gamma_3(K)&[K,H]&[[K,H],H]\\ \hline
+\log_5|\text{image}|&30&26&26&22&8&0&18&12
+\end{array}
+\]
+The normal closure in $H$ of all $F_{ij}$ equals $K$, since the
+two rows commute in the quotient and $[P,Q]$ is normalized by both.
+The first four entries give the claimed indices. In $H/K$ the images
+of $P,Q$ are normal, each has order $5^{26-22}$, and their product
+has order $5^8$. Thus their intersection is trivial.
+
+The group $K$ is finitely generated. Its quotient by $\gamma_3(K)$
+is finite by nilpotency and bounded exponent. Taking the core again,
+and using the zero entry for $\gamma_3(K)$, gives
+\[
+                   \gamma_3(K)=\ker(B\to R).
+\]
+In $R$ the subgroup generated by the 25 unmodified $F_{ij}$ has
+order $5^{14}$. Reduction of $w$ leaves a nonzero coordinate at
+position 33. Adding the $F_{ij}^{\,u}$ gives a subgroup of order
+$5^{18}$ containing the image of $w$. Direct multiplication verifies
+$B_0 Z_0=w$ there. The same computation places $w$ in $[[K,H],H]$
+and outside $K'$ in $B$, since both subgroups contain $\gamma_3(K)$.
+\newpage
+\titlep{Changing both inputs in the two rows}
+\hd{A simultaneous change of both operands}
+For $i\ne j$ put
+\[
+ r=F_{0i}F_{0j}^{-1},\qquad t=(F_{4j}F_{4i}^{-1})^u.
+\]
+The same finite check gives, for all twenty choices,
+\[
+ [dr,c^{-1}t]\equiv w\pmod{\gamma_3(K)},\qquad
+ [dr,c^{-1}]\not\equiv w,\qquad [d,c^{-1}t]\not\equiv w
+ \pmod{\gamma_3(K)} .
+\]
+All forty increments commute pairwise in that quotient.
+Thus the operands $(E,EV)$ can be changed together to
+$(E r^s,EV t^s)$ modulo $\gamma_3(K)$, since this subgroup equals
+the finite residual and is normal in $B$. The two individual
+changes both fail in $R$.
+\hd{Shortest words in the ten conjugated letters}
+Let $a=U_0$, $e=U_4$ and put $a_i=a^{S_i}$, $e_i=e^{S_i}$.
+Among all words of length at most eight in these ten letters and
+their inverses, precisely ten have the value $w^s$ in $R$.
+With $X=ea e^{-2}$ and $Y=ae a^{-2}$ they are
+\[
+                 (XY)^{S_i},\qquad (YX)^{S_i}\qquad (0\le i<5).
+\]
+In particular each uses a common index throughout.
+The script \code{AllWords.mjs} records every freely reduced half
+of length at most four, giving $144801$ words and $135141$ distinct
+values. It then tests all matches $L=w^s M$ between such halves.
+Every word of length at most eight splits as $L M^{-1}$ after free
+reduction. All matches have length eight.
+
+A same-index equality between the two displayed forms in $B$ would
+already suffice for finiteness. Indeed $X=d^{e^{-1}}$ and
+$Y=(d^{-1})^{a^{-1}}$. Conjugating $[X,Y]=1$ by $e$ gives
+$[d,d^{a^{-1}e}]=1$ with $a^{-1}e=(d^u)^{-1}$.
+The commuting-shift lemma makes the orbit of $d$ under $d^u$
+abelian, so $\gen{d,d^u}$ is finite. The adjacent-pair theorem
+and successive descents then give finiteness of $B$.
+\hd{Coset check for the triple}
+In $\gen{x^{y^i}:i\in\F_5}$ of index five, \code{IndexTriple.cpp}
+enumerates the cosets of $\gen{u,v,s}$ using cyclic norms of reduced
+words of length at most three without three identical consecutive letters.
+It uses steps one and two, and step zero up to inversion. The 2,250
+relations are scanned from both ends, with inverse edges and propagation
+of forced identifications. The 460 allocated names leave 25 live names.
+All edges and loops are rechecked. This proves index at most $5^3$ in
+$B$. Adjoining $v$ to $H$ now costs at most five since it normalizes
+$H$, giving the bound on page 9.
+\end{document}

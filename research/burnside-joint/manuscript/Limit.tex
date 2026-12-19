@@ -1,0 +1,65 @@
+% research/burnside-joint/manuscript/Limit.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\begin{document}
+\setcounter{page}{22}
+\begin{center}
+{\Large\bfseries What one placement would force in an infinite group}
+\end{center}
+Use $W=w^s$, $h=D^{-1}v$, $L=A^s$ and $r=c^{-1}d$.
+Assume $W^h\in L$ in $B=B(2,5)$. Then
+\[
+                [w,r^y]=[w,(r^x)^y]=1.                          \tag{1}
+\]
+Indeed $h^{s^{-1}}=(q_4^y)^{-1}$, so $w^{(q_4^y)^{-1}}\in A$.
+The shear fixes $A$ pointwise and shifts the subscript. Equality of these
+five conjugates gives commutation with $(q_i^{-1}q_j)^y$ for all $i,j$.
+The identities (1) now hold for every marked pair in every exponent-five
+group.
+
+\textbf{Conditional theorem.}
+If also $B$ is infinite, there is a countable infinite simple group $S$
+of exponent five, a strictly increasing union of infinite two-generator
+groups. In the topology of pointwise convergence on $S$, the closure of
+$\operatorname{Inn}(S)$ contains a compact subgroup
+$T\simeq\prod_{n\ge1}C_5$. Even $S\rtimes T$ has exponent five.
+
+\textbf{Proof.}
+Let $\phi$ be the endomorphism of $B$ given by
+$x\mapsto r^y$, $y\mapsto(r^x)^y$. For any marked pair, the new pair
+generates a finite subgroup exactly when the original pair does.
+Indeed $r=[c,x]$ and $d=c^x$, so this is repeated adjacency.
+Also $w$ cannot be central in an infinite marked pair, since then
+$\gen{c,d}$ would have class at most two and would be finite.
+
+On $G_0=B/\bigcup_{n\ge1}\ker\phi^n$, the induced $\phi$ is injective.
+This quotient is infinite. Otherwise $\phi$ would be an automorphism
+with image in $G_0'$, forcing the finite $5$-group $G_0$ to be trivial.
+Both generators would then be killed by a common iterate, which is impossible.
+
+Take the direct limit along $\phi$ and write it as
+$P=\bigcup_{n\ge0}G_n$, $G_n=\phi^{-n}(G_0)$, using the induced shift
+automorphism. Since $G_n\le G_{n+1}'$, the group $P$ is perfect.
+In any quotient in which some stage becomes finite, all stages become
+finite by adjacency. Each has order at most $5^{34}$, so their increasing
+union is finite. Perfection then makes the quotient trivial.
+In particular $w$ in $G_0$ normally generates $P$. Zorn's lemma gives a
+maximal proper normal subgroup, since the union of a chain of proper
+normal subgroups still omits $w$. Write $S$ for the resulting simple quotient.
+
+Continue to denote the stage images by $G_n$. All are infinite.
+For $n\ge1$ let $w_n$ be the image of $\phi^{-n}(w)$. It is noncentral
+in $G_n$ but centralizes $G_{n-1}$ by (1). Thus the inclusions are strict
+and the $w_n$ commute pairwise. For any $(i_n)\in\prod C_5$, on $G_m$
+use conjugation by $\prod_{1\le n\le m} w_n^{i_n}$. These automorphisms
+of the stages are compatible, defining a continuous homomorphism to
+$\operatorname{Aut}(S)$. The first nonzero coordinate detects a nontrivial
+action on its own stage. This proves the compact embedding. Finite truncations
+are inner. On any stage each action is conjugation by an element of that
+stage, so the five-term norm identity proves the assertion about the
+semidirect product.
+\end{document}
