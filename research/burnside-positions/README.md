@@ -19,6 +19,8 @@ a coset action.
 
 [Consecutive inner equations](ShiftConsequences/Consecutive.md) give an ordinary-group finiteness proof with a Lean coset certificate. The [shift criteria and replay](ShiftConsequences/README.md) include the depth witness for [task 48](https://github.com/agalatan/math-lean/issues/48), the conditional results under infinitude, and the precise boundary of the finite computations.
 
+[The two equations at depth three](DepthThree/README.md) characterize finiteness at a fixed marking. The [group algebra test](DepthThree/Algebra.md) and [restrictions on exact products](DepthThree/Width.lean) concern the two words themselves. Their ordinary vanishing remains open.
+
 ## What is here
 
 Write $B=B(2,5)=\langle a,t\rangle$, $x^y=y^{-1}xy$ and $[x,y]=x^{-1}x^y$.
