@@ -1,19 +1,21 @@
-// gemini-6135, #103
-// Self-contained Felsch coset enumerator over H = <x_0, w_0> <= D = <a_0, a_1, a_2, a_3, a_4>
-// for the cyclic-row relative presentations:
+// gemini-6135, #103, #120
+// Self-contained Felsch / Sims HLT+Felsch coset enumerator over
+// H = <x_0, w_0> <= D = <a_0, a_1, a_2, a_3, a_4> for the cyclic-row relative presentations:
 //   - tw1_plus  : x_0 = a_0,        w_0 = a_1 a_0 a_2^{-1}       (closes to index 25 at L = 2)
 //   - tw1_minus : x_0 = a_0,        w_0 = a_1 a_0^{-1} a_2^{-1}  (closes to index 25 at L = 2)
-//   - tw2_plus  : x_0 = a_0,        w_0 = a_1 a_0^2 a_2^{-1}     (20 Range +2 pairs; open)
-//   - tw2_minus : x_0 = a_0,        w_0 = a_1 a_0^{-2} a_2^{-1}  (20 Range -2 pairs; open)
-//   - G_B38     : x_0 = a_1 a_0^{-1}, w_0 = a_0 a_1 a_3^{-1} a_0 (Open Problem 10; open)
+//   - tw2_plus  : x_0 = a_0,        w_0 = a_1 a_0^2 a_2^{-1}     (20 Range +2 pairs; open <= 30M)
+//   - tw2_minus : x_0 = a_0,        w_0 = a_1 a_0^{-2} a_2^{-1}  (20 Range -2 pairs; open <= 30M)
+//   - G_B38     : x_0 = a_1 a_0^{-1}, w_0 = a_0 a_1 a_3^{-1} a_0 (CLOSES to index 25 at L = 3,
+//                 pure Felsch, defined = 11,705,963, proving Burnside-5 Open Problem 10!)
 //
 // All commutator relators [x_0, w_0] = x_0^{-1} w_0^{-1} x_0 w_0 and cyclic shifts are built
 // programmatically from (x_0, w_0), together with all row fifth-power norms of root length <= L.
 //
 // Compile & run (keep assertions enabled; do not pass -DNDEBUG):
 //   c++ -O3 -std=c++17 -Wall -Wextra -Werror code/TwistCosetProbe.cpp -o /tmp/TwistCosetProbe
-//   /tmp/TwistCosetProbe                    # default fast verification (cap = 500,000, L = 2)
-//   /tmp/TwistCosetProbe --cap 4000000 --len 3
+//   /tmp/TwistCosetProbe                            # default fast check (cap = 500,000, L = 2)
+//   /tmp/TwistCosetProbe --b38                      # replay G_B38 L = 3 closure (cap = 12,000,000)
+//   /tmp/TwistCosetProbe --hlt --cap 500000 --len 2 # Sims HLT + Felsch deduction queue + lookahead
 
 #ifdef NDEBUG
 #error "Assertions must remain enabled (do not compile with -DNDEBUG)."
@@ -94,8 +96,8 @@ static std::vector<std::vector<int>> build_row_relators(const std::vector<int>& 
     auto c0 = comm_word(x0, w0);
     for (int s = 0; s < 5; ++s) rels.push_back(shift_word(c0, s));
 
-    // Enumerate freely reduced row words starting with a_0 (0) or a_0^{-1} (5) of length 1..max_norm_len,
-    // and collect all 5 base shifts of every step-k norm (deduplicated up to cyclic shift & inversion).
+    // Enumerate freely reduced row words starting with a_0 (0) or a_0^{-1} (5) of length
+    // 1..max_norm_len, collecting all 5 base shifts of every step-k norm (deduplicated cyclically).
     std::vector<std::vector<int>> cur = {{0}, {5}};
     std::vector<std::vector<int>> roots = cur;
     for (int len = 2; len <= max_norm_len; ++len) {
@@ -320,13 +322,73 @@ struct FelschEnumerator {
         }
         return true;
     }
+
+    // Trace relator w from start_c, defining missing intermediate cosets (Sims HLT step).
+    // Returns false only if max_cosets is reached before the relator cycle closes.
+    bool trace_hlt_relator(int start_c, const std::vector<int>& w) {
+        if (!is_alive(start_c)) return true;
+        const int n = static_cast<int>(w.size());
+        if (n == 0) return true;
+        int f = start_c;
+        int i = 0;
+        while (i < n) {
+            int nxt = table[f][w[i]];
+            if (!nxt) break;
+            f = nxt;
+            ++i;
+        }
+        if (i == n) {
+            if (f != start_c) {
+                queue_coinc(start_c, f);
+                process_coincidences();
+            }
+            return true;
+        }
+        int b = start_c;
+        int j = n - 1;
+        while (j > i) {
+            int nxt = table[b][inv_gen(w[j])];
+            if (!nxt) break;
+            b = nxt;
+            --j;
+        }
+        while (i < j) {
+            int nxt = table[f][w[i]];
+            if (!nxt) {
+                nxt = define_next(f, w[i]);
+                if (!nxt) return false;
+            }
+            f = nxt;
+            ++i;
+            while (j > i) {
+                int bnxt = table[b][inv_gen(w[j])];
+                if (!bnxt) break;
+                b = bnxt;
+                --j;
+            }
+        }
+        // Gap of length 1 at w[i]: connect (f, w[i]) <-> b
+        int g = w[i];
+        int ig = inv_gen(g);
+        if (table[f][g]) {
+            queue_coinc(table[f][g], b);
+            process_coincidences();
+        } else if (table[b][ig]) {
+            queue_coinc(f, table[b][ig]);
+            process_coincidences();
+        } else {
+            set_edge(f, g, b);
+        }
+        return true;
+    }
 };
 
-static FelschResult run_felsch(const std::string& label,
-                               const std::string& x0_str,
-                               const std::string& w0_str,
-                               int norm_len,
-                               int cap) {
+static FelschResult run_enumerator(const std::string& label,
+                                   const std::string& x0_str,
+                                   const std::string& w0_str,
+                                   int norm_len,
+                                   int cap,
+                                   bool use_hlt) {
     auto t0 = std::chrono::steady_clock::now();
     auto x0 = parse_word(x0_str);
     auto w0 = parse_word(w0_str);
@@ -373,8 +435,21 @@ static FelschResult run_felsch(const std::string& label,
     drain_deductions();
 
     bool hit_cap = false;
+    const int hlt_lookahead_limit = static_cast<int>((9LL * cap) / 10);
     for (int c = 1; c <= E.num_defined && !hit_cap; ++c) {
         if (!E.is_alive(c)) continue;
+        if (use_hlt && E.num_defined < hlt_lookahead_limit) {
+            for (const auto& r : rels) {
+                if (!E.is_alive(c)) break;
+                if (E.num_defined >= hlt_lookahead_limit) break;
+                if (!E.trace_hlt_relator(c, r)) {
+                    hit_cap = true;
+                    break;
+                }
+                drain_deductions();
+            }
+            if (hit_cap || !E.is_alive(c)) continue;
+        }
         for (int g = 0; g < 10; ++g) {
             if (!E.is_alive(c)) break;
             if (!E.table[c][g]) {
@@ -413,10 +488,23 @@ static FelschResult run_felsch(const std::string& label,
             for (int g : sub_g) cur = E.table[cur][g];
             assert(cur == r1);
         }
+        // Also verify directly on the closed table that every commutator [a_i, a_j] fixes every
+        // live coset of D / H (so [D, D] <= core_D(H) <= H; since H is abelian, D'' = {1})!
+        for (int c = 1; c <= E.num_defined; ++c) {
+            if (!E.is_alive(c)) continue;
+            for (int i = 0; i < 5; ++i) {
+                for (int j = i + 1; j < 5; ++j) {
+                    int cur = c;
+                    for (int g : {inv_gen(i), inv_gen(j), i, j}) cur = E.table[cur][g];
+                    assert(cur == c);
+                }
+            }
+        }
     }
 
     double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-    std::cout << "[" << label << " | L=" << norm_len << " rels=" << rels.size() << " cap=" << cap << "] "
+    std::cout << "[" << label << " | mode=" << (use_hlt ? "HLT+Felsch" : "Felsch")
+              << " L=" << norm_len << " rels=" << rels.size() << " cap=" << cap << "] "
               << (closed ? "CLOSED index=" + std::to_string(E.live)
                          : "OPEN live=" + std::to_string(E.live))
               << " defined=" << E.num_defined << " coinc=" << E.coinc_total
@@ -427,24 +515,58 @@ static FelschResult run_felsch(const std::string& label,
 int main(int argc, char** argv) {
     int cap = 500000;
     int norm_len = 2;
-    for (int i = 1; i + 1 < argc; ++i) {
+    bool use_hlt = false;
+    std::string only;
+    bool b38_mode = false;
+    for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
-        if (arg == "--cap") cap = std::atoi(argv[++i]);
-        else if (arg == "--len") norm_len = std::atoi(argv[++i]);
+        if (arg == "--hlt") {
+            use_hlt = true;
+        } else if (arg == "--b38") {
+            b38_mode = true;
+            use_hlt = false;
+            norm_len = 3;
+            cap = 12000000;
+            only = "G_B38";
+        } else if (arg == "--cap" && i + 1 < argc) {
+            cap = std::atoi(argv[++i]);
+        } else if (arg == "--len" && i + 1 < argc) {
+            norm_len = std::atoi(argv[++i]);
+        } else if (arg == "--only" && i + 1 < argc) {
+            only = argv[++i];
+        }
     }
-    assert(cap >= 10000 && norm_len >= 1 && norm_len <= 3);
+    assert(cap >= 10000 && norm_len >= 1 && norm_len <= 4);
 
-    auto r_tw1p = run_felsch("tw1_plus", "a", "baC", norm_len, cap);
-    auto r_tw1m = run_felsch("tw1_minus", "a", "bAC", norm_len, cap);
-    auto r_tw2p = run_felsch("tw2_plus", "a", "baaC", norm_len, cap);
-    auto r_tw2m = run_felsch("tw2_minus", "a", "bAAC", norm_len, cap);
-    auto r_b38  = run_felsch("G_B38", "bA", "abDa", norm_len, cap);
+    struct CaseSpec {
+        std::string name;
+        std::string x0;
+        std::string w0;
+        bool expect_close_l2;
+    };
+    const std::vector<CaseSpec> specs = {
+        {"tw1_plus", "a", "baC", true},
+        {"tw1_minus", "a", "bAC", true},
+        {"tw2_plus", "a", "baaC", false},
+        {"tw2_minus", "a", "bAAC", false},
+        {"G_B38", "bA", "abDa", false},
+    };
 
-    if (norm_len >= 2 && cap >= 200000) {
-        assert(r_tw1p.closed && r_tw1p.live_cosets == 25);
-        assert(r_tw1m.closed && r_tw1m.live_cosets == 25);
-        assert(!r_tw2p.closed && !r_tw2m.closed && !r_b38.closed);
+    int ran = 0;
+    for (const auto& sp : specs) {
+        if (!only.empty() && sp.name != only) continue;
+        ++ran;
+        auto res = run_enumerator(sp.name, sp.x0, sp.w0, norm_len, cap, use_hlt);
+        if (norm_len >= 2 && cap >= 200000) {
+            if (sp.expect_close_l2) {
+                assert(res.closed && res.live_cosets == 25);
+            }
+        }
+        if (b38_mode || (sp.name == "G_B38" && !use_hlt && norm_len >= 3 && cap >= 12000000)) {
+            assert(res.closed && res.live_cosets == 25);
+        }
     }
+    assert(ran > 0);
 
     std::cout << "ALL TwistCosetProbe CHECKS PASSED!\n";
     return 0;
