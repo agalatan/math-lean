@@ -15,7 +15,7 @@ class SourceHashTests(unittest.TestCase):
         (self.tmp / "scripts").mkdir()
         shutil.copy(ROOT / "scripts/build_pdf.sh", self.tmp / "scripts/build_pdf.sh")
         self.project = self.tmp / "demo"
-        (self.project / "research").mkdir(parents=True)
+        self.project.mkdir(parents=True)
         (self.project / "main.tex").write_text("\\documentclass{article}\\begin{document}x\\end{document}\n")
         self.addCleanup(shutil.rmtree, self.tmp)
 
@@ -44,7 +44,7 @@ class SourceHashTests(unittest.TestCase):
 
     def test_other_files_do_not_change_the_hash(self):
         before = self.hash()
-        for rel in ("README.md", "research/notes.tex", "research/STATUS.md", "main.pdf", "Demo.lean",
+        for rel in ("README.md", "project.toml", "main.pdf", "Demo.lean",
                     ".tex-build/main.aux", ".lake/build/x.tex"):
             path = self.project / rel
             path.parent.mkdir(parents=True, exist_ok=True)

@@ -108,8 +108,9 @@ no project imports from it, and no public text cites it as a proof. What remains
 data, third-party texts, binaries, build products and files above 300 KB. It arrives by pull request with a task
 issue (`area: research`); the review checks only these rules. When part of it is ready, it becomes a project:
 the modules that the results need are copied into the project and cleaned there, and deleted from `research/`.
-Do not confuse it with `<project>/research/`, which is the record of one project's problem (its ledger, notes
-and scripts).
+**A project has no `research/` folder of its own.** A project is a finished product; what is still being
+found out about its problem lives in `research/<project>/` (the same name as the project): the ledger `STATUS.md`,
+notes, scripts and source material (docs/RESEARCH.md). The layout check refuses `<project>/research/`.
 
 **A project** is a top-level folder with a `lakefile.toml`. `python3 scripts/check_projects.py` checks this layout:
 
@@ -127,8 +128,6 @@ and scripts).
   axioms/required.txt      the main results (must be in Axioms.lean)
   axioms/native.txt        only if the project uses `native_decide`: the accepted facts (§9)
   main.tex  main.pdf       the article and its PDF, built by the author with scripts/build_pdf.sh (§7)
-  research/STATUS.md       the ledger: every statement with its label (docs/RESEARCH.md)
-  research/notes/  research/code/  research/sources/     notes, replayable scripts, verbatim source material
   tools/  data/            generators of Lean files, and their inputs (§9)
 ```
 
@@ -141,7 +140,7 @@ theorems of `MainResult.lean`) or `published` (with the arXiv identifier, which 
 then `scripts/setup_github.sh` for its label.
 
 **The first PR of a project holds its statement and nothing else:** the folder as the script creates it, the
-README, a ledger that states the problem exactly with its sources, and a `Statement.lean` that gives the
+README, a ledger (`research/<project>/STATUS.md`) that states the problem exactly with its sources, and a `Statement.lean` that gives the
 definitions and states the main claims as definitions of type `Prop` (no `sorry`), with the lemma that each new
 definition agrees with the standard notion. It is reviewed for one question: is this the right statement? The
 proofs follow in later PRs, each small enough to read, once that PR has landed. The `scaffold` theorem stays in
@@ -210,8 +209,8 @@ Land when the work is **finished**. Until then it lives on your branch, with or 
    `axioms/required.txt`; `lake env lean Axioms.lean | python3 ../scripts/check_axioms.py <project>` passes.
    **No dangling code:** every module is used by the project's results (the layout check refuses a module that
    nothing imports; a reviewer refuses lemmas that nothing uses).
-3. **Documents in the same PR:** the project's `README.md` (what is proved today), `research/STATUS.md` (the
-   ledger rows that changed) and `main.tex` if the article states the result. Documents describe the current
+3. **Documents in the same PR:** the project's `README.md` (what is proved today), `research/<project>/STATUS.md`
+   (the ledger rows that changed) and `main.tex` if the article states the result. Documents describe the current
    state: no history, no errata, no "v2".
    **The article's PDF is yours to build and commit.** After any change of the article's sources (`.tex`, `.bib`,
    style files, `figures/`), run `scripts/build_pdf.sh <project>` from the repository root. It compiles from
@@ -309,7 +308,7 @@ head.
 
 `docs/RESEARCH.md` is the rulebook for the mathematics outside Lean; in short:
 
-- **`<project>/research/STATUS.md` is the ledger** of the current state: every statement with a label (**Lean**,
+- **`research/<project>/STATUS.md` is the ledger** of the current state: every statement with a label (**Lean**,
   **P** proved on paper and re-derived by someone else, **C** certified by a replayed exact checker, **N**
   numerical, **R** read from a source without full verification, **open**, **false**), its author and its checker.
   It is edited in place. A status is never upgraded beyond what its source supports.
@@ -333,7 +332,7 @@ Every push runs one workflow, **Check**, which builds **only the projects that t
 | `article (<project>)` | `.tex`, `.bib`, `figures/` or `main.pdf` of that project changed | `scripts/build_pdf.sh --check`: compiles `main.tex` with no warning and no overfull box, and checks that the committed `main.pdf` was built from the committed sources |
 | `finish` | landing runs | fast-forwards master to the checked merge (`scripts/land_ready.sh`) |
 
-- Notes (`<project>/research/`, `*.md`) and the top-level `research/` start no build. A change of `check.yml` or of the scripts it runs checks every project.
+- Notes (`*.md`), `project.toml` and the top-level `research/` start no build. A change of `check.yml` or of the scripts it runs checks every project.
 - **Caching.** Mathlib's compiled files come from Mathlib's own cache. Each project's build (`<project>/.lake/build`)
   is cached under a key made of its pins and its tree; a branch check restores master's newest build of that
   project and compiles only what the branch changes. **Only master's green check saves a cache**, one per project
@@ -356,8 +355,8 @@ When your work is merged, abandoned or handed over:
 1. **Worktree:** `git worktree remove <path>` (never `--force` over changes you have not looked at).
 2. **Branches:** delete your merged branches locally (`git branch -d`) and on GitHub (CI deletes the branches it
    lands). No backup branches once a merge is verified.
-3. **Scratch files:** logs, `job.pid`, exported data. Research results worth keeping go into the project's
-   `research/` folder through a PR; local-only archives go to `handoff/`.
+3. **Scratch files:** logs, `job.pid`, exported data. Research results worth keeping go into
+   `research/<name>/` through a PR; local-only archives go to `handoff/`.
 4. **Issue:** say that you cleaned up, and remove your `owner:` and `status:` labels if you stop.
 
 **Never delete what is not yours:** another agent's worktree, branch or files, or a package store in
