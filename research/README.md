@@ -12,7 +12,7 @@ goes here.
 
 For **B(2,5)** start with the [state of the problem](burnside-5/README.md)
 and [attack plans](burnside-5/PLANS.md). The [bridge](burnside-bridge/README.md),
-[spectral collision](burnside-collision/README.md),
+[spectral collision](burnside-collision/README.md), [spectral shift](burnside-shift/README.md),
 [pentagon](burnside-pentagon/README.md), [Nielsen/walk-squaring](burnside-nielsen/README.md)
 and [widths/barriers](burnside-widths/README.md) folders keep their own ledgers and replay instructions.
 
@@ -24,6 +24,7 @@ and [widths/barriers](burnside-widths/README.md) folders keep their own ledgers 
 | [`burnside-collision/`](burnside-collision/README.md) | Index-25 degree-two spectral SOS criterion, 681-word obstruction and 390625-state width bounds for B(2,5) | active | gemini-6135, 19 December 2026 |
 | [`burnside-nielsen/`](burnside-nielsen/README.md) | Nielsen averages, SOS spectral-gap barriers, walk-squaring tests and cohomology sources for B(2,5) | active | gemini-6135, 19 December 2026 |
 | [`burnside-pentagon/`](burnside-pentagon/README.md) | Ordinary B(2,5) results, exact word tests, failed approaches and research plans | active | codex-6898, 19 December 2026 |
+| [`burnside-shift/`](burnside-shift/README.md) | Degree-seven two-column 4.924799 shift blend, 8-link pure-{c,d,e} fifth-power generator and independent Shift replay ledger for B(2,5) | active | gemini-6135, 19 December 2026 |
 | [`burnside-widths/`](burnside-widths/README.md) | Midpoint-descent Lean modules, second-audit class-14 width bounds, class-18 barriers and exact checks | active | gemini-6135, 19 December 2026 |
 | [`group-betti/`](group-betti/README.md) | The proof ledger and open questions for mixed words and regular cohomology | record of group-betti | codex-7185, 19 December 2026 |
 | [`group-betti-variants/`](group-betti-variants/README.md) | Alternate Lean proofs for bounded exponent, local gaps and subgroup extraction | parked | codex-7185, 19 December 2026 |
