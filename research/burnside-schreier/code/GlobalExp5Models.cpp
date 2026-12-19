@@ -5,8 +5,8 @@
 //
 // Compile & run (keep assertions enabled; do not pass -DNDEBUG):
 //   c++ -O3 -std=c++17 -Wall -Wextra -Werror code/GlobalExp5Models.cpp -o /tmp/GlobalExp5Models
-//   /tmp/GlobalExp5Models          # default fast verification (D = 4, 5 + Seed65/aB3/Wmix at D = 6)
-//   /tmp/GlobalExp5Models --full   # also includes AllLen3 (22,750 norms) at D = 5 and D = 6
+//   /tmp/GlobalExp5Models          # default fast verification (D = 4, 5 + Seed65 subgroup D = 6)
+//   /tmp/GlobalExp5Models --full   # also runs AllLen3 (22,750 norms, D = 5) and all-unit D = 6
 
 #ifdef NDEBUG
 #error "Assertions must remain enabled (do not compile with -DNDEBUG)."
@@ -360,12 +360,18 @@ struct CaseResult {
     bool gamma4_zero;
 };
 
+enum class LawMode {
+    None,
+    SubgroupExp5,
+    UnitExp5
+};
+
 CaseResult run_case(const std::string& label,
                     int max_deg,
                     const EdgeTracer& tracer,
                     const std::vector<std::vector<int>>& base_seed,
                     const std::vector<std::vector<int>>& all_equations,
-                    bool unit_global_exp5) {
+                    LawMode law_mode) {
     auto t0 = std::chrono::steady_clock::now();
     TruncAlgebraSolver S(max_deg);
 
@@ -436,13 +442,19 @@ CaseResult run_case(const std::string& label,
     for (const auto& w : all_equations) S.add_to_ideal(eval_word(w));
     for (int i = 1; i <= 30; ++i) S.add_to_ideal(eval_word(std::vector<int>(5, i)));
 
-    // Impose global exponent-5 on the ENTIRE finite unit group 1 + J/(I + J^(max_deg+1)):
+    // Impose global exponent-5:
     // - At D = 4: (1 + z)^5 - 1 = z^5 in J^5 = 0 automatically.
-    // - At D = 5: (1 + z_1 + z_{>=2})^5 - 1 = z_1^5 mod J^6; kill z_1^5 for all 781 projective z_1.
-    // - At D = 6: (1 + z_1 + z_2 + z_{>=3})^5 - 1 = z_1^5 + sum_{k=0}^4 z_1^k z_2 z_1^{4-k} mod J^7;
-    //             kill z_1^5 (and its degree-6 multiples via add_to_ideal) plus all 781 * 25 degree-6
-    //             polarizations sum_{k=0}^4 z_1^k (X_a X_b) z_1^{4-k}.
-    if (max_deg >= 5 && unit_global_exp5) {
+    // - At D = 5: (1 + z_1 + z_{>=2})^5 - 1 = z_1^5 mod J^6; subgroup and all-unit laws coincide
+    //             and kill z_1^5 for all 781 projective vectors z_1.
+    // - At D = 6:
+    //   * SubgroupExp5 imposes g^5 = 1 on the 5-generator subgroup <1 + X_1, ..., 1 + X_5>:
+    //     for each of the 781 normalized c in P(F_5^5), kill (L(c) + Q(c))^5 mod J^7 from the
+    //     ordered marker product prod_r (1 + X_r)^{c_r} = 1 + L(c) + Q(c) + O(J^3), plus the 10
+    //     skew marker-commutator polarizations sum_{k=0}^4 L(c)^k (X_a X_b - X_b X_a) L(c)^{4-k}
+    //     evaluated on 70 vectors c whose degree-4 monomials span Sym^4(F_5^5).
+    //   * UnitExp5 imposes (1 + z)^5 = 1 on every algebra unit 1 + J/(I + J^7): kill z_1^5 plus
+    //     all 781 * 25 degree-6 polarizations sum_{k=0}^4 z_1^k (X_a X_b) z_1^{4-k}.
+    if (max_deg >= 5 && law_mode != LawMode::None) {
         std::vector<std::array<int, 5>> proj_c;
         proj_c.reserve(781);
         for (int mask = 1; mask < 3125; ++mask) {
@@ -458,31 +470,94 @@ CaseResult run_case(const std::string& label,
         }
         assert(proj_c.size() == 781);
 
-        // Compute z_1^5 directly in degree 5 (indices 781..3905)
-        for (const auto& c : proj_c) {
-            std::vector<std::pair<int, int>> nz;
-            for (int r = 0; r < 5; ++r) if (c[r]) nz.emplace_back(r + 1, c[r]);
-            auto v5 = S.zero();
-            for (auto [i1, c1] : nz)
-                for (auto [i2, c2] : nz)
-                    for (auto [i3, c3] : nz)
-                        for (auto [i4, c4] : nz)
-                            for (auto [i5, c5] : nz) {
-                                int idx = (((i1 * 5 + i2) * 5 + i3) * 5 + i4) * 5 + i5;
-                                int prod = (c1 * c2 * c3 * c4 * c5) % 5;
-                                v5[idx] = static_cast<uint8_t>((v5[idx] + prod) % 5);
-                            }
-            S.add_to_ideal(std::move(v5), S.start[5]);
+        struct Quad { int d1, d2, d3, d4, w; };
+
+        // For D = 6, pick 70 vectors c whose degree-4 monomials span Sym^4(F_5^5) (dim = binom(8, 4) = 70)
+        std::vector<std::array<int, 5>> sym4_c;
+        if (max_deg == 6) {
+            std::vector<std::array<int, 4>> mon4;
+            for (int a = 0; a < 5; ++a)
+                for (int b = a; b < 5; ++b)
+                    for (int d = b; d < 5; ++d)
+                        for (int e = d; e < 5; ++e)
+                            mon4.push_back({a, b, d, e});
+            assert(mon4.size() == 70);
+
+            std::vector<std::vector<int>> sym4_piv(70);
+            sym4_c.reserve(70);
+            for (const auto& c : proj_c) {
+                std::vector<int> row(70, 0);
+                for (int m = 0; m < 70; ++m) {
+                    const auto& idx = mon4[m];
+                    row[m] = (c[idx[0]] * c[idx[1]] * c[idx[2]] * c[idx[3]]) % 5;
+                }
+                for (int col = 0; col < 70; ++col) {
+                    if (!row[col]) continue;
+                    int a = row[col];
+                    if (sym4_piv[col].empty()) {
+                        sym4_piv[col].resize(70);
+                        for (int j = col; j < 70; ++j) sym4_piv[col][j] = (row[j] * RECIP[a]) % 5;
+                        sym4_c.push_back(c);
+                        break;
+                    }
+                    int mult = 5 - a;
+                    for (int j = col; j < 70; ++j) row[j] = (row[j] + mult * sym4_piv[col][j]) % 5;
+                }
+                if (sym4_c.size() == 70) break;
+            }
+            assert(sym4_c.size() == 70);
         }
 
-        if (max_deg == 6) {
-            // Fast direct degree-6 insertion of sum_{k=0}^4 z_1^k (X_a X_b) z_1^{4-k}
-            std::vector<uint8_t> v6(S.size, 0);
+        if (max_deg == 6 && law_mode == LawMode::SubgroupExp5) {
+            struct QTerm { int a, b, w; };
             for (const auto& c : proj_c) {
                 std::vector<std::pair<int, int>> nz;
                 for (int r = 0; r < 5; ++r) if (c[r]) nz.emplace_back(r + 1, c[r]);
-                // Precompute 4-tuples of z_1^4: (d1, d2, d3, d4, coeff)
-                struct Quad { int d1, d2, d3, d4, w; };
+
+                std::vector<QTerm> q_terms;
+                for (int r = 0; r < 5; ++r) {
+                    int bin2 = (c[r] * (c[r] + 4) * 3) % 5;
+                    if (bin2) q_terms.push_back({r + 1, r + 1, bin2});
+                    for (int s = r + 1; s < 5; ++s) {
+                        int cs = (c[r] * c[s]) % 5;
+                        if (cs) q_terms.push_back({r + 1, s + 1, cs});
+                    }
+                }
+
+                std::vector<Quad> quads;
+                for (auto [i1, c1] : nz)
+                    for (auto [i2, c2] : nz)
+                        for (auto [i3, c3] : nz)
+                            for (auto [i4, c4] : nz)
+                                quads.push_back({i1, i2, i3, i4, (c1 * c2 * c3 * c4) % 5});
+
+                auto v56 = S.zero();
+                for (const auto& q : quads) {
+                    for (auto [i5, c5] : nz) {
+                        int idx5 = (((q.d1 * 5 + q.d2) * 5 + q.d3) * 5 + q.d4) * 5 + i5;
+                        v56[idx5] = static_cast<uint8_t>((v56[idx5] + q.w * c5) % 5);
+                    }
+                    for (const auto& qt : q_terms) {
+                        int w = (q.w * qt.w) % 5;
+                        int idx0 = (((((qt.a * 5 + qt.b) * 5 + q.d1) * 5 + q.d2) * 5 + q.d3) * 5 + q.d4);
+                        int idx1 = (((((q.d1 * 5 + qt.a) * 5 + qt.b) * 5 + q.d2) * 5 + q.d3) * 5 + q.d4);
+                        int idx2 = (((((q.d1 * 5 + q.d2) * 5 + qt.a) * 5 + qt.b) * 5 + q.d3) * 5 + q.d4);
+                        int idx3 = (((((q.d1 * 5 + q.d2) * 5 + q.d3) * 5 + qt.a) * 5 + qt.b) * 5 + q.d4);
+                        int idx4 = (((((q.d1 * 5 + q.d2) * 5 + q.d3) * 5 + q.d4) * 5 + qt.a) * 5 + qt.b);
+                        v56[idx0] = static_cast<uint8_t>((v56[idx0] + w) % 5);
+                        v56[idx1] = static_cast<uint8_t>((v56[idx1] + w) % 5);
+                        v56[idx2] = static_cast<uint8_t>((v56[idx2] + w) % 5);
+                        v56[idx3] = static_cast<uint8_t>((v56[idx3] + w) % 5);
+                        v56[idx4] = static_cast<uint8_t>((v56[idx4] + w) % 5);
+                    }
+                }
+                S.add_to_ideal(std::move(v56), S.start[5]);
+            }
+
+            std::vector<uint8_t> v6(S.size, 0);
+            for (const auto& c : sym4_c) {
+                std::vector<std::pair<int, int>> nz;
+                for (int r = 0; r < 5; ++r) if (c[r]) nz.emplace_back(r + 1, c[r]);
                 std::vector<Quad> quads;
                 for (auto [i1, c1] : nz)
                     for (auto [i2, c2] : nz)
@@ -491,21 +566,84 @@ CaseResult run_case(const std::string& label,
                                 quads.push_back({i1, i2, i3, i4, (c1 * c2 * c3 * c4) % 5});
 
                 for (int a = 1; a <= 5; ++a) {
-                    for (int b = 1; b <= 5; ++b) {
+                    for (int b = a + 1; b <= 5; ++b) {
                         std::fill(v6.begin() + S.start[6], v6.end(), 0);
                         for (const auto& q : quads) {
-                            int idx0 = (((((a * 5 + b) * 5 + q.d1) * 5 + q.d2) * 5 + q.d3) * 5 + q.d4);
-                            int idx1 = (((((q.d1 * 5 + a) * 5 + b) * 5 + q.d2) * 5 + q.d3) * 5 + q.d4);
-                            int idx2 = (((((q.d1 * 5 + q.d2) * 5 + a) * 5 + b) * 5 + q.d3) * 5 + q.d4);
-                            int idx3 = (((((q.d1 * 5 + q.d2) * 5 + q.d3) * 5 + a) * 5 + b) * 5 + q.d4);
-                            int idx4 = (((((q.d1 * 5 + q.d2) * 5 + q.d3) * 5 + q.d4) * 5 + a) * 5 + b);
-                            v6[idx0] = static_cast<uint8_t>((v6[idx0] + q.w) % 5);
-                            v6[idx1] = static_cast<uint8_t>((v6[idx1] + q.w) % 5);
-                            v6[idx2] = static_cast<uint8_t>((v6[idx2] + q.w) % 5);
-                            v6[idx3] = static_cast<uint8_t>((v6[idx3] + q.w) % 5);
-                            v6[idx4] = static_cast<uint8_t>((v6[idx4] + q.w) % 5);
+                            int nw = (5 - q.w) % 5;
+                            int p0 = (((((a * 5 + b) * 5 + q.d1) * 5 + q.d2) * 5 + q.d3) * 5 + q.d4);
+                            int p1 = (((((q.d1 * 5 + a) * 5 + b) * 5 + q.d2) * 5 + q.d3) * 5 + q.d4);
+                            int p2 = (((((q.d1 * 5 + q.d2) * 5 + a) * 5 + b) * 5 + q.d3) * 5 + q.d4);
+                            int p3 = (((((q.d1 * 5 + q.d2) * 5 + q.d3) * 5 + a) * 5 + b) * 5 + q.d4);
+                            int p4 = (((((q.d1 * 5 + q.d2) * 5 + q.d3) * 5 + q.d4) * 5 + a) * 5 + b);
+                            int n0 = (((((b * 5 + a) * 5 + q.d1) * 5 + q.d2) * 5 + q.d3) * 5 + q.d4);
+                            int n1 = (((((q.d1 * 5 + b) * 5 + a) * 5 + q.d2) * 5 + q.d3) * 5 + q.d4);
+                            int n2 = (((((q.d1 * 5 + q.d2) * 5 + b) * 5 + a) * 5 + q.d3) * 5 + q.d4);
+                            int n3 = (((((q.d1 * 5 + q.d2) * 5 + q.d3) * 5 + b) * 5 + a) * 5 + q.d4);
+                            int n4 = (((((q.d1 * 5 + q.d2) * 5 + q.d3) * 5 + q.d4) * 5 + b) * 5 + a);
+                            v6[p0] = static_cast<uint8_t>((v6[p0] + q.w) % 5);
+                            v6[p1] = static_cast<uint8_t>((v6[p1] + q.w) % 5);
+                            v6[p2] = static_cast<uint8_t>((v6[p2] + q.w) % 5);
+                            v6[p3] = static_cast<uint8_t>((v6[p3] + q.w) % 5);
+                            v6[p4] = static_cast<uint8_t>((v6[p4] + q.w) % 5);
+                            v6[n0] = static_cast<uint8_t>((v6[n0] + nw) % 5);
+                            v6[n1] = static_cast<uint8_t>((v6[n1] + nw) % 5);
+                            v6[n2] = static_cast<uint8_t>((v6[n2] + nw) % 5);
+                            v6[n3] = static_cast<uint8_t>((v6[n3] + nw) % 5);
+                            v6[n4] = static_cast<uint8_t>((v6[n4] + nw) % 5);
                         }
                         S.in_span(v6, true, nullptr, S.start[6]);
+                    }
+                }
+            }
+        } else {
+            // Compute z_1^5 directly in degree 5 (indices 781..3905)
+            for (const auto& c : proj_c) {
+                std::vector<std::pair<int, int>> nz;
+                for (int r = 0; r < 5; ++r) if (c[r]) nz.emplace_back(r + 1, c[r]);
+                auto v5 = S.zero();
+                for (auto [i1, c1] : nz)
+                    for (auto [i2, c2] : nz)
+                        for (auto [i3, c3] : nz)
+                            for (auto [i4, c4] : nz)
+                                for (auto [i5, c5] : nz) {
+                                    int idx = (((i1 * 5 + i2) * 5 + i3) * 5 + i4) * 5 + i5;
+                                    int prod = (c1 * c2 * c3 * c4 * c5) % 5;
+                                    v5[idx] = static_cast<uint8_t>((v5[idx] + prod) % 5);
+                                }
+                S.add_to_ideal(std::move(v5), S.start[5]);
+            }
+
+            if (max_deg == 6) {
+                assert(law_mode == LawMode::UnitExp5);
+                // Fast direct degree-6 insertion of sum_{k=0}^4 z_1^k (X_a X_b) z_1^{4-k} on the 70 Sym^4 basis vectors
+                std::vector<uint8_t> v6(S.size, 0);
+                for (const auto& c : sym4_c) {
+                    std::vector<std::pair<int, int>> nz;
+                    for (int r = 0; r < 5; ++r) if (c[r]) nz.emplace_back(r + 1, c[r]);
+                    std::vector<Quad> quads;
+                    for (auto [i1, c1] : nz)
+                        for (auto [i2, c2] : nz)
+                            for (auto [i3, c3] : nz)
+                                for (auto [i4, c4] : nz)
+                                    quads.push_back({i1, i2, i3, i4, (c1 * c2 * c3 * c4) % 5});
+
+                    for (int a = 1; a <= 5; ++a) {
+                        for (int b = 1; b <= 5; ++b) {
+                            std::fill(v6.begin() + S.start[6], v6.end(), 0);
+                            for (const auto& q : quads) {
+                                int idx0 = (((((a * 5 + b) * 5 + q.d1) * 5 + q.d2) * 5 + q.d3) * 5 + q.d4);
+                                int idx1 = (((((q.d1 * 5 + a) * 5 + b) * 5 + q.d2) * 5 + q.d3) * 5 + q.d4);
+                                int idx2 = (((((q.d1 * 5 + q.d2) * 5 + a) * 5 + b) * 5 + q.d3) * 5 + q.d4);
+                                int idx3 = (((((q.d1 * 5 + q.d2) * 5 + q.d3) * 5 + a) * 5 + b) * 5 + q.d4);
+                                int idx4 = (((((q.d1 * 5 + q.d2) * 5 + q.d3) * 5 + q.d4) * 5 + a) * 5 + b);
+                                v6[idx0] = static_cast<uint8_t>((v6[idx0] + q.w) % 5);
+                                v6[idx1] = static_cast<uint8_t>((v6[idx1] + q.w) % 5);
+                                v6[idx2] = static_cast<uint8_t>((v6[idx2] + q.w) % 5);
+                                v6[idx3] = static_cast<uint8_t>((v6[idx3] + q.w) % 5);
+                                v6[idx4] = static_cast<uint8_t>((v6[idx4] + q.w) % 5);
+                            }
+                            S.in_span(v6, true, nullptr, S.start[6]);
+                        }
                     }
                 }
             }
@@ -559,7 +697,6 @@ CaseResult run_case(const std::string& label,
 
 int main(int argc, char** argv) {
     bool full = (argc > 1 && (std::string(argv[1]) == "--full" || std::string(argv[1]) == "--len3"));
-    bool len3 = (argc > 1 && std::string(argv[1]) == "--len3");
     EdgeTracer tracer;
     auto seed65 = tracer.seed65_equations();
 
@@ -584,42 +721,47 @@ int main(int argc, char** argv) {
     }
 
     // D = 4 baseline reproduction
-    auto r4_seed = run_case("Seed65", 4, tracer, seed65, seed65, true);
+    auto r4_seed = run_case("Seed65", 4, tracer, seed65, seed65, LawMode::None);
     assert(r4_seed.rank == 459 && r4_seed.kc_pivot == 279 && r4_seed.kc_eq_kd && r4_seed.gamma4_zero);
-    auto r4_ab = run_case("Seed65+aB3", 4, tracer, seed65, seed65_aB, true);
+    auto r4_ab = run_case("Seed65+aB3", 4, tracer, seed65, seed65_aB, LawMode::None);
     assert(r4_ab.rank == 460 && r4_ab.kc_pivot == -1);
 
-    // D = 5 exact global-exponent-5 unit-group models (dim 3,905)
-    auto r5_seed = run_case("Seed65", 5, tracer, seed65, seed65, true);
-    assert(r5_seed.rank == 2921 && r5_seed.kc_pivot == 279 && r5_seed.gamma4_zero);
+    // D = 5 exact global-exponent-5 models (dim 3,905; subgroup and all-unit laws coincide)
+    auto r5_seed = run_case("Seed65", 5, tracer, seed65, seed65, LawMode::SubgroupExp5);
+    assert(r5_seed.rank == 2921 && r5_seed.kc_pivot == 279 && r5_seed.kc_eq_kd && r5_seed.gamma4_zero);
 
-    auto r5_ab = run_case("Seed65+aB3", 5, tracer, seed65, seed65_aB, true);
+    auto r5_ab = run_case("Seed65+aB3", 5, tracer, seed65, seed65_aB, LawMode::SubgroupExp5);
     assert(r5_ab.rank == 2928 && r5_ab.kc_pivot == 1304 && r5_ab.kc_eq_kd && r5_ab.gamma4_zero);
 
-    auto r5_l2 = run_case("AllLen2_2500", 5, tracer, seed65, all_len2, true);
+    auto r5_l2 = run_case("AllLen2_2500", 5, tracer, seed65, all_len2, LawMode::SubgroupExp5);
     assert(r5_l2.rank == 2974 && r5_l2.kc_pivot == 1304 && r5_l2.kc_eq_kd && r5_l2.gamma4_zero);
 
-    auto r5_wm = run_case("AllLen2+Wmix", 5, tracer, seed65, all_len2_wmix, true);
+    auto r5_wm = run_case("AllLen2+Wmix", 5, tracer, seed65, all_len2_wmix, LawMode::SubgroupExp5);
     assert(r5_wm.rank == 3008 && r5_wm.kc_pivot == -1 && r5_wm.gamma4_zero);
 
-    if (full) {
-        if (len3) {
-            auto all_len3 = seed65;
-            for (const auto& root : tracer.reduced_row_words(3)) {
-                for (int step = 0; step < 5; ++step) {
-                    std::string w = tracer.make_norm_word(root, step);
-                    for (int i = 0; i < 5; ++i) all_len3.push_back(tracer.trace(i, w));
-                }
-            }
-            auto r5_l3 = run_case("AllLen3_22750", 5, tracer, seed65, all_len3, true);
-            assert(r5_l3.rank == 3055 && r5_l3.kc_pivot == -1);
-        }
+    // D = 6 subgroup-exact exponent-5 model on Seed65 (dim 19,530): establishes [K,c] = [K,d] != 0
+    // and gamma_4(V) = 0 in the genuine Jennings augmentation quotient of the 5-generator subgroup.
+    const std::vector<int> expected_d6_sub = {5, 20, 70, 226, 663, 1840};
+    auto r6_sub = run_case("Seed65_SubgroupExp5", 6, tracer, seed65, seed65, LawMode::SubgroupExp5);
+    assert(r6_sub.rank == 16706 && r6_sub.dims == expected_d6_sub &&
+           r6_sub.kc_pivot == 279 && r6_sub.kd_pivot == 279 && r6_sub.kc_eq_kd && r6_sub.gamma4_zero);
 
-        // D = 6 exact global-exponent-5 unit-group model on Seed65 (dim 19,530).
-        // Since Seed65+aB3, AllLen2_2500, AllLen2+Wmix, and AllLen3_22750 are quotients of Seed65,
-        // gamma_4(V) = 0 in Seed65 at D = 6 automatically implies gamma_4(V) = 0 at D = 6 in all of them.
-        auto r6_seed = run_case("Seed65", 6, tracer, seed65, seed65, true);
-        assert(r6_seed.rank == 16800 && r6_seed.kc_pivot == 279 && r6_seed.gamma4_zero);
+    if (full) {
+        auto all_len3 = seed65;
+        for (const auto& root : tracer.reduced_row_words(3)) {
+            for (int step = 0; step < 5; ++step) {
+                std::string w = tracer.make_norm_word(root, step);
+                for (int i = 0; i < 5; ++i) all_len3.push_back(tracer.trace(i, w));
+            }
+        }
+        auto r5_l3 = run_case("AllLen3_22750", 5, tracer, seed65, all_len3, LawMode::SubgroupExp5);
+        assert(r5_l3.rank == 3055 && r5_l3.kc_pivot == -1);
+
+        // Stronger D = 6 all-unit exponent-5 quotient on Seed65 (dim 19,530).
+        const std::vector<int> expected_d6_unit = {5, 20, 70, 226, 663, 1746};
+        auto r6_unit = run_case("Seed65_UnitExp5", 6, tracer, seed65, seed65, LawMode::UnitExp5);
+        assert(r6_unit.rank == 16800 && r6_unit.dims == expected_d6_unit &&
+               r6_unit.kc_pivot == 279 && r6_unit.kd_pivot == 279 && r6_unit.kc_eq_kd && r6_unit.gamma4_zero);
     }
 
     std::cout << "ALL GlobalExp5Models CHECKS PASSED!\n";

@@ -616,6 +616,10 @@ end SevenWayDichotomy
 #print axioms residuallyFinite_hom_kills_K
 #print axioms finite_range_of_residuallyFinite_hom
 #print axioms treeAut_residuallyFinite
+#print axioms MealyAutomaton.invAct_act
+#print axioms MealyAutomaton.act_invAct
+#print axioms MealyAutomaton.act_length
+#print axioms MealyAutomaton.act_append
 #print axioms mealy_subgroup_residuallyFinite
 #print axioms treeAut_hom_kills_K
 #print axioms cayleyTreeEmbedding_injective
