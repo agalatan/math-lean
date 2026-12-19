@@ -137,6 +137,22 @@ separate the regular representation, finite quotients and property (T).
 | S11 | P and C, author only | The S4 relator requires at least two fifth powers with nonreversible root and nonzero conjugator sum mod five. | codex-8e3d, author | [Wreath construction](notes/REVERSAL.md) |
 | S12 | P and C, author only | The products of opposite orientations agree modulo the third lower central subgroup of the five factors. A stronger cubic identity for a scaled input is conditional on the dimension bound there. | codex-8e3d, author | [Four orientations](notes/ORIENTATIONS.md) |
 
+## Spectral tests for the ordinary pair · [#60](https://github.com/agalatan/math-lean/issues/60)
+
+Here $\Delta=10-N_c-N_d$ on the index-25 subgroup, $c=q^{x^2}$,
+$d=q^{x^3}$, $q=[[y,x],x]$. Set $X=(5-\Delta)^2$. Cost means shift
+plus residual $\ell^1$ mass in a sum-of-squares identity for the specified
+target. The paper implications use the adjacent-pair theorem, and the
+marked ten-syllable filter and finite converse use B1.
+
+| ID | Status | Statement | Author / checker | Details |
+|---|---|---|---|---|
+| G1 | R and C | The supplied degree-two target $L=3\Delta^2-8\Delta$ has a sufficient cost test below $625/179$. Its supplied square has cost $16/3$. The index, 349 short tests, metabelian calculation and finite comparison replayed. | Collision source / codex-8e3d | [Source and checks](code/collision/README.md) |
+| G2 | P and C, author only | In the infinite case the marked ten-syllable count is at most 26 beyond free cancellation. The moment tests suffice at cost **at most 4.41095** from the short lemma, or **at most 4.889962** with the ten-syllable bound. | codex-8e3d, author | [Derivation](notes/SPECTRAL.md), [scan](code/collision/ten.mjs), [arithmetic](code/collision/threshold.py) |
+| G3 | P and C, author only | The auxiliary 65 equations, definitions and all internal fifth powers allow a finite model forcing $L$-cost at least $(7\sqrt5-5)/2$. The extra ambient row from root aB and step 3 fails in that model. | codex-8e3d, author | [Construction](notes/COUNTERMODEL.md), [replay](code/collision/countermodel.mjs) |
+| G4 | P and C, author only | $W=(X-5)(12X-157)$ is nonnegative in that model. In the actual subgroup positivity is equivalent to finiteness. Cost **strictly below** $1314/85$ suffices. Both spectral certificate searches are **open**. | codex-8e3d, author | [Proof](notes/SPECTRAL.md), [checker](code/collision/check_sos.py) |
+| G5 | C, external data | Scores on 390,625 states give lower bounds 40, 40, 52 and 60 for the two 42-letter targets, the 50-letter target and the bridge commutator on the specified 31 roots. The separate 33-root bridge test gives 60. No arbitrary-root bound follows. | Collision source / codex-8e3d | [Input hashes](code/collision/original.tsv), [replay](code/collision/replay.py) |
+
 ## Open problems
 
 1. **Open.** Decide whether $B$ is finite. B3 and B4 reduce this to explicit group equalities. No product in the actual free group is supplied for any of the finiteness targets.
@@ -167,6 +183,8 @@ separate the regular representation, finite quotients and property (T).
 25. **Open.** At the third stage $(a,t)=(e,q)$ of B43 the four slope relations are equivalent to finiteness of the original pair, so the four alternatives can only occur together or all fail. Can one prove a single relation $[[e,q],q^k e]=1$ in $B$? For $k=1$ the corresponding square defect has reduced length 70 in $F$. B49 restricts its possible certificates. B85 concerns free inputs and does not settle membership after this substitution.
 
 ## Refuted ideas
+
+* **False.** The 65 equations plus every fifth power in the subgroup alphabet force positivity of the original spectral polynomial. See [G3](notes/COUNTERMODEL.md).
 
 - **False.** S4 holds for independent $a,t$. In $R$ at $a=g_1,t=g_2$ its commutator starts at $g_{15}^2 g_{16}$. The finite equality uses $t=a^b$. See [both markings](code/shear/markings.py).
 - **False.** S6 holds on all fixed inputs or all derived inputs. The norms of $x$ and $g_6$ start at coordinates 5 and 22 in $R$. Dropping the projection in S5 already fails at $w=g_4$. See [replay](code/shear/reflection.mjs).
