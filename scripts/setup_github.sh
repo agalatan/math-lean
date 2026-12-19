@@ -23,4 +23,4 @@ for p in $(python3 scripts/projects.py list); do
   label "project: $p" 006B75 "The project in the folder $p/"
 done
 gh api -X PATCH "repos/{owner}/{repo}" -F delete_branch_on_merge=true -F allow_auto_merge=false \
-  -F has_issues=true -F has_wiki=false >/dev/null && echo "settings: merged branches are deleted"
+  -F has_issues=true -F has_wiki=true >/dev/null && echo "settings: merged branches are deleted"
