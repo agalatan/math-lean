@@ -3,6 +3,8 @@ import GroupBetti.Statement
 import GroupBetti.Applications
 import GroupBetti.Family
 import GroupBetti.GeneratingTuples
+import GroupBetti.GirthMoments
+import GroupBetti.HaarMoments
 import GroupBetti.HarmonicPair
 import GroupBetti.Inclusion
 import GroupBetti.Independent
@@ -14,7 +16,7 @@ import GroupBetti.RandomCommutant
 
 /-! # Mixed words, regular cohomology and their consequences
 
-The eight main claims are defined in GroupBetti.Statement. The sections
+The principal claims are defined in GroupBetti.Statement. The sections
 after the main proofs collect applications that use several of the proof modules.
 -/
 
@@ -226,9 +228,24 @@ theorem relative_rigidity {K : Subgroup G} [K.Normal] {N : VonNeumannAlgebra (V 
     (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
     (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite)
     (hs : N ≤ groupVN (⊤ : Subgroup G)) (hK : Stable K N) (hk : K ≠ ⊥) :
-    ∃! H : Subgroup G, K ≤ Subgroup.normalizer (H : Set G) ∧ N = groupVN H := by
+    FixedRigidity K N := by
   obtain ⟨_,_,hl,hc⟩ := above_one hp hne hn
   exact relative_rigidity_of_lp hl hc hicc hs hK hk
+
+/-- Intermediate von Neumann algebras correspond to intermediate subgroups. -/
+theorem intermediate_rigidity {K : Subgroup G} [K.Normal] {N : VonNeumannAlgebra (V G)}
+    (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+    (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
+    (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite)
+    (hk : K ≠ ⊥) (hl : groupVN K ≤ N) (hs : N ≤ groupVN (⊤ : Subgroup G)) :
+    ∃! J : Subgroup G, K ≤ J ∧ N = groupVN J := by
+  have stable : Stable K N := by
+    intro k h a ha
+    exact N.mul_mem (N.mul_mem (hl (lhs_mem_groupVN h)) ha)
+      (hl (lhs_mem_groupVN (K.inv_mem h)))
+  obtain ⟨J,⟨_,hJ⟩,_⟩ := relative_rigidity hp hne hn hicc hs stable hk
+  refine ⟨J,⟨groupVN_le_iff.mp (hl.trans hJ.le),hJ⟩,fun L hL => ?_⟩
+  exact groupVN_injective (hL.2.symm.trans hJ)
 
 theorem RandomVN.rigidity_of_regular_class [Countable G] {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {K : Subgroup G} [K.Normal]
@@ -236,7 +253,7 @@ theorem RandomVN.rigidity_of_regular_class [Countable G] {Ω : Type*} [Measurabl
     (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
     (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
     (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite) :
-    ∀ᵐ ω ∂P, ∃! H : Subgroup G, B.N ω = groupVN H := by
+    RandomRigidity B := by
   obtain ⟨_,_,hl,hc⟩ := above_one hp hne hn
   exact B.rigidity_lp hk hl hc hicc
 
@@ -248,10 +265,83 @@ theorem RandomVN.irreducible_of_regular_class [Countable G] {Ω : Type*} [Measur
     (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
     (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite) :
     ∀ᵐ ω ∂P, B.N ω ≠ groupVN (⊥ : Subgroup G) →
-      ∀ a ∈ groupVN (⊤ : Subgroup G), a ∈ (B.N ω).commutant → a ∈ groupVN (⊥ : Subgroup G) := by
+      ScalarCommutant (B.N ω) := by
   obtain ⟨_,_,hl,hc⟩ := above_one hp hne hn
   exact B.relative_commutant hk hicc
     (fun I _ A M => ((hasLpClass_iff hl.le).mpr hc).avoid_icc hl hicc I A M)
+
+/-- For a fixed algebra the net argument gives irreducibility in any cardinality. -/
+theorem relative_irreducible {K : Subgroup G} [K.Normal] {N : VonNeumannAlgebra (V G)}
+    (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+    (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
+    (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite)
+    (hs : N ≤ groupVN (⊤ : Subgroup G)) (hK : Stable K N) (hk : K ≠ ⊥)
+    (hnonscalar : N ≠ groupVN (⊥ : Subgroup G)) : ScalarCommutant N := by
+  obtain ⟨_,_,hl,hc⟩ := above_one hp hne hn
+  exact relative_irreducible_of_lp hl hc hicc hs hK hk hnonscalar
+
+/-- A fixed nonscalar invariant algebra contains a sequence asymptotically
+free from the entire ambient algebra. -/
+theorem relative_free_haar [Countable G] {K : Subgroup G} [K.Normal]
+    {N : VonNeumannAlgebra (V G)}
+    (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+    (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
+    (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite)
+    (hs : N ≤ groupVN (⊤ : Subgroup G)) (hK : Stable K N) (hk : K ≠ ⊥)
+    (hnonscalar : N ≠ groupVN (⊥ : Subgroup G)) : HasFreeHaarLimit N := by
+  obtain ⟨_,_,hl,hc⟩ := above_one hp hne hn
+  obtain ⟨h,hh,u,hu,hm⟩ := fixed_alternating_returns hs hK hk
+    (fun I _ A M => ((hasLpClass_iff hl.le).mpr hc).avoid_icc hl hicc I A M) hnonscalar
+  exact haar_of_returns hh hu hm
+
+/-- Almost surely the sample sequence works for all mixed *-moments. -/
+theorem RandomVN.free_haar_of_regular_class [Countable G] {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {K : Subgroup G} [K.Normal]
+    (B : RandomVN G P K) (hk : K ≠ ⊥)
+    (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+    (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
+    (hicc : ∀ g : G, g ≠ 1 → (FC.orbit g).Infinite) :
+    ∀ᵐ ω ∂P, B.N ω ≠ groupVN (⊥ : Subgroup G) → HasFreeHaarLimit (B.N ω) := by
+  obtain ⟨_,_,hl,hc⟩ := above_one hp hne hn
+  filter_upwards [B.nonscalar_returns hk hicc
+    (fun I _ A M => ((hasLpClass_iff hl.le).mpr hc).avoid_icc hl hicc I A M)] with ω hr
+  intro hnonscalar
+  obtain ⟨h,hh,u,hu,hm⟩ := hr hnonscalar
+  exact haar_of_returns hh hu hm
+
+universe v
+
+/-- The full countable cohomological version of Theorem C on one conull set. -/
+theorem subalgebra_rigidity [Countable G] (K : Subgroup G) [K.Normal] :
+    RigidityClaim.{_,v} G p K := by
+  intro hk hp hne hn hicc
+  constructor
+  · intro N hs hK
+    exact ⟨relative_rigidity hp hne hn hicc hs hK hk,fun h =>
+      ⟨relative_irreducible hp hne hn hicc hs hK hk h,relative_free_haar hp hne hn hicc hs hK hk h⟩⟩
+  intro Ω _ P _ B
+  have hr : ∀ᵐ ω ∂P, ∃! J : Subgroup G, B.N ω = groupVN J :=
+    B.rigidity_of_regular_class hk hp hne hn hicc
+  filter_upwards [hr,B.irreducible_of_regular_class hk hp hne hn hicc,
+    B.free_haar_of_regular_class hk hp hne hn hicc] with ω hr' hc hf
+  exact ⟨hr',fun h => ⟨hc h,hf h⟩⟩
+
+/-- Independent walks give free joint moments with arbitrary coefficients
+in L(G/FC), with no rapid decay assumption. -/
+theorem walk_free_moments [DecidableEq G] {Ω Λ : Type*} [Fintype Ω] [MeasurableSpace Λ]
+    {P : Measure Λ} {μ : Overlap.Law Ω} {step : Ω → G} {k : ℕ} {Y : Λ → ℕ → Fin k → Q G}
+    (hp : 1 ≤ p.toReal) (hne : Nontrivial (ReducedLp G p))
+    (hg : Generates μ step) (hw : ∀ i, 0 < μ.w i)
+    (hn : 1 < p.toReal ∨ ¬Group.IsVirtuallyCyclic G)
+    (hy : Coupled P μ (proj G ∘ step) Y) :
+    ∀ᵐ ω ∂P, FreeMoments (Y ω) := by
+  obtain ⟨L,D,hl,hs,hb,_,hr⟩ := (quantitative hp hne hg hw hn).metric hg hw
+  obtain ⟨A,hA,hD⟩ := hb 0
+  have hd : 1 ≤ D := by
+    have hc : 1 ≤ A.card := Finset.card_pos.mpr ⟨1,(hA 1).mpr hl.one.le⟩
+    simpa using hc.trans hD
+  filter_upwards [ae_separates hr (theta_pos G) hd hb hl hs hy] with ω h
+  exact free_moments h
 
 end VN
 
@@ -321,5 +411,65 @@ theorem torsion_profile {l : ℕ} (hl : l.Prime) :
     exact hc
   exact persistence_le_two (by norm_num) (by norm_num) hc (.inl (by norm_num))
     (by simpa using hlt)
+
+open Filter Real Overlap
+open scoped Classical
+universe u
+
+/-- The same group and pair work for every finitely supported generating walk. -/
+theorem unbounded_five :
+    ∃ (G : Type) (_ : Group G) (_ : Group.FG G),
+      Group.ResiduallyFinite G ∧ IsPGroup 5 G ∧
+      (∀ m : ℕ, 0 < m → ∃ g : G, g ^ m ≠ 1) ∧
+      0 < chosenTrace G ∧ BadRegular G ∧ ¬ BPzero G ∧
+      ∃ a b : G, Subgroup.closure ({a,b} : Set G) = ⊤ ∧
+        (19:ℝ) / 10 ≤ dim (liftPair (Z a b)) ∧
+        ∀ (Ω : Type u) [Fintype Ω] (μ : Law Ω) (step : Ω → G),
+          Generates μ step → (∀ i, 0 < μ.w i) →
+          ∃ (L : G → ℕ) (B : ℕ) (d c : ℝ), Positive.WordMetric μ step L ∧ 0 < d ∧ 0 < c ∧
+            ∀ᶠ n : ℕ in atTop,
+            (μ.iid (Fin n)).pr (fun ω => ¬Marking.Good L (B*n) (exp (d*n))
+              (Girth.triple a b (walk step ω n))) ≤ exp (-(c*n)) := by
+  obtain ⟨G,inst,hfg,hr,ht,⟨a,b,hab,hd⟩,hp,hb,hbp⟩ :=
+    LO.torsion_counterexample (l := 5) (by decide)
+  refine ⟨G,inst,hfg,hr,ht,?_,hp,hb,hbp,a,b,hab,?_,?_⟩
+  · intro m hm
+    by_contra! h
+    exact hp.ne' (chosenTrace_zero hm h)
+  · norm_num at hd
+    linarith
+  · intro Ω _ μ step hg hw
+    exact Positive.torsion5 hp hg hw a b hab ht
+
+/-- The generating triple of Theorem A. Generation is deterministic. The
+positive prefactor absorbs the finitely many initial times of the walk. -/
+theorem five_girth : FiveGirthClaim.{u} := by
+  obtain ⟨G,inst,hfg,hr,ht,_,_,_,_,a,b,hab,_,hw⟩ := unbounded_five.{u}
+  refine ⟨G,inst,hfg,hr,ht,a,b,hab,?_,?_⟩
+  · intro y
+    obtain ⟨m,hm⟩ := ht y
+    have hc : Nat.Coprime 3 (orderOf y) :=
+      Nat.Coprime.of_dvd_right (orderOf_dvd_iff_pow_eq_one.mpr hm)
+        ((show Nat.Coprime 3 5 from by decide).pow_right m)
+    exact Girth.shifted_generates (s := Girth.pair a b) (by rwa [Girth.pair_range]) y hc
+  intro Ω _ μ step hg hp
+  obtain ⟨L,B,d,c,_,hd,hc,h⟩ := hw Ω μ step hg hp
+  obtain ⟨N,hN⟩ := eventually_atTop.mp h
+  refine ⟨d,c,exp (c*N),hd,hc,exp_pos _,fun n => ?_⟩
+  by_cases hn : N ≤ n
+  · refine le_trans ?_ ((hN n hn).trans (le_mul_of_one_le_left (exp_pos _).le
+      (one_le_exp_iff.mpr (by positivity))))
+    apply Law.mono
+    rintro ω ⟨w,hw',hred,hlen,heq⟩ hgood
+    exact hgood.2.2 w hw' hred hlen heq
+  · refine (probability_le_one _ _).trans ?_
+    rw [← exp_add,one_le_exp_iff]
+    have hn' : (n:ℝ) ≤ N := Nat.cast_le.mpr (by omega)
+    linarith [mul_le_mul_of_nonneg_left hn' hc.le]
+
+/-- The example of Theorem B with a single witness for all exponents. -/
+theorem torsion_nonvanishing {l : ℕ} (hl : l.Prime) : TorsionProfileClaim l := by
+  obtain ⟨G,inst,hfg,hr,ht,hub,_,_,h1,hq,a,b,hab,_⟩ := torsion_profile hl
+  exact ⟨G,inst,hfg,hr,ht,hub,h1,hq,a,b,hab⟩
 
 end GroupBetti.MW

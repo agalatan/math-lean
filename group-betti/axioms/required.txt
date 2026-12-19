@@ -6,3 +6,15 @@ GroupBetti.vanishing_of_law
 GroupBetti.MW.bounded_exponent_zero
 GroupBetti.MW.harmonicTrace_pos_independent
 GroupBetti.MW.torsion_one_zero
+GroupBetti.MW.five_girth
+GroupBetti.MW.unbounded_five
+GroupBetti.MW.torsion_nonvanishing
+GroupBetti.MW.torsion_profile
+GroupBetti.MW.VN.relative_rigidity
+GroupBetti.MW.VN.relative_irreducible
+GroupBetti.MW.VN.relative_free_haar
+GroupBetti.MW.VN.RandomVN.rigidity_of_regular_class
+GroupBetti.MW.VN.RandomVN.irreducible_of_regular_class
+GroupBetti.MW.VN.RandomVN.free_haar_of_regular_class
+GroupBetti.MW.VN.subalgebra_rigidity
+GroupBetti.MW.VN.walk_free_moments

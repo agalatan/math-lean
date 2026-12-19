@@ -4,7 +4,7 @@
 \usepackage[margin=24mm,headheight=15pt]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks,bookmarksnumbered]{hyperref}
-\hypersetup{pdftitle={Random mixed words, girth and regular cohomology}}
+\hypersetup{pdftitle={Random mixed words, girth and regular cohomology},pdfauthor={Alin Galatan}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt plus 1pt minus 1pt}
 \setlength{\abovedisplayskip}{7pt plus 1pt}
@@ -37,8 +37,11 @@
 \newcommand{\lean}[1]{\nolinkurl{#1}}
 \newcommand{\code}[1]{\nolinkurl{#1}}
 \title{\bfseries Random mixed words, girth\\and regular cohomology}
-\author{}
-\date{19 December 2026}
+% Supply the template's email field for the article class.
+\newcommand{\email}[1]{\gdef\contactemail{\href{mailto:#1}{\texttt{#1}}}}
+\author{Alin Galatan}
+\email{alin.galatan@gmail.com}
+\date{\small\contactemail\\[4pt]19 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -55,9 +58,11 @@ all reduced relations with exponentially many variable letters
 and coefficients of linear length. For countable ICC groups with
 positive first $\ell^2$-Betti number we classify von Neumann
 subalgebras equivariant under a nontrivial normal subgroup, including
-random ones. Lean~4 verifies the walk estimates, the cohomological
-results, the torsion construction, the classification and the
-relative commutant theorem.
+random ones. Each nonscalar algebra contains a sequence of group
+unitaries converging in moments to a Haar unitary free from the
+ambient algebra. Lean~4 verifies the walk estimates, the cohomological
+results, the torsion construction, the classification, the relative
+commutant theorem and the free limit.
 \end{abstract}
 
 \section{Introduction}
@@ -145,8 +150,10 @@ field of unital von Neumann subalgebras as in Section~\ref{random}.
 If $N_{k\omega}=u_kN_\omega u_k^*$, then almost surely
 $N_\omega=L(\Lambda_\omega)$ for a unique subgroup $\Lambda_\omega$.
 
-In either case a nonscalar algebra has trivial relative commutant
-in $L(G)$, almost surely in the random case.
+In both settings, almost surely in the random case, every nonscalar
+algebra has trivial relative commutant in $L(G)$ and contains a
+sequence of group unitaries converging in joint $*$-moments with
+$L(G)$ to a Haar unitary free from $L(G)$.
 \end{introthm}
 
 For $K=G$ the fixed algebra comes from a normal subgroup of $G$.
@@ -155,11 +162,15 @@ $L(K)\subseteq N\subseteq L(G)$, since $N$ contains the normalizing
 unitaries. In the random case the subgroup may vary with the sample.
 Its law is invariant under conjugation by $K$.
 
-In fact every nonscalar algebra in Theorem~\ref{introC} contains a
-sequence of group unitaries converging in moments to a Haar unitary
-free from the ambient algebra, almost surely in the random case
-(Section~\ref{inside}). Section~\ref{rigidity} gives the full
-cohomological hypotheses.
+The sequence in Theorem~\ref{introC} works for \emph{all} fixed
+coefficients in $L(G)$. For example, if $a,b\in L(G)$ and $(v_n)$
+is such a sequence, then
+\[
+             \tau(a v_n b v_n^*)\longrightarrow\tau(a)\tau(b).
+\]
+Even when every $v_n$ has finite order, its nonzero powers of any
+fixed degree eventually have trace zero. Section~\ref{rigidity} gives
+the cohomological hypotheses and Section~\ref{inside} constructs the sequence.
 
 \subsection{One estimate behind the applications}
 In Theorem~\ref{introA}, a proposed relation becomes an equation in $y$
@@ -1459,7 +1470,8 @@ Suppose $G$ is ICC and satisfies the hypotheses of
 Theorem~\ref{countable}. Let $1\ne K\lhd G$. Every unital von Neumann
 subalgebra $N\subseteq L(G)$ normalized by the canonical unitaries
 of $K$ equals $L(\Lambda)$ for a unique subgroup $\Lambda$ normalized
-by $K$. For $K=G$ this gives a normal subgroup.
+by $K$. For $K=G$ this gives a normal subgroup. If $N\ne\mathbb C1$,
+then $N'\cap L(G)=\mathbb C1$. These assertions hold without countability.
 \end{cor}
 
 Since $F=\{1\}$, Theorem~\ref{countable} gives the mixed-word hypothesis
@@ -1568,6 +1580,14 @@ truncations and the intersection identity for $L(\Lambda)$ give
 $N=L(\Lambda)$. The projection onto $\ell^2(\Lambda)$ commutes
 with $L(\Lambda)$. Thus a group unitary belonging to $L(\Lambda)$
 must send $\delta_1$ into $\ell^2(\Lambda)$, proving uniqueness.
+
+If $\Lambda$ contains $h\ne1$, the same net provides
+$d_u=uhu^{-1}\in\Lambda$. For each $x\ne1$, the first property
+applied to $d_u x d_u^{-1}z^{-1}$ shows that $d_u x d_u^{-1}$
+eventually avoids each fixed $z\in G$. An operator in $N'\cap L(G)$
+has equal Fourier coefficients at $x$ and $d_u x d_u^{-1}$.
+Square summability makes that common value zero. Only the coefficient
+at $1$ remains.
 \end{proof}
 
 \subsection{Random subalgebras under a normal subgroup}\label{random}
@@ -1680,67 +1700,105 @@ $\Lambda_{T_k\omega}=k\Lambda_\omega k^{-1}$ for $k\in K$.
 
 \subsection{Free limits inside an invariant subalgebra}\label{inside}
 
-A finite-order element can never give a Haar unitary. Two carefully
-chosen conjugates of a nonidentity element, multiplied together,
-will match any prescribed finite list of Haar moments, even with
-group coefficients.
+A single conjugacy class retains the order of its elements. This
+presents a problem when we want a Haar limit in a torsion group.
+The product of two elements from that same class will suffice.
 
 \begin{thm*}[An asymptotically free sequence]
-Under the preceding hypotheses, almost surely either $N_\omega=\mathbb C1$
-or there are $v_n\in\Lambda_\omega$ whose canonical unitaries converge
-in joint $*$-moments with $L(G)$ to a Haar unitary free from $L(G)$.
-In the latter case
+Under the hypotheses of Section~\ref{random}, almost surely either
+$N_\omega=\mathbb C1$ or there are $v_n\in\Lambda_\omega$ such that
+for every $*$-monomial $P$ with coefficients in $L(G)$,
 \[
-                       N_\omega'\cap L(G)=\mathbb C1 .
+       \tau_G\big(P(u_{v_n})\big)\ \longrightarrow\
+       \tau_{G*\mathbb Z}\big(P(u_s)\big),
 \]
-The same conclusion holds for the fixed algebras of Theorem~\ref{introC}.
+where $s$ generates the infinite cyclic free factor. In the latter
+case $N_\omega'\cap L(G)=\mathbb C1$. The same conclusions hold for
+fixed algebras when $G$ is countable.
 \end{thm*}
 
-The limiting unitary is the generator of the second factor in
-$L(G*\mathbb Z)$, with $L(G)$ embedded by the first factor.
+The target $u_s$ is Haar since $s^m\ne1$ for every nonzero integer $m$.
+It is free from $L(G)$ by the free product trace. We first construct
+the sequence for group coefficients. We then explain why the same
+sequence works with arbitrary operator coefficients.
 
 \begin{proof}
-Include all the membership events $\{\omega:h\in\Lambda_\omega\}$ in the
-countable family of recurrence tests. Fix a sample on the resulting
-conull set, and suppose $1\ne h\in\Lambda_\omega$. For all sufficiently
-large $n$ choose a returning difference $u_n$ so that
-$h\in\Lambda_{T_{u_n^{-1}}\omega}$. Then
+\emph{Returning conjugates.}
+Include the events $\{\omega:h\in\Lambda_\omega\}$ for all $h\in G$
+in the countable family of recurrence tests. Fix a sample on the
+resulting conull set with $N_\omega\ne\mathbb C1$, and choose
+$1\ne h\in\Lambda_\omega$. In each sufficiently large row choose a
+returning difference $u_n$ with $h\in\Lambda_{T_{u_n^{-1}}\omega}$.
+Then $d_n=u_n h u_n^{-1}\in\Lambda_\omega$. In particular $d_n$
+eventually avoids each finite subset of $G$. The alternating tests
+also give escape of $d_n x d_n^{-1}$ for every $x\ne1$, which proves
+the relative commutant assertion as in Corollary~\ref{isr}.
+
+\emph{Two choices of index.}
+Take finitely many nonidentity elements of $G*\langle s\rangle$.
+We want all of them to remain nontrivial at $s=d_i d_j$.
+Write each as a reduced word, spelling powers of $s$ one letter
+at a time. Between two successive occurrences of $s^{\pm1}$ write
+$y\in G$ for the intervening coefficient, allowing $y=1$ only for
+equal signs. After substitution the coefficient between the corresponding
+occurrences of $d_j^{\pm1}$ is
 \[
-                       d_n=u_n h u_n^{-1}\in\Lambda_\omega .
+\begin{array}{c|cccc}
+\text{signs} & ++ & +- & -+ & --\\ \hline
+\text{coefficient} & y d_i & y & d_i^{-1}y d_i & d_i^{-1}y .
+\end{array}
 \]
-Let $D=\langle h\rangle$, possibly finite. Every nontrivial word of
-$G*D$ survives eventually under the substitution sending the generator
-of the second factor to $d_n$ and fixing $G$. Indeed each nontrivial
-power of that generator contributes $u_n h^j u_n^{-1}$ with $h^j\ne1$,
-so this is exactly an alternating test.
+The two middle entries are nontrivial by reduction. The outside
+entries are nontrivial for all large $i$ by escape. Fix one such $i$
+for every gap in the finite family. Now the alternating tests for
+$u_j$, with conjugated letters $h^{\pm1}$, apply simultaneously for
+all large $j$. The initial coefficient can be moved to the end when
+testing equality to $1$. Words lying in $G$ are unchanged.
 
-This already gives the relative commutant assertion. For $x\ne1$ the
-elements $d_n x d_n^{-1}$ eventually avoid every finite subset of $G$
-by the alternating tests. If $a\in N_\omega'\cap L(G)$, its Fourier
-coefficients there equal $a_x$. Square summability forces $a_x=0$.
+Exhaust the nonidentity elements of $G*\mathbb Z$ by increasing
+finite sets and make these two choices at each stage. The resulting
+$v_n=d_{i(n)}d_{j(n)}$ belong to $\Lambda_\omega$. Substitution
+$s\mapsto v_n$ eventually preserves nontriviality of every fixed
+nonidentity element. For a fixed algebra one may take the one-point
+probability space, or choose a sequence from the net in
+Corollary~\ref{isr} by countability.
 
-To remove the order restriction on $h$, take two copies $D_1,D_2$ of
-$D$ with generators $s_1,s_2$. Given finitely many nontrivial words in
-$(G*D_1)*D_2$, choose $i$ so that $s_1\mapsto d_i$ preserves every
-nontrivial $G*D_1$ syllable in their reduced forms. The surviving words
-are nontrivial in $G*D_2$. Now choose $j$ so that $s_2\mapsto d_j$
-preserves all of them. The element $s_1s_2$ has infinite order, and
-$G*\langle s_1s_2\rangle$ embeds in $G*D_1*D_2$ by normal forms.
-Exhaust the nonidentity elements of $G*\mathbb Z$ by increasing finite
-sets. At stage $n$ apply the construction to their images and put
-$v_n=d_i d_j$. This yields eventual equality with the free product
-trace for each word with group coefficients.
+\emph{Passing to operator coefficients.}
+We prove a slightly stronger assertion for use in Section~\ref{unitaries}.
+Let $\Gamma=G*\FF_k$ and let $\sigma_n:\Gamma\to G$ fix $G$ and
+eventually preserve nontriviality of each nonidentity element.
+Represent $a\in L(G)$ on $\ell^2(\Gamma)$ by the same operator on
+each right coset $Gt$, using $\delta_g\mapsto\delta_{gt}$.
+This gives a faithful unital $*$-homomorphism $\iota$ preserving
+the trace and the $2$-norm. In particular, $\iota(u_g)=u_g$.
 
-To pass to arbitrary coefficients in $L(G)$, approximate them one at a
-time by finite Fourier sums in the $2$-norm. In a trace, the error from
-one replacement is bounded by its $2$-norm error times the product of
-the other operator norms, uniformly in $n$ and in the limiting free
-product. Choosing each tolerance after fixing the preceding approximants
-proves moment convergence. Finally, if $a\in N_\omega'\cap L(G)$, then
+For a word $P$ in the free generators, their adjoints and coefficients
+in $L(G)$, let $P_n$ use the substituted generators and let $P_\infty$
+use the free generators with coefficients embedded by $\iota$.
+For \emph{every} $x\in\Gamma$ we claim
+\begin{equation}\label{moving-coordinate}
+    (P_n\delta_1)(\sigma_n x)\ \longrightarrow\
+    (P_\infty\delta_1)(x).
+\end{equation}
+For the empty word this is precisely separation from $1$. Prepending
+a free letter or its inverse just shifts the index. By linearity
+the induction also passes through left multiplication by a finite
+Fourier sum in $\mathbb C[G]$.
+
+It remains to prepend $a\in L(G)$. The vectors obtained from the word
+already treated have uniformly bounded norm, say at most $M$, since
+the variables are unitary and the coefficients fixed. For a finite
+Fourier truncation $a_F$ and any one of these vectors $\xi$, the
+error at any coordinate $z$ is bounded by
 \[
-       \|a\|_2^2=\tau(a^*u_{v_n}a u_{v_n}^*)\longrightarrow|\tau(a)|^2 ,
+  \big|((a-a_F)\xi)(z)\big|
+   \le \|(a-a_F)^*\delta_z\|_2\,\|\xi\|_2
+   \le M\|a-a_F\|_2 .
 \]
-so $a$ is scalar. The one-point probability space gives the fixed case.
+The same bound holds in the free product. Thus taking $F$ large
+proves~\eqref{moving-coordinate} without any uniform operator norm
+bound on the truncations. The trace is the coordinate $x=1$.
+Applying this with $k=1$ completes the proof.
 \end{proof}
 
 \subsection{Independent walks and free Haar unitaries}\label{unitaries}
@@ -1768,9 +1826,8 @@ $\tau_H(A_n)=\tau_{H*\FF_k}(A)$ eventually, by injectivity on
 $\supp A\cup\{1\}$. This applies to every fixed $*$-polynomial,
 so the substituted unitaries converge jointly in $*$-moments with
 $\mathbb C[H]$ to free Haar unitaries free from it. Indeed the free
-product trace vanishes on all nontrivial reduced words. The successive
-$2$-norm approximations of Section~\ref{inside} extend moment convergence
-to coefficients in $L(H)$ on this same event. Only for finite Fourier
+product trace vanishes on all nontrivial reduced words. Taking $x=1$ in~\eqref{moving-coordinate}
+extends moment convergence to coefficients in $L(H)$ on this same event. Only for finite Fourier
 sums do we assert eventual equality. Here independence is between the
 walks at each time. The triple of Theorem~\ref{introA} satisfies the
 identity $(a^{-1}(aY))^3=Y^3$ with a fixed coefficient.
@@ -2302,10 +2359,25 @@ optimal order exponent for the torsion examples of~\cite{LO}.
 \section{The Lean formalization}\label{app:lean}
 
 \subsection{The statement}
-The file \code{GroupBetti/Statement.lean} defines eight propositions.
-It imports Mathlib and the definitions in \code{GroupBetti/Statement/}.
-The proofs in \code{GroupBetti/MainResult.lean} have the corresponding
-propositions as their types. For instance, the two walk bounds have the form
+Start with \code{GroupBetti/Statement.lean} and its imports in
+\code{GroupBetti/Statement/}. These files depend only on Mathlib and
+one another. The proofs are in \code{GroupBetti/MainResult.lean}.
+The three introductory results can be read directly from the following
+statements.
+\begin{itemize}
+\item[$\bullet$] \code{FiveGirthClaim} fixes the group and the pair before the walk.
+Generation holds for every endpoint. The girth bound includes all times.
+\item[$\bullet$] \code{LawClaim} and \code{TorsionClaim} give the vanishing assertions.
+In \code{TorsionProfileClaim} a single torsion group works for all finite
+$q\ge2$.
+\item[$\bullet$] \code{RigidityClaim} combines the fixed and random forms of
+Theorem~\ref{introC}. On one conull set it gives the classification and,
+for nonscalar samples, irreducibility and \code{MW.VN.HasFreeHaarLimit}.
+The latter chooses a single sequence before quantifying over words
+with arbitrary coefficients in the ambient von Neumann algebra.
+\end{itemize}
+
+The two walk bounds have the form
 \begin{quote}\small\ttfamily
 theorem mixed\_words\_le\_two \ldots\ : MixedWordsClaim $\mu$ step p\\
 theorem dictionary \ldots\ : DictionaryClaim $\mu$ step p
@@ -2408,10 +2480,18 @@ for the probability estimate. For Corollary~\ref{primegirth} see
 \lean{GroupBetti.MW.Girth.shifted_radius},
 \lean{GroupBetti.MW.coprime_girth} and
 \lean{GroupBetti.MW.finite_primes_girth}.
-The triple for a torsion $5$-group is \lean{GroupBetti.MW.Positive.torsion5}.
+For a given torsion $5$-group with positive harmonic trace the triple
+estimate is \lean{GroupBetti.MW.Positive.torsion5}. The existence result
+is \lean{GroupBetti.MW.unbounded_five}, with the formulation of
+Theorem~\ref{introA} in \lean{GroupBetti.MW.five_girth}. Generation of
+the algebra and exact joint moments below the girth are
+\lean{GroupBetti.MW.VN.girth_moments}.
 
 \paragraph{Mixed identities and operator algebras (Theorem~\ref{introC}).}
+The combined statement is \lean{GroupBetti.MW.VN.subalgebra_rigidity}.
 Theorem~\ref{countable} is \lean{GroupBetti.MW.mixed_discrimination}.
+The intermediate algebra consequence is
+\lean{GroupBetti.MW.VN.intermediate_rigidity}.
 Corollary~\ref{isr} and the relative random classification in
 Section~\ref{random} are
 \lean{GroupBetti.MW.VN.relative_rigidity} and
@@ -2419,9 +2499,21 @@ Section~\ref{random} are
 Measurability of membership and the returning conjugates in
 Section~\ref{inside} are \lean{GroupBetti.MW.VN.RandomVN.unitary_event}
 and \lean{GroupBetti.MW.VN.RandomVN.alternating_returns}.
-The conclusion on the relative commutant is
+The two relative commutant results are
+\lean{GroupBetti.MW.VN.relative_irreducible} and
 \lean{GroupBetti.MW.VN.RandomVN.irreducible_of_regular_class}.
-For the trace and norm conclusions see
+
+\paragraph{Free Haar limits.}
+The two choices of returning conjugate are formalized in
+\lean{GroupBetti.MW.Fourier.Alternates.free_sequence}.
+Equation~\eqref{moving-coordinate} is
+\lean{GroupBetti.MW.VN.coordinate_limit}, and its trace consequence
+is \lean{GroupBetti.MW.VN.free_moments}. The fixed and random conclusions
+of Section~\ref{inside} are \lean{GroupBetti.MW.VN.relative_free_haar}
+and \lean{GroupBetti.MW.VN.RandomVN.free_haar_of_regular_class}.
+For independent walks with coefficients in $L(H)$ see
+\lean{GroupBetti.MW.VN.walk_free_moments}.
+For exact trace and norm convergence on the group ring see
 \lean{GroupBetti.MW.trace_stabilization} and \lean{GroupBetti.MW.strong_convergence}.
 
 \paragraph{Orders.}
@@ -2439,7 +2531,9 @@ The norm comparison and symmetric walk bounds are
 \lean{GroupBetti.MW.Order.kappa_operator} and \lean{GroupBetti.MW.Order.symmetric_both}.
 
 \paragraph{Torsion examples.}
-Proposition~\ref{bad} is \lean{GroupBetti.MW.torsion_profile}.
+The example in Theorem~\ref{introB} is
+\lean{GroupBetti.MW.torsion_nonvanishing}. Proposition~\ref{bad} is
+\lean{GroupBetti.MW.torsion_profile}.
 Its construction and dimension bounds are
 \lean{GroupBetti.MW.LO.construct}, \lean{GroupBetti.MW.BP.reducedPairs_lower}
 and \lean{GroupBetti.MW.BP.common_kernel}. The example with a generating
@@ -2480,18 +2574,23 @@ membership by testing bounded columns in shrinking balls about $\delta_h$.
 For irreducibility it uses the direct Fourier argument of
 Section~\ref{inside} and expresses the scalar algebra as $L(\{1\})$.
 
-The identification with an Effros Borel model, the passage from the
-returning conjugates to a free Haar limit in Section~\ref{inside},
-the moment interpretation
-of Theorem~\ref{introA}, the intermediate algebra observation and the density
-extensions from group rings in Section~\ref{unitaries} are paper arguments.
+The formal meaning of the free Haar limit is convergence of every joint
+$*$-monomial to its canonical trace on $G*\FF_k$. Lean constructs the
+injective unital complex $*$-homomorphism on the regular Hilbert spaces,
+checks the subgroup support and Fourier coefficients of the image,
+and proves that every nonzero power of each free generator has trace zero.
+It uses this concrete free product model throughout.
+
+The identification with an Effros Borel model and the extension of
+\emph{norm} convergence from the group ring to coefficients in
+$C_r^*(H)$ in Section~\ref{unitaries} are paper arguments.
 Comparisons with earlier work and applications to groups specified only by
 external references are also outside the formal proof.
 
 \section*{Use of AI tools}
 OpenAI's ChatGPT and Codex assisted in developing the arguments,
-writing the manuscript and implementing the proofs. Claude (Anthropic)
-assisted with review of the statements and exposition. Lean~4 with
+writing the manuscript and implementing the proofs. Claude (Anthropic) and Gemini (Google)
+assisted with review of the proofs, statements and exposition. Lean~4 with
 Mathlib checks the formal results listed in Appendix~\ref{app:lean}.
 It does not check the correspondence between the prose and those
 statements, the historical discussion or the bibliography. AI systems

@@ -12,6 +12,7 @@ import GroupBetti
 #print axioms GroupBetti.MW.BP.reducedPairs_lower
 #print axioms GroupBetti.MW.FC.mem_centre_iff
 #print axioms GroupBetti.MW.FC.orbit_eq_conjugatesOf
+#print axioms GroupBetti.MW.Fourier.Alternates.free_sequence
 #print axioms GroupBetti.MW.Girth.shifted_generates
 #print axioms GroupBetti.MW.Girth.shifted_radius
 #print axioms GroupBetti.MW.LO.construct
@@ -28,10 +29,19 @@ import GroupBetti
 #print axioms GroupBetti.MW.Order.torsion_orders
 #print axioms GroupBetti.MW.Positive.torsion5
 #print axioms GroupBetti.MW.VN.RandomVN.alternating_returns
+#print axioms GroupBetti.MW.VN.RandomVN.free_haar_of_regular_class
 #print axioms GroupBetti.MW.VN.RandomVN.irreducible_of_regular_class
 #print axioms GroupBetti.MW.VN.RandomVN.rigidity_of_regular_class
 #print axioms GroupBetti.MW.VN.RandomVN.unitary_event
+#print axioms GroupBetti.MW.VN.coordinate_limit
+#print axioms GroupBetti.MW.VN.free_moments
+#print axioms GroupBetti.MW.VN.girth_moments
+#print axioms GroupBetti.MW.VN.intermediate_rigidity
+#print axioms GroupBetti.MW.VN.relative_free_haar
+#print axioms GroupBetti.MW.VN.relative_irreducible
 #print axioms GroupBetti.MW.VN.relative_rigidity
+#print axioms GroupBetti.MW.VN.subalgebra_rigidity
+#print axioms GroupBetti.MW.VN.walk_free_moments
 #print axioms GroupBetti.MW.Visible.UniformTests.joint
 #print axioms GroupBetti.MW.Visible.uniform_visible
 #print axioms GroupBetti.MW.Visible.visibility_shifted
@@ -41,6 +51,7 @@ import GroupBetti
 #print axioms GroupBetti.MW.expansion_le_two
 #print axioms GroupBetti.MW.finite_fc_descent
 #print axioms GroupBetti.MW.finite_primes_girth
+#print axioms GroupBetti.MW.five_girth
 #print axioms GroupBetti.MW.fixed_size_girth
 #print axioms GroupBetti.MW.growing_girth
 #print axioms GroupBetti.MW.harmonicTrace_pos_independent
@@ -58,6 +69,7 @@ import GroupBetti
 #print axioms GroupBetti.MW.reduced_one_cut_iff
 #print axioms GroupBetti.MW.reduced_two_iff
 #print axioms GroupBetti.MW.strong_convergence
+#print axioms GroupBetti.MW.torsion_nonvanishing
 #print axioms GroupBetti.MW.torsion_one_zero
 #print axioms GroupBetti.MW.torsion_profile
 #print axioms GroupBetti.MW.trace_stabilization

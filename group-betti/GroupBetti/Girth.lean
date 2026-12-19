@@ -1,6 +1,6 @@
 -- group-betti/GroupBetti/Girth.lean
+import GroupBetti.Statement.Girth
 import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.Data.List.Chain
 import Mathlib.Tactic.Group
 
 /-!
@@ -13,14 +13,6 @@ product or its normal forms is made. We prove normal form bounds directly.
 
 namespace GroupBetti.MW.Girth
 variable {G H ι : Type*} [Group G] [Group H]
-
-/-- Words on an arbitrary alphabet. True is the positive orientation. -/
-def Adj (x y : ι × Bool) : Prop := x.1 ≠ y.1 ∨ x.2 = y.2
-
-def eval (s : ι → G) : List (ι × Bool) → G
-  | [] => 1
-  | (i, true) :: w => s i * eval s w
-  | (i, false) :: w => (s i)⁻¹ * eval s w
 
 /-- No nonempty freely reduced relation of length at most D. -/
 def GirthGT (s : ι → G) (D : ℕ) : Prop :=
@@ -280,11 +272,6 @@ theorem lift_girth (π : G →* H) {s : ι → G} {D : ℕ} (h : GirthGT (π ∘
 
 variable {l : ℕ}
 
-/-- The l+1 generators of the corollary, indexed by none and some i. -/
-def shifted (s : Fin l → G) (Y : G) (q : ℕ) : Option (Fin l) → G
-  | none => Y ^ q
-  | some i => s i * Y ^ (i.val + 1)
-
 /-- The only order-theoretic input is coprimality for Y itself. -/
 theorem shifted_generates {s : Fin l → G} (hgen : Subgroup.closure (Set.range s) = ⊤)
     (Y : G) (hc : Nat.Coprime q (orderOf Y)) :
@@ -404,10 +391,6 @@ theorem shifted_radius {s : Fin l → G} {M n : ℕ} {Y : G} (L : G → ℕ)
   · exact (hp q).trans (Nat.le_add_left _ _)
   · exact (hmul _ _).trans (Nat.add_le_add (hs i)
        ((hp (i.val+1)).trans (Nat.mul_le_mul_right _ (i.isLt.trans_le h.le))))
-
-def pair (a b : G) (i : Fin 2) := if i = 0 then a else b
-
-def triple (a b Y : G) : Option (Fin 2) → G := shifted (pair a b) Y 3
 
 omit [Group G] in
 theorem pair_range (a b : G) : Set.range (pair a b) = {a,b} := by
