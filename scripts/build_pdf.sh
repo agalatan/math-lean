@@ -12,7 +12,7 @@
 #
 # The PDF is stamped with the SHA-256 of the article's sources (the key /SourceHash of its information dictionary).
 # The sources are the files of the project that the routing of CI counts as the article (scripts/projects.py):
-# `.tex`, `.bib`, `.sty`, `.cls`, `.bst` anywhere outside research/, and everything under figures/. --check compiles
+# `.tex`, `.bib`, `.sty`, `.cls`, `.bst` anywhere in the project, and everything under figures/. --check compiles
 # the article in the same strict way on the machine at hand and then requires that the committed main.pdf carries
 # the hash of the committed sources: a PDF that was not rebuilt after the last change of the source does not pass.
 # The bytes of the PDF differ between TeX installations, so they are not compared.
@@ -33,7 +33,7 @@ SUFFIXES = (".tex", ".bib", ".sty", ".cls", ".bst")
 total = hashlib.sha256()
 for path in sorted(p for p in pathlib.Path(".").rglob("*") if p.is_file()):
     parts = path.parts
-    if parts[0] in (".tex-build", ".lake", "research") or not (path.suffix in SUFFIXES or parts[0] == "figures"):
+    if parts[0] in (".tex-build", ".lake") or not (path.suffix in SUFFIXES or parts[0] == "figures"):
         continue
     total.update(f"{path.as_posix()}\0{hashlib.sha256(path.read_bytes()).hexdigest()}\n".encode())
 print(total.hexdigest())

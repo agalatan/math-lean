@@ -18,7 +18,7 @@ FILES = {
     "main.tex": TEX, "sections/intro.tex": "Hello.\n", "README.md": "# Odd order\n",
     "lakefile.toml": 'name = "odd-order"\n', "OddOrder.lean": "import OddOrder.Statement\n",
     "OddOrder/Statement.lean": "namespace OddOrder\nend OddOrder\n", "Axioms.lean": "import OddOrder\n",
-    "research/STATUS.md": "# ledger\n", "research/notes/draft.tex": "\\input{nowhere}\n",
+    "tools/generate.py": "print(1)\n",
 }
 
 
@@ -67,7 +67,7 @@ class MakeArxiv(unittest.TestCase):
         article, ancillary = make_arxiv.split(sorted([*FILES, "main.pdf", "figures/a.png", "refs.bib"]))
         self.assertEqual(article, ["figures/a.png", "main.tex", "refs.bib", "sections/intro.tex"])
         self.assertNotIn("main.pdf", ancillary)
-        self.assertIn("research/notes/draft.tex", ancillary)
+        self.assertIn("tools/generate.py", ancillary)
         self.assertIn("OddOrder/Statement.lean", ancillary)
 
     def test_named_files(self):
@@ -87,7 +87,7 @@ class MakeArxiv(unittest.TestCase):
                 revision = archive.read("anc/REVISION").decode().split()[0]
             self.assertEqual(names, sorted(names))
             self.assertEqual([n for n in names if not n.startswith("anc/")], ["main.tex", "sections/intro.tex"])
-            for name in ("anc/LICENSE", "anc/OddOrder/Statement.lean", "anc/research/STATUS.md", "anc/README.md"):
+            for name in ("anc/LICENSE", "anc/OddOrder/Statement.lean", "anc/tools/generate.py", "anc/README.md"):
                 self.assertIn(name, names)
             self.assertNotIn("anc/main.pdf", names)
             self.assertEqual(revision, run("git", "rev-parse", "HEAD", cwd=repo.root).strip())
