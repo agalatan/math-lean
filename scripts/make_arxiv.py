@@ -16,7 +16,7 @@ A project folder is what would be published (AGENTS.md, "Layout"), so the archiv
 
 Left out: `main.pdf` (arXiv compiles its own) and anything git does not track. The split between article and
 ancillary files is the rule of scripts/build_pdf.sh and of CI's routing: `.tex`, `.bib`, `.sty`, `.cls`, `.bst`
-outside `research/`, and everything under `figures/`.
+and everything under `figures/`.
 
 What is checked, in both modes:
 
@@ -70,10 +70,7 @@ def tracked(project, root=ROOT):
 
 
 def is_article_source(rel):
-    parts = pathlib.PurePosixPath(rel).parts
-    if parts[0] == "research":
-        return False
-    return rel.endswith(TEX_SUFFIXES) or parts[0] == "figures"
+    return rel.endswith(TEX_SUFFIXES) or pathlib.PurePosixPath(rel).parts[0] == "figures"
 
 
 def split(files):

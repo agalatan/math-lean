@@ -8,8 +8,10 @@ For each project `<name>/` (a top-level directory with a `lakefile.toml`, script
 - `<name>` is lower-case words joined by hyphens, and `lakefile.toml` has `name = "<name>"` and exactly one
   `[[lean_lib]]`, called `<Lib>`;
 - these files exist: `README.md`, `lean-toolchain`, `lake-manifest.json`, `<Lib>.lean`, `Axioms.lean`,
-  `axioms/required.txt` (naming at least one theorem) and `research/STATUS.md`; and `main.pdf` if there is a
+  `axioms/required.txt` (naming at least one theorem); and `main.pdf` if there is a
   `main.tex` (the author builds it with scripts/build_pdf.sh and commits it; CI checks that it is current);
+- there is no `<name>/research/`: a project is a finished product, and its ledger and notes live in the top-level
+  `research/<name>/` (docs/RESEARCH.md);
 - every Lean file is `<Lib>.lean`, `Axioms.lean` or lies under `<Lib>/`;
 - **the statement stands alone:** `<Lib>/Statement.lean` exists, and it and the modules under `<Lib>/Statement/`
   import only Mathlib and each other;
@@ -131,9 +133,11 @@ def check(name, root=ROOT):
     if config.get("name") != name:
         err(f'lakefile.toml has name = "{config.get("name")}", expected "{name}"')
     for rel in ("README.md", "lean-toolchain", "lake-manifest.json", f"{lib}.lean", f"{lib}/Statement.lean",
-                "Axioms.lean", "axioms/required.txt", "research/STATUS.md"):
+                "Axioms.lean", "axioms/required.txt"):
         if not (directory / rel).is_file():
             err(f"missing {rel}")
+    if (directory / "research").exists():
+        err(f"a project has no research/ folder: move it to the top-level research/{name}/")
     if (directory / "main.tex").is_file() and not (directory / "main.pdf").is_file():
         err(f"main.tex has no main.pdf: run scripts/build_pdf.sh {name} and commit the result")
     sources = [p for p in directory.rglob("*.lean") if ".lake" not in p.relative_to(directory).parts]

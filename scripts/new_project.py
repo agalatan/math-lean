@@ -9,7 +9,8 @@ copied from `template/`, so the new project shares the template's package store 
 compiled Mathlib; a project changes its own pins later without touching any other.
 
 Creates `<name>/` with: lakefile.toml, lean-toolchain, lake-manifest.json, `<Lib>.lean`, `<Lib>/Statement.lean`,
-`Axioms.lean`, `axioms/required.txt`, `main.tex`, `README.md`, `project.toml`, `research/STATUS.md`; and regenerates
+`Axioms.lean`, `axioms/required.txt`, `main.tex`, `README.md`, `project.toml`; creates the project's record outside
+it, `research/<name>/` with `README.md` and the ledger `STATUS.md`; and regenerates
 the table of projects in the top-level README.md (scripts/index.py). It does not compile the article: `scripts/build_pdf.sh <name>` writes
 `main.pdf`, which the layout check requires beside `main.tex`. Then prints what to do next. Standard library only.
 """
@@ -74,15 +75,20 @@ def files(name, title, lib):
             "| | |\n|---|---|\n"
             f"| Lean statement | [`{lib}/Statement.lean`]({lib}/Statement.lean) |\n"
             "| Article | [`main.tex`](main.tex) and [`main.pdf`](main.pdf), built with `scripts/build_pdf.sh` |\n"
-            "| State of knowledge | [`research/STATUS.md`](research/STATUS.md) |\n\n"
+            f"| State of knowledge | [`research/{name}/STATUS.md`](../research/{name}/STATUS.md), outside the project |\n\n"
             "## Build\n\n```sh\n"
             f"scripts/packages.sh {name}        # from the repository root, once per worktree\n"
             f"cd {name}\nlake build --wfail\n"
             f"lake env lean Axioms.lean | python3 ../scripts/check_axioms.py {name}\n```\n"
         ),
-        "research/STATUS.md": (
+        f"../research/{name}/README.md": (
+            f"# The record of the project {name}\n\n"
+            f"The ledger, notes and scripts of [`{name}/`](../../{name}/README.md). State: **active**.\n"
+        ),
+        f"../research/{name}/STATUS.md": (
             f"# {title}: state of knowledge\n\n"
-            "The living ledger of this project (rules and labels: [`docs/RESEARCH.md`](../../docs/RESEARCH.md)).\n"
+            f"The living ledger of the project [`{name}/`](../../{name}/README.md) (rules and labels:\n"
+            "[`docs/RESEARCH.md`](../../docs/RESEARCH.md)).\n"
             "Edited in place: it describes the current state, with no history and no errata.\n\n"
             "## The problem\n\nState it exactly, with its source.\n\n"
             "## Ledger\n\n| ID | statement | label | author | checker | where |\n|---|---|---|---|---|---|\n\n"
@@ -98,13 +104,13 @@ def main():
     name, title = sys.argv[1], sys.argv[2].strip()
     if not projects.NAME.match(name):
         sys.exit("the name must be lower-case words joined by hyphens, e.g. odd-order")
-    if (ROOT / name).exists():
-        sys.exit(f"{name}/ exists already")
+    if (ROOT / name).exists() or (ROOT / "research" / name).exists():
+        sys.exit(f"{name}/ or research/{name}/ exists already")
     if name in ("scripts", "docs", "handoff", "resources", "research") or not title:
         sys.exit("choose another name, and give a title")
     lib = camel(name)
     for rel, content in files(name, title, lib).items():
-        path = ROOT / name / rel
+        path = (ROOT / name / rel).resolve()
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content)
     readme = ROOT / "README.md"
@@ -112,13 +118,13 @@ def main():
     if text is None:
         sys.exit(f"README.md has no {index.BEGIN} and {index.END} lines: restore them, then python3 scripts/index.py")
     readme.write_text(text)
-    print(f"created {name}/ (Lean library {lib}) and added it to README.md\n\nNext:\n"
+    print(f"created {name}/ (Lean library {lib}) and research/{name}/, and added the project to README.md\n\nNext:\n"
           f"  scripts/packages.sh {name}           # link the shared Mathlib\n"
           f"  (cd {name} && lake build --wfail)    # must be green before the first push\n"
           f"  scripts/build_pdf.sh {name}          # builds {name}/main.pdf: commit it with main.tex\n"
           f"  scripts/setup_github.sh              # creates the label `project: {name}`\n"
           f"  edit {name}/project.toml (the subject line of the index), then python3 scripts/index.py\n"
-          f"  write the problem into {name}/research/STATUS.md and {name}/{lib}/Statement.lean")
+          f"  write the problem into research/{name}/STATUS.md and {name}/{lib}/Statement.lean")
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ import check_projects  # noqa: E402
 
 BASE = {
     "lakefile.toml": 'name = "odd-order"\n[[lean_lib]]\nname = "OddOrder"\n',
-    "README.md": "", "project.toml": 'title = "T"\nsubject = "S"\nstage = "proved"\n', "lean-toolchain": "", "lake-manifest.json": "{}", "research/STATUS.md": "",
+    "README.md": "", "project.toml": 'title = "T"\nsubject = "S"\nstage = "proved"\n', "lean-toolchain": "", "lake-manifest.json": "{}",
     "OddOrder.lean": "import OddOrder.MainResult\n",
     "OddOrder/Statement.lean": "import Mathlib.Algebra.Group.Defs\nnamespace OddOrder\ndef Claim : Prop := True\n"
                                "end OddOrder\n",
@@ -113,6 +113,9 @@ class Structure(unittest.TestCase):
         found = errors({"Axioms.lean": "import OddOrder\n#print axioms OddOrder.main\n#print axioms OddOrder.aux\n",
                         "axioms/required.txt": "OddOrder.main\nOddOrder.aux\n"})
         self.assertOne(found, "names OddOrder.aux, which OddOrder/MainResult.lean does not declare")
+
+    def test_a_project_has_no_research_folder(self):
+        self.assertOne(errors({"research/STATUS.md": "# ledger\n"}), "a project has no research/ folder")
 
     def test_project_toml(self):
         def toml(text):

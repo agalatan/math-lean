@@ -19,6 +19,14 @@ goes here.
 - To build a Lake package here, link the shared Mathlib first: `scripts/packages.sh research/<name>` (or the
   sub-folder that holds the `lakefile.toml`).
 
+## The record of a project
+
+A project folder is a finished product and has no `research/` folder. What is known about its problem beyond the
+article (the ledger `STATUS.md` with its labels, notes, replayable scripts, verbatim source material) is kept in
+`research/<project>/`, the sub-folder with the project's name, in the format of
+[`docs/RESEARCH.md`](../docs/RESEARCH.md). Development that left the project goes to a sub-folder of its own or
+beside the ledger.
+
 ## The few rules that remain
 
 - **Nothing here counts as proved.** CI does not build, check or read this folder. No README, article or ledger of

@@ -11,8 +11,8 @@ rulebook for mathematics outside Lean. This skill is the short version plus what
 ## What the repository is
 
 Independent projects, one per top-level folder with a `lakefile.toml` (`python3 scripts/projects.py list`). Each is
-its own Lake package (own Lean and Mathlib pins), with its article (`main.tex`) and its ledger
-(`research/STATUS.md`). There is no root Lean package and no project imports another. `template/` is the worked
+its own Lake package (own Lean and Mathlib pins), with its article (`main.tex`). Its ledger is outside it,
+in `research/<project>/STATUS.md`: a project has no `research/` folder. There is no root Lean package and no project imports another. `template/` is the worked
 example. The top-level `README.md` is the index.
 
 A project folder holds only what its article and statement need (think: the arXiv upload). Everything else worth
@@ -45,7 +45,7 @@ scripts/packages.sh odd-order && (cd odd-order && lake build --wfail)
 scripts/setup_github.sh                                          # label `project: odd-order`
 ```
 
-Then, before any proof: write the problem exactly, with its sources, into `research/STATUS.md`, and state it in
+Then, before any proof: write the problem exactly, with its sources, into `research/<project>/STATUS.md`, and state it in
 `<Lib>/Statement.lean` with Mathlib's own definitions (the main claims as `def … : Prop`, never with `sorry`).
 The first PR of a project is the statement, the README and the ledger, and nothing else (AGENTS.md §4): it is
 reviewed for "is this the right statement?" before proofs pile up on a wrong one. The `scaffold` placeholder in
@@ -63,7 +63,7 @@ reviewed for "is this the right statement?" before proofs pile up on a wrong one
 | `Axioms.lean`, `axioms/required.txt` | `#print axioms` for every claimed theorem; the main results |
 | `axioms/native.txt` | present only if the project accepts `native_decide` facts |
 | `main.tex`, `main.pdf` | the article and its PDF: after a change, `scripts/build_pdf.sh <project>` until it prints `clean build`, then commit both |
-| `research/STATUS.md` | the ledger; `research/notes/`, `research/code/`, `research/sources/` |
+| `../research/<project>/` | outside the project: the ledger `STATUS.md`, `notes/`, `code/`, `sources/` |
 | `tools/`, `data/` | generators of Lean files and their inputs |
 
 ## Building
@@ -115,9 +115,9 @@ master's cached build of the project; only master saves caches. `gh run list --w
 
 ## Research habits that pay
 
-- Ledger first: before working on a problem, read `research/STATUS.md` whole, including the refuted ideas.
+- Ledger first: before working on a problem, read `research/<project>/STATUS.md` whole, including the refuted ideas.
 - Compute before proving: small cases by computer (GAP, Sage, sympy, a quick Lean `#eval`/`decide`) find false
-  statements in minutes. Record the script under `research/code/` with its replay command.
+  statements in minutes. Record the script under `research/<project>/code/` with its replay command.
 - Labels are claims: **N** is not **C**, "author only" is not independently checked. Never upgrade a label
   without the check it names.
 - When another model hands you a proof, re-derive every step; record what broke.
