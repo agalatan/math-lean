@@ -77,7 +77,8 @@ necessary. In degree six the only totals for $k$ are
 $(0,3,4,1,2,0)+t(1,1,1,1,1,1)$ for $t\in\mathbb F_5$.
 A zero $s$ with nonzero $k$ needs at least two roots on that line.
 The resulting lower bounds are $5,9,9,9,7$. This proves widths 3 and
-5 respectively, and at least five factors for any unrestricted product.
+5 respectively. [The class-seven test](CLASS7.md) raises the necessary
+number of factors for any unrestricted product to nine.
 
 ## Products for the whole table
 

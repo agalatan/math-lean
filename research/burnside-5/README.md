@@ -19,7 +19,7 @@ invisible to both searches. The draft identifies it with $\gamma_{13}(B)$.
 
 | Question | Read | Scope |
 |---|---|---|
-| Which HWW rows factor into fifths? | [Table and example](notes/HWW.md) | Optimal widths 3 and 5 for row (4,2) in classes five and six. All 529 substantive defects through at least degree 15. Exact products open. |
+| Which HWW rows factor into fifths? | [Table and example](notes/HWW.md) | Optimal widths 3, 5 and [9](notes/CLASS7.md) for row (4,2) in classes five to seven. All 529 substantive defects through at least degree 15. Exact products open. |
 | What exactly has been tried? | [Ledger](STATUS.md), [manuscripts](MANUSCRIPTS.md), [inputs](INVENTORY.md) | Draft B1–B90, 34 numbered questions and failed shortcuts |
 | Which assertions have formal statements? | [Draft overview and build](DEVELOPMENT.md), [statement](Burnside5/Statement.lean), [principal results](Burnside5/MainResult.lean), [axiom report](Axioms.lean) | 19 principal declarations. Nine use only standard Lean axioms according to the source audit. The others also use compiler decisions. |
 | Can a smaller presentation suffice? | [Bridge guide](../burnside-bridge/README.md) and [ledger](../burnside-bridge/STATUS.md) | Separate B1–B8, F1–F4 and O1–O4. Its two commutator tests use the adjacent-pair input and finite calculations. |
