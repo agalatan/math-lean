@@ -33,11 +33,20 @@ $$
 $$
 Moreover, there is a circuit with these three columns, each with coefficient 1, all remaining columns of the form on the right. Every such circuit has nonzero quadratic coefficient. It requires at least **21 distinct types** among the 33, including the triple. The lengths of the distinct listed words used, including the triple, sum to at least 112.
 
-**Shorter list.** Both conclusions hold after deleting `ABaB` and `ABBabb` from $Z$. Write $Z_0$ for the remaining 28 words. See §5a. The [nilpotent quotient](Envelope.md) explains why all 30 relations matter for a different question.
+**Sharp version.** One can replace $Z$ by the following 18-element subset $S$.
+
+~~~text
+Ab AB Abb ABB AAbaB ABABab AAbaBB AAbABB AABabb
+AABAbb AABaab AAbbaB AAbbAB ABabAbb ABaBabb ABabbAb ABAbaBB ABAbAbb
+~~~
+
+For this subset every normalized dependence involving the triple has **rank-four area**. Under finiteness the circuit therefore attains both bounds, 21 types and 112 letters, and lifts minimally to the entire $H_R$ cover. Sections 5b and 7 prove this. These counts measure the distinct listed types. A circuit can use many conjugates of the same type.
+
+For the intermediate 28-word set $Z_0$ delete `ABaB` and `ABBabb` from $Z$. See §5a. The [nilpotent quotients](Envelope.md) explain why all 30 relations matter for a different question.
 
 All 30 words have at most seven letters before conjugation. There is no bound here on the conjugators. In particular the radius-15 calculation for entire based roots does not decide (1). The bounds 21 and 112 are specific to this family.
 
-Disproving (1) would prove infinitude. We assume no implication from infinitude to infinite index of H. We have not proved that every obstructing circuit in the ordinary group can be reduced to the form in (1).
+Disproving (1) for any of the stated families would prove infinitude. Section 9 gives a separate single-column test involving only differences of conjugates. We assume no implication from infinitude to infinite index of H. We have not proved that every obstructing circuit in the ordinary group can be reduced to the form in (1).
 
 ## 2. A weight singling out the three roots
 
@@ -131,7 +140,7 @@ Disjoint reductions commute because E is central. The 7,106 comparisons resolve 
 $$
  U= E\cap\widetilde G'\widetilde G^5 .
 $$
-[Cost.mjs](../../code/circuits/Cost.mjs) takes lifts of 12 pivots of G, forms their fifth powers and pairwise commutators, and closes under conjugation. These initial elements normally generate $\widetilde G'\widetilde G^5$ since E is central of exponent five. The closure gives eight pivots projecting nontrivially to R. The central remainders of the initial generators, pivot powers and commutators with pivots and generators span a nine-dimensional space. This is U. Indeed ordered products of the eight pivots together with this space are closed by the checked rules, contain the initial generators and form a normal subgroup of $\widetilde G$. Projections of the ordered products differ at the leading coordinate of the first differing exponent. All pivots and remainders were obtained inside the normal closure.
+[Cost.mjs](../../code/circuits/Cost.mjs) takes fifth powers of lifts of 12 pivots of G, forms the six pairwise commutators on the first four marks, and closes under conjugation. Ignore the final Heisenberg coordinate until §7. The first four marks generate G by the forward pentagon. They occur among the generators used to build the pivots, and their lifts together with E generate $\widetilde G$. Thus the indicated powers and commutators normally generate $\widetilde G'\widetilde G^5$ since E is central of exponent five. The closure gives eight pivots projecting nontrivially to R. The central remainders of the initial generators, pivot powers and commutators with pivots and generators span a nine-dimensional space. This is U. Indeed ordered products of the eight pivots together with this space are closed by the checked rules, contain the initial generators and form a normal subgroup of $\widetilde G$. Projections of the ordered products differ at the leading coordinate of the first differing exponent. All pivots and remainders were obtained inside the normal closure.
 
 **Counting types.** In E, conjugation does not affect a fifth-power class. Sum coefficients by type in the ordered list $(u_0,u_1,u_2,Z)$. The 33 classes in $E/U$ have an 11-dimensional kernel. Normalizing the first three coordinates to $1,1,1$, the type totals must be
 $$
@@ -150,7 +159,7 @@ To minimize support set coordinates in J to zero. The remaining 25 choices have 
 ~~~
 ABB ABABab AAbABB AABAbb AABaab AAbbaB AAbbAB ABAbaBB ABAbAbb
 ~~~
-This lower bound need not be attained in the graph. A zero total for a type can still require columns of that type.
+A zero total alone does not remove a type from an expression. The next steps justify the deletions using conjugation.
 
 ## 5a. Two deletions and a direct proof of membership
 
@@ -164,6 +173,45 @@ Adjoining the sum of the three active corrections does not increase the second r
 
 Consequently the sum of the three active powers in $Q_0$ is represented by an element of $N_R\cap K_R'K_R^5$. Its image in $H_1(K_R;k)$ vanishes. This proves the shorter version of (1) for $K_R$ without using the three functionals. Under finiteness it proves membership for $K$. The moment argument in §2 extracts the circuit and the lower bounds of §5 still apply.
 
+## 5b. Attaining the minimum with 18 passive types
+
+There are exactly four choices in §5 of minimum support with all unit parameters set to zero. Write $S_{\alpha,\beta}$ for their passive supports. The strings give the 30 passive coefficients in the order of $Z$. In each row the active coefficients are $1,1,1$. Length includes the triple. The last column is proved in §7.
+
+| $(\alpha,\beta)$ | Passive coefficients | Length | Heisenberg entry |
+|---|---|---:|---:|
+| $(3,1)$ | `100400000041033100043314123133` | 118 | 2 |
+| $(3,4)$ | `103400000001203100043314111433` | 116 | 0 |
+| $(4,1)$ | `240400000000330100444314123133` | 116 | 3 |
+| $(4,4)$ | `243400000010000100444314111433` | 112 | 1 |
+
+Fix any one of these sets $S'$, so $S=S_{4,4}$. The 18 classes in $E/U$ are independent by [Cost.mjs](../../code/circuits/Cost.mjs). Thus the prescribed totals are unique. As in §5a write $Q'=M/M_{S'}$. The calculation in §5 puts the sum of the three active powers, plus the 18 indicated multiples, in $U$ modulo $\Delta M$. Lifting $U$ as in §5a, we only need the image of $\Delta Q'$ to vanish in $H_1(K_R;k)$ modulo the passive columns.
+
+**The relevant conjugation is already inside the subgroup.** Put $X=a-1$ and $Y=b-1$. We will show
+$$
+ \Delta^2 Q'=0,\qquad \Delta Q'=YQ'.
+$$
+The mark $v_0$ has exponent sums $(0,1)$, so $v_0-1=Y$ modulo $\Delta^2$. But $v_0\in K_R$, and conjugation by it is trivial after passing to the abelianization of $K_R$. This kills precisely the remaining error. It proves (1) with $S'$ for $K_R$, and thus for $K$ under finiteness. Extract a circuit as in §2. By the independence just noted, its normalized totals are still the displayed row.
+
+**Checking the two identities.** Repeat §4 through degree two in the augmentation ideal. Use blocks
+$$
+ 1,\ X,\ Y,\ X^2,\ XY,\ YX,\ Y^2
+$$
+on the same 595 symbols. A normal prefix beginning $a^i b^j g_3^l$ acts modulo $\Delta^3$ by
+$$
+ 1+iX+jY+\binom i2 X^2+(ij-l)XY+lYX+\binom j2 Y^2 .
+$$
+Indeed $g_3=[b,a]$ contributes $YX-XY$ and all higher letters have weight at least three. In a swap across a run $g_3^r$ the exponents on the left are $r-1,\ldots,0$, summing to $\binom r2$. Higher-index runs keep the entire $g_3$ prefix. An initial overlap rewrite uses just its actual prefix. Include also the self-overlap of $g_3^5$, which says $(YX-XY)$ kills its correction. Include each row and all its left translates by the six nonconstant operators above.
+
+[Jet.mjs](../../code/circuits/Jet.mjs) eliminates in the displayed order over $k$. The dimensions are those of successive truncations of the **same formal quotient**.
+
+| Rows | Degree 0 | Through degree 1 | Through degree 2 |
+|---|---:|---:|---:|
+| Definitions and overlaps | 31 | 51 | 84 |
+| Also the 18 powers and translates, each choice | 13 | 16 | 16 |
+| Also the 595 vectors $Yv$ on correction generators | 13 | 13 | 13 |
+
+In the middle row the entire last four blocks vanish in the formal quotient, since projection away from them has zero kernel. The formal module surjects onto $Q'/\Delta^3Q'$. Thus $\Delta^2Q'=\Delta^3Q'$, giving $\Delta^2Q'=0$ by nilpotence. In the last row the first differences vanish modulo the $Yv$, proving $\Delta Q'=YQ'$. No equality of separate upper bounds on unknown dimensions is used.
+
 ## 6. Rank-four area and minimality under transfer
 
 **Without assuming finiteness.** [Connected.md](./Connected.md) and [Transfer.md](./Transfer.md) prove the following implication for the global family in K. Any dependence with $\mathcal O\ne0$ implies a circuit with $\mathcal O\ne0$ and area of rank four. For this circuit of m columns, all $5^{12}m$ columns of its G-cover form a single circuit. The dependence is unique up to scaling on the lifted family.
@@ -176,46 +224,32 @@ Rank four means the first coordinate is nonzero. Reverse minus forward pentagon 
 
 In the cover, a second dependence would give a nonzero fixed vector modulo the norm line under the deck 5-group. A representative would have coefficients $b_i-c_i\alpha(g)$ for a nonzero deck character $\alpha$. The equation on the identity sheet would force zero contraction of the area by this character. Rank four excludes it. [Transfer.md](./Transfer.md) proves the converse criterion with the intrinsic area as well.
 
-**Compatibility with the triple.** In the finite case the fixed triple, the 21-type bound and rank four can be imposed simultaneously if the passive family is enlarged as in §7. Here the length bound before conjugation goes from 7 to **11**. We do not claim that the initial length-seven circuit automatically has rank four.
+## 7. Rank four is forced on the 112-letter support
 
-## 7. A simultaneous version under the finiteness hypothesis
-
-Assume $\mathcal B=R$. Keep the active triple exactly as in (1). For each $z\in Z$ choose a cyclic rotation q, a simple root $r=ab^\epsilon$ with $\epsilon=\pm1$, and a sign $\sigma=\pm1$. Allow as additional passive columns conjugates of cyclic reductions in D of $r^{5\sigma}q$. Use one further choice $q=ab$, $r=aB$, $\sigma=-1$. The conditions below permit all these choices with cyclically reduced length at most **11**. All new words are passive since they agree with q in $\mathcal B$ up to conjugacy. The same type is retained up to sign, since $r^5$ is central of order dividing five in $\widetilde R$ and $ab,aB$ are conjugates of inverses of $AB,Ab$. Thus the bound of 21 types survives.
-
-**One signed insertion suffices.** Write $p_x(q)=p(xqx^{-1})$. For every stem x we have
+The second test can be evaluated directly on the same 21 types. Define
 $$
- V_x=\sum_{i=0}^4p_x(q^i r q^{-i}),\qquad
- p_x(r^{5\sigma}q)=p_x(q)+\sigma V_x .
+ \beta'=(0,1,1,1),\qquad g=\chi\wedge\beta',\qquad
+ g(\omega)=\omega_{01}+\omega_{02}+\omega_{03}.
 $$
-Use $P=k[z]/z^4\rtimes C_5$ from [Connected.md](./Connected.md), $S=1+z$, with a acting by S, b the module element 1, and the marks mapping to the line $L_0=\langle 1+z^2-z^3\rangle$. Write $r=(W,1)$, $W=\epsilon S$. When q has nonzero a-exponent u write $q^{u^{-1}}=(Q,1)$ in P. For q of slope $\epsilon$ require both $w(q)\ne 0$ and $Q\ne W$. For the other slopes impose neither condition. [Jet.mjs](../../code/circuits/Jet.mjs) checks the existence and length assertion by enumerating rotations, r and signs. For equal slopes it tests $Q-W$ by summing $\pm\binom{j}{d}$ at letters $b^{\pm1}$ of $q^{u^{-1}}r^{-1}$ with preceding a-exponent j, for $1\le d\le 3$.
+With the successive differences in §3, $\chi(x)=\chi(y)=\chi(z)=\chi(t)=1$ and $\beta'$ has values $0,-1,-1,-1$. Thus $g$ takes the value $-1$ on $x\wedge t-y\wedge z$ and vanishes on the other two basis elements in §6. In particular $g(\omega)\ne0$ is equivalent to rank four on the allowed area space.
 
-The original nonzero-chain checks in [Jet.mjs](../../code/circuits/Jet.mjs) and [check.mjs](../../code/circuits/check.mjs) cover every $p_x(q)$, as changing a rotation just changes the stem. A stem of a-exponent j replaces the starting line by $L_j=S^{-j}L_0$ up to translation and a linear coordinate change. When q has a-exponent zero, write $q=(Q,0)$. Its vector is outside all $L_j$ by the same checks, preserved by rotation since it multiplies Q by a power of S.
+**A second central coordinate.** Form the fiber product of $\widetilde G$ with $UT_3(k)$ over $k^2$ via $(\chi,\beta')$ pulled back from $G$ and the two first superdiagonal entries. Call this group $F$. Above the identity of $G$ it has kernel $E\oplus k$. In
+$$
+ U^+=(E\oplus k)\cap F'F^5
+$$
+the last coordinate records the entry 13. The projection of $U^+$ onto $U$ is onto, since expressions by commutators and fifth powers lift. To compute it, add one coordinate to the subgroup calculation in §5. Fifth powers have entry zero. The initial commutators $[v_i,v_j]$ for $0\le i<j<4$ have entry 1 for $i=0$ and zero otherwise. All subsequent conjugations preserve the entry, and brackets with derived elements have entry zero. Indeed every element of $F'F^5$ has central Heisenberg component. This justifies adding the entry as an ordinary scalar in the closure calculation, even though multiplication in the full Heisenberg group has a cross term.
 
-The chain of the norm in $L_j\backslash P$ is $A(a-1)$ up to orientation, with
-$$
- A=\sum_{i,l=0}^4 L_j q^i r^l.
-$$
-Write $F_U(i)=\sum_{0\le d<i}S^dU$ for $0\le i\le4$, extended periodically. If q has nonzero a-exponent, reindex its powers by those of the normalized element. On layer $k_0=i+l$ the module coordinates of A are
-$$
- F_{Q-W}(i)+F_W(k_0)\pmod {L_j}.
-$$
-For distinct slopes, $Q-W$ is a unit, so the successive differences of $F_{Q-W}(i)$ span the entire module. For equal slopes the first difference $Q-W$ is nonzero with zero constant term, impossible for a nonzero vector of $L_j$. In either case these five points cannot all coincide. Thus the distribution is nonzero over k and supported on at most five of the 125 positions. When $q=(Q,0)$ the distribution is that of $iQ$ translated by $F_W(k_0)$, again nonzero. Invariance of A under a would force the untranslated distribution invariant under each $S^{k_0}W\bmod L_j$. These generate the quotient, forcing uniformity. This proves $V_x\ne0$.
+[Cost.mjs](../../code/circuits/Cost.mjs) finds nine pivots in $U^+$ and none supported in the last coordinate. Hence $U^+$ is the graph of a linear functional $U\to k$. Reducing the four weighted sums of power corrections against this graph gives the final column of §5b.
 
-Project the insertion relation onto each matroid component span. All five summands of $V_x$ have value 1 under the scalar slope character at $\epsilon$. For different slopes the same character vanishes on the other two columns. Thus the five summands all belong to one component, counting multiplicities. Since $V_x\ne0$ and $p_x(q)\ne0$, this component contains $p_x(q)$ as well. For equal slopes apply w first. It vanishes on all five summands and takes the same nonzero value on $p_x(q)$ and the inserted column. These two lie in one component. Any different component meeting the sum would have to contain all five summands by the slope character, contradicting $V_x\ne0$.
-
-In particular $p_x(q),p_x(r),p_{xq}(r)$ are connected. Taking $q=ab$, $r=aB$ connects the two simple types at every stem and connects $p_x(r)$ to $p_{xq}(r)$. Also $p_{xr}(r)=p_x(r)$. Since $r^{-1}q=b^2$ and q and r generate D, this connects all simple columns under all stems. Each of the original Z types therefore joins the same component.
-
-**Both tests in that component.** The dependence from (1) meets a passive column, since the nonzero slope scalar characters would preclude a dependence on the triple alone. Extracting a circuit puts the active columns in the same component. For a second dependence put
+**Why this forces the area for every choice of conjugators.** Map $K$ to $F$ using its projection to $\widetilde G$ and any lift of $(\chi,\beta')$ to the Heisenberg group. Such a lift exists since $K$ is free. A product representing a dependence lies in $K'K^5$, and its image is in $U^+$. Its $E$ coordinate depends only on the type totals. Its Heisenberg entry is $g(\omega)/2$ by the area convention of §2. Thus for $S_{4,4}$ every normalized dependence has
 $$
- n_{\rm rev}=(v_0v_4v_3v_2v_1)(v_0v_1v_2v_3v_4)^{-1}.
+ f(\omega)=3,\qquad g(\omega)=2 .
 $$
-The two pentagon identities put this element in N. Its class in $H_1(K;k)$ is zero. Its area is $-2\sum_{i<j<4} e_i\wedge e_j$, which has rank four and is killed by f. Hence all three functionals of §3 vanish on it. Its class in M belongs to $M_Z$, so it can be expressed using just the original passive conjugates. This expression preserves the entire central area, since the area lift on K sends N to a central group of exponent five and thus factors there through M. It gives a passive dependence of rank-four area.
-
-The shortest-path lemma of [Connected.md](./Connected.md) combines the two tests into one circuit. Its active coefficients are proportional to $(1,1,1)$, so we can restore the prescribed normalization. The transfer criterion gives minimality in the entire G-cover.
+No finiteness hypothesis is needed for this implication. Under finiteness, §5b supplies a circuit with these totals. It has rank four and the transfer conclusion of §6 applies without adding any roots. The same argument gives rank four for the first and third rows of the table. The second row forces rank two since $g(\omega)=0$ and $f(\omega)\ne0$.
 
 ## 8. The remaining ordinary-group problem
 
-Here is a concrete dual form of (1). Throughout this section one may also replace $Z$ by $Z_0$ using §5a. Work on the actual cosets $H\backslash\mathcal B$. For any function $\phi$ from these cosets to k, pair it with the oriented Bass–Serre chain of the loop spelling $z^5$ starting at e. Call the result $D_z\phi(e)$. Equivalently, for each a-syllable take the value after the turn minus the value before it, and sum over all five copies, with a common choice of orientation. The endpoint halves of the initial edge combine since the path closes. Arbitrary stems cancel.
+Here is a concrete dual form of (1). Throughout this section one may replace $Z$ by any of the four 18-element sets in §5b. Separating just one suffices. Work on the actual cosets $H\backslash\mathcal B$. For any function $\phi$ from these cosets to k, pair it with the oriented Bass–Serre chain of the loop spelling $z^5$ starting at e. Call the result $D_z\phi(e)$. Equivalently, for each a-syllable take the value after the turn minus the value before it, and sum over all five copies, with a common choice of orientation. The endpoint halves of the initial edge combine since the path closes. Arbitrary stems cancel.
 
 It suffices to find a function satisfying
 $$
@@ -223,9 +257,43 @@ $$
  \qquad
  \sum_{i=0}^2D_{u_i}\phi(H)=1.
 $$
-In fact this is equivalent to failure of (1), by extending a linear functional from a subspace of the finite-support edge chains. There is no finite support condition on $\phi$. A function pulled back from a finite quotient of $\mathcal B$ cannot work. Every such quotient factors through R and §3 proves the opposite span membership there. The outstanding problem is to separate the three specified loops on the ordinary coset graph or find another obstruction there.
+In fact this is equivalent to failure of (1), by extending a linear functional from a subspace of the finite-support edge chains. There is no finite support condition on $\phi$. A function pulled back from a finite quotient of $\mathcal B$ cannot work. Every such quotient factors through R and §§3 and 5b prove the opposite span membership there. The outstanding problem is to separate the three specified loops on the ordinary coset graph or find another obstruction there.
 
 [CircuitGeometry.md](./CircuitGeometry.md), [StarIntersections.md](./StarIntersections.md) and [Longest.md](./Longest.md) provide complementary restrictions on shortest circuits. Among them are a five-junction bound for every longest face and an intersection bound of two edges for orbit sets on different finite slopes. The length-minimizing argument and the rank-four replacement can select different circuits.
+
+## 9. A single column against differences of 16 types
+
+Here is a separate sufficient criterion for infinitude. It uses no quadratic-profile assumption. Let $L$ be the following list.
+
+~~~text
+AB Ab AAB AAb ABB Abb AABB AAbb ABAb ABab AAbAB AAbaB ABaBB ABabb AABBAB AAbbAB
+~~~
+
+For $x\in D$ write $p_x(q)=p(xqx^{-1})$. Let $W_L$ be the span in $H_1(K;k)$ of
+$$
+ p_x(q)-p(q),\qquad q\in L,\ x\in D .
+$$
+If $\mathcal B$ is finite, then
+$$
+ \boxed{p(\mathrm{ABaB})\in W_L.} \tag{2}
+$$
+In particular, to prove infinitude it suffices to find a character of $K$ taking value 1 on $(\mathrm{ABaB})^5$ and constant on each of the 16 conjugacy families of powers. The test does not prescribe the constants. For the dual formulation of §8 ask that $D_q\phi(e)$ be constant in $e$ for each listed $q$, and $D_{\mathrm{ABaB}}\phi(H)=1$.
+
+**Proof.** Work first with $K_R$. In $M$ put
+$$
+ L'=\sum_{q\in L}\Delta[q^5],\qquad Q''=M/L'.
+$$
+The image of $L'$ in $H_1(K_R;k)$ is exactly the corresponding difference space. In the system of §5b use as additional rows only $X[q^5],Y[q^5]$ and their translates for the 16 words. These generate the differences since $X,Y$ generate the augmentation ideal as a left ideal. The three successive dimensions in [Jet.mjs](../../code/circuits/Jet.mjs) are $(31,34,34)$ and after killing all $Yv$ they are $(31,31,31)$. The same projection and nilpotence argument proves
+$$
+ \Delta^2 Q''=0,\qquad \Delta Q''=YQ''=(v_0-1)Q''.
+$$
+Hence every conjugation difference on $M$ vanishes modulo the indicated 16 families in $H_1(K_R;k)$.
+
+In fact the image of $M$ modulo these families is exactly $E/U$. The preceding calculation kills $\Delta M$, and the kernel of $M\to H_1(K_R;k)$ projects onto $U$ by §5a. Since the differences themselves map to zero in $E$, there is no further kernel. This gives dimension $31-9=22$, and the entire quotient of $H_1(K_R;k)$ has dimension $22+4=26$ since the remaining quotient is $H_1(G;k)$.
+
+Finally [Cost.mjs](../../code/circuits/Cost.mjs) finds that the correction of $(\mathrm{ABaB})^5$ belongs to $U$, with Heisenberg entry 1 in §7. This proves (2) for $K_R$ and thus under finiteness for $K$. Every expression as in (2), read as a dependence with target coefficient 1, has $g(\omega)=2$ because differences cancel in $E$. Its $f(\omega)$ is zero by §2, since the target has zero first exponent sum and the weights are conjugation invariant. This test and the nonzero quadratic test therefore concern different dependences.
+
+**A dimension criterion without choosing a target.** Even without finiteness the space of characters of $K$ constant on the 16 families contains a canonical 26-dimensional subspace. Indeed $K\to\widetilde G$ is onto. The marks generate $G$, and the 30 powers from $Z$ together with the auxiliary triple from §4 span all of $E$ by the constant rank test. Every character of $\widetilde G$ kills the differences by centrality. These characters form a space of dimension $4+31-9=26$. If $\mathcal B$ is finite, they exhaust the constrained characters by the dimension calculation above. Consequently it would suffice to find **one** character outside this subspace. Equivalently, it suffices to find 27 independent characters satisfying the 16 constancy conditions. Failure of (2) is one way to do so.
 
 ## Verification and inputs
 

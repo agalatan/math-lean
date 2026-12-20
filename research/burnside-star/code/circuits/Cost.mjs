@@ -1,17 +1,17 @@
 // research/burnside-star/code/circuits/Cost.mjs
 // codex-2127 · research only, task #189
 // Central quotient test on the 30 permitted types. Node.js >=20.
-import {central,collect,fifth,dictionaries,active,chosen,short} from './Jet.mjs'
+import {central,collect,fifth,dictionaries,active,chosen,short,masks18} from './Jet.mjs'
 import {v} from '../Hww.mjs'
 import assert from 'node:assert/strict'
 const zeros=n=>Array(n).fill(0)
 const plus=(x,y,k=1)=>x.map((a,i)=>(a+k*y[i])%5)
 const line=g=>g.flatMap((e,i)=>Array(e).fill(i))
-const ext=g=>[g,zeros(31)]
+const ext=g=>[g,zeros(32)]
 const one=ext(zeros(35))
 function mul([x,a],[y,b]){
  const [g,t]=collect(line(x).concat(line(y)))
- return [[...g],plus(plus(a,b),central(t))]
+ return [[...g],plus(plus(a,b),central(t).concat(0))]
 }
 const power=(a,n)=>Array(n).fill(a).reduce(mul,one)
 const inverse=a=>{const [g,z]=power(a,5)
@@ -51,7 +51,13 @@ const size=B=>B.filter(Boolean).length
 const W=[]
 function offer(z){const [r,i]=reduced(W,z);if(i)W[i]=r}
 const initial=basisH.map(x=>power(x,5))
-for(const x of basisH)for(const y of basisH)initial.push(bracket(x,y))
+// Derived elements carry a central Heisenberg entry for the marking
+// (1,0,0,0) and (0,1,1,1). Only the initial mark brackets need a tag.
+for(const [i,x] of v.slice(0,4).entries())for(const y of v.slice(i+1,4)){
+ const z=bracket(ext(x),ext(y))
+ z[1][31]=Number(i===0)
+ initial.push(z)
+}
 initial.forEach(offer)
 for(;;){
  const old=size(W)
@@ -60,17 +66,20 @@ for(;;){
 }
 const D=W.filter(Boolean)
 assert.equal(D.length,8)
-const U=[]
+const tagged=[]
 function consume(g){
  const [[,u],i]=reduced(W,g)
  assert.equal(i,0)
- add(U,u)
+ add(tagged,u)
 }
 initial.forEach(consume)
 for(const x of D) {
  consume(power(x,5))
  for(const y of basisH.concat(D))consume(bracket(x,y))
 }
+assert.equal(size(tagged),9)
+assert(!tagged[31])
+const U=tagged.map(r=>r.slice(0,31))
 assert.equal(size(U),9)
 console.log('Central part of the mod-5 derived subgroup',size(U))
 for(const n of [0,1,2]){
@@ -96,6 +105,24 @@ for(const n of [0,1,2]){
  const minTypes=Math.min(...masks.map(r=>r.filter(Boolean).length))
  const minLength=Math.min(...masks.map(r=>r.reduce((s,x,i)=>s+(x?kinds[i].length:0),0)))
  assert.deepEqual([mandatory.length,minTypes,minLength],[[3,14,79],[12,19,103],[12,21,112]][n])
+ if(n===2){
+   const minimal=masks.filter(r=>r.filter(Boolean).length===21)
+   assert.deepEqual(minimal.map(r=>r.slice(3).join('')),masks18)
+   for(const [j,row] of minimal.entries()){
+     const support=kinds.filter((_,i)=>row[i])
+     assert.equal(support.join('').length,[118,116,116,112][j])
+     const B=U.slice()
+     for(let i=3;i<kinds.length;i++) if(row[i])assert(add(B,col[i]))
+     assert.equal(size(B),27)
+     let t=zeros(32)
+     for(const [i,c] of row.entries())t=plus(t,col[i].concat(0),c)
+     for(let i=0;i<31;i++)if(t[i]) t=plus(t,tagged[i],5-t[i])
+     assert.deepEqual(t.slice(0,31),zeros(31))
+     const value=(5-t[31])%5
+     console.log('Support',j,'Heisenberg entry',value,'letters',support.join('').length)
+     assert.equal(value,[2,0,3,1][j])
+   }
+ }
  console.log('Case',n,'mandatory',mandatory.length,mandatory.join(' '),'min',minTypes,minLength)
  console.log('Kernel basis',C.map(r=>r.join('')))
 }
@@ -121,3 +148,9 @@ assert.equal(add(e,plus(c2,last,3)),false)
 assert(add(e,last))
 assert(add(e,central(fifth('ABBabb'))))
 console.log('Last two commutators are 3 and 2 times the nonzero ABaB power.')
+
+// Single-column test. The ABaB correction belongs to U, with tag 1.
+let row=last.concat(0)
+for(let i=0;i<31;i++)if(row[i])row=plus(row,tagged[i],5-row[i])
+assert.deepEqual(row,zeros(31).concat(4))
+console.log('ABaB correction in U with Heisenberg entry 1')

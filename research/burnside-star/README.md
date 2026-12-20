@@ -35,7 +35,9 @@ Thus it would suffice to find an element of the middle group outside the left gr
 $$
 p(\mathrm{ABAb})+p(\mathrm{AbAbb})+p(\mathrm{AABaB})
 $$
-from the span of all conjugates of [28 specified types](notes/circuits/StarCircuits.md)? Finiteness forces membership, with at least 21 types including the three displayed. The [quadratic profile](notes/circuits/StarWeights.md) gives the obstruction. The [nilpotent quotients](notes/circuits/Envelope.md) explain what the finite calculation proves. The [radius-15 computation](notes/circuits/Radius.md) allows arbitrary exponent-five targets but bounds the entire conjugated root. It leaves the unrestricted span question open.
+from the span of all conjugates of [18 specified types](notes/circuits/StarCircuits.md)? Finiteness forces membership. All 18 types are then necessary within this family. Including the three displayed words, this attains the bounds of 21 types and 112 letters of distinct types. Every normalized dependence on this list has rank-four area. The [quadratic profile](notes/circuits/StarWeights.md) gives the obstruction. The [nilpotent quotients](notes/circuits/Envelope.md) explain what the finite calculation proves. The [radius-15 computation](notes/circuits/Radius.md) allows arbitrary exponent-five targets but bounds the entire conjugated root. It leaves the unrestricted span question open.
+
+A separate test in §9 of the same note uses the single column $p(\mathrm{ABaB})$. Finiteness forces it into the span of **differences** $p(xqx^{-1})-p(q)$ for 16 listed types $q$ of length at most six. The space of characters constant on those families contains 26 independent characters from a finite model. A 27th independent one would prove infinitude.
 
 ## What to read next
 
