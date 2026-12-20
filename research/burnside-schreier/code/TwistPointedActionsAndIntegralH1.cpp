@@ -9,7 +9,7 @@
 //        - ua2(5)     : [a, w_k] = 1 + 4 length-<=2 {u, a} primitive fifth powers (mod-11 = 1!),
 //        - lv1_tw(7)  : [a, w_k] = 1 + u^5 = 1 + (a u^{-m})^5 = 1 (m=0..4) => H_1(K; Z) = 0,
 //        - ua3(9)     : [a, w_k] = 1 + 8 length-<=3 {u, a} primitive fifth powers => H_1(K; Z) = 0,
-//        - uabw3(69)  : [a, w_k] = 1 + 72 length-<=3 {u,a,b,w} primitive fifths => H_1(K; Z) = 0.
+//        - uabw3(73)  : [a, w_k] = 1 + 72 length-<=3 {u,a,b,w} primitive fifths => H_1(K; Z) = 0.
 //   2. Independent replay of the 4 kernel-checked row-paste deductions w_k = 1 => a = 1 (BS26),
 //      L = 2 pure Felsch index-1 closures over <u> (11, 38, 30, 58 defined cosets -> live = 1),
 //      L = 3 pure Felsch closures of TwistGroup (+-2) + [a^u, w_k] = 1 over <a, w_k>
@@ -883,7 +883,8 @@ static void verify_integral_Z_abelianization() {
         {
             std::vector<Word> r = {tw_ua};
             for (const auto& rt : roots_uabw3) r.push_back(fifth_ua(uabw_to_ua(rt, oc.koff)));
-            stages.push_back({"uabw3(69)", std::move(r)});
+            assert(r.size() == 73);
+            stages.push_back({"uabw3(73)", std::move(r)});
         }
 
         std::cout << "  [" << oc.name << ", k=" << oc.koff << "]\n";
@@ -921,7 +922,7 @@ static void verify_integral_Z_abelianization() {
             }
 
             std::string st_name(st.label);
-            if (st_name == "ua3(9)" || st_name == "uabw3(69)") {
+            if (st_name == "lv1_tw(7)" || st_name == "ua3(9)" || st_name == "uabw3(73)") {
                 assert(all_modp_zero);
             }
 
@@ -1633,6 +1634,9 @@ static void complete_and_audit_wreath_witness(FlatRowTable10 T, int k, int round
     int certified_n = 0;
     std::string fail_reason;
     Word first_fail_v;
+    size_t fail_layer_words = 0;
+    size_t fail_layer_fifth = 0;
+    size_t fail_layer_twist = 0;
 
     std::vector<Word> prev_layer = {{}};
     for (int n = 1; n <= max_audit_radius; ++n) {
@@ -1649,39 +1653,55 @@ static void complete_and_audit_wreath_witness(FlatRowTable10 T, int k, int round
             }
         }
 
-        // Parallel check across cur_layer, keeping lexicographically first failure if any
+        // Parallel exhaustive check across 100% of cur_layer (no early break), recording both
+        // total fifth-power / twist-conjugate failure counts and the lexicographically first failure
         unsigned int nth = std::min(16U, std::max(1U, std::thread::hardware_concurrency()));
         if (cur_layer.size() < 4096) nth = 1;
         std::mutex fail_mtx;
         size_t best_fail_idx = SIZE_MAX;
+        size_t total_fifth_fails = 0;
+        size_t total_twist_fails = 0;
 
         auto worker = [&](size_t lo, size_t hi) {
+            size_t loc_fifth = 0;
+            size_t loc_twist = 0;
+            size_t loc_best_idx = SIZE_MAX;
+            Word loc_best_v;
+            std::string loc_best_reason;
             for (size_t idx = lo; idx < hi; ++idx) {
                 const Word& v = cur_layer[idx];
                 // 1. Check rho(v^5)(base_p) == base_p (apply v five times!)
                 std::pair<int, uint32_t> q = base_p;
                 for (int r = 0; r < 5; ++r) q = eval_left_hom(v, q);
                 if (q != base_p) {
-                    std::lock_guard<std::mutex> lk(fail_mtx);
-                    if (idx < best_fail_idx) {
-                        best_fail_idx = idx;
-                        first_fail_v = v;
-                        fail_reason = "fifth(v^5)";
+                    ++loc_fifth;
+                    if (idx < loc_best_idx) {
+                        loc_best_idx = idx;
+                        loc_best_v = v;
+                        loc_best_reason = "fifth(v^5)";
                     }
-                    break;
                 }
                 // 2. Check rho(v^-1 * fTw * v)(base_p) == base_p:
                 //    in left hom, rho(v^-1 * fTw * v)(base_p) == base_p <=>
                 //    rho(fTw)(rho(v)(base_p)) == rho(v)(base_p)!
                 std::pair<int, uint32_t> pv = eval_left_hom(v, base_p);
                 if (eval_left_hom(fTw, pv) != pv) {
-                    std::lock_guard<std::mutex> lk(fail_mtx);
-                    if (idx < best_fail_idx) {
-                        best_fail_idx = idx;
-                        first_fail_v = v;
-                        fail_reason = "twist([a,w_k]^v)";
+                    ++loc_twist;
+                    if (idx < loc_best_idx) {
+                        loc_best_idx = idx;
+                        loc_best_v = v;
+                        loc_best_reason = "twist([a,w_k]^v)";
                     }
-                    break;
+                }
+            }
+            if (loc_fifth > 0 || loc_twist > 0) {
+                std::lock_guard<std::mutex> lk(fail_mtx);
+                total_fifth_fails += loc_fifth;
+                total_twist_fails += loc_twist;
+                if (loc_best_idx < best_fail_idx) {
+                    best_fail_idx = loc_best_idx;
+                    first_fail_v = std::move(loc_best_v);
+                    fail_reason = std::move(loc_best_reason);
                 }
             }
         };
@@ -1699,7 +1719,13 @@ static void complete_and_audit_wreath_witness(FlatRowTable10 T, int k, int round
             for (auto& th : pool) th.join();
         }
 
-        if (best_fail_idx != SIZE_MAX) break;
+        if (best_fail_idx != SIZE_MAX) {
+            fail_layer_words = cur_layer.size();
+            fail_layer_fifth = total_fifth_fails;
+            fail_layer_twist = total_twist_fails;
+            assert(fail_layer_fifth == 0);
+            break;
+        }
         certified_n = n;
         prev_layer = std::move(cur_layer);
     }
@@ -1711,7 +1737,10 @@ static void complete_and_audit_wreath_witness(FlatRowTable10 T, int k, int round
               << " certified_ballF2_radius=" << certified_n;
     if (!first_fail_v.empty()) {
         std::cout << " first_fail@" << (certified_n + 1) << "=" << fail_reason
-                  << ":" << fmt_ua_word(first_fail_v);
+                  << ":" << fmt_ua_word(first_fail_v)
+                  << " (layer_words=" << fail_layer_words
+                  << " fifth_fails=" << fail_layer_fifth
+                  << " twist_fails=" << fail_layer_twist << ")";
     }
     std::cout << "\n";
 

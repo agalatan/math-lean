@@ -2310,4 +2310,3 @@ end PointedActionsAndWreathLift
 
 end Burnside5.Burnside.TwistPointedActionsAndRigidity
 
-
