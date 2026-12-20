@@ -1,6 +1,6 @@
 # External certificates for `burnside-nielsen`
 
-Large binary certificates (`> 300 KB` or `.npz`) required to replay [`checks/Check.py`](checks/Check.py) are kept outside Git in the git-ignored local archive `handoff/gemini-6135-burnside-downloads/`, following [`docs/RESEARCH.md`](../../docs/RESEARCH.md).
+Large binary certificates (`> 300 KB` or `.npz`) required to replay [`checks/Check.py`](checks/Check.py) are kept outside Git in the git-ignored local archive `handoff/gemini-6135-burnside-downloads/`, following [`docs/RESEARCH.md`](../../../docs/RESEARCH.md).
 
 ## Archive location and digests
 

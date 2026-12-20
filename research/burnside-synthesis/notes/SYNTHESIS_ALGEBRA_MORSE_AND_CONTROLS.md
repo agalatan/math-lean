@@ -9,7 +9,7 @@ This note records the cross-technique mathematical and computational results dep
 ## 1. Lean 4 Synthesis Module (`TwistAlgebraMorseAndControl.lean`, `SYN1`)
 
 [`../lean/TwistAlgebraMorseAndControl.lean`](../lean/TwistAlgebraMorseAndControl.lean) combines the
-group-algebra / spectral program (`research/burnside-collision`, `research/burnside-shift`), the
+group-algebra / spectral program (`research/burnside-collision`, `research/abandonware/burnside-shift`), the
 positive overlap-free Thue–Morse sequence program (`research/burnside-positions`), the exact
 order-`3,125` offset-$k$ doubling-twist residual reduction (`research/burnside-schreier`), and the
 commutator-self nilpotent quotient barrier into a single Lean 4 module with **22 public theorems**

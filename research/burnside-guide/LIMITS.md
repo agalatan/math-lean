@@ -49,8 +49,8 @@ a computation.
    $20\times20$ matrices over $\mathbb F_5$ in which $r^5=1$ for all 510 positive words $r$ of length at most 8 and
    $U\ne V$; the largest nilpotent quotient with those relations has order $5^{40}$. With the roots of length 9
    it is $R$, of order $5^{34}$: the model fails first at `aaabaabab`. So no nilpotent model can separate $U$
-   from $V$, and a derivation of $U=V$ needs words of length at least 45 (PR #184, `positive/`; Lean, local,
-   `need45`, `fails_next`).
+   from $V$, and a derivation of $U=V$ needs words of length at least 45 ([positive](../burnside-infinity/positive/README.md), rows P6–P8;
+   Lean, local, `need45`, `fails_next`).
 
 5. **The known machinery for large exponents does not reach 5.** Adian's argument needs odd $n\ge665$; the
    parameter substitutions of its first chapter fail at 5, and the parity route through a central extension is
@@ -63,13 +63,13 @@ a computation.
    ([group-betti](../../group-betti/README.md)), so it cannot be the witness. The sum-of-squares route proves
    finiteness or nothing: its best certificate costs $16/3$ against the threshold $5.061238$, and every finite
    model gives at least $(7\sqrt5-5)/2\approx5.326$, so a certificate must use relations that hold in no finite
-   quotient ([shift](../burnside-shift/STATUS.md), [collision](../burnside-collision/STATUS.md)).
+   quotient ([shift](../abandonware/burnside-shift/STATUS.md), [collision](../burnside-collision/STATUS.md)).
 
 ## Shortcuts that were refuted
 
 | idea | why it fails | where |
 |---|---|---|
-| Treat $x=b$, $y=aba^{-1}$, $z=a^2ba^{-2}$ in the 22-letter form of $J_2$ as independent | The word is nontrivial in a quotient of a subgroup of $UT_6(\mathbb F_5)^2$ of exponent five | PR #184, `j2/README.md` |
+| Treat $x=b$, $y=aba^{-1}$, $z=a^2ba^{-2}$ in the 22-letter form of $J_2$ as independent | The word is nontrivial in a quotient of a subgroup of $UT_6(\mathbb F_5)^2$ of exponent five | [j2](../burnside-infinity/j2/README.md) |
 | If two five-factor products of conjugates vanish, so does the alternating product | Counterexample in $R$ with three distinct conjugates of $b$ | working notes of codex-2f29 |
 | Write $Q_i=x^{-i}y^{2i}z^{-2i}$ as $e^if^i$, as for the identity of burnside-joint | Would make $h_0,h_1$ conjugate; they are not, in a finite quotient | same |
 | Derive a finiteness criterion from Shlepkin's first equation as a relation on two independent generators | A group of order $5^{21}$ satisfies the relation and fails the criterion; the proof would have to use that $ab,ba$ are conjugate | same |
@@ -85,7 +85,7 @@ a computation.
 Do not repeat these without a new idea; see also "Searches to avoid repeating" in
 [PLANS.md](../burnside-5/PLANS.md).
 
-- **Shortening $J_2$ by fifth powers** (working notes of codex-2f29; PR #184 `j2/search`): multiply by $r^5$ for
+- **Shortening $J_2$ by fifth powers** (working notes of codex-2f29; [search](../burnside-infinity/j2/search/README.md), row J5, label R): multiply by $r^5$ for
   every base $r$ of length at most 12 (1,062,880 bases, all conjugates included), at each of the 42 positions,
   then follow every cascade "a subword with more than two periods of $u$ is replaced by its complement in
   $u^{\pm5}$" within 66 letters; 189 automorphic images; two fifth powers $s^5r^5J_2$ with both bases of length at
@@ -95,10 +95,10 @@ Do not repeat these without a new idea; see also "Searches to avoid repeating" i
   a hidden fifth power when there is one of that size. $J_1$ itself has no subword with more than two periods: a
   direct overlap test fails on a true identity.
 - **Positive words trivial in $R$**: all of length at most 55 reduce by known fifth powers; at length 60 one
-  class is left, Shlepkin's first equation (PR #184 `positive/`).
+  class is left, Shlepkin's first equation ([Through60](../burnside-infinity/positive/Checks55/Through60.md)).
 - **The growth criterion**: if $B$ is finite, some length $k\ge27$ has more than $1.52^k$ new minimal patterns
   that shorten; at $k=24,\dots,27$ there are 508, 790, 1,334, 2,150 against a threshold of 81,242 at 27
-  (PR #184 `positive/`; the implication is Lean, local). It is far from the threshold, and it is one more
+  ([positive](../burnside-infinity/positive/README.md); the implication is Lean, local). It is far from the threshold, and it is one more
   statement about all lengths.
 - **Coset enumerations and ball counts** in the twist groups and in $B$: item 2.
 - **Width computations** through class 22 for a 9,526-letter commutator $[a,x_{34}]$ (a 41,854-factor

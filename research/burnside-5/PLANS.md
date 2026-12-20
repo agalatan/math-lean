@@ -549,7 +549,7 @@ calculation and the nine generators of the bridge.
 
 ## 4. Separate the representation questions
 
-The [Nielsen and walk archive](../burnside-nielsen/README.md) suggests a
+The [Nielsen and walk archive](../abandonware/burnside-nielsen/README.md) suggests a
 specific next test. Allow cross terms between the two-step support and
 an entire fifth-power loop in one positive semidefinite block. The two
 existing obstructions use separate blocks. A certificate would need to
