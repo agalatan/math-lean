@@ -40,15 +40,21 @@ Level-1 sharpness for `G_{tw2}^+` and `G_{tw2}^-` (#162):
      ↔ (twistSub (twistA k) (twistU k) k).FiniteIndex`, and `¬ Finite (TwistGroup k) →
      ¬ Finite Burnside.Free.B`.
 
-3. **Universal Class-2 & Characteristic-`5` `SL₂(F)` Level-1 Commutation and `A₁₅` Sharpness
+3. **Universal Class-2, Characteristic-`5` & Non-Characteristic-`5` `SL₂(F)` Level-1 Commutation,
+   and `A₁₅` Sharpness
    (`class_two_row_commute`, `mat2_pow5_cayley_hamilton`, `char5_sl2_unipotent_level1_commute`,
-   `a15_level1_sharpness_and_tw2_obstruction`):**
+   `nonchar5_sl2_diag_level1_commute`, `a15_level1_sharpness_and_tw2_obstruction`):**
    - Every group `G` of nilpotency class `≤ 2` (`∀ x y, cm x y ∈ center G`) satisfies
      `Commute a (cj a u)` identically.
    - Over *any* integral domain `F` (`[CommRing F] [NoZeroDivisors F]`) of characteristic `5`
      (`(5 : F) = 0`, finite or infinite), Cayley–Hamilton fifth-power expansion and trace
      pigeonhole prove that any `A ∈ SL₂(F)` satisfying `A^5 = ±I`, `(A U⁻¹)^5 = ±I`, and
      `(A U⁻²)^5 = ±I` against `U = [[1, 1], [0, 1]]` satisfies `A * U = U * A`.
+   - Over *any* nontrivial integral domain `F` of characteristic `≠ 5` (`(5 : F) ≠ 0`, including
+     characteristics `2`, `3`, and `0`) containing a primitive 5th root of unity `ζ`, the same
+     Cayley–Hamilton formula yields a degree-four polynomial
+     `P(r) = (x + w r)^4 - 3 r (x + w r)^2 + r^2` vanishing at all five points `ζ^(2k)`, forcing
+     `A * U = U * A` for `U = diag(ζ, ζ^4)`.
    - Kernel-verifies (`decide +kernel`) the explicit `(5², 5³)` witness in `A₁₅` (`sign = 1`)
      satisfying all six Level-1 fifth-power laws with `¬ Commute a₀ a₁` while failing
      `TwistTest` at `k ∈ {1, -1, 2, -2}`.
@@ -1224,6 +1230,9 @@ def pow (M : Mat2 F) : ℕ → Mat2 F
 /-- Upper-triangular unipotent matrix `[[1, k], [0, 1]]` (`unip 1 = [[1, 1], [0, 1]]`). -/
 def unip (k : F) : Mat2 F := ⟨1, k, 0, 1⟩
 
+/-- Diagonal `2 × 2` matrix `diag(a, d)`. -/
+def diag (a d : F) : Mat2 F := ⟨a, 0, 0, d⟩
+
 end Mat2
 
 private theorem mat2_sq {F : Type u} [CommRing F] (M : Mat2 F) (hd : M.a * M.d - M.b * M.c = 1) :
@@ -1410,6 +1419,153 @@ theorem char5_sl2_unipotent_level1_commute {F : Type u} [CommRing F] [NoZeroDivi
       exact ham1.trans hdm1.symm
   ext <;> dsimp [Mat2.mul, Mat2.unip] <;> simp only [hc0, had_eq] <;> ring
 
+/-- **Universal Non-Characteristic-`5` `SL₂(F)` Diagonal Level-1 Commutation Theorem:**
+Over *any* nontrivial integral domain `F` with `(5 : F) ≠ 0` (including characteristics `2`, `3`,
+and `0`) and any primitive `5`th root of unity `ζ : F` (`ζ ^ 5 = 1`, `ζ ≠ 1`), if `A ∈ SL₂(F)`
+satisfies the five Level-1 projective fifth-power laws `(A U⁻ᵏ)^5 = ±I` (`k = 0..4`) against
+`U = diag(ζ, ζ^4)`, then `A` and `U` commute (`Mat2.mul A U = Mat2.mul U A`). -/
+theorem nonchar5_sl2_diag_level1_commute {F : Type u} [CommRing F] [NoZeroDivisors F]
+    [Nontrivial F] (hchar : (5 : F) ≠ 0) {ζ : F} (hζ5 : ζ ^ 5 = 1) (hζ1 : ζ ≠ 1)
+    (A : Mat2 F) (hdet : A.det = 1)
+    (hpow : ∀ k : Fin 5,
+      (A.mul (Mat2.diag (ζ ^ (5 - k.val)) (ζ ^ k.val))).pow 5 = Mat2.one ∨
+      (A.mul (Mat2.diag (ζ ^ (5 - k.val)) (ζ ^ k.val))).pow 5 = Mat2.neg Mat2.one) :
+    A.mul (Mat2.diag ζ (ζ ^ 4)) = (Mat2.diag ζ (ζ ^ 4)).mul A := by
+  have hζ0 : ζ ≠ 0 := by
+    intro hz
+    simp [hz] at hζ5
+  have hpow_ne0 : ∀ n : ℕ, ζ ^ n ≠ 0 := fun n ↦ pow_ne_zero n hζ0
+  have hsum : 1 + ζ + ζ ^ 2 + ζ ^ 3 + ζ ^ 4 = 0 := by
+    have hfac : (ζ - 1) * (1 + ζ + ζ ^ 2 + ζ ^ 3 + ζ ^ 4) = 0 := by
+      linear_combination hζ5
+    exact (mul_eq_zero.mp hfac).resolve_left (sub_ne_zero.mpr hζ1)
+  have hbc0 : A.b = 0 ∧ A.c = 0 := by
+    by_contra hnot
+    have hpoly : ∀ k : Fin 5,
+        let r := ζ ^ (2 * k.val)
+        (A.a + A.d * r) ^ 4 - 3 * r * (A.a + A.d * r) ^ 2 + r ^ 2 = 0 := by
+      intro k
+      let M := A.mul (Mat2.diag (ζ ^ (5 - k.val)) (ζ ^ k.val))
+      have hdetM : M.det = 1 := by
+        have hzk : ζ ^ (5 - k.val) * ζ ^ k.val = 1 := by
+          rw [← pow_add, Nat.sub_add_cancel (Nat.le_of_lt k.isLt), hζ5]
+        have hdA : A.a * A.d - A.b * A.c = 1 := hdet
+        dsimp [M, Mat2.det, Mat2.mul, Mat2.diag]
+        linear_combination hdA * (ζ ^ (5 - k.val) * ζ ^ k.val) + hzk
+      have hch := mat2_pow5_cayley_hamilton M hdetM
+      have htk : M.tr ^ 4 - 3 * M.tr ^ 2 + 1 = 0 := by
+        have hMb : M.b = A.b * ζ ^ k.val := by
+          dsimp [M, Mat2.mul, Mat2.diag]; ring
+        have hMc : M.c = A.c * ζ ^ (5 - k.val) := by
+          dsimp [M, Mat2.mul, Mat2.diag]; ring
+        have hne : M.b ≠ 0 ∨ M.c ≠ 0 := by
+          by_cases hb : A.b = 0
+          · right
+            have hc : A.c ≠ 0 := fun hc ↦ hnot ⟨hb, hc⟩
+            rw [hMc]
+            exact mul_ne_zero hc (hpow_ne0 _)
+          · left
+            rw [hMb]
+            exact mul_ne_zero hb (hpow_ne0 _)
+        rcases hpow k with hp | hn
+        · rw [hp] at hch
+          rcases hne with hmb | hmc
+          · have hb := congrArg Mat2.b hch
+            dsimp [Mat2.sub, Mat2.smul, Mat2.one] at hb
+            exact (mul_eq_zero.mp (by linear_combination -hb)).resolve_right hmb
+          · have hc := congrArg Mat2.c hch
+            dsimp [Mat2.sub, Mat2.smul, Mat2.one] at hc
+            exact (mul_eq_zero.mp (by linear_combination -hc)).resolve_right hmc
+        · rw [hn] at hch
+          rcases hne with hmb | hmc
+          · have hb := congrArg Mat2.b hch
+            dsimp [Mat2.neg, Mat2.sub, Mat2.smul, Mat2.one] at hb
+            exact (mul_eq_zero.mp (by linear_combination -hb)).resolve_right hmb
+          · have hc := congrArg Mat2.c hch
+            dsimp [Mat2.neg, Mat2.sub, Mat2.smul, Mat2.one] at hc
+            exact (mul_eq_zero.mp (by linear_combination -hc)).resolve_right hmc
+      have htr_mul : M.tr * ζ ^ k.val = A.a + A.d * ζ ^ (2 * k.val) := by
+        have hzk : ζ ^ (5 - k.val) * ζ ^ k.val = 1 := by
+          rw [← pow_add, Nat.sub_add_cancel (Nat.le_of_lt k.isLt), hζ5]
+        have h2k : ζ ^ k.val * ζ ^ k.val = ζ ^ (2 * k.val) := by
+          rw [← pow_add, two_mul]
+        dsimp [M, Mat2.tr, Mat2.mul, Mat2.diag]
+        linear_combination A.a * hzk + A.d * h2k
+      dsimp only
+      have hzk2 : (ζ ^ k.val) ^ 2 = ζ ^ (2 * k.val) := by
+        rw [← pow_mul, mul_comm]
+      rw [← htr_mul, ← hzk2]
+      linear_combination (ζ ^ k.val) ^ 4 * htk
+    have hpow_mod (k : Fin 5) :
+        (A.a + A.d * ζ ^ k.val) ^ 4 - 3 * ζ ^ k.val * (A.a + A.d * ζ ^ k.val) ^ 2 +
+          (ζ ^ k.val) ^ 2 = 0 := by
+      fin_cases k
+      · simpa using hpoly 0
+      · have h3 : ζ ^ (2 * (3 : Fin 5).val) = ζ := by
+          change ζ ^ 6 = ζ
+          calc ζ ^ 6 = ζ ^ 5 * ζ := by ring
+            _ = 1 * ζ := by rw [hζ5]
+            _ = ζ := one_mul ζ
+        have h := hpoly 3; dsimp only at h; rw [h3] at h; simpa using h
+      · simpa using hpoly 1
+      · have h4 : ζ ^ (2 * (4 : Fin 5).val) = ζ ^ 3 := by
+          change ζ ^ 8 = ζ ^ 3
+          calc ζ ^ 8 = ζ ^ 5 * ζ ^ 3 := by ring
+            _ = 1 * ζ ^ 3 := by rw [hζ5]
+            _ = ζ ^ 3 := one_mul _
+        have h := hpoly 4; dsimp only at h; rw [h4] at h; simpa using h
+      · simpa using hpoly 2
+    have hq0 : (A.a + A.d) ^ 4 - 3 * (A.a + A.d) ^ 2 + 1 = 0 := by
+      simpa using hpow_mod 0
+    have hq1 : (A.a + A.d * ζ) ^ 4 - 3 * ζ * (A.a + A.d * ζ) ^ 2 + ζ ^ 2 = 0 := by
+      simpa using hpow_mod 1
+    have hq2 : (A.a + A.d * ζ ^ 2) ^ 4 - 3 * ζ ^ 2 * (A.a + A.d * ζ ^ 2) ^ 2 +
+        (ζ ^ 2) ^ 2 = 0 := by simpa using hpow_mod 2
+    have hq3 : (A.a + A.d * ζ ^ 3) ^ 4 - 3 * ζ ^ 3 * (A.a + A.d * ζ ^ 3) ^ 2 +
+        (ζ ^ 3) ^ 2 = 0 := by simpa using hpow_mod 3
+    have hq4 : (A.a + A.d * ζ ^ 4) ^ 4 - 3 * ζ ^ 4 * (A.a + A.d * ζ ^ 4) ^ 2 +
+        (ζ ^ 4) ^ 2 = 0 := by simpa using hpow_mod 4
+    have hsum1 : 1 + ζ + ζ ^ 2 + ζ ^ 3 + ζ ^ 4 = 0 := hsum
+    have hsum2 : 1 + ζ ^ 2 + ζ ^ 4 + ζ ^ 6 + ζ ^ 8 = 0 := by
+      linear_combination hsum + (ζ + ζ ^ 3) * hζ5
+    have hsum3 : 1 + ζ ^ 3 + ζ ^ 6 + ζ ^ 9 + ζ ^ 12 = 0 := by
+      linear_combination hsum + (ζ + ζ ^ 4 + ζ ^ 7 + ζ ^ 2) * hζ5
+    have hsum4 : 1 + ζ ^ 4 + ζ ^ 8 + ζ ^ 12 + ζ ^ 16 = 0 := by
+      linear_combination hsum + (ζ ^ 3 + ζ ^ 7 + ζ ^ 2 + ζ ^ 11 + ζ ^ 6 + ζ) * hζ5
+    have hx4 : 5 * A.a ^ 4 = 0 := by
+      linear_combination hq0 + hq1 + hq2 + hq3 + hq4 -
+        (4 * A.a ^ 3 * A.d - 3 * A.a ^ 2) * hsum1 -
+        (6 * A.a ^ 2 * A.d ^ 2 - 6 * A.a * A.d + 1) * hsum2 -
+        (4 * A.a * A.d ^ 3 - 3 * A.d ^ 2) * hsum3 -
+        A.d ^ 4 * hsum4
+    have ha0 : A.a = 0 := by
+      have hx4_0 : A.a ^ 4 = 0 := (mul_eq_zero.mp hx4).resolve_left hchar
+      have h1 : (A.a ^ 2) * (A.a ^ 2) = 0 := by linear_combination hx4_0
+      have ha2 : A.a * A.a = 0 := by
+        have h2 := (mul_eq_zero.mp h1).elim id id
+        linear_combination h2
+      exact (mul_eq_zero.mp ha2).elim id id
+    have hd0 : A.d = 0 := by
+      have h5w : 5 * A.d ^ 4 = 0 := by
+        linear_combination hq0 + ζ * hq1 + ζ ^ 2 * hq2 + ζ ^ 3 * hq3 + ζ ^ 4 * hq4 -
+          A.a ^ 4 * hsum1 -
+          (4 * A.a ^ 3 * A.d - 3 * A.a ^ 2) * hsum2 -
+          (6 * A.a ^ 2 * A.d ^ 2 - 6 * A.a * A.d + 1) * hsum3 -
+          (4 * A.a * A.d ^ 3 - 3 * A.d ^ 2) * hsum4 -
+          A.d ^ 4 * ((ζ ^ 15 + ζ ^ 10 + ζ ^ 5 + 1) + (ζ ^ 10 + ζ ^ 5 + 1) +
+            (ζ ^ 5 + 1) + 1) * hζ5
+      have hw4_0 : A.d ^ 4 = 0 := (mul_eq_zero.mp h5w).resolve_left hchar
+      have h1 : (A.d ^ 2) * (A.d ^ 2) = 0 := by linear_combination hw4_0
+      have hd2 : A.d * A.d = 0 := by
+        have h2 := (mul_eq_zero.mp h1).elim id id
+        linear_combination h2
+      exact (mul_eq_zero.mp hd2).elim id id
+    rw [ha0, hd0] at hq0
+    have h10 : (1 : F) = 0 := by linear_combination hq0
+    exact one_ne_zero h10
+  rcases hbc0 with ⟨hb0, hc0⟩
+  ext <;> dsimp [Mat2.mul, Mat2.diag] <;> simp only [hb0, hc0] <;> ring
+
 /-- Double 5-cycle `u = (0 4 3 2 1)(5 9 8 7 6) ∈ A₁₅`. -/
 def a15U : Equiv.Perm (Fin 15) where
   toFun := ![4, 0, 1, 2, 3, 9, 5, 6, 7, 8, 10, 11, 12, 13, 14]
@@ -1473,6 +1629,7 @@ end LinearAndPermObstructions
 #print axioms class_two_row_commute
 #print axioms mat2_pow5_cayley_hamilton
 #print axioms char5_sl2_unipotent_level1_commute
+#print axioms nonchar5_sl2_diag_level1_commute
 #print axioms a15_level1_sharpness_and_tw2_obstruction
 
 end Burnside5.Burnside.TwistTwoResidualAndQuotients

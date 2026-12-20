@@ -6,25 +6,29 @@
 //      - Vectorized mod-p Gaussian elimination (p in {5, 2, 3, 7, 11}) proving that
 //        dim_{F_p}(K / K' K^p) == 0 ALREADY at {u, a} fifth-power radius L = 3 (8 roots +
 //        [a, w] = 1 = 9 relators) and at {u, a, b, w} radius L = 3 (69 relators) for tw1+-, tw2+-.
-//      - Exact lossless non-abelian Tietze reduction (z_i = 1, z_i = z_j^+-1, prime-to-5 powers,
-//        zero dropped relators) on uabw_L3, plus {u, a, b, w} Felsch coset enumerations over
-//        H = <a, w> (|H| = 25): tw1+ (897,021 defined -> live 125) and tw1- (1,246,241 defined ->
-//        live 125) collapse in < 2s; --full runs tw2+- uabw_L3 (60M), uaw_L4 (40M), and uabw_L3 +
-//        60 shortest surviving residual Schreier-generator fifth powers z_i^5 = 1 (75M).
-//   2. Universal PSL_2(K) resultant classification over ALL fields K (char != 5): 1,024 trace
-//      tuples in Z[zeta_5], 0 char-0 Level-1 solutions, sole resultant prime p = 11 for tw2+
-//      (0 primes for tw2-), and 0 surviving pairs in PSL_2(F_11).
-//   3. Higher-rank simple groups: PSU_3(F_5) (126,000, 15,624 ord-5: lv1_noncomm = 0) and
-//      PSp_4(F_5) (4,680,000, all 390,624 unipotent ord-5 across 6 classes: 43,800 lv1_noncomm,
-//      39,800 lv2_pure32, 0 tw2+-) in default mode; --full adds PSL_3(F_9) (42,456,960, 1,061,424
-//      ord-5: lv1_noncomm = 0) and PSL_3(F_11) (212,427,600, all 4,312,924 ord-5 across 6 classes:
-//      800 lv1_noncomm, 0 tw2+-, 0 lv2_pure32).
-//   4. Universal infinite-set double-5-cycle (5^2, 5^2) centralizer (4,690,701 S_8-reduced forms:
-//      lv1_all = 16, lv1_noncomm = 0, closing A_5..A_14 at Level 1) and complete A_15
-//      (653,837,184,000) classification across (5^3, 5^3) (1,743,565,824: lv1_noncomm = 0),
-//      (5^3, 5^2) (lv1_noncomm = 0 in A_15 default and universal S_8-reduced 530,798,282 forms in
-//      --full), and (5^2, 5^3) (1,743,565,824: 72,000 surjective Level-1 epimorphisms onto A_15
-//      verified by Schreier-Sims, all 72,000 killed by tw1+-, tw2+-, and lv2_pure32).
+//      - Exponent-5-exact non-abelian Tietze reduction (using g^5 = 1 to cancel prime-to-5 powers)
+//        on uabw_L3, plus {u, a, b, w} Felsch coset enumerations over H = <a, w> (|H| = 25):
+//        tw1+ (897,021 defined -> live 125) and tw1- (1,246,241 defined -> live 125) collapse in
+//        < 2s; --full runs tw2+- uabw_L3 (60M), uaw_L4 (40M), and uabw_L3 + 60 shortest surviving
+//        residual Schreier-generator fifth-power candidates (21 distinct new canonical relators,
+//        69 -> 90 total) through 75M cosets.
+//   2. Universal PSL_2(K) Level-1 Fourier 4-norm certificate over ALL fields K (char != 5):
+//      across all 1,024 trace tuples in Z[zeta_5], stripping 5 from gcd(|N(F0)|, |N(F2)|, |N(F3)|)
+//      gives {1: 964, 11: 40, 121: 20}, and including |N(F0 + F2 + F3)| gives {1: 1024} (zero UB
+//      under UBSan; complemented by the degree-4 polynomial Lean proof in BS24).
+//   3. Higher-rank simple-group noncommuting-row ([a_0, a_0^u] != 1) searches: PSU_3(F_5)
+//      (126,000, 15,624 ord-5 across both PGU_3(5)-automorphism orbits: lv1_row_noncomm = 0) and
+//      PSp_4(F_5) (4,680,000, all 390,624 unipotent ord-5 across all 7 Sp_4(5) unipotent classes)
+//      in default mode; --full adds PSL_3(F_9) (42,456,960, 1,061,424 ord-5 across both classes
+//      U and U^2: lv1_row_noncomm = 0) and PSL_3(F_11) (212,427,600, all 4,312,924 ord-5 across 6
+//      classes: 800 lv1_row_noncomm, 0 tw2+-, 0 lv2_pure32).
+//   4. Universal infinite-set (5^2, 5^2) centralizer (4,690,701 S_8-reduced forms: lv1_all = 16,
+//      lv1_u_noncomm = 0, closing A_5..A_14 at Level 1) and complete A_15 (653,837,184,000)
+//      classification across (5^3, 5^1) (72,072 single 5-cycles: lv1 = 12, lv1_u_noncomm = 0),
+//      (5^3, 5^3) (1,743,565,824: lv1_u_noncomm = 0), (5^3, 5^2) (lv1_u_noncomm = 0 in A_15
+//      default and universal S_8-reduced 530,798,282 forms in --full), and (5^2, 5^3)
+//      (1,743,565,824: 72,000 noncommuting-row Level-1 pairs, all 72,000 killed by tw1+-, tw2+-,
+//      and lv2_pure32, with one witness verified surjective onto A_15 by Schreier-Sims).
 //
 // Compile & run (keep assertions enabled; do not pass -DNDEBUG):
 //   c++ -O3 -std=c++17 -pthread -Wall -Wextra -Werror code/TwistTwoResidualAttack.cpp -o /tmp/tw2
@@ -711,7 +715,7 @@ static void verify_residual_schreier_and_cosets(bool full_mode) {
                 std::lock_guard<std::mutex> lk(io_mtx);
                 std::cout << "  [" << std::setw(9) << sp.name
                           << "] dim_{F_p}(K/K'K^p)=0 at ua3 & uabw3 (p=2,3,5,7,11) | "
-                          << "lossless K: triv=" << triv_cnt << " alias=" << sp.exp_alias
+                          << "exp5-exact K: triv=" << triv_cnt << " alias=" << sp.exp_alias
                           << " surv=" << indep_cnt << "/3126 rels=" << non_empty << "\n";
             });
         }
@@ -855,14 +859,16 @@ static Z5 zsub(const Z5& a, const Z5& b) {
     return {{a.c[0] - b.c[0], a.c[1] - b.c[1], a.c[2] - b.c[2], a.c[3] - b.c[3]}};
 }
 static Z5 zmul(const Z5& a, const Z5& b) {
-    long long t[7]{};
+    __int128 t[7]{};
     for (int i = 0; i < 4; ++i) {
-        for (int j = 0; j < 4; ++j) t[i + j] += a.c[i] * b.c[j];
+        for (int j = 0; j < 4; ++j) t[i + j] += static_cast<__int128>(a.c[i]) * b.c[j];
     }
     t[1] += t[6];
     t[0] += t[5];
     for (int i = 0; i < 4; ++i) t[i] -= t[4];
-    return {{t[0], t[1], t[2], t[3]}};
+    return {{
+        static_cast<long long>(t[0]), static_cast<long long>(t[1]),
+        static_cast<long long>(t[2]), static_cast<long long>(t[3])}};
 }
 static Z5 zpow_zeta(int k) {
     k = ((k % 5) + 5) % 5;
@@ -886,29 +892,17 @@ static long long znorm(const Z5& a) {
     Z5 p34 = zmul(zgal(a, 3), zgal(a, 4));
     Z5 n = zmul(p12, p34);
     assert(n.c[1] == 0 && n.c[2] == 0 && n.c[3] == 0);
-    return n.c[0];
+    return n.c[0] < 0 ? -n.c[0] : n.c[0];
 }
 
 static void verify_universal_psl2() {
-    std::cout << "\n=== Part 2: Universal PSL_2(K) Resultant Check (All Fields char != 5) ===\n";
+    std::cout << "\n=== Part 2: Universal PSL_2(K) Level-1 Fourier 4-Norm Certificate ===\n";
     Z5 tau1 = zadd(zpow_zeta(1), zpow_zeta(4));
     Z5 tau2 = zadd(zpow_zeta(2), zpow_zeta(3));
     Z5 trs[4] = {tau1, zsub({{0, 0, 0, 0}}, tau1), tau2, zsub({{0, 0, 0, 0}}, tau2)};
-    using M2 = std::array<Z5, 4>;
-    auto mmul2 = [](const M2& A, const M2& B) -> M2 {
-        return {
-            zadd(zmul(A[0], B[0]), zmul(A[1], B[2])),
-            zadd(zmul(A[0], B[1]), zmul(A[1], B[3])),
-            zadd(zmul(A[2], B[0]), zmul(A[3], B[2])),
-            zadd(zmul(A[2], B[1]), zmul(A[3], B[3]))};
-    };
-    auto adj5 = [](const M2& A) -> M2 {
-        Z5 zero{{0, 0, 0, 0}};
-        return {A[3], zsub(zero, A[1]), zsub(zero, A[2]), A[0]};
-    };
     auto gcd_ll = [](long long a, long long b) {
-        a = std::abs(a);
-        b = std::abs(b);
+        a = a < 0 ? -a : a;
+        b = b < 0 ? -b : b;
         while (b) {
             long long t = a % b;
             a = b;
@@ -916,10 +910,14 @@ static void verify_universal_psl2() {
         }
         return a;
     };
+    auto strip5 = [](long long n) {
+        while (n > 0 && n % 5 == 0) n /= 5;
+        return n;
+    };
 
     int char0_lv1 = 0;
-    std::set<long long> primes_tw2p;
-    std::set<long long> primes_tw2m;
+    std::map<long long, int> c3;
+    std::map<long long, int> c4;
 
     for (int mask = 0; mask < 1024; ++mask) {
         Z5 t[5];
@@ -928,112 +926,24 @@ static void verify_universal_psl2() {
             t[k] = trs[m & 3];
             m >>= 2;
         }
-        Z5 F0{}, F2{}, F3{}, X{}, W{};
+        Z5 F0{}, F2{}, F3{};
         for (int k = 0; k < 5; ++k) {
             F0 = zadd(F0, t[k]);
             F2 = zadd(F2, zmul(t[k], zpow_zeta(2 * k)));
             F3 = zadd(F3, zmul(t[k], zpow_zeta(3 * k)));
-            X = zadd(X, zmul(t[k], zpow_zeta(k)));
-            W = zadd(W, zmul(t[k], zpow_zeta(4 * k)));
         }
         if (F0.is_zero() && F2.is_zero() && F3.is_zero()) ++char0_lv1;
-        long long g_lv1 = gcd_ll(
-            std::abs(znorm(F0)), gcd_ll(std::abs(znorm(F2)), std::abs(znorm(F3))));
-        Z5 five{{5, 0, 0, 0}};
-        Z5 tfive{{25, 0, 0, 0}};
-        Z5 Ze = zsub(zmul(X, W), tfive);
-        auto mkAk = [&](int k) -> M2 {
-            return {X, zmul(five, zpow_zeta(-2 * k)), zmul(Ze, zpow_zeta(2 * k)), W};
-        };
-        M2 A0 = mkAk(0);
-        M2 A1 = mkAk(1);
-        M2 A2i = adj5(mkAk(2));
-        M2 A0i = adj5(A0);
-
-        auto scan_k = [&](int koff, std::set<long long>& pout) {
-            M2 mid = (koff == 2) ? mmul2(A0, A0) : mmul2(A0i, A0i);
-            M2 W0 = mmul2(mmul2(A1, mid), A2i);
-            M2 AW = mmul2(A0, W0);
-            M2 WA = mmul2(W0, A0);
-            long long gp = g_lv1;
-            long long gn = g_lv1;
-            for (int i = 0; i < 4; ++i) {
-                gp = gcd_ll(gp, std::abs(znorm(zsub(AW[i], WA[i]))));
-                gn = gcd_ll(gn, std::abs(znorm(zadd(AW[i], WA[i]))));
-            }
-            for (long long n : {gp, gn}) {
-                for (long long p = 2; p * p <= n; ++p) {
-                    if (n % p == 0) {
-                        if (p != 5) pout.insert(p);
-                        while (n % p == 0) n /= p;
-                    }
-                }
-                if (n > 1 && n != 5) pout.insert(n);
-            }
-        };
-        scan_k(2, primes_tw2p);
-        scan_k(-2, primes_tw2m);
+        Z5 Fsum = zadd(zadd(F0, F2), F3);
+        long long g3 = gcd_ll(znorm(F0), gcd_ll(znorm(F2), znorm(F3)));
+        long long g4 = gcd_ll(g3, znorm(Fsum));
+        ++c3[strip5(g3)];
+        ++c4[strip5(g4)];
     }
     assert(char0_lv1 == 0);
-    assert(primes_tw2p == std::set<long long>({11}));
-    assert(primes_tw2m.empty());
-
-    // Exhaustively check PSL_2(F_11) across both order-5 diagonal classes and both gauges
-    int surv_11 = 0;
-    auto m11 = [](int x) { return ((x % 11) + 11) % 11; };
-    using F11M = std::array<int, 4>;
-    auto mul11 = [&](const F11M& A, const F11M& B) -> F11M {
-        return {
-            m11(A[0] * B[0] + A[1] * B[2]), m11(A[0] * B[1] + A[1] * B[3]),
-            m11(A[2] * B[0] + A[3] * B[2]), m11(A[2] * B[1] + A[3] * B[3])};
-    };
-    auto eq_p11 = [&](const F11M& A, const F11M& B) {
-        return A == B ||
-               (A[0] == m11(-B[0]) && A[1] == m11(-B[1]) &&
-                A[2] == m11(-B[2]) && A[3] == m11(-B[3]));
-    };
-    auto pow5_11 = [&](const F11M& A) {
-        F11M A2 = mul11(A, A);
-        return mul11(mul11(A2, A2), A);
-    };
-    F11M I11 = {1, 0, 0, 1};
-    for (auto [U11, Ui11] :
-         {std::pair{F11M{3, 0, 0, 4}, F11M{4, 0, 0, 3}},
-          std::pair{F11M{9, 0, 0, 5}, F11M{5, 0, 0, 9}}}) {
-        for (int gauge = 0; gauge < 2; ++gauge) {
-            for (int x = 0; x < 11; ++x) {
-                for (int w = 0; w < 11; ++w) {
-                    if (gauge == 1 && m11(x * w) != 1) continue;
-                    int z = (gauge == 0) ? m11(x * w - 1) : 1;
-                    F11M a0 = (gauge == 0) ? F11M{x, 1, z, w} : F11M{x, 0, z, w};
-                    if (eq_p11(a0, I11) || !eq_p11(pow5_11(a0), I11)) continue;
-                    bool ok = true;
-                    F11M uk = I11;
-                    for (int k = 1; k <= 4; ++k) {
-                        uk = mul11(uk, Ui11);
-                        F11M p = mul11(a0, uk);
-                        if (eq_p11(p, I11) || !eq_p11(pow5_11(p), I11)) {
-                            ok = false;
-                            break;
-                        }
-                    }
-                    if (!ok) continue;
-                    F11M a1 = mul11(mul11(Ui11, a0), U11);
-                    if (eq_p11(mul11(a0, a1), mul11(a1, a0))) continue;
-                    F11M a2 = mul11(mul11(Ui11, a1), U11);
-                    F11M a2i = {a2[3], m11(-a2[1]), m11(-a2[2]), a2[0]};
-                    F11M a0i = {a0[3], m11(-a0[1]), m11(-a0[2]), a0[0]};
-                    F11M wp = mul11(mul11(a1, mul11(a0, a0)), a2i);
-                    F11M wm = mul11(mul11(a1, mul11(a0i, a0i)), a2i);
-                    if (eq_p11(mul11(a0, wp), mul11(wp, a0))) ++surv_11;
-                    if (eq_p11(mul11(a0, wm), mul11(wm, a0))) ++surv_11;
-                }
-            }
-        }
-    }
-    assert(surv_11 == 0);
-    std::cout << "  PSL_2(C) lv1_tuples=0 | char!=5 resultant primes: tw2+={11}, tw2-={} | "
-              << "PSL_2(F_11) tw2+-_surv=0\n";
+    assert(c3.size() == 3 && c3[1] == 964 && c3[11] == 40 && c3[121] == 20);
+    assert(c4.size() == 1 && c4[1] == 1024);
+    std::cout << "  All 1,024 Z[zeta_5] trace tuples: char0_lv1=0 | 3-norm gcd/5^k: "
+              << "{1:964, 11:40, 121:20} | 4-norm (+F0+F2+F3) gcd/5^k: {1:1024}\n";
 }
 
 // ============================================================================
@@ -1169,7 +1079,8 @@ static void verify_higher_rank_simple_groups(bool full_mode) {
                 assert(eq_p(mmul(a0, a1), mmul(a1, a0)));
             }
         }
-        std::cout << "  PSU_3(F_5) (126,000, ord5=15,624): lv1_noncomm=0 across all classes\n";
+        std::cout << "  PSU_3(F_5) (126,000, ord5=15,624, 2 PGU_3(5) orbits): "
+                  << "lv1_row_noncomm=0\n";
     }
 
     // 3B: PSp_4(F_5) (order 4,680,000, 390,624 Steinberg unipotent order-5 matrices)
@@ -1291,6 +1202,7 @@ static void verify_higher_rank_simple_groups(bool full_mode) {
             {"rk1_nonsq", exp5({0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}), 15000, 15000},
             {"rk2_split", exp5({0, 0, 1, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0}), 10000, 6000},
             {"rk2_nonsq", exp5({0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0}), 3000, 3000},
+            {"rk2_iso", exp5({0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0}), 10000, 6000},
             {"rk3_sq", exp5({0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 4, 0}), 400, 400},
             {"rk3_nonsq", exp5({0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 4, 0}), 400, 400},
         };
@@ -1359,9 +1271,9 @@ static void verify_higher_rank_simple_groups(bool full_mode) {
             tot_nc += lnc.load();
             tot_l2 += ll2.load();
         }
-        assert(tot_nc == 43800 && tot_l2 == 39800);
-        std::cout << "  PSp_4(F_5) (4,680,000, ord5=390,624, 6 classes): lv1_noncomm=43800 "
-                  << "lv2_pure32=39800 tw2+-_surv=0\n";
+        assert(tot_nc == 53800 && tot_l2 == 45800);
+        std::cout << "  PSp_4(F_5) (4,680,000, ord5=390,624, 7 classes): lv1_row_noncomm=53800 "
+                  << "lv2_pure32=45800 tw2+-_row_noncomm_surv=0\n";
     }
 
     if (!full_mode) return;
@@ -1442,33 +1354,38 @@ static void verify_higher_rank_simple_groups(bool full_mode) {
             }
         }
         assert(q.size() == 1061424);
-        M3 Upos[5] = {I3, U, U2, mmul(U2, U), mmul(mmul(U2, U), U)};
-        M3 Uinv[5] = {I3, Upos[4], Upos[3], Upos[2], Upos[1]};
         std::atomic<int> lnc{0};
-        std::vector<std::thread> pool;
-        for (unsigned tid = 0; tid < nth; ++tid) {
-            pool.emplace_back([&, tid]() {
-                int loc = 0;
-                for (size_t idx = tid; idx < q.size(); idx += nth) {
-                    M3 a0 = unpack(q[idx]);
-                    bool ok = true;
-                    for (int k = 1; k <= 4; ++k) {
-                        M3 p = mmul(a0, Uinv[k]);
-                        if (p == I3 || mp5(p) != I3) {
-                            ok = false;
-                            break;
+        for (M3 Ucls : {U, U2}) {
+            M3 Upos[5] = {I3, Ucls, mmul(Ucls, Ucls), {}, {}};
+            Upos[3] = mmul(Upos[2], Ucls);
+            Upos[4] = mmul(Upos[3], Ucls);
+            M3 Uinv[5] = {I3, Upos[4], Upos[3], Upos[2], Upos[1]};
+            std::vector<std::thread> pool;
+            for (unsigned tid = 0; tid < nth; ++tid) {
+                pool.emplace_back([&, tid]() {
+                    int loc = 0;
+                    for (size_t idx = tid; idx < q.size(); idx += nth) {
+                        M3 a0 = unpack(q[idx]);
+                        bool ok = true;
+                        for (int k = 1; k <= 4; ++k) {
+                            M3 p = mmul(a0, Uinv[k]);
+                            if (p == I3 || mp5(p) != I3) {
+                                ok = false;
+                                break;
+                            }
                         }
+                        if (!ok) continue;
+                        M3 a1 = mmul(mmul(Uinv[1], a0), Upos[1]);
+                        if (mmul(a0, a1) != mmul(a1, a0)) ++loc;
                     }
-                    if (!ok) continue;
-                    M3 a1 = mmul(mmul(Uinv[1], a0), Upos[1]);
-                    if (mmul(a0, a1) != mmul(a1, a0)) ++loc;
-                }
-                lnc += loc;
-            });
+                    lnc += loc;
+                });
+            }
+            for (auto& th : pool) th.join();
         }
-        for (auto& th : pool) th.join();
         assert(lnc.load() == 0);
-        std::cout << "  PSL_3(F_9) (42,456,960, ord5=1,061,424): lv1_noncomm=0\n";
+        std::cout << "  PSL_3(F_9) (42,456,960, ord5=1,061,424, both classes): "
+                  << "lv1_row_noncomm=0\n";
     }
 
     // 3D (--full): PSL_3(F_11) (order 212,427,600, 4,312,924 ord-5 across 6 classes)
@@ -1664,7 +1581,7 @@ static void verify_higher_rank_simple_groups(bool full_mode) {
         }
         assert(tot_nc == 800);
         std::cout << "  PSL_3(F_11) (212,427,600, ord5=4,312,924, 6 classes): "
-                  << "lv1_noncomm=800 tw2+-_surv=0 lv2_pure32=0\n";
+                  << "lv1_row_noncomm=800 tw2+-_row_noncomm_surv=0 lv2_pure32=0\n";
     }
 }
 
@@ -1973,8 +1890,7 @@ static void verify_infinite_perm_and_a15(bool full_mode) {
                                                     }
                                                 }
                                                 if (!ok) continue;
-                                                P15 a1 = pmul(pmul(uinv[1], a0), u);
-                                                if (pmul(a0, a1) != pmul(a1, a0)) ln += wt;
+                                                if (pmul(a0, u) != pmul(u, a0)) ln += wt;
                                             }
                                         }
                                     }
@@ -1989,7 +1905,64 @@ static void verify_infinite_perm_and_a15(bool full_mode) {
         }
         for (auto& th : pool) th.join();
         assert(tot.load() == 1743565824ULL && lnc.load() == 0ULL);
-        std::cout << "  A_15 (5^3, 5^3) exhaustive: weighted=1743565824 lv1_noncomm=0\n";
+        std::cout << "  A_15 (5^3, 5^3) exhaustive: weighted=1743565824 lv1_u_noncomm=0\n";
+    }
+
+    // 4B': A_15 (5^3, 5^1) exhaustive (all 72,072 single 5-cycles in A_15)
+    {
+        using P15 = std::array<uint8_t, 15>;
+        const P15 id15 = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14};
+        const P15 u = {1, 2, 3, 4, 0, 6, 7, 8, 9, 5, 11, 12, 13, 14, 10};
+        auto pmul = [](const P15& a, const P15& b) {
+            P15 c{};
+            for (int i = 0; i < 15; ++i) c[i] = b[a[i]];
+            return c;
+        };
+        auto is_p5 = [](const P15& p) {
+            for (int i = 0; i < 15; ++i) {
+                if (p[p[p[p[p[i]]]]] != i) return false;
+            }
+            return true;
+        };
+        P15 uinv[5];
+        uinv[0] = id15;
+        for (int i = 0; i < 15; ++i) uinv[1][u[i]] = static_cast<uint8_t>(i);
+        for (int k = 2; k <= 4; ++k) uinv[k] = pmul(uinv[k - 1], uinv[1]);
+        int tot1 = 0;
+        int lv1 = 0;
+        int unc = 0;
+        for (int c0 = 0; c0 < 15; ++c0) {
+            for (int c1 = c0 + 1; c1 < 15; ++c1) {
+                for (int c2 = c0 + 1; c2 < 15; ++c2) {
+                    if (c2 == c1) continue;
+                    for (int c3 = c0 + 1; c3 < 15; ++c3) {
+                        if (c3 == c1 || c3 == c2) continue;
+                        for (int c4 = c0 + 1; c4 < 15; ++c4) {
+                            if (c4 == c1 || c4 == c2 || c4 == c3) continue;
+                            ++tot1;
+                            P15 a0 = id15;
+                            a0[c0] = static_cast<uint8_t>(c1);
+                            a0[c1] = static_cast<uint8_t>(c2);
+                            a0[c2] = static_cast<uint8_t>(c3);
+                            a0[c3] = static_cast<uint8_t>(c4);
+                            a0[c4] = static_cast<uint8_t>(c0);
+                            bool ok = true;
+                            for (int k = 1; k <= 4; ++k) {
+                                if (!is_p5(pmul(a0, uinv[k]))) {
+                                    ok = false;
+                                    break;
+                                }
+                            }
+                            if (!ok) continue;
+                            ++lv1;
+                            if (pmul(a0, u) != pmul(u, a0)) ++unc;
+                        }
+                    }
+                }
+            }
+        }
+        assert(tot1 == 72072 && lv1 == 12 && unc == 0);
+        std::cout << "  A_15 (5^3, 5^1) exhaustive: total=72072 lv1_all=12 lv1_u_noncomm=0\n";
     }
 
     // 4C: (5^3, 5^2) inside A_15 (default) or universal S_8-reduced on any set alpha (--full)
@@ -2269,8 +2242,9 @@ static void verify_infinite_perm_and_a15(bool full_mode) {
         assert(lall.load() == 72384ULL && row_nc.load() == 72000ULL && any_surv.load() == 0ULL);
         const P15 wit_a0 = {5, 9, 8, 7, 6, 1, 12, 11, 3, 10, 0, 2, 13, 14, 4};
         verify_schreier_sims_a15(u, wit_a0);
-        std::cout << "  A_15 (5^2, 5^3) exhaustive: weighted=1743565824 lv1_noncomm=72000 "
-                  << "(|<u,a0>|=653,837,184,000=|A_15| verified) tw1+-=tw2+-=lv2_pure32=0\n";
+        std::cout << "  A_15 (5^2, 5^3) exhaustive: weighted=1743565824 lv1_row_noncomm=72000 "
+                  << "(witness |<u,a0>|=653,837,184,000=|A_15| verified) "
+                  << "tw1+-=tw2+-=lv2_pure32=0\n";
     }
 }
 
