@@ -1,0 +1,27 @@
+--- Separate.cpp	2026-12-20 08:15:59
++++ Edge.cpp	2026-12-20 08:22:58
+@@ -155,7 +155,7 @@
+     assert((s==0||s==1)&&m>0&&m<=4200&&e>=0);
+     Graph G(Id(m)*1000000u);
+     auto ts=tests(s); Word t=twist(s);
+-    vector<Word> base={t};
++    vector<Word> base={t,cm(E,cj(E,cj(Y,X)))};
+     roots(l,[&](const Word& w){base.push_back(power(w,5));});
+     auto report=[&](string label){
+         cout<<s<<" "<<label<<" count="<<G.count<<" live="<<G.live<<" forced="<<G.closures;
+@@ -311,7 +311,7 @@
+     auto inspect=[&](Id p){
+         if(done[p])return;
+         done[p]=true;
+-        verify(p,t,1,-1);near++;
++        verify(p,t,1,-1);verify(p,cm(E,cj(E,cj(Y,X))),1,-1);near++;
+         scan(l,[&](const Word& w){if(!w.empty()){verify(p,w,5,-1);local++;}});
+     };
+     scan(d,[&](const Word& h){inspect(G.read(1,h));});
+@@ -325,5 +325,5 @@
+     }
+     cout<<"law vertices="<<near<<" local fifths="<<local<<endl;
+     scan(n,[&](const Word& w){if(!w.empty()){verify(1,w,5,-1);fifths++;}});
+-    cout<<"root fifths="<<fifths<<" success sign="<<(s?-2:2)<<endl;
++    cout<<"root fifths="<<fifths<<" success edge control sign="<<(s?-2:2)<<endl;
+ }

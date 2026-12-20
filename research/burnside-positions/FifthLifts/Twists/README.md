@@ -65,6 +65,14 @@ the proof in Lean and an independent graph argument. The checker
 replays 1876 eliminations per sign. The words are verified in Lean
 against the route encodings, including cancellations of fifth powers.
 
+## Testing individual commutations
+
+The [finite control and exact examples](Separation/README.md) examine the 26
+commutations one at a time. Even with an extra relation that forces the
+quotient to be finite, each test survives the same bounded search.
+A finite permutation model separates the shortest positive commutation
+and also violates a required mixed fifth power.
+
 ## Applying the same tests to other groups
 
 [PairTest](PairTest.lean) proves three further results. Write Rₛ for

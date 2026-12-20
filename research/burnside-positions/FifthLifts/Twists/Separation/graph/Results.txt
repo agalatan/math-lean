@@ -1,0 +1,41 @@
+codex-2f29, #167. Full runs with assertions enabled.
+
+sep 0 15 12 4 2000 10 4
+0 tests count=171287254 live=170541841 forced=0 E=2830940 W=0
+0 laws count=366833406 live=335184935 forced=464 E=2830940 W=0
+0 roots count=788931682 live=752167702 forced=464 E=2830940 W=0
+deps=1038534 unhandled=0
+nonzero=14834
+test loops=691692
+law vertices=403990 local fifths=54942640
+root fifths=8773800 success sign=2
+
+sep 1 15 12 4 2000 10 4
+1 tests count=207539386 live=203804051 forced=0 E=465265 W=0
+1 laws count=404933334 live=364889631 forced=2153 E=465265 W=0
+1 roots count=826817914 live=781659636 forced=2153 E=465265 W=0
+deps=1210652 unhandled=0
+nonzero=17485
+test loops=806974
+law vertices=412069 local fifths=56041384
+root fifths=8773800 success sign=-2
+
+edge 0 15 12 4 1360 10 4
+0 tests count=171287254 live=170541841 forced=0 E=2830940 W=0
+0 laws count=398313794 live=365110828 forced=464 E=2830940 W=0
+0 roots count=819398006 live=781029948 forced=464 E=2830940 W=0
+deps=1087434 unhandled=0
+nonzero=16391
+test loops=691692
+law vertices=403990 local fifths=54942640
+root fifths=8773800 success edge control sign=2
+
+edge 1 15 12 4 1360 10 4
+1 tests count=207539386 live=203804051 forced=0 E=465265 W=0
+1 laws count=436850046 live=395364658 forced=2153 E=465265 W=0
+1 roots count=857720390 live=811065694 forced=2153 E=465265 W=0
+deps=1267055 unhandled=0
+nonzero=17391
+test loops=806974
+law vertices=412055 local fifths=56039480
+root fifths=8773800 success edge control sign=-2
