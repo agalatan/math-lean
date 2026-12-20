@@ -231,7 +231,7 @@ $$
  \beta'=(0,1,1,1),\qquad g=\chi\wedge\beta',\qquad
  g(\omega)=\omega_{01}+\omega_{02}+\omega_{03}.
 $$
-With the successive differences in §3, $\chi(x)=\chi(y)=\chi(z)=\chi(t)=1$ and $\beta'$ has values $0,-1,-1,-1$. Thus $g$ takes the value $-1$ on $x\wedge t-y\wedge z$ and vanishes on the other two basis elements in §6. In particular $g(\omega)\ne0$ is equivalent to rank four on the allowed area space.
+For the ordered successive differences of §3 we have $x=e_0$, $y=e_1-e_0$, $z=e_2-2e_1+e_0$, $t=e_3-3e_2+3e_1-e_0$. On $(x,y,z,t)$ the values of $\chi$ are $(1,-1,1,-1)$ and those of $\beta'$ are $(0,1,-1,1)$. Thus $g$ takes the value $1$ on $x\wedge t-y\wedge z$ and vanishes on the other two basis elements in §6, as checked in [StarSupport.mjs](../../code/circuits/StarSupport.mjs). In particular $g(\omega)\ne0$ is equivalent to rank four on the allowed area space.
 
 **A second central coordinate.** Form the fiber product of $\widetilde G$ with $UT_3(k)$ over $k^2$ via $(\chi,\beta')$ pulled back from $G$ and the two first superdiagonal entries. Call this group $F$. Above the identity of $G$ it has kernel $E\oplus k$. In
 $$

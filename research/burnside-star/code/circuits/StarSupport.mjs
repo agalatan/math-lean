@@ -70,3 +70,12 @@ const f=([a,b,c,d],[r,s,t,u])=>mod(a*(s-u)-(b-d)*r)
 const y=[-1,1,0,0], z=[1,-2,1,0], t=[-1,3,-3,1]
 same([f(y,t),f(z,t),f([1,0,0,-1],[0,1,-1,0])],[4,0,1])
 console.log('First marking verified on both witnesses.')
+
+// The second marking uses g = chi wedge (0,1,1,1). Use the same
+// forward differences as the group calculation above.
+const x=[1,0,0,0], betaPrime=v=>v[1]+v[2]+v[3]
+const g=(v,w)=>mod(v[0]*betaPrime(w)-w[0]*betaPrime(v))
+same([x,y,z,t].map(v=>v[0]),[1,-1,1,-1])
+same([x,y,z,t].map(betaPrime),[0,1,-1,1])
+same([mod(g(x,t)-g(y,z)),g(y,t),g(z,t)],[1,0,0])
+console.log('Second marking verified on the three area generators.')
