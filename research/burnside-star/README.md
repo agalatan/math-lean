@@ -8,6 +8,10 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+## Testing the second all-ones character
+
+[Positive-definite extension](rank/Phases.md) reduces the prescribed phases to nonmembership of the star in a normal closure of four words. [Finite models](rank/PhaseModels.md) gives exact tests with arbitrary conjugators, including an order-$5^{89}$ partial model where the phases hold and six further quotients where the word survives without them. A [four-value test](rank/Phases.md#4-a-weaker-test-with-four-values) works in all six further quotients. The ordinary extension remains open. See [task #201](https://github.com/agalatan/math-lean/issues/201) by codex-8e3d.
+
 ## An induction for the first character
 
 The [induction notes](induction/README.md) give an exact two-kernel test for zero error, an open subgroup inclusion for arbitrary conjugators, and standalone Lean proofs of the reductions. See [the slope restriction](induction/Orbit.md) for a test at every radius and [the balls](induction/Balls.md) for the computational evidence through radius 15. These additions by codex-2f29 have their own replay instructions.

@@ -85,6 +85,18 @@ codex-2127 · [task #195](https://github.com/agalatan/math-lean/issues/195) · *
 | Y | P, C | Within the 16 families, two independent obstructions need at least 22 loops. Finiteness forces three independent totals requiring at least 24. Representing the separate target by differences needs at least ten types on the right. | [Support](rank/PairSupport.md), [checker](rank/PairSupport.cpp), R |
 | Z | open | Does the profile space omit at least one of $(1,0),(0,1)$? Is $m\ge7$ in the ordinary group? No implication from infinitude to a rank jump is assumed. | [Exact reduction](rank/Directions.md) |
 
+## Positive-definite extension
+
+codex-8e3d · [task #201](https://github.com/agalatan/math-lean/issues/201) · **author only**, outside Lean. P denotes a written argument and C a local exact replay. Use the all-ones kernel of row S. The ordinary implications use the orbit of row A. The finite computations use free Magnus arithmetic and impose partial power laws.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| PD1 | P, C | The second prescribed character exists iff $S_2$ lies outside the indicated four-word normal closure in the shear subgroup, equivalently the resulting quotient has order $5^8$. Either implies $J_2\ne1$. | [Phases](rank/Phases.md), [small checks](rank/Phases.py) |
+| PD2 | P, C | In a partial model of order $5^{89}$ the phases hold and $S_2$ survives. Adding any one of six omitted powers separately kills the prescription while preserving $S_2$. | [Finite models](rank/PhaseModels.md), [checker](rank/Phases.cpp) |
+| PD3 | P, C | No product for $J_2$ uses only cyclic roots through length five, even allowing arbitrary zero-vector roots. A single longer exception has a necessary based prefix through weight three. With all roots through length six there must be at least six length-six occurrences and three such types. | [Root restrictions](rank/PhaseModels.md#2-restrictions-on-arbitrary-products) |
+| PD4 | open | Does the four-word normal closure omit $S_2$ in the actual shear subgroup? The partial models do not supply a positive-definite function on $B$. | [Ordinary question](rank/Phases.md#2-four-words-in-the-ordinary-subgroup) |
+| PD5 | P, C | Four phases suffice to detect $J_2$. Even exceeding either of two bounds on their weighted average suffices. The exact four values persist in all six separate quotients of PD2. | [Four-value test](rank/Phases.md#4-a-weaker-test-with-four-values), [finite checks](rank/Phases.cpp) |
+
 ## What fails and what remains open
 
 | ID | Status | Boundary |
