@@ -1,0 +1,6 @@
+deep coefficient polynomials 341
+Nielsen zx support 718 separating value 2
+Nielsen zy support 328 separating value 1
+Nielsen extra support 11 separating value 1
+Squared zy support 1055 separating value 3
+Squared extra support 11 separating value 1

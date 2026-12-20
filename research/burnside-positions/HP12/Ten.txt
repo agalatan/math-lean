@@ -1,0 +1,4 @@
+'Burnside5.Burnside.Petresco.map_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.comm_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.universal' depends on axioms: [propext, Classical.choice, Quot.sound]

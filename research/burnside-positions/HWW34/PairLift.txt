@@ -1,0 +1,2 @@
+b = g2^1 side = g31^3 g33^1 fixed = g33^1 signal = 1 L = g33^1 [L,b] = 1 [L,x] = g34^1
+b = g2^4 side = g31^3 g33^1 fixed = g33^1 signal = 1 L = g33^1 [L,b] = 1 [L,x] = g34^1

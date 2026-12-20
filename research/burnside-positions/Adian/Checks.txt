@@ -1,0 +1,31 @@
+Arshon.py
+Decorated A5 aBcAcBcAbCbAcAbAcBcAbCbAbCaBaCbCaCbAcAbCbAbCaCbAcAbAcBcAbCbAbCaBaCbCaCbAbCaBaCaBc
+Return offsets [0, 26, 28, 32, 44, 62, 64, 68, 74, 76, 78]
+70 forced identifications. All even positions coincide and all odd positions coincide.
+The prefixes at those offsets generate the subgroup of all nine two-edge products.
+thresholds.py
+p = 2, X = aaba, maximal intervals [(0, 2, 'a'), (1, 4, 'ab')]
+  Neighbors with their unique maximal intervals [('AAAba', (0, 3, 'A')), ('aBABABAB', (1, 8, 'BA'))]
+p = 3, X = aabaababa, maximal intervals [(0, 7, 'aab'), (4, 9, 'ab')]
+  Neighbors with their unique maximal intervals [('BAABAABAba', (0, 8, 'BAA')), ('aabaBABAB', (4, 9, 'BA'))]
+Both positions in ν(A₄) and the sharp length bound 12 verified.
+check_codes.py
+Images AbaBAbaabABababABab bABabABBAbaBABAbaBA
+19 cube-free [2, 4, 6, 10, 16, 24, 36]
+Images abaabbaababaabbaabaababaabaabbaababaabbaabaababaabaabbaababaabbaababaab bababbaabbaababaabbaababaabbaabbababbaabbaababaabbaababaabbaabbababbaab
+71 cube-free [2, 4, 6, 10, 16, 24, 36]
+Images abaab babba
+5 cube-free [2, 4, 6, 10, 16, 24, 36]
+19 overlap-free [2, 4, 6, 10, 14]
+Identity block length 95
+Identity block length 355
+Transfer.py
+PASS. Five 361-letter images, 68 alignment tests and 17 adjacent pairs.
+FiniteCheck.py
+Stage 1 matching vector False
+Stage 2 matching vector False
+Stage 3 matching vector False
+Stage 4 matching vector False
+Stage 5 matching vector True
+Length 160, no overlaps
+abbabaabbaababbabaababbaabbabaabbaababbaabbabaababbabaabbaababbabaababbaabbabaababbabaabbaababbaabbabaabbaababbabaababbaabbabaabbaababbaabbabaababbabaabbaababba

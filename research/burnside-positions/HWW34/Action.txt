@@ -1,0 +1,9 @@
+swap | g33^2 | g32^3 | g34^1 |
+invert both | g32^4 g34^1 | g33^4 g34^3 | g34^1 |
+invert x | g32^1 | g33^4 g34^3 | g34^1 |
+invert y | g32^4 g34^1 | g33^1 | g34^1 |
+x -> x y | g32^1 g33^3 g34^4 | g33^1 | g34^1 |
+y -> x y | g32^1 | g32^2 g33^1 g34^1 | g34^1 |
+x -> x^2 | g32^4 | g33^2 g34^3 | g34^4 |
+y -> y^2 | g32^2 g34^1 | g33^4 | g34^4 |
+Checked swap, both commutators, double brackets, and the lift of g34

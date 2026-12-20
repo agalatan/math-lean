@@ -1,0 +1,83 @@
+n  conjugates  raw_letters  reduced  cyclic
+  c2 begins YXYxyy
+2 1 8 6 4
+  c3 begins YYXyxYXyxYXXYxxyyy
+3 6 36 18 14
+  c4 begins YYYXXyxxyXYxyXYxYXXyxxyXYxyXYxYX
+4 36 208 72 66
+  c5 begins YYYYXXXyxyxxyXYxyXYxyXYXYxxyXyxY
+5 260 1500 414 406
+6 2250 12984 3108 3098
+7 22722 131124 28138 28126
+8 262248 1513376 295984 295970
+9 3405096 19650060 3542326 3542310
+10 49125150 283490440 47514012 47513994
+11 779598710 4498892772 705939618 705939598
+12 13496678316 77886363504 11507828712 11507828690
+c12 times swap^1 23015657424 23015657424
+c12 times swap^-1 23015657424 23015657424
+c12 prefix YYYYYYYYYYYXXXXXXXXXXyxyxyxyxyxyxyxyxyxxyXYxyXYxyXYxyXYxyXYxyXYxyXYxyX
+swap prefix XXXXXXXXXXXYYYYYYYYYYxyxyxyxyxyxyxyxyxyyxYXyxYXyxYXyxYXyxYXyxYXyxYXyxY
+Reduced grammar has 645 binary concatenations
+Both signed grammar roots match the integer Magnus series through degree 13.
+weight 12 total 335
+(1, 0) nonzero 335 mod 5 158 image in R 0
+(0, 1) nonzero 328 mod 5 154 image in R 0
+(1, 1) nonzero 333 mod 5 20 image in R 0
+   sum xxxxxxxxxxyy 4
+   sum xxxxxxxxxyxy 3
+   sum xxxxxxxxyxxy 4
+   sum xxxxxxxyyyyy 3
+   sum xxxxxyyyyyyy 2
+   sum xxxxyxyyyyyy 4
+   sum xxxxyyxyyyyy 2
+   sum xxxxyyyyyxyy 4
+   sum xxxxyyyyyyxy 3
+   sum xxxyxxyyyyyy 2
+   sum xxxyxyxyyyyy 4
+   sum xxxyxyyyyyxy 2
+   sum xxxyyxxyyyyy 1
+   sum xxxyyyyyxxyy 2
+   sum xxxyyyyyxyxy 2
+   sum xxxyyyyyyxxy 4
+   sum xxyxxyxyyyyy 1
+   sum xxyxxyyyyyxy 2
+   sum xxyxyxxyyyyy 4
+   sum xxyyyyyyyyyy 1
+(1, -1) nonzero 330 mod 5 160 image in R 0
+xxxxxxyyyyyy pivot -462 462 mod 5 3 2 image 1
+weight 13 total 630
+(1, 0) nonzero 629 mod 5 401 image in R 0
+(0, 1) nonzero 629 mod 5 339 image in R 0
+(1, 1) nonzero 630 mod 5 344 image in R 0
+(1, -1) nonzero 630 mod 5 413 image in R 0
+xxxxxxxyyyyyy pivot -2310 2772 mod 5 0 2 image 0
+xxxxxxyyyyyyy pivot -2772 2310 mod 5 3 0 image 0
+u= [(1, 2, 4), (1, 3, 1), (1, 4, 4), (2, 3, 4), (2, 4, 1), (3, 4, 4), (4, 5, 1), (6, 7, 4), (6, 8, 1), (6, 9, 4), (7, 8, 4), (7, 9, 1), (8, 9, 4), (9, 10, 1), (11, 12, 4), (11, 13, 1), (11, 14, 4), (12, 13, 4), (12, 14, 1), (13, 14, 4)] v= [(1, 2, 1), (2, 3, 1), (3, 4, 1), (5, 6, 4), (6, 7, 1), (7, 8, 1), (8, 9, 1), (10, 11, 4), (11, 12, 1), (12, 13, 1), (13, 14, 1)]
+passed through 12
+z [(1, 13, 4), (1, 14, 4), (2, 14, 1)] [z,u] [(1, 14, 2)] [z,v] [(1, 14, 3)]
+(u*v^2)^5 [(1, 6, 3)]
+u= [(1, 2, 1), (2, 3, 1), (3, 4, 1), (5, 6, 4), (6, 7, 1), (7, 8, 1), (8, 9, 1), (10, 11, 4), (11, 12, 1), (12, 13, 1), (13, 14, 1)] v= [(1, 2, 4), (1, 3, 1), (1, 4, 4), (2, 3, 4), (2, 4, 1), (3, 4, 4), (4, 5, 1), (6, 7, 4), (6, 8, 1), (6, 9, 4), (7, 8, 4), (7, 9, 1), (8, 9, 4), (9, 10, 1), (11, 12, 4), (11, 13, 1), (11, 14, 4), (12, 13, 4), (12, 14, 1), (13, 14, 4)]
+passed through 12
+z [(1, 13, 4), (1, 14, 3), (2, 14, 1)] [z,u] [(1, 14, 3)] [z,v] [(1, 14, 2)]
+(u*v^2)^5 [(1, 6, 2)]
+Nielsen dimension=3833
+all words of length <=4 and 48 generator images pass
+zx survives=1
+zy survives=1
+extra survives=1
+after imposing extra fifth alone: 266 273 normal form terms
+after extra fifth and orbit: dimension=3370 zx=0 zy=0
+Squared dimension=3831
+all words of length <=4 and 72 generator images pass
+zx survives=0
+zy survives=1
+extra survives=1
+after imposing extra fifth alone: 0 282 normal form terms
+after extra fifth and orbit: dimension=3325 zx=0 zy=0
+deep coefficient polynomials 341
+Nielsen zx support 718 separating value 2
+Nielsen zy support 328 separating value 1
+Nielsen extra support 11 separating value 1
+Squared zy support 1055 separating value 3
+Squared extra support 11 separating value 1

@@ -1,0 +1,29 @@
+=== Part 1: Mixed (5^2, 5) Cycle Pairs in A_14 (48,048 Single 5-Cycles) ===
+[A_14 mixed (5^2, 5)] total_5cycles=48048 lv1_all=8 lv1_noncomm=0
+=== Part 2: Suzuki Simple Group Sz(8) (Order 29,120) ===
+[Sz(8)] |G|=29120 |Z|=1 ord5=5824 num_ord5_classes=1
+  class 0 (size=5824): lv1_all=4 lv1_noncomm=0 epim=0 hits=(0,0,0,0,0) lv2_pure=0
+=== Part 3: Unitary Simple Group PSU_3(F_4) ~= SU_3(F_4) (Order 62,400) ===
+[PSU_3(F_4)] |G|=62400 |Z|=1 ord5=5824 num_ord5_classes=6
+  class 0 (size=2496): lv1_all=124 lv1_noncomm=100 epim=100 hits=(0,0,0,0,0) lv2_pure=0
+  class 1 (size=2496): lv1_all=124 lv1_noncomm=100 epim=100 hits=(0,0,0,0,0) lv2_pure=0
+  class 2 (size=208): lv1_all=124 lv1_noncomm=0 epim=0 hits=(0,0,0,0,0) lv2_pure=0
+  class 3 (size=208): lv1_all=124 lv1_noncomm=0 epim=0 hits=(0,0,0,0,0) lv2_pure=0
+  class 4 (size=208): lv1_all=124 lv1_noncomm=0 epim=0 hits=(0,0,0,0,0) lv2_pure=0
+  class 5 (size=208): lv1_all=124 lv1_noncomm=0 epim=0 hits=(0,0,0,0,0) lv2_pure=0
+=== Part 4: Level-2 Pure Fifth-Power Row Norms on PSL_3(F_4) & PSL_2(F_q) ===
+[PSL_3(F_4) class 0 size=4032] lv1_noncomm=600 lv2_pure32=0
+[PSL_3(F_4) class 1 size=4032] lv1_noncomm=600 lv2_pure32=0
+[PSL_2(F_5) |G|=60 ord5=24 classes=2] per_U_lv1_noncomm=0 lv2_pure32=0
+[PSL_2(F_11) |G|=660 ord5=264 classes=2] per_U_lv1_noncomm=0 lv2_pure32=0
+[PSL_2(F_19) |G|=3420 ord5=684 classes=2] per_U_lv1_noncomm=0 lv2_pure32=0
+[PSL_2(F_29) |G|=12180 ord5=1624 classes=2] per_U_lv1_noncomm=0 lv2_pure32=0
+[PSL_2(F_31) |G|=14880 ord5=1984 classes=2] per_U_lv1_noncomm=0 lv2_pure32=0
+[PSL_2(F_41) |G|=34440 ord5=3444 classes=2] per_U_lv1_noncomm=0 lv2_pure32=0
+[PSL_2(F_4) |G|=60 ord5=24 classes=2] per_U_lv1_noncomm=0 lv2_pure32=0
+[PSL_2(F_16) |G|=4080 ord5=544 classes=2] per_U_lv1_noncomm=0 lv2_pure32=0
+[PSL_2(F_9) |G|=360 ord5=144 classes=2] per_U_lv1_noncomm=0 lv2_pure32=0
+[PSL_2(F_25) |G|=7800 ord5=624 classes=2] per_U_lv1_noncomm=0 lv2_pure32=0
+[PSL_2(F_49) |G|=58800 ord5=4704 classes=2] per_U_lv1_noncomm=0 lv2_pure32=0
+ALL TwistSimpleAndPermObstructions CHECKS PASSED in 1.31655s!
+DONE

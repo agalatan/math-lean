@@ -1,0 +1,1 @@
+'Burnside5.Burnside.Petresco.eliminate' depends on axioms: [propext]

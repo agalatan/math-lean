@@ -1,0 +1,61 @@
+-- codex-2f29
+import Bridge
+import Petresco
+import PairLift
+
+#print axioms Burnside5.Burnside.Last.products46
+#print axioms Burnside5.Burnside.Last.flip_word
+#print axioms Burnside5.Burnside.Last.no_inverse
+#print axioms Burnside5.Burnside.Last.recover
+#print axioms Burnside5.Burnside.Last.finite_mod_center
+#print axioms Burnside5.Burnside.Last.finite_of_two
+#print axioms Burnside5.Burnside.Last.central_image
+#print axioms Burnside5.Burnside.Last.flip_involutive
+#print axioms Burnside5.Burnside.Last.finite_of_one
+#print axioms Burnside5.Burnside.Last.change_input
+#print axioms Burnside5.Burnside.Last.r_natural
+#print axioms Burnside5.Burnside.Last.r_finite
+#print axioms Burnside5.Burnside.Last.finite_of_commuting_r
+#print axioms Burnside5.Burnside.Last.finite_of_near
+#print axioms Burnside5.Burnside.Last.map_z32
+#print axioms Burnside5.Burnside.Last.map_z33
+#print axioms Burnside5.Burnside.Last.map_z
+#print axioms Burnside5.Burnside.Last.z_deep
+#print axioms Burnside5.Burnside.Last.finite_z
+#print axioms Burnside5.Burnside.Last.chain
+#print axioms Burnside5.Burnside.Last.finite_pairing
+#print axioms Burnside5.Burnside.Last.finite_pair_of_central
+#print axioms Burnside5.Burnside.Last.z_inv_inv_deep
+#print axioms Burnside5.Burnside.Last.finite_z_inv_inv
+#print axioms Burnside5.Burnside.Last.finite_power_pairing
+#print axioms Burnside5.Burnside.Last.power_pairing_error
+#print axioms Burnside5.Burnside.Last.comm_error
+#print axioms Burnside5.Burnside.Last.finite_near
+#print axioms Burnside5.Burnside.Last.finite_recovery
+#print axioms Burnside5.Burnside.Last.near_natural
+#print axioms Burnside5.Burnside.Last.twice_natural
+#print axioms Burnside5.Burnside.Last.word_iff_near
+#print axioms Burnside5.Burnside.Last.normal_equality
+#print axioms Burnside5.Burnside.Last.finite_candidate
+#print axioms Burnside5.Burnside.Last.candidate_iff
+#print axioms Burnside5.Burnside.Last.candidate_error
+#print axioms Burnside5.Burnside.Last.recovery_error
+#print axioms Burnside5.Burnside.Petresco.terms_congr
+#print axioms Burnside5.Burnside.Petresco.expand
+#print axioms Burnside5.Burnside.Petresco.unique
+#print axioms Burnside5.Burnside.Petresco.terms_stable
+#print axioms Burnside5.Burnside.Petresco.powers_mod
+#print axioms Burnside5.Burnside.Petresco.high
+#print axioms Burnside5.Burnside.Petresco.initial
+#print axioms Burnside5.Burnside.Petresco.second
+#print axioms Burnside5.Burnside.Petresco.five
+#print axioms Burnside5.Burnside.Petresco.twelve
+#print axioms Burnside5.Burnside.PairLift.signal_inverts
+#print axioms Burnside5.Burnside.PairLift.signal_finite
+#print axioms Burnside5.Burnside.PairLift.signal_map
+#print axioms Burnside5.Burnside.PairLift.recover
+#print axioms Burnside5.Burnside.PairLift.finite_of_two
+#print axioms Burnside5.Burnside.PairLift.fixed_symm
+#print axioms Burnside5.Burnside.PairLift.fixed_map
+#print axioms Burnside5.Burnside.PairLift.finite_of_flip
+#print axioms Burnside5.Burnside.PairLift.free_finite_of_one

@@ -1,0 +1,93 @@
+Checking TwistRow
+Checking TwoShears
+Checking InfinitePermAndTwistRow
+'Burnside5.Burnside.InfinitePermAndTwistRow.shiftFin5_apply' depends on axioms: [propext, Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.shiftFin5_symm_apply' depends on axioms: [propext, Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.shiftFin5_inv_pow_apply' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.fin5_perm_level1_classification' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.isFiveCycleOn_pow_five' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.maps_range_of_isFiveCycleOn_level1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.commute_of_isFiveCycleOn_level1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.commute_of_isSingleFiveCycle_level1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.row_commute_of_isSingleFiveCycle_level1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.perm_hom_commute_of_isSingleFiveCycle' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.twist_finite_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.twist_normal_generator' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.twist_row_derived' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.twistSub_finite_of_test' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.commuting_row_card_le_3125' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.twist_commute_and_finite_of_relIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.twist_quotient_K_card_le_3125' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Checking TwistTest
+Checking Copies
+Checking Columns
+Checking Minus
+Checking Sixth
+Checking Audit
+'Burnside5.Burnside.TwistCase.second' depends on axioms: [propext]
+'Burnside5.Burnside.TwistCase.finite_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.marked' depends on axioms: [propext]
+'Burnside5.Burnside.TwistCase.map_twist' depends on axioms: [propext]
+'Burnside5.Burnside.TwistCase.map_defect' depends on axioms: [propext]
+'Burnside5.Burnside.TwistCase.residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.internal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.onto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.map_law' depends on axioms: [propext]
+'Burnside5.Burnside.TwistCase.law_zero' depends on axioms: [propext]
+'Burnside5.Burnside.TwistCase.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.allHoles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.oneSlot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.prescribed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.fiveCopies' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.PC.rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.TwistCase.pack_triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.allColumns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.at_zero' depends on axioms: [propext]
+'Burnside5.Burnside.TwistCase.constant_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.at_zero_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.exact_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.norms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.finite_iff_norms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.spell' depends on axioms: [propext]
+'Burnside5.Burnside.TwistCase.recover' depends on axioms: [propext]
+'Burnside5.Burnside.TwistCase.minus_iff' depends on axioms: [propext]
+'Burnside5.Burnside.TwistCase.minus_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.central' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.TwistCase.sixth' depends on axioms: [propext, Classical.choice, Quot.sound]
+W, D, J, W' and W/W' orders 3125 625 125 125 25
+offset, |H|, [W:H], [D:H], [J:H] 2 25 125 25 5
+offset, |H|, [W:H], [D:H], [J:H] -2 25 125 25 5
+success 2184 norm source yyyx 3 3
+coset upper bound and names defined (3125, 6127)

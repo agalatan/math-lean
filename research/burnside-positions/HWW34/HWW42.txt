@@ -1,0 +1,5 @@
+i 0 r(p,p^i d) YXyXYxyXYxxyXYXyxYxyXYxyXYXyxYXyxxYXyXYxyxYXyx g29^1 g34^2 double bracket g34^3 length 186
+i 1 r(p,p^i d) YXyXYxxyXXYxxyXYXyxYxyXYXyxxYXXyxxYXyXYxyx 1 double bracket 1 length 170
+i 2 r(p,p^i d) YXyXYxxyXYxyXXYxxyXYXyxYXyxxYXyxYXXyxxYXyXYxxy g29^1 g34^2 double bracket g34^3 length 184
+i 3 r(p,p^i d) YXyXYxxyXYxyXYxyXXYxxyXYXyxxYXXyxxYXyxYXyxYXXyxxYXyXYxxyXYxy g29^4 g34^3 double bracket g34^2 length 240
+i 4 r(p,p^i d) YXyXYxxyXYxyXYxyXYxyXXYxxyXYXyxxYXyxYXXyxxYXyxYXyxYXyxYXXyxxYXyXYxxyXYxyXYxy g29^4 g34^3 double bracket g34^2 length 304

@@ -1,0 +1,45 @@
+'Burnside5.Burnside.InfinitePermAndTwistRow.shiftFin5_apply' depends on axioms: [propext, Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.shiftFin5_symm_apply' depends on axioms: [propext, Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.shiftFin5_inv_pow_apply' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.fin5_perm_level1_classification' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.isFiveCycleOn_pow_five' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.maps_range_of_isFiveCycleOn_level1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.commute_of_isFiveCycleOn_level1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.commute_of_isSingleFiveCycle_level1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.row_commute_of_isSingleFiveCycle_level1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.perm_hom_commute_of_isSingleFiveCycle' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.twist_finite_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.twist_normal_generator' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.twist_row_derived' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.twistSub_finite_of_test' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.commuting_row_card_le_3125' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.twist_commute_and_finite_of_relIndex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Burnside5.Burnside.InfinitePermAndTwistRow.twist_quotient_K_card_le_3125' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,70 @@
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Checked Morse.lean
+Burnside5.Burnside.Morse.cat [propext]
+Burnside5.Burnside.Morse.expand_ev [propext]
+Burnside5.Burnside.Morse.step []
+Burnside5.Burnside.Morse.read [propext]
+Burnside5.Burnside.Morse.back [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Morse.descend [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Morse.five_tiles [propext]
+Burnside5.Burnside.Morse.finite_at [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Morse.at_free [Classical.choice, Quot.sound, propext]
+Checked MorseFree.lean
+Burnside5.Burnside.Morse.bit_zero [Quot.sound, propext]
+Burnside5.Burnside.Morse.bit_even [Quot.sound, propext]
+Burnside5.Burnside.Morse.bit_odd [Quot.sound, propext]
+Burnside5.Burnside.Morse.no_overlap [Quot.sound, propext]
+Checked MorseBits.lean
+Burnside5.Burnside.Morse.word_bits [Quot.sound, propext]
+Burnside5.Burnside.Morse.word_length [Quot.sound, propext]
+Burnside5.Burnside.Morse.word_bit [Quot.sound, propext]
+Burnside5.Burnside.Morse.word_prefix [Quot.sound, propext]
+Burnside5.Burnside.Morse.word_no_overlap [Quot.sound, propext]
+Burnside5.Burnside.Morse.word_no_overlap_infix [Quot.sound, propext]
+Burnside5.Burnside.Morse.word_cube_free [Quot.sound, propext]
+Checked MorseGrowth.lean
+Burnside5.Burnside.Morse.finite_visits [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Morse.proper [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Morse.growth [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Morse.prefix_criterion [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Morse.free_prefix [Classical.choice, Quot.sound, propext]
+Checked MorseTest.lean
+Burnside5.Burnside.Morse.length_grow [Quot.sound, propext]
+Burnside5.Burnside.Morse.probe_length [Quot.sound, propext]
+Burnside5.Burnside.Morse.part [propext]
+Burnside5.Burnside.Morse.probe_read [propext]
+Burnside5.Burnside.Morse.equal_test [propext]
+Burnside5.Burnside.Morse.kills [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Morse.low [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Morse.eventual [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Morse.some_probe [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Morse.quotient_test [Classical.choice, Quot.sound, propext]
+Checked MorseTable.lean
+Burnside5.Burnside.Morse.table [propext, table._native.native_decide.ax_1_1]
+Burnside5.Burnside.Morse.finite_mark [Classical.choice, Quot.sound, propext, table._native.native_decide.ax_1_1]
+Checked MorseResidual.lean
+Burnside5.Burnside.Morse.ev_map [propext]
+Burnside5.Burnside.Morse.finite_return [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext, table._native.native_decide.ax_1_1]
+Burnside5.Burnside.Morse.pair_test [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext, table._native.native_decide.ax_1_1]
+Burnside5.Burnside.Morse.at_160 [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext, table._native.native_decide.ax_1_1]
+Burnside5.Burnside.Morse.at_160_length [Quot.sound, propext]
+Burnside5.Burnside.Morse.at_160_no_overlap [Quot.sound, propext]
+Burnside5.Burnside.Morse.residual [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext, table._native.native_decide.ax_1_1]
+Burnside5.Burnside.Morse.ordinary [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext, table._native.native_decide.ax_1_1]
+Burnside5.Burnside.Morse.internal [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext, table._native.native_decide.ax_1_1]
+Checked PrefixBlocks.lean
+Burnside5.Burnside.Morse.bootstrap [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Morse.decoded [propext]
+Checked PrefixTour.lean
+Burnside5.Burnside.Morse.nested [Quot.sound, propext]
+Burnside5.Burnside.Morse.at_cut [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Morse.onto [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Morse.presentation [Classical.choice, Quot.sound, propext]
+Checked Parity.lean
+Burnside5.Burnside.Morse.bit_sum [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Morse.obstruction [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Morse.prefix_obstruction [Classical.choice, Quot.sound, propext]
+Checked MorsePath.lean
+Burnside5.Burnside.Morse.aligned_mem [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext, table._native.native_decide.ax_1_1]
+Burnside5.Burnside.Morse.path_survives [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext, table._native.native_decide.ax_1_1]
+57 theorems, 47 standard only, 10 with compiled checks

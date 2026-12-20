@@ -1,0 +1,52 @@
+0123404321 0000011111
+0123410432 0000011111
+0123421043 0000011111
+0123432104 0000011111
+0123443210 0000011111
+2 0 0 0
+3 150 115200 0
+4 1100 585600 0
+5 295 75520 5
+kernel support 156350
+bit on b 1 bit on (ab)^5 1
+1431 spellings, 211 distinct paths
+All squares and 22155 pairs verified
+AABABA and AbAAB have fifth-power commutator d
+AABABB has tenth power d
+Prepared 412917 rows in 950344 variables.
+aabbab n=5 D=2444 coords=950344 rels=412917 components=21877 rank=166264 possible=1
+The fifth powers of aabbab and aB fail to commute at the origin.
+Checked 390625 faces, corrected 390624 signs; 3581 candidate starts, 2444 active, 15625000 points.
+Degree 2 leading dimension 1
+Degree 3 leading dimension 2
+Degree 4 leading dimension 3
+Degree 5 leading dimension 8
+Degree 6 leading dimension 9
+Degree 7 leading dimension 18
+Degree 8 leading dimension 30
+Degree 9 leading dimension 56
+Degree 10 leading dimension 100
+zero rank 72
+line 0 ranks 1220 622 694 1057 1215
+line 1 ranks 1220 622 694 1057 1215
+line 2 ranks 1220 622 694 1057 1215
+line 3 ranks 1220 622 694 1057 1215
+line 4 ranks 1220 622 694 1057 1215
+line 5 ranks 1220 622 694 1057 1215
+Rank 2049 misses 3
+Rank 2237 misses 4
+Rank 2242 misses 20
+Rank 2282 misses 4
+Rank 2314 misses 10
+Rank 2315 misses 15
+Rank 2332 misses 35
+PASS. All 91 spans miss the target.
+signed, up to inversion 110871427955726702674889
+positive 99517339100576304044862
+total upper bound 210388767056303006719751
+strict threshold 232830643653869628906252
+-2 436 428 160
+-1 152 152 80
+0 152 152 80
+1 436 428 160
+2 780 804 240

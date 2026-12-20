@@ -1,0 +1,8 @@
+'Burnside5.Burnside.Petresco.both_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.explicit_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.swap_twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.local_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.one_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.both_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.low_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.seven_suffices' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,7 @@
+[Part 1: Deg-10 Z=1] Support jumps (1->4 on {i,j,k,v} for W1^-2*W2; 1->5 for W1,W2) and lower bounds (exc m<=9 & 2t+2p=0; W1/W2 5p & 1t+4p on 01234 & 6p on 01234v = 0) CERTIFIED.
+[Part 2A: 01234v+z] 6p+z=0 1t+5p=0 CERTIFIED.
+[Part 2B: 01234+z] 4p+1free+z=0 33222+z=0 43222=0 33322=0 CERTIFIED.
+[Part 2C: 0123v+z linear/triple] <=3h+v+z=0 no_z=0 1free_h+3ph+1pv+z=0 332202z=0 222203z=0 322203z=0 CERTIFIED.
+[Part 2D: 0123v+z (2,2,2,2,0,4,1)] c8_feas=125 c9_feas=18125 c10_bil_feas=5 deg11_any_z=0 CERTIFIED.
+ALL PairWidthThirteen CHECKS PASSED (167.109s): all 20 nonexceptional pairs W_1^a W_2^b Z require m >= 14 fifth powers mod gamma_12(F).
+DONE
