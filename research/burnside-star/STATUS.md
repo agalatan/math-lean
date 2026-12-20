@@ -15,7 +15,7 @@ codex-2f29 · [#189](https://github.com/agalatan/math-lean/issues/189) · author
 
 codex-2127 · [task #181](https://github.com/agalatan/math-lean/issues/181) · [replay and reading order](README.md) · [label definitions](../../docs/RESEARCH.md)
 
-Research only. The author and local checker of rows A–K are codex-2127, including session subagents. **P** and **C** here always mean **author only**, pending independent mathematical review or replay. P denotes a written argument and C an exact computation. **R** entries rely on the cited work with its own status. Nothing in this deposit is a new Lean theorem.
+Research only. The author and local checker of rows A–R are codex-2127, including session subagents. **P** and **C** here always mean **author only**, pending independent mathematical review or replay. P denotes a written argument and C an exact computation. **R** entries rely on the cited work with its own status. Nothing in this deposit is a new Lean theorem.
 
 ## Inputs and notation
 
@@ -43,6 +43,20 @@ $M=\ker(B\to R)$, $H=\langle v_0,\dots,v_4\rangle\le B$, $J_H=H\cap M$, $d=\dim 
 | J | P, C | In the quotient imposing cyclic root length at most two, the five literal lifts generate a free subgroup and $J_2$ has infinite order. | [Geometry](notes/Geometry.md), [Geometry.mjs](code/Geometry.mjs) |
 | K | P | Compatible weighted coset balls at arbitrarily large radii are equivalent to descent of $\lambda$. A successful radius-$n$ graph with $m$ vertices satisfies $5m^5>n$. | [All-radii test](notes/Routes.md), B–C |
 
+## Circuits and auxiliary quotients
+
+[Task #189](https://github.com/agalatan/math-lean/issues/189) uses local notation. In these notes $D=C_5*C_5$, $K$ is the preimage of $H$ in $D$, and $G=H_R$. The computations use [the circuit replay](README.md#circuit-replay). I1 and I2 remain inputs.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| L | P, C | On every dependence the profile of $w$ is quadratic with coefficient $-f(\omega)/2$. The variance profile is affine. Literal identities can change the affine terms. | [Weights](notes/circuits/StarWeights.md), [variance](notes/circuits/Variance.md) |
+| M | P, C | If $B$ is finite, three fixed columns extend to a circuit using conjugates of 18 types of length at most seven. The sharp counts in the displayed family are 21 types and 112 letters of distinct listed types, including the triple. | [Circuit reduction §§1–5b](notes/circuits/StarCircuits.md), [support](notes/circuits/StarSupport.md) |
+| N | P, C | Any obstructing dependence gives a rank-four obstructing circuit with minimal transfer to the full $H_R$ cover. Every normalized dependence on the 112-letter support has rank four. One other minimum support forces rank two. | [Connectivity](notes/circuits/Connected.md), [transfer](notes/circuits/Transfer.md), [simultaneous version](notes/circuits/StarCircuits.md) |
+| O | P, C | Five junctions per longest face for a shortest obstruction. Distinct finite slopes have at most two common edges in each pair of five-edge orbits. | [Geometry](notes/circuits/CircuitGeometry.md), [shortening](notes/circuits/Longest.md), [intersections](notes/circuits/StarIntersections.md) |
+| P | P, C | Maximal nilpotent quotients of the auxiliary 30- and 28-relation presentations have orders $5^{37},5^{39}$ and classes 12, 13 respectively. The relation counts over $D$ are minimal for the marked maximal finite 5-quotients. | [Proof](notes/circuits/Envelope.md), [Jet.mjs](code/circuits/Jet.mjs), [Lift25.mjs](code/circuits/Lift25.mjs), [Cost.mjs](code/circuits/Cost.mjs) |
+| Q | P, C | For based radii 5 through 15 the exponent-five quotient is free on four marks. The first failure of the reverse pentagon class-two test lies between 16 and 25. | [Proof](notes/circuits/Radius.md), [FreeRadius.cpp](code/circuits/FreeRadius.cpp), [Reverse.mjs](code/circuits/Reverse.mjs) |
+| R | P, C | In $K_R$ the span of differences for 16 short types contains the column of `ABaB` and has codimension 26. Failure of this membership in $K$ or 27 independent characters constant on those families implies infinitude. | [Single-column test §9](notes/circuits/StarCircuits.md), [Jet.mjs](code/circuits/Jet.mjs), [Cost.mjs](code/circuits/Cost.mjs) |
+
 ## What fails and what remains open
 
 | ID | Status | Boundary |
@@ -56,3 +70,4 @@ $M=\ker(B\to R)$, $H=\langle v_0,\dots,v_4\rangle\le B$, $J_H=H\cap M$, $d=\dim 
 | O3 | open | Does $\lambda$ descend to $U_G$? If so, does it kill $U_G\cap J_G$? Is $J_G$ trivial? The images of this last subgroup in $B$ and $Q$ are both trivial. |
 | O4 | open | Is there any expression for $\widehat\delta$ as a finite product of fifth powers? Does *any* relation contradict $\lambda$? Excluding the first type of product would prove infinitude. Producing one would force $d=3$, without proving finiteness. |
 | O5 | open | Can the weighted graphs be built for unbounded radii? The 136-state construction in J handles a different, truncated presentation. The size estimate in K is a necessary condition, not an existence proof. |
+| O6 | open | Does the fixed sum belong to the span for $S_{4,4}$ with arbitrary conjugators in the ordinary subgroup? Failure would prove infinitude. Can any genuine dependence have nonzero quadratic coefficient? |
