@@ -198,7 +198,7 @@ fs.closeSync(f)
 console.log('Degree 12 sample. Coordinates',indices.length,'unrestricted per line',data[0].length,'fixed alpha differences per line',fixed[0][0].length,'zero-vector',zzz.length)
 }
 
-// Refine the five exceptional inputs.
+// Refine the five degree-seven exceptions and the two degree-six residuals.
 {
 const Tkeys=[1758,1764,1797,1853,1900]
 const raw=targets.filter(t=>Tkeys.includes(+t.key))
@@ -249,6 +249,42 @@ for(const s of solutions){
   v=plus(v,project(log5(p)),-s.weight[j])
  }
  sets.push([v],Array.from(act.rows.values()))
+}
+// Rows 250, 251. Split a pair if necessary, so the two alpha labels
+// have multiplicities 2 and 1. Quotient out changes after degree three.
+for(const id of ['250','251']){
+ const target=targets.find(t=>t.key===id).v, reduced=working.reduce(target)
+ // Enlarge a single span to hold all surviving residual differences
+ // and every allowed tail. Nonmembership then rules out the whole union.
+ const act=new Span().include(columns(D,2)),seen=new Set()
+ let origin,count=0
+ for(const u of [0,4])for(let l=1;l<5;l++){
+   const m=u===0?1:4,n=(10-l-m)%5
+   if(!n)continue
+   const C=beta[4-u].map(v=>mult(v,n)),table=new Map(C.map((v,i)=>[key(v),i]))
+   assert.equal(table.size,25)
+   for(let a=0;a<25;a++)for(let b=0;b<25;b++){
+     const v=plus(plus(reduced,beta[4-u][a],-l),beta[u][b],-m)
+     const c=table.get(key(v))
+     if(c===undefined)continue
+     count++
+     let r=target
+     for(const [alpha,j,h] of [[4-u,a,l],[u,b,m],[4-u,c,n]]){
+       const g=product(generators[1],...Array(alpha).fill(D),...Array(j/5|0).fill(D1),...Array(j%5).fill(D2))
+       r=plus(r,project(log5(g)),-h)
+       if(!seen.has(25*alpha+j)){
+         act.include(columns(g,1,3,2))
+         seen.add(25*alpha+j)
+       }
+     }
+     if(!origin)origin=r
+     act.insert(plus(r,origin,-1))
+   }
+ }
+ console.log("Row",id,"weighted line-1 triples after projection:",count)
+ assert.equal(count,30)
+ assert.equal(act.rows.size,179)
+ sets.push([origin],Array.from(act.rows.values()))
 }
 const fields=sets
 const headers=[indices.length, fields.length,...fields.map(rows=>rows.length),0,0]

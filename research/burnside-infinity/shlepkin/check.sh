@@ -25,6 +25,7 @@ case "${1:-quick}" in
     ;;
   width)
     python3 "$base/width/Evaluate.py"
+    python3 "$base/width/Triangular.py"
     diff -u "$base/width/Results.csv" Results.csv
     node "$base/width/Vectors.mjs"
     c++ -O3 -std=c++17 "$base/width/Check.cpp" -o check

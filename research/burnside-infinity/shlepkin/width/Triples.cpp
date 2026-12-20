@@ -62,7 +62,7 @@ unsigned N;
 int main(int argc,char**argv){
  FILE*fp=fopen("triples.bin","rb");assert(fp);
  auto get=[&](){unsigned v;assert(fread(&v,4,1,fp)==1);return v;};
- N=get();int m=get();assert(m==34&&N==786); vector<unsigned> cnt;
+ N=get();int m=get();assert(m==38&&N==786); vector<unsigned> cnt;
  for(int i=0;i<m;i++)cnt.push_back(get());
  assert(get()==0);
  assert(get()==0);
@@ -70,19 +70,26 @@ int main(int argc,char**argv){
   Mat data;for(int j=0;j<int(cnt[i]);j++){
    Row r(N);for(auto&c:r){c=fgetc(fp);assert(c<5);};data.push_back(r);
   }
-  if(i==30||i==32)mats.push_back(data);
+  if(i>=30 && i%2==0){assert(data.size()==1);mats.push_back(data);}
   else {Span s(N);s.add(data);mats.push_back(s.basis());}
  }
- for(int h:{30,32}){
+ assert(fgetc(fp)==EOF);
+ fclose(fp);
+ // One residual per original exceptional survivor and one affine span
+ // for each of the degree-six rows 250 and 251.
+ int visits=0;
+ for(int h:{30,32,34,36}){
  Span p(N);p.add(mats[h+1]);
  Mat t=p.project(mats[h],false);
  vector<Mat>Z;for(int i=0;i<30;i++)Z.push_back(p.project(mats[i]));
  for(int j=0;j<6;j++)if(j!=1) {
  int count=0;for(int d=0;d<625;d++){
  Span q(t[0].size());int u=d;for(int i=0;i<6;i++)if(i!=1&&i!=j){q.add(Z[i*5+u%5]);u/=5;}
+ assert(u==0);visits++;
  if(q.contains(t[0]))count++;
  }
  assert(count==0);cout<<"Residual "<<(h-30)/2+1<<", omitted "<<j<<". Zero survivors of 625."<<endl;
  }
  }
+ assert(visits==4*5*625);
 }

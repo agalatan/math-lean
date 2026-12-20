@@ -18,6 +18,18 @@ for J in combinations(six,5):
  for t in 'CDEFHJ':assert len(v[t])==1
  assert all(sum(x!=0 for x in a)>=5 for a in v['CC'] if any(a))
  assert all(sum(x!=0 for x in a)>=4 for a in v['CCC'] if any(a))
+ # For 250 and 251, one line other than 1 could carry a triple.
+ # Its three degree-nine quadratic moments must vanish independently.
+ if 1 in J:
+    base={}
+    for i in J:
+        for t in (tags[9] if i==1 else deg5):
+            insert(column(i,t),base)
+    for i in J:
+        if i==1:continue
+        space=base.copy()
+        for t in ('DD','DE','EE'):insert(column(i,t),space)
+        assert len(space)==len(base)+3
 for J in [six]:
  v=projections(J,False)
  for t in 'CDEFHJ':assert sum(sum(a)%5==0 for a in v[t])==1
@@ -60,7 +72,7 @@ with open("Results.csv","w") as out, open("Plans.txt","w") as pl:
     if d==6:
         if k in ['250','251']:
             assert tuple(p[a] for a in ('C','CC','CCC'))==(1,0,4)
-            assert all(z==(2,3) for _,z in options[(1,0,4)])
+            assert {(z,b) for n,z,b in opts[(1,0,4)] if n<=3}=={((2,3),(0,0,4,1,0))}
         # Up to eleven visible factors on the five directions omitting 1.
         assert len(projections(other,False)['C'])==1
         for plan in export(k,other,11):

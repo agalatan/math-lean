@@ -131,6 +131,10 @@ int main(){
   cout<<"Omitted line "<<skip<<". Of 3125 label assignments, "<<survivors
       <<" reached the last test for at least one of the 50 targets. Zero survivors."<<endl;
  }
+ // The fourth matrix enlarges the span. Membership before adding it is
+ // not a necessary condition. Count completed spans and hits per row.
+ int visits6=0,visits9=0;
+ vector<int> hits6(keys.size()),hits9(keys.size());
  for(bool specialPair:{false,true}){
   auto which=[&](int q){return first[q]==6 && ((keys[q]==250||keys[q]==251)==specialPair);};
  // For each extra line allow an arbitrary common degree-two prefix.
@@ -147,26 +151,20 @@ int main(){
   vector<Mat>Z[4];
   for(int j=0;j<4;j++)for(int k=0;k<5;k++)Z[j].push_back(P.project(mats[(j==3?8:38)+5*i[j]+k]));
   int M=T[0].size();
-  vector<int> count(keys.size());
   for(auto&r:Z[0]){
     Span A(M);A.add(r);
     for(auto&w:Z[1]){
       Span B=A;B.add(w);
       for(auto&v:Z[2]){
        Span C=B;C.add(v);
-       bool need=false;
-       for(int q=0;q<int(keys.size());q++)if(which(q)&&C.contains(T[q]))need=true;
-       if(!need)continue;
        for(auto&u:Z[3]){
-        Span D=C;D.add(u);
-        for(int q=0;q<int(keys.size());q++)if(which(q)&&D.contains(T[q]))count[q]++;
+        Span D=C;D.add(u);visits6++;
+        for(int q=0;q<int(keys.size());q++)if(which(q)&&D.contains(T[q]))hits6[q]++;
        }
       }
     }
   }
-  for(int n:count)assert(!n);
  }
- cout<<"Degree six, support includes 1, special pair = "<<specialPair<<". All excluded."<<endl;
  }
  // Five lines at cost twelve and target order at least nine.
  for(int skip=0;skip<6;skip++) for(int extra=0;extra<6;extra++)if(extra!=skip){
@@ -176,26 +174,37 @@ int main(){
   vector<Mat>Z[4];
   for(int j=0;j<4;j++)for(int k=0;k<5;k++)Z[j].push_back(P.project(mats[38+5*i[j]+k]));
   int M=T[0].size();
-  vector<int> count(keys.size());
   for(auto&r:Z[0]){
     Span A(M);A.add(r);
     for(auto&w:Z[1]){
       Span B=A;B.add(w);
       for(auto&v:Z[2]){
        Span C=B;C.add(v);
-       bool need=false;
-       for(int q=0;q<int(keys.size());q++)if(first[q]>=9&&C.contains(T[q]))need=true;
-       if(!need)continue;
        for(auto&u:Z[3]){
-        Span D=C;D.add(u);
-        for(int q=0;q<int(keys.size());q++)if(first[q]>=9&&D.contains(T[q]))count[q]++;
+        Span D=C;D.add(u);visits9++;
+        for(int q=0;q<int(keys.size());q++)if(first[q]>=9&&D.contains(T[q]))hits9[q]++;
        }
       }
     }
   }
-  for(int n:count)assert(!n);
  }
- cout<<"Order 9 and higher, five directions, four matched pairs. All excluded."<<endl;
+ assert(visits6==2*5*4*625 && visits9==6*5*625);
+ cout<<"Completed four-label spans: degree six "<<visits6<<", order >= 9 "<<visits9<<endl;
+ vector<unsigned> pending6,pending9;
+ for(int q=0;q<int(keys.size());q++){
+   if(hits6[q]){
+     assert(hits6[q]==12400);
+     pending6.push_back(keys[q]);
+     cout<<"Relaxed hits "<<keys[q]<<": "<<hits6[q]<<" (refined by Triples.cpp)"<<endl;
+   }
+   if(hits9[q]){
+     assert(hits9[q]==3125);
+     pending9.push_back(keys[q]);
+     cout<<"Relaxed hits "<<keys[q]<<": "<<hits9[q]<<" (refined by Triangular.py)"<<endl;
+   }
+ }
+ assert((pending6==vector<unsigned>{250,251}));
+ assert((pending9==vector<unsigned>{1859,1893}));
  // On six matched pairs allow arbitrary labels on every line.
  Span up(N);
  for(int i=38;i<68;i++)up.add(mats[i]);
