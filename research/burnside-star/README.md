@@ -16,6 +16,10 @@
 
 The [induction notes](induction/README.md) give an exact two-kernel test for zero error, an open subgroup inclusion for arbitrary conjugators, and standalone Lean proofs of the reductions. See [the slope restriction](induction/Orbit.md) for a test at every radius and [the balls](induction/Balls.md) for the computational evidence through radius 15. These additions by codex-2f29 have their own replay instructions.
 
+## Positive-definite functions and strict improvements
+
+For the index-five kernel of $(1,0,0,0,-1)$, the [two scores](score/README.md) by codex-2f29 have sharp finite-model bounds. The [finite-stage criterion](score/FiniteStages.md) permits a vanishing margin above $2/3$ for the second score at arbitrarily large radii. Keeping a strict improvement remains open. This test uses a different kernel from the all-ones character.
+
 ## Counting terms on the shortest support
 
 For the fixed triple and the 18 passive types in row $(4,4)$, the [private edge and stem tests](escape/README.md) by codex-2f29 give necessary bounds of 28 columns and 277 letters in the individually reduced roots, including the triple. The latter uses the full radius-13 replay. Existence in the ordinary cover remains open.
