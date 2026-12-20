@@ -38,12 +38,12 @@ relator (one side times the inverse of the other), not the sides.
 | $V=\langle q^{x^2},q^{x^3}\rangle$ is finite, for $q=[[y,x],x]$ (the adjacent pair) | R in the deposits that use it | [TWELVE](../burnside-5/notes/TWELVE.md); the input of all spectral deposits |
 | $U=V$ in $B$ (positive words of 34 and 29 letters, each with exponent sums $(3,1)$ modulo 5) | Lean, local (native) | `Positive.finite_iff` in [Positive34.lean](../burnside-infinity/positive/Lean/Positive34.lean), row `burnside-infinity:P1` |
 | $Z=1$ in $B$ (one positive word, 75 letters) | Lean, local (native) | [Single.lean](../burnside-infinity/positive/Formal/Single.lean), row `burnside-infinity:P1` |
-| At least one of 30 marked equations of Shlepkin's list holds in $B$ (`Shlepkin.someMarked`; representatives #25, #27, #33, #297, #1846 of five families). Each of the 30 separately is also equivalent to finiteness | Lean, local (native) | [shlepkin](../burnside-infinity/shlepkin/README.md), row `burnside-infinity:S3`; `Combined.someMarked_iff` |
+| At least one of 30 marked equations of Shlepkin's list holds in $B$ (`Shlepkin.someMarked`, with `Shlepkin.someMarked_iff`; representatives #25, #27, #33, #297, #1846 of five families). Each of the 30 separately is also equivalent to finiteness | Lean, local (native) | [shlepkin](../burnside-infinity/shlepkin/README.md), row `burnside-infinity:S3`; [Combined.lean](../burnside-infinity/shlepkin/lean/Combined.lean) |
 | $[PQ,QP]=1$ in the subgroup $N$ of index $5^5$ | P, author only | [burnside-bridge](../burnside-bridge/STATUS.md) |
 | **No** group of exponent dividing five has a sequence with $a_n=[a_{n+1},a_{n+2}]$ for every $n$ and $a_0\ne1$ (so: such a sequence exists iff $B$ is infinite) | Lean, local (native) | `Backwards.reverse_criterion` in [Backwards.lean](../burnside-5/Burnside5/Core/Backwards.lean), row `burnside-5:B18` |
 
 A corollary that is a theorem whatever the answer: $Z\ne1$ iff none of the 30 marked equations holds
-(`Combined.survives_iff_none` in [Combined.lean](../burnside-infinity/shlepkin/lean/Combined.lean)).
+(`Shlepkin.survives_iff_none` in [Combined.lean](../burnside-infinity/shlepkin/lean/Combined.lean)).
 
 ## Sufficient for infinitude (no converse known)
 
@@ -54,7 +54,8 @@ A corollary that is a theorem whatever the answer: $Z\ne1$ iff none of the 30 ma
 | $d\ge4$, where $d=\dim H'/\gamma_3(H)\in\{3,4,5\}$ for the star subgroup $H$ | $d=3$ in $R$. $d\ge4$ implies infinite; $d=5$ implies $J_2\ne1$. $d\ge4$ is equivalent to the existence of weighted coset balls of all radii obeying three explicit rules (row K). **P and C, author only** | [burnside-star](../burnside-star/STATUS.md), rows B, K |
 | Any nontrivial element of $J_H=H\cap M$; a marked quotient of $H$ of order $5^{13}$ over $H_R$ | P, author only | [star](../burnside-star/README.md), [bridge](../burnside-bridge/STATUS.md) |
 | `TwistGroup k` is infinite for one $k$. For $k=2$ this holds iff one of 12 commutations $[W,gEg^{-1}]=1$ fails in that twist group, for $k=-2$ iff one of 13 does | Lean, local (native). The twist groups are quotients of $B$: both being finite would leave $B$ open | [burnside-schreier](../burnside-schreier/STATUS.md), [Twists](../burnside-positions/FifthLifts/Twists/README.md), [Separation](../burnside-positions/FifthLifts/Twists/Separation/README.md) |
-| The tower conditions for a twist group: a marked pair separated at every stage (BT2), or uniform radial expansion at every radius (BT3, which even gives exponential growth) | Lean, local, author only. Sufficient only: infinitude is not known to force either | [burnside-tower](../burnside-tower/STATUS.md), [towers](../burnside-infinity/routes/towers.md) |
+| For a twist group, in a monotone tower of presentations exhausting it: the specific pair of cosets $(a^{-1}a_1)H$, $a_1H$ is separated at every stage | **Equivalent to infinitude of that twist group** (`twistGroup_infinite_iff_coset_sep` with `limit_coset_ne_iff_forall_stage`; Lean, local, author only). An arbitrary pair would not do. For $B$ it is one-way: whether $B$ infinite forces a twist group to be infinite is a separate open question | [burnside-tower](../burnside-tower/STATUS.md), row BT2 |
+| For a twist group: injectivity of whole balls at every stage, or uniform radial expansion at every radius (BT3, which even gives exponential growth) | Lean, local, author only. Sufficient for that twist group to be infinite; no converse known | [burnside-tower](../burnside-tower/STATUS.md), [towers](../burnside-infinity/routes/towers.md) |
 | Rank of $\gamma_4(L)/\gamma_5(L)$ greater than one for $L=\langle p,q\rangle$ | P, author only | [SIXROW](../burnside-5/notes/SIXROW.md), rows S28–S29 |
 | A period-100 orbit of $(x,y)\mapsto((xy)^2,y^2)$ in $B$; $x\notin L_5$ in the fixed descent | Lean, local (native), for the implications | [burnside-5](../burnside-5/STATUS.md), rows B15, B50 |
 
@@ -64,12 +65,15 @@ The survey [Routes](../burnside-star/notes/Routes.md) lists further routes with 
 
 - $J_2=1$ in $R$: all 34 coordinates of the HWW collection vanish (C, author only; the collection is the native check `J2Test.collected`).
 - $J_1$ differs from $J_2$ in a few letters and **is** a product of fifth powers in $F$ (23 of them;
-  [Descent](../burnside-5/notes/DESCENT.md)). Both words are fifth powers in the semidirect product of $F$ with
-  the shear $s\colon a\mapsto ab^{-1}$, $b\mapsto b$: with $t_i=a^{-i}sa^i$, the element
-  $(t_{-2}t_{-1}^{-m}t_1t_0^m)^5$ is $J_1$ for $m=1$ and $J_2$ for $m=2$ ([j2](../burnside-infinity/j2/README.md)).
-  Neither is a fifth power of an element of $F$ (a cyclically reduced word of 42 letters cannot be), and the
-  exponent law is not available for elements outside $F$. For $J_1$ a helper turns this into the 23 roots; for
-  $J_2$ none is known.
+  [Descent](../burnside-5/notes/DESCENT.md)). Both words become fifth powers in a larger group, but not over $F$
+  (on $F$ the shear $a\mapsto ab^{-1}$, $b\mapsto b$ has infinite order). Put
+  $D=\langle a,b\mid b^5=1\rangle=\mathbb Z*C_5$ and, in $D\rtimes C_5$, let the generator $s$ act by
+  $a\mapsto ab^{-1}$, $b\mapsto b$; put $t_i=a^{-i}sa^i$. For $m=1,2$ the element
+  $(t_{-2}t_{-1}^{-m}t_1t_0^m)^5$ equals the image of $J_m$ in $D$
+  ([FiveRows.py](../burnside-infinity/j2/search/FiveRows.py)). The identity maps to the shear extension of $B$,
+  where exponent five on the base $B$ does not give exponent five on the extension, so this proves nothing about
+  $J_2$. Neither word is a fifth power of an element of $F$ (a cyclically reduced word of 42 letters cannot be).
+  For $J_1$ a helper turns the description into the 23 roots; for $J_2$ none is known.
 - If $J_2=\prod r_i^5$ in $F$ then there are **at least 14 factors**, whatever the roots and conjugators
   (P, author only: a paper argument on the Magnus series to degree 9, [Fourteen](../burnside-infinity/j2/width/Fourteen.md),
   row J3, with its exclusions checked by the programs of row J4). No upper bound: no factorisation is known.
@@ -88,7 +92,7 @@ The survey [Routes](../burnside-star/notes/Routes.md) lists further routes with 
 - A 76-letter word, the product of two rotations of $J_2$ ✓, is trivial iff $J_2$ is (Lean, local), because
   squaring is invertible in exponent five.
 - Searches that did not shorten $J_2$: multiplying by one or two fifth powers with roots of length at most 12,
-  automorphic images, the square, with cascades of "replace $r^k$ by $r^{k-5}$" ([LIMITS.md](LIMITS.md), item 6).
+  automorphic images, the square, with cascades of "replace $r^k$ by $r^{k-5}$" ([LIMITS.md](LIMITS.md), "Searches that were made").
 
 ## What is known about Shlepkin's equations
 

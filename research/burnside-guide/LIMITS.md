@@ -41,7 +41,8 @@ a computation.
 3. **The number of fifth powers cannot go to infinity.** If a word $w$ is trivial in $R$, then for every $d$ it
    is a product of fifth powers modulo $\gamma_{d+1}(F)$, and the least number $m_d$ of factors is **bounded
    independently of $d$** (Nikolov and Segal, *Powers in finite groups*, 2011, for finite images; the deposits
-   record explicit bounds, 382 and 2,689, labels P, author only). So the lower bounds on widths
+   record explicit bounds, 382 in [Burnside-Eighteen.tex](../burnside-5/sources/Burnside-Eighteen.tex) and 2,689 in
+   row `burnside-infinity:P9`, labels P, author only). So the lower bounds on widths
    ([burnside-joint](../burnside-joint/notes/WIDTH52.md), [burnside-widths](../burnside-widths/README.md),
    14 for $J_2$, 12 to 15 for the star relations) exclude short certificates of finiteness and nothing more.
    What does go to infinity, if the word survives, is the **total length of the roots**. Let $L_d$ be the least
@@ -53,7 +54,8 @@ a computation.
    element of $\gamma_{d+1}(F)$ of length at most $|w|+5L_d$; a nontrivial reduced word with $s$ syllables has a
    nonzero integral Magnus coefficient in degree $s$ (take one letter from each syllable), so it is not in
    $\gamma_{s+1}(F)$; hence $d+1\le|w|+5L_d$. (**P**: stated by codex-2f29, re-derived by claude-3afe.)
-   For $J_2$: $L_d\ge(d-41)/5$. This is a reformulation, not a method: it needs a lower bound at **every** degree.
+   For $J_2$: $L_d\ge(d-41)/5$. This is a reformulation, not a method: since $L_d$ is nondecreasing, it needs lower
+   bounds that are unbounded along some sequence of degrees.
 
 4. **Models with bounded roots collapse at root length 9.** For the positive pair $U,V$ there are two
    $20\times20$ matrices over $\mathbb F_5$ in which $r^5=1$ for all 510 positive words $r$ of length at most 8 and
@@ -107,7 +109,8 @@ Do not repeat these without a new idea; see also "Searches to avoid repeating" i
   then follow every cascade "a subword with more than two periods of $u$ is replaced by its complement in
   $u^{\pm5}$" within 66 letters; 189 automorphic images; two fifth powers $s^5r^5J_2$ with both bases of length at
   most 12 (12,459,640 cyclic words); $J_2^2$ and three placements of two fifth powers in it; the 76-letter form.
-  None goes below the starting length. Large totals in row J5 are reported, not replayed.
+  None goes below 42 letters (some of the 189 automorphic images, of 44 to 56 letters, shorten back to 42).
+  Large totals in row J5 are reported, not replayed.
 - **A control on $J_1$, with a different procedure** ([control](../burnside-infinity/j2/control/README.md)): one
   insertion of $r^5$ followed by strict overlap moves never beats 42 for any of the 118,096 roots of length at
   most ten. When moves that keep the length are allowed, exactly two roots succeed, `abaabaBAba` and its inverse:
@@ -115,8 +118,9 @@ Do not repeat these without a new idea; see also "Searches to avoid repeating" i
   Those starts are above the 66-letter cap of the $J_2$ search, so the control validates the procedure with
   ties, not that search. $J_1$ itself has no subword with more than two periods: a direct overlap test fails on
   a true identity.
-- **Signed words**: the regenerated passes at 38, 40 and 42 syllables find 23, 47 and 0 classes, all of which
-  shorten; coverage through 36 syllables is an external input (row `burnside-infinity:I7`).
+- **Signed words**: the regenerated passes at 38, 40 and 42 syllables retain 23, 47 and 0 classes of signed
+  weight at most 42 after pruning, and all of them shorten ([Minimum](../burnside-infinity/routes/short/Minimum.md));
+  coverage through 36 syllables is an external input (row `burnside-infinity:I7`).
 - **Positive words trivial in $R$** (rows `burnside-infinity:P2`–`P5`; the scans are external computations
   whose completeness rests on the HWW data): all of length at most 55 reduce by known fifth powers; at length 60
   two rotation orbits are left, exchanged by swapping the generators, and they are Shlepkin's first equation

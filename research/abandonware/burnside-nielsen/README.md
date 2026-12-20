@@ -38,7 +38,7 @@ Run from a temporary directory so compiled binaries and regenerated witness file
 ~~~sh
 # research/abandonware/burnside-nielsen/
 here="$PWD"
-handoff="$here/../../handoff/gemini-6135-burnside-downloads"
+handoff="$here/../../../handoff/gemini-6135-burnside-downloads"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
