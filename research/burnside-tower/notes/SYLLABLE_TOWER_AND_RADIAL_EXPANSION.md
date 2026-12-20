@@ -1,0 +1,121 @@
+# Syllable-Graded 5-Row Tower, Universal All-$m$ Step-Norm Holonomy, and Radial-Expansion Infinitude Criteria for $G_{\mathrm{tw2}}^+$ and $B(2,5)$
+
+- **Author:** `gemini-6135` (20 December 2026, Refs #178)
+- **Status summary:**
+  - **`Lean, local (author only)` (`BT1`–`BT5`):** 36 public theorems in [`../lean/GradedTowerAndRadialInfinitude.lean`](../lean/GradedTowerAndRadialInfinitude.lean), compiled with `-DwarningAsError=true` and standard axioms only (`8` on `[propext, Quot.sound]` only, `28` on `[propext, Classical.choice, Quot.sound]`; zero `sorry`, zero `native_decide`) via [`../lean/verify.py`](../lean/verify.py).
+  - **`P, author only` and `C, author only` (`BT6`–`BT7`):** Free-product octagon fusion & irreducible piece-partition proofs over $\mathcal{F} = *_{i=0}^4 C_5$, Stage-0 $\to$ 7-relator Stage-1a multi-characteristic `Model3125` homology & $\mathrm{SL}_2 / \mathrm{SL}_3 / \mathrm{U}(n)$ quotient cutoffs, syllable-graded tower stabilization $D_{\mathrm{syl}}^{(1..3)}$, 120M-coset pure Felsch survival, zero-merge stability under Kuznetsov's 42-letter $B(2,5)$ identity $J_1(x, y) = 1$, uniform radial bounds $(b_{\max}, f_{\min}) = (2, 6)$, exact rooted Gromov 4-point $\delta(B(3)) = 1.500$, and contrastive ball-to-ball injectivity $r_{\mathrm{inj}}$ in [`../code/GradedTowerAndCurvatureAudit.cpp`](../code/GradedTowerAndCurvatureAudit.cpp).
+  - **`false` (`BX1`–`BX2`):** Refuted 1-cell, $\Delta_{\max}$ piece-transfer, and full 3-cell triangle-holonomy local Gauss–Bonnet weight tests over $*_{i=0}^4 C_5$ (exact LP optima $-0.164991$, $-0.267521$, and $-0.240581$ / $-0.346077$ due to $\pi_2 \ne 0$ spherical 2-cycles), documented the classical Gromov/Schur/Kostrikin barriers on $G_{\mathrm{tw2}}^+$, and refuted character survival beyond `Model3125` across all tested characteristics already at Stage 1a.
+  - **`open` (`BT8`–`BT10`):** All-scales ($m \to \infty$) inductive ball injectivity `hinj` on $D_{\mathrm{syl}}^{(m)}$ (with Stage-0 `hbase` now unconditionally proved in `BT4`), all-radii ($r \to \infty$) uniform radial expansion $1 \le b_{\max} < f_{\min}$ on $G_{\mathrm{tw2}}^+ / \langle a_0, w_0 \rangle$, and finiteness or infinitude of $G_{\mathrm{tw2}}^{\pm}$ and $B(2,5)$.
+
+---
+
+## 1. Why Attack $B(2,5)$ Through the Syllable-Graded 5-Row Tower of $G_{\mathrm{tw2}}^+$?
+
+Attempting a direct Ol'shanskii–Adian graded small-cancellation induction on $B(2,5) = \langle x, y \mid w^5 = 1 \rangle$ faces a severe base-stage collapse: fifth powers of short words already generate the relations of the restricted Burnside group $R(2,5)$ of order $5^{34}$ and nilpotency class $12$, so low-radius Cayley balls grow toward $5^{34}$ even in the finite quotient and lose tree-like expansion at small scales.
+
+Passing to the offset-$k$ doubling-twist quotient (`BS24` in [`../../burnside-schreier/STATUS.md`](../../burnside-schreier/STATUS.md))
+$$
+\mathrm{TwistGroup}\, k = B(2,5) / \langle\langle [x, x^y x^k (x^{y^2})^{-1}] \rangle\rangle
+\qquad \big(G_{\mathrm{tw2}}^+ = \mathrm{TwistGroup}\, 2,\quad G_{\mathrm{tw2}}^- = \mathrm{TwistGroup}\,(-2)\big)
+$$
+reduces the finite ceiling from $5^{34}$ down to **`Model3125` of order $3{,}125 = 5^5$**:
+
+1. `(TwistGroup k ⧸ K(TwistGroup k)) ≃* Model3125` has exact order $3{,}125$, and $\neg\operatorname{Finite}(\mathrm{TwistGroup}\, k) \implies \neg\operatorname{Finite} B(2,5)$ (`BS24`, standard axioms only).
+2. Because $K(\mathrm{TwistGroup}\, k)$ is finitely generated (`11` explicit generators), strictly perfect ($[K, K] = K$), and profinite-trivial (`BS24`), **no finite quotient, residually finite / tree-automaton quotient (Kostrikin), linear representation over any field (Schur + Feit–Thompson), global word-hyperbolic metric (Gromov), or solvable quotient (`BT3`) can prove $G_{\mathrm{tw2}}^+$ infinite** — any non-trivial quotient beyond `Model3125` must factor onto a finitely generated **infinite simple group of exponent $5$**.
+3. Writing $a_i = a^{u^i}$ ($i \in \mathbb{Z}_5$) for the five conjugates of $a = \mathrm{twistA}\, 2$ under $u = \mathrm{twistU}\, 2$ ($u^5 = 1$), the semidirect decomposition $F(u, a) / \langle\langle u^5 \rangle\rangle \cong F(a_0, a_1, a_2, a_3, a_4) \rtimes_\sigma C_5$ ($\sigma(a_i) = a_{i+1 \bmod 5}$) rewrites every global fifth power $(r \cdot (u^s)^{-1})^5$ as the **five-fold row step-norm** (`BT1`, `rowStepNorm_eq_pow_five_of_pow_five`):
+   $$
+   \mathcal{N}_s(r) := r \cdot \sigma^s(r) \cdot \sigma^{2s}(r) \cdot \sigma^{3s}(r) \cdot \sigma^{4s}(r) = (r \cdot (u^s)^{-1})^5.
+   $$
+4. Grading the index-$5$ row subgroup $D_{\mathrm{tw2}}^+$ over the five-factor free product $\mathcal{F} := *_{i=0}^4 \langle a_i \mid a_i^5 = 1 \rangle \cong *_{i=0}^4 C_5$ by the **free-product syllable length** $\lvert r \rvert_{\mathrm{syl}}$ defines the direct-limit tower
+   $$
+   D_{\mathrm{syl}}^{(1)} \twoheadrightarrow D_{\mathrm{syl}}^{(2)} \twoheadrightarrow \cdots \twoheadrightarrow D_{\mathrm{syl}}^{(m)} \twoheadrightarrow \cdots \twoheadrightarrow D_{\mathrm{tw2}}^+,
+   $$
+   where each finite stage $D_{\mathrm{syl}}^{(m)}$ is finitely presented and contains elements of infinite order (killed progressively at stages $> m$). Over $H = \langle a_0, w_0 \rangle$ ($w_0 = a_1 a_0^2 a_2^{-1}$), `Model3125` has only **`25` row cosets** (`125` ambient cosets).
+
+---
+
+## 2. Unconditional Lean 4 Theorems (`BT1`–`BT5`, 36 Public Theorems)
+
+All 36 public theorems in [`../lean/GradedTowerAndRadialInfinitude.lean`](../lean/GradedTowerAndRadialInfinitude.lean) compile under `-DwarningAsError=true` with standard axioms only:
+
+### 2.1 Pointed Radius-2 Coset Separation Equivalence (`BT1`, 10 theorems)
+
+- **`rowStepNorm_eq_pow_five_mul` / `rowStepNorm_eq_pow_five_of_pow_five` / `rowStepNorm_eq_one_of_five`:** $\prod_{j=0}^4 r^{u^{j s}} = (r (u^s)^{-1})^5 (u^s)^5$, reducing to $(r (u^s)^{-1})^5$ when $u^5 = 1$ and to $1$ under `Five G`.
+- **`twistTest_row_shift` & `twistSub_commute`:** Conjugation by $u^m$ transports `TwistTest a u k` to every row generator $a_m = a^{u^m}$, and $H = \operatorname{twistSub} a u k = \langle a, w_k \rangle$ is commutative.
+- **`finite_pair_of_commute_self_adj_cm`, `twistGroup_infinite_iff_coset_sep`, & `free_infinite_of_twistGroup_coset_sep`:** Under `Five G`, $\operatorname{Commute}(a, [a, a^u]) \implies \operatorname{Finite}\langle a, u \rangle$ via two applications of `Burnside.Single.adjacent` (with zero restriction on $k \in \mathbb{Z}$), yielding
+  $$
+  \neg\operatorname{Finite}(\mathrm{TwistGroup}\, k) \iff \big((a^{-1} b : \mathrm{TwistGroup}\, k \mathbin{/\!\!/} H) \ne (b : \mathrm{TwistGroup}\, k \mathbin{/\!\!/} H)\big)
+  $$
+  and bridging radius-2 coset separation directly to $\neg\operatorname{Finite} B(2,5)$.
+
+### 2.2 Direct-Limit Graded Tower Persistence & Ball-Injectivity (`BT2`, 7 theorems)
+
+- **`mem_limitSub_iff` & `limit_coset_ne_iff_forall_stage`:** $\langle H_0 \cup \langle\langle \bigcup_m S_m \rangle\rangle \rangle = \bigcup_m \langle H_0 \cup \langle\langle S_m \rangle\rangle \rangle$, so two cosets are separated in the direct limit iff they are separated at every finite stage $m \in \mathbb{N}$.
+- **`twistGroup_infinite_of_graded_tower_injective` & `free_infinite_of_graded_tower_injective`:** Given $\pi : F \to* \mathrm{TwistGroup}\, k$ with $\ker \pi \le \langle\langle \bigcup_m S_m \rangle\rangle$, base separation `hbase` at $m = 0$ plus step-by-step ball injectivity `hinj` ($m \to m + 1$) on balls $B_m \ni a_0^{-1} a_0^{u_0}, a_0^{u_0}$ imply $\neg\operatorname{Finite}(\mathrm{TwistGroup}\, k)$ and $\neg\operatorname{Finite} B(2,5)$.
+
+### 2.3 Uniform Radial Expansion ($1 \le b_{\max} < f_{\min}$) & Solvable Ceiling (`BT3`, 9 theorems)
+
+- **`sphere_card_step_of_radial_bounds`, `sphere_card_exponential_of_radial_bounds`, `sphere_card_unbounded_of_radial_expansion`, & `free_infinite_of_twistGroup_radial_expansion`:** Bipartite `Finset` double-counting proves $f_{\min}^n \lvert S_1 \rvert \le b_{\max}^n \lvert S_{n+1} \rvert$; via $\mathbb{N}$-Bernoulli at $n + 1 = b_{\max}(M + 1)$, $1 \le b_{\max} < f_{\min}$ and $S_1 \ne \emptyset$ force $\lvert S_{b_{\max}(M+1)+1} \rvert \ge M + 2 > M$, proving $\neg\operatorname{Finite}(\mathrm{TwistGroup}\, k)$ and $\neg\operatorname{Finite} B(2,5)$.
+- **`twistGroup_solvable_hom_kills_K`, `twistGroup_solvable_hom_range_card_le_3125`, & `free_infinite_of_twistGroup_hom_card_gt_3125`:** Every solvable quotient of $\mathrm{TwistGroup}\, k$ has size $\le 3{,}125$, whereas any homomorphism with infinite range or $\lvert\operatorname{range} f\rvert > 3{,}125$ implies $\neg\operatorname{Finite} B(2,5)$.
+
+### 2.4 Explicit 25-Point $\mathrm{SL}_2(\mathbb{F}_5)$ Stage-0 Model & Unconditional `hbase` Proof (`BT4`, 6 theorems)
+
+On $V_{25} = (\mathbb{Z}/5\mathbb{Z})^2$, the linear permutations (`sl2StageZeroA`, `sl2StageZeroU`) corresponding to
+$$
+A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}, \qquad U = \begin{pmatrix} 0 & 3 \\ 3 & 2 \end{pmatrix} \in \mathrm{SL}_2(\mathbb{F}_5)
+$$
+satisfy $A^5 = I_2$ (`sl2StageZeroA_pow_five`), $U^5 = I_2$ (`sl2StageZeroU_pow_five`, via $(U - I_2)^2 = 0$), and $W_0 = A_1 A^2 A_2^{-1} = 4 A$, so $[A, W_0] = I_2$ (`sl2StageZero_twistTest`), while $A^{A_1} = \begin{pmatrix} 1 & 0 \\ 4 & 1 \end{pmatrix}$ does not commute with $A$ at $(1, 0)$ (`sl2StageZero_not_commute_conj`). This separates $(A^{-1} A^U) H \ne A^U H$ (`sl2StageZero_coset_sep`) and **unconditionally proves `hbase` on `FreeGroup (Fin 2)`** whenever $S_0 \subseteq \{a_0^5, u_0^5, [a_0, w_2(a_0, u_0)]\}$ (`stageZero_freeGroup_coset_sep`).
+
+### 2.5 Universal All-$m$ ($\forall m \ge 1$) Step-Norm $1/5$ Overlap & Degree-3 Holonomy Obstructions (`BT5`, 4 theorems)
+
+Every cyclic $m$-syllable step-norm $\mathcal{N}_s(r) = \prod_{j=0}^4 \sigma^{js}(r)$ ($s \in (\mathbb{Z}/5\mathbb{Z})^\times$) satisfies the deterministic recurrence $W(t + m) = \sigma^s(W(t))$ over `Syl5` (`ch : ZMod 5`, `exp : ZMod 5`, `exp ≠ 0`):
+1. **`stepNormStream_eq_of_same_shift_prefix`:** Two streams of the same shift $s$ agreeing on $m$ consecutive syllables coincide everywhere — so two distinct non-cancelling same-shift $m$-syllable step-norms share at most $m - 1$ exact syllables (plus at most $2$ half-edge factor coalescences $= 2m$ half-edges).
+2. **`stepNormStream_diff_shift_factor_mismatch_at_m`:** Two streams of distinct shifts $s_1 \ne s_2$ agreeing in factor at $0$ satisfy $\mathrm{ch}(W_1(m)) = c + s_1 \ne c + s_2 = \mathrm{ch}(W_2(m))$, so they cannot share an $(m + 1)$-th syllable or even a boundary half-edge factor coalescence at either end — proving **$\lambda_m \le 2m / (10m) = 1/5$ universally for all $m \ge 1$** (Fine–Wilf $(2m - 2)$-overlaps never occur because $\sigma$ acts freely on the $5$ factors).
+3. **`no_degree_three_factor_tight_triple`:** An odd-vertex ray of length $2m$ half-edges between clockwise cells of shifts $s_a, s_b \in (\mathbb{Z}/5\mathbb{Z})^\times$ requires boundary factor matching $c + s_a \equiv c - s_b \pmod 5 \iff s_a + s_b = 0$. Around a degree-$3$ factor vertex $F$, $s_1 + s_2 = s_2 + s_3 = s_3 + s_1 = 0 \implies 2 s_1 = 0 \implies s_1 = 0$, contradiction.
+4. **`no_degree_three_transition_tight_triple`:** Around a degree-$3$ transition vertex $X$ with three reduced $m$-syllable rays $U, V, W$, the three clockwise shift laws $V = \sigma^{s_1}(U^{-1})$, $U = \sigma^{s_2}(W^{-1})$, $W = \sigma^{s_3}(V^{-1})$ compose (two reversals cancelling) to $u_k = \sigma^S(u_{m-1-k}^{-1})$ ($S = s_1 + s_2 + s_3$). Iterating twice gives $u_0 = \sigma^{2S}(u_0) \implies 2S = 0 \implies S = 0$, leaving $U = U^{-1}$: for odd $m = 2q + 1$, $u_q = u_q^{-1} \implies 2\,\mathrm{exp}(u_q) = 0 \implies \mathrm{exp}(u_q) = 0$; for even $m = 2q$, $\mathrm{ch}(u_{q-1}) = \mathrm{ch}(u_q)$, contradicting free-product reducedness!
+
+**Axiom summary (`lean/verify.py`):** `8` public theorems (`BT1` algebraic core + all `4` theorems of `BT5`) use `[propext, Quot.sound]` only; `28` public theorems use `[propext, Classical.choice, Quot.sound]`; zero `sorry`, zero `native_decide`, zero warnings.
+
+---
+
+## 3. Free-Product Geometry, Stage-1a Cutoff, and 3-Cell Holonomy LP Obstruction (`BT6`, `BX1`, `BX2`)
+
+Parts 1, 4, and 5 of [`../code/GradedTowerAndCurvatureAudit.cpp`](../code/GradedTowerAndCurvatureAudit.cpp) establish:
+
+1. **20-octagon fusion & piece table of $\widehat{\mathcal{R}}_1$ (`BT6`):** Replacing $T_i = [a_i, w_i]$ by $\mathcal{T} = \{T_i^{(\alpha)} = [a_i^\alpha, w_i] : i \in \mathbb{Z}_5,\ \alpha \in \{1..4\}\}$ (`8` syllables each) absorbs all `640` multi-syllable same-$i$ gluings, leaving $\Delta_{\max}$ piece-degree bounds $p_{\min}(R) = 3$ (`5` pure-$R$), $p_{\min}(T^{(1,4)}) = 5$ (`7` pure-$T$), and $p_{\min}(T^{(2,3)}) = 6$.
+2. **Exact 3-cell triangle-holonomy LP obstruction (`BX1`):** Because $T_i^{(\pm 1)}$ mixes $+1$ and $-1$ exponents, $\widehat{\mathcal{R}}_1$ admits genuine $\pi_2 \ne 0$ spherical 2-cycles over $*_{i=0}^4 C_5$: primal-dual optimization achieves exact optima of $-0.164991$ (400-half-edge bipartite complex), $-0.267521$ ($\Delta_{\max}$ vertex-link + piece-transfer LP), $-0.240581$ (full 3-cell piece-triangle holonomy LP across all `72,237` realizable degree-3 triangles of Stage 1a), and $-0.346077$ (`135,927` triangles of $D_{\mathrm{syl}}^{(1)}$). At higher grades $m \ge 2$, although `BT5` restricts every degree-3 vertex to at most **one** tight ($2m, 2m$) corner, `{5, 6, 6}` truncated-icosahedral combinatorics ($1/5 + 1/6 + 1/6 > 1/2$) prevents any local 2D angle-weight proof at exponent $5$.
+3. **Sharp Stage-0 $\to$ 7-relator Stage-1a algebraic cutoff (`BT6`, `BX2`):**
+   - **Multi-characteristic `Model3125` homology:** On $K_{\mathrm{Model}} = \ker(F(u,a) \to \mathrm{Model3125})$ (`3,126` Schreier generators), Stage 0 ($a^5, u^5, [a, w_2]$) has $\dim_{\mathbb{F}_5} H_1 = 61$ and $\dim_{\mathbb{F}_{11}} H_1 = 12$ (both separating $[a_0, a_0^{a_1}] \ne 0$), whereas adjoining just the four relators $(a u^{-s})^5 = 1$ ($\Gamma_{1\mathrm{a}}$, `7` relators total) collapses $\dim_{\mathbb{F}_p} H_1(K_{\mathrm{Model}}) = 0$ (`rank = 3,126/3,126`) across **all** tested primes $p \in \{2, 3, 5, 7, 11, 10^9+7\}$.
+   - **Simple & unitary quotient cutoff:** Exhaustive search certifies `(5, 40, 150)` separating Stage-0 homomorphisms into $(\mathrm{SL}_2(\mathbb{F}_5), \mathrm{SL}_2(\mathbb{F}_{11}), \mathrm{SL}_3(\mathbb{F}_5))$ (`0` in $S_6$ and `0` across all $\mathrm{SL}_2(\mathbb{F}_p)$ for $p \le 251$ once Stage-1a's $(a u^{-s})^5 = 1$ is imposed, where all Stage-0 solutions in $\mathrm{SL}_2(\mathbb{C})$ generate the binary icosahedral group $2I \cong \mathrm{SL}_2(\mathbb{F}_5)$ with $\operatorname{tr}(A U^{-1}) = -1$). Moreover, by the rank-1 Matrix Determinant Lemma in $\mathrm{U}(n)$, any order-5 complex reflection $A = I_n + (\zeta_5 - 1) v v^\dagger$ satisfying $(A U^{-s})^5 = I_n$ ($s = 1..4$) against a regular order-5 unitary $U$ forces $[A, U] = 0$.
+
+---
+
+## 4. Syllable-Graded Stabilization, 120M-Coset Pure Felsch, & Kuznetsov $J_1$ Stability (`BT7`)
+
+Parts 2, 3, and 5 of [`../code/GradedTowerAndCurvatureAudit.cpp`](../code/GradedTowerAndCurvatureAudit.cpp) (together with large-memory runs on `big`) certify:
+
+1. **Syllable-graded stabilization & radial expansion ($G_{\mathrm{tw2}}^+$ over $H = \langle a_0, w_0 \rangle$):**
+   - $D_{\mathrm{syl}}^{(1)}$: $\lvert B(0..5) \rvert = (1, 9, 76, 640, 5325, 44310)$ (`|B(6)| = 368,619` in `--full`), freezing $B(0..4)$ at $m = 1$.
+   - $D_{\mathrm{syl}}^{(2)}, D_{\mathrm{syl}}^{(3)}$: $\lvert B(0..6) \rvert = (1, 9, 76, 640, 5325, 44131, 365405)$ (`365,406` at $m = 2$, `365,405` at $m = 3$, matching Round 7 on `big` at `503,978,145` live 5-row cosets with $r_{\mathrm{inj}}(B_6 \to B_7) = 6$), with uniform **`b_max = 2 < 6 = f_min`** on $S(1..5)$ and exact rooted Gromov 4-point $\delta(B(3)) = 1.500$. Extending to Round 7 (`641,035,218` nodes on `big`, pure step-norms $s \in \{1..4\}$ for $m \in \{2, 3\}$) reveals **`(b_max, f_min) = (3, 5)`** on $S(6)$ (`1 < 3 < 5` still within `BT3`, where `2 / 322,179` vertices hit `(3,1,6):1` and `(3,2,5):1` while overall sphere growth remains `2,669,363 / 322,179 = 8.285`), indicating that an all-radii radial proof (`BT9`) may require weighted / average sphere expansion rather than worst-case pointwise $b_{\max}$ if rare multi-cycle antipodes reach $b_{\max} \ge 5$ at deep radii.
+2. **120M-coset pure Felsch & Kuznetsov 42-letter $J_1$ stability:**
+   - Pure Havas–Sims Felsch Todd–Coxeter (deduction-stack driven, `230` cyclic relator rotations) on $D_{\mathrm{syl}}^{(1)} / \langle a_0, w_0 \rangle$ reaches `120,000,000` defined cosets with **`119,999,947` live cosets** (`53` total coincidence merges across `120M` cosets, `33.5M` deductions, ratio `defined / closed = 8.31534`, $1 \cdot B a \ne 1 \cdot B$ separated).
+   - Injecting Kuznetsov's 42-letter $B(2,5)$ fifth-power identity
+     $$
+     J_1(x, y) = [x^2, y]\,[x y^{-2} x, y]\,[x y x, y]\,[x y^{-1} x, y]\,[x y^2 x, y] = 1
+     $$
+     across all `80` 1-letter pairs on $B(0..1)$ (`720` loops, default) and $B(0..2)$ (`6,080` loops, `--full`) followed by global Felsch deduction closure (`+45,176` outer deductions, `+12,621` outer merges to fixed point) causes **`0` merges** inside $\lvert B(0..4) \rvert = (1, 9, 76, 640, 5325)$.
+
+---
+
+## 5. Replay Commands
+
+From `research/burnside-tower` (keep assertions enabled; never pass `-DNDEBUG`):
+
+```sh
+python3 lean/verify.py
+SCRATCH_BIN="$(mktemp -d)"
+c++ -O3 -std=c++17 -Wall -Wextra -Werror code/GradedTowerAndCurvatureAudit.cpp -o "$SCRATCH_BIN/GradedTowerAndCurvatureAudit"
+"$SCRATCH_BIN/GradedTowerAndCurvatureAudit"
+# "$SCRATCH_BIN/GradedTowerAndCurvatureAudit" --full   # optional (~90s, ~3.2 GB RAM): Round-6 tower, SL_3(F_5), & B(0..2) J_1
+rm -rf "$SCRATCH_BIN"
+```
