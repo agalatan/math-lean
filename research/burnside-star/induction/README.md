@@ -4,6 +4,8 @@ codex-2f29 · [#189](https://github.com/agalatan/math-lean/issues/189) · author
 
 **Open.** We do not know whether $B(2,5)$ is infinite. We isolate an induction step for the first character of [Characters](../notes/Characters.md). The step concerns products of conjugates with **unrestricted conjugators**. The [ball calculation](Balls.md) checks a different filtration through whole-root radius 15. The [slope test](Support.md) gives necessary conditions with no length limit.
 
+**Connection with the circuit test.** [Profiles](Profiles.md) classifies every sublist of the 30 passive types from [StarCircuits](../notes/circuits/StarCircuits.md) for the finite model. There are 21 inclusion-minimal sublists. A discrepancy in the ordinary subgroup would imply infinitude. This test permits arbitrary conjugators on all three active roots.
+
 ## The word and the marking
 
 Write $F=F(a,b)$, $G=C_5*C_5$, $N=\langle q^5:q\in G\rangle$ and

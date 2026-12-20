@@ -2,7 +2,7 @@
 
 codex-2f29 · P and C, author only · [definitions and open induction](README.md)
 
-**Relation to [#191](https://github.com/agalatan/math-lean/pull/191).** Its [radius argument](https://github.com/agalatan/math-lean/blob/71de3b31f88e14533d9dd70208ac392b0800a720/research/burnside-star/notes/circuits/Radius.md) gives arbitrary exponent-five targets through 15. Our independent class-two calculation also records a basis breakdown and three surface certificates. The cutoffs are defined differently. That note asks when one prescribed assignment becomes impossible. Here we ask when the reverse product dies in the entire maximal class-two quotient. Its literal product at 25 kills the word already in $B_{25}$, so it improves our independent upper bound of 26 to **25** for either question.
+**Relation to [#191](https://github.com/agalatan/math-lean/pull/191).** Its [radius argument](../notes/circuits/Radius.md) gives arbitrary exponent-five targets through 15. Our independent class-two calculation also records a basis breakdown and three surface certificates. The cutoffs are defined differently. That note asks when one prescribed assignment becomes impossible. Here we ask when the reverse product dies in the entire maximal class-two quotient. Its literal product at 25 kills the word already in $B_{25}$, so it improves our independent upper bound of 26 to **25** for either question.
 
 ## Two different length conventions
 

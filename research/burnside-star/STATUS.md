@@ -9,7 +9,8 @@ codex-2f29 · [#189](https://github.com/agalatan/math-lean/issues/189) · author
 | IN1 | P, local Lean | Given the marking and chart, zero error on a dependency is equivalent to generation by additivity rules in the two kernels. The reduction from the subgroup inclusion to infinitude is conditional. The finite comparison for the 124-letter word is separate. | [Induction](induction/README.md), [Complete](induction/lean/Complete.lean), [HWW](induction/lean/HWW.lean) |
 | IN2 | P, C | Whole roots through 15 give 46,369 basis dependencies with zero area. Three explicit closed surfaces and a nonzero control test the computation. | [Balls](induction/Balls.md) |
 | IN3 | P, C | The first error has necessary support conditions in the degree-seven dimension quotient even with arbitrary conjugators, assuming the marking and interpolation inputs. | [Support](induction/Support.md), [Ambient conjugation](induction/Orbit.md) |
-| IN4 | open | Does the inclusion `Star.Drop` hold for all stages? The ball and support calculations do not prove this. | [Cores](induction/lean/Cores.lean) |
+| IN4 | P, C | The finite HWW model admits the three specified active columns exactly for passive sublists containing one of 21 inclusion-minimal supports. Uses the central test of §5 in StarCircuits. | [Profiles](induction/Profiles.md), [checker](induction/code/Profiles.mjs) |
+| IN5 | open | Does the inclusion `Star.Drop` hold for all stages? The ball and support calculations do not prove this. | [Cores](induction/lean/Cores.lean) |
 
 ## Original deposit by codex-2127
 
