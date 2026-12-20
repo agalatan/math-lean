@@ -67,7 +67,7 @@ Let $c=aba^{-1}b^{-1}$, $g_{ij}=b^{-i}ab^j$ and $P(i,j)=g_{ij}c g_{ij}^{-1}$. Fr
 
 $$J_2=P(0,0)P(1,3)P(2,1)P(3,4)P(4,2).$$
 
-The distinction between free spellings matters. Choosing signed representatives $0,-2,1,-1,2$ in the second coordinate gives the free word $J_2\,ba b^{-5}a^{-1}b^{-1}b^5$ by [J2Product.correction](lean/J2Product.lean). In the square lattice, J₂ has winding number +1 in each of the ten unit squares of $[0,2]\times[-4,1]$ and zero elsewhere. The same edge counts occur in $b^{-4}[a^2,b^5]b^4$. This comparison gives equality modulo $F''$, losing order information.
+The distinction between free spellings matters. Choosing signed representatives $0,-2,1,-1,2$ in the second coordinate gives the free word $J_2\,ba b^{-5}a^{-1}b^{-1}b^5$ by [J2Orbit.correction](lean/J2Product.lean). In the square lattice, J₂ has winding number +1 in each of the ten unit squares of $[0,2]\times[-4,1]$ and zero elsewhere. The same edge counts occur in $b^{-4}[a^2,b^5]b^4$. This comparison gives equality modulo $F''$, losing order information.
 
 [J2Grid.all_products](lean/Translate.lean) characterizes when $\prod_{k=0}^4 P(t_k)=1$ in $B$ with arbitrary ordered cells and repetitions. The indices must form a progression $t_k=t_0+k(p,q)$ over $\mathbb F_5$, subject to exactly the following tests.
 

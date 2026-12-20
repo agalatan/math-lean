@@ -33,7 +33,7 @@ Inspect [the prefix table](HWW/prefix.csv). In HWW run `node Check.mjs`, `python
 * Exact.cpp separately tests every single base through 10 under the nonincreasing moves with at least two and a half copies. It reached no word below 42.
 * FiveRows.py checks a five-block decomposition and a limitation of a proposed argument. In the group of upper unitriangular 4 by 4 matrices over the field of five elements a row of five elements and its reverse can both multiply to 1 while the row of individual squares has nontrivial product. This example concerns the inference from those two products only.
 
-Run the following from the J2 directory with assertions enabled.
+Run the following from `j2/search/` with assertions enabled.
 
 ~~~sh
 python3 -B Orbit.py

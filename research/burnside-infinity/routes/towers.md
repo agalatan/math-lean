@@ -127,8 +127,9 @@ Use the extra law $D=[E,E^b]=1$ as a control.
 [The synthesis calculation](../../burnside-synthesis/notes/SYNTHESIS_ALGEBRA_MORSE_AND_CONTROLS.md)
 shows that $D$ normally generates $K_k$, as do three other single
 controls. Thus the controlled full quotient is exactly $Q$.
-[The bounded graph experiment](../../burnside-positions/FifthLifts/Twists/Separation/graph/README.md) checked all 8,773,800 nonempty freely
-reduced roots through length 15 at the base, the twist through distance
+[The bounded graph experiment](../../burnside-positions/FifthLifts/Twists/Separation/graph/README.md) checked all 8,773,800 nonempty reduced
+representatives in $C_5 * C_5$ through signed length 15 (including the
+restriction against three consecutive equal letters) at the base, the twist through distance
 12, the other tests through distance 10 and selected local laws.
 Individual tests could still be separated with and without $D$.
 These are **reported partial graph calculations**, with different

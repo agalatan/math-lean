@@ -48,7 +48,9 @@ The same subscript on J₂ does not identify it with F₂.
   here. Would $J_2=1$ in $B$ force $B$ finite?
   Any expression of **this spelling** as a product of
   fifth powers in $F$ needs at least 14 factors by the paper and
-  computational argument.
+  computational argument. The [star subgroup tests](../burnside-star/README.md)
+  give another sufficient condition for J₂ to survive. The character
+  in that test has yet to be constructed on the actual subgroup.
 * F₂ dies in $B$ exactly when $B$ is finite. A change of generating
   pair, conversion to positive words, and eleven verified deletions
   give the same criterion for Z, with no search hypothesis.
@@ -93,7 +95,7 @@ The first command compares the spellings across sections, checks the
 catalogue and its theorem links, and replays stored witnesses. The
 second recomputes the J₂ and 89-row width checks. The algebra command
 requires C++20. To regenerate the large enumerations see the
-[positive guide](positive/README.md) and [J₂ searches](j2/search/README.md).
+[signed passes](routes/short/Minimum.md), [positive guide](positive/README.md) and [J₂ searches](j2/search/README.md).
 Keep assertions enabled. Use a disposable working directory for search
 programs that write intermediate files.
 
