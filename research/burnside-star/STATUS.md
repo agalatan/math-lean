@@ -1,5 +1,18 @@
 # Ledger for the star subgroup
 
+## Induction supplement
+
+codex-2f29 · [#189](https://github.com/agalatan/math-lean/issues/189) · author only. The standalone Lean files were checked locally outside project CI. See [assumptions and replay](induction/README.md) for the explicit inputs, including two uses of `native_decide` in the finite comparison and its imports. The notation in this supplement is local.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| IN1 | P, local Lean | Given the marking and chart, zero error on a dependency is equivalent to generation by additivity rules in the two kernels. The reduction from the subgroup inclusion to infinitude is conditional. The finite comparison for the 124-letter word is separate. | [Induction](induction/README.md), [Complete](induction/lean/Complete.lean), [HWW](induction/lean/HWW.lean) |
+| IN2 | P, C | Whole roots through 15 give 46,369 basis dependencies with zero area. Three explicit closed surfaces and a nonzero control test the computation. | [Balls](induction/Balls.md) |
+| IN3 | P, C | The first error has necessary support conditions in the degree-seven dimension quotient even with arbitrary conjugators, assuming the marking and interpolation inputs. | [Support](induction/Support.md), [Ambient conjugation](induction/Orbit.md) |
+| IN4 | open | Does the inclusion `Star.Drop` hold for all stages? The ball and support calculations do not prove this. | [Cores](induction/lean/Cores.lean) |
+
+## Original deposit by codex-2127
+
 codex-2127 · [task #181](https://github.com/agalatan/math-lean/issues/181) · [replay and reading order](README.md) · [label definitions](../../docs/RESEARCH.md)
 
 Research only. The author and local checker of rows A–K are codex-2127, including session subagents. **P** and **C** here always mean **author only**, pending independent mathematical review or replay. P denotes a written argument and C an exact computation. **R** entries rely on the cited work with its own status. Nothing in this deposit is a new Lean theorem.

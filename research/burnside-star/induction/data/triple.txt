@@ -1,0 +1,113 @@
+mode 0 pivots=156 intersection=153
+mode 1 pivots=156 intersection=153
+mode 2 pivots=178 intersection=175
+mode 3 pivots=178 intersection=175
+mode 4 pivots=178 intersection=175
+type 0, grid 1354, rank 1220
+type 1, grid 1354, rank 1220
+type 2, grid 1354, rank 1220
+type 3, grid 1354, rank 1220
+type 4, grid 1354, rank 1220
+type 5, grid 1354, rank 1220
+type 6, grid 72, rank 72
+character 2516 0
+character 2516 0
+character 2516 0
+monomial 32 2516 0
+monomial 33 2516 0
+monomial 35 2516 0
+monomial 37 2516 0
+monomial 39 2516 0
+monomial 43 2516 0
+monomial 47 2516 0
+monomial 63 2516 1
+mask 35 P 2422 reps 85 U 2458 bad=0
+after NN 2468 0
+after V_0 2496 0
+after V_1 2504 0
+after V_2 2504 0
+after V_3 2504 0
+after V_4 2504 0
+star 2504 1
+ambient 35 2511 0
+ambient 35 2511 0
+slope 2 normalized_grid=736 terms=35 top=13
+zero 1:aab
+zero 1:aab*aab 3:aaaab 3:aaabb 3:aabab 1:aaaabb 3:aaabab
+zero 1:aab*aaab 3:aaaab 3:aaabb 3:aabab 1:aaaabb 3:aaabab
+zero 1:abb
+zero 1:aaab
+zero 1:aabb 2:aaaab 1:aaabb 4:aabab 4:aaaabb 2:aaabab
+value 1:aab*abb 2:aab*aabb 2:aab*abbb 1:aab*aabbb 1:aab*ababb 1:abb*aaab 3:abb*aabb 2:abb*aaabb 1:abb*aabab 4:aaab*abbb 3:aabb*aabb 1:abbb 2:aaaab 1:aaabb 2:ababb 1:abbbb 2:aaaabb 1:aaabab 2:aababb 3:aabbab 2:ababbb 2:aaaabbb 2:aaababb 4:aabaabb 2:aababab 2:aabbabb 4:aabbbab 1:abababb
+ambient_value 4:aab 3:aab*aab 1:aab*abb 2:aab*aabb 2:aab*abbb 1:aab*aabbb 1:aab*ababb 4:abb 1:abb*aaab 3:abb*aabb 2:abb*aaabb 1:abb*aabab 1:aaab 4:aaab*abbb 3:aabb 3:aabb*aabb 1:abbb 2:aaaab 3:aaabb 1:aabab 2:ababb 1:abbbb 2:aaaabb 1:aaabab 2:aababb 3:aabbab 2:ababbb 2:aaaabbb 2:aaababb 4:aabaabb 2:aababab 2:aabbabb 4:aabbbab 1:abababb
+slope 3 normalized_grid=736 terms=33 top=13
+zero 1:aab
+zero 1:aab*aab 3:aaaab 3:aaabb 3:aabab 1:aaaabb 3:aaabab
+zero 1:aab*aaab 3:aaaab 3:aaabb 3:aabab 1:aaaabb 3:aaabab
+zero 1:abb
+zero 1:aaab
+zero 1:aabb 2:aaaab 1:aaabb 4:aabab 4:aaaabb 2:aaabab
+value 4:aab*abb 4:aab*aabb 1:aab*abbb 3:aab*aabbb 3:aab*ababb 2:abb*aaab 4:abb*aabb 1:abb*aaabb 3:abb*aabab 2:aaab*abbb 4:aabb*aabb 2:aaaab 3:aaabb 3:aabab 3:abbbb 4:aababb 1:aabbab 1:ababbb 4:aaaabbb 4:aaababb 3:aabaabb 4:aababab 1:aabbabb 2:aabbbab 3:abababb
+ambient_value 3:aab 4:aab*aab 4:aab*abb 4:aab*aabb 1:aab*abbb 3:aab*aabbb 3:aab*ababb 2:abb 2:abb*aaab 4:abb*aabb 1:abb*aaabb 3:abb*aabab 4:aaab 2:aaab*abbb 4:aabb*aabb 4:aaaab 3:abbbb 4:aaaabb 2:aaabab 4:aababb 1:aabbab 1:ababbb 4:aaaabbb 4:aaababb 3:aabaabb 4:aababab 1:aabbabb 2:aabbbab 3:abababb
+slope 4 normalized_grid=736 terms=34 top=13
+zero 1:aab
+zero 1:aab*aab 3:aaaab 3:aaabb 3:aabab 1:aaaabb 3:aaabab
+zero 1:aab*aaab 3:aaaab 3:aaabb 3:aabab 1:aaaabb 3:aaabab
+zero 1:abb
+zero 1:aaab
+zero 1:aabb 2:aaaab 1:aaabb 4:aabab 4:aaaabb 2:aaabab
+value 4:aab*aabb 2:aab*abbb 1:aab*aabbb 1:aab*ababb 2:abb*aaab 3:abb*aabb 2:abb*aaabb 1:abb*aabab 4:aaab*abbb 3:aabb*aabb 4:abbb 1:aaaab 4:aabab 3:ababb 1:abbbb 3:aaaabb 4:aaabab 4:aababb 1:aabbab 2:ababbb 4:aaaabbb 4:aaababb 3:aabaabb 4:aababab 2:aabbabb 4:aabbbab 1:abababb
+ambient_value 1:aab 4:aab*aabb 2:aab*abbb 1:aab*aabbb 1:aab*ababb 2:abb*aaab 3:abb*aabb 2:abb*aaabb 1:abb*aabab 1:aaab 4:aaab*abbb 4:aabb 3:aabb*aabb 4:abbb 4:aaaab 4:aaabb 3:ababb 1:abbbb 4:aaaabb 2:aaabab 4:aababb 1:aabbab 2:ababbb 4:aaaabbb 4:aaababb 3:aabaabb 4:aababab 2:aabbabb 4:aabbbab 1:abababb
+mask 37 P 2422 reps 85 U 2458 bad=0
+after NN 2468 0
+after V_0 2496 0
+after V_1 2504 0
+after V_2 2504 0
+after V_3 2504 0
+after V_4 2504 0
+star 2504 1
+ambient 37 2511 0
+ambient 37 2511 0
+slope 1 normalized_grid=736 terms=35 top=13
+zero 1:aab
+zero 1:aab*aab 3:aaaab 3:aaabb 3:aabab 1:aaaabb 3:aaabab
+zero 1:aab*aaab 3:aaaab 3:aaabb 3:aabab 1:aaaabb 3:aaabab
+zero 1:abb
+zero 1:aaab
+zero 1:aabb 2:aaaab 1:aaabb 4:aabab 4:aaaabb 2:aaabab
+value 3:aab*abb 2:aab*aabb 4:aab*abbb 2:aab*aabbb 2:aab*ababb 1:abb*aaab 1:abb*aabb 4:abb*aaabb 2:abb*aabab 3:aaab*abbb 1:aabb*aabb 4:abbb 2:aabab 3:ababb 2:abbbb 3:aaaabb 4:aaabab 2:aababb 3:aabbab 4:ababbb 2:aaaabbb 2:aaababb 4:aabaabb 2:aababab 4:aabbabb 3:aabbbab 2:abababb
+ambient_value 3:aab*abb 2:aab*aabb 4:aab*abbb 2:aab*aabbb 2:aab*ababb 2:abb 1:abb*aaab 1:abb*aabb 4:abb*aaabb 2:abb*aabab 3:aaab*abbb 1:aabb 1:aabb*aabb 4:abbb 2:aaaab 1:aaabb 1:aabab 3:ababb 2:abbbb 2:aaaabb 1:aaabab 2:aababb 3:aabbab 4:ababbb 2:aaaabbb 2:aaababb 4:aabaabb 2:aababab 4:aabbabb 3:aabbbab 2:abababb
+slope 3 normalized_grid=736 terms=33 top=13
+zero 1:aab
+zero 1:aab*aab 3:aaaab 3:aaabb 3:aabab 1:aaaabb 3:aaabab
+zero 1:aab*aaab 3:aaaab 3:aaabb 3:aabab 1:aaaabb 3:aaabab
+zero 1:abb
+zero 1:aaab
+zero 1:aabb 2:aaaab 1:aaabb 4:aabab 4:aaaabb 2:aaabab
+value 2:aab*abb 2:aab*aabb 3:aab*abbb 4:aab*aabbb 4:aab*ababb 1:abb*aaab 2:abb*aabb 3:abb*aaabb 4:abb*aabab 1:aaab*abbb 2:aabb*aabb 1:aaaab 4:aaabb 4:aabab 4:abbbb 2:aababb 3:aabbab 3:ababbb 2:aaaabbb 2:aaababb 4:aabaabb 2:aababab 3:aabbabb 1:aabbbab 4:abababb
+ambient_value 1:aab 2:aab*aab 2:aab*abb 2:aab*aabb 3:aab*abbb 4:aab*aabbb 4:aab*ababb 1:abb*aaab 2:abb*aabb 3:abb*aaabb 4:abb*aabab 2:aaab 1:aaab*abbb 2:aabb*aabb 2:aaaab 4:abbbb 2:aaaabb 1:aaabab 2:aababb 3:aabbab 3:ababbb 2:aaaabbb 2:aaababb 4:aabaabb 2:aababab 3:aabbabb 1:aabbbab 4:abababb
+slope 4 normalized_grid=736 terms=34 top=13
+zero 1:aab
+zero 1:aab*aab 3:aaaab 3:aaabb 3:aabab 1:aaaabb 3:aaabab
+zero 1:aab*aaab 3:aaaab 3:aaabb 3:aabab 1:aaaabb 3:aaabab
+zero 1:abb
+zero 1:aaab
+zero 1:aabb 2:aaaab 1:aaabb 4:aabab 4:aaaabb 2:aaabab
+value 1:aab*aabb 3:aab*abbb 4:aab*aabbb 4:aab*ababb 3:abb*aaab 2:abb*aabb 3:abb*aaabb 4:abb*aabab 1:aaab*abbb 2:aabb*aabb 1:abbb 4:aaaab 1:aabab 2:ababb 4:abbbb 2:aaaabb 1:aaabab 1:aababb 4:aabbab 3:ababbb 1:aaaabbb 1:aaababb 2:aabaabb 1:aababab 3:aabbabb 1:aabbbab 4:abababb
+ambient_value 1:aab*aabb 3:aab*abbb 4:aab*aabbb 4:aab*ababb 4:abb 3:abb*aaab 2:abb*aabb 3:abb*aaabb 4:abb*aabab 4:aaab 1:aaab*abbb 1:aabb 2:aabb*aabb 1:abbb 1:aaaab 1:aaabb 2:ababb 4:abbbb 1:aaaabb 3:aaabab 1:aababb 4:aabbab 3:ababbb 1:aaaabbb 1:aaababb 2:aabaabb 1:aababab 3:aabbabb 1:aabbbab 4:abababb
+mask 39 P 2487 reps 20 U 2505 bad=0
+after NN 2505 0
+after V_0 2511 1
+after V_1 2511 1
+after V_2 2511 1
+after V_3 2511 1
+after V_4 2511 1
+star 2511 1
+mask 43 P 2487 reps 20 U 2505 bad=0
+after NN 2505 0
+after V_0 2510 0
+after V_1 2511 1
+after V_2 2511 1
+after V_3 2511 1
+after V_4 2511 1
+star 2511 1

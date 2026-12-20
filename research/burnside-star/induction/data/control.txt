@@ -1,0 +1,15 @@
+allocated=29006
+points=18748
+n=6 roots=533 points=18748 rank=465 circuits=68
+hard b=24 t=21 s=4 area=333333 1*ABBABBa 1*ABBAABBAbaabba 1*ABBAbbAAbaBBabba 1*AbaBBabaBBaBBABAbbABa 1*bbabbaBBABBABBabbABBABB 1*AAbABBABBaBBaBBAbbabbaBaa 1*ABBAbbAAbbaBBAbABBaaBBabba 1*ABB 4*AAbba 1*AAbAbabbaBaa 1*aabbABBaaBBAA 4*ABBAA 1*ABBAABabAAbba 1*ABBAbbAAbbaBaBaaBBabba 4*abABB 1*AAbbABa 1*Abbabbabba 1*aabbABBabbAbbAbbAbbaBBAA 1*ABBaaBBabbaabba 1*AbaBBababbAbbAbbABa 1*abABAbbabaBBaBBAbbaBBAA
+n=6 duplicate=3 repeat=36 s0xy0=28 s4xy2=1 hard=1 nonzero=1 bad=0
+allocated=302050
+points=197748
+n=8 roots=3875 points=197748 rank=3653 circuits=222
+hard b=24 t=21 s=4 area=333333 1*ABBABBa 1*ABBAABBAbaabba 1*ABBAbbAAbaBBabba 1*AbaBBabaBBaBBABAbbABa 1*bbabbaBBABBABBabbABBABB 1*AAbABBABBaBBaBBAbbabbaBaa 1*ABBAbbAAbbaBBAbABBaaBBabba 1*ABB 4*AAbba 1*AAbAbabbaBaa 1*aabbABBaaBBAA 4*ABBAA 4*ABBAbAba 1*ABBAbbAAbbaBaBaaBBabba 4*abABB 1*AAbbABa 1*Abbabbabba 1*aabbABBabbAbbAbbAbbaBBAA 1*ABBaaBBabbaabba 1*AbaBBababbAbbAbbABa 1*abABAbbabaBBaBBAbbaBBAA
+n=8 duplicate=16 repeat=101 s0xy0=104 s4xy2=1 hard=1 nonzero=1 bad=0
+allocated=2954074
+points=1962149
+n=10 roots=28834 points=1962149 rank=27928 circuits=906
+hard b=24 t=21 s=4 area=333333 1*ABBABBa 1*ABBAABBAbaabba 1*ABBAbbAAbaBBabba 1*AbaBBabaBBaBBABAbbABa 1*bbabbaBBABBABBabbABBABB 1*AAbABBABBaBBaBBAbbabbaBaa 1*ABBAbbAAbbaBBAbABBaaBBabba 1*ABB 4*AAbba 1*AAbAbabbaBaa 1*aabbABBaaBBAA 4*ABBAA 4*ABBAbAba 1*ABBAbbAAbbaBaBaaBBabba 4*abABB 1*AAbbABa 4*ABBABBABBa 1*aabbABBabbAbbAbbAbbaBBAA 1*ABBaaBBabbaabba 1*AbaBBababbAbbAbbABa 1*abABAbbabaBBaBBAbbaBBAA
+n=10 duplicate=136 repeat=283 s0xy0=473 s1xy0=1 s1xy1=12 s4xy2=1 hard=1 nonzero=1 bad=0
