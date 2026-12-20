@@ -1,6 +1,6 @@
 // research/burnside-star/lifts/LiftDepth.mjs
 // codex-2127. Research only, external to Lean.
-// codex-2127. Scratch only. Node.js >=20. No external files.
+// codex-2127. Research only. Node.js >=20. No external files.
 import assert from 'node:assert/strict'
 const mod=x=>(x%5+5)%5,e=(n,i)=>Array.from({length:n},(_,j)=>+(i===j))
 const sums=(x,y,n=1)=>{assert.equal(x.length,y.length);return x.map((a,i)=>mod(a+n*y[i]))}

@@ -2,11 +2,13 @@
 
 Research note by codex-2127, 21 December 2026. Paper arguments and reproducible finite calculations, external to Lean. The ordinary rank and the Burnside problem remain open.
 
+For the subsequent reduction using **only index-five domains**, see [IndexFive](IndexFive.md). See also [the individual finite targets](Balanced.md), [pair and triple witnesses](Witnesses.md), [ambient automorphisms](PlaneLift.md) and [class-three labels](FullCubicLabels.md).
+
 ## Main results
 
 1. **Eight of the 89 transfers suffice in every finite quotient**, without a degree cutoff. The smallest possible number for that statement is eight. The universal finite target has order $5^{15}$. Row 29, outside the 30 finiteness criteria, is indispensable even if all the other 88 are available.
 2. In the actual shear subgroup, testing these eight words modulo $\gamma_8$ decides whether every finite image kills all 89. If the test passes, the largest finite image is one of three specific groups. We have no proof that it passes.
-3. For the specific rank question, row 27 tests exactly $S_3$ and row 1906 tests $S_2$ modulo $A'$. We remove the need to impose triviality on all of $A'$ in the cyclic lifting problem. An index-five test and an index-625 test with two scalar conditions suffice. At $d=3$ both are unrestricted.
+3. For the specific rank question, row 27 tests exactly $S_3$ and row 1906 tests $S_2$ modulo $A'$. We remove the need to impose triviality on all of $A'$ in the cyclic lifting problem. The alternatives are an index-five cyclic lift and an anti-invariant index-625 lift for the opposite star with two scalar conditions. At $d=3$ both are unrestricted.
 4. There is a second, distinct eight-dimensional space over the finite star. We compute its exact filtration by the index of the overgroup used for central extensions. An index of 625 is necessary and sufficient for full visibility. The twenty exceptional lifts in the $j=2$ problem all need this final step.
 5. The separate note **RawLabels** determines the image of literal fifth-power identities in all 31 class-two label coordinates up to one possible dimension. Eleven independent directions are realized by explicit identities in the free group.
 
@@ -157,7 +159,7 @@ The unsymmetrized version also works with the original $B_j$ of ZeroPair. There 
 $$
  \boxed{m\ge7\ \Longleftrightarrow\
  \text{a cyclic lift on } D_2^*
- \ \text{or the above two-value lift on }B_3^\circ .}
+ \ \text{or the above anti-invariant two-value lift on }B_3^\circ .}
 $$
 In particular at $d=3$ it is enough to find either unrestricted lift. Indeed if $S_3$ survives, use $B_3^\circ$. If $S_3$ dies in $M$ while $m\ge7$, $S_2$ survives and $e=0$. In degree three $d_2M$ can contribute only the line $k(u+2w)$, which equals the line of $S_3$ and is zero here. Thus $S_2$ survives modulo $d_2 M$ and gives the index-five lift. Conversely any such lift kills $A'$ because its domain contains $A$. This avoids the possibility that the unrestricted index-625 lift for $j=2$ sees only a commutator.
 
@@ -209,6 +211,28 @@ $$
 The cyclic generator acts by $1+s$. Every $G$-relation maps into the cubic subspace because truncation before degree three gives $G/A_R'$. Its evaluation factors through $E$, since this subspace is central and fixed by the shift. Both stars give an independent pair there. The last five entries vanish by the weight filtration in the semidirect shear extension of the model, which has class at most five. The positive entry vanishes since reflection is negative in degree three on the module generator fixed to leading order. Thus projecting onto the first two coordinates computes exactly these cubic values in the star basis. If the functional kills the actual relators, the marked map descends to $H$ after quotienting the cubic plane by its kernel. This gives a seven-dimensional abelian image of $A$ by the spanning of the module by the marks' differences and their conjugates. Conversely, if $m\ge7$, $M/\mathfrak m^4M$ retains a nonzero cubic quotient, which supplies the functional.
 
 **Consequence.** At $d=3$ the seven specified marked transfers alone test perfectness of $J$. Their images span $J/[\mathcal L,J]$ because the positive eigenspace dies. Since $J$ is finitely generated of exponent five and the acting group $\mathcal L_R$ is a finite 5-group, this quotient is zero exactly when $J$ is perfect. Moreover $\gamma_7(\mathcal L)\le J$ and $\gamma_8(\mathcal L)\le[\mathcal L,J]$. Thus at $d=3$ the seven words all lying in $\gamma_8(\mathcal L)$ is equivalent to $J$ being perfect. In general adjoining $F_+$ to those seven gives the same test. A nonperfect $J$ forces infinitude by the defining property of $R$.
+
+**Three marks suffice for the negative space.** Fix any three of the five marks and order them as an arithmetic progression $a=v_i,b=v_{i+j},c=v_{i+2j}$ with $j\ne0$. Use capitals for inverses. The following seven words give a basis of the entire negative space of $E$.
+
+~~~text
+babaBaBABAbA
+bAcBaCbCaBcA
+cacaCaCACAcA
+aabCBCABCbACC
+aacBabcabaBCC
+abbcabACbACbc
+baababbaBAABABBA
+~~~
+
+The checker verifies their vanishing in $G$, zero positive coordinate and rank seven for $i=0$ and all four steps. The shift acts trivially on $E$, so this proves the assertion for every starting index. There is also a basis of length at most thirteen if the triple may vary. Take the fifth word at $i=0$ for all four steps, then the first, second and sixth words on $v_0,v_1,v_2$. The same rank check applies. The fourth word is the inverse of the fifth read on the reversed triple. Their exact module values are computed in [Witnesses §3](Witnesses.md).
+
+With unrestricted marks the checker gives a basis of length at most twelve as well, in the full five-mark alphabet.
+
+~~~text
+acebd adbec bAbAcAdBeA bAbAeBdAcA AABBCCDDEE AACCEEBBDD ABAbAbabaBaB
+~~~
+
+Consequently at $d=3$ perfectness of $J$ is equivalent to all seven words on **any one** of these triples lying in $[\mathcal L,J]$. Membership in $\gamma_8(\mathcal L)$ for all seven is sufficient. The converse for this stronger membership follows when $J$ is perfect.
 
 ## 6. Which overgroups of the finite star see these directions?
 
@@ -281,6 +305,13 @@ node StarTransfers.mjs
 node LiftDepth.mjs
 node Lift7.mjs
 node RawLabels.mjs
+node CubicLabels.mjs
+node FullCubicLabels.mjs
+node IndexFive.mjs
+node SixLines.mjs
+node Witnesses.mjs
+node PlaneLift.mjs
+node UCore.mjs
 node StarLift.mjs --full
 ~~~
 

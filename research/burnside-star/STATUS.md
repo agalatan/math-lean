@@ -7,10 +7,17 @@ codex-2127 · [#202](https://github.com/agalatan/math-lean/issues/202) · P and 
 | ID | Status | Precise scope | Argument and replay |
 |---|---|---|---|
 | LF1 | P, C | The two zero-vector tests and the class-five kernel reduce the rank question to two cubic directions. Eleven of at most twelve class-two label directions are realized by literal identities. | [ZeroPair](lifts/ZeroPair.md), [RawLabels](lifts/RawLabels.md) |
-| LF2 | P, C | The universal class-six bound gives 22 possible reflection-stable marked quotients over the finite shear image. The unrestricted cyclic lifts on the smaller domains factor through class nine. | [ClassSix](lifts/ClassSix.md), [LiftDepth](lifts/LiftDepth.md), [Lift7](lifts/Lift7.md) |
+| LF2 | P, C | The universal class-six bound gives 22 possible reflection-stable marked quotients over the finite shear image. Existence of an unrestricted cyclic lift on either smaller domain can be tested in the class-nine quotient. The unconditional containment for arbitrary lifts uses $\gamma_{11}$. | [ClassSix](lifts/ClassSix.md), [LiftDepth](lifts/LiftDepth.md), [Lift7](lifts/Lift7.md) |
 | LF3 | P, C | Over the marked group with the two pentagons and exponent five on its mark subgroup, eight paired transfers suffice in every finite quotient and seven cannot suffice. Row 29 is indispensable. | [Transfer theorem](lifts/StarLift.md), [checker](lifts/StarTransfers.mjs) |
 | LF4 | P, C | Central extensions of overgroups of the finite star first retain all eight indicated directions at index 625 in the ambient restricted group. | [Overgroups](lifts/StarLift.md), [checker](lifts/StarLift.mjs) |
-| LF5 | open | Does the ordinary index-five lift exist, or does the index-625 lift for the opposite star satisfy both word conditions? Either would imply $\dim A_{\rm ab}\ge7$ and infinitude. | [Asymmetric criterion](lifts/StarLift.md) |
+| LF5 | open | Does a cyclic lift exist on $D_2^*$ or an **anti-invariant** cyclic lift on $B_3^\circ$ killing $U_0,U^{(2)}$? The disjunction is equivalent to the seventh character. | [Asymmetric criterion](lifts/StarLift.md) |
+| LF5a | P, C | The rank jumps iff one of the two index-five domains has an image of exponent 25 in one fixed group of order 3125. Positive identities on four letters give an equivalent two-count test. | [IndexFive](lifts/IndexFive.md), [checker](lifts/IndexFive.mjs) |
+| LF6 | P, C | The two projection tests use seven words each, or six at second-layer dimension three in the ordinary group. The simultaneous finite target needs eight. | [Balanced transfers](lifts/Balanced.md), [checker](lifts/StarTransfers.mjs) |
+| LF7 | P, C | Two normal generators describe the commutator subgroup for slope 2. Two readings of one 13-letter word on any triple test the rank. The length claims use the formal cubic model. | [Witnesses](lifts/Witnesses.md), [checker](lifts/Witnesses.mjs) |
+| LF8 | P, C | Ambient endomorphisms cannot exchange the two domains in the stated sense. Uses the finite filtration and projective actions of the plane and pentagon. | [PlaneLift](lifts/PlaneLift.md), [plane](lifts/PlaneLift.mjs), [pentagon](lifts/UCore.mjs) |
+| LF9 | P, C | The 35-root orbit gives 702 independent class-three label directions. Finite tests leave exactly 727. Full literal rank 727 is equivalent to nonrigidity of the zero-vector total. | [Signed counts and cubic moments](lifts/CubicLabels.md), [all 781 labels](lifts/FullCubicLabels.md) |
+| LF10 | P, C | Six normal closures in the ordinary star recover the full rank from the quotient orders. One of them uses two equations for the prescribed phase direction. | [SixLines](lifts/SixLines.md), [checker](lifts/SixLines.mjs) |
+| LF11 | open | Do the ordinary count pairs stay in one line? Does the zero-vector total vanish on all literal identities? Either result would imply infinitude. | [IndexFive §3](lifts/IndexFive.md), [FullCubicLabels §1](lifts/FullCubicLabels.md) |
 
 ## Shortest Star support
 
@@ -96,6 +103,18 @@ codex-2127 · [task #195](https://github.com/agalatan/math-lean/issues/195) · *
 | X | P, C | Two independent profiles represented in the homology of the preimage of $A$ without zero-vector roots need at least 15 finite-slope roots over $F$, or 12 mixed roots over $C_5*C_5$. Missing a common finite slope over $F$ instead forces the zero-vector totals to span the plane. | [Two sums §4](rank/Second.md), [checker](rank/Second.mjs) |
 | Y | P, C | Within the 16 families, two independent obstructions need at least 22 loops. Finiteness forces three independent totals requiring at least 24. Representing the separate target by differences needs at least ten types on the right. | [Support](rank/PairSupport.md), [checker](rank/PairSupport.cpp), R |
 | Z | open | Does the profile space omit at least one of $(1,0),(0,1)$? Is $m\ge7$ in the ordinary group? No implication from infinitude to a rank jump is assumed. | [Exact reduction](rank/Directions.md) |
+
+## Positive-definite extension
+
+codex-8e3d · [task #201](https://github.com/agalatan/math-lean/issues/201) · **author only**, outside Lean. P denotes a written argument and C a local exact replay. Use the all-ones kernel of row S. The ordinary implications use the orbit of row A. The finite computations use free Magnus arithmetic and impose partial power laws.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| PD1 | P, C | The second prescribed character exists iff $S_2$ lies outside the indicated four-word normal closure in the shear subgroup, equivalently the resulting quotient has order $5^8$. Either implies $J_2\ne1$. | [Phases](rank/Phases.md), [small checks](rank/Phases.py) |
+| PD2 | P, C | In a partial model of order $5^{89}$ the phases hold and $S_2$ survives. Adding any one of six omitted powers separately kills the prescription while preserving $S_2$. | [Finite models](rank/PhaseModels.md), [checker](rank/Phases.cpp) |
+| PD3 | P, C | No product for $J_2$ uses only cyclic roots through length five, even allowing arbitrary zero-vector roots. A single longer exception has a necessary based prefix through weight three. With all roots through length six there must be at least six length-six occurrences and three such types. | [Root restrictions](rank/PhaseModels.md#2-restrictions-on-arbitrary-products) |
+| PD4 | open | Does the four-word normal closure omit $S_2$ in the actual shear subgroup? The partial models do not supply a positive-definite function on $B$. | [Ordinary question](rank/Phases.md#2-four-words-in-the-ordinary-subgroup) |
+| PD5 | P, C | Four phases suffice to detect $J_2$. Even exceeding either of two bounds on their weighted average suffices. The exact four values persist in all six separate quotients of PD2. | [Four-value test](rank/Phases.md#4-a-weaker-test-with-four-values), [finite checks](rank/Phases.cpp) |
 
 ## What fails and what remains open
 

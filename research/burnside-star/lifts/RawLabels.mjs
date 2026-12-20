@@ -1,6 +1,5 @@
 // research/burnside-star/lifts/RawLabels.mjs
 // codex-2127. Research only, external to Lean.
-// codex-2127, research only. Run node RawLabels.mjs
 import assert from 'node:assert/strict'
 const mod=x=>(x%5+5)%5, recip=[0,1,3,2,4]
 const pivots=[]
@@ -12,26 +11,7 @@ function insert(row){
   }
   return false
 }
-const inv=w=>[...w].reverse().map(c=>c===c.toLowerCase()?c.toUpperCase():c.toLowerCase()).join('')
-const power=(w,n)=>(n<0?inv(w):w).repeat(Math.abs(n))
-function reduce(w){
-  let r=''
-  for(const c of w)r=r.endsWith(inv(c))?r.slice(0,-1):r+c
-  return r
-}
-const beta=(w,n)=>reduce([...w].map(c=>c==='a'?'a'+power('b',n):c==='A'?power('b',-n)+'A':c).join(''))
-const ad=(w,q)=>reduce(w+q+inv(w))
-const Q='abAB',W='AABaaB',q=reduce(Q+inv(W)),p='AABaaBa',g='baa'
-const roots=[]
-for(let i=1;i<=4;i++)for(let j=i-1;j>=0;j--){
-  for(let r of [ad(p,'bA'),'AABaaaa','A']){
-    for(let k=0;k<j;k++)r=ad(W,beta(r,-1))
-    roots.push(ad(q.repeat(i),r))
-  }
-}
-roots.push(q,ad(inv(g),Q),inv('Aba'),'B',inv(Q))
-assert.equal(roots.length,35)
-assert.equal(reduce(roots.map(w=>w.repeat(5)).join('')),'')
+import { roots, inv, power } from './LabelSeed.mjs'
 const H=Array(31).fill(0)
 for(const w of roots){
   let x=0,y=0,z=0

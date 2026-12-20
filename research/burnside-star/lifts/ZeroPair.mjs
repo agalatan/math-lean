@@ -22,15 +22,36 @@ const q='abAB',g='BAba'
 function data(w){
   let x=0,y=0,z=0,u=0,v=0
   for(const s of w){
-    if(s.toLowerCase()==='b'){y+=s=='b'?1:-1;continue}
+    if(s.toLowerCase()==='b'){
+      const t=s==='b'?1:-1
+      v+=t*z; y+=t
+      continue
+    }
     const t=s=='a'?1:-1
     u+=z*t+(t===1?0:y)
     v+=y*(y-1)/2*t
     z+=y*t;x+=t;
   }
-  return [x,y,z,u,-v-z].map(r=>(r%5+5)%5)
+  return [x,y,z,u,v].map(r=>(r%5+5)%5)
 }
 const comm=(x,y)=>inv(y+x)+x+y
+assert.deepEqual(data('ba'),[1,1,1,0,0])
+// Independent BCH conversion. Check right multiplication by each of a,A,b,B
+// from every a^x b^y g^z [g,a]^u [g,b]^v normal form.
+import { word as logCoordinates } from './LabelSeed.mjs'
+function toLog([x,y,z,u,v]){
+  return [x,y,z-3*x*y,u+3*z*(1-x)+3*x*x*y,v+3*z*(1-y)-3*x*y*y].map(k)
+}
+for(let n=0;n<3125;n++){
+  const indices=[0,1,2,3,4].map(i=>Math.floor(n/5**i)%5)
+  const representative=['a','b',g,comm(g,'a'),comm(g,'b')].map((w,i)=>w.repeat(indices[i])).join('')
+  assert.deepEqual(data(representative),indices)
+  for(const letter of 'aAbB'){
+    const w=representative+letter
+    assert.deepEqual(toLog(data(w)),logCoordinates(w))
+  }
+}
+console.log('All 12500 signed Hall-coordinate transitions agree with BCH.')
 assert.deepEqual([g,comm(g,'a'),comm(g,'b')].map(data),
   [[0,0,1,0,0],[0,0,0,1,0],[0,0,0,0,1]])
 assert.deepEqual(data(q).slice(0,3),[0,0,4])

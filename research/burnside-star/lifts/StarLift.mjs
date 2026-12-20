@@ -325,6 +325,22 @@ function verifyUniversal(){
   const c=analysis(G,true),decode=convert(c)
   const {val,m,pcCover}=c
   const xy=p=>{assert(!p[0].some(Boolean));return decode(p[1])}
+  const tripleWords=['babaBaBABAbA','bAcBaCbCaBcA','cacaCaCACAcA',
+    'aabCBCABCbACC','aacBabcabaBCC','abbcabACbACbc','baababbaBAABABBA']
+  const tripleRow=(word,d)=>{
+    const text=[...word].map(a=>(a<'a'?'ABCDE':'abcde')[d*'abc'.indexOf(a.toLowerCase())%5]).join('')
+    const row=natural(xy(val(text)))
+    assert.equal(row[2],0)
+    return row
+  }
+  const steps=[1,2,3,4]
+  for(const d of steps)assert.equal(basis(tripleWords.map(w=>tripleRow(w,d))).rank(),7)
+  const mixed=steps.map(d=>tripleRow(tripleWords[4],d)).concat([0,1,5].map(i=>tripleRow(tripleWords[i],1)))
+  assert.equal(basis(mixed).rank(),7)
+  const short=['acebd','adbec','bAbAcAdBeA','bAbAeBdAcA','AABBCCDDEE','AACCEEBBDD','ABAbAbabaBaB']
+    .map(word=>natural(xy(val(word))))
+  assert(short.every(row=>!row[2]))
+  assert.equal(basis(short).rank(),7)
   const flip=w=>[...w].map(t=>t<'a'?'aedcb'[t.charCodeAt(0)-65]:'AEDCB'[t.charCodeAt(0)-97]).join('')
   assert.deepEqual(natural(xy(val('BAbaCBcbABaCbc'))),digits('00040100'))
   assert.deepEqual(natural(xy(val('aBBCBBdccadAeD'))),digits('00332222'))
