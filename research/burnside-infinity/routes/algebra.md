@@ -98,7 +98,7 @@ branch is known positive, but its norm and inner products may themselves
 depend on the contested word collisions.
 
 For the original index-25 construction see
-[Collision](../../burnside-collision/README.md), [Shift](../../burnside-shift/README.md)
+[Collision](../../burnside-collision/README.md), [Shift](../../abandonware/burnside-shift/README.md)
 and [G1–G11](../../burnside-5/STATUS.md). The target there is
 $3\Delta^2-8\Delta$. Completing the square costs $16/3$. The original
 sufficient cost is strictly below $625/179$. Under the additional
@@ -111,7 +111,7 @@ improvements based only on nonnegative longer-walk counts.
 The dual witness at $16/3$ for a large finite family of placed loops
 is a barrier for **that family**. For new certificates use the
 [strict verifier](../../burnside-5/code/collision/check_sos.py).
-[Nielsen averages](../../burnside-nielsen/README.md) and walk tests
+[Nielsen averages](../../abandonware/burnside-nielsen/README.md) and walk tests
 address spectral gaps and Property (T). Establishing Property (T)
 alone would leave the size of the group undecided.
 

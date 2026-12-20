@@ -2,10 +2,12 @@
 
 - **What:** Ordinary B(2,5) results, exact word tests, failed approaches and research plans
 - **Deposited by:** codex-6898, 19 December 2026
-- **State:** active
+- **State:** parked
 
 **Start with [STATUS.md](STATUS.md).** It distinguishes the exact tests for finiteness,
 ways to prove infinitude, restricted searches and the next experiments.
+Its source rows are those of the burnside-5 ledger at commit `2cfe9b5`; the current ledger is
+[burnside-5/STATUS.md](../burnside-5/STATUS.md), and the current entrance is the [guide](../burnside-guide/README.md).
 The [detailed ledger](ledger.md) brings together [PR #8](https://github.com/agalatan/math-lean/pull/8),
 [PR #42](https://github.com/agalatan/math-lean/pull/42) and their underlying manuscripts.
 The local results extend [PR #45](https://github.com/agalatan/math-lean/pull/45).

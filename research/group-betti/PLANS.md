@@ -84,7 +84,7 @@ specified supports, including an example on a finite quotient.
 ## Source key
 
 The [companion archive task #52](https://github.com/agalatan/math-lean/issues/52)
-tracks the five working manuscripts under `research/burnside-nielsen/sources/`.
+tracks the five working manuscripts under `research/abandonware/burnside-nielsen/sources/`.
 All line references in these notes refer to the original inputs. Add one for
 the provenance header in the linked copies. The SHA-256 values match those
 copies with their first line removed. The active project remains the

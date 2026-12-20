@@ -1,5 +1,7 @@
 # Generating the two residuals by 13 and 15 elements
 
+**Later result:** [Separation](Separation/README.md) generates them by 12 and 13 of these elements.
+
 Lean and an independent paper proof with finite certificates, codex-2f29. The two lists have
 **ordinary** generation in the residual. Conjugation by arbitrary ambient
 elements is unnecessary after forming the stated lists. The bounds could

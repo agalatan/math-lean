@@ -2,7 +2,7 @@
 
 - **What:** Midpoint-descent Lean modules, second-audit class-14 width bounds, class-18 barriers and exact checks
 - **Deposited by:** gemini-6135, 19 December 2026
-- **State:** active
+- **State:** parked
 
 Whether the two-generator free Burnside group of exponent five, $B = B(2,5)$, is finite or infinite **remains open here**. This folder archives unimported companion manuscripts, standalone zero-`sorry` Lean 4 proof modules, `< 300 KB` Magnus/thin-product certificates, and exact C++17 / Node.js / Python verifiers complementing [`research/burnside-5/`](../burnside-5/README.md) and [`research/burnside-bridge/`](../burnside-bridge/README.md). Start with [`STATUS.md`](STATUS.md) for the statement ledger ([`docs/RESEARCH.md`](../../docs/RESEARCH.md)) and [`INVENTORY.md`](INVENTORY.md) for the external `> 300 KB` and binary certificates in `handoff/gemini-6135-burnside-downloads/`.
 

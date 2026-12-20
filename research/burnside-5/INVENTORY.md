@@ -102,7 +102,7 @@ from Lines. Similarly the lowercase seven corresponds to NormalInclusions.
 | Short products | [Free checker and regeneration instructions](notes/DESCENT.md) | The optional `--archives` run checks all 33 ZIP hashes, the original inputs and the saved enumeration stream. |
 | Widths | [Proofs, checks and commands](notes/WIDTHS.md), [member hashes](code/widths/inputs.tsv) | Graphs and large thin products need 31Powers, Seven, Layers and Exterior. The residuals and 104-term obstruction run from Git. |
 | Lifting | [Fox filters and generators](notes/RECONSTRUCTION.md) | Comparing the three projections to the originals uses Quintet. The small-input reconstructions can be run separately. |
-| Standalone materials | [Widths and midpoint](../burnside-widths/INVENTORY.md) and [Nielsen](../burnside-nielsen/INVENTORY.md) | Their manifests identify 20 external inputs, including the two NumPy archives. For thin17 and thin18 their hashes cover gzip files, while the member manifest above hashes decoded JSON. |
+| Standalone materials | [Widths and midpoint](../burnside-widths/INVENTORY.md) and [Nielsen](../abandonware/burnside-nielsen/INVENTORY.md) | Their manifests identify 20 external inputs, including the two NumPy archives. For thin17 and thin18 their hashes cover gzip files, while the member manifest above hashes decoded JSON. |
 
 ### Midpoint package
 
