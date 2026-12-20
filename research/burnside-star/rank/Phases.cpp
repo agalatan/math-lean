@@ -142,6 +142,29 @@ void identityChecks(Basis &b){
   assert(!b.independent(logrow(p)));
   assert(!b.independent(logrow(backwards)));
 }
+// The four terms of the star with the last one tagged by 3.
+// A pure tag in the quotient would rule out even these four phases.
+void fourPhases(Basis &b,int order){
+  Group d;
+  E product;
+  for(int i=1;i<=4;i++){
+    E g=ad(pw(v[0],i),v[(2*i)%5]*inv(v[0]));
+    product=product*g;
+    if(i==4)g.a[0]=3;
+    d.add(g);
+  }
+  E diff=product*inv(star);
+  assert(diff.wt()>=5 && !b.independent(logrow(diff)));
+  d.close();
+  assert(!d.bad);
+  int pos=b.depth(),lo=0;
+  for(const E &g:d.b){
+    if(g.wt()>=5)b.add(logrow(g));else lo++;
+  }
+  Row tag(nc);tag.back()=1;
+  assert(b.independent(tag) && lo+b.depth()-pos==order);
+  b.pop(pos);
+}
 void phaseModel(Basis &b){
   int start=b.depth();
   impose(b,logarithm(backwards));
@@ -150,15 +173,20 @@ void phaseModel(Basis &b){
   assert(points==73);
   identityChecks(b);
   assert(logOrder(b)==89 && survives(b) && phases(b,21));
+  fourPhases(b,8);
   cout<<"Phase model |Q|=5^89, |A_Q|=5^21, H grid "<<points<<endl;
   for(const auto &q:excluded){
     int d=b.depth();
     law(b,spell(q));
     assert(logOrder(b)==(q.substr(0,2)=="AA"?63:86));
     assert(!phases(b) && survives(b));
+    fourPhases(b,8);
     cout<<q<<" added separately, log order "<<logOrder(b)<<", phase fails, star survives"<<endl;
     b.pop(d);
   }
+  for(const auto &q:excluded)law(b,spell(q));
+  assert(logOrder(b)==47 && !survives(b));
+  cout<<"All six separate quotients admit the four phases. Together the six powers kill J."<<endl;
   b.pop(start);
 }
 // Compute the span of translates for each new type modulo the shorter powers.
@@ -328,12 +356,14 @@ void multiplicities(Basis &b){
 }
 void six(Basis &b){
   assert(logOrder(b)==56 && survives(b) && !phases(b));
+  fourPhases(b,9);
   singleRoot(b);
   multiplicities(b);
   int d=b.depth();
   zeroVector(b);
   identityChecks(b);
   assert(logOrder(b)==50 && survives(b) && !phases(b));
+  fourPhases(b,8);
   for(const Words &skip:{X,Y}){
     int mark=b.depth();
     for(const auto &q:types[6])if(!skip.count(q))law(b,spell(q));

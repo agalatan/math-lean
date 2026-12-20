@@ -112,3 +112,35 @@ For finite systems with diagonal one, Hermitian symmetry, entry equalities, pres
 With exhaustive word and fifth-power constraints at unbounded radii, compactness yields a positive-definite function. A calculation at a single radius gives no such conclusion. For (2) the remaining question is whether *any* product of $L$-conjugates of those four words and their inverses equals $J$ in the ordinary group. The finite calculations in [PhaseModels](PhaseModels.md) do not answer that question.
 
 Run `python3 -B rank/Phases.py` from `research/burnside-star` for the [small checks](Phases.py). They cover the signed rewriting, the difference formulas, the ring and the two star coefficients. The group argument is on paper.
+
+## 4. A weaker test with four values
+
+Restore $v_4$ and use the same formula for $u_{4,j}$. Put
+$$
+ d_i=u_{2i\bmod 5,i}\quad(1\le i\le4),\qquad
+ D_*=\langle d_1,d_2,d_3,d_4\rangle,\qquad U=\langle d_1,d_2,d_3\rangle.
+$$
+Telescoping the powers of $x$ and using $x^5=1$ gives $d_1d_2d_3d_4=J$. The values required by (1) on these four elements are $(1,1,1,\zeta^3)$, since $\theta(u_{4,2})=\binom22-1=0$ by the forward pentagon.
+
+**Exact test.** A normalized positive-definite function on $B$ with just these four values exists if and only if $J\notin D_*'$, equivalently $\dim_k D_*/D_*'=4$. Indeed in the [known abelianization](Character27.md#1-the-group-and-the-two-commuting-actions) of $H$, the four differences $v_{2i}-v_0$ have just the one relation with coefficients $(1,1,1,1)$. Any relation in the smaller subgroup's abelianization is therefore a multiple of that row. The row represents $J$, so it vanishes precisely at dimension three. At dimension four prescribe the four phases on a basis and extend by zero off $D_*$. The converse follows by the Gram argument in §1.
+
+Even $d_4\notin U$ would give $J\ne1$, since $J=1$ gives $d_4=(d_1d_2d_3)^{-1}$. Equivalently one can ask for value one on the first three and zero on the last by using $\mathbf1_U$. The four prescribed phases imply this nonmembership. We do not assume that proper subgroups of an infinite $D_*$ are detected in its abelianization.
+
+**Approximate test.** For any normalized positive-definite function on $B$, put
+$$
+ z=\tfrac14\big(\phi(d_1)+\phi(d_2)+\phi(d_3)+\zeta^2\phi(d_4)\big).
+$$
+If $J=1$, then
+$$
+ \operatorname{Re}(e^{i\pi/20}z)\le\cos(\pi/4),
+ \qquad
+ \operatorname{Re}z\le
+ \sin(\pi/5)+\frac{\sin(\pi/20)\cos(\pi/5)}{\sin(\pi/4)} .
+$$
+Thus **beating either bound suffices** for $J_2\ne1$. The exact four values give $z=1$. No witness beating a bound on the ordinary group is known here.
+
+Use the unitary representation $\rho$ by left translation on the Gram vectors of §1, with unit vector $\xi=\xi_1$. Put $U_i=\rho(d_i)$ for $i<4$ and $U_4=\zeta^2\rho(d_4)$. On four copies of the space take the unitary
+$$
+ W(f_1,f_2,f_3,f_4)=(U_1f_2,U_2f_3,U_3f_4,U_4f_1).
+$$
+Its expectation on $(\xi,\xi,\xi,\xi)/2$ is $z$. If $J=1$, the product of the four unitaries in every cyclic rotation is $\zeta^2 I$, so $W^4=\zeta^2 I$. The expectation lies in the square with vertices $e^{i(\pi/5+j\pi/2)}$ for $0\le j<4$. Rotating by $\pi/20$ gives the first inequality. Each $U_i$ has fifth power one, so $z$ also lies in the regular pentagon on the fifth roots of unity. Both convex hull statements follow by orthogonal decomposition into eigenspaces of a finite-order unitary. The edge from $1$ to $\zeta$ gives $\operatorname{Re}(e^{-i\pi/5}z)\le\cos(\pi/5)$. Multiply the square bound by $\sin(\pi/5)$ and this pentagon bound by $\sin(\pi/20)$. Adding cancels the imaginary part and yields the second bound.
