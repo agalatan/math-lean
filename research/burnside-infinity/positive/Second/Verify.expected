@@ -1,0 +1,21 @@
+First-layer bases equivalent for 127 roots AND target
+14 distinct signed multisets
+central 20 options and rank test (4, Counter())
+central 20 options and rank test (20, Counter({(19, False): 6}))
+central 20 options and rank test (24, Counter())
+central 20 options and rank test (72, Counter())
+central 20 options and rank test (12, Counter())
+central 19 options and rank test (72, Counter({(17, False): 2}))
+central 20 options and rank test (8, Counter())
+central 20 options and rank test (72, Counter())
+central 20 options and rank test (432, Counter({(17, False): 3}))
+central 20 options and rank test (72, Counter({(17, False): 8}))
+central 20 options and rank test (72, Counter())
+central 20 options and rank test (432, Counter({(18, False): 7}))
+central 20 options and rank test (72, Counter({(19, False): 3}))
+central 20 options and rank test (32, Counter({(17, False): 2}))
+null types [('a', -5), ('a', 5), ('b', -5), ('b', 5)]
+with one zero atom (288, Counter({(18, False): 1}))
+with pair reversed 2 -> 3 (72, Counter())
+with pair reversed 2 -> 3 (72, Counter())
+TOTAL {'cases': 17, 'choices': 1828, 'balanced': 32, 'pass': 0}

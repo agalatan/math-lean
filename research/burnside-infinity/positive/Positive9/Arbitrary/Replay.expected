@@ -1,0 +1,30 @@
+0 [2, 3, 4]
+Counter({11: 184, 10: 25, 9: 5})
+1 [4, 1, 3]
+Counter({11: 25})
+2 [4, 1, 3]
+Counter()
+3 [2, 3, 4]
+Counter({11: 186, 10: 25, 9: 5})
+4 [4, 1, 3]
+Counter({11: 25})
+{'C': 5, 'D': 5, 'E': 5, 'CC': 25, 'F': 5, 'H': 5, 'J': 5, 'CD': 25, 'CE': 25, 'CCC': 125}
+six line plans 25
+Degree 12 sample. Coordinates 786 unrestricted per line 444 fixed alpha differences per line 257 zero-vector 10
+All sets of at most four lines excluded.
+1 pass 11 0
+2 pass 11 0
+241 pass 11 3
+244 pass 11 3
+245 pass 11 3
+Checks 10 50 445
+Pair prefixes 435 refined cases 125
+blocks 50
+blocks 100
+blocks 150
+blocks 200
+blocks 250
+blocks 300
+blocks 350
+blocks 400
+Checked 125

@@ -1,0 +1,39 @@
+Relation rank 562 kernel dimension 33
+Mixed overlaps checked: 7106
+Basis checked: 33 fifth powers
+UV⁻¹ 243204443430114400424103312314433
+1 2 2 003204443430114400424103312314433 a b
+2 1 3 003004443430114400424103312314433 ab
+3 2 5 003000403430114400424103312314433 aab abb
+4 3 8 003000003030114400424103312314433 aaab aabb abbb
+5 6 11 000000000030114400024103312314433 aaaab aaabb aabab
+6 9 15 000000000030003423021044031004333 aaabab aababb aabbab ababbb
+7 18 21 000000000030000001004020312304433 aaaabab aaabaab aaababb aaabbab aababbb aabbabb
+8 30 27 000000000000000000000000003204203 aaaababb aaabaabb aaababbb aabababb aababbbb aabbabbb
+9 56 33 000000000000000000000000000000000 aaaabaabb aaaababbb aaabaabab aaabababb aaababbbb aabaababb
+Forms in the original HWW extension coordinates
+000000000040001004020020011000000
+000000000010002003030030020100000
+000000000000000000000000000001000
+000000000040003002040040010000100
+000000000040000000000000000000010
+000000000000000000000000000000001
+Min supports by cardinality Counter({6: 57, 5: 16, 4: 3})
+16 signed minimal four-factor patterns
++aaaabaabb or -aaaabbaab
++aaabaabbb or -aaabbbaab
++aaabababb or -aaabbabab
+-aabababbb or +aabbbabab
+All annihilating hyperplane support obstructions
+n 80 rank 33
+pos 38 18 neg 0 0 pairs 21 21
+sym 17 antisym 15
+symP 18 antisymN 15
+['-aabbab', 'aaababb', '-aababbb', '-aaaababb', '-aaabaabb', 'aaababbb', '-aabababb', '-aababbbb', '-aabbabbb', '-aaaabaabb', 'aaaabbbab', 'aaabaabab', '-aaabaabbb', '-aaabababb', 'aaabbabbb', 'aaabbbbab', 'aabaababb', 'aabababbb', 'aabbabbab', '-aabbabbbb', '-ababbabbb']
+Counter({25: 1767, 26: 1755, 24: 1656, 27: 1550, 23: 1493, 28: 1343, 22: 1155, 29: 1040, 21: 893, 30: 727, 20: 585, 31: 434, 19: 358, 32: 243, 18: 224, 33: 112, 17: 97, 34: 63, 16: 52, 35: 32, 15: 24, 36: 11, 37: 5, 14: 3, 38: 2, 13: 1}) [(13, (0, 3, 0, 0, 0, 1, 1, 0, 3, 4, 0, 4, 0, 4, 0, 0, 4, 0, 4, 0, 3)), (14, (1, 0, 4, 3, 0, 4, 2, 0, 0, 4, 3, 1, 0, 1, 0, 0, 4, 0, 0, 4, 0)), (14, (1, 0, 4, 4, 3, 4, 2, 0, 0, 4, 0, 1, 1, 1, 0, 0, 4, 0, 0, 4, 0)), (14, (4, 0, 0, 3, 0, 3, 0, 0, 4, 4, 4, 0, 0, 1, 4, 0, 1, 4, 0, 1, 4))]
+super anti9 4
+Max active length-9 factors 18, bound >= 19 after 117649104 trials, 35284784 hash queries, 401 cases
+Max active length-9 factors 7, bound >= 20 after 35124480 trials, 326458880 hash queries, 60 cases
+Max active length-9 factors 6, bound >= 21 after 31526592 trials, 815184128 hash queries, 22 cases
+Max active length-9 factors 4, bound >= 22 after 2781952 trials, 65768704 hash queries, 1 cases
+19 powers realize all central coordinates and both integral exponent sums
