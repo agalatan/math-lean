@@ -1,5 +1,5 @@
 // research/burnside-star/code/circuits/FreeRadius.cpp
-// codex-2127 · research only, task #189
+// codex-2127 · research only, tasks #189 and #195
 // Test arbitrary exponent-five targets for all based roots through radius n.
 #ifdef NDEBUG
 #error Keep assertions enabled for this verifier.
@@ -28,18 +28,35 @@ void stats() {
 
 // Slot x is on center x/5 at phase x%5. Each occupied slot stores
 // the opposite slot, and a union-find parent is the image of phase 0.
-struct Center{int next[5]={-1,-1,-1,-1,-1},parent=-1;};
+// Every center is born with slot zero. Most have exactly one other
+// occupied slot. The negative tag encodes that slot or an overflow row.
+struct Center{int first=-1,second=-1,tag=-1;};
+using Row=array<int,4>;
 vector<Center> nodes;
+vector<Row> extra;
 int rotate_slot(int x,int a){return x-x%5+(x+a)%5;}
 int findr(int x){
-  int &p=nodes[x/5].parent;
+  int &p=nodes[x/5].tag;
   if(p<0)return x;
   p=findr(p);
   return rotate_slot(p,x%5);
 }
-int& linkslot(int x){return nodes[x/5].next[x%5];}
-
-// Merge two slots, respecting cyclic order at every forced merge.
+int get(int x){
+  const auto &c=nodes[x/5];int j=x%5;
+  if(!j)return c.first;
+  if(c.tag>=-5)return j==-c.tag-1?c.second:-1;
+  return extra[-c.tag-6][j-1];
+}
+void put(int x,int v){
+  auto &c=nodes[x/5];int j=x%5;
+  if(!j){c.first=v;return;}
+  if(c.tag==-1||c.tag==-1-j){c.tag=-1-j;c.second=v;return;}
+  if(c.tag>=-5){
+    Row r{-1,-1,-1,-1};r[-c.tag-2]=c.second;
+    c.tag=-6-int(extra.size());extra.push_back(r);
+  }
+  extra[-c.tag-6][j-1]=v;
+}
 void glue(int v,int w){
   vector<pair<int,int>> q={{v,w}};
   while(!q.empty()){
@@ -48,14 +65,13 @@ void glue(int v,int w){
     x=findr(x);y=findr(y);if(x==y)continue;
     if(x>y)swap(x,y);
     assert(x/5!=y/5);
-    nodes[y/5].parent=rotate_slot(x,5-y%5);
     for(int j=0;j<5;j++){
-      auto &a=linkslot(rotate_slot(x,j));int b=linkslot(rotate_slot(y,j));
-      if(a<0)a=b;else if(b>=0)q.emplace_back(a,b);
+      int t=rotate_slot(x,j),a=get(t),b=get(rotate_slot(y,j));
+      if(a<0&&b>=0)put(t,b);else if(a>=0&&b>=0)q.emplace_back(a,b);
     }
+    nodes[y/5].tag=rotate_slot(x,5-y%5);
   }
 }
-
 // Read w^k, compressing each run from one cyclic factor mod 5.
 int type(char c){return tolower(c)=='b';}
 template<class F> void letters(string const& w,int k,F f){
@@ -72,60 +88,76 @@ template<class F> void letters(string const& w,int k,F f){
   if(len%5)f(j,len%5);
 }
 
-// cur[0], cur[1] are the two slots on the edge currently marked.
+
+// Follow existing paths from both ends before creating new centers.
 void adjoin(string const& w,int k){
-  int cur[2]={0,5};
-  letters(w,k,[&](int j,int len){
-    int x=cur[j]=rotate_slot(cur[j],len),y=linkslot(x);
-    if(y<0){
-      y=5*nodes.size();nodes.emplace_back();linkslot(y)=x;
-    }
-    cur[1-j]=linkslot(x)=findr(y);
+  int steps[110],len=0,first=-1;
+  letters(w,k,[&](int j,int power){
+    if(!len)first=j;
+    if((first^(len&1))!=j){power=(power+steps[--len])%5;}
+    if(power){assert(len<110);steps[len++]=power;}
   });
-  glue(0,cur[0]);glue(5,cur[1]);assert(findr(0)==0&&findr(5)==5);
-}
-
-void compact(){
-  // First finish all unions, then reuse the parent field of live centers as a relocation map.
-  int k=0;
-  for(auto &c:nodes)if(c.parent<0)for(int &x:c.next)if(x>=0)x=findr(x);
-  for(auto &c:nodes)if(c.parent<0)c.parent=-1-5*(k++);
-  int m=0;
-  for(auto &c:nodes)if(c.parent<0) {
-    for(int &x:c.next)if(x>=0)x=-1-nodes[x/5].parent+x%5;
+  assert(len<110);
+  if(!len)return;
+  int i=0,j=len-1;
+  int l=5*first,r=5*(first^(j&1));
+  for(;i<=j;i++){
+    l=rotate_slot(l,steps[i]);int u=get(l);
+    if(u<0)break;
+    l=findr(u);
   }
-  for(auto &c:nodes)if(c.parent<0){c.parent=-1;nodes[m++]=c;}
-  assert(k==m);nodes.resize(m);
+  if(i>j){glue(l,get(r));return;}
+  for(;j>i;j--){
+    r=rotate_slot(r,5-steps[j]);int u=get(r);
+    if(u<0)break;
+    r=findr(u);
+  }
+  if(i==j){glue(l,r);return;}
+  for(i++;i<j;i++){
+    assert(nodes.size()<429000000);
+    int t=5*int(nodes.size());nodes.emplace_back();put(t,l);put(l,t);
+    l=t+steps[i];assert(get(l)<0);
+  }
+  assert(get(l)<0&&r!=l);
+  if(get(r)>=0){glue(l,get(r));return;}
+  put(l,r);put(r,l);
 }
 
-// Select a breadth-first tree. The base edge is always the first tree edge.
-// Store (2 * visit number + color) in the now unused parent field.
 int chords=0;
 unordered_map<int,int> cotree;
+vector<bool> colors;
 void index_edges(){
-  compact();
-  vector<int> q;q.reserve(nodes.size());q.push_back(0);
-  nodes[0].parent=0;
+  vector<bool> visited(nodes.size()),done(nodes.size());colors.resize(nodes.size());
+  vector<int> q;q.reserve(nodes.size());q.push_back(0);visited[0]=true;
   for(size_t i=0;i<q.size();i++){
     int x=q[i];
     for(int j=0;j<5;j++){
-      int u=x*5+j,v=linkslot(u);if(v<0)continue;
-      assert(v/5!=x&&linkslot(v)==u);
-      if(nodes[v/5].parent<0){
-        nodes[v/5].parent=2*int(q.size())+1-(nodes[x].parent&1);q.push_back(v/5);
-      }else if(nodes[v/5].parent/2>int(i)){cotree[min(u,v)]=++chords;}
-      assert((nodes[v/5].parent&1)!=(nodes[x].parent&1));
+      int u=x*5+j,v=get(u);if(v<0)continue;
+      v=findr(v);put(u,v);
+      assert(v/5!=x&&findr(get(v))==u);
+      if(!visited[v/5]){
+        visited[v/5]=true;colors[v/5]=!colors[x];q.push_back(v/5);
+      }else if(!done[v/5]){cotree[min(u,v)]=++chords;}
+      assert(colors[v/5]!=colors[x]);
     }
+    done[x]=true;
   }
-  assert(q.size()==nodes.size());assert(linkslot(0)==5&&linkslot(5)==0);
-  cerr<<"centers="<<q.size()<<" chords="<<chords;stats();
+  assert(get(0)==5&&get(5)==0);
+  cerr<<"live="<<q.size()<<" stored="<<nodes.size()<<" overflow="<<extra.size()<<" chords="<<chords;stats();
 }
-
 // Recover the signed list of off-tree crossings in this loop.
 // An edge is crossed only when changing cyclic factors.
 void path(string const&w,int k,vector<int>&out){
   int cur[2]={0,5},last=-1;out.clear();
-  letters(w,k,[&](int j,int len){
+  int steps[110],len=0,first=-1;
+  letters(w,k,[&](int j,int power){
+    if(!len)first=j;
+    if((first^(len&1))!=j){power=(power+steps[--len])%5;}
+    if(power){assert(len<110);steps[len++]=power;}
+  });
+  assert(len<110);
+  for(int step=0;step<len;step++){
+    int j=first^(step&1),offset=steps[step];
     if(last>=0&&last!=j){
       int x=cur[last],y=cur[j];
       auto it=cotree.find(min(x,y));
@@ -134,11 +166,11 @@ void path(string const&w,int k,vector<int>&out){
         if(!out.empty()&&out.back()==-v)out.pop_back();else out.push_back(v);
       }
     }
-    assert((nodes[cur[j]/5].parent&1)==j);
+    assert(int(colors[cur[j]/5])==j);
     last=j;
-    int x=cur[j]=rotate_slot(cur[j],len);
-    int y=cur[1-j]=linkslot(x);assert(y>=0);
-  });
+    int x=cur[j]=rotate_slot(cur[j],offset);
+    int y=cur[1-j]=get(x);assert(y>=0);
+  }
   assert(cur[0]==0&&cur[1]==5);
 }
 
@@ -177,14 +209,14 @@ template<class F>void all(int n,F f){
 
 int main(int argc,char**argv){
   assert(argc==2);int n=stoi(argv[1]);star();
-  assert(n>=5&&n<=15);
-  nodes.reserve(n<=11?3000000:n==12?8000000:n==13?22000000:n==14?50000000:142000000);
-  nodes.resize(2);linkslot(0)=5;linkslot(5)=0;
+  assert(n>=5&&n<=16);
+  nodes.reserve(n<=11?3000000:n==12?8000000:n==13?22000000:n==14?50000000:n==15?142000000:429000000);
+  nodes.resize(2);put(0,5);put(5,0);
   int count=0;
   all(n,[&](auto&w,int k,int){
     adjoin(w,k);
     count++;
-    if(n>=13&&count%200000==0)compact();
+    if(n>=13&&count%1000000==0){cerr<<count<<" "<<nodes.size()<<" "<<extra.size();stats();}
   });
   cerr<<"n="<<n<<" loops="<<count<<" ";index_edges();
   vector<int> pathvals;
@@ -261,6 +293,7 @@ int main(int argc,char**argv){
     roots.insert(best);
   });
   assert(empty+powers==count);
+  if(n==16) assert(count==11985241 && chords==11868793 && empty==11985188 && powers==53 && roots.size()==11);
   if(n==15) assert(count==4386905 && chords==4340535 && empty==4386875 && powers==30);
   cerr<<"empty="<<empty<<" powers="<<powers<<" roots="<<roots.size()<<"\n";
   for(const auto &root:roots){
