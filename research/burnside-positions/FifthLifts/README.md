@@ -50,6 +50,10 @@ Run `python3 corners.py` for the finite computation. In W⁵ the x contributions
 
 [FiniteBlocks.md](FiniteBlocks.md) explains the largest finite overgroup theorem and its application to both twist signs. [Recurrence.md](Recurrence.md) gives the forward shift construction and simultaneous recurrence for inequalities in simple quotients, with additional topological consequences on paper.
 
+## Transfer to the twist groups
+
+[Twists](Twists/README.md) applies the path argument to #163 on master at `4cb1a65`. It includes a mixed commutation test in Lean, the two small residual generating sets with finite certificates, and a paper argument for arbitrary lifts.
+
 ## Replay
 
 From this directory, run `python3 verify.py /path/to/math-lean` with the project dependencies installed. The script builds the imported prerequisites and runs the 19 files in a temporary module directory, with warnings as errors. The recorded replay used already compiled project prerequisites with the same Lean version and the script's `--env` path. [Verification.txt](Verification.txt) lists all 139 public theorem reports. Of these, 123 use only standard axioms. The remaining 16 inherit one or more of the repository's compiled checks PC.rank_test, Axis.passA and Axis.passB. The centralizer calculation itself is independent of those checks. Its interpretation as a finiteness test uses them.
