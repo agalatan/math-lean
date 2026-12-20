@@ -1,0 +1,36 @@
+Relation rank 562 kernel dimension 33
+Mixed overlaps checked: 7106
+Basis checked: 33 fifth powers
+length 1 rank 2 central residual 003204443430114400424103312314433
+length 2 rank 3 central residual 003004443430114400424103312314433
+length 3 rank 5 central residual 003000403430114400424103312314433
+length 4 rank 8 central residual 003000003030114400424103312314433
+length 5 rank 11 central residual 000000000030114400024103312314433
+length 6 rank 15 central residual 000000000030003423021044031004333
+length 7 rank 21 central residual 000000000030000001004020312304433
+length 8 rank 27 central residual 000000000000000000000000003204203
+length 9 rank 33 central residual 000000000000000000000000000000000
+[
+  'x',         'y',         'xxxxy',
+  'xy',        'xxxy',      'xxy',
+  'xyyy',      'xyy',       'xxxyy',
+  'xxyy',      'xxyxyxyy',  'xxyyxy',
+  'xxyxyy',    'xxxyxy',    'xxxxyxy',
+  'xxxyxxy',   'xxxyyxy',   'xxyxyyyy',
+  'xxyxy',     'xxyyxyy',   'xxxxyxyy',
+  'xyxyyy',    'xxxyxxyy',  'xxxyxyy',
+  'xxxyxyyy',  'xxyyxyyy',  'xxxxyxyyy',
+  'xxxyxyxyy', 'xxyxyyy',   'xxxyxxyxy',
+  'xxxxyxxyy', 'xxxyxyyyy', 'xxyxxyxyy'
+]
+Lower central layers, weights and induced brackets verified
+degree 5, pivots at lengths [((2, 1), 4), ((3, 1), 81), ((4, 1), 51), ((5, 1), 4), ((6, 1), 13), ((7, 1), 2)]
+degree 25, pivots by length 3 count 4440
+degree 25, pivots by length 4 count 33284
+degree 25, pivots by length 5 count 4192
+degree 25, pivots by length 6 count 3137
+degree 25, pivots by length 7 count 1239
+degree 25, pivots by length 8 count 314
+degree 25, pivots by length 9 count 229
+class ≤ 5, degree 125, passes 4 remaining gcd histogram [(1, 209), (11, 2)]
+class ≤ 5, degree 125, passes 8 remaining gcd histogram [(1, 211)]

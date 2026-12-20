@@ -1,0 +1,150 @@
+// Search cyclic cascades on the square after two initial fifth powers.
+// Uses exact visited keys, unsigned 128-bit masks and a queue.
+#include <cstdint>
+#include <cassert>
+#include <cstring>
+#include <algorithm>
+#include <iostream>
+#include <vector>
+#include <string>
+#include <fstream>
+using namespace std;
+using B=unsigned __int128;
+using I=uint64_t;
+struct Word { B a,b;int n; };
+B low(int n){return (B(1)<<n)-1;}
+B rot(B v,int k,int n){return (v>>k)|((v<<(n-k))&low(n));}
+int first(B v){assert(v);return I(v)?__builtin_ctzll(I(v)):64+__builtin_ctzll(I(v>>64));}
+int anchor(Word s){
+  B z=low(s.n);
+  for(int j=0;j<s.n && (z&(z-1));j++){
+    B t=z&rot(s.a,j,s.n);if(t)z=t;
+    t=z&rot(s.b,j,s.n);if(t)z=t;
+  }
+  return first(z);
+}
+struct Row{B a,b;unsigned top,next,parent;unsigned char cut,p,k,turn;};
+vector<Row> q;
+constexpr int L=1<<23;
+unsigned table[L];
+I moves=0,growths=0,ties=0,expanded=0,roots=0,tries=0,costs[128]={};
+int cap,rootLen,best=84,freeGrowth;
+unsigned limit;
+bool allrot,stopped=false;
+vector<string> words;
+vector<pair<string,int>> source;
+Word unpack(const Row& r){
+  return {r.a,r.b,int(r.top)};
+}
+string show(Word s){
+ string w;
+ for(int i=0;i<s.n;i++)w+="BAba"[int((s.a>>i)&1)+2*int((s.b>>i)&1)];
+ return w;
+}
+void path(unsigned id){
+ auto& r=q[id];
+ if(r.p==0)cout<<"seed "<<source[r.parent].first<<" at "<<int(r.cut)<<" on "<<words[source[r.parent].second]<<endl;
+ else path(r.parent);
+ cout<<int(r.cut)<<" "<<int(r.p)<<" "<<int(r.k)<<" shift "<<int(r.turn)<<" -> "<<show(unpack(r))<<endl;
+}
+void put(Word s,unsigned parent,int cut,int p,int k,const string* base=nullptr,int seed=0){
+ if(s.n>cap || stopped)return;
+ assert(s.n<=108);
+ int turn=s.n?anchor(s):0;
+ B a=rot(s.a,turn,s.n),b=rot(s.b,turn,s.n);
+ B lo=a,hi=b;unsigned top=s.n;
+ I h=((I(lo)^I(hi>>64))*0x9E3779B97F4A7C15ULL+(I(hi)^I(lo>>64)))*0xC2B2AE3D27D4EB4FULL+top;
+ h^=h>>23;h*=0xC2B2AE3D27D4EB4FULL;h^=h>>34;
+ auto& slot=table[h&(L-1)];
+ for(unsigned z=slot;z;z=q[z].next){
+    const auto& r=q[z];if(r.a==lo&&r.b==hi&&r.top==top)return;
+ }
+ if(base){parent=source.size();source.push_back({*base,seed});}
+ unsigned id=q.size();q.push_back({lo,hi,top,slot,parent,(uint8_t)cut,(uint8_t)p,(uint8_t)k,(uint8_t)turn});
+ slot=id;costs[s.n]++;
+ if(s.n==84)cout<<"word84 "<<show(unpack(q[id]))<<endl;
+ if(s.n<best){best=s.n;cout<<"NEW "<<best<<" id "<<id<<endl;path(id);if(best==0)exit(0);}
+ if(id>=limit)stopped=true;
+}
+I rev(I x){
+#ifdef __clang__
+ return __builtin_bitreverse64(x);
+#else
+ x=__builtin_bswap64(x);
+ for(I d:{1,2,4}){I mask=~I(0)/((I(1)<<d)+1);x=((x&mask)<<d)|((x>>d)&mask);}
+ return x;
+#endif
+}
+void expand(unsigned id){
+ Word s=unpack(q[id]);int n=s.n; B mask=low(n);
+ ++expanded;
+ for(int m=1;2*m<n;++m){
+   int req=max(m+1,(n+5*m-cap+1)/2-m);
+   if(!freeGrowth)req=(3*m+1)/2;
+   if(req+m>n)req=n-m; // whole-word matches can cyclically cancel after replacement
+   B eq=mask^((s.a^rot(s.a,m,n))|(s.b^rot(s.b,m,n)));
+   B z=eq;
+   for(int d=1;d<req && z;d*=2)z&=rot(z,min(d,req-d),n);
+   if(!z)continue;
+   B start=eq==mask?B(1):z&~rot(eq,n-1,n);
+   while(start){
+     int i=first(start);start&=start-1;
+     B stop=mask^rot(eq,i,n);
+     int k=min({n,5*m,stop?m+first(stop):n});
+     if(k<=2*m||(!freeGrowth&&2*k<5*m))continue;
+     int r=5*m-k,nn=n-k+r;
+     if(nn>cap&&k<n)continue;
+     B A=rot(s.a,i,n),D=rot(s.b,i,n);
+     auto suffix=[&](I x){B t=rev(x)>>(64-m);return (t|(t<<m)|(t<<(2*m)))&low(r);};
+     B aa, bb;
+     if(k==n){
+       auto pos=[&](int t){return m-1-(t%m);};
+       int l=0,h=r;
+       while(l+1<h){
+         int x=pos(l),y=pos(h-1);
+         if(((A>>x)^(A>>y))&1)break;
+         if(!(((D>>x)^(D>>y))&1))break;
+         ++l;--h;
+       }
+       nn=h-l;if(nn>cap)continue;
+       aa=bb=0;
+       for(int x=h-1;x>=l;--x){
+         aa=2*aa+((A>>pos(x))&1);bb=2*bb+(((~D)>>pos(x))&1);
+       }
+     }else{
+       aa=((A>>k)<<r)|suffix(A);bb=((D>>k)<<r)|suffix(~D);
+       if(r==0&&nn>=2){
+        int d=nn/2;
+        I bad=(I(aa)^(rev(aa>>(nn-d))>>(64-d)))|(~I(bb)^(rev(bb>>(nn-d))>>(64-d)));
+        int diff=__builtin_ctzll(bad|(I(1)<<d));
+        nn-=2*diff;aa=(aa>>diff)&low(nn);bb=(bb>>diff)&low(nn);
+       }
+     }
+     if(nn>cap)continue;
+     moves++;growths+=nn>n;ties+=nn==n;
+     put({aa,bb,nn},id,i,m,k);
+   }
+ }
+}
+int main(int argc,char**argv){
+ cap=atoi(argv[1]);limit=atoi(argv[2]);freeGrowth=1;assert(cap<=108);
+ q.reserve(limit+1);q.push_back({});
+ string t,u,v;
+ words.push_back("aabABABaBBabAbABababABBABaBabAABabbabAbbAB");
+ words[0]+=words[0];
+ while(cin>>t>>u>>v){
+  if(v.size()>cap)continue;
+  B a=0,b=0;
+  for(int j=v.size()-1;j>=0;--j){a=(a<<1)|(v[j]&1); b=(b<<1)|((v[j]>>5)&1);}
+  string r=t+"^5 "+u+"^5";++tries;
+  put({a,b,int(v.size())},0,0,0,0,&r);
+ }
+ cout<<"accepted "<<tries<<" seeds "<<source.size()<<endl;
+ for(unsigned i=1;i<q.size()&&!stopped;++i){
+  expand(i);
+  if(i%2000000==0)cout<<"expanded "<<i<<" queued "<<q.size()-1<<endl;
+ }
+ for(int n=0;n<=cap;n++)if(costs[n])cout<<n<<" "<<costs[n]<<endl;
+ cout<<(stopped?"LIMIT":"DONE")<<" expanded "<<expanded<<" moves "<<moves<<" growth "<<growths<<" ties "<<ties<<" minimum "<<best<<endl;
+ return 0;
+}

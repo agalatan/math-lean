@@ -1,0 +1,58 @@
+checked all roots of length 1
+checked all roots of length 2
+checked all roots of length 3
+checked all roots of length 4
+checked all roots of length 5
+checked all roots of length 6
+checked all roots of length 7
+checked all roots of length 8
+checked all roots of length 9
+nonzero cyclic classes
+aaaabaabb 044331
+aaaababbb 003000
+aaaabbaab 011224
+aaaabbbab 002000
+aaabaabab 212144
+aaabaabbb 004000
+aaababaab 343411
+aaabababb 104340
+aaababbbb 032113
+aaabbabab 401210
+aaabbabbb 041334
+aaabbbaab 001000
+aaabbbabb 014221
+aaabbbbab 023442
+aabaababb 403113
+aabaabbab 102442
+aabababbb 411044
+aababbabb 112441
+aabbabbab 443114
+aabbabbbb 031110
+aabbbabab 144011
+aabbbbabb 024440
+ababbabbb 323411
+ababbbabb 232144
+target 231132
+A 001000 aaaababbb aaaabbbab aaabaabbb aaabbbaab
+B 011224 aaaabaabb aaaabbaab
+C 012220 aabbabbbb aabbbbabb
+D 014221 aaababbbb aaabbabbb aaabbbabb aaabbbbab
+E 102442 aabaababb aabaabbab
+F 104340 aaabababb aaabbabab
+G 112441 aababbabb aabbabbab
+H 131322 aaabaabab aaababaab
+I 141322 ababbabbb ababbbabb
+J 144011 aabababbb aabbbabab
+1 directions, representations 0
+2 directions, representations 0
+3 directions, representations 0
+support ABFJ (4, 4, 1, 1)
+support AEFG (3, 2, 2, 3)
+support BEGJ (3, 3, 2, 2)
+4 directions, representations 3
+at most 0 factors 1
+at most 1 factors 25
+at most 2 factors 291
+at most 3 factors 2073
+at most 4 factors 8751
+first representation in signature space aaaabaabb aaabaabbb aaabababb aabbbabab

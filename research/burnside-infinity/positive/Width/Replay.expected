@@ -1,0 +1,90 @@
+Relation rank 562 kernel dimension 33
+Mixed overlaps checked: 7106
+Basis checked: 33 fifth powers
+Nonpivots by number of runs [
+     1,  6, 18, 54,
+   114, 63,  6,  0,
+  5832
+]
+Additional norm rank 56
+Final dimension 189
+Powers of the augmentation ideal [
+  262, 261, 259, 255, 247,
+  236, 218, 193, 161, 118,
+   74,  31,   7,   2,   0
+]
+Powers of the augmentation ideal [
+  189, 188, 186, 182, 174,
+  163, 145, 120,  90,  53,
+   25,   8,   0
+]
+Degree 1 [ 1, 1 ]
+Degree 2 [ 0, 1, 0 ]
+Degree 3 [ 0, 1, 1, 0 ]
+Degree 4 [ 0, 1, 1, 1, 0 ]
+Degree 5 [ 0, 0, 1, 1, 0, 0 ]
+Degree 6 [
+  0, 0, 1, 2,
+  1, 0, 0
+]
+Degree 7 [
+  0, 0, 0, 2,
+  2, 0, 0, 0
+]
+Degree 8 [
+  0, 0, 0, 1, 2,
+  1, 0, 0, 0
+]
+Degree 9 [
+  0, 0, 0, 1, 2,
+  2, 1, 0, 0, 0
+]
+Degree 10 [
+  0, 0, 0, 0, 1,
+  1, 1, 0, 0, 0,
+  0
+]
+Degree 11 [
+  0, 0, 0, 0, 0,
+  1, 1, 0, 0, 0,
+  0, 0
+]
+Lower-central ranks in graded algebra [
+  2, 1, 2, 3, 2,
+  4, 4, 4, 6, 3,
+  2
+]
+X [ 57, 22 ] [ 57, 17 ]
+Y [ 57, 17 ] [ 57, 22 ]
+Xy [ 57, 17 ] [ 57, 17 ]
+XY [ 57, 17 ] [ 57, 17 ]
+XXy [ 57, 17 ] [ 57, 17 ]
+XXY [ 57, 17 ] [ 57, 17 ]
+Xyy [ 57, 17 ] [ 57, 17 ]
+XYY [ 57, 17 ] [ 57, 17 ]
+XXyy [ 57, 17 ] [ 57, 17 ]
+XXYY [ 57, 17 ] [ 57, 17 ]
+XYxy [ 77, 25 ] [ 77, 25 ]
+XYxY [ 57, 17 ] [ 57, 20 ]
+XYXy [ 57, 20 ] [ 57, 17 ]
+XXyxy [ 57, 17 ] [ 57, 17 ]
+XXyxY [ 57, 20 ] [ 57, 17 ]
+XXyXy [ 57, 17 ] [ 57, 17 ]
+XXyXY [ 57, 20 ] [ 57, 17 ]
+XXYxy [ 57, 20 ] [ 57, 17 ]
+XXYXY [ 57, 17 ] [ 57, 17 ]
+XYxyy [ 57, 17 ] [ 57, 20 ]
+XYxYY [ 57, 17 ] [ 57, 20 ]
+XYXyy [ 57, 17 ] [ 57, 17 ]
+XYYxy [ 57, 17 ] [ 57, 20 ]
+XXyxyy [ 57, 17 ] [ 57, 17 ]
+XXyxYY [ 57, 17 ] [ 57, 17 ]
+XXyXyy [ 57, 17 ] [ 57, 17 ]
+XXyXYY [ 57, 17 ] [ 57, 17 ]
+XXyyxY [ 57, 17 ] [ 57, 17 ]
+XXyyXY [ 57, 17 ] [ 57, 17 ]
+XXYxxy [ 77, 25 ] [ 77, 25 ]
+XXYxYY [ 57, 17 ] [ 57, 17 ]
+XYxyXy [ 57, 17 ] [ 57, 17 ]
+XYxYxyy [ 57, 20 ] [ 57, 17 ]
+Total 1921 577 2689
