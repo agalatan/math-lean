@@ -176,6 +176,28 @@ Word read_word(){
 }
 
 int main(int argc,char** argv){
+    // codex-8e3d, #153. Independent row of m under m^(-2)n.
+    if(argc==2 && string(argv[1])=="--quarter"){
+        for(int j:{2,-2}){
+            int n;
+            cin>>n;
+            assert(cin && n==5);
+            vector<Word> sub;
+            for(int i=0;i<n;++i)sub.push_back(read_word());
+            Relators r;
+            cin>>n;
+            assert(cin && n==288);
+            for(int i=0;i<n;++i)r.add(read_word());
+            Scan s;
+            int live=s.run(r,18000000,sub);
+            cout<<j<<" names "<<s.nodes.size()-1<<", survivors "<<live<<endl;
+            assert(s.nodes.size()-1==(j==2?7741474:16898772));
+            assert(live==(j==2?125:25));
+        }
+        string extra;
+        assert(!(cin>>extra));
+        return 0;
+    }
     // codex-8e3d, #150. Cases from shearRows.mjs.
     if(argc==2 && string(argv[1])=="--shear"){
         struct Case {string id;int size,limit,rels,names,live;};

@@ -245,6 +245,17 @@ table. Its first entry there equals the cube of a fifth Engel word.
   reduce three to two, try to obtain a second centralization of
   a conjugate of that ratio using the original edge. The triple
   argument requires both. Do not assume the independent law here.
+* **The quarter-turn restriction.** [S85–S88](notes/QUARTER.md)
+  ([#153](https://github.com/agalatan/math-lean/issues/153)) leave
+  finite range modulo $V$ **open**. Try to bound $P(\delta^w)V$ for
+  $w\in K$, using the explicit three successive projections in S88.
+  Each changes a word by powers of a difference with its transform.
+  Compute the differences before dropping any factors in $V$, since
+  the transforms need not preserve $V$. Alternatively fix $c$ and
+  use S87 to allow a separate bound for each $T(P(\delta^w)c)$.
+  For the stabilizer approach try the remaining $j=1$ line using
+  the two fixed words $t,t^m$ and the five relations in S86.
+  Even excluding this case leaves orders one and three.
 * **The shear inclusion.** [S81–S84](notes/SHEARV.md)
   ([#150](https://github.com/agalatan/math-lean/issues/150)) leave
   $\alpha(V)\le V$ **open**. Work in the ordinary quotient by
