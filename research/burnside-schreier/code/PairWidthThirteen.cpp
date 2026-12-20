@@ -17,9 +17,8 @@
 //          and all 5 subcases of 0123v+z including exact degree-8/9/10/11 elimination of
 //          (2, 2, 2, 2, 0, 4, 1)) has 0 solutions.
 //
-// Compile & run:
-//   c++ -O3 -std=c++17 -Wall -Wextra -Werror \
-//       research/burnside-schreier/code/PairWidthThirteen.cpp -o /tmp/pair_width_13
+// Compile & run (keep assertions enabled; do not pass -DNDEBUG):
+//   c++ -O3 -std=c++17 -Wall -Wextra -Werror code/PairWidthThirteen.cpp -o /tmp/pair_width_13
 //   /tmp/pair_width_13
 
 #ifdef NDEBUG
@@ -479,6 +478,7 @@ std::vector<MultiRoot> make_tuples(
 void verify_degree10_z1() {
     ProjSetup S10(10);
     const auto& E10 = S10.E;
+    assert(E10.M == 246);
     int c5 = E10.cut_len(5), c6 = E10.cut_len(6), c8 = E10.cut_len(8), c9 = E10.cut_len(9);
 
     assert(p_nz(cut_vec(S10.u, c6)));
@@ -570,72 +570,84 @@ void verify_degree10_z1() {
 
     std::array<std::vector<MultiRoot>, 6> trips0;
     std::array<std::vector<std::vector<uint8_t>>, 6> diff10;
-    for (int k : {0, 1, 2, 5}) {
+    for (int k = 0; k < 6; ++k) {
         trips0[k] = make_tuples(3, 0, k, col10, E10.M);
         diff10[k] = S10.to_basis(S10.make_cols(S10.g_line[k], 1, 0, 0));
     }
-    std::array<int, 4> L0 = {0, 1, 2, 5};
-    for (int tpos = 0; tpos < 4; ++tpos) {
-        int tk = L0[tpos];
-        std::vector<int> P;
-        for (int j = 0; j < 4; ++j) {
-            if (j != tpos) P.push_back(L0[j]);
+    // Check 1t+3p (m=9) and 2t+2p (m=10) across ALL 10 vertical-containing 4-line sets {i,j,k,v}
+    for (int mask = 1; mask < 64; ++mask) {
+        if (__builtin_popcount(mask) != 4 || !(mask & 32)) continue;
+        std::vector<int> L0;
+        for (int k = 0; k < 6; ++k) {
+            if ((mask >> k) & 1) L0.push_back(k);
         }
-        for (int a0 = 0; a0 < 5; ++a0)
-        for (int a1 = 0; a1 < 5; ++a1)
-        for (int a2 = 0; a2 < 5; ++a2) {
-            Span sp(E10.M);
-            sp.include(m0_10[P[0]][a0]);
-            sp.include(m0_10[P[1]][a1]);
-            sp.include(m0_10[P[2]][a2]);
-            Span sp_f = sp;
-            sp_f.include(line_cols[tk]);
-            if (!sp_f.contains(S10.exc)) continue;
-            for (const auto& tr : trips0[tk]) {
-                Span sp2 = sp;
-                for (int al : tr.alphas) sp2.include(m0_10[tk][al]);
-                if (sp2.contains(p_add(S10.exc, tr.bv, -1))) ++exc_9_1t3p;
+        for (int tpos = 0; tpos < 4; ++tpos) {
+            int tk = L0[tpos];
+            std::vector<int> P;
+            for (int j = 0; j < 4; ++j) {
+                if (j != tpos) P.push_back(L0[j]);
+            }
+            for (int a0 = 0; a0 < 5; ++a0)
+            for (int a1 = 0; a1 < 5; ++a1)
+            for (int a2 = 0; a2 < 5; ++a2) {
+                Span sp(E10.M);
+                sp.include(m0_10[P[0]][a0]);
+                sp.include(m0_10[P[1]][a1]);
+                sp.include(m0_10[P[2]][a2]);
+                Span sp_f = sp;
+                sp_f.include(line_cols[tk]);
+                if (!sp_f.contains(S10.exc)) continue;
+                for (const auto& tr : trips0[tk]) {
+                    Span sp2 = sp;
+                    for (int al : tr.alphas) sp2.include(m0_10[tk][al]);
+                    if (sp2.contains(p_add(S10.exc, tr.bv, -1))) ++exc_9_1t3p;
+                }
             }
         }
-    }
-    for (int t0 = 0; t0 < 4; ++t0)
-    for (int t1 = t0 + 1; t1 < 4; ++t1) {
-        std::vector<int> P;
-        for (int j = 0; j < 4; ++j) {
-            if (j != t0 && j != t1) P.push_back(L0[j]);
-        }
-        for (int a0 = 0; a0 < 5; ++a0)
-        for (int a1 = 0; a1 < 5; ++a1) {
-            Span sp(E10.M);
-            sp.include(m0_10[P[0]][a0]);
-            sp.include(m0_10[P[1]][a1]);
-            Span sp_f = sp;
-            sp_f.include(line_cols[L0[t0]]);
-            sp_f.include(line_cols[L0[t1]]);
-            if (!sp_f.contains(S10.exc)) continue;
-            Span sp_td = sp;
-            sp_td.include(diff10[L0[t0]]);
-            sp_td.include(diff10[L0[t1]]);
-            for (const auto& tr0 : trips0[L0[t0]]) {
-                auto r0 = p_add(S10.exc, tr0.bv, -1), r0_r = sp_td.reduce(r0);
-                for (const auto& tr1 : trips0[L0[t1]]) {
-                    if (p_nz(p_add(r0_r, sp_td.reduce(tr1.bv), -1))) continue;
-                    Span sp2 = sp;
-                    for (int al : tr0.alphas) sp2.include(m0_10[L0[t0]][al]);
-                    for (int al : tr1.alphas) sp2.include(m0_10[L0[t1]][al]);
-                    if (sp2.contains(p_add(r0, tr1.bv, -1))) ++exc_10_2t2p;
+        for (int t0 = 0; t0 < 4; ++t0)
+        for (int t1 = t0 + 1; t1 < 4; ++t1) {
+            std::vector<int> P;
+            for (int j = 0; j < 4; ++j) {
+                if (j != t0 && j != t1) P.push_back(L0[j]);
+            }
+            for (int a0 = 0; a0 < 5; ++a0)
+            for (int a1 = 0; a1 < 5; ++a1) {
+                Span sp(E10.M);
+                sp.include(m0_10[P[0]][a0]);
+                sp.include(m0_10[P[1]][a1]);
+                Span sp_f = sp;
+                sp_f.include(line_cols[L0[t0]]);
+                sp_f.include(line_cols[L0[t1]]);
+                if (!sp_f.contains(S10.exc)) continue;
+                Span sp_td = sp;
+                sp_td.include(diff10[L0[t0]]);
+                sp_td.include(diff10[L0[t1]]);
+                std::vector<std::vector<uint8_t>> tr1_r;
+                tr1_r.reserve(trips0[L0[t1]].size());
+                for (const auto& tr1 : trips0[L0[t1]]) tr1_r.push_back(sp_td.reduce(tr1.bv));
+                for (const auto& tr0 : trips0[L0[t0]]) {
+                    auto r0 = p_add(S10.exc, tr0.bv, -1), r0_r = sp_td.reduce(r0);
+                    for (size_t i1 = 0; i1 < trips0[L0[t1]].size(); ++i1) {
+                        if (p_nz(p_add(r0_r, tr1_r[i1], -1))) continue;
+                        const auto& tr1 = trips0[L0[t1]][i1];
+                        Span sp2 = sp;
+                        for (int al : tr0.alphas) sp2.include(m0_10[L0[t0]][al]);
+                        for (int al : tr1.alphas) sp2.include(m0_10[L0[t1]][al]);
+                        if (sp2.contains(p_add(r0, tr1.bv, -1))) ++exc_10_2t2p;
+                    }
                 }
             }
         }
     }
     assert(exc_9_1t3p == 0 && exc_10_2t2p == 0);
 
-    // 3. W_1 and W_2 (Z = 1) at degree 10: 5 pairs (m=10) and 1t+4p (m=11) on 01234,
-    //    plus 6 pairs (m=12) on 01234v -> all 0 solutions!
-    int w1_10_5p = 0, w2_10_5p = 0, w1_11_1t4p = 0, w1_12_6p = 0;
+    // 3. W_1 and W_2 (Z = 1) at degree 10: V has degree-6 moment 2, so normalize v_norm = 3*V!
+    auto v_norm10 = p_add(std::vector<uint8_t>(E10.M, 0), S10.v, 3);
+    assert(cut_vec(v_norm10, c6) == cut_vec(S10.u, c6));
+    int w1_10_5p = 0, w2_10_5p = 0, w1_11_1t4p = 0, w2_11_1t4p = 0, w1_12_6p = 0, w2_12_6p = 0;
     {
         Span s_rel(E10.M);
-        for (int k = 0; k < 5; ++k) s_rel.include(S10.make_cols(S10.g_line[k], 1, 0, 0));
+        for (int k = 0; k < 5; ++k) s_rel.include(diff10[k]);
         struct Opt { int i, j, m; std::vector<uint8_t> d; };
         std::array<std::vector<Opt>, 5> opts;
         for (int k = 0; k < 5; ++k) {
@@ -651,7 +663,7 @@ void verify_degree10_z1() {
             if (k == 5) {
                 if (p_nz(rem)) return;
                 Span sp(E10.M);
-                auto wr = w2 ? S10.v : S10.u;
+                auto wr = w2 ? v_norm10 : S10.u;
                 for (int r = 0; r < 5; ++r) {
                     sp.include(m0_10[r][cur[r].i]);
                     sp.include(m0_10[r][cur[r].j]);
@@ -669,7 +681,7 @@ void verify_degree10_z1() {
             }
         };
         dfs(dfs, 0, s_rel.reduce(S10.u), false);
-        dfs(dfs, 0, s_rel.reduce(S10.v), true);
+        dfs(dfs, 0, s_rel.reduce(v_norm10), true);
     }
     for (int tk = 0; tk < 5; ++tk) {
         auto trips1 = make_tuples(3, 1, tk, col10, E10.M);
@@ -679,7 +691,7 @@ void verify_degree10_z1() {
         }
         Span s_rel(E10.M);
         s_rel.include(line_cols[tk]);
-        for (int pk : P) s_rel.include(S10.make_cols(S10.g_line[pk], 1, 0, 0));
+        for (int pk : P) s_rel.include(diff10[pk]);
         struct Opt { int i, j, m; std::vector<uint8_t> d; };
         std::array<std::vector<Opt>, 4> opts;
         for (int r = 0; r < 4; ++r) {
@@ -691,34 +703,40 @@ void verify_degree10_z1() {
                 opts[r].push_back({i, j, m, p_add(std::vector<uint8_t>(E10.M, 0), df, m)});
             }
         }
-        for (const auto& o0 : opts[0])
-        for (const auto& o1 : opts[1])
-        for (const auto& o2 : opts[2])
-        for (const auto& o3 : opts[3]) {
-            auto rem = p_add(p_add(p_add(p_add(s_rel.reduce(S10.u), o0.d, -1), o1.d, -1),
-                                   o2.d, -1),
-                             o3.d, -1);
-            if (p_nz(rem)) continue;
-            Span sp(E10.M);
-            auto wr = S10.u;
-            const Opt* arr[4] = {&o0, &o1, &o2, &o3};
-            for (int r = 0; r < 4; ++r) {
-                int pk = P[r];
-                sp.include(m0_10[pk][arr[r]->i]);
-                sp.include(m0_10[pk][arr[r]->j]);
-                wr = p_add(wr, p_add(col10[pk][arr[r]->i], col10[pk][arr[r]->j], -1),
-                           -arr[r]->m);
-            }
-            for (const auto& tr : trips1) {
-                Span sp2 = sp;
-                for (int al : tr.alphas) sp2.include(m0_10[tk][al]);
-                if (sp2.contains(p_add(wr, tr.bv, -1))) ++w1_11_1t4p;
+        for (bool w2 : {false, true}) {
+            const auto& targ = w2 ? v_norm10 : S10.u;
+            auto targ_r = s_rel.reduce(targ);
+            for (const auto& o0 : opts[0])
+            for (const auto& o1 : opts[1])
+            for (const auto& o2 : opts[2])
+            for (const auto& o3 : opts[3]) {
+                auto rem = p_add(p_add(p_add(p_add(targ_r, o0.d, -1), o1.d, -1), o2.d, -1),
+                                 o3.d, -1);
+                if (p_nz(rem)) continue;
+                Span sp(E10.M);
+                auto wr = targ;
+                const Opt* arr[4] = {&o0, &o1, &o2, &o3};
+                for (int r = 0; r < 4; ++r) {
+                    int pk = P[r];
+                    sp.include(m0_10[pk][arr[r]->i]);
+                    sp.include(m0_10[pk][arr[r]->j]);
+                    wr = p_add(wr, p_add(col10[pk][arr[r]->i], col10[pk][arr[r]->j], -1),
+                               -arr[r]->m);
+                }
+                for (const auto& tr : trips1) {
+                    Span sp2 = sp;
+                    for (int al : tr.alphas) sp2.include(m0_10[tk][al]);
+                    if (sp2.contains(p_add(wr, tr.bv, -1))) {
+                        if (w2) ++w2_11_1t4p;
+                        else ++w1_11_1t4p;
+                    }
+                }
             }
         }
     }
     {
         Span s_rel(E10.M);
-        for (int k = 0; k < 6; ++k) s_rel.include(S10.make_cols(S10.g_line[k], 1, 0, 0));
+        for (int k = 0; k < 6; ++k) s_rel.include(diff10[k]);
         for (int lam = 0; lam < 5; ++lam) {
             std::array<int, 6> mu = {
                 (1 + lam) % 5, (1 + lam) % 5, (1 + lam) % 5, (1 + lam) % 5, (1 + lam) % 5, lam
@@ -739,40 +757,48 @@ void verify_degree10_z1() {
                     }
                 }
             }
-            std::array<Opt, 6> cur;
-            auto dfs = [&](auto& self, int k, const std::vector<uint8_t>& rem) -> void {
-                if (k == 6) {
-                    if (p_nz(rem)) return;
-                    auto rec = [&](auto& s2, int r, Span sp, std::vector<uint8_t> wr) -> void {
-                        if (r == 6) {
-                            if (sp.contains(wr)) ++w1_12_6p;
-                            return;
-                        }
-                        if (cur[r].i >= 0) {
-                            sp.include(m0_10[r][cur[r].i]);
-                            sp.include(m0_10[r][cur[r].j]);
-                            auto df = p_add(col10[r][cur[r].i], col10[r][cur[r].j], -1);
-                            s2(s2, r + 1, std::move(sp), p_add(wr, df, -cur[r].m));
-                        } else {
-                            for (int a = 0; a < 5; ++a) {
-                                Span sp2 = sp;
-                                sp2.include(m0_10[r][a]);
-                                s2(s2, r + 1, std::move(sp2), wr);
+            for (bool w2 : {false, true}) {
+                const auto& targ = w2 ? v_norm10 : S10.u;
+                std::array<Opt, 6> cur;
+                auto dfs = [&](auto& self, int k, const std::vector<uint8_t>& rem) -> void {
+                    if (k == 6) {
+                        if (p_nz(rem)) return;
+                        auto rec = [&](auto& s2, int r, Span sp, std::vector<uint8_t> wr) -> void {
+                            if (r == 6) {
+                                if (sp.contains(wr)) {
+                                    if (w2) ++w2_12_6p;
+                                    else ++w1_12_6p;
+                                }
+                                return;
                             }
-                        }
-                    };
-                    rec(rec, 0, Span(E10.M), S10.u);
-                    return;
-                }
-                for (const auto& o : opts[k]) {
-                    cur[k] = o;
-                    self(self, k + 1, p_add(rem, o.d, -1));
-                }
-            };
-            dfs(dfs, 0, s_rel.reduce(S10.u));
+                            if (cur[r].i >= 0) {
+                                sp.include(m0_10[r][cur[r].i]);
+                                sp.include(m0_10[r][cur[r].j]);
+                                auto df = p_add(col10[r][cur[r].i], col10[r][cur[r].j], -1);
+                                s2(s2, r + 1, std::move(sp), p_add(wr, df, -cur[r].m));
+                            } else {
+                                for (int a = 0; a < 5; ++a) {
+                                    Span sp2 = sp;
+                                    sp2.include(m0_10[r][a]);
+                                    s2(s2, r + 1, std::move(sp2), wr);
+                                }
+                            }
+                        };
+                        rec(rec, 0, Span(E10.M), targ);
+                        return;
+                    }
+                    for (const auto& o : opts[k]) {
+                        cur[k] = o;
+                        self(self, k + 1, p_add(rem, o.d, -1));
+                    }
+                };
+                dfs(dfs, 0, s_rel.reduce(targ));
+            }
         }
     }
-    assert(w1_10_5p == 0 && w2_10_5p == 0 && w1_11_1t4p == 0 && w1_12_6p == 0);
+    assert(w1_10_5p == 0 && w2_10_5p == 0);
+    assert(w1_11_1t4p == 0 && w2_11_1t4p == 0);
+    assert(w1_12_6p == 0 && w2_12_6p == 0);
     std::cout << "[Part 1: Deg-10 Z=1] Support jumps (1->4 on {i,j,k,v} for W1^-2*W2; "
               << "1->5 for W1,W2) and lower bounds (exc m<=9 & 2t+2p=0; W1/W2 m<=11 & 6p=0) "
               << "CERTIFIED.\n";
@@ -781,12 +807,61 @@ void verify_degree10_z1() {
 void verify_degree11_nonexceptional_13() {
     ProjSetup S11(11);
     const auto& E11 = S11.E;
-    int c5 = E11.cut_len(5), c6 = E11.cut_len(6), c8 = E11.cut_len(8);
+    assert(E11.M == 434);
+    int c5 = E11.cut_len(5), c6 = E11.cut_len(6), c7 = E11.cut_len(7), c8 = E11.cut_len(8);
     int c9 = E11.cut_len(9), c10 = E11.cut_len(10), c11 = E11.M;
 
     Span H_span(c11);
     H_span.include(S11.extra);
     auto z_cols = S11.make_cols(S11.D, 2);
+
+    // 0a. Exact BCH half-bracket root-conjugation absorption, power scaling, and kappa_2(F) z-span
+    {
+        auto pow_m = [&](std::vector<uint8_t> a, int e) {
+            auto r = S11.one;
+            for (int i = 0; i < e; ++i) r = E11.mul(r, a);
+            return r;
+        };
+        auto w1 = E11.mul(S11.at_g(1, 2), S11.letters[1].first);
+        auto w2 = E11.mul(S11.at_g(5, 3), S11.letters[2].first);
+        const std::vector<uint8_t> zeroN(E11.N, 0);
+        for (int r = 1; r <= 4; ++r) {
+            assert(E11.log5(pow_m(w1, r)) == E11.add(zeroN, E11.log5(w1), r));
+        }
+        auto w2_5 = pow_m(w2, 5), w2_10 = E11.mul(w2_5, w2_5);
+        auto w1_hat = E11.mul(E11.mul(E11.inv(w2_10), w1), w2_10);
+        // Check w1_hat * w1^{-1} lies in I^6 (gamma_6 / kappa_6), preserving line/alpha/cub/quart!
+        auto diff_hat = E11.add(E11.mul(w1_hat, E11.inv(w1)), S11.one, -1);
+        for (int idx = 1; idx < (1 << 6); ++idx) assert(diff_hat[idx] == 0);
+        auto prod_5 = E11.mul(pow_m(w1_hat, 5), w2_5);
+        assert(E11.log1(E11.add(prod_5, S11.one, -1)) == E11.add(E11.log5(w1), E11.log5(w2)));
+
+        // Also check RHS additivity log1(W1^a W2^b - 1) == a*log1(W1-1) + b*log1(W2-1) mod I^12
+        auto lW1 = E11.log1(E11.add(S11.W1, S11.one, -1));
+        auto lW2 = E11.log1(E11.add(S11.W2, S11.one, -1));
+        for (int a = 0; a < 5; ++a)
+        for (int b = 0; b < 5; ++b) {
+            auto rhs_ab = E11.mul(pow_m(S11.W1, a), pow_m(S11.W2, b));
+            auto log_ab = E11.log1(E11.add(rhs_ab, S11.one, -1));
+            assert(log_ab == E11.add(E11.add(zeroN, lW1, a), lW2, b));
+        }
+
+        // Check kappa_2(F) = F' * F^5 roots D^a c1^b1 c2^b2 x^{5cx} y^{5cy} lie in Span(z_cols)
+        Span sp_z(c11);
+        sp_z.include(z_cols);
+        for (int a = 0; a < 5; ++a)
+        for (int b1 = 0; b1 < 5; ++b1)
+        for (int b2 = 0; b2 < 5; ++b2)
+        for (int cx = 0; cx < 2; ++cx)
+        for (int cy = 0; cy < 2; ++cy) {
+            auto z = pow_m(S11.D, a);
+            z = E11.mul(z, pow_m(S11.letters[1].first, b1));
+            z = E11.mul(z, pow_m(S11.letters[2].first, b2));
+            if (cx) z = E11.mul(z, S11.xp[5]);
+            if (cy) z = E11.mul(z, S11.yp[5]);
+            assert(sp_z.contains(E11.project(E11.log5(z))));
+        }
+    }
 
     // 0. Bijection between all 20 nonexceptional (a, b) with a + 2b != 0 mod 5 and (c, t)
     int nonexc_cnt = 0;
@@ -893,6 +968,7 @@ void verify_degree11_nonexceptional_13() {
         Span s_rel = H_span;
         s_rel.include(z_cols);
         for (int k = 0; k < 6; ++k) s_rel.include(all_diff_line[k]);
+        assert(s_rel.contains(S11.exc));
         for (int lam = 0; lam < 5; ++lam) {
             std::array<int, 6> mu = {
                 (1 + lam) % 5, (1 + lam) % 5, (1 + lam) % 5, (1 + lam) % 5, (1 + lam) % 5, lam
@@ -959,6 +1035,7 @@ void verify_degree11_nonexceptional_13() {
         Span s_rel = H_span;
         s_rel.include(full_line[tk]);
         for (int pk : P) s_rel.include(all_diff_line[pk]);
+        assert(s_rel.contains(S11.exc));
         for (int lam = 0; lam < 5; ++lam) {
             std::array<int, 6> mu = {
                 (1 + lam) % 5, (1 + lam) % 5, (1 + lam) % 5, (1 + lam) % 5, (1 + lam) % 5, lam
@@ -1047,6 +1124,7 @@ void verify_degree11_nonexceptional_13() {
         free_fz.include(z_cols);
         Span s_rel = free_fz;
         for (int pk : P) s_rel.include(all_diff_line[pk]);
+        assert(s_rel.contains(S11.exc));
         struct Opt { int i, j, m; std::vector<uint8_t> d; };
         std::array<std::vector<Opt>, 4> opts;
         for (int r = 0; r < 4; ++r) {
@@ -1094,6 +1172,7 @@ void verify_degree11_nonexceptional_13() {
         free_tz.include(z_cols);
         Span s_rel = free_tz;
         for (int pk : P) s_rel.include(all_diff_line[pk]);
+        assert(s_rel.contains(S11.exc));
         struct Opt { int i, j, m; std::vector<uint8_t> d; };
         std::array<std::vector<Opt>, 3> opts;
         for (int ri = 0; ri < 3; ++ri) {
@@ -1196,6 +1275,7 @@ void verify_degree11_nonexceptional_13() {
         for (int tk : T) s_rel.include(full_line[tk]);
         s_rel.include(all_diff_line[p0]);
         s_rel.include(all_diff_line[p1]);
+        assert(s_rel.contains(S11.exc));
         struct Opt { int i, j, m; std::vector<uint8_t> d; };
         std::array<std::vector<Opt>, 2> opts;
         int P[2] = {p0, p1};
@@ -1501,6 +1581,34 @@ void verify_degree11_nonexceptional_13() {
         }
     }
 
+    // Certify degree-7 horizontal cubic matching on 0123v+z and letters[5] == letters[4] mod d>=5:
+    // At degree 7, U, V, z_cols, and full_line[5] lie in sp7_v, while the 8 horizontal cubic
+    // directions on lines 0..3 are 8-dimensionally linearly independent modulo sp7_v!
+    {
+        Span sp7_v(c7);
+        for (const auto& ex : S11.extra) sp7_v.insert(cut_vec(ex, c7));
+        for (const auto& zc : z_cols) sp7_v.insert(cut_vec(zc, c7));
+        for (const auto& vc : full_line[5]) sp7_v.insert(cut_vec(vc, c7));
+        assert(sp7_v.contains(cut_vec(S11.u, c7)) && sp7_v.contains(cut_vec(S11.v, c7)));
+        Span sp7_all = sp7_v;
+        for (int k = 0; k < 4; ++k) {
+            auto d1_0 = cut_vec(p_add(cub11[k][0][1][0], cub11[k][0][0][0], -1), c7);
+            auto d2_0 = cut_vec(p_add(cub11[k][0][0][1], cub11[k][0][0][0], -1), c7);
+            for (int a = 1; a < 5; ++a) {
+                assert(cut_vec(p_add(cub11[k][a][1][0], cub11[k][a][0][0], -1), c7) == d1_0);
+                assert(cut_vec(p_add(cub11[k][a][0][1], cub11[k][a][0][0], -1), c7) == d2_0);
+            }
+            assert(sp7_all.insert(d1_0));
+            assert(sp7_all.insert(d2_0));
+        }
+        assert(sp7_all.rk == sp7_v.rk + 8);
+
+        // Also verify letters[5] = [[D, y], x] differs from letters[4] = [[D, x], y] only by d>=5
+        auto diff54 = E11.add(E11.mul(S11.letters[5].first, E11.inv(S11.letters[4].first)),
+                              S11.one, -1);
+        for (int idx = 1; idx < (1 << 5); ++idx) assert(diff54[idx] == 0);
+    }
+
     std::vector<int> high_idx;
     for (int i = 0; i < static_cast<int>(S11.letters.size()); ++i) {
         if (S11.letters[i].second >= 5) high_idx.push_back(i);
@@ -1674,14 +1782,9 @@ void verify_degree11_nonexceptional_13() {
                         sp10_high.insert(cut_vec(z_cols[0], c10));
                         sp11_anyz.include(z_cols);
                         for (int k = 0; k < 4; ++k) {
-                            auto ga = S11.at_g(k, as[k]);
-                            auto b0 = col_ka[k][as[k]];
-                            for (int hi : high_idx) {
-                                auto dlt = p_add(
-                                    E11.project(E11.log5(E11.mul(ga, S11.letters[hi].first))),
-                                    b0, -1);
-                                sp10_high.insert(cut_vec(dlt, c10));
-                                sp11_anyz.insert(dlt);
+                            for (const auto& vq : m6_11[k][as[k]]) {
+                                sp10_high.insert(cut_vec(vq, c10));
+                                sp11_anyz.insert(vq);
                             }
                         }
                         for (int ri = 0; ri < 4; ++ri) {
@@ -1696,6 +1799,7 @@ void verify_degree11_nonexceptional_13() {
                                 sp11_anyz.insert(sc);
                             }
                         }
+                        assert(sp11_anyz.rk == 227);
                         std::vector<std::vector<uint8_t>> qv_cols10(12);
                         for (int ri = 0; ri < 4; ++ri) {
                             auto b0 = E11.project(E11.log5(wv_cub[ri]));
@@ -1711,6 +1815,7 @@ void verify_degree11_nonexceptional_13() {
                         std::vector<std::vector<int>> qv4_sols;
                         assert(solve_f5_all(qv_cols10, sp10_high.reduce(cut_vec(tr, c10)),
                                             qv4_sols));
+                        assert(qv4_sols.size() == 3125);
                         std::array<std::array<std::vector<uint8_t>, 125>, 4> wv_log5;
                         for (int ri = 0; ri < 4; ++ri)
                         for (int q0 = 0; q0 < 5; ++q0)

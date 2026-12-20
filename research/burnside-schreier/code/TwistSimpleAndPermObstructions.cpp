@@ -7,14 +7,15 @@
 //   2. Suzuki simple group Sz(8) = ^2B_2(8) of order 29,120 (4x4 matrices over F_8).
 //   3. Unitary simple group PSU_3(F_4) ~= SU_3(F_4) of order 62,400 (3x3 unitary matrices over
 //      F_16, Sylow-5 ~= F_5^2 of order 25).
-//   4. Level-2 pure fifth-power row-norm elimination (|r| <= 2, 52 row norms, ZERO [x_0, w_0] = 1
-//      hypothesis) across PSL_3(F_4) (order 20,160) and A_10 (order 1,814,400), completing every
-//      finite non-abelian simple group of order < 100,000.
+//   4. Level-2 pure fifth-power row-norm elimination (32 pure k = 0 row norms (a_0^s a_d^t)^5 = 1,
+//      d in {1, 2}, ZERO u^{-k} shift and ZERO [x_0, w_0] = 1 hypothesis) across both classes of
+//      PSL_3(F_4) (order 20,160), PSU_3(F_4) (order 62,400), Sz(8) (order 29,120), and all 11
+//      prime powers q with |PSL_2(F_q)| < 100,000 and 5 | |G|, completing all 18 isomorphism types
+//      of finite non-abelian simple groups of order < 100,000 divisible by 5.
 //
 // Compile & run (keep assertions enabled; do not pass -DNDEBUG):
-//   c++ -O3 -std=c++17 -Wall -Wextra -Werror code/TwistSimpleAndPermObstructions.cpp \
-//       -o /tmp/TwistSimpleAndPermObstructions
-//   /tmp/TwistSimpleAndPermObstructions
+//   c++ -O3 -std=c++17 -Wall -Wextra -Werror code/TwistSimpleAndPermObstructions.cpp -o /tmp/ts
+//   /tmp/ts
 
 #ifdef NDEBUG
 #error "Assertions must remain enabled (do not compile with -DNDEBUG)."
@@ -270,16 +271,14 @@ static void verify_suzuki_sz8() {
             uint64_t wb38 = mm8(A[0], mm8(A[1], mm8(inv8(A[3]), A[0])));
             if (comm8(mm8(A[1], inv8(A[0])), wb38)) ++hits[4];
 
-            // Level-2 pure fifth-power row norms: (A0^s A_d^t U^{-k})^5 == I4
+            // Level-2 pure fifth-power row norms (32 laws, k = 0 only): (A0^s A_d^t)^5 == I4
             bool ok2 = true;
             for (int d : {1, 2}) {
                 for (int s = 1; s <= 4 && ok2; ++s) {
                     uint64_t As = mp8(A[0], s);
                     for (int t = 1; t <= 4 && ok2; ++t) {
                         uint64_t w = mm8(As, mp8(A[d], t));
-                        for (int k = 0; k < 5; ++k) {
-                            if (mp8(mm8(w, Uip[k]), 5) != I4) { ok2 = false; break; }
-                        }
+                        if (mp8(w, 5) != I4) { ok2 = false; break; }
                     }
                 }
             }
@@ -520,15 +519,14 @@ static void verify_unitary_psu3_f4() {
             uint64_t wb38 = mm16(A[0], mm16(A[1], mm16(inv_u(A[3]), A[0])));
             if (comm16(mm16(A[1], inv_u(A[0])), wb38)) ++hits[4];
 
+            // Level-2 pure fifth-power row norms (32 laws, k = 0 only): (A0^s A_d^t)^5 == I3
             bool ok2 = true;
             for (int d : {1, 2}) {
                 for (int s = 1; s <= 4 && ok2; ++s) {
                     uint64_t As = mp16(A[0], s);
                     for (int t = 1; t <= 4 && ok2; ++t) {
                         uint64_t w = mm16(As, mp16(A[d], t));
-                        for (int k = 0; k < 5; ++k) {
-                            if (mp16(mm16(w, Uip[k]), 5) != I3) { ok2 = false; break; }
-                        }
+                        if (mp16(w, 5) != I3) { ok2 = false; break; }
                     }
                 }
             }
@@ -598,50 +596,101 @@ static void verify_level2_pure_norms_psl3f4_and_psl2() {
             return m;
         };
 
-        std::vector<M3> ord5;
+        auto pack3 = [](const M3& m) {
+            uint32_t v = 0;
+            for (int i = 0; i < 9; ++i) v |= (static_cast<uint32_t>(m[i]) << (2 * i));
+            return v;
+        };
+        auto inv3 = [&](const M3& m) {
+            // In SL_3(F_4) (char 2, det = 1), cofactor matrix transposed is exact inverse!
+            M3 r{};
+            auto co = [&](int r1, int r2, int c1, int c2) {
+                return static_cast<uint8_t>(
+                    MUL4[m[3 * r1 + c1]][m[3 * r2 + c2]] ^ MUL4[m[3 * r1 + c2]][m[3 * r2 + c1]]);
+            };
+            r[0] = co(1, 2, 1, 2); r[1] = co(0, 2, 1, 2); r[2] = co(0, 1, 1, 2);
+            r[3] = co(1, 2, 0, 2); r[4] = co(0, 2, 0, 2); r[5] = co(0, 1, 0, 2);
+            r[6] = co(1, 2, 0, 1); r[7] = co(0, 2, 0, 1); r[8] = co(0, 1, 0, 1);
+            return r;
+        };
+
+        std::vector<M3> psl3_all, ord5;
         for (int mask = 0; mask < (1 << 18); ++mask) {
             M3 m{};
             for (int i = 0; i < 9; ++i) m[i] = static_cast<uint8_t>((mask >> (2 * i)) & 3);
-            if (det4(m) != 1 || m != canon4(m) || is_scalar4(m)) continue;
-            if (is_scalar4(mp4(m, 5))) ord5.push_back(m);
+            if (det4(m) != 1 || m != canon4(m)) continue;
+            psl3_all.push_back(m);
+            if (!is_scalar4(m) && is_scalar4(mp4(m, 5))) ord5.push_back(m);
         }
-        assert(ord5.size() == 8064);
-        M3 U = ord5[0], Ui = mp4(U, 4);
-        std::array<M3, 5> Uip{};
-        Uip[0] = I3;
-        for (int k = 1; k < 5; ++k) Uip[k] = mm4(Uip[k - 1], Ui);
+        assert(psl3_all.size() == 20160 && ord5.size() == 8064);
 
-        int lv1_noncomm = 0, lv2_pure = 0;
-        for (const auto& A0 : ord5) {
-            bool ok = true;
-            for (int k = 1; k <= 4; ++k) {
-                if (!is_scalar4(mp4(mm4(A0, Uip[k]), 5))) { ok = false; break; }
+        // Partition all 8,064 order-5 elements into exact PSL_3(F_4)-conjugacy classes
+        std::unordered_set<uint32_t> seen5;
+        std::vector<std::pair<M3, int>> classes5;
+        for (const auto& seed : ord5) {
+            if (seen5.count(pack3(seed))) continue;
+            int csz = 0;
+            for (const auto& g : psl3_all) {
+                M3 cj = canon4(mm4(inv3(g), mm4(seed, g)));
+                if (seen5.insert(pack3(cj)).second) ++csz;
             }
-            if (!ok) continue;
-            M3 A1 = mm4(Ui, mm4(A0, U));
-            if (is_scalar4(mm4(mm4(mp4(A0, 4), mp4(A1, 4)), mm4(A0, A1)))) continue;
-            ++lv1_noncomm;
+            classes5.emplace_back(seed, csz);
+        }
+        assert(classes5.size() == 2);
+        assert(classes5[0].second == 4032 && classes5[1].second == 4032);
 
-            std::array<M3, 5> A{};
-            A[0] = A0; A[1] = A1;
-            for (int k = 2; k < 5; ++k) A[k] = mm4(Ui, mm4(A[k - 1], U));
-            bool ok2 = true;
-            for (int d : {1, 2}) {
-                for (int s = 1; s <= 4 && ok2; ++s) {
-                    M3 As = mp4(A[0], s);
-                    for (int t = 1; t <= 4 && ok2; ++t) {
-                        M3 w = mm4(As, mp4(A[d], t));
-                        for (int k = 0; k < 5; ++k) {
-                            if (!is_scalar4(mp4(mm4(w, Uip[k]), 5))) { ok2 = false; break; }
+        for (size_t ci = 0; ci < classes5.size(); ++ci) {
+            M3 U = classes5[ci].first, Ui = mp4(U, 4);
+            std::array<M3, 5> Uip{};
+            Uip[0] = I3;
+            for (int k = 1; k < 5; ++k) Uip[k] = mm4(Uip[k - 1], Ui);
+
+            int lv1_noncomm = 0, lv2_pure = 0;
+            for (const auto& A0 : ord5) {
+                bool ok = true;
+                for (int k = 1; k <= 4; ++k) {
+                    if (!is_scalar4(mp4(mm4(A0, Uip[k]), 5))) { ok = false; break; }
+                }
+                if (!ok) continue;
+                M3 A1 = mm4(Ui, mm4(A0, U));
+                if (is_scalar4(mm4(mm4(mp4(A0, 4), mp4(A1, 4)), mm4(A0, A1)))) continue;
+                ++lv1_noncomm;
+
+                std::array<M3, 5> A{};
+                A[0] = A0; A[1] = A1;
+                for (int k = 2; k < 5; ++k) A[k] = mm4(Ui, mm4(A[k - 1], U));
+                bool ok2 = true;
+                for (int d : {1, 2}) {
+                    for (int s = 1; s <= 4 && ok2; ++s) {
+                        M3 As = mp4(A[0], s);
+                        for (int t = 1; t <= 4 && ok2; ++t) {
+                            M3 w = mm4(As, mp4(A[d], t));
+                            if (!is_scalar4(mp4(w, 5))) { ok2 = false; break; }
                         }
                     }
                 }
+                if (ok2) ++lv2_pure;
             }
-            if (ok2) ++lv2_pure;
+            assert(lv1_noncomm == 600 && lv2_pure == 0);
+            std::cout << "[PSL_3(F_4) class " << ci << " size=" << classes5[ci].second
+                      << "] lv1_noncomm=" << lv1_noncomm << " lv2_pure32=" << lv2_pure << "\n";
         }
-        assert(lv1_noncomm == 600 && lv2_pure == 0);
-        std::cout << "[PSL_3(F_4) Level-2 pure norms] lv1_noncomm=" << lv1_noncomm
-                  << " lv2_pure=" << lv2_pure << "\n";
+    }
+
+    // Verify exact list of prime powers q >= 4 with |PSL_2(F_q)| < 100,000 and 5 | |PSL_2(F_q)|
+    {
+        std::vector<int> q_list;
+        for (int q = 4; q <= 200; ++q) {
+            int n = q, p0 = -1;
+            for (int d = 2; d <= n; ++d) {
+                if (n % d == 0) { p0 = d; while (n % d == 0) n /= d; break; }
+            }
+            if (p0 < 0 || n != 1) continue;
+            long long ord = 1LL * q * (1LL * q * q - 1) / ((q % 2 == 0) ? 1 : 2);
+            if (ord < 100000 && ord % 5 == 0) q_list.push_back(q);
+        }
+        const std::vector<int> exp_q = {4, 5, 9, 11, 16, 19, 25, 29, 31, 41, 49};
+        assert(q_list == exp_q);
     }
 
     // 4B) PSL_2(F_q) for ALL prime and prime-power q with |PSL_2(F_q)| < 100,000 and 5 | |G|:
@@ -686,7 +735,13 @@ static void verify_level2_pure_norms_psl3f4_and_psl2() {
             }
             return m;
         };
-        std::vector<M2> ord5;
+        auto pack2 = [&](const M2& m) -> uint64_t {
+            return ((static_cast<uint64_t>(m[0]) * q + m[1]) * q + m[2]) * q + m[3];
+        };
+        auto inv2 = [&](const M2& m) -> M2 {
+            return {m[3], neg_tbl[m[1]], neg_tbl[m[2]], m[0]};
+        };
+        std::vector<M2> psl2_all, ord5;
         for (int a = 0; a < q; ++a)
         for (int b = 0; b < q; ++b)
         for (int c = 0; c < q; ++c) {
@@ -694,19 +749,39 @@ static void verify_level2_pure_norms_psl3f4_and_psl2() {
             if (a != 0) {
                 int d = mul_tbl[add_tbl[1][mul_tbl[b][c]]][inv_tbl[a]];
                 M2 m = {a, b, c, d};
-                if (m == canon(m) && !is_sc(m) && is_sc(mp(m, 5))) ord5.push_back(m);
+                if (m == canon(m)) {
+                    psl2_all.push_back(m);
+                    if (!is_sc(m) && is_sc(mp(m, 5))) ord5.push_back(m);
+                }
             } else if (mul_tbl[b][c] == neg1) {
                 for (int d = 0; d < q; ++d) {
                     M2 m = {0, b, c, d};
-                    if (m == canon(m) && !is_sc(m) && is_sc(mp(m, 5))) ord5.push_back(m);
+                    if (m == canon(m)) {
+                        psl2_all.push_back(m);
+                        if (!is_sc(m) && is_sc(mp(m, 5))) ord5.push_back(m);
+                    }
                 }
             }
         }
-        assert(!ord5.empty());
-        // Test representatives U and U^2 (covering all conjugacy classes of order-5 in PSL_2(F_q))
-        std::vector<M2> reps = {ord5[0]};
-        M2 u2 = canon(mp(ord5[0], 2));
-        if (u2 != ord5[0]) reps.push_back(u2);
+        long long exp_ord = 1LL * q * (1LL * q * q - 1) / ((char_p == 2) ? 1 : 2);
+        assert(static_cast<long long>(psl2_all.size()) == exp_ord && !ord5.empty());
+
+        // Partition ord5 into exact PSL_2(F_q)-conjugacy classes and test EVERY class rep!
+        std::unordered_set<uint64_t> seen5;
+        std::vector<M2> reps;
+        int sum_csz = 0;
+        for (const auto& seed : ord5) {
+            if (seen5.count(pack2(seed))) continue;
+            int csz = 0;
+            for (const auto& g : psl2_all) {
+                M2 cj = canon(mm(inv2(g), mm(seed, g)));
+                if (seen5.insert(pack2(cj)).second) ++csz;
+            }
+            reps.push_back(seed);
+            sum_csz += csz;
+        }
+        assert(reps.size() == 2 && sum_csz == static_cast<int>(ord5.size()));
+
         int max_lv1_nc = 0, tot_lv2 = 0;
         for (const auto& U : reps) {
             M2 Ui = mp(U, 4);
@@ -732,9 +807,7 @@ static void verify_level2_pure_norms_psl3f4_and_psl2() {
                         M2 As = mp(A[0], s);
                         for (int t = 1; t <= 4 && ok2; ++t) {
                             M2 w = mm(As, mp(A[dd], t));
-                            for (int k = 0; k < 5; ++k) {
-                                if (!is_sc(mp(mm(w, Uip[k]), 5))) { ok2 = false; break; }
-                            }
+                            if (!is_sc(mp(w, 5))) { ok2 = false; break; }
                         }
                     }
                 }
@@ -744,8 +817,9 @@ static void verify_level2_pure_norms_psl3f4_and_psl2() {
             tot_lv2 += lv2;
         }
         assert(max_lv1_nc == 0 && tot_lv2 == 0);
-        std::cout << "[" << label << " ord5=" << ord5.size() << "] per_U_lv1_noncomm="
-                  << max_lv1_nc << " lv2_pure=" << tot_lv2 << "\n";
+        std::cout << "[" << label << " |G|=" << psl2_all.size() << " ord5=" << ord5.size()
+                  << " classes=" << reps.size() << "] per_U_lv1_noncomm="
+                  << max_lv1_nc << " lv2_pure32=" << tot_lv2 << "\n";
     };
 
     for (int p : {5, 11, 19, 29, 31, 41}) {
