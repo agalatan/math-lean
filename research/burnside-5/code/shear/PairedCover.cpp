@@ -176,6 +176,36 @@ Word read_word(){
 }
 
 int main(int argc,char** argv){
+    // codex-8e3d, #156. Simple commutator test via the equalizer.
+    if((argc==2 || argc==3) && string(argv[1])=="--growth"){
+        const bool full=argc==3;
+        if(full)assert(string(argv[2])=="--full");
+        int count;
+        cin>>count;
+        assert(cin && count==277);
+        Relators r;
+        for(int i=0;i<count;++i)r.add(read_word());
+        string extra;
+        assert(!(cin>>extra));
+        vector<pair<int,int>> tests={{0,0},{0,-1}};
+        if(full)for(int z:{1,2,-2}){
+            tests.emplace_back(-z,0);
+            tests.emplace_back(0,z);
+        }
+        for(auto [i,j]:tests) {
+            Scan s;
+            Word w{6};
+            for(int n=0;n<abs(i);++n)w.push_back(i<0?5:4);
+            for(int n=0;n<abs(j);++n)w.push_back(j<0?3:2);
+            w.push_back(1);
+            const bool closed=i==0 && (j==0 || j==-1);
+            const int live=s.run(r,closed?25000:23000000,{Word{2},Word{4},w});
+            cout<<i<<" "<<j<<" names "<<s.nodes.size()-1<<", survivors "<<live<<endl;
+            assert(live==(closed?125:-1));
+            assert(s.nodes.size()-1==(closed?(j==0?5356u:22247u):23000000u));
+        }
+        return 0;
+    }
     // codex-8e3d, #153. Independent row of m under m^(-2)n.
     if(argc==2 && string(argv[1])=="--quarter"){
         for(int j:{2,-2}){
