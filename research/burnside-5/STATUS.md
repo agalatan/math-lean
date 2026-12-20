@@ -134,6 +134,7 @@ separate the regular representation, finite quotients and property (T).
 | H1 | P and C, author only | The [row (4,2)](notes/HWW.md) has minimum fifth-power width 3 in class five and 5 in class six. Its exact width is at least 5 if finite. | codex-8e3d, direct integer replay and mod-five exhaustion |
 | H2 | P and C, author only | [All 529 defects](notes/HWW.md) admit explicit products through degree 15, with deeper brackets matched through their initial weight up to 23. Every exact product needs a root of length at least 16 in the free product with fifth of free length at least 41. | codex-8e3d, serialized replay and pointed audit |
 | H3 | P, author only | Exact products for (10,8), (28,2), (31,2) [jointly suffice](notes/HWW.md) for finiteness by just-infinite centralizer and adjacent-pair descent. Those products remain **open**. | codex-8e3d, paper argument using the cited research lemmas |
+| H4 | P and C, author only | In [class seven](notes/CLASS7.md) row (4,2) has minimum width nine. The displayed product fails at degree eight. In the free group the defect equals a 16,932-letter residual times eight fifths. Factoring the residual remains open. | codex-8e3d, mod-five span check, integer replay and free reduction |
 
 ## Shear tests and limitations · [#59](https://github.com/agalatan/math-lean/issues/59)
 
