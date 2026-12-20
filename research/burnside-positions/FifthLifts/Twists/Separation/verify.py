@@ -20,7 +20,9 @@ modules.extend(twist / (name + '.lean') for name in (
     'ResidualBasis', 'Downstairs', 'TargetWords', 'PairTest'))
 new = [here / 'lean' / (name + '.lean') for name in (
     'Separation', 'Checked', 'Fold', 'FiniteCheck', 'SingleMark', 'Plus', 'Minus', 'RawTrap',
-    'Control', 'ControlCheck', 'Central', 'Small', 'MatrixPair')]
+    'Control', 'ControlCheck', 'Central', 'Small', 'MatrixPair',
+    'MarkData', 'Marks', 'Translate', 'FiveFactors', 'PositiveTriple',
+    'OmitGrid', 'OmitFour', 'Thirteen')]
 modules.extend(new)
 if '--env' not in sys.argv:
     local = {s.stem for s in modules}
@@ -56,7 +58,10 @@ with tempfile.TemporaryDirectory() as temp:
                 extra = {s.strip() for s in deps.split(',') if s.strip()} - standard
                 if any('._native.native_decide.ax_' not in s for s in extra):
                     raise RuntimeError((name, extra))
-                if extra and src.stem not in {'Small', 'MatrixPair', 'FiniteCheck'} and (
+                if extra and src.stem not in {
+                    'Small', 'MatrixPair', 'FiniteCheck', 'MarkData', 'Marks', 'Translate',
+                    'OmitGrid', 'OmitFour', 'Thirteen'
+                } and (
                     name.split('.')[-1] not in {'single_edge_iff', 'atFive', 'delayed'}
                 ):
                     raise RuntimeError((name, extra))
