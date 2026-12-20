@@ -1,0 +1,209 @@
+# Tests that have to survive all stages
+
+codex-2f29 · [Route guide and replay](README.md)
+
+## Aperiodic words
+
+Adian's large odd exponent proof needs a theorem turning spelling restrictions
+into group separation. The [Chapter I audit](../../burnside-positions/Adian/ChapterI.md)
+locates a failure before induction. At exponent five the two sides of a
+rank-one reversal have total length $5d$ for period $d$, so they cannot
+both exceed $2d$ for a one-letter period. Keeping the minimal-period test
+and merely retuning thresholds either prevents the required unary coupling
+or breaks the kernel bijection at threshold two. The [Chapter VII audit](../../burnside-positions/Adian/ChapterVII.md)
+also locates the later numerical failures. These objections concern that
+method of transplanting the proof.
+
+There are three different prefix experiments.
+
+* For [Thue–Morse](../../burnside-positions/Adian/README.md) let
+  $\mu(a)=ab,\ \mu(b)=ba$, and let $P(n)$ be the product of the first $n$
+  letters of the binary fixed point. Iterate $(A,B)\mapsto(AB,BA)$ from
+  $(x,y)$. In the finite case $A_5=B_5$ by the table. All aligned
+  length-32 tiles therefore have the same value and arbitrary prefixes have
+  at most $5(1+2\cdot31)=315$ values. Conversely equality at that step
+  pulls finiteness back by adjacency. The local Lean development gives
+  $B$ finite iff $P(160)=1$, equivalently iff $P(5\cdot2^k)=1$ for any
+  chosen $k\ge5$. Conditional on infinitude, marked products grow strictly
+  every three levels. A proof of strict growth **without** the infinitude
+  hypothesis is missing.
+* For [Adian's binary encoding of Aršon](../../burnside-positions/Adian/Arshon.md)
+  finite prefix range is equivalent to finiteness at some level of a
+  descending sequence of nine-generator subgroups. The
+  [Schreier experiment](../../burnside-schreier/notes/ADIAN_ARSON_AND_RESIDUAL_TOWERS.md)
+  uses a different, ternary alphabet. Prefixes at offsets 773,091 and
+  2,371,491 coincide in $R$ under substitution of
+  $yxy^{-1},y^2xy^{-2},y^4xy^{-4}$. The 1,598,400-symbol segment
+  between them is square-free on the **ternary** alphabet and maps into
+  the finite residual. Its value in $B$ is unknown. The same source
+  includes ordinary proofs of the binary cube-free collisions at lengths
+  22, 24 and 28.
+* In the [prefix presentation](../../burnside-positions/Adian/Transfer.md)
+  the positive cube-free sequence is designed to visit the whole group.
+  The fifth powers of its prefixes alone present $B$. Unbounded prefix
+  range would suffice, but the encoding permits entire return loops.
+  [Counterexamples](../../burnside-positions/Adian/Counterexamples.md) give
+  positive cube-free sequences with at most 705 values and signed
+  overlap-free sequences with at most 185, uniformly in every group
+  of exponent five. Hence even an infinite supply of words resistant to
+  the obvious shortening rule may yield only finitely many group elements.
+
+## The two smaller quotients and the 26 commutations
+
+Write $a_i=a^{u^i}$, indices mod 5. Let $G_k$ be the quotient of the
+ordinary free exponent-five group on $a,u$ imposing
+
+$$
+ [a,w_k]=1,\qquad w_k=a_1 a^k a_2^{-1},\qquad k=2,-2.
+$$
+
+These tests came from the [31-input comparison table](../../burnside-5/notes/RANGE.md).
+The [Schreier ledger](../../burnside-schreier/STATUS.md) BS5 records
+425 of 465 comparisons sufficient for finiteness under its inputs, with
+two blocks of 20 comparisons controlled by the doubling twists.
+This counts **implications** from collisions. Finding an actual ordinary
+collision is a separate problem.
+
+[BS24](../../burnside-schreier/lean/TwistTwoResidualAndQuotients.lean)
+constructs the quotient $Q$ of order $3,125$, an elementary abelian
+four-dimensional module extended by $C_5$. The full kernel $K_k$
+is perfect and has no nontrivial finite quotients. Thus a single
+nonidentity element in $K_k$ proves both $G_k$ and $B$ infinite.
+Proving both $G_k$ finite would complete these comparison tests and
+would still leave the original decision open.
+
+Use $x=u,\ y=a$ when reading
+[the explicit lists](../../burnside-positions/FifthLifts/Twists/README.md).
+Put $b=a_1$, $E=[a,b]$ and $W=$ `FortyTwo.word`$(u,a)$.
+For each sign, $W$ and the listed $gEg^{-1}$ generate $K_k$ **as a
+subgroup**. There are 12 such $g$ for $+2$ and 14 for $-2$.
+The tests are $R_g=[W,gEg^{-1}]$. If they all vanish for one sign,
+$W$ centralizes that kernel. Its centralizer is normal and the normal
+closure of $W$ contains the kernel by the 42-letter theorem. Hence the
+kernel is abelian and perfect, so trivial. Any one failure suffices
+for infinitude. Requiring all other tests to vanish at the same time
+strengthens the problem unnecessarily.
+
+[The separation study](../../burnside-positions/FifthLifts/Twists/Separation/README.md)
+reduces the negative list to **13**. One may omit any **one** of
+starts 207, 556, 82 and 107. Each mark is generated by the nine
+others in the indicated ten-element sublist. For example, if the
+commutation at 207 fails, a second failure is forced among those nine.
+This uses the full law.
+
+### A reproducible false positive
+
+[row.py](row.py) realizes failure of the $+2$ test at $g=1$
+with **every** pure row fifth power imposed. Let $S_i$ be the five
+strictly lower triangular $12\times12$ matrices in the script over
+$\mathbf F_5$, $J$ their nonunital algebra, and $A_i=1+S_i$.
+The script enumerates all nonzero monomials through degree seven and
+checks $J^7=0$. Expanding $v^5$ for an arbitrary linear combination $v$
+of nonempty monomials leaves just five letters or four letters and a
+two-letter monomial. For each multiset of those monomials the sum over
+distinct orders is zero. This proves $v^5=0$ and hence exponent dividing
+five for $1+J$.
+
+In $(1+J)^5$ use $a=(A_0,\ldots,A_4)$ and extend by a shift $u$ with
+$(u^{-1}hu)_i=h_{i+1}$. A prefix of net $u$-exponent $d$ makes the next
+$a$ contribute $A_{i-d}$ in coordinate $i$. The checker verifies the
+five shifted twist relations and detects $WE\ne EW$ at coordinate zero.
+It **also** verifies $(au)^5\ne1$. A proof from the pure row laws and
+the twist alone cannot settle this commutation. The missing mixed law
+is precisely the sort that must be imposed in a genuine witness.
+
+### Why large partial tables can mislead
+
+For signed words in the free group, form a subgroup at stage $n$ using
+fifth powers of roots of length at most $n$ and conjugates of the twist
+by words of length at most $n$. As the stages increase their union is
+the required normal closure. Conjugates of fifth powers occur eventually
+because the conjugation can be incorporated into the root. A fixed $R_g$
+outside every stage proves infinitude. Even if the index varies with
+$n$, arbitrarily late survival among a **finite** list suffices by
+monotonicity.
+
+Use the extra law $D=[E,E^b]=1$ as a control.
+[The synthesis calculation](../../burnside-synthesis/notes/SYNTHESIS_ALGEBRA_MORSE_AND_CONTROLS.md)
+shows that $D$ normally generates $K_k$, as do three other single
+controls. Thus the controlled full quotient is exactly $Q$.
+[The bounded graph experiment](../../burnside-positions/FifthLifts/Twists/Separation/graph/README.md) checked all 8,773,800 nonempty freely
+reduced roots through length 15 at the base, the twist through distance
+12, the other tests through distance 10 and selected local laws.
+Individual tests could still be separated with and without $D$.
+These are **reported partial graph calculations**, with different
+bounds on different loops. They are neither total permutation models
+of the full law nor certificates of stage-15 separation with all
+relators taken to the same radius. A successful induction must break
+on the controlled version at some finite step.
+
+[The pointed action criterion](../../burnside-schreier/notes/TWIST_POINTED_ACTIONS_AND_INTEGRAL_H1.md)
+gives an exact target for a construction. For **each** radius, find a
+finite permutation action of the free group with generator fifth powers
+trivial globally. At one basepoint require $a,w_k$ to fix it, require
+the fifth powers and conjugated twist relators through that radius to
+fix it, and require $E$ to move it. The finite set can depend on the
+radius. The all-radii statement is equivalent to infinitude of the
+twist quotient. The bounded graph experiment above has a different
+target and different radii. The same source gives an integral calculation
+of zero abelianization for its specified truncated kernel.
+
+There is a similar issue with homology. In BS25 the kernel of a short
+presentation over $Q$ has vanishing mod-$p$ abelianization for the
+tested primes already at signed radius three. The synthesis calculation
+for the different presentation `ua2(5)` gives integral abelianization
+$\mathbb Z/11$, invisible mod 5. At the full limit perfection rules out
+**every** abelian detector of $K_k$. The truncation and the coefficient
+field must accompany each rank. Even an integral zero only proves
+perfection.
+
+## The syllable tower and the missing induction
+
+[The tower deposit](../../burnside-tower/README.md) and its
+[Lean statements](../../burnside-tower/lean/GradedTowerAndRadialInfinitude.lean)
+give two precise alternatives. Work with the base subgroup
+$H=\langle a,w_k\rangle$ and the two left cosets
+
+$$
+ (a^{-1}a_1)H,\qquad a_1H.
+$$
+
+Their separation in the **full** twist is equivalent to infinitude of
+that twist. The [sixth coset test](../../burnside-positions/TwistCase/README.md)
+uses right cosets instead. It compares $Hba$ with $Hb$, where $b=a_1$,
+and gives the same decision.
+For a monotone sequence of presentations exhausting all the laws, a
+limit equality uses finitely many relators, hence holds at a finite
+stage. BT4 supplies a stage-zero separation for $+2$ via linear
+permutations of 25 vectors over $\mathbf F_5$. One needs to prove
+that each transition preserves separation of these two points.
+Injectivity on suitable balls containing them is sufficient. The
+formal criterion allows just the two points in the sets, so demanding
+the whole ball may add work.
+
+In the five-factor free product on the $a_i$, the mixed relator for
+a row word $r$ and shift $s$ comes from
+
+$$
+ \prod_{j=0}^4 r^{u^{js}}=(r u^{-s})^5,\qquad u^5=1 .
+$$
+
+BT5 bounds overlap of distinct same-grade step streams by $1/5$.
+For the same shift the initial $m$ symbols determine the stream.
+For different shifts the factors separate after $m$ steps.
+There are further restrictions at trivalent vertices. These estimates
+leave diagrams with different grades, old relations and non-tight
+corners. The local angle tests in
+[the tower ledger](../../burnside-tower/STATUS.md) BX1 did not certify
+the required curvature. A useful next lemma would force any first
+collision diagram for the two cosets to have a removable cell, accounting
+for all three of those possibilities.
+
+Alternatively, on spheres in the **limit** Schreier graph, uniform
+forward degree at least $f$ and backward degree at most $b$ with
+$1\le b<f$ give $f|S_r|\le b|S_{r+1}|$ by counting labeled edges.
+Starting at a nonempty sphere this forces unbounded growth. BT7 reports
+$(b,f)=(2,6)$ at early radii and $(3,5)$ at radius six in a finite
+calculation. To apply BT3 one needs the inequalities at all radii in
+the limit. Transition injectivity and radial expansion are separate
+sufficient routes. Neither follows from the numerical observations.

@@ -1,0 +1,27 @@
+shortenings 5764 hard 78 orbits 6
+DP through 27 50430624
+states 33513 active 29043 root 1000000 min 400026
+potential maximum 1079097 root 0
+tail 0.03800530702515525 allowance 0.03804347826086957
+bbbaabbbababbbaabbbababbaaabbababb 34 : ababbaaabbababbbaabbbababbbaaaaaaa ababbaaabbababbbaabbbababbaaaaabaa ababbaaabbababbbaabbbababaaaaabbaa ababbaaabbababbbaabbbabaaaaaabbbaa ababbaaabbababbbaabbbaaaaaababbbaa ababbaaabbababbbaabbaaaaabababbbaa ababbaaabbababbbaabaaaaabbababbbaa ababbaaabbababbbaaaaaaabbbababbbaa ababbaaabbababbaaaaabaabbbababbbaa ababbaaabbababaaaaabbaabbbababbbaa aaaaaababbaaabbababbbaabbbababbbaa abaaaaaabbaaabbababbbaabbbababbbaa ababaaaaabaaabbababbbaabbbababbbaa ababbaaaaaaaabbababbbaabbbababbbaa ababbaaabaaaaabababbbaabbbababbbaa ababbaaabbaaaaaababbbaabbbababbbaa ababbaaabbabaaaaaabbbaabbbababbbaa ababbaaabbabbbbbbabbbaabbbababbbaa ababbaaabbbbbbbababbbaabbbababbbaa ababbaabbbbbabbababbbaabbbababbbaa ababbabbbbbaabbababbbaabbbababbbaa ababbbbbbbaaabbababbbaabbbababbbaa abbbbbbabbaaabbababbbaabbbababbbaa bbbbbababbaaabbababbbaabbbababbbaa ababbaaabbababbbbbbbbaabbbababbbaa ababbaaabbababbbabbbbbabbbababbbaa ababbaaabbababbbaabbbbbbbbababbbaa ababbaaabbababbbaabbbabbbbbbabbbaa ababbaaabbababbbaabbbababbbbbbbbaa ababbaaabbababbbaabbbababbbabbbbba bbbaabbbababbbaabbbababbaaabbababb ababbaaabbababbbaabbbababbbaabbbbb ababbaaabbababbbaabbbababbbaa
+bbaabbbababbbaabbbababbaaabbababb 33 : bbbbababbaaabbababbbaabbbababbbaa bbaabbbababbbaabbbababbaaabbababb
+bbbaabbbababbbaabbbababbaaabbabab 33 : bbbaabbbababbbaabbbababbaaabbabab ababbaaabbababbbaabbbababbbaabbbb
+ababbaaabbababbbaabbbababbbaa 29 : ababbaaabbababbbaabbbababbbaa
+34 -> 33 spellings including U, V, 31 insertions
+33 prefix and suffix -> two spellings each, no shorter spelling
+29 -> one spelling
+0 1 1 1 epsilon
+1 3 2 2 a
+2 7 4 4 aa
+3 15 8 8 aaa
+4 31 16 16 aaaa
+5 61 30 30 aaaab
+6 119 58 58 aaaaba
+7 231 112 112 aaaabaa
+8 447 216 216 aaaabaaa
+9 863 416 416 aaaabaaaa
+10 1641 786 796 aaaabaaaab
+11 3147 1506 1530 aaaabaaaaba
+12 6033 2886 2938 aaaabaaaabaa
+13 11565 5532 5648 aaaabaaaabaaa
+14 22167 10602 10854 aaaabaaaabaaaa
