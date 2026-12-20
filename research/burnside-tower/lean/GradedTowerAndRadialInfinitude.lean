@@ -1,8 +1,10 @@
--- gemini-6135, #178
+-- gemini-6135, #178, #183
 import Burnside5.Core.EdgeCollapse
 import Burnside5.Core.Single
+import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Prod
+import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.FreeGroup.Basic
 import Mathlib.GroupTheory.Perm.Basic
@@ -91,6 +93,35 @@ separation equivalence, direct-limit ball-injectivity criterion, uniform radial-
      universal `2m / (10m) = 1/5` same-grade piece bound for all `m ≥ 1`), and no three `m`-syllable
      step-norms can ever meet at a degree-`3` factor vertex or degree-`3` transition vertex along
      three `2m`-half-edge rays.
+
+7. **Exact Bipartite Sphere Edge-Conservation & Harmonic Potential Radial-Expansion Infinitude
+   (`sphere_weighted_edge_conservation`, `sphere_fwd_sum_eq_back_sum`,
+   `sphere_potential_harmonic_conservation`, `sphere_card_eq_sum_harmonic_fwd`,
+   `sphere_potential_exponential_growth`, `sphere_card_unbounded_of_harmonic_potential`,
+   `twistGroup_infinite_of_harmonic_potential`, `free_infinite_of_twistGroup_harmonic_potential`):**
+   - Upgrades `BT3` to exact bipartite weighted flow and edge conservation between arbitrary
+     vertex finsets `A, B ⊆ V`, yielding the exact rational harmonic potential identity
+     `∑ u ∈ A, ∑ l ∈ Fwd(u, B), W (step u l) / back(step u l, A) = ∑ v ∈ B, W v` (and in particular
+     `(|B| : ℚ) = ∑ u ∈ A, ∑ l ∈ Fwd(u, B), 1 / back(step u l, A)`).
+   - Proves that any potential `W : V → ℚ` (`W ≤ W_max`, `0 < ∑_{S 1} W`) satisfying the
+     submartingale / Perron–Frobenius expansion law with `1 < lam` forces exponential growth
+     `lam ^ n * ∑_{S 1} W ≤ ∑_{S (n + 1)} W` and unbounded sphere cardinalities — resilient to both
+     rare high-`back_deg` vertices and dead-end (`W = 0`) vertices — bridging directly to
+     `¬ Finite (TwistGroup k)` and `¬ Finite Burnside.Free.B` (`BT9`).
+
+8. **Stage-1a `Five`-Free Positive-Triple Identities & Graded Single-Relator Control Equivalences
+   (`stage1a_positiveTriple`, `stage1a_inverseRowTriple`,
+   `stage1a_positiveTriple_of_commute_self_cm`, `finite_pair_of_commute_mark_edge`,
+   `twistGroup_finite_iff_commute_mark_edge`, `twistGroup_K_eq_normalClosure_mark_edge`,
+   `twistGroup_K_eq_normalClosure_engel_adj`):**
+   - Proves for *every* `k : ℤ` (with `[propext, Quot.sound]` only and **without** `Five G` or even
+     `a ^ 5 = 1`) that `u ^ 5 = 1`, `TwistTest a u k`, and the four 1-syllable step-norms
+     `(a * (u ^ s)⁻¹) ^ 5 = 1` (`s ∈ {1, 2, 3, 4}`) already force both 3-conjugate positive-triple
+     relations on `E = cm a (cj a u)`, and simplifies the first positive triple under
+     `Commute a E` to `cj E u⁻¹ * E * cj E (cj a u) = 1`.
+   - Proves for every `k : ℤ` (zero `native_decide`) that both the 16-letter mark-edge commutator
+     `cm E (cj E (cj a u))` and every `n`-step adjacent Engel commutator `adjEngelSeq a (cj a u) n`
+     (`n ≥ 1`) individually normally generate `K (TwistGroup k)` (`BT8`/`BT10`).
 -/
 
 namespace Burnside5.Burnside.GradedTowerAndRadialInfinitude
@@ -1325,6 +1356,694 @@ theorem no_degree_three_transition_tight_triple {m : ℕ} (hm : 1 ≤ m)
 
 end UniversalStepNormOverlapAndHolonomy
 
+/-! ### Section 7: Exact Sphere Edge-Conservation & Harmonic Potential Radial Expansion (`BT9`) -/
+
+section HarmonicPotentialRadialExpansion
+
+/-- **Exact Bipartite Sphere Weighted Flow Conservation:**
+For any involutive label inversion `invLbl` reversing `step`, any finsets `A, B : Finset V`, and
+any additive commutative monoid weight `φ : V → Lbl → M`, summing `φ (step u l) (invLbl l)` over
+forward steps from `A` into `B` equals summing `φ v l'` over backward steps from `B` into `A`. -/
+theorem sphere_weighted_edge_conservation {V : Type u} [DecidableEq V]
+    {Lbl : Type v} [Fintype Lbl] [DecidableEq Lbl]
+    {M : Type*} [AddCommMonoid M]
+    (step : V → Lbl → V) (invLbl : Lbl → Lbl)
+    (hinv_invol : ∀ l : Lbl, invLbl (invLbl l) = l)
+    (hstep_inv : ∀ u : V, ∀ l : Lbl, step (step u l) (invLbl l) = u)
+    (A B : Finset V) (φ : V → Lbl → M) :
+    ∑ u ∈ A, ∑ l ∈ Finset.univ.filter (fun l : Lbl ↦ step u l ∈ B),
+        φ (step u l) (invLbl l) =
+      ∑ v ∈ B, ∑ l' ∈ Finset.univ.filter (fun l' : Lbl ↦ step v l' ∈ A),
+        φ v l' := by
+  have hsum_prod (X Y : Finset V) (f : V × Lbl → M) :
+      ∑ x ∈ X, ∑ l ∈ Finset.univ.filter (fun l : Lbl ↦ step x l ∈ Y), f (x, l) =
+        ∑ p ∈ (X ×ˢ (Finset.univ : Finset Lbl)).filter (fun p ↦ step p.1 p.2 ∈ Y), f p := by
+    rw [Finset.sum_filter, Finset.sum_product]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    rw [Finset.sum_filter]
+  rw [hsum_prod A B (fun p ↦ φ (step p.1 p.2) (invLbl p.2)),
+    hsum_prod B A (fun q ↦ φ q.1 q.2)]
+  let Φ : V × Lbl → V × Lbl := fun p ↦ (step p.1 p.2, invLbl p.2)
+  have hΦ_invol (p : V × Lbl) : Φ (Φ p) = p := by
+    rcases p with ⟨x, l⟩
+    dsimp [Φ]
+    rw [hstep_inv, hinv_invol]
+  refine Finset.sum_nbij' Φ Φ ?_ ?_ (fun p _ ↦ hΦ_invol p) (fun q _ ↦ hΦ_invol q)
+    (fun _ _ ↦ rfl)
+  · intro p hp
+    rcases Finset.mem_filter.mp hp with ⟨hp_prod, hstep_mem⟩
+    have hu : p.1 ∈ A := (Finset.mem_product.mp hp_prod).1
+    dsimp [Φ]
+    rw [Finset.mem_filter, Finset.mem_product]
+    exact ⟨⟨hstep_mem, Finset.mem_univ _⟩, by rw [hstep_inv]; exact hu⟩
+  · intro q hq
+    rcases Finset.mem_filter.mp hq with ⟨hq_prod, hstep_mem⟩
+    have hv : q.1 ∈ B := (Finset.mem_product.mp hq_prod).1
+    dsimp [Φ]
+    rw [Finset.mem_filter, Finset.mem_product]
+    exact ⟨⟨hstep_mem, Finset.mem_univ _⟩, by rw [hstep_inv]; exact hv⟩
+
+/-- **Exact Bipartite Sphere Edge-Conservation Identity:**
+For any finsets `A, B : Finset V`, the sum of forward degrees from `A` into `B` equals the sum of
+backward degrees from `B` into `A` with exact equality. -/
+theorem sphere_fwd_sum_eq_back_sum {V : Type u} [DecidableEq V]
+    {Lbl : Type v} [Fintype Lbl] [DecidableEq Lbl]
+    (step : V → Lbl → V) (invLbl : Lbl → Lbl)
+    (hinv_invol : ∀ l : Lbl, invLbl (invLbl l) = l)
+    (hstep_inv : ∀ u : V, ∀ l : Lbl, step (step u l) (invLbl l) = u)
+    (A B : Finset V) :
+    ∑ u ∈ A, (Finset.univ.filter fun l : Lbl ↦ step u l ∈ B).card =
+      ∑ v ∈ B, (Finset.univ.filter fun l' : Lbl ↦ step v l' ∈ A).card := by
+  simp only [Finset.card_eq_sum_ones]
+  exact sphere_weighted_edge_conservation step invLbl hinv_invol hstep_inv A B (fun _ _ ↦ (1 : ℕ))
+
+/-- **Exact Harmonic Back-Degree Potential Conservation over `ℚ`:**
+For any vertex potential `W : V → ℚ` such that every `v ∈ B` with `W v ≠ 0` has at least one step
+back into `A`, summing `W (step u l) / back_deg(step u l)` over forward steps from `A` into `B`
+recovers `∑ v ∈ B, W v` identically. -/
+theorem sphere_potential_harmonic_conservation {V : Type u} [DecidableEq V]
+    {Lbl : Type v} [Fintype Lbl] [DecidableEq Lbl]
+    (step : V → Lbl → V) (invLbl : Lbl → Lbl)
+    (hinv_invol : ∀ l : Lbl, invLbl (invLbl l) = l)
+    (hstep_inv : ∀ u : V, ∀ l : Lbl, step (step u l) (invLbl l) = u)
+    (A B : Finset V) (W : V → ℚ)
+    (hback_pos : ∀ v ∈ B, W v ≠ 0 →
+      1 ≤ (Finset.univ.filter fun l' : Lbl ↦ step v l' ∈ A).card) :
+    ∑ u ∈ A, ∑ l ∈ Finset.univ.filter (fun l : Lbl ↦ step u l ∈ B),
+        W (step u l) /
+          ((Finset.univ.filter fun l' : Lbl ↦ step (step u l) l' ∈ A).card : ℚ) =
+      ∑ v ∈ B, W v := by
+  have hflow := sphere_weighted_edge_conservation step invLbl hinv_invol hstep_inv A B
+    (fun v _ ↦ W v / ((Finset.univ.filter fun l' : Lbl ↦ step v l' ∈ A).card : ℚ))
+  rw [hflow]
+  refine Finset.sum_congr rfl fun v hv ↦ ?_
+  rw [Finset.sum_const, nsmul_eq_mul]
+  by_cases hW : W v = 0
+  · simp [hW]
+  · have hpos : 0 < (Finset.univ.filter fun l' : Lbl ↦ step v l' ∈ A).card :=
+      Nat.lt_of_lt_of_le Nat.zero_lt_one (hback_pos v hv hW)
+    have hne : ((Finset.univ.filter fun l' : Lbl ↦ step v l' ∈ A).card : ℚ) ≠ 0 :=
+      Nat.cast_ne_zero.mpr (Nat.ne_of_gt hpos)
+    exact mul_div_cancel₀ (W v) hne
+
+/-- **Exact Harmonic Forward-Score Sphere Cardinality Formula:**
+Whenever every `v ∈ B` has at least one backward step into `A`, `(|B| : ℚ)` equals the sum over
+`u ∈ A` of `u`'s harmonic forward degree `η(u) = ∑_{l ∈ Fwd(u, B)} 1 / back_deg(step u l)`. -/
+theorem sphere_card_eq_sum_harmonic_fwd {V : Type u} [DecidableEq V]
+    {Lbl : Type v} [Fintype Lbl] [DecidableEq Lbl]
+    (step : V → Lbl → V) (invLbl : Lbl → Lbl)
+    (hinv_invol : ∀ l : Lbl, invLbl (invLbl l) = l)
+    (hstep_inv : ∀ u : V, ∀ l : Lbl, step (step u l) (invLbl l) = u)
+    (A B : Finset V)
+    (hback_pos : ∀ v ∈ B,
+      1 ≤ (Finset.univ.filter fun l' : Lbl ↦ step v l' ∈ A).card) :
+    (B.card : ℚ) =
+      ∑ u ∈ A, ∑ l ∈ Finset.univ.filter (fun l : Lbl ↦ step u l ∈ B),
+        (1 : ℚ) /
+          ((Finset.univ.filter fun l' : Lbl ↦ step (step u l) l' ∈ A).card : ℚ) := by
+  have hcons := sphere_potential_harmonic_conservation step invLbl hinv_invol hstep_inv A B
+    (fun _ ↦ (1 : ℚ)) (fun v hv _ ↦ hback_pos v hv)
+  rw [hcons, Finset.sum_const, nsmul_eq_mul, mul_one]
+
+/-- **Submartingale / Perron–Frobenius Potential Exponential Sphere Growth:**
+If `W : V → ℚ` satisfies `lam * W u ≤ ∑_{l ∈ Fwd_r(u)} W(step u l) / back_{r+1}(step u l)` on all
+spheres `S r` (`r ≥ 1`) with `0 ≤ lam`, then `lam ^ n * ∑_{S 1} W ≤ ∑_{S (n + 1)} W` for every
+`n : ℕ` (allowing rare `back_deg = 10` vertices and dead-end `W = 0` vertices). -/
+theorem sphere_potential_exponential_growth {V : Type u} [DecidableEq V]
+    {Lbl : Type v} [Fintype Lbl] [DecidableEq Lbl]
+    (step : V → Lbl → V) (invLbl : Lbl → Lbl)
+    (hinv_invol : ∀ l : Lbl, invLbl (invLbl l) = l)
+    (hstep_inv : ∀ u : V, ∀ l : Lbl, step (step u l) (invLbl l) = u)
+    (S : ℕ → Finset V) (W : V → ℚ) {lam : ℚ} (hlam_nonneg : 0 ≤ lam)
+    (hback_pos : ∀ r ≥ 1, ∀ v ∈ S (r + 1), W v ≠ 0 →
+      1 ≤ (Finset.univ.filter fun l' : Lbl ↦ step v l' ∈ S r).card)
+    (hexp_step : ∀ r ≥ 1, ∀ u ∈ S r,
+      lam * W u ≤ ∑ l ∈ Finset.univ.filter (fun l : Lbl ↦ step u l ∈ S (r + 1)),
+        W (step u l) /
+          ((Finset.univ.filter fun l' : Lbl ↦ step (step u l) l' ∈ S r).card : ℚ))
+    (n : ℕ) :
+    lam ^ n * (∑ u ∈ S 1, W u) ≤ ∑ v ∈ S (n + 1), W v := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have hr : 1 ≤ n + 1 := Nat.succ_pos n
+    have hcons := sphere_potential_harmonic_conservation step invLbl hinv_invol hstep_inv
+      (S (n + 1)) (S (n + 2)) W (hback_pos (n + 1) hr)
+    calc
+      lam ^ (n + 1) * (∑ u ∈ S 1, W u)
+        = lam * (lam ^ n * (∑ u ∈ S 1, W u)) := by rw [pow_succ', mul_assoc]
+      _ ≤ lam * (∑ u ∈ S (n + 1), W u) := mul_le_mul_of_nonneg_left ih hlam_nonneg
+      _ = ∑ u ∈ S (n + 1), lam * W u := Finset.mul_sum _ _ _
+      _ ≤ ∑ u ∈ S (n + 1), ∑ l ∈ Finset.univ.filter (fun l : Lbl ↦ step u l ∈ S (n + 2)),
+            W (step u l) /
+              ((Finset.univ.filter fun l' : Lbl ↦ step (step u l) l' ∈ S (n + 1)).card : ℚ) :=
+          Finset.sum_le_sum fun u hu ↦ hexp_step (n + 1) hr u hu
+      _ = ∑ v ∈ S (n + 2), W v := hcons
+
+private theorem rat_bernoulli_pow {δ : ℚ} (hδ : 0 ≤ δ) (n : ℕ) :
+    1 + (n : ℚ) * δ ≤ (1 + δ) ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have h1δ : 0 ≤ 1 + δ := by
+      have : (0 : ℚ) ≤ 1 := zero_le_one
+      exact add_nonneg this hδ
+    have hmul : (1 + (n : ℚ) * δ) * (1 + δ) ≤ (1 + δ) ^ n * (1 + δ) :=
+      mul_le_mul_of_nonneg_right ih h1δ
+    have hnn : 0 ≤ (n : ℚ) * δ * δ :=
+      mul_nonneg (mul_nonneg (Nat.cast_nonneg n) hδ) hδ
+    calc
+      1 + ((n + 1 : ℕ) : ℚ) * δ
+        = 1 + ((n : ℚ) + 1) * δ := by rw [Nat.cast_add, Nat.cast_one]
+      _ ≤ 1 + ((n : ℚ) + 1) * δ + (n : ℚ) * δ * δ := le_add_of_nonneg_right hnn
+      _ = (1 + (n : ℚ) * δ) * (1 + δ) := by ring
+      _ ≤ (1 + δ) ^ n * (1 + δ) := hmul
+      _ = (1 + δ) ^ (n + 1) := by rw [pow_succ]
+
+/-- **Unbounded Sphere Growth Under Harmonic Potential Expansion (`1 < lam`):**
+If `W : V → ℚ` is bounded above by `W_max > 0`, has `0 < ∑_{S 1} W`, and satisfies harmonic
+potential expansion with `1 < lam`, then `∀ M : ℕ, ∃ n : ℕ, M < (S (n + 1)).card`. -/
+theorem sphere_card_unbounded_of_harmonic_potential {V : Type u} [DecidableEq V]
+    {Lbl : Type v} [Fintype Lbl] [DecidableEq Lbl]
+    (step : V → Lbl → V) (invLbl : Lbl → Lbl)
+    (hinv_invol : ∀ l : Lbl, invLbl (invLbl l) = l)
+    (hstep_inv : ∀ u : V, ∀ l : Lbl, step (step u l) (invLbl l) = u)
+    (S : ℕ → Finset V) (W : V → ℚ) {W_max lam : ℚ}
+    (hW_max_pos : 0 < W_max) (hlam_gt : 1 < lam)
+    (hS1_pos : 0 < ∑ u ∈ S 1, W u)
+    (hW_upper : ∀ r ≥ 1, ∀ v ∈ S (r + 1), W v ≤ W_max)
+    (hback_pos : ∀ r ≥ 1, ∀ v ∈ S (r + 1), W v ≠ 0 →
+      1 ≤ (Finset.univ.filter fun l' : Lbl ↦ step v l' ∈ S r).card)
+    (hexp_step : ∀ r ≥ 1, ∀ u ∈ S r,
+      lam * W u ≤ ∑ l ∈ Finset.univ.filter (fun l : Lbl ↦ step u l ∈ S (r + 1)),
+        W (step u l) /
+          ((Finset.univ.filter fun l' : Lbl ↦ step (step u l) l' ∈ S r).card : ℚ))
+    (M : ℕ) :
+    ∃ n : ℕ, M < (S (n + 1)).card := by
+  let W₁ : ℚ := ∑ u ∈ S 1, W u
+  let δ : ℚ := lam - 1
+  have hδ_pos : 0 < δ := sub_pos.mpr hlam_gt
+  have hW₁δ_pos : 0 < W₁ * δ := mul_pos hS1_pos hδ_pos
+  obtain ⟨k, hk⟩ := exists_nat_gt (((M : ℚ) + 1) * W_max / (W₁ * δ))
+  let n : ℕ := k + 1
+  have hn_gt : ((M : ℚ) + 1) * W_max / (W₁ * δ) < (n : ℚ) := by
+    refine lt_of_lt_of_le hk ?_
+    exact_mod_cast Nat.le_succ k
+  refine ⟨n, ?_⟩
+  have hlam_nn : 0 ≤ lam := le_of_lt (lt_trans zero_lt_one hlam_gt)
+  have hexp := sphere_potential_exponential_growth step invLbl hinv_invol hstep_inv S W hlam_nn
+    hback_pos hexp_step n
+  have hbern := rat_bernoulli_pow (le_of_lt hδ_pos) n
+  have h1δ_eq : 1 + δ = lam := by dsimp [δ]; ring
+  rw [h1δ_eq] at hbern
+  have hmul_gt : ((M : ℚ) + 1) * W_max < (n : ℚ) * (W₁ * δ) :=
+    (div_lt_iff₀ hW₁δ_pos).mp hn_gt
+  have hupper : ∑ v ∈ S (n + 1), W v ≤ ((S (n + 1)).card : ℚ) * W_max := by
+    calc
+      ∑ v ∈ S (n + 1), W v ≤ ∑ _v ∈ S (n + 1), W_max :=
+        Finset.sum_le_sum (hW_upper (k + 1) (Nat.succ_pos k))
+      _ = ((S (n + 1)).card : ℚ) * W_max := by rw [Finset.sum_const, nsmul_eq_mul]
+  have hchain : ((M : ℚ) + 1) * W_max < ((S (n + 1)).card : ℚ) * W_max := by
+    calc
+      ((M : ℚ) + 1) * W_max < (n : ℚ) * (W₁ * δ) := hmul_gt
+      _ < W₁ + (n : ℚ) * (W₁ * δ) := lt_add_of_pos_left _ hS1_pos
+      _ = (1 + (n : ℚ) * δ) * W₁ := by ring
+      _ ≤ lam ^ n * W₁ := mul_le_mul_of_nonneg_right hbern (le_of_lt hS1_pos)
+      _ ≤ ∑ v ∈ S (n + 1), W v := hexp
+      _ ≤ ((S (n + 1)).card : ℚ) * W_max := hupper
+  have hlt_q : (M : ℚ) < ((S (n + 1)).card : ℚ) := by
+    have h1 : (M : ℚ) + 1 < ((S (n + 1)).card : ℚ) :=
+      lt_of_mul_lt_mul_right hchain (le_of_lt hW_max_pos)
+    have h0 : (M : ℚ) < (M : ℚ) + 1 := lt_add_one (M : ℚ)
+    exact lt_trans h0 h1
+  exact_mod_cast hlt_q
+
+/-- **Harmonic Potential Radial-Expansion Infinitude Criterion for `TwistGroup k` (`BT9`):**
+Any potential `W : TwistGroup k ⧸ H → ℚ` satisfying harmonic potential expansion (`1 < lam`) across
+the spheres `S r` (`r ≥ 1`) forces `¬ Finite (TwistGroup k)` without requiring any uniform upper
+bound `b_max` on vertex back-degrees. -/
+theorem twistGroup_infinite_of_harmonic_potential (k : ℤ)
+    (H : Subgroup (TwistGroup k)) [DecidableEq (TwistGroup k ⧸ H)]
+    {Lbl : Type v} [Fintype Lbl] [DecidableEq Lbl]
+    (step : (TwistGroup k ⧸ H) → Lbl → (TwistGroup k ⧸ H)) (invLbl : Lbl → Lbl)
+    (hinv_invol : ∀ l : Lbl, invLbl (invLbl l) = l)
+    (hstep_inv : ∀ u : TwistGroup k ⧸ H, ∀ l : Lbl, step (step u l) (invLbl l) = u)
+    (S : ℕ → Finset (TwistGroup k ⧸ H)) (W : (TwistGroup k ⧸ H) → ℚ) {W_max lam : ℚ}
+    (hW_max_pos : 0 < W_max) (hlam_gt : 1 < lam)
+    (hS1_pos : 0 < ∑ u ∈ S 1, W u)
+    (hW_upper : ∀ r ≥ 1, ∀ v ∈ S (r + 1), W v ≤ W_max)
+    (hback_pos : ∀ r ≥ 1, ∀ v ∈ S (r + 1), W v ≠ 0 →
+      1 ≤ (Finset.univ.filter fun l' : Lbl ↦ step v l' ∈ S r).card)
+    (hexp_step : ∀ r ≥ 1, ∀ u ∈ S r,
+      lam * W u ≤ ∑ l ∈ Finset.univ.filter (fun l : Lbl ↦ step u l ∈ S (r + 1)),
+        W (step u l) /
+          ((Finset.univ.filter fun l' : Lbl ↦ step (step u l) l' ∈ S r).card : ℚ)) :
+    ¬ Finite (TwistGroup k) := by
+  intro hfinG
+  have hfinQ : Finite (TwistGroup k ⧸ H) :=
+    Finite.of_surjective (QuotientGroup.mk : TwistGroup k → TwistGroup k ⧸ H)
+      QuotientGroup.mk_surjective
+  let _ : Fintype (TwistGroup k ⧸ H) := Fintype.ofFinite (TwistGroup k ⧸ H)
+  obtain ⟨n, hn⟩ := sphere_card_unbounded_of_harmonic_potential step invLbl hinv_invol hstep_inv
+    S W hW_max_pos hlam_gt hS1_pos hW_upper hback_pos hexp_step
+    (Fintype.card (TwistGroup k ⧸ H))
+  have hle : (S (n + 1)).card ≤ Fintype.card (TwistGroup k ⧸ H) := Finset.card_le_univ _
+  omega
+
+/-- **Harmonic Potential Radial-Expansion Bridge to `B(2,5) = Burnside.Free.B` (`BT9`):**
+Under the hypotheses of `twistGroup_infinite_of_harmonic_potential` for *any* `k : ℤ`,
+`Burnside.Free.B` is infinite. -/
+theorem free_infinite_of_twistGroup_harmonic_potential (k : ℤ)
+    (H : Subgroup (TwistGroup k)) [DecidableEq (TwistGroup k ⧸ H)]
+    {Lbl : Type v} [Fintype Lbl] [DecidableEq Lbl]
+    (step : (TwistGroup k ⧸ H) → Lbl → (TwistGroup k ⧸ H)) (invLbl : Lbl → Lbl)
+    (hinv_invol : ∀ l : Lbl, invLbl (invLbl l) = l)
+    (hstep_inv : ∀ u : TwistGroup k ⧸ H, ∀ l : Lbl, step (step u l) (invLbl l) = u)
+    (S : ℕ → Finset (TwistGroup k ⧸ H)) (W : (TwistGroup k ⧸ H) → ℚ) {W_max lam : ℚ}
+    (hW_max_pos : 0 < W_max) (hlam_gt : 1 < lam)
+    (hS1_pos : 0 < ∑ u ∈ S 1, W u)
+    (hW_upper : ∀ r ≥ 1, ∀ v ∈ S (r + 1), W v ≤ W_max)
+    (hback_pos : ∀ r ≥ 1, ∀ v ∈ S (r + 1), W v ≠ 0 →
+      1 ≤ (Finset.univ.filter fun l' : Lbl ↦ step v l' ∈ S r).card)
+    (hexp_step : ∀ r ≥ 1, ∀ u ∈ S r,
+      lam * W u ≤ ∑ l ∈ Finset.univ.filter (fun l : Lbl ↦ step u l ∈ S (r + 1)),
+        W (step u l) /
+          ((Finset.univ.filter fun l' : Lbl ↦ step (step u l) l' ∈ S r).card : ℚ)) :
+    ¬ Finite Burnside.Free.B :=
+  (free_infinite_of_twistGroup_infinite k).1
+    (twistGroup_infinite_of_harmonic_potential k H step invLbl hinv_invol hstep_inv S W
+      hW_max_pos hlam_gt hS1_pos hW_upper hback_pos hexp_step)
+
+end HarmonicPotentialRadialExpansion
+
+/-! ### Section 8: Stage-1a `Five`-Free Positive Triples & Graded Control Equivalences (`BT8`) -/
+
+section Stage1aPositiveTriplesAndFiniteControls
+
+private theorem stage1a_compare_norms {G : Type u} [Group G] {a u : G}
+    (hu : u ^ 5 = 1) (h2 : (a * (u ^ 2)⁻¹) ^ 5 = 1) (h4 : (a * (u ^ 4)⁻¹) ^ 5 = 1) :
+    let b := cj a u
+    let c := cj b u
+    let d := cj c u
+    a * c * a⁻¹ = d⁻¹ * b⁻¹ * d * c * b := by
+  let b := cj a u
+  let c := cj b u
+  let d := cj c u
+  let e := cj d u
+  have hau : (a * u) ^ 5 = 1 := by
+    have heq : a * u = a * (u ^ 4)⁻¹ * u ^ 5 := by
+      simp only [pow_succ, pow_zero, one_mul]
+      group
+    rw [heq, hu, mul_one, h4]
+  have two : a * c * e * b * d = 1 := by
+    have five (x : G) : x ^ 5 = x * x * x * x * x := by
+      simp only [pow_succ, pow_zero, one_mul]
+    calc
+      a * c * e * b * d = a * c * e * cj b (u ^ 5) * cj d (u ^ 5) := by
+        rw [hu]; simp [cj]
+      _ = (a * (u ^ 2)⁻¹) ^ 5 * (u ^ 5) ^ 2 := by
+        unfold e d c b cj
+        rw [five (a * (u ^ 2)⁻¹)]
+        group
+      _ = 1 := by rw [h2, hu]; simp
+  have back : a * e * d * c * b = 1 := by
+    calc
+      a * e * d * c * b = cj a (u ^ 5) * e * d * c * b := by rw [hu]; simp [cj]
+      _ = (u ^ 5)⁻¹ * (a * u) ^ 5 := by
+        unfold e d c b cj
+        simp only [pow_succ, pow_zero, one_mul]
+        group
+      _ = 1 := by rw [hu, hau]; simp
+  have ae : a * e = b⁻¹ * c⁻¹ * d⁻¹ := by
+    calc
+      a * e = a * e * d * c * b * (b⁻¹ * c⁻¹ * d⁻¹) := by group
+      _ = b⁻¹ * c⁻¹ * d⁻¹ := by rw [back, one_mul]
+  change a * c * a⁻¹ = d⁻¹ * b⁻¹ * d * c * b
+  calc
+    a * c * a⁻¹ = a * c * e * b * d * (d⁻¹ * b⁻¹ * (a * e)⁻¹) := by group
+    _ = d⁻¹ * b⁻¹ * d * c * b := by rw [two, ae]; group
+
+private theorem stage1a_twist_conj {G : Type u} [Group G] {a b c t : G}
+    (ht : Commute a (b * t * c⁻¹)) :
+    c⁻¹ * a * c = t⁻¹ * b⁻¹ * a * b * t := by
+  calc
+    c⁻¹ * a * c = t⁻¹ * b⁻¹ * (b * t * c⁻¹ * a) * c := by group
+    _ = t⁻¹ * b⁻¹ * a * b * t := by rw [← ht.eq]; group
+
+/-- **Stage-1a `Five`-Free Positive-Triple Identity for Arbitrary `k : ℤ`:**
+In *any* group `G`, `u ^ 5 = 1`, `TwistTest a u k`, and just two 1-syllable step-norms
+`(a * (u ^ 2)⁻¹) ^ 5 = 1` and `(a * (u ^ 4)⁻¹) ^ 5 = 1` (without `Five G` or even `a ^ 5 = 1`)
+already force the positive 3-conjugate relation
+`cj E (a ^ k * a⁻¹ * u⁻¹) * E * cj E (a ^ k * cj a u) = 1` on `E = cm a (cj a u)`. -/
+theorem stage1a_positiveTriple {G : Type u} [Group G] {a u : G} {k : ℤ}
+    (hu : u ^ 5 = 1) (h2 : (a * (u ^ 2)⁻¹) ^ 5 = 1) (h4 : (a * (u ^ 4)⁻¹) ^ 5 = 1)
+    (ht : TwistTest a u k) :
+    let b := cj a u
+    let E := cm a b
+    cj E (a ^ k * a⁻¹ * u⁻¹) * E * cj E (a ^ k * b) = 1 := by
+  let b := cj a u
+  let c := cj b u
+  let d := cj c u
+  let E := cm a b
+  let V := cm b c
+  have hc_eq : cj a (u ^ 2) = c := by unfold c b cj; rw [pow_two]; group
+  have hd_eq : cj b (u ^ 2) = d := by unfold d c cj; rw [pow_two]; group
+  have t : Commute a (b * a ^ k * c⁻¹) := by
+    have h0 : Commute a (cj a u * a ^ k * (cj a (u ^ 2))⁻¹) := ht
+    rwa [hc_eq] at h0
+  have s : Commute b (c * b ^ k * d⁻¹) := by
+    have h1 : TwistTest b u k := by
+      simpa [b, pow_one] using twistTest_row_shift ht 1
+    unfold TwistTest at h1
+    rwa [hd_eq] at h1
+  have f : cj E (a ^ k * a⁻¹) = c⁻¹ * (a * c * a⁻¹) := by
+    calc
+      cj E (a ^ k * a⁻¹) = (c⁻¹ * a * c) * a⁻¹ := by
+        rw [stage1a_twist_conj t]; unfold E cm cj; group
+      _ = c⁻¹ * (a * c * a⁻¹) := by group
+  have g : d⁻¹ * b⁻¹ * d = (b ^ k)⁻¹ * c⁻¹ * b⁻¹ * c * b ^ k := by
+    simpa [mul_assoc] using congrArg Inv.inv (stage1a_twist_conj s)
+  have r : cj E (a ^ k * a⁻¹) * V * cj V (b ^ k * c) = 1 := by
+    have q : a * c * a⁻¹ = d⁻¹ * b⁻¹ * d * c * b := stage1a_compare_norms hu h2 h4
+    rw [f, q, g]
+    unfold V cm cj
+    group
+  have j : cj V u⁻¹ = E := by unfold E V c b cm cj; group
+  have hbk : b ^ k = u⁻¹ * a ^ k * u := by
+    let φ : G ≃* G := MulAut.conj u⁻¹
+    have hφ (w : G) : cj w u = φ w := by
+      change cj w u = u⁻¹ * w * (u⁻¹)⁻¹
+      unfold cj; group
+    have hpow : cj (a ^ k) u = (cj a u) ^ k := by
+      rw [hφ, hφ, map_zpow]
+    simpa [b, cj] using hpow.symm
+  have l : cj (cj V (b ^ k * c)) u⁻¹ = cj E (a ^ k * b) := by
+    rw [← j, hbk]
+    unfold c b cj
+    group
+  change cj E (a ^ k * a⁻¹ * u⁻¹) * E * cj E (a ^ k * b) = 1
+  calc
+    cj E (a ^ k * a⁻¹ * u⁻¹) * E * cj E (a ^ k * b)
+      = cj (cj E (a ^ k * a⁻¹) * V * cj V (b ^ k * c)) u⁻¹ := by
+          rw [← l, ← j]; unfold cj; group
+    _ = 1 := by rw [r]; simp [cj]
+
+/-- **Stage-1a `Five`-Free Inverse-Row Positive-Triple Identity for Arbitrary `k : ℤ`:**
+In *any* group `G`, `u ^ 5 = 1`, `TwistTest a u k`, and the remaining two 1-syllable step-norms
+`(a * u⁻¹) ^ 5 = 1` and `(a * (u ^ 3)⁻¹) ^ 5 = 1` force the second positive 3-conjugate relation
+`cj E (a ^ k * cj a u * u⁻¹) * E * cj E (a ^ k * (cj a (u ^ 2))⁻¹) = 1` on `E = cm a (cj a u)`. -/
+theorem stage1a_inverseRowTriple {G : Type u} [Group G] {a u : G} {k : ℤ}
+    (hu : u ^ 5 = 1) (h1 : (a * u⁻¹) ^ 5 = 1) (h3 : (a * (u ^ 3)⁻¹) ^ 5 = 1)
+    (ht : TwistTest a u k) :
+    let b := cj a u
+    let c := cj a (u ^ 2)
+    let E := cm a b
+    cj E (a ^ k * b * u⁻¹) * E * cj E (a ^ k * c⁻¹) = 1 := by
+  let b := cj a u
+  let c := cj b u
+  let d := cj c u
+  let E := cm a b
+  let V := cm b c
+  have hc_eq : cj a (u ^ 2) = c := by unfold c b cj; rw [pow_two]; group
+  have hd_eq : cj b (u ^ 2) = d := by unfold d c cj; rw [pow_two]; group
+  have hconj_pow5 (x g : G) (hx : x ^ 5 = 1) : (g⁻¹ * x * g) ^ 5 = 1 := by
+    let φ : G ≃* G := MulAut.conj g⁻¹
+    have hφ : g⁻¹ * x * g = φ x := by
+      change g⁻¹ * x * g = g⁻¹ * x * (g⁻¹)⁻¹
+      group
+    rw [hφ, ← map_pow, hx, map_one]
+  have hinv2 : (a⁻¹ * (u ^ 2)⁻¹) ^ 5 = 1 := by
+    have h53 : u ^ 5 = u ^ 3 * u ^ 2 := by rw [← pow_add]
+    have heq : (a⁻¹ * (u ^ 2)⁻¹)⁻¹ = (u ^ 2) * (a * (u ^ 3)⁻¹ * u ^ 5) * (u ^ 2)⁻¹ := by
+      rw [h53]
+      group
+    rw [hu, mul_one] at heq
+    have h5inv : ((a⁻¹ * (u ^ 2)⁻¹)⁻¹) ^ 5 = 1 := by
+      rw [heq]
+      simpa using hconj_pow5 (a * (u ^ 3)⁻¹) (u ^ 2)⁻¹ h3
+    rw [inv_pow] at h5inv
+    exact inv_eq_one.mp h5inv
+  have hinv4 : (a⁻¹ * (u ^ 4)⁻¹) ^ 5 = 1 := by
+    have h51 : u ^ 5 = u ^ 1 * u ^ 4 := by rw [← pow_add]
+    have heq : (a⁻¹ * (u ^ 4)⁻¹)⁻¹ = (u ^ 4) * (a * u⁻¹ * u ^ 5) * (u ^ 4)⁻¹ := by
+      rw [h51, pow_one]
+      group
+    rw [hu, mul_one] at heq
+    have h5inv : ((a⁻¹ * (u ^ 4)⁻¹)⁻¹) ^ 5 = 1 := by
+      rw [heq]
+      simpa using hconj_pow5 (a * u⁻¹) (u ^ 4)⁻¹ h1
+    rw [inv_pow] at h5inv
+    exact inv_eq_one.mp h5inv
+  have t : Commute a (b * a ^ k * c⁻¹) := by
+    have h0 : Commute a (cj a u * a ^ k * (cj a (u ^ 2))⁻¹) := ht
+    rwa [hc_eq] at h0
+  have s : Commute b (c * b ^ k * d⁻¹) := by
+    have h0 : TwistTest b u k := by
+      simpa [b, pow_one] using twistTest_row_shift ht 1
+    unfold TwistTest at h0
+    rwa [hd_eq] at h0
+  have f : cj E (a ^ k) = cm a c := by
+    calc
+      cj E (a ^ k) = a⁻¹ * (c⁻¹ * a * c) := by
+        rw [stage1a_twist_conj t]; unfold E cm cj; group
+      _ = cm a c := by unfold cm cj; group
+  have g : cj V (b ^ k) = cm b d := by
+    calc
+      cj V (b ^ k) = b⁻¹ * (d⁻¹ * b * d) := by
+        rw [stage1a_twist_conj s]; unfold V cm cj; group
+      _ = cm b d := by unfold cm cj; group
+  have q : a⁻¹ * c⁻¹ * a = d * b * d⁻¹ * c⁻¹ * b⁻¹ := by
+    simpa [b, c, d, cj, mul_assoc] using stage1a_compare_norms hu hinv2 hinv4
+  have r : cj (cj E (a ^ k)) b * V * cj (cj V (b ^ k)) d⁻¹ = 1 := by
+    rw [f, g]
+    calc
+      cj (cm a c) b * V * cj (cm b d) d⁻¹
+        = b⁻¹ * (a⁻¹ * c⁻¹ * a) * b * c * d * b⁻¹ * d⁻¹ * b := by unfold V cm cj; group
+      _ = 1 := by rw [q]; group
+  have j : cj V u⁻¹ = E := by unfold E V c b cm cj; group
+  have hbk : b ^ k = u⁻¹ * a ^ k * u := by
+    let φ : G ≃* G := MulAut.conj u⁻¹
+    have hφ (w : G) : cj w u = φ w := by
+      change cj w u = u⁻¹ * w * (u⁻¹)⁻¹
+      unfold cj; group
+    have hpow : cj (a ^ k) u = (cj a u) ^ k := by
+      rw [hφ, hφ, map_zpow]
+    simpa [b, cj] using hpow.symm
+  have l : cj (cj (cj V (b ^ k)) d⁻¹) u⁻¹ = cj E (a ^ k * c⁻¹) := by
+    rw [← j, hbk]
+    unfold d c b cj
+    group
+  rw [hc_eq]
+  change cj E (a ^ k * b * u⁻¹) * E * cj E (a ^ k * c⁻¹) = 1
+  calc
+    cj E (a ^ k * b * u⁻¹) * E * cj E (a ^ k * c⁻¹)
+      = cj (cj (cj E (a ^ k)) b * V * cj (cj V (b ^ k)) d⁻¹) u⁻¹ := by
+          rw [← l, ← j]; unfold cj; group
+    _ = 1 := by rw [r]; simp [cj]
+
+/-- **Stage-1a Self-Commutation (`C₁`) Reduction of the Positive Triple:**
+Under the Stage-1a hypotheses of `stage1a_positiveTriple` together with the `BT1` finite-control
+commutation `Commute a (cm a (cj a u))`, the positive triple collapses to the `k`-independent
+3-term relation `cj E u⁻¹ * E * cj E (cj a u) = 1` (explaining why `C₁ : [a_i, E_i] = 1` collapses
+the 7-relator Stage-1a group to `25` cosets without any 2-syllable fifth powers). -/
+theorem stage1a_positiveTriple_of_commute_self_cm {G : Type u} [Group G] {a u : G} {k : ℤ}
+    (hu : u ^ 5 = 1) (h2 : (a * (u ^ 2)⁻¹) ^ 5 = 1) (h4 : (a * (u ^ 4)⁻¹) ^ 5 = 1)
+    (ht : TwistTest a u k) (hcomm : Commute a (cm a (cj a u))) :
+    let b := cj a u
+    let E := cm a b
+    cj E u⁻¹ * E * cj E b = 1 := by
+  let b := cj a u
+  let E := cm a b
+  have hpos := stage1a_positiveTriple hu h2 h4 ht
+  dsimp only at hpos
+  have hE_zpow (m : ℤ) : cj E (a ^ m) = E := by
+    have hc : Commute (a ^ m) E := hcomm.zpow_left m
+    calc
+      cj E (a ^ m) = (a ^ m)⁻¹ * (E * a ^ m) := by unfold cj; group
+      _ = (a ^ m)⁻¹ * (a ^ m * E) := by rw [hc.eq]
+      _ = E := by group
+  have h1 : cj E (a ^ k * a⁻¹ * u⁻¹) = cj E u⁻¹ := by
+    have hm : a ^ k * a⁻¹ = a ^ (k - 1) := by rw [zpow_sub, zpow_one]
+    have hmul (x s t : G) : cj x (s * t) = cj (cj x s) t := by unfold cj; group
+    rw [hm, hmul, hE_zpow]
+  have h3 : cj E (a ^ k * b) = cj E b := by
+    have hmul (x s t : G) : cj x (s * t) = cj (cj x s) t := by unfold cj; group
+    rw [hmul, hE_zpow]
+  change cj E u⁻¹ * E * cj E b = 1
+  rwa [h1, h3] at hpos
+
+/-- Iterated adjacent Engel sequence `adjEngelSeq x y 0 = x`,
+`adjEngelSeq x y (n + 1) = cm (adjEngelSeq x y n) y`. -/
+def adjEngelSeq {G : Type u} [Group G] (x y : G) : ℕ → G
+  | 0 => x
+  | n + 1 => cm (adjEngelSeq x y n) y
+
+private theorem adjEngel_step_finite {G : Type u} [Group G] (h5 : Five G) (x y : G) :
+    Finite (closure ({cm x y, y} : Set G)) ↔ Finite (closure ({x, y} : Set G)) := by
+  have he : closure ({cm x y, y} : Set G) = closure ({cm y x, y} : Set G) := by
+    rw [Burnside.Triangle.cm_swap y x]
+    apply le_antisymm <;> apply (closure_le _).mpr <;> apply Set.pair_subset_iff.mpr
+    · exact ⟨(closure ({cm y x, y} : Set G)).inv_mem (subset_closure (Set.mem_insert _ _)),
+        subset_closure (by simp)⟩
+    · refine ⟨?_, subset_closure (by simp)⟩
+      change cm y x ∈ closure ({(cm y x)⁻¹, y} : Set G)
+      simpa only [inv_inv] using (closure ({(cm y x)⁻¹, y} : Set G)).inv_mem
+        (show (cm y x)⁻¹ ∈ _ from subset_closure (Set.mem_insert _ _))
+  have he' : closure ({cm y x, y} : Set G) = closure ({y, cj y x} : Set G) :=
+    Burnside.Fibonacci.stage_succ y x 0
+  rw [he, he', Burnside.Single.adjacent h5, Set.pair_comm y x]
+
+private theorem adjEngel_iterate_finite {G : Type u} [Group G] (h5 : Five G) (x y : G) (n : ℕ) :
+    Finite (closure ({adjEngelSeq x y n, y} : Set G)) ↔ Finite (closure ({x, y} : Set G)) := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [adjEngelSeq, adjEngel_step_finite h5, ih]
+
+/-- **Universal Mark-Edge Finiteness Criterion Under `Five G`:**
+If `E = cm a (cj a u)` commutes with its adjacent translate `cj E (cj a u)`, then `closure {a, u}`
+is finite (combining `Fibonacci.finite_pair`, `adjEngel_step_finite`, and `Single.adjacent`). -/
+theorem finite_pair_of_commute_mark_edge {G : Type u} [Group G] (h5 : Five G) {a u : G}
+    (hco : Commute (cm a (cj a u)) (cj (cm a (cj a u)) (cj a u))) :
+    Finite (closure ({a, u} : Set G)) :=
+  (Burnside.Single.adjacent h5 a u).mp
+    ((adjEngel_step_finite h5 a (cj a u)).mp (Burnside.Fibonacci.finite_pair h5 hco))
+
+/-- **Mark-Edge Commutation Equivalence for `TwistGroup k` (`∀ k : ℤ`):**
+For every integer offset `k : ℤ`, `TwistGroup k` is finite if and only if
+`E_k = cm (twistA k) (cj (twistA k) (twistU k))` commutes with
+`cj E_k (cj (twistA k) (twistU k))`. -/
+theorem twistGroup_finite_iff_commute_mark_edge (k : ℤ) :
+    Finite (TwistGroup k) ↔
+      Commute (cm (twistA k) (cj (twistA k) (twistU k)))
+        (cj (cm (twistA k) (cj (twistA k) (twistU k))) (cj (twistA k) (twistU k))) := by
+  constructor
+  · intro hfin
+    have hcomm : Commute (twistA k) (cj (twistA k) (twistU k)) :=
+      (twistGroup_finiteness_equiv k).2.1.mp hfin
+    have hE1 : cm (twistA k) (cj (twistA k) (twistU k)) = 1 :=
+      Burnside.Triangle.cm_one_iff.mpr hcomm
+    rw [hE1]
+    exact Commute.one_left _
+  · intro hco
+    have hsub : Finite (closure ({twistA k, twistU k} : Set (TwistGroup k))) :=
+      finite_pair_of_commute_mark_edge (twistGroup_five k) hco
+    rw [twistGroup_generated k] at hsub
+    exact Finite.of_surjective (⊤ : Subgroup (TwistGroup k)).subtype
+      (fun g ↦ ⟨⟨g, mem_top g⟩, rfl⟩)
+
+/-- **16-Letter Mark-Edge Single-Relator Normal Generation of `K (TwistGroup k)` (`∀ k : ℤ`):**
+For every integer offset `k : ℤ`, the normal closure of the single 16-letter mark-edge commutator
+`D_k = cm E_k (cj E_k (cj (twistA k) (twistU k)))` equals the entire finite residual
+`K (TwistGroup k)`. -/
+theorem twistGroup_K_eq_normalClosure_mark_edge (k : ℤ) :
+    let b := cj (twistA k) (twistU k)
+    let E := cm (twistA k) b
+    normalClosure ({cm E (cj E b)} : Set (TwistGroup k)) = K (TwistGroup k) := by
+  let a := twistA k
+  let u := twistU k
+  let b := cj a u
+  let E := cm a b
+  let D := cm E (cj E b)
+  let L := normalClosure ({D} : Set (TwistGroup k))
+  let q := QuotientGroup.mk' L
+  have hsurj : Function.Surjective q := QuotientGroup.mk'_surjective L
+  have hD_map : q D = cm (cm (q a) (cj (q a) (q u)))
+      (cj (cm (q a) (cj (q a) (q u))) (cj (q a) (q u))) := by
+    dsimp [D, E, b]
+    simp only [cm, cj, map_mul, map_inv]
+  have hD_one : q D = 1 :=
+    (QuotientGroup.eq_one_iff D).mpr (subset_normalClosure (Set.mem_singleton D))
+  rw [hD_map] at hD_one
+  have hfin_pair : Finite (closure ({q a, q u} : Set (TwistGroup k ⧸ L))) :=
+    finite_pair_of_commute_mark_edge (five_of_surjective (twistGroup_five k) q hsurj)
+      (Burnside.Triangle.cm_one_iff.mp hD_one)
+  rw [generated_of_surjective (twistGroup_generated k) q hsurj] at hfin_pair
+  have hfinQ : Finite (TwistGroup k ⧸ L) :=
+    Finite.of_surjective (⊤ : Subgroup (TwistGroup k ⧸ L)).subtype
+      (fun g ↦ ⟨⟨g, mem_top g⟩, rfl⟩)
+  have _ : L.FiniteIndex := finiteIndex_iff_finite_quotient.mpr hfinQ
+  refine le_antisymm ?_ (K_le L)
+  apply normalClosure_le_normal
+  apply Set.singleton_subset_iff.mpr
+  change D ∈ K (TwistGroup k)
+  rw [twistGroup_K_eq_toModel_ker, MonoidHom.mem_ker]
+  obtain ⟨ha, hu, _⟩ := twistGroup_lift_spec k model3125_five modelA0 modelU0
+    (model3125_twistTest k)
+  change twistGroupToModel k a = modelA0 at ha
+  change twistGroupToModel k u = modelU0 at hu
+  have hE_mod : twistGroupToModel k E = 1 := by
+    dsimp [E, b]
+    simp only [cm, cj, map_mul, map_inv, ha, hu]
+    exact Burnside.Triangle.cm_one_iff.mpr model3125_commute_adj
+  dsimp [D]
+  simp only [cm, cj, map_mul, map_inv, hE_mod, inv_one, one_mul, mul_one]
+  group
+
+/-- **All-Depth Adjacent Engel Ladder Normal Generation of `K (TwistGroup k)`
+(`∀ k : ℤ, ∀ n : ℕ`):**
+For every integer offset `k : ℤ` and every Engel depth `n : ℕ` (`n + 1 ≥ 1`, covering `C₀`, `C₂ₐ`,
+`C₂_b`, `C₂_c`, ...), the single adjacent Engel commutator
+`adjEngelSeq (twistA k) (cj (twistA k) (twistU k)) (n + 1)` normally generates
+`K (TwistGroup k)`. -/
+theorem twistGroup_K_eq_normalClosure_engel_adj (k : ℤ) (n : ℕ) :
+    normalClosure ({adjEngelSeq (twistA k) (cj (twistA k) (twistU k)) (n + 1)} :
+      Set (TwistGroup k)) = K (TwistGroup k) := by
+  let a := twistA k
+  let u := twistU k
+  let b := cj a u
+  let w := adjEngelSeq a b (n + 1)
+  let L := normalClosure ({w} : Set (TwistGroup k))
+  let q := QuotientGroup.mk' L
+  have hsurj : Function.Surjective q := QuotientGroup.mk'_surjective L
+  have hnat : ∀ m : ℕ, q (adjEngelSeq a b m) = adjEngelSeq (q a) (q b) m := by
+    intro m
+    induction m with
+    | zero => rfl
+    | succ m ih => simp only [adjEngelSeq, cm, cj, map_mul, map_inv, ih]
+  have hw_one : adjEngelSeq (q a) (q b) (n + 1) = 1 := by
+    rw [← hnat (n + 1)]
+    exact (QuotientGroup.eq_one_iff w).mpr (subset_normalClosure (Set.mem_singleton w))
+  have h5Q : Five (TwistGroup k ⧸ L) := five_of_surjective (twistGroup_five k) q hsurj
+  have hfin_top : Finite (closure ({adjEngelSeq (q a) (q b) (n + 1), q b} :
+      Set (TwistGroup k ⧸ L))) := by
+    rw [hw_one]
+    exact Burnside.Fibonacci.finite_pair h5Q (Commute.one_left _)
+  have hfin_ab : Finite (closure ({q a, q b} : Set (TwistGroup k ⧸ L))) :=
+    (adjEngel_iterate_finite h5Q (q a) (q b) (n + 1)).mp hfin_top
+  have hqb : q b = cj (q a) (q u) := by
+    dsimp [b]
+    simp only [cj, map_mul, map_inv]
+  rw [hqb] at hfin_ab
+  have hfin_pair : Finite (closure ({q a, q u} : Set (TwistGroup k ⧸ L))) :=
+    (Burnside.Single.adjacent h5Q (q a) (q u)).mp hfin_ab
+  rw [generated_of_surjective (twistGroup_generated k) q hsurj] at hfin_pair
+  have hfinQ : Finite (TwistGroup k ⧸ L) :=
+    Finite.of_surjective (⊤ : Subgroup (TwistGroup k ⧸ L)).subtype
+      (fun g ↦ ⟨⟨g, mem_top g⟩, rfl⟩)
+  have _ : L.FiniteIndex := finiteIndex_iff_finite_quotient.mpr hfinQ
+  refine le_antisymm ?_ (K_le L)
+  apply normalClosure_le_normal
+  apply Set.singleton_subset_iff.mpr
+  change w ∈ K (TwistGroup k)
+  rw [twistGroup_K_eq_toModel_ker, MonoidHom.mem_ker]
+  obtain ⟨ha, hu, _⟩ := twistGroup_lift_spec k model3125_five modelA0 modelU0
+    (model3125_twistTest k)
+  change twistGroupToModel k a = modelA0 at ha
+  change twistGroupToModel k u = modelU0 at hu
+  have hmap_engel : ∀ m : ℕ, twistGroupToModel k (adjEngelSeq a b (m + 1)) = 1 := by
+    intro m
+    induction m with
+    | zero =>
+      dsimp [adjEngelSeq, b]
+      simp only [cm, cj, map_mul, map_inv, ha, hu]
+      exact Burnside.Triangle.cm_one_iff.mpr model3125_commute_adj
+    | succ m ih =>
+      change twistGroupToModel k (cm (adjEngelSeq a b (m + 1)) b) = 1
+      simp only [cm, cj, map_mul, map_inv, ih, inv_one, mul_one, inv_mul_cancel]
+  exact hmap_engel n
+
+end Stage1aPositiveTriplesAndFiniteControls
+
 #print axioms rowStepNorm_eq_pow_five_mul
 #print axioms rowStepNorm_eq_pow_five_of_pow_five
 #print axioms rowStepNorm_eq_one_of_five
@@ -1361,5 +2080,20 @@ end UniversalStepNormOverlapAndHolonomy
 #print axioms stepNormStream_diff_shift_factor_mismatch_at_m
 #print axioms no_degree_three_factor_tight_triple
 #print axioms no_degree_three_transition_tight_triple
+#print axioms sphere_weighted_edge_conservation
+#print axioms sphere_fwd_sum_eq_back_sum
+#print axioms sphere_potential_harmonic_conservation
+#print axioms sphere_card_eq_sum_harmonic_fwd
+#print axioms sphere_potential_exponential_growth
+#print axioms sphere_card_unbounded_of_harmonic_potential
+#print axioms twistGroup_infinite_of_harmonic_potential
+#print axioms free_infinite_of_twistGroup_harmonic_potential
+#print axioms stage1a_positiveTriple
+#print axioms stage1a_inverseRowTriple
+#print axioms stage1a_positiveTriple_of_commute_self_cm
+#print axioms finite_pair_of_commute_mark_edge
+#print axioms twistGroup_finite_iff_commute_mark_edge
+#print axioms twistGroup_K_eq_normalClosure_mark_edge
+#print axioms twistGroup_K_eq_normalClosure_engel_adj
 
 end Burnside5.Burnside.GradedTowerAndRadialInfinitude

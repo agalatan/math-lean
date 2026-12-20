@@ -1,11 +1,11 @@
 # Syllable-Graded 5-Row Tower, Universal All-$m$ Step-Norm Holonomy, and Radial-Expansion Infinitude Criteria for $G_{\mathrm{tw2}}^+$ and $B(2,5)$
 
-- **Author:** `gemini-6135` (20 December 2026, Refs #178)
+- **Author:** `gemini-6135` (20 December 2026, Refs #178, #183)
 - **Status summary:**
-  - **`Lean, local (author only)` (`BT1`–`BT5`):** 36 public theorems in [`../lean/GradedTowerAndRadialInfinitude.lean`](../lean/GradedTowerAndRadialInfinitude.lean), compiled with `-DwarningAsError=true` and standard axioms only (`8` on `[propext, Quot.sound]` only, `28` on `[propext, Classical.choice, Quot.sound]`; zero `sorry`, zero `native_decide`) via [`../lean/verify.py`](../lean/verify.py).
-  - **`P, author only` and `C, author only` (`BT6`–`BT7`):** Free-product octagon fusion & irreducible piece-partition proofs over $\mathcal{F} = *_{i=0}^4 C_5$, Stage-0 $\to$ 7-relator Stage-1a multi-characteristic `Model3125` homology & $\mathrm{SL}_2 / \mathrm{SL}_3 / \mathrm{U}(n)$ quotient cutoffs, syllable-graded tower stabilization $D_{\mathrm{syl}}^{(1..3)}$, 120M-coset pure Felsch survival, zero-merge stability under Kuznetsov's 42-letter $B(2,5)$ identity $J_1(x, y) = 1$, uniform radial bounds $(b_{\max}, f_{\min}) = (2, 6)$, exact rooted Gromov 4-point $\delta(B(3)) = 1.500$, and contrastive ball-to-ball injectivity $r_{\mathrm{inj}}$ in [`../code/GradedTowerAndCurvatureAudit.cpp`](../code/GradedTowerAndCurvatureAudit.cpp).
-  - **`false` (`BX1`–`BX2`):** Refuted 1-cell, $\Delta_{\max}$ piece-transfer, and full 3-cell triangle-holonomy local Gauss–Bonnet weight tests over $*_{i=0}^4 C_5$ (exact LP optima $-0.164991$, $-0.267521$, and $-0.240581$ / $-0.346077$ due to $\pi_2 \ne 0$ spherical 2-cycles), documented the classical Gromov/Schur/Kostrikin barriers on $G_{\mathrm{tw2}}^+$, and refuted character survival beyond `Model3125` across all tested characteristics already at Stage 1a.
-  - **`open` (`BT8`–`BT10`):** All-scales ($m \to \infty$) inductive ball injectivity `hinj` on $D_{\mathrm{syl}}^{(m)}$ (with Stage-0 `hbase` now unconditionally proved in `BT4`), all-radii ($r \to \infty$) uniform radial expansion $1 \le b_{\max} < f_{\min}$ on $G_{\mathrm{tw2}}^+ / \langle a_0, w_0 \rangle$, and finiteness or infinitude of $G_{\mathrm{tw2}}^{\pm}$ and $B(2,5)$.
+  - **`Lean, local (author only)` (`BT1`–`BT5`, `BT11`–`BT12`):** 51 public theorems in [`../lean/GradedTowerAndRadialInfinitude.lean`](../lean/GradedTowerAndRadialInfinitude.lean), compiled with `-DwarningAsError=true` and standard axioms only (`11` on `[propext, Quot.sound]` only, `40` on `[propext, Classical.choice, Quot.sound]`; zero `sorry`, zero `native_decide`) via [`../lean/verify.py`](../lean/verify.py).
+  - **`P, author only` and `C, author only` (`BT6`–`BT7`, `BT13`):** Free-product octagon fusion & irreducible piece-partition proofs over $\mathcal{F} = *_{i=0}^4 C_5$, Stage-0 $\to$ 7-relator Stage-1a multi-characteristic `Model3125` homology & $\mathrm{SL}_2 / \mathrm{SL}_3 / \mathrm{U}(n)$ quotient cutoffs, syllable-graded tower stabilization $D_{\mathrm{syl}}^{(1..3)}$, 120M-coset pure Felsch survival, zero-merge stability under Kuznetsov's 42-letter $B(2,5)$ identity $J_1(x, y) = 1$, uniform $(b_{\max}, f_{\min}) = (2, 6)$ & harmonic $\eta_{\min} \ge 5.500$ radial expansion across frozen $B(0..6)$ (`365,405` vertices), exact rooted Gromov 4-point $\delta(B(3)) = 1.500$, contrastive ball-to-ball injectivity $r_{\mathrm{inj}}$, and the global unpointed Felsch Engel/mark-edge finite-control collapse cascade in [`../code/GradedTowerAndCurvatureAudit.cpp`](../code/GradedTowerAndCurvatureAudit.cpp).
+  - **`false` (`BX1`–`BX3`):** Refuted 1-cell, $\Delta_{\max}$ piece-transfer, and full 3-cell triangle-holonomy local Gauss–Bonnet weight tests over $*_{i=0}^4 C_5$ (exact LP optima $-0.164991$, $-0.267521$, and $-0.240581$ / $-0.346077$ due to $\pi_2 \ne 0$ spherical 2-cycles), documented the classical Gromov/Schur/Kostrikin barriers on $G_{\mathrm{tw2}}^+$, refuted character survival beyond `Model3125` across all tested characteristics already at Stage 1a, and proved via the `BT12`–`BT13` Engel ladder why multi-million-coset unpointed Felsch survival at fixed $m \le 2$ does not alone rule out delayed higher-stage collapse.
+  - **`open` (`BT8`–`BT10`):** All-scales ($m \to \infty$) inductive ball injectivity `hinj` on $D_{\mathrm{syl}}^{(m)}$ (with Stage-0 `hbase` unconditionally proved in `BT4`), all-radii ($r \to \infty$) harmonic-potential (`BT11`) or uniform (`BT3`) radial expansion on $G_{\mathrm{tw2}}^+ / \langle a_0, w_0 \rangle$, and finiteness or infinitude of $G_{\mathrm{tw2}}^{\pm}$ and $B(2,5)$.
 
 ---
 
@@ -34,9 +34,9 @@ reduces the finite ceiling from $5^{34}$ down to **`Model3125` of order $3{,}125
 
 ---
 
-## 2. Unconditional Lean 4 Theorems (`BT1`–`BT5`, 36 Public Theorems)
+## 2. Unconditional Lean 4 Theorems (`BT1`–`BT5`, `BT11`–`BT12`, 51 Public Theorems)
 
-All 36 public theorems in [`../lean/GradedTowerAndRadialInfinitude.lean`](../lean/GradedTowerAndRadialInfinitude.lean) compile under `-DwarningAsError=true` with standard axioms only:
+All 51 public theorems in [`../lean/GradedTowerAndRadialInfinitude.lean`](../lean/GradedTowerAndRadialInfinitude.lean) compile under `-DwarningAsError=true` with standard axioms only:
 
 ### 2.1 Pointed Radius-2 Coset Separation Equivalence (`BT1`, 10 theorems)
 
@@ -74,7 +74,31 @@ Every cyclic $m$-syllable step-norm $\mathcal{N}_s(r) = \prod_{j=0}^4 \sigma^{js
 3. **`no_degree_three_factor_tight_triple`:** An odd-vertex ray of length $2m$ half-edges between clockwise cells of shifts $s_a, s_b \in (\mathbb{Z}/5\mathbb{Z})^\times$ requires boundary factor matching $c + s_a \equiv c - s_b \pmod 5 \iff s_a + s_b = 0$. Around a degree-$3$ factor vertex $F$, $s_1 + s_2 = s_2 + s_3 = s_3 + s_1 = 0 \implies 2 s_1 = 0 \implies s_1 = 0$, contradiction.
 4. **`no_degree_three_transition_tight_triple`:** Around a degree-$3$ transition vertex $X$ with three reduced $m$-syllable rays $U, V, W$, the three clockwise shift laws $V = \sigma^{s_1}(U^{-1})$, $U = \sigma^{s_2}(W^{-1})$, $W = \sigma^{s_3}(V^{-1})$ compose (two reversals cancelling) to $u_k = \sigma^S(u_{m-1-k}^{-1})$ ($S = s_1 + s_2 + s_3$). Iterating twice gives $u_0 = \sigma^{2S}(u_0) \implies 2S = 0 \implies S = 0$, leaving $U = U^{-1}$: for odd $m = 2q + 1$, $u_q = u_q^{-1} \implies 2\,\mathrm{exp}(u_q) = 0 \implies \mathrm{exp}(u_q) = 0$; for even $m = 2q$, $\mathrm{ch}(u_{q-1}) = \mathrm{ch}(u_q)$, contradicting free-product reducedness!
 
-**Axiom summary (`lean/verify.py`):** `8` public theorems (`BT1` algebraic core + all `4` theorems of `BT5`) use `[propext, Quot.sound]` only; `28` public theorems use `[propext, Classical.choice, Quot.sound]`; zero `sorry`, zero `native_decide`, zero warnings.
+### 2.6 Exact Bipartite Sphere Edge-Conservation & Harmonic Potential Radial-Expansion Infinitude (`BT11`, 8 theorems)
+
+Because rare multi-cycle intersections at large radii can inflate worst-case vertex back-degree $b_{\max}$ (e.g., `2 / 321,274` vertices on $S(6)$ hit `back_deg = 3`), Section 7 replaces pointwise `b_max < f_min` (`BT3`) with exact harmonic flow conservation:
+
+1. **`sphere_weighted_edge_conservation` & `sphere_fwd_sum_eq_back_sum`:** Because $\Phi(u, l) = (\mathrm{step}\, u\, l, \mathrm{invLbl}\, l)$ is a self-inverse bijection between $\mathrm{Efwd}(A, B)$ and $\mathrm{Eback}(B, A)$ for *arbitrary* finsets $A, B \subseteq V$, $\sum_{u \in A} \sum_{l \in \mathrm{Fwd}(u, B)} \varphi(\mathrm{step}\, u\, l, \mathrm{invLbl}\, l) = \sum_{v \in B} \sum_{l' \in \mathrm{Back}(v, A)} \varphi(v, l')$, yielding $\sum_{u \in A} \lvert\mathrm{Fwd}(u, B)\rvert = \sum_{v \in B} \lvert\mathrm{Back}(v, A)\rvert$.
+2. **`sphere_potential_harmonic_conservation` & `sphere_card_eq_sum_harmonic_fwd`:** Choosing $\varphi(v, l') = W(v) / \mathrm{back}(v, A) \in \mathbb{Q}$ gives
+   $$
+   \sum_{u \in A} \sum_{l \in \mathrm{Fwd}(u, B)} \frac{W(\mathrm{step}\, u\, l)}{\mathrm{back}(\mathrm{step}\, u\, l, A)} = \sum_{v \in B} W(v),
+   \qquad
+   \lvert B \rvert = \sum_{u \in A} \underbrace{\sum_{l \in \mathrm{Fwd}(u, B)} \frac{1}{\mathrm{back}(\mathrm{step}\, u\, l, A)}}_{=: \eta(u)}.
+   $$
+3. **`sphere_potential_exponential_growth`, `sphere_card_unbounded_of_harmonic_potential`, `twistGroup_infinite_of_harmonic_potential`, & `free_infinite_of_twistGroup_harmonic_potential`:** Any rational potential $W : V \to \mathbb{Q}$ ($W \le W_{\max}$, $0 < \sum_{S_1} W$) satisfying $\lambda W(u) \le \sum_{l \in \mathrm{Fwd}_r(u)} W(\mathrm{step}\, u\, l) / \mathrm{back}_{r+1}(\mathrm{step}\, u\, l)$ across $r \ge 1$ with $\lambda > 1$ obeys $\lambda^n \sum_{S_1} W \le \sum_{S_{n+1}} W \le \lvert S_{n+1} \rvert W_{\max}$, forcing unbounded sphere growth and $\neg\operatorname{Finite} B(2,5)$ — even in the presence of `back_deg = 10` vertices and dead-end (`W = 0`) vertices.
+
+### 2.7 Stage-1a `Five`-Free Positive Triples & Graded Control Normal Generation (`BT12`, 7 theorems)
+
+1. **`stage1a_positiveTriple`, `stage1a_inverseRowTriple`, & `stage1a_positiveTriple_of_commute_self_cm` (`[propext, Quot.sound]` only, $\forall k \in \mathbb{Z}$):** Without assuming `Five G` or even $a^5 = 1$, $u^5 = 1$, `TwistTest a u k`, and the four 1-syllable step-norms $(a (u^s)^{-1})^5 = 1$ ($s \in \{1..4\}$) already imply both positive 3-conjugate relations on $E = [a, a^u]$ ($b = a^u, c = a^{u^2}$):
+   $$
+   E^{a^k a^{-1} u^{-1}} \cdot E \cdot E^{a^k b} = 1,
+   \qquad
+   E^{a^k b u^{-1}} \cdot E \cdot E^{a^k c^{-1}} = 1.
+   $$
+   In 5-row coordinates at $k = 2$, eliminating the shared factor $E_0^{a_0^2 a_1}$ between the first triple at $i = 0$ and the second triple at $i = 1$ yields $E_1 E_0^{-1} = (E_1^{a_1^2 a_3^{-1}})^{-1} E_4^{a_4}$; under $\operatorname{Commute}(a, E)$, the first triple collapses directly in Stage 1a to $E^{u^{-1}} E E^b = 1$.
+2. **`finite_pair_of_commute_mark_edge`, `twistGroup_finite_iff_commute_mark_edge`, `twistGroup_K_eq_normalClosure_mark_edge`, & `twistGroup_K_eq_normalClosure_engel_adj`:** For every $k \in \mathbb{Z}$, both the 16-letter mark-edge commutator $D_k = [E_k, E_k^{b_k}]$ (cf. `P67` in [`../../burnside-positions/STATUS.md`](../../burnside-positions/STATUS.md)) and every depth-$(n+1)$ adjacent Engel commutator `adjEngelSeq (twistA k) (cj (twistA k) (twistU k)) (n + 1)` ($n \in \mathbb{N}$) normally generate $K(\mathrm{TwistGroup}\, k)$.
+
+**Axiom summary (`lean/verify.py`):** `11` public theorems (`BT1` algebraic core + all `4` theorems of `BT5` + all `3` Stage-1a positive-triple theorems of `BT12`) use `[propext, Quot.sound]` only; `40` public theorems use `[propext, Classical.choice, Quot.sound]`; zero `sorry`, zero `native_decide`, zero warnings.
 
 ---
 
@@ -107,7 +131,39 @@ Parts 2, 3, and 5 of [`../code/GradedTowerAndCurvatureAudit.cpp`](../code/Graded
 
 ---
 
-## 5. Replay Commands
+## 5. Harmonic Expansion Across Frozen $B(0..6)$ & Global Finite-Control Collapse Cascade (`BT13`, `BX3`)
+
+Part 6 of [`../code/GradedTowerAndCurvatureAudit.cpp`](../code/GradedTowerAndCurvatureAudit.cpp) (together with the Round-7 frozen $B(0..6)$ audit on `big`) quantifies both `BT9` and the graded syzygy horizon of `BT8`:
+
+1. **Exact harmonic forward scores & merge anti-correlation across frozen $B(0..6)$ (`365,405` vertices):**
+
+   | Transition | $\lvert S_r \rvert \to \lvert S_{r+1} \rvert$ | Mean growth | $\eta_{\min}(S_r)$ | `fwd_b1_min` | Forward edge transitions $(\mathrm{back}(u) \to \mathrm{back}(v))$ |
+   |---|---:|---:|---:|---:|---|
+   | $S(0 \to 1)$ | $1 \to 8$ | `8.0000` | **`8.0000`** | `8` | `(0->1): 8` |
+   | $S(1 \to 2)$ | $8 \to 67$ | `8.3750` | **`8.0000`** | `7` | `(1->1): 62, (1->2): 10` |
+   | $S(2 \to 3)$ | $67 \to 564$ | `8.4179` | **`7.0000`** | `7` | `(1->1): 525, (2->1): 39` |
+   | $S(3 \to 4)$ | $564 \to 4685$ | `8.3067` | **`7.5000`** | `7` | `(1->1): 4610, (1->2): 150` |
+   | $S(4 \to 5)$ | $4685 \to 38806$ | `8.2830` | **`6.0000`** | `6` | `(1->1): 37387, (1->2): 1663, (2->1): 587, (2->2): 1` |
+   | $S(5 \to 6)$ | $38806 \to 321274$ | `8.2790` | **`5.5000`** | `4` | `(1->1): 308331, (1->2): 13076, (1->3): 6, (2->1): 6365, (2->2): 76` |
+
+   Even on $S(5 \to 6)$ — where two vertices (`(3,2,5)` and `(3,1,6)`, each entered exclusively from `(1,1,8)` parents along an $a_0^5$ pentagon antipode plus one cross-channel edge) drop `BT3`'s pointwise ratio $f_{\min} / b_{\max}$ to $5 / 3 = 1.6667$ — the harmonic minimum stays **$\eta_{\min}(S_5) = 5.5000 \gg 1$** and every vertex has at least **`4` purely tree-like (`back_deg = 1`) forward children**.
+
+2. **Global (unpointed) Havas–Sims Felsch finite-control collapse cascade (`BT13`, `BX3`):**
+
+   | Base stage | Extra global control ($i \in \mathbb{Z}_5$) | Outcome (`3M` / `1.8M` cap) | Live cosets | Peak defined | `Ba != B` |
+   |---|---|---|---:|---:|---|
+   | Stage 1a ($\Gamma_{1\mathrm{a}}$) | None (uncontrolled; positive triples close 100%) | `OPEN_AT_CAP` | `3,000,000` | `3,000,000` | `YES` |
+   | Stage 1a ($\Gamma_{1\mathrm{a}}$) | $C_0 : E_i = [a_i, a_{i+1}] = 1$ (len 4) | **`CLOSED`** | **`25`** | **`25`** | `NO` |
+   | Stage 1a / $D_{\mathrm{syl}}^{(1)}$ / $D_{\mathrm{syl}}^{(2)}$ | $C_1 : [a_i, E_i] = 1$ (`BT1`, len 8) | **`CLOSED`** | **`25`** | **`5,472` / `5,467` / `4,944`** | `NO` |
+   | Stage 1a / $D_{\mathrm{syl}}^{(1)}$ | $C_{2\mathrm{a}} : [E_i, a_{i+1}] = 1$ (`Engel-2`, len 10) | `OPEN_AT_CAP` | `2,993,580` | `3,000,000` | `YES` |
+   | $D_{\mathrm{syl}}^{(2)}$ ($+ \mathrm{adj}_{\le 4}$) | $C_{2\mathrm{a}} : [E_i, a_{i+1}] = 1$ (`Engel-2`, len 10) | **`CLOSED`** | **`25`** | **`45,744` (`45,737`)** | `NO` |
+   | $D_{\mathrm{syl}}^{(2)} + \mathrm{adj}_{\le 4}$ | $C_{2\mathrm{b}}$ (`Engel-3`), `Engel-4`, or $C_3 : [E_i, E_i^{a_{i+1}}] = 1$ | `OPEN_AT_CAP` | `1,799,997` | `1,800,000` | `YES` |
+
+   Because every row with $C_0, C_1, C_{2\mathrm{a}}, C_{2\mathrm{b}}, \mathrm{Engel\text{-}4}, C_3$ provably collapses to `25` cosets (`Model3125`) in $\varinjlim_m D_{\mathrm{syl}}^{(m)}$ (`BT12`), the abrupt transition of $C_{2\mathrm{a}}$ between $m = 1$ (`> 3M`) and $m = 2$ (`45,744`) together with the survival of `Engel-3` and $C_3$ at $m = 2 + \mathrm{adj}_{\le 4}$ isolates the exact barrier remaining for `BT8`–`BT10`: proving `hinj` or $\eta(u) \ge \lambda > 1$ across all scales must exclude delayed higher-stage fifth-power syzygies rather than relying on finite-stage Felsch survival (`BX3`).
+
+---
+
+## 6. Replay Commands
 
 From `research/burnside-tower` (keep assertions enabled; never pass `-DNDEBUG`):
 
