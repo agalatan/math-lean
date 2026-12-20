@@ -261,6 +261,13 @@ the marked Havas–Wall–Wamsley table. These additions have no Lean check.
 | M6 | P and C | The three original traversals check 68,150,152 placements. One factor must attain both lengths 11 and 37 or more in the direct and coset tests. The orbit test, including the 66 specified cuts, gives 11 and 33. | Mixed source / codex-8e3d | [Source](sources/Burnside-Mixed.tex), [original replays](code/mixed/README.md) |
 | M7 | P and C, author only | Two root-centred traversals check 118,153,288 placements. One factor needs both $\lvert m\rvert\ge15$ and $\lvert m^5\rvert\ge43$ for the literal direct, coset and orbit tests. No extension to all cuts. | codex-8e3d | [Proof](notes/ROOTED.md), [driver](code/mixed/rooted.py) |
 
+### Pointed actions · [#171](https://github.com/agalatan/math-lean/issues/171)
+
+| ID | Status | Statement | Author / checker | Evidence |
+|---|---|---|---|---|
+| M7a | P, author only with local Lean algebra | For the ordinary M1 test, the maximal pointed orbit balls have a polynomial bound along some unbounded sequence iff $B$ is finite. Four coset observations determine a central coset. Each witness satisfies the size obstruction in the note. The polynomial bound remains open. | codex-8e3d / Lean for the four observations | [Proof](notes/FOLDS.md), [lemma](code/mixed/PointedCosets.lean) |
+| M7b | P and C, author only | For the coset family alone in M7, one factor must have root length at least 17 in the free product and fifth length at least 45 in the free group. The 681 paths stay distinct. The four offsets in the separate pointed twist test all admit radius-14 witnesses, including both finite controls. No unbounded family is established. | codex-8e3d | [Scope](notes/FOLDS.md), [replay](code/mixed/Pointed.cpp) |
+
 ## Ordinary mixed identity and conjugacy · [#72](https://github.com/agalatan/math-lean/issues/72)
 
 Use the [Membership notation](notes/JOINT.md). The letters $E,V$ of this
