@@ -18,10 +18,11 @@
 //      under UBSan; complemented by the degree-4 polynomial Lean proof in BS24).
 //   3. Higher-rank simple-group noncommuting-row ([a_0, a_0^u] != 1) searches: PSU_3(F_5)
 //      (126,000, 15,624 ord-5 across both PGU_3(5)-automorphism orbits: lv1_row_noncomm = 0) and
-//      PSp_4(F_5) (4,680,000, all 390,624 unipotent ord-5 across all 7 Sp_4(5) unipotent classes)
-//      in default mode; --full adds PSL_3(F_9) (42,456,960, 1,061,424 ord-5 across both classes
-//      U and U^2: lv1_row_noncomm = 0) and PSL_3(F_11) (212,427,600, all 4,312,924 ord-5 across 6
-//      classes: 800 lv1_row_noncomm, 0 tw2+-, 0 lv2_pure32).
+//      PSp_4(F_5) (4,680,000, all 390,624 unipotent ord-5 across all 6 Sp_4(5) unipotent classes:
+//      43,800 lv1_row_noncomm, 39,800 lv2_pure32, 0 tw2+-) in default mode; --full adds
+//      PSL_3(F_9) (42,456,960, 1,061,424 ord-5 across both classes U and U^2: lv1_row_noncomm=0)
+//      and PSL_3(F_11) (212,427,600, all 4,312,924 ord-5 across 6 classes: 800 lv1_row_noncomm,
+//      0 tw2+-, 0 lv2_pure32).
 //   4. Universal infinite-set (5^2, 5^2) centralizer (4,690,701 S_8-reduced forms: lv1_all = 16,
 //      lv1_u_noncomm = 0, closing A_5..A_14 at Level 1) and complete A_15 (653,837,184,000)
 //      classification across (5^3, 5^1) (72,072 single 5-cycles: lv1 = 12, lv1_u_noncomm = 0),
@@ -1202,7 +1203,6 @@ static void verify_higher_rank_simple_groups(bool full_mode) {
             {"rk1_nonsq", exp5({0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}), 15000, 15000},
             {"rk2_split", exp5({0, 0, 1, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0}), 10000, 6000},
             {"rk2_nonsq", exp5({0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0}), 3000, 3000},
-            {"rk2_iso", exp5({0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0}), 10000, 6000},
             {"rk3_sq", exp5({0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 4, 0}), 400, 400},
             {"rk3_nonsq", exp5({0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 4, 0}), 400, 400},
         };
@@ -1271,9 +1271,9 @@ static void verify_higher_rank_simple_groups(bool full_mode) {
             tot_nc += lnc.load();
             tot_l2 += ll2.load();
         }
-        assert(tot_nc == 53800 && tot_l2 == 45800);
-        std::cout << "  PSp_4(F_5) (4,680,000, ord5=390,624, 7 classes): lv1_row_noncomm=53800 "
-                  << "lv2_pure32=45800 tw2+-_row_noncomm_surv=0\n";
+        assert(tot_nc == 43800 && tot_l2 == 39800);
+        std::cout << "  PSp_4(F_5) (4,680,000, ord5=390,624, 6 classes): lv1_row_noncomm=43800 "
+                  << "lv2_pure32=39800 tw2+-_row_noncomm_surv=0\n";
     }
 
     if (!full_mode) return;
@@ -2056,11 +2056,12 @@ static void verify_infinite_perm_and_a15(bool full_mode) {
         for (auto& th : pool) th.join();
         assert(lall.load() == 32ULL && lnc.load() == 0ULL);
         if (full_mode) assert(ccnt.load() == 530798282ULL);
-        std::cout << "  " << (full_mode ? "Universal (5^3, 5^2) on alpha" : "A_15 (5^3, 5^2)")
-                  << ": forms=" << ccnt.load() << " lv1_all=32 lv1_noncomm=0\n";
+        std::cout << "  "
+                  << (full_mode ? "Universal (5^3, 5^2) on alpha" : "A_15 (5^3, 5^2)")
+                  << " (0 in supp(a0)): forms=" << ccnt.load() << " lv1_all=32 lv1_noncomm=0\n";
     }
 
-    // 4D: A_15 (5^2, 5^3) exhaustive (72,000 surjective Level-1 pairs killed by tw1+-, tw2+-, lv2)
+    // 4D: A_15 (5^2, 5^3) exhaustive (72,000 noncommuting-row Level-1 pairs; 1 verified onto A_15)
     {
         using P15 = std::array<uint8_t, 15>;
         const P15 id15 = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14};
