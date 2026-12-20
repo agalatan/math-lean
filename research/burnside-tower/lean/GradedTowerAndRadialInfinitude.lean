@@ -100,8 +100,10 @@ separation equivalence, direct-limit ball-injectivity criterion, uniform radial-
    `sphere_potential_exponential_growth`, `sphere_card_unbounded_of_harmonic_potential`,
    `twistGroup_infinite_of_harmonic_potential`, `free_infinite_of_twistGroup_harmonic_potential`):**
    - Upgrades `BT3` to exact bipartite weighted flow and edge conservation between arbitrary
-     vertex finsets `A, B ⊆ V`, yielding the exact rational harmonic potential identity
-     `∑ u ∈ A, ∑ l ∈ Fwd(u, B), W (step u l) / back(step u l, A) = ∑ v ∈ B, W v` (and in particular
+     vertex finsets `A, B ⊆ V`. Under the predecessor hypothesis `hback_pos` (`∀ v ∈ B, W v ≠ 0 →
+     1 ≤ back(v, A)`), derives the exact rational harmonic potential identity
+     `∑ u ∈ A, ∑ l ∈ Fwd(u, B), W (step u l) / back(step u l, A) = ∑ v ∈ B, W v` (and in particular,
+     when `∀ v ∈ B, 1 ≤ back(v, A)`,
      `(|B| : ℚ) = ∑ u ∈ A, ∑ l ∈ Fwd(u, B), 1 / back(step u l, A)`).
    - Proves that any potential `W : V → ℚ` (`W ≤ W_max`, `0 < ∑_{S 1} W`) satisfying the
      submartingale / Perron–Frobenius expansion law with `1 < lam` forces exponential growth

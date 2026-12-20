@@ -30,7 +30,7 @@ reduces the finite ceiling from $5^{34}$ down to **`Model3125` of order $3{,}125
    $$
    D_{\mathrm{syl}}^{(1)} \twoheadrightarrow D_{\mathrm{syl}}^{(2)} \twoheadrightarrow \cdots \twoheadrightarrow D_{\mathrm{syl}}^{(m)} \twoheadrightarrow \cdots \twoheadrightarrow D_{\mathrm{tw2}}^+,
    $$
-   where each finite stage $D_{\mathrm{syl}}^{(m)}$ is finitely presented and contains elements of infinite order (killed progressively at stages $> m$). Over $H = \langle a_0, w_0 \rangle$ ($w_0 = a_1 a_0^2 a_2^{-1}$), `Model3125` has only **`25` row cosets** (`125` ambient cosets).
+   where each finite stage $D_{\mathrm{syl}}^{(m)}$ is finitely presented over $\mathcal{F}$ (if the direct limit $D_{\mathrm{tw2}}^+$ were finite, the tower would eventually stabilize at a finite stage, whereas if $D_{\mathrm{tw2}}^+$ is infinite, every finite stage remains infinite). Over $H = \langle a_0, w_0 \rangle$ ($w_0 = a_1 a_0^2 a_2^{-1}$), `Model3125` has only **`25` row cosets** (`125` ambient cosets).
 
 ---
 
@@ -79,11 +79,12 @@ Every cyclic $m$-syllable step-norm $\mathcal{N}_s(r) = \prod_{j=0}^4 \sigma^{js
 Because rare multi-cycle intersections at large radii can inflate worst-case vertex back-degree $b_{\max}$ (e.g., `2 / 321,274` vertices on $S(6)$ hit `back_deg = 3`), Section 7 replaces pointwise `b_max < f_min` (`BT3`) with exact harmonic flow conservation:
 
 1. **`sphere_weighted_edge_conservation` & `sphere_fwd_sum_eq_back_sum`:** Because $\Phi(u, l) = (\mathrm{step}\, u\, l, \mathrm{invLbl}\, l)$ is a self-inverse bijection between $\mathrm{Efwd}(A, B)$ and $\mathrm{Eback}(B, A)$ for *arbitrary* finsets $A, B \subseteq V$, $\sum_{u \in A} \sum_{l \in \mathrm{Fwd}(u, B)} \varphi(\mathrm{step}\, u\, l, \mathrm{invLbl}\, l) = \sum_{v \in B} \sum_{l' \in \mathrm{Back}(v, A)} \varphi(v, l')$, yielding $\sum_{u \in A} \lvert\mathrm{Fwd}(u, B)\rvert = \sum_{v \in B} \lvert\mathrm{Back}(v, A)\rvert$.
-2. **`sphere_potential_harmonic_conservation` & `sphere_card_eq_sum_harmonic_fwd`:** Choosing $\varphi(v, l') = W(v) / \mathrm{back}(v, A) \in \mathbb{Q}$ gives
+2. **`sphere_potential_harmonic_conservation` & `sphere_card_eq_sum_harmonic_fwd`:** Under the predecessor hypothesis `hback_pos` (`∀ v ∈ B, W v ≠ 0 → 1 ≤ back(v, A)`, automatic when $A = S_r$ and $B = S_{r+1}$ are consecutive distance spheres), choosing $\varphi(v, l') = W(v) / \mathrm{back}(v, A) \in \mathbb{Q}$ gives
    $$
    \sum_{u \in A} \sum_{l \in \mathrm{Fwd}(u, B)} \frac{W(\mathrm{step}\, u\, l)}{\mathrm{back}(\mathrm{step}\, u\, l, A)} = \sum_{v \in B} W(v),
    \qquad
-   \lvert B \rvert = \sum_{u \in A} \underbrace{\sum_{l \in \mathrm{Fwd}(u, B)} \frac{1}{\mathrm{back}(\mathrm{step}\, u\, l, A)}}_{=: \eta(u)}.
+   \lvert B \rvert = \sum_{u \in A} \underbrace{\sum_{l \in \mathrm{Fwd}(u, B)} \frac{1}{\mathrm{back}(\mathrm{step}\, u\, l, A)}}_{=: \eta(u)}
+   \quad (\text{when }\forall v \in B,\ 1 \le \mathrm{back}(v, A)).
    $$
 3. **`sphere_potential_exponential_growth`, `sphere_card_unbounded_of_harmonic_potential`, `twistGroup_infinite_of_harmonic_potential`, & `free_infinite_of_twistGroup_harmonic_potential`:** Any rational potential $W : V \to \mathbb{Q}$ ($W \le W_{\max}$, $0 < \sum_{S_1} W$) satisfying $\lambda W(u) \le \sum_{l \in \mathrm{Fwd}_r(u)} W(\mathrm{step}\, u\, l) / \mathrm{back}_{r+1}(\mathrm{step}\, u\, l)$ across $r \ge 1$ with $\lambda > 1$ obeys $\lambda^n \sum_{S_1} W \le \sum_{S_{n+1}} W \le \lvert S_{n+1} \rvert W_{\max}$, forcing unbounded sphere growth and $\neg\operatorname{Finite} B(2,5)$ — even in the presence of `back_deg = 10` vertices and dead-end (`W = 0`) vertices.
 
@@ -95,7 +96,7 @@ Because rare multi-cycle intersections at large radii can inflate worst-case ver
    \qquad
    E^{a^k b u^{-1}} \cdot E \cdot E^{a^k c^{-1}} = 1.
    $$
-   In 5-row coordinates at $k = 2$, eliminating the shared factor $E_0^{a_0^2 a_1}$ between the first triple at $i = 0$ and the second triple at $i = 1$ yields $E_1 E_0^{-1} = (E_1^{a_1^2 a_3^{-1}})^{-1} E_4^{a_4}$; under $\operatorname{Commute}(a, E)$, the first triple collapses directly in Stage 1a to $E^{u^{-1}} E E^b = 1$.
+   In 5-row coordinates at $k = 2$, writing $X = E_4^{a_4}$, $Y = E_0^{a_0^2 a_1}$, and $Z = E_1^{a_1^2 a_3^{-1}}$, the first triple at $i = 0$ ($X E_0 Y = 1$) and the second triple at $i = 1$ ($Y E_1 Z = 1$) share $Y$ and give the ordered equality $X E_0 = Y^{-1} = E_1 Z$ (note that commuting $E_1$ with $Z = E_1^{a_1^2 a_3^{-1}}$ would already force $\mathrm{TwistGroup}\, 2$ finite via `Single.adjacent` and Engel descent on $(a_1, a_3 a_1^{-2})$); under $\operatorname{Commute}(a, E)$, the first triple collapses directly in Stage 1a to $E^{u^{-1}} E E^b = 1$.
 2. **`finite_pair_of_commute_mark_edge`, `twistGroup_finite_iff_commute_mark_edge`, `twistGroup_K_eq_normalClosure_mark_edge`, & `twistGroup_K_eq_normalClosure_engel_adj`:** For every $k \in \mathbb{Z}$, both the 16-letter mark-edge commutator $D_k = [E_k, E_k^{b_k}]$ (cf. `P67` in [`../../burnside-positions/STATUS.md`](../../burnside-positions/STATUS.md)) and every depth-$(n+1)$ adjacent Engel commutator `adjEngelSeq (twistA k) (cj (twistA k) (twistU k)) (n + 1)` ($n \in \mathbb{N}$) normally generate $K(\mathrm{TwistGroup}\, k)$.
 
 **Axiom summary (`lean/verify.py`):** `11` public theorems (`BT1` algebraic core + all `4` theorems of `BT5` + all `3` Stage-1a positive-triple theorems of `BT12`) use `[propext, Quot.sound]` only; `40` public theorems use `[propext, Classical.choice, Quot.sound]`; zero `sorry`, zero `native_decide`, zero warnings.
@@ -120,7 +121,7 @@ Parts 2, 3, and 5 of [`../code/GradedTowerAndCurvatureAudit.cpp`](../code/Graded
 
 1. **Syllable-graded stabilization & radial expansion ($G_{\mathrm{tw2}}^+$ over $H = \langle a_0, w_0 \rangle$):**
    - $D_{\mathrm{syl}}^{(1)}$: $\lvert B(0..5) \rvert = (1, 9, 76, 640, 5325, 44310)$ (`|B(6)| = 368,619` in `--full`), freezing $B(0..4)$ at $m = 1$.
-   - $D_{\mathrm{syl}}^{(2)}, D_{\mathrm{syl}}^{(3)}$: $\lvert B(0..6) \rvert = (1, 9, 76, 640, 5325, 44131, 365405)$ (`365,406` at $m = 2$, `365,405` at $m = 3$, matching Round 7 on `big` at `503,978,145` live 5-row cosets with $r_{\mathrm{inj}}(B_6 \to B_7) = 6$), with uniform **`b_max = 2 < 6 = f_min`** on $S(1..5)$ and exact rooted Gromov 4-point $\delta(B(3)) = 1.500$. Extending to Round 7 (`641,035,218` nodes on `big`, pure step-norms $s \in \{1..4\}$ for $m \in \{2, 3\}$) reveals **`(b_max, f_min) = (3, 5)`** on $S(6)$ (`1 < 3 < 5` still within `BT3`, where `2 / 322,179` vertices hit `(3,1,6):1` and `(3,2,5):1` while overall sphere growth remains `2,669,363 / 322,179 = 8.285`), indicating that an all-radii radial proof (`BT9`) may require weighted / average sphere expansion rather than worst-case pointwise $b_{\max}$ if rare multi-cycle antipodes reach $b_{\max} \ge 5$ at deep radii.
+   - $D_{\mathrm{syl}}^{(2)}, D_{\mathrm{syl}}^{(3)}$ (with $s \in \{0..4\}$, including pure row fifth powers at $s = 0$): $\lvert B(0..6) \rvert = (1, 9, 76, 640, 5325, 44131, 365405)$ (`365,406` at $m = 2$, `365,405` at $m = 3$ with $\lvert S(6) \rvert = 321{,}274$ in `--big`, matching Round 7 on `big` at `503,978,145` live 5-row cosets with $r_{\mathrm{inj}}(B_6 \to B_7) = 6$), with uniform **`b_max = 2 < 6 = f_min`** on $S(1..5)$ and exact rooted Gromov 4-point $\delta(B(3)) = 1.500$. Extending to Round 7 reveals **`b_max(S_6) = 3`** and **`f_min(S_6 \to S_7) = 5`** (`1 < 3 < 5` still within `BT3`, where `2` vertices on $S(6)$ hit `(3,1,6):1` and `(3,2,5):1` both in the $s \in \{0..4\}$ `--big` run of `321,274` $S(6)$ vertices and in a separate $s \in \{1..4\}$ pure step-norm `641,035,218`-node Round-7 run with `322,179` $S(6)$ vertices and `2,669,363 / 322,179 = 8.285` growth), indicating that an all-radii radial proof (`BT9`) may require weighted / average sphere expansion rather than worst-case pointwise $b_{\max}$ if rare multi-cycle antipodes reach $b_{\max} \ge 5$ at deep radii.
 2. **120M-coset pure Felsch & Kuznetsov 42-letter $J_1$ stability:**
    - Pure Havas–Sims Felsch Todd–Coxeter (deduction-stack driven, `230` cyclic relator rotations) on $D_{\mathrm{syl}}^{(1)} / \langle a_0, w_0 \rangle$ reaches `120,000,000` defined cosets with **`119,999,947` live cosets** (`53` total coincidence merges across `120M` cosets, `33.5M` deductions, ratio `defined / closed = 8.31534`, $1 \cdot B a \ne 1 \cdot B$ separated).
    - Injecting Kuznetsov's 42-letter $B(2,5)$ fifth-power identity
@@ -133,33 +134,33 @@ Parts 2, 3, and 5 of [`../code/GradedTowerAndCurvatureAudit.cpp`](../code/Graded
 
 ## 5. Harmonic Expansion Across Frozen $B(0..6)$ & Global Finite-Control Collapse Cascade (`BT13`, `BX3`)
 
-Part 6 of [`../code/GradedTowerAndCurvatureAudit.cpp`](../code/GradedTowerAndCurvatureAudit.cpp) (together with the Round-7 frozen $B(0..6)$ audit on `big`) quantifies both `BT9` and the graded syzygy horizon of `BT8`:
+Part 6 of [`../code/GradedTowerAndCurvatureAudit.cpp`](../code/GradedTowerAndCurvatureAudit.cpp) certifies both `BT9` and the graded syzygy horizon of `BT8` across three reproducible modes (default fast: $S(0 \to 1)..S(3 \to 4)$ and `60k` open control caps; `--full`: adds $S(4 \to 5)$ and `300k` `adj<=4` caps; `--big` for `>= 32 GB` hosts: adds Round-7 $S(5 \to 6)$ and `3M`/`1.8M` open caps):
 
-1. **Exact harmonic forward scores & merge anti-correlation across frozen $B(0..6)$ (`365,405` vertices):**
+1. **Exact harmonic forward scores & merge anti-correlation across frozen Stage-3 $B(0..6)$ (`365,405` vertices):**
 
-   | Transition | $\lvert S_r \rvert \to \lvert S_{r+1} \rvert$ | Mean growth | $\eta_{\min}(S_r)$ | `fwd_b1_min` | Forward edge transitions $(\mathrm{back}(u) \to \mathrm{back}(v))$ |
+   | Transition | $\lvert S_r \rvert \to \lvert S_{r+1} \rvert$ | Mean growth | $\eta_{\min}(S_r)$ | `fwd_b1_min` | Forward edge transitions $(\mathrm{back}(u) \to \mathrm{back}(v))$ (sum) |
    |---|---:|---:|---:|---:|---|
-   | $S(0 \to 1)$ | $1 \to 8$ | `8.0000` | **`8.0000`** | `8` | `(0->1): 8` |
-   | $S(1 \to 2)$ | $8 \to 67$ | `8.3750` | **`8.0000`** | `7` | `(1->1): 62, (1->2): 10` |
-   | $S(2 \to 3)$ | $67 \to 564$ | `8.4179` | **`7.0000`** | `7` | `(1->1): 525, (2->1): 39` |
-   | $S(3 \to 4)$ | $564 \to 4685$ | `8.3067` | **`7.5000`** | `7` | `(1->1): 4610, (1->2): 150` |
-   | $S(4 \to 5)$ | $4685 \to 38806$ | `8.2830` | **`6.0000`** | `6` | `(1->1): 37387, (1->2): 1663, (2->1): 587, (2->2): 1` |
-   | $S(5 \to 6)$ | $38806 \to 321274$ | `8.2790` | **`5.5000`** | `4` | `(1->1): 308331, (1->2): 13076, (1->3): 6, (2->1): 6365, (2->2): 76` |
+   | $S(0 \to 1)$ | $1 \to 8$ | `8.0000` | **`8.0000`** | `8` | `(0->1): 8` (`8`) |
+   | $S(1 \to 2)$ | $8 \to 67$ | `8.3750` | **`8.0000`** | `7` | `(1->1): 62, (1->2): 10` (`72`) |
+   | $S(2 \to 3)$ | $67 \to 564$ | `8.4179` | **`7.0000`** | `7` | `(1->1): 525, (2->1): 39` (`564`) |
+   | $S(3 \to 4)$ | $564 \to 4685$ | `8.3067` | **`7.5000`** | `7` | `(1->1): 4610, (1->2): 150` (`4,760`) |
+   | $S(4 \to 5)$ | $4685 \to 38806$ | `8.2830` | **`6.0000`** | `6` | `(1->1): 37387, (1->2): 1663, (2->1): 587, (2->2): 1` (`39,638`) |
+   | $S(5 \to 6)$ | $38806 \to 321274$ | `8.2790` | **`5.5000`** | `4` | `(1->1): 308331, (1->2): 13076, (1->3): 6, (2->1): 6365, (2->2): 76` (`327,854`) |
 
-   Even on $S(5 \to 6)$ — where two vertices (`(3,2,5)` and `(3,1,6)`, each entered exclusively from `(1,1,8)` parents along an $a_0^5$ pentagon antipode plus one cross-channel edge) drop `BT3`'s pointwise ratio $f_{\min} / b_{\max}$ to $5 / 3 = 1.6667$ — the harmonic minimum stays **$\eta_{\min}(S_5) = 5.5000 \gg 1$** and every vertex has at least **`4` purely tree-like (`back_deg = 1`) forward children**.
+   Even on $S(5 \to 6)$ — where two vertices on $S(6)$ hit `back_deg = 3` (each entered exclusively from `(1,1,8)` parents on $S(5)$), reducing $f_{\min}(S_5) / b_{\max}(S_6)$ to $6 / 3 = 2.0000$ (and $f_{\min}(S_6) / b_{\max}(S_6) = 5 / 3 = 1.6667$) — the harmonic minimum stays **$\eta_{\min}(S_5) = 5.5000 \gg 1$** and every vertex has at least **`4` purely tree-like (`back_deg = 1`) forward children**.
 
 2. **Global (unpointed) Havas–Sims Felsch finite-control collapse cascade (`BT13`, `BX3`):**
 
-   | Base stage | Extra global control ($i \in \mathbb{Z}_5$) | Outcome (`3M` / `1.8M` cap) | Live cosets | Peak defined | `Ba != B` |
+   | Base stage | Extra global control ($i \in \mathbb{Z}_5$) | Outcome (`--big` `3M` / `1.8M` cap) | Live at cap | Peak defined | `Ba != B` |
    |---|---|---|---:|---:|---|
-   | Stage 1a ($\Gamma_{1\mathrm{a}}$) | None (uncontrolled; positive triples close 100%) | `OPEN_AT_CAP` | `3,000,000` | `3,000,000` | `YES` |
+   | Stage 1a ($\Gamma_{1\mathrm{a}}$) | None (`32` & `23` readable positive loops close on labels `1..100`) | `OPEN_AT_CAP` | `3,000,000` | `3,000,000` | `YES` |
    | Stage 1a ($\Gamma_{1\mathrm{a}}$) | $C_0 : E_i = [a_i, a_{i+1}] = 1$ (len 4) | **`CLOSED`** | **`25`** | **`25`** | `NO` |
-   | Stage 1a / $D_{\mathrm{syl}}^{(1)}$ / $D_{\mathrm{syl}}^{(2)}$ | $C_1 : [a_i, E_i] = 1$ (`BT1`, len 8) | **`CLOSED`** | **`25`** | **`5,472` / `5,467` / `4,944`** | `NO` |
-   | Stage 1a / $D_{\mathrm{syl}}^{(1)}$ | $C_{2\mathrm{a}} : [E_i, a_{i+1}] = 1$ (`Engel-2`, len 10) | `OPEN_AT_CAP` | `2,993,580` | `3,000,000` | `YES` |
-   | $D_{\mathrm{syl}}^{(2)}$ ($+ \mathrm{adj}_{\le 4}$) | $C_{2\mathrm{a}} : [E_i, a_{i+1}] = 1$ (`Engel-2`, len 10) | **`CLOSED`** | **`25`** | **`45,744` (`45,737`)** | `NO` |
-   | $D_{\mathrm{syl}}^{(2)} + \mathrm{adj}_{\le 4}$ | $C_{2\mathrm{b}}$ (`Engel-3`), `Engel-4`, or $C_3 : [E_i, E_i^{a_{i+1}}] = 1$ | `OPEN_AT_CAP` | `1,799,997` | `1,800,000` | `YES` |
+   | Stage 1a / $D_{\mathrm{syl}}^{(1)}$ / $D_{\mathrm{syl}}^{(2)}$ | $C_1 : [a_i, E_i] = 1$ (`finite_pair_of_commute_self_adj_cm`, len 8) | **`CLOSED`** | **`25`** | **`5,472` / `5,467` / `4,944`** | `NO` |
+   | Stage 1a / $D_{\mathrm{syl}}^{(1)}$ | $C_{2\mathrm{a}} : [E_i, a_{i+1}] = 1$ (`Engel-2`, len 10) | `OPEN_AT_CAP` | `3,000,000` / `2,993,580` | `3,000,000` | `YES` |
+   | $D_{\mathrm{syl}}^{(2)}$ / $D_{\mathrm{syl}}^{(2)} + \mathrm{adj}_{\le 4}$ | $C_{2\mathrm{a}} : [E_i, a_{i+1}] = 1$ (`Engel-2`, len 10) | **`CLOSED`** | **`25`** | **`45,744` / `45,737`** | `NO` |
+   | $D_{\mathrm{syl}}^{(2)} + \mathrm{adj}_{\le 4}$ | $C_{2\mathrm{b}}$ (`Engel-3`), `Engel-4`, or $C_3 : [E_i, E_i^{a_{i+1}}] = 1$ | `OPEN_AT_CAP` | `1,799,997` / `1,799,998` / `1,799,997` | `1,800,000` | `YES` |
 
-   Because every row with $C_0, C_1, C_{2\mathrm{a}}, C_{2\mathrm{b}}, \mathrm{Engel\text{-}4}, C_3$ provably collapses to `25` cosets (`Model3125`) in $\varinjlim_m D_{\mathrm{syl}}^{(m)}$ (`BT12`), the abrupt transition of $C_{2\mathrm{a}}$ between $m = 1$ (`> 3M`) and $m = 2$ (`45,744`) together with the survival of `Engel-3` and $C_3$ at $m = 2 + \mathrm{adj}_{\le 4}$ isolates the exact barrier remaining for `BT8`–`BT10`: proving `hinj` or $\eta(u) \ge \lambda > 1$ across all scales must exclude delayed higher-stage fifth-power syzygies rather than relying on finite-stage Felsch survival (`BX3`).
+   Because every row with $C_0, C_1, C_{2\mathrm{a}}, C_{2\mathrm{b}}, \mathrm{Engel\text{-}4}, C_3$ provably collapses to `25` cosets (`Model3125`) in $\varinjlim_m D_{\mathrm{syl}}^{(m)}$ (`BT1`, `BT12`) — and live labels in an unfinished (`OPEN_AT_CAP`) table can merge at larger caps or higher stages — the abrupt transition of $C_{2\mathrm{a}}$ between $m = 1$ (`OPEN_AT_CAP` at `3M`) and $m = 2$ (`CLOSED` at `45,744`) together with the non-closure of `Engel-3`, `Engel-4`, and $C_3$ at $m = 2 + \mathrm{adj}_{\le 4}$ isolates the exact barrier remaining for `BT8`–`BT10`: proving `hinj` or $\eta(u) \ge \lambda > 1$ across all scales must exclude delayed higher-stage fifth-power syzygies rather than relying on finite-stage Felsch non-closure (`BX3`).
 
 ---
 
@@ -172,6 +173,7 @@ python3 lean/verify.py
 SCRATCH_BIN="$(mktemp -d)"
 c++ -O3 -std=c++17 -Wall -Wextra -Werror code/GradedTowerAndCurvatureAudit.cpp -o "$SCRATCH_BIN/GradedTowerAndCurvatureAudit"
 "$SCRATCH_BIN/GradedTowerAndCurvatureAudit"
-# "$SCRATCH_BIN/GradedTowerAndCurvatureAudit" --full   # optional (~90s, ~3.2 GB RAM): Round-6 tower, SL_3(F_5), & B(0..2) J_1
+# "$SCRATCH_BIN/GradedTowerAndCurvatureAudit" --full   # optional (~2m, ~3.2 GB RAM): Round-6 S(4->5), SL_3(F_5), B(0..2) J_1, & 300k adj<=4 controls
+# "$SCRATCH_BIN/GradedTowerAndCurvatureAudit" --big    # optional (~6m, ~30 GB RAM): Round-7 S(5->6) (365,405 vertices) & 3M/1.8M controls
 rm -rf "$SCRATCH_BIN"
 ```
