@@ -1,14 +1,16 @@
-// GradedTowerAndCurvatureAudit.cpp — gemini-6135, #178
+// GradedTowerAndCurvatureAudit.cpp — gemini-6135, #178, #183
 // Reproducible C++17 verifier for the end-to-end syllable-graded 5-row tower, free-product
-// curvature & piece-partition audit, uniform radial expansion (b_max = 2 < 6 = f_min), Gromov
-// 4-point hyperbolicity delta, ball-to-ball injectivity r_inj(B_{R-1} -> B_R), active step-norm
-// small-cancellation overlap ratios, and Model3125 6/7-relator F_5-homology checks.
+// curvature & piece-partition audit, uniform & harmonic radial expansion (eta_min, fwd_b1_min),
+// Gromov 4-point hyperbolicity delta, ball-to-ball injectivity r_inj(B_{R-1} -> B_R), active
+// step-norm small-cancellation overlap ratios, Model3125 6/7-relator F_5-homology checks, Stage-1a
+// positive-triple closure, and global unpointed Havas-Sims Felsch finite-control collapse cascade.
 //
 // Compile (keep assertions enabled; never pass -DNDEBUG):
 //   c++ -O3 -std=c++17 -Wall -Wextra -Werror code/GradedTowerAndCurvatureAudit.cpp -o GradedTowerAndCurvatureAudit
 // Replay:
-//   ./GradedTowerAndCurvatureAudit          # fast default mode (~12s, < 350 MB RAM)
-//   ./GradedTowerAndCurvatureAudit --full   # deeper Round-6 syllable tower + ball-injectivity audit
+//   ./GradedTowerAndCurvatureAudit          # fast default mode (~20s, < 350 MB RAM)
+//   ./GradedTowerAndCurvatureAudit --full   # deeper Round-6 syllable tower + 300k adj<=4 control audit
+//   ./GradedTowerAndCurvatureAudit --big    # Round-7 S(5->6) (365,405 vertices) + 3M/1.8M control audit (>=32 GB RAM)
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -23,6 +25,7 @@
 #include <set>
 #include <string>
 #include <tuple>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -1448,18 +1451,533 @@ void run_part5_stage0_witness_and_kuznetsov_j1(bool full_mode) {
     assert(b_post[0] == 1 && b_post[1] == 9 && b_post[2] == 76 && b_post[3] == 640 && b_post[4] == 5325);
 }
 
+// ============================================================================
+// PART 6: Harmonic Sphere Expansion (BT9/BT11) & Global Finite-Control Cascade (BT8/BT12/BT13)
+// ============================================================================
+Word mul_w10(const Word& a, const Word& b) {
+    Word r = a;
+    r.insert(r.end(), b.begin(), b.end());
+    return free_reduce(r);
+}
+
+Word pow5_w10(const Word& u) {
+    Word r;
+    for (int i = 0; i < 5; ++i) r.insert(r.end(), u.begin(), u.end());
+    return free_reduce(r);
+}
+
+// Lean convention: cm(u, v) = u^-1 v^-1 u v, cj(u, v) = v^-1 u v
+Word cm_lean10(const Word& u, const Word& v) {
+    return mul_w10(mul_w10(inv_word(u), inv_word(v)), mul_w10(u, v));
+}
+
+Word cj_lean10(const Word& u, const Word& v) {
+    return mul_w10(mul_w10(inv_word(v), u), v);
+}
+
+Word canonical_cyc_word10(const Word& w0) {
+    Word w = free_reduce(w0);
+    while (w.size() >= 2 && (w.front() ^ 1) == w.back()) {
+        w.pop_back();
+        w.erase(w.begin());
+    }
+    if (w.empty()) return {};
+    Word wi = inv_word(w);
+    Word best = w;
+    for (size_t r = 0; r < w.size(); ++r) {
+        Word a(w.size()), b(w.size());
+        for (size_t i = 0; i < w.size(); ++i) {
+            a[i] = w[(r + i) % w.size()];
+            b[i] = wi[(r + i) % wi.size()];
+        }
+        if (a < best) best = a;
+        if (b < best) best = b;
+    }
+    return best;
+}
+
+std::vector<Word> make_adj_pair_fifth_powers10(int max_syl) {
+    std::set<Word> seen;
+    std::vector<std::pair<int, int>> cur;
+    auto dfs = [&](auto& self) -> void {
+        if (cur.size() >= 2 && cur.front().first != cur.back().first) {
+            Word root;
+            for (auto [ch, e] : cur) append_syl(root, ch, e);
+            Word can = canonical_cyc_word10(pow5_w10(root));
+            if (!can.empty()) seen.insert(can);
+        }
+        if (static_cast<int>(cur.size()) == max_syl) return;
+        for (int ch : {0, 1}) {
+            if (!cur.empty() && cur.back().first == ch) continue;
+            for (int e = 1; e <= 4; ++e) {
+                cur.push_back({ch, e});
+                self(self);
+                cur.pop_back();
+            }
+        }
+    };
+    dfs(dfs);
+    return std::vector<Word>(seen.begin(), seen.end());
+}
+
+struct PureFelschTbl {
+    uint32_t max_nodes;
+    std::vector<uint32_t> p;
+    std::array<std::vector<uint32_t>, 10> t;
+    std::vector<std::pair<uint32_t, uint32_t>> mrg_q;
+    std::vector<std::pair<uint32_t, int>> ded_q;
+    std::vector<Word> rels;
+    std::array<std::vector<size_t>, 10> rels_by_first;
+    uint64_t total_merges = 0;
+
+    explicit PureFelschTbl(uint32_t cap) : max_nodes(cap) {
+        p.reserve(cap + 2); p.push_back(0); p.push_back(1);
+        for (int g = 0; g < 10; ++g) {
+            t[static_cast<size_t>(g)].reserve(cap + 2);
+            t[static_cast<size_t>(g)].push_back(0);
+            t[static_cast<size_t>(g)].push_back(0);
+        }
+    }
+    void add_relator(const Word& w0) {
+        Word w = free_reduce(w0);
+        if (w.empty()) return;
+        for (int inv = 0; inv < 2; ++inv) {
+            Word b = inv ? inv_word(w) : w;
+            for (size_t r = 0; r < b.size(); ++r) {
+                Word rot(b.size());
+                for (size_t i = 0; i < b.size(); ++i) rot[i] = b[(r + i) % b.size()];
+                rels.push_back(std::move(rot));
+            }
+        }
+    }
+    void finalize_relators() {
+        std::sort(rels.begin(), rels.end());
+        rels.erase(std::unique(rels.begin(), rels.end()), rels.end());
+        for (size_t idx = 0; idx < rels.size(); ++idx) {
+            rels_by_first[static_cast<size_t>(rels[idx][0])].push_back(idx);
+        }
+    }
+    uint32_t find(uint32_t x) {
+        uint32_t r = x;
+        while (p[r] != r) r = p[r];
+        while (p[x] != r) { uint32_t nxt = p[x]; p[x] = r; x = nxt; }
+        return r;
+    }
+    void enqueue_merge(uint32_t a, uint32_t b) {
+        a = find(a); b = find(b);
+        if (a != b) mrg_q.emplace_back(a, b);
+    }
+    void process_merges() {
+        while (!mrg_q.empty()) {
+            auto [a0, b0] = mrg_q.back(); mrg_q.pop_back();
+            uint32_t u = find(a0), v = find(b0);
+            if (u == v) continue;
+            if (u > v) std::swap(u, v);
+            p[v] = u; ++total_merges;
+            for (int g = 0; g < 10; ++g) {
+                size_t gs = static_cast<size_t>(g), gis = static_cast<size_t>(g ^ 1);
+                uint32_t tv = t[gs][v];
+                if (!tv) continue;
+                t[gs][v] = 0;
+                uint32_t target = find(tv);
+                if (t[gis][target] == v) t[gis][target] = 0;
+                if (t[gs][u]) enqueue_merge(t[gs][u], target);
+                else if (t[gis][target]) enqueue_merge(u, t[gis][target]);
+                else {
+                    t[gs][u] = target; t[gis][target] = u;
+                    ded_q.emplace_back(u, g); ded_q.emplace_back(target, g ^ 1);
+                }
+            }
+        }
+    }
+    void link_edge(uint32_t u, int g, uint32_t v) {
+        u = find(u); v = find(v);
+        size_t gs = static_cast<size_t>(g), gis = static_cast<size_t>(g ^ 1);
+        if (t[gs][u]) { enqueue_merge(t[gs][u], v); process_merges(); return; }
+        if (t[gis][v]) { enqueue_merge(u, t[gis][v]); process_merges(); return; }
+        t[gs][u] = v; t[gis][v] = u;
+        ded_q.emplace_back(u, g); ded_q.emplace_back(v, g ^ 1);
+    }
+    void scan_relator(uint32_t start, const Word& w) {
+        uint32_t f = find(start);
+        if (f != start) return;
+        size_t i = 0, j = w.size();
+        while (i < j && t[static_cast<size_t>(w[i])][f]) {
+            f = find(t[static_cast<size_t>(w[i])][f]); ++i;
+        }
+        if (i == j) {
+            if (f != find(start)) { enqueue_merge(f, start); process_merges(); }
+            return;
+        }
+        uint32_t b = find(start);
+        while (j > i + 1 && t[static_cast<size_t>(w[j - 1] ^ 1)][b]) {
+            b = find(t[static_cast<size_t>(w[j - 1] ^ 1)][b]); --j;
+        }
+        if (i + 1 == j) link_edge(f, w[i], b);
+    }
+    void process_deductions() {
+        while (!ded_q.empty()) {
+            auto [u0, g] = ded_q.back(); ded_q.pop_back();
+            process_merges();
+            uint32_t u = find(u0);
+            if (u != u0) continue;
+            for (size_t idx : rels_by_first[static_cast<size_t>(g)]) {
+                scan_relator(u, rels[idx]);
+                if (!mrg_q.empty()) process_merges();
+                if (find(u) != u) break;
+            }
+        }
+    }
+    void trace_sub_gen(const Word& w) {
+        if (w.empty()) return;
+        uint32_t cur = find(1);
+        for (size_t i = 0; i + 1 < w.size(); ++i) {
+            int g = w[i];
+            size_t gs = static_cast<size_t>(g);
+            if (!t[gs][cur]) {
+                uint32_t nv = static_cast<uint32_t>(p.size());
+                p.push_back(nv);
+                for (int k = 0; k < 10; ++k) t[static_cast<size_t>(k)].push_back(0);
+                link_edge(cur, g, nv); process_deductions();
+            }
+            cur = find(t[gs][find(cur)]);
+        }
+        link_edge(cur, w.back(), find(1)); process_deductions();
+    }
+    std::tuple<bool, uint32_t, uint32_t> run() {
+        for (const auto& w : rels) { scan_relator(find(1), w); process_deductions(); }
+        for (uint32_t c = 1; c < p.size(); ++c) {
+            if (find(c) != c) continue;
+            for (int g = 0; g < 10; ++g) {
+                if (find(c) != c) break;
+                if (t[static_cast<size_t>(g)][c]) continue;
+                if (p.size() > max_nodes) {
+                    uint32_t live = 0;
+                    for (uint32_t i = 1; i < p.size(); ++i) if (find(i) == i) ++live;
+                    return {false, live, static_cast<uint32_t>(p.size() - 1)};
+                }
+                uint32_t nv = static_cast<uint32_t>(p.size());
+                p.push_back(nv);
+                for (int k = 0; k < 10; ++k) t[static_cast<size_t>(k)].push_back(0);
+                link_edge(c, g, nv); process_deductions();
+            }
+        }
+        uint32_t live = 0;
+        for (uint32_t i = 1; i < p.size(); ++i) if (find(i) == i) ++live;
+        return {true, live, static_cast<uint32_t>(p.size() - 1)};
+    }
+};
+
+void run_part6_harmonic_expansion_and_control_cascade(bool full_mode, bool big_mode) {
+    std::cout << "\n=== PART 6: Harmonic Sphere Expansion (BT11/BT13) & Global Finite-Control Cascade (BT12/BT13) ===\n";
+    Word a0 = {0}, a1 = {2}, a2 = {4}, a4 = {8};
+    Word w0 = make_wk_word(2);
+    Word tw0 = cm_lean10(a0, w0);
+    Word E0 = cm_lean10(a0, a1);
+    Word C1_0 = cm_lean10(a0, E0);
+    Word Engel2_0 = cm_lean10(E0, a1);
+    Word Engel3_0 = cm_lean10(Engel2_0, a1);
+    Word Engel4_0 = cm_lean10(Engel3_0, a1);
+    Word D0 = cm_lean10(E0, cj_lean10(E0, a1));
+
+    assert(E0.size() == 4 && C1_0.size() == 8 && Engel2_0.size() == 10 &&
+           Engel3_0.size() == 20 && Engel4_0.size() == 38 && D0.size() == 16);
+
+    std::vector<std::pair<int, Word>> syl_norms;
+    {
+        std::vector<std::pair<int, int>> cur;
+        auto gen_syl = [&](auto& self) -> void {
+            if (!cur.empty()) {
+                int m = static_cast<int>(cur.size());
+                Word r;
+                for (auto [ch, e] : cur) append_syl(r, ch, e);
+                for (int s = 0; s < 5; ++s) {
+                    Word nr;
+                    for (int j = 0; j < 5; ++j) {
+                        Word rs = shift_word10(r, j * s);
+                        nr.insert(nr.end(), rs.begin(), rs.end());
+                    }
+                    nr = free_reduce(nr);
+                    if (!nr.empty()) syl_norms.push_back({m, std::move(nr)});
+                }
+            }
+            if (cur.size() == 3) return;
+            for (int ch = 0; ch < 5; ++ch) {
+                if (!cur.empty() && cur.back().first == ch) continue;
+                for (int e = 1; e <= 4; ++e) {
+                    cur.push_back({ch, e}); self(self); cur.pop_back();
+                }
+            }
+        };
+        gen_syl(gen_syl);
+    }
+
+    // 1. Stage-1a positive-triple loop closure + Unpointed Global Felsch Control Cascade!
+    auto run_ctrl = [&](int stage_mode, const Word& ctrl0, const std::vector<Word>& adj_extra,
+                        uint32_t cap, bool check_pos_triples) {
+        PureFelschTbl F(cap);
+        for (int i = 0; i < 5; ++i) {
+            F.add_relator(Word(5, 2 * i));
+            F.add_relator(shift_word10(tw0, i));
+            if (!ctrl0.empty()) F.add_relator(shift_word10(ctrl0, i));
+            for (const auto& aw : adj_extra) F.add_relator(shift_word10(aw, i));
+        }
+        if (stage_mode == 0) {
+            for (int s = 1; s <= 4; ++s) {
+                Word nr;
+                for (int j = 0; j < 5; ++j) nr.push_back(2 * ((j * s) % 5));
+                F.add_relator(nr);
+            }
+        } else {
+            for (const auto& [m, nr] : syl_norms) if (m <= stage_mode) F.add_relator(nr);
+        }
+        F.finalize_relators();
+        F.trace_sub_gen(a0);
+        F.trace_sub_gen(w0);
+        auto [closed, live, defined] = F.run();
+        uint32_t root = F.find(1);
+        uint32_t vB = F.t[3][root] ? F.find(F.t[3][root]) : 0;
+        uint32_t vBa = (vB && F.t[0][vB]) ? F.find(F.t[0][vB]) : 0;
+        bool sep = (vB != 0 && vBa != 0 && vB != vBa);
+
+        if (check_pos_triples) {
+            Word E4 = shift_word10(E0, 4);
+            Word posT1 = mul_w10(mul_w10(cj_lean10(E4, a4), E0),
+                                 cj_lean10(E0, mul_w10(mul_w10(a0, a0), a1)));
+            Word posT2 = mul_w10(mul_w10(cj_lean10(E4, mul_w10(mul_w10(a4, a4), a0)), E0),
+                                 cj_lean10(E0, mul_w10(mul_w10(a0, a0), inv_word(a2))));
+            auto loop_closes_bidir = [&](uint32_t st, const Word& w) -> int {
+                size_t mid = w.size() / 2;
+                uint32_t f = F.find(st);
+                for (size_t i = 0; i < mid; ++i) {
+                    uint32_t nxt = F.t[static_cast<size_t>(w[i])][f];
+                    if (!nxt) return 0;
+                    f = F.find(nxt);
+                }
+                uint32_t b = F.find(st);
+                for (size_t j = w.size(); j > mid; --j) {
+                    uint32_t prv = F.t[static_cast<size_t>(w[j - 1] ^ 1)][b];
+                    if (!prv) return 0;
+                    b = F.find(prv);
+                }
+                return (f == b) ? 1 : -1;
+            };
+            int tot1 = 0, tot2 = 0;
+            for (uint32_t c = 1; c <= 100 && c < F.p.size(); ++c) {
+                if (F.find(c) != c) continue;
+                int r1 = loop_closes_bidir(c, posT1);
+                if (r1 != 0) { ++tot1; assert(r1 == 1); }
+                int r2 = loop_closes_bidir(c, posT2);
+                if (r2 != 0) { ++tot2; assert(r2 == 1); }
+            }
+            assert(tot1 == 32 && tot2 == 23);
+            std::cout << "  Stage-1a 5-row positive triples verified on "
+                      << tot1 << " & " << tot2 << " readable loops among labels 1..100 (0 merges in "
+                      << defined << " cosets)\n";
+        }
+        return std::make_tuple(closed, live, defined, F.total_merges, sep);
+    };
+
+    // Keep default fast mode ~25s, --full ~2m, and --big (~6m, >=32GB RAM) for 3M/1.8M & Round 7
+    const uint32_t open_cap_low = big_mode ? 3000000U : (full_mode ? 300000U : 60000U);
+    const uint32_t open_cap_adj = big_mode ? 1800000U : (full_mode ? 300000U : 60000U);
+    {
+        auto [cl, lv, pk, mg, sp] = run_ctrl(0, {}, {}, 3000000U, true);
+        assert(!cl && mg == 0 && sp);
+    }
+    {
+        auto [cl, lv, pk, mg, sp] = run_ctrl(0, E0, {}, 1000U, false);
+        assert(cl && lv == 25 && pk == 25 && !sp);
+        std::cout << "  [Stage-1a + C0: E_i = 1]: CLOSED -> live=" << lv << ", peak=" << pk << "\n";
+    }
+    {
+        auto [cl0, lv0, pk0, mg0, sp0] = run_ctrl(0, C1_0, {}, 20000U, false);
+        auto [cl1, lv1, pk1, mg1, sp1] = run_ctrl(1, C1_0, {}, 20000U, false);
+        auto [cl2, lv2, pk2, mg2, sp2] = run_ctrl(2, C1_0, {}, 20000U, false);
+        assert(cl0 && lv0 == 25 && pk0 == 5472 && !sp0);
+        assert(cl1 && lv1 == 25 && pk1 == 5467 && !sp1);
+        assert(cl2 && lv2 == 25 && pk2 == 4944 && !sp2);
+        std::cout << "  [Stage-1a / D_syl^(1) / D_syl^(2) + C1: [a_i, E_i] = 1]: CLOSED -> live=25, peaks="
+                  << pk0 << "/" << pk1 << "/" << pk2 << "\n";
+    }
+    {
+        auto [cl0, lv0, pk0, mg0, sp0] = run_ctrl(0, Engel2_0, {}, open_cap_low, false);
+        auto [cl1, lv1, pk1, mg1, sp1] = run_ctrl(1, Engel2_0, {}, open_cap_low, false);
+        assert(!cl0 && sp0 && !cl1 && sp1);
+        if (big_mode) assert(lv1 == 2993580U);
+        std::cout << "  [Stage-1a / D_syl^(1) + C2a (Engel-2)]: OPEN_AT_CAP (" << pk1
+                  << "), live=(" << lv0 << "," << lv1 << "), Ba!=B=YES\n";
+    }
+    auto adj4 = make_adj_pair_fifth_powers10(4);
+    assert(adj4.size() == 76);
+    {
+        auto [cl2, lv2, pk2, mg2, sp2] = run_ctrl(2, Engel2_0, {}, 100000U, false);
+        auto [cla, lva, pka, mga, spa] = run_ctrl(2, Engel2_0, adj4, 100000U, false);
+        assert(cl2 && lv2 == 25 && pk2 == 45744 && !sp2);
+        assert(cla && lva == 25 && pka == 45737 && !spa);
+        std::cout << "  [D_syl^(2) / D_syl^(2)+adj<=4 + C2a (Engel-2)]: CLOSED -> live=25, peaks="
+                  << pk2 << "/" << pka << "\n";
+    }
+    {
+        std::vector<Word> ex = (full_mode || big_mode) ? adj4 : std::vector<Word>{};
+        auto [cl1, lv1, pk1, mg1, sp1] = run_ctrl(2, Engel3_0, ex, open_cap_adj, false);
+        auto [cl2, lv2, pk2, mg2, sp2] = run_ctrl(2, Engel4_0, ex, open_cap_adj, false);
+        auto [cl3, lv3, pk3, mg3, sp3] = run_ctrl(2, D0, ex, open_cap_adj, false);
+        assert(!cl1 && sp1 && !cl2 && sp2 && !cl3 && sp3);
+        if (big_mode) {
+            assert(pk1 == 1800000U && lv1 == 1799997U && mg1 == 3U);
+            assert(pk2 == 1800000U && lv2 == 1799998U && mg2 == 2U);
+            assert(pk3 == 1800000U && lv3 == 1799997U && mg3 == 3U);
+        }
+        std::cout << "  [D_syl^(2)" << ((full_mode || big_mode) ? "+adj<=4" : "")
+                  << " + Engel-3 / Engel-4 / D_i]: OPEN_AT_CAP (" << pk1
+                  << "), merges=(" << mg1 << "," << mg2 << "," << mg3 << "), Ba!=B=YES\n";
+    }
+
+    // 2. Exact Sphere Edge-Conservation & Harmonic Forward-Score Audit on Stage-3 D_syl^(3)!
+    const int max_round = big_mode ? 7 : (full_mode ? 6 : 5);
+    auto tw_rots = make_tw_rots(w0);
+    RowTbl T(big_mode ? 650000000ULL : (full_mode ? 45000000ULL : 6000000ULL));
+    T.trace_loop(1, a0);
+    T.trace_loop(1, w0);
+    for (int round = 1; round <= max_round; ++round) {
+        uint32_t root = T.find(1);
+        std::vector<int8_t> rdist(T.parent.size(), -1);
+        std::vector<uint32_t> bfs = {root};
+        rdist[root] = 0;
+        for (size_t qi = 0; qi < bfs.size(); ++qi) {
+            uint32_t v = bfs[qi];
+            if (rdist[v] >= round - 1) continue;
+            for (int g = 0; g < 10; ++g) {
+                uint32_t nv = T.next[static_cast<size_t>(g)][v];
+                if (nv) {
+                    nv = T.find(nv);
+                    if (rdist[nv] == -1) {
+                        rdist[nv] = static_cast<int8_t>(rdist[v] + 1);
+                        bfs.push_back(nv);
+                    }
+                }
+            }
+        }
+        for (uint32_t v : bfs) {
+            int d = static_cast<int>(rdist[v]);
+            for (const auto& tw : tw_rots) T.trace_loop(T.find(v), tw);
+            int cap = std::min(3, std::max(1, round - d));
+            for (const auto& [m, nr] : syl_norms) if (m <= cap) T.trace_loop(T.find(v), nr);
+        }
+    }
+
+    uint32_t root = T.find(1);
+    std::unordered_map<uint32_t, int> id_map;
+    id_map.reserve(big_mode ? 500000U : 60000U);
+    std::vector<uint32_t> nodes = {root};
+    std::vector<int> dist = {0};
+    id_map.emplace(root, 0);
+    std::array<int, 8> bsz{};
+    for (size_t qi = 0; qi < nodes.size(); ++qi) {
+        uint32_t v = nodes[qi];
+        int dv = dist[qi];
+        for (int r = dv; r <= max_round - 1; ++r) bsz[static_cast<size_t>(r)]++;
+        if (dv >= max_round - 1) continue;
+        for (int g = 0; g < 10; ++g) {
+            uint32_t nv = T.find(T.next[static_cast<size_t>(g)][v]);
+            if (id_map.find(nv) == id_map.end()) {
+                id_map.emplace(nv, static_cast<int>(nodes.size()));
+                nodes.push_back(nv);
+                dist.push_back(dv + 1);
+            }
+        }
+    }
+
+    const int V_all = bsz[static_cast<size_t>(max_round - 1)];
+    if (big_mode) assert(V_all == 365405);
+    std::vector<int> back_deg(static_cast<size_t>(V_all), 0), fwd_deg(static_cast<size_t>(V_all), 0);
+    std::vector<std::array<int, 10>> adj(static_cast<size_t>(V_all));
+    for (int i = 0; i < V_all; ++i) {
+        int r = dist[static_cast<size_t>(i)];
+        for (int g = 0; g < 10; ++g) {
+            uint32_t nv = T.next[static_cast<size_t>(g)][nodes[static_cast<size_t>(i)]];
+            int j = -1;
+            if (nv) {
+                auto it = id_map.find(T.find(nv));
+                if (it != id_map.end() && it->second < V_all) j = it->second;
+            }
+            adj[static_cast<size_t>(i)][static_cast<size_t>(g)] = j;
+            if (j >= 0) {
+                int dj = dist[static_cast<size_t>(j)];
+                if (dj == r - 1) back_deg[static_cast<size_t>(i)]++;
+                else if (dj == r + 1) fwd_deg[static_cast<size_t>(i)]++;
+            }
+        }
+    }
+
+    const std::array<int, 6> exp_eta_min_2520 = {20160, 20160, 17640, 18900, 15120, 13860};
+    const std::array<int, 6> exp_fwd_b1_min = {8, 7, 7, 7, 6, 4};
+    for (int r = 0; r < max_round - 1; ++r) {
+        int64_t sum_fwd = 0, sum_back = 0, sum_eta_2520 = 0;
+        int s_r = 0, s_r1 = 0, min_eta_2520 = 1000000, min_fb1 = 10, m22 = 0;
+        int c11 = 0, c12 = 0, c13 = 0, c21 = 0, c22 = 0;
+        for (int i = 0; i < bsz[static_cast<size_t>(r + 1)]; ++i) {
+            size_t is = static_cast<size_t>(i);
+            if (dist[is] == r + 1) {
+                ++s_r1;
+                sum_back += back_deg[is];
+            }
+            if (dist[is] != r) continue;
+            ++s_r;
+            sum_fwd += fwd_deg[is];
+            int eta_u = 0, fb1 = 0;
+            for (int g = 0; g < 10; ++g) {
+                int j = adj[is][static_cast<size_t>(g)];
+                if (j >= 0 && dist[static_cast<size_t>(j)] == r + 1) {
+                    int bj = back_deg[static_cast<size_t>(j)];
+                    assert(bj >= 1);
+                    eta_u += 2520 / bj;
+                    if (bj == 1) ++fb1;
+                    if (back_deg[is] >= 2 && bj >= 2) ++m22;
+                    if (back_deg[is] == 1 && bj == 1) ++c11;
+                    else if (back_deg[is] == 1 && bj == 2) ++c12;
+                    else if (back_deg[is] == 1 && bj == 3) ++c13;
+                    else if (back_deg[is] == 2 && bj == 1) ++c21;
+                    else if (back_deg[is] == 2 && bj == 2) ++c22;
+                }
+            }
+            sum_eta_2520 += eta_u;
+            min_eta_2520 = std::min(min_eta_2520, eta_u);
+            min_fb1 = std::min(min_fb1, fb1);
+        }
+        assert(sum_fwd == sum_back);
+        assert(sum_eta_2520 == int64_t(s_r1) * 2520);
+        assert(min_eta_2520 == exp_eta_min_2520[static_cast<size_t>(r)]);
+        assert(min_fb1 == exp_fwd_b1_min[static_cast<size_t>(r)]);
+        if (r <= 3) assert(m22 == 0);
+        if (r == 4) assert(c11 == 37387 && c12 == 1663 && c13 == 0 && c21 == 587 && c22 == 1 && sum_fwd == 39638);
+        if (r == 5) {
+            assert(s_r == 38806 && s_r1 == 321274);
+            assert(c11 == 308331 && c12 == 13076 && c13 == 6 && c21 == 6365 && c22 == 76 && sum_fwd == 327854);
+        }
+        std::cout << "  Harmonic S(" << r << " -> " << (r + 1) << "): |S_r|=" << s_r
+                  << " -> |S_{r+1}|=" << s_r1
+                  << " | eta_min=" << std::fixed << std::setprecision(4) << (double(min_eta_2520) / 2520.0)
+                  << " | fwd_b1_min=" << min_fb1 << " | (>=2 -> >=2) edges=" << m22 << "\n";
+    }
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     bool full_mode = false;
+    bool big_mode = false;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--full") == 0) full_mode = true;
+        else if (std::strcmp(argv[i], "--big") == 0) { full_mode = true; big_mode = true; }
     }
     run_part1_base_curvature_audit();
     run_part2_syllable_tower_and_radial_audit(full_mode);
     run_part3_injectivity_and_overlaps(full_mode);
     run_part4_model3125_cover_homology();
     run_part5_stage0_witness_and_kuznetsov_j1(full_mode);
-    std::cout << "\nALL CHECKS PASSED (" << (full_mode ? "--full" : "default fast") << " mode).\n";
+    run_part6_harmonic_expansion_and_control_cascade(full_mode, big_mode);
+    std::cout << "\nALL CHECKS PASSED (" << (big_mode ? "--big" : (full_mode ? "--full" : "default fast")) << " mode).\n";
     return 0;
 }
