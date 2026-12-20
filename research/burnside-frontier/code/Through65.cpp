@@ -278,7 +278,9 @@ static void search_len(int len) {
 
   int nthreads = omp_get_max_threads();
   vector<vector<pair<U, Id>>> thread_tabs(nthreads);
+#ifdef _OPENMP
   #pragma omp parallel
+#endif
   {
     int tid = omp_get_thread_num();
     auto& my_tab = thread_tabs[tid];
@@ -291,7 +293,9 @@ static void search_len(int len) {
         self(self, i + 1, 2 * u + (g - 1), step(t, g), j, g > minimum ? i + 1 : period);
       }
     };
+#ifdef _OPENMP
     #pragma omp for schedule(dynamic, 1)
+#endif
     for (size_t idx = 0; idx < ltasks.size(); idx++) {
       const auto& tk = ltasks[idx];
       dfsL(dfsL, tk.i, tk.u, tk.t, tk.k, tk.period);
@@ -333,7 +337,9 @@ static void search_len(int len) {
   uint64_t total_hits = 0, total_cyclic = 0;
   vector<vector<string>> thread_good(nthreads);
 
+#ifdef _OPENMP
   #pragma omp parallel reduction(+:total_hits, total_cyclic)
+#endif
   {
     int tid = omp_get_thread_num();
     auto& my_good = thread_good[tid];
@@ -373,7 +379,9 @@ static void search_len(int len) {
         self(self, i + 1, 2 * u + (g - 1), back_step(t, g), j);
       }
     };
+#ifdef _OPENMP
     #pragma omp for schedule(dynamic, 1)
+#endif
     for (size_t idx = 0; idx < rtasks.size(); idx++) {
       const auto& tk = rtasks[idx];
       dfsR(dfsR, tk.i, tk.u, tk.t, tk.k);
@@ -391,15 +399,45 @@ static void search_len(int len) {
   if (len == 65) assert(tab.size() == 140195998 && total_hits == 49977237 && total_cyclic == 558458 && good.size() == 630);
 
   int exceptional = 0, greedy_surv = 0;
-  for (const auto& s : good) {
-    if (witness_label(s) != "000000") ++exceptional;
-    if (!greedy_c5c5(simplify_c5c5(s)).empty()) ++greedy_surv;
+  vector<string> good_witness(good.size());
+  vector<string> good_kind(good.size());
+  for (size_t i = 0; i < good.size(); i++) {
+    good_witness[i] = witness_label(good[i]);
+    if (good_witness[i] != "000000") ++exceptional;
+    bool surv = !greedy_c5c5(simplify_c5c5(good[i])).empty();
+    if (surv) ++greedy_surv;
+    good_kind[i] = surv ? "tie_bfs" : "greedy";
   }
   if (len == 45) assert(exceptional == 24 && greedy_surv == 0);
   if (len == 50) assert(exceptional == 60 && greedy_surv == 0);
   if (len == 55) assert(exceptional == 112 && greedy_surv == 0);
   if (len == 60) assert(exceptional == 152 && greedy_surv == 2);
   if (len == 65) assert(exceptional == 576 && greedy_surv == 68);
+
+  if (len == 65) {
+    ifstream tsv("data/pos65_certificates.tsv");
+    assert(tsv.is_open());
+    string line;
+    size_t row_idx = 0;
+    while (getline(tsv, line)) {
+      if (line.empty()) continue;
+      assert(row_idx < good.size());
+      size_t t1 = line.find('\t');
+      assert(t1 != string::npos);
+      size_t t2 = line.find('\t', t1 + 1);
+      assert(t2 != string::npos);
+      size_t t3 = line.find('\t', t2 + 1);
+      assert(t3 != string::npos);
+      string tw = line.substr(0, t1);
+      string tlbl = line.substr(t1 + 1, t2 - (t1 + 1));
+      string tkind = line.substr(t2 + 1, t3 - (t2 + 1));
+      assert(tw == good[row_idx]);
+      assert(tlbl == good_witness[row_idx]);
+      assert(tkind == good_kind[row_idx]);
+      ++row_idx;
+    }
+    assert(row_idx == good.size());
+  }
 
   double dt = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
   cout << "=== VERIFIED n=" << len << " ==="
@@ -409,7 +447,27 @@ static void search_len(int len) {
        << " good=" << good.size()
        << " witness_nz=" << exceptional
        << " greedy_survivors=" << greedy_surv
+       << (len == 65 ? " [TSV 630/630 words+tags matched]" : "")
        << " (" << dt << "s)" << endl;
+}
+
+static void verify_z70_completion() {
+  const string L1981 = "ababbabaababbabaababbababaabbabaabba";
+  const string R1981 = "babaababbabaababbaabbabaabbabaabbaab";
+  const string T1981 = "baabbabaabbabaabbaababbabaababbaba";
+  const string U6 = "babaab";
+  const string U8 = "baababba";
+  assert(L1981.size() == 36 && R1981.size() == 36 && T1981.size() == 34);
+  const string LT = L1981 + T1981;
+  const string Z70 = R1981 + T1981;
+  assert(LT.size() == 70 && Z70.size() == 70);
+  const string rot22 = LT.substr(22) + LT.substr(0, 22);
+  assert(rot22 == (U6 + U6 + U6 + U6 + U6) + (U8 + U8 + U8 + U8 + U8));
+  assert(value_str(L1981) == value_str(R1981));
+  assert(value_str(LT) == V{});
+  assert(value_str(Z70) == V{});
+  cout << "=== VERIFIED Z_70 (Shlepkin #1981 completion, len=70, 34-coord HWW=0, witness="
+       << witness_label(Z70) << ") ===" << endl;
 }
 
 int main(int argc, char** argv) {
@@ -426,6 +484,7 @@ int main(int argc, char** argv) {
   setupNeg();
   load_witness(pos_dir);
   setup_auto(pos_dir);
+  verify_z70_completion();
 
   search_len(45);
   search_len(50);

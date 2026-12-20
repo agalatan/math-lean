@@ -16,20 +16,30 @@ Machine-checked Lean 4 formalization for `research/burnside-frontier` (#190):
      `TraceStep.pow5` preserve triviality `evalWord x y w = 1` as an **exact equivalence** in
      every group `G` satisfying `∀ g : G, g ^ 5 = 1`.
 
-2. **Kernel Certification of the 8 Non-Greedy Length-65 Positive Orbits, Shlepkin `S₁` 60-Letter
-   Equivalence, and the `{60, ≥ 70}` Positive-Gap Dichotomy (`pos65Clusters_length_and_pos`,
-   `pos65Cluster1_eq_one` .. `pos65Cluster8_eq_one`, `shlepkin_s1_iff_pos60Q_eq_one`,
-   `min_pos_exception_eq_60_or_ge_70`):**
+2. **Kernel Certification of All 17 Non-Greedy Length-65 Positive Orbits, Shlepkin `S₁` 60-Letter
+   & `#1981` 70-Letter Equivalences, and the Sharp `{60, 70}` Positive-Gap Dichotomy
+   (`evalWord_reverse`, `evalWord_eq_one_of_inPosOrbit`, `pos65Orbits_length_and_pos`,
+   `pos65Orbit1_eq_one` .. `pos65Orbit17_eq_one`, `shlepkin_s1_iff_pos60Q_eq_one`,
+   `z70Word_length_and_pos`, `shlepkin_1981_iff_z70Word_eq_one`,
+   `shorten_rotWord_eq_one_iff`, `no_pos_exception_lt_60`, `no_pos_exception_lt_70_of_s1`,
+   `sharp_pos_exception_60_or_70`):**
    - Certifies directly in the Lean 4 kernel (`rfl` on `applyTrace`, zero `native_decide`,
-     standard axioms only) that all 8 canonical length-65 positive representatives whose
-     `C₅ * C₅` greedy reduction stalled at lengths `35` and `44` evaluate to `1` in every group
-     of exponent dividing `5`.
-   - Formalizes the literal 60-letter Shlepkin `S₁` equivalence
-     `evalWord x y pos60Q = 1 ↔ evalWord x y shlepkinL1 = evalWord x y shlepkinR1` via
-     `shlepkinR1 ++ shlepkinT1 = fifthWord shlepkinD1`, and proves that under any scan
-     classification through length `65`, every nontrivial positive `R(2,5)`-identity word in a
-     group `G` either forces `pos60Q ≠ 1` (on `(x, y)` or `(y, x)`, giving a length-`60`
-     exception) or has length `≥ 70`.
+     standard axioms only) that all 17 canonical length-65 positive necklace-orbit representatives
+     whose strict greedy `C₅ * C₅` reduction stalled (covering all `68 = 17 × 4` non-greedy
+     necklaces under `{rotation, reversal, swapAB}` via `evalWord_eq_one_of_inPosOrbit`) evaluate
+     to `1` in every group of exponent dividing `5`.
+   - Formalizes both the 60-letter Shlepkin `S₁` equivalence
+     `evalWord x y pos60Q = 1 ↔ evalWord x y shlepkinL1 = evalWord x y shlepkinR1` and the
+     70-letter Shlepkin `#1981` (`Catalogue.criterion1981`) completion `z70Word` satisfying
+     `evalWord x y z70Word = 1 ↔ evalWord x y shlepkin1981L = evalWord x y shlepkin1981R` via the
+     two-fifth-power factorization
+     `rotWord 22 (shlepkin1981L ++ shlepkin1981T) = fifthWord shlepkin1981U6 ++ fifthWord shlepkin1981U8`.
+   - Formalizes circular shortening soundness (`shorten_rotWord_eq_one_iff`) and proves by strong
+     induction on word length (`sharp_pos_exception_60_or_70`) that under `PosScanLt70` (where
+     reducible candidates shorten on the circle and irreducible candidates of length `< 70` reduce
+     to `1` or rotations/swaps of `pos60Q`), failure of Shlepkin `#1981` forces the minimum length
+     of a failing positive `R`-identity to be `60` (iff `S₁` fails on `(x, y)` or `(y, x)`) or
+     `70` (attained by `z70Word` when `S₁` holds).
 
 3. **Universal Cyclic-Extension Centralizer Helper Reduction, `ℤ * C₅` Single-Fifth-Power Helpers
    for `J₁` and `S₋₁`, and Unconditional Metabelian Vanishing of `J₂`
@@ -205,6 +215,54 @@ theorem evalWord_rotWord_eq_one_iff {G : Type*} [Group G] (x y : G) (k : ℕ)
     rw [evalWord_append, hsplit]
     exact mul_comm_eq_one_iff (evalWord x y (l.take m)) (evalWord x y (l.drop m))
 
+private lemma rotWord_length (k : ℕ) (w : List SignLetter) :
+    (rotWord k w).length = w.length := by
+  cases w with
+  | nil => rfl
+  | cons c cs =>
+    set l := c :: cs
+    set m := k % l.length
+    have hle : m ≤ l.length := Nat.le_of_lt (Nat.mod_lt k (Nat.succ_pos cs.length))
+    change (l.drop m ++ l.take m).length = l.length
+    rw [List.length_append, List.length_drop, List.length_take, Nat.min_eq_left hle]
+    omega
+
+private lemma evalWord_swapAB {G : Type*} [Group G] (x y : G) (w : List SignLetter) :
+    evalWord x y (w.map SignLetter.swapAB) = evalWord y x w := by
+  induction w with
+  | nil => rfl
+  | cons c cs ih =>
+    cases c <;> simp [SignLetter.swapAB, evalWord_cons, evalLetter, ih]
+
+private lemma evalLetter_inv_pair {G : Type*} [Group G] (x y : G) (c : SignLetter) :
+    (evalLetter x⁻¹ y⁻¹ c)⁻¹ = evalLetter x y c := by
+  cases c <;> simp [evalLetter]
+
+theorem evalWord_reverse {G : Type*} [Group G] (x y : G) (w : List SignLetter) :
+    evalWord x y w.reverse = (evalWord x⁻¹ y⁻¹ w)⁻¹ := by
+  induction w with
+  | nil => simp [evalWord]
+  | cons c cs ih =>
+    simp only [List.reverse_cons, evalWord_append, ih, evalWord_cons, evalWord_nil, mul_one]
+    rw [mul_inv_rev, evalLetter_inv_pair]
+
+def InPosOrbit (rep w : List SignLetter) : Prop :=
+  ∃ k : ℕ,
+    w = rotWord k rep ∨
+    w = rotWord k rep.reverse ∨
+    w = rotWord k (rep.map SignLetter.swapAB) ∨
+    w = rotWord k (rep.reverse.map SignLetter.swapAB)
+
+theorem evalWord_eq_one_of_inPosOrbit {G : Type*} [Group G]
+    {rep w : List SignLetter} (horb : InPosOrbit rep w)
+    (hrep : ∀ u v : G, evalWord u v rep = 1) (x y : G) :
+    evalWord x y w = 1 := by
+  rcases horb with ⟨k, rfl | rfl | rfl | rfl⟩
+  · rw [evalWord_rotWord_eq_one_iff]; exact hrep x y
+  · rw [evalWord_rotWord_eq_one_iff, evalWord_reverse, hrep x⁻¹ y⁻¹, inv_one]
+  · rw [evalWord_rotWord_eq_one_iff, evalWord_swapAB]; exact hrep y x
+  · rw [evalWord_rotWord_eq_one_iff, evalWord_swapAB, evalWord_reverse, hrep y⁻¹ x⁻¹, inv_one]
+
 def fifthWord (r : List SignLetter) : List SignLetter :=
   r ++ r ++ r ++ r ++ r
 
@@ -253,101 +311,201 @@ theorem evalWord_eq_one_of_applyTrace_nil {G : Type*} [Group G] (h5 : ∀ g : G,
   rw [← evalWord_applyTrace_eq_one_iff h5 x y w tr, hnil]
   rfl
 
-/-! ## Section 2: Kernel Certification of the 8 Length-65 Non-Greedy Positive Orbits & `{60, 70}` Gap -/
+/-! ## Section 2: Kernel Certification of All 17 Length-65 Non-Greedy Positive Orbits & Sharp `{60, 70}` Gap -/
 
-def pos65Cluster1 : List SignLetter :=
+def pos65Orbit1 : List SignLetter :=
   [.a,.a,.a,.a,.b,.a,.a,.a,.a,.b,.a,.a,.a,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.a,.a,.b,.a,.a,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.b,.a,.b,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.b,.b,.b,.a,.b,.b,.b,.b]
 
-def pos65Trace1 : List TraceStep :=
+def pos65OrbitTrace1 : List TraceStep :=
   [.pow5 0 [.a], .pow5 2 [.a], .pow5 2 [.a], .pow5 13 [.a], .pow5 32 [.b], .pow5 3 [.b], .pow5 9 [.a,.b], .rot 43, .pow5 14 [.a,.b], .rot 27, .pow5 23 [.a,.b], .rot 12, .pow5 31 [.A,.b], .rot 11, .pow5 19 [.a,.B,.B], .pow5 33 [.b], .rot 15, .pow5 23 [.A,.b,.a,.B], .pow5 9 [.A], .pow5 21 [.b], .rot 27, .pow5 0 [.A,.B,.B], .rot 1, .rot 8, .pow5 13 [.b,.a,.b,.a,.b], .rot 22, .pow5 0 [.A,.B], .rot 1, .rot 4, .pow5 6 [.a,.b,.a], .pow5 0 [.A,.B]]
 
-def pos65Cluster2 : List SignLetter :=
+def pos65Orbit2 : List SignLetter :=
+  [.a,.a,.a,.a,.b,.a,.a,.a,.a,.b,.a,.a,.a,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.a,.a,.b,.a,.a,.b,.a,.b,.b,.b,.b,.a,.a,.a,.a,.b,.a,.b,.a,.b,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.b,.b,.b,.a,.b,.b,.b,.b]
+
+def pos65OrbitTrace2 : List TraceStep :=
+  [.pow5 0 [.a], .pow5 2 [.a], .pow5 2 [.a], .pow5 13 [.a], .pow5 11 [.a], .pow5 18 [.b], .pow5 3 [.b], .pow5 25 [.b], .pow5 9 [.a,.b], .rot 25, .pow5 32 [.a,.b], .rot 31, .pow5 31 [.A,.b], .rot 11, .pow5 19 [.a,.B,.B], .pow5 33 [.b], .rot 15, .pow5 23 [.A,.b,.a,.B], .pow5 9 [.A], .pow5 21 [.b], .rot 27, .pow5 0 [.A,.B,.B], .rot 1, .rot 8, .pow5 13 [.b,.a,.b,.a,.b], .rot 22, .pow5 0 [.A,.B], .rot 1, .rot 4, .pow5 6 [.a,.b,.a], .pow5 0 [.A,.B]]
+
+def pos65Orbit3 : List SignLetter :=
+  [.a,.a,.a,.a,.b,.a,.a,.a,.a,.b,.a,.a,.a,.b,.a,.b,.b,.b,.b,.a,.a,.a,.a,.b,.a,.a,.a,.b,.a,.a,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.b,.a,.b,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.b,.b,.b,.a,.b,.b,.b,.b]
+
+def pos65OrbitTrace3 : List TraceStep :=
+  [.pow5 0 [.a], .pow5 2 [.a], .pow5 2 [.a], .pow5 8 [.a], .pow5 2 [.a], .pow5 32 [.b], .pow5 3 [.b], .pow5 9 [.b], .pow5 10 [.a,.b], .rot 27, .pow5 23 [.a,.b], .rot 12, .pow5 31 [.A,.b], .rot 11, .pow5 19 [.a,.B,.B], .pow5 33 [.b], .rot 15, .pow5 23 [.A,.b,.a,.B], .pow5 9 [.A], .pow5 21 [.b], .rot 27, .pow5 0 [.A,.B,.B], .rot 1, .rot 8, .pow5 13 [.b,.a,.b,.a,.b], .rot 22, .pow5 0 [.A,.B], .rot 1, .rot 4, .pow5 6 [.a,.b,.a], .pow5 0 [.A,.B]]
+
+def pos65Orbit4 : List SignLetter :=
+  [.a,.a,.a,.a,.b,.a,.a,.a,.a,.b,.a,.a,.a,.b,.a,.b,.b,.b,.b,.a,.a,.a,.a,.b,.a,.a,.a,.b,.a,.a,.b,.a,.b,.b,.b,.b,.a,.a,.a,.a,.b,.a,.b,.a,.b,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.b,.b,.b,.a,.b,.b,.b,.b]
+
+def pos65OrbitTrace4 : List TraceStep :=
+  [.pow5 0 [.a], .pow5 2 [.a], .pow5 2 [.a], .pow5 8 [.a], .pow5 2 [.a], .pow5 11 [.a], .pow5 18 [.b], .pow5 3 [.b], .pow5 9 [.b], .pow5 10 [.b], .pow5 9 [.a,.b], .rot 12, .pow5 31 [.A,.b], .rot 11, .pow5 19 [.a,.B,.B], .pow5 33 [.b], .rot 15, .pow5 23 [.A,.b,.a,.B], .pow5 9 [.A], .pow5 21 [.b], .rot 27, .pow5 0 [.A,.B,.B], .rot 1, .rot 8, .pow5 13 [.b,.a,.b,.a,.b], .rot 22, .pow5 0 [.A,.B], .rot 1, .rot 4, .pow5 6 [.a,.b,.a], .pow5 0 [.A,.B]]
+
+def pos65Orbit5 : List SignLetter :=
   [.a,.a,.a,.a,.b,.a,.a,.a,.a,.b,.a,.a,.a,.b,.b,.b,.a,.b,.b,.b,.b,.a,.a,.b,.a,.b,.a,.b,.b,.a,.a,.a,.a,.b,.a,.a,.a,.b,.b,.b,.a,.b,.b,.b,.b,.a,.a,.b,.a,.b,.a,.b,.b,.a,.a,.a,.a,.b,.a,.a,.a,.b,.b,.b,.b]
 
-def pos65Trace2 : List TraceStep :=
+def pos65OrbitTrace5 : List TraceStep :=
   [.pow5 0 [.a], .pow5 2 [.a], .pow5 2 [.a], .pow5 18 [.a], .pow5 2 [.a], .pow5 18 [.a], .pow5 2 [.a], .pow5 2 [.b], .pow5 7 [.b], .pow5 3 [.b], .pow5 13 [.b], .pow5 3 [.b], .pow5 2 [.a,.b], .rot 7, .pow5 14 [.a,.b], .rot 21, .pow5 10 [.B,.a], .rot 25, .pow5 0 [.A,.A,.B,.A,.b,.A,.b], .rot 1, .rot 1, .rot 1, .rot 1, .rot 1, .rot 1, .rot 1, .pow5 0 [.B,.a]]
 
-def pos65Cluster3 : List SignLetter :=
-  [.a,.a,.a,.a,.b,.a,.a,.a,.a,.b,.b,.b,.b,.a,.b,.b,.b,.a,.b,.b,.a,.b,.a,.b,.a,.b,.a,.a,.b,.b,.a,.b,.a,.b,.a,.a,.a,.a,.b,.b,.b,.b,.a,.b,.a,.a,.b,.a,.a,.a,.b,.a,.a,.a,.a,.b,.b,.b,.b,.a,.b,.a,.a,.a,.b]
+def pos65Orbit6 : List SignLetter :=
+  [.a,.a,.a,.a,.b,.a,.a,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.a,.a,.a,.b,.a,.a,.a,.b,.b,.b,.a,.b,.b,.b,.b,.a,.a,.b,.a,.b,.a,.b,.b,.a,.a,.a,.a,.b,.a,.a,.a,.b,.b,.b,.a,.b,.b,.b,.b,.a,.a,.b,.a,.b,.a,.b,.b]
 
-def pos65Trace3 : List TraceStep :=
-  [.pow5 0 [.a], .pow5 2 [.a], .pow5 26 [.a], .pow5 10 [.a], .pow5 3 [.a], .pow5 7 [.a], .pow5 6 [.b], .pow5 2 [.b], .pow5 20 [.b], .pow5 10 [.b], .pow5 15 [.b,.a], .rot 16, .pow5 8 [.A,.b], .rot 27, .pow5 10 [.B,.a,.B], .pow5 5 [.b], .rot 18, .pow5 2 [.b,.A,.B,.a], .pow5 31 [.A], .pow5 10 [.b], .rot 30, .pow5 0 [.A,.B,.B], .rot 1, .rot 13, .pow5 13 [.b,.a,.b,.a,.b], .rot 22, .pow5 0 [.A,.B], .rot 1, .rot 4, .pow5 6 [.a,.b,.a], .pow5 0 [.A,.B]]
+def pos65OrbitTrace6 : List TraceStep :=
+  [.pow5 0 [.a], .pow5 2 [.a], .pow5 9 [.a], .pow5 2 [.a], .pow5 18 [.a], .pow5 2 [.a], .pow5 2 [.b], .pow5 3 [.b], .pow5 24 [.b], .pow5 3 [.b], .pow5 28 [.b,.a], .rot 38, .pow5 14 [.a,.b], .rot 23, .pow5 28 [.a,.b], .rot 7, .pow5 10 [.B,.a], .rot 25, .pow5 0 [.A,.A,.B,.A,.b,.A,.b], .rot 1, .rot 1, .rot 1, .rot 1, .rot 1, .rot 1, .rot 1, .pow5 0 [.B,.a]]
 
-def pos65Cluster4 : List SignLetter :=
+def pos65Orbit7 : List SignLetter :=
   [.a,.a,.a,.a,.b,.a,.a,.a,.a,.b,.a,.b,.a,.b,.b,.b,.b,.a,.b,.b,.b,.b,.a,.a,.b,.a,.b,.b,.b,.b,.a,.b,.b,.b,.b,.a,.a,.b,.b,.a,.a,.a,.a,.b,.a,.a,.a,.a,.b,.a,.b,.a,.b,.b,.b,.b,.a,.b,.b,.b,.b,.a,.a,.b,.b]
 
-def pos65Trace4 : List TraceStep :=
+def pos65OrbitTrace7 : List TraceStep :=
   [.pow5 0 [.a], .pow5 2 [.a], .pow5 31 [.a], .pow5 2 [.a], .pow5 5 [.b], .pow5 2 [.b], .pow5 12 [.b], .pow5 2 [.b], .pow5 5 [.b], .pow5 2 [.b], .pow5 4 [.b,.A], .rot 15, .pow5 4 [.a,.b,.a,.B,.a,.B,.a], .pow5 0 [.A,.b]]
 
-def pos65Cluster5 : List SignLetter :=
-  [.a,.a,.a,.a,.b,.a,.b,.a,.a,.a,.b,.b,.b,.b,.a,.a,.b,.a,.b,.a,.a,.a,.b,.a,.a,.a,.b,.b,.b,.b,.a,.a,.b,.b,.b,.a,.a,.b,.a,.a,.a,.b,.b,.b,.b,.a,.a,.b,.b,.a,.a,.b,.a,.a,.b,.a,.a,.a,.b,.b,.b,.b,.a,.a,.b]
+def pos65Orbit8 : List SignLetter :=
+  [.a,.a,.a,.a,.b,.a,.a,.a,.b,.a,.a,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.b,.a,.b,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.b,.b,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.a,.a,.a,.b,.a,.a,.a,.b,.a,.b,.b,.b,.b]
 
-def pos65Trace5 : List TraceStep :=
-  [.pow5 0 [.a], .pow5 4 [.a], .pow5 11 [.a], .pow5 3 [.a], .pow5 14 [.a], .pow5 16 [.a], .pow5 2 [.b], .pow5 10 [.b], .pow5 11 [.b], .pow5 3 [.b], .pow5 7 [.b], .pow5 4 [.b,.a,.a], .pow5 6 [.A], .rot 36, .pow5 5 [.B,.a], .pow5 42 [.A], .rot 24, .pow5 6 [.B,.a,.a,.b,.A,.A], .rot 33, .pow5 16 [.A,.b,.a,.b], .rot 17, .pow5 2 [.B,.a,.a], .pow5 6 [.A], .pow5 23 [.A], .rot 25, .pow5 0 [.A,.A,.b,.a,.b], .rot 1, .rot 1, .rot 1, .pow5 10 [.a], .pow5 12 [.a], .rot 7, .pow5 0 [.A,.B], .rot 1, .pow5 11 [.a], .pow5 0 [.A,.B]]
+def pos65OrbitTrace8 : List TraceStep :=
+  [.pow5 0 [.a], .pow5 2 [.a], .pow5 45 [.a], .pow5 2 [.a], .pow5 4 [.b], .pow5 35 [.b], .pow5 3 [.a,.b], .rot 5, .pow5 14 [.a,.b], .rot 27, .pow5 23 [.a,.b], .rot 12, .pow5 31 [.A,.b], .rot 11, .pow5 19 [.a,.B,.B], .pow5 33 [.b], .rot 15, .pow5 23 [.A,.b,.a,.B], .pow5 9 [.A], .pow5 21 [.b], .rot 27, .pow5 0 [.A,.B,.B], .rot 1, .rot 8, .pow5 13 [.b,.a,.b,.a,.b], .rot 22, .pow5 0 [.A,.B], .rot 1, .rot 4, .pow5 6 [.a,.b,.a], .pow5 0 [.A,.B]]
 
-def pos65Cluster6 : List SignLetter :=
-  [.a,.a,.a,.a,.b,.a,.b,.b,.b,.a,.a,.b,.b,.a,.b,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.b,.a,.a,.a,.b,.a,.b,.b,.b,.a,.a,.b,.b,.a,.b,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.b,.a,.a,.a,.b,.a,.b,.b,.b,.a,.b,.b,.b]
+def pos65Orbit9 : List SignLetter :=
+  [.a,.a,.a,.a,.b,.a,.a,.a,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.a,.a,.b,.a,.a,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.b,.a,.b,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.b,.b,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b]
 
-def pos65Trace6 : List TraceStep :=
-  [.pow5 0 [.a], .pow5 24 [.a], .pow5 25 [.a], .pow5 4 [.b], .pow5 3 [.b], .pow5 5 [.b], .pow5 17 [.b], .pow5 6 [.b], .pow5 17 [.b], .pow5 24 [.a,.b], .pow5 2 [.B], .rot 25, .pow5 40 [.a,.b], .pow5 2 [.B], .rot 2, .pow5 15 [.a,.b,.b], .pow5 6 [.B], .rot 23, .pow5 20 [.A,.b,.b], .pow5 43 [.B], .rot 24, .pow5 1 [.A,.b,.a,.B,.B,.a,.B,.B], .rot 5, .pow5 2 [.a,.b,.b], .pow5 3 [.B], .pow5 12 [.B], .rot 2, .pow5 0 [.A,.b,.b]]
+def pos65OrbitTrace9 : List TraceStep :=
+  [.pow5 0 [.a], .pow5 2 [.a], .pow5 13 [.a], .pow5 32 [.b], .pow5 3 [.a,.b], .rot 18, .pow5 7 [.a,.b], .rot 40, .pow5 16 [.a,.b], .rot 25, .pow5 32 [.a,.b], .rot 31, .pow5 31 [.A,.b], .rot 11, .pow5 19 [.a,.B,.B], .pow5 33 [.b], .rot 15, .pow5 23 [.A,.b,.a,.B], .pow5 9 [.A], .pow5 21 [.b], .rot 27, .pow5 0 [.A,.B,.B], .rot 1, .rot 8, .pow5 13 [.b,.a,.b,.a,.b], .rot 22, .pow5 0 [.A,.B], .rot 1, .rot 4, .pow5 6 [.a,.b,.a], .pow5 0 [.A,.B]]
 
-def pos65Cluster7 : List SignLetter :=
-  [.a,.a,.a,.a,.b,.a,.a,.b,.b,.b,.b,.a,.a,.a,.b,.a,.a,.b,.a,.a,.b,.b,.a,.a,.b,.b,.b,.b,.a,.a,.a,.b,.a,.a,.b,.b,.b,.a,.a,.b,.b,.b,.b,.a,.a,.a,.b,.a,.a,.a,.b,.a,.b,.a,.a,.b,.b,.b,.b,.a,.a,.a,.b,.a,.b]
+def pos65Orbit10 : List SignLetter :=
+  [.a,.a,.a,.a,.b,.a,.a,.a,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.a,.a,.b,.a,.a,.b,.a,.b,.b,.b,.b,.a,.a,.a,.a,.b,.a,.b,.a,.b,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.b,.b,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b]
 
-def pos65Trace7 : List TraceStep :=
-  [.pow5 0 [.a], .pow5 8 [.a], .pow5 16 [.a], .pow5 14 [.a], .pow5 3 [.a], .pow5 11 [.a], .pow5 9 [.b], .pow5 13 [.b], .pow5 6 [.b], .pow5 4 [.b], .pow5 11 [.b], .pow5 13 [.b,.a,.a], .pow5 43 [.A], .rot 2, .pow5 2 [.B,.A,.A,.b,.a,.a], .pow5 44 [.A], .rot 11, .pow5 2 [.B,.a,.a], .pow5 6 [.A], .pow5 33 [.A], .rot 32, .pow5 5 [.b,.a,.b,.A,.A], .pow5 10 [.a], .pow5 22 [.a], .rot 28, .pow5 22 [.a,.B], .rot 5, .pow5 15 [.A,.b,.a,.b], .rot 16, .pow5 0 [.A,.B], .rot 1, .pow5 11 [.a], .pow5 0 [.A,.B]]
+def pos65OrbitTrace10 : List TraceStep :=
+  [.pow5 0 [.a], .pow5 2 [.a], .pow5 13 [.a], .pow5 11 [.a], .pow5 18 [.b], .pow5 34 [.b], .pow5 9 [.a,.b], .rot 31, .pow5 23 [.a,.b], .rot 18, .pow5 32 [.a,.b], .rot 31, .pow5 31 [.A,.b], .rot 11, .pow5 19 [.a,.B,.B], .pow5 33 [.b], .rot 15, .pow5 23 [.A,.b,.a,.B], .pow5 9 [.A], .pow5 21 [.b], .rot 27, .pow5 0 [.A,.B,.B], .rot 1, .rot 8, .pow5 13 [.b,.a,.b,.a,.b], .rot 22, .pow5 0 [.A,.B], .rot 1, .rot 4, .pow5 6 [.a,.b,.a], .pow5 0 [.A,.B]]
 
-def pos65Cluster8 : List SignLetter :=
+def pos65Orbit11 : List SignLetter :=
+  [.a,.a,.a,.a,.b,.a,.a,.a,.b,.a,.a,.b,.a,.b,.b,.b,.b,.a,.a,.a,.a,.b,.a,.b,.a,.b,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.b,.b,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.a,.a,.a,.b,.a,.a,.a,.b,.a,.b,.b,.b,.b]
+
+def pos65OrbitTrace11 : List TraceStep :=
+  [.pow5 0 [.a], .pow5 2 [.a], .pow5 11 [.a], .pow5 31 [.a], .pow5 2 [.a], .pow5 4 [.b], .pow5 10 [.b], .pow5 19 [.b], .pow5 3 [.a,.b], .rot 5, .pow5 23 [.a,.b], .rot 12, .pow5 31 [.A,.b], .rot 11, .pow5 19 [.a,.B,.B], .pow5 33 [.b], .rot 15, .pow5 23 [.A,.b,.a,.B], .pow5 9 [.A], .pow5 21 [.b], .rot 27, .pow5 0 [.A,.B,.B], .rot 1, .rot 8, .pow5 13 [.b,.a,.b,.a,.b], .rot 22, .pow5 0 [.A,.B], .rot 1, .rot 4, .pow5 6 [.a,.b,.a], .pow5 0 [.A,.B]]
+
+def pos65Orbit12 : List SignLetter :=
+  [.a,.a,.a,.a,.b,.a,.a,.a,.b,.b,.b,.a,.b,.b,.b,.b,.a,.a,.b,.a,.b,.a,.b,.b,.a,.a,.a,.a,.b,.a,.a,.a,.b,.b,.b,.a,.b,.b,.b,.b,.a,.a,.b,.a,.b,.a,.b,.b,.a,.a,.a,.a,.b,.b,.a,.a,.b,.a,.a,.b,.a,.a,.b,.a,.b]
+
+def pos65OrbitTrace12 : List TraceStep :=
+  [.pow5 0 [.a], .pow5 2 [.a], .pow5 18 [.a], .pow5 2 [.a], .pow5 18 [.a], .pow5 18 [.b], .pow5 3 [.b], .pow5 13 [.b], .pow5 3 [.b], .pow5 11 [.b,.a,.a], .pow5 14 [.a,.b], .rot 23, .pow5 28 [.a,.b], .rot 7, .pow5 10 [.B,.a], .rot 25, .pow5 0 [.A,.A,.B,.A,.b,.A,.b], .rot 1, .rot 1, .rot 1, .rot 1, .rot 1, .rot 1, .rot 1, .pow5 0 [.B,.a]]
+
+def pos65Orbit13 : List SignLetter :=
   [.a,.a,.a,.a,.b,.a,.a,.b,.a,.a,.b,.b,.a,.a,.a,.b,.a,.b,.b,.b,.a,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.a,.b,.a,.a,.b,.b,.a,.a,.a,.b,.a,.b,.b,.b,.b,.a,.a,.a,.b,.a,.a,.a,.b,.a,.b,.b,.b,.a,.a,.b,.b,.b,.b]
 
-def pos65Trace8 : List TraceStep :=
+def pos65OrbitTrace13 : List TraceStep :=
   [.pow5 0 [.a], .pow5 9 [.a], .pow5 7 [.a], .pow5 17 [.a], .pow5 8 [.a], .pow5 3 [.a], .pow5 4 [.b], .pow5 4 [.b], .pow5 14 [.b], .pow5 23 [.b], .pow5 30 [.b,.a], .pow5 43 [.A], .rot 17, .pow5 13 [.b,.a,.a], .pow5 44 [.A], .rot 3, .pow5 37 [.B,.a,.a], .pow5 6 [.A], .rot 28, .pow5 0 [.A,.A,.b,.A,.A,.b,.a,.B], .rot 1, .rot 1, .rot 1, .rot 1, .rot 1, .rot 1, .rot 3, .pow5 1 [.B,.a,.a], .pow5 3 [.A], .pow5 12 [.A], .pow5 0 [.a,.a,.b]]
 
+def pos65Orbit14 : List SignLetter :=
+  [.a,.a,.a,.a,.b,.a,.a,.b,.a,.a,.b,.b,.a,.a,.a,.b,.a,.b,.b,.b,.a,.a,.b,.b,.b,.b,.a,.a,.a,.a,.b,.a,.a,.b,.a,.a,.b,.b,.a,.a,.a,.b,.a,.b,.b,.b,.b,.a,.a,.a,.b,.a,.a,.a,.b,.a,.b,.b,.b,.a,.a,.b,.b,.b,.b]
+
+def pos65OrbitTrace14 : List TraceStep :=
+  [.pow5 0 [.a], .pow5 9 [.a], .pow5 13 [.a], .pow5 9 [.a], .pow5 8 [.a], .pow5 3 [.a], .pow5 4 [.b], .pow5 4 [.b], .pow5 14 [.b], .pow5 4 [.b], .pow5 14 [.b], .pow5 14 [.b,.a,.a], .pow5 44 [.A], .rot 3, .pow5 37 [.B,.a,.a], .pow5 6 [.A], .rot 28, .pow5 0 [.A,.A,.b,.A,.A,.b,.a,.B], .rot 1, .rot 1, .rot 1, .rot 1, .rot 1, .rot 1, .rot 3, .pow5 1 [.B,.a,.a], .pow5 3 [.A], .pow5 12 [.A], .pow5 0 [.a,.a,.b]]
+
+def pos65Orbit15 : List SignLetter :=
+  [.a,.a,.a,.a,.b,.a,.a,.b,.a,.a,.b,.b,.a,.a,.a,.b,.a,.b,.b,.b,.b,.a,.a,.a,.b,.a,.a,.a,.b,.a,.b,.b,.b,.a,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.a,.a,.b,.a,.a,.b,.b,.a,.a,.a,.b,.a,.b,.b,.b,.a,.a,.b,.b,.b,.b]
+
+def pos65OrbitTrace15 : List TraceStep :=
+  [.pow5 0 [.a], .pow5 9 [.a], .pow5 8 [.a], .pow5 3 [.a], .pow5 7 [.a], .pow5 17 [.a], .pow5 4 [.b], .pow5 4 [.b], .pow5 14 [.b], .pow5 8 [.b], .pow5 4 [.b,.a], .pow5 43 [.A], .rot 35, .pow5 13 [.b,.a,.a], .pow5 44 [.A], .rot 3, .pow5 37 [.B,.a,.a], .pow5 6 [.A], .rot 28, .pow5 0 [.A,.A,.b,.A,.A,.b,.a,.B], .rot 1, .rot 1, .rot 1, .rot 1, .rot 1, .rot 1, .rot 3, .pow5 1 [.B,.a,.a], .pow5 3 [.A], .pow5 12 [.A], .pow5 0 [.a,.a,.b]]
+
+def pos65Orbit16 : List SignLetter :=
+  [.a,.a,.a,.a,.b,.a,.a,.b,.b,.b,.b,.a,.a,.a,.b,.a,.a,.b,.a,.a,.b,.b,.a,.a,.b,.b,.b,.b,.a,.a,.a,.b,.a,.a,.b,.b,.b,.a,.a,.b,.b,.b,.b,.a,.a,.a,.b,.a,.a,.a,.b,.a,.b,.a,.a,.b,.b,.b,.b,.a,.a,.a,.b,.a,.b]
+
+def pos65OrbitTrace16 : List TraceStep :=
+  [.pow5 0 [.a], .pow5 8 [.a], .pow5 16 [.a], .pow5 14 [.a], .pow5 3 [.a], .pow5 11 [.a], .pow5 9 [.b], .pow5 13 [.b], .pow5 6 [.b], .pow5 4 [.b], .pow5 11 [.b], .pow5 13 [.b,.a,.a], .pow5 43 [.A], .rot 2, .pow5 2 [.B,.A,.A,.b,.a,.a], .pow5 44 [.A], .rot 11, .pow5 2 [.B,.a,.a], .pow5 6 [.A], .pow5 33 [.A], .rot 32, .pow5 5 [.b,.a,.b,.A,.A], .pow5 10 [.a], .pow5 22 [.a], .rot 28, .pow5 22 [.a,.B], .rot 5, .pow5 15 [.A,.b,.a,.b], .rot 16, .pow5 0 [.A,.B], .rot 1, .pow5 11 [.a], .pow5 0 [.A,.B]]
+
+def pos65Orbit17 : List SignLetter :=
+  [.a,.a,.a,.a,.b,.a,.b,.b,.b,.a,.a,.b,.b,.a,.b,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.b,.a,.a,.a,.b,.a,.b,.b,.b,.a,.a,.b,.b,.a,.b,.b,.a,.a,.b,.a,.b,.a,.b,.a,.b,.b,.b,.a,.a,.a,.b,.a,.b,.b,.b,.a,.b,.b,.b]
+
+def pos65OrbitTrace17 : List TraceStep :=
+  [.pow5 0 [.a], .pow5 24 [.a], .pow5 25 [.a], .pow5 4 [.b], .pow5 3 [.b], .pow5 5 [.b], .pow5 17 [.b], .pow5 6 [.b], .pow5 17 [.b], .pow5 24 [.a,.b], .pow5 2 [.B], .rot 25, .pow5 40 [.a,.b], .pow5 2 [.B], .rot 2, .pow5 15 [.a,.b,.b], .pow5 6 [.B], .rot 23, .pow5 20 [.A,.b,.b], .pow5 43 [.B], .rot 24, .pow5 1 [.A,.b,.a,.B,.B,.a,.B,.B], .rot 5, .pow5 2 [.a,.b,.b], .pow5 3 [.B], .pow5 12 [.B], .rot 2, .pow5 0 [.A,.b,.b]]
+
 set_option maxRecDepth 32768 in
-theorem pos65Clusters_length_and_pos :
-    [pos65Cluster1, pos65Cluster2, pos65Cluster3, pos65Cluster4,
-     pos65Cluster5, pos65Cluster6, pos65Cluster7, pos65Cluster8].all
+theorem pos65Orbits_length_and_pos :
+    [pos65Orbit1, pos65Orbit2, pos65Orbit3, pos65Orbit4, pos65Orbit5, pos65Orbit6,
+     pos65Orbit7, pos65Orbit8, pos65Orbit9, pos65Orbit10, pos65Orbit11, pos65Orbit12,
+     pos65Orbit13, pos65Orbit14, pos65Orbit15, pos65Orbit16, pos65Orbit17].all
       (fun w => (w.length == 65) && allPos w) = true := rfl
 
 set_option maxRecDepth 32768 in
-theorem pos65Cluster1_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
-    evalWord x y pos65Cluster1 = 1 :=
-  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Cluster1 pos65Trace1 rfl
+theorem pos65Orbit1_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit1 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit1 pos65OrbitTrace1 rfl
 
 set_option maxRecDepth 32768 in
-theorem pos65Cluster2_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
-    evalWord x y pos65Cluster2 = 1 :=
-  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Cluster2 pos65Trace2 rfl
+theorem pos65Orbit2_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit2 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit2 pos65OrbitTrace2 rfl
 
 set_option maxRecDepth 32768 in
-theorem pos65Cluster3_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
-    evalWord x y pos65Cluster3 = 1 :=
-  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Cluster3 pos65Trace3 rfl
+theorem pos65Orbit3_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit3 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit3 pos65OrbitTrace3 rfl
 
 set_option maxRecDepth 32768 in
-theorem pos65Cluster4_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
-    evalWord x y pos65Cluster4 = 1 :=
-  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Cluster4 pos65Trace4 rfl
+theorem pos65Orbit4_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit4 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit4 pos65OrbitTrace4 rfl
 
 set_option maxRecDepth 32768 in
-theorem pos65Cluster5_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
-    evalWord x y pos65Cluster5 = 1 :=
-  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Cluster5 pos65Trace5 rfl
+theorem pos65Orbit5_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit5 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit5 pos65OrbitTrace5 rfl
 
 set_option maxRecDepth 32768 in
-theorem pos65Cluster6_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
-    evalWord x y pos65Cluster6 = 1 :=
-  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Cluster6 pos65Trace6 rfl
+theorem pos65Orbit6_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit6 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit6 pos65OrbitTrace6 rfl
 
 set_option maxRecDepth 32768 in
-theorem pos65Cluster7_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
-    evalWord x y pos65Cluster7 = 1 :=
-  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Cluster7 pos65Trace7 rfl
+theorem pos65Orbit7_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit7 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit7 pos65OrbitTrace7 rfl
 
 set_option maxRecDepth 32768 in
-theorem pos65Cluster8_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
-    evalWord x y pos65Cluster8 = 1 :=
-  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Cluster8 pos65Trace8 rfl
+theorem pos65Orbit8_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit8 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit8 pos65OrbitTrace8 rfl
+
+set_option maxRecDepth 32768 in
+theorem pos65Orbit9_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit9 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit9 pos65OrbitTrace9 rfl
+
+set_option maxRecDepth 32768 in
+theorem pos65Orbit10_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit10 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit10 pos65OrbitTrace10 rfl
+
+set_option maxRecDepth 32768 in
+theorem pos65Orbit11_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit11 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit11 pos65OrbitTrace11 rfl
+
+set_option maxRecDepth 32768 in
+theorem pos65Orbit12_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit12 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit12 pos65OrbitTrace12 rfl
+
+set_option maxRecDepth 32768 in
+theorem pos65Orbit13_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit13 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit13 pos65OrbitTrace13 rfl
+
+set_option maxRecDepth 32768 in
+theorem pos65Orbit14_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit14 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit14 pos65OrbitTrace14 rfl
+
+set_option maxRecDepth 32768 in
+theorem pos65Orbit15_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit15 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit15 pos65OrbitTrace15 rfl
+
+set_option maxRecDepth 32768 in
+theorem pos65Orbit16_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit16 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit16 pos65OrbitTrace16 rfl
+
+set_option maxRecDepth 32768 in
+theorem pos65Orbit17_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G) :
+    evalWord x y pos65Orbit17 = 1 :=
+  evalWord_eq_one_of_applyTrace_nil h5 x y pos65Orbit17 pos65OrbitTrace17 rfl
 
 -- Shlepkin's first equation S₁ (30 = 30) and the 60-letter positive necklace Q
 def shlepkinL1 : List SignLetter :=
@@ -364,13 +522,6 @@ def shlepkinD1 : List SignLetter :=
 
 def pos60Q : List SignLetter :=
   [.a,.a,.b,.a,.b,.a,.b,.b,.a,.a,.b,.a,.b,.b,.a,.b,.a,.a,.b,.a,.b,.b,.a,.a,.b,.b,.a,.b,.a,.b,.a,.a,.b,.b,.a,.a,.b,.b,.a,.b,.a,.b,.a,.a,.b,.b,.a,.a,.b,.a,.b,.b,.a,.b,.a,.a,.b,.a,.b,.b]
-
-private lemma evalWord_swapAB {G : Type*} [Group G] (x y : G) (w : List SignLetter) :
-    evalWord x y (w.map SignLetter.swapAB) = evalWord y x w := by
-  induction w with
-  | nil => rfl
-  | cons c cs ih =>
-    cases c <;> simp [SignLetter.swapAB, evalWord_cons, evalLetter, ih]
 
 set_option maxRecDepth 32768 in
 theorem shlepkin_s1_iff_pos60Q_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1)
@@ -394,34 +545,168 @@ theorem shlepkin_s1_iff_pos60Q_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^
   · intro hLR
     rw [hLR, hR]
 
-/-- Conditional `{60, ≥ 70}` positive-gap theorem: under a scan classification of positive
-`R`-identities of length `< 70` into words trivial in `G` and rotations/swaps of `pos60Q`,
-every nontrivial positive `R`-identity word in `G` either forces a length-`60` exception
-(`pos60Q ≠ 1` on `(x, y)` or `(y, x)`) or has length `≥ 70`. -/
-theorem min_pos_exception_eq_60_or_ge_70 {G : Type*} [Group G]
-    (IsPosRIdentity : List SignLetter → Prop)
-    (hscan_lt70 : ∀ w : List SignLetter, IsPosRIdentity w → w.length < 70 →
-      (∀ u v : G, evalWord u v w = 1) ∨
-      (∃ k : ℕ, w = rotWord k pos60Q ∨ w = rotWord k (pos60Q.map SignLetter.swapAB)))
-    (x y : G) (w : List SignLetter) (hR : IsPosRIdentity w) (hne : evalWord x y w ≠ 1) :
-    (pos60Q.length = 60 ∧ (evalWord x y pos60Q ≠ 1 ∨ evalWord y x pos60Q ≠ 1)) ∨
-    70 ≤ w.length := by
-  by_cases hlt : w.length < 70
+-- Shlepkin #1981 (36 = 36, `Catalogue.criterion1981`) and its 70-letter positive completion `z70Word`
+def shlepkin1981L : List SignLetter :=
+  [.a,.b,.a,.b,.b,.a,.b,.a,.a,.b,.a,.b,.b,.a,.b,.a,.a,.b,.a,.b,.b,.a,.b,.a,.b,.a,.a,.b,.b,.a,.b,.a,.a,.b,.b,.a]
+
+def shlepkin1981R : List SignLetter :=
+  [.b,.a,.b,.a,.a,.b,.a,.b,.b,.a,.b,.a,.a,.b,.a,.b,.b,.a,.a,.b,.b,.a,.b,.a,.a,.b,.b,.a,.b,.a,.a,.b,.b,.a,.a,.b]
+
+def shlepkin1981T : List SignLetter :=
+  [.b,.a,.a,.b,.b,.a,.b,.a,.a,.b,.b,.a,.b,.a,.a,.b,.b,.a,.a,.b,.a,.b,.b,.a,.b,.a,.a,.b,.a,.b,.b,.a,.b,.a]
+
+def shlepkin1981U6 : List SignLetter :=
+  [.b,.a,.b,.a,.a,.b]
+
+def shlepkin1981U8 : List SignLetter :=
+  [.b,.a,.a,.b,.a,.b,.b,.a]
+
+def z70Word : List SignLetter :=
+  shlepkin1981R ++ shlepkin1981T
+
+set_option maxRecDepth 32768 in
+theorem z70Word_length_and_pos :
+    ((z70Word.length == 70) && allPos z70Word) = true := rfl
+
+set_option maxRecDepth 32768 in
+theorem shlepkin_1981_iff_z70Word_eq_one {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1)
+    (x y : G) :
+    evalWord x y z70Word = 1 ↔ evalWord x y shlepkin1981L = evalWord x y shlepkin1981R := by
+  have hrot : rotWord 22 (shlepkin1981L ++ shlepkin1981T) =
+      fifthWord shlepkin1981U6 ++ fifthWord shlepkin1981U8 := rfl
+  have hLT1 : evalWord x y (shlepkin1981L ++ shlepkin1981T) = 1 := by
+    rw [← evalWord_rotWord_eq_one_iff x y 22 (shlepkin1981L ++ shlepkin1981T), hrot,
+      evalWord_append, evalWord_fifthWord, evalWord_fifthWord, h5, h5, one_mul]
+  have hL : evalWord x y shlepkin1981L * evalWord x y shlepkin1981T = 1 := by
+    rwa [evalWord_append] at hLT1
+  unfold z70Word
+  rw [evalWord_append]
+  constructor
+  · intro hRT
+    calc
+      evalWord x y shlepkin1981L
+          = (evalWord x y shlepkin1981L * evalWord x y shlepkin1981T) *
+              (evalWord x y shlepkin1981T)⁻¹ := by group
+      _ = 1 * (evalWord x y shlepkin1981T)⁻¹ := by rw [hL]
+      _ = (evalWord x y shlepkin1981R * evalWord x y shlepkin1981T) *
+            (evalWord x y shlepkin1981T)⁻¹ := by rw [hRT]
+      _ = evalWord x y shlepkin1981R := by group
+  · intro hLR
+    rw [← hLR, hL]
+
+/-- Circular shortening soundness: if rotating `w` by `k` exposes a prefix `u`
+(`rotWord k w = u ++ rest`) equal on `(x, y)` to a strictly shorter word `v`, then `v ++ rest` has
+strictly smaller length and the exact same triviality predicate on `(x, y)`. -/
+theorem shorten_rotWord_eq_one_iff {G : Type*} [Group G] (x y : G)
+    {w u v rest : List SignLetter} (k : ℕ)
+    (hrot : rotWord k w = u ++ rest)
+    (hlen : v.length < u.length)
+    (heq : evalWord x y u = evalWord x y v) :
+    (v ++ rest).length < w.length ∧
+      (evalWord x y (v ++ rest) = 1 ↔ evalWord x y w = 1) := by
+  have hwlen : w.length = u.length + rest.length := by
+    rw [← rotWord_length k w, hrot, List.length_append]
+  refine ⟨?_, ?_⟩
+  · rw [List.length_append, hwlen]
+    omega
+  · rw [← evalWord_rotWord_eq_one_iff x y k w, hrot, evalWord_append, evalWord_append, heq]
+
+/-- Inductive scan classification for positive `R`-identities of length `< 70`: each such word `w`
+either (i) evaluates to `1` on `(x, y)` (when circularly irreducible and certified trivial),
+(ii) is a rotation of `pos60Q` or its generator swap, or (iii) shortens (e.g. via a positive
+shortening rule on the circle, cf. `shorten_rotWord_eq_one_iff`) to a strictly shorter positive
+`R`-identity `t` whose triviality on `(x, y)` implies triviality of `w` on `(x, y)`. -/
+def PosScanLt70 {G : Type*} [Group G] (x y : G) (IsPosRId : List SignLetter → Prop) : Prop :=
+  ∀ w : List SignLetter, IsPosRId w → w.length < 70 →
+    evalWord x y w = 1 ∨
+    (∃ k : ℕ, w = rotWord k pos60Q ∨ w = rotWord k (pos60Q.map SignLetter.swapAB)) ∨
+    (∃ t : List SignLetter, IsPosRId t ∧ t.length < w.length ∧
+      (evalWord x y t = 1 → evalWord x y w = 1))
+
+theorem no_pos_exception_lt_60 {G : Type*} [Group G] (x y : G)
+    {IsPosRId : List SignLetter → Prop} (hscan : PosScanLt70 x y IsPosRId)
+    {w : List SignLetter} (hR : IsPosRId w) (hlt : w.length < 60) :
+    evalWord x y w = 1 := by
+  suffices ∀ n : ℕ, ∀ w : List SignLetter, w.length = n → n < 60 → IsPosRId w →
+      evalWord x y w = 1 from
+    this w.length w rfl hlt hR
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro w hlen hn60 hwR
+    rcases hscan w hwR (by omega) with htriv | ⟨k, rfl | rfl⟩ | ⟨t, htR, htlt, himp⟩
+    · exact htriv
+    · exfalso
+      have h60 : pos60Q.length = 60 := rfl
+      rw [rotWord_length, h60] at hlen
+      omega
+    · exfalso
+      have h60 : (pos60Q.map SignLetter.swapAB).length = 60 := rfl
+      rw [rotWord_length, h60] at hlen
+      omega
+    · rw [hlen] at htlt
+      exact himp (ih t.length htlt t rfl (by omega) htR)
+
+theorem no_pos_exception_lt_70_of_s1 {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1) (x y : G)
+    {IsPosRId : List SignLetter → Prop} (hscan : PosScanLt70 x y IsPosRId)
+    (hs1_xy : evalWord x y shlepkinL1 = evalWord x y shlepkinR1)
+    (hs1_yx : evalWord y x shlepkinL1 = evalWord y x shlepkinR1)
+    {w : List SignLetter} (hR : IsPosRId w) (hlt : w.length < 70) :
+    evalWord x y w = 1 := by
+  have hQxy : evalWord x y pos60Q = 1 := (shlepkin_s1_iff_pos60Q_eq_one h5 x y).mpr hs1_xy
+  have hQyx : evalWord y x pos60Q = 1 := (shlepkin_s1_iff_pos60Q_eq_one h5 y x).mpr hs1_yx
+  suffices ∀ n : ℕ, ∀ w : List SignLetter, w.length = n → n < 70 → IsPosRId w →
+      evalWord x y w = 1 from
+    this w.length w rfl hlt hR
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro w hlen hn70 hwR
+    rcases hscan w hwR (by omega) with htriv | ⟨k, rfl | rfl⟩ | ⟨t, htR, htlt, himp⟩
+    · exact htriv
+    · rw [evalWord_rotWord_eq_one_iff]
+      exact hQxy
+    · rw [evalWord_rotWord_eq_one_iff, evalWord_swapAB]
+      exact hQyx
+    · rw [hlen] at htlt
+      exact himp (ih t.length htlt t rfl (by omega) htR)
+
+/-- Sharp `{60, 70}` positive-exception dichotomy on `(x, y)` under `PosScanLt70`:
+when Shlepkin's `#1981` equation fails on `(x, y)` (which in `B(2,5)` holds iff `B(2,5)` is
+infinite by `Catalogue.criterion1981`), no positive `R`-identity of length `< 60` fails on `(x, y)`,
+and the shortest failing positive `R`-identity has length `60` (iff Shlepkin `S₁` fails on `(x, y)`
+or `(y, x)`) or `70` (witnessed by `z70Word` when `S₁` holds on both `(x, y)` and `(y, x)`). -/
+theorem sharp_pos_exception_60_or_70 {G : Type*} [Group G] (h5 : ∀ g : G, g ^ 5 = 1)
+    (x y : G) {IsPosRId : List SignLetter → Prop}
+    (hscan : PosScanLt70 x y IsPosRId)
+    (hR_Q : IsPosRId pos60Q)
+    (hR_P : IsPosRId (pos60Q.map SignLetter.swapAB))
+    (hR_Z : IsPosRId z70Word)
+    (h1981_ne : evalWord x y shlepkin1981L ≠ evalWord x y shlepkin1981R) :
+    (∀ w : List SignLetter, IsPosRId w → w.length < 60 → evalWord x y w = 1) ∧
+    ((∃ w60 : List SignLetter, IsPosRId w60 ∧ w60.length = 60 ∧ evalWord x y w60 ≠ 1) ∨
+     ((∀ w : List SignLetter, IsPosRId w → w.length < 70 → evalWord x y w = 1) ∧
+      IsPosRId z70Word ∧ z70Word.length = 70 ∧ evalWord x y z70Word ≠ 1)) := by
+  refine ⟨fun w hwR hlt ↦ no_pos_exception_lt_60 x y hscan hwR hlt, ?_⟩
+  by_cases hs1 :
+      evalWord x y shlepkinL1 = evalWord x y shlepkinR1 ∧
+      evalWord y x shlepkinL1 = evalWord y x shlepkinR1
+  · right
+    refine ⟨fun w hwR hlt ↦ no_pos_exception_lt_70_of_s1 h5 x y hscan hs1.1 hs1.2 hwR hlt,
+      hR_Z, rfl, ?_⟩
+    intro hz1
+    exact h1981_ne ((shlepkin_1981_iff_z70Word_eq_one h5 x y).mp hz1)
   · left
-    refine ⟨rfl, ?_⟩
-    rcases hscan_lt70 w hR hlt with htriv | ⟨k, hq | hqswap⟩
-    · exact False.elim (hne (htriv x y))
-    · left
+    by_cases hxy : evalWord x y shlepkinL1 = evalWord x y shlepkinR1
+    · have hyx : evalWord y x shlepkinL1 ≠ evalWord y x shlepkinR1 :=
+        fun h ↦ hs1 ⟨hxy, h⟩
+      refine ⟨pos60Q.map SignLetter.swapAB, hR_P, rfl, ?_⟩
+      intro hP1
+      rw [evalWord_swapAB] at hP1
+      exact hyx ((shlepkin_s1_iff_pos60Q_eq_one h5 y x).mp hP1)
+    · refine ⟨pos60Q, hR_Q, rfl, ?_⟩
       intro hQ1
-      apply hne
-      rw [hq, evalWord_rotWord_eq_one_iff]
-      exact hQ1
-    · right
-      intro hQswap1
-      apply hne
-      rw [hqswap, evalWord_rotWord_eq_one_iff, evalWord_swapAB]
-      exact hQswap1
-  · exact Or.inr (Nat.le_of_not_lt hlt)
+      exact hxy ((shlepkin_s1_iff_pos60Q_eq_one h5 x y).mp hQ1)
 
 /-! ## Section 3: Cyclic-Extension Centralizer Helpers & Metabelian Vanishing of `J₂` -/
 
@@ -841,20 +1126,36 @@ end BurnsideFrontier
 
 #print axioms BurnsideFrontier.evalWord_freeRed
 #print axioms BurnsideFrontier.evalWord_rotWord_eq_one_iff
+#print axioms BurnsideFrontier.evalWord_reverse
+#print axioms BurnsideFrontier.evalWord_eq_one_of_inPosOrbit
 #print axioms BurnsideFrontier.evalWord_stepTrace_eq_one_iff
 #print axioms BurnsideFrontier.evalWord_applyTrace_eq_one_iff
 #print axioms BurnsideFrontier.evalWord_eq_one_of_applyTrace_nil
-#print axioms BurnsideFrontier.pos65Clusters_length_and_pos
-#print axioms BurnsideFrontier.pos65Cluster1_eq_one
-#print axioms BurnsideFrontier.pos65Cluster2_eq_one
-#print axioms BurnsideFrontier.pos65Cluster3_eq_one
-#print axioms BurnsideFrontier.pos65Cluster4_eq_one
-#print axioms BurnsideFrontier.pos65Cluster5_eq_one
-#print axioms BurnsideFrontier.pos65Cluster6_eq_one
-#print axioms BurnsideFrontier.pos65Cluster7_eq_one
-#print axioms BurnsideFrontier.pos65Cluster8_eq_one
+#print axioms BurnsideFrontier.pos65Orbits_length_and_pos
+#print axioms BurnsideFrontier.pos65Orbit1_eq_one
+#print axioms BurnsideFrontier.pos65Orbit2_eq_one
+#print axioms BurnsideFrontier.pos65Orbit3_eq_one
+#print axioms BurnsideFrontier.pos65Orbit4_eq_one
+#print axioms BurnsideFrontier.pos65Orbit5_eq_one
+#print axioms BurnsideFrontier.pos65Orbit6_eq_one
+#print axioms BurnsideFrontier.pos65Orbit7_eq_one
+#print axioms BurnsideFrontier.pos65Orbit8_eq_one
+#print axioms BurnsideFrontier.pos65Orbit9_eq_one
+#print axioms BurnsideFrontier.pos65Orbit10_eq_one
+#print axioms BurnsideFrontier.pos65Orbit11_eq_one
+#print axioms BurnsideFrontier.pos65Orbit12_eq_one
+#print axioms BurnsideFrontier.pos65Orbit13_eq_one
+#print axioms BurnsideFrontier.pos65Orbit14_eq_one
+#print axioms BurnsideFrontier.pos65Orbit15_eq_one
+#print axioms BurnsideFrontier.pos65Orbit16_eq_one
+#print axioms BurnsideFrontier.pos65Orbit17_eq_one
 #print axioms BurnsideFrontier.shlepkin_s1_iff_pos60Q_eq_one
-#print axioms BurnsideFrontier.min_pos_exception_eq_60_or_ge_70
+#print axioms BurnsideFrontier.z70Word_length_and_pos
+#print axioms BurnsideFrontier.shlepkin_1981_iff_z70Word_eq_one
+#print axioms BurnsideFrontier.shorten_rotWord_eq_one_iff
+#print axioms BurnsideFrontier.no_pos_exception_lt_60
+#print axioms BurnsideFrontier.no_pos_exception_lt_70_of_s1
+#print axioms BurnsideFrontier.sharp_pos_exception_60_or_70
 #print axioms BurnsideFrontier.pow_five_eq_one_of_commute_graded_helper
 #print axioms BurnsideFrontier.j1_helper_pow_five_in_Z_star_C5
 #print axioms BurnsideFrontier.sm1_helper_pow_five_in_Z_star_C5

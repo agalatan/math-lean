@@ -457,6 +457,37 @@ static void runLayerTraceAndAssertions(const Aut& sigmaHww, const Aut& phiHww,
   assert((cpJ2s[9] == vector<int>{2, 8, 14, 17, 18, 20, 22, 26, 28}));
   assert((cpJ2s[10] == vector<int>{8, 14, 17, 18, 20, 22, 26, 28, 31}));
   assert((cpJ2s[12] == vector<int>{8, 14, 17, 18, 22, 28, 31, 33, 34}));
+
+  // Verify literal b vs leading-pivot-2 adjustment h = e * (g_1^3)^-1 for J_1 shear:
+  {
+    V wJ1 = evalSigned("aabAAB", genA(), genB());
+    auto extMulJ1 = [&](pair<V, int> x, pair<V, int> y) -> pair<V, int> {
+      V ty = y.first;
+      for (int r = 0; r < mod5(x.second); r++) ty = sigmaHww(ty);
+      return {mulV(x.first, ty), mod5(x.second + y.second)};
+    };
+    auto psiJ1 = [&](const V& h) {
+      return mulV(mulV(wJ1, sigmaHww(sigmaHww(h))), invV(wJ1));
+    };
+    // Literal b does NOT commute with g_1 = (aabAAB, s^2):
+    assert(psiJ1(genB()) != genB());
+    // Instead, e = (ABa, s^1) differs from g_1^3 = (*, s^1) by h in C_R(g_1) with leadV(h) == 2:
+    pair<V, int> g1 = {wJ1, 2};
+    pair<V, int> g1_cubed = extMulJ1(extMulJ1(g1, g1), g1);
+    assert(g1_cubed.second == 1);
+    V eV = evalSigned("ABa", genA(), genB());
+    V hAdj = mulV(eV, invV(g1_cubed.first));
+    assert(psiJ1(hAdj) == hAdj);
+    assert(leadV(hAdj) == 2);
+  }
+
+  // Verify 70-letter Shlepkin #1981 completion Z_70 evaluates to 0 in all 34 HWW coordinates:
+  {
+    const string z70 =
+        "babaababbabaababbaabbabaabbabaabbaabbaabbabaabbabaabbaababbabaababbaba";
+    assert(z70.size() == 70);
+    assert(leadV(evalSigned(z70, genA(), genB())) == 35);
+  }
   cout << "  VERIFIED exact class-10 weight-1 pivot obstruction for J_2 (shear & outer-phi) and L_47 / S_-2." << endl;
 }
 
@@ -551,7 +582,7 @@ static void runMitmAudit(int halfLen, const Aut& sigmaHww, const Aut& phiHww,
        << double(N) * double(N) << " virtual pairs) in " << dtG << "s" << endl;
 
   auto runCase = [&](const string& label, const Aut& tauHww, auto tauStrFn, const string& wStr,
-                     int mStep, bool includeControls) -> MitmSummary {
+                     int mStep) -> MitmSummary {
     V w = evalSigned(wStr, genA(), genB());
     auto extMul = [&](pair<V, int> x, pair<V, int> y) -> pair<V, int> {
       V ty = y.first;
@@ -573,6 +604,7 @@ static void runMitmAudit(int halfLen, const Aut& sigmaHww, const Aut& phiHww,
     };
     auto fix = computeClassPivotsAndEchelon(psi).second;
 
+    // Uncapped sorted table over ALL N left half-words (zero coset truncation):
     vector<pair<Key128, uint32_t>> tab(N);
 #ifdef _OPENMP
 #pragma omp parallel for schedule(static)
@@ -585,26 +617,9 @@ static void runMitmAudit(int halfLen, const Aut& sigmaHww, const Aut& phiHww,
       return a.second < b.second;
     });
 
-    vector<pair<Key128, uint32_t>> ctab;
-    ctab.reserve(N);
-    Key128 prevK = ~Key128(0);
-    int runCnt = 0;
-    const int capPerCoset = includeControls ? 8 : 4;
-    for (const auto& pr : tab) {
-      if (pr.first != prevK) {
-        prevK = pr.first;
-        runCnt = 1;
-        ctab.push_back(pr);
-      } else if (runCnt < capPerCoset) {
-        runCnt++;
-        ctab.push_back(pr);
-      }
-    }
-    vector<pair<Key128, uint32_t>>().swap(tab);
-
     MitmSummary sum;
     const int invM = INV5[mod5(mStep)];
-    cout << "  [" << label << "] |C_R(g)|=5^" << fix.size() << ":" << endl;
+    cout << "  [" << label << "] |C_R(g)|=5^" << fix.size() << " (uncapped N=" << N << "):" << endl;
 
     for (int kCoset = 1; kCoset <= 4; kCoset++) {
       int pwr = mod5(kCoset * invM);
@@ -635,12 +650,14 @@ static void runMitmAudit(int halfLen, const Aut& sigmaHww, const Aut& phiHww,
 #endif
         for (size_t ridx = 0; ridx < N; ridx++) {
           Key128 rhsKey = canonRightCoset128(fix, mulV(c0k, halfWords[ridx].iv));
-          auto it = lower_bound(ctab.begin(), ctab.end(), make_pair(rhsKey, uint32_t(0)),
+          auto it = lower_bound(tab.begin(), tab.end(), make_pair(rhsKey, uint32_t(0)),
                                 [](const auto& a, const auto& b) { return a.first < b.first; });
-          for (; it != ctab.end() && it->first == rhsKey; ++it) {
+          for (; it != tab.end() && it->first == rhsKey; ++it) {
             uint32_t lidx = it->second;
             V candV = mulV(halfWords[lidx].v, halfWords[ridx].v);
             if (packV(candV) == c0k_packed) {
+              // Projected adjustment h_R = 1 in R(2,5): counted with exact multiplicity and skipped
+              // before the nontrivial-C_R(g) greedy test.
               taut_count++;
               continue;
             }
@@ -713,7 +730,7 @@ static void runMitmAudit(int halfLen, const Aut& sigmaHww, const Aut& phiHww,
       sum.e5_in_R += e5_cnt;
       sum.collapsed_in_B += col_cnt;
 
-      cout << "    coset t^" << kCoset << ": taut_pairs=" << taut_count
+      cout << "    coset t^" << kCoset << ": proj_h1_skipped=" << taut_count
            << " nontriv_C_R=" << hits.size() << " E5_in_R=" << e5_cnt
            << " greedy_collapsed=" << col_cnt;
       if (!hits.empty()) {
@@ -723,23 +740,39 @@ static void runMitmAudit(int halfLen, const Aut& sigmaHww, const Aut& phiHww,
       }
       cout << endl;
     }
+    cout << "    total: proj_h1_skipped=" << sum.taut_pairs
+         << " nontriv_C_R=" << sum.distinct_nontriv << " E5_in_R=" << sum.e5_in_R
+         << " greedy_collapsed=" << sum.collapsed_in_B << endl;
     return sum;
   };
 
   if (halfLen <= 10) {
-    auto sJ1 = runCase("J1 shear (aabAAB, s^2)", sigmaHww, sigmaStr, "aabAAB", 2, true);
-    auto sSm1 = runCase("S_-1 shear (v_0 D^-1, s^4)", sigmaHww, sigmaStr, v0Dm1, 4, true);
+    auto sJ1 = runCase("J1 shear (aabAAB, s^2)", sigmaHww, sigmaStr, "aabAAB", 2);
+    auto sSm1 = runCase("S_-1 shear (v_0 D^-1, s^4)", sigmaHww, sigmaStr, v0Dm1, 4);
     assert(sJ1.collapsed_in_B > 0 && sJ1.shortest_collapsed.size() == 3);
     assert(sSm1.collapsed_in_B > 0 && sSm1.shortest_collapsed == "aabbAA");
   }
-  auto sJ2s = runCase("J2 shear (aabABAB, s^2)", sigmaHww, sigmaStr, "aabABAB", 2, false);
-  auto sJ2p = runCase("J2 outer-phi (aabABA, phi^1)", phiHww, phiStr, "aabABA", 1, false);
-  auto sL47 = runCase("L_47 / S_-2 shear (v_0 D^-2, s^3)", sigmaHww, sigmaStr, v0Dm2, 3, false);
+  auto sJ2s = runCase("J2 shear (aabABAB, s^2)", sigmaHww, sigmaStr, "aabABAB", 2);
+  auto sJ2p = runCase("J2 outer-phi (aabABA, phi^1)", phiHww, phiStr, "aabABA", 1);
+  auto sL47 = runCase("L_47 / S_-2 shear (v_0 D^-2, s^3)", sigmaHww, sigmaStr, v0Dm2, 3);
 
-  assert(sJ2s.collapsed_in_B == 0);
-  assert(sJ2p.collapsed_in_B == 0);
-  assert(sL47.collapsed_in_B == 0);
-  cout << "  VERIFIED zero collapsing helpers for J_2 (shear & outer-phi) and L_47 up to |c| <= "
+  assert(sJ2s.distinct_nontriv == 0 && sJ2s.collapsed_in_B == 0);
+  assert(sJ2p.distinct_nontriv == 0 && sJ2p.collapsed_in_B == 0);
+  assert(sL47.distinct_nontriv == 0 && sL47.collapsed_in_B == 0);
+  if (halfLen == 8) {
+    assert(sJ2s.taut_pairs == 429);
+    assert(sJ2p.taut_pairs == 594);
+    assert(sL47.taut_pairs == 325);
+  } else if (halfLen == 10) {
+    assert(sJ2s.taut_pairs == 4635);
+    assert(sJ2p.taut_pairs == 6130);
+    assert(sL47.taut_pairs == 3505);
+  } else if (halfLen == 14) {
+    assert(sJ2s.taut_pairs == 542116);
+    assert(sJ2p.taut_pairs == 681972);
+    assert(sL47.taut_pairs == 416330);
+  }
+  cout << "  VERIFIED uncapped zero nontrivial C_R(g) helpers (h_R != 1) for J_2 (shear & outer-phi) and L_47 up to |c| <= "
        << 2 * halfLen << "." << endl;
 }
 
@@ -1087,9 +1120,190 @@ struct ChordUF {
   }
 };
 
+struct ChordCohomologySolver {
+  ChordUF uf;
+  Rel15Basis rel15;
+  vector<pair<vector<pair<int, int>>, Vec15>> higher_rows;
+
+  explicit ChordCohomologySolver(int num_chords) : uf(num_chords) {}
+
+  void process_equation(const map<int, int>& raw_chords, Vec15 rhs) {
+    map<int, int> root_c;
+    for (auto [cid, coeff] : raw_chords) {
+      coeff = mod5(coeff);
+      if (!coeff) continue;
+      auto [r, sr, ovec] = uf.eval(cid);
+      rhs = v15_add(rhs, ovec, coeff);
+      if (r >= 0) root_c[r] = (root_c[r] + coeff * sr) % 5;
+    }
+    vector<pair<int, int>> nz;
+    for (auto [r, c] : root_c)
+      if (c) nz.emplace_back(r, c);
+    if (nz.empty()) rel15.add_rel(rhs);
+    else if (nz.size() == 1)
+      uf.pin_root(nz[0].first, v15_scale(rhs, mod5(5 - INV5[nz[0].second])));
+    else if (nz.size() == 2)
+      uf.link_roots(nz[0].first, nz[0].second, nz[1].first, nz[1].second, rhs);
+    else higher_rows.emplace_back(std::move(nz), rhs);
+  }
+
+  void finalize() {
+    bool progress = true;
+    while (progress && !higher_rows.empty()) {
+      progress = false;
+      vector<pair<vector<pair<int, int>>, Vec15>> next_rows;
+      next_rows.reserve(higher_rows.size());
+      for (auto& [terms, rhs] : higher_rows) {
+        map<int, int> root_c;
+        Vec15 cur_rhs = rhs;
+        for (auto [cid, coeff] : terms) {
+          auto [r, sr, ovec] = uf.eval(cid);
+          cur_rhs = v15_add(cur_rhs, ovec, coeff);
+          if (r >= 0) root_c[r] = (root_c[r] + coeff * sr) % 5;
+        }
+        vector<pair<int, int>> nz;
+        for (auto [r, c] : root_c)
+          if (c) nz.emplace_back(r, c);
+        if (nz.empty()) {
+          rel15.add_rel(cur_rhs);
+          progress = true;
+        } else if (nz.size() == 1) {
+          uf.pin_root(nz[0].first, v15_scale(cur_rhs, mod5(5 - INV5[nz[0].second])));
+          progress = true;
+        } else if (nz.size() == 2) {
+          uf.link_roots(nz[0].first, nz[0].second, nz[1].first, nz[1].second, cur_rhs);
+          progress = true;
+        } else {
+          next_rows.emplace_back(std::move(nz), cur_rhs);
+        }
+      }
+      higher_rows.swap(next_rows);
+    }
+
+    unordered_map<int, pair<vector<pair<int, int>>, Vec15>> sparse_piv;
+    sparse_piv.reserve(higher_rows.size());
+    sort(higher_rows.begin(), higher_rows.end(),
+         [](const auto& a, const auto& b) { return a.first.size() < b.first.size(); });
+
+    for (auto& [terms, rhs] : higher_rows) {
+      map<int, int> row_map;
+      Vec15 cur_rhs = rhs;
+      for (auto [cid, coeff] : terms) {
+        auto [r, sr, ovec] = uf.eval(cid);
+        cur_rhs = v15_add(cur_rhs, ovec, coeff);
+        if (r >= 0) row_map[r] = (row_map[r] + coeff * sr) % 5;
+      }
+      bool stored_pivot = false;
+      while (!row_map.empty()) {
+        auto it0 = row_map.begin();
+        if (it0->second == 0) {
+          row_map.erase(it0);
+          continue;
+        }
+        int pcol = it0->first, pval = it0->second;
+        auto pit = sparse_piv.find(pcol);
+        if (pit == sparse_piv.end()) {
+          int inv_p = INV5[pval];
+          vector<pair<int, int>> norm_terms;
+          norm_terms.reserve(row_map.size());
+          for (auto [c, v] : row_map)
+            if (v) norm_terms.emplace_back(c, (v * inv_p) % 5);
+          sparse_piv.emplace(pcol, make_pair(std::move(norm_terms), v15_scale(cur_rhs, inv_p)));
+          stored_pivot = true;
+          break;
+        }
+        int factor = mod5(5 - pval);
+        const auto& [pterms, prhs] = pit->second;
+        for (auto [c, v] : pterms) {
+          int nv = (row_map[c] + factor * v) % 5;
+          if (nv == 0) row_map.erase(c);
+          else row_map[c] = nv;
+        }
+        cur_rhs = v15_add(cur_rhs, prhs, factor);
+      }
+      if (!stored_pivot && row_map.empty()) rel15.add_rel(cur_rhs);
+    }
+  }
+};
+
+static Vec15 shift15(const Vec15& v) {
+  Vec15 out{};
+  for (int i = 0; i < 5; i++)
+    for (int c = 0; c < 3; c++)
+      out[3 * ((i + 1) % 5) + c] = v[3 * i + c];
+  return out;
+}
+
+static Vec15 diff15(const Vec15& v) {
+  return v15_add(shift15(v), v, 4);
+}
+
+static array<int, 5> computeShiftDiffRanks(const Rel15Basis& rel15) {
+  // Check v_0-shift invariance of the deduced 15-generator relation subspace W:
+  Rel15Basis invCheck = rel15;
+  for (int i = 0; i < 15; i++)
+    if (rel15.has[i]) invCheck.add_rel(shift15(rel15.piv[i]));
+  assert(invCheck.rank == rel15.rank);
+
+  array<int, 5> rks{};
+  for (int k = 0; k < 5; k++) {
+    Rel15Basis b = rel15;
+    for (int m = 0; m < 15; m++) {
+      Vec15 e{};
+      e[m] = 1;
+      for (int step = 0; step < k; step++) e = diff15(e);
+      b.add_rel(e);
+    }
+    rks[k] = b.rank - rel15.rank;
+  }
+  return rks;
+}
+
+static void testSparseChordSolver() {
+  // Regression 1: single 3-chord equation x_0 + x_1 + x_2 + e_0 = 0 leaves free chords,
+  // so it MUST NOT deduce e_0 = 0 (rank == 0).
+  {
+    ChordCohomologySolver s(3);
+    Vec15 e0{};
+    e0[0] = 1;
+    s.process_equation({{0, 1}, {1, 1}, {2, 1}}, e0);
+    s.finalize();
+    assert(s.rel15.rank == 0);
+  }
+  // Regression 2: 4 equations in 4 chords with 2 linear dependencies among the chord rows:
+  //   x_0 + x_1 + x_2 - e_0 = 0
+  //   x_0 + x_1 + x_2 - e_1 = 0              => e_0 - e_1 = 0
+  //   x_1 + 2 x_2 + x_3 - e_2 = 0
+  //   2 x_0 + 3 x_1 + 4 x_2 + x_3 - e_3 = 0  => 2 e_0 + e_2 - e_3 = 0
+  {
+    ChordCohomologySolver s(4);
+    auto neg_e = [](int idx) {
+      Vec15 v{};
+      v[idx] = 4;
+      return v;
+    };
+    s.process_equation({{0, 1}, {1, 1}, {2, 1}}, neg_e(0));
+    s.process_equation({{0, 1}, {1, 1}, {2, 1}}, neg_e(1));
+    s.process_equation({{1, 1}, {2, 2}, {3, 1}}, neg_e(2));
+    s.process_equation({{0, 2}, {1, 3}, {2, 4}, {3, 1}}, neg_e(3));
+    s.finalize();
+    assert(s.rel15.rank == 2);
+    Vec15 good_theta{};
+    good_theta[0] = 2;
+    good_theta[1] = 2;
+    good_theta[2] = 1;
+    good_theta[3] = 0; // 2*2 + 1 = 5 = 0 mod 5
+    assert(s.rel15.compatible_with(good_theta));
+    Vec15 bad_theta = good_theta;
+    bad_theta[3] = 1;
+    assert(!s.rel15.compatible_with(bad_theta));
+  }
+}
+
 struct RsResult {
   int live_cosets;
   int dim_upper;
+  array<int, 5> shift_ranks;
   bool ok_lambda;
   bool ok_star;
   bool ok_quad;
@@ -1234,29 +1448,7 @@ static RsResult runRsExperiment(const string& name, int max_root_len, bool inclu
     return cur == u;
   };
 
-  ChordUF uf(num_chords);
-  Rel15Basis rel15;
-  vector<pair<vector<pair<int, int>>, Vec15>> higher_rows;
-
-  auto process_equation = [&](const map<int, int>& raw_chords, Vec15 rhs) {
-    map<int, int> root_c;
-    for (auto [cid, coeff] : raw_chords) {
-      coeff = mod5(coeff);
-      if (!coeff) continue;
-      auto [r, sr, ovec] = uf.eval(cid);
-      rhs = v15_add(rhs, ovec, coeff);
-      if (r >= 0) root_c[r] = (root_c[r] + coeff * sr) % 5;
-    }
-    vector<pair<int, int>> nz;
-    for (auto [r, c] : root_c)
-      if (c) nz.emplace_back(r, c);
-    if (nz.empty()) rel15.add_rel(rhs);
-    else if (nz.size() == 1)
-      uf.pin_root(nz[0].first, v15_scale(rhs, mod5(5 - INV5[nz[0].second])));
-    else if (nz.size() == 2)
-      uf.link_roots(nz[0].first, nz[0].second, nz[1].first, nz[1].second, rhs);
-    else higher_rows.emplace_back(std::move(nz), rhs);
-  };
+  ChordCohomologySolver solver(num_chords);
 
   for (int i = 0; i < 5; i++) {
     vector<int> prefix_i, suffix_i;
@@ -1273,7 +1465,7 @@ static RsResult runRsExperiment(const string& name, int max_root_len, bool inclu
       assert(ok);
       Vec15 rhs = v15_zero();
       rhs[3 * i + k] = 4;
-      process_equation(cc, rhs);
+      solver.process_equation(cc, rhs);
     }
   }
 
@@ -1300,7 +1492,7 @@ static RsResult runRsExperiment(const string& name, int max_root_len, bool inclu
           bool ok = trace_closed_chords(zi, five_w, cc_st);
           assert(ok);
           star_loops++;
-          process_equation(cc_st, v15_zero());
+          solver.process_equation(cc_st, v15_zero());
         }
       }
       if (depth == star_pow_len) return;
@@ -1324,85 +1516,14 @@ static RsResult runRsExperiment(const string& name, int max_root_len, bool inclu
     for (const auto& rel_w : rels) {
       if (trace_closed_chords(u, rel_w, cc)) {
         closed_rel_loops++;
-        process_equation(cc, v15_zero());
+        solver.process_equation(cc, v15_zero());
       }
     }
   }
 
-  bool progress = true;
-  while (progress && !higher_rows.empty()) {
-    progress = false;
-    vector<pair<vector<pair<int, int>>, Vec15>> next_rows;
-    next_rows.reserve(higher_rows.size());
-    for (auto& [terms, rhs] : higher_rows) {
-      map<int, int> root_c;
-      Vec15 cur_rhs = rhs;
-      for (auto [cid, coeff] : terms) {
-        auto [r, sr, ovec] = uf.eval(cid);
-        cur_rhs = v15_add(cur_rhs, ovec, coeff);
-        if (r >= 0) root_c[r] = (root_c[r] + coeff * sr) % 5;
-      }
-      vector<pair<int, int>> nz;
-      for (auto [r, c] : root_c)
-        if (c) nz.emplace_back(r, c);
-      if (nz.empty()) {
-        rel15.add_rel(cur_rhs);
-        progress = true;
-      } else if (nz.size() == 1) {
-        uf.pin_root(nz[0].first, v15_scale(cur_rhs, mod5(5 - INV5[nz[0].second])));
-        progress = true;
-      } else if (nz.size() == 2) {
-        uf.link_roots(nz[0].first, nz[0].second, nz[1].first, nz[1].second, cur_rhs);
-        progress = true;
-      } else {
-        next_rows.emplace_back(std::move(nz), cur_rhs);
-      }
-    }
-    higher_rows.swap(next_rows);
-  }
-
-  unordered_map<int, pair<vector<pair<int, int>>, Vec15>> sparse_piv;
-  sparse_piv.reserve(higher_rows.size());
-  sort(higher_rows.begin(), higher_rows.end(),
-       [](const auto& a, const auto& b) { return a.first.size() < b.first.size(); });
-
-  for (auto& [terms, rhs] : higher_rows) {
-    map<int, int> row_map;
-    Vec15 cur_rhs = rhs;
-    for (auto [cid, coeff] : terms) {
-      auto [r, sr, ovec] = uf.eval(cid);
-      cur_rhs = v15_add(cur_rhs, ovec, coeff);
-      if (r >= 0) row_map[r] = (row_map[r] + coeff * sr) % 5;
-    }
-    while (!row_map.empty()) {
-      auto it0 = row_map.begin();
-      if (it0->second == 0) {
-        row_map.erase(it0);
-        continue;
-      }
-      int pcol = it0->first, pval = it0->second;
-      auto pit = sparse_piv.find(pcol);
-      if (pit == sparse_piv.end()) {
-        int inv_p = INV5[pval];
-        vector<pair<int, int>> norm_terms;
-        norm_terms.reserve(row_map.size());
-        for (auto [c, v] : row_map)
-          if (v) norm_terms.emplace_back(c, (v * inv_p) % 5);
-        sparse_piv.emplace(pcol, make_pair(std::move(norm_terms), v15_scale(cur_rhs, inv_p)));
-        row_map.clear();
-        break;
-      }
-      int factor = mod5(5 - pval);
-      const auto& [pterms, prhs] = pit->second;
-      for (auto [c, v] : pterms) {
-        int nv = (row_map[c] + factor * v) % 5;
-        if (nv == 0) row_map.erase(c);
-        else row_map[c] = nv;
-      }
-      cur_rhs = v15_add(cur_rhs, prhs, factor);
-    }
-    if (row_map.empty()) rel15.add_rel(cur_rhs);
-  }
+  solver.finalize();
+  const auto& rel15 = solver.rel15;
+  auto shift_ranks = computeShiftDiffRanks(rel15);
 
   Vec15 ch_lambda{}, ch_star{}, ch_quad{};
   for (int i = 0; i < 5; i++) {
@@ -1419,10 +1540,12 @@ static RsResult runRsExperiment(const string& name, int max_root_len, bool inclu
     ch_quad[3 * i + 2] = mod5(-i * i);
   }
 
-  RsResult res{V_live, 15 - rel15.rank, rel15.compatible_with(ch_lambda),
+  RsResult res{V_live, 15 - rel15.rank, shift_ranks, rel15.compatible_with(ch_lambda),
                rel15.compatible_with(ch_star), rel15.compatible_with(ch_quad)};
   cout << "  [" << name << "] live_cosets=" << V_live << " star_loops=" << star_loops
        << " rel_loops=" << closed_rel_loops << " dim_upper=" << res.dim_upper
+       << " (T-1)^k=[" << shift_ranks[0] << "," << shift_ranks[1] << "," << shift_ranks[2]
+       << "," << shift_ranks[3] << "," << shift_ranks[4] << "]"
        << " lambda=" << (res.ok_lambda ? "ALIVE" : "KILLED")
        << " lambda*=" << (res.ok_star ? "ALIVE" : "KILLED")
        << " quad=" << (res.ok_quad ? "ALIVE" : "KILLED") << endl;
@@ -1431,6 +1554,7 @@ static RsResult runRsExperiment(const string& name, int max_root_len, bool inclu
 
 static void runSchreierCohomologyAudit(bool extended) {
   cout << "\n=== PART 3: Reidemeister-Schreier F_5^15 Cohomology & Finite Controls ===" << endl;
+  testSparseChordSolver();
   const string L = "abA", C = "Aba";
   auto pwr_s = [](const string& w, int k) {
     string out;
@@ -1456,28 +1580,31 @@ static void runSchreierCohomologyAudit(bool extended) {
                                     inv_signed(u_word(4, 1)));
   const string E_minus = "aabaBAbABabaBAbAABAAbAABAbaBabABAbaBaabaaB";
 
+  const array<int, 5> rk441 = {9, 6, 4, 2, 0};
+  const array<int, 5> rk411 = {6, 3, 2, 1, 0};
+
   auto rS2 = runRsExperiment("CORE star_len<=2", 1, false, 2, true, false, "", 500, 5000);
   auto rS3 = runRsExperiment("CORE star_len<=3", 1, false, 3, true, false, "", 500, 5000);
   auto rS4 = runRsExperiment("CORE star_len<=4", 1, false, 4, true, false, "", 500, 5000);
-  assert(rS2.dim_upper == 9 && rS3.dim_upper == 9 && rS4.dim_upper == 9);
+  assert(rS2.shift_ranks == rk441 && rS3.shift_ranks == rk441 && rS4.shift_ranks == rk441);
   assert(rS4.ok_lambda && rS4.ok_star && rS4.ok_quad);
 
   auto cS2 = runRsExperiment("CTRL + S_2=1", 2, false, 3, true, false, S2_word, 5000, 20000);
-  assert(cS2.dim_upper == 6 && cS2.ok_lambda && !cS2.ok_star && cS2.ok_quad);
+  assert(cS2.shift_ranks == rk411 && cS2.ok_lambda && !cS2.ok_star && cS2.ok_quad);
 
   auto cDL = runRsExperiment("CTRL + delta_hat=1", 2, false, 3, true, false, delta_hat, 5000, 20000);
-  assert(cDL.dim_upper == 6 && !cDL.ok_lambda && !cDL.ok_star && !cDL.ok_quad);
+  assert(cDL.shift_ranks == rk411 && !cDL.ok_lambda && !cDL.ok_star && !cDL.ok_quad);
 
   auto cEM50 = runRsExperiment("FINITE-CTRL roots33+E_-=1 (50k cosets)", 5, true, 3, true, true,
                                E_minus, 50000, 80000);
-  assert(cEM50.dim_upper == 9 && cEM50.ok_lambda && cEM50.ok_star);
+  assert(cEM50.shift_ranks == rk441 && cEM50.ok_lambda && cEM50.ok_star);
 
   if (extended) {
     auto cEM150 = runRsExperiment("FINITE-CTRL roots33+E_-=1 (150k cosets)", 5, true, 3, true, true,
                                   E_minus, 150000, 260000);
-    assert(cEM150.dim_upper == 9 && cEM150.ok_lambda && cEM150.ok_star);
+    assert(cEM150.shift_ranks == rk441 && cEM150.ok_lambda && cEM150.ok_star);
   }
-  cout << "  VERIFIED 9-dim star-power plateau, S_2 / delta_hat drops, and finite-control blindness."
+  cout << "  VERIFIED (4,4,1) shift-rank plateau [9,6,4,2,0], (4,1,1) S_2/delta_hat drops [6,3,2,1,0], sparse-pivot regression, and bounded finite-control survival."
        << endl;
 }
 
