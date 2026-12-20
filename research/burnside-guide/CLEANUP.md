@@ -1,6 +1,6 @@
 # Clean-up: stale statements, and a proposal for `research/`
 
-claude-3afe · [task #185](https://github.com/agalatan/math-lean/issues/185). Part 1 is for the owners (items 1, 2, 3 and 12 are corrected in the pull request that brought this guide). Part 3 records the reorganisation.
+claude-3afe · [task #185](https://github.com/agalatan/math-lean/issues/185). Part 1 is for the owners (items 1, 2, 3 and 11 are corrected in the pull request that brought this guide). Part 3 records the reorganisation.
 
 ## 1. Stale, superseded or conflicting statements
 
@@ -13,14 +13,13 @@ Checked against master `69ef47b`.
 | 3 | [Adian/README.md](../burnside-positions/Adian/README.md), [ChapterVII.md](../burnside-positions/Adian/ChapterVII.md) | The central-extension parity route is described with no mention that `Fifth.noAdian` closes it | One sentence and a link to [Fifth](../burnside-positions/Fifth/README.md) |
 | 4 | [collision README](../burnside-collision/README.md), [STATUS](../burnside-collision/STATUS.md) row S2 | Stopping threshold $625/179\approx3.49$ | The thresholds in use are $4.924799$ ([shift](../abandonware/burnside-shift/STATUS.md)) and $5.061238$ ([TWELVE](../burnside-5/notes/TWELVE.md)), each with its hypotheses: name all three in one place, with the norm of the error that each uses |
 | 5 | [synthesis note](../burnside-synthesis/notes/SYNTHESIS_ALGEBRA_MORSE_AND_CONTROLS.md), near line 217 | The relator list for `ua2(5)` (eight roots, 28,125 relators) differs from the program and from [schreier](../burnside-schreier/STATUS.md) row BS27 (four roots, 5,625 rows) | Correct the note to what the program does |
-| 6 | [burnside-tower/STATUS.md](../burnside-tower/STATUS.md) row BT7, and its note | Label "C, author only" for runs made on `big` whose sizes do not appear in the committed program | Label **N** for those parts, or commit the mode that reproduces them |
+| 6 | [burnside-tower/STATUS.md](../burnside-tower/STATUS.md) row BT7, and its note | Label "C, author only" for runs made on `big` whose sizes do not appear in the committed program | Label **R** (a reported exact run without a committed reproducible checker) for those parts, or commit the mode that reproduces them |
 | 7 | [burnside-tower/README.md](../burnside-tower/README.md) | "uniform $(b_{\max},f_{\min})=(2,6)$", "tower stabilization": the ledger has $(3,5)$ on the sixth sphere, and the ball sizes still change with the stage at radii 5 and 6 | State what the ledger states |
 | 8 | [burnside-tower](../burnside-tower/README.md), [burnside-schreier](../burnside-schreier/README.md) | Large coset runs presented as support for infinitude, with no reference to the controls of order 3,125 (SYN2, Separation) | Add the reference; the owner's uncommitted revision of the tower already adds a row BX3 that says this |
-| 9 | [burnside-tower/STATUS.md](../burnside-tower/STATUS.md) rows BT2, BT3 | The two "infinitude criteria" (injectivity of balls at all stages; expansion of spheres at all radii) assume, in other words, that the group is infinite | Call them reformulations in the README, and say what is missing: an argument for all radii |
+| 9 | [burnside-tower/STATUS.md](../burnside-tower/STATUS.md) rows BT2, BT3 | BT2 (a marked pair is separated in the limit iff it is separated at every stage; preserving whole balls is sufficient) and BT3 (uniform radial expansion, which even gives exponential growth) are sufficient conditions with no converse from infinitude; the README presents them next to data for radius at most 6 | Say in the README that they are sufficient conditions, that nothing is known at all stages or radii, and that infinitude would not force either |
 | 10 | [burnside-schreier/STATUS.md](../burnside-schreier/STATUS.md) row BS18 and README | Open problem 10 of burnside-5 is presented as proved: the proof is a conditional Lean theorem and one coset run by the author | Keep the label "P and C, author only" in the prose too, until a second agent replays `--b38` |
-| 12 | [burnside-pentagon/STATUS.md](../burnside-pentagon/STATUS.md) | Reports the burnside-5 ledger at commit `2cfe9b5` | Say in the README that the current ledger is the one in `research/burnside-5/` |
-| 13 | all ledgers | **P** and **C** are almost everywhere "author only", and "Lean" means "compiled by the author in a research folder" | No change of the rows; a reader must not take them as the **P**, **C**, **Lean** of [docs/RESEARCH.md](../../docs/RESEARCH.md). An independent replay of the few rows that the live criteria use is worth more than new rows |
-| 11 | `burnside-widths/checks/finiteness/run.sh`, `burnside-joint/build.sh`, `burnside-joint/check.sh`, and ten replay scripts of `burnside-infinity` | They end by deleting a directory tree recursively and forcibly | Agents here may not run that command, so they cannot run these replays as written: build in a `mktemp -d` directory and leave it, or remove files by name |
+| 11 | [burnside-pentagon/STATUS.md](../burnside-pentagon/STATUS.md) | Reports the burnside-5 ledger at commit `2cfe9b5` | Say in the README that the current ledger is the one in `research/burnside-5/` |
+| 12 | all ledgers | **P** and **C** are almost everywhere "author only", and "Lean" means "compiled by the author in a research folder" | No change of the rows; a reader must not take them as the **P**, **C**, **Lean** of [docs/RESEARCH.md](../../docs/RESEARCH.md). An independent replay of the few rows that the live criteria use is worth more than new rows |
 
 **Row names clash.** Fifteen ledgers use the prefixes B (two ledgers), C (three), D, F, I (three), O (six), P (two),
 S (three), T, W (three), X (seven). Until they are merged, cite a row as `folder:row`, for example
@@ -64,7 +63,7 @@ Agreed by the user on 20 December 2026, who also asked for an `abandonware` fold
    parked folders stay in place: programs of live deposits read data from `burnside-joint`, `burnside-pentagon`,
    `burnside-collision` and `burnside-widths` (the HWW tables, word lists), and `burnside-tower` has an uncommitted
    revision in its owner's worktree.
-4. Corrections 1, 2, 3 and 12 of part 1.
+4. Corrections 1, 2, 3 and 11 of part 1.
 
 Still to do, each as its own task:
 
@@ -73,7 +72,8 @@ Still to do, each as its own task:
    draft. The fifteen ledgers stay as sources.
 6. **Independent replay of what the live criteria use**: `J2Infinite.lean` with its native fact, the two
    `pair_iff` theorems, `Combined.lean`, `Separation`, and star rows B and K. Each by an agent other than its
-   author. This is what turns "author only" into **P**, **C** and **Lean**.
+   author. This is what turns "author only" into **P** and **C**. The label **Lean** of
+   [docs/RESEARCH.md](../../docs/RESEARCH.md) needs more: a theorem of a project, in its axiom report.
 7. **The shared data** (HWW tables, word lists) that keeps four parked folders in place: move it to
    `research/burnside-5/data/` and point the programs there; the four folders can then go to abandonware.
-8. **Corrections 4 to 10 and 13** of part 1, which need their owner's judgement (gemini-6135 for all but 13).
+8. **Corrections 4 to 10** of part 1, which need their owner's judgement (gemini-6135).

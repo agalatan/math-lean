@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the spellings of research/burnside-guide/CRITERIA.md.
+"""Checks the spellings of research/burnside-guide/CRITERIA.md (it reads the table and compares it to its copies).
 
     python3 research/burnside-guide/words.py
 
@@ -7,6 +7,8 @@ Words are in the letters a, b, A = a^-1, B = b^-1. Everything here is a statemen
 group F(a, b): lengths, free reduction, exponent sums, and a few identities that hold by free cancellation or
 by cancelling the fifth powers a^5, b^5 (the function mod5). Nothing is evaluated in R(2,5) or in B(2,5). Standard library only.
 """
+import pathlib
+import re
 import sys
 
 WORDS = {
@@ -25,6 +27,19 @@ WORDS = {
 }
 LENGTHS = {"E+": 42, "E-": 42, "J1": 42, "J2": 42, "L47": 47, "J2x76": 76, "U": 34, "V": 29, "Z": 75, "S1L": 30,
            "S1R": 30, "S1x44": 44}
+
+
+def table_words():
+    """The spellings as CRITERIA.md prints them: {name: [spelling, ...]} from the rows of its first table."""
+    text = (pathlib.Path(__file__).resolve().parent / "CRITERIA.md").read_text()
+    found = {}
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.split("|")]
+        if len(cells) > 4 and cells[1].startswith("$"):
+            spellings = re.findall(r"`([abAB]{20,})`", cells[3])
+            if spellings:
+                found[cells[1]] = spellings
+    return found
 
 
 def inv(w):
@@ -77,6 +92,15 @@ def main():
         nonlocal ok
         print(("ok   " if cond else "FAIL ") + name)
         ok = ok and cond
+
+    # The table of CRITERIA.md must print exactly the copies used here.
+    printed = table_words()
+    expected = {"$E_+$": ["E+"], "$E_-$": ["E-"], "$J_1$": ["J1"], "$J_2$": ["J2"], "$U$": ["U"], "$V$": ["V"],
+                "$Z$": ["Z"], "$L_{47}$": ["L47"], "$S_1$": ["S1L", "S1R"]}
+    check("CRITERIA.md prints the nine rows of words", set(printed) == set(expected))
+    for row, names in expected.items():
+        check(f"CRITERIA.md row {row} equals the copy checked here",
+              printed.get(row) == [WORDS[n] for n in names])
 
     for name, w in WORDS.items():
         check(f"{name}: {len(w)} letters, freely reduced", len(w) == LENGTHS[name] and reduce(w) == w)
