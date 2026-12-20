@@ -245,6 +245,17 @@ table. Its first entry there equals the cube of a fifth Engel word.
   reduce three to two, try to obtain a second centralization of
   a conjugate of that ratio using the original edge. The triple
   argument requires both. Do not assume the independent law here.
+* **Order-three overlap.** [S93](notes/CYCLIC.md) and
+  [S95](notes/CUBICBALL.md) ([#158](https://github.com/agalatan/math-lean/issues/158))
+  isolate the three-relation quotient. With $t=g^{-1}s^{-1}$ and
+  $\rho$ cycling $g,s,t$, try $\rho(w)=w g^{-1}$ for
+  `sTstG` or `SgSGt` (capitals are inverses). Either suffices.
+  Alternatively prove an upper bound of 5,136 on the radius-six
+  ball. [S94](notes/CUBICWIDTH.md) excludes two-factor proofs for
+  the stated Nielsen tests. For the single forward problem, try the
+  ordered product in S93 (3) directly. Its inverse in the overlap
+  avoids having to settle disjointness first. All these targets
+  remain **open**.
 * **Growth of projected conjugates.** [S89–S92](notes/PROJECTION.md)
   ([#156](https://github.com/agalatan/math-lean/issues/156)) leave
   the polynomial bound **open**. On the five cosets the inputs
