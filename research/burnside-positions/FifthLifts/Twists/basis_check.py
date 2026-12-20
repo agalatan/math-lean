@@ -103,20 +103,31 @@ def paths(tree):
     return seen
 
 
+def pivot(name, row, fresh):
+    # Some alternative pivots keep the marked conjugators short. Row numbers start at 0.
+    plus = {5: 1870, 10: 31, 13: 307, 22: 29}
+    minus = {5: 1855, 6: 2180, 16: 1870, 23: 31, 25: 27,
+             26: 553, 29: 307, 32: 3033, 36: 83, 60: 107}
+    choice = plus if name == 'positive.txt' else minus
+    edge = model(choice[row]) if row in choice else min(fresh)
+    assert edge in fresh
+    return edge
+
+
 def check(k, name):
     lines = Path(__file__).with_name(name).read_text().splitlines()
     all_edges = {model(i) for i in range(N)}
     assert len(all_edges) == N
     used, pivots, marked = set(), set(), []
     counts = Counter()
-    for line in lines:
+    for row, line in enumerate(lines):
         word, i = line.split()
         label = classify(k, word)
         counts[label] += 1
         q = model(int(i))
         edges = walk(word, q)
         assert edges - used
-        pivots.add(min(edges - used))
+        pivots.add(pivot(name, row, edges - used))
         used.update(edges)
         if label in ('W', 'E'):
             marked.append((label, q))
@@ -139,5 +150,5 @@ def check(k, name):
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Assertions required. Run Python without -O.')
-    assert check(2, 'positive.txt') == 14
-    assert check(-2, 'negative.txt') == 16
+    assert check(2, 'positive.txt') == 13
+    assert check(-2, 'negative.txt') == 15

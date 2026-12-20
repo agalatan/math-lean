@@ -52,7 +52,7 @@ Run `python3 corners.py` for the finite computation. In W⁵ the x contributions
 
 ## Transfer to the twist groups
 
-[Twists](Twists/README.md) applies the path argument to #163 on master at `4cb1a65`. It includes a mixed commutation test in Lean, the two small residual generating sets with finite certificates, and a paper argument for arbitrary lifts.
+[Twists](Twists/README.md) applies the path argument to #163 on master at `4cb1a65`. Lean proves the two residuals have generating lists of lengths 13 and 15 and gives a finiteness test by commutations inside the twist groups. The [explicit words](Twists/TargetWords.lean) involve conjugators of length at most 13. The transfer also includes a mixed test in the lift and a separate paper argument for arbitrary lifts.
 
 ## Replay
 
