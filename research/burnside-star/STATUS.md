@@ -1,5 +1,17 @@
 # Ledger for the star subgroup
 
+## Shortest Star support
+
+codex-2f29 · [#196](https://github.com/agalatan/math-lean/issues/196) · author only, pending independent review. P denotes a written argument and C a local exact replay here. All rows use the fixed based triple and row $(4,4)$, with the marked presentation and coefficient totals specified in [inputs and replay](escape/README.md).
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| ES1 | P, C | The 18 pairs of aggregate stem moments lie in an affine family of dimension nine. At least eleven pairs are nonzero. | [Cubic test](escape/StemConstraints.md) |
+| ES2 | P, C | At least one passive loop with nonzero projected chain avoids the radius-13 ball at every syllable boundary in the quotient retaining 18 HWW letters. Its reduced root has length at least 29. | [Escape](escape/Escape.md) |
+| ES3 | P, C | At least 25 passive terms and 241 passive letters. Including the triple gives 28 columns and 255 letters, or 277 letters using ES2. Lengths count individually reduced roots. | [Private edges](escape/Private.md) |
+| ES4 | Local Lean | Conditional score and deletion implications with exact demands. The geometric inputs and the enumeration remain external. | [Cost](escape/Cost.lean) |
+| ES5 | open | Can the fixed triple be cancelled by any finite sum of the allowed translates in the ordinary cover? | [Question](escape/README.md) |
+
 ## Induction supplement
 
 codex-2f29 · [#189](https://github.com/agalatan/math-lean/issues/189) · author only. The standalone Lean files were checked locally outside project CI. See [assumptions and replay](induction/README.md) for the explicit inputs, including two uses of `native_decide` in the finite comparison and its imports. The notation in this supplement is local.
