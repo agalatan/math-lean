@@ -43,9 +43,24 @@ Thus it would suffice to find an element of the middle group outside the left gr
 $$
 p(\mathrm{ABAb})+p(\mathrm{AbAbb})+p(\mathrm{AABaB})
 $$
-from the span of all conjugates of [18 specified types](notes/circuits/StarCircuits.md)? Finiteness forces membership. All 18 types are then necessary within this family. Including the three displayed words, this attains the bounds of 21 types and 112 letters of distinct types. Every normalized dependence on this list has rank-four area. The [quadratic profile](notes/circuits/StarWeights.md) gives the obstruction. The [nilpotent quotients](notes/circuits/Envelope.md) explain what the finite calculation proves. The [radius-15 computation](notes/circuits/Radius.md) allows arbitrary exponent-five targets but bounds the entire conjugated root. It leaves the unrestricted span question open.
+from the span of all conjugates of [18 specified types](notes/circuits/StarCircuits.md)? Finiteness forces membership. All 18 types are then necessary within this family. Including the three displayed words, this attains the bounds of 21 types and 112 letters of distinct types. Every normalized dependence on this list has rank-four area. The [quadratic profile](notes/circuits/StarWeights.md) gives the obstruction. The [nilpotent quotients](notes/circuits/Envelope.md) explain what the finite calculation proves. The [radius-16 computation](notes/circuits/Radius.md) allows arbitrary exponent-five targets but bounds the entire conjugated root. It leaves the unrestricted span question open.
 
 A separate test in §9 of the same note uses the single column $p(\mathrm{ABaB})$. Finiteness forces it into the span of **differences** $p(xqx^{-1})-p(q)$ for 16 listed types $q$ of length at most six. The space of characters constant on those families contains 26 independent characters from a finite model. A 27th independent one would prove infinitude.
+
+## The rank of the all-ones kernel
+
+[Task #195](https://github.com/agalatan/math-lean/issues/195) concerns $A=\ker(H\to\mathbb F_5,\ v_i\mapsto1)$. The finite image of $A$ has abelian rank six. In the ordinary group we get
+$
+ 6\le\dim A_{\rm ab}\le9,\qquad
+ \dim A_{\rm ab}\ge7\iff S_2\notin A'\ \text{or}\ S_{-2}\notin A'.
+$
+Here $S_j=\prod_{i=0}^4v_{ji\bmod5}$. [Two character directions](rank/Character27.md) give the same criterion and connect it to the 27th character above. In these notes $M=A/A'$, $G=H_R$.
+
+A way to disprove rank six is to exclude the profile $(0,1)$ on fifteen explicit generators. [Directions](rank/Directions.md) gives lower bounds with arbitrary conjugators. In particular at least eight roots must have both exponent sums nonzero modulo five. [Affine](rank/Affine.md) and [the degree-three test](rank/Second.md) compute the contributions required from roots with both sums zero when a direction is missing. The [simultaneous equations](rank/Second.md) also constrain a pair of independent profiles when all directions occur. These conditions do not exclude every representation.
+
+- [Shear](rank/Shear.md) identifies the jump with an element of order 25 in a specific metabelian subgroup quotient.
+- [Layers](rank/Layers.md) separates this question from the second lower central rank of $H$ and constructs abstract examples attaining the joint order bound.
+- [Support](rank/PairSupport.md) gives a separate lower bound of 22 loops for two independent obstructions within the sixteen families. Finiteness would require a system with at least 24 loops.
 
 ## What to read next
 
@@ -89,3 +104,16 @@ bash code/circuits/replay.sh --radius
 ~~~
 
 The first command after changing directory checks the forms, power identities, intersection and support conditions, module ranks modulo five and 25, and relation counts. The separate `--radius` run verifies 4,386,905 equations at radius 15. Use a 64-bit machine with about 4 GiB available for this run. Both commands keep generated data in a temporary directory.
+
+
+## Rank replay
+
+From `research/burnside-star`, use the same prerequisites.
+
+~~~sh
+# research/burnside-star/rank/replay.sh
+bash rank/replay.sh
+bash rank/replay.sh --radius
+~~~
+
+The first command checks the two character directions, the support bounds and the degree-ten calculation. The second runs the [radius-16 verifier](notes/circuits/Radius.md) with 11,985,241 equations. Allow about 7 GiB of memory. The based-root and arbitrary-conjugator tests have different hypotheses.

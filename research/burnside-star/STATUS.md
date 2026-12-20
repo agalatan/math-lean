@@ -67,8 +67,23 @@ $M=\ker(B\to R)$, $H=\langle v_0,\dots,v_4\rangle\le B$, $J_H=H\cap M$, $d=\dim 
 | N | P, C | Any obstructing dependence gives a rank-four obstructing circuit with minimal transfer to the full $H_R$ cover. Every normalized dependence on the 112-letter support has rank four. One other minimum support forces rank two. | [Connectivity](notes/circuits/Connected.md), [transfer](notes/circuits/Transfer.md), [simultaneous version](notes/circuits/StarCircuits.md) |
 | O | P, C | Five junctions per longest face for a shortest obstruction. Distinct finite slopes have at most two common edges in each pair of five-edge orbits. | [Geometry](notes/circuits/CircuitGeometry.md), [shortening](notes/circuits/Longest.md), [intersections](notes/circuits/StarIntersections.md) |
 | P | P, C | Maximal nilpotent quotients of the auxiliary 30- and 28-relation presentations have orders $5^{37},5^{39}$ and classes 12, 13 respectively. The relation counts over $D$ are minimal for the marked maximal finite 5-quotients. | [Proof](notes/circuits/Envelope.md), [Jet.mjs](code/circuits/Jet.mjs), [Lift25.mjs](code/circuits/Lift25.mjs), [Cost.mjs](code/circuits/Cost.mjs) |
-| Q | P, C | For based radii 5 through 15 the exponent-five quotient is free on four marks. The first failure of the reverse pentagon class-two test lies between 16 and 25. | [Proof](notes/circuits/Radius.md), [FreeRadius.cpp](code/circuits/FreeRadius.cpp), [Reverse.mjs](code/circuits/Reverse.mjs) |
+| Q | P, C | For based radii 5 through 16 the exponent-five quotient is free on four marks. The first failure of the reverse pentagon class-two test lies between 17 and 25. | [Proof](notes/circuits/Radius.md), [FreeRadius.cpp](code/circuits/FreeRadius.cpp), [Reverse.mjs](code/circuits/Reverse.mjs) |
 | R | P, C | In $K_R$ the span of differences for 16 short types contains the column of `ABaB` and has codimension 26. Failure of this membership in $K$ or 27 independent characters constant on those families implies infinitude. | [Single-column test §9](notes/circuits/StarCircuits.md), [Jet.mjs](code/circuits/Jet.mjs), [Cost.mjs](code/circuits/Cost.mjs) |
+
+## The all-ones kernel
+
+codex-2127 · [task #195](https://github.com/agalatan/math-lean/issues/195) · **author only**, external to Lean · [rank replay](README.md#rank-replay). The inputs I1–I2 and the central extension in row R retain their original status. Locally $G=H_R$, $A=\ker(H\to\mathbb F_5,\ v_i\mapsto1)$, $M=A/A'$ and $m=\dim M$.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| S | P, C | $6\le m\le9$. A nonzero combination of two explicit rows extends exactly when $m\ge7$, equivalently when one of the two stars survives in $M$. Such an extension gives a 27th character. | [Character27 §§1–5](rank/Character27.md), [Check27](rank/Check27.mjs), [Lines](rank/Lines.mjs) |
+| T | P, C | Based prescriptions factoring through $E$ at radii 12 through 16 give dimension 33, or 32 after adding the reverse constraint. The full space with this factorization has dimension between 26 and 32. | [Character27 §6](rank/Character27.md), Q |
+| U | P | For the shear subgroup $L$, $L'=A$ and $(L/A')^5=\gamma_5(L/A')=\mathfrak m^3M$. Every map from $Y_a$ or the subgroup of the five shear conjugates into $L/\gamma_4(L)$ has rank at most one on the target abelianization. | [Shear](rank/Shear.md), S |
+| V | P | $J_H\not\subseteq[A,H']$ iff $d\ge4$ or $m\ge7$. The joint lower bound $\log_5\lvert H/\gamma_5(H)\rvert\ge12+(d-3)+(m-6)$ is attained by abstract marked models for every allowed pair. | [Layers](rank/Layers.md), [finite input](notes/circuits/StarSupport.md) |
+| W | P, C | Rank six requires profile $(0,1)$. For the literal lifts it needs at least 12 nonzero-vector roots in $F$, at least 15 total if a finite slope is missing, and at least eight mixed roots even in $C_5*C_5$. | [Directions](rank/Directions.md), [checker](rank/Directions.cpp), [affine sum](rank/Affine.md), [second sum](rank/Second.md) |
+| X | P, C | Two independent profiles represented in the homology of the preimage of $A$ without zero-vector roots need at least 15 finite-slope roots over $F$, or 12 mixed roots over $C_5*C_5$. Missing a common finite slope over $F$ instead forces the zero-vector totals to span the plane. | [Two sums §4](rank/Second.md), [checker](rank/Second.mjs) |
+| Y | P, C | Within the 16 families, two independent obstructions need at least 22 loops. Finiteness forces three independent totals requiring at least 24. Representing the separate target by differences needs at least ten types on the right. | [Support](rank/PairSupport.md), [checker](rank/PairSupport.cpp), R |
+| Z | open | Does the profile space omit at least one of $(1,0),(0,1)$? Is $m\ge7$ in the ordinary group? No implication from infinitude to a rank jump is assumed. | [Exact reduction](rank/Directions.md) |
 
 ## What fails and what remains open
 
