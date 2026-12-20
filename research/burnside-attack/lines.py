@@ -4,6 +4,8 @@ Pentagon words: products of syllables u_i^e (u_i = a^-i s a^i).  For every word 
 class xi in F_5^5 lies on an exceptional plane (chi != 0) and whose fifth power is 1 in Gamma_R, record the element.
 Then list the pairs with different normalized classes that commute in Gamma_R.
 """
+import os, tempfile
+WORK = os.environ.get('BURNSIDE_ATTACK_BUILD', tempfile.gettempdir())   # where the pickles of this folder's scripts go
 import sys, itertools, pickle
 from collections import defaultdict
 from twisted import *
@@ -44,4 +46,4 @@ for r in sorted(found):
                 n+=1
                 if n<=40: print('  commute:',px,show(wx),' | ',py,show(wy))
     print('  commuting pairs with different points on line 0:',n)
-pickle.dump(dict(found[0]),open('/private/tmp/claude-501/s/387179643276/scratchpad/line0_%d.pkl'%MAXSYL,'wb'))
+pickle.dump(dict(found[0]),open(WORK+'/line0_%d.pkl'%MAXSYL,'wb'))

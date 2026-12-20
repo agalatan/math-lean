@@ -122,3 +122,111 @@ the multiples of the ten nodes, and the set of 700 classes of the big component 
 for $j=0$ the image has classes that are multiples of $\xi'$. Together with §2:
 **the closure of the conjugates of $u_i$ under (C) and (E) never reaches a class of an exceptional line.**
 So $J_2$ and $L_{47}$ are out of reach of every argument of this kind, not only of the helper.
+
+## 6. How many questions live above an exceptional line? (C / N)
+
+Above the class of $g_2$ the elements of $U_R$ are $g_2h$, $h\in\gamma_2(U_R)$ ($5^{29}$ of them).
+
+- `census.py` (N, 3,000 random $h$): 589 have order five (the expected $1/5$); of these 472 have
+  $|C_R|=5^9$ inside $\gamma_4(R)$ like $g_2$ ("poor") and 117 have $|C_R|=5^{10}$ with an element outside
+  $\gamma_2(R)$ ("rich"). If the proportions are exactly $4/5$ and $1/5$, the counting
+  $|{\rm class}|=5^{35}/(5\,|C_R|)$, spread over the five rotations of the class, gives
+  **500 poor and 625 rich conjugacy classes of $\Gamma_R$ above each class on a line.**
+- `twisted.canonical` gives a canonical representative of a conjugacy class (checked against the conjugacy test on
+  random pairs). `autos.py` implements the endomorphisms of rule (E); $\Phi$ has order 20 on $\Gamma_R$, and
+  $\psi_f$ ($a\mapsto af$, $s\mapsto s$ for $f$ fixed by the shear) with $f=aba^{-1}$ is the partial conjugation
+  $u_1\mapsto u_1^{u_4}$, $u_2\mapsto u_2^{u_4}$ of the pentagon.
+- `orbit.py` (C): the class of $g_2$ under conjugation by $s$, six $\psi_f$ and their conjugates by $\Phi,\Phi^2,
+  \Phi^3$ (14 automorphisms that act trivially on $U^{ab}$) has an orbit of **25** conjugacy classes of $R$.
+  So the automorphisms known today tie $J_2$ to a small part of the poor classes above its own class: there are many
+  words $N_{g_2}(h)=(g_2h)^5g_2^{-5}$, all trivial in $R$, about which a decision of $J_2$ says nothing visible.
+- Rich elements come in abelian pairs $\langle x,d\rangle$ with $d\in N=U_0$ of class the degree-0 direction of the
+  plane; the powers $xd^j$ run over all five points of the line. `pair1.py` is one such pair whose commutation
+  holds in $B$. Poor elements ($g_2$, the $L_{47}$ element) are in no such pair.
+
+## 7. A calibrated search on the whole family (C for the runs, no evidence for the conclusion)
+
+`saturate.cpp` is `burnside-infinity/j2/search/Saturate.cpp` (codex-2f29) with the starting minimum taken from the
+input. Calibration: `saturate 8 50 1 1 4000000` on $J_1$ reaches the empty word after 1,397 queued words
+(seed $b^5$ at cut 15, then moves that may lengthen the word up to 50 letters). On $J_2$ the same program was run by
+codex-2f29 with roots up to 12 and cap 66 without going below 42.
+
+`census2.py n` lists every $ws^k$ with $|w|\le n$ above an exceptional line with fifth power 1 in $R$, by distinct
+cyclic fifth power. For $n=10$: **410 words**, of lengths 42 to 81; those of at most 58 letters are all poor; the
+shortest rich ones have 62 letters (6 words), and 6 words have a centralizer of order $5^{11}$ (lengths 69, 70).
+
+The census in $\Gamma_R$ (`census_orbits.py census10 70 2`, C): the 308 words of at most 70 letters are 64 conjugacy
+classes of $\Gamma_R$, which the automorphisms $\Phi$, $a\mapsto a^{-1}$, $s\mapsto s^2$, two $\psi_f$ and
+$\Phi\psi\Phi^{-1}$ (closed two steps deep) join into **16 groups**:
+
+| words | shortest | point | $w$, $k$ | $\lvert C_R\rvert$ |
+|---|---|---|---|---|
+| 122 | 42 ($J_2$) | 30314 | `aaabABBAbA`, 2 | $5^9$ |
+| 130 | 47 ($L_{47}$) | 40214 | `aaabABAbA`, 3 | $5^9$ |
+| 4 | 62 | 44021 | `aabAABaBAB`, 3 | $5^9$ |
+| 6 | 62 | 21440 | `AABaBaBABa`, 4 | $5^{10}$ |
+| 8 | 62 | 14402 | `abAABabABa`, 3 | $5^{10}$ |
+| 2, 2, 2, 2 | 67 | 14402, 21440, 34130, 34130 | | $5^9,5^{10},5^{10},5^{10}$ |
+| 8, 4, 4, 4, 4 | 69 | | | $5^9$ or $5^{10}$ |
+| 2, 4 | 69 | 24244, 42442 | `AABABaBaaB`, 4; `AABAbaBaab`, 2 | $5^{11}$ |
+
+**What this does and does not say.** Two words in one group have conjugate roots *in $\Gamma_R$* up to a known
+automorphism; in $B$ that is no relation between the words (the conjugacy is only modulo $M$). It is a statement in
+the other direction: two words in *different* groups are not related by these automorphisms, even modulo $M$. So
+besides $J_2$ and $L_{47}$ there are at least three more independent-looking shortest questions of 62 letters, two of
+them rich, and two with a centralizer of order $5^{11}$ at 69 letters. The paper's "three four-vertex questions" are the
+shortest members of a family that keeps producing new classes.
+
+Search (`saturate.cpp`, widened here to 120 letters; with the old 76-letter version the counts agree exactly on
+$J_1$ and on one 62-letter word):
+
+- all 72 words of at most 60 letters above line 0 from `lines.py 5` (`zoo_words.py`), roots up to 3, cap 62,
+  exhausted: 36 stop at 42 letters and 36 at 52. Roots up to 8, cap 68: the first six ran into the limit of
+  20,000,000 expansions at 42 letters; stopped.
+- the three 62-letter words, roots up to 7: cap 76 exhausted (41,268; 135,876; 16,575 words expanded): minima
+  62, **60**, 62. Cap 86, 6,000,000 expansions (not exhausted): the same minima. The rich word
+  `AABaBaBABa`$\cdot s^4$ has a 60-letter relative; nothing shorter.
+- Fingerprints (the table of sizes reached with roots up to 4, cap 60) split the 202 census words of at most 58
+  letters into 59 kinds, so the bounded move graph does not even connect the words that $\Gamma_R$ says are related.
+
+No evidence either way: the same search needs cap 50 for $J_1$, whose proof is known.
+
+## 8. The $(2,1)$ question, continued (C / N)
+
+With $w=u_4u_2^2u_0u_1^{-1}$ and $c'\in C_R(w)$ of class $3n_3$, "special" when $|C_R(c')|=5^{15}$:
+
+- `w21e.py`, `w21f.py`: no special $c'$ is conjugate in $\Gamma_R$ to a power of $u_i$ or $f_i^\pm$, also after
+  multiplying by the centre $\langle x_{34}\rangle$; the conjugacy to $f_3^\pm$ first fails in layer 7 (layer 6 for
+  the $5^{12}$ kind). $C_R(c')$, $C_R(s)$, $C_R(f_3^+)$ all have a derived subgroup of order $5^{12}$: the
+  centralizer does not tell a special element from a node.
+- `w21g.py`: the specials are several conjugacy classes (1 of 5 sampled conjugate to the first). In $C(f)$ for a
+  node $f$, the elements of the class of $c'$ show the same three centralizer orders $5^{12},5^{13},5^{15}$.
+- `w21h.py` (exact depth-first search with pruning by truncated conjugacy; both controls correct): no conjugate
+  of $u_3$ in the coset $c'^2C_R(c')$ for the first special (4,581 branches). The other 13 cases were not run
+  (100 s each, and the search covers one coset of one special at a time): **the $(2,1)$ question in $\Gamma_R$ is
+  still open**, with one path through $u_3$ excluded.
+
+## 9. What the picture is
+
+1. **Why $J_1$ is easy.** Its root $g_1$ has a centralizer that leaves $\gamma_2$: it commutes with
+   $C=u_2u_1^{-1}u_0$, of nonzero degree and order five, already as words. Rule (C) then gives $g_1^5=1$. In the
+   coarse commuting graph of the 800 classes on the Segre cubic, $g_1$ is in the component of 700 classes that
+   contains the ten nodes.
+2. **Why $J_2$ resists every such proof.** Its class lies on one of five lines (20 classes each) that the coarse
+   graph isolates. Whatever commutes with $g_2$ in $\Gamma_R$ lies in $\gamma_4(R)\langle g_2\rangle$: no helper
+   exists, of any length. The endomorphism rule (E) does not help either: the 700 classes are closed under every
+   endomorphism of the kind $a\mapsto a'$, $s\mapsto s'$ on classes (`endo_coarse.py`).
+3. **The family.** Above each of the 100 line classes there are (N) about 500 poor and 625 rich conjugacy
+   classes of order-five elements of $\Gamma_R$; each gives a word that is 1 in $R$ and that no known rule reaches.
+   Rich ones come with a commuting partner in $N$, which ties the five points of a line together (`pair1.py`: the
+   commutation holds in $B$ for one pair, by 8 fifth-power moves). $J_2$ and $L_{47}$ are poor. The known
+   automorphisms move the class of $g_2$ through 25 classes of $R$.
+4. **What a proof of $J_2=1$ would need:** a relation that is not a consequence, in the bounded sense tried, of
+   fifth powers of short roots (exhausted: roots up to 12, cap 66, by codex-2f29; no centralizing word of pentagon
+   length at most 5 outside $\langle g_2\rangle$, `collide`), and not of rules (C), (E).
+   **What a disproof would need:** a group with $a^5=s^5=[s,s^a]=1$, exponent five on the kernel of the degree,
+   in which $g_2$ has order 25. Rules (C) and (E) only ever produce order-five elements above the 700 classes (which elements above them
+   they reach was not determined here), and say nothing above the 100 line classes.
+   The sharpest form found: *is there one element of $\tilde G$ above an exceptional line, of order five in
+   $\Gamma_R$, whose order in $\tilde G$ is known?* Not one is known today, in either direction; by the census
+   of section 7 the candidates are many and the known symmetries relate few of them.

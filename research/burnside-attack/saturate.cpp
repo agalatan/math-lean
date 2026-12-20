@@ -1,5 +1,6 @@
 // Copy of research/burnside-infinity/j2/search/Saturate.cpp (codex-2f29) with two changes by claude-3afe:
-// the starting minimum is the shortest input word (it was the constant 42), and the 42-letter report is gone.
+// the starting minimum is the shortest input word (it was the constant 42), the 42-letter report is gone,
+// and a queued word keeps its full 128-bit masks, so the cap may go up to 120 letters (it was 76).
 // Search after a single fifth-power multiplication at any cyclic cut.
 // Uses exact visited keys, unsigned 128-bit masks and a queue.
 #include <cstdint>
@@ -25,7 +26,7 @@ int anchor(Word s){
   }
   return first(z);
 }
-struct Row{I a,b;unsigned top,next,parent;unsigned char cut,p,k,turn;};
+struct Row{B a,b;unsigned next,parent;unsigned char n,cut,p,k,turn;};
 vector<Row> q;
 constexpr int L=1<<23;
 unsigned table[L];
@@ -35,9 +36,7 @@ unsigned limit;
 bool allrot,stopped=false;
 vector<string> words;
 vector<pair<string,int>> source;
-Word unpack(const Row& r){
-  return {r.a|B(r.top&4095)<<64,r.b|B((r.top>>12)&4095)<<64,int(r.top>>24)};
-}
+Word unpack(const Row& r){ return {r.a,r.b,int(r.n)}; }
 string show(Word s){
  string w;
  for(int i=0;i<s.n;i++)w+="BAba"[int((s.a>>i)&1)+2*int((s.b>>i)&1)];
@@ -51,18 +50,18 @@ void path(unsigned id){
 }
 void put(Word s,unsigned parent,int cut,int p,int k,const string* base=nullptr,int seed=0){
  if(s.n>cap || stopped)return;
- assert(s.n<=76);
+ assert(s.n<=120);
  int turn=s.n?anchor(s):0;
  B a=rot(s.a,turn,s.n),b=rot(s.b,turn,s.n);
- I lo=a,hi=b;unsigned top=unsigned(a>>64)|(unsigned(b>>64)<<12)|(unsigned(s.n)<<24);
+ I lo=I(a)^(I(a>>64)*0x100000001B3ULL),hi=I(b)^(I(b>>64)*0x9E3779B97F4A7C15ULL);unsigned top=unsigned(s.n);
  I h=(lo*0x9E3779B97F4A7C15ULL+hi)*0xC2B2AE3D27D4EB4FULL+top;
  h^=h>>23;h*=0xC2B2AE3D27D4EB4FULL;h^=h>>34;
  auto& slot=table[h&(L-1)];
  for(unsigned z=slot;z;z=q[z].next){
-    const auto& r=q[z];if(r.a==lo&&r.b==hi&&r.top==top)return;
+    const auto& r=q[z];if(r.a==a&&r.b==b&&r.n==s.n)return;
  }
  if(base){parent=source.size();source.push_back({*base,seed});}
- unsigned id=q.size();q.push_back({lo,hi,top,slot,parent,(uint8_t)cut,(uint8_t)p,(uint8_t)k,(uint8_t)turn});
+ unsigned id=q.size();q.push_back({a,b,slot,parent,(uint8_t)s.n,(uint8_t)cut,(uint8_t)p,(uint8_t)k,(uint8_t)turn});
  slot=id;costs[s.n]++;
  if(s.n<best){best=s.n;cout<<"NEW "<<best<<" id "<<id<<endl;path(id);if(best==0)exit(0);}
  if(id>=limit)stopped=true;
@@ -134,7 +133,7 @@ void gen(string u,int n){
 int main(int argc,char**argv){
  assert(argc>=6);
  rootLen=atoi(argv[1]);cap=atoi(argv[2]);allrot=atoi(argv[3]);freeGrowth=atoi(argv[4]);limit=atoi(argv[5]);
- assert(cap<=76&&rootLen<=12);q.reserve(limit+1);q.push_back({});
+ assert(cap<=120&&rootLen<=12);q.reserve(limit+1);q.push_back({});
  string v;best=1000;while(cin>>v){assert(v.size()<=110);words.push_back(v);best=min(best,(int)v.size());}
  for(int n=1;n<=rootLen;++n)gen("",n);
  cout<<"roots "<<roots<<" tests "<<tries<<" seeds "<<source.size()<<endl;

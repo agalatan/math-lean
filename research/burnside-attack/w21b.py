@@ -1,3 +1,5 @@
+import os, tempfile
+WORK = os.environ.get('BURNSIDE_ATTACK_BUILD', tempfile.gettempdir())   # where the pickles of this folder's scripts go
 import sys, random
 from collections import Counter
 from twisted import *
@@ -35,4 +37,4 @@ for it in range(int(sys.argv[1])):
     key=(len(P),len(d1),tuple(sorted(cls((p,0)) for p in d1)))
     cnt[key]+=1; examples.setdefault(key,c)
 for k,v in sorted(cnt.items()): print(k,v)
-import pickle; pickle.dump((examples,w),open('/private/tmp/claude-501/s/387179643276/scratchpad/w21_examples.pkl','wb'))
+import pickle; pickle.dump((examples,w),open(WORK+'/w21_examples.pkl','wb'))

@@ -1,3 +1,5 @@
+import os, tempfile
+WORK = os.environ.get('BURNSIDE_ATTACK_BUILD', tempfile.gettempdir())   # where the pickles of this folder's scripts go
 import pickle, itertools
 from twisted import *
 ts=[gw('A'*i+'s'+'a'*i) for i in range(5)]
@@ -10,7 +12,7 @@ basis=[coords(t) for t in ts]; table={}
 for v in itertools.product(range(5),repeat=5):
     table[tuple(sum(v[i]*basis[i][j] for i in range(5))%5 for j in range(5))]=v
 def cls(x): return table[coords(x)]
-ex,w=pickle.load(open('/private/tmp/claude-501/s/387179643276/scratchpad/w21_examples.pkl','rb'))
+ex,w=pickle.load(open(WORK+'/w21_examples.pkl','rb'))
 fplus=lambda i:[(i-1,1),(i,4),(i+1,1)]
 fminus=lambda i:[(i+1,1),(i,4),(i-1,1)]
 for key,c in ex.items():

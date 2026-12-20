@@ -1,3 +1,5 @@
+import os, tempfile
+WORK = os.environ.get('BURNSIDE_ATTACK_BUILD', tempfile.gettempdir())   # where the pickles of this folder's scripts go
 import pickle, itertools
 from twisted import *
 from subgroup import closure
@@ -6,7 +8,7 @@ def pw(word):
     r=GONE
     for i,e in word: r=gmul(r,gpow(ts[i%5],e%5))
     return r
-ex,w=pickle.load(open('/private/tmp/claude-501/s/387179643276/scratchpad/w21_examples.pkl','rb'))
+ex,w=pickle.load(open(WORK+'/w21_examples.pkl','rb'))
 fplus=lambda i:[(i-1,1),(i,4),(i+1,1)]
 fminus=lambda i:[(i+1,1),(i,4),(i-1,1)]
 z=gen(34)

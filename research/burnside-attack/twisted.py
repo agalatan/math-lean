@@ -10,6 +10,7 @@ that is u theta(u)^-1 = c1 c0^-1 for theta = inn(c0) o sigma^k.
 from pgroup import *
 
 P5 = 5
+LAST_FAIL = None      # the layer at which the last failed `solve` stopped
 
 
 def layer_vec(a, c):
@@ -71,11 +72,11 @@ def _layer_map(theta, c):
     return cols
 
 
-def _run(theta, target=None):
+def _run(theta, target=None, upto=12):
     """Lift through the layers. Returns (pcgs of Fix(theta), u or None)."""
     P = []            # fixed modulo gamma_c, ordered shallow to deep
     u = ONE
-    for c in range(1, 13):
+    for c in range(1, upto + 1):
         dim = len(LAYER[c])
         cols = _layer_map(theta, c)
         sp = Span(dim)        # image of L = theta - 1 on the layer, with combos ('z', index)
@@ -105,6 +106,8 @@ def _run(theta, target=None):
                 raise AssertionError('lost the target')
             v, combo = full.reduce(layer_vec(r, c))
             if any(v):
+                global LAST_FAIL
+                LAST_FAIL = c
                 return None, None
             # r = sum(-combo) * rows; need r = -d(f) - L z  ->  f = prod p^(combo_p), z = combo_z
             f = prod(power(P[n], combo.get(('p', n), 0)) for n in range(len(P)))
@@ -132,6 +135,8 @@ def _run(theta, target=None):
             newP.append(q)
         newP.reverse()
         P = newP + [lift(k, c) for k in kernel]
+    if upto < 12:
+        return P, (u if target is not None else None)
     for p in P:
         assert theta(p) == p
     if target is not None:
@@ -231,3 +236,99 @@ def fix_in(theta, H=None):
 def common_centralizer(x, y):
     """pcgs of C_R(x) n C_R(y) for x, y in Gamma"""
     return fix_in(inn_sigma(*y), centralizer(x))
+
+
+def conjugate_upto(x, y, c):
+    """True iff x and y (same s-coset) are conjugate under R modulo gamma_{c+1}(R)"""
+    return _run(inn_sigma(*x), mul(y[0], inv(x[0])), upto=c)[1] is not None
+
+
+def gamma_conjugate_upto(x, y, c):
+    return any(conjugate_upto((SIGMA[j](x[0]), x[1]), y, c) for j in range(5))
+
+
+def find_conjugate_in_coset(f, base, pcgs):
+    """Depth-first search for an element y = base * prod pcgs[i]^e_i (pcgs ordered by depth, base in Gamma)
+    that is conjugate in Gamma_R to f.  Returns (y, number of branches visited) or (None, count)."""
+    count = [0]
+    order = sorted(range(len(pcgs)), key=lambda i: depth(pcgs[i]))
+
+    def rec(pos, cur):
+        count[0] += 1
+        if pos == len(order):
+            return cur if gamma_conjugate_upto(f, cur, 12) else None
+        d = depth(pcgs[order[pos]])
+        # everything chosen so far fixes cur modulo gamma_d; test conjugacy modulo gamma_d before going deeper
+        if d > 1 and not gamma_conjugate_upto(f, cur, d - 1):
+            return None
+        for e in range(5):
+            r = rec(pos + 1, gmul(cur, (power(pcgs[order[pos]], e), 0)))
+            if r is not None:
+                return r
+        return None
+    return rec(0, base), count[0]
+
+
+def _rref_reduce(vectors, v, dim):
+    """Reduce v modulo the span of `vectors` (a canonical remainder: reduced row echelon form of the span).
+    Returns (remainder, coefficients c with v - sum c_i vectors_i = remainder)."""
+    rows = []      # (pivot, vector, combo over the input vectors)
+    for n, x in enumerate(vectors):
+        x = list(x); combo = {n: 1}
+        for piv, r, rc in rows:
+            k = x[piv]
+            if k:
+                x = [(a - k * b) % 5 for a, b in zip(x, r)]
+                for l, t in rc.items():
+                    combo[l] = (combo.get(l, 0) - k * t) % 5
+        piv = next((i for i, t in enumerate(x) if t), None)
+        if piv is None:
+            continue
+        k = pow(x[piv], -1, 5)
+        x = [(a * k) % 5 for a in x]; combo = {l: (t * k) % 5 for l, t in combo.items()}
+        # back-substitute to keep the echelon form reduced
+        new = []
+        for p2, r2, c2 in rows:
+            k2 = r2[piv]
+            if k2:
+                r2 = [(a - k2 * b) % 5 for a, b in zip(r2, x)]
+                c2 = dict(c2)
+                for l, t in combo.items():
+                    c2[l] = (c2.get(l, 0) - k2 * t) % 5
+            new.append((p2, r2, c2))
+        rows = new + [(piv, x, combo)]
+    v = list(v); coef = {}
+    for piv, r, rc in rows:
+        k = v[piv]
+        if k:
+            v = [(a - k * b) % 5 for a, b in zip(v, r)]
+            for l, t in rc.items():
+                coef[l] = (coef.get(l, 0) + k * t) % 5
+    return v, coef
+
+
+def canonical(x):
+    """A canonical representative of the conjugacy class of x under R (x = (c, k) in Gamma_R)."""
+    cur = x
+    for c in range(1, 13):
+        theta = inn_sigma(*cur)
+        P = _run(theta, upto=c - 1)[0] if c > 1 else []
+        movers = P + [gen(i + 1) for i in LAYER[c]]
+        # conjugating cur by q multiplies it on the left by q theta(q)^-1, an element of gamma_c
+        vecs = []
+        for q in movers:
+            dq = mul(q, inv(theta(q)))
+            assert below(dq, c)
+            vecs.append(layer_vec(dq, c))
+        v = [cur[0][i] for i in LAYER[c]]
+        rem, coef = _rref_reduce(vecs, v, len(LAYER[c]))
+        if coef:
+            q = prod(power(movers[n], (-coef.get(n, 0)) % 5) for n in range(len(movers)))
+            cur = gmul(gmul((q, 0), cur), (inv(q), 0))
+            assert [cur[0][i] for i in LAYER[c]] == rem, 'canonical: reduction failed'
+    return cur
+
+
+def gamma_canonical(x):
+    """canonical representative of the conjugacy class in Gamma_R (also conjugating by s)"""
+    return min(canonical((SIGMA[j](x[0]), x[1])) for j in range(5))
