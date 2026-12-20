@@ -115,8 +115,10 @@ Three calibrations help prevent transferring the wrong numerical bound.
 
 * [The signed search](short/Minimum.md) gives the algorithms for 36
   syllables and 42 signed letters. Run `bash short/replay.sh` here to
-  check reductions and recollect 9,640 distinct representatives. Only
-  the separate, high-memory full run can regenerate the lists.
+  check reductions and recollect 9,683 distinct representatives.
+  Use `SIGNED=1 bash short/replay.sh` to regenerate the signed passes
+  at 38, 40 and 42 syllables. Regenerating the earlier lists requires
+  the separate high-memory run.
 * [The literal commutator](center/README.md) includes the words of
   lengths 9,526 and 9,504. Run `bash center/replay.sh` here to rebuild
   the eight roots, the longer approximations and the degree-23 test.

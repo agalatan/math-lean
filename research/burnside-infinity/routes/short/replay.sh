@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# FULL=1 regenerates all lists. See Minimum.md for memory and dependencies.
+# SIGNED=1 regenerates 38, 40 and 42 only. FULL=1 regenerates all lists.
+# See Minimum.md for memory and dependencies.
 set -euo pipefail
 src=$(cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d)
@@ -31,6 +32,10 @@ if [[ "${FULL:-0}" == 1 ]]; then
         fi
         cmp "new$n.txt" "long/rep$n.txt"
     done
+elif [[ "${SIGNED:-0}" == 1 ]]; then
+    "${CXX:-c++}" -O3 -std=c++17 Letters.cpp -o Letters
+fi
+if [[ "${FULL:-0}" == 1 || "${SIGNED:-0}" == 1 ]]; then
     for n in 38 40 42; do
         ./Letters "$n" > "new$n.txt"
         cmp "new$n.txt" "long/letters$n.txt"

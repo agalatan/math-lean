@@ -6,12 +6,13 @@ Write $x=x_1,y=x_2$. Count a nonzero power of a generator as one **syllable**. I
 
 ## Scope of the lower bounds
 
-The lower bounds below use the original large search and the pruning argument.
-This deposit rechecks the supplied lists. Their completeness remains an
-external input until the full generation and the proof of coverage have
-been independently checked. See [the four named classes](../collisions.md).
+The lower bounds below depend on coverage of the searches and validity of
+the pruning argument. The signed passes at 38, 40 and 42 syllables were
+regenerated after correcting a prefix test. Through 36 syllables this
+deposit rechecks the supplied lists and still takes their completeness
+as an external input. See [the four named classes](../collisions.md).
 
-## Statement
+## Statement conditional on search coverage
 
 1. Every relation in $R$ through 34 syllables holds in $B$. Every relation in $R$ through 41 signed letters also holds in $B$. Thus the projection $B\to R$ is injective on the original radius-17 syllable ball and on the radius-20 signed-letter ball.
 2. **If $B$ is infinite**, both bounds on the ball radius are sharp. A shortest element of the kernel other than 1 has 36 syllables in the syllable metric and 42 letters in the signed metric. One witness attains both. If $B$ is finite, there is no nonidentity kernel element.
@@ -62,11 +63,29 @@ The [earlier algorithm](two/Syllables.md) treats lengths up to 32. For lengths 3
 
 The counts 178 and 878 exclude some words that already have direct shortenings. They are not counts of all relators. [Minimum.py](Minimum.py) checks the reductions independently in Python. If $r^5=uv$ then $u=v^{-1}$ in any exponent-five group. Periodic half substitutions followed by cyclic reduction shorten a word. Substituting for one syllable less than half can preserve length while exposing a later shortening. The shear $g\mapsto(gh^b)^c$ fixing $h$ is invertible, with inverse $g\mapsto g^{c^{-1}}h^{-b}$, where $c^{-1}$ is modulo five. These operations preserve triviality in both $B$ and $R$. Reducing below the current length is sufficient by induction. Unresolved status in one pass says nothing about nontriviality.
 
-## Why shorter signed words cannot escape
+## Signed words
 
 For the 99 remaining lists of length 36, minimize the weight over the independent generator powers. On each parity, multiplication by 2 interchanges costs 1 and 2. Thus the minimum is 36 plus the sum over parities of the smaller of the two counts of costs. The minimum over all 99 is 42. Restoring the signed symmetry classes of weight 42 gives the four rows above.
 
-For 38, 40 and 42 syllables, the [signed checker](Letters.cpp) keeps weight at most 42. At most four positions can cost two. There are adjacent positions of cost one, so the first two digits of the least representative can again be fixed to 11, now by sign changes. The partial search counts heavy digits on each half and then checks their full count on the joined list. It retains 5, 22 and 0 classes, respectively. All 27 shorten to at most 34 syllables by a single fifth-power substitution or an invertible shear. Each move and its output is in [Minimum.expected](Minimum.expected).
+For 38, 40 and 42 syllables, the [signed checker](Letters.cpp) keeps weight at most 42. At most four positions can cost two. There are adjacent positions of cost one, so the first two digits of the least representative can again be fixed to 11, now by sign changes. The partial search counts heavy digits on each half and then checks their full count on the joined list.
+
+**Prefix comparison.** Every internal segment, read in either direction and normalized by signs on the two parities, is a prefix of some symmetry image of the whole list. A strictly smaller such segment rules out a canonical list. All digits must participate in this comparison. Normalizing a heavy digit by sign gives 2, whereas normalization by arbitrary rescaling in the syllable search gives 1. Skipping two digits in the signed search invalidated the earlier counts at 38 and 40 syllables.
+
+For example, the signed canonical cyclic reduction of $(xyXY)^5(YXyx)^5$ is
+
+~~~text
+11311441144114411441131144114411441144
+~~~
+
+Its prefix `11311441` contains `1311441`, which normalizes to `1214411`. The latter is larger from the second digit, so its smaller third digit gives no reason to prune. The C++ audit checks the HWW value, canonical form, weight 40, absence of any cyclic period-two segment of length five and every left prefix. The Python check reconstructs the list, requires it in the new output and verifies that replacing 18 syllables of a period-four fifth power at offset 3 gives `41144114411441144114`.
+
+The regenerated passes gave the following counts. Every one of the 70 retained lists shortens to at most 34 syllables in one move. There are 68 fifth-power substitutions and two invertible shears. Each move and its output is in [Minimum.expected](Minimum.expected).
+
+| Syllables | Stored left halves | Checked in full | Weight 40 | Weight 41 | Weight 42 | Total retained |
+|---:|---:|---:|---:|---:|---:|---:|
+| 38 | 69,019,657 | 200 | 6 | 4 | 13 | 23 |
+| 40 | 3,395,544 | 75 | 14 | 8 | 25 | 47 |
+| 42 | 16,769 | 0 | 0 | 0 | 0 | 0 |
 
 The pruning of a period-two segment of length five needs a weight check. For consecutive alternating powers $a,b$ use
 $$a b a b a=b^{-1}a^{-1}b^{-1}a^{-1}b^{-1}.$$
@@ -76,7 +95,7 @@ For completeness even at weight 42, an equal-weight shortening is possible only 
 
 ## Verification boundary
 
-The enumeration establishes the lower bounds by computer-assisted mathematics. Replaying a list of representatives verifies the claimed reductions but cannot on its own verify completeness. Rebuilding the searches is required for the latter. The Lean proofs check the upper-bound witness, the mixed identities and the separate structural implications, without treating any search result as a theorem in Lean.
+Replaying a list of representatives verifies the claimed reductions but cannot on its own verify completeness. The lower bounds need both complete generation and a proof that every discarded branch is safe. The Lean proofs check the upper-bound witness, the mixed identities and the separate structural implications, without treating any search result as a theorem in Lean.
 
 ## Reproduction
 
@@ -85,6 +104,11 @@ stored representatives. The 28- and 32-syllable lists are extracted
 from the shared list. The expected 42-syllable list at signed weight
 at most 42 is empty. The 99 entries in `long/unresolved.txt` record
 the status after just the first pass.
+
+Use `SIGNED=1 bash replay.sh` to regenerate the signed passes only
+and compare all three outputs byte for byte before running the usual
+checks. This uses a serial C++17 compiler (`CXX`, default `c++`). The
+largest hash table occupies 2 GiB. Keep assertions enabled.
 
 Use `OMP_NUM_THREADS=16 FULL=1 bash replay.sh` on Linux with GCC,
 OpenMP and at least 20 GiB available for the expensive regeneration.

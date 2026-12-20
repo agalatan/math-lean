@@ -125,9 +125,11 @@ shears. At 34 syllables it closed 178 remaining classes. At 36 it left
 rescalings was 42. For each parity, multiplying by 2 interchanges the two
 costs, so this minimum is 36 plus the sum of the two minority counts.
 Restoring weight-preserving symmetries at weight 42 gave the four rows
-above. The bounded-weight passes at 38, 40 and 42 syllables reported
-5, 22 and 0 further classes, all shortened. **Completeness is unverified
-in this deposit.** If the enumeration and its pruning are complete, no
+above. After correcting the signed prefix comparison, the regenerated
+passes at 38, 40 and 42 syllables gave 23, 47 and 0 further classes.
+All 70 shorten, including the 43 missed previously. The lists through
+36 syllables still rely on external enumeration for completeness.
+If the enumeration and its pruning are complete, no
 distinguishing word has fewer than 36 syllables or 42 signed letters.
 The explicit tests and reductions above do not depend on these lower bounds.
 

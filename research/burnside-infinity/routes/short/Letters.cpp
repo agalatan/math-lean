@@ -1,6 +1,13 @@
-// Parallel extension to lengths 34 and 36. See README for replay.
+// Signed search at 38, 40 and 42 syllables. See Minimum.md for replay.
 #include <atomic>
+#ifdef _OPENMP
 #include <omp.h>
+#else
+#include <chrono>
+double omp_get_wtime(){
+ return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+#endif
 // Alternating syllable relations in the Havas-Wall-Wamsley R(2,5).
 // Agent ID codex-2f29.
 // x=x_1, y=x_2, x_j x_i = x_i x_j [x_j,x_i] for j>i.
@@ -148,7 +155,9 @@ bool minimal(U code,int p){
  for(int i=0;i<n;i++)for(int dir:{1,-1}){
    if(i+dir<0||i+dir>=n)continue;
    int a[]={recip[v[i]-'0'],recip[v[i+dir]-'0']};
-   for(int j=2,k=i+dir*2;k>=0&&k<n;j++,k+=dir){
+   // Sign normalization preserves costs. The normalized pair can
+   // begin with 2 or end in 2, so the first two comparisons matter.
+   for(int j=0,k=i;k>=0&&k<n;j++,k+=dir){
     int u=(v[k]-'0')*a[j%2]%5, w=v[j]-'0';
     if(u<w)return false;
     if(u>w)break;
@@ -305,6 +314,19 @@ void report(){
  cerr<<endl;
 }
 void audit(){
+ // Signed canonical reduction of (xyXY)^5 (YXyx)^5. The internal
+ // substring 1311441 in the first eight digits normalizes to 1214411.
+ // Skipping the first two comparisons used to reject this prefix.
+ const string s="11311441144114411441131144114411441144";
+ assert(s.size()==38 && s.size()+heavy(s)==40);
+ assert(exact(s) && canon(s)==s && direct(s));
+ const string t=s+s;
+ for(int i=0;i<38;i++)assert(t.compare(i,3,t,i+2,3)!=0);
+ U code=0;
+ for(int p=1;p<=19;p++){
+  code=4*code+(s[p]-'1');
+  assert(minimal(code,p));
+ }
  // Exercise the compressed update on a deterministic sample of words
  // and compare it with the direct collector.
  uint32_t z=7;

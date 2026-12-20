@@ -87,7 +87,7 @@ def shorten(s):
             if len(shear(s,0,1,sign))<len(s):return 'shear'
     return 'unresolved'
 def short42(s):
-    # The 27 extra lists reduce below 36 syllables in one move.
+    # Seek a single move reducing below 36 syllables.
     for m in range(2,10,2):
         for i in range(len(s)):
             a=s[i:]+s[:i]
@@ -123,10 +123,19 @@ def check():
         assert len(s)==36 and weight(s)==42
         assert not list(grow(s))
         print(s,signed(s),tests.get(canon(s),'additional'))
+    # Reconstruct the signed prefix regression from two literal fifth powers.
+    t=[]
+    for c in 'xyXY'*5+'YXyx'*5:
+        append(t,'xy'.index(c.lower()),1 if c.islower() else 4)
+    regression=sc(cyclic(t))
+    assert regression=='11311441144114411441131144114411441144'
+    assert weight(regression)==40
+    assert short42(regression)==('power',3,4,18,'41144114411441144114')
     # A signed-length scan uses only weight-preserving sign changes.
-    for k,n in [(38,5),(40,22),(42,0)]:
+    for k,n in [(38,23),(40,47),(42,0)]:
         lists=Path('long/letters%d.txt'%k).read_text().splitlines()
         assert len(lists)==n
+        if k==38:assert regression in lists
         for s in lists:
             assert sc(s)==s and len(s)==k and weight(s)<=42
             print(k,s,short42(s))
