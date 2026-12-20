@@ -32,6 +32,11 @@ a coset action.
 
 Each linked directory has its own replay instructions. From the repository root first run `scripts/packages.sh research/burnside-5`. Use the absolute checkout path as the argument of the local verifier. The replays isolate modules with the same name in separate temporary directories. The scripts use the Lean version pinned in `research/burnside-5`. Research CI does not build these files.
 
+[Task 167](https://github.com/agalatan/math-lean/issues/167) tests the
+[26 commutations against a finite control](FifthLifts/Twists/Separation/README.md).
+The bounded tests separate the commutators even in the control. Whether
+any survives in the actual exponent-five twists remains open.
+
 ## What is here
 
 Write $B=B(2,5)=\langle a,t\rangle$, $x^y=y^{-1}xy$ and $[x,y]=x^{-1}x^y$.
