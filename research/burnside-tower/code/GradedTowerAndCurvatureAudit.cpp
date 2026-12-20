@@ -1001,6 +1001,451 @@ void run_part4_model3125_cover_homology() {
     assert(dim6 == 4);
     assert(dim7 == 1);
     assert(dim_ua3 == 0);
+
+    // Stage-0 (3 relators: a^5, u^5, tw2) vs Stage-1a (7 relators: + (a U^s)^5 for s=1..4) multi-characteristic cutoff!
+    auto mod_pow_p = [](int64_t b, int64_t e, int64_t p) {
+        int64_t r = 1;
+        b %= p;
+        while (e > 0) {
+            if (e & 1) r = (r * b) % p;
+            b = (b * b) % p;
+            e >>= 1;
+        }
+        return r;
+    };
+    auto trace_rel_int = [&](int start_v, const std::vector<int>& w) -> std::vector<std::pair<int, int>> {
+        std::map<int, int> coeff;
+        int cur = start_v;
+        for (int g : w) {
+            int nxt = trans[static_cast<size_t>(cur)][static_cast<size_t>(g)];
+            if ((g & 1) == 0) {
+                int sid = edge_sch[static_cast<size_t>(cur)][static_cast<size_t>(g)];
+                if (sid >= 0) coeff[sid] += 1;
+            } else {
+                int sid = edge_sch[static_cast<size_t>(nxt)][static_cast<size_t>(g ^ 1)];
+                if (sid >= 0) coeff[sid] -= 1;
+            }
+            cur = nxt;
+        }
+        assert(cur == start_v);
+        std::vector<std::pair<int, int>> row;
+        for (const auto& kv : coeff) if (kv.second != 0) row.push_back(kv);
+        return row;
+    };
+    auto rank_mod_p = [&](const std::vector<std::vector<int>>& rels, int64_t P) -> int {
+        std::vector<std::vector<int64_t>> piv(3126);
+        int rk = 0;
+        std::vector<int64_t> row(3126, 0);
+        for (const auto& w : rels) {
+            for (int v = 0; v < 3125; ++v) {
+                if (rk == 3126) break;
+                auto sp = trace_rel_int(v, w);
+                if (sp.empty()) continue;
+                int first_c = 3126;
+                for (const auto& kv : sp) {
+                    int64_t m = ((kv.second % P) + P) % P;
+                    if (m != 0) {
+                        row[static_cast<size_t>(kv.first)] = m;
+                        if (kv.first < first_c) first_c = kv.first;
+                    }
+                }
+                int lead = -1;
+                for (int c = first_c; c < 3126; ++c) {
+                    int64_t val = row[static_cast<size_t>(c)];
+                    if (val == 0) continue;
+                    if (piv[static_cast<size_t>(c)].empty()) { lead = c; break; }
+                    const auto& pr = piv[static_cast<size_t>(c)];
+                    for (int j = c; j < 3126; ++j) {
+                        if (pr[static_cast<size_t>(j)]) {
+                            int64_t nv = (row[static_cast<size_t>(j)] - val * pr[static_cast<size_t>(j)]) % P;
+                            row[static_cast<size_t>(j)] = nv < 0 ? nv + P : nv;
+                        }
+                    }
+                }
+                if (lead >= 0) {
+                    int64_t inv_l = mod_pow_p(row[static_cast<size_t>(lead)], P - 2, P);
+                    std::vector<int64_t> pr(3126, 0);
+                    for (int j = lead; j < 3126; ++j) {
+                        if (row[static_cast<size_t>(j)]) {
+                            pr[static_cast<size_t>(j)] = (row[static_cast<size_t>(j)] * inv_l) % P;
+                            row[static_cast<size_t>(j)] = 0;
+                        }
+                    }
+                    piv[static_cast<size_t>(lead)] = std::move(pr);
+                    ++rk;
+                } else {
+                    for (int j = first_c; j < 3126; ++j) row[static_cast<size_t>(j)] = 0;
+                }
+            }
+        }
+        return rk;
+    };
+
+    std::vector<std::vector<int>> stage0_rels = {pow5({2}), pow5({0}), tw2};
+    auto stage1a_rels = D6;
+    stage1a_rels.push_back(pow5({2}));
+
+    int dim_s0_f5 = 3126 - rank_mod_p(stage0_rels, 5);
+    int dim_s0_f11 = 3126 - rank_mod_p(stage0_rels, 11);
+    int dim_s0_q = 3126 - rank_mod_p(stage0_rels, 1000000007LL);
+    std::cout << "  Stage-0 (3 rels: a^5, u^5, tw2) dim H_1(K_Model): F_5=" << dim_s0_f5
+              << ", F_11=" << dim_s0_f11 << ", Q(mod 1e9+7)=" << dim_s0_q << "\n";
+    assert(dim_s0_f5 == 61 && dim_s0_f11 == 12 && dim_s0_q == 0);
+
+    for (int64_t P : {int64_t(2), int64_t(3), int64_t(5), int64_t(7), int64_t(11), int64_t(1000000007)}) {
+        int dim_1a = 3126 - rank_mod_p(stage1a_rels, P);
+        assert(dim_1a == 0);
+    }
+    std::cout << "  Stage-1a (7 rels: Stage-0 + R_s^(1)) dim H_1(K_Model) = 0 across p in {2,3,5,7,11,1e9+7}!\n";
+}
+
+// ============================================================================
+// PART 5: Stage-0 vs Stage-1a Matrix Quotient Cutoff & Kuznetsov J_1 Stability
+// ============================================================================
+struct Mat2Mod {
+    int64_t a, b, c, d;
+    bool operator==(const Mat2Mod& o) const { return a == o.a && b == o.b && c == o.c && d == o.d; }
+    bool operator!=(const Mat2Mod& o) const { return !(*this == o); }
+};
+
+Mat2Mod mul2m(Mat2Mod x, Mat2Mod y, int64_t p) {
+    return {((x.a * y.a + x.b * y.c) % p + p) % p,
+            ((x.a * y.b + x.b * y.d) % p + p) % p,
+            ((x.c * y.a + x.d * y.c) % p + p) % p,
+            ((x.c * y.b + x.d * y.d) % p + p) % p};
+}
+Mat2Mod inv2m(Mat2Mod x, int64_t p) { return {x.d, (p - x.b) % p, (p - x.c) % p, x.a}; }
+Mat2Mod pow2m(Mat2Mod x, int e, int64_t p) {
+    Mat2Mod r = {1, 0, 0, 1};
+    while (e > 0) {
+        if (e & 1) r = mul2m(r, x, p);
+        x = mul2m(x, x, p);
+        e >>= 1;
+    }
+    return r;
+}
+
+struct Mat3F5 {
+    uint8_t m[3][3];
+    bool operator==(const Mat3F5& o) const { return std::memcmp(m, o.m, 9) == 0; }
+    bool operator!=(const Mat3F5& o) const { return !(*this == o); }
+};
+
+Mat3F5 id3f5() {
+    Mat3F5 r{};
+    r.m[0][0] = r.m[1][1] = r.m[2][2] = 1;
+    return r;
+}
+Mat3F5 mul3f5(const Mat3F5& x, const Mat3F5& y) {
+    Mat3F5 r{};
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j)
+            r.m[i][j] = static_cast<uint8_t>((x.m[i][0] * y.m[0][j] + x.m[i][1] * y.m[1][j] + x.m[i][2] * y.m[2][j]) % 5);
+    return r;
+}
+int det3f5(const Mat3F5& x) {
+    int d = x.m[0][0] * (int(x.m[1][1]) * x.m[2][2] - int(x.m[1][2]) * x.m[2][1])
+          - x.m[0][1] * (int(x.m[1][0]) * x.m[2][2] - int(x.m[1][2]) * x.m[2][0])
+          + x.m[0][2] * (int(x.m[1][0]) * x.m[2][1] - int(x.m[1][1]) * x.m[2][0]);
+    return ((d % 5) + 5) % 5;
+}
+Mat3F5 inv3f5(const Mat3F5& x) {
+    Mat3F5 r{};
+    for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 3; ++j) {
+            int i1 = (i + 1) % 3, i2 = (i + 2) % 3, j1 = (j + 1) % 3, j2 = (j + 2) % 3;
+            int cof = int(x.m[j1][i1]) * x.m[j2][i2] - int(x.m[j1][i2]) * x.m[j2][i1];
+            r.m[i][j] = static_cast<uint8_t>(((cof % 5) + 5) % 5);
+        }
+    }
+    return r;
+}
+bool ord5_or_1_f5(const Mat3F5& x) {
+    if ((x.m[0][0] + x.m[1][1] + x.m[2][2]) % 5 != 3) return false;
+    int tr_i = int(x.m[1][1]) * x.m[2][2] - int(x.m[1][2]) * x.m[2][1]
+             + int(x.m[0][0]) * x.m[2][2] - int(x.m[0][2]) * x.m[2][0]
+             + int(x.m[0][0]) * x.m[1][1] - int(x.m[0][1]) * x.m[1][0];
+    return (((tr_i % 5) + 5) % 5) == 3;
+}
+
+Word comm_uv10(const Word& u, const Word& v) {
+    Word r = u;
+    r.insert(r.end(), v.begin(), v.end());
+    Word ui = inv_word(u), vi = inv_word(v);
+    r.insert(r.end(), ui.begin(), ui.end());
+    r.insert(r.end(), vi.begin(), vi.end());
+    return free_reduce(r);
+}
+
+Word make_kuznetsov_j1(const Word& a, const Word& b) {
+    Word a2 = a; a2.insert(a2.end(), a.begin(), a.end());
+    Word b2 = b; b2.insert(b2.end(), b.begin(), b.end());
+    Word bi = inv_word(b), b2i = inv_word(b2);
+    auto cat3 = [](const Word& x, const Word& y, const Word& z) {
+        Word t = x;
+        t.insert(t.end(), y.begin(), y.end());
+        t.insert(t.end(), z.begin(), z.end());
+        return free_reduce(t);
+    };
+    Word w = comm_uv10(free_reduce(a2), b);
+    for (const Word& f : {comm_uv10(cat3(a, b2i, a), b),
+                          comm_uv10(cat3(a, b, a), b),
+                          comm_uv10(cat3(a, bi, a), b),
+                          comm_uv10(cat3(a, b2, a), b)}) {
+        w.insert(w.end(), f.begin(), f.end());
+    }
+    return free_reduce(w);
+}
+
+void run_part5_stage0_witness_and_kuznetsov_j1(bool full_mode) {
+    std::cout << "\n=== PART 5: Stage-0 vs Stage-1a Matrix Cutoff & Kuznetsov 42-Letter J_1 Stability ===\n";
+    Mat2Mod I2 = {1, 0, 0, 1};
+    // 1. Exhaustive SL_2(F_5) and SL_2(F_11) check!
+    for (int64_t p : {int64_t(5), int64_t(11)}) {
+        std::vector<Mat2Mod> a_reps;
+        if (p == 5) a_reps.push_back({1, 1, 0, 1});
+        else { a_reps.push_back({3, 0, 0, 4}); a_reps.push_back({9, 0, 0, 5}); }
+        int cnt_s0 = 0, cnt_1a = 0;
+        for (Mat2Mod a : a_reps) {
+            Mat2Mod a2 = mul2m(a, a, p);
+            for (int64_t ua = 0; ua < p; ++ua) {
+                for (int64_t ub = 0; ub < p; ++ub) {
+                    for (int64_t uc = 0; uc < p; ++uc) {
+                        for (int64_t ud = 0; ud < p; ++ud) {
+                            if (((ua * ud - ub * uc) % p + p) % p != 1) continue;
+                            Mat2Mod u = {ua, ub, uc, ud};
+                            if (u == I2 || pow2m(u, 5, p) != I2) continue;
+                            Mat2Mod ui = inv2m(u, p);
+                            Mat2Mod u2 = mul2m(u, u, p), u2i = inv2m(u2, p);
+                            Mat2Mod a1 = mul2m(mul2m(ui, a, p), u, p);
+                            Mat2Mod a2c = mul2m(mul2m(u2i, a, p), u2, p);
+                            Mat2Mod w0 = mul2m(mul2m(a1, a2, p), inv2m(a2c, p), p);
+                            if (mul2m(a, w0, p) != mul2m(w0, a, p)) continue;
+                            Mat2Mod ac1 = mul2m(mul2m(inv2m(a1, p), a, p), a1, p);
+                            if (mul2m(a, ac1, p) == mul2m(ac1, a, p)) continue;
+                            ++cnt_s0;
+                            bool ok1a = true;
+                            for (int s = 1; s <= 4; ++s) {
+                                if (pow2m(mul2m(a, pow2m(ui, s, p), p), 5, p) != I2) { ok1a = false; break; }
+                            }
+                            if (ok1a) ++cnt_1a;
+                        }
+                    }
+                }
+            }
+        }
+        std::cout << "  SL_2(F_" << p << ") separating witnesses: Stage-0 = " << cnt_s0
+                  << ", Stage-1a = " << cnt_1a << "\n";
+        if (p == 5) assert(cnt_s0 == 5 && cnt_1a == 0);
+        if (p == 11) assert(cnt_s0 == 40 && cnt_1a == 0);
+    }
+
+    if (full_mode) {
+        std::vector<Mat3F5> ord5_u;
+        ord5_u.reserve(16000);
+        Mat3F5 cur{};
+        for (int a00 = 0; a00 < 5; ++a00) {
+            cur.m[0][0] = static_cast<uint8_t>(a00);
+            for (int a11 = 0; a11 < 5; ++a11) {
+                cur.m[1][1] = static_cast<uint8_t>(a11);
+                cur.m[2][2] = static_cast<uint8_t>((3 - a00 - a11 + 10) % 5);
+                for (int a01 = 0; a01 < 5; ++a01) {
+                    cur.m[0][1] = static_cast<uint8_t>(a01);
+                    for (int a02 = 0; a02 < 5; ++a02) {
+                        cur.m[0][2] = static_cast<uint8_t>(a02);
+                        for (int a10 = 0; a10 < 5; ++a10) {
+                            cur.m[1][0] = static_cast<uint8_t>(a10);
+                            for (int a12 = 0; a12 < 5; ++a12) {
+                                cur.m[1][2] = static_cast<uint8_t>(a12);
+                                for (int a20 = 0; a20 < 5; ++a20) {
+                                    cur.m[2][0] = static_cast<uint8_t>(a20);
+                                    for (int a21 = 0; a21 < 5; ++a21) {
+                                        cur.m[2][1] = static_cast<uint8_t>(a21);
+                                        if (det3f5(cur) == 1 && ord5_or_1_f5(cur) && cur != id3f5())
+                                            ord5_u.push_back(cur);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert(ord5_u.size() == 15624);
+        Mat3F5 A_tr = id3f5(); A_tr.m[0][2] = 1;
+        Mat3F5 A_rg = id3f5(); A_rg.m[0][1] = 1; A_rg.m[1][2] = 1;
+        int s0_tot = 0, s1a_tot = 0;
+        for (Mat3F5 a : {A_tr, A_rg}) {
+            Mat3F5 a2 = mul3f5(a, a);
+            for (const Mat3F5& u : ord5_u) {
+                Mat3F5 ui = inv3f5(u), u2 = mul3f5(u, u), u2i = inv3f5(u2);
+                Mat3F5 a1 = mul3f5(mul3f5(ui, a), u);
+                Mat3F5 a2c = mul3f5(mul3f5(u2i, a), u2);
+                Mat3F5 w0 = mul3f5(mul3f5(a1, a2), inv3f5(a2c));
+                if (mul3f5(a, w0) != mul3f5(w0, a)) continue;
+                Mat3F5 ac1 = mul3f5(mul3f5(inv3f5(a1), a), a1);
+                bool in_H = false;
+                Mat3F5 ai = id3f5();
+                for (int i = 0; i < 5 && !in_H; ++i) {
+                    Mat3F5 wj = id3f5();
+                    for (int j = 0; j < 25; ++j) {
+                        if (mul3f5(ai, wj) == ac1) { in_H = true; break; }
+                        wj = mul3f5(wj, w0);
+                        if (wj == id3f5()) break;
+                    }
+                    ai = mul3f5(ai, a);
+                }
+                if (in_H) continue;
+                ++s0_tot;
+                Mat3F5 uis = id3f5();
+                bool ok1a = true;
+                for (int s = 1; s <= 4; ++s) {
+                    uis = mul3f5(uis, ui);
+                    if (!ord5_or_1_f5(mul3f5(a, uis))) { ok1a = false; break; }
+                }
+                if (ok1a) ++s1a_tot;
+            }
+        }
+        std::cout << "  SL_3(F_5) (15,624 ord-5 elems) separating witnesses: Stage-0 = " << s0_tot
+                  << ", Stage-1a = " << s1a_tot << "\n";
+        assert(s0_tot == 150 && s1a_tot == 0);
+    }
+
+    // 2. Kuznetsov 42-letter B(2,5) identity J_1(g1, g2) injection + Felsch closure on B(0..4)!
+    Word j1_01 = make_kuznetsov_j1({0}, {2});
+    assert(j1_01.size() == 42);
+    std::vector<Word> j1_words;
+    for (int g1 = 0; g1 < 10; ++g1) {
+        for (int g2 = 0; g2 < 10; ++g2) {
+            if ((g1 / 2) == (g2 / 2)) continue;
+            j1_words.push_back(make_kuznetsov_j1({g1}, {g2}));
+        }
+    }
+    assert(j1_words.size() == 80);
+
+    Word wk = make_wk_word(2);
+    auto tw_rots = make_tw_rots(wk);
+    std::vector<std::pair<int, Word>> syl_norms;
+    {
+        std::vector<std::pair<int, int>> cur;
+        auto gen_syl = [&](auto& self) -> void {
+            if (!cur.empty()) {
+                int m = static_cast<int>(cur.size());
+                Word r;
+                for (auto [ch, e] : cur) append_syl(r, ch, e);
+                for (int s = 0; s < 5; ++s) {
+                    Word nr;
+                    for (int j = 0; j < 5; ++j) {
+                        Word rs = shift_word10(r, j * s);
+                        nr.insert(nr.end(), rs.begin(), rs.end());
+                    }
+                    nr = free_reduce(nr);
+                    if (!nr.empty()) syl_norms.push_back({m, std::move(nr)});
+                }
+            }
+            if (cur.size() == 2) return; // <= 2-syllable freezes B(0..4) = (1, 9, 76, 640, 5325)
+            for (int ch = 0; ch < 5; ++ch) {
+                if (!cur.empty() && cur.back().first == ch) continue;
+                for (int e = 1; e <= 4; ++e) {
+                    cur.push_back({ch, e}); self(self); cur.pop_back();
+                }
+            }
+        };
+        gen_syl(gen_syl);
+    }
+
+    RowTbl T(3000000ULL);
+    T.trace_loop(1, {0});
+    T.trace_loop(1, wk);
+    for (int round = 1; round <= 5; ++round) {
+        uint32_t root = T.find(1);
+        std::vector<int> dist(T.parent.size(), -1);
+        std::vector<uint32_t> bfs = {root};
+        dist[root] = 0;
+        for (size_t qi = 0; qi < bfs.size(); ++qi) {
+            uint32_t v = bfs[qi];
+            if (dist[v] >= round - 1) continue;
+            for (int g = 0; g < 10; ++g) {
+                uint32_t nv = T.next[static_cast<size_t>(g)][v];
+                if (nv) { nv = T.find(nv); if (dist[nv] == -1) { dist[nv] = dist[v] + 1; bfs.push_back(nv); } }
+            }
+        }
+        for (uint32_t v : bfs) {
+            int d = dist[v];
+            for (const auto& tw : tw_rots) T.trace_loop(T.find(v), tw);
+            int cap = std::min(2, std::max(1, round - d));
+            for (const auto& pr : syl_norms) if (pr.first <= cap) T.trace_loop(T.find(v), pr.second);
+        }
+    }
+
+    const int inj_rad = full_mode ? 2 : 1;
+    uint32_t root = T.find(1);
+    std::vector<int> dist0(T.parent.size(), -1);
+    std::vector<uint32_t> inj_bfs = {root};
+    dist0[root] = 0;
+    for (size_t qi = 0; qi < inj_bfs.size(); ++qi) {
+        uint32_t v = inj_bfs[qi];
+        if (dist0[v] >= inj_rad) continue;
+        for (int g = 0; g < 10; ++g) {
+            uint32_t nv = T.next[static_cast<size_t>(g)][v];
+            if (nv) { nv = T.find(nv); if (dist0[nv] == -1) { dist0[nv] = dist0[v] + 1; inj_bfs.push_back(nv); } }
+        }
+    }
+    uint32_t n_before_j1 = static_cast<uint32_t>(T.parent.size());
+    for (uint32_t v : inj_bfs) {
+        for (const auto& jw : j1_words) T.trace_loop(T.find(v), jw);
+    }
+
+    // Zero-allocation Felsch deduction scan across newly added J_1 nodes + B(0..3)
+    auto deduce_only = [&](uint32_t start, const Word& w) {
+        uint32_t f = T.find(start);
+        size_t i = 0, j = w.size();
+        while (i < j) {
+            uint32_t nxt = T.next[static_cast<size_t>(w[i])][f];
+            if (!nxt) break;
+            f = T.find(nxt); ++i;
+        }
+        if (i == j) {
+            if (f != T.find(start)) { T.mrg_q.emplace_back(f, T.find(start)); T.process_merges(); }
+            return;
+        }
+        uint32_t b = T.find(start);
+        while (j > i + 1) {
+            uint32_t prv = T.next[static_cast<size_t>(w[j - 1] ^ 1)][b];
+            if (!prv) break;
+            b = T.find(prv); --j;
+        }
+        if (i + 1 == j) T.link_edge(f, w[i], b);
+    };
+    uint32_t n_tot = static_cast<uint32_t>(T.parent.size());
+    for (int pass = 0; pass < 2; ++pass) {
+        for (uint32_t v = n_before_j1; v < n_tot; ++v) {
+            if (T.find(v) != v) continue;
+            for (const auto& tw : tw_rots) deduce_only(v, tw);
+            for (const auto& pr : syl_norms) deduce_only(v, pr.second);
+        }
+    }
+
+    // Re-count |B(0..4)| after J_1 + Felsch closure!
+    root = T.find(1);
+    std::vector<int> dist1(T.parent.size(), -1);
+    std::vector<uint32_t> bfs1 = {root};
+    dist1[root] = 0;
+    std::array<int, 5> b_post{};
+    for (size_t qi = 0; qi < bfs1.size(); ++qi) {
+        uint32_t v = bfs1[qi];
+        int dv = dist1[v];
+        for (int r = dv; r <= 4; ++r) b_post[static_cast<size_t>(r)]++;
+        if (dv >= 4) continue;
+        for (int g = 0; g < 10; ++g) {
+            uint32_t nv = T.next[static_cast<size_t>(g)][v];
+            if (nv) { nv = T.find(nv); if (dist1[nv] == -1) { dist1[nv] = dv + 1; bfs1.push_back(nv); } }
+        }
+    }
+    std::cout << "  Kuznetsov 42-letter J_1 (" << (inj_bfs.size() * j1_words.size())
+              << " loops on B(0.." << inj_rad << ") + Felsch): |B(0..4)| = ("
+              << b_post[0] << "," << b_post[1] << "," << b_post[2] << "," << b_post[3] << "," << b_post[4] << ")\n";
+    assert(b_post[0] == 1 && b_post[1] == 9 && b_post[2] == 76 && b_post[3] == 640 && b_post[4] == 5325);
 }
 
 } // namespace
@@ -1014,6 +1459,7 @@ int main(int argc, char** argv) {
     run_part2_syllable_tower_and_radial_audit(full_mode);
     run_part3_injectivity_and_overlaps(full_mode);
     run_part4_model3125_cover_homology();
+    run_part5_stage0_witness_and_kuznetsov_j1(full_mode);
     std::cout << "\nALL CHECKS PASSED (" << (full_mode ? "--full" : "default fast") << " mode).\n";
     return 0;
 }

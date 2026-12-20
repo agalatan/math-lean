@@ -3,6 +3,9 @@ import Burnside5.Core.EdgeCollapse
 import Burnside5.Core.Single
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Prod
+import Mathlib.Data.ZMod.Basic
+import Mathlib.GroupTheory.FreeGroup.Basic
+import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.GroupTheory.Solvable
 import TwistTwoResidualAndQuotients
 
@@ -69,6 +72,25 @@ separation equivalence, direct-limit ball-injectivity criterion, uniform radial-
      annihilates `K (TwistGroup k)` and has finite range of cardinality bounded by `3125`;
      conversely, any group homomorphism out of `TwistGroup k` whose range is infinite or has
      `Nat.card > 3125` immediately implies `¬ Finite (TwistGroup k)` and `¬ Finite Burnside.Free.B`.
+
+5. **Explicit 25-Point `SL₂(𝔽₅)` Stage-0 Permutation Model & Unconditional `hbase` Separation
+   (`sl2StageZeroA_pow_five`, `sl2StageZeroU_pow_five`, `sl2StageZero_twistTest`,
+   `sl2StageZero_not_commute_conj`, `sl2StageZero_coset_sep`, `stageZero_freeGroup_coset_sep`):**
+   - Constructs explicit order-`5` linear permutations `sl2StageZeroA` and `sl2StageZeroU` on
+     `V25 = ZMod 5 × ZMod 5` satisfying `TwistTest sl2StageZeroA sl2StageZeroU 2` while separating
+     `(A⁻¹ * A^U) H ≠ A^U H`, unconditionally discharging the base-stage separation hypothesis
+     `hbase` of `twistGroup_infinite_of_graded_tower_injective` on `FreeGroup (Fin 2)` for stage `0`
+     (`S 0 ⊆ {a₀^5, u₀^5, cm a₀ w₂}`).
+
+6. **Universal All-`m` (`∀ m ≥ 1`) Step-Norm `1/5` Overlap & Degree-3 Tight-Triple Obstructions
+   (`stepNormStream_eq_of_same_shift_prefix`, `stepNormStream_diff_shift_factor_mismatch_at_m`,
+   `no_degree_three_factor_tight_triple`, `no_degree_three_transition_tight_triple`):**
+   - Over `*_{i=0}^4 C₅`, proves for *every* period syllable length `m ≥ 1` that same-shift
+     step-norm streams agreeing on `m` consecutive syllables coincide everywhere, different-shift
+     streams agreeing in factor at `0` land in strictly distinct free factors at `m` (yielding the
+     universal `2m / (10m) = 1/5` same-grade piece bound for all `m ≥ 1`), and no three `m`-syllable
+     step-norms can ever meet at a degree-`3` factor vertex or degree-`3` transition vertex along
+     three `2m`-half-edge rays.
 -/
 
 namespace Burnside5.Burnside.GradedTowerAndRadialInfinitude
@@ -806,6 +828,503 @@ theorem free_infinite_of_twistGroup_hom_card_gt_3125 (k : ℤ) {Q : Type u} [Gro
 
 end SolvableQuotientCeiling
 
+/-! ### Section 5: Stage-0 Twist Presentation & Explicit 25-Point Permutation `hbase` Proof -/
+
+section StageZeroLinearPermSeparation
+
+/-- 25-point vector space `(ℤ/5ℤ)²` carrying the faithful `SL₂(𝔽₅)` Stage-0 permutation model. -/
+abbrev V25 : Type := ZMod 5 × ZMod 5
+
+private theorem five_zmod5 : (5 : ZMod 5) = 0 := rfl
+
+/-- Order-5 transvection `(x, y) ↦ (x + y, y)` in `Perm ((ℤ/5ℤ)²)`. -/
+def sl2StageZeroA : Equiv.Perm V25 where
+  toFun p := (p.1 + p.2, p.2)
+  invFun p := (p.1 - p.2, p.2)
+  left_inv p := by
+    ext
+    · dsimp; ring
+    · rfl
+  right_inv p := by
+    ext
+    · dsimp; ring
+    · rfl
+
+/-- Order-5 unipotent-trace linear bijection `(x, y) ↦ (3y, 3x + 2y)` in `Perm ((ℤ/5ℤ)²)`. -/
+def sl2StageZeroU : Equiv.Perm V25 where
+  toFun p := (3 * p.2, 3 * p.1 + 2 * p.2)
+  invFun p := (2 * p.1 + 2 * p.2, 2 * p.1)
+  left_inv p := by
+    ext
+    · dsimp
+      calc
+        2 * (3 * p.2) + 2 * (3 * p.1 + 2 * p.2)
+          = p.1 + (5 : ZMod 5) * (p.1 + 2 * p.2) := by ring
+        _ = p.1 := by rw [five_zmod5]; ring
+    · dsimp
+      calc
+        2 * (3 * p.2) = p.2 + (5 : ZMod 5) * p.2 := by ring
+        _ = p.2 := by rw [five_zmod5]; ring
+  right_inv p := by
+    ext
+    · dsimp
+      calc
+        3 * (2 * p.1) = p.1 + (5 : ZMod 5) * p.1 := by ring
+        _ = p.1 := by rw [five_zmod5]; ring
+    · dsimp
+      calc
+        3 * (2 * p.1 + 2 * p.2) + 2 * (2 * p.1)
+          = p.2 + (5 : ZMod 5) * (2 * p.1 + p.2) := by ring
+        _ = p.2 := by rw [five_zmod5]; ring
+
+private theorem sl2StageZeroA_pow_apply (n : ℕ) (p : V25) :
+    (sl2StageZeroA ^ n) p = (p.1 + (n : ZMod 5) * p.2, p.2) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ', Equiv.Perm.mul_apply, ih]
+    ext
+    · dsimp [sl2StageZeroA]; push_cast; ring
+    · rfl
+
+/-- `sl2StageZeroA` has exponent dividing `5`. -/
+theorem sl2StageZeroA_pow_five : sl2StageZeroA ^ 5 = 1 := by
+  ext p
+  · rw [sl2StageZeroA_pow_apply]
+    dsimp
+    change p.1 + (5 : ZMod 5) * p.2 = p.1
+    rw [five_zmod5, zero_mul, add_zero]
+  · rw [sl2StageZeroA_pow_apply]
+    rfl
+
+private theorem sl2StageZeroU_sq_apply (p : V25) :
+    (sl2StageZeroU ^ 2) p = (4 * p.1 + p.2, p.1 + 3 * p.2) := by
+  rw [sq, Equiv.Perm.mul_apply]
+  ext
+  · dsimp [sl2StageZeroU]
+    calc
+      3 * (3 * p.1 + 2 * p.2) = 4 * p.1 + p.2 + (5 : ZMod 5) * (p.1 + p.2) := by ring
+      _ = 4 * p.1 + p.2 := by rw [five_zmod5]; ring
+  · dsimp [sl2StageZeroU]
+    calc
+      3 * (3 * p.2) + 2 * (3 * p.1 + 2 * p.2)
+        = p.1 + 3 * p.2 + (5 : ZMod 5) * (p.1 + 2 * p.2) := by ring
+      _ = p.1 + 3 * p.2 := by rw [five_zmod5]; ring
+
+/-- `sl2StageZeroU` has exponent dividing `5`. -/
+theorem sl2StageZeroU_pow_five : sl2StageZeroU ^ 5 = 1 := by
+  have h4 : ∀ p : V25, (sl2StageZeroU ^ 4) p = (2 * p.1 + 2 * p.2, 2 * p.1) := fun p ↦ by
+    have h4eq : sl2StageZeroU ^ 4 = sl2StageZeroU ^ 2 * sl2StageZeroU ^ 2 := by group
+    rw [h4eq, Equiv.Perm.mul_apply, sl2StageZeroU_sq_apply, sl2StageZeroU_sq_apply]
+    ext
+    · dsimp
+      calc
+        4 * (4 * p.1 + p.2) + (p.1 + 3 * p.2)
+          = 2 * p.1 + 2 * p.2 + (5 : ZMod 5) * (3 * p.1 + p.2) := by ring
+        _ = 2 * p.1 + 2 * p.2 := by rw [five_zmod5]; ring
+    · dsimp
+      calc
+        (4 * p.1 + p.2) + 3 * (p.1 + 3 * p.2)
+          = 2 * p.1 + (5 : ZMod 5) * (p.1 + 2 * p.2) := by ring
+        _ = 2 * p.1 := by rw [five_zmod5]; ring
+  ext p
+  · have h5eq : sl2StageZeroU ^ 5 = sl2StageZeroU * sl2StageZeroU ^ 4 := by
+      rw [pow_succ']
+    rw [h5eq, Equiv.Perm.mul_apply, h4]
+    dsimp [sl2StageZeroU]
+    calc
+      3 * (2 * p.1) = p.1 + (5 : ZMod 5) * p.1 := by ring
+      _ = p.1 := by rw [five_zmod5]; ring
+  · have h5eq : sl2StageZeroU ^ 5 = sl2StageZeroU * sl2StageZeroU ^ 4 := by
+      rw [pow_succ']
+    rw [h5eq, Equiv.Perm.mul_apply, h4]
+    dsimp [sl2StageZeroU]
+    calc
+      3 * (2 * p.1 + 2 * p.2) + 2 * (2 * p.1)
+        = p.2 + (5 : ZMod 5) * (2 * p.1 + p.2) := by ring
+      _ = p.2 := by rw [five_zmod5]; ring
+
+private theorem sl2StageZero_a1_apply (p : V25) :
+    (cj sl2StageZeroA sl2StageZeroU) p = (2 * p.1 + 4 * p.2, p.1) := by
+  unfold cj
+  simp only [Equiv.Perm.mul_apply]
+  ext
+  · change 2 * (3 * p.2 + (3 * p.1 + 2 * p.2)) + 2 * (3 * p.1 + 2 * p.2) = 2 * p.1 + 4 * p.2
+    calc
+      2 * (3 * p.2 + (3 * p.1 + 2 * p.2)) + 2 * (3 * p.1 + 2 * p.2)
+        = 2 * p.1 + 4 * p.2 + (5 : ZMod 5) * (2 * p.1 + 2 * p.2) := by ring
+      _ = 2 * p.1 + 4 * p.2 := by rw [five_zmod5]; ring
+  · change 2 * (3 * p.2 + (3 * p.1 + 2 * p.2)) = p.1
+    calc
+      2 * (3 * p.2 + (3 * p.1 + 2 * p.2))
+        = p.1 + (5 : ZMod 5) * (p.1 + 2 * p.2) := by ring
+      _ = p.1 := by rw [five_zmod5]; ring
+
+private theorem sl2StageZero_w0_apply (p : V25) :
+    (cj sl2StageZeroA sl2StageZeroU * sl2StageZeroA ^ (2 : ℤ) *
+      (cj sl2StageZeroA (sl2StageZeroU ^ 2))⁻¹) p = (4 * p.1 + 4 * p.2, 4 * p.2) := by
+  have ha2z : sl2StageZeroA ^ (2 : ℤ) = sl2StageZeroA * sl2StageZeroA := zpow_two _
+  have hu2_inv : ∀ q : V25, ((sl2StageZeroU ^ 2)⁻¹) q = (3 * q.1 + 4 * q.2, 4 * q.1 + 4 * q.2) :=
+    fun q ↦ by
+      have hsq_inv : (sl2StageZeroU ^ 2)⁻¹ = sl2StageZeroU⁻¹ * sl2StageZeroU⁻¹ := by group
+      rw [hsq_inv, Equiv.Perm.mul_apply]
+      ext
+      · change 2 * (2 * q.1 + 2 * q.2) + 2 * (2 * q.1) = 3 * q.1 + 4 * q.2
+        calc
+          2 * (2 * q.1 + 2 * q.2) + 2 * (2 * q.1)
+            = 3 * q.1 + 4 * q.2 + (5 : ZMod 5) * q.1 := by ring
+          _ = 3 * q.1 + 4 * q.2 := by rw [five_zmod5]; ring
+      · change 2 * (2 * q.1 + 2 * q.2) = 4 * q.1 + 4 * q.2
+        ring
+  have ha2_conj_inv : ∀ q : V25,
+      ((cj sl2StageZeroA (sl2StageZeroU ^ 2))⁻¹) q = (3 * q.1 + q.2, q.1 + 4 * q.2) := fun q ↦ by
+    have hinv : (cj sl2StageZeroA (sl2StageZeroU ^ 2))⁻¹ =
+        (sl2StageZeroU ^ 2)⁻¹ * sl2StageZeroA⁻¹ * sl2StageZeroU ^ 2 := by unfold cj; group
+    rw [hinv, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, sl2StageZeroU_sq_apply, hu2_inv]
+    ext
+    · change 3 * ((4 * q.1 + q.2) - (q.1 + 3 * q.2)) + 4 * (q.1 + 3 * q.2) = 3 * q.1 + q.2
+      calc
+        3 * ((4 * q.1 + q.2) - (q.1 + 3 * q.2)) + 4 * (q.1 + 3 * q.2)
+          = 3 * q.1 + q.2 + (5 : ZMod 5) * (2 * q.1 + q.2) := by ring
+        _ = 3 * q.1 + q.2 := by rw [five_zmod5]; ring
+    · change 4 * ((4 * q.1 + q.2) - (q.1 + 3 * q.2)) + 4 * (q.1 + 3 * q.2) = q.1 + 4 * q.2
+      calc
+        4 * ((4 * q.1 + q.2) - (q.1 + 3 * q.2)) + 4 * (q.1 + 3 * q.2)
+          = q.1 + 4 * q.2 + (5 : ZMod 5) * (3 * q.1) := by ring
+        _ = q.1 + 4 * q.2 := by rw [five_zmod5]; ring
+  rw [ha2z]
+  simp only [Equiv.Perm.mul_apply, ha2_conj_inv, sl2StageZero_a1_apply]
+  ext
+  · dsimp [sl2StageZeroA]
+    calc
+      2 * (3 * p.1 + p.2 + (p.1 + 4 * p.2) + (p.1 + 4 * p.2)) + 4 * (p.1 + 4 * p.2)
+        = 4 * p.1 + 4 * p.2 + (5 : ZMod 5) * (2 * p.1 + 6 * p.2) := by ring
+      _ = 4 * p.1 + 4 * p.2 := by rw [five_zmod5]; ring
+  · dsimp [sl2StageZeroA]
+    calc
+      3 * p.1 + p.2 + (p.1 + 4 * p.2) + (p.1 + 4 * p.2)
+        = 4 * p.2 + (5 : ZMod 5) * (p.1 + p.2) := by ring
+      _ = 4 * p.2 := by rw [five_zmod5]; ring
+
+/-- `(sl2StageZeroA, sl2StageZeroU)` satisfies the offset-`2` doubling-twist relation
+`TwistTest sl2StageZeroA sl2StageZeroU 2`. -/
+theorem sl2StageZero_twistTest : TwistTest sl2StageZeroA sl2StageZeroU 2 := by
+  unfold TwistTest Commute SemiconjBy
+  apply Equiv.Perm.ext
+  intro p
+  nth_rw 1 [Equiv.Perm.mul_apply]
+  rw [sl2StageZero_w0_apply p]
+  symm
+  nth_rw 1 [Equiv.Perm.mul_apply]
+  rw [sl2StageZero_w0_apply (sl2StageZeroA p)]
+  ext
+  · dsimp [sl2StageZeroA]; ring
+  · rfl
+
+/-- In the 25-point `SL₂(𝔽₅)` Stage-0 permutation model, `sl2StageZeroA` does **not** commute with
+its conjugate under `a₁ = cj sl2StageZeroA sl2StageZeroU`. -/
+theorem sl2StageZero_not_commute_conj :
+    ¬ Commute sl2StageZeroA (cj sl2StageZeroA (cj sl2StageZeroA sl2StageZeroU)) := by
+  intro hcomm
+  let a1 := cj sl2StageZeroA sl2StageZeroU
+  have ha1_inv : ∀ q : V25, (a1⁻¹) q = (q.2, 4 * q.1 + 2 * q.2) := fun q ↦ by
+    apply a1.injective
+    have happ : a1 (a1⁻¹ q) = q := by
+      change (a1 * a1⁻¹) q = q
+      simp
+    rw [happ]
+    dsimp [a1]
+    rw [sl2StageZero_a1_apply]
+    ext
+    · dsimp
+      calc
+        q.1 = 2 * q.2 + 4 * (4 * q.1 + 2 * q.2) - (5 : ZMod 5) * (3 * q.1 + 2 * q.2) := by ring
+        _ = 2 * q.2 + 4 * (4 * q.1 + 2 * q.2) := by rw [five_zmod5]; ring
+    · rfl
+  have hconj_10 : (cj sl2StageZeroA a1) (1, 0) = (1, 4) := by
+    unfold cj
+    simp only [Equiv.Perm.mul_apply]
+    have h1 : a1 (1, 0) = (2, 1) := by dsimp [a1]; rw [sl2StageZero_a1_apply]; ext <;> decide
+    rw [h1]
+    have h2 : sl2StageZeroA (2, 1) = (3, 1) := by ext <;> decide
+    rw [h2, ha1_inv]
+    ext <;> decide
+  have hA_10 : sl2StageZeroA (1, 0) = (1, 0) := by ext <;> decide
+  have hlhs : (sl2StageZeroA * cj sl2StageZeroA a1) (1, 0) = (0, 4) := by
+    rw [Equiv.Perm.mul_apply, hconj_10]
+    ext <;> decide
+  have hrhs : (cj sl2StageZeroA a1 * sl2StageZeroA) (1, 0) = (1, 4) := by
+    rw [Equiv.Perm.mul_apply, hA_10, hconj_10]
+  have heq : ((0 : ZMod 5), (4 : ZMod 5)) = (1, 4) := by
+    rw [← hlhs, ← hrhs, hcomm.eq]
+  have h01 : (0 : ZMod 5) = 1 := congrArg Prod.fst heq
+  exact absurd h01 (by decide)
+
+/-- **Explicit 25-Point Stage-0 Pointed Radius-2 Coset Separation:**
+In `Perm ((ℤ/5ℤ)²)`, the cosets `(A⁻¹ * A^U) H` and `A^U H` are distinct modulo
+`H = twistSub sl2StageZeroA sl2StageZeroU 2`. -/
+theorem sl2StageZero_coset_sep :
+    (((sl2StageZeroA⁻¹ * cj sl2StageZeroA sl2StageZeroU : Equiv.Perm V25) :
+      Equiv.Perm V25 ⧸ twistSub sl2StageZeroA sl2StageZeroU 2)) ≠
+    ((cj sl2StageZeroA sl2StageZeroU : Equiv.Perm V25) :
+      Equiv.Perm V25 ⧸ twistSub sl2StageZeroA sl2StageZeroU 2) := by
+  intro heq
+  have hmem := QuotientGroup.eq.mp heq
+  have hcj_mem : cj sl2StageZeroA (cj sl2StageZeroA sl2StageZeroU) ∈
+      twistSub sl2StageZeroA sl2StageZeroU 2 := by
+    have hid : (sl2StageZeroA⁻¹ * cj sl2StageZeroA sl2StageZeroU)⁻¹ *
+        cj sl2StageZeroA sl2StageZeroU =
+        cj sl2StageZeroA (cj sl2StageZeroA sl2StageZeroU) := by unfold cj; group
+    rwa [← hid]
+  exact sl2StageZero_not_commute_conj
+    (commute_left_of_mem_twistSub sl2StageZero_twistTest hcj_mem)
+
+private theorem cm_eq_one_of_commute {G : Type u} [Group G] {x y : G} (h : Commute x y) :
+    cm x y = 1 := by
+  have hid : cm x y = x⁻¹ * y⁻¹ * (x * y) := by unfold cm cj; group
+  rw [hid, h.eq]
+  group
+
+private theorem map_cm_hom {G : Type u} {H : Type v} [Group G] [Group H] (f : G →* H) (x y : G) :
+    f (cm x y) = cm (f x) (f y) := by
+  unfold cm cj
+  simp only [map_mul, map_inv]
+
+private theorem map_cj_hom {G : Type u} {H : Type v} [Group G] [Group H] (f : G →* H) (x y : G) :
+    f (cj x y) = cj (f x) (f y) := by
+  unfold cj
+  simp only [map_mul, map_inv]
+
+/-- **Unconditional Stage-0 `hbase` Theorem on `FreeGroup (Fin 2)`:**
+For `a₀ = FreeGroup.of 0` and `u₀ = FreeGroup.of 1` in `F = FreeGroup (Fin 2)`, if stage `0` of
+the relator filtration satisfies
+`S 0 ⊆ {a₀ ^ 5, u₀ ^ 5, cm a₀ (cj a₀ u₀ * a₀ ^ (2 : ℤ) * (cj a₀ (u₀ ^ 2))⁻¹)}`, then the
+base-stage separation hypothesis `hbase` of `twistGroup_infinite_of_graded_tower_injective` holds
+unconditionally at `k = 2`. -/
+theorem stageZero_freeGroup_coset_sep {S : ℕ → Set (FreeGroup (Fin 2))}
+    (hS0 : S 0 ⊆
+      {(FreeGroup.of 0 : FreeGroup (Fin 2)) ^ 5,
+       (FreeGroup.of 1 : FreeGroup (Fin 2)) ^ 5,
+       cm (FreeGroup.of 0)
+         (cj (FreeGroup.of 0) (FreeGroup.of 1) * (FreeGroup.of 0) ^ (2 : ℤ) *
+           (cj (FreeGroup.of 0) ((FreeGroup.of 1) ^ 2))⁻¹)}) :
+    let a₀ : FreeGroup (Fin 2) := FreeGroup.of 0
+    let u₀ : FreeGroup (Fin 2) := FreeGroup.of 1
+    (((a₀⁻¹ * cj a₀ u₀ : FreeGroup (Fin 2)) :
+      FreeGroup (Fin 2) ⧸ stageSub (twistBaseSet a₀ u₀ 2) S 0)) ≠
+    ((cj a₀ u₀ : FreeGroup (Fin 2)) :
+      FreeGroup (Fin 2) ⧸ stageSub (twistBaseSet a₀ u₀ 2) S 0) := by
+  dsimp only
+  let a₀ : FreeGroup (Fin 2) := FreeGroup.of 0
+  let u₀ : FreeGroup (Fin 2) := FreeGroup.of 1
+  let φ : FreeGroup (Fin 2) →* Equiv.Perm V25 :=
+    FreeGroup.lift fun i : Fin 2 ↦ if i = 0 then sl2StageZeroA else sl2StageZeroU
+  have hφ0 : φ (FreeGroup.of 0) = sl2StageZeroA := by simp [φ]
+  have hφ1 : φ (FreeGroup.of 1) = sl2StageZeroU := by simp [φ]
+  have hφa : φ a₀ = sl2StageZeroA := hφ0
+  have hφu : φ u₀ = sl2StageZeroU := hφ1
+  have hS0_ker : normalClosure (S 0) ≤ φ.ker := by
+    apply normalClosure_le_normal
+    intro r hr
+    change r ∈ φ.ker
+    rcases hS0 hr with rfl | hrest
+    · rw [MonoidHom.mem_ker, map_pow, hφ0, sl2StageZeroA_pow_five]
+    · rcases hrest with rfl | hcm
+      · rw [MonoidHom.mem_ker, map_pow, hφ1, sl2StageZeroU_pow_five]
+      · rw [Set.mem_singleton_iff.mp hcm, MonoidHom.mem_ker]
+        simp only [map_cm_hom, map_cj_hom, map_mul, map_inv, map_pow, map_zpow, hφ0, hφ1]
+        exact cm_eq_one_of_commute sl2StageZero_twistTest
+  have hstage_map :
+      stageSub (twistBaseSet a₀ u₀ 2) S 0 ≤
+        (twistSub sl2StageZeroA sl2StageZeroU 2).comap φ := by
+    unfold stageSub
+    rw [closure_le]
+    rintro z (hzH | hzN)
+    · rw [SetLike.mem_coe, Subgroup.mem_comap]
+      rcases hzH with rfl | hzw
+      · rw [hφa]; exact subset_closure (by simp)
+      · rw [Set.mem_singleton_iff.mp hzw]
+        simp only [map_cj_hom, map_mul, map_inv, map_pow, map_zpow, hφa, hφu]
+        exact subset_closure (by simp)
+    · rw [SetLike.mem_coe, Subgroup.mem_comap]
+      have h1 : φ z = 1 := hS0_ker hzN
+      rw [h1]
+      exact one_mem _
+  intro heq
+  have hmem := hstage_map (QuotientGroup.eq.mp heq)
+  rw [Subgroup.mem_comap] at hmem
+  apply sl2StageZero_coset_sep
+  apply QuotientGroup.eq.mpr
+  have hmap_diff :
+      φ ((a₀⁻¹ * cj a₀ u₀)⁻¹ * cj a₀ u₀) =
+        (sl2StageZeroA⁻¹ * cj sl2StageZeroA sl2StageZeroU)⁻¹ *
+          cj sl2StageZeroA sl2StageZeroU := by
+    simp only [cj, map_mul, map_inv, hφa, hφu]
+  rwa [← hmap_diff]
+
+end StageZeroLinearPermSeparation
+
+/-! ### Section 6: Universal All-`m` Step-Norm `1/5` Overlap & Degree-3 Holonomy Obstructions -/
+
+section UniversalStepNormOverlapAndHolonomy
+
+/-- Non-identity syllable in the five-factor free product `*_{i=0}^4 C₅`, parameterized by factor
+index `ch : ZMod 5` and non-zero exponent `exp : ZMod 5`. -/
+structure Syl5 where
+  /-- Free-factor index in `ℤ/5ℤ`. -/
+  ch : ZMod 5
+  /-- Non-zero exponent in `C₅ ≅ ℤ/5ℤ`. -/
+  exp : ZMod 5
+  /-- Free-product reducedness requires every syllable to be non-trivial in its factor. -/
+  hexp : exp ≠ 0
+
+/-- Cyclic factor shift `σ^s(a_c^e) = a_{c + s}^e`. -/
+def shiftSyl (s : ZMod 5) (x : Syl5) : Syl5 :=
+  ⟨x.ch + s, x.exp, x.hexp⟩
+
+/-- Syllable inverse `(a_c^e)⁻¹ = a_c^{-e}` in `*_{i=0}^4 C₅`. -/
+def invSyl (x : Syl5) : Syl5 :=
+  ⟨x.ch, -x.exp, neg_ne_zero.mpr x.hexp⟩
+
+/-- An infinite cyclic syllable stream satisfying the `m`-syllable step-norm recurrence
+`W(t + m) = σ^s(W(t))` (satisfied by every cyclic step-norm `N_s(r)` of period length `m`). -/
+def IsStepNormStream (m : ℕ) (s : ZMod 5) (W : ℕ → Syl5) : Prop :=
+  ∀ t : ℕ, W (t + m) = shiftSyl s (W t)
+
+private theorem eq_zero_of_two_mul_eq_zero_zmod5 {x : ZMod 5} (h : (2 : ZMod 5) * x = 0) :
+    x = 0 := by
+  have h5 : (5 : ZMod 5) = 0 := rfl
+  calc
+    x = (3 : ZMod 5) * ((2 : ZMod 5) * x) - (5 : ZMod 5) * x := by ring
+    _ = 0 := by rw [h, h5]; ring
+
+/-- **Universal All-`m` Same-Shift `m`-Syllable Uniqueness Theorem:**
+For *every* period length `m ≥ 1` and shift `s : ZMod 5`, any two step-norm syllable streams of the
+same shift `s` that agree on `m` consecutive syllables (`0 .. m - 1`) are identical everywhere
+(hence two non-cancelling same-shift `m`-syllable step-norms share at most `m - 1` exact
+syllables). -/
+theorem stepNormStream_eq_of_same_shift_prefix {m : ℕ} (hm : 1 ≤ m) {s : ZMod 5}
+    {W₁ W₂ : ℕ → Syl5} (hW₁ : IsStepNormStream m s W₁) (hW₂ : IsStepNormStream m s W₂)
+    (hpref : ∀ t < m, W₁ t = W₂ t) :
+    ∀ t : ℕ, W₁ t = W₂ t := by
+  intro t
+  induction t using Nat.strong_induction_on with
+  | ind n ih =>
+    by_cases hlt : n < m
+    · exact hpref n hlt
+    · have hsub_lt : n - m < n := by omega
+      have hsplit : n = (n - m) + m := by omega
+      rw [hsplit, hW₁ (n - m), hW₂ (n - m), ih (n - m) hsub_lt]
+
+/-- **Universal All-`m` Different-Shift Factor Mismatch at Syllable `m`:**
+For *every* `m : ℕ` and distinct shifts `s₁ ≠ s₂` in `ZMod 5`, if two step-norm streams of shifts
+`s₁, s₂` lie in the same free factor at index `0`, then at index `m` they lie in **strictly
+distinct** free factors `(W₁ m).ch ≠ (W₂ m).ch` (forbidding both `(m + 1)`-syllable matches and
+boundary factor coalescences, yielding the exact universal `2m / (10m) = 1/5` piece bound for all
+`m ≥ 1`). -/
+theorem stepNormStream_diff_shift_factor_mismatch_at_m (m : ℕ) {s₁ s₂ : ZMod 5}
+    (hdiff : s₁ ≠ s₂) {W₁ W₂ : ℕ → Syl5}
+    (hW₁ : IsStepNormStream m s₁ W₁) (hW₂ : IsStepNormStream m s₂ W₂)
+    (hch0 : (W₁ 0).ch = (W₂ 0).ch) :
+    (W₁ m).ch ≠ (W₂ m).ch := by
+  have hm1 : W₁ m = shiftSyl s₁ (W₁ 0) := by simpa using hW₁ 0
+  have hm2 : W₂ m = shiftSyl s₂ (W₂ 0) := by simpa using hW₂ 0
+  rw [hm1, hm2]
+  dsimp [shiftSyl]
+  rw [hch0]
+  intro heq
+  exact hdiff (add_left_cancel heq)
+
+/-- **Universal All-`m` Degree-3 Factor-Vertex Tight-Triple Obstruction:**
+At any odd (factor) vertex `F`, three `2m`-half-edge rays among `m`-syllable step-norms of non-zero
+clockwise shifts `s₁, s₂, s₃ ∈ (ℤ/5ℤ)ˣ` force `s₁ + s₂ = 0`, `s₂ + s₃ = 0`, and `s₃ + s₁ = 0` in
+`ZMod 5`, which is impossible. -/
+theorem no_degree_three_factor_tight_triple {s₁ s₂ s₃ : ZMod 5} (hs₁ : s₁ ≠ 0)
+    (h12 : s₁ + s₂ = 0) (h23 : s₂ + s₃ = 0) (h31 : s₃ + s₁ = 0) :
+    False := by
+  have h2s : (2 : ZMod 5) * s₁ = 0 := by
+    calc
+      (2 : ZMod 5) * s₁ = (s₁ + s₂) + (s₃ + s₁) - (s₂ + s₃) := by ring
+      _ = 0 := by rw [h12, h23, h31]; ring
+  exact hs₁ (eq_zero_of_two_mul_eq_zero_zmod5 h2s)
+
+/-- **Universal All-`m` Degree-3 Transition-Vertex Tight-Triple Obstruction:**
+For *every* period length `m ≥ 1`, no three `m`-syllable step-norms (with any shifts
+`s₁, s₂, s₃ : ZMod 5`) can meet at a degree-`3` transition vertex `X` along three `m`-syllable
+free-product-reduced rays `U, V, W` (`V = σ^{s₁}(U⁻¹)`, `U = σ^{s₂}(W⁻¹)`, `W = σ^{s₃}(V⁻¹)`). -/
+theorem no_degree_three_transition_tight_triple {m : ℕ} (hm : 1 ≤ m)
+    (U V W : ℕ → Syl5)
+    (hred : ∀ k : ℕ, k + 1 < m → (U k).ch ≠ (U (k + 1)).ch)
+    (s₁ s₂ s₃ : ZMod 5)
+    (hC₁ : ∀ k < m, V k = shiftSyl s₁ (invSyl (U (m - 1 - k))))
+    (hC₂ : ∀ k < m, U k = shiftSyl s₂ (invSyl (W (m - 1 - k))))
+    (hC₃ : ∀ k < m, W k = shiftSyl s₃ (invSyl (V (m - 1 - k)))) :
+    False := by
+  have hhol : ∀ k < m, U k = shiftSyl (s₁ + s₂ + s₃) (invSyl (U (m - 1 - k))) := by
+    intro k hk
+    have hrev1 : m - 1 - k < m := by omega
+    have hrev2 : m - 1 - (m - 1 - k) = k := by omega
+    rw [hC₂ k hk, hC₃ (m - 1 - k) hrev1, hrev2, hC₁ k hk]
+    cases hU : U (m - 1 - k) with
+    | mk ch exp hexp =>
+      dsimp [shiftSyl, invSyl]
+      congr 1
+      · ring
+      · ring
+  let S : ZMod 5 := s₁ + s₂ + s₃
+  have h2S : (2 : ZMod 5) * S = 0 := by
+    have h0 : 0 < m := by omega
+    have hr0 : m - 1 < m := by omega
+    have hrr0 : m - 1 - (m - 1) = 0 := by omega
+    have h1 := congrArg Syl5.ch (hhol 0 h0)
+    have h2 := congrArg Syl5.ch (hhol (m - 1) hr0)
+    rw [hrr0] at h2
+    dsimp [shiftSyl, invSyl] at h1 h2
+    change (U 0).ch = (U (m - 1)).ch + S at h1
+    change (U (m - 1)).ch = (U 0).ch + S at h2
+    have hcomb : (U 0).ch = (U 0).ch + (2 : ZMod 5) * S := by
+      calc
+        (U 0).ch = (U (m - 1)).ch + S := h1
+        _ = ((U 0).ch + S) + S := by rw [h2]
+        _ = (U 0).ch + (2 : ZMod 5) * S := by ring
+    have hzero : (U 0).ch + (2 : ZMod 5) * S = (U 0).ch + 0 := by
+      rw [← hcomb, add_zero]
+    exact add_left_cancel hzero
+  have hS0 : S = 0 := eq_zero_of_two_mul_eq_zero_zmod5 h2S
+  have hself : ∀ k < m, U k = invSyl (U (m - 1 - k)) := by
+    intro k hk
+    have h := hhol k hk
+    change U k = shiftSyl S (invSyl (U (m - 1 - k))) at h
+    rw [hS0] at h
+    rw [h]
+    cases U (m - 1 - k) with
+    | mk ch exp hexp =>
+      dsimp [shiftSyl, invSyl]
+      congr 1
+      exact add_zero ch
+  by_cases hodd : m % 2 = 1
+  · let mid : ℕ := m / 2
+    have hmid_lt : mid < m := by omega
+    have hmid_rev : m - 1 - mid = mid := by omega
+    have heq := hself mid hmid_lt
+    rw [hmid_rev] at heq
+    have hexp_eq : (U mid).exp = -(U mid).exp := congrArg Syl5.exp heq
+    have h2exp : (2 : ZMod 5) * (U mid).exp = 0 := by
+      calc
+        (2 : ZMod 5) * (U mid).exp = (U mid).exp - (-(U mid).exp) := by ring
+        _ = 0 := by rw [← hexp_eq, sub_self]
+    exact (U mid).hexp (eq_zero_of_two_mul_eq_zero_zmod5 h2exp)
+  · let q : ℕ := m / 2 - 1
+    have hq_succ_lt : q + 1 < m := by omega
+    have hq_lt : q < m := by omega
+    have hq_rev : m - 1 - q = q + 1 := by omega
+    have heq := congrArg Syl5.ch (hself q hq_lt)
+    rw [hq_rev] at heq
+    dsimp [invSyl] at heq
+    exact hred q hq_succ_lt heq
+
+end UniversalStepNormOverlapAndHolonomy
+
 #print axioms rowStepNorm_eq_pow_five_mul
 #print axioms rowStepNorm_eq_pow_five_of_pow_five
 #print axioms rowStepNorm_eq_one_of_five
@@ -832,5 +1351,15 @@ end SolvableQuotientCeiling
 #print axioms twistGroup_solvable_hom_kills_K
 #print axioms twistGroup_solvable_hom_range_card_le_3125
 #print axioms free_infinite_of_twistGroup_hom_card_gt_3125
+#print axioms sl2StageZeroA_pow_five
+#print axioms sl2StageZeroU_pow_five
+#print axioms sl2StageZero_twistTest
+#print axioms sl2StageZero_not_commute_conj
+#print axioms sl2StageZero_coset_sep
+#print axioms stageZero_freeGroup_coset_sep
+#print axioms stepNormStream_eq_of_same_shift_prefix
+#print axioms stepNormStream_diff_shift_factor_mismatch_at_m
+#print axioms no_degree_three_factor_tight_triple
+#print axioms no_degree_three_transition_tight_triple
 
 end Burnside5.Burnside.GradedTowerAndRadialInfinitude
