@@ -1,0 +1,511 @@
+% Burnside-Sixteen52.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{14314E}
+\definecolor{teal}{HTML}{006464}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}The ordinary Burnside problem}
+\fancyhead[R]{\small\color{navy}Fifth powers through degree eleven}
+\fancyfoot[L]{\small\color{teal}Research note \enspace / \enspace December 2026}
+\fancyfoot[R]{\small\thepage}
+\linespread{1.04}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.3pt}\setlength{\emergencystretch}{2em}
+\newcommand{\hd}[1]{\par\medskip{\bfseries\color{teal}#1}\par}
+\newcommand{\titlep}[1]{{\LARGE\bfseries\color{navy}#1\par}\medskip}
+\newcommand{\F}{\mathbb F_5}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\ord}{\operatorname{ord}}
+\hypersetup{pdftitle={Fifth powers through degree eleven}}
+\renewcommand{\labelitemi}{$\bullet$}
+\begin{document}
+\thispagestyle{empty}
+{\small\bfseries\color{teal} RESEARCH NOTE \hfill ORDINARY EXPONENT FIVE}
+\vspace{1em}
+
+\titlep{Seventeen factors are necessary}
+{\large Weighted pairs for the 52-letter word through degree eleven}
+
+\medskip
+Work in $F_2=\langle x,y\rangle$, with $[u,v]=u^{-1}v^{-1}uv$ and $x^y=y^{-1}xy$. Put
+\[
+  d=x x^y x^{-1}(x^y)^{-1},\qquad W=[[[x,d],d],d].
+\]
+Write $w_R$ for the least number of free words $r_i$ such that $\prod_i r_i^5$ and $W$ have identical coefficients through degree eleven in the Magnus expansion $x\mapsto 1+X$, $y\mapsto 1+Y$ over $R$, with noncommuting $X,Y$. Free reduction gives $W=p\W p^{-1}$, where upper case denotes inverse letters and
+\begin{center}
+\code{p = YxyxYXyXYxyxYXyXYxy}\\[3pt]
+\code{Wcyc = XYXyxxYxyXYXyXYxyxxYXyXYxyXYXyxYxyxYXyXXYxyxYXyxYxyX}.
+\end{center}
+Here \code{Wcyc} is the literal 52-letter word $\W$. Replace each $r_i$ by $p^{-1}r_i p$ to obtain the corresponding product for $\W$.
+
+\hd{Theorem}
+Every such product over $\F$ contains at least seventeen roots with nonzero exponent vector modulo five, even with arbitrarily many additional roots of zero vector. The explicit products in the archive give
+\[
+  \boxed{\quad 17\le w_{\F}\le22,\qquad 17\le w_{\Z}\le23,\qquad w_{\F}\le w_{\Z}.\quad}
+\]
+In particular the lower bound holds for every exact factorization into fifth powers in $F_2$. Inverse powers and arbitrary conjugators are allowed. There is no restriction on root length.
+
+\hd{What changed}
+The previous bounds were $16$ to $26$ over $\F$ and $16$ to $27$ over $\Z$. For the construction, changing the weight of a pair preserves all equations through ten while changing a specified term at eleven. For the lower bound, a single choice of low-degree labels must account simultaneously for several moments. Section 8 gives exact minima of 22 and 23 when the first three moments vanish and a cubic determinant is nonzero. Section 10 excludes all 2048 weight choices at degree twelve with the saved cubic data.
+
+\hd{Verification and scope}
+This is a computer-assisted proof by finite linear algebra and exhaustive enumeration. Run \code{node Replay.mjs} in the archive. The earlier notes \emph{Fifteen fifth powers do not suffice} (S) and \emph{Fifth powers for the 52-letter word} (T) and their checks are included under \code{Split52} and \code{Split52/Triple52}. The starting word comes from the \href{https://github.com/agalatan/math-lean/tree/b7f4678412f935e24412ed4e9039f50e5431fb61/research/burnside-joint}{joint shear work at \code{b7f4678}}. Equality in the free group and finiteness of $B(2,5)$ remain open here.
+
+\newpage
+\titlep{1 \quad The two weight choices}
+Write $F(R)=\log(R^5)=(R-1)^5-\tfrac12(R-1)^{10}$ over $\F$ through degree eleven. Suppose two roots $A,B$ agree through degree two. Then $F(A)-F(B)$ starts in degree seven and $[F(A),F(B)]$ starts in degree twelve. Consequently
+\[
+               A^{5k} B^{-5k}-1 = k\big(F(A)-F(B)\big)
+\]
+at our cutoff. The outputs of such pairs add. Their order can be fixed in advance.
+
+\hd{A binary choice at the last degree}
+Fix the direction and quadratic label of both roots. Let $u\in\F^2$ denote the cubic labels and $v\in\F^3$ the quartic labels in the coordinates of Section 2. With higher labels zero, $f(u,v)=F(R)$ has degree at most three. Its homogeneous cubic part $C(u)$ depends only on $u$ and occurs only at degree eleven. Given a midpoint $M$ and a weighted difference $D=(\delta,\Delta)$, take $M\pm D/(2k)$. Expanding the polynomial gives
+\[
+ k\big(f(M+D/(2k))-f(M-D/(2k))\big)
+           =df_M(D)+\frac{C(\delta)}{4k^2}.
+\]
+Thus $k=1$ and $k=2$ give exactly the same contribution through ten. The two coefficients of $C(\delta)$ are $4$ and $1$. The fifth-degree root columns are affine in $u$, so their combined span on the two roots is unchanged. The sixth- and seventh-degree columns are constant in $u$. A common change to the quartic midpoint also gives columns independent of $k$.
+
+\hd{Finding and verifying the product}
+First solve for the cubic differences after projecting out nonlinear and later terms. For fixed differences, the next system is linear in cubic midpoints and quartic differences. Retain the binary choices until the remaining linear system. With eleven pairs this permits $2048$ choices in its cokernel. The search need only produce one checkable list.
+
+The input rows in \code{win11.json} have fields $(i,a,\delta_1,\delta_2,x_0,y_0,\Delta_1,\Delta_2,\Delta_3,k)$. Put $b=(x_0,y_0,0,0,0)$. The two starting vectors are $b+kD$ and $b+(1-k)D$, since $k(2k-1)=1$ in the field. The script \code{Discover23.mjs} solves for common quartic offsets and higher labels. It also makes the signed totals for $x^5,y^5$ vanish modulo five.
+
+The integral correction is constructed in increasing degree. At degree $j$, multiplying a candidate final root by a $j$-fold commutator adds five times its initial form to that degree of the fifth power. The script \code{Integral23.mjs} checks each required division for this particular product. The complete words and the independent check are described in Section 9.
+
+\newpage
+\titlep{2 \quad Exhausting the possibilities}
+By S it suffices to exclude exactly sixteen nonzero exponent vectors. Work modulo five. Mark the lines by $L_i=(1,i)$ for $0\le i<5$ and $L_5=(0,1)$, with $L_0$ horizontal. For vector $kL_i$, raise the root to a power inverse to $k$ modulo five and weight its logarithm by $k$. The reference root is $y^{i/2}xy^{i/2}$ or $y$ at infinity. Use field representatives $0,\ldots,4$.
+
+\hd{Coordinates from T, Sections 1--3}
+Append Lyndon commutators in order of degree and then lexicographically, including $x^5,y^5$ at degree five. Through root degree seven the label blocks have dimensions $1,2,3,8,9,18$, starting with $a,u,v$ in degrees two to four. A primitive basis in each degree suffices by successive cancellation, so one checker also uses independently selected brackets. Write $T=W-1$ for the target series. It starts in degree ten. A label in degree $j$ costs $j-1$ in the polynomial for $F$ through degree $N$, with total budget $N-5$, by the finite difference product rule on five factors. Hence the Newton grids of T suffice.
+
+A slot is $(L_i,a)$. Write $A,B,C'$ for the spans of differences from varying labels starting at $u,v$ and the fifth-degree block respectively, allowing the preceding labels in the slot to vary. Product ordering contributes only half-brackets of logarithms. These belong even to the span starting at degree six by conjugation by fifth powers. Include the zero-vector span $Z$ and, at eleven, $[T_{10},X],[T_{10},Y]$ for simultaneous conjugation. This conjugation translates $a$ by a linear form on $L$. Multiplying the generators by cubic commutators translates $u$ by a vector-valued linear form on $L$ and fixes the target through eleven. We can thus set two chosen $a$'s, or two chosen $u$'s, on independent marks to zero.
+
+\hd{The case division}
+Write $M_j(L)=\sum k a^j$. By T we have $M_0=0$, $M_1=\lambda$ constant, $M_2$ linear and $M_3$ quadratic. At least five directions occur. On five directions two literal pairs are impossible by T, Section 4. Section 3 handles $\lambda\ne0$ or $M_2\ne0$. Otherwise $M_3$ vanishes on at least three lines having at most three roots, by Vandermonde inversion, so $M_3=0$. On each line the five slot weights are then constant. Two nonzero constants would require at least $5+5+2+2+2$ roots, with two pairs on five lines. Section 4 handles one nonzero constant.
+
+When all slot weights vanish, each occupied slot costs at least two roots. Five directions force a split by T, Section 3, and permit at most seven slots since eight pairs would give at least two unsplit pairs. Six directions permit six to eight slots. Section 5 treats five directions with six slots, Section 6 treats six directions with six or seven slots, and Section 7 treats both cases with two extra slots.
+
+\newpage
+\titlep{3 \quad Nonzero moments}
+If $\lambda\ne0$, conjugate to make $M_2=0$ and divide weights by $\lambda$. At label $a$ the weight is $-a^3-q(L)a-c_L$ for a binary quadratic $q=M_3/\lambda$. The possible profiles in T, Section 1, and direct enumeration give only $(1,5,0)$ and $(0,3,3)$ for the counts of zeros, nonzero squares and nonsquares. The minimum support sizes at these three types of marks are $4,2,3$ respectively. On the first profile the minimum total is fourteen. Spending both extra roots on already occupied labels is excluded by the rank-177 test of T, which allows arbitrary changes after $a$ there. On the other profile the minimum is fifteen.
+
+\hd{The computation in \code{Nonzero16.mjs}}
+Use the 80 matrices $\left(\begin{smallmatrix}r&m\\0&s\end{smallmatrix}\right)$ with $rs\ne0$. Substitute $x^r$ for $x$ and $x^{m/2}y^s x^{m/2}$ for $y$. If $L$ goes to $hL'$, then $a$ goes to $rsa/h$ by the degree-two logarithm. Renormalized weights become $kh/(rs)$. The leading target $[X,D,D,D]$, $D=[X,[X,Y]]$, scales by $r^7s^3$. We test all four scalings of the target through ten.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Change from minimal support & Lists & Orbits & Reaching enumeration & Hits\\
+\midrule
+New cancelling pair &1920&38&16&0\\
+Square support grows to four &600&9&4&0\\
+Nonsquare support grows to four &480&8&8&192\\
+One weight splits in two &9600&132&132&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Normalize two cubic labels to zero. At eight, modulo quartic columns, the remaining 28 coordinates have an affine solution of dimension ten. At ten, modulo $\sum B+Z$, the sum of pure cubic-label contributions is quadratic in those ten parameters. Project out its second differences. The resulting affine test leaves either no solution or seven free parameters. Evaluate the original quadratic on all $160\cdot4\cdot5^7=50\,000\,000$ points by Newton interpolation. In each hit restore the actual quartic columns at the prescribed $u$'s. The rank rises from $89$ for $\sum C'+Z$ to $125$, then to $126$ with the residual.
+
+\hd{A stronger result when $\lambda=0$ and $M_2\ne0$}
+Only a zero of $M_2$ can be absent or paired. Six directions cost at least seventeen roots. For five, we show that even two triples and three lines of arbitrary multiplicity fail. Thus five directions in this branch cost at least nineteen roots. The proof continues below.
+
+\newpage
+\titlep{3.1 \quad Two triples suffice for exclusion}
+Scale weights to make $M_2$ a fixed linear form $m$ vanishing on the missing mark. Since $M_3$ vanishes there, it is divisible by $m$. Simultaneous conjugation adds $3m$ times a linear form and can set $M_3=0$. On an occupied mark $L_i=(r_i,s_i)$ the slot weight is $m_i(c_i-a^2)$ where $m_i=m(L_i)$. A triple requires $c_i=1$ or $4$.
+
+Write $\langle\,\cdot\,\rangle_i$ for the sum over individual roots with these weights. The degree-seven cubic columns have rank ten. At eight the columns for $\langle a u\rangle_i$ and $\langle v\rangle_i$ have rank 23 in 25 variables. As in S, Section 2, the checker verifies the complete solution
+\[
+  \langle u\rangle_i=\langle v\rangle_i=0,\qquad
+  \langle a u\rangle_i=m_i t_i,\qquad
+  t_i=P+(-3r_i,3s_i),\qquad P\in\F^2.
+\]
+Indeed the bare contributions here depend only on moments through $M_3$. A triple consequently has $u=p_i+a t_i$ and $v=q_i+a z_i$ on its three labels.
+
+\hd{Keeping just the forced means on three lines}
+Start with the five-triple span in S, Section 3, at fixed $P$. The reference $G_i(a)=F_i(a,a t_i,0)$ has weighted sum
+\[
+ m_i\left(\frac{G_i(1)+G_i(-1)-2G_i(0)}{2}
+                       +(c_i-4)\sum_{a\in\F}G_i(a)\right)
+\]
+for every $c_i$. Hence its total is covered by the same six columns. Through ten, modulo higher labels, write the remaining polynomial before subtracting $G_i$ as
+\[
+  A_i(a)+B_i(a)u+C_i(a)v+P_i(a)[u,u]+D_i[u,v].
+\]
+The two linear coefficient matrices have degrees at most three and two in $a$. The pure quadratic coefficient is affine in $a$ and the mixed one constant. Unit differences may be used for $B_i$ by taking the diagonal quadratic basis $u_j^2-u_j$.
+
+After subtracting $G_i$, the constant and linear coefficients of $B_i$ and the constant coefficient of $C_i$ contribute zero by the forced means. Allow all remaining columns freely on the three unrestricted lines. Extract the quadratic and negative cubic coefficients of $B_i$ by the centered second difference divided by two and $\sum_a aB_i(a)$. Use $C_i(\pm1)-C_i(0)$, all pure quadratic columns at $a=0,1$ and mixed columns at $a=0$. In \code{TwoTriples.mjs} each of $6\cdot25\binom53=1500$ systems has rank $143$, increasing to $144$ with $T$.
+
+\newpage
+\titlep{4 \quad Five labels of the same weight}
+A line carrying nonzero weight $k$ at all five labels allows precisely
+\[
+           (5,3,2,2,2,2),\qquad (6,2,2,2,2,2),\qquad (5,3,3,3,2).
+\]
+All other lines have one label each. Normalize the first two of these to zero and call the resulting list on the other lines the stem. In the sextuple one slot is repeated. For a uniform slot use the weighted average $u_a$ of its cubic labels, setting $u_0=0$ by cubic translation.
+
+\hd{A repeated label}
+Write $f(u)=F(u,0,\ldots)$ at a fixed slot and $Q(h;t)=f(t+h)+f(t-h)-2f(t)$. A zero-weight triple with $\sum ku=0$ has weights $(b,b,-2b)$ and labels $(t+h,t-h,t)$ after permutation. Indeed three distinct nonzero weights cannot sum to zero. Similarly, two roots of weights $b,c$ summing to $k\ne0$ give a correction to $kf(u_a)$ through ten equal to $bc\,Q(h;0)/(2k)$ for cubic difference $h$. In either case noncoincident labels give a nonzero multiple of $Q(h;0)$ for a projectively normalized $h$. At eleven allow also the two translations $Q(h;e_i)-Q(h;0)$. They span all such translations by cubicity, including the pure third-order correction along $h$.
+
+\hd{Ordinary stems}
+Set aside the horizontal uniform line with zero stem. For the other $749$ six-line stems subtract the five bare logarithms times $k$, allowing $\sum A+Z$ through ten. There remain $124$ horizontal stems and four per other direction. At eight the bare sum vanishes. Modulo the rank-15 quartic columns the ten stem cubic columns and the four uniform intercept and slope columns are independent. The stem cubic sums vanish and $\sum u_a=\sum a u_a=0$, so $u_a=p a+q a^2$ for $p,q\in\F^2$.
+
+Divide by $k$ and test all 625 profiles and the possible extra multiple of $Q(h;0)$ modulo changes after $u$. This leaves 2700 coincident and 52\,400 displaced candidates before target scaling. Every displacement is on the uniform line with $h=e_1$. Write $V_s=\sum k_j v_j$ in slot $s$ using the current weights. Through ten, modulo changes beyond $v$, the quartic contribution has the form
+\[
+ \sum_s\big(L_sV_s+M_s(u_s,V_s)\big)+M_{s_*}(h,z).
+\]
+Here $M_s$ is bilinear, $u_s$ is the center, and the final term allows arbitrary $z\in\F^3$ only at a displaced slot. At nine the mixed terms vanish. Every consistent system for $V$ has nine free parameters, all confined to the uniform slots. Thus the remaining solve is linear in those parameters, the unknown stem centers and $z$. All four target scalings fail.
+
+\newpage
+\titlep{4.1 \quad The exceptional uniform cases}
+On five directions the first test leaves 125 stems, all horizontal. The same degree-eight argument gives ranks 15 and 27 and the same 625 profiles. At nine, modulo all changes after $u$ and the span of the 625 uniform sums, adjoining the three quadratic columns per triple adds rank nine in all $125\cdot4=500$ tests. Hence every triple has zero cubic second moment and common $u$. Through ten it can be replaced by a pair with that $u$ and the same $V$. Insert a fictitious cancelling pair on the missing mark. Choose its label so that the resulting stem cannot translate to zero, possible because two independent labels are already zero. This contradicts the ordinary six-line calculation. See \code{UniformOrdinary.mjs}.
+
+\hd{Horizontal line with all five stem labels zero}
+Now the ranks through eight are 15 and 27. The two verified dependencies give common weighted cubic sum $D$ on every line and zero first mixed moment on the uniform line. Hence
+\[
+                   u_a=pa+qa^2-k^{-1}Da^4.
+\]
+At eleven, modulo $\sum B$, for a pair of cubic sum $D$ allow $f(D)-f(0)$ plus the span of
+\[
+                f(z+D)-f(z)-f(D)+f(0).
+\]
+Indeed telescope by $k_j^{-1}$ steps of size $D$ between the pair labels and multiply by the first weight $k_j$. For the extra root's slot allow all nonlinear terms, obtained using the two unit vectors in place of $D$. This makes $f$ affine modulo that span.
+
+For each of ten extra-root locations exactly twenty profiles pass, all with
+\[
+ D=0,\qquad u_a=(g a^2,2a+3a^2),\quad g\in\F,\quad k\in\F^\times.
+\]
+Their residuals vanish modulo later changes alone. The extra $Q(h;0)$ test with translations leaves only $a=0$ on the horizontal line and $h=e_1$. At nine three kernel parameters move the stem quartic sums. Enumerate their 125 combinations, leaving only uniform variables and stem centers in the degree-ten linear test. Coincident labels fail. With displacement the five stem sums must all equal $j e_1$, $j\ne0$.
+
+Normalize the first pair center to zero. At fixed $k,g$, displacement coefficient and $j$, the degree-ten system in 26 variables has nullity seven. Six kernel vectors preserve all stem centers. Enumerate the seventh parameter. At eleven use the actual fifth-degree columns at these centers and the extra slope along $e_1$ at the repeated slot. Allow the pure cubic term along $e_1$, all quartic polarizations on the uniform line and only those against $e_1$ on each stem pair, since $V=j e_1$. Keep all later changes. All $20\cdot4\cdot4\cdot5=1600$ tests fail. See \code{UniformSpecial.mjs} and \code{Uniform.md}.
+
+\newpage
+\titlep{5 \quad Four triples on five directions}
+Assume henceforth every slot has weight zero. With five directions and six slots one direction is doubled. At most one undoubled direction can be a pair. With only three slots containing more than two roots, all three are undoubled, and S, Section 3, already excludes them. Indeed the three pure quadratic columns used there cover arbitrary multiplicity in each such slot. Otherwise four slots are triples and the other two are pairs.
+
+\hd{Symmetry through eleven}
+The transformations of Section 3 act by affine maps on the nonhorizontal inverse slopes, so take the doubled and missing indices to be $(0,5),(5,0),(5,1)$. Normalize the first two undoubled labels to zero. Of 250 label lists per choice only 208 in the first case survive $\sum A+Z$ through ten. For these the quartic and cumulative cubic ranks through eight are 15 and 27. Thus every slot has weighted cubic sum zero.
+
+The first case leaves the diagonal group. With any four slots marked as triples, the $250\binom64=3750$ lists reduce to 249 orbits. This is a symmetry of the leading-degree test. At eleven we explicitly expand the target under \emph{all} 80 substitutions of Section 3, dividing by $r^7s^3$. After allowing conjugation, sixteen distinct targets remain. One can choose the combined triangular matrix first, then conjugate to normalize the two labels. Since all slot masses are zero, rescaling all weights along with the target preserves the necessary equations. The ordering corrections are included in the tail spans.
+
+\hd{Matching quartic sums and cubic second moments}
+Write a triple as in Section 4 with center $t$ and displacement $h$. At ten its pure contribution is $bQ(h;0)$. For every slot solve simultaneously for $V=\sum k_jv_j$ and for the three coordinates of $b h h^{\mathsf T}$ on every triple. Allow arbitrary mixed columns $M_s$ and all changes after the quartic labels. Exactly 107 systems are consistent, each with a unique solution, and all their matrices have rank at most one.
+
+Now a pair can use only $M_s(t,V)$. A triple can use $M_s(t,V)+M_s(h,z)$ with $z$ arbitrary. This leaves two lists. Both have four undoubled triples, each of label zero, $V=0$ and $b h h^{\mathsf T}=\kappa e_1 e_1^{\mathsf T}$. The doubled line has two pairs. The data are
+\[
+\begin{array}{c|c|c}
+\text{horizontal labels} & \text{horizontal quartic sums} & \kappa\\ \hline
+ (0,1)& (e_1,-e_1)&2\\
+ (1,2)& (2e_1,-2e_1)&4
+\end{array}
+\]
+
+\newpage
+\titlep{5.1 \quad A forced quartic correction}
+On a triple put $h=\rho e_1$ with $b\rho^2=\kappa$. Since $V=0$, its three quartic vectors have the form $m+d,m-d,m$. Write $P$ for the polarization of the quadratic part in $v$, so this part evaluated on $v$ is $P(v,v)/2$. The mixed term and the quadratic part now have the \emph{same} parameter $z$,
+\[
+   z=2b\rho d,\qquad
+   \sum k_i M(u_i,v_i)=M(e_1,z),\qquad
+   \sum k_i P(v_i,v_i)/2=\frac{P(z,z)}{4\kappa}.
+\]
+The entire pure cubic-label contribution is $\kappa Q(e_1;t)$. Up to degree three in $u$, the centered second difference scales exactly as $\rho^2$ and is affine in $t$. Hence, modulo later changes, the triple has the explicit expression
+\[
+            \boxed{\ \kappa Q(e_1;t)+M(e_1,z)+P(z,z)/(4\kappa)\ } .
+\]
+This eliminates the need to search over weights, individual cubic labels or the three quartic vectors separately.
+
+For a pair the pure quartic quadratic contribution is $P(m,V)$ with $m$ its quartic midpoint. Allow all three columns $P(e_i,V)$ in that slot. For example, using the reference contribution $F(t,V)-F(t,0)$ simply shifts the free midpoint by $V/2$.
+
+\hd{The final rank tests}
+First allow all triple quartic polarizations and all changes beyond the quartic block. Solve for the six centers and the four $z$ vectors. Normalize the first two triple centers to zero by the independent cubic translations of Section 2. Such a normalization can be made before the tests. The within-slot differences of $u$ stay fixed, and the complete search over $V$ applies to the translated roots.
+
+The remaining systems have respectively two and three free coordinates. Enumerate them. Reinsert the forced term $P(z,z)/(4\kappa)$, and for each slot allow just the fifth-degree columns at the actual center, with their additional slope along $e_1$ for each triple. This is sufficient since those columns are affine in $u$ and independent of $v$. Allow all sixth- and seventh-degree columns. Across the sixteen transformed targets all $16(25+125)=2400$ systems miss the residual. See \code{FourTriples.mjs}.
+
+
+\newpage
+\titlep{6 \quad Six directions and at most seven slots}
+Assume the six directions occur and the weight in each slot is zero.
+Suppose there is at most one extra slot over one per direction.
+The checker \texttt{SixteenSix.mjs} rules out a product through degree
+eleven under these hypotheses. We give details of the elimination.
+All spans used to test a target allow $Z$ as well as both degree-eleven
+columns $[T_{10},X]$ and $[T_{10},Y]$. The code uses symmetric
+references, left-nested commutators selected by elimination and the
+two extra fifth powers at weight five. Its reduced coproduct checks
+certify completeness of the primitive bases in weights two through
+seven.
+
+\hd{First reductions}
+Conjugate to make the first two undoubled labels zero. For six
+slots only four of the $625$ lists pass $\sum A+Z$ through ten.
+For seven slots the $7500$ lists give $1290$ successes, of which
+$1210$ have the horizontal direction doubled. Modulo the rank-$15$
+quartic columns through eight, the cubic columns have full rank
+$2n$ for $n$ slots except for the ten lists with all nonhorizontal
+labels zero and two horizontal labels $a<b$. Thus the weighted
+cubic means vanish in every slot of every full-rank list. For the
+$80$ full-rank successes with a nonhorizontal direction doubled,
+allow all $B$ and arbitrary quadratic cubic-label terms on any
+two slots. These $1680$ tests all fail through ten.
+
+In the ten deficient lists the cubic means are $K_iD$, where
+$K=(1,1,1,1,1,b/(b-a),-a/(b-a))$ in the order with the two
+horizontal slots last. Apply the translated differences for each
+pair as in Section 4.1. In addition allow all nonlinear pure cubic-label
+terms $Q^*$ on any two slots, since at most two slots have more than
+two roots. Here $Q^*$ is spanned by
+$f(u+e)-f(u)-f(e)+f(0)$ for all $u$ and the two coordinate units $e$.
+Modulo this span $f(u)-f(0)$ is additive, so the offset for a
+prescribed weighted mean is valid also for these slots. Of
+$10\cdot25\binom72=5250$ tests, $1134$ pass through ten and
+$150$ through eleven. All survivors have $D=0$.
+
+\hd{Second moments and quartic means}
+In each slot write $u=(p,q)$ for the cubic label, $v$ for the
+quartic label, and
+\[
+  S=\sum k(p^2,pq,q^2),\qquad V=\sum kv.
+\]
+Call a slot active when $S\ne0$. At most $16-2n$ slots are
+active. Through ten, after allowing all changes in weights at least
+five and all mixed $uv$ columns, the remaining contribution is
+linear in $S,V$. This follows from the cost bound, vanishing slot
+weight and vanishing cubic mean. The checker solves for these
+coordinates over every possible support padded to size $16-2n$,
+enumerating each affine kernel and removing duplicate solutions
+within the same list.
+
+
+\newpage
+\titlep{6.1 \quad The diagonal weight form}
+The geometry of $S$ gives a further restriction. In a slot with
+$m$ roots put the nondegenerate diagonal form with entries $k_j$
+on $\F^m$. The all-ones vector is isotropic and perpendicular
+to both coordinate columns $p,q$. If $S=0$, the three columns span
+a totally isotropic subspace. Thus for $m\le3$ the cubic label
+is constant, and for $m=4$ the labels lie on an affine line.
+If $S=(s,0,0)$ with $s\ne0$ and $m\le4$, the second coordinate
+$q$ is constant. Indeed otherwise $1,q$ span a totally isotropic
+plane whose perpendicular equals that plane, forcing $p$ isotropic.
+
+In a slot with constant cubic label the mixed columns must come
+from $u\otimes V$, leaving only two columns for the unknown
+common $u$. Through ten impose this restriction on all inactive
+slots except a possible quadruple. In the seven-slot case such an
+inactive quadruple requires every $S$ to vanish. In this case first
+test all labels constant within their slots, then allow any one
+slot unrestricted mixed columns. The counts before and after the
+mixed test are
+\[
+\begin{array}{lrrr}
+ & \#\text{ active}& \#(S,V)& \#\text{ passing}\\ \hline
+\text{six slots}&4&20&20\\
+\text{seven, full rank, horizontal doubled}&1&2080&0\\
+&2&3120&0\\
+\text{seven, deficient}&0&6&12\\
+&1&500&16\\
+&2&24&20
+\end{array}
+\]
+The twelve passes in the zero row count placements of the free
+quadruple. The all-constant test always fails in that row. Only
+horizontal slots can be free or active among the seven-slot passes.
+In both the six- and seven-slot passes every active $S$ is
+$(s,0,0)$ and every active slot has at most four roots.
+
+\hd{The degree-eleven test}
+Let $z$ denote a weight-five label. In addition to contributions
+already discussed, the cost bound now allows the pure third
+moments in $u$, the quadratic terms in $v$, and $uz$. Coordinate
+columns are obtained by finite differences. For example, with
+$P(u)=f(u)-f(0)$ the homogeneous quadratic and cubic parts are
+$E(u)=(P(u)+P(-u))/2$ and $P(2u)-2P(u)-2E(u)$ respectively.
+The latter formula uses $6=1$ in $\F$. Write $H(u)$ for the
+degree-five label columns evaluated at $u$ with later labels zero.
+They are affine in $u$ and independent of $v$. Always allow the
+weight-six and weight-seven columns.
+
+At an active slot $q=y$ is constant. The pure third moments
+of $(p^3,p^2q,pq^2,q^3)$ therefore have the form $(c,sy,0,0)$.
+Allow arbitrary $c$ and $\sum kpv$, keeping $\sum kqv=yV$.
+At an inactive constant slot retain the full mixed restriction
+$u\otimes V$. Allow arbitrary quartic quadratic terms and
+arbitrary $H(u)$ throughout the six-slot case. All twenty tests
+then fail.
+
+
+\newpage
+\titlep{6.2 \quad The last seven-slot cases}
+In the seven-slot case all five nonhorizontal slots have constant
+cubic label. Normalize the first two such labels to zero. Substitution
+$x\mapsto xC$, $y\mapsto yD$, with $C,D$ arbitrary weight-three
+correctors, translates each cubic label by the corresponding linear
+combination of their two leading forms. Two distinct directions
+allow independent translations. This substitution fixes the target
+through eleven, since it raises degrees by at least two on every
+changed term. It preserves the quadratic labels and acts trivially
+on the degree-eleven conjugation columns. One may take this
+normalization before all moment tests on the cases where those
+two cubic labels are constant. The search over all $V$ remains
+exhaustive.
+
+Solve for the six cubic coordinates on the remaining three
+nonhorizontal slots, allowing all $H(u)$ at still unknown $u$.
+Twelve of the $48$ cases fail, and each other case has a unique
+solution. Reimpose $H(u)$ for the resulting nonhorizontal labels.
+When there is an active slot, enumerate the two horizontal second
+coordinates $y$ and allow the span of $H(0,y)$ and
+$H(1,0)-H(0,0)$ on each horizontal slot. All $24\cdot25=600$
+tests fail.
+
+When a horizontal quadruple is free, the six other slots are pairs.
+The five nonhorizontal quartic means are multiples of the first
+coordinate vector. For an opposite-weight pair its quadratic
+quartic terms are the polarization of $V$ against the midpoint.
+It therefore suffices on these five slots to retain only the
+first row of the quartic Hessian. Enumerate the common cubic
+label of the horizontal pair and reimpose its $H(u)$. Of
+$12\cdot25=300$ tests allowing arbitrary changes on the quadruple
+consistent with the fixed lower data, just ten require refinement.
+Its four cubic labels lie on an affine line $u=t+rd$ as proved
+above. The third moments are a scalar multiple of $d^{\otimes3}$.
+Allow mixed terms $t\otimes V+d\otimes W$ with $W$ arbitrary
+and the columns of $H(t)$ and $H(d)-H(0)$. For each of the ten
+tests all thirty affine lines fail. This completes the exclusion.
+
+\hd{Why the affine-line test is sufficient}
+For clarity, let $u_i=t+r_i d$ in the free quadruple. The zero first and second moments imply $\sum k_i r_i=\sum k_i r_i^2=0$, since $d\ne0$. All terms in the third tensor power containing at least one $t$ vanish after weighting, including the constant term. Thus a single column for $d^{\otimes3}$ suffices. The mixed sum is exactly
+\[
+  \sum_i k_i u_i\otimes v_i=t\otimes V+d\otimes\sum_i k_i r_i v_i.
+\]
+There are six possible directions $d$ and five parallel translates per direction. Testing all thirty includes the case of four coincident labels as well.
+
+\newpage
+\titlep{7 \quad Two extra slots}
+On five directions the only possible distribution is $4,4,3,3,2$ with both quadruples split into pairs. Indeed three slots on one line would leave at most ten roots on four other lines, forcing two pairs. With two doubled lines, at least $4+4+3+3+2$ roots are needed. On six directions all eight slots are pairs, with two doubled lines or a single tripled line. The calculations in \code{TwoExtra.mjs} are detailed further in \code{TwoExtra.md}.
+
+Use $x\mapsto x^r,\ y\mapsto x^m y$, acting by $\tau\mapsto r\tau+m$ on nonhorizontal inverse slopes $\tau$. Quadratic labels on each line undergo an affine bijection. The leading target scales by $r^7$. At eleven we use only $r=1$, which fixes $x^y$ and $W$ exactly. Independently set the first two undoubled labels to zero.
+
+\hd{Two doubled lines}
+For five lines use representatives $((0,5),1)$, $((5,1),0)$, $((5,1),3)$ and $((5,1),2)$, with the missing mark last. In inverse slopes the interchange of $0,1$ fixes $3$ and interchanges $2,4$. In $5\binom52^2=500$ lists per representative the cubic rank increment over quartics at eight is fourteen. All seven cubic sums $\delta$ vanish. Allow all $B$ and arbitrary second differences on the two triples. For all three placements of the undoubled pair the target fails, giving 6000 exclusions at ten.
+
+With six lines use $(0,5)$ and $(5,1)$. Each gives 2500 lists. In each, 2400 have full cubic increment sixteen and fail the $\sum B+Z$ test at ten. Of the 100 remaining per representative, with increment fourteen, the $\sum A+Z$ test leaves only 88 on $(0,5)$, where $r=1$ suffices for normalization. Enumerate the 25 cubic solutions per list using the translated differences of Section 4.1. The numbers passing through ten and eleven are $(0,0)$ on 48 lists, $(4,0)$ on 16, and $(5,1)$ on 24. Only $\delta=0$ survives. The degree-nine system for the quartic sums $V$ then has nullity three. None of the 125 possibilities on any surviving list solves the mixed test through ten with arbitrary cubic centers.
+
+\hd{One tripled line}
+The tripled line can be represented by 0 or 5. There are 125 normalized stems on the remaining five lines. At ten the target never belongs to
+\[
+           R=Z+\sum_{\text{all five slots on the tripled line}} A
+               +\sum_{\text{stem}} C'.
+\]
+
+\newpage
+\titlep{7.1 \quad Three horizontal pairs}
+For every nonzero stem the ten stem cubic columns are independent modulo $R$ and stem quartic columns through eight. The fifteen stem quartic columns are independent modulo $R$ through nine. Thus each stem pair agrees through degree four, forcing the impossible membership in $R$. For zero stem with mark 5 tripled all ten choices fail $\sum A+Z$ through ten.
+
+For zero stem with mark 0 tripled use the translated differences after enumerating the degree-eight cubic kernel. The survivor counts at ten and eleven are $(25,1)$ for four label triples, $(5,1)$ for four and $(125,5)$ for two. Besides zero only the following cubic sums survive, with $b=1,2$ and $j\ne0$,
+\[
+           (\delta_0,\delta_b,\delta_{-b})=(j,2j,2j)e_1.
+\]
+The stem has zero cubic sums. Its quartic system modulo $R$ through nine has rank twelve. The kernel consists of a common vector $E$ on the five pairs. For each of 125 values test $T-\sum L_s E$ in $R+\sum M_s(\cdot,E)$ through ten over the stem. Only $E=h e_1$, $h\ne0$, remains. With all cubic sums zero, fixing $E$ leaves $125$ solutions at nine per horizontal triple and $h$. All fail at ten.
+
+\hd{Why the quartic midpoint must be shared}
+With nonzero horizontal sums set the first two stem cubic centers to zero. Write $t,m$ for the cubic and quartic midpoints of a pair and $f=f_0+A_1+Q_2$ through ten for the pure cubic-label polynomial in homogeneous parts. Its pair contribution, with quartic terms and modulo $C'$, is
+\[
+ A_1(\delta)+Q_2(t+\delta)-Q_2(t)-Q_2(\delta)
+        +LV+M(t,V)+M(\delta,m).
+\]
+Free the horizontal mixed columns. The system for 24 quartic coordinates, six horizontal center coordinates and six scaled stem coordinates $ht$ has nullity four for each $(b,j)$. Of 625 points each, 100 satisfy the stem shape and the restored $M(t,V)$ constraint.
+
+At eleven subtract $f(t+\delta/2)-f(t-\delta/2)+LV+M(t,V)$ using the full pure polynomial $f$ and linear quartic part $L$. Allow the difference between the two weights from Section 1. The remaining midpoint columns are the three coefficients of
+\[
+                            P(m,V)+M(\delta,m).
+\]
+Use the \emph{same} $m$ in both terms. Keep the fifth-degree columns at $t$ and their slope along $e_1$ when $\delta\ne0$. Quotient by all later changes, $Z$ and conjugation columns. In all 800 systems the rank increases from 72 to 73 with the residual. This completes the lower bound.
+
+\newpage
+\titlep{8 \quad A class with exact minima}
+The following calculation explains why shortening the paired product requires a different configuration. For every marked direction put
+\[
+           c(L)=\sum ku,\qquad b(L)=\sum kau .
+\]
+These sums use just the nonzero-vector roots and the normalization of Section 2.
+
+\hd{Proposition}
+Among products for the present target satisfying $M_0=M_1=M_2=0$ on all six marks and $\det(c(L),b(L))\ne0$ on at least one mark, the minima through eleven are \textbf{22 over $\F$ and 23 over $\Z$}.
+
+\hd{Proof}
+At eight the label cost bound gives
+\[
+ F_L(a,u,v)=F_L(a,0,0)+A_L u+B_L a u+C_L v.
+\]
+Only the coefficient $D_L$ of $a^3$ can survive weighting the first term. This coefficient is homogeneous quadratic in $L$, since three commutator insertions leave two linear factors. In \code{CubicMeans.mjs} the quartic columns have rank 15, the $A,B$ columns add 18, and the six $D$ columns add three. Since the latter have rank at most three, they contribute zero separately. The six-dimensional kernel for the 24 cubic coordinates modulo quartics consists exactly of two constant assignments for $c$ and four linear assignments for $b$. The checker verifies these independent vectors directly.
+
+Hence $c$ is a nonzero constant and $\det(c,b)$ is a nonzero linear form. On its five nonvanishing directions at least two labels must occur, as a single label gives $b=ac$. With at most three roots, Vandermonde inversion of the three vanishing moments would force zero weight at each label, requiring at least four roots. The remaining direction needs at least two because $c\ne0$ and $M_0=0$. This gives $5\cdot4+2=22$.
+
+For integral agreement reduce through degree three modulo 25. For a root $1+U$, its fifth power is $1+5(U+2U^2+2U^3)$ there. Thus the sum of root logarithms vanishes modulo five through three. For nonzero roots, powering scales this logarithm. In degree three, after the reference terms weighted by $M_0$ and the commutator and mixing terms weighted by $M_1$ cancel, the remaining cubic vector is $\sum_L c(L)=6c=c\ne0$. At least one zero-vector root is necessary.
+
+The product on the next page has $c=(2,1)$ and $b(r,s)=(4r+2s,r+3s)$, giving $\det(c,b)=3r+4s$. Its only single-pair direction is $(1,3)$. The extra integral root has zero vector. This proves sharpness. \hfill$\square$
+
+\hd{A restriction at seventeen}
+In the branch $M_1=M_2=0$, a seventeen-root integral solution would have $c=b=0$. Indeed all seventeen vectors must be nonzero by the lower bound. The integral logarithm argument forces $c=0$. A nonzero $b$ would be nonzero on at least five marks, forcing at least four roots at each by the same Vandermonde argument. On every line with at most two labels, both weighted slot sums $\sum_{a\text{ fixed}}ku$ must therefore vanish separately.
+
+\newpage
+\titlep{9 \quad Reading the explicit powers}
+The ordered data in \code{Product-11-23.json} specify actual free words. For a dictionary $A$ put $L(A)=\prod_w b_w^{A[w]}$ in stored order, with decimal strings interpreted as exact integers. Use $b_x=x,b_y=y$ and recursively $b_{uv}=[b_u,b_v]$ for the longest proper Lyndon suffix $v$ under $x<y$. The keys \code{xxxxx} and \code{yyyyy} denote literal fifth powers of the generators.
+
+Write $(s_i,A_i,B_i,k_i)$ for the eleven rows in \code{pairs}, and $H$ for \code{last}. Put
+\[
+ P=\prod_{i=1}^{11}\left((s_i L(A_i))^{k_i}\right)^5
+                         \left((s_i L(B_i))^{-k_i}\right)^5 .
+\]
+Then through degree eleven $P=W$ over $\F$ and $P L(H)^5=W$ over $\Z$. The final root has 411 nonzero dictionary entries. For $\W$ conjugate every root by $p$ as on the first page.
+
+\hd{The lower coordinates before linear completion}
+The columns below are those of Section 1. Index $5$ stands for infinity.
+\begin{center}
+\begin{tabular}{rr|rr|rr|rrr|r}
+\toprule
+$i$ & $a$ & $\delta_1$ & $\delta_2$ & $x_0$ & $y_0$ & $\Delta_1$ & $\Delta_2$ & $\Delta_3$ & $k$\\
+\midrule
+4 & 0 & 0 & 3 & 2 & 4 & 0 & 2 & 1 & 2\\
+5 & 2 & 0 & 2 & 3 & 1 & 1 & 2 & 0 & 2\\
+0 & 0 & 4 & 4 & 3 & 2 & 3 & 4 & 4 & 1\\
+1 & 1 & 4 & 0 & 4 & 4 & 0 & 1 & 1 & 1\\
+2 & 0 & 4 & 4 & 3 & 1 & 4 & 3 & 1 & 1\\
+3 & 0 & 2 & 1 & 2 & 0 & 3 & 1 & 0 & 2\\
+4 & 1 & 2 & 3 & 2 & 4 & 3 & 0 & 2 & 2\\
+5 & 1 & 2 & 4 & 1 & 4 & 3 & 0 & 4 & 1\\
+0 & 3 & 3 & 2 & 4 & 2 & 0 & 4 & 2 & 1\\
+1 & 4 & 3 & 1 & 2 & 4 & 3 & 3 & 3 & 2\\
+2 & 1 & 3 & 2 & 1 & 0 & 4 & 2 & 1 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two direct checks use independent multiplication routines. \code{Integral23.mjs} uses binary powering and inversion. \code{Independent.mjs} uses binomial expansion and right division by increasing prefix length. It compares $Pp$ with $p\W$ modulo five and $P L(H)^5 p$ with $p\W$ integrally, checking all 4095 coefficients including the unit.
+
+
+\newpage
+\titlep{10 \quad Why the product stops at eleven}
+Both displayed products first disagree with their targets modulo five at degree twelve. The coefficient of $X^{11}Y$ in the product minus the target is $1$ there. In fact no change of the later labels repairs this particular construction.
+
+\hd{Proposition}
+Keep each of the eleven slots in Section 9, with its cubic midpoint $t=(x_0,y_0)+\delta/2$ and weighted cubic difference $\delta$. Allow any nonzero weight $k$ on the first member and $-k$ on the second, so their normalized cubic labels are $t\pm\delta/(2k)$. Allow arbitrary quartic and later root labels, arbitrary factor ordering and any number of zero-vector roots. No resulting product agrees with $W$ through twelve over $\F$.
+
+\hd{Proof}
+The script \code{Higher.mjs} checks the primitive bases through root degree eight, with thirty additional basis elements at eight. For a fixed cubic prefix, the span of changes through twelve has budget seven. A single later label costs at least three. In addition to all unit changes we therefore need only pairs of quartic changes and a quartic change together with a fifth-degree change. This includes all bracket corrections, since conjugation by a fifth power preserves the cubic prefix. Products of three fifth-power logarithms still vanish at this cutoff.
+
+A zero-vector root beginning in degree three contributes nothing. Otherwise power it to normalize its quadratic coefficient to one. In five factors beginning at degree two, the available excess is two. Use the six Newton points of total degree at most two on the cubic labels and the three quartic unit changes. These nine columns are independent.
+
+Negating $k$ exchanges the two labels with their weights. Hence there are $2^{11}=2048$ choices. First allow all later changes for \emph{both} weights at every slot. Including the zero-vector columns this gives rank 658. Modulo this common space the target must match the sum of the eleven weighted differences of the two bare logarithms. Exactly two masks pass, 609 and 611, where bit $i-1$ selects weight two on row $i$ and the low bit comes first. The saved product uses 611.
+
+Now retain only the later changes belonging to each mask's actual cubic labels. In both tests the rank drops to 653 and adjoining the residual raises it to 654. \hfill$\square$
+
+\hd{Two different next steps}
+To improve the width through eleven within the paired family, the determinant in Section 8 must vanish identically. With two distinct slots on a direction this forces their weighted cubic differences to be dependent, since $c=\delta_1+\delta_2$ and $b=a_1\delta_1+a_2\delta_2$. To reach degree twelve at the present width one must change earlier data, for example a cubic midpoint. The obstruction above is specific to the stated family.
+\end{document}

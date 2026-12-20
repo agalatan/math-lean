@@ -23,7 +23,9 @@ degree 11. At degree 10, exactly the four-line sets containing the
 $x$-line work among four-line sets. All five-line sets work in both
 truncations. Here “work” means existence of some product in that
 truncated mod-five algebra with support contained in the allowed set.
-We obtain no corresponding upper bound, integral lift or ordinary equality.
+The span tests alone give no sharp factor count. The
+[width calculation](WIDTH52.md) combines the lower bounds with explicit
+products and an integral lift through eleven. The ordinary equality remains open.
 
 This is a different target from the [50-letter test](../../burnside-5/notes/WIDTHS.md)
 and the [112-letter search](../../burnside-5/notes/ORBITS.md).

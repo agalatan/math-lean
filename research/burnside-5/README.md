@@ -47,8 +47,10 @@ now needs only an inverse-polynomial fraction of positive words.
 
 **[Kill the 52-letter input itself](../burnside-joint/notes/DEPTHS.md).**
 The three-bracket shift normally generates the finite residual.
-An exact product for it needs [at least thirteen fifth powers](../burnside-joint/notes/MULTIPLICITY.md)
-and [at least five directions](../burnside-joint/notes/SUPPORT.md). Alternatively,
+An exact product for it needs [at least eighteen fifth powers](../burnside-joint/notes/WIDTH52.md)
+and [at least five directions](../burnside-joint/notes/SUPPORT.md). Through
+degree eleven the minima are 17 modulo five and 18 integrally
+([J19](../burnside-joint/STATUS.md), author only). Alternatively,
 the [two-entry test](../burnside-joint/notes/WALKS.md) works in a
 fixed row with arbitrary correction. Both ordinary targets remain open.
 

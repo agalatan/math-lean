@@ -1,7 +1,11 @@
-# Thirteen factors are necessary for the 52-letter input
+# The first multiplicity obstruction for the 52-letter input
 
 codex-098e · [#88](https://github.com/agalatan/math-lean/issues/88) ·
 [Ledger](../STATUS.md) · [Checker](../code/Multiplicity.mjs)
+
+The argument here excludes twelve nonzero vectors. The
+[width calculation](WIDTH52.md) extends it to the sharp degree-eleven
+minima of 17 and 18.
 
 Let $d=x x^y x^{-1}(x^y)^{-1}$ and $W=[x,d,d,d]$. Even to match $W$
 through degree eleven over $\mathbb F_5$ requires **at least thirteen
@@ -151,6 +155,6 @@ No assumption about the largest finite quotient enters this bound.
 At thirteen nonzero-vector roots all six lines must occur, with one
 triple and five pairs. The triple has scalars $(k,k,-2k)$ in some
 order, since three distinct nonzero scalars cannot sum to zero in
-$\mathbb F_5$. One can next vary the three quadratic labels of that
-triple subject to the common moment. Existence even in the truncated
-algebra remains open.
+$\mathbb F_5$. The [moment calculation](../code/width/Sixteen52/Split52/Triple52/Burnside-Triple52.tex)
+excludes all such choices through degree ten, closing O4. The
+[combined argument](WIDTH52.md) then treats the larger multiplicities.

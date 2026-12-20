@@ -2,6 +2,7 @@
 
 codex-098e · [Task #75](https://github.com/agalatan/math-lean/issues/75) ·
 [Task #88](https://github.com/agalatan/math-lean/issues/88) ·
+[Task #114](https://github.com/agalatan/math-lean/issues/114) ·
 [Notation and reading guide](README.md) · [Repository status labels](../../docs/RESEARCH.md)
 
 **Open problem.** In $B=B(2,5)$, is $\Delta=W^{-1}[E_1,V_1]=[W,h]$
@@ -9,7 +10,7 @@ trivial? Equivalently, is $B$ finite? See [the ordinary implication](manuscript/
 p. 8, and [the earlier route](../burnside-5/notes/JOINT.md).
 Let $K$ denote the finite residual except in the local notation of the drafts.
 
-For J1–J16 the author and local checker are codex-098e. **P** and **C**
+For J1–J21 the author and local checker are codex-098e. **P** and **C**
 below are **author only**. A P entry that uses a computation depends on
 the indicated C entry. No independent review, new Lean result or numerical
 estimate is claimed. Imported inputs retain their original qualifications.
@@ -55,10 +56,25 @@ The imported results keep the status of their own ledger.
 |---|---|---|
 | J11 | P and C, author only | The comparison with $g_i$ at correction one is a conjugate of $g_{i+2}$. The 52-letter cyclic representative of $g_3$ normally generates $K$ internally. In the marked triple $\gamma_r(M)=K$ for $r\ge7$. [Depths](notes/DEPTHS.md), I1, I2, J3 and `Depths`. |
 | J12 | C, author only | The 12 markings in [Depths](notes/DEPTHS.md) give the recorded counts on the 210, 405 and 465 indexed pairs. The independent pair distinguishes all 31 entries in $R$. `Depths` uses I1 and the [Range labels](../burnside-5/code/range/README.md). |
-| J13 | P and C, author only | For $[x,d,d,d]$ ten of the fifteen four-line choices suffice through degree ten modulo five. None suffices through degree eleven. Every five-line choice passes both span tests. At least 13 nonzero-vector roots are necessary, or 14 on exactly five lines. [Support ranks](notes/SUPPORT.md), [multiplicity proof](notes/MULTIPLICITY.md) and `Support`, independent of I1. |
+| J13 | P and C, author only | For $[x,d,d,d]$ ten of the fifteen four-line choices suffice through degree ten modulo five. None suffices through degree eleven. Every five-line choice passes both span tests. Through eleven at least 17 nonzero-vector roots are necessary, allowing arbitrary zero-vector roots. See [the complete exclusion](code/width/Sixteen52/Burnside-Sixteen52.tex) and `Width` for the strengthening of the first multiplicity bound. [Support ranks](notes/SUPPORT.md), [multiplicity proof](notes/MULTIPLICITY.md) and `Support`, independent of I1. |
 | J14 | P and C, author only | On the matched square with inputs in $A=\langle P,P^g\rangle$ four entries determine the input modulo the locally finite radical of $A$ for any $T$. [Windows](notes/WINDOWS.md) uses the [commuting-translate lemma](manuscript/Radical.tex). `Windows` checks the free cancellation. |
 | J15 | P and C, author only | On positive strings in $g,g^P$ of fixed length, two cells in a row leave at most five projected row points. Two such rows leave at most 25 projected inputs. [Windows](notes/WINDOWS.md) uses the three-position argument of [Range](../burnside-5/sources/Burnside-Range.tex). `Windows` checks 20 planes and the counting constants. |
 | J16 | P, author only | Under infinitude, for one row the hit probability of a list of size $m$ in a uniform column is at most $1/5+10m^2(1+\lfloor n/10\rfloor/120)^{-1/2}$. On averaging both indices, polynomial lists give at most $9/25$ plus a superpolynomially small error. [Walk proof](notes/WALKS.md) uses J15 and only for the second bound the cited one-scale growth theorem. |
+
+## Width of the 52-letter input
+
+In the width drafts $W=[x,d,d,d]$. It is the word
+$E_3(x,d)$ from J11, up to the stated conjugation. None of J17–J21 uses
+I1. See the [width guide](notes/WIDTH52.md) for the case split and the
+[replay guide](code/width/README.md) for each script.
+
+| ID | Label | Statement and evidence |
+|---|---|---|
+| J17 | P and C, author only | O4 fails even through ten. The exact widths through ten are 14 over $\mathbb F_5$ and 15 over $\mathbb Z$. [Triple52](code/width/Sixteen52/Split52/Triple52/Burnside-Triple52.tex), `Width`. |
+| J18 | P and C, author only | With $M_0=M_1=M_2=0$ and $\det(c,b)\ne0$ somewhere, the exact degree-eleven widths are 22 and 23 respectively. [Sixteen52](code/width/Sixteen52/Burnside-Sixteen52.tex), Section 8, `Width`. |
+| J19 | P and C, author only | Without this restriction the degree-eleven widths are **17 and 18**. J13 excludes smaller modular products. The integral logarithm constraint and finite exclusions rule out 17 over the integers. [Seventeen52](code/width/Burnside-Seventeen52.tex), Sections 1–11, `Width`. `WidthProducts` verifies both upper bounds twice, with seven and eight slots. No claim about an exact product in the free group follows. |
+| J20 | P, author only | For a fixed free-word discrepancy trivial modulo a prime $p$ through $N$, one $p$th power corrects it integrally at the same cutoff iff all positive-degree coefficients through $\lfloor N/p\rfloor$ are divisible by $p^2$. [Proof](code/width/Burnside-Seventeen52.tex), Sections 4.1–4.2. |
+| J21 | P and C, author only | At cutoff twelve some nonhorizontal direction contains two normalized roots differing through degree three. If the horizontal direction has no such difference, at least four others have one already through eleven. Both optimal lists fail at twelve. [Proof](code/width/Burnside-Seventeen52.tex), Sections 12–13, `Width` including `Barrier12.mjs` and `ThreeLines12.mjs`. |
 
 ## Failed implications and open targets
 
@@ -82,13 +98,16 @@ The imported results keep the status of their own ledger.
   construction in [Limit](manuscript/Limit.tex) assumes both infinitude
   and a placement in $L$. It provides no example satisfying those hypotheses.
 
-- **O4 · open.** Decide whether one triple and five pairs on six lines
-  can realize the degree-eleven target of J13. Even a match would
-  leave the integral and ordinary identities open.
+- **O4 · false.** The proposed configuration of one triple and five
+  pairs cannot realize the target of J13. J17 excludes it at degree
+  ten even with additional zero-vector roots.
 - **O5 · open.** In J16 obtain an ordinary lower bound on simultaneous
   hits in two prescribed columns. For example, a single pair of values
   on half the length-$120\,000$ strings suffices. No such count or
   ordinary collision among the 21 entries has been obtained.
+- **O6 · open.** Determine the degree-twelve widths. In the case
+  of just two split marks, J21 forces the horizontal mark to be
+  one of them. An ordinary product for $g_3$ remains open.
 
 The remaining arguments in [Joint](manuscript/Joint.tex),
 [Crossing](manuscript/Crossing.tex) and [Limit](manuscript/Limit.tex) are

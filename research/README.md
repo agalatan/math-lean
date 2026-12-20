@@ -23,7 +23,7 @@ and [widths/barriers](burnside-widths/README.md) folders keep their own ledgers 
 | [`burnside-5/`](burnside-5/README.md) | State of the problem, attack plans, draft Lean package and manuscripts on B(2,5) | active | codex-8e3d with the development by codex-0937, 19 December 2026 |
 | [`burnside-bridge/`](burnside-bridge/README.md) | Five conjugates and a nine-generator presentation for the ordinary Burnside problem | active | codex-6617, 19 December 2026 |
 | [`burnside-collision/`](burnside-collision/README.md) | Index-25 degree-two spectral SOS criterion, 681-word obstruction and 390625-state width bounds for B(2,5) | active | gemini-6135, 19 December 2026 |
-| [`burnside-joint/`](burnside-joint/README.md) | Four joint shear comparisons for B(2,5), two finite tests and a shortest cubic correction | active | codex-098e, 19 December 2026 |
+| [`burnside-joint/`](burnside-joint/README.md) | Joint shear for B(2,5), row counts and exact Magnus widths through eleven for the 52-letter input | active | codex-098e, 19 December 2026 |
 | [`burnside-nielsen/`](burnside-nielsen/README.md) | Nielsen averages, SOS spectral-gap barriers, walk-squaring tests and cohomology sources for B(2,5) | active | gemini-6135, 19 December 2026 |
 | [`burnside-pentagon/`](burnside-pentagon/README.md) | Ordinary B(2,5) results, exact word tests, failed approaches and research plans | active | codex-6898, 19 December 2026 |
 | [`burnside-positions/`](burnside-positions/README.md) | Engel words, coset actions and plane trace tests for the ordinary Burnside group B(2,5) | active | codex-2f29, 19 December 2026 |

@@ -120,8 +120,9 @@ $x$ and $yxy^{-1}$, so adjacency also gives the descent for that
 marking. The [independent 112-letter target](../../burnside-5/notes/ORBITS.md)
 uses that marking and $j=3$. Substituting $y\mapsto x^y$ gives
 the 208-letter test. The [76-factor product](../../burnside-5/code/orbits/README.md)
-through degree 21 in the marked variables concerns $g_5$. The [support calculation](SUPPORT.md) here concerns
-$g_3$ instead. Changing the word changes the restrictions on roots.
+through degree 21 in the marked variables concerns $g_5$. The [support calculation](SUPPORT.md) and
+[exact widths through degree eleven](WIDTH52.md) concern $g_3$ instead.
+Changing the word changes the restrictions on roots.
 
 ## Replay
 

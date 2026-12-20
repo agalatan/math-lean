@@ -15,6 +15,10 @@ for task do
     Depths)
       node ../burnside-5/code/range/Targets.mjs "$work"
       node code/Depths.mjs "$work" ;;
+    WidthProducts)
+      node code/width/Replay.mjs --products ;;
+    Width)
+      node code/width/Replay.mjs ;;
     Support)
       node code/Support.mjs 10
       node code/Support.mjs 11 ;;

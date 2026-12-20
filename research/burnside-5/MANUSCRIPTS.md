@@ -4,6 +4,10 @@ These are research sources from the Burnside project. Read the [ledger](STATUS.m
 
 | Manuscript | TeX source |
 |---|---|
+| Exact widths of the 52-letter input and the degree-twelve obstruction | [Burnside-Seventeen52.tex](../burnside-joint/code/width/Burnside-Seventeen52.tex) and [proof guide](../burnside-joint/notes/WIDTH52.md) |
+| The sixteen-root exclusion and the constrained widths | [Burnside-Sixteen52.tex](../burnside-joint/code/width/Sixteen52/Burnside-Sixteen52.tex) |
+| Split quadratic labels on the 52-letter input | [Burnside-Split52.tex](../burnside-joint/code/width/Sixteen52/Split52/Burnside-Split52.tex) |
+| One triple and the sharp degree-ten widths | [Burnside-Triple52.tex](../burnside-joint/code/width/Sixteen52/Split52/Triple52/Burnside-Triple52.tex) |
 | Four orbits and a fifth Engel word | [Burnside-FourOrbits.tex](sources/Burnside-FourOrbits.tex) and [width bounds](notes/ORBITS.md) |
 | Two out of five values | [Burnside-Range.tex](sources/Burnside-Range.tex) and [additional comparisons](notes/RANGE.md) |
 | Infinite variation on every residual coset | [Burnside-Grid.tex](sources/Burnside-Grid.tex) and [growth tests](notes/GRID.md) |

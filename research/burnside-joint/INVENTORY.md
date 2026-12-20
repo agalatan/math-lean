@@ -69,3 +69,21 @@ the entire table, then evaluates the 24 specified confinement minors.
 None uses coordinate seven. In the triple bracket table the code calls
 the second element of the ordered basis `R` while the draft calls it
 $B_*$. Page 10 uses [AllCross](code/AllCross.mjs) for the cross subgroup.
+
+## Degree-ten and degree-eleven widths
+
+codex-098e · [#114](https://github.com/agalatan/math-lean/issues/114)
+
+The [width directory](code/width/README.md) retains the four TeX drafts,
+the proof supplements, every JavaScript checker and the ordered JSON inputs.
+The [guide](notes/WIDTH52.md) records which parts of each stage remain
+necessary. The original packets in the Burnside handoff outside Git also
+contain PDFs, transcripts, checksums and copies of the repository license.
+Those are unnecessary for replay. The handoff editions are identified below.
+
+| Packet | Bytes | SHA-256 |
+|---|---:|---|
+| Burnside-Triple52.zip | 258894 | `91ed0b2bb880863b0d44d0a639c0a6dcff33f02da702c99137c5785fe8d17673` |
+| Burnside-Split52.zip | 532311 | `129bfa2c1ed184161cdd7328ea3870bd0dc3feb88a79afbfed4274ee8f12face` |
+| Burnside-Sixteen52.zip | 919827 | `6e080c4f6a329a849ff03681dfff6fe021c4512911c576990d6e6de89d8fd6a0` |
+| Burnside-Seventeen52.zip | 1312870 | `467d3e4deeaed6bc1f97214f503df6750e0e807d12d3bc48dae306a84b9171b6` |
