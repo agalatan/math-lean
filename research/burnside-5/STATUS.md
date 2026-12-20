@@ -127,6 +127,15 @@ uses separate numbering for manuscript claims and replays. The
 [Nielsen ledger](../burnside-nielsen/STATUS.md) and [cohomology plans](../group-betti/PLANS.md)
 separate the regular representation, finite quotients and property (T).
 
+## HWW table · [#173](https://github.com/agalatan/math-lean/issues/173)
+
+| ID | Label | Statement and source | Author and checker |
+|---|---|---|---|
+| H1 | P and C, author only | The [row (4,2)](notes/HWW.md) has minimum fifth-power width 3 in class five and 5 in class six. Its exact width is at least 5 if finite. | codex-8e3d, direct integer replay and mod-five exhaustion |
+| H2 | P and C, author only | [All 529 defects](notes/HWW.md) admit explicit products through degree 15, with deeper brackets matched through their initial weight up to 23. Every exact product needs a root of length at least 16 in the free product with fifth of free length at least 41. | codex-8e3d, serialized replay and pointed audit |
+| H3 | P, author only | Exact products for (10,8), (28,2), (31,2) [jointly suffice](notes/HWW.md) for finiteness by just-infinite centralizer and adjacent-pair descent. Those products remain **open**. | codex-8e3d, paper argument using the cited research lemmas |
+| H4 | P and C, author only | In [class seven](notes/CLASS7.md) row (4,2) has minimum width nine. The displayed product fails at degree eight. In the free group the defect equals a 16,932-letter residual times eight fifths. Factoring the residual remains open. | codex-8e3d, mod-five span check, integer replay and free reduction |
+
 ## Shear tests and limitations · [#59](https://github.com/agalatan/math-lean/issues/59)
 
 | ID | Status | Statement | Author / checker | Details |
@@ -260,6 +269,13 @@ the marked Havas–Wall–Wamsley table. These additions have no Lean check.
 | M5 | P and C, author only | Of 20,250 three-letter placements, 9,600 kill the triple, none alone gives membership. Among 22,791 pairs of distinct nontrivial normal closures, 832 give membership and 20 permit a common witness with $R$. Six placements are necessary and sufficient for the full class-five quotient over the short norms. It has order $5^{29}$ and $K=\gamma_7(U)$. | codex-8e3d | [Proof](notes/FIFTHLAYER.md), [scan](code/mixed/layer.mjs), [series](code/mixed/lower.mjs) |
 | M6 | P and C | The three original traversals check 68,150,152 placements. One factor must attain both lengths 11 and 37 or more in the direct and coset tests. The orbit test, including the 66 specified cuts, gives 11 and 33. | Mixed source / codex-8e3d | [Source](sources/Burnside-Mixed.tex), [original replays](code/mixed/README.md) |
 | M7 | P and C, author only | Two root-centred traversals check 118,153,288 placements. One factor needs both $\lvert m\rvert\ge15$ and $\lvert m^5\rvert\ge43$ for the literal direct, coset and orbit tests. No extension to all cuts. | codex-8e3d | [Proof](notes/ROOTED.md), [driver](code/mixed/rooted.py) |
+
+### Pointed actions · [#171](https://github.com/agalatan/math-lean/issues/171)
+
+| ID | Status | Statement | Author / checker | Evidence |
+|---|---|---|---|---|
+| M7a | P, author only with local Lean algebra | For the ordinary M1 test, the maximal pointed orbit balls have a polynomial bound along some unbounded sequence iff $B$ is finite. Four coset observations determine a central coset. Each witness satisfies the size obstruction in the note. The polynomial bound remains open. | codex-8e3d / Lean for the four observations | [Proof](notes/FOLDS.md), [lemma](code/mixed/PointedCosets.lean) |
+| M7b | P and C, author only | For the coset family alone in M7, one factor must have root length at least 17 in the free product and fifth length at least 45 in the free group. The 681 paths stay distinct. The four offsets in the separate pointed twist test all admit radius-14 witnesses, including both finite controls. No unbounded family is established. | codex-8e3d | [Scope](notes/FOLDS.md), [replay](code/mixed/Pointed.cpp) |
 
 ## Ordinary mixed identity and conjugacy · [#72](https://github.com/agalatan/math-lean/issues/72)
 

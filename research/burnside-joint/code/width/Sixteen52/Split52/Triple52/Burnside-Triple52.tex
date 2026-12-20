@@ -1,0 +1,223 @@
+% Burnside-Triple52.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,booktabs,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{14314E}
+\definecolor{teal}{HTML}{006464}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}The ordinary Burnside problem}
+\fancyhead[R]{\small\color{navy}Fifth powers for the 52-letter word}
+\fancyfoot[L]{\small\color{teal}Research note \enspace / \enspace December 2026}
+\fancyfoot[R]{\small\thepage}
+\linespread{1.085}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.3pt}\setlength{\emergencystretch}{2em}
+\newcommand{\hd}[1]{\par\medskip{\bfseries\color{teal}#1}\par}
+\newcommand{\titlep}[1]{{\LARGE\bfseries\color{navy}#1\par}\medskip}
+\newcommand{\F}{\mathbb F_5}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\ord}{\operatorname{ord}}
+\hypersetup{pdftitle={Fifth powers for the 52-letter word}}
+\renewcommand{\labelitemi}{$\bullet$}
+\begin{document}
+\thispagestyle{empty}
+{\small\bfseries\color{teal} RESEARCH NOTE \hfill ORDINARY EXPONENT FIVE}
+\vspace{1em}
+
+\titlep{Fifth powers for the 52-letter word}
+{\large The single triple fails, and degree ten has two sharp widths}
+
+\medskip
+In the free group on $x,y$ put $x^y=y^{-1}xy$, $[u,v]=u^{-1}v^{-1}uv$ and
+\[
+ d=x x^y x^{-1}(x^y)^{-1},\qquad W=[[[x,d],d],d].
+\]
+The word $W$ freely reduces to $p\W p^{-1}$, with capitals denoting inverses and
+\begin{center}
+\code{p = YxyxYXyXYxyxYXyXYxy}\\[3pt]
+\code{Wcyc = XYXyxxYxyXYXyXYxyxxYXyXYxyXYXyxYxyxYXyXXYxyxYXyxYxyX}.
+\end{center}
+Here \code{Wcyc} is $\W$. Replace every root $r$ for $W$ by $p^{-1}rp$ to get the corresponding product for $\W$. This also works for truncated identities.
+
+\hd{Theorem}
+Write $w_R(N)$ for the least number of free words $r_i$ such that
+$\prod_i r_i^5$ and $W$ have identical Magnus expansions over $R$ through total degree $N$, with $x\mapsto 1+X$, $y\mapsto 1+Y$ and $XY\ne YX$. The accompanying exact computations give
+\[
+ \boxed{\quad w_{\F}(10)=14,\qquad w_{\Z}(10)=15,\qquad
+ 15\le w_{\F}(11)\le w_{\Z}(11)\le 49.\quad}
+\]
+More precisely, any product through degree eleven over $\F$ requires at least fifteen roots whose exponent vectors are nonzero modulo five. Arbitrarily many roots with zero vector are allowed for free in this lower bound. In particular neither conjugators nor inverse factors can rescue a thirteen-factor product. All widths through degree nine are zero, since $d-1$ starts in degree three and $W-1$ in degree ten.
+
+\hd{What forces the jump}
+The six directions in $\F^2$ carry a common first moment. If it is nonzero, a binary quadratic forces at least four roots on the exceptional direction, already contradicting a single triple. If it is zero, the quadratic labels agree within each pair and triple at width thirteen. Only four normalized patterns survive a linear test. At any of the six possible locations of the triple, its three quadratic contributions in the cubic coordinates are insufficient. The rank is 118 before adjoining the target and 119 afterwards.
+
+At width fourteen a pair can split off on the horizontal line and evade this test. Degree eleven removes the resulting 24 possibilities. Integral degree ten removes them for a different reason, a sum of cubic logarithms.
+
+\hd{Scope}
+These are finite computations with proofs of coverage. Neither the upper bounds nor the lower bounds decide whether $W=1$ in $B(2,5)$. No finite quotient of the ordinary Burnside group is used. The starting word and earlier support tests are from the \href{https://github.com/agalatan/math-lean/tree/b7f4678412f935e24412ed4e9039f50e5431fb61/research/burnside-joint}{joint shear notes on master at \code{b7f4678}}.
+
+\newpage
+\titlep{1 \quad Three projective moments}
+Work over $\F$ until we impose integrality. Mark the six directions by
+$L=(1,t)$ in order $t=0,1,2,3,4$, then $(0,1)$. Write a nonzero exponent vector as $kL$. Normalize its root by taking a power inverse to $k$ modulo five. The logarithm of its fifth power then has to be weighted by $k$ to recover the original contribution (see Section 2). The six tensors $L^{\otimes5}$ are independent by the Vandermonde matrix on words $X^{5-j}Y^j$, $0\le j\le4$, followed by $Y^5$. Thus on each line $\sum k=0$.
+
+\hd{Extracting the moments}
+Temporarily use the triangular coordinate change $x\mapsto\exp X,\ y\mapsto\exp Y$ through degree four, with any completion. The logarithm of a normalized root begins
+\[
+ l=rX+sY+aC+b[X,C]+c[Y,C]+\text{quartic Lie terms},\qquad
+ L=(r,s),\quad C=XY-YX.
+\]
+Only denominators prime to five occur in these four degrees. The Lie form follows by multiplying truncated exponentials and taking the logarithm, or by the degree-four BCH formula. Through degree eight the fifth augmentation equals $l^5$. Indeed the terms of degrees two through four in the exponential are powers of the same $l$, and any unknown term of degree at least five costs four more degrees. Products add in this range.
+
+With $[w]$ denoting extraction of a word coefficient, the following functionals on $l^5$ have the indicated values. Direct multiplication in the eight Lie coordinates is reproduced by \code{Moments.mjs}.
+\[
+\begin{array}{rl}
+ [XXXXXY]&=r^4a,\\
+ -[XYXXXYX]-[YXXXXXY]&=r^3a^2,\\
+ {}[XXXYXYXY]-[XYXXXXYY]-2[YXXXXXYY]&=r^2a^3 .
+\end{array}
+\]
+Substitute $Y\mapsto Y+zX$, which fixes $C$. The values $(r+zs)^{5-j}$ span all homogeneous forms of degree $5-j$ for $j=1,2,3$. Since $W$ vanishes here, $M_j(L)=\sum_{kL}ka^j$ annihilates that evaluation space. Its orthogonal complement consists of forms of degree $j-1$ on our marking. Indeed every quartic sums to zero over the six marks, and the two dimensions are $6-j$ and $j$. Consequently
+\[
+ M_0=0,\qquad M_1=\lambda,\qquad M_2=\text{linear},\qquad M_3=\text{quadratic}.
+\]
+
+\hd{Nonzero common moment}
+Conjugation by a word of vector $h$ adds $\det(L,h)$ to $a$. It changes $M_2$ by $2\lambda\det(L,h)$, so set $M_2=0$ and divide weights by $\lambda$. A pair has labels $\pm u$, weights $\pm1/(2u)$ and $q=M_3/\lambda=u^2$. All lines occur. At width at most fourteen, at least four are pairs. Among the 125 binary quadratics, the possible counts of zeros, nonzero squares and nonsquares are
+$(6,0,0),(2,2,2),(1,5,0),(1,0,5),(0,3,3)$, with multiplicities $1,60,12,12,40$.
+Only $(1,5,0)$ works. At the zero, the four moments $(0,1,0,0)$ force total weight $-a^3-c$ at $a$ for some $c\in\F$, by Vandermonde inversion. Cubing permutes the field, so exactly four labels are occupied. This rules out thirteen.
+
+\newpage
+\titlep{2 \quad How the finite tests cover all roots}
+Return to ordinary Magnus coordinates and truncate at $N=10$ or $11$. For a root with series $1+U$, use
+\[
+ F=\log((1+U)^5)=U^5-\tfrac12 U^{10}.
+\]
+All products of three degree-five terms vanish. Consequently the logarithm of a product is the sum of the $F_i$ plus $\tfrac12\sum_{i<j}[F_i,F_j]$, now with algebra brackets. Powering scales $F$. Conjugating one root by another fifth power changes $F_i$ by $[F_i,F_j]$ and preserves the root through degree five. Thus all bracket terms lie in the allowed spans of changes beyond even the quartic labels. We enlarge to these spans only for necessary conditions. The target $T=W-1$ is its own truncated logarithm. Simultaneous conjugation fixes $T$ through ten, and at eleven we allow the two columns $[T_{10},X],[T_{10},Y]$.
+
+\hd{Root coordinates}
+Use $s_t=y^{t/2}xy^{t/2}$ with $t/2$ represented in $\{0,\ldots,4\}$, and $s_\infty=y$. Both have zero quadratic logarithm in Section 1. Use $1$ as reference for a zero vector. Every root with the prescribed vector is represented through degree $N-4$ by
+\[
+ s\prod_i b_i^{e_i}, \quad 0\le e_i\le4,\qquad
+ \begin{array}{c|rrrrrr}
+ \text{initial degree }d_i&2&3&4&5&6&7\\ \hline
+ \text{number of labels}&1&2&3&8&9&18
+ \end{array}
+\]
+where $b_i$ are the Lyndon commutators in increasing degree and lexicographic order, $x<y$, together with $x^5,y^5$ after the degree-five brackets. We denote the first three blocks by $a,u,v$. In particular $a$ is the exponent of $[x,y]$.
+
+To check coverage, remove the reference on the left. The first new homogeneous term is primitive for the additive coproduct, by comparing lowest terms of the coproduct making $1+X,1+Y$ group-like. The checker forms every nontrivial ordered split of the positions of each word into two subsequences. The kernel dimensions of this reduced coproduct are exactly the six counts displayed above. It verifies that the indicated initial forms lie in the kernel and are independent. Cancel the matching product on the left and iterate. No root term above $N-4$ affects $F$.
+
+\hd{Finite interpolation}
+Give $e_i$ cost $d_i-1$. A forward difference of multi-order $m$ in $U$ has order at least $1+\sum_i(d_i-1)m_i$, since each positive difference inserts a factor $b_i-1$ of order $d_i$. This remains true at shifted arguments. The discrete product rule gives the lower bound $5+\sum_i(d_i-1)m_i$ for the same difference in $F$. Thus only grid points $\sum_i(d_i-1)e_i\le N-5$ are needed in Newton interpolation. This gives 59 or 134 samples per reference. It also works after fixing initial labels, or subtracting the value with all later labels zero.
+
+All tests use exact row reduction modulo five. For speed, some degree-ten tests project onto 198 pivot coordinates of the span of all lines, zero-vector roots and $T$. Projection is injective there. The code checks the ranks and every claimed rejection, without a numerical tolerance.
+\newpage
+\titlep{3 \quad Eliminating the single triple}
+A \emph{slot} is a direction and a quadratic label $(L,a)$. At fixed slot write $F(u,v,\ldots)$ for the logarithm in Section 2. Denote by $A,B,C'$ the spans of differences from the prefix ending respectively at $a$, at $(a,u)$, and at $(a,u,v)$. For instance $B$ spans $F(u,v,\ldots)-F(u,0,\ldots,0)$ as all later labels and $u$ vary. Every full test includes the zero-vector span $Z$. When slot weights sum to zero its constant term cancels, leaving only $A$.
+
+\hd{First reductions}
+For three directions at ten, the span of their full logarithms and $Z$ has rank 154 in each of 20 tests. For four at eleven it has rank 364 in each of 15 tests. Adjoining $T$ raises every rank by one. At ten, in the nonzero-$\lambda$ case of Section 1 with fourteen roots, the five pairs and one quadruple are forced. Subtract the weighted slot constants from each nonzero scalar multiple of $T$, allowing all $A$ on those slots. All $12\cdot5$ patterns give rank $177$ rising to $178$ for each scalar. Thus we can assume $\lambda=0$.
+
+At most fourteen nonzero roots leave at least two directions with at most two roots. A pair has opposite weights and equal $a$, so $M_2$ vanishes there. The linear form $M_2$ is zero. At least three directions have at most three roots. On each, the three zero moments force zero total weight at every label by Vandermonde inversion. Hence $M_3$ vanishes there and is identically zero. The same inversion now works for up to four labels. A triple must use a single label. A quadruple is either constant or two cancelling pairs. At five roots one further option is five distinct labels of equal nonzero weight.
+
+\hd{One label per direction}
+By simultaneous conjugation set the first two labels to zero. Test the $625$ lists using the sum of their six $A$ spaces and $Z$. The ranks $127,142,150$ occur $1,24,600$ times. Only four lists admit $T$,
+\[
+ (0,0,t,2t,3t,t),\qquad t=1,2,3,4.
+\]
+A missing direction is impossible in this case. Its five dummy labels would give five distinct normalized survivors, since a translation vanishing on the other five marks is zero.
+
+Through eight, $F$ at fixed $a$ is affine in $u,v$ by the cost bound. In each list the quartic columns have rank 15 and the cubic columns raise it to 27. Thus every weighted cubic mean $\sum ku$ vanishes separately. In a pair the two $u$ coincide. Through ten the pure $u$ dependence is at most quadratic. Beyond $\sum B+Z$ one therefore needs only three second differences per exceptional direction,
+\[
+ Q(h)=F(h,0)+F(-h,0)-2F(0,0),\qquad h=(1,0),(0,1),(1,1),
+\]
+where later labels are zero. The ranks with zero, one and two exceptional directions are $115,118,121$. Adjoining $T$ raises the rank in all $4,24,60$ tests respectively. In particular \textbf{every placement of the triple fails already at ten}.
+
+\newpage
+\titlep{4 \quad The last six-direction configurations}
+For five occupied directions, either two are pairs or the multiplicities are $2,3,3,3,3$, covered by Section 3. With two pairs, leave the three other directions unrestricted. In each of 60 choices, the linear columns of the two pairs at degrees six, seven and eight raise the unrestricted ranks $6,15,33$ to $8,19,39$ respectively. At each step earlier labels inside the pairs have already agreed, so only the leading columns for their next differences enter, independent of the earlier labels. Thus $a,u,v$ agree within both pairs. Adding all later differences on the two lines gives rank $173$, rising to $174$ with $T$. This also handles four lines with a pair, treating an absent line as a dummy pair.
+
+\hd{Seven slots}
+With six occupied directions the one remaining case is a split quadruple and five pairs. Translate the first two unsplit labels to zero. For each split direction test $5^3\binom52=1250$ lists in $\sum A+Z$. On the $x$ direction 1210 pass, on each other direction 16 pass. In all but ten of these lists the rank through eight rises from 15 to 29 on adding cubic columns. Each of the seven pairs must have equal $u$, and $\sum B+Z$ excludes $T$.
+
+The ten remaining lists have five nonhorizontal labels zero and horizontal labels $a<b$. In that order of slots put
+\[
+ K=\left(1,1,1,1,1,\frac b{b-a},\frac{-a}{b-a}\right).
+\]
+The same rank now rises from 15 to 27. The checker verifies the two independent kernel vectors modulo the quartic columns, so the weighted cubic differences in the seven slots are precisely of the form $K_iD$, $D\in\F^2$.
+
+\hd{Nonzero cubic difference}
+Set $f(u)=F(u,0,\ldots,0)$ within each slot. For $\delta=K_iD$ use the offset $f(\delta)-f(0)$ and the span of variations of $f(c+\delta)-f(c)$ from that offset. This covers $k(f(u)-f(u'))$ when $k(u-u')=\delta$. Indeed telescope $k^{-1}$ steps of size $\delta$, using its representative from 1 to 4, and multiply by $k$. The coefficients then sum to one in $\F$. The variation has degree at most two in $c$ even at eleven, so six triangular grid points suffice. Include $\sum B+Z$ throughout.
+
+At ten only 24 of 240 tests survive, exactly $D=(t,0)$ with $t\ne0$ and either $a=0$ or $a+b=0$. At eleven allow both conjugation columns of Section 2. The 16 tests with $a=0$ give rank $293$ rising to $294$. The other eight give $300$ rising to $301$.
+
+\hd{Zero cubic difference}
+For $a=0$ the $B$ test already fails at ten. In the other six lists the leading degree-five label columns have rank 30 through nine. The quartic columns raise it to 48, and the checker verifies the three kernel vectors $K_iV$, $V\in\F^3$. At ten the quartic dependence is linear with coefficient affine in the common cubic label. Evaluate at $u=0,(1,0),(0,1)$, allowing all $C'$ and $Z$. Their base rank is 73. None of the $6\cdot125$ affine tests contains $T$.
+
+\newpage
+\titlep{5 \quad Four directions at degree ten}
+This section is needed to sharpen the degree-ten bounds independently of eleven. With four directions and no pair the possibilities through width fourteen are four triples, a quadruple with three triples, two quadruples with two triples, or a quintuple with three triples. The constant-label case is already excluded. The ranks below are for the indicated projections in Section 2.
+
+\hd{One split direction}
+Set the first two of the other three labels to zero. For three constant directions and two slots on the fourth, $15\cdot4\cdot5\binom52=3000$ lists give 80 initial successes in $\sum A+Z$. On each, the quartic and cubic ranks through eight are $12$ and $22$ cumulatively, so all five cubic means vanish. If the split is two pairs, add $Q$ only on the three constant directions to $\sum B+Z$. Rank 114 rises to 115 with $T$. This allows even a constant quadruple on one of those three directions.
+
+For a split into a triple and a pair, also allow $Q$ on the triple slot. Forty choices remain. In each, $T$ lies in the span even without the nine $Q$ columns on the three other triples, and these nine are independent modulo that span. All three of those triples therefore have $\sum k uu^{\mathsf T}=0$. Together with $\sum k=\sum ku=0$ this forces equal $u$ within each triple. Indeed, subtract the third label. Writing $h=u_1-u_3$, the second moment becomes $-k_1k_3hh^{\mathsf T}/k_2$, a nonzero scalar times $hh^{\mathsf T}$.
+
+The quartic means on the three constant lines vanish by rank 12 on four directions. The only possible mixed terms through ten are bilinear in $u,v$ at fixed $a$, and now cancel there. Thus on those lines retain only the quartic columns at $u=0$ and changes after $v$ at $u=0$. The latter are independent of $u$ by cost. The refined rank is 90, rising to 91 with $T$.
+
+\hd{Two split quadruples}
+Normalize the two triple labels to zero. There are $15\binom42\binom52^2=9000$ lists and 2400 initial successes. The cumulative ranks through eight are $12,24$, forcing all six cubic means to vanish. Add $Q$ on just the two triples. Rank 121 rises to 122 in every case.
+
+\hd{Five distinct labels with common weight}
+Subtract the five slot constants with their common nonzero weight. Of 1200 tests with $\sum A+Z$, only the 200 with horizontal quintuple pass. They give 50 choices of the other slots. Through seven, rank eight forces the four direction sums of $ku$ to vanish. Through eight the two additional columns for $\sum au(a)$ on the quintuple are independent modulo the twelve quartic columns. Hence each component of $u(a)$ is a quadratic polynomial in $a$, by orthogonality to $1,a$.
+
+For each of $50\cdot5^6$ polynomial choices allow $B,Q$ on the triples, $Z$, and changes beyond quartic on the horizontal line. First allow quartic columns at every cubic value on that line, then restrict to the five actual values. Test all nonzero common weights, equivalently all nonzero scalings of $T$. Of 781250 polynomials, 4250 survive the first test for some scale and none the second.
+
+\newpage
+\titlep{6 \quad Integral obstruction and constructions}
+\hd{Why the fourteen-factor example cannot lift}
+In an integral product of at most fourteen factors through ten we already need fourteen nonzero vectors. Sections 1--5 leave only the 24 lists with $D\ne0$. Simultaneous conjugation still preserves the degree-ten target. Use the logarithm through degree three over the rationals, with $x=\exp X$ and $y=\exp Y$. The logarithm of each fifth power is five times the logarithm of its root. Divide the product logarithm by five and reduce modulo five. Every BCH term involving two or more factors disappears, since all denominators here are units at five. We obtain
+\[
+                 \sum_j \log r_j=0 \qquad\text{through degree three over }\F .
+\]
+In each slot the equal reference and equal quadratic label cancel with opposite weights. The remaining degree-three coordinate sum in the Lyndon basis is $\sum_i K_iD=6D=D\ne0$. This contradiction proves the integral lower bound. It uses the absence of additional zero-vector roots at total width fourteen.
+
+\hd{Explicit words}
+The two JSON files are ordered lists of free words in compressed form. Write $b_w$ for the Lyndon group commutator with right child the longest proper Lyndon suffix, $b_x=x,b_y=y$. Interpret the two exceptional keys \code{xxxxx}, \code{yyyyy} literally. For a dictionary $A$ put $L(A)=\prod_w b_w^{A[w]}$ in the stored order. Let $H$ denote the dictionary \code{last} in the corresponding file.
+\begin{itemize}
+\setlength{\itemsep}{3pt}
+\item \code{Product-10-15.json} gives fourteen literal roots $r_i$. Their fifth powers alone agree through ten modulo five. Appending $L(H)^5$ gives equality through ten over $\Z$.
+\item \code{Product-11-49.json} gives 24 records $(s_i,A_i,B_i)$. The integral degree-eleven product is
+\[
+             \prod_{i=1}^{24}\big((s_i L(A_i))^5(s_i L(B_i))^{-5}\big)\ L(H)^5.
+\]
+\end{itemize}
+For the latter construction, choose a common quadratic and cubic prefix in each pair. Vary the quartic labels symmetrically around a fixed midpoint. The pure quartic dependence has degree at most two, and higher labels enter linearly without mixing with the quartic variables. Pair subtraction thus gives a linear system over $\F$. Within each pair the leading fifth tensors commute and cancel, and the pair outputs commute at this cutoff. Two further equations impose zero total signed exponents of the exceptional degree-five keys modulo five.
+
+For either prefix $P$, construct the last root against $P^{-1}W$ in increasing degree. In degree $j$, multiplying a partial root by $b_w^e$ for $|w|=j$ changes its fifth power there by $5e$ times the initial form of $b_w$. The divisions and cancellations succeed on these two inputs. The checker separately evaluates the saved products from scratch over $\Z$.
+
+\hd{Reproduction and remaining question}
+Run \code{node Replay.mjs}. The lower proof is computational and uses no search cutoff on word length. The upper checks compare all 2047 or 4095 coefficients including the unit. The first open width at eleven is fifteen. Any such product needs fifteen nonzero vectors, leaving no extra root for an integral correction.
+\newpage
+\titlep{7 \quad Where to search at width fifteen}
+A consequence of Sections 3--5 is that an integral product through ten with fourteen nonzero vectors and one zero vector must use that last root in a specific way. Its degree-two term vanishes modulo five, since the seven pairs cancel there. Its degree-three term has to cancel $D=(t,0)$ in the Lyndon basis. Thus it starts with a nonzero multiple of $[X,[X,Y]]$. In the supplied product the first three exponents of $L(H)$ are $340,4366,11235$, giving precisely $[X,[X,Y]]$ modulo five. Its fifth power is therefore invisible through eleven modulo five. The other fourteen roots in this file first disagree with $W$ at $X^{10}Y$, with coefficients $1$ and $0$ respectively.
+
+For an actual width-fifteen product through eleven every vector must be nonzero. Moreover \textbf{some direction must use more than one quadratic label}. For one label per direction, Section 3 applies unchanged. An absent direction is impossible, and with six occupied directions there are at most three exceptional directions. With three exceptions the additional 80 tests all give rank $124$ rising to $125$.
+
+\hd{Two families where the slot spans lose information}
+Suppose $\lambda\ne0$. At least three pairs remain. After the normalization of Section 1 the mass at $a$ on a direction with quadratic value $q$ is $-a^3-qa-c$. For $q$ a nonzero square, the possible support sizes are $2,4,5$, by evaluating this expression on the field. Thus for the $(1,5,0)$ profile the one extra root can only increase the multiplicity at a label already present. The same 60 rank tests still exclude the profile.
+
+The only other possible profile is $(0,3,3)$. Each nonsquare then requires a triple. There are two three-label distributions for each nonsquare and one pair distribution for each square. This gives $40\cdot 2^3=320$ normalized patterns of three triples and three pairs.
+
+If $\lambda=0$ and $M_2\ne0$, at most one direction is absent or paired. Counting forces five triples and a missing direction. Scale $M_2$ to a fixed linear form $m$ vanishing on that direction. The quadratic $M_3$ vanishes there too, so it is divisible by $m$. Conjugation adds $3m\det(L,h)$ and can set $M_3=0$. On each occupied line the mass polynomial must be $m(L)(h_L^2-a^2)$ with $h_L=1$ or $2$, since it needs two zeros. There are $6\cdot2^5=192$ patterns.
+
+For both families the checker tests the sum of all allowed $A$ spaces, $Z$ and the conjugation columns at eleven after subtracting the slot constants. \emph{Every} nonzero target scaling passes for every pattern. This gives no product. The next test must keep track of which changes can occur together in a single root.
+
+\hd{The zero-moment alternatives}
+When $\lambda=M_2=0$, the same argument as in Section 3 gives $M_3=0$. At five directions, two pairs are excluded by Section 4, leaving a pair, three triples and a split quadruple. At six directions one needs a split quadruple with a triple and four pairs, or a quintuple with five pairs. The quintuple can split into a triple and a pair, or use all five labels with uniform weight. These alternatives remain open here.
+\end{document}

@@ -19,6 +19,7 @@ invisible to both searches. The draft identifies it with $\gamma_{13}(B)$.
 
 | Question | Read | Scope |
 |---|---|---|
+| Which HWW rows factor into fifths? | [Table and example](notes/HWW.md) | Optimal widths 3, 5 and [9](notes/CLASS7.md) for row (4,2) in classes five to seven. All 529 substantive defects through at least degree 15. Exact products open. |
 | What exactly has been tried? | [Ledger](STATUS.md), [manuscripts](MANUSCRIPTS.md), [inputs](INVENTORY.md) | Draft B1–B90, 34 numbered questions and failed shortcuts |
 | Which assertions have formal statements? | [Draft overview and build](DEVELOPMENT.md), [statement](Burnside5/Statement.lean), [principal results](Burnside5/MainResult.lean), [axiom report](Axioms.lean) | 19 principal declarations. Nine use only standard Lean axioms according to the source audit. The others also use compiler decisions. |
 | Can a smaller presentation suffice? | [Bridge guide](../burnside-bridge/README.md) and [ledger](../burnside-bridge/STATUS.md) | Separate B1–B8, F1–F4 and O1–O4. Its two commutator tests use the adjacent-pair input and finite calculations. |
@@ -47,8 +48,10 @@ now needs only an inverse-polynomial fraction of positive words.
 
 **[Kill the 52-letter input itself](../burnside-joint/notes/DEPTHS.md).**
 The three-bracket shift normally generates the finite residual.
-An exact product for it needs [at least thirteen fifth powers](../burnside-joint/notes/MULTIPLICITY.md)
-and [at least five directions](../burnside-joint/notes/SUPPORT.md). Alternatively,
+An exact product for it needs [at least eighteen fifth powers](../burnside-joint/notes/WIDTH52.md)
+and [at least five directions](../burnside-joint/notes/SUPPORT.md). Through
+degree eleven the minima are 17 modulo five and 18 integrally
+([J19](../burnside-joint/STATUS.md), author only). Alternatively,
 the [two-entry test](../burnside-joint/notes/WALKS.md) works in a
 fixed row with arbitrary correction. Both ordinary targets remain open.
 
@@ -105,6 +108,11 @@ identifies a minimal six-loop presentation over the short norms at
 that class. The [longer graph tests](notes/ROOTED.md) require a factor
 with both $|m|\ge15$ and $|m^5|\ge43$ for the literal free-group
 certificate, even allowing the right side to vary in $A'$.
+The [pointed action test](notes/FOLDS.md) raises these bounds to **17
+and 45** for the coset family including $T$, allowing arbitrary words
+in $A$ between factors. A polynomial upper bound on the maximal
+pointed orbit balls along an unbounded sequence would prove finiteness.
+The bound remains open.
 
 The [twelve-turn test](notes/TWELVE.md)
 gives an inclusive sufficient cost of **5.061238** for
