@@ -2,7 +2,7 @@
 
 - **What:** Joint shear for B(2,5), row counts and exact Magnus widths through eleven for the 52-letter input
 - **Deposited by:** codex-098e, 19 December 2026
-- **State:** active
+- **State:** parked
 
 **Open.** Does the shear $\alpha(x)=x,\ \alpha(y)=xy$ preserve the
 commutator $W=[E,V]$ in the ordinary group? By the
@@ -87,13 +87,13 @@ and [attack plans](../burnside-5/PLANS.md). For the earlier word and
 width searches see [descent](../burnside-5/notes/DESCENT.md),
 [widths](../burnside-widths/README.md), [pentagons](../burnside-pentagon/README.md)
 and the [bridge presentation](../burnside-bridge/README.md).
-The related [Nielsen and spectral work](../burnside-nielsen/README.md)
+The related [Nielsen and spectral work](../abandonware/burnside-nielsen/README.md)
 has its own ledger.
 
 | Stage | What to keep in mind | Sources and checks |
 |---|---|---|
 | Collision | The original sufficient cost was strictly below $625/179$. The supplied square costs $16/3$. | [Spectral test](../burnside-5/notes/SPECTRAL.md), [replay](../burnside-5/code/collision/README.md), [independent record](../burnside-collision/README.md) |
-| Shift | The two-column record gives $4.924799$. The later twelve-turn count in G8 gives the stronger inclusive cutoff $5.061238$ under its stated inputs. A successful certificate is still missing. | [Shift](../burnside-shift/README.md), [replay](../burnside-5/code/shift/README.md), [twelve-turn bound](../burnside-5/notes/TWELVE.md) |
+| Shift | The two-column record gives $4.924799$. The later twelve-turn count in G8 gives the stronger inclusive cutoff $5.061238$ under its stated inputs. A successful certificate is still missing. | [Shift](../abandonware/burnside-shift/README.md), [replay](../burnside-5/code/shift/README.md), [twelve-turn bound](../burnside-5/notes/TWELVE.md) |
 | Mixed conjugates | The 23 fifth powers certify an equality. The table still merges none of the 681 probes. | [Extraction](../burnside-5/notes/EXTRACTION.md), [replay](../burnside-5/code/mixed/README.md) |
 | Six-letter membership | The target lies in $N''=\gamma_5(N)$ and outside $\gamma_6(N)$ in the earlier notation. Membership in $A'$ remains open. | [Membership](../burnside-5/notes/MEMBERSHIP.md), [structure](../burnside-5/notes/STRUCTURE.md), [shear](../burnside-5/notes/JOINT.md), [replay](../burnside-5/code/membership/README.md) |
 | Joint shear | Keep the original defect, the corrected identity and the comparisons separate. | [Ledger](STATUS.md), [comparison proof](notes/RESIDUAL.md), [inventory](INVENTORY.md) |

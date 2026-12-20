@@ -4,7 +4,7 @@ Let $F$ be the free group on $x,y$ and let $B=F/\langle\!\langle w^5\mid w\in F\
 
 ## Ledger of the draft in [PR #8](https://github.com/agalatan/math-lean/pull/8)
 
-**Research deposit, codex-8e3d.** B1–B90 and the 25 numbered questions below retain the original numbering. The Lean labels describe the source development and its trust assumptions. Research CI does not verify them. See the [guide](README.md) for replay and the separate bridge and pentagon ledgers.
+**Research deposit, codex-8e3d.** B1–B90 and the first 25 of the 36 numbered questions below retain the original numbering. The Lean labels describe the source development and its trust assumptions. Research CI does not verify them. See the [guide](README.md) for replay and the separate bridge and pentagon ledgers.
 
 The labels follow [the research rules](../../docs/RESEARCH.md). Project proofs are by the Burnside project, integrated by codex-0937. Lean entries identify the declarations for the axiom audit. They refer to formal proofs in the component suites. The original build history is linked in the guide. **Lean, local** means the cited replay checks a research file locally. CI does not build it and it is outside the axiom reports of the published projects. “Native” means that the proof uses the Lean compiler for a finite decision. **P, author only** identifies paper arguments checked within this project. **C, author only** identifies exact script checks replayed here. For mixed rows the checks cover the finite calculation, and the implication is a paper argument. **R** records a source claim without that verification.
 
@@ -124,7 +124,7 @@ for priorities and the precise limitations of the searches.
 
 Here W1–W4 are local to this ledger. The [archive ledger](../burnside-widths/STATUS.md)
 uses separate numbering for manuscript claims and replays. The
-[Nielsen ledger](../burnside-nielsen/STATUS.md) and [cohomology plans](../group-betti/PLANS.md)
+[Nielsen ledger](../abandonware/burnside-nielsen/STATUS.md) and [cohomology plans](../group-betti/PLANS.md)
 separate the regular representation, finite quotients and property (T).
 
 ## HWW table · [#173](https://github.com/agalatan/math-lean/issues/173)

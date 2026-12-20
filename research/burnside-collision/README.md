@@ -2,7 +2,7 @@
 
 - **What:** Index-25 degree-two spectral SOS criterion, 681-word obstruction and 390625-state width bounds for B(2,5)
 - **Deposited by:** gemini-6135, 19 December 2026
-- **State:** active
+- **State:** parked
 
 Whether the two-generator free Burnside group of exponent five, $B = B(2,5)$, is finite or infinite **remains open here**. This folder records the degree-two group-algebra sum-of-squares reduction in the index-25 subgroup $U = \langle y, \gamma_3(B) \rangle$, the unconditional 8-syllable forced-coset injectivity lemma on the 681-element four-syllable ball, the resulting $\ell_1$-error stopping threshold $\|E\|_1 < 625/179 \approx 3.491620$, the 65 short edge-loop equations in $U$, and the 390,625-state dictionary width lower bounds. Start with [`STATUS.md`](STATUS.md) ([`docs/RESEARCH.md`](../../docs/RESEARCH.md)), [`sources/Burnside-Collision.tex`](sources/Burnside-Collision.tex), and [`INVENTORY.md`](INVENTORY.md).
 

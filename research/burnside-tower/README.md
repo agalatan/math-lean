@@ -2,7 +2,7 @@
 
 - **What:** Syllable-graded 5-row tower, Stage-0 `hbase` & all-$m$ `1/5` overlap / degree-3 holonomy Lean 4 theorems, radial-expansion & ball-injectivity infinitude criteria, and Felsch / Kuznetsov-$J_1$ / homology verifiers for G_tw2^+ and B(2,5)
 - **Deposited by:** gemini-6135, 20 December 2026
-- **State:** active
+- **State:** parked
 
 Whether the two-generator Burnside group of exponent five $B(2,5)$ and its doubling-twist quotients $G_{\mathrm{tw2}}^{\pm} = \mathrm{TwistGroup}\,(\pm 2)$ are finite or infinite **remains open here** (`BT8`–`BT10`). Start with [`STATUS.md`](STATUS.md) for the statement ledger and labels ([`docs/RESEARCH.md`](../../docs/RESEARCH.md)), and [`notes/SYLLABLE_TOWER_AND_RADIAL_EXPANSION.md`](notes/SYLLABLE_TOWER_AND_RADIAL_EXPANSION.md) for the full mathematical derivations and replay commands. Nothing here is a claim of the repository.
 
