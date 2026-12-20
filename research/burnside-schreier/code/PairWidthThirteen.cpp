@@ -800,8 +800,8 @@ void verify_degree10_z1() {
     assert(w1_11_1t4p == 0 && w2_11_1t4p == 0);
     assert(w1_12_6p == 0 && w2_12_6p == 0);
     std::cout << "[Part 1: Deg-10 Z=1] Support jumps (1->4 on {i,j,k,v} for W1^-2*W2; "
-              << "1->5 for W1,W2) and lower bounds (exc m<=9 & 2t+2p=0; W1/W2 m<=11 & 6p=0) "
-              << "CERTIFIED.\n";
+              << "1->5 for W1,W2) and lower bounds (exc m<=9 & 2t+2p=0; "
+              << "W1/W2 5p & 1t+4p on 01234 & 6p on 01234v = 0) CERTIFIED.\n";
 }
 
 void verify_degree11_nonexceptional_13() {
@@ -829,12 +829,13 @@ void verify_degree11_nonexceptional_13() {
             assert(E11.log5(pow_m(w1, r)) == E11.add(zeroN, E11.log5(w1), r));
         }
         auto w2_5 = pow_m(w2, 5), w2_10 = E11.mul(w2_5, w2_5);
-        auto w1_hat = E11.mul(E11.mul(E11.inv(w2_10), w1), w2_10);
-        // Check w1_hat * w1^{-1} lies in I^6 (gamma_6 / kappa_6), preserving line/alpha/cub/quart!
-        auto diff_hat = E11.add(E11.mul(w1_hat, E11.inv(w1)), S11.one, -1);
+        // Conjugate w1 by w2^{-10}: invhat = w2^{10} w1 w2^{-10}, adding -2 = +3 mod 5 times
+        // [delta_1, delta_2] so log1(w1^5 * w2^5 - 1) == log5(invhat) + log5(w2) mod I^12!
+        auto invhat = E11.mul(E11.mul(w2_10, w1), E11.inv(w2_10));
+        auto diff_hat = E11.add(E11.mul(invhat, E11.inv(w1)), S11.one, -1);
         for (int idx = 1; idx < (1 << 6); ++idx) assert(diff_hat[idx] == 0);
-        auto prod_5 = E11.mul(pow_m(w1_hat, 5), w2_5);
-        assert(E11.log1(E11.add(prod_5, S11.one, -1)) == E11.add(E11.log5(w1), E11.log5(w2)));
+        auto orig5 = E11.mul(pow_m(w1, 5), w2_5);
+        assert(E11.log1(E11.add(orig5, S11.one, -1)) == E11.add(E11.log5(invhat), E11.log5(w2)));
 
         // Also check RHS additivity log1(W1^a W2^b - 1) == a*log1(W1-1) + b*log1(W2-1) mod I^12
         auto lW1 = E11.log1(E11.add(S11.W1, S11.one, -1));
@@ -1762,6 +1763,10 @@ void verify_degree11_nonexceptional_13() {
                         if (!solve_f5_linear(b10c, r10, sol10)) continue;
                         ++c10_bil_feas;
 
+                        assert(as[0] == 0 && as[1] == 4 && as[2] == 3 && as[3] == 2);
+                        assert((qv.b == std::array<int, 4>{1, 2, 3, 4}));
+                        assert((qv.e == std::array<int, 4>{1, 3, 2, 4}));
+                        assert(t == 3);
                         for (int j = 0; j < 12; ++j) assert(dg[j] == 0);
                         std::array<std::vector<uint8_t>, 4> wv_cub;
                         for (int ri = 0; ri < 4; ++ri) {
