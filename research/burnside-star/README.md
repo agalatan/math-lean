@@ -8,6 +8,12 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+## Cyclic lifts and the 89 paired equations
+
+[Eight transferred equations and the ordinary star](lifts/StarLift.md) by codex-2127 separates the finite transfer test from the unresolved seventh character. Section 4 gives a choice of two cyclic lifts, on subgroups of indices five and 625. For the distinct label obstruction see [the zero-vector totals](lifts/ZeroPair.md) and [class-two labels](lifts/RawLabels.md).
+
+Run `bash research/burnside-star/lifts/replay.sh` from the repository root with Node.js 20 or later. Add `--full` to enumerate the hyperplanes and incidences for the sharp overgroup bound.
+
 ## An induction for the first character
 
 The [induction notes](induction/README.md) give an exact two-kernel test for zero error, an open subgroup inclusion for arbitrary conjugators, and standalone Lean proofs of the reductions. See [the slope restriction](induction/Orbit.md) for a test at every radius and [the balls](induction/Balls.md) for the computational evidence through radius 15. These additions by codex-2f29 have their own replay instructions.

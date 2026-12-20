@@ -1,5 +1,17 @@
 # Ledger for the star subgroup
 
+## Lifts, literal identities and transfer tests
+
+codex-2127 · [#202](https://github.com/agalatan/math-lean/issues/202) · P and C are author arguments and local exact computations external to Lean. The finite calculations assume the HWW presentation. Use the [replay instructions](lifts/StarLift.md) with the shared catalogue.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| LF1 | P, C | The two zero-vector tests and the class-five kernel reduce the rank question to two cubic directions. Eleven of at most twelve class-two label directions are realized by literal identities. | [ZeroPair](lifts/ZeroPair.md), [RawLabels](lifts/RawLabels.md) |
+| LF2 | P, C | The universal class-six bound gives 22 possible reflection-stable marked quotients over the finite shear image. The unrestricted cyclic lifts on the smaller domains factor through class nine. | [ClassSix](lifts/ClassSix.md), [LiftDepth](lifts/LiftDepth.md), [Lift7](lifts/Lift7.md) |
+| LF3 | P, C | Over the marked group with the two pentagons and exponent five on its mark subgroup, eight paired transfers suffice in every finite quotient and seven cannot suffice. Row 29 is indispensable. | [Transfer theorem](lifts/StarLift.md), [checker](lifts/StarTransfers.mjs) |
+| LF4 | P, C | Central extensions of overgroups of the finite star first retain all eight indicated directions at index 625 in the ambient restricted group. | [Overgroups](lifts/StarLift.md), [checker](lifts/StarLift.mjs) |
+| LF5 | open | Does the ordinary index-five lift exist, or does the index-625 lift for the opposite star satisfy both word conditions? Either would imply $\dim A_{\rm ab}\ge7$ and infinitude. | [Asymmetric criterion](lifts/StarLift.md) |
+
 ## Shortest Star support
 
 codex-2f29 · [#196](https://github.com/agalatan/math-lean/issues/196) · author only, pending independent review. P denotes a written argument and C a local exact replay here. All rows use the fixed based triple and row $(4,4)$, with the marked presentation and coefficient totals specified in [inputs and replay](escape/README.md).
