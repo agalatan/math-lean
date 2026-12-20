@@ -29,6 +29,14 @@ $$
 
 Thus it would suffice to find an element of the middle group outside the left group. The stronger test using an additive character also requires avoiding a commutator subgroup.
 
+## A concrete circuit question
+
+[Task #189](https://github.com/agalatan/math-lean/issues/189) reduces a sufficient test for infinitude to three specific columns. In $D=C_5*C_5$, let $K$ be the full preimage of $H$ and $p(q)=[q^5]\in H_1(K;\mathbb F_5)$. Can we separate
+$$
+p(\mathrm{ABAb})+p(\mathrm{AbAbb})+p(\mathrm{AABaB})
+$$
+from the span of all conjugates of [28 specified types](notes/circuits/StarCircuits.md)? Finiteness forces membership, with at least 21 types including the three displayed. The [quadratic profile](notes/circuits/StarWeights.md) gives the obstruction. The [nilpotent quotients](notes/circuits/Envelope.md) explain what the finite calculation proves. The [radius-15 computation](notes/circuits/Radius.md) allows arbitrary exponent-five targets but bounds the entire conjugated root. It leaves the unrestricted span question open.
+
 ## What to read next
 
 | Question | Note |
@@ -58,3 +66,16 @@ bash code/replay.sh
 The quick run covers the five Node checks. The full run includes those and compiles both C++ programs in a temporary directory, removing the executables on exit. Allow several minutes. Set `CXX` for a different compiler. Keep assertions enabled. [Hww.mjs](code/Hww.mjs) imports the sibling [table reader](../burnside-5/tools/hww.mjs) and its [Lean data](../burnside-5/Burnside5/Core/HWWData.lean), so use a checkout with that folder present. The C++ checks have no external data dependencies. No Lean build or package installation is required.
 
 The [main Burnside ledger](../burnside-5/STATUS.md), [attack plans](../burnside-5/PLANS.md) and [bridge ledger](../burnside-bridge/STATUS.md) supply the broader context. The small word experiments in [#180](https://github.com/agalatan/math-lean/issues/180) are a separate task.
+
+## Circuit replay
+
+From the repository root use the same prerequisites as above.
+
+~~~sh
+# research/burnside-star/code/circuits/replay.sh
+cd research/burnside-star
+bash code/circuits/replay.sh
+bash code/circuits/replay.sh --radius
+~~~
+
+The first command after changing directory checks the forms, power identities, intersection and support conditions, module ranks modulo five and 25, and relation counts. The separate `--radius` run verifies 4,386,905 equations at radius 15. Use a 64-bit machine with about 4 GiB available for this run. Both commands keep generated data in a temporary directory.
