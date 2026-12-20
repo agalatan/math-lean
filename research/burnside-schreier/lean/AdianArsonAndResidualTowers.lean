@@ -46,7 +46,8 @@ constructions for `B(2,5)` (#159):
    `mid_descent_finite_iff`, `finite_of_uSeq_eq_one`, `infinite_imp_uSeq_ne_one`, `uSeq_mem_lcs`,
    `uSeq_mem_K`, `arsonExp`, `arsonTower`, `arsonRes`, `arsonTower_pair_finite_iff`,
    `arsonTower_not_commute`, `arsonTower_ne_pow_prev`, `arsonRes_mem_normal`,
-   `arsonTower_sep_of_diff_exp`, `arsonTower_sep_of_diff_arsonSym`):**
+   `arsonTower_sep_of_diff_exp`, `arsonTower_sep_of_diff_arsonSym`,
+   `finite_pair_of_commute_1141144`, `finite_pair_of_commute_1142144`):**
    - Proves `Finite ⟨x, y⟩ ↔ Finite ⟨xSeq x y k, ySeq x y k⟩` for all `k : ℕ`, lower-central
      containment `uSeq x y k ∈ γ_{2k+1}(G)` (`uSeq x y k ∈ K G` for `k ≥ 6` when `γ₁₃(G) ≤ K G`),
      and `¬ Finite ⟨x, y⟩ → ∀ k, uSeq x y k ≠ 1`.
@@ -54,7 +55,9 @@ constructions for `B(2,5)` (#159):
      `5 ∤ e k` (`e k ∈ {1, 2, 4}`), proves `Finite ⟨p, T_k⟩ ↔ Finite ⟨p, g⟩` for all `k : ℕ`,
      non-commutation `¬ Commute p T_k` and adjacent non-power separation `T_{k+1} ≠ T_k ^ r`
      under `¬ Finite ⟨p, g⟩`, normal-subgroup containment `arsonRes p g e k ∈ N` whenever `g ∈ N`,
-     and separation `T_{k+1} ≠ T_{m+1}` whenever `e k % 5 ≠ e m % 5` and `p` has order `5` mod `N`.
+     separation `T_{k+1} ≠ T_{m+1}` whenever `e k % 5 ≠ e m % 5` and `p` has order `5` mod `N`,
+     and direct `Fibonacci.finite_pair` + `Single.adjacent` finiteness proofs for the two
+     7-syllable 2-step tower centralizer orbits `1141144` and `1142144`.
 -/
 
 namespace Burnside5.Burnside.AdianArsonAndResidualTowers
@@ -1408,6 +1411,55 @@ theorem arsonTower_sep_of_diff_arsonSym {G : Type u} [Group G] (hG : Five G)
     (∀ k : ℕ, arsonTower p g e (k + 1) ≠ arsonTower p g e (k + 2)) :=
   ⟨fun hsym ↦ arsonTower_sep_of_diff_exp hG N hg hord (arsonExp_mod5_ne hsym),
    fun k ↦ arsonTower_sep_of_diff_exp hG N hg hord (arsonExp_mod5_ne (arsonSym_ne_succ k))⟩
+
+private theorem closure_pair_inv_right {G : Type u} [Group G] (a b : G) :
+    closure ({a, b⁻¹} : Set G) = closure ({a, b} : Set G) := by
+  apply le_antisymm <;> rw [closure_le] <;> rintro z (hz | hz)
+  · rw [hz]; exact subset_closure (by simp)
+  · rw [hz]; exact inv_mem (subset_closure (by simp))
+  · rw [hz]; exact subset_closure (by simp)
+  · rw [hz]; simpa using inv_mem (subset_closure (by simp : b⁻¹ ∈ ({a, b⁻¹} : Set G)))
+
+/-- **7-Syllable Aršon-Tower Centralizer Theorem (`1141144`):**
+In any group `G` of exponent dividing five (`Five G`), if `p` commutes with the 7-syllable
+alternating word `c * p * c⁻¹ * p * c * p⁻¹ * c⁻¹` (canonical orbit `1141144`, equal to the
+2-step tower element `T₂(p, c⁻¹, 4, 1)`), then `⟨p, c⟩` is finite. -/
+theorem finite_pair_of_commute_1141144 {G : Type u} [Group G] (hG : Five G) {p c : G}
+    (hc : Commute p (c * p * c⁻¹ * p * c * p⁻¹ * c⁻¹)) :
+    Finite (closure ({p, c} : Set G)) := by
+  let r := cj p c⁻¹
+  have hw : c * p * c⁻¹ * p * c * p⁻¹ * c⁻¹ = cj p r⁻¹ := by
+    dsimp [r, cj]
+    group
+  rw [hw] at hc
+  have hfin_pr : Finite (closure ({p, r} : Set G)) := by
+    rw [← closure_pair_inv_right p r]
+    exact Burnside.Fibonacci.finite_pair hG hc
+  have hfin_pc_inv : Finite (closure ({p, c⁻¹} : Set G)) :=
+    (Burnside.Single.adjacent hG p c⁻¹).mp hfin_pr
+  rwa [closure_pair_inv_right p c] at hfin_pc_inv
+
+/-- **7-Syllable Aršon-Tower Centralizer Theorem (`1142144`):**
+In any group `G` of exponent dividing five (`Five G`), if `p` commutes with the 7-syllable
+alternating word `c * p * c⁻¹ * p ^ 2 * c * p⁻¹ * c⁻¹` (canonical orbit `1142144`, equal to the
+2-step tower element `T₂(p, c⁻¹, 4, 2)`), then `⟨p, c⟩` is finite. -/
+theorem finite_pair_of_commute_1142144 {G : Type u} [Group G] (hG : Five G) {p c : G}
+    (hc : Commute p (c * p * c⁻¹ * p ^ 2 * c * p⁻¹ * c⁻¹)) :
+    Finite (closure ({p, c} : Set G)) := by
+  have hcube :
+      (c * p * c⁻¹ * p ^ 2 * c * p⁻¹ * c⁻¹) ^ 3 = c * p * c⁻¹ * p * c * p⁻¹ * c⁻¹ := by
+    have hp6 : p ^ 6 = p := by
+      rw [show (6 : ℕ) = 5 + 1 from rfl, pow_add, hG p, one_mul, pow_one]
+    calc
+      (c * p * c⁻¹ * p ^ 2 * c * p⁻¹ * c⁻¹) ^ 3
+        = c * p * c⁻¹ * p ^ 6 * c * p⁻¹ * c⁻¹ := by
+          simp only [pow_succ, pow_zero, one_mul]
+          group
+      _ = c * p * c⁻¹ * p * c * p⁻¹ * c⁻¹ := by rw [hp6]
+  have hc1 : Commute p (c * p * c⁻¹ * p * c * p⁻¹ * c⁻¹) := by
+    rw [← hcube]
+    exact hc.pow_right 3
+  exact finite_pair_of_commute_1141144 hG hc1
 
 end ResidualTowers
 

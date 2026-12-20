@@ -15,9 +15,11 @@
 //      1,594,324 prefixes of tau(A_14), and discovery + exact verification of the minimal
 //      1,598,400-letter positive square-free contiguous Arson subword S_min = A_15[773091..2371490]
 //      satisfying tau(S_min) = 1 in R(2,5) (so tau(S_min) lies in K = ker(B(2,5) -> R(2,5))).
-//   5. 7-syllable alternating centralizer census on <p, c> (528 canonical orbits): fast closure
-//      of both Arson-tower 7-syllable types (1141144 in 129 cosets, 1142144 in 287 cosets) +
-//      low-cap Stage-1 sweep (--full: 382 Stage-1 + 47 Stage-2 = 429 / 528 closed at cap 1.2M).
+//   5. 7-syllable alternating centralizer census on <p, c> (528 canonical orbits starting and
+//      ending in c^{+-1, +-2}): decoder regression check + low-cap Stage-1 sweep (34 / 528 at
+//      cap 4,000; --full: 86 Stage-1 at 400k + 29 Stage-2 at 1.2M = 115 / 528 closed, 413 open;
+//      the two 2-step Arson-tower orbits 1141144 and 1142144 have c-exponent sum 0 mod 5 and are
+//      proved to force finiteness of <p, c> directly in Lean 4 via BS22).
 //
 // Compile & run (keep assertions enabled; do not pass -DNDEBUG):
 //   c++ -O3 -std=c++17 -pthread -Wall -Wextra -Werror code/AdianArsonSequences.cpp -o /tmp/aa
@@ -555,9 +557,11 @@ static void verify_adian_arson_sequences(const HWWCollector& col, bool full_mode
         size_t total_colls = 0;
         for (size_t k = 1; k < pref.size(); ++k) {
             if (pref[k].first == pref[k - 1].first) {
-                ++total_colls;
+                size_t mult_prev = 0;
                 for (size_t m = k - 1;; --m) {
                     if (!(pref[m].first == pref[k].first)) break;
+                    ++mult_prev;
+                    ++total_colls;
                     uint32_t i_idx = pref[m].second;
                     uint32_t j_idx = pref[k].second;
                     assert(i_idx < j_idx);
@@ -570,6 +574,7 @@ static void verify_adian_arson_sequences(const HWWCollector& col, bool full_mode
                     }
                     if (m == 0) break;
                 }
+                assert(mult_prev == 1);
             }
         }
         assert(earliest_i == 773091 && earliest_j == 2371491);
@@ -635,7 +640,7 @@ static Word cyc_reduce(Word w) {
 
 static Word decode_alt(const std::string& digits) {
     Word w;
-    int side = 0;
+    int side = 1;
     for (char ch : digits) {
         int x = ch - '0';
         assert(1 <= x && x <= 4);
@@ -913,16 +918,10 @@ static void verify_seven_syllable_centralizers(bool full_mode) {
         return sc.run(rels, {P, w}, cap);
     };
 
-    // Always verify the two Arson-tower 7-syllable centralizer orbits (1141144 and 1142144)
-    auto r1 = run_stage1("1141144", 10000);
-    auto r2 = run_stage1("1142144", 10000);
-    assert(r1.first == 1 && r1.second == 129);
-    assert(r2.first == 1 && r2.second == 287);
-    std::cout << "  Canonical 7-syllable orbits: 528\n"
-              << "  Arson-tower 7-syllable orbit 1141144: live=" << r1.first
-              << " defined=" << r1.second << "\n"
-              << "  Arson-tower 7-syllable orbit 1142144: live=" << r2.first
-              << " defined=" << r2.second << "\n";
+    // Decoder regression check: both outside syllables of 7-syllable words use c (symbols 2, 3)
+    assert(decode_alt("1141144") == Word({2, 0, 3, 0, 2, 1, 3}));
+    assert(decode_alt("1142144") == Word({2, 0, 3, 0, 0, 2, 1, 3}));
+    std::cout << "  Canonical 7-syllable orbits (c-outer alternating): 528\n";
 
     if (!full_mode) {
         int fast_closed = 0;
@@ -932,7 +931,7 @@ static void verify_seven_syllable_centralizers(bool full_mode) {
             if (live > 0) ++fast_closed;
         }
         std::cout << "  Fast Stage-1 sweep (cap=4,000): closed=" << fast_closed << "/528\n";
-        assert(fast_closed == 252);
+        assert(fast_closed == 34);
         return;
     }
 
@@ -990,7 +989,7 @@ static void verify_seven_syllable_centralizers(bool full_mode) {
     }
     std::cout << "  Full 7-syllable census: stage1=" << c1 << " stage2=" << c2
               << " total_closed=" << (c1 + c2) << "/528 open_at_1.2M=" << open << "\n";
-    assert(c1 == 382 && c2 == 47 && open == 99);
+    assert(c1 == 86 && c2 == 29 && open == 413);
 }
 
 static std::string locate_hww_path(const std::string& explicit_path) {
