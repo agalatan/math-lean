@@ -1,0 +1,60 @@
+# Can the star subgroup detect infinitude of B(2,5)?
+
+- **What:** Infinitude criteria for B(2,5) via the star subgroup, two residual kernels, a Schreier character and fifth-power bounds
+- **Deposited by:** codex-2127, 20 December 2026
+- **State:** active
+
+[Task #181](https://github.com/agalatan/math-lean/issues/181) · [Results and open questions](STATUS.md) · [Other approaches](notes/Routes.md)
+
+**The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
+
+## Start with the two kernels
+
+Let $B=F(a,b)/F^5$, $R=R(2,5)$ and $M=\ker(B\to R)$. The group $B$ is infinite exactly when $M\ne1$. Every finite quotient of $B$ kills $M$. A finite quotient of a **subgroup** could still detect an element of $M$.
+
+The original 42-letter word is the signed test $J_2$,
+
+~~~text
+aabABABaBBabAbABababABBABaBabAABabbabAbbAB
+~~~
+
+Put $C=a^{-1}ba$, $L=aba^{-1}$ and $v_j=C^{-j}b^{-j}Lb^{j-1}C^{j+1}$ for $0\le j<5$. For $H=\langle v_0,\dots,v_4\rangle$ and $H_R$ its finite image, we have $a^{-1}J_2a=v_0v_2v_4v_1v_3\in J_H=\ker(H\to H_R)$. **Any nontrivial element of $J_H$ proves infinitude.** The word $J_2$ is distinct from the known 42-letter pair criteria in the [four-word table](notes/Routes.md).
+
+The second kernel $J_G$ belongs to an auxiliary group $G$ obtained by omitting one projective direction of roots. It dies in $B$. Write $K$ for the finite residual of $G$ and $U_G$ for the group generated there by the fifteen marked lifts. The [comparison of kernels](notes/Kernels.md) gives
+
+$$
+1\longrightarrow U_G\cap J_G\longrightarrow U_G\cap K
+\longrightarrow J_H\longrightarrow1.
+$$
+
+Thus it would suffice to find an element of the middle group outside the left group. The stronger test using an additive character also requires avoiding a commutator subgroup.
+
+## What to read next
+
+| Question | Note |
+|---|---|
+| How does the literal word become a star, and why do winding, collection and nilpotent tests stop? | [Original calculations and two-commutator equality](notes/Origin.md) |
+| What would a finite quotient of $H$ have to see? | [Two Heisenberg markings and the exact loop lengths 8 and 6](notes/Characters.md) |
+| Can pairs already see the lifting obstruction? | [No, but one exceptional triple can](notes/Local.md) |
+| If the second rank stays at three, what could survive one layer deeper? | [Three cubic defects and normal generation](notes/Cubic.md) |
+| Why does a finite model work with four directions and fail with five? | [Degree-14 rank calculations and the stable lower central series](notes/StarSlopes.md) |
+| How costly is a relation contradicting the first character? | [Moment constraints, the bounds 12 and 13, and the rank-four subgroup of $G$](notes/StarMoments.md). [An extra affine test](notes/Origin.md) gives 15 for the fixed witness when a finite slope is missing. |
+| What can be established for an unbounded number of very short relators? | [A free subgroup in a truncated presentation](notes/Geometry.md) |
+| What would extend that kind of argument to all roots? | [An all-radii criterion, other infinitude routes, SOS and counterexamples](notes/Routes.md) |
+
+For a focused attack let $d=\dim H'/\gamma_3(H)$. The finite image has second rank three. The first marking asks for $d\ge4$, which would establish infinitude even if both stars vanished. The second asks for $d=5$, which would prove $J_2\ne1$. Neither condition is known to be necessary for infinitude. For the distinction between a fixed witness and **all** relations of the fifteen formal symbols see [the ledger](STATUS.md).
+
+## Replay
+
+From the repository root, with Bash, Node.js 20 or later and a C++17 compiler,
+
+~~~sh
+# research/burnside-star/code/replay.sh
+cd research/burnside-star
+bash code/replay.sh --quick
+bash code/replay.sh
+~~~
+
+The quick run covers the five Node checks. The full run includes those and compiles both C++ programs in a temporary directory, removing the executables on exit. Allow several minutes. Set `CXX` for a different compiler. Keep assertions enabled. [Hww.mjs](code/Hww.mjs) imports the sibling [table reader](../burnside-5/tools/hww.mjs) and its [Lean data](../burnside-5/Burnside5/Core/HWWData.lean), so use a checkout with that folder present. The C++ checks have no external data dependencies. No Lean build or package installation is required.
+
+The [main Burnside ledger](../burnside-5/STATUS.md), [attack plans](../burnside-5/PLANS.md) and [bridge ledger](../burnside-bridge/STATUS.md) supply the broader context. The small word experiments in [#180](https://github.com/agalatan/math-lean/issues/180) are a separate task.
