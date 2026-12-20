@@ -190,3 +190,44 @@ if __name__ == '__main__':
         assert u is not None and gmul(gmul((u, 0), x), ginv((u, 0))) == y
     # the number of twisted classes is |R|/|orbit|; a sanity check of orders: orbit of s has 5^(34-|C|) elements
     print('twisted ok')
+
+
+def fix_in(theta, H=None):
+    """pcgs of the fixed points of theta in the subgroup with pcgs H (default: all of R).
+
+    H is a list of elements ordered by depth whose leading layer vectors are independent in every layer
+    (what fix and fix_in return).  theta must map the subgroup to itself modulo nothing: only fixed points are used.
+    """
+    if H is None:
+        H = [gen(i + 1) for i in range(N)]
+    P = []
+    for c in range(1, 13):
+        dim = len(LAYER[c])
+        cand = P + [h for h in H if depth(h) == c]
+        dv = []
+        for p in cand:
+            y = mul(theta(p), inv(p))
+            assert below(y, c)
+            dv.append(layer_vec(y, c))
+        piv = Span(dim)
+        newP = []
+        for n in range(len(cand) - 1, -1, -1):
+            v, combo = piv.reduce(dv[n], {n: 1})
+            if any(v):
+                piv.add(dv[n], {n: 1})
+                continue
+            q = cand[n]
+            for m in range(n + 1, len(cand)):
+                q = mul(q, power(cand[m], combo.get(m, 0)))
+            assert below(mul(theta(q), inv(q)), c + 1)
+            newP.append(q)
+        newP.reverse()
+        P = newP
+    for p in P:
+        assert theta(p) == p
+    return P
+
+
+def common_centralizer(x, y):
+    """pcgs of C_R(x) n C_R(y) for x, y in Gamma"""
+    return fix_in(inn_sigma(*y), centralizer(x))

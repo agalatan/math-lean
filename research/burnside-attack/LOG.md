@@ -72,3 +72,53 @@ and the pairs with different normalized classes that commute **exactly** in $\Ga
   $x=u_0u_2^{-1}u_3^{-1}u_4u_2^{-1}$, $y=u_0u_2^{-1}u_3^{-1}u_1u_3^{-1}$; the commutator is a 52-letter word that
   eight strict fifth-power moves reduce to the empty word. Hence $x^5=1\iff y^5=1$ in $B$
   (an 84-letter and a 106-letter word, both trivial in $R$).
+- `zoo1.py`: the fifth powers of the 1,472 elements of line 0 are 355 distinct cyclic words in $a,b$ (lengths 42 to
+  126; 32 distinct ones at four syllables, the four of length 42 being $J_2$ and its images). None reduces to the
+  empty word by strict fifth-power moves (20,000 nodes each). **No evidence**: the same test fails on $J_1$
+  (`words5.py` asserts this as its control).
+- `normform.py`: $L_{47}$ is a shear norm too, $L_{47}=N_{\sigma^3}($`aabABABB`$)$, so $L_{47}=(g_2u_1)^5$ up to
+  rotation: the two undecided words are the fifth powers of $g_2$ and $g_2u_1$. (This is the case $(t,m)=(2,3)$ of
+  Burnside-Pentagon.) $E_+$ and $E_-$ are not shear norms of a prefix, in any rotation, inverted or with $a,b$
+  exchanged.
+- `collide.cpp` (C): for all 1,398,101 pentagon words $P$ of at most five syllables, the conjugates $P^{-1}g_2P$ in
+  $\Gamma_R$ are 304,796 distinct elements, and two words give the same conjugate only when they differ by a power of
+  $g_2$. So no product $P_1P_2^{-1}$ of two such words commutes with $g_2$ in $\Gamma_R$ except the powers of $g_2$.
+  Control: for $g_1$ at three syllables the same program finds 586 pairs, the first being the helper
+  $u_0^{-1}u_1u_2^{-1}$.
+
+## 4. The third four-vertex question, $(t,m)=(2,1)$ (C, partial)
+
+$w=u_4u_2^2u_0u_1^{-1}$; its class commutes modulo $\gamma_3$ with the node $n_3=e_2-e_3+e_4$ only, and
+$|C_R(w)|=5^{10}$ (`w21.py`). Burnside-Pentagon shows that no conjugate of $u_i$ or $f_i^\pm$ commutes with $w$.
+A chain $w - c' - f'$ needs $c'\in C(w)$ of class a multiple of $n_3$ ($4\cdot5^9$ candidates).
+
+- For the conjugates $f'=QfQ^{-1}$ of $u_3,f_1^\pm,f_0^\pm,f_3^\pm$ by the 341 words $Q$ of at most two syllables,
+  $C_R(w)\cap C_R(f')$ never leaves $\gamma_6(R)$ (`w21.py 2`, using `twisted.fix_in`).
+- Of 600 random $c'$ (`w21b.py`), 475 have $|C_R(c')|=5^{12}$, 103 have $5^{13}$, and 22 have $5^{15}$ with the
+  depth profile of $C_R(s)$ and classes spanning the whole plane of $n_3$. These 22 are not conjugate in $\Gamma_R$
+  to a power of $u_0$ or $f_3^\pm$, also after multiplying by a power of the central $x_{34}$ (`w21c.py`,
+  `w21d.py`). What they are is **not understood**.
+- Side fact (`subgroup.py`, `w21d.py`): $|\langle b,aba^{-1}\rangle_R|=5^{14}$ while $|\mathrm{Fix}_R(\sigma)|=5^{15}$;
+  the extra fixed point of the shear has weight 8.
+
+## 5. A larger proof calculus is confined too (C + a short argument)
+
+A presentation: $\tilde G=\langle a,s\mid a^5,\ s^5,\ [s,a^{-1}sa],\ k^5$ for every word $k$ with $s$-exponent sum
+$0\rangle$. (With $\hat b=a^{-1}s^{-1}as$ the relation says $s$ commutes with $\hat b$, so $sas^{-1}=a\hat b^{-1}$;
+the words of $s$-sum 0 form $\langle a,\hat b\rangle$, of exponent five, which maps onto and from $B$.)
+In it $J_m=(a^2sa^{-1}s^{-m}a^{-2}sas^m)^5$.
+
+Two rules produce elements of order five outside $B$ from known ones:
+
+- **(C)** if $c^5=1$, $\deg c\ne0$, then every element of $C(c)$ has fifth power 1 (the lemma of Burnside-Pentagon);
+- **(E)** if $a'\in B$, $s'^5=1$ and $[s',a'^{-1}s'a']=1$, then $a\mapsto a'$, $s\mapsto s'$ is an endomorphism
+  $\psi$ of $\tilde G$ (the relators $k^5$ go into $B$), so $\psi(\omega)^5=1$ whenever $\omega^5=1$.
+  The automorphism $\Phi$ of Burnside-Pentagon is the case $a'=aba$, $s'=f_0^+$.
+
+On classes, with $U^{ab}=\mathbb F_5[t]/(t^5-1)$, $u_i\mapsto t^i$: if $a'\in a^jN$ then
+$\psi_*(v)=v(t^j)\cdot\xi'$ with $\xi'$ the class of $s'$, and the hypothesis of (E) forces
+$\delta(\xi',t^j\xi')=0$. `endo_coarse.py` checks: for $j\ne0$ the only classes with $\delta(\xi',t^j\xi')=0$ are
+the multiples of the ten nodes, and the set of 700 classes of the big component is closed under all these maps;
+for $j=0$ the image has classes that are multiples of $\xi'$. Together with §2:
+**the closure of the conjugates of $u_i$ under (C) and (E) never reaches a class of an exceptional line.**
+So $J_2$ and $L_{47}$ are out of reach of every argument of this kind, not only of the helper.
