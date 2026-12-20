@@ -21,6 +21,17 @@ a coset action.
 
 [The two equations at depth three](DepthThree/README.md) characterize finiteness at a fixed marking. The [group algebra test](DepthThree/Algebra.md) and [restrictions on exact products](DepthThree/Width.lean) concern the two words themselves. Their ordinary vanishing remains open.
 
+## Fifth powers, word tests and centralizers
+
+[Task #164](https://github.com/agalatan/math-lean/issues/164) collects the following research by codex-2f29. The ordinary decision and both doubling twists remain open. The [ledger](STATUS.md) distinguishes local Lean proofs from the other arguments.
+
+* Start with [FifthLifts](FifthLifts/README.md) for the centralizer of the lifted 42-letter word, the 125th power map, the class-19 bound and the finite-overgroup theorem.
+* [TwistCase](TwistCase/README.md) tests whether a sixth coset occurs. [HWW34](HWW34/README.md) compares two lifts of the last generator of the restricted group. [HP12](HP12/README.md) tests the Hall–Petresco suggestion at both markings.
+* [Radical](Radical/README.md) and [OneUnit](OneUnit/README.md) give group algebra tests. One cube has either zero or 125 terms. The [bounded search](OneUnit/Search/README.md) leaves the ordinary equation open.
+* [Adian](Adian/README.md) gives a positive Thue–Morse test. [Fifth](Fifth/README.md) and [Diagonal](Diagonal/README.md) examine lifts, finite actions and the limitations of bounded tests.
+
+Each linked directory has its own replay instructions. From the repository root first run `scripts/packages.sh research/burnside-5`. Use the absolute checkout path as the argument of the local verifier. The replays isolate modules with the same name in separate temporary directories. The scripts use the Lean version pinned in `research/burnside-5`. Research CI does not build these files.
+
 ## What is here
 
 Write $B=B(2,5)=\langle a,t\rangle$, $x^y=y^{-1}xy$ and $[x,y]=x^{-1}x^y$.

@@ -1,0 +1,93 @@
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Rebuilt TwoPositions.lean
+Rebuilt InnerMatches.lean
+Rebuilt InnerCyclic.lean
+Rebuilt InnerFC.lean
+Rebuilt InnerEscape.lean
+Rebuilt InnerDepth.lean
+Rebuilt InnerLoop.lean
+Rebuilt InnerZeros.lean
+Rebuilt InnerCentral.lean
+Rebuilt ThreeTable.lean
+Rebuilt ThreeResidual.lean
+Burnside5.Burnside.Corner.Link.corner [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Corner.Link.self [propext]
+Burnside5.Burnside.Corner.ct_mul [propext]
+Burnside5.Burnside.Corner.ct_inv [propext]
+Burnside5.Burnside.Corner.ct_D [propext]
+Burnside5.Burnside.Corner.ct_N [propext]
+Burnside5.Burnside.Corner.Links.conj [propext]
+Burnside5.Burnside.Corner.Links.commN [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Corner.Links.good [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Corner.Link.meet [propext]
+Burnside5.Burnside.Corner.Link.bridge [propext]
+Burnside5.Burnside.Corner.Links.commD [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Corner.Links.same [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Corner.Links.pair [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Corner.sweep [propext]
+Burnside5.Burnside.Corner.Links.central [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Affine.inverse [Quot.sound, propext]
+Burnside5.Burnside.Affine.derivative [Quot.sound, propext]
+Burnside5.Burnside.Corner.Van.conj [propext]
+Burnside5.Burnside.Corner.norm_eq [Quot.sound, propext]
+Burnside5.Burnside.Corner.diff5 [Quot.sound, propext]
+Burnside5.Burnside.Corner.van_base [propext]
+Burnside5.Burnside.Corner.van_comm [Quot.sound, propext]
+Burnside5.Burnside.Corner.to_links [Quot.sound, propext]
+Burnside5.Burnside.Corner.detect [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Corner.sq_zero [Quot.sound, propext]
+Burnside5.Burnside.Corner.obstruction [propext]
+Burnside5.Burnside.Corner.witness [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Corner.Related.right [propext]
+Burnside5.Burnside.Corner.Related.left [propext]
+Burnside5.Burnside.Corner.PropPair.shift []
+Burnside5.Burnside.Corner.PropPair.sub []
+Burnside5.Burnside.Corner.PropPair.cancel []
+Burnside5.Burnside.Corner.Mid.prop [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Corner.PropPair.vanish []
+Burnside5.Burnside.Corner.local_step [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Corner.Mid.row [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Corner.sample [Quot.sound, propext]
+Burnside5.Burnside.Corner.Tests.odd [Quot.sound, propext]
+Burnside5.Burnside.Corner.bump_cube [propext]
+Burnside5.Burnside.Corner.adj_inverse [propext]
+Burnside5.Burnside.Corner.Tests.right [propext]
+Burnside5.Burnside.Corner.Tests.mid [Quot.sound, propext]
+Burnside5.Burnside.Corner.Tests.row [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Corner.Tests.cover [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Corner.class_cover [propext]
+Burnside5.Burnside.Corner.fixed_class [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Twenty.norm_y [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Twenty.test_square [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Twenty.reduced [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Twenty.eraseW [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Twenty.eraseC [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Twenty.slice [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Twenty.moves [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Twenty.fixes [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Twenty.fixed_word [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Twenty.local_word [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Twenty.finite_of_test [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Twenty.single [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.commuteL [propext]
+Burnside5.Burnside.TwoUnits.odd [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.finite_stab [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.finite_stable [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.form [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.squareJ [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.fixJ [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.erased [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.value [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.term [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.coeffL [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.force [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.finite_of_two [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.two_iff [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+73 theorems, 71 standard only, 2 with inherited rank fact
+t 1 remaining columns 1 2 3 5 8 10 11 13 13 11 11 8 5
+t 2 remaining columns 1 2 3 5 8 9 11 13 13 11 11 8 5
+t 3 remaining columns 1 2 3 5 8 9 11 13 13 11 11 8 5
+680 columns, 99 cases checked
+38 terms, 594 roots, 899 contexts
+Lie derivative 4, affine conjugate 2, even derivative 3
+6646 reduced words, 6051 representatives, length at most 29

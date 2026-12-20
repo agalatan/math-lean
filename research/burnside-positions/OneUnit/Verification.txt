@@ -1,0 +1,92 @@
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Checked CubeBase.lean
+Checked Grade.lean
+Burnside5.Burnside.Grade.commute [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Grade.split [Classical.choice, Quot.sound, propext]
+Checked GradeTable.lean
+Burnside5.Burnside.Grade.pc [Classical.choice, Quot.sound, propext]
+Checked Extract.lean
+Burnside5.Burnside.TwoUnits.Degree.of_f [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.Degree.add [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.Degree.sub [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.Degree.mul [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.TwoUnits.extract [Classical.choice, Quot.sound, propext]
+Checked CoeffFive.lean
+Burnside5.Burnside.TwoUnits.coeff_five [Classical.choice, Quot.sound, propext]
+Checked CentralUnit.lean
+Burnside5.Burnside.TwoUnits.central_unit [Classical.choice, Quot.sound, propext]
+Checked Converse.lean
+Burnside5.Burnside.TwoUnits.class_of_linear [Classical.choice, Quot.sound, propext]
+Checked OneUnit.lean
+Burnside5.Burnside.OneUnit.coefficient [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.commute_of_zero [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.commute_of_linear [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.finite_pair_of_comm [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.finite_of_power [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.finite_of_adjacent [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.power_suffices [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.infinite_coefficient [Classical.choice, Quot.sound, propext]
+Checked BinaryFive.lean
+BinaryFive.commute_of_fifth [Classical.choice, Quot.sound, propext]
+BinaryFive.fifth_iff [Classical.choice, Quot.sound, propext]
+Checked Applications.lean
+Burnside5.Burnside.OneUnit.single_iff_central [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.binary_suffices [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.probe_infinite [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.one_power [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.two_terms [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.probe_finite [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.probe_zero_iff [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.probe_one_iff [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.ordinary_binary [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.ordinary_unit [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.ordinary_probe [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Burnside5.Burnside.OneUnit.ordinary_infinite [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Checked UniversalScalar.lean
+Burnside5.Burnside.UniversalTrace.init [propext]
+Burnside5.Burnside.UniversalTrace.shift [propext]
+Burnside5.Burnside.UniversalTrace.row_sqr [propext]
+Burnside5.Burnside.UniversalTrace.unshift_square [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.UniversalTrace.one [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.UniversalTrace.triple [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.UniversalTrace.unique [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.UniversalTrace.universal_scalar [Classical.choice, Quot.sound, propext]
+Checked Cube.lean
+Burnside5.Burnside.Cube.infinite_value [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.cube_of_central [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.value_infinite [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.zero_suffices [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.cube_suffices [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.finite_cube [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.finite_value [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.ordinary_cube [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Burnside5.Burnside.Cube.ordinary_value [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Burnside5.Burnside.Cube.ordinary_one [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Checked Products.lean
+Burnside5.Burnside.Cube.no_collision [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.distinct [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.expansion [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.all_one [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.support_exact [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.infinite_support [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.below_suffices [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.ordinary_support [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Checked Fibres.lean
+Burnside5.Burnside.Cube.collected [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.finite_of_collision [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.collision [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.ordinary_collision [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Burnside5.Burnside.Cube.concrete [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Checked ResidualPair.lean
+Burnside5.Burnside.Cube.separated [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.infinite_H [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.infinite_HJ [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.cosets_suffice [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.ordinary_cosets [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Burnside5.Burnside.Cube.infinite_moment [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.moment_suffices [Classical.choice, Quot.sound, propext]
+Burnside5.Burnside.Cube.ordinary_moment [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Checked Internal.lean
+Burnside5.Burnside.Cube.maps [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+Burnside5.Burnside.Cube.internal [Classical.choice, PC.rank_test._native.native_decide.ax_1_1, Quot.sound, propext]
+74 theorems, 60 standard only, 14 with inherited rank fact

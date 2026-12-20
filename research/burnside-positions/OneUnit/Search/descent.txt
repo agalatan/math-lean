@@ -1,0 +1,244 @@
+input AbAbCaEaBaEbCbAeAcBaBcBe
+start AbAbCaEaBaEbCbAeAcBaBcBe size 24 cap 30
+COMPLETE best 24 visited 10496 expanded 10496 24=1 26=2 27=120 28=145 29=1220 30=9008
+input AbAbCaEaBcBeAcBaBaEbCbAe
+start AbAbCaEaBcBeAcBaBaEbCbAe size 24 cap 30
+COMPLETE best 24 visited 11041 expanded 11041 24=1 26=4 27=120 28=148 29=1480 30=9288
+input AbAbCaEaBcBaBcBaBaEbCbAeAbAe
+start AbAbCaEaBcBaBcBaBaEbCbAeAbAe size 28 cap 34
+COMPLETE best 28 visited 54576 expanded 54576 28=4 30=8 31=560 32=692 33=5680 34=47632
+input AbAbCbAbCbAeAbAeAcBeAcBeAbAe
+start AbAbCbAbCbAeAbAeAcBeAcBeAbAe size 28 cap 34
+COMPLETE best 28 visited 54576 expanded 54576 28=4 30=8 31=560 32=690 33=5680 34=47634
+input AbAbCbAeAbAbCbAeAcBeAbAeAcBe
+start AbAbCbAeAbAbCbAeAcBeAbAeAcBe size 28 cap 34
+COMPLETE best 28 visited 14293 expanded 14293 28=1 30=4 31=140 32=178 33=1720 34=12250
+input AbAbCbAeAbAeAbAbCbAeAcBeAcBe
+start AbAbCbAeAbAeAbAbCbAeAcBeAcBe size 28 cap 34
+COMPLETE best 28 visited 54576 expanded 54576 28=4 30=8 31=560 32=690 33=5680 34=47634
+input AbAbCaEbCaEaBaEaBcBaBcBeAbAeAbAe
+start AbAbCaEbCaEaBaEaBcBaBcBeAbAeAbAe size 32 cap 38
+shorter 28 AbAbCbAbCbAeAbAeAcBeAcBeAbAe from AbAbCaEbCaEaBaEaBcBaBcBeAbAeAbAe pos 23 match 12 root eAbA step 0
+start AbAbCbAbCbAeAbAeAcBeAcBeAbAe size 28 cap 34
+COMPLETE best 28 visited 54576 expanded 54576 28=4 30=8 31=560 32=690 33=5680 34=47634
+input AbAbCaEbCbAeAbAeAcBeAbAeAcBeAbAe
+start AbAbCaEbCbAeAbAeAcBeAbAeAcBeAbAe size 32 cap 38
+shorter 28 AbAdEaEdEbAdEaEdEbAeAbAdEbAe from AbAbCaEbCbAeAbAeAcBeAbAeAcBeAbAe pos 11 match 22 root eAbAeAcB step 0
+start AbAdEaEdEbAdEaEdEbAeAbAdEbAe size 28 cap 34
+COMPLETE best 28 visited 12987 expanded 12987 28=1 31=140 32=176 33=1120 34=11550
+input AbAbCbAbCaEaBaEaBaEaBcBeAcBeAbAe
+start AbAbCbAbCaEaBaEaBaEaBcBeAcBeAbAe size 32 cap 38
+shorter 28 AbAbCbAbCbAeAbAeAcBeAcBeAbAe from AbAbCbAbCaEaBaEaBaEaBcBeAcBeAbAe pos 9 match 12 root aEaB step 0
+start AbAbCbAbCbAeAbAeAcBeAcBeAbAe size 28 cap 34
+COMPLETE best 28 visited 54576 expanded 54576 28=4 30=8 31=560 32=690 33=5680 34=47634
+input AbAbCbAeAbAbCbAeAbAeAcBaBcBeAbAe
+start AbAbCbAeAbAbCbAeAbAeAcBaBcBeAbAe size 32 cap 38
+shorter 28 AbAbCaEbCbAbCaEbCbAeAbAbCbAe from AbAbCbAeAbAbCbAeAbAeAcBaBcBeAbAe pos 0 match 19 root AbAbCbAe step 0
+start AbAbCaEbCbAbCaEbCbAeAbAbCbAe size 28 cap 34
+COMPLETE best 28 visited 14293 expanded 14293 28=1 30=4 31=140 32=178 33=1720 34=12250
+input AbAbCaEaBaEaBaEaBcBaBcBeAbAeAbAbCbAe
+start AbAbCaEaBaEaBaEaBcBaBcBeAbAeAbAbCbAe size 36 cap 42
+shorter 32 AbAbCbAeAbAbCbAeAbAeAcBaBcBeAbAe from AbAbCaEaBaEaBaEaBcBaBcBeAbAeAbAbCbAe pos 5 match 12 root aEaB step 0
+start AbAbCbAeAbAbCbAeAbAeAcBaBcBeAbAe size 32 cap 38
+shorter 28 AbAbCaEbCbAbCaEbCbAeAbAbCbAe from AbAbCbAeAbAbCbAeAbAeAcBaBcBeAbAe pos 0 match 19 root AbAbCbAe step 0
+start AbAbCaEbCbAbCaEbCbAeAbAbCbAe size 28 cap 34
+COMPLETE best 28 visited 14293 expanded 14293 28=1 30=4 31=140 32=178 33=1720 34=12250
+input AbAbCaEaBaEbCaEaBaEaBaEaBaEaBcBaBcBe
+start AbAbCaEaBaEbCaEaBaEaBaEaBaEaBcBaBcBe size 36 cap 42
+shorter 24 AbAbCaEaBaEbCbAeAcBaBcBe from AbAbCaEaBaEbCaEaBaEaBaEaBaEaBcBaBcBe pos 13 match 16 root aEaB step 0
+start AbAbCaEaBaEbCbAeAcBaBcBe size 24 cap 30
+COMPLETE best 24 visited 10496 expanded 10496 24=1 26=2 27=120 28=145 29=1220 30=9008
+input AbAbCaEaBaEbCaEaBaEaBcBeAcBeAbAeAbAe
+start AbAbCaEaBaEbCaEaBaEaBcBeAcBeAbAeAbAe size 36 cap 42
+shorter 32 AbAbCaEbCbAeAbAeAcBeAbAeAcBeAbAe from AbAbCaEaBaEbCaEaBaEaBcBeAcBeAbAeAbAe pos 27 match 12 root eAbA step 0
+start AbAbCaEbCbAeAbAeAcBeAbAeAcBeAbAe size 32 cap 38
+shorter 28 AbAdEaEdEbAdEaEdEbAeAbAdEbAe from AbAbCaEbCbAeAbAeAcBeAbAeAcBeAbAe pos 11 match 22 root eAbAeAcB step 0
+start AbAdEaEdEbAdEaEdEbAeAbAdEbAe size 28 cap 34
+COMPLETE best 28 visited 12987 expanded 12987 28=1 31=140 32=176 33=1120 34=11550
+input AbAbCaEaBcBeAcBeAbAeAbAeAbAeAbAbCbAe
+start AbAbCaEaBcBeAcBeAbAeAbAeAbAeAbAbCbAe size 36 cap 42
+shorter 24 AbAbCaEaBcBeAcBaBaEbCbAe from AbAbCaEaBcBeAcBeAbAeAbAeAbAeAbAbCbAe pos 15 match 16 root eAbA step 0
+start AbAbCaEaBcBeAcBaBaEbCbAe size 24 cap 30
+COMPLETE best 24 visited 11041 expanded 11041 24=1 26=4 27=120 28=148 29=1480 30=9288
+input AbAbCaEbCaEaBaEaBaEaBaEaBcBaBaEaBcBe
+start AbAbCaEbCaEaBaEaBaEaBaEaBcBaBaEaBcBe size 36 cap 42
+shorter 24 AbAbCaEaBcBeAcBaBaEbCbAe from AbAbCaEbCaEaBaEaBaEaBaEaBcBaBaEaBcBe pos 9 match 16 root aEaB step 0
+start AbAbCaEaBcBeAcBaBaEbCbAe size 24 cap 30
+COMPLETE best 24 visited 11041 expanded 11041 24=1 26=4 27=120 28=148 29=1480 30=9288
+input AbAbCaEbCaEaBaEaBaEaBcBeAbAeAcBeAbAe
+start AbAbCaEbCaEaBaEaBaEaBcBeAbAeAcBeAbAe size 36 cap 42
+shorter 32 AbAbCaEbCbAeAbAeAcBeAbAeAcBeAbAe from AbAbCaEbCaEaBaEaBaEaBcBeAbAeAcBeAbAe pos 9 match 12 root aEaB step 0
+start AbAbCaEbCbAeAbAeAcBeAbAeAcBeAbAe size 32 cap 38
+shorter 28 AbAdEaEdEbAdEaEdEbAeAbAdEbAe from AbAbCaEbCbAeAbAeAcBeAbAeAcBeAbAe pos 11 match 22 root eAbAeAcB step 0
+start AbAdEaEdEbAdEaEdEbAeAbAdEbAe size 28 cap 34
+COMPLETE best 28 visited 12987 expanded 12987 28=1 31=140 32=176 33=1120 34=11550
+input AbAbCaEbCbAeAbAeAbAeAcBaBcBeAbAeAbAe
+start AbAbCaEbCbAeAbAeAbAeAcBaBcBeAbAeAbAe size 36 cap 42
+shorter 32 AbAbCaEbCaEaBaEaBcBaBcBeAbAeAbAe from AbAbCaEbCbAeAbAeAbAeAcBaBcBeAbAeAbAe pos 9 match 12 root bAeA step 0
+start AbAbCaEbCaEaBaEaBcBaBcBeAbAeAbAe size 32 cap 38
+shorter 28 AbAbCbAbCbAeAbAeAcBeAcBeAbAe from AbAbCaEbCaEaBaEaBcBaBcBeAbAeAbAe pos 23 match 12 root eAbA step 0
+start AbAbCbAbCbAeAbAeAcBeAcBeAbAe size 28 cap 34
+COMPLETE best 28 visited 54576 expanded 54576 28=4 30=8 31=560 32=690 33=5680 34=47634
+input AbAbCbAbCaEaBaEaBcBaBaEaBcBeAbAeAbAe
+start AbAbCbAbCaEaBaEaBcBaBaEaBcBeAbAeAbAe size 36 cap 42
+shorter 32 AbAbCbAeAbAbCbAeAbAeAcBaBcBeAbAe from AbAbCbAbCaEaBaEaBcBaBaEaBcBeAbAeAbAe pos 27 match 12 root eAbA step 0
+start AbAbCbAeAbAbCbAeAbAeAcBaBcBeAbAe size 32 cap 38
+shorter 28 AbAbCaEbCbAbCaEbCbAeAbAbCbAe from AbAbCbAeAbAbCbAeAbAeAcBaBcBeAbAe pos 0 match 19 root AbAbCbAe step 0
+start AbAbCaEbCbAbCaEbCbAeAbAbCbAe size 28 cap 34
+COMPLETE best 28 visited 14293 expanded 14293 28=1 30=4 31=140 32=178 33=1720 34=12250
+input AbAbCbAbCaEaBcBeAbAeAcBeAbAeAbAeAbAe
+start AbAbCbAbCaEaBcBeAbAeAcBeAbAeAbAeAbAe size 36 cap 42
+shorter 24 AbAbCaEaBaEbCbAeAcBaBcBe from AbAbCbAbCaEaBcBeAbAeAcBeAbAeAbAeAbAe pos 23 match 16 root eAbA step 0
+start AbAbCaEaBaEbCbAeAcBaBcBe size 24 cap 30
+COMPLETE best 24 visited 10496 expanded 10496 24=1 26=2 27=120 28=145 29=1220 30=9008
+input AbAbCaEaBaEaBaEaBaEaBcBeAbAeAcBeAbAbCbAe
+start AbAbCaEaBaEaBaEaBaEaBcBeAbAeAcBeAbAbCbAe size 40 cap 46
+shorter 28 AbAbCbAeAbAbCbAeAcBeAbAeAcBe from AbAbCaEaBaEaBaEaBaEaBcBeAbAeAcBeAbAbCbAe pos 5 match 16 root aEaB step 0
+start AbAbCbAeAbAbCbAeAcBeAbAeAcBe size 28 cap 34
+COMPLETE best 28 visited 14293 expanded 14293 28=1 30=4 31=140 32=178 33=1720 34=12250
+input AbAbCaEaBaEaBaEaBaEaBcBeAcBeAbAbCbAeAbAe
+start AbAbCaEaBaEaBaEaBaEaBcBeAcBeAbAbCbAeAbAe size 40 cap 46
+shorter 28 AbAbCbAeAbAeAbAbCbAeAcBeAcBe from AbAbCaEaBaEaBaEaBaEaBcBeAcBeAbAbCbAeAbAe pos 5 match 16 root aEaB step 0
+start AbAbCbAeAbAeAbAbCbAeAcBeAcBe size 28 cap 34
+COMPLETE best 28 visited 54576 expanded 54576 28=4 30=8 31=560 32=690 33=5680 34=47634
+input AbAbCaEaBaEaBaEaBcBaBcBaBaEaBaEaBaEbCbAe
+start AbAbCaEaBaEaBaEaBcBaBcBaBaEaBaEaBaEbCbAe size 40 cap 46
+shorter 36 AbAbCbAbCaEaBaEaBcBaBaEaBcBeAbAeAbAe from AbAbCaEaBaEaBaEaBcBaBcBaBaEaBaEaBaEbCbAe pos 5 match 12 root aEaB step 0
+start AbAbCbAbCaEaBaEaBcBaBaEaBcBeAbAeAbAe size 36 cap 42
+shorter 32 AbAbCbAeAbAbCbAeAbAeAcBaBcBeAbAe from AbAbCbAbCaEaBaEaBcBaBaEaBcBeAbAeAbAe pos 27 match 12 root eAbA step 0
+start AbAbCbAeAbAbCbAeAbAeAcBaBcBeAbAe size 32 cap 38
+shorter 28 AbAbCaEbCbAbCaEbCbAeAbAbCbAe from AbAbCbAeAbAbCbAeAbAeAcBaBcBeAbAe pos 0 match 19 root AbAbCbAe step 0
+start AbAbCaEbCbAbCaEbCbAeAbAbCbAe size 28 cap 34
+COMPLETE best 28 visited 14293 expanded 14293 28=1 30=4 31=140 32=178 33=1720 34=12250
+input AbAbCaEaBaEaBcBaBaEaBaEaBcBaBaEaBaEbCbAe
+start AbAbCaEaBaEaBcBaBaEaBaEaBcBaBaEaBaEbCbAe size 40 cap 46
+COMPLETE best 40 visited 342638 expanded 342638 40=13 42=50 43=2600 44=3249 45=31300 46=305426
+input AbAbCaEaBaEaBcBeAbAeAcBaBaEaBaEbCbAeAbAe
+start AbAbCaEaBaEaBcBeAbAeAcBaBaEaBaEbCbAeAbAe size 40 cap 46
+COMPLETE best 40 visited 334753 expanded 334753 40=13 42=34 43=2600 44=3210 45=27940 46=300956
+input AbAbCaEaBaEbCaEaBcBaBaEaBcBeAbAeAbAeAbAe
+start AbAbCaEaBaEbCaEaBcBaBaEaBcBeAbAeAbAeAbAe size 40 cap 46
+shorter 28 AbAbCbAeAbAbCbAeAcBeAbAeAcBe from AbAbCaEaBaEbCaEaBcBaBaEaBcBeAbAeAbAeAbAe pos 27 match 16 root eAbA step 0
+start AbAbCbAeAbAbCbAeAcBeAbAeAcBe size 28 cap 34
+COMPLETE best 28 visited 14293 expanded 14293 28=1 30=4 31=140 32=178 33=1720 34=12250
+input AbAbCaEaBaEbCbAeAbAeAbAeAcBeAcBeAbAeAbAe
+start AbAbCaEaBaEbCbAeAbAeAbAeAcBeAcBeAbAeAbAe size 40 cap 46
+shorter 36 AbAbCaEaBaEbCaEaBaEaBcBeAcBeAbAeAbAe from AbAbCaEaBaEbCbAeAbAeAbAeAcBeAcBeAbAeAbAe pos 13 match 12 root bAeA step 0
+start AbAbCaEaBaEbCaEaBaEaBcBeAcBeAbAeAbAe size 36 cap 42
+shorter 32 AbAbCaEbCbAeAbAeAcBeAbAeAcBeAbAe from AbAbCaEaBaEbCaEaBaEaBcBeAcBeAbAeAbAe pos 27 match 12 root eAbA step 0
+start AbAbCaEbCbAeAbAeAcBeAbAeAcBeAbAe size 32 cap 38
+shorter 28 AbAdEaEdEbAdEaEdEbAeAbAdEbAe from AbAbCaEbCbAeAbAeAcBeAbAeAcBeAbAe pos 11 match 22 root eAbAeAcB step 0
+start AbAdEaEdEbAdEaEdEbAeAbAdEbAe size 28 cap 34
+COMPLETE best 28 visited 12987 expanded 12987 28=1 31=140 32=176 33=1120 34=11550
+input AbAbCaEaBcBaBcBeAbAeAbAeAbAeAbAbCbAeAbAe
+start AbAbCaEaBcBaBcBeAbAeAbAeAbAeAbAbCbAeAbAe size 40 cap 46
+shorter 28 AbAbCaEaBcBaBcBaBaEbCbAeAbAe from AbAbCaEaBcBaBcBeAbAeAbAeAbAeAbAbCbAeAbAe pos 15 match 16 root eAbA step 0
+start AbAbCaEaBcBaBcBaBaEbCbAeAbAe size 28 cap 34
+COMPLETE best 28 visited 54576 expanded 54576 28=4 30=8 31=560 32=692 33=5680 34=47632
+input AbAbCaEbCaEaBcBaBaEaBaEaBcBeAbAeAbAeAbAe
+start AbAbCaEbCaEaBcBaBaEaBaEaBcBeAbAeAbAeAbAe size 40 cap 46
+shorter 28 AbAbCbAeAbAeAbAbCbAeAcBeAcBe from AbAbCaEbCaEaBcBaBaEaBaEaBcBeAbAeAbAeAbAe pos 27 match 16 root eAbA step 0
+start AbAbCbAeAbAeAbAbCbAeAcBeAcBe size 28 cap 34
+COMPLETE best 28 visited 54576 expanded 54576 28=4 30=8 31=560 32=690 33=5680 34=47634
+input AbAbCbAbCaEaBaEaBaEaBaEaBcBaBaEaBaEaBcBe
+start AbAbCbAbCaEaBaEaBaEaBaEaBcBaBaEaBaEaBcBe size 40 cap 46
+shorter 28 AbAbCaEaBcBaBcBaBaEbCbAeAbAe from AbAbCbAbCaEaBaEaBaEaBaEaBcBaBaEaBaEaBcBe pos 9 match 16 root aEaB step 0
+start AbAbCaEaBcBaBcBaBaEbCbAeAbAe size 28 cap 34
+COMPLETE best 28 visited 54576 expanded 54576 28=4 30=8 31=560 32=692 33=5680 34=47632
+input AbAbCaEaBaEaBaEaBcBaBaEaBcBeAbAeAbAbCbAeAbAe
+start AbAbCaEaBaEaBaEaBcBaBaEaBcBeAbAeAbAbCbAeAbAe size 44 cap 50
+shorter 40 AbAbCaEaBaEaBcBaBaEaBaEaBcBaBaEaBaEbCbAe from AbAbCaEaBaEaBaEaBcBaBaEaBcBeAbAeAbAbCbAeAbAe pos 5 match 12 root aEaB step 0
+start AbAbCaEaBaEaBcBaBaEaBaEaBcBaBaEaBaEbCbAe size 40 cap 46
+COMPLETE best 40 visited 342638 expanded 342638 40=13 42=50 43=2600 44=3249 45=31300 46=305426
+input AbAbCaEaBaEaBcBaBaEaBaEaBcBeAbAeAbAeAbAbCbAe
+start AbAbCaEaBaEaBcBaBaEaBaEaBcBeAbAeAbAeAbAbCbAe size 44 cap 50
+shorter 40 AbAbCaEaBaEaBcBaBaEaBaEaBcBaBaEaBaEbCbAe from AbAbCaEaBaEaBcBaBaEaBaEaBcBeAbAeAbAeAbAbCbAe pos 27 match 12 root eAbA step 0
+start AbAbCaEaBaEaBcBaBaEaBaEaBcBaBaEaBaEbCbAe size 40 cap 46
+COMPLETE best 40 visited 342638 expanded 342638 40=13 42=50 43=2600 44=3249 45=31300 46=305426
+input AbAbCaEaBaEaBcBeAbAeAcBeAbAeAbAeAbAbCbAeAbAe
+start AbAbCaEaBaEaBcBeAbAeAcBeAbAeAbAeAbAbCbAeAbAe size 44 cap 50
+shorter 40 AbAbCaEaBaEaBcBeAbAeAcBaBaEaBaEbCbAeAbAe from AbAbCaEaBaEaBcBeAbAeAcBeAbAeAbAeAbAbCbAeAbAe pos 23 match 12 root eAbA step 0
+start AbAbCaEaBaEaBcBeAbAeAcBaBaEaBaEbCbAeAbAe size 40 cap 46
+COMPLETE best 40 visited 334753 expanded 334753 40=13 42=34 43=2600 44=3210 45=27940 46=300956
+input AbAbCaEaBaEbCaEaBaEaBaEaBcBaBaEaBaEaBcBeAbAe
+start AbAbCaEaBaEbCaEaBaEaBaEaBcBaBaEaBaEaBcBeAbAe size 44 cap 50
+shorter 40 AbAbCaEaBaEaBcBeAbAeAcBaBaEaBaEbCbAeAbAe from AbAbCaEaBaEbCaEaBaEaBaEaBcBaBaEaBaEaBcBeAbAe pos 13 match 12 root aEaB step 0
+start AbAbCaEaBaEaBcBeAbAeAcBaBaEaBaEbCbAeAbAe size 40 cap 46
+COMPLETE best 40 visited 334753 expanded 334753 40=13 42=34 43=2600 44=3210 45=27940 46=300956
+input AbAbCaEaBaEaBaEaBcBaBaEaBcBaBaEaBaEaBaEbCbAeAbAe
+start AbAbCaEaBaEaBaEaBcBaBaEaBcBaBaEaBaEaBaEbCbAeAbAe size 48 cap 54
+shorter 44 AbAbCaEaBaEaBcBaBaEaBaEaBcBeAbAeAbAeAbAbCbAe from AbAbCaEaBaEaBaEaBcBaBaEaBcBaBaEaBaEaBaEbCbAeAbAe pos 5 match 12 root aEaB step 0
+start AbAbCaEaBaEaBcBaBaEaBaEaBcBeAbAeAbAeAbAbCbAe size 44 cap 50
+shorter 40 AbAbCaEaBaEaBcBaBaEaBaEaBcBaBaEaBaEbCbAe from AbAbCaEaBaEaBcBaBaEaBaEaBcBeAbAeAbAeAbAbCbAe pos 27 match 12 root eAbA step 0
+start AbAbCaEaBaEaBcBaBaEaBaEaBcBaBaEaBaEbCbAe size 40 cap 46
+COMPLETE best 40 visited 342638 expanded 342638 40=13 42=50 43=2600 44=3249 45=31300 46=305426
+input AbAbCbAbCbAeAbAeAbAeAbAeAcBeAbAeAcBeAbAeAbAeAbAe
+start AbAbCbAbCbAeAbAeAbAeAbAeAcBeAbAeAcBeAbAeAbAeAbAe size 48 cap 54
+shorter 36 AbAbCbAbCaEaBcBeAbAeAcBeAbAeAbAeAbAe from AbAbCbAbCbAeAbAeAbAeAbAeAcBeAbAeAcBeAbAeAbAeAbAe pos 9 match 16 root bAeA step 0
+start AbAbCbAbCaEaBcBeAbAeAcBeAbAeAbAeAbAe size 36 cap 42
+shorter 24 AbAbCaEaBaEbCbAeAcBaBcBe from AbAbCbAbCaEaBcBeAbAeAcBeAbAeAbAeAbAe pos 23 match 16 root eAbA step 0
+start AbAbCaEaBaEbCbAeAcBaBcBe size 24 cap 30
+COMPLETE best 24 visited 10496 expanded 10496 24=1 26=2 27=120 28=145 29=1220 30=9008
+input AbAbCbAeAbAbCbAeAbAeAbAeAbAeAcBeAcBeAbAeAbAeAbAe
+start AbAbCbAeAbAbCbAeAbAeAbAeAbAeAcBeAcBeAbAeAbAeAbAe size 48 cap 54
+shorter 44 AbAbCaEaBaEaBaEbCaEbCaEaBaEaBaEbCbAeAbAbCbAe from AbAbCbAeAbAbCbAeAbAeAbAeAbAeAcBeAcBeAbAeAbAeAbAe pos 0 match 19 root AbAbCbAe step 0
+start AbAbCaEaBaEaBaEbCaEbCaEaBaEaBaEbCbAeAbAbCbAe size 44 cap 50
+shorter 36 AbAbCaEbCaEaBaEaBaEaBaEaBcBaBaEaBcBe from AbAbCaEbCaEaBaEaBaEbCbAeAbAbCbAeAbAbCbAeAbAe pos 19 match 24 root bCbAeAbA step 0
+start AbAbCaEbCaEaBaEaBaEaBaEaBcBaBaEaBcBe size 36 cap 42
+shorter 24 AbAbCaEaBcBeAcBaBaEbCbAe from AbAbCaEbCaEaBaEaBaEaBaEaBcBaBaEaBcBe pos 9 match 16 root aEaB step 0
+start AbAbCaEaBcBeAcBaBaEbCbAe size 24 cap 30
+COMPLETE best 24 visited 11041 expanded 11041 24=1 26=4 27=120 28=148 29=1480 30=9288
+input AbAbCbAeAbAeAbAbCbAeAbAeAbAeAcBeAbAeAcBeAbAeAbAe
+start AbAbCbAeAbAeAbAbCbAeAbAeAbAeAcBeAbAeAcBeAbAeAbAe size 48 cap 54
+shorter 40 AbAbCaEbCaEaBaEbCaEbCbAeAbAeAbAbCbAeAbAe from AbAbCbAeAbAeAbAbCbAeAbAeAbAeAcBeAbAeAcBeAbAeAbAe pos 0 match 27 root AbAbCbAeAbAe step 0
+start AbAbCaEbCaEaBaEbCaEbCbAeAbAeAbAbCbAeAbAe size 40 cap 46
+COMPLETE best 40 visited 334753 expanded 334753 40=13 42=34 43=2600 44=3210 45=27940 46=300956
+input AbAbCaEaBaEaBaEaBaEaBcBeAbAeAcBaBaEaBaEaBaEaBaEbCbAe
+start AbAbCaEaBaEaBaEaBaEaBcBeAbAeAcBaBaEaBaEaBaEaBaEbCbAe size 52 cap 58
+shorter 40 AbAbCaEaBaEbCaEaBcBaBaEaBcBeAbAeAbAeAbAe from AbAbCaEaBaEaBaEaBaEaBcBeAbAeAcBaBaEaBaEaBaEaBaEbCbAe pos 5 match 16 root aEaB step 0
+start AbAbCaEaBaEbCaEaBcBaBaEaBcBeAbAeAbAeAbAe size 40 cap 46
+shorter 28 AbAbCbAeAbAbCbAeAcBeAbAeAcBe from AbAbCaEaBaEbCaEaBcBaBaEaBcBeAbAeAbAeAbAe pos 27 match 16 root eAbA step 0
+start AbAbCbAeAbAbCbAeAcBeAbAeAcBe size 28 cap 34
+COMPLETE best 28 visited 14293 expanded 14293 28=1 30=4 31=140 32=178 33=1720 34=12250
+input AbAbCaEaBaEaBaEaBaEaBcBeAcBaBaEaBaEaBaEaBaEbCbAeAbAe
+start AbAbCaEaBaEaBaEaBaEaBcBeAcBaBaEaBaEaBaEaBaEbCbAeAbAe size 52 cap 58
+shorter 40 AbAbCaEbCaEaBcBaBaEaBaEaBcBeAbAeAbAeAbAe from AbAbCaEaBaEaBaEaBaEaBcBeAcBaBaEaBaEaBaEaBaEbCbAeAbAe pos 5 match 16 root aEaB step 0
+start AbAbCaEbCaEaBcBaBaEaBaEaBcBeAbAeAbAeAbAe size 40 cap 46
+shorter 28 AbAbCbAeAbAeAbAbCbAeAcBeAcBe from AbAbCaEbCaEaBcBaBaEaBaEaBcBeAbAeAbAeAbAe pos 27 match 16 root eAbA step 0
+start AbAbCbAeAbAeAbAbCbAeAcBeAcBe size 28 cap 34
+COMPLETE best 28 visited 54576 expanded 54576 28=4 30=8 31=560 32=690 33=5680 34=47634
+input AbAbCbAeAbAeAbAbCbAeAbAeAbAeAbAeAcBaBcBeAbAeAbAeAbAe
+start AbAbCbAeAbAeAbAbCbAeAbAeAbAeAbAeAcBaBcBeAbAeAbAeAbAe size 52 cap 58
+shorter 44 AbAbCaEaBaEbCbAbCaEaBaEbCbAeAbAeAbAbCbAeAbAe from AbAbCbAeAbAeAbAbCbAeAbAeAbAeAbAeAcBaBcBeAbAeAbAeAbAe pos 0 match 27 root AbAbCbAeAbAe step 0
+start AbAbCaEaBaEbCbAbCaEaBaEbCbAeAbAeAbAbCbAeAbAe size 44 cap 50
+shorter 28 AbAbCbAbCbAeAcBeAbAeAbAeAcBe from AbAdEaEdEbAdEaEdEaEdEbAdEaEdEaEdEbAdEaEdEbAe pos 3 match 38 root dEaEdEbAdEaE step 0
+start AbAbCbAbCbAeAcBeAbAeAbAeAcBe size 28 cap 34
+COMPLETE best 28 visited 54576 expanded 54576 28=4 30=8 31=560 32=692 33=5680 34=47632
+terminals 12 short 9
+deeper AbAbCaEaBaEbCbAeAcBaBcBe
+start AbAbCaEaBaEbCbAeAcBaBcBe size 24 cap 32
+COMPLETE best 24 visited 216030 expanded 216030 24=1 26=2 27=120 28=145 29=1220 30=9008 31=29470 32=176064
+deeper AbAbCaEaBcBaBcBaBaEbCbAeAbAe
+start AbAbCaEaBcBaBcBaBaEbCbAeAbAe size 28 cap 36
+COMPLETE best 28 visited 1141389 expanded 1141389 28=4 30=8 31=560 32=692 33=5680 34=47632 35=153480 36=933333
+deeper AbAbCaEaBcBeAcBaBaEbCbAe
+start AbAbCaEaBcBeAcBaBaEbCbAe size 24 cap 32
+COMPLETE best 24 visited 239728 expanded 239728 24=1 26=4 27=120 28=148 29=1480 30=9288 31=31980 32=196707
+deeper AbAbCaEbCbAbCaEbCbAeAbAbCbAe
+start AbAbCaEbCbAbCaEbCbAeAbAbCbAe size 28 cap 36
+COMPLETE best 28 visited 316398 expanded 316398 28=1 30=4 31=140 32=178 33=1720 34=12250 35=41580 36=260525
+deeper AbAbCbAbCbAeAbAeAcBeAcBeAbAe
+start AbAbCbAbCbAeAbAeAcBeAcBeAbAe size 28 cap 36
+COMPLETE best 28 visited 1140352 expanded 1140352 28=4 30=8 31=560 32=690 33=5680 34=47650 35=153040 36=932720
+deeper AbAbCbAbCbAeAcBeAbAeAbAeAcBe
+start AbAbCbAbCbAeAcBeAbAeAbAeAcBe size 28 cap 36
+COMPLETE best 28 visited 1141389 expanded 1141389 28=4 30=8 31=560 32=692 33=5680 34=47632 35=153480 36=933333
+deeper AbAbCbAeAbAbCbAeAcBeAbAeAcBe
+start AbAbCbAeAbAbCbAeAcBeAbAeAcBe size 28 cap 36
+COMPLETE best 28 visited 316398 expanded 316398 28=1 30=4 31=140 32=178 33=1720 34=12250 35=41580 36=260525
+deeper AbAbCbAeAbAeAbAbCbAeAcBeAcBe
+start AbAbCbAeAbAeAbAbCbAeAcBeAcBe size 28 cap 36
+COMPLETE best 28 visited 1140352 expanded 1140352 28=4 30=8 31=560 32=690 33=5680 34=47650 35=153040 36=932720
+deeper AbAdEaEdEbAdEaEdEbAeAbAdEbAe
+start AbAdEaEdEbAdEaEdEbAeAbAdEbAe size 28 cap 36
+COMPLETE best 28 visited 256834 expanded 256834 28=1 31=140 32=176 33=1120 34=11550 35=36380 36=207467

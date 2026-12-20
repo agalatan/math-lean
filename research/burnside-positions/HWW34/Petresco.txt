@@ -1,0 +1,7 @@
+'Burnside5.Burnside.Petresco.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.twelve' depends on axioms: [propext, Classical.choice, Quot.sound]

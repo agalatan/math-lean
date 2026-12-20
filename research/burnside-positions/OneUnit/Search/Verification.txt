@@ -1,0 +1,5 @@
+pairs 250 unique 40 by length [(24, 32), (28, 57), (32, 30), (36, 44), (40, 50), (44, 24), (48, 10), (52, 3)]
+40 cases, 12 terminal words. Verified every logged local shortening and count.
+Independent commutator DcAbCbCdCbAbDcBcBaCdBaBc [('AbAbCaEaBcBaBaEbCbAeAcBe', 34, 5236083)]
+Terminal runs [(40, 48, 7758552), (40, 48, 7301419), (24, 34, 4759653), (24, 34, 5236083), (40, 48, 7301419)]
+Marking replay matched.

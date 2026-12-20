@@ -1,0 +1,136 @@
+'Burnside5.Burnside.Last.products46' depends on axioms: [propext]
+'Burnside5.Burnside.Last.flip_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Last.no_inverse' depends on axioms: [propext]
+'Burnside5.Burnside.Last.recover' depends on axioms: [propext]
+'Burnside5.Burnside.Last.finite_mod_center' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.Axis.passA._native.native_decide.ax_1_1,
+ Burnside5.Burnside.Axis.passB._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.finite_of_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.Axis.passA._native.native_decide.ax_1_1,
+ Burnside5.Burnside.Axis.passB._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.central_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Last.flip_involutive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Last.finite_of_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.Axis.passA._native.native_decide.ax_1_1,
+ Burnside5.Burnside.Axis.passB._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.change_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Last.r_natural' depends on axioms: [propext]
+'Burnside5.Burnside.Last.r_finite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.Axis.passA._native.native_decide.ax_1_1,
+ Burnside5.Burnside.Axis.passB._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.finite_of_commuting_r' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.Axis.passA._native.native_decide.ax_1_1,
+ Burnside5.Burnside.Axis.passB._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.finite_of_near' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.Axis.passA._native.native_decide.ax_1_1,
+ Burnside5.Burnside.Axis.passB._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.map_z32' depends on axioms: [propext]
+'Burnside5.Burnside.Last.map_z33' depends on axioms: [propext]
+'Burnside5.Burnside.Last.map_z' depends on axioms: [propext]
+'Burnside5.Burnside.Last.z_deep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Last.finite_z' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.PC.rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.chain' depends on axioms: [propext]
+'Burnside5.Burnside.Last.finite_pairing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.PC.rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.finite_pair_of_central' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Last.z_inv_inv_deep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Last.finite_z_inv_inv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.PC.rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.finite_power_pairing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.PC.rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.power_pairing_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.Axis.passA._native.native_decide.ax_1_1,
+ Burnside5.Burnside.Axis.passB._native.native_decide.ax_1_1,
+ Burnside5.Burnside.PC.rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.comm_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.Axis.passA._native.native_decide.ax_1_1,
+ Burnside5.Burnside.Axis.passB._native.native_decide.ax_1_1,
+ Burnside5.Burnside.PC.rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.finite_near' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.PC.rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.finite_recovery' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.PC.rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.near_natural' depends on axioms: [propext]
+'Burnside5.Burnside.Last.twice_natural' depends on axioms: [propext]
+'Burnside5.Burnside.Last.word_iff_near' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.Axis.passA._native.native_decide.ax_1_1,
+ Burnside5.Burnside.Axis.passB._native.native_decide.ax_1_1,
+ Burnside5.Burnside.PC.rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.normal_equality' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.Axis.passA._native.native_decide.ax_1_1,
+ Burnside5.Burnside.Axis.passB._native.native_decide.ax_1_1,
+ Burnside5.Burnside.PC.rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.finite_candidate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.PC.rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.candidate_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.Axis.passA._native.native_decide.ax_1_1,
+ Burnside5.Burnside.Axis.passB._native.native_decide.ax_1_1,
+ Burnside5.Burnside.PC.rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.candidate_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.Axis.passA._native.native_decide.ax_1_1,
+ Burnside5.Burnside.Axis.passB._native.native_decide.ax_1_1,
+ Burnside5.Burnside.PC.rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.recovery_error' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Burnside5.Burnside.Axis.passA._native.native_decide.ax_1_1,
+ Burnside5.Burnside.Axis.passB._native.native_decide.ax_1_1,
+ Burnside5.Burnside.PC.rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Petresco.terms_congr' depends on axioms: [propext, Quot.sound]
+'Burnside5.Burnside.Petresco.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.terms_stable' depends on axioms: [propext]
+'Burnside5.Burnside.Petresco.powers_mod' depends on axioms: [propext]
+'Burnside5.Burnside.Petresco.high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Petresco.twelve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.PairLift.signal_inverts' depends on axioms: [propext]
+'Burnside5.Burnside.PairLift.signal_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.PairLift.signal_map' depends on axioms: [propext]
+'Burnside5.Burnside.PairLift.recover' depends on axioms: [propext]
+'Burnside5.Burnside.PairLift.finite_of_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.PairLift.fixed_symm' depends on axioms: [propext]
+'Burnside5.Burnside.PairLift.fixed_map' depends on axioms: [propext]
+'Burnside5.Burnside.PairLift.finite_of_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.PairLift.free_finite_of_one' depends on axioms: [propext, Classical.choice, Quot.sound]

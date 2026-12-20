@@ -1,0 +1,7 @@
+'Burnside5.Burnside.Exact12.row_eq' depends on axioms: [propext]
+'Burnside5.Burnside.Exact12.triangle_eq' depends on axioms: [propext]
+'Burnside5.Burnside.Exact12.swap_triangle' depends on axioms: [propext]
+'Burnside5.Burnside.Exact12.c12_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Exact12.combined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Exact12.conjugates' does not depend on any axioms
+'Burnside5.Burnside.Exact12.raw' does not depend on any axioms

@@ -1,0 +1,85 @@
+240 matrices, 40 signed triangles, 24 signed vertices
+Signed triangle weight sums and all 576 signed path counts agree
+120 group elements, 20 triangles, 12 vertices
+Five vertex sums leave exactly the five T^i ST triangles
+Adjacency squared equals the binary identity
+240 matrices, 40 signed triangles, 24 signed vertices
+Signed triangle weight sums and all 576 signed path counts agree
+Four signed label tables and 480 power comparisons all agree modulo 125
+The seed triangle has label 1 and hence order 125
+U acbabcacbcabcbacbcacbabcabacabcbacabacbcabcbacbcabacabc
+V cbacabacbcabcbacbcabacabcbacabacbabcacbcabcbacbcacbabca
+Common marked coordinates from 1 to 34 0000311000100020131314301323304224
+124 [4, 3]
+142 [4, 4]
+012 [2, 2]
+Corrected signed pair ACBAbacbAB BAbcabABCA
+Cumulative dimensions including the unit [1, 3, 7, 15, 31, 57, 101, 171, 275, 415]
+Bound 22 total 35949 distinct 35948
+Unique binary pair ('xyxyxxyxyxxyyxyxyyxyxy', 'yxyxyyxyxyyxxyxyxxyxyx')
+Bound 30 total 147256 distinct 147256
+11 11 1 7
+12 12 1 17
+14 11 1 17
+111 111 1 22537
+112 112 1 485183
+113 112 1 78009
+114 111 1 12848
+124 121 1 33104
+134 121 1 16729
+Covered 80 steps of length two or three.
+111 1 4
+112 1 34
+113 1 41
+114 125 127
+No 10-state path on the first 100 labels. 137818 search nodes.
+No 10-state path on labels 2-101. 140805 search nodes.
+No 11-state path with a unique incoming label on labels 2-201. 32469 search nodes.
+An 11-state graph accepts the infinite schedule after five distinct map tuples.
+[{1: 1, 4: 4, 2: 6}, {2: 2, 4: 8}, {4: 3, 1: 10}, {1: 0, 2: 8}, {2: 5, 1: 9}, {4: 6, 1: 1}, {1: 7}, {2: 2, 4: 4}, {1: 7}, {2: 2}, {4: 4}]
+First nonzero coordinate of the conjugate d of P 4
+0 1 6 3
+1 4 19 3
+2 9 -1 3
+3 15 -1 3
+4 -1 -1 3
+5 -1 -1 3
+6 -1 -1 3
+7 -1 -1 3
+20 mixed roots including ab, maximum length 11
+missing set()
+133 rows, 27 propagation rows, odd terms ['AB']
+u AABB
+z-2 AAb
+z-1 BB
+z0 AA
+z1 Abb
+z2 AABBaBB
+q-2 AAB
+q-1 AAbb
+q0 ABB
+q1 ABBaBB
+q2 AABAAb
+f-1 Ab
+e0 ABBAb
+f0 ABAbb
+f-2 AAbab
+e2 AABaB
+e-1 AABBAAbb
+e-2 AABBaaBB
+f1 AABBabaBB
+f2 AABBAAbab
+e1 AABBaBBAAbb
+Without the five W roots: AB Ab AAB AAb ABB Abb AABB AAbb AABaB AAbab ABAbb ABBAb AABAAb ABBaBB AABBaBB AABBAAbb AABBaaBB AABBAAbab AABBabaBB AABBaBBAAbb
+h-2 1 AAbabAAbb
+h-1 1 ABaB
+h0 -1 ABAb
+h1 -1 AAbbABAbb
+h2 1 AABBAAbbABAbb
+25 mixed roots, maximum signed length 13, maximum syllables 8
+AB Ab AAB AAb ABB Abb AABB AAbb ABAb ABaB AABaB AAbab ABAbb ABBAb AABAAb ABBaBB AABBaBB AABBAAbb AABBaaBB AABBAAbab AABBabaBB AAbabAAbb AAbbABAbb AABBaBBAAbb AABBAAbbABAbb
+All five output identifications agree in each of the five rows
+tau 500001 distinct prefixes through 500000
+tau 531442 distinct prefixes including empty, final vector 1044201004202444343120034400232044
+nu 500001 distinct prefixes through 500000
+nu 1594324 distinct prefixes including empty, final vector 0332104310131330434213134331103144

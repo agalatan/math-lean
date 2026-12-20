@@ -1,0 +1,14 @@
+Nielsen dimension=3833
+all words of length <=4 and 48 generator images pass
+zx survives=1
+zy survives=1
+extra survives=1
+after imposing extra fifth alone: 266 273 normal form terms
+after extra fifth and orbit: dimension=3370 zx=0 zy=0
+Squared dimension=3831
+all words of length <=4 and 72 generator images pass
+zx survives=0
+zy survives=1
+extra survives=1
+after imposing extra fifth alone: 0 282 normal form terms
+after extra fifth and orbit: dimension=3325 zx=0 zy=0
