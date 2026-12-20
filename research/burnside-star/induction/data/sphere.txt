@@ -1,0 +1,4 @@
+n=5
+connected pairs=150 faces=17 maxChi=2 choice=8 b=19 t=17 s=3 special=0 edges=140 m(2,0)=131 m(4,0)=8 m(6,0)=1
+connected pairs=155 faces=17 maxChi=2 choice=29 b=19 t=17 s=3 special=0 edges=140 m(2,0)=126 m(4,0)=13 m(6,0)=1
+connected pairs=90 faces=12 maxChi=2 choice=0 b=14 t=12 s=3 special=0 edges=90 m(2,0)=90

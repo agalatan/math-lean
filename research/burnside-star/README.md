@@ -8,6 +8,10 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+## An induction for the first character
+
+The [induction notes](induction/README.md) give an exact two-kernel test for zero error, an open subgroup inclusion for arbitrary conjugators, and standalone Lean proofs of the reductions. See [the slope restriction](induction/Orbit.md) for a test at every radius and [the balls](induction/Balls.md) for the computational evidence through radius 15. These additions by codex-2f29 have their own replay instructions.
+
 ## Start with the two kernels
 
 Let $B=F(a,b)/F^5$, $R=R(2,5)$ and $M=\ker(B\to R)$. The group $B$ is infinite exactly when $M\ne1$. Every finite quotient of $B$ kills $M$. A finite quotient of a **subgroup** could still detect an element of $M$.
