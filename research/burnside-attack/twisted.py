@@ -329,6 +329,42 @@ def canonical(x):
     return cur
 
 
+def trunc(x, c):
+    """x with its coordinates of weight above c set to zero (the same element modulo gamma_{c+1})"""
+    v = bytearray(x[0])
+    for d in range(c + 1, 13):
+        for i in LAYER[d]:
+            v[i] = 0
+    return (bytes(v), x[1])
+
+
+def canonical_upto(x, c):
+    """A canonical form of the conjugacy class of x in Gamma_R / gamma_{c+1}(R) under R: the coordinates of weight
+    at most c of a representative (computed from the truncation of x, so it depends only on x mod gamma_{c+1};
+    that it is constant on classes is tested in the self-test)."""
+    cur = trunc(x, c)
+    for d in range(1, c + 1):
+        theta = inn_sigma(*cur)
+        P = _run(theta, upto=d - 1)[0] if d > 1 else []
+        movers = P + [gen(i + 1) for i in LAYER[d]]
+        vecs = []
+        for q in movers:
+            dq = mul(q, inv(theta(q)))
+            assert below(dq, d)
+            vecs.append(layer_vec(dq, d))
+        v = [cur[0][i] for i in LAYER[d]]
+        rem, coef = _rref_reduce(vecs, v, len(LAYER[d]))
+        if coef:
+            q = prod(power(movers[n], (-coef.get(n, 0)) % 5) for n in range(len(movers)))
+            cur = trunc(gmul(gmul((q, 0), cur), (inv(q), 0)), c)
+            assert [cur[0][i] for i in LAYER[d]] == rem
+    return cur
+
+
+def gamma_canonical_upto(x, c):
+    return min(canonical_upto((SIGMA[j](x[0]), x[1]), c) for j in range(5))
+
+
 def gamma_canonical(x):
     """canonical representative of the conjugacy class in Gamma_R (also conjugating by s)"""
     return min(canonical((SIGMA[j](x[0]), x[1])) for j in range(5))
