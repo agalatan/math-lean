@@ -250,7 +250,9 @@ table. Its first entry there equals the cube of a fifth Engel word.
   isolate the three-relation quotient. With $t=g^{-1}s^{-1}$ and
   $\rho$ cycling $g,s,t$, try $\rho(w)=w g^{-1}$ for
   `sTstG` or `SgSGt` (capitals are inverses). Either suffices.
-  Alternatively prove an upper bound of 5,136 on the radius-six
+  All 126 comparisons at radius five reduce to `AABeed` in the
+  row of $g$ under $s$. Seek one conjugate of each relator with
+  powers $2,1,-1$ as in S95. Alternatively prove an upper bound of 5,136 on the radius-six
   ball. [S94](notes/CUBICWIDTH.md) excludes two-factor proofs for
   the stated Nielsen tests. For the single forward problem, try the
   ordered product in S93 (3) directly. Its inverse in the overlap

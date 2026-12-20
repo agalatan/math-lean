@@ -112,3 +112,66 @@ for(const [x,y] of marks.values())for(const i of nz){
 console.log({adj,full,counts,checked,reached,pairs,last});
 assert.deepEqual([adj,full,counts],[960,9216,[768,768,768]]);
 assert.deepEqual([checked,reached,pairs,last],[768,8,3000,0]);
+
+// S95. Find actual three-factor identities in R and re-evaluate them.
+function witness(target, expected) {
+  const c=coeff.get(target.slice(6,9).join(''));
+  assert.equal(c.join(''),expected);
+  // Enumerate possible fourth-through-sixth degree matches before degree seven.
+  for(const a of blocks[0].values())for(const b of blocks[1].values()){
+    let prefix='';
+    function digit(x,y,j){
+      return ((40+target[j]-c[0]*x[j]-c[1]*y[j])*recip[c[2]])%5;
+    }
+    for(let j=6;j<15;j++)prefix+=digit(a[0],b[0],j);
+    if(!blocks[2].has(prefix))continue;
+    for(const x of a)for(const y of b){
+      let k=prefix;
+      for(let j=15;j<19;j++)k+=digit(x,y,j);
+      const z=orbits[2].get(k);
+      if(!z)continue;
+      const factors=[x,y,z].map((u,i)=>power(u,c[i]));
+      const delta=mul(inv(factors.reduce(mul)),target);
+      assert(!delta.slice(1,19).some(Boolean));
+      // Try changing each conjugator by an element of gamma_4.
+      // Linear elimination is only a way to propose witnesses.
+      const pivots=[];
+      function eliminate(row){
+        for(let j=0;j<16;j++)if(row[j]){
+          if(!pivots[j]){
+            pivots[j]=row.map(d=>(d*recip[row[j]])%5);
+            return false;
+          }
+          row=row.map((d,l)=>(d+(5-row[j])*pivots[j][l])%5);
+        }
+        return row.slice(16);
+      }
+      const coordinates=u=>Array.from(u.slice(19));
+      for(const [i,u] of factors.entries())for(const [j,g] of basis.entries()){
+        const unit=Array(39).fill(0);
+        unit[13*i+j]=1;
+        eliminate(coordinates(comm(u,g)).concat(unit));
+      }
+      const sol=eliminate(coordinates(delta).concat(Array(39).fill(0)));
+      if(!sol)continue;
+      const adjusted=factors.map((u,i)=>{
+        const h=basis.map((g,j)=>power(g,(5-sol[13*i+j])%5)).reduce(mul);
+        return conj(u,h);
+      });
+      // All 34 coordinates. No linearity assumption on corrections is needed.
+      assert.deepEqual(adjusted.reduce(mul),target);
+      return;
+    }
+  }
+  assert.fail('No witness for '+expected);
+}
+const row=n=>conj(M,power(N,n));
+witness([inv(M),inv(M),inv(row(1)),row(4),row(4),row(3)].reduce(mul),'214');
+const alphabet={g:M,s:N,t,G:inv(M),S:inv(N),T:inv(t)};
+function evaluate(w){return Array.from(w,l=>alphabet[l]).reduce(mul);}
+for(const [w,c] of [['sTstG','334'],['SgSGt','122']]){
+  const rho=Array.from(w,l=>'stgSTG'['gstGST'.indexOf(l)]).join('');
+  witness(mul(evaluate(rho),inv(evaluate(w+'G'))),c);
+}
+for(const w of ['GGTgSSGsTTSt','GGsTSStGTTgS'])witness(evaluate(w),'333');
+console.log('Full finite witnesses for all five S95 targets');

@@ -106,10 +106,12 @@ def markings():
                 yield m | {inv(c): inv(v) for c, v in m.items()}
 
 
-def row_match(w, target):
+def row_match(w, target, cycle_only=False):
     # Return to a row of a under b. We need a zero net b shift mod 5
     # only in the marking used to exhibit a particular witness.
-    for m in markings():
+    for i, m in enumerate(markings()):
+        if cycle_only and i >= 3:
+            break
         v = red("".join(m[c] for c in w))
         if (v.count("b") - v.count("B")) % 5:
             continue
@@ -201,7 +203,7 @@ def main():
     assert ["TsTg", "ggsTs"] in pairs
     assert len(list(markings())) == 24
     for x, y in pairs:
-        assert row_match(y + inv(x), "AABeed"), (x, y)
+        assert row_match(y + inv(x), "AABeed", cycle_only=True), (x, y)
     print(f"{len(reps)} representatives, {len(table)} class-three values")
     print(f"All {len(pairs)} comparisons give AABeed after a change of row")
 

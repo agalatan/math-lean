@@ -78,7 +78,7 @@ $(x,y,x^{-1}y^{-1})$. These 24 markings preserve $tsg=1$
 and are invertible changes of generating pair, since any two
 entries determine the third. For each of the 126 pairs, form
 the longer or later representative times the inverse of the
-other and try these markings.
+other and try just the first three markings, with $(x,y)=(a,b)$.
 
 Use the letters $a,b,c,d,e$ **in row strings only** to denote
 $a,a^b,a^{b^2},a^{b^3},a^{b^4}$. Moving an initial power $b^i$
@@ -124,17 +124,17 @@ about longer conjugators in an infinite $G$ is needed.
 
 Write $N(x)=x\rho(x)\rho^2(x)$ in that order. Let $j$ be the
 number of true equations among
-$
+$$
                  N(s^{g^2})=1,\qquad N((s^{-2})^t)=1 .              \tag{1}
-$
+$$
 Neither equation has been proved in $G$. Then
-$
+$$
  |\operatorname{Ball}_G(6)|=
  \begin{cases}
   2\,659 & G\text{ finite},\\
   5\,161-12j & G\text{ infinite}.
  \end{cases}
-$
+$$
 In particular an upper bound of **5,136** suffices. In the split
 extension, each test in (1) asks whether $xu$ has order three,
 since $(xu)^3=N(x)$.
@@ -157,9 +157,52 @@ second to the end gives the norm of $t^{-1}s^{-2}t$.
 This proves the formula even if both equations hold. It does
 not assert that any of the infinite alternatives occurs.
 
+## All 126 comparisons use all three cyclic relators
+
+The radius-five comparison list gives one target up to the cycle,
+conjugation and inversion. For each of the 126 pairs the checker
+uses just the three cyclic markings, with **no** sign changes or
+swaps. Moving a row index by a common shift amounts to conjugation.
+Thus in the ordinary free exponent-five group each ratio is a
+conjugate of a cyclic image of `AABeed` or its inverse, where
+the row is $g,g^s,g^{s^2},g^{s^3},g^{s^4}$. The cycle permutes the
+defining relators, so these changes preserve both widths below.
+
+Count a power use as a conjugate of a nonzero power of $I_k$
+and a signed use as a conjugate of $I_k^{\pm1}$, with notation
+as in [S94](CUBICWIDTH.md). The following are lower bounds in the
+ordinary free group and exact minima in the marked finite group
+$R$ **before** imposing the three equations.
+
+| Representative | Coefficients on $I_0,I_1,I_2$ | Powers | Signed |
+|---|---|---:|---:|
+| `AABeed` | $(2,1,4)$ | 3 | 4 |
+| $\rho(w)(wg^{-1})^{-1}$ for `sTstG` | $(3,3,4)$ | 3 | 5 |
+| Same ratio for `SgSGt` | $(1,2,2)$ | 3 | 5 |
+| Each of the two norms in (1) | $(3,3,3)$ | 3 | 6 |
+
+Indeed degree four fixes the total exponent of each relator
+modulo five by the S94 basis computation. Each is nonzero.
+A signed expression needs at least the sum of the least absolute
+residues. For the upper bounds in $R$ the
+[width checker](../code/shear/cyclicWidth.mjs) finds one conjugate
+per relator with the specified coefficient and multiplies them
+again in all 34 coordinates. Expand powers into signed uses.
+
+The search first combines the three orbits from S94 through
+degree seven. Once two entries are chosen, subtraction and division
+by the third coefficient give the required third entry. For a
+matching triple $u_i$ of powered lifts it tries conjugating each
+by an element of $\gamma_4(R)$. Gaussian elimination on the tail
+coordinates of the brackets $[u_i,g_j]$ for $6\le j\le18$
+proposes exponents for these corrections. Only the exact final
+product is used to certify existence. None of the finite
+factorizations has been lifted to the ordinary group.
+
 ## Replay
 
 From the repository root with Python assertions enabled, run
 `python3 -B research/burnside-5/code/shear/cyclicBall.py`.
-The class bound and both index arguments have their own
-checks linked above. This reduction is outside Lean.
+Run `node research/burnside-5/code/shear/cyclicWidth.mjs` for the
+finite widths. The class bound and both index arguments have their
+own checks linked above. This reduction is outside Lean.
