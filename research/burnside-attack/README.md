@@ -16,8 +16,12 @@
   generators $u_i$, fifth-power moves).
 - Experiments: `helper_search.cpp`, `collide.cpp`, `explore1..6.py`, `coarse.py`, `endo_coarse.py`, `lines.py`,
   `partners.py`, `pair1.py`, `zoo1.py`, `zoo_words.py`, `normform.py`, `census.py`, `census2.py`,
-  `census_orbits.py`, `orbit.py`, `w21.py`, `w21b..h.py`, and `saturate.cpp` (an adapted copy of
+  `census_orbits.py`, `orbit.py`, `w21.py`, `w21b..h.py`, `chain.py`, and `saturate.cpp` (an adapted copy of
   `research/burnside-infinity/j2/search/Saturate.cpp`).
+- Second round, the disproof side: `pq.cpp` with `pq_input.py` (a 5-quotient algorithm on top of $R$ for the
+  groups $G_L=\langle a,b\mid k^5,\ |k|\le L\rangle$, with the star subgroup of `research/burnside-star` inside
+  each quotient), `cover.py`, `cover_span.py` (the 5-cover of $R$ in Python, an independent check of level 1),
+  `nonp.py`, `nonp0.py` (quotients that are not 5-groups), `star_lines.py`, `stride.py`.
 
 ## What is established
 
@@ -35,7 +39,14 @@ sampled (**N**); `LOG.md` labels each. In short:
 - **C** Among the shear norms of words of at most 10 letters above the lines there are at least 16 classes in
   $\Gamma_R$ up to the known automorphisms; $J_2$ and $L_{47}$ are the two shortest.
 - **N** About 500 + 625 conjugacy classes of order five above each line class.
-- **open** The $(2,1)$ four-vertex question in $\Gamma_R$.
+- **C** $J_2$, $L_{47}$, $E_+$, $E_-$ (and $J_1$) are not consequences of the fifth powers of the words of length at
+  most 5: they are not 1 in an explicit finite 5-group. The largest finite 5-quotients of $G_5,G_6,G_7$ have
+  orders $5^{56},5^{35},5^{34}$, and all these words are 1 in the last two: finite 5-groups decide nothing from
+  $L=6$ on.
+- **C** $J_2\ne1$ in a finite 5-group of order $5^{52}$ in which $J_1=1$ and all fifth powers of words of length at
+  most 5 are 1; and the same with the two words exchanged.
+- **C** The elements $vD^{\pm2}$ of the star subgroup are the ones above exceptional lines; $vD^{\pm1}$ are not.
+- **open** $J_2=1$ in $G_6$? The $(2,1)$ four-vertex question in $\Gamma_R$.
 
 ## How to build or replay
 
@@ -44,4 +55,5 @@ Nothing is built in the repository. `python3 pgroup.py` compiles `fastr_c.cpp` i
 `autos.py` test themselves. Each experiment is `python3 <script> [arguments]` with the arguments given in
 `LOG.md`; `lines.py` and `w21b.py` write pickles into `$BURNSIDE_ATTACK_BUILD` that `partners.py`, `zoo1.py`,
 `zoo_words.py` (path as argument) and `w21c..f.py` read. The C++ programs are single files:
-`c++ -O2 -std=c++17 -o <out> <file>.cpp`.
+`c++ -O2 -std=c++17 -o <out> <file>.cpp`. The tower: `python3 pq_input.py hww.txt`, then
+`pq hww.txt <L> <levels> plain [star] [roots=<file>] [rel=J2] [report=<n>]` (minutes for $L=5$, 7 levels).

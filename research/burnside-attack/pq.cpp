@@ -12,7 +12,7 @@
 // usage: pq <hww.txt> <L> <levels> [shear|plain] [star]
 //         [roots=<file>] [report=<n>]
 //   "shear": the relators are also closed under the shear;  "star": the star subgroup in the last quotient;
-//   roots=: more roots, one word per line;  report=n: list the words of length n whose fifth power is not 1 in
+//   roots=: more roots, one word per line;  rel=<word or name of a test word>: one more relator;  report=n: list the words of length n whose fifth power is not 1 in
 //   the last quotient
 #include <cassert>
 #include <cstdio>
@@ -156,6 +156,11 @@ int main(int argc, char** argv) {
     ifstream f(argv[i] + 6); string w; size_t m = roots.size(); while (f >> w) roots.push_back(w);
     printf("%zu extra roots from %s\n", roots.size() - m, argv[i] + 6);
   }
+  vector<string> relators;
+  for (int i = 4; i < argc; i++) if (string(argv[i]).rfind("rel=", 0) == 0) {        // extra relators (not fifth powers)
+    string w = argv[i] + 4; if (test.count(w)) w = test[w]; relators.push_back(w);
+    printf("extra relator %s\n", argv[i] + 4);
+  }
   printf("L = %d%s: %zu roots\n", L, shear ? " (closed under the shear)" : "", roots.size());
   for (int level = 1; level <= levels; level++) {
     make_tails();
@@ -173,6 +178,11 @@ int main(int argc, char** argv) {
     El ai = inverse(a), bi = inverse(b);
     auto ev = [&](const string& w) { El x = one(); for (char c : w) mulel(x, c == 'a' ? a : c == 'b' ? b : c == 'A' ? ai : bi); return x; };
     { El x = ev("aA"); sp.reduce(x.tv); assert(x.nf.empty()); for (int t : x.tv) assert(t == 0); }
+    for (const string& w : relators) {
+      El x = ev(w);
+      if (!x.nf.empty()) { printf("relator %s: not trivial at the previous level\n", w.c_str()); return 1; }
+      sp.add(x.tv);
+    }
     for (const string& k : roots) {
       string w; for (int r = 0; r < 5; r++) w += k;
       El x = ev(w);

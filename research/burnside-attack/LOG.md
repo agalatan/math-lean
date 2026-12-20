@@ -279,8 +279,8 @@ $K=M_F/[M_F,F]M_F^5$ of the 5-cover of $R$ has **dimension 33**; with all roots 
 | $L$ | roots | new generators at levels 1, 2, … | test words |
 |---|---|---|---|
 | 3 (shear-closed) | 220 | 23 | all five not 1 |
-| 4 | 128 | 20 | all five not 1 at level 1 |
-| 5 | 372 | 10, 2, 4, 2, 4, … (running) | $J_1,J_2,L_{47}$ not 1 at level 1; $E_-$ not 1 at level 3; $E_+$ not 1 at level 4 |
+| 4 | 128 | 20, 8, 12, … (not run further) | all five not 1 at level 1 |
+| 5 | 372 | 10, 2, 4, 2, 4, 0 | $J_1,J_2,L_{47}$ not 1 at level 1; $E_-$ not 1 at level 3; $E_+$ not 1 at level 4 |
 | 6 | 1,104 | 1, 0 | $E_\pm,J_1,J_2,L_{47}$ all 1 |
 | 7 | 3,292 | 0 | all 1 |
 
@@ -290,8 +290,20 @@ $K=M_F/[M_F,F]M_F^5$ of the 5-cover of $R$ has **dimension 33**; with all roots 
   most 5**, whatever the length of the derivation: they are not 1 in a finite 5-group of order $5^{44}$
   ($5^{52}$ for $E_+$) in which all those fifth powers are 1. For $J_2$ this extends the small-cancellation result
   of `burnside-star/notes/Geometry.md` (roots of length at most 2) to length 5.
-- **The largest finite 5-quotient of $G_6$ has order $5^{35}$**, and of $G_7$ it is $R$. All five test words are 1
-  in both.
+- **The largest finite 5-quotients of $G_5$, $G_6$, $G_7$ have orders $5^{56}$, $5^{35}$, $5^{34}$** (the last is
+  $R$). All five test words are 1 in the last two. (When a level adds no generator the tower has ended: a larger
+  finite 5-quotient would contain a proper central extension of the last one by a group of order five.)
+- **A witness that tells $J_2$ from $J_1$.** Add to the relators of $G_5$ the 23 roots of the Lean certificate of
+  $J_1$ (`research/burnside-5/Burnside5/Tools/J1.lean`, lengths 5 to 43). The tower becomes 9, 2, 4, 1, 2, 0: a
+  finite 5-group of order $5^{52}$ in which the fifth powers of all words of length at most 5 and of the 23 roots
+  are 1, hence $J_1=1$, and in which **$J_2\ne1$** (it first appears at level 5; $L_{47}$ and $E_-$ at level 3).
+  So $J_2$ is not a consequence of $J_1=1$ and the fifth powers of the words of length at most 5.
+  At level 1 the three words $J_1,J_2,L_{47}$ die together when the 23 roots are added (one new dimension):
+  modulo $[M_F,F]M_F^5$ and the short fifth powers they are proportional. The separation is deeper.
+  **The mirror run:** with $J_2$ itself as the extra relator the tower is again 9, 2, 4, 1, 2, 0, and now $J_1\ne1$
+  at level 5 ($L_{47}$, $E_-$ at level 3, $E_+$ at level 4). So in the world of $G_5$ the two words are perfectly
+  symmetric: neither follows from the other, with the same numbers. The witness shows that $J_2$ is independent of
+  $J_1$ there; it is not evidence that $J_2$ behaves differently from a word that is 1 in $B$.
 
 **The control, and what it means.** $J_1$ behaves exactly like $J_2$ in this table, and $J_1=1$ in $B$. So the table
 is not evidence about $B$: it is a statement about $G_5$. It is also the end of this road:
@@ -308,7 +320,8 @@ $Q\le S\wr C_5$: a homomorphism from $N_L$ (the normal closure of $b$, generated
 
 - $A_5$: for $L=2,3$ there are homomorphisms with $J_2\mapsto\ne1$ (225+450 and 145+260 tuples), and as many with
   $J_1\mapsto\ne1$. For $L=4,5,6$ only the 868 tuples with cyclic image remain: nothing.
-- $A_6$, $L=6$: 4,588 nontrivial tuples, none with $J_2$ or $J_1$ nontrivial (abelian images).
+- $A_6$ and $A_7$, $L=6$: 4,588 and 15,748 nontrivial tuples, exactly the number of tuples with cyclic image and
+  product 1 ($125+36\cdot124$ and $125+126\cdot124$): nothing.
 
 So the first witnesses beyond 5-groups, if they exist for $L=6$, are not this small.
 - Direct quotients inside $A_n$, $n\le 8$ (`nonp0.py`): no pair of elements of order five that do not commute has
@@ -350,6 +363,8 @@ $\lvert H_R\rvert=5^{12}$ with lower central ranks 4, 3, 4, 1):
 | $R$ ($L\ge7$) | $5^{34}$ | $5^{12}$ | 4 3 4 1 | 1 | 1 | 1 | 1 |
 | top 5-quotient of $G_6$ | $5^{35}$ | $5^{13}$ | **4 4 4 1** | 1 | 1 | 1 | 1 |
 | level 1 of $G_5$ | $5^{44}$ | $5^{14}$ | 4 4 4 1 1 | 1 | not 1 | not 1 | not 1 |
+| top 5-quotient of $G_5$ | $5^{56}$ | $5^{19}$ | 4 4 4 5 2 | 1 | not 1 | not 1 | not 1 |
+| top 5-quotient of $G_5$ + the roots of $J_1$ | $5^{52}$ | $5^{15}$ | 4 4 4 2 1 | 1 | not 1 | not 1 | not 1 |
 | level 1 of $G_4$ | $5^{54}$ | $5^{19}$ | 4 4 5 5 1 | not 1 | not 1 | not 1 | not 1 |
 
 Two things to take from it.
@@ -360,8 +375,8 @@ Two things to take from it.
    relators that bring $d$ from 4 down to 3 in every finite quotient. In $B$ the same relators are present, so
    $d\ge4$ in $B$ needs $H$ to be of infinite index in an essential way: no finite quotient of $G_L$, $L\ge7$, that
    is a 5-group can show it.
-2. In the quotients of $G_5$ where $J_2\ne1$, the element $S_2$ lies in $\gamma_5(H)$, in the last nonzero term of
-   the lower central series of $H$, and $d=4$ there. **In these approximations $J_2$ does not survive through
+2. In the quotients of $G_5$ where $J_2\ne1$, the element $S_2$ lies in $\gamma_4(H)$ (in $\gamma_5(H)$ at level 1),
+   and $d=4$ there. **In these approximations $J_2$ does not survive through
    the class-two quotient of $H$** (the $\lambda^\star$ mechanism, which needs $d=5$); it survives deep inside
    $H$. If that is also the situation in $B$, the route "$\lambda^\star$ descends $\Rightarrow J_2\ne1$" proves
    nothing about $J_2$, while "$\lambda$ descends $\Rightarrow B$ infinite" is untouched. This is evidence from
@@ -379,3 +394,47 @@ words that are **not** trivial in $R$; only stride 3 (and the fifth power $m=0$)
 cannot detect $J_2$ (finite, nilpotent, solvable, linear) agrees with section 10; its first claim, that
 $J_2\ne1$ would not give infinitude, was wrong and it withdrew it. Its two suggestions (diagrams over fifth powers,
 actions on rooted trees) are the kinds of object discussed in section 15.
+
+## 15. Where the proof attempt stands
+
+**Statement attempted.** $J_2\ne1$ in $B(2,5)$; for the family: no element of $\tilde G$ above an exceptional
+line has order five. Equivalent form used: $J_2\ne1$ in $G_L$ for every $L$.
+
+**How far it got.**
+
+| $L$ | $J_2\ne1$ in $G_L$ | by |
+|---|---|---|
+| $\le2$ | proved (infinite order) | small cancellation, codex-2f29, `burnside-star/notes/Geometry.md` |
+| $\le5$ | **proved here** | a finite 5-group of order $5^{44}$ (section 11); also with $J_1=1$ imposed, order $5^{52}$ |
+| 6 | **open** | no finite 5-group can do it: the largest one for $G_6$ has order $5^{35}$ and $J_2=1$ in it |
+| $\ge7$ | open | the largest finite 5-quotient is $R$ |
+
+**The exact gap.** From $L=6$ on, a witness has to be one of:
+
+1. a finite quotient of $G_L$ that is not a 5-group. It has a nonabelian chief factor; equivalently a
+   homomorphism from a subgroup of finite index of $G_L$ onto a group with a nonabelian simple section, nontrivial
+   on $J_2$. Searched: $A_5,\dots,A_8$ directly and $A_5,A_6,A_7$ on the subgroup of index five: nothing. A family for
+   all $L$ cannot be linear of bounded degree. I know of no construction, and do not know whether $G_6$ has any
+   finite quotient outside its 5-quotient of order $5^{35}$.
+2. an infinite group: a normal form or a diagram argument for $G_L$. The small-cancellation argument of
+   `Geometry.md` breaks when $(a^2b)^5$ is added, at $L=3$; the classical graded method needs exponents far above
+   five because a relator $k^5$ overlaps its own shifts in a fifth of its length and more.
+3. a finite quotient of a subgroup of infinite index of $B$: the star subgroup. Section 13: in the approximations
+   $G_5$ the word $J_2$ does not survive in the class-two quotient of $H$, so the $\lambda^\star$ form of this
+   route may be empty even if $J_2\ne1$; the $\lambda$ form (infinitude without $J_2$) is not affected.
+
+**Sharpest next question.** *Is $J_2=1$ in $G_6=\langle a,b\mid k^5\ (|k|\le6)\rangle$?* It is the first case that
+finite 5-groups cannot decide, it has 1,104 relators of length at most 30, and both answers are informative:
+"yes" is a certificate of $J_2=1$ in $B$ with roots of length at most 6; "no" needs one of the three kinds of
+object above, in the smallest case where it is needed. The bounded searches so far (roots up to 12, words up to
+66 letters) say only that a derivation, if there is one, is not short.
+A second, cheaper one: does $G_6$ have a finite quotient that is not a 5-group?
+
+**Not done in this round.** The $(2,1)$ four-vertex question (task 1): the exact meet-in-the-middle search
+`chain.py` is correct on its first levels for the control $g_1$ — $u_1$ but too slow in Python beyond level 6
+(the survivors multiply by 25 per level when a chain exists); it needs the canonical form in C++. Certificates of
+$J_2$ modulo $\gamma_c(F)$ (task 4): by the theorem of Nikolov and Segal on powers in finite groups (**R**, quoted from
+memory, to be checked against the paper) every product of fifth powers in a 2-generator finite group is a product
+of a bounded number of fifth powers, so the number of factors modulo any finite quotient is bounded whether or
+not $J_2=1$; the growth cannot decide. What was computed instead is the first layer: in $K$ (dimension 33) the
+fifth powers of the words of length at most $5,6,7$ span 23, 32, 33 dimensions.
