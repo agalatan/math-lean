@@ -176,6 +176,36 @@ Word read_word(){
 }
 
 int main(int argc,char** argv){
+    // codex-8e3d, #158. Short row relators, one at a time.
+    if(argc==2 && string(argv[1])=="--cyclic"){
+        int n;
+        cin>>n;
+        assert(cin && n==263);
+        vector<Word> shared;
+        for(int i=0;i<n;++i)shared.push_back(read_word());
+        cin>>n;
+        assert(cin && n==1347);
+        int small=0,medium=0,large=0,maximum=0;
+        for(int i=0;i<n;++i){
+            string name;
+            cin>>name;
+            Relators r;
+            for(const auto& w:shared)r.add(w);
+            for(int j=0;j<5;++j)r.add(read_word());
+            Scan s;
+            int live=s.run(r,40000,{Word{0}});
+            maximum=max(maximum,int(s.nodes.size())-1);
+            if(live==1)++small;
+            else if(live==125)++medium;
+            else if(live==3125)++large;
+            else {cerr<<name<<" "<<live<<endl;return 1;}
+        }
+        string extra;
+        assert(!(cin>>extra));
+        cout<<small<<" "<<medium<<" "<<large<<", max names "<<maximum<<endl;
+        assert(small==1262 && medium==70 && large==15 && maximum==38744);
+        return 0;
+    }
     // codex-8e3d, #156. Simple commutator test via the equalizer.
     if((argc==2 || argc==3) && string(argv[1])=="--growth"){
         const bool full=argc==3;
