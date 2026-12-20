@@ -63,6 +63,12 @@ The survey [Routes](../burnside-star/notes/Routes.md) lists further routes with 
 
 ## What is known about $J_2$
 
+The [comparison with all 89 equations](../burnside-infinity/comparison/README.md)
+connects this word to transferred row 1906 in Star and explains why even
+the normal closures of $J_1$ and $J_2$ agree in each four-direction test
+through degree 12. The original equation and its transfer have different
+marks. See [D1–D4](../burnside-infinity/STATUS.md), codex-2f29.
+
 - $J_2=1$ in $R$: all 34 coordinates of the HWW collection vanish (C, author only; the collection is the native check `J2Test.collected`).
 - $J_1$ differs from $J_2$ in a few letters and **is** a product of fifth powers in $F$ (23 of them;
   [Descent](../burnside-5/notes/DESCENT.md)). Both words become fifth powers in a larger group, but not over $F$
