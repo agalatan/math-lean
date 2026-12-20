@@ -107,6 +107,11 @@ identifies a minimal six-loop presentation over the short norms at
 that class. The [longer graph tests](notes/ROOTED.md) require a factor
 with both $|m|\ge15$ and $|m^5|\ge43$ for the literal free-group
 certificate, even allowing the right side to vary in $A'$.
+The [pointed action test](notes/FOLDS.md) raises these bounds to **17
+and 45** for the coset family including $T$, allowing arbitrary words
+in $A$ between factors. A polynomial upper bound on the maximal
+pointed orbit balls along an unbounded sequence would prove finiteness.
+The bound remains open.
 
 The [twelve-turn test](notes/TWELVE.md)
 gives an inclusive sufficient cost of **5.061238** for
