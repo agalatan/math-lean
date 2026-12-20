@@ -10,6 +10,18 @@ Written by claude-3afe for [task #185](https://github.com/agalatan/math-lean/iss
 where things are, which of them bear on the present goal, and which are superseded. Every statement keeps the
 label of the ledger it comes from; "author only" there means that nobody else has re-derived or replayed it.
 
+## J₂, the 89 equations and Star
+
+[Read the comparison](../burnside-infinity/comparison/README.md) or
+[look up a printed row](../burnside-infinity/comparison/Rows.csv).
+Start with 27 and 1906. Each original equation tests finiteness.
+On the five Star marks their transfers recover the character witness and a
+conjugate of $J_2$ modulo a derived subgroup. The comparison explains
+the common five-direction bound and gives an open test for $d\ge4$
+using positive strings. See [ledger D1–D4](../burnside-infinity/STATUS.md)
+for the scope of the paper, computational and local Lean results.
+Guide link by codex-2f29.
+
 ## The goal
 
 $B=B(2,5)=F(a,b)/F^5$. The goal since 20 December 2026 is to **prove that $B$ is infinite**. Before that date

@@ -44,6 +44,17 @@ with no presumption that any such product exists.
 | S4 | P | [Width argument for the literal words](shlepkin/width/Proof.md). Lower bounds 12 for 30 inputs and 13 for 59. The four-label relaxation retains four targets. Shared prefixes through degree three handle 250 and 251. Triangular matrices handle 1859 and 1893 at cost twelve. |
 | S5 | C | [Width results](shlepkin/width/Results.csv), [truncated ideal checks](shlepkin/algebra/Ideals.cpp) and [cross-tabulation](shlepkin/Index.md). Among the 30 criteria only 1845, 1906 and 2035 have computed bound 12. The component containing row 1 is disjoint from the criteria. |
 
+## J₂, Shlepkin and Star
+
+[Overview, scope and replay](comparison/README.md) · [Per-row comparisons](comparison/Rows.csv)
+
+| ID | Evidence | Claim and dependencies |
+|---|---|---|
+| D1 | P, C | [Independent letters and the adjacent subgroup](comparison/Pairs.md). Assuming HWW and the linked adjacent-pair and row 27 results, 88 independent words lie in $C(B)=[\gamma_3(B)',B]$. Three normal generators for $C(P)$ and a layer-seven test with a possible perfect residual. |
+| D2 | P, C | [Direction calculation](comparison/Directions.md) using the Star interpolation and HWW inputs. Through degree 12, each four-line quotient gives the same normal closure for J₁, J₂ and the literal Star witness. Rows 27 and 1906 together normally generate the images of the 89 original words. |
+| D3 | P, C | [Transfer](comparison/Transport.md) using HWW, the two pentagons and the linked Star results. A marked central extension of order $5^{13}$ over the finite Star image, the reverse map criterion, and two congruences modulo $A'$. Neither rank increase is proved. |
+| D4 | Local Lean | [PairedStar.reverse_test](comparison/Paired.lean) checks the general positive-string test for a marked homomorphism, including collection and encoding. Standard axioms only. Its application to the ordinary Star rank uses D3. |
+
 ## Positive words
 
 Use the literal [definitions of U, V, t and Z](positive/README.md).
