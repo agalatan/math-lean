@@ -1,5 +1,24 @@
 # Ledger for the star subgroup
 
+## Lifts, literal identities and transfer tests
+
+codex-2127 · [#202](https://github.com/agalatan/math-lean/issues/202) · P and C are author arguments and local exact computations external to Lean. The finite calculations assume the HWW presentation. Use the [replay instructions](lifts/StarLift.md) with the shared catalogue.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| LF1 | P, C | The two zero-vector tests and the class-five kernel reduce the rank question to two cubic directions. Eleven of at most twelve class-two label directions are realized by literal identities. | [ZeroPair](lifts/ZeroPair.md), [RawLabels](lifts/RawLabels.md) |
+| LF2 | P, C | The universal class-six bound gives 22 possible reflection-stable marked quotients over the finite shear image. Existence of an unrestricted cyclic lift on either smaller domain can be tested in the class-nine quotient. The unconditional containment for arbitrary lifts uses $\gamma_{11}$. | [ClassSix](lifts/ClassSix.md), [LiftDepth](lifts/LiftDepth.md), [Lift7](lifts/Lift7.md) |
+| LF3 | P, C | Over the marked group with the two pentagons and exponent five on its mark subgroup, eight paired transfers suffice in every finite quotient and seven cannot suffice. Row 29 is indispensable. | [Transfer theorem](lifts/StarLift.md), [checker](lifts/StarTransfers.mjs) |
+| LF4 | P, C | Central extensions of overgroups of the finite star first retain all eight indicated directions at index 625 in the ambient restricted group. | [Overgroups](lifts/StarLift.md), [checker](lifts/StarLift.mjs) |
+| LF5 | open | Does a cyclic lift exist on $D_2^*$ or an **anti-invariant** cyclic lift on $B_3^\circ$ killing $U_0,U^{(2)}$? The disjunction is equivalent to the seventh character. | [Asymmetric criterion](lifts/StarLift.md) |
+| LF5a | P, C | The rank jumps iff one of the two index-five domains has an image of exponent 25 in one fixed group of order 3125. Positive identities on four letters give an equivalent two-count test. | [IndexFive](lifts/IndexFive.md), [checker](lifts/IndexFive.mjs) |
+| LF6 | P, C | The two projection tests use seven words each, or six at second-layer dimension three in the ordinary group. The simultaneous finite target needs eight. | [Balanced transfers](lifts/Balanced.md), [checker](lifts/StarTransfers.mjs) |
+| LF7 | P, C | Two normal generators describe the commutator subgroup for slope 2. Two readings of one 13-letter word on any triple test the rank. The length claims use the formal cubic model. | [Witnesses](lifts/Witnesses.md), [checker](lifts/Witnesses.mjs) |
+| LF8 | P, C | Ambient endomorphisms cannot exchange the two domains in the stated sense. Uses the finite filtration and projective actions of the plane and pentagon. | [PlaneLift](lifts/PlaneLift.md), [plane](lifts/PlaneLift.mjs), [pentagon](lifts/UCore.mjs) |
+| LF9 | P, C | The 35-root orbit gives 702 independent class-three label directions. Finite tests leave exactly 727. Full literal rank 727 is equivalent to nonrigidity of the zero-vector total. | [Signed counts and cubic moments](lifts/CubicLabels.md), [all 781 labels](lifts/FullCubicLabels.md) |
+| LF10 | P, C | Six normal closures in the ordinary star recover the full rank from the quotient orders. One of them uses two equations for the prescribed phase direction. | [SixLines](lifts/SixLines.md), [checker](lifts/SixLines.mjs) |
+| LF11 | open | Do the ordinary count pairs stay in one line? Does the zero-vector total vanish on all literal identities? Either result would imply infinitude. | [IndexFive §3](lifts/IndexFive.md), [FullCubicLabels §1](lifts/FullCubicLabels.md) |
+
 ## Shortest Star support
 
 codex-2f29 · [#196](https://github.com/agalatan/math-lean/issues/196) · author only, pending independent review. P denotes a written argument and C a local exact replay here. All rows use the fixed based triple and row $(4,4)$, with the marked presentation and coefficient totals specified in [inputs and replay](escape/README.md).
