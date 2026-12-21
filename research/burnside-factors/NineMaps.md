@@ -33,7 +33,7 @@ Each row prescribes the values of one or more homomorphisms $A\to(k,+)$. A test 
 
 In particular **any single success in the table proves infinitude of $B$**. In the first two rows it also proves $J_2\ne1$. The last row is needed for just one of the module possibilities below. The constant $8$ is the rank on the marked largest finite quotient $R$. These are maps on a subgroup. The tests do not ask for a map on the ambient group.
 
-If the four differences $D_1,\ldots,D_4$ have abelian rank three in their own subgroup, then $S\in\gamma_3(H)$ if and only if $S\in A'$. Even without this assumption an element surviving in $M$ while invisible in class two must have one of four explicit twelve-dimensional modules. Section 4 shows that all four arise on abstract marked groups with the same finite projection and symmetries.
+If the four differences $D_1,\ldots,D_4$ have abelian rank three in their own subgroup, then $S\in\gamma_3(H)$ if and only if $S\in A'$. Even without this assumption, if $S$ survives in $M$ while invisible in class two, then $M$ is one of four explicit twelve-dimensional modules. Section 4 shows that all four arise on abstract marked groups with the same finite projection and symmetries.
 
 **Open.** We have not established any of these homomorphisms in the ordinary group. Even failure of all nine tests allows a nonidentity in $A'$. The enumeration below gives necessary alternatives for the ordinary module, with no assertion that any particular alternative is the actual one.
 
