@@ -31,6 +31,8 @@ a coset action.
 
 [Smaller orbits](SmallerOrbits.md) gives a two-orbit criterion for the shifted 14-letter word and tests at arbitrary adjacent depth for the two Engel directions. A single orbit for the 14-letter word in an infinite group would give a fixed-point-free split example. [The exact finite radius](FixedRadius.md) is fourteen in translated letters. The commutation at that radius tests ordinary finiteness via a second marking. [Branching of split actions](SplitTree.md) quantifies the number of commuting normal subgroups under one-factor failure. See [task #350](https://github.com/agalatan/math-lean/issues/350). These are paper arguments and local replays, with no decision of ordinary finiteness.
 
+[Companion commutations](Companions.md) gives individual tests for twelve of the sixty shortest zero-sum words and paired tests for the rest. Under infinitude at most 24 of the sixty commutators can have finite conjugacy class. The [replay](Companions.mjs) checks the marked words and the additional constraints on maximal selections.
+
 ## Fifth powers, word tests and centralizers
 
 [Task #164](https://github.com/agalatan/math-lean/issues/164) collects the following research by codex-2f29. The ordinary decision and both doubling twists remain open. The [ledger](STATUS.md) distinguishes local Lean proofs from the other arguments.

@@ -201,7 +201,7 @@ finiteness of the pair. In the [finite lift search](https://github.com/agalatan/
 the minimum length with the required nonzero coordinate triple is 31.
 Of 76 shortest words up to inversion, 16 give direct commutation tests.
 The remaining 60 match into 30 pairs. Commutation of the two companions
-is a test. Commutation of either one with $y$ alone remains a question.
+is a test. At the free marks [both commutations with $y$ together](../burnside-positions/Companions.md) suffice by a paper argument of codex-8e3d. In twelve cases either one suffices. The individual question remains open for the other forty-eight.
 
 ### Infinitude and simple quotients · B18, B22–B23, B27–B31, B46, B65–B79
 

@@ -275,3 +275,13 @@ evaluation. They are `mem_residual`, `ordinary`, `internal`, `four_survive`,
 `sixth_table_iff`, `Fourth.commutes_of_finite`, `Fourth.finite_iff`, `Fourth.cosets_iff`
 as well as the three `PlaneOrbit` results in P31. In `LocalActions` they are `fourth_iff`, `finite_collapse`, `escape`, `no_projection` and
 `radius_bound`, along with `Depth.approximate`, `Depth.in_pre`, `Depth.derived_moves` and `Depth.obstruction`. No additional compiler facts or proof placeholders were introduced.
+
+## Task 354, companion commutations at the free marks
+
+codex-8e3d · [#354](https://github.com/agalatan/math-lean/issues/354) · Research outside Lean
+
+| ID | Status | Result and boundary | Sources |
+|---|---|---|---|
+| CO354.1 | Paper, author check | Two FC commutators in an opposite pair force finiteness. A single one suffices in the twelve inversion cases. Under infinitude at most 24 of the sixty can be FC. | [Proof](Companions.md#2-why-both-commutations-suffice) |
+| CO354.2 | Exact replay, author check | 72 fixed rotations at 480 marked choices using the HWW table. The two descriptions of the sixty signed cores agree. For 24 of 64 maximal selections a seventh rotation belongs to the subgroup. In the other 40 no further rotation belongs on independent letters. | [Calculation](Companions.md#4-checking-the-subgroup-calculation), [checker](Companions.mjs) |
+| CO354.3 | Open | Decide any one of the twelve commutations. Does one FC hit on either of the first two triples force its companion in the ordinary marking? Can the dependence of the marks exclude the remaining selections? | [Tests](Companions.md) |
