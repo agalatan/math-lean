@@ -150,8 +150,8 @@ The star deposit grew by about thirty notes in one day. Read with the following 
 - **Equivalences that restate the problem.** The rank tests of [Sections](../burnside-star/rank/Sections.md)
   over the fifth-power subgroup of $C_5*C_5$ are equivalent to finiteness, but only because the rank encodes
   whether a finite set of cosets is closed. They are normal forms, not handles. (Over the preimage of the star
-  subgroup the question becomes finite index of $H$, and there one section proves nothing: rank three is
-  needed for every section.)
+  subgroup the same test, for any one section, is equivalent to finite index of $H$: row SC10 of the
+  [star ledger](../burnside-star/STATUS.md).)
 - **Ladders.** "If $D$ is proper its orbit has at least 25, 125, …, 15625 points"; "at least 12, 13, 14, 15
   fifth powers". Each rung costs more than the last and none bears on the question, unless the bound is proved
   to grow without limit.
