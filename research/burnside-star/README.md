@@ -8,6 +8,23 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+## Connected cancellations and Burau torsion
+
+In any literal product of fifth powers equal to one in a free group, choose two linear coordinates modulo five. Among the roots on which both coordinates vanish, [the sum of the **full** exponent vectors vanishes modulo five](cancellation/Connected.md). Consequently a smallest counterexample to the quadratic zero-vector test LF11 in $C_5*C_5$ has connected cancellations in both colors and its roots generate the whole group.
+
+[Negative eigenlines](cancellation/Burau.md) compute the same quadratic total from just the infinite-order images of the roots under a three-dimensional Burau representation. It vanishes when those images commute, when there are at most two of them, or when they preserve a common real form of signature $(2,1)$. The [trace formula](cancellation/Trace.md) gives $Z_0=\sum_i U_iV_i$ using two residues of each matrix trace. Real trace on each visible term alone suffices for vanishing. With the kernel presentation, a witness needs visible terms from at least four conjugacy classes of maximal infinite cyclic subgroups. The unrestricted case is open.
+
+The [congruence calculation](cancellation/Level.md) also corrects the largest exponent-five congruence quotient in the two archived manuscripts. Its order is $5^{13}$ and its class is seven. The original two relations give a quotient of order $5^{16}$ and exponent **25**.
+
+Replay the finite parts of [#235](https://github.com/agalatan/math-lean/issues/235) from the repository root with Node.js 20 or later.
+
+~~~sh
+node research/burnside-star/cancellation/Norm.mjs
+node research/burnside-star/cancellation/Burau.mjs
+node research/burnside-star/cancellation/Trace.mjs
+node research/burnside-star/cancellation/Level.mjs
+~~~
+
 ## The 42 letters and the cyclic cover
 
 Any literal expression of $J_2$ in the free group requires [at least fifteen fifth powers](moments/Fifteen.md), including fourteen with nonzero exponent vector modulo five. The proof gives an explicit degree-ten linear functional for each of the 2,500 lists surviving the projected test. [Third moments](moments/Third.md) detect reversal and classify the eight visible root orbits in the class-four quotient.
