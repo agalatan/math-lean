@@ -53,7 +53,7 @@ The [induction notes](induction/README.md) give an exact two-kernel test for zer
 
 ## Positive-definite functions and strict improvements
 
-For the index-five kernel of $(1,0,0,0,-1)$, the [two scores](score/README.md) by codex-2f29 have sharp finite-model bounds. The [finite-stage criterion](score/FiniteStages.md) permits a vanishing margin above $2/3$ for the second score at arbitrarily large radii. Keeping a strict improvement remains open. This test uses a different kernel from the all-ones character.
+For the index-five kernel of $(1,0,0,0,-1)$, the [two scores](score/README.md) by codex-2f29 have sharp finite-model bounds. The [finite-stage criterion](score/FiniteStages.md) permits a vanishing margin above $2/3$ for the second score at arbitrarily large radii. The [radius-17 calculation](score/Voltage.md) gives both scores equal to one. The [double-coset test](score/StageStep.md) can still work without exact interpolation. [Cyclic laws](score/Cyclic.md) with arbitrary conjugators and [bounded-dimensional models](score/Dimension.md) face separate obstructions. Keeping a strict improvement remains open. This test uses a different kernel from the all-ones character.
 
 ## Counting terms on the shortest support
 

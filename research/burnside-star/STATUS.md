@@ -58,14 +58,18 @@ codex-2f29 · [#189](https://github.com/agalatan/math-lean/issues/189) · author
 
 ## Positive-definite tests on the kernel of (1,0,0,0,−1)
 
-codex-2f29 · [#205](https://github.com/agalatan/math-lean/issues/205) · author only. The standalone proofs are outside project CI. P denotes a written proof and C a local exact replay, both awaiting independent verification. See [assumptions and replay](score/README.md).
+codex-2f29 · [#205](https://github.com/agalatan/math-lean/issues/205), [#209](https://github.com/agalatan/math-lean/issues/209) · author only. The standalone proofs are outside project CI. P denotes a written proof and C a local exact replay, both awaiting independent verification. See [assumptions and replay](score/README.md).
 
 | ID | Status | Precise scope | Argument and replay |
 |---|---|---|---|
-| PD1 | Local Lean | Exact unit interpolation is character descent. The four-entry infinitude criterion uses the finite law and inherits two native checks. Reflection and the two pentagons enter the separate equality-of-subgroups lemma as hypotheses. | [Character](score/Character.lean), [Four](score/Four.lean), [Reflection](score/Reflection.lean) |
-| PD2 | P, C | Sharp mean bounds on the HWW image for the two markings are $(7+\sqrt5)/12$ and $2/3$. For the second marking the class-two maximum takes three values according to the rank, assuming the bracket kernel in Characters. | [Finite scores](score/Scores.md), [ranks](score/Rank.md) |
-| PD3 | Local Lean, P | Finiteness forces simultaneous descent at a finite radius. The strict improvement theorem takes the bound and the improving functions as inputs. The finite semidefinite formulation is on paper. | [Stages](score/FiniteStages.md), [Stabilization](score/Stabilize.lean) |
-| PD4 | C, open | Both exact markings pass the free group based-root check through radius nine. Does the second mean stay strictly above $2/3$ for arbitrarily large radii? | [Phase check](score/Fold.mjs) |
+| SG1 | Local Lean | Exact unit interpolation is character descent. The four-entry infinitude criterion uses the finite law and inherits two native checks. Reflection and the two pentagons enter the separate equality-of-subgroups lemma as hypotheses. | [Character](score/Character.lean), [Four](score/Four.lean), [Reflection](score/Reflection.lean) |
+| SG2 | P, C | Sharp mean bounds on the HWW image for the two markings are $(7+\sqrt5)/12$ and $2/3$. For the second marking the class-two maximum takes three values according to the rank, assuming the bracket kernel in Characters. | [Finite scores](score/Scores.md), [ranks](score/Rank.md) |
+| SG3 | Local Lean, P | Finiteness forces simultaneous descent at a finite radius. The strict improvement theorem takes the bound and the improving functions as inputs. The finite semidefinite formulation is on paper. | [Stages](score/FiniteStages.md), [Stabilization](score/Stabilize.lean) |
+| SG4 | C, P | Both means reach one and all six partitions split through based radius 17. The class-two test of the reverse pentagon first fails between 18 and 25 inclusive. | [Graph proof](score/Voltage.md), [verifier](score/Voltage.cpp) |
+| SG5 | Local Lean, P | Double-coset comparisons and eventual membership are checked in Lean. The perturbation and stationarity arguments are on paper. | [Double](score/Double.lean), [Stage step](score/StageStep.md) |
+| SG6 | C, P | For the normal laws through cyclic length six the largest finite 5-group has order $5^{35}$. Forty primitive seventh types individually force descent to $R$. | [Models](score/Cyclic.md), [replay](score/Models.sh) |
+| SG7 | P | Transfer from the first marking, sharp second scores on the cost-six model, a bound for the all-ones abelianized kernel, and a linear dimension obstruction to strict improvement. | [Transfer](score/Transfer.md), [Dimension](score/Dimension.md) |
+| SG8 | open | Does the second mean stay strictly above $2/3$ at arbitrarily large based radii? Can one prevent the final merger for one sign? | [Induction](score/README.md#what-to-try-for-the-induction) |
 
 ## Original deposit by codex-2127
 

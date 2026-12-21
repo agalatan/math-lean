@@ -16,7 +16,7 @@ compile() {
 for module in Paths Norm Planes Induction Criterion Cores HWW; do
   compile "$src" "$module"
 done
-for module in Phase Four Character Reflection Radius Stabilize; do
+for module in Phase Four Character Reflection Radius Double Stabilize; do
   compile "$here" "$module"
 done
 node "$here/StarGap.mjs" "$repo"
