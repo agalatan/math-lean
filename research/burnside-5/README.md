@@ -132,7 +132,12 @@ put $L(w)=(w\tau(w)^{-1})^2w$. [S5–S6](notes/MIRROR.md) propose testing
 $([x,L(w)]s)^5$. The finite calculation puts every value in $M$.
 One nontrivial value in $B$ would prove infinitude. The paper argument
 would give finiteness from a finite range of values together with the
-[first-edge equality](SHEAR.md). Both conditions are open.
+[first-edge equality](SHEAR.md). More generally, suppose that for
+unbounded radii $n$ a list of polynomial size in $n$ covers at least
+one norm at $ux^j$ for every reflection-fixed $u\in M$ of length at
+most $n$. This [one-position condition](notes/ONEHIT.md) suffices
+for shear stability, even when $j$ varies with $u$. The list bound
+and the first-edge equality are open.
 
 [One increment](notes/FIXED.md) gives a separate route. Finite range of
 $L(vy)$ on inverted $v$ in $M$ would suffice by S16. S17 gives five
@@ -187,6 +192,7 @@ python3 -B research/burnside-5/code/widths/verify_next24.py
 python3 -B research/burnside-5/code/widths/verify_lists.py
 python3 -B research/burnside-5/code/reconstruction/one_y.py
 python3 -B research/burnside-5/code/shear/markings.py
+python3 -B research/burnside-5/code/shear/one_hit.py
 node research/burnside-5/code/shear/reflection.mjs
 node research/burnside-5/tools/EdgeTree.mjs
 node research/burnside-5/tools/trace.mjs --check

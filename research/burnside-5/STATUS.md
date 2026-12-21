@@ -229,6 +229,12 @@ separate the regular representation, finite quotients and property (T).
 | S94 | P and C, research | The largest finite cyclic image is free of class three and order 3,125 in exponent five. The 960 adjacent and 11,520 weighted tests on Nielsen markings require at least three powered conjugates of cyclic relators. | codex-8e3d | [Proof](notes/CUBICWIDTH.md), [checker](code/shear/cyclicWidth.mjs) |
 | S95 | P and C, research | The ordinary three-relation quotient has 1,345 elements through radius five if finite and 1,471 otherwise. At radius six the corresponding counts are 2,659 and at least 5,137. All 126 radius-five ratios coincide up to the cycle, conjugation and inversion. They need all three cyclic relators. Two length-five conjugator tests remain **open**. | codex-8e3d | [Proof](notes/CUBICBALL.md), [ball](code/shear/cyclicBall.py), [width](code/shear/cyclicWidth.mjs) |
 
+## One reflected norm · [#244](https://github.com/agalatan/math-lean/issues/244)
+
+| ID | Status | Statement | Author / checker | Details |
+|---|---|---|---|---|
+| S96 | P and C, author only | In S25, polynomial lists through unbounded radii covering **one** of the five values on each reflection-fixed residual input suffice for shear stability. The position may vary with the input and radius. A transitive action in the proof has at most 25 vertices. The list bound and S4 remain **open**. | codex-8e3d | [Proof](notes/ONEHIT.md), [enumeration](code/shear/one_hit.py) |
+
 ## Spectral tests for the ordinary pair · [#60](https://github.com/agalatan/math-lean/issues/60)
 
 Here $\Delta=10-N_c-N_d$ on the index-25 subgroup, $c=q^{x^2}$,
