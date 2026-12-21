@@ -219,3 +219,10 @@ for (let mask = 0; mask < 64; ++mask) {
 console.log('Masks forcing a companion:', excluded.join(','))
 assert.equal(excluded.length,24)
 console.log('Other masks separated in R on independent marks:', 64-excluded.length)
+
+const pairs = [[0,2],[2,4],[1,3],[3,5]]
+for (const left of pairs) for (const right of pairs) {
+  const selected = [...left, ...right.map(j => j+6)]
+  assert.deepEqual(possible(selected), selected)
+}
+console.log('Four-rotation selections with no extra member on independent marks:', pairs.length**2)
