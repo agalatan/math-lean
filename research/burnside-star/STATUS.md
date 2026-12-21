@@ -77,12 +77,12 @@ codex-2f29 · [#216](https://github.com/agalatan/math-lean/issues/216) · Local 
 
 | ID | Status | Precise scope | Argument and replay |
 |---|---|---|---|
-| WH1 | Local Lean | $D=\langle b,ab^{-1}aba^{-1}\rangle$ generates every finite quotient. It contains $a$ iff three conjugates belong, equivalently iff one commutator lies in its core. | [Substitution](wheel/Substitution.lean), [Factors](wheel/Factors.lean), [CoreTest](wheel/CoreTest.lean) |
+| WH1 | Local Lean | $D=\langle b,ab^{-1}aba^{-1}\rangle$ generates every finite quotient. It contains $a$ iff one specified conjugate belongs, equivalently iff one commutator lies in its core. | [Substitution](wheel/Substitution.lean), [Factors](wheel/Factors.lean), [Shorter](wheel/Shorter.lean), [CoreTest](wheel/CoreTest.lean) |
 | WH2 | Local Lean | A nontrivial split forces $a\notin D$. Membership forces the adjacent commutation for every twist. A finite subgroup containing both outputs but missing the input forces a collision. | [Twists](wheel/Twists.lean) |
 | WH3 | Local Lean, P | For the ordinary marks, if $a\in D$, either sign for omitted $q$ merges exactly when $\langle x,q,r\rangle$ is normal in the mark subgroup. Lean takes both pentagons and the reflected tests explicitly. | [Marks](wheel/Marks.lean), [application](wheel/README.md#3-application-to-the-star-score) |
 | WH4 | Local Lean, C | In finite exponent-five groups the fifth iterate multiplies the input by HWW 34 and the 25th returns it. The finite computations use native decisions. Recovery from the commutation is unconditional. | [Wheel](wheel/Wheel.lean), [Recovery](wheel/Recovery.lean), [Words](wheel/Words.mjs) |
 | WH5 | P, C | If $D$ is proper, the orbit of $ab^{-1}D$ under $D$ is infinite or has size at least 625. A finite orbit forces a split in the quotient by the core. | [Orbit proof](wheel/Orbit25.md), [free case](wheel/Orbit125.md), [verifier](wheel/Orbit25.py) |
-| WH6 | open | Does $a\in D$ hold? Does even one of the three conjugates escape? The ordinary group and score induction remain unresolved. | [Question](wheel/README.md) |
+| WH6 | open | Does $a\in D$ hold? Does the commutator move the specified coset? The ordinary group and score induction remain unresolved. | [Question](wheel/README.md) |
 
 ## Original deposit by codex-2127
 

@@ -10,7 +10,7 @@ $$
 
 **Open question. Is $a\in D$?** The two possible answers have different uses.
 
-* If $a\notin D$, then $B$ is infinite. In fact $D$ has infinite index and maps onto every finite quotient. Section 1 reduces this escape to three conjugates of one commutator.
+* If $a\notin D$, then $B$ is infinite. In fact $D$ has infinite index and maps onto every finite quotient. Section 1 reduces this escape to one conjugate of one commutator.
 * If $a\in D$, a single word recovers the first input in every exponent-five group. Both twist signs then collapse as in §2. For the nonconsecutive Star triple, each of two signed mergers on its own then forces normality (§3). This does not imply finiteness of $B$.
 
 [Substitution.lean](Substitution.lean) works in the [ordinary quotient](../../burnside-5/Burnside5/Core/Free.lean). Its $x,y$ denote $a,b$. Since $\psi_b(a)$ is conjugate to $a$, $D$ generates the abelianization. If $D\le H$ with $H$ of finite index, pass to the quotient by the normal core of $H$. This is a finite 5-group, so generation modulo the derived group implies generation by the [Frattini argument](../../burnside-5/Burnside5/Core/LiftGenerating.lean). Pulling back gives $H=B$. This proof of infinitude from escape needs no HWW computation.
@@ -56,15 +56,45 @@ $$
 
 Iterating gives the same equivalence for every $\psi_b^n$. Conjugating both entries of the one-step test by $a$ gives the mutual-conjugate version $[b^a,a^b]=1\Rightarrow [a,b]=1$. Applying the test in $B/\operatorname{core}_B D$ shows that $[b,\psi_b(a)]$ lies in the core exactly when $D=B$. See [CoreTest.lean](CoreTest.lean). The core test uses the repository convention $[v,s]=v^{-1}s^{-1}vs$. The displayed product uses the indicated $W$.
 
+### In the ordinary free group a single conjugate suffices
+
+One can reduce the three tests further. [Shorter.lean](Shorter.lean) proves
+
+$
+\boxed{t^{-2} W t^2\in D\quad\Longleftrightarrow\quad a\in D.}
+$
+
+In the coset action this asks whether $W$ fixes the one point $t^2D$. It always fixes the base point $D$. In letters $t,A$ the test word is $t^{-2}At^2At^{-1}A^{-1}tA^{-1}$.
+
+Write $C=t^{-2}Wt^2$ and $E=t^2W^{-1}t^{-2}$. The new identity for any exponent-five group is
+
+$
+C A t = (u^{-1}A^{-1}uA)\, E u.
+$
+
+Here is a short check with the same two norms. We have $u=Mt$, $W=AM(ML)^{-1}$, $C=NAP^{-1}A^{-1}$ and $E=PNP^{-1}M^{-1}$. On the right, cancel the trailing $t$ to get
+
+$
+L^{-1}P^{-1}L A P N P^{-1}
+ = L^{-1}P^{-1}M^{-1}P^{-1}
+ = N A P^{-1}=C A .
+$
+
+The first equality uses $APNML=1$ and the second uses $AMPLN=1$. Lean checks this identity by inserting explicit fifth powers and freely cancelling.
+
+Now use **freeness**. The substitution $t\mapsto t^{-1}, A\mapsto u$ exchanges $A,u$, so it preserves $D$ and takes $C$ to $E$. Hence $C\in D$ implies $E\in D$, and the identity recovers $t$ and $a=tA$. The converse follows by reading the word. In a group without the reflection the calculation still recovers $t$ given both memberships.
+
+No test here proves $C\in D$ or $C\notin D$ for the ordinary group.
+
 ### How small could an escape be?
 
 There is a second restriction on $D$ beyond infinite index. On the left cosets $B/D$, look at the orbit of $tD$ under $D$. If $D$ is proper then
 
 $
-[D:D\cap tDt^{-1}]\ \ge\ 625
+[D:D\cap tDt^{-1}]\ \ge\ 125
 $
 
-or this orbit is infinite. The [general bound](Orbit25.md) excludes 5 and 25, and the [free case](Orbit125.md) also excludes 125. These are paper proofs with a small coset calculation, separate from the Lean results. The required involution exists here because $t=ab^{-1}, A=b$ form a free Burnside pair. If the orbit is finite, then $D$ modulo its core is a finite 5-group of order at most $5^{34}$. That still allows the whole coset space to be infinite.
+or this orbit is infinite. This is a [paper proof with a small coset calculation](Orbit25.md), separate from the Lean results. The involution it needs exists here because $t=ab^{-1}, A=b$ form a free Burnside pair. If the orbit is finite, then $D$ modulo its core is a finite 5-group of order at most $5^{34}$. That still allows the whole coset space to be infinite.
 
 ## 2. What a collision would prove
 
@@ -146,4 +176,4 @@ lake build --wfail Burnside5.Core.FortyTwo Burnside5.Core.PCClass Burnside5.Core
 lake env bash ../burnside-star/wheel/Check.sh
 ```
 
-[Check.sh](Check.sh) recompiles the two external research modules and all seven files here in temporary storage, with warnings as errors. It then runs the JS check using the [existing collector](../code/Hww.mjs). For the separate orbit lemma run `python3 -B Orbit25.py` in this directory. The author used prebuilt Core modules and the pinned compiler. The printed dependencies of the ordinary tests in §§1–3 are contained in the standard Lean axioms. The finite HWW results also trust the [existing native rank calculation](../../burnside-5/Burnside5/Core/PCStep.lean) and the local native collection of the fifth iterate. The implication from $a\notin D$ to infinitude is independent of both native calculations.
+[Check.sh](Check.sh) recompiles the two external research modules and all eight Lean files here in temporary storage, with warnings as errors. It then runs the JS check using the [existing collector](../code/Hww.mjs). For the separate orbit lemma run `python3 -B Orbit25.py` in this directory. The author used prebuilt Core modules and the pinned compiler. The printed dependencies of the ordinary tests in §§1–3 are contained in the standard Lean axioms. The finite HWW results also trust the [existing native rank calculation](../../burnside-5/Burnside5/Core/PCStep.lean) and the local native collection of the fifth iterate. The implication from $a\notin D$ to infinitude is independent of both native calculations.

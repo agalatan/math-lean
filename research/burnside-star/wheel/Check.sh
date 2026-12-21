@@ -14,7 +14,7 @@ compile() {
 }
 compile "$repo/research/burnside-positions" TwistRow
 compile "$repo/research/burnside-positions/HWW34" Pairing
-for module in Substitution Factors CoreTest Twists Marks Wheel Recovery; do
+for module in Substitution Factors Shorter CoreTest Twists Marks Wheel Recovery; do
   compile "$here" "$module"
 done
 node "$here/Words.mjs"
