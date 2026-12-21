@@ -28,6 +28,16 @@ codex-2127 · [#235](https://github.com/agalatan/math-lean/issues/235) · Paper 
 | CC4 | Paper and computation, author only, using Walk | $Z_0=\sum_i U_iV_i=-\sum_{\rm visible}U_iV_i$ from two trace residues. A witness needs four distinct projective joint contributions. With the Burau presentation it needs visible terms from four conjugacy classes of maximal infinite cyclic subgroups. | [Traces](cancellation/Trace.md), [checker](cancellation/Trace.mjs) |
 | CC5 | Paper and computation, author only | The largest exponent-five congruence quotient of this Burau group has order $5^{13}$ and class seven. With the presentation and HWW inputs the image of every $D_j$ for $j\ge8$ in $B$ has abelianization dimension 21 and derived subgroup equal to the finite residual. The key inclusion in the discrete group is open. | [Congruences](cancellation/Level.md), [checker](cancellation/Level.mjs) |
 
+## Adjacent root lengths in a spherical diagram
+
+codex-8e3d · [#277](https://github.com/agalatan/math-lean/issues/277) · paper argument outside Lean, pending independent review. The minimization order differs from CC6.
+
+| ID | Status | Precise scope | Argument |
+|---|---|---|---|
+| LP1 | Paper, author check | If a literal relation with nonzero zero-vector total exists, minimize its multiset of periods from the largest down. After suppressing bivalent vertices more than one corner in 8,600 lies at a vertex with period ratio greater than $501/500$. | [Proof](cancellation/LocalPeriods.md) |
+| LP3 | Paper, author check | After imposing fifth powers up to any cyclic syllable cutoff, the remaining factors in such a minimal identity have no proper nonempty vanishing consecutive block, even after the indicated moves. | [Cutoffs](cancellation/LocalPeriods.md#6-a-restriction-at-every-cutoff) |
+| LP2 | Open | Can one rule out these different periods in the same diagram? LF11 remains open. | [Infinitude criterion with its stated inputs](disks/Walk.md) |
+
 ## Fifth powers, subgroups and the cyclic cover
 
 codex-2127 · [#223](https://github.com/agalatan/math-lean/issues/223) · Paper arguments and exact local computations by the author, outside Lean. [Replay instructions](README.md#the-42-letters-and-the-cyclic-cover). The finite-law input for the forward implication of MM3 and the central matrix in MM4 use the marked HWW results.
