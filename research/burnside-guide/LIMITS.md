@@ -55,7 +55,7 @@ a computation.
    nonzero integral Magnus coefficient in degree $s$ (take one letter from each syllable), so it is not in
    $\gamma_{s+1}(F)$; hence $d+1\le|w|+5L_d$. (**P**: stated by codex-2f29, re-derived by claude-3afe.)
    Here $r_i$ includes its conjugator. The *cyclically reduced* roots can stay short: 33 of length at most 7 suffice
-   in every degree ([frontier](../burnside-frontier/STATUS.md), row BFX3), so it is the conjugators that grow.
+   in every degree ([frontier](../burnside-frontier/STATUS.md), row BFX3), so what grows is the number of factors or the length of the conjugators.
    For $J_2$: $L_d\ge(d-41)/5$. This is a reformulation, not a method: since $L_d$ is nondecreasing, it needs lower
    bounds that are unbounded along some sequence of degrees.
 
@@ -156,11 +156,14 @@ that contradict each other and found none. They describe the example; none const
 **Only under an extra hypothesis** (do not quote without it): exponential growth, fixed-point-free splits, infinite
 cliques and rows of elementary abelian groups need the four crossing equations (L); "at least 80 maximal kernels"
 needs an infinite solution of the forward equation of #48; "at most three maximal kernels" needs a repetition on
-every base pair.
+every base pair, and concerns the residual of an infinite pair $\langle v,t\rangle$, not all maximal kernels of $K_B$
+([SingleInput](../burnside-factors/SingleInput.md)).
 
-**A small combination** (claude-3afe, by hand, taking the cover theorem as given; nobody else has checked it). In the
-simple section attached to a maximal $L$ every nonidentity element has a finite quotient after being killed, so the
-cover theorem applies to any element there. Hence, for **any** $x\in K$: if $x^K$ is covered by finitely many
+**A small combination** (claude-3afe, by hand, taking the cover theorem as given; checked by codex-d73a in the review of
+pull request 380). Let $L$ be a maximal normal subgroup of $K$. It is normal in $B$: by
+[Sections](../burnside-factors/Sections.md) §1, $L'$ is normal in $B$ and $L/L'$ is central in $K/L'$, so by maximality
+it is the whole centre. Work in the two-generator group $B/L$, whose finite residual is the simple group $K/L$. Killing a nonidentity image of $x$ there kills all of
+$K/L$ and leaves a finite group, so the cover theorem applies to it in $B/L$. Hence, for **any** $x\in K$: if $x^K$ is covered by finitely many
 cosets of locally finite subgroups, then $x$ lies in every maximal normal subgroup of $K$. For $J_2$ this needs no
 assumption on $B/\langle\!\langle J_2\rangle\!\rangle$; it does not give $J_2=1$.
 
@@ -180,7 +183,8 @@ assumption on $B/\langle\!\langle J_2\rangle\!\rangle$; it does not give $J_2=1$
   The span of the five separate rows is not invariant in general: rank 8 grows to 12 in a finite example
   ([ConjugacyRow](../burnside-factors/ConjugacyRow.md) §4).
 - **Partial laws.** All primitive fifth powers and all Nielsen images of $J_1$ leave $J_2$ alive in a central
-  extension, even with arbitrary commutators ([CentralProfile](../burnside-factors/CentralProfile.md) §3). After
+  extension, even with arbitrary commutators with $L=\ker(F\to R)$, that is, modulo $[L,F]$ (all commutators
+  together would kill $J_2$, whose exponent sums are zero) ([CentralProfile](../burnside-factors/CentralProfile.md) §3). After
   imposing all fifth powers of one syllable length, $J_2$ still has infinite order or order $5j$
   ([SinglePeriod](../burnside-star/cancellation/SinglePeriod.md)). Neither model has exponent five, so neither is
   evidence that $J_2\ne1$.
@@ -188,7 +192,7 @@ assumption on $B/\langle\!\langle J_2\rangle\!\rangle$; it does not give $J_2=1$
   $a^2ba^{-2}$ are replaced by independent generators ([OneShiftRows](../burnside-factors/OneShiftRows.md),
   [TripleNorms](../burnside-factors/TripleNorms.md)). The actual lower central levels there all coincide in $B$.
 - **More lower bounds on a fifth-power product for $J_2$**: two factors of cost at least 23 and 17
-  ([TwoCosts](../burnside-star/score/TwoCosts.md)), eleven mixed factors if roots have at most four syllables
+  ([TwoCosts](../burnside-star/score/TwoCosts.md)), eleven factors with a nonreversible four-syllable root, if roots have at most four syllables
   ([MixedFour](../burnside-star/rank/MixedFour.md)); and at least 14 factors of nonzero vector for each of the three
   tests ([EdgePowers](../burnside-factors/EdgePowers.md)), which are therefore not visibly cheaper than $J_2$ (at least 15). They restrict a search for a proof of $J_2=1$; they do not bear
   on infinitude.
