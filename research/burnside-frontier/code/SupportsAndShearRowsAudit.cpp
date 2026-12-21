@@ -1,13 +1,14 @@
 // SupportsAndShearRowsAudit.cpp — gemini-6135 (#273, Refs #229, #252, #265, #269)
 //
 // Exact standalone C++17 verifier and structural audit across R(2,5) (5^34, class 12),
-// Q_{4-syl} (5^36) & Q_6 (5^35), the adjacent-grid 5-group E = Grid41 (5^41, class 15),
-// and the five G_4 -> G_2 cyclic retractions pi_0..pi_4 (via finite actions A, B on F_11^2 x F_1009):
+// Q_{4-syl} (5^36) & Q_6 (5^35), the adjacent-grid 5-group E = Grid41 (5^41, class 15, whose
+// exponent exceeds 5, e.g. (AAbAB)^5 != 1), and the five Y_4 -> G_2 cyclic retractions pi_0..pi_4
+// (evaluated via finite actions A, B on F_11^2 x F_1009):
 //
 //   Part 1: ShearRows.md (§§1-2) 5x5 commutator grid W_{m,n} = [c^m e^n, d^m f^n]:
-//           - Exact F_2 and C_5*C_5 cyclic-syllable spellings/lengths of A_0..A_4, c, d, x, e, f,
-//             and all 25 commutators W_{m,n} (including row m=1 tests W_0..W_4 and W_{0,1}=[e,f]).
-//           - Direct verification of the reflection pairing R : W_{m,n} <-> W_{-m,-n} in C_5*C_5.
+//           - Exact C_5*C_5 signed-power letter and cyclic-syllable lengths of A_0..A_4, c, d, x,
+//             e, f, and all 25 commutators W_{m,n} (including row m=1 tests W_0..W_4 and W_{0,1}=[e,f]).
+//           - Direct verification of the reflection pairing (T o R)(W_{m,n}) = W_{-m,-n}^-1 in Grid41.
 //           - Nilpotency-class breakdown in R(2,5) (leading HWW pivot & class weight before class 12),
 //             central lift coordinates in ker(Q_{4-syl} -> R(2,5)) ~= F_5^2, and exact evaluation
 //             of all 25 W_{m,n} in Grid41 (5^41, class 15, where J_2 = g_41^4 != 1).
@@ -28,9 +29,8 @@
 //           - Exact images of S_0..S_4, P_1..P_4(S), and Q_Six under pi_0..pi_4 : Y_4 -> G_2
 //             certified via finite homomorphisms A, B : G_2 -> Sym(F_11^2 x F_1009).
 //
-//   Part 4: Disjoint.md (counterexample for single elements on 25 points) & Support.md §6
-//           (split action T = F_5^4 \rtimes C_5 on 25 points, verifying 8-of-10 / 10-of-10
-//            translate-pair movement and asymmetric 3+2 cycle splits).
+//   Part 4: Disjoint.md (counterexample for single elements on 25 points) & 25-point 5-fiber
+//           3+2 partition check.
 //
 // Build & run (zero warnings):
 //   c++ -O3 -std=c++17 -Wall -Wextra -Werror \
@@ -147,15 +147,16 @@ static string mul_c5c5(const string& u, const string& v) {
   return from_c5c5(to_c5c5(u + v));
 }
 
-static string pow_c5c5(const string& u, int k) {
-  k = mod5(k);
-  string out;
-  for (int i = 0; i < k; i++) out = mul_c5c5(out, u);
-  return out;
-}
-
 static string inv_c5c5(const string& u) {
   return from_c5c5(to_c5c5(inv_free(u)));
+}
+
+static string pow_c5c5(const string& u, int k) {
+  string base = (k >= 0) ? u : inv_c5c5(u);
+  int cnt = (k >= 0) ? k : -k;
+  string out;
+  for (int i = 0; i < cnt; i++) out = mul_c5c5(out, base);
+  return out;
 }
 
 static string conj_c5c5(const string& g, const string& h) {
@@ -424,9 +425,16 @@ struct Grid41Group {
   }
 
   Row pw(Row x, int a) const {
-    a = mod5(a);
+    if (a < 0) {
+      x = inv(x);
+      a = -a;
+    }
     Row y{};
-    while (a-- > 0) y = mul(y, x);
+    while (a > 0) {
+      if (a & 1) y = mul(y, x);
+      x = mul(x, x);
+      a >>= 1;
+    }
     return y;
   }
 
@@ -683,9 +691,10 @@ static void run_part1_shear_rows(const HWWAndQ4Syl& hww, const Grid41Group& grid
   };
   auto inv_yzu = [&](const string& w) { return red_yzu(inv_free(w)); };
   auto pow_yzu = [&](const string& w, int k) {
-    k = mod5(k);
+    string base = (k >= 0) ? w : inv_yzu(w);
+    int cnt = (k >= 0) ? k : -k;
     string out;
-    for (int i = 0; i < k; i++) out = red_yzu(out + w);
+    for (int i = 0; i < cnt; i++) out = red_yzu(out + base);
     return out;
   };
   auto conj_yzu = [&](const string& g, const string& h) { return red_yzu(inv_yzu(h) + g + h); };
@@ -792,7 +801,10 @@ static void run_part1_shear_rows(const HWWAndQ4Syl& hww, const Grid41Group& grid
   const string J2 = "aabABABaBBabAbABababABBABaBabAABabbabAbbAB";
   const string L47 = "abAABBaBabABBABBababAbABBaBBabABABBaabAbbABBabb";
   auto gJ2 = grid.word(J2), gL47 = grid.word(L47);
-  cout << "  In Grid41 (5^41, class 15): J_2 = " << Grid41Group::fmt_row(gJ2)
+  auto g_nonexp5 = grid.pw(grid.word("AAbAB"), 5);
+  assert(g_nonexp5 != Grid41Group::one && grid.pw(g_nonexp5, 5) == Grid41Group::one);
+  cout << "  In Grid41 (5^41, class 15; non-exponent-5 witness (AAbAB)^5 = "
+       << Grid41Group::fmt_row(g_nonexp5) << "): J_2 = " << Grid41Group::fmt_row(gJ2)
        << ", L_47 = " << Grid41Group::fmt_row(gL47) << "\n";
   cout << "    Grid41 lead(c)=g" << Grid41Group::lead_idx(gc)
        << " (wt " << grid.weight[Grid41Group::lead_idx(gc)] << "), "
@@ -868,7 +880,7 @@ static void run_part1_shear_rows(const HWWAndQ4Syl& hww, const Grid41Group& grid
   cout << "  Subgroup D = <e, f>: log_5|D_R(2,5)| = " << D_r25.rows.size()
        << ", log_5|D_Grid41| = " << D_grid.rows.size() << "\n";
 
-  cout << "  G_4 -> G_2^5 retraction audit of W_0..W_4 (row m=1) and W_{0,1} = [e, f] via A, B:\n";
+  cout << "  Y_4 -> G_2^5 retraction audit of W_0..W_4 (row m=1) and W_{0,1} = [e, f] via A, B:\n";
   for (int idx = 0; idx < 6; idx++) {
     int m = (idx < 5) ? 1 : 0;
     int n = (idx < 5) ? idx : 1;
@@ -948,7 +960,7 @@ static void run_part2_crossing(const HWWAndQ4Syl& hww, const Grid41Group& grid,
     for (char c : L1) if (c == 'a') asum1++; else if (c == 'A') asum1--;
     for (char c : L2) if (c == 'a') asum2++; else if (c == 'A') asum2--;
     if (mod5(asum1) == 0 && mod5(asum2) == 0) {
-      cout << "    G_4 -> G_2^5 orders in A: L1=[";
+      cout << "    Y_4 -> G_2^5 orders in A: L1=[";
       for (int j = 0; j < 5; j++) cout << (j ? "," : "") << actA.order_xy(project_pij_xy(L1, j));
       cout << "], L2=[";
       for (int j = 0; j < 5; j++) cout << (j ? "," : "") << actA.order_xy(project_pij_xy(L2, j));
@@ -974,8 +986,14 @@ static void run_part3_six_and_qsix(const HWWAndQ4Syl& hww, const Grid41Group& gr
     S_c5[i] = mul_c5c5(
         mul_c5c5(mul_c5c5(pow_c5c5(y, i), pow_c5c5(z, i - 1)), inv_c5c5(u)),
         mul_c5c5(pow_c5c5(z, 3 - i), pow_c5c5(y, -i - 1)));
+  }
+  for (int i = 0; i < 5; i++) {
     // StarSix: A_i = y^-1 S_{i+1} y = y^i z^i u^-1 z^{2-i} y^{-i-1}
     A_c5[i] = conj_c5c5(S_c5[(i + 1) % 5], y);
+    string A_direct = mul_c5c5(
+        mul_c5c5(mul_c5c5(pow_c5c5(y, i), pow_c5c5(z, i)), inv_c5c5(u)),
+        mul_c5c5(pow_c5c5(z, 2 - i), pow_c5c5(y, -i - 1)));
+    assert(A_c5[i] == A_direct);
   }
   // P_k(S) = S_0 S_k S_{2k} S_{3k} S_{4k}
   array<string, 5> P_S, P_A;
@@ -1005,19 +1023,28 @@ static void run_part3_six_and_qsix(const HWWAndQ4Syl& hww, const Grid41Group& gr
   // 1. Analyze H_Six, gamma_2(H_Six), gamma_3(H_Six), and Q_Six in R(2,5) (5^34):
   {
     vector<HWWAndQ4Syl::Subgroup34::Row34> s_r(5), a_r(5);
-    HWWAndQ4Syl::Subgroup34 H_r, H2_r, H3_r, NS23_r;
+    HWWAndQ4Syl::Subgroup34 H_r, H2_r, H3_r, HA_r, H2A_r, H3A_r, NS23_r;
     for (int i = 0; i < 5; i++) {
       s_r[i] = hww.eval(S_c5[i]).first;
       a_r[i] = hww.eval(A_c5[i]).first;
       H_r.add(s_r[i]);
+      HA_r.add(a_r[i]);
     }
     H_r.close();
+    HA_r.close();
     for (size_t i = 0; i < H_r.rows.size(); i++)
       for (size_t j = 0; j < i; j++) H2_r.add(HWWAndQ4Syl::Subgroup34::br(H_r.rows[i], H_r.rows[j]));
     H2_r.close(s_r);
     for (const auto& x : H2_r.rows)
       for (const auto& g : s_r) H3_r.add(HWWAndQ4Syl::Subgroup34::br(x, g));
     H3_r.close(s_r);
+    for (size_t i = 0; i < HA_r.rows.size(); i++)
+      for (size_t j = 0; j < i; j++)
+        H2A_r.add(HWWAndQ4Syl::Subgroup34::br(HA_r.rows[i], HA_r.rows[j]));
+    H2A_r.close(a_r);
+    for (const auto& x : H2A_r.rows)
+      for (const auto& g : a_r) H3A_r.add(HWWAndQ4Syl::Subgroup34::br(x, g));
+    H3A_r.close(a_r);
     NS23_r.add(s_r[2]);
     NS23_r.add(s_r[3]);
     NS23_r.close(s_r);
@@ -1032,30 +1059,45 @@ static void run_part3_six_and_qsix(const HWWAndQ4Syl& hww, const Grid41Group& gr
          << ", log_5|gamma_3|=" << d_H3
          << ", log_5|Q_Six|=" << d_QSix << "\n";
     auto [ex_bc, z_bc] = hww.eval(comm_bc);
-    auto red_bc_h3 = H3_r.reduce(ex_bc);
-    cout << "    [b_*, c_*] in R(2,5): lead=g_" << HWWAndQ4Syl::lead_idx(ex_bc)
-         << ", mod gamma_3(H_A) lead=g_" << HWWAndQ4Syl::lead_idx(red_bc_h3)
+    auto red_bc_h3a = H3A_r.reduce(ex_bc);
+    auto ex_y = hww.eval(y).first;
+    auto bc_conj_yinv = HWWAndQ4Syl::Subgroup34::conj(ex_bc, HWWAndQ4Syl::Subgroup34::inv(ex_y));
+    assert(HWWAndQ4Syl::lead_idx(H3_r.reduce(bc_conj_yinv)) == 0);
+    cout << "    [b_*, c_*] (" << comm_bc.size() << " let, "
+         << cyc_red_c5c5(to_c5c5(comm_bc)).size() << " cyc syl) in R(2,5): lead=g_"
+         << HWWAndQ4Syl::lead_idx(ex_bc) << " (wt " << HWW_WEIGHTS[HWWAndQ4Syl::lead_idx(ex_bc)]
+         << "), mod gamma_3(H_A) lead=g_" << HWWAndQ4Syl::lead_idx(red_bc_h3a)
          << ", Q_{4-syl} lift=(" << z_bc.first << "," << z_bc.second << ")\n";
+    assert(HWWAndQ4Syl::lead_idx(ex_bc) == 31);
     assert((d_H - d_H2) == 4 && (d_H2 - d_H3) == 4 && d_QSix == 2);
-    assert(HWWAndQ4Syl::lead_idx(red_bc_h3) == 0);
+    assert(HWWAndQ4Syl::lead_idx(red_bc_h3a) == 0);
   }
 
   // 2. Analyze H_Six, gamma_2(H_Six), gamma_3(H_Six), and Q_Six in Grid41 (5^41, where J_2 = g_41^4 != 1!):
   {
     vector<Grid41Group::Row> s_g(5), a_g(5);
-    Grid41Group::Basis H_g(&grid), H2_g(&grid), H3_g(&grid), NS23_g(&grid);
+    Grid41Group::Basis H_g(&grid), H2_g(&grid), H3_g(&grid), HA_g(&grid), H2A_g(&grid), H3A_g(&grid),
+        NS23_g(&grid);
     for (int i = 0; i < 5; i++) {
       s_g[i] = grid.word(S_c5[i]);
       a_g[i] = grid.word(A_c5[i]);
       H_g.add(s_g[i]);
+      HA_g.add(a_g[i]);
     }
     H_g.close();
+    HA_g.close();
     for (size_t i = 0; i < H_g.rows.size(); i++)
       for (size_t j = 0; j < i; j++) H2_g.add(grid.br(H_g.rows[i], H_g.rows[j]));
     H2_g.close(s_g);
     for (const auto& x : H2_g.rows)
       for (const auto& g : s_g) H3_g.add(grid.br(x, g));
     H3_g.close(s_g);
+    for (size_t i = 0; i < HA_g.rows.size(); i++)
+      for (size_t j = 0; j < i; j++) H2A_g.add(grid.br(HA_g.rows[i], HA_g.rows[j]));
+    H2A_g.close(a_g);
+    for (const auto& x : H2A_g.rows)
+      for (const auto& g : a_g) H3A_g.add(grid.br(x, g));
+    H3A_g.close(a_g);
     NS23_g.add(s_g[2]);
     NS23_g.add(s_g[3]);
     NS23_g.close(s_g);
@@ -1069,6 +1111,11 @@ static void run_part3_six_and_qsix(const HWWAndQ4Syl& hww, const Grid41Group& gr
          << ", dim(gamma_2/gamma_3)=" << (d_H2 - d_H3)
          << ", log_5|gamma_3|=" << d_H3
          << ", log_5|Q_Six|=" << d_QSix << "\n";
+    auto gbc = grid.word(comm_bc);
+    auto gbc_mod_h3a = H3A_g.reduce(gbc);
+    assert(gbc_mod_h3a == Grid41Group::one);
+    cout << "    [b_*, c_*] in Grid41: " << Grid41Group::fmt_row(gbc)
+         << " | mod gamma_3(H_A): " << Grid41Group::fmt_row(gbc_mod_h3a) << "\n";
     for (int k = 1; k <= 4; k++) {
       auto gp = grid.word(P_S[k]);
       auto gp_mod_h3 = H3_g.reduce(gp);
@@ -1100,8 +1147,10 @@ static void run_part3_six_and_qsix(const HWWAndQ4Syl& hww, const Grid41Group& gr
          << " \\ gamma_" << (max_k_p2 + 1) << "!\n";
   }
 
-  // 3. Check S_0..S_4, P_1..P_4(S), and Q_Six under G_4 -> G_2^5 (pi_0..pi_4):
-  cout << "  Images of S_0..S_4 and P_1..P_4(S) under G_4 -> G_2^5 retractions pi_0..pi_4:\n";
+  // 3. Check S_0..S_4, P_1..P_4(S), and Q_Six under Y_4 -> G_2^5 (pi_0..pi_4):
+  // Also verify P_1(S) == z^-1 (u^-1 z^3)^5 z directly in C_5*C_5:
+  assert(P_S[1] == conj_c5c5(pow_c5c5(mul_c5c5(inv_c5c5(u), pow_c5c5(z, 3)), 5), z));
+  cout << "  Images of S_0..S_4 and P_1..P_4(S) under Y_4 -> G_2^5 retractions pi_0..pi_4:\n";
   for (int j = 0; j < 5; j++) {
     cout << "    pi_" << j << ":";
     for (int i = 0; i < 5; i++) {
@@ -1111,17 +1160,19 @@ static void run_part3_six_and_qsix(const HWWAndQ4Syl& hww, const Grid41Group& gr
     cout << " |";
     for (int k = 1; k <= 4; k++) {
       string pxy = project_pij_xy(P_S[k], j);
-      cout << " P_" << k << ":(A=" << actA.order_xy(pxy) << ",B=" << actB.order_xy(pxy) << ")";
+      string tag = pxy.empty() ? "F2=1" : ("len=" + to_string(pxy.size()));
+      cout << " P_" << k << ":(" << tag << ",A=" << actA.order_xy(pxy)
+           << ",B=" << actB.order_xy(pxy) << ")";
     }
     cout << "\n";
   }
 }
 
 // ---------------------------------------------------------------------------
-// Part 4: Disjoint.md Counterexample & Support.md §6 Split Action (25 Points)
+// Part 4: Disjoint.md Counterexample & 25-Point 5-Fiber 3+2 Partition Check
 // ---------------------------------------------------------------------------
 static void run_part4_support_models() {
-  cout << "\n=== Part 4: Disjoint.md Individual-Element Counterexample & Support.md §6 Split Model ===\n";
+  cout << "\n=== Part 4: Disjoint.md Individual-Element Counterexample & 5-Fiber 3+2 Partition ===\n";
 
   // 1. Disjoint.md counterexample on 25 points (5 fibers of 5 points):
   //    Points: 5 * f + z (f, z in 0..4).
@@ -1208,7 +1259,7 @@ static void run_part4_support_models() {
     }
     assert(cur == z && inA == 3 && inB == 2);
   }
-  cout << "  Verified 3+2 cycle split model on 25 points (5 fibers of 5).\n";
+  cout << "  Verified 5-fiber 3+2 cycle-partition check on 25 points (arithmetic fiber partition only; G_disj is solvable).\n";
 }
 
 }  // namespace
