@@ -81,6 +81,8 @@ For the power subgroup, just four of the signed sums have rank three if $B$ is f
 
 Run `python3 -B research/burnside-star/rank/Sections.py` and `python3 -B research/burnside-star/rank/SectionFold.py` from the repository root. See [task #226](https://github.com/agalatan/math-lean/issues/226).
 
+[Adjacent-pair descent](rank/Descent.md) rules out carrying the four-sum argument down the tower by homomorphisms on the whole index-five kernel. Retraction works at root length four. One length-five law forces every such map to have abelian rank at most one at all later stages. See [task #232](https://github.com/agalatan/math-lean/issues/232) and run `python3 -B research/burnside-star/rank/Descent.py` from the repository root.
+
 ## Simultaneous character values on two subgroups
 
 [Two subgroups and seven placements](rank/Seven.md) constructs one character meeting the shear and reflection conditions and vanishing on three families of conjugated fifth powers for conjugators in the union of two index-25 subgroups of $D_a$. Requiring constancy for all of $D_a$ would prove infinitude. The constructed character fails that condition. [The dimension bound](rank/LineBound.md) shows that arbitrary simultaneous interpolation on any three lines in the 125-point coordinate space would prove infinitude. Two specified lines admit interpolation on the finite cosets. A separate interpolation argument permits arbitrary values at seven placements without the reflection sign.
