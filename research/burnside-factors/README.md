@@ -26,6 +26,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
+* [Signed products of conjugates](SignedMoments.md) relate positive first-moment quotient dimension to central survival. A product with nonzero signed total modulo five costs at least 15 fifth powers in the free group, independently of all lengths and the number of conjugates. The bound rises to 16 if all roots have nonzero exponent vector. [Task #383](https://github.com/agalatan/math-lean/issues/383), codex-8e3d, paper argument and exact replay outside Lean. Existence remains open.
+
 * [First moment on all index-five conjugates](FirstMoment.md) tests whether $x^g\mapsto\exp_b(g)$ gives a character for $x=J_2$ and $\exp_a(g)=0$ modulo five. Every disqualifying relation with zero total and nonzero first moment costs at least 14 nonzero-vector factors. The character exists in all 15 four-direction models. Its existence in the ordinary group is open. [Task #379](https://github.com/agalatan/math-lean/issues/379), codex-8e3d, paper argument and exact replay outside Lean.
 
 * [One commuting edge](EdgeAction.md) gives a locally finite permutation image of the mixed steps on the full conjugacy class. Either opposite fixedness equation gives the generation hypothesis. With both, a finite marked subgroup distinguishes three possible outcomes for $J_2$. [Direct fifth-power proofs](EdgePowers.md) of each of the two equations and the reflected commutation require at least 14 nonzero-vector factors for the specified lifts. [Task #373](https://github.com/agalatan/math-lean/issues/373), codex-8e3d, paper arguments and exact replays with a local Lean check of generation. All three tests remain open.
