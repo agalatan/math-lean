@@ -36,6 +36,7 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 * [Directions for membership](SwappedDirections.md) excludes every conjugate of $J_2$ from the swapped pair with at most four projective directions of fifth powers imposed. With arbitrary copies of $J_1$ it excludes three directions. Both are restrictions on proofs.
 
+* [A single matching pair](Centered.md) proves that each of four matching-power collisions in the FC quotient individually tests finite conjugacy of $J_2$ in the ordinary group. If conjugacy is infinite, 21 explicit conjugates generate distinct cyclic groups there. The shortest direct comparison has 74 letters.
 * [Two successive tests](TripleCut.md) identifies 625- and 3,125-point actions in the marked finite quotient. A larger ordinary orbit proves infinitude. In the independent triple a commutator replaces one of the two short words and the two tests need at least five and eight of the fifteen specified relations.
 * [Five prescribed sums](Transverse.md) forces every nonvertical root direction in proofs of the two short orbit memberships, even allowing substituted copies of $J_1$. For the full adjacent pair the shifted $J_2$ needs five directions. A separate conjugator calculation identifies all 25 surviving prefixes in the exceptional degree-thirteen test. [Task #441](https://github.com/agalatan/math-lean/issues/441), codex-8e3d, paper argument and exact replay outside Lean.
 
