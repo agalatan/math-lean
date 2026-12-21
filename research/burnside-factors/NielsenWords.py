@@ -63,6 +63,54 @@ def pentagon():
     assert v == "AAAAA"
     print("Primitive pentagon identities and both basis changes checked")
 
+    # A second b^-1 between r and n leads to the other pentagon.
+    x = re.search(r'const string J2 = "([abAB]+)"', cpp)[1]
+    power = "".join(shear(r + "B" + shear(n, 1), 2*j) for j in range(5))
+    assert red(power, True) == red("A" + x + "a", True)
+
+    # In the (U,D) alphabet, written a,b here, c acts on the left
+    # by a -> B a. The substitution eta converts the original marks.
+    X, Y, Z = "b", "Aba", "AAbaa"
+    assert red(sub("B", *eta), True) == Z + X
+    assert sub(T, *eta) == inv(Y) + X
+    def move(w):
+        return sub(w, "Ba", "b")
+    assert move(X) == X and move(Y) == Y
+    assert move(Z) == red(Y + Z + inv(Y))
+    # Compare q^-1 using the step-two norm of the primitive word bAA.
+    row = ["A"*i + "b" + "a"*i for i in range(5)]
+    norm = "".join(row[i] for i in (0,2,4,1,3))
+    assert red(norm, True) == red("bAA"*5, True)
+    q_inv = sub(inv("abAb"), *eta)
+    assert red(q_inv, True) == red(Z + X + Z + row[4], True)
+    cut = red(Z + inv(row[3]) + inv(Y), True)
+    assert red(q_inv + inv(cut), True) == red(Z + norm + inv(Z), True)
+    assert red(inv(Y+"A") + cut + Y+"A", True) == red(inv(X)+Y+inv(Z), True)
+    assert red(sub("aaba", *eta), True) == red(eta[0] + X + inv(Y+"A"), True)
+    # Literal and repeated inputs in D, using only the two mark powers.
+    def product(p, q, z):
+        return red("".join(q*j + z + inv(q)*(j+1) + inv(p)
+                           for j in (0, 3, 1, 4, 2)), True)
+
+    def conj(w, g):
+        return red(inv(g) + w + g, True)
+
+    def comm(w, g):
+        return red(inv(w) + conj(w, g), True)
+
+    assert product("b", "abA", "aabAA") == x
+    c = comm("a", "B")
+    assert conj(product("a", "b", "a"), "aBB") == comm(c, conj(c, "b"))
+    # Compare against the targetText of the 50-letter bridge.
+    targets = Path(__file__).parent.parent / "burnside-pentagon/targets.mjs"
+    target = re.search(r'"targetText": "([xyXY]+)"', targets.read_text())[1]
+    target = target.translate(str.maketrans("xyXY", "baBA"))
+    special = product("b", conj("b", "Aba"), "b")
+    while len(special) >= 2 and special[0] == inv(special[-1]):
+        special = special[1:-1]
+    assert len(special) == 50 and special == target[8:] + target[:8]
+    print("Literal J2, repeated input and 50-letter bridge checked")
+    print("Second pentagon and the conjugator of the four-letter root checked")
 
 if __name__ == "__main__":
     pentagon()

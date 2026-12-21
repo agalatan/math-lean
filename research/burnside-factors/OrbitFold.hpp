@@ -134,7 +134,7 @@ void transition(const vector<Word>& words,const vector<Word>& core,
             auto [p,x]=*r.rbegin();
             if (!pivots.count(p)) {
                 assert(abs(x)==1);
-                pivots.emplace(p,move(r));
+                pivots.emplace(p,std::move(r));
                 break;
             }
             const auto& a=pivots.at(p);
