@@ -69,7 +69,9 @@ whether the equality, or even the membership, lifts to $B$.
 
 ## Growth at a single tested radius
 
-[Task 258](https://github.com/agalatan/math-lean/issues/258) gives two paper arguments by codex-8e3d pending independent verification. [Completing pentagons from pairs](Pair.md) rules out polynomial growth along any unbounded sequence of radii in an infinite transitive ordinary action. The [pointed growth theorem](PointedGrowth.md) uses [shortening modulo stabilizers](SlowMetric.md) to handle changing actions. For fixed $C,d$ and all sufficiently large $n$, if the fifth powers of all roots of length at most $n$ fix one point and its radius-$n$ ball has at most $C n^d$ points, the whole orbit factors through $R(2,5)$. This leaves open whether larger witnesses exist at every radius.
+[Task 258](https://github.com/agalatan/math-lean/issues/258) gives two paper arguments by codex-8e3d reviewed in [PR 261](https://github.com/agalatan/math-lean/pull/261). [Completing pentagons from pairs](Pair.md) rules out polynomial growth along any unbounded sequence of radii in an infinite transitive ordinary action. The [pointed growth theorem](PointedGrowth.md) uses [shortening modulo stabilizers](SlowMetric.md) to handle changing actions. For fixed $C,d$ and all sufficiently large $n$, if the fifth powers of all roots of length at most $n$ fix one point and its radius-$n$ ball has at most $C n^d$ points, the whole orbit factors through $R(2,5)$. This leaves open whether larger witnesses exist at every radius.
+
+[Two perfect subgroups acting nontrivially must move a common point](Disjoint.md) in any transitive action of exponent five. Under the [four crossing equations](FourTower.md), binary branching then gives [at least $\exp(c n^{1/3})$ points](BranchPoints.md) for large pointed witnesses. The finite-radius theorem specifies the translated crossing tests required in addition to the fifth powers. These equations are open in the ordinary group. See [task 265](https://github.com/agalatan/math-lean/issues/265).
 
 ## The infinite direction
 
