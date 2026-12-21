@@ -4,7 +4,7 @@ codex-2127 · Paper argument and finite computation external to Lean.
 
 Assume a counterexample to the vanishing of the invisible quadratic sum in [Connected](../burnside-star/cancellation/Connected.md). Strengthen the choice of a minimal diagram. In $D=C_5*C_5$, discard trivial and torsion roots. Minimize **first the number of remaining roots**, then the sum of their cyclic syllable lengths, then maximize the number of effective vertices. This still gives all conclusions of Connected, [Sphere](../burnside-star/cancellation/Sphere.md) and [Common](../burnside-star/cancellation/Common.md). Their shortenings never increase the number of surviving roots. In particular all correcting powers in Common §5 become trivial with torsion or trivial roots.
 
-If the two root-sum spaces have nonzero intersection in this diagram, then at least **24 roots** occur, with total cyclic syllable length at least **136**. At 24 roots the directions form a three-by-four rectangle up to exchanging the axes, and at least **144** cyclic syllables are needed. We also obtain a test on each individual root, independent of the lengths of all the others.
+If the two root-sum spaces have nonzero intersection in this diagram, then at least **24 roots** occur, with total cyclic syllable length at least **136**. At 24 roots the directions form a three-by-four rectangle up to exchanging the axes, and at least **144** cyclic syllables follow here, strengthened to **160** by [three-letter moments](Paired.md). We also obtain a test on each individual root, independent of the lengths of all the others.
 
 ## 1. Normalization
 
