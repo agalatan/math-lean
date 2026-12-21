@@ -41,6 +41,7 @@ relator (one side times the inverse of the other), not the sides.
 | At least one of 30 marked equations of Shlepkin's list holds in $B$ (`Shlepkin.someMarked`, with `Shlepkin.someMarked_iff`; representatives #25, #27, #33, #297, #1846 of five families). Each of the 30 separately is also equivalent to finiteness | Lean, local (native) | [shlepkin](../burnside-infinity/shlepkin/README.md), row `burnside-infinity:S3`; [Combined.lean](../burnside-infinity/shlepkin/lean/Combined.lean) |
 | $[PQ,QP]=1$ in the subgroup $N$ of index $5^5$ | P, author only | [burnside-bridge](../burnside-bridge/STATUS.md) |
 | **No** group of exponent dividing five has a sequence with $a_n=[a_{n+1},a_{n+2}]$ for every $n$ and $a_0\ne1$ (so: such a sequence exists iff $B$ is infinite) | Lean, local (native) | `Backwards.reverse_criterion` in [Backwards.lean](../burnside-5/Burnside5/Core/Backwards.lean), row `burnside-5:B18` |
+| $\langle b_1,\,d\,b_1d^{-1}\rangle$ is finite, for $b_i=a^{-i}ba^i$ and $d=b_1^{-1}b_0^{-1}$ (two conjugate elements of order five). Equivalently: four explicit signed sums of conjugates of $(a^{-2}b^{-1}a^{-1}b)^5$ in the shear coinvariants of $H_1(N;\mathbb F_5)$ have rank 3, not 4, for one (any) section | P, author only, down to `Single.adjacent` (Lean, local): $\langle a,a^b\rangle$ is finite iff $\langle a,b\rangle$ is, in exponent five. The homological form is as hard as the problem: its rank cannot be computed without knowing $N$ | [Sections](../burnside-star/rank/Sections.md), rows SC1, SC2, SC4; [Single.lean](../burnside-5/Burnside5/Core/Single.lean) |
 
 A corollary that is a theorem whatever the answer: $Z\ne1$ iff none of the 30 marked equations holds
 (`Shlepkin.survives_iff_none` in [Combined.lean](../burnside-infinity/shlepkin/lean/Combined.lean)).
@@ -58,6 +59,17 @@ A corollary that is a theorem whatever the answer: $Z\ne1$ iff none of the 30 ma
 | For a twist group: injectivity of whole balls at every stage, or uniform radial expansion at every radius (BT3, which even gives exponential growth) | Lean, local, author only. Sufficient for that twist group to be infinite; no converse known | [burnside-tower](../burnside-tower/STATUS.md), [towers](../burnside-infinity/routes/towers.md) |
 | Rank of $\gamma_4(L)/\gamma_5(L)$ greater than one for $L=\langle p,q\rangle$ | P, author only | [SIXROW](../burnside-5/notes/SIXROW.md), rows S28–S29 |
 | A period-100 orbit of $(x,y)\mapsto((xy)^2,y^2)$ in $B$; $x\notin L_5$ in the fixed descent | Lean, local (native), for the implications | [burnside-5](../burnside-5/STATUS.md), rows B15, B50 |
+
+| $a\notin D$ for $D=\langle b,\,ab^{-1}aba^{-1}\rangle\le B$ | $D$ maps onto every finite quotient, so a proper $D$ has infinite index: no finite input is used (`infinite_of_missing`). $a\in D$ iff one explicit conjugate $t^{-2}[b,u]t^2$ lies in $D$, $t=ab^{-1}$, $u=ab^{-1}aba^{-1}$ (`single`). **Lean, local, author only**; the identities behind it were re-derived by hand in review. If $a\in D$ nothing follows about finiteness. Conditional bounds on a local orbit (if $D$ is proper) are paper proofs, author only | [wheel](../burnside-star/wheel/README.md), rows WH1, WH6 |
+| $m\ge7$, where $m=\dim A/A'$ for the kernel $A$ of the all-ones character on $H$ ($m=6$ in $R$) | Implies infinite. Equivalent forms (profiles omit a basis vector; a cyclic lift on an index-five subgroup; an image of order 3125 containing an element of order 25; count pairs on positive identities span a line) are collected in the map. **P and C, author only** | [Map](../burnside-star/counts/Map.md) §2, rows Z, LF5, LF11, CT |
+| `Star.Drop` at every stage of the exhaustion (row IN5) | Equivalent to $d\ge4$ ([Map](../burnside-star/counts/Map.md) §1); at most one stage can fail. Lean, local, for the implication | [induction](../burnside-star/induction/README.md) |
+| The zero-vector total vanishes on every literal identity $\prod q_i^5=1$ in the free group (rows DS10, LF11, second question) | Implies infinite; a statement about the free group. Open | [Walk](../burnside-star/disks/Walk.md) |
+| A character of the preimage $K$ of $H$ with the shear and reflection symmetries of Path (1), constant on three families of conjugated fifth powers | Implies infinite. The interpolation variants of this test (two lines possible, three lines sufficient) are **closed**: over $N$ they are equivalent to finiteness (previous table) | [Path](../burnside-star/rank/Path.md), [LineBound](../burnside-star/rank/LineBound.md), rows PA2, SV4 |
+
+**Uniform necessary conditions on a proof that $J_2=1$** (they hold for every number of factors): in any
+expression $J_2=\prod q_i^5$ in $F$ or in $C_5*C_5$ the roots $q_i$ generate the whole group (row MM3,
+[Edges](../burnside-star/moments/Edges.md); paper and computation, author only). Bounds on the number of factors
+(at least 15, row MM1) are one value of a parameter and are not of this kind.
 
 The survey [Routes](../burnside-star/notes/Routes.md) lists further routes with their exact quantifiers.
 

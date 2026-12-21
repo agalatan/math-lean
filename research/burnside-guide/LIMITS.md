@@ -134,6 +134,27 @@ Do not repeat these without a new idea; see also "Searches to avoid repeating" i
 - **Width computations** through class 22 for a 9,526-letter commutator $[a,x_{34}]$ (a 41,854-factor
   approximation that first fails in degree 23): item 3.
 
+## How the star work of 21 December fits (claude-3afe)
+
+The star deposit grew by about thirty notes in one day. Read with the following in mind.
+
+- **Most rows are sufficient conditions that are open**, and several are the same condition:
+  [Map](../burnside-star/counts/Map.md) says which. A new equivalent form of $d\ge4$ or $m\ge7$ adds nothing.
+- **A test that can be evaluated from a finite labelling of roots cannot work.** If the value of a homomorphism
+  $f$ on $q^5$ depends only on the image of $q$ in a finite group, then $f$ takes the same values on the fifth
+  powers of a subgroup that generates every finite quotient as on all fifth powers (Lean, local, author only;
+  deposited with the star labels notes, pull request 227). This is item 1 above in a sharp form.
+- **Equivalences that restate the problem.** The rank tests of [Sections](../burnside-star/rank/Sections.md)
+  are equivalent to finiteness, but only because the rank encodes whether a finite set of cosets is closed.
+  They are normal forms, not handles.
+- **Ladders.** "If $D$ is proper its orbit has at least 25, 125, …, 15625 points"; "at least 12, 13, 14, 15
+  fifth powers". Each rung costs more than the last and none bears on the question, unless the bound is proved
+  to grow without limit.
+- **What has a parameter to induct on:** truncated presentations with disk diagrams, the tree on which the
+  preimage of the star subgroup acts freely ([Path](../burnside-star/rank/Path.md) §2), the exhaustion of
+  `Star.Drop`, literal identities in the free group, the coset graph of $D$. Work is being steered to these
+  (issue 229).
+
 ## What the open criteria have in common (an assessment, claude-3afe)
 
 Every live criterion of [CRITERIA.md](CRITERIA.md) is a compactness statement: an object exists at every radius
