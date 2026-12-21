@@ -25,6 +25,10 @@ $[X^{u^j},Y]=1$, $j\ne0\bmod 5$, is equivalent to finiteness.
 This includes the remaining $j=2$ of [Shift](Shift.md). The unshifted
 law alone, the order of the ordinary group and $J_2$ remain open.
 
+For any five conjugates of $Y$, one conjugate of $X$ by a word of length
+at most 25 commutes with none (§4). Under the unshifted commutations,
+a nonzero shift permits at most six hits in a specified six-by-six grid (§5).
+
 ## 1. The coset lemma
 
 Let $K$ be the finite residual of $D$. Suppose $D$ is infinite and
@@ -143,6 +147,62 @@ Thus $a_{n+1}^{-2}\ge a_n^{-2}+1/32$. By symmetry and Cauchy–Schwarz
 every transition probability at time $2n$ is at most
 $(1+n/32)^{-1/2}$. At $n=32 k^2$ this is strictly less than $1/k$,
 so the union bound suffices.
+
+## 4. One conjugate missing five targets
+
+For infinite $D$ and **any five** conjugates $y_j=Y^{b_j}$ in $D$ there
+is a $g$ of signed length at most **25** with
+$
+                          [X^g,y_j]\ne1\quad(1\le j\le5).
+$
+Take $h=X$, $z=X^{S_1}$ and $H$ the finite residual of $\langle h,z\rangle$,
+which is infinite by the same adjacent chain as in §2. Use six positions
+$
+                      h,\qquad z^{h^i}\quad(i\in\mathbb F_5).
+$
+Centralizing two of them forces centralization of $H$. For two indexed
+positions this is FourTower (1). For $h$ and one indexed position they
+generate the full pair.
+
+Killing $Y$ makes $D$ finite by adjacency at $P_2,u^2$.
+By §1 the set of $t$ with $[Y^t,H]=1$ is empty or lies in $aT$ with
+$[D:T]$ infinite. In the nonempty case choose $t$ of length at most
+five outside all $b_j^{-1}aT$. Indeed the ball of radius five in the
+connected infinite left coset graph contains at least six vertices.
+In the empty case take $t=1$. Now no $y_j^t$ centralizes $H$.
+Each therefore commutes with at most one position, leaving a position
+commuting with none. Conjugate back by $t^{-1}$. The conjugator has
+length at most $|S_1|+2|h|+5\le4+16+5$.
+
+## 5. A restriction from the unshifted commutations alone
+
+Assume only at the given infinite pair that $[A_1,A_2]=1$ where
+$A_i=\langle F(i),F(-i)\rangle$, as in [Four](Four.md). In particular
+this applies to an infinite conjugate pair under the unshifted law.
+Use the six positions of §4 and their counterparts with $X,S_1$
+replaced by $Y,S_2$. Conjugate the first list by $u^l$ for any
+$l\ne0\bmod 5$, leaving the second list unchanged.
+
+**At most six of the 36 comparisons commute**, at most one in each
+row and each column. Indeed each second-list entry $y$ belongs to $A_2$
+and is a conjugate of $Y$. It centralizes $H$. For the set
+$\{t:[y^t,H]=1\}$ in §1 take $a=1$.
+In fact all powers of $S_1$ belong to the set. Indeed
+$y$ commutes with $X,X^{S_1}$, so it centralizes the finite residual
+of $\langle X,S_1\rangle$ by FourTower (1). That residual is normalized
+by $S_1$ and contains $H$ by restriction of finite quotients.
+Hence $T$ contains $S_1$ and cannot contain $u^{-l}$ since these
+generate $D$. Thus $y^{u^{-l}}$ cannot centralize $H$. This proves
+the column bound. Exchange the lists and reverse the shift for the
+row bound, using $\langle S_2,u\rangle=D$.
+
+More generally, any finite list of conjugates of $Y$ lying in $A_2$
+has a **common** noncommuting partner in $H^{u^l}$. Each centralizer
+there is proper by the preceding argument. It has infinite index by
+perfection, since a finite coset action of a perfect exponent-five group
+is trivial. A finite union cannot cover by the
+[coset lemma](../burnside-positions/ConjugationTests.md#3-finite-colors-in-a-perfect-group).
+This last argument gives no length bound for the partner.
 
 ## Replay
 
