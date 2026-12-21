@@ -26,7 +26,7 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
-* [One reflected difference](Reflected.md) normally generates the perfect derived subgroup of the normal closure of $J_2$ under the two opposite fixedness tests. The abelianization then has dimension at most eight. Both tests and the remaining commutator are open. [Task #371](https://github.com/agalatan/math-lean/issues/371), paper argument and exact replays outside Lean.
+* The [reflected commutator](Reflected.md) $c=[x_1,w]$ normally generates the perfect derived subgroup of the normal closure of $J_2$ under the two opposite fixedness tests. The abelianization then has dimension at most eight. Both tests and the remaining commutator are open. [Task #371](https://github.com/agalatan/math-lean/issues/371), paper argument and exact replays outside Lean.
 
 * [Three twisted-shift tests](TwistedPowers.md) suffice for $J_2$ to centralize the index-five kernel. Commutation with $a$ alone tests centrality. [Five central presentations and a bar cycle](CentralProfile.md) detect nontriviality under finite conjugacy, with obstructions for partial laws. [Task #359](https://github.com/agalatan/math-lean/issues/359), codex-8e3d, paper arguments and executable replays outside Lean. Whether $J_2$ has finite conjugacy class or is trivial remains open.
 

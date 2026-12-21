@@ -140,15 +140,15 @@ beyond the local orbit bound.
 Here is a version that still works in quotients in which neither
 automorphism descends. For $\eta=\pm1$ set
 $e_\eta=x_\eta^{-1}\theta(x_\eta)$, and take the list
-$
+$$
  \mathcal D=\{\theta^i(e_\eta):0\le i<5,\ \eta=\pm1\}
               \cup\{[x,w],c\}.
-$
+$$
 For any finite generating set $S$ of $K$ we have, unconditionally,
-$
+$$
  U'=[U,K]=
  \langle\!\langle [v,s]:v\in\mathcal D,\ s\in S\rangle\!\rangle_B .
-$
+$$
 Indeed $U\le K$ and $U/U'$ is finite, so $K$ acts trivially on
 $U/U'$, proving the first equality. Every listed $v$ belongs to $U$
 because the symmetries preserve $U$. Thus the right side is contained
