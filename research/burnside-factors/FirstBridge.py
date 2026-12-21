@@ -80,6 +80,8 @@ def paired(r):
 with (Path(__file__).resolve().parent.parent / 'burnside-infinity/shlepkin/Shlepkin-89.csv').open() as f:
     rows = {int(r['catalogue_id']): paired(r) for r in csv.DictReader(f)}
 assert rows[1] == 'uvvuuvuuuvuuvvu' + inv('vvvuvuvvvuvuvvv')
+assert {(w.count('u')-w.count('U'), w.count('v')-w.count('V'))
+        for w in rows.values()} == {(-5,5), (0,0), (5,-5)}
 seed = canon(rows[1])
 assert seed == tuple(map(int, '111311134334243343'))
 assert canon(rows[2036]) == canon(rows[1998])

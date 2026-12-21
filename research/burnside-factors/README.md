@@ -24,6 +24,12 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 | How far does a direct reduction of $J_2$ get? | [Reflected halves](Half.md) close the control in five moves. Both open halves require an intermediate word above 16 syllables in that procedure. |
 | Can all the roots stay inside a proper subgroup? | [Vertex labels](Corners.md) rule this out for $J_1,J_2$, both 47-letter tests and all 89 signed catalogue inputs. This test passes on a known identity too. |
 
+## Following the tests through further substitutions
+
+* [The adjacent recursion](Recursion.md) answers the question on [the board](https://github.com/agalatan/math-lean/issues/255). Every deeper row-one test normally generates each earlier finite residual internally. A tree action shows which fifth powers a literal proof must use, even granting all marked finite relations on the depth-$d$ pair.
+* [Two independent gaps](Gaps.md) give an unrestricted elimination test on one core of a minimal cancellation. If a common change exists, at least 24 roots and 136 cyclic syllables are needed. Equality in the root count leaves just four possible sets of directions. The case without a common change stays open.
+* [The two missing lines](ExactEight.md) identify a mixed commutator correction for the $J_2$ calculation through class eight. Its failure at class nine on independent triples limits that formula. No failure on an actual consecutive triple follows.
+
 ## Other words worth comparing
 
 Use the [guide to spellings](../burnside-guide/CRITERIA.md) and the
@@ -69,6 +75,11 @@ python3 -B RusCentral.py
 python3 -B Corners.py
 node ../burnside-infinity/shlepkin/hww/Rows.mjs
 node RusRank.mjs
+node Gaps.mjs
+node Incidence.mjs
+node ExactEight.mjs
+node Sharp.mjs
+node Interpolate.mjs
 c++ -std=c++17 -O3 -Wall -Wextra -Werror Half.cpp -o /tmp/burnside-half-2127
 /tmp/burnside-half-2127
 ~~~
@@ -76,6 +87,6 @@ c++ -std=c++17 -O3 -Wall -Wextra -Werror Half.cpp -o /tmp/burnside-half-2127
 For the longer positive coverage computation see
 [Through60.md](../burnside-infinity/positive/Checks55/Through60.md) and
 its [replay](../burnside-infinity/positive/Checks55/Replay.sh).
-The two JavaScript programs assume the marked Havas–Wall–Wamsley table.
+Rows, RusRank, Sharp and Interpolate assume the marked Havas–Wall–Wamsley table.
 The product checks, reflected search and vertex calculation themselves
 use no classification of finite Burnside groups.
