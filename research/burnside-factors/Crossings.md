@@ -6,7 +6,7 @@ We test [the exceptional four](Four.md) using both factorizations of
 [Crossing](../burnside-positions/Crossing.md). The opposite-translate
 argument survives arbitrary centralizer insertions. But a five-valued
 invariant prevents a particular way of using this flexibility, even
-with arbitrary changes of marks inside the indicated subgroup.
+with arbitrary conjugate changes of marks in the ordinary group.
 The ordinary identities and the order of $B(2,5)$ remain open.
 
 ## 1. Separation
@@ -160,5 +160,58 @@ through seven with $x^{i^2 k}$, reducing by the same fifth-power rows.
 Both comparisons are necessary, with no converse required. It retains
 40 projected markings $((i,0,l),(j,k,n))$ and checks the invariant on
 all 80 distinct projected edges. No bound on word length or chain length
-enters. A different factorization or substitutions outside $D$ remain
-possible approaches.
+enters. Section 4 extends the calculation to conjugate substitutions
+outside $D$.
+
+## 4. Conjugate substitutions in the whole ordinary group
+
+The same obstruction holds if inputs range over $B$ and we also
+allow **every conjugate pair in $B$** with $x'=x^{\pm1}$, even outside
+$D$. In fact all these pairs project modulo $\gamma_4(B)$ to markings
+already checked in Section 3. Thus starting in $D\gamma_4(B)$, every
+step stays there, and the same invariant applies. We use conjugacy
+here only to give $P'\in\gamma_2(B)$.
+
+Here are the details of the extra checks in Crossings.py.
+In the binary algebra of Section 3 the first possible term of the
+crossing on augmentation parts $A$ of degree at least two and $H$ of
+degree at least one is
+$$
+                 [A,[A,H]]
+$$
+in degree five, with associative algebra brackets. This follows by
+expanding $q-p=u^{-1}(pu-up)$ and $x-1=(pq-qp)p^{-1}q^{-1}$.
+Every remaining term uses at least one extra degree. Consequently
+a change of $A$ in degree $2+d$ and of $H$ in degree $1+d$, $d>0$,
+first affects degree $5+d$, by the linear variation of this bracket
+in those changes. The same statement holds after reducing by the
+fifth-power rows, since reduction preserves the filtration.
+
+Write $e=[p,t]$. The degree-two part of $P'$ is $i$ times that of
+$p$. Testing $u,t$ in the second slot with first slot $p$ gives
+distinct leading positions $37,43$ in degree five. So the linear
+part of $u'$ is $k$ times that of $u$, $i^2k=\pm1$.
+Write $u'=p^j u^k$ modulo $\gamma_3(B)$.
+For every such $i,j,k$, Section 3 finds a reference marking of the
+displayed form matching the target through degree seven. The checker
+verifies coverage of all 40 triples. Compare with that reference.
+
+* In degree three the discrepancy in $P'$ is spanned by $z,e$.
+  The two variations at $p,u$ lead at $69,75$ in degree six.
+  At the marking in question both acquire the same nonzero factor
+  $ik$. Thus both coefficients vanish.
+* In degree four the remaining discrepancy in $P'$ is spanned by
+  $w,[z,t],[e,t]$. These are the usual three weight-four generators,
+  since $p$ is a basic bracket up to sign in weight two.
+  The discrepancy in $u'$ in degree three is spanned by $z,e$.
+  The $w$ variation vanishes through degree seven. The other four
+  variations lead at $147,155,149,171$ in degree seven, respectively.
+  The first two acquire the factor $ik$, the last two $i^2$.
+  Distinct leading positions give independence, so in particular
+  both degree-three coefficients in the second slot vanish.
+
+This proves the claimed projection for $P',u'$ and hence for
+$v'=(P')^{-1}u'$. No conclusion about a substitution realizing a
+projected marking follows from passing the checks. The argument
+still allows other edges, for instance new factorizations with a
+different simultaneous transport.

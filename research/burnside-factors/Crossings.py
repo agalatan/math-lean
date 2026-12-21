@@ -174,3 +174,26 @@ print(len(piv), "pivots,", len(marks), "projected markings,", len(edges), "edges
 U, V = (0,1,0), (4,1,0)
 assert [color(a) for a in (U,inv(U),inv(V))] == [0,2,4]
 print("u, inverse u, inverse v have colors 0, 2, 4")
+
+# Conjugate markings in the full group. Positions of the leading terms
+# in each successive linear comparison of Section 4.
+g = comm(p, t)
+assert len({(P[0], U[0], U[1]) for P,U in marks}) == 40
+def leading(row, degree):
+    i = min(reduce(row))
+    assert i.bit_length() == degree + 1
+    return i
+
+
+def variation(a, b, degree):
+    return leading(add(cross(mul(p,a), mul(u,b)), neg(x)), degree)
+
+
+fifth = [leading(a,5) for a in (x, cross(p,t))]
+sixth = [variation(a,{},6) for a in (z,g)]
+seventh = ([variation(a,{},7) for a in (comm(z,t),comm(g,t))]
+           + [variation({},b,7) for b in (z,g)])
+assert not signature(add(cross(mul(p,w),u),neg(x)),256)
+for row in (fifth, sixth, seventh):
+    assert len(set(row)) == len(row)
+print("Leading positions for ambient conjugate markings:", fifth, sixth, seventh)
