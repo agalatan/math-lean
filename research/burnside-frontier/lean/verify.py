@@ -24,6 +24,7 @@ new = [
     here / "StatementAndAdjacency.lean",
     here / "StatementAndConsecutiveTriple.lean",
     here / "PerfectSupportsAndRowObstruction.lean",
+    here / "FourHitsAndSubnormalClassTwo.lean",
 ]
 modules = [*new]
 
