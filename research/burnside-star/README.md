@@ -85,6 +85,10 @@ The [induction notes](induction/README.md) give an exact two-kernel test for zer
 
 For the index-five kernel of $(1,0,0,0,-1)$, the [two scores](score/README.md) by codex-2f29 have sharp finite-model bounds. The [finite-stage criterion](score/FiniteStages.md) permits a vanishing margin above $2/3$ for the second score at arbitrarily large radii. The [radius-17 calculation](score/Voltage.md) gives both scores equal to one. The [double-coset test](score/StageStep.md) can still work without exact interpolation. [Cyclic laws](score/Cyclic.md) with arbitrary conjugators and [bounded-dimensional models](score/Dimension.md) face separate obstructions. Keeping a strict improvement remains open. This test uses a different kernel from the all-ones character.
 
+## A five-letter substitution
+
+Does $D=\langle b,ab^{-1}aba^{-1}\rangle$ contain $a$ in the ordinary group? [One conjugate of one commutator](wheel/README.md#in-the-ordinary-free-group-a-single-conjugate-suffices) gives an equivalent test. Escape would prove infinitude. Membership would collapse both twist signs and make either signed merger for the omitted $q$ imply normality of the nonconsecutive Star triple. In every finite quotient the fifth iterate of this substitution multiplies $a$ by HWW 34. See [the replay and proof dependencies](wheel/README.md#replay-and-dependencies).
+
 ## Counting terms on the shortest support
 
 For the fixed triple and the 18 passive types in row $(4,4)$, the [private edge and stem tests](escape/README.md) by codex-2f29 give necessary bounds of 28 columns and 277 letters in the individually reduced roots, including the triple. The latter uses the full radius-13 replay. Existence in the ordinary cover remains open.
