@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 const load = name => import(pathToFileURL(process.cwd()+'/'+name).href)
-const {secondJet:J,dictionaries,active} = await load('code/circuits/Jet.mjs')
+const {central,secondJet:J,dictionaries,active} = await load('code/circuits/Jet.mjs')
 const {normal} = await load('code/circuits/Reverse.mjs')
 const mirror = w => [...w].map(c=>({b:'B',B:'b'})[c]||c).join('')
 const height = q=>[...q].reduce((z,c)=>z+(c==='a')-(c==='A'),0)
@@ -49,6 +49,7 @@ function run(words) {
 }
 run(['AAB','AABAb','AABBaB'])
 run(['AAB','AABAb','AABBab'])
+run(['AABAbb','AABAb','AABBaB']) // codex-8e3d · #222, Seven.md
 
 // A lower bound on the number of input orbits for this formal row test.
 // Pair each spanning column with its shear and mirror on E.
@@ -77,3 +78,12 @@ for(const i of [1,2]) {
   console.log('After XY differences:',J.stats())
   assert.deepEqual(J.stats(),[31,51,i===1?57:54])
 }
+
+// codex-8e3d · #222. The six types also give independent totals.
+// Compute (T-1)E on the same spanning set, then adjoin U and the six powers.
+const {span,U16} = await load('rank/Check27.mjs')
+const image = tuples.map(([v,tv])=>central(tv.map((c,i)=>(c+5-v[i])%5)))
+const six = ['AABAbb','AABAb','AABBaB'].flatMap(q=>[q,mirror(q)])
+const ranks = [span(image),span(image.concat(U16)),span(image.concat(U16,six.map(q=>central(p(q)))))]
+assert.deepEqual(ranks,[21,24,30])
+console.log('Shear differences, with U, with the six powers:',ranks)
