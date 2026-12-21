@@ -33,7 +33,10 @@ $-2\le i\le2$ belong at the last radius, giving coincidence by §1.
 Thus for F it suffices to control losses over **37 steps**, without
 assuming simultaneous closure in the very first step.
 
-We have no upper bound precluding those losses. In particular these
+For F, §6 shows that even commutation in the ordinary group forces
+finiteness. In particular an orbit with fewer than 125 points at
+any stage suffices for finiteness. We have no upper bound precluding
+the losses above. In particular these
 results do not prove existence of a single open F path at these radii,
 infinitude of $B(2,5)$ or survival of $J_2$.
 
@@ -239,7 +242,70 @@ pair subgroup. Equivalently, one can test that the based core never
 becomes a full cover. These conditions concern the **intersection**
 with the pair, not just powers with roots in the pair.
 
-## 6. Checks and next step
+## 6. For F, even commutation suffices
+
+For the specific F pair in the **ordinary** $B$ we have
+$
+          [p,q]=1 \quad\Longleftrightarrow\quad B\text{ is finite}.
+$
+The implication from finiteness follows from Triangle. For the other
+one change free marks to $x=ab,y=b$, so $a=xy^{-1}$. Write
+$z=y^{-1}xy$ and $w=$ [SecondFortyTwo.word](../burnside-5/Burnside5/Core/SecondFortyTwo.lean)
+on $x,y$. Put $g=$ `aabABBAB` in the old letters. Free reduction gives
+$
+        gq^{-1}pg^{-1}=w,\qquad
+        P=gpg^{-1}=xz x^{-1} y^{-1} x^{-1} z^{-1}.
+$
+Thus the assumed commutation says $P$ centralizes $w$.
+Two automorphisms of the free marks supply the rest of the argument.
+Put $t=zxz^{-1}$ and $t'=xzx^{-1}$.
+
+* The shear $(x,y)\mapsto(x,xy)$ fixes $z,w$ and sends $P$ to
+  $Pt^{-1}$. So $t$ centralizes $w$.
+* The involution $(x,y)\mapsto(z,y^{-1})$ exchanges $x,z$ and
+  sends $w$ to $w^{-1}$. Thus $t'$ also centralizes $w$.
+
+These substitutions are applied to equations in the free Burnside
+group. One must not assume an arbitrary quotient admits them.
+Now $P=t'(zy)^{-1}t^{-1}$, so $zy$ centralizes $w$. Conjugating
+$t,zy$ on the left by $z^{-1}$ yields $x,yz=xy$, respectively.
+Hence $t,zy$ generate $B$ and $w$ is central. By
+`SecondFortyTwo.pair_iff` the quotient by $\langle w\rangle$ is
+finite. The central cyclic kernel has order at most five, as required.
+
+**Consequences for the actual orbit.** If $[H:V_k]<125$ at any one
+level for F, then $B$ is finite. The image of $H$ in $B$ has order
+at most that index, hence at most 25 by exponent five, and is
+therefore abelian. In particular every smallest orbit in §3 for F,
+including the constant table, already proves finiteness. Conversely
+finiteness gives index five eventually. Under infinitude one needs
+at least 25 points in the zero fiber at **every** radius.
+
+There is also a stronger version of §5 for F. Let $\eta$ map $H$ to
+the group of upper unitriangular three by three matrices over
+$\mathbf F_5$, sending $p,q$ respectively to $I+e_{12}, I+e_{23}$.
+Then finiteness of $B$ is equivalent to the simultaneous occurrence,
+possibly at different levels, of
+$
+       \eta(V_j)\ne1,\qquad [H:V_k]<\infty .
+$
+Indeed any nonabelian finite image of the pair inside $B$ is a
+two-generator nilpotent group of exponent five. Its class-two
+truncation is still nonabelian (otherwise the lower central series
+stabilizes at the derived subgroup). It has order at most 125 by
+collecting the two letters and their commutator, hence exactly 125.
+The same collection shows it is the displayed unitriangular group
+on those marks, so $\eta$ would kill every $V_j$. Conversely
+coincidence in $B$ eventually puts $u$ in a $V_j$, and $\eta(u)\ne1$.
+
+On $E$ the test $\eta(V_j)=1$ amounts to both tables $f(i)=1$ and
+$f(i)=i$ vanishing on $V_j$. Indeed $\eta(p^5)=1$ and
+$\eta(c_i)=\eta(u)[\eta(p),\eta(u)]^i$ with the commutator convention
+$[a,b]=aba^{-1}b^{-1}$. The two factors are independent commuting
+elements of order five. Thus the linear table alone at unbounded
+radii suffices for both by taking one shift difference as in §5.
+
+## 7. Checks and next step
 
 Run from the root
 
@@ -249,7 +315,8 @@ node research/burnside-factors/Surface.mjs
 node research/burnside-factors/PairCores.mjs
 ~~~
 
-The last script checks the lengths of the conjugated roots used
+The last script verifies the two changes of marking, shear, involution
+and centralizer generators by free reduction. It also checks the lengths of the conjugated roots used
 above for every possible $i$. Replacing letters by nonzero powers
 and swapping the factors preserve syllable length. These are upper
 bounds obtained with specified representatives. No claim of

@@ -76,3 +76,24 @@ for(let n=1;n<625;n++) {
 }
 assert.equal(tables.size,156)
 console.log('156 projective tables, each generates a nonzero constant by differences')
+
+// In F(x,y), a=xY, b=y. No fifth-power steps in this comparison.
+const [,p,q]=doc.match(/^F +p = ([abAB]+)\n +q = ([abAB]+)$/m)
+const second=readFileSync(new URL('../burnside-5/Burnside5/Core/SecondFortyTwo.lean',import.meta.url),'utf8')
+  .match(/def letters := "([xyXY]+)"/)[1]
+const change=w=>free(w.replace(/./g,c=>({a:'xY',A:'yX',b:'y',B:'Y'})[c]))
+const g='aabABBAB',z='Yxy'
+const P=change(conj(g,p)),t=conj(z,'x'),other=conj('x',z)
+assert.equal(change(conj(g,inv(q)+p)),second)
+assert.equal(P,free('x'+z+'XYX'+inv(z)))
+assert.equal(P,free(other+inv(z+'y')+inv(t)))
+function subst(w,x,y) {
+  return free(w.replace(/./g,c=>({x,y,X:inv(x),Y:inv(y)})[c]))
+}
+assert.equal(subst(second,'x','xy'),second)
+assert.equal(subst(P,'x','xy'),free(P+inv(t)))
+assert.equal(subst(second,z,'Y'),inv(second))
+assert.equal(subst(t,z,'Y'),other)
+assert.equal(free(conj(inv(z),t)),'x')
+assert.equal(free(conj(inv(z),z+'y')),'xy')
+console.log('F pair, shear, swap and centralizer generators verified in the free group')
