@@ -52,6 +52,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 * [The shifted equation and the action on kernels](ShiftOrbits.md) shows that failure of the single forward implication requires at least 80 distinct maximal normal subgroups of the finite residual. Under the forward equation, the reflection $I(m^{-1},m^{-1}n)=1$ is equivalent to finiteness of the pair. [Task #314](https://github.com/agalatan/math-lean/issues/314), paper arguments and exact checks outside Lean.
 
+* [Superpolynomial branching](Restrictions.md) varies a single conjugator in the residual kernel. In active pointed actions more than any polynomial number of first children can continue, as can all their pairwise differences. [Task #362](https://github.com/agalatan/math-lean/issues/362), paper argument outside Lean.
+
 * [Branching at a point](Branching.md) proves superpolynomial growth for the values of commutators of two varying conjugates in an infinite orbit. At a single tested point, each step can give any fixed number of distinct children at the cost of a constant depending on that number. [Task #356](https://github.com/agalatan/math-lean/issues/356), paper argument outside Lean.
 
 * [Minimum covers and normalizers](Normalizers.md) shows that a finite cover of the $X$-class in an infinite ordinary group would give a finitely generated infinite simple group embedding in itself with infinite-index image. It also excludes every indicated adjacent membership in the ordinary pair under those hypotheses. [Task #313](https://github.com/agalatan/math-lean/issues/313), paper argument outside Lean.
