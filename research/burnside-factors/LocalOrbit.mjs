@@ -125,3 +125,14 @@ for (let i = 0; i < W.length; i++) {
 }
 console.log("All surviving columns have all four images.")
 if (process.argv.includes("--words")) console.log(JSON.stringify(W))
+
+// For Reflected.mjs. Impose additional relations on this same cyclic
+// vector once, after reaching the invariant span. No new edges are needed.
+export function imposeStabilizers(words, target) {
+  assert.equal(W.length-rank, 262)
+  for (const w of [...words, target]) assert(/^[aAbB]*$/.test(w))
+  for (const w of words) sum([act(e(0), w), [0,4]], true)
+  close(W.length, false)
+  const fixed = sum([act(e(0), target), [0,4]]).length === 0
+  return {columns: W.length-rank, fixed}
+}

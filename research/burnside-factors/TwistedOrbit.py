@@ -57,7 +57,7 @@ def rev(proof):
     return [-k for k in reversed(proof)]
 
 
-def fold(loops):
+def fold(loops, *, free_targets=None):
     # A proof from i to j spells path[i] path[j]^-1.
     # An edge i --t--> j carries path[i] t path[j]^-1.
     parent, path, proof, edges = [], [], [], []
@@ -110,6 +110,10 @@ def fold(loops):
                     break
             graph[a,t] = b, p
         else:
+            if free_targets is not None:
+                # Pure free subgroup membership, without extra norm relations.
+                return steps, [graph[0,t][1] for t in free_targets]
+
             def extend():
                 for (i,t) in graph:
                     for tail in ["", *"bcdefBCDEF"]:
