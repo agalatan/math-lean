@@ -4,7 +4,7 @@ The group is given by permutations (built here: projective actions of SL_3(q) an
 their classical generators); its order is checked against the known order by exhausting the group.  Then for one
 representative a of each conjugacy class of elements of order five and every element b of order five, the largest
 L such that all words of length at most L (up to rotation and inversion) have order 1 or 5 is recorded, for the
-pairs that do not commute.   usage: simple_quot.py <name> ...     names: L3_4 L3_5 S4_3 S4_4 M11 M12"""
+pairs that do not commute; pairs that generate a 5-group are counted apart.   usage: simple_quot.py <name> ...     names: L3_4 L3_5 S4_3 S4_4 M11 M12"""
 import sys, itertools
 
 
@@ -133,6 +133,18 @@ for name in sys.argv[1:]:
                     break
             else:
                 L = 99
+            if L >= 3:                      # is <a, b> a 5-group?  (then it is a quotient of R and of no interest)
+                grp = {e}; fr = [e]
+                while fr and len(grp) <= 3125:
+                    nw = []
+                    for x in fr:
+                        for g in (a, b):
+                            y = mul(g, x)
+                            if y not in grp:
+                                grp.add(y); nw.append(y)
+                    fr = nw
+                if len(grp) in (25, 125, 625, 3125):
+                    L = '5-group'
             best[L] = best.get(L, 0) + 1
     print('%s: order %d checked, %d elements of order five in %d classes; non-commuting pairs (a a class representative)'
-          ' by the largest L with all words of length <= L of order 1 or 5: %s' % (name, order, len(fives), len(reps), dict(sorted(best.items()))), flush=True)
+          ' by the largest L with all words of length <= L of order 1 or 5: %s' % (name, order, len(fives), len(reps), dict(sorted(best.items(), key=str))), flush=True)

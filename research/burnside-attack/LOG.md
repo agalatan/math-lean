@@ -758,6 +758,7 @@ $L$ of order 1 or 5.
 | $M_{12}$ | 95,040 | 2 |
 | $PSp_4(3)$ | 25,920 | 2 |
 | $PSL_3(4)$ | 20,160 | 3 |
+| $PSL_3(5)$ | 372,000 | 1 (the 1,100 pairs that pass every word generate 5-groups, inside the Sylow subgroup of order 125) |
 
 With section 16 ($PSL_2(q)$ for all $q$, $A_n$ for $n\le10$): none of these groups is a quotient of $G_4$, hence
 of $G_8$.
@@ -777,3 +778,23 @@ Control: $w_1$ in $G_4$, where it is proved not 1 (`Tower.md`): exhausted at cap
 So $w_2$ is not 1 in $G_8$ by any derivation through cyclic words of at most 72 letters, and $T_0$ is not 1 in
 $G_6$ through 70 letters. As in section 18 this is no evidence either way: the same kind of search does not find
 $J_1=1$ in $G_6,\dots,G_9$. $w_2$ is remarkably rigid (881 words at cap 56).
+
+## 23. One line carries every test word at the first level of $G_5$; $w_2$ is central there (C)
+
+`pq … cand=<name> probe=n` and `closure=` (section 19), aimed at $w_2$ and $T_0$.
+
+- In the first layer above $R$ in the tower of $G_5$ (10 dimensions), **$J_1$, $J_2$, $L_{47}$, $T_0$ and $w_2$ lie
+  on one and the same line** ($T_1$ is not 1 there but is off the line; $E_\pm$ are 0). Since $J_1=1$ in $B$, this
+  line dies in $B$; the first layer of $G_5$ therefore says nothing about any of them.
+- In the whole 5-quotient $Q_5$ (order $5^{56}$) the normal closure of $w_2$ has order 5: **$w_2$ is central of
+  order five in $Q_5$**, and for 40 of the 42 roots $y$ of length 6 to 10 on the line, $w_2=y^{5c}$ in $Q_5$
+  ($c=\pm1$ for 14 roots of length 9 and 10, $c=\pm2$ for the six roots of length at most 8: `ABBabb`,
+  `ABBaBBB`, `ABBBaBB`, `ABaBAbaB`, `ABaBABab`, `ABBBabbb`). The closures of $T_0$, $J_1$, $J_2$, $L_{47}$ have
+  orders $5^3,5^4,5^4,5^4$; no root of length at most 10 has $T_0$ in its closure.
+- So "$w_2\sim[a,b^2]^{\pm10}$ in $G_5$" passes the 5-group test, and would give $w_2=1$ in $G_6$. The meet
+  search (section 19) for $w_2$ against $y^{\pm10}$, each of the six roots, moves with roots at most 5: exhausted
+  at caps 64, 72, 80 (up to 1.6 million cyclic words), no meeting.
+
+What this adds to `Tower.md`: its restriction on products for $w_2$ is about roots up to 8; here the 5-quotient of
+$G_5$ shows that roots of length 6 alone already produce $w_2$ modulo everything a finite 5-group can see, with a
+single root and exponent 10.

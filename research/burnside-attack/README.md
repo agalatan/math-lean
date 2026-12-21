@@ -33,6 +33,12 @@ in $G_4$, even with $J_1=1$, $J_2$ is outside the normal closure of $y_1^5,y_2^5
 conjugacy in $G_5$ needs at least eleven fifth powers of roots of length five; the searches here are consistent
 with that bound (they find nothing; LOG §19).
 
+For the tower words (LOG §20–23, all **C**): $w_2$, $T_0$, $T_1$ are not 1 in the 5-quotients of $G_3,G_4,G_5$ and
+are 1 in those of $G_6,G_7,G_8$; $w_3$ is 1 in all of them; $D(a,b)$ is not 1 in $R$; $J_1,J_2,L_{47},T_0,w_2$ lie
+on one line of the first layer of $G_5$, and $w_2$ is central of order five in the 5-quotient of $G_5$; bounded
+searches find neither $w_2=1$ in $G_8$ (72 letters) nor $T_0=1$ (70 letters); $M_{11}$, $M_{12}$, $PSp_4(3)$,
+$PSL_3(4)$, $PSL_3(5)$ are not quotients of $G_4$.
+
 **The sharp open questions.** Is $J_2=1$ in $G_6$? More to the point, is $L(J_2)$ finite, and concretely is $J_2$
 conjugate to $y_1^{\pm5}$ in $G_5$ (which would give $J_2=1$ in $B$)? **Finite 5-groups cannot answer from $L=6$
 on**: every finite 5-group quotient of $G_7$ is a quotient of $R$, where all these words are 1, and $G_6$ adds a
@@ -71,6 +77,8 @@ contradicts their notes. Their test words $w_d$ have not been run through `pq` y
   groups $G_L=\langle a,b\mid k^5,\ |k|\le L\rangle$, with the star subgroup of `research/burnside-star` inside
   each quotient), `cover.py`, `cover_span.py` (the 5-cover of $R$ in Python, an independent check of level 1),
   `nonp.py`, `nonp0.py` (quotients that are not 5-groups), `star_lines.py`, `stride.py`.
+- Fourth round, the tower words $w_d$, $T_j$ of `research/burnside-star/rank` and `research/burnside-factors`
+  (LOG §20–23): `simple_quot.py`; `pq.cpp` gained `test=`, `cand=`.
 - Third round, $G_6$ and single roots: `psl2.py` (trace conditions for $PSL_2$ over every field), `abel.py`,
   `abel_dump.py`, `abel_mod.cpp` (abelianizations of subgroups of finite index, exactly and modulo primes),
   `q6words.py` (the words of length 7 that separate $G_6$ from $G_7$ in 5-groups), `verify_chain.py` with
