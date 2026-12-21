@@ -253,6 +253,19 @@ $L_i$ gives 109. Thus the image has class two and ranks four and four.
 The checker also verifies that $P_2$ belongs to the kernel of this finite
 image. This last assertion concerns the finite image alone.
 
+In particular the image $H_R$ of $H$ in $R(2,5)$ has commutator
+layer of dimension **exactly four**. The fifth-difference space $E$
+is invariant under conjugation by $\mu(F)$, and $1+E=\mu(F^5)$ by
+$I^5 I^5=0$. Hence this degree-nine image is induced by a finite
+quotient of the whole of $B$ and factors through $R(2,5)$. This gives
+the lower bound of four. For the upper bound, $P_2$ vanishes in $R$
+by the [finite law for the 42 letters](../../burnside-infinity/j2/lean/J2Infinite.lean).
+The rows $(A_2-A_1)/2$ and $(A_3-A_1)/2$ are independent.
+A rank-five witness must use a map on $H$ that cannot extend to any
+finite-index overgroup in $B$ with finite target. See
+[the two systems of marks](StarSix.md) for a single commutator that
+detects the fifth dimension.
+
 ### Eight conjugates generate a subgroup of index 3125
 
 Put $P=N\cap B'$, $r=Z_2$, $g_i=y S_i y^{-1}$. The formula
