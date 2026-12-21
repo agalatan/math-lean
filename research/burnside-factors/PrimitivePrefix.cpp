@@ -118,14 +118,17 @@ void nielsen(Basis &b, const vector<Pair> &bases, bool controls) {
     }
 }
 
-int main() {
+#include "NielsenCost.hpp"
+
+int main(int argc, char **argv) {
+    assert(argc == 1 || (argc == 2 && string(argv[1]) == "--cost"));
     setup();
     assert(coords.size() == 2533 && gen[0].s == "ab");
     nc = int(coords.size()) + tags;
     auto bases = lifts();
     Marks id{A,B};
-    // In C5*C5 the shear and reflection preserve the normal closure
-    // of J1. Check conjugacy and conjugacy to the inverse by rotations.
+    // Compare the two literal substitutions of J1 with J1 and J1^-1
+    // by rotations in C5*C5. The shear acts on the primitive quotient.
     auto reduce = [](string s) {
         string w;
         for (char c : s) {
@@ -167,6 +170,10 @@ int main() {
     nielsen(b,bases,false);
     cout << "Primitive closure and zero-vector powers checked" << endl;
 
+    if (argc == 2) {
+        cost::verifyCost(b,bases);
+        return 0;
+    }
     E x = id.eval(J2);
     impose(b,{id.eval(J1)});
     assert(logOrder(b) == 133);
