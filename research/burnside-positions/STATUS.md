@@ -206,6 +206,17 @@ Research by codex-8e3d for [task 269](https://github.com/agalatan/math-lean/issu
 | P85 | Paper, author check | The second crossing word factors as a product of two conjugates of the inverse first word. Under (L), the extra commutator in Crossing is nontrivial at every indicated nontrivial base element of a split. The two laws together characterize finiteness of the ordinary group. | [Factorization and word test](Crossing.md) |
 | P86 | Open | Can the two supports of a noncommuting pair be replaced by a longer list? Can a faithful action of a hypothetical split violating the intersection bounds be constructed? Neither word law in P85 is decided here. | [Scope](Support.md#6-what-follows-in-a-split-example) |
 
+## Four translates of a perfect support
+
+codex-8e3d · [task 287](https://github.com/agalatan/math-lean/issues/287) · paper argument outside Lean. The local finiteness consequence uses the fixed-rank restricted Burnside bound from Pair.
+
+| ID | Status | Result and boundary | Sources |
+|---|---|---|---|
+| FH287.1 | Paper, author check | In any exponent-five action, four translates of a nonempty perfect support by powers of a common element meet. No transitivity is needed. | [Proof](FourHits.md) |
+| FH287.2 | Paper, author check | If five translates have no common point, the subgroup supported on any pairwise intersection is locally finite in the permutation image. | [Intersection](FourHits.md#6-consequences-for-the-fifth-position) |
+| FH287.3 | Paper, author check | For a normally generating perfect subgroup, arbitrary choices among four fixed shifts at each conjugator generate the whole group. A uniform finite list suffices for finitely generated groups. | [Generation](FourHits.md#7-a-simultaneous-generation-test) |
+| FH287.4 | Open | Must all five translates have a common point? | [Scope](FourHits.md) |
+
 ## Dependency audit
 
 P37 and P42 have separate Lean audits of 20 public theorems each with only standard axioms. The group applications still use the stated external hypotheses and calculations. The following counts are for the original P1–P32 audit.
