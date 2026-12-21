@@ -26,6 +26,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
+* [Finite lists on arbitrary conjugates](Translated.md) allows cosets of locally finite subgroups and arbitrary finite lists of commutator values. In the five-cell product for $J_2$ it suffices to hit a finite list at one variable position for each residual input under the specified conjugation. This gives no hit for general inputs. [Task #324](https://github.com/agalatan/math-lean/issues/324), paper argument outside Lean.
+
 * [Finite colors on a conjugacy class](Recurrence.md) gives a cover test without the four crossing hypotheses. If killing $x$ gives a finite quotient, finiteness of the original exponent-five pair is equivalent to covering the residual conjugates of $x$ by finitely many locally finite subgroups. A finite list of centralizers of elements with the same quotient property also suffices. [Task #322](https://github.com/agalatan/math-lean/issues/322), paper proof using nilpotent polynomial recurrence outside Lean.
 
 * [The shifted equation and the action on kernels](ShiftOrbits.md) shows that failure of the single forward implication requires at least 80 distinct maximal normal subgroups of the finite residual. Under the forward equation, the reflection $I(m^{-1},m^{-1}n)=1$ is equivalent to finiteness of the pair. [Task #314](https://github.com/agalatan/math-lean/issues/314), paper arguments and exact checks outside Lean.
