@@ -106,7 +106,7 @@ also running from $-2$ to 2.
 * At $Vp^iu^tp^j$, both fifth powers of $p,q$ close.
 
 Indeed at $Vg$ the test for $z$ follows from
-$\ell(gzg^{-1})\le n$. Section 5 checks these lengths. The five
+$\ell(gzg^{-1})\le n$. Section 7 checks these lengths. The five
 points after varying $t$ are distinct by primality and the initial
 inequality. For each fixed $j$, right multiplication by $p^j$ is
 injective, and different $j$ give different fibers. Thus there are
