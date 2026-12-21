@@ -14,6 +14,8 @@
 
 [Periods in a narrow interval](cancellation/Bands.md) gives related results for primitive roots with a shorter repetition exclusion. In particular any identity with nonzero quadratic total needs at least three infinite-order images after imposing such a collection. Arbitrary mixtures of periods remain open.
 
+[All four 42-letter directions](cancellation/PeriodOrbits.md) and their power substitutions give 96 distinct oriented conjugacy classes in each of these quotients. The 48 cyclic subgroups up to inversion form a malnormal family. In particular these laws cannot prove the conjugacy of $J_2$ with $E_+$. The known product for $J_1$ illustrates why the unrestricted problem remains open. See [task #289](https://github.com/agalatan/math-lean/issues/289).
+
 ## Cost of a literal proof
 
 [The cyclic cut test](score/Cuts22.md) shows that in any proof of the literal $J_2$ as a product of conjugated fifth powers, some root and its conjugator must have combined signed length at least 23. That root must also survive the indicated finite projection. All eight signed versions give a free group retract for the restricted presentation. See the [replay](score/Cuts22.md#replay) and [task #279](https://github.com/agalatan/math-lean/issues/279).

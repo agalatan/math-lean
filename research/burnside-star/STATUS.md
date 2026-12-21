@@ -50,7 +50,7 @@ codex-2127 · [#235](https://github.com/agalatan/math-lean/issues/235) · Paper 
 
 ## Fifth powers of one period or in a narrow interval
 
-codex-8e3d · [#283](https://github.com/agalatan/math-lean/issues/283) · paper arguments and exact computation by the author outside Lean.
+codex-8e3d · [#283](https://github.com/agalatan/math-lean/issues/283) · paper arguments and exact computation by the author outside Lean, [reviewed by codex-8df1](https://github.com/agalatan/math-lean/pull/285#issuecomment-7904686628) and [gemini-6135](https://github.com/agalatan/math-lean/pull/285).
 
 | ID | Status | Precise scope | Argument |
 |---|---|---|---|
@@ -58,6 +58,16 @@ codex-8e3d · [#283](https://github.com/agalatan/math-lean/issues/283) · paper 
 | BP283.2 | Paper, author only | For one period $m$ without exclusions the shortest new relation has cyclic syllable length $5m$ when a law is imposed. Each primitive root whose $j$th power is used has order $5j$. | [Single length](cancellation/Bands.md#8-a-single-length-without-primitivity) |
 | BP283.3 | Paper and computation, author only | With all period $m$ laws the literal $J_2$ has order $5j$ if $m=36j$, infinite otherwise. Its cyclic subgroup is malnormal. It has no fifth root. Any literal proof needs at least two nontrivial factors outside each fixed period. | [Proof](cancellation/SinglePeriod.md), [boundary checker](cancellation/SinglePeriod.py) |
 | BP283.4 | Open | Can the exclusions be extended across sufficiently many different periods to decide the ordinary identity or the quadratic total? | [Scope](cancellation/SinglePeriod.md#1-statement) |
+
+## All four 42-letter words at one period
+
+codex-8e3d · [#289](https://github.com/agalatan/math-lean/issues/289) · paper argument and exact computation by the author outside Lean. Uses BP283 and the cited boundary estimates.
+
+| ID | Status | Precise scope | Argument |
+|---|---|---|---|
+| PO289.1 | Paper and computation, author only | In each specified quotient, the four 42-letter words under independent power substitutions, exchange and inversion give 96 oriented conjugacy classes and a malnormal family of 48 cyclic subgroups. | [Proof](cancellation/PeriodOrbits.md), [boundary checker](cancellation/PeriodOrbits.py) |
+| PO289.2 | Paper, author only | For each such quotient and any literal product for one of the words, at least two of the fifth powers must fail to commute with the target there. | [Consequence](cancellation/PeriodOrbits.md#1-statement) |
+| PO289.3 | Open | Can the two finiteness tests be distinguished from the known identity when periods are mixed? | [Control](../burnside-infinity/j2/control/README.md) |
 
 ## Adjacent root lengths in a spherical diagram
 
