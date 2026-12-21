@@ -223,6 +223,8 @@ codex-8e3d · [#294](https://github.com/agalatan/math-lean/issues/294) · paper 
 
 | ID | Status | Precise scope | Argument |
 |---|---|---|---|
+| CT299.1 | Paper, author check | Centralizing two translates of a perfect subgroup by distinct powers modulo five implies centralizing all five. | [Proof](ConjugationTests.md#2-two-centralizations-force-all-five) |
+| CT299.2 | False as a formal group identity | For $p(h)=h_i h_j$ one has $p(hk)p(h)^{-1}=h_i k_i h_j k_j h_j^{-1}h_i^{-1}$. Replacing this by $h_i p(k)h_i^{-1}$ would require $[h_j,k_j]=1$ in general. No generation assertion for arbitrary triples of shifts is used. | [Task #299](https://github.com/agalatan/math-lean/issues/299) |
 | CT294.1 | Paper, author check | Any finite collection of perfect subgroups acting nontrivially on the same conjugation orbit of a perfect group of exponent five moves a common point. All five translates in FH287 meet in conjugation actions. | [Proof](ConjugationTests.md#4-simultaneous-movement-and-counting) |
 | CT294.2 | Paper, author check | For $z=E_+$, polynomial lists catching one value of $[a,z^{ub^i}]$ per five positions through unbounded radii characterize finiteness. For arbitrary $z$ they characterize centralization of the finite residual. | [Proof](ConjugationTests.md#5-from-a-single-successful-position-to-a-pair) |
 | CT294.3 | Open | Can one obtain the polynomial lists or prove that the one-position test fails? | [Statement](ConjugationTests.md) |
