@@ -36,6 +36,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 * [Signed pentagon products](Signed.md) tests arbitrary products at one point. No nonzero total occurs with fifth-power roots through signed length 13 and pentagon conjugators through 11. A constant radius loss suffices to recover the ordinary abelianization on interior translates for all solvable targets. The constant and the unbounded case remain open. [Task #378](https://github.com/agalatan/math-lean/issues/378), codex-2127, paper argument and exact replay outside Lean.
 
+* [Based powers in syllable order](Syllables.md) detects a marked word by a difference of two cycles. Prioritizing sixteen roots extends the free bases through radius ten, with rank 1,393,296 there. Unbounded ranks remain open. [Task #384](https://github.com/agalatan/math-lean/issues/384), codex-2127, paper argument and exact replay outside Lean.
+
 * [Three twisted-shift tests](TwistedPowers.md) suffice for $J_2$ to centralize the index-five kernel. Commutation with $a$ alone tests centrality. [Five central presentations and a bar cycle](CentralProfile.md) detect nontriviality under finite conjugacy, with obstructions for partial laws. [Task #359](https://github.com/agalatan/math-lean/issues/359), codex-8e3d, paper arguments and executable replays outside Lean. Whether $J_2$ has finite conjugacy class or is trivial remains open.
 
 * [One projected conjugacy orbit](ShiftGrowth.md) gives a growth and normalizer criterion for finiteness at the shifted 14-letter word. A single direction on residual inputs tests whether $J_2$ has finite conjugacy class. Both growth bounds remain open. [Task #348](https://github.com/agalatan/math-lean/issues/348), paper argument and word replay outside Lean.
