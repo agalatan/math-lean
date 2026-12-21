@@ -215,6 +215,27 @@ int main(int argc, char **argv) {
     assert(!b.independent(row(ad(inv(P),z)*d)));
     assert(!b.independent(row(inv(x)*comm(p,ad(inv(Y),p)))));
     cout << "Reflected comparison and repeated-input bridge checked" << endl;
+    // Twice.md. Evaluate the four class-two tests before imposing
+    // the missing fifth powers. ad(g,u) = g u g^-1.
+    E w1=ad(inv(A),T), w0=inv(w1)*B*pw(T,2);
+    auto diff=[](const E &g,const E &t) { return ad(g,t)*inv(t); };
+    E r=diff(T,inv(w1)), m=diff(T,r), t2=diff(T,m), t3=diff(T,t2);
+    E X0=comm(comm(r,m),r), Y0=t3*inv(comm(r,t2));
+    auto powerOfX=[&](const E &c,int i) {
+        assert(!b.independent(row(c*pw(x,-i))));
+    };
+    powerOfX(X0,4);
+    powerOfX(Y0,3);
+    powerOfX(comm(r,diff(w0,t2)),3);
+    powerOfX(comm(r,diff(w0,diff(w0,m))),2);
+    powerOfX(comm(m,diff(w0,m)),4);
+    powerOfX(comm(diff(w0,r),diff(w0,m)),3);
+    powerOfX(pw(m*w0,5)*inv(pw(w0,5)),1);
+    int before=b.depth();
+    impose(b,{pw(w0,5)});
+    assert(b.depth()==before+1 && b.independent(row(x)));
+    b.pop(before);
+    cout << "Twice adjacent pair, four commutators and two fifth powers checked" << endl;
     for (const auto &v : powers) assert(b.independent(row(v),true));
     assert(logOrder(b) == 34);
     cout << "Central kernel, four-letter root and two-root formulas checked" << endl;
