@@ -140,6 +140,22 @@ Write $t=ac$. The first two equalities give $c\in C_B(Y_1)\cap C_B(Y_2)$. This p
 
 These statements do not supply a mixed norm or a common step. In particular three consecutive inputs in the $J_2$ question already have a common step. Extending them with the particular fourth input above is a stronger requirement.
 
+## 5. Varying one input over the finite residual
+
+Put $K=\ker(B\to R)$ and take any $m=E_n$ with $n\ge6$. Thus $m\in K$. Fix **the same first two inputs** $b,Y=b^m$ and restrict the third input to $b^K$. The values lie in $K$, since the three inputs agree modulo $K$. Three particular choices give
+
+| Third input | Value of $D(b,Y,\cdot)$ |
+|---|---|
+| $Y$ | $1$, by cancellation |
+| $b^{m^2}$ | $J_2(m^{-1},b)$, by the literal marking |
+| $b$ | An element $d_n$ normally generating $K$ inside $K$ |
+
+For the last assertion kill $d_n$ normally in $B$. The repeated-input argument makes $\langle b,b^m\rangle$ finite in that quotient. Adjacency gives finiteness of $\langle b,m\rangle$, and iterating the Engel step $n$ times gives finiteness of the quotient. Now apply [JI.single_relation](../burnside-5/Burnside5/Core/JIWord.lean) using finite generation and the finite index of $K$. This supplies normal generation even with conjugators restricted to $K$.
+
+In particular, if $B$ is infinite, varying the third input alone gives at least two values in **every nontrivial quotient of $K$**. Allowing simultaneous conjugation of the three inputs by elements of $K$ gives infinitely many in each such quotient. Indeed the conjugates of the image of $d_n$ generate the quotient. If they were a finite set the action on that set would be trivial, since $K$ has no proper finite-index subgroup. The quotient would be cyclic and perfect, a contradiction. The facts about $K$ follow by taking cores in $B$ and using that $R$ is its largest finite quotient.
+
+This locates the open comparison in the middle row. Under infinitude, even equality of the last two values in one nontrivial quotient of $K$ would give an ordinary nonidentity witness for $J_2$. The first and last values alone give no such witness.
+
 ## Replay
 
 From the repository root, use Python 3 with assertions enabled and Node.js.
