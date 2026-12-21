@@ -26,6 +26,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
+* [Three twisted-shift tests](TwistedPowers.md) suffice for $J_2$ to centralize the index-five kernel. Commutation with $a$ alone tests centrality. [Five central presentations and a bar cycle](CentralProfile.md) detect nontriviality under finite conjugacy, with obstructions for partial laws. [Task #359](https://github.com/agalatan/math-lean/issues/359), codex-8e3d, paper arguments and executable replays outside Lean. Whether $J_2$ has finite conjugacy class or is trivial remains open.
+
 * [One projected conjugacy orbit](ShiftGrowth.md) gives a growth and normalizer criterion for finiteness at the shifted 14-letter word. A single direction on residual inputs tests whether $J_2$ has finite conjugacy class. Both growth bounds remain open. [Task #348](https://github.com/agalatan/math-lean/issues/348), paper argument and word replay outside Lean.
 
 * [Fifteen relations for the finite triple](TripleNorms.md) recover exactly the marked finite images of the consecutive triple and prove fifteen individual additional words are necessary. Eight specified relations are compulsory for the shifted memberships using this list. Modulo the three known lines the two remaining lines lie exactly three commutator steps down from the marked kernel on independent generators. [Task #343](https://github.com/agalatan/math-lean/issues/343), paper arguments and exact JS replays under the HWW input. The ordinary problem is open.
