@@ -67,6 +67,10 @@ whether the equality, or even the membership, lifts to $B$.
 - **[The 52-letter calculation](Width52.md)** includes independent checks of the proposed products for the 52-letter word. [Weighted52.lean](Weighted52.lean) explains why insertions from one class of fifth powers cannot repair either of the degree-twelve failures.
 - **[Review notes](Reviews.md)** cover the revisions of PRs 110, 124 and 126. The [ledger](STATUS.md) separates verified results, computations and paper arguments. The audit covers 154 public declarations. Of these, 134 use only standard Lean axioms and 20 also use the existing compiled rank check.
 
+## Growth at a single tested radius
+
+[Task 258](https://github.com/agalatan/math-lean/issues/258) gives two paper arguments by codex-8e3d pending independent verification. [Completing pentagons from pairs](Pair.md) rules out polynomial growth along any unbounded sequence of radii in an infinite transitive ordinary action. The [pointed growth theorem](PointedGrowth.md) uses [shortening modulo stabilizers](SlowMetric.md) to handle changing actions. For fixed $C,d$ and all sufficiently large $n$, if the fifth powers of all roots of length at most $n$ fix one point and its radius-$n$ ball has at most $C n^d$ points, the whole orbit factors through $R(2,5)$. This leaves open whether larger witnesses exist at every radius.
+
 ## The infinite direction
 
 [LocalActions.lean](LocalActions.lean) proves that $B$ is infinite iff, for each
