@@ -26,6 +26,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
+* [Polynomial lists for the five cells](PolynomialHits.md) allows one varying position of the modified $J_2$ per residual input, or four varying shears out of five. It also gives a polynomial list test for the five shifts of [#48](https://github.com/agalatan/math-lean/issues/48). [Task #326](https://github.com/agalatan/math-lean/issues/326), paper arguments with a [Lean check](PolynomialHits.lean) of the selection lemma assuming adjacency. The upper bounds are open.
+
 * [Finite lists on arbitrary conjugates](Translated.md) allows cosets of locally finite subgroups and arbitrary finite lists of commutator values. In the five-cell product for $J_2$ it suffices to hit a finite list at one variable position for each residual input under the specified conjugation. This gives no hit for general inputs. [Task #324](https://github.com/agalatan/math-lean/issues/324), paper argument outside Lean.
 
 * [Finite colors on a conjugacy class](Recurrence.md) gives a cover test without the four crossing hypotheses. If killing $x$ gives a finite quotient, finiteness of the original exponent-five pair is equivalent to covering the residual conjugates of $x$ by finitely many locally finite subgroups. A finite list of centralizers of elements with the same quotient property also suffices. [Task #322](https://github.com/agalatan/math-lean/issues/322), paper proof using nilpotent polynomial recurrence outside Lean.
