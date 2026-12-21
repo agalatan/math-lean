@@ -60,6 +60,13 @@ $$
 $$
 They are again distinct. Conversely if $c_r=0$ they depend only on $i-j$. The natural map $W_D\to W_J$ on these entries proves sufficiency without any injectivity assumption. Moreover $\dim W_J\le4$ with equality exactly when $s,c_\lambda,c_v,c_r$ are independent.
 
+**Splitting the fourth dimension.** In fact
+$
+      \dim W_J=4 \quad\Longleftrightarrow\quad
+                    c_{vp^{-1}}\ne0\ \text{ and }\ c_{vp}\ne0.
+$
+The involution $\beta$ of [Centered §1](Centered.md#1-symmetries-and-the-orbit-input) exchanges $v,p$ with $p^{-1},v^{-1}$ and inverts $u^{-1}w$. Hence it preserves $J$. It inverts $X=S^{v^{-2}}$, so it preserves $V_J$ and sends $S$ to a $J$-conjugate of its inverse. Therefore it exchanges $c_v,c_p$. The two displayed vectors lie in opposite eigenspaces and are fixed by $\phi$. If both are nonzero they are independent, and the shear then supplies the independent $c_\lambda$. The converse follows from $c_{vp}=2c_v-c_r$. In particular when the 21 entries separate here, the only way to lose the fourth dimension is $2c_v=c_r$.
+
 ## 3. Allowing any four directions
 
 Use the free group $F(a,b)$ and the displayed words for $u,v,w,p,r,\lambda$. Use **integer** powers exactly as displayed for $f_i$, with $0\le i<5$, even when a shorter representative is available modulo fifth powers. In this section take $S$ to be the literal conjugate by $ba^2$ of
