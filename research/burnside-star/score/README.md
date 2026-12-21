@@ -16,6 +16,16 @@ The second test tolerates errors on **all fifteen** entries. For example, an ave
 
 The most useful reduction for an induction is in [FiniteStages.md](FiniteStages.md). **Any strict improvement at arbitrarily large based radii suffices, even if the improvement tends to zero.** By [Stabilize.lean](Stabilize.lean), finiteness would force every feasible function to descend at one common finite stage. The finite upper bound is an input to this Lean implication.
 
+## What to try for the induction
+
+[Task #209](https://github.com/agalatan/math-lean/issues/209) separates three questions.
+
+* **At a single based radius**, a split among five double cosets gives an explicit improving state. If both signs have merged, every vector saturating the given two families is stationary. See [StageStep](StageStep.md) and [the Lean comparisons](Double.lean). For the omitted $r$, keeping either sign split at every radius is equivalent to the four-entry escape below.
+* **At radius 17**, [the class-two calculation](Voltage.md) gives score one for both markings and separates all six tests. The full class-two assignment must fail by radius 25, so it cannot itself be the induction invariant.
+* **With all conjugates of cyclic roots through length six**, the [largest finite 5-group](Cyclic.md) still gives a strict improvement, with [exact mean and minimum](Transfer.md). Forty of the eighty primitive length-seven types individually end this approach. More generally the [dimension argument](Dimension.md) rules out any based induction using sublinear cyclic dimension, even for a shrinking score advantage.
+
+What is missing is a construction surviving the next based stage at every radius, or an obstruction to eventual merger for one signed family.
+
 ## Notation and existing results
 
 Let $B=F(a,b)/F(a,b)^5$ and let $R$ be its largest finite quotient. Use the [Star orbit](../notes/Origin.md) in $B$,
@@ -122,6 +132,7 @@ The Lean reduction uses the repository's standalone Star files and the Mathlib a
 
 ~~~sh
 here=$PWD
+scripts/packages.sh research/burnside-5
 cd research/burnside-5
 lake build Burnside5.Core.PCStep
 lake env bash "$here/research/burnside-star/score/Check.sh" "$here"
@@ -135,6 +146,8 @@ node research/burnside-star/score/Rank.mjs
 node research/burnside-star/score/Fold.mjs 9
 ~~~
 
-* The generic kernel, character, reflection and radius equivalences have the standard Lean axioms only. The stabilization lemmas also use only standard axioms. The four-entry and based-subgroup infinitude conclusions inherit the repository's two `native_decide` checks for `Star.collected` and `PC.rank_test`.
+The larger computations are opt-in. Run `bash research/burnside-star/score/Models.sh` for both cyclic model checks. See [Voltage](Voltage.md#replay) for the separate high-memory replay at radius 17.
+
+* The generic kernel, character, reflection, double-coset and radius equivalences have the standard Lean axioms only. The stabilization lemmas also use only standard axioms. The four-entry and based-subgroup infinitude conclusions inherit the repository's two `native_decide` checks for `Star.collected` and `PC.rank_test`.
 * The spectral proof and the application of the reflection to this orbit are on paper. The finite computations use the repository's HWW model for $R$. They do not independently certify the presentation.
-* No scoring state beating the finite maximum, subgroup nonmembership at all radii, or decision of the Burnside problem is claimed.
+* Whether a state on the ordinary group beats the finite maximum, or a subgroup separation survives at all radii, remains open.
