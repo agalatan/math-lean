@@ -804,3 +804,52 @@ $J_1=1$ in $G_6,\dots,G_9$. $w_2$ is remarkably rigid (881 words at cap 56).
 What this adds to `Tower.md`: its restriction on products for $w_2$ is about roots up to 8; here the 5-quotient of
 $G_5$ shows that roots of length 6 alone already produce $w_2$ modulo everything a finite 5-group can see, with a
 single root and exponent 10.
+
+# Fifth round
+
+## 24. The two reflection tests of `StarOrbit.md`, and which roots the moves use (C: `reflect_words.py`)
+
+`research/burnside-star/rank/StarOrbit.md` §2 turns the two comparisons $J_2^v=y_i^5$ in $G_5$, for the conjugators
+compatible with the reflection $\tau$, into $\tau(f_i)=f_i$ for words $f_1,f_2$ of 27 and 24 letters on the
+conjugates $t,u,v,w,x=a^kba^{-k}$. For a search this is the equation $f_i\cdot\overline{f_i}=1$ ($\overline f$ = $f$
+read backwards), and in the letters $a,b$ these are cyclic words of **115 and 110 letters**: longer, not shorter,
+than the pair ($J_2$, 42 letters; $y_i^5$, 65 letters) of the conjugacy search, which covers both comparisons
+because it works on cyclic words. `saturate.cpp` holds at most 120 letters. Within that bound, moves with roots at
+most 5: $f_2\overline{f_2}$ reaches 29,509 cyclic words, shortest 107 letters; $f_1\overline{f_1}$ reaches 2,035,
+shortest 112; both exhausted, no proof.
+
+**Which roots the moves use.** `research/burnside-star/rank/Grid.md` (pull request 264) shows that $J_2$ is a
+nontrivial central element of a finite image of the grid group, so no proof of $J_2=1$ can use only fifth powers
+of elements of $A=\langle b,a^{-1}ba\rangle$ and of the elements $(x^i(yz)^j)$, $z\in A$. The move set of
+`saturate.cpp` is not confined to that shape: a move may use the fifth power of **every** cyclically reduced
+word of at most $P$ letters in $a,b$ (the sixth argument), with any rotation and either sign, and nothing else
+filters the roots. For $P=5$ this includes `AAbAB`, one of the two roots that `Grid.md` finds necessary; `AAbAbb`
+has six letters and enters from $P=6$ on. So the runs with $P=5$ of section 19 lack one of those two roots, the
+runs with $P\ge6$ have both.
+
+## 25. Which $G_n$ are known to be infinite
+
+$B$ is the limit of the $G_n$, so $B$ is infinite if and only if every $G_n$ is, and a proof that one $G_n$ is
+finite would prove $B$ finite (then $G_n=B=R$ from that $n$ on, of order $5^{34}$).
+
+| $n$ | largest finite 5-quotient | infinite? |
+|---|---|---|
+| 1 | — | yes, $C_5*C_5$ |
+| 2, 3, 4 | infinite ($G_2$: free rank 8 at index 25, section 16; the towers of $G_3,G_4$ do not stop in the levels computed) | **yes** (affine actions of `Tower.md` §4 and `Cut.md`; the rank-20 homology of `research/burnside-frontier`, row BF19) |
+| 5 | $5^{56}$ | open |
+| 6 | $5^{35}$ | open |
+| 7, 8 | $5^{34}=\lvert R\rvert$ | open |
+
+What the computations here say about $n\ge5$:
+
+- $G_5\ne R$: it has a quotient of order $5^{56}$; likewise $G_6\ne R$. This does not make them infinite.
+- If $G_n$ is finite for some $n\ge7$ then it is a finite quotient of $G_7$, and a finite group all of whose
+  5-quotients factor through $R$ with $G_n\to R$ onto; nothing here excludes $G_7=R$.
+- $G_5$ is infinite if and only if the kernel of $G_5\to Q_5$ (order $5^{56}$) is not trivial and not finite; no
+  element of that kernel is known to be nontrivial. Every test of sections 16 and 21 is a test for such an
+  element in a finite quotient and all are negative: no quotient of $G_n$, $n\ge5$, outside 5-groups is known.
+- The bounded searches cannot prove finiteness either: a finite $G_n$ would make every word that is 1 in $R$
+  trivial by a bounded derivation, and for $J_1$ (which is 1 in $G_{10}$) the search does not find it at $n\le9$.
+
+So for $n\ge5$ both "finite" and "infinite" are open, and they are the same open problem as $B$ for all large $n$
+if $B$ is finite.

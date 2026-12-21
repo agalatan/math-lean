@@ -36,7 +36,10 @@ int anchor(Word s){
 }
 struct Row{B a,b;unsigned next,parent;unsigned char n,cut,p,k,turn,org;}; // org: the input word it comes from
 vector<Row> q;
-constexpr int L=1<<23;
+#ifndef TABLE_BITS
+#define TABLE_BITS 23   // compile with -DTABLE_BITS=28 for searches of several hundred million words
+#endif
+constexpr int L=1<<TABLE_BITS;
 unsigned table[L];
 I moves=0,growths=0,ties=0,expanded=0,roots=0,tries=0,costs[128]={};
 int cap,rootLen,best=42,freeGrowth;
@@ -161,7 +164,7 @@ int main(int argc,char**argv){
  for(int t=7;t<argc;t++){string r=argv[t],ri(r.rbegin(),r.rend());for(char&c:ri)c^=32;int m=r.size();assert(m<=60);extraMax=max(extraMax,m);
   for(const string& x:{r,ri})for(int j=0;j<m;j++){I a=0,b=0;for(int k=0;k<m;k++){char c=x[(j+k)%m];if((c|32)=='a')a|=I(1)<<k;if(c&32)b|=I(1)<<k;}extra.insert({m,a,b});}}
  assert(cap<=120&&rootLen<=12);q.reserve(limit+1);q.push_back({});
- string v;best=1000;while(cin>>v){assert(v.size()<=110);words.push_back(v);best=min(best,(int)v.size());}
+ string v;best=1000;while(cin>>v){assert(v.size()<=120);words.push_back(v);best=min(best,(int)v.size());}
  if(meet)for(int j=0;j<(int)words.size();j++){const string&w=words[j];B a=0,b=0;static const string none="input";
    for(int k=(int)w.size()-1;k>=0;--k){a=(a<<1)|(w[k]&1);b=(b<<1)|((w[k]>>5)&1);}
    put({a,b,(int)w.size()},0,0,0,0,&none,j);}
