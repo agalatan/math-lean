@@ -7,9 +7,10 @@
 //                degree-5 F_5<T,P,Q>/I^6 Magnus functional separating F(+-2) from <<F_3^5, F(+-1)>>,
 //                and exhaustive 624-directive depth-4 1-spinal Aut(T_5) obstruction on L_16.
 //   Part 1: Native C_5 * C_5 syllable-level all-rotation fifth-power bridge search
-//           (complete single-step move enumerator unit-tested against brute force; calibrated on
+//           (complete single-step enumerator of distinct canonical successors under cyclically
+//            reduced roots and whole-syllable cuts, unit-tested against brute force; calibrated on
 //            J_1 -> 1; exhausting BOTH (cap = 46, up_steps <= 3) AND parameter-free unbounded-
-//            oscillation (cap = 46, no up_steps limit) components on all 6 open 36-syllable targets).
+//            oscillation (cap = 46, no up_steps limit) forward-reachable sets on all 6 open targets).
 //   Part 2 & 2B: Partial Stallings F_5(v_0..v_4)-weighted transition table builder and independent
 //                table verifier across all 2^6 = 64 two-syllable decagon extensions of G_2.
 //   Part 3 & 4 (--deep / --part4): Filtered 1,341,504-bridge (from 5,033,088 raw m <= 8 pairs)
@@ -225,9 +226,10 @@ static string canon_cyc_syl(const string& w_in) {
   return w.substr(p) + w.substr(0, p);
 }
 
-// Complete enumerator of all syllable-level fifth-power moves L^5 * rot_i(w) (for every
-// cyclically reduced alternating root L of even syllable length m >= 2, both starting factors,
-// and every cut 0 <= i < n) whose canonical cyclic syllable length is <= n + max_growth.
+// Complete enumerator of all distinct canonical cyclic successors canon_cyc_syl(L^5 * rot_i(w))
+// (returning collapse immediately if w is itself a fifth power; otherwise transferring any outer
+// cyclic cancellation to prefix cancellation by rotating cut i and cyclically reduced even-length
+// root L together) whose canonical cyclic syllable length is <= n + max_growth.
 template <typename Fn>
 static void enum_syl_moves(const string& w, int max_growth, Fn&& emit) {
   const int n = int(w.size());
@@ -469,8 +471,9 @@ static BridgeResult run_bridge_search(const string& name, const string& f2_word,
 
 // Filtered single-bridge + capped non-increasing tie-cascade screen across all syllable rotations
 // and both junction parities:
-// - Enumerates primitive cyclically reduced alternating roots of even syllable length 2..max_root_syl
-//   (skipping proper powers r = u^2 at m = 4 and m = 8).
+// - Enumerates cyclically reduced alternating roots of even syllable length 2..max_root_syl
+//   retained after the m % 4 == 0 square filter (excluding exact squares r = u^2 at m = 4 and
+//   m = 8, while retaining all 8,192 roots at m = 6 including the 32 cubes of 2-syllable roots).
 // - Tests all n0 rotations for m <= 6, and matching-junction-factor rotations with post-bridge
 //   cyclic syllable length <= n0 + 36 for m == 8.
 // - Tracks drop_bridges (< n0), collapse_bridges (== 0), and clipped_bridges (tie plateau hit cap).
@@ -489,8 +492,8 @@ static TieCascadeSummary run_all_rotation_tie_cascade(const string& name, const 
   string w0 = canon_cyc_syl(to_syl(f2_word));
   const int n0 = int(w0.size());
 
-  // Enumerate all primitive cyclically reduced alternating roots of even syllable length 2..max_root_syl
-  // starting with BOTH factor 0 and factor 1.
+  // Enumerate all cyclically reduced alternating roots of even syllable length 2..max_root_syl
+  // starting with BOTH factor 0 and factor 1 retained after the m % 4 == 0 square filter.
   vector<string> roots;
   for (int m = 2; m <= max_root_syl; m += 2) {
     for (int f0 = 0; f0 <= 1; f0++) {
@@ -1339,7 +1342,7 @@ int main(int argc, char** argv) {
     assert(!rL47.collapsed && rL47.exhausted && rL47.min_syl == 36 && rL47.unique_states == 77995);
 
     cout << "  --- 1B. Parameter-free unbounded-oscillation (cap = 46, no up_steps limit) "
-            "connected components ---"
+            "forward-reachable sets ---"
          << endl;
     BridgeResult uJ1 =
         run_bridge_search("J1 (unbounded cap=46)", J1, 46, 1000, 2000000, false, true);
@@ -1356,8 +1359,20 @@ int main(int argc, char** argv) {
     assert(!u1906.collapsed && u1906.exhausted && u1906.min_syl == 36 &&
            u1906.unique_states == 27270);
     BridgeResult uJ2 =
-        run_bridge_search("J2 (unbounded cap=46)", J2, 46, 1000, 2000000, false, true);
+        run_bridge_search("J2 (unbounded cap=46)", J2, 46, 1000, 2000000, true, true);
     assert(!uJ2.collapsed && uJ2.exhausted && uJ2.min_syl == 36 && uJ2.unique_states == 115572);
+    // Directedness check (codex-79bc witness): y = canon_cyc_syl((ab)^5 * aa * x * AA) (46 syl)
+    // transitions forward y -> x via (BA)^5 at cut 0, whereas reversing x -> y requires the
+    // sub-syllable hair-conjugated root Abaa (not cyclically reduced), so y is not in J2's
+    // forward-reachable set under cyclically reduced roots at whole-syllable cuts:
+    {
+      string x_j2 = canon_cyc_syl(to_syl(J2));
+      string y_wit =
+          to_syl("ababababAAbabABBABaBabAABabbabAbbABaabABABaBBabAbABAb");
+      assert(y_wit == canon_cyc_syl(y_wit) && y_wit.size() == 46);
+      verify_move_in_c5c5(y_wit, x_j2, 0, to_syl("BA"));
+      assert(uJ2.min_up_by_state.count(y_wit) == 0);
+    }
     BridgeResult uEm =
         run_bridge_search("E_- (unbounded cap=46)", E_MINUS, 46, 1000, 2000000, false, true);
     assert(!uEm.collapsed && uEm.exhausted && uEm.min_syl == 36 && uEm.unique_states == 19105);
