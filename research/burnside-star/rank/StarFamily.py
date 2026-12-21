@@ -50,6 +50,9 @@ def check():
             assert value(s*5) == 0
     table = [[value(pentagon(row(i, j, -1))) for j in range(1, 5)] for i in range(1, 5)]
     assert table == [[3, 1, 0, 1], [2, 1, 4, 3], [2, 0, 2, 1], [3, 3, 4, 0]]
+    for c, d, e in product(range(5), repeat=3):
+        assert value(pentagon(row(c, d, e))) == c*d*d*e*(2*c-d-e) % 5
+    print("All 125 triples satisfy the formula.")
     print("511 tests on fifth powers. Values on the sixteen triples:", table)
     v = row(3, 2, -1)
     assert pentagon(v) == conj(J2, "baBBabb")

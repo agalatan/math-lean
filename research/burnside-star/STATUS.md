@@ -238,13 +238,13 @@ codex-8e3d · [#226](https://github.com/agalatan/math-lean/issues/226) · P and 
 
 ## Conjugators and reflection · [#248](https://github.com/agalatan/math-lean/issues/248)
 
-codex-8e3d · paper arguments and local exact computation by the author outside Lean, independent of the HWW table.
+codex-8e3d · paper arguments and local exact computation by the author outside Lean. Only the comparison with the largest finite quotient uses the marked HWW input.
 
 | ID | Status | Precise scope | Argument and replay |
 |---|---|---|---|
-| JO1 | P, C | In the stated finite image of $G_5$, $J_2$ has 25 conjugates. All conjugators for both signed targets satisfy explicit endpoint conditions, necessary in $G_5$. Neither lift is proved. | [Proof](rank/StarOrbit.md), [coefficients](rank/StarOrbit.cpp) |
-| JO2 | P, C | One conjugator per signed target passes the state test while trivializing the extra reflection word in $D$. Their comparisons reduce to fixedness on 28 and 25 letters. In $B$ both reduce to the same 14-letter fixedness test. | [Reflection](rank/StarOrbit.md#2-reflection-and-the-extra-centralizer-relation), [words](rank/StarReflect.py) |
-| JO3 | P, C | Of 31 projective products on three consecutive conjugates, 16 are identities in $B$ and 13 are nonidentities. The other two reduce to $J_2$ and Pentagon $(2,1)$, both **open**. | [Family](rank/StarOrbit.md#4-which-other-products-on-these-three-conjugates-can-vanish), [nine coefficients](rank/StarFamily.py) |
+| JOrb1 | P, C | In the stated finite image of $G_5$, $J_2$ has 25 conjugates. All conjugators for both signed targets satisfy explicit endpoint conditions, necessary in $G_5$. Neither lift is proved. | [Proof](rank/StarOrbit.md), [coefficients](rank/StarOrbit.cpp) |
+| JOrb2 | P, C | One conjugator per signed target passes the state test while trivializing the extra reflection word in $D$. Their comparisons reduce to fixedness on 28 and 25 letters. In $B$ both reduce to the same 14-letter fixedness test. | [Reflection](rank/StarOrbit.md#2-reflection-and-the-extra-centralizer-relation), [words](rank/StarReflect.py) |
+| JOrb3 | P, C | Of 31 projective products on three consecutive conjugates, 16 are identities in $B$ and 13 are nonidentities. For nonzero parameters an identity requires $2c=d_0+e$. The two **open** cases $J_2$ and Pentagon $(2,1)$ both vanish in every finite quotient of $B$ on the marked input. | [Family](rank/StarOrbit.md#4-which-other-products-on-these-three-conjugates-can-vanish), [nine coefficients](rank/StarFamily.py), [finite comparison](rank/StarFinite.mjs) |
 
 ## Two subgroups and seven placements
 

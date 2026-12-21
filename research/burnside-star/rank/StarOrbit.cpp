@@ -7,6 +7,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 #ifdef NDEBUG
 #error Run with assertions enabled.
@@ -82,7 +83,7 @@ struct Space {
                 int f = inv[r[i]];
                 for (int j=i; j<N; ++j) r[j] = (f*r[j])%5;
                 keys.push_back(i);
-                piv[i] = move(r);
+                piv[i] = std::move(r);
                 return {};
             }
         }
