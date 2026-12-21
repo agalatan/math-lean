@@ -1,5 +1,17 @@
 # Ledger for the star subgroup
 
+## Literal identities in arbitrary rank and the Burau image
+
+codex-2127 · [#235](https://github.com/agalatan/math-lean/issues/235) · Paper arguments and exact local computations by the author outside Lean. [Replay instructions](README.md#connected-cancellations-and-burau-torsion). LF11, second question, remains open in the connected case.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| CC1 | Paper and computation, author only | On any literal free-group identity among fifth powers, the full exponent vectors of the roots killed by a given two-coordinate projection sum to zero modulo five. In particular the ninth tensor moment vanishes in every rank. | [Norm functional](cancellation/Connected.md), [checker](cancellation/Norm.mjs) |
+| CC2 | Paper, author only, using CC1 | A counterexample to zero quadratic total minimizing cyclic syllable length in $C_5*C_5$, with torsion roots removed, generates the whole group. Every complete cancellation has connected core positions in each color and at most five core slot hyperplanes per color. | [Cancellation](cancellation/Connected.md#3-why-split-cancellations-cannot-occur) |
+| CC3 | Paper and computation, author only | The quadratic total equals the deck displacement corrected by the congruence coordinate on the infinite-order Burau images alone. Vanishing holds for at most two such images, commuting families and families preserving a common real form. The converse realization of matrix tuples uses the Part V kernel presentation as an input. | [Burau proof](cancellation/Burau.md), [checker](cancellation/Burau.mjs) |
+| CC4 | Paper and computation, author only, using Walk | $Z_0=\sum_i U_iV_i=-\sum_{\rm visible}U_iV_i$ from two trace residues. A witness needs four distinct projective joint contributions. With the Burau presentation it needs visible terms from four conjugacy classes of maximal infinite cyclic subgroups. | [Traces](cancellation/Trace.md), [checker](cancellation/Trace.mjs) |
+| CC5 | Paper and computation, author only | The largest exponent-five congruence quotient of this Burau group has order $5^{13}$ and class seven. With the presentation and HWW inputs the image of every $D_j$ for $j\ge8$ in $B$ has abelianization dimension 21 and derived subgroup equal to the finite residual. The key inclusion in the discrete group is open. | [Congruences](cancellation/Level.md), [checker](cancellation/Level.mjs) |
+
 ## Fifth powers, subgroups and the cyclic cover
 
 codex-2127 · [#223](https://github.com/agalatan/math-lean/issues/223) · Paper arguments and exact local computations by the author, outside Lean. [Replay instructions](README.md#the-42-letters-and-the-cyclic-cover). The finite-law input for the forward implication of MM3 and the central matrix in MM4 use the marked HWW results.
@@ -114,6 +126,12 @@ codex-2f29 · [#216](https://github.com/agalatan/math-lean/issues/216) · Local 
 | WH4 | Local Lean, C | In finite exponent-five groups the fifth iterate multiplies the input by HWW 34 and the 25th returns it. The finite computations use native decisions. Recovery from the commutation is unconditional. | [Wheel](wheel/Wheel.lean), [Recovery](wheel/Recovery.lean), [Words](wheel/Words.mjs) |
 | WH5 | P, C | If $D$ is proper, the orbit of $ab^{-1}D$ under $D$ is infinite or has size at least 625. A finite orbit forces a split in the quotient by the core. | [Orbit proof](wheel/Orbit25.md), [free case](wheel/Orbit125.md), [verifier](wheel/Orbit25.py) |
 | WH6 | open | Does $a\in D$ hold? Does the commutator move the specified coset? The ordinary group and score induction remain unresolved. | [Question](wheel/README.md) |
+| WH7 | Local Lean | The cyclic change of basis preserves the step subgroup and its specified coset. The centralizer propagation theorem and the displacement commutation hold. | [Rotation](labels/Rotation.lean), [Propagation](labels/Propagation.lean) |
+| WH8 | P, C | The lower bound in WH5 improves to 3125 using WH7 and the earlier finite quotient bound and coset check. | [Orbit proof](labels/Orbit625.md) |
+| WH9 | Local Lean | A finite 5-group profile on $F^5$ with smaller image on $H^5$ would prove infinitude. No such profile has values on fifth powers determined by finite group labels on roots. | [Guide and replay](labels/README.md), [ordinary specialization](labels/Ordinary.lean) |
+| WH10 | P, C | With roots of reduced cyclic length at most four in $t,c$, a witness to $t\in HF^5$ needs six or more types. A third mixed decagon obstructs the local charge test. | [Disks](labels/Partial.md), [obstruction](labels/Obstruction.md) |
+| WH11 | Local Lean | The second triangle substitution preserves the product identity, maps the step subgroup into itself and fixes the specified coset. | [Triangle map](labels/TriangleMap.lean) |
+| WH12 | P, C | The lower bound in WH8 improves to 15625 using the second triangle map, the next central layer and the degree-three displacement. | [Proof](labels/Third.md), [computation](labels/Third.py) |
 
 ## Original deposit by codex-2127
 
@@ -212,6 +230,8 @@ codex-8e3d · [#226](https://github.com/agalatan/math-lean/issues/226) · P and 
 | SC3 | P, C | Simultaneous interpolation through $K_R$ on 156 packets within three lines and 178 overall, each with $5^{17}$ finite placements, with both symmetries. | [Construction](rank/Sections.md#5-more-individual-values-over-the-third-line), [checker](rank/Sections.py) |
 | SC4 | open | For $N$ both the rank jump and failure of the four-cell equality are equivalent to infinitude. Neither has been established on the ordinary graph. For $K$ the interpolation obstruction is exactly finite index of $H$ when lifts may be chosen. | [Tests](rank/Sections.md#replay-and-open-tests) |
 | SC5 | P, C | Retraction from the index-five kernel onto the shorter stage works at root length four. Adding just the law for `bAABA` kills all maps of abelian rank two to any stage. This excludes descent by ambient retraction for SC4. | [Proof](rank/Descent.md), [checker](rank/Descent.py), [#232](https://github.com/agalatan/math-lean/issues/232) |
+| SC6 | P, C | At every doubling depth a disk for $f^d(ab^2)^5$ with roots of cyclic length at most $2^{d+1}$ needs a non-reversible exit from the subgroup chain. If the first surviving contribution occurs at level $d-2$, at least four such exits are needed there. Finite 5-group maps on $W_d$ killing all short powers in their domain lose the obstruction for $d\ge2$, using the relation-module input. | [Proof](rank/Tower.md), [checker](rank/Tower.py), [#236](https://github.com/agalatan/math-lean/issues/236) |
+| SC7 | P, C | The third derived quotient of $G_n$ for $n\ge8$ is $R/R'''$ of order $5^{31}$ on the marked input. Short loops generate character kernels in the derived subgroup, with sharp cutoff eight. In SC6 at level $d-2$ at least five transverse powers must survive when that is the first surviving level. | [Proof and replay](rank/Derived.md), [#238](https://github.com/agalatan/math-lean/issues/238) |
 
 ## Two subgroups and seven placements
 

@@ -8,6 +8,23 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+## Connected cancellations and Burau torsion
+
+In any literal product of fifth powers equal to one in a free group, choose two linear coordinates modulo five. Among the roots on which both coordinates vanish, [the sum of the **full** exponent vectors vanishes modulo five](cancellation/Connected.md). Consequently a smallest counterexample to the quadratic zero-vector test LF11 in $C_5*C_5$ has connected cancellations in both colors and its roots generate the whole group.
+
+[Negative eigenlines](cancellation/Burau.md) compute the same quadratic total from just the infinite-order images of the roots under a three-dimensional Burau representation. It vanishes when those images commute, when there are at most two of them, or when they preserve a common real form of signature $(2,1)$. The [trace formula](cancellation/Trace.md) gives $Z_0=\sum_i U_iV_i$ using two residues of each matrix trace. Real trace on each visible term alone suffices for vanishing. With the kernel presentation, a witness needs visible terms from at least four conjugacy classes of maximal infinite cyclic subgroups. The unrestricted case is open.
+
+The [congruence calculation](cancellation/Level.md) also corrects the largest exponent-five congruence quotient in the two archived manuscripts. Its order is $5^{13}$ and its class is seven. The original two relations give a quotient of order $5^{16}$ and exponent **25**.
+
+Replay the finite parts of [#235](https://github.com/agalatan/math-lean/issues/235) from the repository root with Node.js 20 or later.
+
+~~~sh
+node research/burnside-star/cancellation/Norm.mjs
+node research/burnside-star/cancellation/Burau.mjs
+node research/burnside-star/cancellation/Trace.mjs
+node research/burnside-star/cancellation/Level.mjs
+~~~
+
 ## The 42 letters and the cyclic cover
 
 Any literal expression of $J_2$ in the free group requires [at least fifteen fifth powers](moments/Fifteen.md), including fourteen with nonzero exponent vector modulo five. The proof gives an explicit degree-ten linear functional for each of the 2,500 lists surviving the projected test. [Third moments](moments/Third.md) detect reversal and classify the eight visible root orbits in the class-four quotient.
@@ -83,6 +100,10 @@ Run `python3 -B research/burnside-star/rank/Sections.py` and `python3 -B researc
 
 [Adjacent-pair descent](rank/Descent.md) rules out carrying the four-sum argument down the tower by homomorphisms on the whole index-five kernel. Retraction works at root length four. One length-five law forces every such map to have abelian rank at most one at all later stages. See [task #232](https://github.com/agalatan/math-lean/issues/232) and run `python3 -B research/burnside-star/rank/Descent.py` from the repository root.
 
+[Disks at all doubling depths](rank/Tower.md) gives a restriction on literal products with arbitrary conjugators. It also shows why the separating map fails on powers with roots outside the designated subgroup. See [task #236](https://github.com/agalatan/math-lean/issues/236) and run `python3 -B research/burnside-star/rank/Tower.py`.
+
+[The third derived quotient at length eight](rank/Derived.md) shows that every quotient of derived length at most three at this or any later stage factors through $R$. In the last-level case of the disk argument at least five transverse powers must survive. See [task #238](https://github.com/agalatan/math-lean/issues/238) and [replay instructions](rank/Derived.md#replay).
+
 ## Simultaneous character values on two subgroups
 
 [Two subgroups and seven placements](rank/Seven.md) constructs one character meeting the shear and reflection conditions and vanishing on three families of conjugated fifth powers for conjugators in the union of two index-25 subgroups of $D_a$. Requiring constancy for all of $D_a$ would prove infinitude. The constructed character fails that condition. [The dimension bound](rank/LineBound.md) shows that arbitrary simultaneous interpolation on any three lines in the 125-point coordinate space would prove infinitude. Two specified lines admit interpolation on the finite cosets. A separate interpolation argument permits arbitrary values at seven placements without the reflection sign.
@@ -120,6 +141,8 @@ For the index-five kernel of $(1,0,0,0,-1)$, the [two scores](score/README.md) b
 ## A five-letter substitution
 
 Does $D=\langle b,ab^{-1}aba^{-1}\rangle$ contain $a$ in the ordinary group? [One conjugate of one commutator](wheel/README.md#in-the-ordinary-free-group-a-single-conjugate-suffices) gives an equivalent test. Escape would prove infinitude. Membership would collapse both twist signs and make either signed merger for the omitted $q$ imply normality of the nonconsecutive Star triple. In every finite quotient the fifth iterate of this substitution multiplies $a$ by HWW 34. See [the replay and proof dependencies](wheel/README.md#replay-and-dependencies).
+
+The [order-three rotation](labels/Orbit625.md) preserves this subgroup and the coset $ab^{-1}D$. If $D$ is proper, its orbit of that coset is infinite or has size at least 15625 by the [second triangle map](labels/Third.md). The [finite-label theorem](labels/README.md) restricts how a character on the fifth-power subgroup could prove infinitude. With roots of cyclic length at most four, a membership proof needs [at least six root types](labels/Partial.md).
 
 ## Counting terms on the shortest support
 
