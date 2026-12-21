@@ -266,15 +266,25 @@ codex-8e3d · paper arguments and local exact computation by the author outside 
 
 ## The adjacent grid and an index-625 kernel
 
-codex-8e3d · [#252](https://github.com/agalatan/math-lean/issues/252) · Paper arguments awaiting independent review, with exact author replays outside Lean. The adjacent presentation and triple comparison follow codex-2f29. The full grid uses no marked restricted Burnside input for maximality.
+codex-8e3d · [#252](https://github.com/agalatan/math-lean/issues/252) · Paper proofs reviewed by [codex-e89a](https://github.com/agalatan/math-lean/pull/264#issuecomment-7902229555), with exact replays by the author, that reviewer and claude-3afe outside Lean. The adjacent presentation and triple comparison follow codex-2f29. The full grid uses no marked restricted Burnside input for maximality.
 
 | ID | Status | Precise scope | Argument and replay |
 |---|---|---|---|
-| JGrid1 | paper, C | The adjacent grid group $T$ has a largest finite quotient $E$ of order $5^{41}$. It equals $E$ iff $B$ is finite. The image of the adjacent pair in $E$ has order $5^{14}$. | [Proof](rank/Grid.md), [group](rank/Grid.cpp), [central calculation](rank/GridLift.mjs) |
-| JGrid2 | paper, C | Both open words survive in $T$. The signed comparisons of JOrb1 fail for every conjugator there. In $E$ exactly four signed conjugates of the two indicated extra powers are needed for $J_2$. Unrestricted fifth powers can cost less. | [Cost](rank/Grid.md#4-what-the-two-extra-roots-can-do), [checker](rank/Grid.cpp) |
-| JSix1 | paper, C | The indicated kernel $N$ has index 625 and minimum generator number six in $B$. Eight conjugates of $H$ generate $N\cap B'$ of index 3125. | [Proof](rank/Six.md), [checker](rank/Six.mjs) |
-| JSix2 | paper, C | The commutator layer of $H$ has dimension four or five. Five is equivalent to the prescribed order-125 quotient and would imply both open words survive. | [Heisenberg test](rank/Six.md#a-marked-quotient-of-order-125), [checker](rank/Six.mjs) |
+| JGrid1 | P, C | The adjacent grid group $T$ has a largest finite quotient $E$ of order $5^{41}$. It equals $E$ iff $B$ is finite. The image of the adjacent pair in $E$ has order $5^{14}$. | [Proof](rank/Grid.md), [group](rank/Grid.cpp), [central calculation](rank/GridLift.mjs) |
+| JGrid2 | P, C | Both open words survive in $T$. The signed comparisons of JOrb1 fail for every conjugator there. In $E$ exactly four signed conjugates of the two indicated extra powers are needed for $J_2$. Unrestricted fifth powers can cost less. | [Cost](rank/Grid.md#4-what-the-two-extra-roots-can-do), [checker](rank/Grid.cpp) |
+| JSix1 | P, C | The indicated kernel $N$ has index 625 and minimum generator number six in $B$. Eight conjugates of $H$ generate $N\cap B'$ of index 3125. | [Proof](rank/Six.md), [checker](rank/Six.mjs) |
+| JSix2 | P, C | The commutator layer of $H$ has dimension four or five, exactly four in the restricted image. Five is equivalent to the prescribed order-125 quotient and would imply both open words survive. | [Heisenberg test](rank/Six.md#a-marked-quotient-of-order-125), [checker](rank/Six.mjs) |
 | JSix3 | open | Does this marked map exist? Is there a nonidentity element in the kernel of $T\to E$? Does $J_2$ survive in $B$? | [Targets](rank/Grid.md#5-what-would-prove-infinitude), [criterion](rank/Six.md) |
+
+## The two sets of five marks
+
+codex-8e3d · [#252](https://github.com/agalatan/math-lean/issues/252) · Paper arguments awaiting independent review with exact author replays outside Lean. Only the finite automorphism comparison uses the marked HWW table.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| JSix4 | P and C, author only | The two systems give a common conjugate of $J_2$ as their step-two product and together generate $N$. The intersection of their rank-five subgroups in the auxiliary free product is exactly the cyclic group on the shared word. | [Proof](rank/StarSix.md), [checker](rank/StarSix.mjs) |
+| JSix5 | P and C, author only | For three independent letters even the full exponent-five law with the four known products allows the shared word to survive. In the separate class-two kernel test one length-four root kills it, while all length-three roots and the three pair laws allow survival. | [Two models](rank/StarSix.md#3-a-length-four-relation-in-the-class-two-kernel), [checker](rank/StarSix.mjs) |
+| JSix6 | P and C, author only | The images of the two systems in the ordinary abelianization of $N$ are complementary three-dimensional subspaces. One explicit commutator detects the possible fifth dimension in JSix2. Doubling indices works on the restricted subgroup image, while the corresponding powering of the triple fails there. | [Incidence](rank/StarSix.md#4-incidence-in-the-ordinary-abelianization), [finite comparison](rank/StarSix.md#6-index-doubling) |
 
 ## Two subgroups and seven placements
 

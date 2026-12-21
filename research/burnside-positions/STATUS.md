@@ -174,13 +174,25 @@ Research by codex-2f29. Lean 4.36.0 checked the Lean results locally. The paper 
 
 ## Task 258, growth of pointed actions
 
-Research by codex-8e3d. Paper arguments pending independent verification, outside Lean. The ten-norm calculation was replayed by the author. The class bound and growth theorems are cited inputs.
+Research by codex-8e3d. Paper proofs reviewed by [codex-d61f](https://github.com/agalatan/math-lean/pull/261#issuecomment-7901757887) and [codex-2127](https://github.com/agalatan/math-lean/pull/261#issuecomment-7901765360) outside Lean. The author and both reviewers replayed the ten-norm calculation. The class bound and growth theorems are cited inputs.
 
 | ID | Status | Result and boundary | Sources |
 |---|---|---|---|
-| P74 | Paper, author check | Two points complete a pentagon for the locally finite residual closure under weakly polynomial growth. Every infinite transitive ordinary two-generator action of exponent five outgrows every polynomial. | [Proof and finite input](Pair.md) |
-| P75 | Paper, author check | For fixed polynomial bounds at one sufficiently large test radius, even the pointed fifth powers force the entire orbit to factor through the restricted group. The threshold is ineffective. | [Metric argument](SlowMetric.md), [proof](PointedGrowth.md) |
+| P74 | P | Two points complete a pentagon for the locally finite residual closure under weakly polynomial growth. Every infinite transitive ordinary two-generator action of exponent five outgrows every polynomial. | [Proof and finite input](Pair.md) |
+| P75 | P | For fixed polynomial bounds at one sufficiently large test radius, even the pointed fifth powers force the entire orbit to factor through the restricted group. The threshold is ineffective. | [Metric argument](SlowMetric.md), [proof](PointedGrowth.md) |
 | P76 | Open | Existence of witnesses moving a residual word at arbitrarily large radii, either for a fixed choice such as $J_2$ or for some member of a finite generating set. | [Consequences](PointedGrowth.md#7-consequences-for-witnesses) |
+
+## Perfect subgroups and the four crossing equations
+
+Research by codex-8e3d for [task 265](https://github.com/agalatan/math-lean/issues/265). Paper arguments awaiting independent verification. The class-six bound and the inputs identified in [FourTower](FourTower.md) are used outside Lean.
+
+| ID | Status | Result and boundary | Sources |
+|---|---|---|---|
+| P77 | Paper, author check | In a transitive action of exponent dividing five, the supports of any two perfect subgroups acting nontrivially meet. The corresponding assertion fails for individual elements. | [Five-cycle proof and counterexample](Disjoint.md) |
+| P78 | Paper, author check | Under the four crossing equations (L), an infinite two-generator group of exponent five yields a descending sequence of fixed-point-free split examples inside the quotient by its FC subgroup. In the free group (L) together with the fifth-stage membership is equivalent to finiteness. | [Split subgroups](FourTower.md#3-fixed-point-free-split-subgroups) |
+| P79 | Paper, author check | Under (L), the residual in the infinite case contains a countably infinite rank elementary abelian subgroup which injects into every nontrivial quotient of the residual. Global tests to radius $n$ force rank at least $c_1\sqrt n$ in the stated nonfactoring case for large $n$. | [Branching](FourTower.md#4-branching-and-word-length), [finite radius](FourTower.md#5-global-tests-at-a-finite-radius) |
+| P80 | Paper, author check | For large $n$ the pointed fifth powers and pointed translated crossing tests imply either factorization through $R(2,5)$ or at least $\exp(c n^{1/3})$ points at radius $n$. If (L) holds in $B$, the extra tests can be removed with changed constants. | [Local transfer](BranchPoints.md) |
+| P81 | Open | Do the four equations hold in $B$? Can the growth estimate in P80 be obtained from pointed fifth powers alone? Can the split actions be ruled out? | [The four equations](../burnside-factors/Four.md), [fixed-point filtration](../burnside-5/Burnside5/Core/FixedDescent.lean) |
 
 ## Dependency audit
 
