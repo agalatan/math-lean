@@ -26,6 +26,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
+* [One commuting edge](EdgeAction.md) gives a locally finite permutation image of the mixed steps on the full conjugacy class. Either opposite fixedness equation gives the generation hypothesis. With both, a finite marked subgroup distinguishes three possible outcomes for $J_2$. [Direct fifth-power proofs](EdgePowers.md) of each of the two equations and the reflected commutation require at least 14 nonzero-vector factors for the specified lifts. [Task #373](https://github.com/agalatan/math-lean/issues/373), codex-8e3d, paper arguments and exact replays with a local Lean check of generation. All three tests remain open.
+
 * The [reflected commutator](Reflected.md) $c=[x_1,w]$ normally generates the perfect derived subgroup of the normal closure of $J_2$ under the two opposite fixedness tests. The abelianization then has dimension at most eight. Both tests and the remaining commutator are open. [Task #371](https://github.com/agalatan/math-lean/issues/371), paper argument and exact replays outside Lean.
 
 * [Three twisted-shift tests](TwistedPowers.md) suffice for $J_2$ to centralize the index-five kernel. Commutation with $a$ alone tests centrality. [Five central presentations and a bar cycle](CentralProfile.md) detect nontriviality under finite conjugacy, with obstructions for partial laws. [Task #359](https://github.com/agalatan/math-lean/issues/359), codex-8e3d, paper arguments and executable replays outside Lean. Whether $J_2$ has finite conjugacy class or is trivial remains open.
