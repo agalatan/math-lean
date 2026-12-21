@@ -26,6 +26,10 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
+* [Commuting directions in the forward plane](PlaneRows.md) shows that in any infinite solution of the forward equation in [#48](https://github.com/agalatan/math-lean/issues/48), at most one of the 36 pairs of lines across distinct shifts can commute. Only two specified choices remain candidates. [Task #329](https://github.com/agalatan/math-lean/issues/329), paper argument and exact coset replays outside Lean.
+
+* [One hit in the whole grid](WholeGrid.md) allows one varying position among all 25 cells and restricts the inputs to the finite residual of any fixed adjacent descendant in the indicated chain. The required polynomial bound is open. [Task #329](https://github.com/agalatan/math-lean/issues/329), paper argument outside Lean.
+
 * [Polynomial lists for the five cells](PolynomialHits.md) allows one varying position of the modified $J_2$ per residual input, or four varying shears out of five. It also gives a polynomial list test for the five shifts of [#48](https://github.com/agalatan/math-lean/issues/48). [Task #326](https://github.com/agalatan/math-lean/issues/326), paper arguments with a [Lean check](PolynomialHits.lean) of the selection lemma assuming adjacency. The upper bounds are open.
 
 * [Finite lists on arbitrary conjugates](Translated.md) allows cosets of locally finite subgroups and arbitrary finite lists of commutator values. In the five-cell product for $J_2$ it suffices to hit a finite list at one variable position for each residual input under the specified conjugation. This gives no hit for general inputs. [Task #324](https://github.com/agalatan/math-lean/issues/324), paper argument outside Lean.
