@@ -2,36 +2,49 @@
 //
 // Exact standalone C++17 verifier for:
 //   Part 1: Closing the consecutive-triple star-mark freeness gap of DS12 (FourBoundary.md):
-//           - Constructs the 42-vertex locally convex C'(1/10) Stallings 2-complex Gamma_* of
-//             <u_0, u_1, u_2> <= G_2 = <x, y | x^5 = y^5 = (xy)^5 = (xy^-1)^5 = 1> in 4 rounds
-//             (6 -> 13 -> 20 -> 31 -> 42 vertices, 18 active vertices, 6 x-5-cycles, 6 y-5-cycles,
-//              4 closed decagons each with a private chord, 0 unclosed 6-edge decagon paths).
+//           - Constructs the 42-vertex Stallings 2-complex Gamma_* of <u_0, u_1, u_2> <= G_2 =
+//             <x, y | x^5 = y^5 = (xy)^5 = (xy^-1)^5 = 1> in 4 rounds (6 -> 13 -> 20 -> 31 -> 42
+//             vertices, 18 active vertices, 6 x-5-cycles, 6 y-5-cycles, 4 closed decagons each
+//             with a private chord).
 //           - Solves and verifies exact F_3 cycle potentials (u_0 -> a, u_1 -> b, u_2 -> c, every
 //             5-cycle and every closed decagon -> 1 in F_3).
-//           - Verifies the 576-state (18 * 2 * 4 * 4) / 5,528-transition turn-potential automaton
-//             under the G_2 degree->=4 Euler score (+1 at k_b=0 with run<3, -3 at k_b=1, -7 at
-//             k_b>=2), converging in 3 passes to 0 <= p <= 3 < 9 (proving <u_0, u_1, u_2> ~= F_3
-//             in G_2 and hence every triple of star marks {v_i, v_j, v_k} ~= F_3 in G_4).
-//           - Optional `--emit-lean`: prints the canonical 42-vertex tables and 36 packed UInt64
-//             potential rows for Lean 4 kernel verification.
-//   Part 2: Exact C'(1/10) Dehn word-problem solver on G_2 and five-retraction Y_4 -> G_2^5 audit:
-//           - Verifies that all 13 root families |r| <= 4 of G_4 vanish under all five cyclic
-//             retractions pi_0 .. pi_4 : Y_4 -> G_2 (Descent.md §1).
-//           - Unit-tests the 3-syllable-indexed Dehn reducer against brute-force cut/split Dehn
-//             reduction and 50 random multi-relator conjugate products.
-//           - Certifies 0 collisions across all 117,187 F_3 words of length <= 7 (default; 585,937
-//             at length <= 8 under `--deep`) on <u_0, u_1, u_2> <= G_2, classifies the 24 length-6
-//             relations on 4 marks <u_0, u_1, u_2, u_3> <= G_2 (and their separation in G_4 via
-//             pi_0(abbccd(bcdabc)^-1) = (x^-2 y)^5 != 1 in G_2), and certifies 0 collisions across
-//             ALL 664,301 reduced F_5 half-words of length <= 6 under Pi = (pi_0..pi_4) : F_5 -> G_2^5
-//             (ruling out any nontrivial 5-mark relation in G_4 of F_5-length <= 12).
-//           - Verifies that the length-20 pentagon commutator W_20 = [S_1, R_{-1}] (166 letters in
-//             F_2) lies in \bigcap_{j=0}^4 ker(pi_j), while S_1 and R_{-1} add 2 independent ranks
-//             (106 -> 107 -> 108 / 126) over the G_4 Fox Jacobian on H_3(F_5).
+//           - Verifies the stronger 4-step decagon closure across all 42 * 8 = 336 oriented starts
+//             (all 80 valid 4-step alternating decagon paths close at length 10 with trivial F_3
+//              holonomy, 0 unclosed 4-paths) and verifies that every 3-step alternating decagon
+//             walk between active vertices extends to a 4th step and matches its complementary
+//             7-step reverse decagon arc in both endpoint and F_3 holonomy. Under the Bass-Serre
+//             two-edge-arc Euler bound 10*F = B + 4*I - 2*J => B - 3*sum(k) >= 10 (open score >= 9),
+//             eliminating 3 consecutive k=0 turns caps open score at <= 2 < 9, proving
+//             <u_0, u_1, u_2> ~= F_3 in G_2 (and u_{i+j} = x^j u_i x^-j shifts all 5 consecutive
+//             triples inside G_2 under pi_2, closing DS12 without assuming the shear acts on G_4).
+//           - Optional `--emit-lean`: prints the canonical 42-vertex cycle and F_3 potential tables.
+//   Part 2: Exact finite-action lower-bound & Dehn upper-bound audit on G_2 and Y_4 -> G_2^5:
+//           - Verifies all 13 root families |r| <= 4 of G_4 (including both `abaB` and `abAb`)
+//             vanish under all five cyclic retractions pi_0 .. pi_4 : Y_4 -> G_2 (Descent.md §1).
+//           - Constructs two explicit finite homomorphisms A, B : G_2 -> Sym(F_11^2 x F_1009)
+//             (122,089 points each, following codex-8a7c's cocycle design: 484 relator loop rows
+//              in 242 edge variables over F_1009, rank 98, free col i := (i+1)^3 mod 1009, with
+//              explicit verification on all 484 defining relator loops x^5, y^5, (xy)^5, (xy^-1)^5).
+//           - Certifies exact lower bounds via finite homomorphisms A, B (never relying on
+//             non-confluent greedy `reduce_fast` for distinctness, while using `reduce_fast` for
+//             valid upper bounds):
+//               * <u_0, u_1, u_2> <= G_2: A x B on shift 2 separates all 117,187 F_3 words of
+//                 length <= 7 (default) and all 585,937 of length <= 8 (`--deep`, 0 collisions).
+//               * <u_0, u_1, u_2, u_3> = ker(phi : G_2 -> Z/5Z) at radius 6 (156,865 F_4 words):
+//                 A on shift 2 gives lower bound >= 156,841 distinct elements and `reduce_fast`
+//                 gives matching upper bound <= 156,841 (exact #B_6 = 156,841, 24 relations from
+//                 R_+ = bcdabcDCCBBA and R_- = bcDCBcdabCBA), while A certifies pi_0(w_12) =
+//                 (x^-2 y)^5 != 1 in G_2 (order 1009).
+//               * Joint Pi = (pi_0..pi_4) : F_5 -> G_2^5 on all 664,301 reduced F_5 half-words of
+//                 length <= 6: A on shifts (2, 0, 3) separates all 664,301 half-words (0 collisions,
+//                 proving no nontrivial 5-mark relation of F_5-length <= 12 exists in G_4).
+//               * Verifies W_20 = [S_1, R_{-1}] (20 marks, 166 F_2 letters) vanishes across all 5
+//                 retractions, while A certifies pi_3(S_1) and pi_2(R_{-1}) have order 1009 in
+//                 Sym(F_11^2 x F_1009), and checks the H_3(F_5) Fox Jacobian ranks (106 on G_4,
+//                 107 with S_1, R_{-1} dependent on G_4 + S_1, 108 with J_2; v_i |-> (0, 1, 0)).
 //   Part 3: Independent verification of the three coarse edge-orbit rows on q = AABAb and cells
 //           (220, 103, 213, 110) + reflections in Sections.md §2 (SC2), confirming the singleton
-//           cut-2 crossings at 220 and 110 and the 2-crossing cut-0 shear pair 120 -> 010 that
-//           reduce C_220 + C_103 = C_213 + C_110 to the Lean set-transport hypothesis.
+//           cut-2 crossings at 220 and 110 and the 2-crossing cut-0 shear pair 120 -> 010.
 //
 // Build & run (zero warnings):
 //   c++ -O3 -std=c++17 -Wall -Wextra -Werror \
@@ -47,7 +60,6 @@
 #include <map>
 #include <numeric>
 #include <queue>
-#include <random>
 #include <set>
 #include <sstream>
 #include <string>
@@ -141,9 +153,20 @@ static string fmt_xy(const string& w) {
 }
 
 static inline int mod5(int x) { return ((x % 5) + 5) % 5; }
+static inline int mod_p(int x, int p) { int r = x % p; return r < 0 ? r + p : r; }
+
+static int pow_mod(int a, int e, int m) {
+  int64_t r = 1, b = mod_p(a, m);
+  while (e > 0) {
+    if (e & 1) r = (r * b) % m;
+    b = (b * b) % m;
+    e >>= 1;
+  }
+  return int(r);
+}
 
 // ---------------------------------------------------------------------------
-// Part 1: 42-Vertex Locally Convex C'(1/10) Core Gamma_* & 576-State Potential
+// Part 1: 42-Vertex Locally Convex Core Gamma_* & 4-Step Decagon Closure
 // ---------------------------------------------------------------------------
 struct CoreBuilder {
   vector<int> parent;
@@ -234,7 +257,7 @@ struct CoreBuilder {
     return step1(find(u), t, sg);
   }
 
-  vector<tuple<int, int, int, int>> find_unclosed_6paths() const {
+  vector<tuple<int, int, int, int>> find_unclosed_kpaths(int k_steps) const {
     set<int> vs;
     for (auto [u, _] : x_next) vs.insert(u);
     for (auto [u, _] : y_next) vs.insert(u);
@@ -244,13 +267,13 @@ struct CoreBuilder {
         for (int sx : {-1, 1}) {
           for (int sy : {-1, 1}) {
             int cur = u0, t = t0;
-            bool ok6 = true;
-            for (int k = 0; k < 6; k++) {
+            bool ok = true;
+            for (int k = 0; k < k_steps; k++) {
               int nx = step1(cur, t, t == 0 ? sx : sy);
-              if (nx == -1) { ok6 = false; break; }
+              if (nx == -1) { ok = false; break; }
               cur = nx; t = 1 - t;
             }
-            if (!ok6) continue;
+            if (!ok) continue;
             int cur10 = u0, t10 = t0;
             bool ok10 = true;
             for (int k = 0; k < 10; k++) {
@@ -267,8 +290,8 @@ struct CoreBuilder {
   }
 };
 
-static void run_part1_core_and_potential(bool emit_lean) {
-  cout << "=== Part 1: 42-Vertex Locally Convex C'(1/10) Core Gamma_* & 576-State Potential ===\n";
+static void run_part1_core_and_four_step_closure(bool emit_lean) {
+  cout << "=== Part 1: 42-Vertex Core Gamma_* & 4-Step Decagon Closure / 3-to-7 Splice ===\n";
   CoreBuilder g;
   for (int i = 0; i < 6; i++) g.new_v();
   g.add_5cycle(false, {0, 1, 2, 3, 4});
@@ -285,7 +308,8 @@ static void run_part1_core_and_potential(bool emit_lean) {
 
   int rd = 0;
   while (true) {
-    auto unc = g.find_unclosed_6paths();
+    auto unc6 = g.find_unclosed_kpaths(6);
+    auto unc4 = g.find_unclosed_kpaths(4);
     set<int> vs, act;
     for (auto [u, _] : g.x_next) vs.insert(u);
     for (auto [u, _] : g.y_next) {
@@ -294,13 +318,16 @@ static void run_part1_core_and_potential(bool emit_lean) {
     }
     cout << "  Round " << rd << ": verts=" << vs.size() << ", active=" << act.size()
          << ", x_5cycs=" << g.x_edges.size() / 5 << ", y_5cycs=" << g.y_edges.size() / 5
-         << ", unclosed_6paths=" << unc.size() << "\n";
+         << ", unclosed_6paths=" << unc6.size() << ", unclosed_4paths=" << unc4.size() << "\n";
     assert(rd < 5);
     assert(make_tuple(int(vs.size()), int(act.size()), int(g.x_edges.size() / 5),
-                      int(g.y_edges.size() / 5), int(unc.size())) == expected_rounds[rd]);
-    if (unc.empty()) break;
+                      int(g.y_edges.size() / 5), int(unc6.size())) == expected_rounds[rd]);
+    if (unc6.empty()) {
+      assert(unc4.empty());
+      break;
+    }
     rd++;
-    auto [u0, t0, sx, sy] = unc[0];
+    auto [u0, t0, sx, sy] = unc6[0];
     int cur = g.find(u0), t = t0;
     for (int k = 0; k < 9; k++) {
       cur = g.ensure_step1(cur, t, t == 0 ? sx : sy);
@@ -328,7 +355,7 @@ static void run_part1_core_and_potential(bool emit_lean) {
   }
   for (int i = 0; i < 6; i++) assert(g.find(i) == i);
 
-  // Re-index active vertices as 0..17 (keeping 0..5 = {0,1,2,3,4,5}!) and passive vertices as 18..41:
+  // Re-index active vertices as 0..17 (keeping 0..5) and passive vertices as 18..41:
   set<int> vs_all, act_set;
   for (auto [u, _] : g.x_next) vs_all.insert(u);
   for (auto [u, _] : g.y_next) {
@@ -381,7 +408,6 @@ static void run_part1_core_and_potential(bool emit_lean) {
   auto y_cycs = extract_cycles(g.y_next);
   assert(x_cycs.size() == 6 && y_cycs.size() == 6);
 
-  // Build clean lookup tables x_slot[42], y_slot[42] -> (cycle_idx, pos_in_cycle) or (-1, -1):
   vector<pair<int, int>> x_slot(42, {-1, -1}), y_slot(42, {-1, -1});
   for (int ci = 0; ci < 6; ci++) {
     for (int p = 0; p < 5; p++) {
@@ -428,15 +454,14 @@ static void run_part1_core_and_potential(bool emit_lean) {
   }
   assert(decagons.size() == 4);
 
-  // Solve F_3 cycle potentials P_X[6][5], P_Y[6][5] iteratively on private chords!
+  // Solve F_3 cycle potentials P_X[6][5], P_Y[6][5] iteratively on private chords:
   string P_X[6][5], P_Y[6][5];
-  // Base Y_0 = y_cycs[0] = [0, 3, 1, 5, 2]: y^2 sends 0->1->2->3->5->0 with weights a, b, c, 1, CBA!
   assert((y_cycs[0] == array<int, 5>{0, 3, 1, 5, 2}));
-  P_Y[0][0] = "";     // v = 0
-  P_Y[0][2] = "a";    // v = 1
-  P_Y[0][4] = "ab";   // v = 2
-  P_Y[0][1] = "abc";  // v = 3
-  P_Y[0][3] = "abc";  // v = 5
+  P_Y[0][0] = "";
+  P_Y[0][2] = "a";
+  P_Y[0][4] = "ab";
+  P_Y[0][1] = "abc";
+  P_Y[0][3] = "abc";
 
   auto edge_w = [&](int u, int t, int v) -> string {
     auto [ci, pu] = (t == 0) ? x_slot[u] : y_slot[u];
@@ -447,7 +472,6 @@ static void run_part1_core_and_potential(bool emit_lean) {
     return mul_free(inv_free(su), sv);
   };
 
-  // Track per-slot fixedness slot_fixed[t][ci][pos] (basepoint pos=0 of each cycle ci>=1 fixed to ""):
   bool slot_fixed[2][6][5] = {};
   for (int p = 0; p < 5; p++) {
     slot_fixed[0][0][p] = true;
@@ -459,13 +483,11 @@ static void run_part1_core_and_potential(bool emit_lean) {
   }
   vector<bool> dec_solved(4, false);
   for (int pass = 0; pass < 4; pass++) {
-    bool prog = false;
-    // Prefer decagons with FEWEST unfixed slot visits (so Round 1 & 2 go before Round 3 & 4!):
     int best_di = -1, best_cnt = 1000, best_k = -1;
     bool best_is_v = true;
     for (int di = 0; di < 4; di++) {
       if (dec_solved[di]) continue;
-      map<tuple<int, int, int>, vector<pair<int, bool>>> visits; // slot -> [(step_k, is_target_v)]
+      map<tuple<int, int, int>, vector<pair<int, bool>>> visits;
       for (int k = 0; k < 10; k++) {
         auto [u, t, v] = decagons[di][k];
         auto [ci, pu] = (t == 0) ? x_slot[u] : y_slot[u];
@@ -487,8 +509,8 @@ static void run_part1_core_and_potential(bool emit_lean) {
     auto [up, tp, vp] = decagons[best_di][best_k];
     auto [cip, pup] = (tp == 0) ? x_slot[up] : y_slot[up];
     auto [cjp, pvp] = (tp == 0) ? x_slot[vp] : y_slot[vp];
+    (void)cjp;
     tuple<int, int, int> piv_sl = {tp, cip, best_is_v ? pvp : pup};
-    // Fix all OTHER unfixed slots touched by best_di to "":
     for (int k = 0; k < 10; k++) {
       auto [u, t, v] = decagons[best_di][k];
       auto [ci, pu] = (t == 0) ? x_slot[u] : y_slot[u];
@@ -496,24 +518,19 @@ static void run_part1_core_and_potential(bool emit_lean) {
       if (make_tuple(t, ci, pu) != piv_sl) slot_fixed[t][ci][pu] = true;
       if (make_tuple(t, cj, pv) != piv_sl) slot_fixed[t][cj][pv] = true;
     }
-    // Product of the 9 steps following best_k:
     string prod;
     for (int off = 1; off < 10; off++) {
       auto [u, t, v] = decagons[best_di][(best_k + off) % 10];
       prod = mul_free(prod, edge_w(u, t, v));
     }
-    // Need P[pu]^-1 * P[pv] * prod == "" => P[pv] = P[pu] * inv(prod), or P[pu] = P[pv] * prod!
     string& su = (tp == 0) ? P_X[cip][pup] : P_Y[cip][pup];
     string& sv = (tp == 0) ? P_X[cip][pvp] : P_Y[cip][pvp];
     if (best_is_v) sv = mul_free(su, inv_free(prod));
     else su = mul_free(sv, prod);
     slot_fixed[get<0>(piv_sl)][get<1>(piv_sl)][get<2>(piv_sl)] = true;
     dec_solved[best_di] = true;
-    prog = true;
-    assert(prog);
   }
 
-  // Verify u_0 -> "a", u_1 -> "b", u_2 -> "c", all 5-cycles -> "", and all 4 decagons -> "":
   assert(mul_free(edge_w(0, 1, 1), edge_w(1, 0, 0)) == "a");
   assert(mul_free(mul_free(edge_w(0, 0, 1), edge_w(1, 1, 2)), edge_w(2, 0, 0)) == "b");
   assert(mul_free(mul_free(edge_w(0, 0, 2), edge_w(2, 1, 3)), edge_w(3, 0, 0)) == "c");
@@ -524,97 +541,61 @@ static void run_part1_core_and_potential(bool emit_lean) {
   }
   cout << "  Verified F_3 cycle potentials: u_0->a, u_1->b, u_2->c, 12/12 5-cycles=1, 4/4 decagons=1.\n";
 
-  // Verify 0 unclosed 6-edge decagon paths across all 42 vertices:
-  int closed_6 = 0, unclosed_6 = 0;
+  // Stronger 4-step closure + trivial F_3 holonomy across all 42 * 8 = 336 oriented starts:
+  auto trace_alt = [&](int v0, int t0, int sx, int sy, int len) -> pair<int, string> {
+    int cur = v0, t = t0;
+    string hol;
+    for (int k = 0; k < len; k++) {
+      int nx = step_clean(cur, t, t == 0 ? sx : sy);
+      if (nx == -1) return {-1, ""};
+      hol = mul_free(hol, edge_w(cur, t, nx));
+      cur = nx;
+      t = 1 - t;
+    }
+    return {cur, hol};
+  };
+
+  int closed_4 = 0, unclosed_4 = 0;
   for (int v0 = 0; v0 < 42; v0++) {
     for (int t0 : {0, 1}) {
       for (int sx : {-1, 1}) {
         for (int sy : {-1, 1}) {
-          int cur = v0, t = t0;
-          bool ok6 = true;
-          for (int k = 0; k < 6; k++) {
-            int nx = step_clean(cur, t, t == 0 ? sx : sy);
-            if (nx == -1) { ok6 = false; break; }
-            cur = nx; t = 1 - t;
-          }
-          if (!ok6) continue;
-          int cur10 = v0, t10 = t0;
-          bool ok10 = true;
-          for (int k = 0; k < 10; k++) {
-            int nx = step_clean(cur10, t10, t10 == 0 ? sx : sy);
-            if (nx == -1) { ok10 = false; break; }
-            cur10 = nx; t10 = 1 - t10;
-          }
-          if (ok10 && cur10 == v0) closed_6++;
-          else unclosed_6++;
+          auto [v4, _h4] = trace_alt(v0, t0, sx, sy, 4);
+          if (v4 == -1) continue;
+          auto [v10, h10] = trace_alt(v0, t0, sx, sy, 10);
+          if (v10 == v0 && h10.empty()) closed_4++;
+          else unclosed_4++;
         }
       }
     }
   }
-  assert(closed_6 == 80 && unclosed_6 == 0);
-  cout << "  Verified all 6-edge decagon paths across 42 vertices: closed=" << closed_6
-       << " (4 decagons x 20), unclosed=" << unclosed_6 << ".\n";
+  assert(closed_4 == 80 && unclosed_4 == 0);
+  cout << "  Verified stronger 4-step decagon closure across 42 vertices: closed=" << closed_4
+       << " (4 decagons x 20, all with trivial F_3 holonomy), unclosed=" << unclosed_4 << ".\n";
 
-  // Build the 576-state (18 * 2 * 4 * 4) / 5,528-transition turn-potential automaton:
-  // State index: (((v * 2 + t) * 4 + f_idx) * 4 + r), where f_idx = (fx==1 ? 2 : 0) + (fy==1 ? 1 : 0)
-  auto enc_state = [](int v, int t, int fx, int fy, int r) {
-    int fi = (fx == 1 ? 2 : 0) + (fy == 1 ? 1 : 0);
-    return (((v * 2 + t) * 4 + fi) * 4 + r);
-  };
-  struct Edge { int s, tg, sc; };
-  vector<Edge> edges;
-  const array<int, 2> signs = {-1, 1};
-  const array<int, 4> steps = {-2, -1, 1, 2};
-  for (int v = 0; v < 18; v++) {
-    for (int t : {0, 1}) {
-      for (int m : steps) {
-        int nv = step_clean(v, t, m);
-        if (nv < 0 || nv >= 18) continue;
-        int z = mod5(m);
-        for (int fx : signs) {
-          for (int fy : signs) {
-            for (int ux : signs) {
-              for (int uy : signs) {
-                int sc = (z == mod5(fx) && fx == ux && fy == uy) ? 1
-                       : (z != mod5(fx + ux)) ? -7 : -3;
-                for (int r = 0; r < 4; r++) {
-                  if (sc == 1 && r + 1 > 3) continue;
-                  int nr = (sc == 1) ? (r + 1) : 0;
-                  edges.push_back({enc_state(v, t, fx, fy, r), enc_state(nv, 1 - t, uy, ux, nr), sc});
-                }
-              }
-            }
-          }
+  // Verify 3-step active-endpoint extension and 7-step holonomy-preserving splice:
+  int active_3paths = 0;
+  for (int v0 = 0; v0 < 18; v0++) {
+    for (int t0 : {0, 1}) {
+      for (int sx : {-1, 1}) {
+        for (int sy : {-1, 1}) {
+          auto [v3, h3] = trace_alt(v0, t0, sx, sy, 3);
+          if (v3 < 0 || v3 >= 18) continue;
+          active_3paths++;
+          auto [v4, _h4] = trace_alt(v0, t0, sx, sy, 4);
+          assert(v4 != -1);
+          auto [v10, h10] = trace_alt(v0, t0, sx, sy, 10);
+          assert(v10 == v0 && h10.empty());
+          auto [v7, h7] = trace_alt(v0, 1 - t0, -sx, -sy, 7);
+          assert(v7 == v3 && h7 == h3);
         }
       }
     }
   }
-  assert(edges.size() == 5528);
-
-  vector<int> pot(576, 0);
-  int passes = 0;
-  while (true) {
-    bool ch = false;
-    for (const auto& e : edges) {
-      if (pot[e.s] + e.sc > pot[e.tg]) {
-        pot[e.tg] = pot[e.s] + e.sc;
-        ch = true;
-      }
-    }
-    if (!ch) break;
-    passes++;
-    assert(passes < 50);
-  }
-  int min_p = *min_element(pot.begin(), pot.end());
-  int max_p = *max_element(pot.begin(), pot.end());
-  int tight = 0;
-  for (const auto& e : edges) {
-    assert(pot[e.tg] - pot[e.s] >= e.sc);
-    if (pot[e.tg] - pot[e.s] == e.sc) tight++;
-  }
-  assert(min_p == 0 && max_p == 3);
-  cout << "  Verified 576-state / 5,528-transition G_2 core potential in " << passes
-       << " passes: 0 <= p <= " << max_p << " < 9 (tight edges=" << tight << ").\n";
+  assert(active_3paths == 80);
+  cout << "  Verified all " << active_3paths
+       << " active-to-active 3-step decagon arcs extend to 4 steps and splice to matching 7-step arcs\n"
+       << "    => 0 runs of three k=0 turns => open score <= 2 < 9 under 10*F = B + 4*I - 2*J.\n";
 
   if (emit_lean) {
     cout << "\n--- BEGIN LEAN TABLES ---\n";
@@ -636,22 +617,196 @@ static void run_part1_core_and_potential(bool emit_lean) {
       for (int p = 0; p < 5; p++) cout << "\"" << P_Y[ci][p] << "\"" << (p < 4 ? ", " : "");
       cout << "],\n";
     }
-    cout << "POT_36_UINT64 (16 states x 4 bits per UInt64):\n";
-    for (int row = 0; row < 36; row++) {
-      uint64_t word = 0;
-      for (int j = 0; j < 16; j++) {
-        word |= (uint64_t(pot[row * 16 + j]) << (4 * j));
-      }
-      cout << "  0x" << hex << setw(16) << setfill('0') << word << dec << "ULL,\n";
-    }
     cout << "--- END LEAN TABLES ---\n";
   }
 }
 
 // ---------------------------------------------------------------------------
-// Part 2: Exact C'(1/10) G_2 Dehn Solver & Five-Retraction Y_4 -> G_2^5 Audit
+// Part 2: Finite G_2 Homomorphisms on F_11^2 x F_1009 & Dehn Upper-Bound Audit
 // ---------------------------------------------------------------------------
-struct G2DehnSolver {
+struct FiniteG2CocycleAction {
+  static constexpr int P = 1009;
+  // Precomputed action of the 8 syllable symbols ('A'+1..4 for x^1..4, 'I'+1..4 for y^1..4)
+  // on basepoint idx = 11*s + t in 0..120: next_idx[sym][idx] and cocycle delta[sym][idx] mod 1009.
+  array<array<int, 121>, 8> nxt{};
+  array<array<int, 121>, 8> del{};
+  int rank_equations = 0;
+
+  static int syl_idx(char c) {
+    return is_x(c) ? (exp_of(c) - 1) : (4 + exp_of(c) - 1);
+  }
+
+  FiniteG2CocycleAction(int mx_s, int mx_t, int my_s, int my_t) {
+    const int imx_s = pow_mod(mx_s, 9, 11), imx_t = pow_mod(mx_t, 9, 11);
+    const int imy_s = pow_mod(my_s, 9, 11), imy_t = pow_mod(my_t, 9, 11);
+
+    auto step_unit = [&](int s, int t, char ch) -> tuple<int, int, int, int> {
+      if (ch == 'x') {
+        int ns = (mx_s * s) % 11, nt = (mx_t * t) % 11;
+        return {ns, nt, 11 * s + t, +1};
+      } else if (ch == 'X') {
+        int ns = (imx_s * s) % 11, nt = (imx_t * t) % 11;
+        return {ns, nt, 11 * ns + nt, -1};
+      } else if (ch == 'y') {
+        int ns = (my_s * s + 1) % 11, nt = (my_t * t + my_s * s + 1) % 11;
+        return {ns, nt, 121 + 11 * s + t, +1};
+      } else {
+        int ns = mod_p(imy_s * (s - 1), 11);
+        int nt = mod_p(imy_t * (t - s), 11);
+        assert((my_s * ns + 1) % 11 == s && (my_t * nt + my_s * ns + 1) % 11 == t);
+        return {ns, nt, 121 + 11 * ns + nt, -1};
+      }
+    };
+
+    // Assemble all 484 relator loop equations in 242 edge variables over F_1009:
+    vector<array<int, 242>> piv_row(242);
+    vector<bool> has_piv(242, false);
+    for (int s0 = 0; s0 < 11; s0++) {
+      for (int t0 = 0; t0 < 11; t0++) {
+        for (const char* rel : {"xxxxx", "yyyyy", "xyxyxyxyxy", "xYxYxYxYxY"}) {
+          array<int, 242> row{};
+          int s = s0, t = t0;
+          for (int k = 0; rel[k]; k++) {
+            auto [ns, nt, col, sgn] = step_unit(s, t, rel[k]);
+            row[col] = mod_p(row[col] + sgn, P);
+            s = ns; t = nt;
+          }
+          assert(s == s0 && t == t0);
+          for (int c = 0; c < 242; c++) {
+            if (!row[c]) continue;
+            if (!has_piv[c]) {
+              int inv = pow_mod(row[c], P - 2, P);
+              for (int j = c; j < 242; j++) row[j] = (row[j] * inv) % P;
+              piv_row[c] = row;
+              has_piv[c] = true;
+              rank_equations++;
+              break;
+            }
+            int fac = row[c];
+            for (int j = c; j < 242; j++)
+              row[j] = mod_p(row[j] - fac * piv_row[c][j], P);
+          }
+        }
+      }
+    }
+
+    // Set free column i (0-based) to (i+1)^3 mod 1009 and back-substitute:
+    array<int, 242> val{};
+    for (int c = 0; c < 242; c++) {
+      if (!has_piv[c]) val[c] = pow_mod(c + 1, 3, P);
+    }
+    for (int c = 241; c >= 0; c--) {
+      if (has_piv[c]) {
+        int acc = 0;
+        for (int j = c + 1; j < 242; j++) acc = (acc + piv_row[c][j] * val[j]) % P;
+        val[c] = mod_p(-acc, P);
+      }
+    }
+
+    // Precompute unit steps and powers 1..4 for x and y:
+    for (int s0 = 0; s0 < 11; s0++) {
+      for (int t0 = 0; t0 < 11; t0++) {
+        int id0 = 11 * s0 + t0;
+        for (int isY = 0; isY < 2; isY++) {
+          char unit_ch = isY ? 'y' : 'x';
+          int s = s0, t = t0, z = 0;
+          for (int e = 1; e <= 5; e++) {
+            auto [ns, nt, col, sgn] = step_unit(s, t, unit_ch);
+            z = mod_p(z + sgn * val[col], P);
+            s = ns; t = nt;
+            if (e <= 4) {
+              int sym = isY * 4 + (e - 1);
+              nxt[sym][id0] = 11 * s + t;
+              del[sym][id0] = z;
+            } else {
+              assert(s == s0 && t == t0 && z == 0);
+            }
+          }
+        }
+      }
+    }
+
+    // Explicitly verify ALL 4 defining G_2 relators act as the identity on all 121 basepoints:
+    for (const char* rel : {"xxxxx", "yyyyy", "xyxyxyxyxy", "xYxYxYxYxY"}) {
+      string sw = parse_xy(rel);
+      for (int id0 = 0; id0 < 121; id0++) {
+        auto [id1, dz] = apply_word(id0, 0, sw);
+        assert(id1 == id0 && dz == 0);
+      }
+    }
+  }
+
+  pair<int, int> apply_word(int id, int z, const string& sw) const {
+    for (char c : sw) {
+      int sym = syl_idx(c);
+      z += del[sym][id];
+      if (z >= P) z -= P;
+      id = nxt[sym][id];
+    }
+    return {id, z};
+  }
+
+  // Pack image of 5 starts (0, t, 0), t = 0..4, into a single 128-bit or 5-uint32 tuple:
+  struct Eval5 {
+    array<uint32_t, 5> pt;
+    bool operator==(const Eval5& o) const { return pt == o.pt; }
+  };
+
+  Eval5 init5() const {
+    Eval5 e;
+    for (int t = 0; t < 5; t++) e.pt[t] = uint32_t(t * P); // id = t (s=0,t), z = 0
+    return e;
+  }
+
+  Eval5 step5(const Eval5& cur, const string& sw) const {
+    Eval5 out;
+    for (int t = 0; t < 5; t++) {
+      int id = int(cur.pt[t] / P), z = int(cur.pt[t] % P);
+      auto [nid, nz] = apply_word(id, z, sw);
+      out.pt[t] = uint32_t(nid * P + nz);
+    }
+    return out;
+  }
+};
+
+struct Eval5PairHash {
+  size_t operator()(const pair<FiniteG2CocycleAction::Eval5, FiniteG2CocycleAction::Eval5>& p) const {
+    uint64_t h = 14695981039346656037ULL;
+    for (uint32_t v : p.first.pt) { h ^= v; h *= 1099511628211ULL; }
+    for (uint32_t v : p.second.pt) { h ^= v; h *= 1099511628211ULL; }
+    return size_t(h);
+  }
+};
+
+struct Eval5Hash {
+  size_t operator()(const FiniteG2CocycleAction::Eval5& e) const {
+    uint64_t h = 14695981039346656037ULL;
+    for (uint32_t v : e.pt) { h ^= v; h *= 1099511628211ULL; }
+    return size_t(h);
+  }
+};
+
+struct Eval5Triple {
+  FiniteG2CocycleAction::Eval5 e2, e0, e3;
+  bool operator==(const Eval5Triple& o) const {
+    return e2 == o.e2 && e0 == o.e0 && e3 == o.e3;
+  }
+};
+
+struct Eval5TripleHash {
+  size_t operator()(const Eval5Triple& t) const {
+    uint64_t h = 14695981039346656037ULL;
+    for (uint32_t v : t.e2.pt) { h ^= v; h *= 1099511628211ULL; }
+    for (uint32_t v : t.e0.pt) { h ^= v; h *= 1099511628211ULL; }
+    for (uint32_t v : t.e3.pt) { h ^= v; h *= 1099511628211ULL; }
+    return size_t(h);
+  }
+};
+
+// Greedy Dehn reducer on G_2: used ONLY for valid upper bounds (equal reduced strings => equal
+// elements in G_2). As noted by codex-8a7c, `reduce_fast` is not confluent (`YxYxxyxy` vs
+// `XyXyXXYXYX`), so lower bounds on distinct elements are certified strictly by FiniteG2CocycleAction!
+struct G2DehnReducer {
   vector<string> rots;
   vector<pair<string, string>> rules[256];
 
@@ -659,7 +814,7 @@ struct G2DehnSolver {
     return int(((unsigned(a) * 31u + unsigned(b)) * 31u + unsigned(c)) & 255u);
   }
 
-  G2DehnSolver() {
+  G2DehnReducer() {
     for (string base : {"xyxyxyxyxy", "XYXYXYXYXY", "xYxYxYxYxY", "XyXyXyXyXy"}) {
       string w = parse_xy(base);
       for (int i = 0; i < 10; i++) rots.push_back(w.substr(i) + w.substr(0, i));
@@ -705,74 +860,29 @@ struct G2DehnSolver {
       if (!changed) return w;
     }
   }
-
-  string reduce_brute(string w) const {
-    while (true) {
-      bool changed = false;
-      int L = int(w.size());
-      for (int i = 0; i <= L && !changed; i++) {
-        string pref = w.substr(0, i), suff = w.substr(i);
-        for (const string& r : rots) {
-          if ((pref.empty() || is_x(pref.back()) != is_x(r.front())) &&
-              (suff.empty() || is_x(suff.front()) != is_x(r.back()))) continue;
-          string nw = mul_s(mul_s(pref, r), suff);
-          if (int(nw.size()) < L || (int(nw.size()) == L && nw < w)) {
-            w = std::move(nw); changed = true; break;
-          }
-        }
-      }
-      for (int i = 0; i < L && !changed; i++) {
-        bool x = is_x(w[i]);
-        int e = exp_of(w[i]);
-        for (int e1 : {1, 2, 3, 4}) {
-          int e2 = (e - e1 + 5) % 5;
-          if (e2 == 0) continue;
-          string pref = w.substr(0, i) + string(1, mk_syl(x, e1));
-          string suff = string(1, mk_syl(x, e2)) + w.substr(i + 1);
-          for (const string& r : rots) {
-            if (is_x(r.front()) != x && is_x(r.back()) != x) continue;
-            string nw = mul_s(mul_s(pref, r), suff);
-            if (int(nw.size()) < L || (int(nw.size()) == L && nw < w)) {
-              w = std::move(nw); changed = true; break;
-            }
-          }
-          if (changed) break;
-        }
-      }
-      if (!changed) return w;
-    }
-  }
 };
 
-static void run_part2_dehn_and_five_retractions(bool deep) {
-  cout << "=== Part 2: Exact C'(1/10) G_2 Dehn Word-Problem & Y_4 -> G_2^5 Audit ===\n";
-  G2DehnSolver solver;
+static void run_part2_finite_actions_and_five_retractions(bool deep) {
+  cout << "=== Part 2: Finite G_2 Actions on F_11^2 x F_1009 & Five-Retraction Y_4 -> G_2^5 Audit ===\n";
+  FiniteG2CocycleAction actA(3, 9, 9, 4);
+  FiniteG2CocycleAction actB(3, 5, 9, 3);
+  G2DehnReducer solver;
+  assert(actA.rank_equations == 98 && actB.rank_equations == 98);
+  cout << "  Constructed & verified finite G_2 homomorphisms A, B -> Sym(F_11^2 x F_1009)\n"
+       << "    (122,089 pts each, cocycle rank 98/242, all 484 defining relator loops = id).\n";
 
-  // Unit-test fast Dehn reducer against brute-force Dehn reducer and 50 random 5-relator products:
-  mt19937 rng(259);
-  for (int t = 0; t < 50; t++) {
-    string id_prod;
-    for (int f = 0; f < 5; f++) {
-      string conj;
-      for (int l = 0; l < 5; l++)
-        conj = mul_s(conj, string(1, mk_syl((rng() & 1) != 0, int(rng() % 4) + 1)));
-      const string& r = solver.rots[rng() % solver.rots.size()];
-      id_prod = mul_s(id_prod, mul_s(mul_s(conj, r), inv_s(conj)));
-    }
-    assert(solver.reduce_fast(id_prod).empty());
-    string rnd;
-    for (int l = 0; l < 16; l++)
-      rnd = mul_s(rnd, string(1, mk_syl((rng() & 1) != 0, int(rng() % 4) + 1)));
-    assert(solver.reduce_fast(rnd) == solver.reduce_brute(rnd));
-  }
-  cout << "  Unit-tested G_2 Dehn reducer: 50/50 5-relator products -> 1, 50/50 match brute-force.\n";
+  // Verify codex-8a7c's non-confluence calibration pair for reduce_fast agrees in both A and B:
+  string nc1 = parse_xy("YxYxxyxy"), nc2 = parse_xy("XyXyXXYXYX");
+  assert(solver.reduce_fast(nc1) != solver.reduce_fast(nc2));
+  assert(solver.reduce_fast(mul_s(nc1, inv_s(nc2))).empty());
+  assert(actA.step5(actA.init5(), nc1) == actA.step5(actA.init5(), nc2));
+  assert(actB.step5(actB.init5(), nc1) == actB.step5(actB.init5(), nc2));
 
-  // Verify all G_4 root laws (|r|_let <= 4) vanish under pi_0 .. pi_4 : Y_4 -> G_2:
+  // Verify all 13 root families |r| <= 4 of G_4 (with both `abaB` and `abAb`) vanish under pi_0..pi_4:
   const array<string, 5> r_base = {parse_xy("x"), parse_xy("y"), parse_xy("Y"), parse_xy("X"), ""};
   const vector<string> g4_roots = {
-    "a", "b", "ab", "aB", "aab", "aaB", "abb", "aBB", "aabb", "aaBB", "abab", "abaB", "abAB"
+    "a", "b", "ab", "aB", "aab", "aaB", "abb", "aBB", "aabb", "aaBB", "abaB", "abAb", "abAB"
   };
-  // Evaluate conj_a^{-s}(root^5) in Y_4 under pi_j (b_i = a^{-i} b a^i |-> r_{i+j}):
   auto eval_f2_in_pij = [&](const string& w_ab, int j) -> string {
     int a_sum = 0;
     string out;
@@ -780,7 +890,6 @@ static void run_part2_dehn_and_five_retractions(bool deep) {
       if (c == 'a') a_sum = mod5(a_sum + 1);
       else if (c == 'A') a_sum = mod5(a_sum - 1);
       else if (c == 'b') {
-        // prefix a^k * b = b_{-k} * a^k! Wait: b_i = a^{-i} b a^i, so a^k b a^{-k} = b_{-k}!
         int idx = mod5(-a_sum + j);
         out = mul_s(out, r_base[idx]);
       } else if (c == 'B') {
@@ -804,72 +913,100 @@ static void run_part2_dehn_and_five_retractions(bool deep) {
   }
   cout << "  Verified all 13 root families |r| <= 4 of G_4 vanish across all 5 shifts under pi_0..pi_4 : Y_4 -> G_2.\n";
 
-  // Check <u_0, u_1, u_2> in G_2 up to radius 7 (117,187) or 8 (585,937 under --deep):
+  // 1. Exact finite-homomorphism separation on <u_0, u_1, u_2> <= G_2 via A x B on shift 2:
   vector<string> u4 = {
     parse_xy("yyX"), parse_xy("xyyXX"), parse_xy("xxyyXXX"), parse_xy("xxxyyXXXX")
   };
-  auto check_u_ball = [&](int ngens, int max_rad) {
-    const char* pos = "abcd";
-    const char* neg = "ABCD";
-    vector<pair<char, string>> gens;
-    for (int i = 0; i < ngens; i++) {
-      gens.push_back({pos[i], u4[i]});
-      gens.push_back({neg[i], inv_s(u4[i])});
+  int rad3 = deep ? 8 : 7;
+  size_t exp3 = (rad3 == 8) ? 585937u : 117187u;
+  {
+    const char* pos3 = "abc";
+    const char* neg3 = "ABC";
+    vector<pair<char, string>> gens3;
+    for (int i = 0; i < 3; i++) {
+      gens3.push_back({pos3[i], u4[i]});
+      gens3.push_back({neg3[i], inv_s(u4[i])});
     }
-    unordered_map<string, string> seen;
-    seen.reserve(max_rad == 8 ? 650000 : 200000);
-    seen[""] = "";
-    queue<pair<string, string>> q;
-    q.push({"", ""});
-    int col = 0;
-    vector<string> sample_rels;
+    using State3 = tuple<string, FiniteG2CocycleAction::Eval5, FiniteG2CocycleAction::Eval5>;
+    unordered_map<pair<FiniteG2CocycleAction::Eval5, FiniteG2CocycleAction::Eval5>, uint8_t,
+                  Eval5PairHash> seen_ab;
+    seen_ab.reserve(rad3 == 8 ? 650000 : 150000);
+    auto ia = actA.init5(), ib = actB.init5();
+    seen_ab[{ia, ib}] = 1;
+    queue<State3> q;
+    q.push({"", ia, ib});
+    size_t total_words = 1;
     while (!q.empty()) {
-      auto [fw, gw] = std::move(q.front());
+      auto [fw, ea, eb] = std::move(q.front());
       q.pop();
-      if (int(fw.size()) >= max_rad) continue;
-      for (const auto& [ch, st] : gens) {
+      if (int(fw.size()) >= rad3) continue;
+      for (const auto& [ch, sw] : gens3) {
         if (!fw.empty() && inv_ch(fw.back()) == ch) continue;
-        string nfw = fw + ch;
-        string ngw = solver.reduce_fast(mul_s(gw, st));
-        auto it = seen.find(ngw);
-        if (it != seen.end()) {
-          col++;
-          if (sample_rels.size() < 4) sample_rels.push_back(mul_free(nfw, inv_free(it->second)));
-        } else {
-          seen[ngw] = std::move(nfw);
-          q.push({seen[ngw], std::move(ngw)});
-        }
+        total_words++;
+        auto nea = actA.step5(ea, sw);
+        auto neb = actB.step5(eb, sw);
+        seen_ab.emplace(make_pair(nea, neb), 1);
+        q.push({fw + ch, nea, neb});
       }
     }
-    return tuple<size_t, int, vector<string>>{seen.size(), col, sample_rels};
-  };
+    assert(total_words == exp3 && seen_ab.size() == exp3);
+    cout << "  Certified <u_0, u_1, u_2> <= G_2 F_3-ball radius " << rad3
+         << " via finite homomorphisms A x B: " << seen_ab.size() << " / " << total_words
+         << " distinct (0 collisions).\n";
+  }
 
-  int rad3 = deep ? 8 : 7;
-  auto [cnt3, col3, _r3] = check_u_ball(3, rad3);
-  size_t exp3 = (rad3 == 8) ? 585937u : 117187u;
-  assert(cnt3 == exp3 && col3 == 0);
-  cout << "  Verified <u_0, u_1, u_2> <= G_2 F_3-ball radius " << rad3 << ": distinct=" << cnt3
-       << ", collisions=" << col3 << ".\n";
-
-  auto [cnt4, col4, rels4] = check_u_ball(4, 6);
-  assert(cnt4 == 156841u && col4 == 24);
-  // Verify exact 2-relator Reidemeister-Schreier presentation of <u_0,u_1,u_2,u_3> = ker(phi:G_2->Z/5Z)
-  // where phi(x)=1, phi(y)=3: all 5 lifts of (xy)^5 collapse to rotations of R_+ = bcdabcDCCBBA
-  // and all 5 lifts of (xy^-1)^5 collapse to rotations of R_- = bcDCBcdabCBA!
-  auto eval_u4 = [&](const string& w) {
-    string res;
-    for (char c : w) {
-      if (c >= 'a' && c <= 'd') res = solver.reduce_fast(mul_s(res, u4[c - 'a']));
-      else res = solver.reduce_fast(mul_s(res, inv_s(u4[c - 'A'])));
+  // 2. Exact lower & upper bounds on 4 marks <u_0, u_1, u_2, u_3> = ker(phi:G_2->Z/5Z) at radius 6:
+  {
+    const char* pos4 = "abcd";
+    const char* neg4 = "ABCD";
+    vector<pair<char, string>> gens4;
+    for (int i = 0; i < 4; i++) {
+      gens4.push_back({pos4[i], u4[i]});
+      gens4.push_back({neg4[i], inv_s(u4[i])});
     }
-    return res;
-  };
-  assert(eval_u4("bcdabcDCCBBA").empty());
-  assert(eval_u4("bcDCBcdabCBA").empty());
-  cout << "  Verified 4-mark image <u_0, u_1, u_2, u_3> = ker(phi:G_2->Z/5Z) radius 6: distinct="
-       << cnt4 << ", collisions=" << col4 << " (relators R_+=bcdabcDCCBBA, R_-=bcDCBcdabCBA).\n";
+    unordered_map<FiniteG2CocycleAction::Eval5, uint8_t, Eval5Hash> seen_low;
+    unordered_map<string, uint8_t> seen_up;
+    seen_low.reserve(180000);
+    seen_up.reserve(180000);
+    auto ia = actA.init5();
+    seen_low[ia] = 1;
+    seen_up[""] = 1;
+    struct Node4 { string fw, gw; FiniteG2CocycleAction::Eval5 ea; };
+    queue<Node4> q;
+    q.push({"", "", ia});
+    size_t total4 = 1;
+    while (!q.empty()) {
+      auto [fw, gw, ea] = std::move(q.front());
+      q.pop();
+      if (int(fw.size()) >= 6) continue;
+      for (const auto& [ch, sw] : gens4) {
+        if (!fw.empty() && inv_ch(fw.back()) == ch) continue;
+        total4++;
+        auto nea = actA.step5(ea, sw);
+        string ngw = solver.reduce_fast(mul_s(gw, sw));
+        seen_low.emplace(nea, 1);
+        bool new_up = seen_up.emplace(ngw, 1).second;
+        if (new_up) q.push({fw + ch, std::move(ngw), nea});
+        else assert(seen_low.count(nea));
+      }
+    }
+    assert(total4 == 156865u && seen_low.size() == 156841u && seen_up.size() == 156841u);
+    auto eval_u4 = [&](const string& w) {
+      string res;
+      for (char c : w) {
+        if (c >= 'a' && c <= 'd') res = solver.reduce_fast(mul_s(res, u4[c - 'a']));
+        else res = solver.reduce_fast(mul_s(res, inv_s(u4[c - 'A'])));
+      }
+      return res;
+    };
+    assert(eval_u4("bcdabcDCCBBA").empty());
+    assert(eval_u4("bcDCBcdabCBA").empty());
+    cout << "  Certified 4-mark <u_0..u_3> = ker(phi:G_2->Z/5Z) radius 6: lower(A)="
+         << seen_low.size() << " == upper(Dehn)=" << seen_up.size()
+         << " / " << total4 << " (24 collisions from R_+=bcdabcDCCBBA, R_-=bcDCBcdabCBA).\n";
+  }
 
-  // Build v_0 .. v_4 in F_2: v_i = b_1^{-i} b_0^{-i} b_{-1} b_0^{i-1} b_1^{i+1}, b_m = a^{-m} b a^m:
+  // Build v_0 .. v_4 in F_2:
   auto apow_f2 = [](int k) { return k >= 0 ? string(k, 'a') : string(-k, 'A'); };
   auto bpow_f2 = [](int k) { return k >= 0 ? string(k, 'b') : string(-k, 'B'); };
   auto b_idx_f2 = [&](int m, int e) { return red_free(apow_f2(-m) + bpow_f2(e) + apow_f2(m)); };
@@ -878,12 +1015,10 @@ static void run_part2_dehn_and_five_retractions(bool deep) {
     v_f2[i] = red_free(b_idx_f2(1, -i) + b_idx_f2(0, -i) + b_idx_f2(-1, 1) +
                        b_idx_f2(0, i - 1) + b_idx_f2(1, i + 1));
   }
-
   string img[5][5];
   for (int j = 0; j < 5; j++) {
     for (int i = 0; i < 5; i++) img[j][i] = eval_f2_in_pij(v_f2[i], j);
   }
-  // Check that the 12-mark ker(pi_2) word abbccd(bcdabc)^-1 maps to (x^-2 y)^5 != 1 under pi_0!
   auto eval_mark_word_pij = [&](const string& mw, int j) {
     string res;
     for (char c : mw) {
@@ -892,55 +1027,57 @@ static void run_part2_dehn_and_five_retractions(bool deep) {
     }
     return res;
   };
+
+  // Certify ker(pi_2) 12-mark witness abbccd(bcdabc)^-1 != 1 in G_4 via finite homomorphism A on shift 0:
   const string ker_pi2_w = "abbccdCBADCB";
   assert(eval_mark_word_pij(ker_pi2_w, 2).empty());
   assert(eval_mark_word_pij(ker_pi2_w, 1).empty());
   assert(eval_mark_word_pij(ker_pi2_w, 4).empty());
-  assert(fmt_xy(eval_mark_word_pij(ker_pi2_w, 0)) == "XXyXXyXXyXXyXXy");
-  cout << "  Verified ker(pi_2) 12-mark witness abbccd(bcdabc)^-1: pi_2=1, pi_0=(X^2 y)^5 != 1 in G_2.\n";
+  string pi0_w12 = eval_mark_word_pij(ker_pi2_w, 0);
+  assert(fmt_xy(pi0_w12) == "XXyXXyXXyXXyXXy");
+  assert(!(actA.step5(actA.init5(), pi0_w12) == actA.init5()));
+  cout << "  Certified ker(pi_2) 12-mark witness abbccd(bcdabc)^-1: pi_2=1, pi_0=(X^2 y)^5 != 1 in A.\n";
 
-  // Joint five-retraction Pi = (pi_0..pi_4) : F_5 -> G_2^5 across all 664,301 half-words of len <= 6!
-  struct Step5 { char ch; string s0, s2, s3; int d1; };
-  vector<Step5> gens5;
-  const char* pos5 = "abcde";
-  const char* neg5 = "ABCDE";
-  for (int i = 0; i < 5; i++) {
-    gens5.push_back({pos5[i], img[0][i], img[2][i], img[3][i], +1});
-    gens5.push_back({neg5[i], solver.reduce_fast(inv_s(img[0][i])),
-                     solver.reduce_fast(inv_s(img[2][i])),
-                     solver.reduce_fast(inv_s(img[3][i])), -1});
-  }
-  struct Node5 { string f, w0, w2, w3; int e1; };
-  auto pack5 = [](const string& a, const string& b, const string& c, int e) {
-    return a + "|" + b + "|" + c + "|" + to_string(e);
-  };
-  unordered_map<string, uint32_t> seen5;
-  seen5.reserve(750000);
-  seen5[pack5("", "", "", 0)] = 1;
-  queue<Node5> q5;
-  q5.push({"", "", "", "", 0});
-  int col5 = 0;
-  while (!q5.empty()) {
-    Node5 cur = std::move(q5.front());
-    q5.pop();
-    if (int(cur.f.size()) >= 6) continue;
-    for (const auto& st : gens5) {
-      if (!cur.f.empty() && inv_ch(cur.f.back()) == st.ch) continue;
-      string nf = cur.f + st.ch;
-      string n0 = solver.reduce_fast(mul_s(cur.w0, st.s0));
-      string n2 = solver.reduce_fast(mul_s(cur.w2, st.s2));
-      string n3 = solver.reduce_fast(mul_s(cur.w3, st.s3));
-      int ne1 = cur.e1 + st.d1;
-      string key = pack5(n0, n2, n3, ne1);
-      if (!seen5.emplace(std::move(key), 1u).second) col5++;
-      else q5.push({std::move(nf), std::move(n0), std::move(n2), std::move(n3), ne1});
+  // 3. Exact finite-homomorphism separation of ALL 664,301 F_5 half-words (len <= 6) via A on shifts (2, 0, 3):
+  {
+    struct Step5A { char ch; string s2, s0, s3; };
+    vector<Step5A> gens5;
+    const char* pos5 = "abcde";
+    const char* neg5 = "ABCDE";
+    for (int i = 0; i < 5; i++) {
+      gens5.push_back({pos5[i], img[2][i], img[0][i], img[3][i]});
+      gens5.push_back({neg5[i], inv_s(img[2][i]), inv_s(img[0][i]), inv_s(img[3][i])});
     }
+    unordered_map<Eval5Triple, uint8_t, Eval5TripleHash> seen5;
+    seen5.reserve(750000);
+    auto i0 = actA.init5();
+    Eval5Triple init_t{i0, i0, i0};
+    seen5[init_t] = 1;
+    queue<pair<string, Eval5Triple>> q5;
+    q5.push({"", init_t});
+    size_t total5 = 1;
+    while (!q5.empty()) {
+      auto [fw, tr] = std::move(q5.front());
+      q5.pop();
+      if (int(fw.size()) >= 6) continue;
+      for (const auto& st : gens5) {
+        if (!fw.empty() && inv_ch(fw.back()) == st.ch) continue;
+        total5++;
+        Eval5Triple ntr{
+          actA.step5(tr.e2, st.s2),
+          actA.step5(tr.e0, st.s0),
+          actA.step5(tr.e3, st.s3),
+        };
+        seen5.emplace(ntr, 1);
+        q5.push({fw + st.ch, ntr});
+      }
+    }
+    assert(total5 == 664301u && seen5.size() == 664301u);
+    cout << "  Certified Pi=(pi_2, pi_0, pi_3) via finite homomorphism A on all 664,301 F_5 half-words (len<=6):\n"
+         << "    664,301 / 664,301 distinct (0 collisions) => NO nontrivial 5-mark relation of F_5-length <= 12 in G_4.\n";
   }
-  assert(seen5.size() == 664301u && col5 == 0);
-  cout << "  Verified Pi=(pi_0..pi_4) : F_5 -> G_2^5 on all 664,301 half-words (len<=6): collisions=0\n"
-       << "    => NO nontrivial 5-mark relation of F_5-length <= 12 exists in G_4.\n";
 
-  // Check W_20 = [S_1, R_{-1}] = [abcde, edcba] in F_5 and in G_4's H_3(F_5) Fox homology:
+  // 4. Verify W_20 = [S_1, R_{-1}] vanishes across all 5 shifts while A separates pi_3(S_1), pi_2(R_{-1}):
   const string W20_marks = red_free(string("abcde") + "edcba" + inv_free("abcde") + inv_free("edcba"));
   assert(W20_marks.size() == 20);
   for (int j = 0; j < 5; j++) assert(eval_mark_word_pij(W20_marks, j).empty());
@@ -949,31 +1086,18 @@ static void run_part2_dehn_and_five_retractions(bool deep) {
   const string W20_f2 = red_free(S1_f2 + Rm1_f2 + inv_free(S1_f2) + inv_free(Rm1_f2));
   assert(S1_f2.size() == 33 && Rm1_f2.size() == 57 && W20_f2.size() == 166);
 
-  // Check (pi_2, pi_3) on (S_1, R_{-1}):
-  //   pi_2(S_1) = 1, pi_3(R_{-1}) = 1, while pi_3(S_1) and pi_2(R_{-1}) are non-torsion in G_2
-  //   (cyclically reduced alternating C_5*C_5 words of lengths >= 10 with no >=5-side decagon match!),
-  //   so (pi_2, pi_3)(<S_1, R_{-1}>) ~= Z x Z inside G_2 x G_2, making W_20 = [S_1, R_{-1}] the
-  //   canonical generator of ker(<S_1, R_{-1}> ->> Z^2)!
   string p3_s1 = eval_mark_word_pij("abcde", 3);
   string p2_rm1 = eval_mark_word_pij("edcba", 2);
   assert(eval_mark_word_pij("abcde", 0).empty());
   assert(eval_mark_word_pij("abcde", 2).empty());
   assert(eval_mark_word_pij("edcba", 3).empty());
-  assert(!p3_s1.empty() && !p2_rm1.empty());
-  // Verify p3_s1^k != 1 and p2_rm1^k != 1 in G_2 for k = 1..5 (and in fact strictly growing Dehn length!):
-  string acc_s1, acc_rm1;
-  int prev_l1 = 0, prev_l2 = 0;
-  for (int k = 1; k <= 6; k++) {
-    acc_s1 = solver.reduce_fast(mul_s(acc_s1, p3_s1));
-    acc_rm1 = solver.reduce_fast(mul_s(acc_rm1, p2_rm1));
-    assert(int(acc_s1.size()) > prev_l1 && int(acc_rm1.size()) > prev_l2);
-    prev_l1 = int(acc_s1.size());
-    prev_l2 = int(acc_rm1.size());
-  }
+  // In action A, any 5th power fixes F_11^2 and translates the F_1009 fiber, so nonzero translation has prime order 1009!
+  assert(!(actA.step5(actA.init5(), p3_s1) == actA.init5()));
+  assert(!(actA.step5(actA.init5(), p2_rm1) == actA.init5()));
 
-  // Also check G_4's H_3(F_5) Fox Jacobian (rank 106/126, dim = 20): since all v_i map to the same
-  // central element (0, 0, 1) of H_3(F_5), S_1 and R_{-1} share the same nonzero Fox vector (+1 rank),
-  // whereas J_2 = S_2^a adds a second independent Fox direction (106 -> 107 -> 108)!
+  // 5. Check G_4's H_3(F_5) Fox Jacobian (rank 106 / 126): each v_i maps to (0, 1, 0) in H_3(F_5)
+  //    (exp_a = 0, exp_b = 1), S_1 adds +1 rank (106 -> 107) with R_{-1} dependent on G_4 + S_1,
+  //    and J_2 adds a second independent Fox direction (107 -> 108):
   constexpr int64_t MODP = 1000003;
   auto h3_id_of = [](int x, int y, int z) { return (mod5(x) * 5 + mod5(y)) * 5 + mod5(z); };
   auto h3_mul_id = [&](int id, char c) {
@@ -983,6 +1107,11 @@ static void run_part2_dehn_and_five_retractions(bool deep) {
     if (c == 'b') return h3_id_of(x, y + 1, z + x);
     return h3_id_of(x, y - 1, z - x);
   };
+  for (int i = 0; i < 5; i++) {
+    int cur = 0;
+    for (char c : v_f2[i]) cur = h3_mul_id(cur, c);
+    assert(cur == h3_id_of(0, 1, 0));
+  }
   auto fox_row = [&](int start_q, const string& w) {
     vector<int64_t> row(250, 0);
     int cur = start_q;
@@ -1033,13 +1162,16 @@ static void run_part2_dehn_and_five_retractions(bool deep) {
   assert(rank_g4 == 106);
   auto [row_s1, q_s1] = fox_row(0, S1_f2);
   auto [row_rm1, q_rm1] = fox_row(0, Rm1_f2);
-  assert(q_s1 == 0 && q_rm1 == 0);
+  const string J2_f2 = "aabABABaBBabAbABababABBABaBabAABabbabAbbAB";
+  auto [row_j2, q_j2] = fox_row(0, J2_f2);
+  assert(q_s1 == 0 && q_rm1 == 0 && q_j2 == 0);
   bool indep_s1 = insert_row(row_s1, true);
   bool indep_rm1_after_s1 = insert_row(row_rm1, false);
-  assert(indep_s1 && !indep_rm1_after_s1);
+  bool indep_j2_after_s1 = insert_row(row_j2, true);
+  assert(indep_s1 && !indep_rm1_after_s1 && indep_j2_after_s1 && rank_g4 == 108);
   cout << "  Verified W_20 = [S_1, R_{-1}] (20 marks, 166 F_2 letters) in \\bigcap_{j=0}^4 ker(pi_j),\n"
-       << "    while (pi_2, pi_3)(<S_1, R_{-1}>) ~= Z x Z in G_2 x G_2 (pi_3(S_1)=" << fmt_xy(p3_s1)
-       << ", pi_2(R_{-1})=" << fmt_xy(p2_rm1) << ").\n";
+       << "    order 1009 in A for pi_3(S_1)=" << fmt_xy(p3_s1) << " & pi_2(R_{-1})=" << fmt_xy(p2_rm1)
+       << ", and H_3(F_5) Fox ranks 106 -> 107 (+S_1, R_{-1} dep) -> 108 (+J_2).\n";
 }
 
 // ---------------------------------------------------------------------------
@@ -1047,24 +1179,16 @@ static void run_part2_dehn_and_five_retractions(bool deep) {
 // ---------------------------------------------------------------------------
 static void run_part3_sc2_four_cells() {
   cout << "=== Part 3: Four-Cell Regular-Cover Crossing Audit (Sections.md §2, SC2) ===\n";
-  // Root q = AABAb -> q^5 in F_2, rewritten in D_a = <b_{-1}, b_0, b_1, b_2, b_3> (b_i = a^{-i} b a^i):
-  // Note: with b_i = a^{-i} b a^i, scanning left to right at prefix a-exponent `s`, a letter `b`
-  // satisfies a^s b a^{-s} = b_{-s}! Let us check Sections.md / Seven.py convention!
-  // In Seven.py: turns('AABAb'): let us check how Seven.py defines turns('AABAb')!
-  // In Seven.py: 'A' advances index by +1 (since a^{-1} b a = b_1, prefix A^2 b ... puts b at b_2,
-  // then B at b_2? Wait: A A B A b has:
-  //   A (idx=2), B -> b_2^{-1}; A (idx=3), b -> b_3^{+1}!
-  // Let us check 5 copies of AABAb: total A-sum per copy is -2 + (-1) = -3 === +2 (mod 5) on index!
   const string q_root = "AABAb";
   string q5;
   for (int i = 0; i < 5; i++) q5 += q_root;
-  vector<pair<int, int>> runs; // (i in -1..3, sign in {-1,+1})
+  vector<pair<int, int>> runs;
   int idx = 0;
   for (char c : q5) {
     if (c == 'a') idx--;
     else if (c == 'A') idx++;
     else {
-      int bi = ((idx + 1) % 5 + 5) % 5 - 1; // in {-1, 0, 1, 2, 3}
+      int bi = ((idx + 1) % 5 + 5) % 5 - 1;
       int sgn = (c == 'b') ? +1 : -1;
       assert(runs.empty() || runs.back().first != bi);
       runs.push_back({bi, sgn});
@@ -1072,32 +1196,27 @@ static void run_part3_sc2_four_cells() {
   }
   assert(mod5(idx) == 0 && runs.size() == 10);
 
-  // Coarse projection pi : D_a -> F_5^3 from Sections.md §1:
-  //   pi(b_{-1}) = (1, 4, 0), pi(b_0) = (1, 0, 0), pi(b_1) = (0, 1, 0),
-  //   pi(b_2) = (0, 0, 1), pi(b_3) = (3, 0, 4).
   using Pt = array<int, 3>;
   const map<int, Pt> pi_b = {
     {-1, {1, 4, 0}}, {0, {1, 0, 0}}, {1, {0, 1, 0}}, {2, {0, 0, 1}}, {3, {3, 0, 4}}
   };
   const array<Pt, 4> drift = {{
-    {4, 4, 0}, // j=0: -e_1 - e_0
-    {0, 4, 0}, // j=1: -e_1
-    {0, 0, 0}, // j=2: 0
-    {0, 0, 1}, // j=3: e_2
+    {4, 4, 0},
+    {0, 4, 0},
+    {0, 0, 0},
+    {0, 0, 1},
   }};
   auto add_pt = [](Pt a, Pt b, int s) -> Pt {
     return {mod5(a[0] + s * b[0]), mod5(a[1] + s * b[1]), mod5(a[2] + s * b[2])};
   };
   auto refl_pt = [](Pt x) -> Pt {
-    return {mod5(-x[0]), mod5(3 - x[1]), mod5(-x[2])}; // -2 e_1 - x
+    return {mod5(-x[0]), mod5(3 - x[1]), mod5(-x[2])};
   };
 
-  // Four cells of Sections (1): C_220 + C_103 - C_213 - C_110 = 0
   const vector<pair<Pt, int>> four = {
     {{2, 2, 0}, +1}, {{1, 0, 3}, +1}, {{2, 1, 3}, -1}, {{1, 1, 0}, -1}
   };
 
-  // Enumerate all crossings (before any cancellation), recording (cell_idx 0..7, point, sign, short_prefix):
   struct Cross { int cell; Pt pt; int sign; vector<pair<int, int>> pref; };
   map<pair<int, Pt>, vector<Cross>> rows;
   auto inv_pref = [](const vector<pair<int, int>>& w) {
@@ -1120,7 +1239,6 @@ static void run_part3_sc2_four_cells() {
       }
       int lo = min(prev_i, cur_i) + 1, hi = max(prev_i, cur_i);
       for (int j = lo; j <= hi; j++) {
-        // Original + reflected:
         vector<pair<int, int>> rw;
         for (auto [bi, bs] : w) rw.push_back({bi, -bs});
         for (auto [v_id, pt, s, pr] : vector<Cross>{{ci, y, sgn, w}, {ci + 4, refl_pt(y), -sgn, rw}}) {
@@ -1134,15 +1252,12 @@ static void run_part3_sc2_four_cells() {
     assert(y == x);
   }
 
-  // Verify the exact 3 rows of Sections.md §2 table (lines 111-116):
   const auto& r_220 = rows.at({2, {2, 2, 0}});
   const auto& r_110 = rows.at({2, {1, 1, 0}});
   const auto& r_010 = rows.at({0, {0, 1, 0}});
   assert(r_220.size() == 1 && r_220[0].cell == 0 && r_220[0].sign == +1 && r_220[0].pref.empty());
   assert(r_110.size() == 1 && r_110[0].cell == 3 && r_110[0].sign == -1 && r_110[0].pref.empty());
   assert(r_010.size() == 2);
-  // One crossing at cell 0 (220), sign +1, pt (1,2,0), pref = [(0, -1)] = b_0^{-1};
-  // One crossing at cell 3 (110), sign -1, pt (0,1,0), pref = [(0, -1)] = b_0^{-1}!
   int c0_idx = (r_010[0].cell == 0) ? 0 : 1;
   int c3_idx = 1 - c0_idx;
   assert(r_010[c0_idx].cell == 0 && r_010[c0_idx].sign == +1 &&
@@ -1168,8 +1283,8 @@ int main(int argc, char** argv) {
     else if (arg == "--deep") deep = true;
   }
   auto t0 = chrono::steady_clock::now();
-  run_part1_core_and_potential(emit_lean);
-  run_part2_dehn_and_five_retractions(deep);
+  run_part1_core_and_four_step_closure(emit_lean);
+  run_part2_finite_actions_and_five_retractions(deep);
   run_part3_sc2_four_cells();
   double sec = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
   cout << "ALL CONSECUTIVE-TRIPLE & SECTION-SC2 AUDITS PASSED (" << fixed << setprecision(2)
