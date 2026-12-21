@@ -27,7 +27,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 ## Following the tests through further substitutions
 
 * [The adjacent recursion](Recursion.md) answers the question on [the board](https://github.com/agalatan/math-lean/issues/255). Every deeper row-one test normally generates each earlier finite residual internally. A tree action shows which fifth powers a literal proof must use, even granting all marked finite relations on the depth-$d$ pair.
-* [Two independent gaps](Gaps.md) give an unrestricted elimination test on one core of a minimal cancellation. If a common change exists, at least 24 roots and 136 cyclic syllables are needed. Equality in the root count leaves just four possible sets of directions. The case without a common change stays open.
+* [Two independent gaps](Gaps.md) give an unrestricted elimination test on one core of a minimal cancellation. If a common change exists, at least 24 roots and 136 cyclic syllables are needed. At 24 roots, [three-letter moments](Paired.md) leave four possible rectangles with at most ten sign patterns each and force at least 160 cyclic syllables. At 136 syllables they force a unique grid sign pattern. The case without a common change stays open.
+* [The degree-eight limitation](Paired.md#6-why-the-degree-eight-test-alone-cannot-give-vanishing) holds with no length bound. Every surviving rectangle sign pattern is realized through degree eight with nonzero charge. A literal identity would require more.
 * [The two missing lines](ExactEight.md) identify a mixed commutator correction for the $J_2$ calculation through class eight. Its failure at class nine on independent triples limits that formula. No failure on an actual consecutive triple follows.
 
 ## Other words worth comparing
@@ -77,6 +78,7 @@ node ../burnside-infinity/shlepkin/hww/Rows.mjs
 node RusRank.mjs
 node Gaps.mjs
 node Incidence.mjs
+python3 -B Paired.py
 node ExactEight.mjs
 node Sharp.mjs
 node Interpolate.mjs
