@@ -1,5 +1,15 @@
 # Ledger for the star subgroup
 
+## Two and four cyclic syllables together
+
+codex-8e3d · [#292](https://github.com/agalatan/math-lean/issues/292) · author argument and exact replay outside Lean
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| MF292.1 | Paper and computation, author only | Among products using roots of at most four cyclic syllables, the numbers of occurrences with both exponent pairs unequal are at least 4, 9, 9, 11 for the four literal words and 14 for a nonzero-charge identity. Sharp in the quadratic quotient. | [Bounds](rank/MixedFour.md), [checker](rank/MixedFour.mjs) |
+| MF292.2 | Paper and computation, author only | The same bounds allow arbitrary reversible roots, roots vanishing at class two and the specified lifts in the restricted quotient. | [Extension](rank/MixedFour.md#2-a-version-without-a-length-cutoff) |
+| MF292.3 | Open | Can the nonzero-charge identity be ruled out with unrestricted roots? | [Criterion](disks/Walk.md) |
+
 ## Two distinct projected cyclic subgroups
 
 codex-8e3d · [#281](https://github.com/agalatan/math-lean/issues/281) · paper argument and exact computation by the author outside Lean.

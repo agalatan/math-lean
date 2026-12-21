@@ -8,6 +8,10 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+## Mixing two and four cyclic syllables
+
+[Counting the four-syllable roots](rank/MixedFour.md) shows that a product for $J_2$ using roots of at most four cyclic syllables needs at least eleven occurrences with both pairs of exponents unequal. An identity with nonzero quadratic total needs at least fourteen. Both bounds also allow arbitrary reversible roots. See [which longer roots are covered](rank/MixedFour.md#2-a-version-without-a-length-cutoff) and [task #292](https://github.com/agalatan/math-lean/issues/292).
+
 ## Imposing one period at a time
 
 [Order and malnormality](cancellation/SinglePeriod.md) gives the order of the literal $J_2$ after imposing **every** fifth power of one cyclic syllable length $m$. It is infinite unless $m=36j$, when it is $5j$. Its cyclic subgroup is malnormal and it is never a fifth power there. Thus for each fixed $m$ any literal certificate must use at least two other root occurrences of different length from $m$, even with arbitrary conjugators. See [the boundary replay](cancellation/SinglePeriod.md#replay) and [task #283](https://github.com/agalatan/math-lean/issues/283).

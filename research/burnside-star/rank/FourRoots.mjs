@@ -213,3 +213,10 @@ const {checkShort,shortTypes}=await load('rank/Short.mjs')
 const types=shortTypes()
 const vs=Object.fromEntries(types.map(q=>[q,compress(fifth(q))]))
 checkShort({types,vs,basis,actual})
+
+// Mixed two- and four-syllable roots, plus lifts of unbounded length.
+const {checkMixed}=await load('rank/MixedFour.mjs')
+checkMixed({Space,cells,fifth:q=>compress(fifth(q)),
+  collectDigits:w=>{const [g,v]=collect(w);return [[...g],compress(v)]},
+  literal:w=>{const [g,v]=pair(word(w));assert.deepEqual(g,one[0]);return v}
+})
