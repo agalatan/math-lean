@@ -56,7 +56,7 @@ const inner = mul(pow(unit(6),2),pow(unit(7),2))
 assert.deepEqual(relation[1],pair.map(x=>project(ad(inner,x))))
 const diag = times([inv(inner),pair],relation)
 for (const x of [B,C,D,T]) assert.deepEqual(comm(diag,x),one)
-assert.deepEqual(power(diag,5),one)
+assert.deepEqual(product(diag,diag,diag,diag,diag),one)
 const killed = Array.from({length:5},(_,i)=>power(diag,i))
 assert.equal(new Set(killed.map(([,t])=>t.map(str).join(''))).size,5)
 function trivial(g) {
