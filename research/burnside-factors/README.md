@@ -26,7 +26,7 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
-* [Two rows of shifted commutations](Shift.md) exclude three of the four additional shifts under the exceptional law. The fourth would force exact hit sets in a fixed-point-free split section. Two fixed-pair criteria have literal relative products.
+* [Two commuting hits lie in one coset](PerfectShifts.md) closes the remaining shift of [the two-row test](Shift.md) under the exceptional law. For an infinite pair at most nine of the 25 indicated commutators vanish. A single word of length at most $64 k^2$ avoids two hits on each of $k$ specified infinite pairs. A conjugator of length at most 25 suffices to miss any five conjugates of $Y$.
 
 * [Two crossing factorizations](Crossings.md) separate opposite translates even with arbitrary centralizer insertions. A five-valued invariant rules out joining the mixed pair by the specified crossing edges under all changes of marks inside the adjacent subgroup and all conjugate changes in the ambient group.
 
