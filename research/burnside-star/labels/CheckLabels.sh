@@ -7,11 +7,12 @@ trap 'rm -f -- "$tmp"/*.olean; rmdir "$tmp"' EXIT
 export LEAN_PATH="$tmp:$LEAN_PATH"
 lean --version
 node --version
-for module in RootLabels Profiles Ordinary Propagation Rotation; do
+for module in RootLabels Profiles Ordinary Propagation Rotation TriangleMap; do
   echo "Checking $module.lean"
   lean -j2 -s 131072 -DwarningAsError=true --root="$here" -o "$tmp/$module.olean" "$here/$module.lean"
 done
 node "$here/Partial.mjs"
 node "$here/Obstruction.mjs"
 python3 -B "$here/../wheel/Orbit25.py"
+python3 -B "$here/Third.py"
 echo 'All local checks passed.'
