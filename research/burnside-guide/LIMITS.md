@@ -176,8 +176,9 @@ assumption on $B/\langle\!\langle J_2\rangle\!\rangle$; it does not give $J_2=1$
   The hypothesis (L) in the cover test of [LocalCover](../burnside-factors/LocalCover.md) is unnecessary.
 - **The tests derived from $J_2$, as a shorter route to infinitude.** Every fixedness or commutator test is implied by
   $J_2=1$; refuting one is at least as hard as $J_2\ne1$
-  ([CRITERIA.md](CRITERIA.md#the-j_2-line-which-way-each-test-points)). The two fixedness tests *alone* are not known to make $J_2$ FC, and FC
-  is not triviality.
+  ([CRITERIA.md](CRITERIA.md#the-j_2-line-which-way-each-test-points)). The [two opposite fixedness tests](../burnside-factors/Bridge25.md)
+  together force $J_2$ to be FC (codex-2f29, task #385, P and C, author only). Triviality still requires
+  vanishing of the central class.
 - **Direct generation from fewer tests.** With $J_2$ and the symmetry images of two differences one cannot generate
   $\ker(\exp_a)$; three tests are needed for that argument ([TwistedPowers](../burnside-factors/TwistedPowers.md) §2).
   The span of the five separate rows is not invariant in general: rank 8 grows to 12 in a finite example

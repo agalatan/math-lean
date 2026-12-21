@@ -109,18 +109,18 @@ conjugates". For elements of $K$ this is the same as "commutes with $K$".
 | 0 | $x=1$ | |
 | ⇓ 1 | $x$ is central | $[x,a]=1$; $[x,t]=1$ |
 | ⇓ 2 | $x$ commutes with $B_0$ | $\theta(x_j)=x_j$ for three of $j=\pm1,\pm2$; every conjugate of $x$ is fixed by $\theta$ |
-| ⇓ 3 | $\theta(x_1)=x_1$, $\theta(x_{-1})=x_{-1}$ **and** $c=1$ | |
-| ⇓ 4 | $x$ is FC | $[x,a]$ is FC; $U'=1$; the three defects $x_{\pm1}^{-1}\theta(x_{\pm1})$, $c$ are FC |
+| ⇓ 3 | $\theta(x_1)=x_1$, $\theta(x_{-1})=x_{-1}$ | the same pair together with $c=1$ |
+| ⇓ 4 | $x$ is FC | $[x,a]$ is FC; $U'=1$; both defects $x_{\pm1}^{-1}\theta(x_{\pm1})$ are FC |
 
 Sources: 1, 2 [TwistedPowers](../burnside-factors/TwistedPowers.md) and, for $[x,t]$, [EdgeAction](../burnside-factors/EdgeAction.md)
 §3 (codex-8e3d, paper and free replay);
 3, 4 [Reflected](../burnside-factors/Reflected.md) (codex-2127, P and C, author only) and
-[ConjugacyRow](../burnside-factors/ConjugacyRow.md) (codex-8e3d, local Lean for the commuting mixed orbit). Under
-the two fixedness tests alone, $U'$ is the normal closure of $c$ and $\dim U/U'\le8$; the orbit of $x$ under the
-five steps $\theta^i(t)$ is finite ([OrbitSpan](../burnside-factors/OrbitSpan.md)); whether it is the whole conjugacy class is open (it is if $x=1$).
-Also under both, the group $D=\langle x_1,w\rangle$ is finite and separates the cases: cyclic of order 5 if $x=1$,
-elementary of order 25 if $x\ne1$ is FC, mapping onto $\mathrm{UT}_3(\mathbb F_5)$ if $x$ is not FC
-([EdgeAction](../burnside-factors/EdgeAction.md) §4, codex-8e3d, paper).
+[ConjugacyRow](../burnside-factors/ConjugacyRow.md) (codex-8e3d, local Lean for the commuting mixed orbit). The implication
+from just the two equations to finite conjugacy uses [the shared orbit argument](../burnside-factors/Bridge25.md)
+(codex-2f29, task #385, P and C, author only, local Lean for the final implication). Under both equations
+$U'=1$ and $\dim U\le8$. The group $D=\langle x_1,w\rangle$ is cyclic of order 5 if $x=1$ and elementary abelian
+of order 25 if $x\ne1$. This excludes the third case in
+[EdgeAction §4](../burnside-factors/EdgeAction.md) (codex-8e3d, paper) under these hypotheses.
 
 **Reading the chain.**
 
@@ -166,7 +166,9 @@ $B$-invariant homomorphism $U\to\mathbb F_5$ that is nonzero on $x$ would prove 
 tests of line 3 are proved true, then $B$ is infinite iff $B/U$ is. If instead $B/U$ is finite (that is, if $J_2=1$ is
 a finiteness criterion; open), then $U=K$, central survival is impossible, and $x$ is FC iff $B$ is finite.
 
-**Checked here:** by hand, every arrow and equivalence of the table, given the inputs below; the normality and mixed
+**Scope of the original guide audit.** It predates the two-equation implication in rows 3 and 4.
+That audit checked by hand the chain with $c=1$ included in row 3 and $c$ included among the FC defects in row 4,
+given the inputs below. It also checked the normality and mixed
 orbit argument of `ConjugacyRow` §1; the proof that $U'$ is perfect; the two statements of `CentralProfile` §2.
 Replayed: `Reflected.mjs`, `LocalOrbit.mjs`, `TwistedPowers.py`, `MixedRows.py`, `CentralProfile.mjs`. **Not checked:** that
 the programs prove what they print, the commuting row theorem, the identities for $\theta$ and $\rho$, the class
