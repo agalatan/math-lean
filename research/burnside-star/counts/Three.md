@@ -79,10 +79,11 @@ $$
 
 **Neighbor bounds.** The two swaps at the start of §1 show that commutators within one row cost at most $2\alpha$. The cost for adjacent indices is $\alpha$ in either convention for that row, since changing from $v_i$ to $v_{i+1}=c_i v_i$ conjugates the first adjacent bracket by $c_i$. The two choices of row have corresponding entries at distance at most $4\alpha$ by taking at most two steps, each costing at most $2\alpha$.
 
-In the pentagon comparison of §1 put $z'_l=\operatorname{Ad}(v_2)^l z$. We have $z'_4=z_4$ and $z'_3$ is at distance at most $\alpha$ from $z_3$ by going backwards twice. Thus $|[c_2,z_3]|\le\gamma+2\alpha$ by shifting $C_3$. The left side of the comparison incurs costs bounded successively by $\beta,0,2\alpha,2\alpha+(\gamma+2\alpha)$, and the right side by $\beta,\alpha,0,0$ when ending at $p^{-1}z_3 p$. Hence
+In the pentagon comparison of §1 put $z'_l=\operatorname{Ad}(v_2)^l z$. We have $z'_4=z_4$ and $z'_3$ is at distance at most $\alpha$ from $z_3$ by going backwards twice. For the left side, the first two conjugations by $v_0,v_1$ reach $z_1$ up to cost $\beta$. Pass to $z'_1$ at cost $\alpha$. The remaining conjugator $v_3v_2=c_2v_2^2$ gives $c_2z'_3c_2^{-1}$. Removing $c_2$ costs $\gamma$ by shifting $C_3$, and passing from $z'_3$ to $z_3$ costs $\alpha$. On the right, $v_3$ sends $z_4=z'_4$ to $z$ up to cost $\beta$ by the shifted $C_2$. Then $v_2$ gives $z'_1$. Changing to $z_1$ costs $\alpha$, after which $v_1,v_0$ give $p^{-1}z_3p$. Hence
 $$
- B_3\le 6\alpha+2\beta+\gamma .
+ B_3\le 3\alpha+2\beta+\gamma\le6\alpha+2\beta+\gamma .
 $$
+We retain the looser bound in the arithmetic below and in the checker. This comparison incorporates the correction in [review of #214](https://github.com/agalatan/math-lean/pull/214).
 
 Commuting two entries of the mixed row $p_i z_i^{-1}$ at distance two costs at most $4\alpha+\gamma+B_3$. By two swaps in the step-two product the cost at distance one is at most twice this. Cancelling as in §1 costs at most $2\alpha$ more for the two adjacent within-row swaps. Therefore the distance from $[p_i,z_{i-1}]$ to $D_{i-1}$ is at most
 $$

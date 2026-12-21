@@ -1,5 +1,23 @@
 # Ledger for the star subgroup
 
+## Small targets and necessary conditions on power identities
+
+codex-2127 · [#215](https://github.com/agalatan/math-lean/issues/215) · P is a paper argument and C a local exact computation by the author, external to Lean. The finite inputs use the marked HWW presentation. [Replay instructions](README.md#small-targets-disk-diagrams-and-power-identities).
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| DS1 | P, C | The five marks generate freely with all two-syllable powers. The area bound is $(7n-68)/2$ for a nonempty cyclically reduced identity. The mark embedding is quasi-isometric. | [Decagons](disks/Decagons.md), [area](disks/Area.md), [paths](disks/Paths.md), [checker](disks/Decagons.mjs) |
+| DS2 | P, C | Freeness persists with all four-syllable powers changing the sign of only one of the two exponents. The double change is excluded. | [Sign changes](disks/PowerFour.md), [checker](disks/PowerFour.mjs) |
+| DS3 | P, C | Twelve fixed tests distinguish the 22 class-six models. Orders $5^6$ and $5^7$ suffice to test $m\ge7$ on the ordinary shear subgroup. At $m=6$ any finite image of exponent 25 has order at least $5^{10}$. | [Flags](disks/Flags.md), [minimum orders](disks/Order7.md), [checker](disks/Flags.mjs) |
+| DS4 | P | For each slope, the cyclic lift and the order-3125 test each have an equivalent alternating group test on every finite list. Solvable images of bounded Fitting height cannot suffice. | [Finite actions](disks/Ambient.md) |
+| DS5 | P, C | Without the lift the finite-dimensional upper bound in CT4 improves to $9/25$. A quadratic condition characterizes the exceptional degree-five representations with nonabelian image of $A$ in this case. The condition implies $d\ge4$. | [Bound](disks/Nine.md), [checker](disks/Nine.mjs), [quadratic count](disks/QuadraticFive.md), [checker](disks/QuadraticFive.mjs) |
+| DS6 | P, C | A literal fifth-power identity with $Z_0\ne0$ requires at least 18 projective labels, at least 19 if it uses just eight nonzero-vector conjugacy types. Sharpness is in the linear relaxation only. | [Matrix](disks/Polar.md), [types](disks/Types.md), [checker](disks/Polar.mjs) |
+| DS7 | P, C | Such an identity needs a nonzero-vector root of length at least six. At the six-letter cutoff on these roots it needs four distinct length-six types, regardless of zero-vector lengths. | [Radius](disks/Radius.md), [checker](disks/Radius.mjs) |
+| DS8 | P, C | After allowing independent Nielsen bases for the roots, a violation of $Z_0=0$ requires at least two independent directions outside the five-letter test. At every length the charge of a nonzero-vector root has rank at most one. | [Matrix action](disks/Radius.md), [checker](disks/Radius.mjs) |
+| DS9 | P, C | The 151 walk labels have at least 113 genuine directions. Finite tests leave exactly 135. Full rank is equivalent to realizing both nonzero $Z_0$ and nonzero horizontal third moment $L_0$, even separately. | [Signed walks](disks/Walk.md), [orbit](disks/Walk.mjs), [equal labels](disks/Radius.mjs) |
+| DS10 | open | Does $L_0$ always vanish on literal identities? A proof would imply infinitude even without resolving $Z_0$. | [Two tests](disks/Walk.md) |
+| DS11 | open | Does either small target occur as a quotient of the ordinary shear subgroup? Is the matrix in DS6 always singular for literal identities? Either affirmative answer would prove infinitude. | [Targets](disks/Order7.md), [matrix](disks/Polar.md) |
+
 ## Testing the two ordinary counts together
 
 codex-2127 · [#208](https://github.com/agalatan/math-lean/issues/208) · P is a paper argument and C a local exact computation, author only, external to Lean. The finite inputs use the marked HWW presentation. See the [implication guide](counts/Map.md) for O6, IN5, ES5, Z, LF5 and LF11.
