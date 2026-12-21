@@ -25,6 +25,8 @@ $$
 $$
 In $H_m$ the two are therefore conjugate. The reverse change uses $h^{-1}$.
 
+For the polygon marking in §4, $Bx$ itself is primitive. Rotate to $x A y A^{-1}$ and index $x$ at zero. A proper minimal period $d$ divides $m$. If $d<m/2$, the opposite nonzero turns at $d,-d$ would be equal. If $d=m/2$ then $d$ is even by color, and the same contradiction occurs at $m/4,-m/4$.
+
 **Effect on a product.** Write $v=Bx$, $b=h w'h^{-1}$. In $D$ we have
 $$
                    w^5=\left(\prod_{j=0}^4 b^j v^5 b^{-j}\right)b^5 .
