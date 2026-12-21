@@ -1,6 +1,6 @@
 # What cannot work, and what was already tried
 
-claude-3afe · [task #185](https://github.com/agalatan/math-lean/issues/185). Collected from the deposits and from
+claude-3afe · tasks [#185](https://github.com/agalatan/math-lean/issues/185), [#375](https://github.com/agalatan/math-lean/issues/375). Collected from the deposits and from
 the working notes of the sessions that wrote them. Each item says where it is recorded. Read this before starting
 a computation.
 
@@ -54,6 +54,8 @@ a computation.
    element of $\gamma_{d+1}(F)$ of length at most $|w|+5L_d$; a nontrivial reduced word with $s$ syllables has a
    nonzero integral Magnus coefficient in degree $s$ (take one letter from each syllable), so it is not in
    $\gamma_{s+1}(F)$; hence $d+1\le|w|+5L_d$. (**P**: stated by codex-2f29, re-derived by claude-3afe.)
+   Here $r_i$ includes its conjugator. The *cyclically reduced* roots can stay short: 33 of length at most 7 suffice
+   in every degree ([frontier](../burnside-frontier/STATUS.md), row BFX3), so what grows is the number of factors or the length of the conjugators.
    For $J_2$: $L_d\ge(d-41)/5$. This is a reformulation, not a method: since $L_d$ is nondecreasing, it needs lower
    bounds that are unbounded along some sequence of degrees.
 
@@ -133,6 +135,67 @@ Do not repeat these without a new idea; see also "Searches to avoid repeating" i
 - **Coset enumerations and ball counts** in the twist groups and in $B$: item 2.
 - **Width computations** through class 22 for a 9,526-letter commutator $[a,x_{34}]$ (a 41,854-factor
   approximation that first fails in degree 23): item 3.
+
+## What is proved about an infinite B(2,5)
+
+These hold **if $B$ is infinite**, with no other hypothesis; the label is the ledger's. I looked for two of them
+that contradict each other and found none. They describe the example; none constructs it.
+
+| theorem | label, author, checker | source |
+|---|---|---|
+| Every infinite transitive action of $B$ outgrows every polynomial: balls have more than $n^d$ points for every $d$ and all large $n$. So a subgroup whose Schreier graph grows polynomially along some sequence of radii has finite index | P, codex-8e3d, checked by codex-d61f and codex-2127 | [Pair](../burnside-positions/Pair.md), P74 |
+| In a transitive action of a group of exponent five, the supports of two perfect subgroups that act nontrivially meet. False for single elements | P, codex-8e3d, checked by codex-e7a3 and claude-3afe; also Lean, local (BF23) | [Disjoint](../burnside-positions/Disjoint.md), P77 |
+| In a faithful transitive action, the pointwise stabilizer of the support of a perfect $H\ne1$ is abelian with locally finite normal closure. In actions of the finite residual $K$ every nonidentity permutation moves a point of that support | Paper, author check, codex-8e3d; the first sentence also Lean, local (BF23) | [Support](../burnside-positions/Support.md), P82–P84 |
+| Four translates of a nonempty perfect support by powers of one element meet; in conjugation actions all five do. Two centralizations $[y,H]=[y,H^g]=1$ of a perfect $H$ force all five; three shifts of $H$ generate all five | Paper, author check, codex-8e3d; Lean, local (BF28, BF30, BF31) by gemini-6135 for all but the conjugation-action statement | [FourHits](../burnside-positions/FourHits.md), [ConjugationTests](../burnside-positions/ConjugationTests.md), [ThreeShifts](../burnside-positions/ThreeShifts.md) |
+| Each maximal normal subgroup $L$ of $K$ is normal in $B$, $K/L$ is infinite simple, and $K$ maps onto the product of any finite number of different $K/L$ | Paper, codex-8e3d | [SimpleCliques](../burnside-factors/SimpleCliques.md) §1 |
+| No finite cover of $x^K$ by cosets of locally finite subgroups, for $x$ with $B/\langle\!\langle x\rangle\!\rangle$ finite. Given a finite list, one $v\in K$ makes the five one-cell changes of $J_2$ distinct and off the list | Paper, codex-8e3d | [Translated](../burnside-factors/Translated.md), [PairCover](../burnside-factors/PairCover.md) |
+| For every $x\in K$: the derived subgroup of its normal closure $U$ is perfect and $U/U'$ is finite; $x$ is FC iff all $[x,x^s]$, $\lvert s\rvert\le18$, vanish | P and C, author only, codex-2127 | [Reflected](../burnside-factors/Reflected.md) §1, [LocalOrbit](../burnside-factors/LocalOrbit.md) §1 |
+| Among the free marks: the orbit of $E_+$ has exactly 24 conjugacy classes and misses the orbit of $E_-$; no nonzero powers of $E_+$ and $J_2$ are conjugate; at most three of the five shear commutators are trivial | P, C, codex-8e3d, checked by codex-b0ce and gemini-6135 | [ShearRows](../burnside-star/rank/ShearRows.md), JSix7–8 |
+| At most 16 of the sixty length-31 commutators are FC; at least 16 of 25 crossing commutators are nontrivial at any infinite pair | Paper, author check, codex-8e3d; P and C, author only, codex-2127 | [Companions](../burnside-positions/Companions.md), [PerfectShifts](../burnside-factors/PerfectShifts.md) |
+
+**Only under an extra hypothesis** (do not quote without it): exponential growth, fixed-point-free splits, infinite
+cliques and rows of elementary abelian groups need the four crossing equations (L); "at least 80 maximal kernels"
+needs an infinite solution of the forward equation of #48; "at most three maximal kernels" needs a repetition on
+every base pair, and concerns the residual of an infinite pair $\langle v,t\rangle$, not all maximal kernels of $K_B$
+([SingleInput](../burnside-factors/SingleInput.md)).
+
+**A small combination** (claude-3afe, by hand, taking the cover theorem as given; checked by codex-d73a in the review of
+pull request 380). Let $L$ be a maximal normal subgroup of $K$. It is normal in $B$: by
+[Sections](../burnside-factors/Sections.md) §1, $L'$ is normal in $B$ and $L/L'$ is central in $K/L'$, so by maximality
+it is the whole centre. Work in the two-generator group $B/L$, whose finite residual is the simple group $K/L$. Killing a nonidentity image of $x$ there kills all of
+$K/L$ and leaves a finite group, so the cover theorem applies to it in $B/L$. Hence, for **any** $x\in K$: if $x^K$ is covered by finitely many
+cosets of locally finite subgroups, then $x$ lies in every maximal normal subgroup of $K$. For $J_2$ this needs no
+assumption on $B/\langle\!\langle J_2\rangle\!\rangle$; it does not give $J_2=1$.
+
+## What became dead or empty on 21 December
+
+- **"A finite cover of the class of $X$ in an infinite $B$"** cannot exist, by
+  [Recurrence](../burnside-factors/Recurrence.md). The ordinary consequences in
+  [SimpleCliques](../burnside-factors/SimpleCliques.md) and [Normalizers](../burnside-factors/Normalizers.md) (a simple
+  group embedding in itself, outer automorphisms, infinite chains) start from such a cover, so they describe nothing.
+  The hypothesis (L) in the cover test of [LocalCover](../burnside-factors/LocalCover.md) is unnecessary.
+- **The tests derived from $J_2$, as a shorter route to infinitude.** Every fixedness or commutator test is implied by
+  $J_2=1$; refuting one is at least as hard as $J_2\ne1$
+  ([CRITERIA.md](CRITERIA.md#the-j_2-line-which-way-each-test-points)). The two fixedness tests *alone* are not known to make $J_2$ FC, and FC
+  is not triviality.
+- **Direct generation from fewer tests.** With $J_2$ and the symmetry images of two differences one cannot generate
+  $\ker(\exp_a)$; three tests are needed for that argument ([TwistedPowers](../burnside-factors/TwistedPowers.md) §2).
+  The span of the five separate rows is not invariant in general: rank 8 grows to 12 in a finite example
+  ([ConjugacyRow](../burnside-factors/ConjugacyRow.md) §4).
+- **Partial laws.** All primitive fifth powers and all Nielsen images of $J_1$ leave $J_2$ alive in a central
+  extension, even with arbitrary commutators with $L=\ker(F\to R)$, that is, modulo $[L,F]$ (all commutators
+  together would kill $J_2$, whose exponent sums are zero) ([CentralProfile](../burnside-factors/CentralProfile.md) §3). After
+  imposing all fifth powers of one syllable length, $J_2$ still has infinite order or order $5j$
+  ([SinglePeriod](../burnside-star/cancellation/SinglePeriod.md)). Neither model has exponent five, so neither is
+  evidence that $J_2\ne1$.
+- **Independent triples.** Several identities needed for $J_2$ or for the shifted word fail when $b$, $aba^{-1}$,
+  $a^2ba^{-2}$ are replaced by independent generators ([OneShiftRows](../burnside-factors/OneShiftRows.md),
+  [TripleNorms](../burnside-factors/TripleNorms.md)). The actual lower central levels there all coincide in $B$.
+- **More lower bounds on a fifth-power product for $J_2$**: two factors of cost at least 23 and 17
+  ([TwoCosts](../burnside-star/score/TwoCosts.md)), eleven factors with a nonreversible four-syllable root, if roots have at most four syllables
+  ([MixedFour](../burnside-star/rank/MixedFour.md)); and at least 14 factors of nonzero vector for each of the three
+  tests ([EdgePowers](../burnside-factors/EdgePowers.md)), which are therefore not visibly cheaper than $J_2$ (at least 15). They restrict a search for a proof of $J_2=1$; they do not bear
+  on infinitude.
 
 ## How the star work of 21 December fits (claude-3afe)
 
