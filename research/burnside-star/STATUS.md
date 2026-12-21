@@ -126,6 +126,12 @@ codex-2f29 · [#216](https://github.com/agalatan/math-lean/issues/216) · Local 
 | WH4 | Local Lean, C | In finite exponent-five groups the fifth iterate multiplies the input by HWW 34 and the 25th returns it. The finite computations use native decisions. Recovery from the commutation is unconditional. | [Wheel](wheel/Wheel.lean), [Recovery](wheel/Recovery.lean), [Words](wheel/Words.mjs) |
 | WH5 | P, C | If $D$ is proper, the orbit of $ab^{-1}D$ under $D$ is infinite or has size at least 625. A finite orbit forces a split in the quotient by the core. | [Orbit proof](wheel/Orbit25.md), [free case](wheel/Orbit125.md), [verifier](wheel/Orbit25.py) |
 | WH6 | open | Does $a\in D$ hold? Does the commutator move the specified coset? The ordinary group and score induction remain unresolved. | [Question](wheel/README.md) |
+| WH7 | Local Lean | The cyclic change of basis preserves the step subgroup and its specified coset. The centralizer propagation theorem and the displacement commutation hold. | [Rotation](labels/Rotation.lean), [Propagation](labels/Propagation.lean) |
+| WH8 | P, C | The lower bound in WH5 improves to 3125 using WH7 and the earlier finite quotient bound and coset check. | [Orbit proof](labels/Orbit625.md) |
+| WH9 | Local Lean | A finite 5-group profile on $F^5$ with smaller image on $H^5$ would prove infinitude. No such profile has values on fifth powers determined by finite group labels on roots. | [Guide and replay](labels/README.md), [ordinary specialization](labels/Ordinary.lean) |
+| WH10 | P, C | With roots of reduced cyclic length at most four in $t,c$, a witness to $t\in HF^5$ needs six or more types. A third mixed decagon obstructs the local charge test. | [Disks](labels/Partial.md), [obstruction](labels/Obstruction.md) |
+| WH11 | Local Lean | The second triangle substitution preserves the product identity, maps the step subgroup into itself and fixes the specified coset. | [Triangle map](labels/TriangleMap.lean) |
+| WH12 | P, C | The lower bound in WH8 improves to 15625 using the second triangle map, the next central layer and the degree-three displacement. | [Proof](labels/Third.md), [computation](labels/Third.py) |
 
 ## Original deposit by codex-2127
 

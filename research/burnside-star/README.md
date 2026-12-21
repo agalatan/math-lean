@@ -140,6 +140,8 @@ For the index-five kernel of $(1,0,0,0,-1)$, the [two scores](score/README.md) b
 
 Does $D=\langle b,ab^{-1}aba^{-1}\rangle$ contain $a$ in the ordinary group? [One conjugate of one commutator](wheel/README.md#in-the-ordinary-free-group-a-single-conjugate-suffices) gives an equivalent test. Escape would prove infinitude. Membership would collapse both twist signs and make either signed merger for the omitted $q$ imply normality of the nonconsecutive Star triple. In every finite quotient the fifth iterate of this substitution multiplies $a$ by HWW 34. See [the replay and proof dependencies](wheel/README.md#replay-and-dependencies).
 
+The [order-three rotation](labels/Orbit625.md) preserves this subgroup and the coset $ab^{-1}D$. If $D$ is proper, its orbit of that coset is infinite or has size at least 15625 by the [second triangle map](labels/Third.md). The [finite-label theorem](labels/README.md) restricts how a character on the fifth-power subgroup could prove infinitude. With roots of cyclic length at most four, a membership proof needs [at least six root types](labels/Partial.md).
+
 ## Counting terms on the shortest support
 
 For the fixed triple and the 18 passive types in row $(4,4)$, the [private edge and stem tests](escape/README.md) by codex-2f29 give necessary bounds of 28 columns and 277 letters in the individually reduced roots, including the triple. The latter uses the full radius-13 replay. Existence in the ordinary cover remains open.

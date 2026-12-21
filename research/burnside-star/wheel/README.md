@@ -60,25 +60,25 @@ Iterating gives the same equivalence for every $\psi_b^n$. Conjugating both entr
 
 One can reduce the three tests further. [Shorter.lean](Shorter.lean) proves
 
-$
+$$
 \boxed{t^{-2} W t^2\in D\quad\Longleftrightarrow\quad a\in D.}
-$
+$$
 
 In the coset action this asks whether $W$ fixes the one point $t^2D$. It always fixes the base point $D$. In letters $t,A$ the test word is $t^{-2}At^2At^{-1}A^{-1}tA^{-1}$.
 
 Write $C=t^{-2}Wt^2$ and $E=t^2W^{-1}t^{-2}$. The new identity for any exponent-five group is
 
-$
+$$
 C A t = (u^{-1}A^{-1}uA)\, E u.
-$
+$$
 
 Here is a short check with the same two norms. We have $u=Mt$, $W=AM(ML)^{-1}$, $C=NAP^{-1}A^{-1}$ and $E=PNP^{-1}M^{-1}$. On the right, cancel the trailing $t$ to get
 
-$
+$$
 L^{-1}P^{-1}L A P N P^{-1}
  = L^{-1}P^{-1}M^{-1}P^{-1}
  = N A P^{-1}=C A .
-$
+$$
 
 The first equality uses $APNML=1$ and the second uses $AMPLN=1$. Lean checks this identity by inserting explicit fifth powers and freely cancelling.
 
@@ -90,11 +90,11 @@ No test here proves $C\in D$ or $C\notin D$ for the ordinary group.
 
 There is a second restriction on $D$ beyond infinite index. On the left cosets $B/D$, look at the orbit of $tD$ under $D$. If $D$ is proper then
 
-$
-[D:D\cap tDt^{-1}]\ \ge\ 625
-$
+$$
+[D:D\cap tDt^{-1}]\ \ge\ 15625
+$$
 
-or this orbit is infinite. The [general bound](Orbit25.md) excludes 5 and 25, and the [free case](Orbit125.md) also excludes 125. These are paper proofs with a small coset calculation, separate from the Lean results. The required involution exists here because $t=ab^{-1}, A=b$ form a free Burnside pair. If the orbit is finite, then $D$ modulo its core is a finite 5-group of order at most $5^{34}$. That still allows the whole coset space to be infinite.
+or this orbit is infinite. The [general bound](Orbit25.md) excludes 5 and 25, and the [free case](Orbit125.md) also excludes 125. The [order-three rotation and centralizer argument](../labels/Orbit625.md) excludes 625, and the [second substitution](../labels/Third.md) excludes 3125. These are paper proofs with a small coset calculation, separate from the Lean results. The required involution exists here because $t=ab^{-1}, A=b$ form a free Burnside pair. If the orbit is finite, then $D$ modulo its core is a finite 5-group of order at most $5^{34}$. That still allows the whole coset space to be infinite.
 
 ## 2. What a collision would prove
 
