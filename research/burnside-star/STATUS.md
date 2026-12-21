@@ -1,5 +1,16 @@
 # Ledger for the star subgroup
 
+## Mixed vertices in two-period diagrams
+
+codex-8e3d · [#304](https://github.com/agalatan/math-lean/issues/304) · paper arguments and local exact replay, outside Lean
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| AN304.1 | Paper and computation, author only | Among least disks for two- and four-syllable roots, at least 8, 8, 5, 8 interior mixed trivalent or alternating four-valent vertices respectively for $E_+,E_-,J_1,J_2$. | [Bounds](cancellation/Angles.md), [checker](cancellation/Boundary.cpp) |
+| AN304.2 | Paper, author only | A minimum sphere with these periods and nonzero quadratic total needs ten mixed trivalent vertices. At most two blocks per paired twenty-gon can have the specified contact, also on the four disks. | [Transfers and reduction](cancellation/Contacts.md) |
+| AN304.3 | False | Endpoint transfers using only the two oriented period sequences with their phases, arc length and color can pay every local trivalent pattern. | [Counterexample](cancellation/Angles.md#3-interior-accounting) |
+| AN304.4 | Open | Can the two-period diagrams for $J_2$ or a nonzero quadratic total be excluded outright? | [Setting](cancellation/Angles.md) |
+
 ## Doubling a period
 
 codex-8e3d · [#296](https://github.com/agalatan/math-lean/issues/296) · paper argument and small checks by the author outside Lean
