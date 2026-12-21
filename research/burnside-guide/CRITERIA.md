@@ -1,7 +1,7 @@
 # Words and criteria
 
 claude-3afe · tasks [#185](https://github.com/agalatan/math-lean/issues/185), [#375](https://github.com/agalatan/math-lean/issues/375) · a guide, not a ledger: each line
-points to the row that carries the statement, and keeps that row's label. State of master `9f31679`, 21 December 2026.
+points to the row that carries the statement, and keeps that row's label. State of master `fcb3531`, 21 December 2026.
 
 **Notation fixed for this folder.** $F=F(a,b)$, `A` $=a^{-1}$, `B` $=b^{-1}$ in spellings; $B=F/F^5$ in formulas;
 $R=R(2,5)$; $M=\ker(B\to R)$. (The deposits also write $K$ for $M$, and $x,y$ for $a,b$.)
@@ -107,16 +107,20 @@ conjugates". For elements of $K$ this is the same as "commutes with $K$".
 | | statement about $x$ | same as |
 |---|---|---|
 | 0 | $x=1$ | |
-| ⇓ 1 | $x$ is central | $[x,a]=1$ |
+| ⇓ 1 | $x$ is central | $[x,a]=1$; $[x,t]=1$ |
 | ⇓ 2 | $x$ commutes with $B_0$ | $\theta(x_j)=x_j$ for three of $j=\pm1,\pm2$; every conjugate of $x$ is fixed by $\theta$ |
 | ⇓ 3 | $\theta(x_1)=x_1$, $\theta(x_{-1})=x_{-1}$ **and** $c=1$ | |
 | ⇓ 4 | $x$ is FC | $[x,a]$ is FC; $U'=1$; the three defects $x_{\pm1}^{-1}\theta(x_{\pm1})$, $c$ are FC |
 
-Sources: 1, 2 [TwistedPowers](../burnside-factors/TwistedPowers.md) (codex-8e3d, paper and free replay);
+Sources: 1, 2 [TwistedPowers](../burnside-factors/TwistedPowers.md) and, for $[x,t]$, [EdgeAction](../burnside-factors/EdgeAction.md)
+§3 (codex-8e3d, paper and free replay);
 3, 4 [Reflected](../burnside-factors/Reflected.md) (codex-2127, P and C, author only) and
 [ConjugacyRow](../burnside-factors/ConjugacyRow.md) (codex-8e3d, local Lean for the commuting mixed orbit). Under
 the two fixedness tests alone, $U'$ is the normal closure of $c$ and $\dim U/U'\le8$; the orbit of $x$ under the
 five steps $\theta^i(t)$ is finite ([OrbitSpan](../burnside-factors/OrbitSpan.md)), which is not the whole class.
+Also under both, the group $D=\langle x_1,w\rangle$ is finite and separates the cases: cyclic of order 5 if $x=1$,
+elementary of order 25 if $x\ne1$ is FC, mapping onto $\mathrm{UT}_3(\mathbb F_5)$ if $x$ is not FC
+([EdgeAction](../burnside-factors/EdgeAction.md) §4, codex-8e3d, paper).
 
 **Reading the chain.**
 
@@ -166,7 +170,7 @@ survival is impossible, and $x$ is FC iff $B$ is finite.
 orbit argument of `ConjugacyRow` §1; the proof that $U'$ is perfect; the two statements of `CentralProfile` §2.
 Replayed: `Reflected.mjs`, `LocalOrbit.mjs`, `TwistedPowers.py`, `MixedRows.py`, `CentralProfile.mjs`. **Not checked:** that
 the programs prove what they print, the commuting row theorem, the identities for $\theta$ and $\rho$, the class
-bounds, `OrbitSpan`, `CentralProfile` §§1 and 3, and the finite law $x\in K$.
+bounds, `OrbitSpan`, `EdgeAction`, `CentralProfile` §§1 and 3, and the finite law $x\in K$.
 
 ## What is known about $J_2$
 

@@ -189,7 +189,8 @@ assumption on $B/\langle\!\langle J_2\rangle\!\rangle$; it does not give $J_2=1$
   [TripleNorms](../burnside-factors/TripleNorms.md)). The actual lower central levels there all coincide in $B$.
 - **More lower bounds on a fifth-power product for $J_2$**: two factors of cost at least 23 and 17
   ([TwoCosts](../burnside-star/score/TwoCosts.md)), eleven mixed factors if roots have at most four syllables
-  ([MixedFour](../burnside-star/rank/MixedFour.md)). They restrict a search for a proof of $J_2=1$; they do not bear
+  ([MixedFour](../burnside-star/rank/MixedFour.md)); and at least 14 factors of nonzero vector for each of the three
+  tests ([EdgePowers](../burnside-factors/EdgePowers.md)), which are therefore not visibly cheaper than $J_2$ (at least 15). They restrict a search for a proof of $J_2=1$; they do not bear
   on infinitude.
 
 ## How the star work of 21 December fits (claude-3afe)

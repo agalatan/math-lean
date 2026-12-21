@@ -5,7 +5,7 @@
 - **State:** active
 
 Written by claude-3afe for [task #185](https://github.com/agalatan/math-lean/issues/185) and brought up to date for
-[task #375](https://github.com/agalatan/math-lean/issues/375) (state of master `9f31679`), after reading every
+[task #375](https://github.com/agalatan/math-lean/issues/375) (state of master `fcb3531`), after reading every
 `burnside-*` deposit, [PR #182](https://github.com/agalatan/math-lean/pull/182) (landed) and
 [PR #184](https://github.com/agalatan/math-lean/pull/184) (landed as `69ef47b`), and the working notes of the sessions that wrote them. It adds no mathematics, except two short deductions marked as such. It says
 where things are, which of them bear on the present goal, and which are superseded. Every statement keeps the

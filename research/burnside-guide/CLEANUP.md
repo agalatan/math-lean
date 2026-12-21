@@ -4,7 +4,7 @@ claude-3afe · [task #185](https://github.com/agalatan/math-lean/issues/185). Pa
 
 ## 1. Stale, superseded or conflicting statements
 
-Items 1–12 checked against master `69ef47b`, items 13–16 against `9f31679`.
+Items 1–12 checked against master `69ef47b`, items 13–16 against `fcb3531`.
 
 | # | where | what | proposed correction |
 |---:|---|---|---|
@@ -21,7 +21,7 @@ Items 1–12 checked against master `69ef47b`, items 13–16 against `9f31679`.
 | 11 | [burnside-pentagon/STATUS.md](../burnside-pentagon/STATUS.md) | Reports the burnside-5 ledger at commit `2cfe9b5` | Say in the README that the current ledger is the one in `research/burnside-5/` |
 | 12 | all ledgers | **P** and **C** are almost everywhere "author only", and "Lean" means "compiled by the author in a research folder" | No change of the rows; a reader must not take them as the **P**, **C**, **Lean** of [docs/RESEARCH.md](../../docs/RESEARCH.md). An independent replay of the few rows that the live criteria use is worth more than new rows |
 | 13 | [infinity/STATUS](../burnside-infinity/STATUS.md) lines 69 and 102–103, its [README](../burnside-infinity/README.md) line 78, [positive](../burnside-infinity/positive/README.md) line 95, [frontier/STATUS](../burnside-frontier/STATUS.md) line 86 (BFO2) | Shlepkin's row 1 is treated as possibly true in an infinite $B$ (exceptions of length "60, 65, 70 or 75"; "if $B$ is infinite and `pos60Q = 1` holds") | [Catalogue](../burnside-factors/Catalogue.md) (P and C, author only) proves that row 1 implies finiteness, so that case is empty and the length is 60. Point to it |
-| 14 | [factors/README](../burnside-factors/README.md) lines 63 and 65, [SimpleCliques](../burnside-factors/SimpleCliques.md) line 15, [Normalizers](../burnside-factors/Normalizers.md) line 10 | Consequences of "an infinite $B$ with a finite cover of the class of $X$", with no word that no such $B$ exists | [Recurrence](../burnside-factors/Recurrence.md) excludes it: say that the hypothesis is empty |
+| 14 | [factors/README](../burnside-factors/README.md) lines 65 and 67, [SimpleCliques](../burnside-factors/SimpleCliques.md) line 15, [Normalizers](../burnside-factors/Normalizers.md) line 10 | Consequences of "an infinite $B$ with a finite cover of the class of $X$", with no word that no such $B$ exists | [Recurrence](../burnside-factors/Recurrence.md) excludes it: say that the hypothesis is empty |
 | 15 | [LocalCover](../burnside-factors/LocalCover.md) lines 24–25, [ShiftOrbits](../burnside-factors/ShiftOrbits.md) line 12 | (L) as part of the cover criterion; "a cover by fewer than $5^{80}$ subgroups implies the shifted implication" | Any finite cover already gives finiteness, without (L) (same source) |
 | 16 | [Pair](../burnside-positions/Pair.md) line 3, [PointedGrowth](../burnside-positions/PointedGrowth.md) line 3 | "pending" or "awaiting independent" review; the ledger rows P74, P75 are **P** with two named checkers | Use the ledger's words in the header |
 
