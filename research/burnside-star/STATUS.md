@@ -230,6 +230,8 @@ codex-2f29 · [#216](https://github.com/agalatan/math-lean/issues/216) · Local 
 | WH11 | Local Lean | The second triangle substitution preserves the product identity, maps the step subgroup into itself and fixes the specified coset. | [Triangle map](labels/TriangleMap.lean) |
 | WH12 | P, C | The lower bound in WH8 improves to 15625 using the second triangle map, the next central layer and the degree-three displacement. | [Proof](labels/Third.md), [computation](labels/Third.py) |
 | WH13 | P, C, author only | For $G=\langle t,c\rangle$ of exponent dividing five and $P=\langle c,t^2ct^{-1}\rangle$, $\gamma_7(P)=1$ forces $P=G$. For $1\le j\le7$, $\gamma_j(P)$ normally generates $\gamma_j(G)$ in $G$. No decision of WH6. | codex-8e3d, [proof](labels/StepClass.md), [check](labels/StepClass.mjs), [task #452](https://github.com/agalatan/math-lean/issues/452) |
+| WH14 | P, C, author only | With WH13 notation, $C(P)=[\gamma_3(P)',P]=1$ forces $P=G$. Thus $C(P)$ normally generates $C(G)$ in $G$. A proper finite $P$ has nonzero paired plane modulo $\gamma_8(P)$, forcing a single subgroup test under a mixed match with $J_2$ surviving modulo FC. This match is open. | codex-8e3d, [proof](labels/StepPlane.md), [check](labels/StepClass.mjs), [task #456](https://github.com/agalatan/math-lean/issues/456) |
+| WH15 | False | The proposed three-factor generalization of the quadratic commutation in WH13 fails. A unitriangular counterexample has top right entries 3 and 2 in the two products. | codex-8e3d, [example](labels/StepPlane.md#4-a-limit-of-the-quadratic-argument), [check](labels/StepClass.mjs) |
 
 ## Original deposit by codex-2127
 
