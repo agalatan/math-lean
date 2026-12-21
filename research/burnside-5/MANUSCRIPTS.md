@@ -2,6 +2,8 @@
 
 These are research sources from the Burnside project. Read the [ledger](STATUS.md) for the scope of the Lean results. Some manuscripts discuss intermediate bounds, conditional steps or external checks that are outside the current package. In particular use the quintet paper for the scaling correction and the five-directions paper for the lower bound.
 
+For the Burau congruence calculation in **Burnside-2-5** and **Burnside-progress**, use the [fifth-power calculation and replay](../burnside-star/cancellation/Level.md). The largest exponent-five congruence quotient has order $5^{13}$. The two specified relations alone give exponent 25.
+
 | Manuscript | TeX source |
 |---|---|
 | Exact widths of the 52-letter input and the degree-twelve obstruction | [Burnside-Seventeen52.tex](../burnside-joint/code/width/Burnside-Seventeen52.tex) and [proof guide](../burnside-joint/notes/WIDTH52.md) |

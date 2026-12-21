@@ -7,12 +7,12 @@ trap 'rm -f -- "$tmp/weights" "$tmp/forms" "$tmp/radius"; rmdir -- "$tmp"' EXIT
 stack=$(ulimit -s)
 if [[ "$stack" != unlimited && "$stack" -lt 32768 ]]; then ulimit -s 32768; fi
 case "${1:-}" in
-  --radius)
+  --radius|--radius16)
     "${CXX:-c++}" -std=c++17 -O3 -Wall -Wextra FreeRadius.cpp -o "$tmp/radius"
-    "$tmp/radius" 15
+    if [[ "$1" == --radius16 ]]; then "$tmp/radius" 16; else "$tmp/radius" 15; fi
     exit 0 ;;
   '') ;;
-  *) echo 'Usage: bash code/circuits/replay.sh [--radius]' >&2; exit 2 ;;
+  *) echo 'Usage: bash code/circuits/replay.sh [--radius|--radius16]' >&2; exit 2 ;;
 esac
 "${CXX:-c++}" -std=c++17 -O3 -Wall -Wextra StarWeights.cpp -o "$tmp/weights"
 export STAR_WEIGHTS="$tmp/forms"

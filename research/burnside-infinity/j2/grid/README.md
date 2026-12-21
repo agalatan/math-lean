@@ -33,7 +33,10 @@ In degrees $2\le d\le5$ the coefficients of $U_j$ have degree at most $d-2$ as p
 The pair contributions in degree four sum to $10K_0^2=0$. In degree five, keeping the order of factors, they sum to
 
 $$\sum_{i<j}\big(K_0(A+jB_0)+(A+iB_0)K_0\big)
-=10(K_0A+AK_0)+20K_0B_0+10B_0K_0=0.$$
+=10(K_0A+AK_0)+30K_0B_0+10B_0K_0=0.$$
+
+Indeed $\sum_{0\le i<j\le4} j=\sum_{j=1}^4 j^2=30$ and
+$\sum_{0\le i<j\le4} i=10$. The equality to zero is modulo five.
 
 Triples begin in degree six. This explains the complete vanishing through five without a statistical assumption about random words.
 

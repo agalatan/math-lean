@@ -21,6 +21,7 @@ Every finite image of $B$ kills every candidate in $K$.
 | Question | Best entry point | What it supplies |
 |---|---|---|
 | Which result would actually decide the problem? | [Ledger](STATUS.md) · [Infinitude routes](routes/README.md) | Implications, hypotheses, finite controls and open steps |
+| What connects J₂, the 89 equations and Star? | [Start with 27 and 1906](comparison/README.md) · [Per-row data](comparison/Rows.csv) | Two changes of generators, normal closures in four-direction quotients and an open test on positive strings |
 | What are J₁ and J₂? | [Two 42-letter words](j2/README.md) · [Four classes](routes/collisions.md) | Literal spellings, reconstruction of J₁, conjugates, automorphisms, squares and bounded searches |
 | Where are the 89 Russian candidates? | [Sources and interpretation](shlepkin/README.md) · [Index by printed number](shlepkin/Index.md) · [CSV](shlepkin/Shlepkin-89.csv) | Both alphabets, page references, changed words, HWW tests, widths and direct theorem links |
 | How can row 1 arise independently? | [Positive words](positive/README.md) · [Enumeration](positive/Checks55/Through60.md) | A two-sided decision test at 75 and an exhaustive identity comparison through 60 |

@@ -44,7 +44,7 @@ For this subset every normalized dependence involving the triple has **rank-four
 
 For the intermediate 28-word set $Z_0$ delete `ABaB` and `ABBabb` from $Z$. See §5a. The [nilpotent quotients](Envelope.md) explain why all 30 relations matter for a different question.
 
-All 30 words have at most seven letters before conjugation. There is no bound here on the conjugators. In particular the radius-15 calculation for entire based roots does not decide (1). The bounds 21 and 112 are specific to this family.
+All 30 words have at most seven letters before conjugation. There is no bound here on the conjugators. In particular the [radius-16 calculation](Radius.md) for entire based roots does not decide (1). The bounds 21 and 112 are specific to this family.
 
 Disproving (1) for any of the stated families would prove infinitude. Section 9 gives a separate single-column test involving only differences of conjugates. We assume no implication from infinitude to infinite index of H. We have not proved that every obstructing circuit in the ordinary group can be reduced to the form in (1).
 

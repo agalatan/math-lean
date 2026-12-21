@@ -8,9 +8,145 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+## Connected cancellations and Burau torsion
+
+In any literal product of fifth powers equal to one in a free group, choose two linear coordinates modulo five. Among the roots on which both coordinates vanish, [the sum of the **full** exponent vectors vanishes modulo five](cancellation/Connected.md). Consequently a smallest counterexample to the quadratic zero-vector test LF11 in $C_5*C_5$ has connected cancellations in both colors and its roots generate the whole group.
+
+[Negative eigenlines](cancellation/Burau.md) compute the same quadratic total from just the infinite-order images of the roots under a three-dimensional Burau representation. It vanishes when those images commute, when there are at most two of them, or when they preserve a common real form of signature $(2,1)$. The [trace formula](cancellation/Trace.md) gives $Z_0=\sum_i U_iV_i$ using two residues of each matrix trace. Real trace on each visible term alone suffices for vanishing. With the kernel presentation, a witness needs visible terms from at least four conjugacy classes of maximal infinite cyclic subgroups. The unrestricted case is open.
+
+The [congruence calculation](cancellation/Level.md) also corrects the largest exponent-five congruence quotient in the two archived manuscripts. Its order is $5^{13}$ and its class is seven. The original two relations give a quotient of order $5^{16}$ and exponent **25**.
+
+Replay the finite parts of [#235](https://github.com/agalatan/math-lean/issues/235) from the repository root with Node.js 20 or later.
+
+~~~sh
+node research/burnside-star/cancellation/Norm.mjs
+node research/burnside-star/cancellation/Burau.mjs
+node research/burnside-star/cancellation/Trace.mjs
+node research/burnside-star/cancellation/Level.mjs
+~~~
+
+## The 42 letters and the cyclic cover
+
+Any literal expression of $J_2$ in the free group requires [at least fifteen fifth powers](moments/Fifteen.md), including fourteen with nonzero exponent vector modulo five. The proof gives an explicit degree-ten linear functional for each of the 2,500 lists surviving the projected test. [Third moments](moments/Third.md) detect reversal and classify the eight visible root orbits in the class-four quotient.
+
+Regardless of the number of powers, [their roots must generate the whole ambient group](moments/Edges.md), also in $C_5*C_5$. The Hall–Petresco double commutator survives an exponent-five class-three test on an index-seven subgroup containing its three inputs. This tests where a proof may take place. It leaves the ambient word question open.
+
+[The cyclic cover](moments/Cyclic.md) identifies the intersection that controls the signed moments and classifies the remaining two modules. The last two sections compare the five-letter substitution and the two lines of conjugators with these tests.
+
+Run the author checks for [#223](https://github.com/agalatan/math-lean/issues/223) from the repository root with Node.js 20 or later. These are exact local computations outside Lean.
+
+~~~sh
+for f in Zero Scan Leading Fixed Cyclic Third Edges Links; do
+  node "research/burnside-star/moments/$f.mjs" || exit 1
+done
+~~~
+
+## Small targets, disk diagrams and power identities
+
+The [signed walk test](disks/Walk.md) introduces a second question on literal identities. On each root with nonzero horizontal exponent vector, take the third centered moment of the heights of the horizontal steps, using their normalized signs as weights. If the exponent-weighted sum always vanishes, then the ordinary group is infinite. The proof identifies 113 dimensions of genuine identity totals inside a 135-dimensional space forced by finiteness. [The matrix calculation](disks/Radius.md) works at every root length and identifies the alternating part by these moments.
+
+The [minimum-order theorem](disks/Order7.md) reduces the seventh character to two fixed targets of orders $5^6$ and $5^7$ for the whole shear subgroup. At rank six any exponent-25 image has order at least $5^{10}$. [Twelve matrix tests](disks/Flags.md) distinguish the possible class-six quotients. The [finite permutation formulation](disks/Ambient.md) expresses the missing descent as tests on **every** finite list of ambient relations.
+
+The [finite-dimensional spectral bound](disks/Nine.md) improves to $9/25$ in the absence of a cyclic lift. A [quadratic count](disks/QuadraticFive.md) detects the exceptional degree-five case on an index-five domain and implies $d\ge4$ if it holds on every ordinary identity there.
+
+In the partial presentation with [all eight decagons](disks/Decagons.md), the five marks freely generate, with [linear filling area](disks/Area.md) and [undistorted word length](disks/Paths.md). They remain free after adding [all single sign changes](disks/PowerFour.md). The full exponent law has more relations. For the separate literal identity route see the [matrix identity](disks/Polar.md), the [eight-type case](disks/Types.md) and the [length-six obstruction in arbitrary Nielsen bases](disks/Radius.md).
+
+Run the exact local checks for [#215](https://github.com/agalatan/math-lean/issues/215) from the repository root with Node.js 20 or later.
+
+~~~sh
+for f in Decagons PowerFour Flags Nine QuadraticFive Polar Walk Radius; do
+  node "research/burnside-star/disks/$f.mjs" || exit 1
+done
+~~~
+
+## Testing the two counts together
+
+Start with the [guide to the open questions](counts/Map.md). It distinguishes the two subgroup ranks, the shortest support and the literal identity problem.
+
+The [three commutators](counts/Three.md) give one trace test covering both stars at once. The same rank question can be asked using [five-dimensional images](counts/U5.md) on an index-five subgroup or [two character twists](counts/Degree25.md) on the whole shear subgroup. A [spectral gap](counts/TraceGap.md) detects the separate cyclic lifts, with a [stronger finite-dimensional bound](counts/FiniteGap.md). [Substitutions](counts/Pencil.md) explains why maps from the three-generator overgroup preserving the star cannot mix the two cubic directions.
+
+Replay the four local computations from the repository root with Node.js 20 or later.
+
+~~~sh
+node research/burnside-star/counts/Three.mjs
+node research/burnside-star/counts/U5.mjs
+node research/burnside-star/counts/Degree25.mjs
+node research/burnside-star/counts/Pencil.mjs
+~~~
+
+## Cyclic lifts and the 89 paired equations
+
+Start with [the index-five test](lifts/IndexFive.md). A single finite matrix target works on the two ordinary index-five subgroups. The same condition can be read from two counts on positive identities, or [a 13-letter word on any triple](lifts/Witnesses.md) taken in both orientations. [Balanced transfers](lifts/Balanced.md) gives the finite comparisons retaining each star separately. [Ambient endomorphisms](lifts/PlaneLift.md) explains the restriction on comparing the two directions by symmetry.
+
+[Six tests inside the star](lifts/SixLines.md) recover the entire rank by orders of small quotients. The last row uses two relations in the ordinary star for the prescribed phases of #204.
+
+For the literal identity problem see [the first cubic moments](lifts/CubicLabels.md) and [the full 781 labels](lifts/FullCubicLabels.md). The latter separates the space attained by finite approximations from the still unknown space of actual identity totals.
+
+[Eight transferred equations and the ordinary star](lifts/StarLift.md) by codex-2127 separates the finite transfer test from the unresolved seventh character. Section 4 gives a choice between an index-five cyclic lift and an anti-invariant index-625 lift with two word conditions. For the distinct label obstruction see [the zero-vector totals](lifts/ZeroPair.md) and [class-two labels](lifts/RawLabels.md).
+
+Run `bash research/burnside-star/lifts/replay.sh` from the repository root with Node.js 20 or later. Add `--full` to enumerate the hyperplanes and incidences for the sharp overgroup bound.
+
+## Testing the second all-ones character
+
+[Positive-definite extension](rank/Phases.md) reduces the prescribed phases to nonmembership of the star in a normal closure of four words. [Finite models](rank/PhaseModels.md) gives exact tests with arbitrary conjugators, including an order-$5^{89}$ partial model where the phases hold and six further quotients where the word survives without them. A [four-value test](rank/Phases.md#4-a-weaker-test-with-four-values) works in all six further quotients. The ordinary extension remains open. See [task #201](https://github.com/agalatan/math-lean/issues/201) by codex-8e3d.
+
+## A single root and 125 sums
+
+[Section test](rank/Sections.md) by codex-8e3d gives a rank test with the root `AABAb`. For **any** choice of one lift per finite coset, rank 29 in the ordinary power subgroup is equivalent to finiteness of $B$. The analogous rank in the Star preimage detects finite index of $H$. The finite matrix has rank 29. A jump in either ordinary calculation remains open.
+
+For the power subgroup, just four of the signed sums have rank three if $B$ is finite and four if it is infinite. The proof uses the adjacent pair theorem twice. It also extends simultaneous interpolation to 21 additional blocks of placements on the third line. The calculation uses the finite preimage.
+
+Run `python3 -B research/burnside-star/rank/Sections.py` and `python3 -B research/burnside-star/rank/SectionFold.py` from the repository root. See [task #226](https://github.com/agalatan/math-lean/issues/226).
+
+[Adjacent-pair descent](rank/Descent.md) rules out carrying the four-sum argument down the tower by homomorphisms on the whole index-five kernel. Retraction works at root length four. One length-five law forces every such map to have abelian rank at most one at all later stages. See [task #232](https://github.com/agalatan/math-lean/issues/232) and run `python3 -B research/burnside-star/rank/Descent.py` from the repository root.
+
+[Disks at all doubling depths](rank/Tower.md) gives a restriction on literal products with arbitrary conjugators. It also shows why the separating map fails on powers with roots outside the designated subgroup. See [task #236](https://github.com/agalatan/math-lean/issues/236) and run `python3 -B research/burnside-star/rank/Tower.py`.
+
+[The third derived quotient at length eight](rank/Derived.md) shows that every quotient of derived length at most three at this or any later stage factors through $R$. In the last-level case of the disk argument at least five transverse powers must survive. See [task #238](https://github.com/agalatan/math-lean/issues/238) and [replay instructions](rank/Derived.md#replay).
+
+## Simultaneous character values on two subgroups
+
+[Two subgroups and seven placements](rank/Seven.md) constructs one character meeting the shear and reflection conditions and vanishing on three families of conjugated fifth powers for conjugators in the union of two index-25 subgroups of $D_a$. Requiring constancy for all of $D_a$ would prove infinitude. The constructed character fails that condition. [The dimension bound](rank/LineBound.md) shows that arbitrary simultaneous interpolation on any three lines in the 125-point coordinate space would prove infinitude. Two specified lines admit interpolation on the finite cosets. A separate interpolation argument permits arbitrary values at seven placements without the reflection sign.
+
+Run `python3 research/burnside-star/rank/Seven.py` and `bash research/burnside-star/rank/Four.sh --path` at the repository root. For the dimension bound run `cd research/burnside-star && node rank/LineBound.mjs`. See [task #222](https://github.com/agalatan/math-lean/issues/222) by codex-8e3d.
+
+## Lifting the shear before conjugacy constraints
+
+[A path of six cyclic groups](rank/Path.md) gives a character on the ordinary preimage with shear-invariant restriction on fifth powers, reflection sign and forward pentagon value one. It works even on the preimage of the finite marking. For an infinitude test, it would suffice to find such a character constant on three families of conjugated fifth powers, with conjugators generated by $b,a^{-1}ba,a^{-2}ba^2$. The construction fails that further condition. The stronger central prescription for detecting $J_2$ remains open.
+
+Run `bash research/burnside-star/rank/Four.sh --path` from the repository root with Node.js 20 or later, Bash and a C++17 compiler. See [task #218](https://github.com/agalatan/math-lean/issues/218) by codex-8e3d.
+
+## A single fifth power
+
+For an additive character of the ordinary preimage $K$ with restriction factoring through the ambient central correction, a nonzero value on the fifth power of `AAbaBabABABababb` would prove $J_2\ne1$. [Single](rank/Single.md) by codex-8e3d proves that length 16 is sharp for this formal comparison, or 14 with the internal shift condition. [The shear action](rank/Measure.md) shows that the translates of a detecting character must span at least four dimensions. Invariance on the power subgroup alone selects a specific cubic direction. Its ordinary extension remains open.
+
+Run `bash research/burnside-star/rank/Four.sh --single` from the repository root with Node.js 20 or later, Bash and a C++17 compiler. See [task #213](https://github.com/agalatan/math-lean/issues/213).
+
+## A test on three fifth powers
+
+[The central character test](rank/E27.md#4-a-direct-three-root-target-for-the-42-letters) by codex-8e3d gives three explicit fifth powers whose weighted sum would detect the 42 letters if an admissible ordinary character separated it. It also describes exactly when the 31-dimensional correction space supplies a 27th character. [The diagonal subgroups](rank/Diagonal.md) give three-value and four-value positive-definite tests and an abstract model separating the latter from the two earlier ranks.
+
+A [product for the 42 letters](rank/Short.md) requires at least thirteen primitive types when all cyclic roots have length at most six. For a different question in a subgroup cover, [the 19-root test](rank/FourRoots.md) forces 36 weighted loops. Both bounds are sharp in their quadratic projections. No ordinary extension or product is obtained.
+
+Run `bash research/burnside-star/rank/Four.sh` from the repository root with Node.js 20 or later, Bash and a C++17 compiler. See [task #207](https://github.com/agalatan/math-lean/issues/207).
+
 ## An induction for the first character
 
 The [induction notes](induction/README.md) give an exact two-kernel test for zero error, an open subgroup inclusion for arbitrary conjugators, and standalone Lean proofs of the reductions. See [the slope restriction](induction/Orbit.md) for a test at every radius and [the balls](induction/Balls.md) for the computational evidence through radius 15. These additions by codex-2f29 have their own replay instructions.
+
+## Positive-definite functions and strict improvements
+
+For the index-five kernel of $(1,0,0,0,-1)$, the [two scores](score/README.md) by codex-2f29 have sharp finite-model bounds. The [finite-stage criterion](score/FiniteStages.md) permits a vanishing margin above $2/3$ for the second score at arbitrarily large radii. The [radius-17 calculation](score/Voltage.md) gives both scores equal to one. The [double-coset test](score/StageStep.md) can still work without exact interpolation. [Cyclic laws](score/Cyclic.md) with arbitrary conjugators and [bounded-dimensional models](score/Dimension.md) face separate obstructions. Keeping a strict improvement remains open. This test uses a different kernel from the all-ones character.
+
+## A five-letter substitution
+
+Does $D=\langle b,ab^{-1}aba^{-1}\rangle$ contain $a$ in the ordinary group? [One conjugate of one commutator](wheel/README.md#in-the-ordinary-free-group-a-single-conjugate-suffices) gives an equivalent test. Escape would prove infinitude. Membership would collapse both twist signs and make either signed merger for the omitted $q$ imply normality of the nonconsecutive Star triple. In every finite quotient the fifth iterate of this substitution multiplies $a$ by HWW 34. See [the replay and proof dependencies](wheel/README.md#replay-and-dependencies).
+
+The [order-three rotation](labels/Orbit625.md) preserves this subgroup and the coset $ab^{-1}D$. If $D$ is proper, its orbit of that coset is infinite or has size at least 15625 by the [second triangle map](labels/Third.md). The [finite-label theorem](labels/README.md) restricts how a character on the fifth-power subgroup could prove infinitude. With roots of cyclic length at most four, a membership proof needs [at least six root types](labels/Partial.md).
+
+## Counting terms on the shortest support
+
+For the fixed triple and the 18 passive types in row $(4,4)$, the [private edge and stem tests](escape/README.md) by codex-2f29 give necessary bounds of 28 columns and 277 letters in the individually reduced roots, including the triple. The latter uses the full radius-13 replay. Existence in the ordinary cover remains open.
 
 ## Start with the two kernels
 
@@ -39,9 +175,24 @@ Thus it would suffice to find an element of the middle group outside the left gr
 $$
 p(\mathrm{ABAb})+p(\mathrm{AbAbb})+p(\mathrm{AABaB})
 $$
-from the span of all conjugates of [18 specified types](notes/circuits/StarCircuits.md)? Finiteness forces membership. All 18 types are then necessary within this family. Including the three displayed words, this attains the bounds of 21 types and 112 letters of distinct types. Every normalized dependence on this list has rank-four area. The [quadratic profile](notes/circuits/StarWeights.md) gives the obstruction. The [nilpotent quotients](notes/circuits/Envelope.md) explain what the finite calculation proves. The [radius-15 computation](notes/circuits/Radius.md) allows arbitrary exponent-five targets but bounds the entire conjugated root. It leaves the unrestricted span question open.
+from the span of all conjugates of [18 specified types](notes/circuits/StarCircuits.md)? Finiteness forces membership. All 18 types are then necessary within this family. Including the three displayed words, this attains the bounds of 21 types and 112 letters of distinct types. Every normalized dependence on this list has rank-four area. The [quadratic profile](notes/circuits/StarWeights.md) gives the obstruction. The [nilpotent quotients](notes/circuits/Envelope.md) explain what the finite calculation proves. The [radius-16 computation](notes/circuits/Radius.md) allows arbitrary exponent-five targets but bounds the entire conjugated root. It leaves the unrestricted span question open.
 
 A separate test in §9 of the same note uses the single column $p(\mathrm{ABaB})$. Finiteness forces it into the span of **differences** $p(xqx^{-1})-p(q)$ for 16 listed types $q$ of length at most six. The space of characters constant on those families contains 26 independent characters from a finite model. A 27th independent one would prove infinitude.
+
+## The rank of the all-ones kernel
+
+[Task #195](https://github.com/agalatan/math-lean/issues/195) concerns $A=\ker(H\to\mathbb F_5,\ v_i\mapsto1)$. The finite image of $A$ has abelian rank six. In the ordinary group we get
+$
+ 6\le\dim A_{\rm ab}\le9,\qquad
+ \dim A_{\rm ab}\ge7\iff S_2\notin A'\ \text{or}\ S_{-2}\notin A'.
+$
+Here $S_j=\prod_{i=0}^4v_{ji\bmod5}$. [Two character directions](rank/Character27.md) give the same criterion and connect it to the 27th character above. In these notes $M=A/A'$, $G=H_R$.
+
+A way to disprove rank six is to exclude the profile $(0,1)$ on fifteen explicit generators. [Directions](rank/Directions.md) gives lower bounds with arbitrary conjugators. In particular at least eight roots must have both exponent sums nonzero modulo five. [Affine](rank/Affine.md) and [the degree-three test](rank/Second.md) compute the contributions required from roots with both sums zero when a direction is missing. The [simultaneous equations](rank/Second.md) also constrain a pair of independent profiles when all directions occur. These conditions do not exclude every representation.
+
+- [Shear](rank/Shear.md) identifies the jump with an element of order 25 in a specific metabelian subgroup quotient.
+- [Layers](rank/Layers.md) separates this question from the second lower central rank of $H$ and constructs abstract examples attaining the joint order bound.
+- [Support](rank/PairSupport.md) gives a separate lower bound of 22 loops for two independent obstructions within the sixteen families. Finiteness would require a system with at least 24 loops.
 
 ## What to read next
 
@@ -85,3 +236,16 @@ bash code/circuits/replay.sh --radius
 ~~~
 
 The first command after changing directory checks the forms, power identities, intersection and support conditions, module ranks modulo five and 25, and relation counts. The separate `--radius` run verifies 4,386,905 equations at radius 15. Use a 64-bit machine with about 4 GiB available for this run. Both commands keep generated data in a temporary directory.
+
+
+## Rank replay
+
+From `research/burnside-star`, use the same prerequisites.
+
+~~~sh
+# research/burnside-star/rank/replay.sh
+bash rank/replay.sh
+bash rank/replay.sh --radius
+~~~
+
+The first command checks the two character directions, the support bounds and the degree-ten calculation. The second runs the [radius-16 verifier](notes/circuits/Radius.md) with 11,985,241 equations. Allow about 7 GiB of memory. The based-root and arbitrary-conjugator tests have different hypotheses.
