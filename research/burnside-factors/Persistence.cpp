@@ -1,5 +1,5 @@
 // research/burnside-factors/Persistence.cpp
-// codex-2127 · #389. Read the ordered basis from Syllables.cpp in basis mode.
+// codex-2127 · #389. #398 adds the eleven mode on the same input.
 #include "../burnside-infinity/positive/Checks/HWW.hpp"
 #include <deque>
 #include <utility>
@@ -10,23 +10,46 @@ template<class F> void walk(const Word& w,F visit) {
         visit(w.start^(k&1),w.digits[k]-'0');
 }
 
+vector<Word> readRoots(bool eleven) {
+    vector<Word> words;
+    words.reserve(eleven ? 5587600 : 1393296);
+    Word w;
+    while (cin>>w.start>>w.digits) {
+        assert((w.start==0 || w.start==1) && w.digits.size()<=10);
+        assert(w.digits.find_first_not_of("1234")==string::npos);
+        words.push_back(w);
+    }
+    assert(cin.eof() && words.size()==1393296);
+    if (!eleven) return words;
+    // Keep the smaller of each inverse pair. An odd root has no fixed
+    // point under inversion since the middle digit would equal 5-d.
+    for (int start:{0,1}) for (int code=0;code<(1<<22);++code) {
+        string v;
+        int rev=0;
+        for (int j=0;j<11;++j) {
+            int d=1+((code>>(20-2*j))&3);
+            v+=char('0'+d);
+            rev|=(4-d)<<(2*j);
+        }
+        if (code<rev) words.push_back({start,v});
+    }
+    assert(words.size()==5587600);
+    return words;
+}
+
 // Project rows to incidence coordinates. Each bucket holds the degree
 // and xor of row indices. Two permanent dummy incidences disable a
 // bucket with any nonunit entry, even after deleting the offending row.
 struct Bucket { int degree=0, ids=0; };
 constexpr unsigned width=1u<<27;
-vector<Word> peel() {
+vector<Word> peel(const vector<Word>& words) {
     vector<Bucket> b(width);
     vector<int> offsets{0},columns,pending;
-    vector<Word> words;
-    columns.reserve(66000000);
-    Word w;
-    while (cin>>w.start>>w.digits) {
-        assert((w.start==0 || w.start==1) && w.digits.size()<=10);
-        assert(w.digits.find_first_not_of("1234")==string::npos);
-        int row=words.size();
-        words.push_back(w);
-        vector<int> tags;
+    columns.reserve(49*words.size());
+    vector<int> tags;
+    for (int row=0;row<int(words.size());++row) {
+        const auto& w=words[row];
+        tags.clear();
         Q state{};
         walk(w,[&](int c,int d) {
             if (!c) tags.push_back(2*int(signature(state)%width));
@@ -45,7 +68,6 @@ vector<Word> peel() {
         }
         offsets.push_back(columns.size());
     }
-    assert(cin.eof() && words.size()==1393296);
     for (const auto& a:b) if (a.degree==1) pending.push_back(a.ids);
     vector<bool> used(words.size());
     for (size_t j=0;j<pending.size();++j) {
@@ -62,7 +84,6 @@ vector<Word> peel() {
     vector<Word> core;
     for (size_t i=0;i<words.size();++i) if (!used[i]) core.push_back(words[i]);
     cout<<"Unit singletons "<<words.size()-core.size()<<", core "<<core.size()<<endl;
-    assert(core.size()==2960);
     return core;
 }
 
@@ -78,25 +99,31 @@ void subtract(Row& a,const Row& b,int factor) {
     }
 }
 
-// Full HWW coordinates on the small remainder, keeping each dependency
-// in the original basis. Only unit pivots are admitted.
-vector<Row> eliminate(const vector<Word>& core) {
+// Use all coordinates at ten. The first 18 already suffice at eleven.
+// Keep each dependency in the original ordered list. Only unit pivots
+// are admitted, and the final cancellations are checked independently.
+vector<Row> eliminate(const vector<Word>& core,bool eleven) {
     map<V,int> labels;
     map<int,pair<Row,Row>> pivots;
     vector<Row> deps;
     for (int i=0;i<int(core.size());++i) {
         V state{};
+        Q q{};
         Row r,s{{i,1}};
         auto edge=[&](int sign) {
+            if (eleven) copy(q.d.begin(),q.d.end(),state.begin());
             int id=labels.emplace(state,int(labels.size())).first->second;
             add(r,id,sign);
         };
         walk(core[i],[&](int c,int d) {
             if (!c) edge(1);
-            while (d--) append(state,c+1);
+            while (d--) {
+                if (eleven) q=step(q,c+1);
+                else append(state,c+1);
+            }
             if (!c) edge(-1);
         });
-        assert(state==V{});
+        assert(eleven ? q.d==Q{}.d : state==V{});
         while (!r.empty() && pivots.count(r.rbegin()->first)) {
             auto [p,x]=*r.rbegin();
             const auto& [a,b]=pivots.at(p);
@@ -106,7 +133,7 @@ vector<Row> eliminate(const vector<Word>& core) {
         }
         if (r.empty()) {
             assert(s.rbegin()->first==i && s.rbegin()->second==1);
-            assert(core[i].digits.size()==10);
+            assert(core[i].digits.size()>=10);
             deps.push_back(s);
         } else {
             auto [p,x]=*r.rbegin();
@@ -115,7 +142,7 @@ vector<Row> eliminate(const vector<Word>& core) {
         }
     }
     cout<<"Further unit pivots "<<pivots.size()<<", dependencies "<<deps.size()<<endl;
-    assert(deps.size()==784);
+    assert(deps.size()==(eleven ? 27592u : 784u));
     return deps;
 }
 
@@ -164,7 +191,7 @@ void join(int u,int v) {
 vector<int> intervals(const Word& w) {
     vector<pair<int,int>> s;
     walk(w,[&](int c,int d) {s.emplace_back(c,d);});
-    int n=s.size(),id[51][51]={};
+    int n=s.size(),id[56][56]={};
     for (int j=1;j<=n;++j) for (int l=0;l+j<=n;++l) {
         int r=l+j;
         auto [c,d]=s[r-1];
@@ -209,7 +236,16 @@ Form form(const Word& w) {
         p.push_back(5*(w.start^(j&1))+w.digits[j]-'0');
     return p;
 }
-bool rectangle(const vector<Word>& core,const Row& r) {
+bool conjugatePower(Form w) {
+    // Conjugate the last syllable to the front until cyclically reduced.
+    while (w.size()>1 && w.front()/5==w.back()/5) {
+        int d=w.back();
+        w.pop_back();
+        w=mul({d},w);
+    }
+    return w.size()%5==0 && power(Form(w.begin(),w.begin()+w.size()/5),5)==w;
+}
+bool rectangle(const vector<Word>& core,const Row& r,bool eleven) {
     if (r.size()!=4) return false;
     vector<Form> terms;
     for (auto [i,c]:r) {
@@ -217,11 +253,22 @@ bool rectangle(const vector<Word>& core,const Row& r) {
         Form w=form(core[i]);
         terms.push_back(c==1?w:inv(w));
     }
-    // Terms in order vy, xv, v^-1, (xvy)^-1.
-    Form x=mul(terms[1],terms[2]), y=mul(terms[2],terms[0]);
-    for (const Form& z:{x,y})
-        if (z.size()!=10 || power({z[0],z[1]},5)!=z) return false;
-    return mul(mul(x,terms[0]),terms[3]).empty();
+    // Seek vy, xv, v^-1, (xvy)^-1. Retain the original stronger
+    // check (fixed ordering and literal short powers) in the ten run.
+    array<int,4> order={0,1,2,3};
+    do {
+        const auto &p=terms[order[0]], &q=terms[order[1]];
+        const auto &c=terms[order[2]], &d=terms[order[3]];
+        Form x=mul(q,c), y=mul(c,p);
+        if (!mul(mul(x,p),d).empty()) continue;
+        if (!eleven) {
+            for (const Form& z:{x,y})
+                if (z.size()!=10 || power({z[0],z[1]},5)!=z) return false;
+            return true;
+        }
+        if (conjugatePower(x) && conjugatePower(y)) return true;
+    } while (eleven && next_permutation(order.begin(),order.end()));
+    return false;
 }
 
 // Independently exhibit 96 differences killed already at radius 11.
@@ -246,11 +293,18 @@ void early(const vector<Word>& core) {
     cout<<"Disjoint quartets at radius 11: "<<selected.size()/4<<endl;
 }
 
-int main() {
+#include "OrbitFold.hpp"
+
+int main(int argc,char** argv) {
+    bool eleven=argc==2 && string(argv[1])=="eleven";
+    if (argc!=1 && !eleven) return 2;
     readTable();
     setup();
-    auto core=peel();
-    auto deps=eliminate(core);
+    auto words=readRoots(eleven);
+    auto core=peel(words);
+    assert(core.size()==(eleven ? 64032u : 2960u));
+    auto deps=eliminate(core,eleven);
+    if (eleven) OrbitFold::transition(words,core,deps);
     vector<vector<int>> edges;
     for (const auto& w:core) edges.push_back(intervals(w));
     int direct=0,other=0;
@@ -262,12 +316,16 @@ int main() {
         }
         if (sum.empty()) ++direct;
         else {
-            assert(rectangle(core,r));
+            assert(rectangle(core,r,eleven));
             ++other;
         }
     }
     cout<<"Integral cancellations "<<direct<<", mixed differences "<<other<<endl;
-    assert(direct==720 && other==64);
-    early(core);
-    cout<<"Persistent integral rank "<<1393296-deps.size()<<endl;
+    if (eleven) {
+        assert(direct==21816 && other==5776);
+    } else {
+        assert(direct==720 && other==64);
+        early(core);
+    }
+    cout<<"Persistent integral rank "<<words.size()-deps.size()<<endl;
 }
