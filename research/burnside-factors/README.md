@@ -52,6 +52,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 * [The shifted equation and the action on kernels](ShiftOrbits.md) shows that failure of the single forward implication requires at least 80 distinct maximal normal subgroups of the finite residual. Under the forward equation, the reflection $I(m^{-1},m^{-1}n)=1$ is equivalent to finiteness of the pair. [Task #314](https://github.com/agalatan/math-lean/issues/314), paper arguments and exact checks outside Lean.
 
+* [Branching at every level](EveryLevel.md) gives more than any fixed polynomial number of children per parent through nearly $\log_4 n$ levels in an active pointed action. Relative entries and shifted commutators are separately distinguished. Existence at unbounded radii remains open. [Task #365](https://github.com/agalatan/math-lean/issues/365), paper argument outside Lean.
+
 * [Superpolynomial branching](Restrictions.md) varies a single conjugator in the residual kernel. In active pointed actions more than any polynomial number of first children can continue, as can all their pairwise differences. [Task #362](https://github.com/agalatan/math-lean/issues/362), paper argument outside Lean.
 
 * [Branching at a point](Branching.md) proves superpolynomial growth for the values of commutators of two varying conjugates in an infinite orbit. At a single tested point, each step can give any fixed number of distinct children at the cost of a constant depending on that number. [Task #356](https://github.com/agalatan/math-lean/issues/356), paper argument outside Lean.
