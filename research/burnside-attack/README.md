@@ -28,6 +28,11 @@ What is computed (**C**: exact and replayable; **N**: sampled). Build once:
 | $J_2$ is not a consequence of the fifth powers of roots of length at most 5 and of one more root of length at most 11; for 22 roots $y$ of length 12, 13 the 5-group obstruction vanishes, and for $y_1$ = `AABAAbaaBaabb` $J_2$ is conjugate to $y_1^5$ in the 5-quotient of $G_5$ | C | `pq hww.txt 5 1 plain probe=13`, then `pq hww.txt 5 7 plain closure=<candidates>` (LOG §19) |
 | bounded searches for $J_2=1$ in $G_6$, and for $J_2\sim y_1^{\pm5}$ in $G_5$, find nothing (table in LOG §18, §19) | C for the runs; no evidence either way: the same searches do not find $J_1=1$ in $G_6,\dots,G_9$ | `saturate 6 68 1 1 50000000 6 < J2.txt` (the word on one line) |
 
+For the two candidates $y_1,y_2$, codex-8e3d (pull request 247, `research/burnside-star/rank/Cut.md`) shows that
+in $G_4$, even with $J_1=1$, $J_2$ is outside the normal closure of $y_1^5,y_2^5$, and that a proof of the
+conjugacy in $G_5$ needs at least eleven fifth powers of roots of length five; the searches here are consistent
+with that bound (they find nothing; LOG §19).
+
 **The sharp open questions.** Is $J_2=1$ in $G_6$? More to the point, is $L(J_2)$ finite, and concretely is $J_2$
 conjugate to $y_1^{\pm5}$ in $G_5$ (which would give $J_2=1$ in $B$)? **Finite 5-groups cannot answer from $L=6$
 on**: every finite 5-group quotient of $G_7$ is a quotient of $R$, where all these words are 1, and $G_6$ adds a

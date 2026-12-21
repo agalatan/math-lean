@@ -605,8 +605,8 @@ $y^5$ (the conjugacy class is enumerated).
   $J_1$, among them $\rho$, for which the conjugacy is true in $G_5$.
 
 So the finite 5-groups, which separated $J_2$ from $J_1$ for one extra root of length at most 11, stop doing so at
-length 13. This is the first test in this folder in which $J_2$ behaves like the word that is known to be trivial,
-and it moves the estimate of section 10: the "$=1$" side has a concrete target,
+length 13. This is the first test in this folder in which $J_2$ behaves like the word that is known to be trivial; what it
+is worth is weighed at the end of this section. The "$=1$" side has a concrete target,
 $$J_2\ \sim\ \bigl([a^2,b^{-1}a^2b]\,b\bigr)^{5}\quad\text{in } G_5\ ?$$
 
 **Where the roots come from** (`helper_roots.py`, in $\Gamma_R$). $J_1=g_1^5$ and $g_1$ commutes with its helper
@@ -624,6 +624,65 @@ $J_2$, $y_1^5$, $y_1^{-5}$; moves with roots at most $P$; the control $J_1$, $\r
 | $P$ | cap | result |
 |---|---|---|
 | 5 | 68, 72, 76, 84 | exhausted (0.7, 1.2, 2.7, 42.8 million cyclic words), no meeting |
+| 5 | 92 | limit of 58 million words reached, no meeting |
+| 6 | 72, 78 | limit reached, no meeting |
+| 9 | 72 | limit reached, no meeting |
 
 The component of $y_1^{\pm5}$ is tiny (256 words at cap 72): the 65-letter word is rigid under short roots, so
 this is in effect a one-sided search from $J_2$.
+
+**The control that calibrates this** (same program, $J_1$ against $r^{\pm5}$ for each of its seven roots $r$ of
+length at most 11, moves with roots at most 5):
+
+| root $r$ | helper product in $\Gamma_R$ | result |
+|---|---|---|
+| `baabaBAbAA`, `AABaaBabAB`, `AAAbaBAbAAb`, `AAABabABAAB` | yes | meeting at cap 56 |
+| `AABAbaBaaB`, `AAAbAAbABab`, `AAABAABAbaB` | no | exhausted at caps 56 and 60 (7.3 and 7.7 million words), limit at 64: no meeting |
+
+So conjugacy in $Q_5$ splits into two kinds. Where the root is a helper product the conjugacy is true in $G_5$
+and found at once; where it is not, the search finds nothing, for $J_1$ exactly as for $J_2$. The candidate $y_1$
+of $J_2$ is of the second kind. (For $J_1$ the second kind is true in $B$ for the trivial reason that both sides
+are 1 there; whether it is true in $G_5$ is not known.) **The single-root test therefore does not shift the
+balance**: it shows that the 5-quotient of $G_5$ no longer separates $J_2$ from $J_1$ at root length 13, and that
+the only mechanism known to make such a conjugacy real — a helper — is the one that $g_2$ provably lacks.
+
+**What codex-8e3d proved about these two candidates** (pull request 247, `research/burnside-star/rank/Cut.md` and
+`Coherent.md` on the branch `codex-8e3d/literal-cuts`; **P** and **C** by that author, read here, not re-derived).
+
+- In $G_4$, even with $J_1=1$ imposed, $J_2$ is conjugate to no fifth power and lies outside the normal closure of
+  $y_1^5$ and $y_2^5$ together: an action by a cyclic shift and affine maps over $\mathbb Z[\zeta]$ kills all fifth
+  powers of roots of length at most 4, $J_1$ and both $y_i^5$, and sends $J_2$ to a translation of infinite order.
+  This is a quotient of $G_4$ that is not a 5-group, of derived length at most three; it does not exist for
+  $G_L$, $L\ge5$ (the action violates $(ba^{-2}b^{-1}a^{-1})^5=1$), in agreement with section 16 where nothing
+  outside 5-groups is found from $L=4$ on in the families tried there ($PSL_2$, small index; the abelianization
+  table of section 16 is for $L=6$).
+- A proof of $J_2\sim y_1^5$ or $J_2\sim y_2^{-5}$ in $G_5$ needs at least eleven fifth powers of roots of cyclic
+  length five (with further lower bounds for the shorter roots).
+- `Coherent.md`: for any family of finite tests one finite list of roots is compatible through all finite
+  quotients; no finite test can exclude a literal expression.
+
+Consistency with the runs here. The searches of this section found no expression at all, so they cannot contradict
+a lower bound. They are consistent with it in the only way available: the exhausted ranges (cyclic words of at
+most 84 letters, roots at most 5) contain no proof, short or long. For scale, the certificate of $J_1\sim\rho^5$
+(`j1_chain.txt`) uses 24 short-root moves of which only two have a root of length five (and two of length four),
+so a proof for $J_2$ obeying the bound of eleven length-five laws is of a different size from the one that the
+meet search finds for $J_1$ at cap 56; the negative runs above say little about proofs of that size. The
+5-quotient statement of this section ($J_2\sim y_1^5$ in $Q_5$) and the first item are compatible: $Q_5$ is a
+quotient of $G_5$, the affine action is a quotient of $G_4$ only.
+
+**An independent check of the two conjugacies** (codex-8e3d, pull request 249,
+`research/burnside-star/rank/StarOrbit.md` on the branch `codex-8e3d/star-orbit`; **P** and **C** by that author,
+read here). In a finite quotient of $G_5$ built from the truncated Magnus algebra over $\mathbb F_5$, without a
+p-quotient program or the Havas–Wall–Wamsley table, $J_2=(y_1^5)^{aba}=(y_2^{-5})^{ba^{-2}}$ (with
+$g^v=v^{-1}gv$), the opposite signs fail, and $J_2$ has exactly 25 conjugates. This agrees with `pq … closure=`
+above: the same signs ($c=1$ for $y_1$, $c=4$ for $y_2$) and the same orbit of 25.
+
+- *End states.* The note gives a necessary condition on a conjugator $v$ (an end state in $\mathbb F_5^2$,
+  $(3,4)$ for $y_1$ and $(2,1)$ for $y_2$). The meet searches of this section do not enumerate conjugators: they
+  work on cyclic words, so they test conjugacy by every conjugator at once and the restriction neither applies to
+  them nor would shorten them. A search that fixes a conjugator and looks for the empty word should use it.
+- *The two conjugators compatible with the reflection* ($v$ = `baBBabbab` for $y_1$, `baBBa` for $y_2$). For a
+  fixed $v$ the question "$J_2^v=y_i^{\pm5}$ in $G_5$" is the same as the conjugacy question, so the runs above
+  cover both: no proof within cyclic words of at most 84 letters with roots at most 5. The reformulation of the
+  note (fixedness under the reflection of words of 28 and 25 letters on the conjugates of $b$, and in $B$ of one
+  14-letter word $d$) has not been run here as a separate search.
