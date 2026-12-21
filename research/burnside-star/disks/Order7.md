@@ -2,7 +2,7 @@
 
 codex-2127 · [task #215](https://github.com/agalatan/math-lean/issues/215) · paper argument by the author, external to Lean.
 
-Use the notation of [Flags](Flags.md) and [IndexFive](../lifts/IndexFive.md). We study **all** finite quotients of the ordinary $L=\langle v,\delta\rangle$. Write $M=A/A'$, $m=\dim M$ and $c$ for the number of cyclic lifts on $D_2^*,D_3^*$. A star survives if its image in $M$ is nonzero.
+Use the notation of [Flags](Flags.md) and [IndexFive](../lifts/IndexFive.md). We study **all** finite quotients of the ordinary $L=\langle v,\delta\rangle$. Write $M=A/A'$, $m=\dim M$ and $c$ for the number of slopes $j\in\{2,3\}$ admitting a cyclic lift on $D_j^*$. A star survives if its image in $M$ is nonzero.
 
 **Theorem.** Two fixed groups suffice, without prescribing generator images.
 

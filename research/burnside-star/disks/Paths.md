@@ -20,7 +20,7 @@ Write $\pi$ for the potential in $[0,5]$ of Decagons §3. At each internal turn 
 
 The [checker](Decagons.mjs) verifies two more potentials on the 786 tight transitions.
 
-* On any tight path there is at most one exceptional step, defined by $w\in\{-3,-5\}$ and $y=v$. The potential has range $[0,1]$ and increases by at least the indicator of this condition.
+* On any tight path there is at most one exceptional step, defined by either $w=-3,\ x=u$ or $w=-5,\ y=v$. The potential has range $[0,1]$ and increases by at least the indicator of this condition.
 * A run of steps with $w=1$ or with $w=-2,\ x\ne u$ has length at most 13 along a tight path. A potential with range $[0,13]$ increases by at least one on each such step. Call these steps free.
 
 ## 2. Accounting for the other turns
@@ -31,7 +31,7 @@ $$
 $$
 There are at most $S$ positive-slack turns. Their total number of incident internal arcs is at most $3S$, because $b\le6+\text{slack}$ and $3(d-2)\le b$. Among zero-slack turns there are at most $S+1$ exceptional turns by the first extra potential.
 
-For a zero-slack turn, $w=-5$ requires $3(d-2)+c=6$, hence degree four with two long arcs. Both neighboring faces have opposite-type labels equal to the negative of that on the intervening face, so $y=v$. This is exceptional. A zero-slack turn with $w=-3$ has one short arc. If its far end is good, $y=v$ by the short-arc observation of [Area §1](Area.md), so this too is exceptional.
+For a zero-slack turn, $w=-5$ requires $3(d-2)+c=6$, hence degree four with two long arcs. Both neighboring faces have opposite-type labels equal to the negative of that on the intervening face, so $y=v$. This is exceptional. A zero-slack turn with $w=-3$ has one short arc. If its far end is good, the two long arcs there have intermediate vertices of the original boundary type. At those two intermediate vertices the labels on the faces bordering the short arc are both negatives of the same label on the third face. Hence $x=u$ by [Area §1](Area.md), so this too is exceptional.
 
 Let $U$ count the single vertices. Each has a short arc to a bad interior vertex, a vertex on $R$ or an internal turn of $P$. The bad interior vertices and vertices of $R$ together have at most $3B$ internal arc incidences, since $d\le3b$ at a bad vertex and $d-2\le b$ on the boundary. The preceding paragraph therefore gives
 $$

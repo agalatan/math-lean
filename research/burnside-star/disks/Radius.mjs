@@ -105,7 +105,9 @@ for(const extra of [[],tails]){
 // The first 31 powers in ZeroPair form a basis modulo the generator powers.
 const words='AB Ab AAB AAb ABB Abb AABB AAbb ABAb ABaB AABAB AABAb AABaB AABab AAbAB AAbAb ABAbb ABBaB ABBab ABaBB AABABB AABAbb AABBAb AABBaB AABBab AABabb AAbAbb ABABab ABaBab AABABaB AABABab'.split(' ')
 const units=words.map((_,i)=>words.map((_,j)=>+(i===j)))
-const decode=reduce(words.map((w,i)=>[...image(fifth(w)),...units[i]]))
+const powerBasis=words.map(w=>image(fifth(w)))
+assert.equal(rank(powerBasis),31)
+const decode=reduce(powerBasis.map((r,i)=>[...r,...units[i]]))
 assert.equal(decode.rank,31)
 function vector(v){
  const r=decode.project([...v,...Array(31).fill(0)])

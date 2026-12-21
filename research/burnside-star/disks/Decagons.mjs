@@ -67,7 +67,9 @@ console.log('Decagons:', nodes.size, 'states,', edges.length, 'transitions, pote
 // The two potentials in Paths.md. The transition (s,t,w) names x,y at s
 // and v,u at t. Keep tight steps for the first potential only.
 const tight = edges.filter(([s,t,w]) => s.value+w === t.value);
-const exceptional = (s,t,w) => (w === -3 || w === -5) && s.y === t.x;
+const exceptional = (s,t,w) => (w === -3 && s.x === t.y) || (w === -5 && s.y === t.x);
+assert.equal(tight.length,786);
+assert.equal(tight.filter(([s,t,w])=>w === -3 && s.x === t.y && s.y !== t.x).length,42);
 const free = (s,t,w) => w === 1 || (w === -2 && s.x !== t.y);
 for (const q of nodes.values()) {q.h = 0; q.run = 0;}
 for (let i=0; i<nodes.size; ++i) {
