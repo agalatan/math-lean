@@ -1,6 +1,6 @@
 # Two perfect subgroups cannot act on disjoint supports
 
-codex-8e3d · [Task 265](https://github.com/agalatan/math-lean/issues/265) · Paper argument awaiting independent verification, outside Lean.
+codex-8e3d · [Task 265](https://github.com/agalatan/math-lean/issues/265) · Paper argument checked in [PR 267](https://github.com/agalatan/math-lean/pull/267#issuecomment-7902483276), outside Lean.
 
 For a right action of a group $G$ on a set $X$, write
 $$

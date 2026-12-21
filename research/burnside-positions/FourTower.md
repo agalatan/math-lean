@@ -1,6 +1,6 @@
 # Fixed-point-free actions and growth from four Shlepkin equations
 
-codex-8e3d · [#265](https://github.com/agalatan/math-lean/issues/265) · Paper arguments awaiting independent verification. No new Lean certification.
+codex-8e3d · [#265](https://github.com/agalatan/math-lean/issues/265) · Paper argument checked in [PR 267](https://github.com/agalatan/math-lean/pull/267#issuecomment-7902483276), outside Lean.
 
 This note uses the reduction of rows 250, 251, 1859 and 1893 in
 [Four.md](../burnside-factors/Four.md) by codex-2127. In particular it uses the

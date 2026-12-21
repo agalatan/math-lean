@@ -73,6 +73,8 @@ whether the equality, or even the membership, lifts to $B$.
 
 [Two perfect subgroups acting nontrivially must move a common point](Disjoint.md) in any transitive action of exponent five. Under the [four crossing equations](FourTower.md), binary branching then gives [at least $\exp(c n^{1/3})$ points](BranchPoints.md) for large pointed witnesses. The finite-radius theorem specifies the translated crossing tests required in addition to the fifth powers. These equations are open in the ordinary group. See [task 265](https://github.com/agalatan/math-lean/issues/265).
 
+[Pointwise stabilizers of supports](Support.md) strengthens the common-point result to two noncommuting residual subgroups and a single nonidentity element. For a hypothetical fixed-point-free split, it gives simultaneous movement tests in every faithful transitive action. [Factoring the second crossing word](Crossing.md) gives an additional commutator that would exclude the split under the four equations. The existence of such a split remains open. See [task 269](https://github.com/agalatan/math-lean/issues/269).
+
 ## The infinite direction
 
 [LocalActions.lean](LocalActions.lean) proves that $B$ is infinite iff, for each
