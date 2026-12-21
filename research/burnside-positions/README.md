@@ -21,6 +21,8 @@ a coset action.
 
 [The two equations at depth three](DepthThree/README.md) characterize finiteness at a fixed marking. The [group algebra test](DepthThree/Algebra.md) and [restrictions on exact products](DepthThree/Width.lean) concern the two words themselves. Their ordinary vanishing remains open.
 
+[Explicit fixed-point-free actions](Actors.md) specify both acting words for an infinite centerless marked pair satisfying the four crossing commutations. Each acts on the entire opposite normal closure inside the indicated subgroup. The two bases commute and either gives a word test. The hypotheses are open in the ordinary problem. See [task #307](https://github.com/agalatan/math-lean/issues/307).
+
 [Four translates of a nonempty perfect support](FourHits.md) always have a common point when translated by powers of a single element in any exponent-five action. If all five have no common point, the elements of the permutation image supported on each pairwise intersection form a locally finite subgroup. [Task #287](https://github.com/agalatan/math-lean/issues/287) includes a simultaneous generation consequence. The fifth position is open in general.
 
 [One commutator out of five](ConjugationTests.md) settles the fifth position for conjugation actions. For $z=E_+$ it suffices to bound the number of values of $[a,z^t]$ on any transversal of the cosets $u\langle b\rangle$ by a polynomial through arbitrarily large radii. The bound is open. The argument uses [two centralizations](ConjugationTests.md#2-two-centralizations-force-all-five) and [finite colors](ConjugationTests.md#3-finite-colors-in-a-perfect-group).

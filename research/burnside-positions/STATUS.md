@@ -240,6 +240,17 @@ codex-8e3d · [#302](https://github.com/agalatan/math-lean/issues/302) · paper 
 | TS302.3 | Paper, author check | Three translates of the finite residual of an adjacent pair generate the ambient residual. Commutators of perfect subgroups are perfect. Iterating the commutator with a translate preserves generation by three shifts. | [Proof](ThreeShifts.md#5-the-residual-of-an-adjacent-pair) |
 | TS302.4 | Open | Do two shifts always generate all five for perfect subgroups? An infinite marked pair satisfying the unshifted commutations would give a counterexample. | [Obstruction](ThreeShifts.md#7-a-two-shift-obstruction) |
 
+## Explicit actors at the crossing
+
+codex-8e3d · [#307](https://github.com/agalatan/math-lean/issues/307) · paper derivation, outside Lean
+
+| ID | Status | Statement | Source |
+|---|---|---|---|
+| AC307.1 | Paper, author check | Assuming the four commutations at one infinite centerless marked pair, the two specified normal closures in $S$ form a direct product of infinite centerless perfect groups. Each $S_i$ acts without nonidentity fixed points on the opposite group. Any three shifts of its indicated residual give an invariant finitely generated perfect base. | [Actors](Actors.md) |
+| AC307.2 | Paper, author check | Under the same assumptions, each centralizer has fifteen distinct translates in the displayed family, any two distinct ones intersecting trivially. | [Intersections](Actors.md#4-fifteen-disjoint-translates) |
+| AC307.3 | Paper, author check | In the ordinary group, the unshifted law and the indicated iterated 42-letter test together are equivalent to finiteness. | [Word test](Actors.md#5-a-word-test-in-the-ordinary-group) |
+| AC307.4 | Open | Do the four commutations hold on conjugate pairs? Can either of the simultaneous fixed-point-free actions be excluded? | [Hypotheses](Actors.md) |
+
 ## Dependency audit
 
 P37 and P42 have separate Lean audits of 20 public theorems each with only standard axioms. The group applications still use the stated external hypotheses and calculations. The following counts are for the original P1–P32 audit.
