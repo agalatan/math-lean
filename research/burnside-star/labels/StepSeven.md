@@ -93,6 +93,8 @@ $$
 $$
 By (1), $[D,E]\ne1$. Therefore $W=\langle A_u(x),y\rangle$ must either be finite of class **exactly four**, or have a nontrivial perfect fifth lower central subgroup. Neither case has been excluded. The [triangular example](StepPlane.md#4-a-limit-of-the-quadratic-argument) explains why the general quadratic equations alone permit a noncommuting pair.
 
+The [midpoint criterion](Midpoint.md) separates these two cases by testing whether $D$ commutes with $B^{-1}DB$.
+
 ## Replay
 
 From the repository root with Node.js 20 or later, run
