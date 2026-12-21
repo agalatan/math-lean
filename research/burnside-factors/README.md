@@ -26,6 +26,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
+* [Finite colors on a conjugacy class](Recurrence.md) gives a cover test without the four crossing hypotheses. If killing $x$ gives a finite quotient, finiteness of the original exponent-five pair is equivalent to covering the residual conjugates of $x$ by finitely many locally finite subgroups. A finite list of centralizers of elements with the same quotient property also suffices. [Task #322](https://github.com/agalatan/math-lean/issues/322), paper proof using nilpotent polynomial recurrence outside Lean.
+
 * [The shifted equation and the action on kernels](ShiftOrbits.md) shows that failure of the single forward implication requires at least 80 distinct maximal normal subgroups of the finite residual. Under the forward equation, the reflection $I(m^{-1},m^{-1}n)=1$ is equivalent to finiteness of the pair. [Task #314](https://github.com/agalatan/math-lean/issues/314), paper arguments and exact checks outside Lean.
 
 * [Minimum covers and normalizers](Normalizers.md) shows that a finite cover of the $X$-class in an infinite ordinary group would give a finitely generated infinite simple group embedding in itself with infinite-index image. It also excludes every indicated adjacent membership in the ordinary pair under those hypotheses. [Task #313](https://github.com/agalatan/math-lean/issues/313), paper argument outside Lean.
