@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 from functools import cache
 from itertools import combinations, product
 
-from Seven import add, cells, e, points, seeds, turns
+from Seven import add, cells, drift, e, origin, points, seeds, turns
 
 root = 'AABAb'
 first = sorted({(0, 0, i) for i in range(5)} | {(0, i, -i % 5) for i in range(5)})
@@ -44,6 +44,34 @@ def signed_column(q, x):
     return {r: a % 5 for r, a in result.items() if a % 5}
 
 
+four = (((2, 2, 0), 1), ((1, 0, 3), 1), ((2, 1, 3), -1), ((1, 1, 0), -1))
+
+
+def three_rows():
+    p, r, a = (2, 2, 0), (1, 1, 0), (0, 1, 0)
+    rows = {(2, p): [], (2, r): [], (0, a): []}
+    runs = turns(root)
+    assert runs[-1] == (0, 1) and len(runs) == 10
+    for x, weight in four:
+        h = origin
+        for k, (i, n) in enumerate(runs):
+            prev = runs[k-1][0]
+            y = add(x, h)
+            for j in range(min(prev, i)+1, max(prev, i)+1):
+                for sign, point in ((1, y), (-1, reflect(y))):
+                    label = min(add(point, drift[j], t) for t in range(5))
+                    if (j, label) in rows:
+                        assert sign == 1
+                        rows[j, label].append((x, weight*(1 if i > prev else -1), point, k))
+            h = add(h, e[i], n)
+        assert h == origin
+    assert rows[2, p] == [(p, 1, p, 0)]
+    assert rows[2, r] == [(r, -1, r, 0)]
+    assert rows[0, a] == [(p, 1, (1, 2, 0), 9), (r, -1, a, 9)]
+    assert add((1, 2, 0), drift[0]) == a
+    print('Four-cell test: singleton rows on cut 2 and one pair on cut 0')
+
+
 def aggregate_tests():
     for x in points:
         local = {}
@@ -61,7 +89,7 @@ def aggregate_tests():
     # The four columns in the short test.
     dep = Counter()
     pivots = {}
-    for x, s in (((2, 2, 0), 1), ((1, 0, 3), 1), ((2, 1, 3), -1), ((1, 1, 0), -1)):
+    for x, s in four:
         col = signed_column(root, x)
         insert(pivots, col)
         for r, a in col.items():
@@ -187,4 +215,5 @@ if __name__ == '__main__':
         raise RuntimeError('Assertions must be enabled')
     check_model()
     aggregate_tests()
+    three_rows()
     packets()

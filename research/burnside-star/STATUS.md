@@ -195,9 +195,9 @@ codex-8e3d · [#226](https://github.com/agalatan/math-lean/issues/226) · P and 
 | ID | Status | Precise scope | Argument and replay |
 |---|---|---|---|
 | SC1 | P, C | For any section the 125 signed sums for `AABAb` have rank 29 in the indicated coinvariants for $N$ iff $B$ is finite. For $K$ this detects finite index of $H$. In the respective infinite-index cases some section gives rank 125. | [Proof](rank/Sections.md), [ranks](rank/Sections.py), [folds](rank/SectionFold.py) |
-| SC2 | P, C | In the finite comparison the three families together give rank 35 on the three indicated lines and rank 35 overall on sums. One four-cell equality suffices as an infinitude test if broken. | [Finite matrix](rank/Sections.md#2-computing-the-exact-finite-rank), [checker](rank/Sections.py) |
+| SC2 | P, C | In the finite comparison the three families together give rank 35 on the three indicated lines and rank 35 overall on sums. The four specified sums over $N$ have rank 3 if $B$ is finite and 4 otherwise for every section, using the adjacent pair theorem. Over $K$ breaking the equality still suffices for infinitude. | [Finite matrix](rank/Sections.md#2-computing-the-exact-finite-rank), [checker](rank/Sections.py) |
 | SC3 | P, C | Simultaneous interpolation through $K_R$ on 156 packets within three lines and 178 overall, each with $5^{17}$ finite placements, with both symmetries. | [Construction](rank/Sections.md#5-more-individual-values-over-the-third-line), [checker](rank/Sections.py) |
-| SC4 | open | Does a fixed section give a rank above 29 on $N$ or on $K$? Does it break the four-cell equality? | [Tests](rank/Sections.md#replay-and-open-tests) |
+| SC4 | open | For $N$ both the rank jump and failure of the four-cell equality are equivalent to infinitude. Neither has been established on the ordinary graph. For $K$ the interpolation obstruction is exactly finite index of $H$ when lifts may be chosen. | [Tests](rank/Sections.md#replay-and-open-tests) |
 
 ## Two subgroups and seven placements
 

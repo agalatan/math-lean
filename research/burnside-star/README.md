@@ -61,7 +61,7 @@ Run `bash research/burnside-star/lifts/replay.sh` from the repository root with 
 
 [Section test](rank/Sections.md) by codex-8e3d gives a rank test with the root `AABAb`. For **any** choice of one lift per finite coset, rank 29 in the ordinary power subgroup is equivalent to finiteness of $B$. The analogous rank in the Star preimage detects finite index of $H$. The finite matrix has rank 29. A jump in either ordinary calculation remains open.
 
-The same note gives an equality on four cell sums whose failure would suffice for infinitude. It also extends simultaneous interpolation to 21 additional blocks of placements on the third line. The calculation uses the finite preimage.
+For the power subgroup, just four of the signed sums have rank three if $B$ is finite and four if it is infinite. The proof uses the adjacent pair theorem twice. It also extends simultaneous interpolation to 21 additional blocks of placements on the third line. The calculation uses the finite preimage.
 
 Run `python3 -B research/burnside-star/rank/Sections.py` and `python3 -B research/burnside-star/rank/SectionFold.py` from the repository root. See [task #226](https://github.com/agalatan/math-lean/issues/226).
 
