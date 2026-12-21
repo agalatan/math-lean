@@ -12,6 +12,7 @@
 // usage: pq <hww.txt> <L> <levels> [shear|plain] [star]
 //         [roots=<file>] [report=<n>]
 //   "shear": the relators are also closed under the shear;  "star": the star subgroup in the last quotient;
+//   probe=n: at level 1, the words of length n whose fifth power is a multiple of a test word;
 //   roots=: more roots, one word per line;  rel=<word or name of a test word>: one more relator;  report=n: list the words of length n whose fifth power is not 1 in
 //   the last quotient
 #include <cassert>
@@ -189,6 +190,30 @@ int main(int argc, char** argv) {
       if (!x.nf.empty()) { printf("root %s: fifth power not trivial at the previous level\n", k.c_str()); return 1; }
       sp.add(x.tv);
     }
+    for (int i = 4; i < argc; i++) if (level == 1 && string(argv[i]).rfind("probe=", 0) == 0) {
+      // which roots of the given length have a fifth power proportional, at this level, to each test word
+      int len = atoi(argv[i] + 6);
+      map<string, vector<int>> tv; for (auto& [name, w] : test) { El x = ev(w); sp.reduce(x.tv); tv[name] = x.tv; }
+      string w(len, 'a'); const char* al = "abAB"; vector<int> d(len, 0); long tot = 0, nz = 0; map<string, long> cnt;
+      for (;;) {
+        for (int q = 0; q < len; q++) w[q] = al[d[q]];
+        if (red(w) == w && (w[0] ^ 32) != w[len - 1]) {
+          string w5; for (int q = 0; q < 5; q++) w5 += w;
+          El x = ev(w5); tot++;
+          if (x.nf.empty()) {
+            sp.reduce(x.tv); bool z = true; for (int t : x.tv) if (t) z = false;
+            if (!z) { nz++;
+              for (auto& [name, v] : tv) for (int c = 1; c < 5; c++) { bool eq = true; for (int t = 0; t < T && eq; t++) if ((x.tv[t] - c * v[t]) % 5) eq = false;
+                if (eq) { if (cnt[name]++ < 6) printf("   %s^5 = %s^%d at level 1\n", w.c_str(), name.c_str(), c); } }
+            }
+          } else nz++;
+        }
+        int q = len - 1; while (q >= 0 && ++d[q] == 4) d[q--] = 0; if (q < 0) break;
+      }
+      printf("probe: words of length %d: %ld, fifth power not 1 at level 1: %ld;", len, tot, nz);
+      for (auto& [name, c] : cnt) printf("  proportional to %s: %ld", name.c_str(), c);
+      printf("\n"); fflush(stdout);
+    }
     int r = T - sp.rank();
     printf("level %d: generators %d, tails %d, consistency rank %d, with the relators %d, new generators %d\n",
            level, G.n, T, cons, sp.rank(), r);
@@ -208,10 +233,10 @@ int main(int argc, char** argv) {
     H.defp.assign(n2 + 1, 0); H.defc.assign(n2 + 1, vector<char>(n2 + 1, 0));
     for (int i = 1; i <= G.n; i++) {
       H.pw[i] = G.pw[i]; H.defp[i] = G.defp[i];
-      if (PT[i] >= 0) { W w = tailword(PT[i]); H.pw[i].insert(H.pw[i].end(), w.begin(), w.end()); if (newgen[PT[i]]) H.defp[i] = 1; }
+      if (PT[i] >= 0) { W w = tailword(PT[i]); H.pw[i].insert(H.pw[i].end(), w.begin(), w.end()); if (newgen[PT[i]]) { H.defp[i] = 1; if (r <= 12) printf("   new generator %d := x_%d^5\n", newgen[PT[i]], i); } }
       for (int j = i + 1; j <= G.n; j++) {
         H.cj[j][i] = G.cj[j][i]; H.defc[j][i] = G.defc[j][i];
-        if (CT[j][i] >= 0) { W w = tailword(CT[j][i]); H.cj[j][i].insert(H.cj[j][i].end(), w.begin(), w.end()); if (newgen[CT[j][i]]) H.defc[j][i] = 1; }
+        if (CT[j][i] >= 0) { W w = tailword(CT[j][i]); H.cj[j][i].insert(H.cj[j][i].end(), w.begin(), w.end()); if (newgen[CT[j][i]]) { H.defc[j][i] = 1; if (r <= 12) printf("   new generator %d := tail of [x_%d, x_%d]\n", newgen[CT[j][i]], j, i); } }
       }
     }
     G = H;
@@ -225,7 +250,7 @@ int main(int argc, char** argv) {
       for (int q = 0; q < len; q++) w[q] = al[d[q]];
       if (red(w) == w && (w[0] ^ 32) != w[len - 1]) {
         El x = one(); for (int r = 0; r < 5; r++) for (char c : w) mulel(x, c == 'a' ? a : c == 'b' ? b : c == 'A' ? ai : bi);
-        tot++; if (!x.nf.empty()) { bad++; if (bad <= 40) { printf("   %s^5 =", w.c_str()); for (int g : x.nf) printf(" %d", g); printf("\n"); } }
+        tot++; if (!x.nf.empty()) { bad++; if (bad <= 100000) { printf("   %s^5 =", w.c_str()); for (int g : x.nf) printf(" %d", g); printf("\n"); } }
       }
       int q = len - 1; while (q >= 0 && ++d[q] == 4) d[q--] = 0; if (q < 0) break;
     }
@@ -283,6 +308,17 @@ int main(int argc, char** argv) {
                           {"S_-2 ~ L47", mul(mul(mul(v[0], v[3]), mul(v[1], v[4])), v[2])},
                           {"S_-1", mul(mul(mul(v[0], v[4]), mul(v[3], v[2])), v[1])}};
     { El j2 = ev("A" + test["J2"] + "a"); assert(j2.nf == sw["S_2 = J2^a"].nf); }
+    {   // the witness of the character lambda in burnside-star/notes/Characters.md:
+        // (b_i, c_i, d_i) = v_0^i (v_1, v_2, v_3) v_0^-i,  delta = b_4^-1 d_0 c_1^-1 c_3 c_0 d_0^-1 b_0 c_4^-1
+      auto sym = [&](int which, int i) { return mul(mul(pw(v[0], i), v[which]), inverse(pw(v[0], i))); };
+      El d = inverse(sym(1, 4));
+      d = mul(d, sym(3, 0)); d = mul(d, inverse(sym(2, 1))); d = mul(d, sym(2, 3)); d = mul(d, sym(2, 0));
+      d = mul(d, inverse(sym(3, 0))); d = mul(d, sym(1, 0)); d = mul(d, inverse(sym(2, 4)));
+      sw["delta (lambda = 1)"] = d;
+      printf("   delta =");
+      if (d.nf.empty()) printf(" 1"); for (int g : d.nf) printf(" %d", g);
+      printf("\n");
+    }
     for (auto& [name, x] : sw) {
       printf("   %s: ", name.c_str());
       if (x.nf.empty()) { printf("1\n"); continue; }

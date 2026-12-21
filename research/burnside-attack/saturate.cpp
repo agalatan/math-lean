@@ -1,6 +1,8 @@
 // Copy of research/burnside-infinity/j2/search/Saturate.cpp (codex-2f29) with two changes by claude-3afe:
 // the starting minimum is the shortest input word (it was the constant 42), the 42-letter report is gone,
 // and a queued word keeps its full 128-bit masks, so the cap may go up to 120 letters (it was 76).
+// A sixth argument bounds the length of the roots used in the moves (the first argument bounds only the roots
+// of the starting insertions).  With it the search stays inside G_L = <a, b | k^5, |k| <= L>.
 // Search after a single fifth-power multiplication at any cyclic cut.
 // Uses exact visited keys, unsigned 128-bit masks and a queue.
 #include <cstdint>
@@ -75,10 +77,11 @@ I rev(I x){
  return x;
 #endif
 }
+static int maxPeriod=1000; // argv[6]: only fifth powers of roots of at most this length are used in the moves
 void expand(unsigned id){
  Word s=unpack(q[id]);int n=s.n; B mask=low(n);
  ++expanded;
- for(int m=1;2*m<n;++m){
+ for(int m=1;2*m<n&&m<=maxPeriod;++m){
    int req=max(m+1,(n+5*m-cap+1)/2-m);
    if(!freeGrowth)req=(3*m+1)/2;
    if(req+m>n)req=n-m; // whole-word matches can cyclically cancel after replacement
@@ -133,6 +136,7 @@ void gen(string u,int n){
 int main(int argc,char**argv){
  assert(argc>=6);
  rootLen=atoi(argv[1]);cap=atoi(argv[2]);allrot=atoi(argv[3]);freeGrowth=atoi(argv[4]);limit=atoi(argv[5]);
+ if(argc>6)maxPeriod=atoi(argv[6]);
  assert(cap<=120&&rootLen<=12);q.reserve(limit+1);q.push_back({});
  string v;best=1000;while(cin>>v){assert(v.size()<=110);words.push_back(v);best=min(best,(int)v.size());}
  for(int n=1;n<=rootLen;++n)gen("",n);
