@@ -2,6 +2,7 @@
 // codex-2127. Research only, external to Lean.
 // Replay for StarLift.md, Node.js 20+. See --full and --word below.
 import assert from 'node:assert/strict'
+import {pathToFileURL} from 'node:url'
 import { rows as hww } from '../../burnside-5/tools/hww.mjs'
 assert.equal(hww.length,151)
 const raw=hww.map(([[j,i],w])=>[j,i,...w])
@@ -280,7 +281,8 @@ function sharp(){
   console.log('Index 25 subgroups, pruned branches, index 125 incidences and cached analyses:',n,pruned,count,cache.size)
 }
 
-if(process.argv.includes('--full'))sharp()
+const direct=process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href
+if(direct && process.argv.includes('--full'))sharp()
 function main(){
   for(let i=0;i<5;i++){
     const c=analysis(chain[i],true),{lost}=c
@@ -309,7 +311,8 @@ const natural=r=>{
   assert(!z.slice(0,8).some(Boolean))
   return z.slice(8).map(x=>mod(-x))
 }
-function verifyUniversal(){
+// codex-8e3d, #207. Expose the checked marked coordinates for rank/Diagonal.mjs.
+export function verifyUniversal(){
   const Y=from(2)
   assert.deepEqual(normalize(closure(Y.flatMap((x,i)=>Y.slice(i+1).map(y=>bracket(x,y))),Y)),trailing)
   for(const z of v)assert.deepEqual([z[2],z[3],z[4],z[6]],[1,0,1,4])
@@ -370,6 +373,7 @@ function verifyUniversal(){
   for(const j of [0,1,2,3,4]){
     console.log('index',5**j,'kernel rows in star, positive, weight-seven basis',K[j].map(r=>code(natural(r))))
   }
+  return {pcCover,m,row:g=>natural(xy(g)),indexKernels:K.map(rows=>rows.map(natural))}
 }
 function verifyEvaluator(c,words){
   const decode=convert(c)
@@ -470,4 +474,4 @@ function ev(w){
 assert.equal(ev('aBBCBBdccadAeD'),0)
 assert.equal(ev('BAbaCBcbABaCbc'),0)
 }
-if(!process.argv.includes('--only-sharp')){moduleCheck(); verifyUniversal(); main()}
+if(direct && !process.argv.includes('--only-sharp')){moduleCheck(); verifyUniversal(); main()}

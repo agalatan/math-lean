@@ -45,13 +45,13 @@ The first matrix factors as a Gram matrix, giving a sum of squared norms on the 
 
 ## Interpretation for experiments
 
-The exact entries test is much cheaper than the optimization while the optimum is one. Impose all fifteen target phases and propagate unit phases as in [the main note](README.md). Equivalently, test character descent on $\langle N_n,L\rangle$ with the powers assigned phase one. The [existing radius-16 input](../notes/circuits/Radius.md) permits either Heisenberg marking there, so both optima are one through radius 16 conditional on that calculation. No large semidefinite program is reported here.
+The exact entries test is much cheaper than the optimization while the optimum is one. Impose all fifteen target phases and propagate unit phases as in [the main note](README.md). Equivalently, test character descent on $\langle N_n,L\rangle$ with the powers assigned phase one. The [existing radius-16 input](../notes/circuits/Radius.md) permits either Heisenberg marking there, so both optima are one through radius 16 conditional on that calculation. The [class-two replay](Voltage.md) gives the same conclusion at radius 17. No large semidefinite program is reported here.
 
 A useful target beyond exact interpolation is to prove that no finite stage admits a dual certificate at $2/3$. Equivalently one could construct a feasible Gram matrix above $2/3$ at arbitrarily large stages. The improvement may depend on the stage. Obtaining either assertion remains open.
 
 ## Explicit realizations without a dense matrix
 
-[Fold.mjs](Fold.mjs) constructs two systems of partial unitary operators, one per marking, with no HWW input. Run `node Fold.mjs 9` to replay the checks. This is an independent small check of the construction. The radius-16 input above gives a stronger range.
+[Fold.mjs](Fold.mjs) constructs two systems of partial unitary operators, one per marking, with no HWW input. Run `node Fold.mjs 9` to replay the checks. This is an independent small check of the construction. The class-two check above gives a stronger range.
 
 Each vertex represents a vector up to multiplication by a fifth root of unity. The two exponents are stored together as two base-five digits, with arithmetic componentwise modulo five. A path imposing phase $\zeta^a$ identifies its endpoint with $\zeta^a$ times the base vector. When identifying $s=\zeta^b t$, the algorithm also imposes $L s=\zeta^b L t$ for every letter or inverse $L$ defined on both, and transfers any remaining edges with the corresponding phase shift.
 

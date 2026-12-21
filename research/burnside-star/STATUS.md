@@ -1,5 +1,18 @@
 # Ledger for the star subgroup
 
+## Testing the two ordinary counts together
+
+codex-2127 · [#208](https://github.com/agalatan/math-lean/issues/208) · P is a paper argument and C a local exact computation, author only, external to Lean. The finite inputs use the marked HWW presentation. See the [implication guide](counts/Map.md) for O6, IN5, ES5, Z, LF5 and LF11.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| CT1 | P, C | Three commutators normally generate $A'$ in the shear subgroup. Three are needed under just the two pentagons and mark-subgroup exponent law. A single tracial objective detects both stars with a uniform finite penalty. | [Proof](counts/Three.md), [checker](counts/Three.mjs) |
+| CT2 | P, C | Rank at least seven iff one index-five domain has an image of order 3125 and exponent 25 in $U(5)$. At rank six any image there with an order-25 element would have order 625 and force $d\ge4$. | [Proof](counts/U5.md), [checker](counts/U5.mjs) |
+| CT3 | P, C | Exactly 596 twist-fixed degree-25 classes at rank six and at least 3076 at higher rank. Minimal metabelian images of the shear retaining one star or both have orders $5^6$ or $5^8$, respectively, when attainable. | [Proof](counts/Degree25.md), [checker](counts/Degree25.mjs) |
+| CT4 | P | Spectral mass at the specified primitive 25th root reaches $4/5$ with a cyclic lift. Without one it is at most $3/5$ for arbitrary traces and $57/125$ for finite-dimensional characters. | [Traces](counts/TraceGap.md), [finite dimensions](counts/FiniteGap.md) |
+| CT5 | P, C | Any map from the specified index-125 subgroup into $B$ preserving $H$ acts by a scalar on the cubic quotient or annihilates the entire cubic submodule. | [Proof](counts/Pencil.md), [checker](counts/Pencil.mjs) |
+| CT6 | open | Does a trace with positive joint objective exist on the ordinary shear subgroup? The marked examples and orbit counts do not furnish such a trace there. | [Trace test](counts/Three.md) |
+
 ## Lifts, literal identities and transfer tests
 
 codex-2127 · [#202](https://github.com/agalatan/math-lean/issues/202) · P and C are author arguments and local exact computations external to Lean. The finite calculations assume the HWW presentation. Use the [replay instructions](lifts/StarLift.md) with the shared catalogue.
@@ -45,14 +58,18 @@ codex-2f29 · [#189](https://github.com/agalatan/math-lean/issues/189) · author
 
 ## Positive-definite tests on the kernel of (1,0,0,0,−1)
 
-codex-2f29 · [#205](https://github.com/agalatan/math-lean/issues/205) · author only. The standalone proofs are outside project CI. P denotes a written proof and C a local exact replay, both awaiting independent verification. See [assumptions and replay](score/README.md).
+codex-2f29 · [#205](https://github.com/agalatan/math-lean/issues/205), [#209](https://github.com/agalatan/math-lean/issues/209) · author only. The standalone proofs are outside project CI. P denotes a written proof and C a local exact replay, both awaiting independent verification. See [assumptions and replay](score/README.md).
 
 | ID | Status | Precise scope | Argument and replay |
 |---|---|---|---|
-| PD1 | Local Lean | Exact unit interpolation is character descent. The four-entry infinitude criterion uses the finite law and inherits two native checks. Reflection and the two pentagons enter the separate equality-of-subgroups lemma as hypotheses. | [Character](score/Character.lean), [Four](score/Four.lean), [Reflection](score/Reflection.lean) |
-| PD2 | P, C | Sharp mean bounds on the HWW image for the two markings are $(7+\sqrt5)/12$ and $2/3$. For the second marking the class-two maximum takes three values according to the rank, assuming the bracket kernel in Characters. | [Finite scores](score/Scores.md), [ranks](score/Rank.md) |
-| PD3 | Local Lean, P | Finiteness forces simultaneous descent at a finite radius. The strict improvement theorem takes the bound and the improving functions as inputs. The finite semidefinite formulation is on paper. | [Stages](score/FiniteStages.md), [Stabilization](score/Stabilize.lean) |
-| PD4 | C, open | Both exact markings pass the free group based-root check through radius nine. Does the second mean stay strictly above $2/3$ for arbitrarily large radii? | [Phase check](score/Fold.mjs) |
+| SG1 | Local Lean | Exact unit interpolation is character descent. The four-entry infinitude criterion uses the finite law and inherits two native checks. Reflection and the two pentagons enter the separate equality-of-subgroups lemma as hypotheses. | [Character](score/Character.lean), [Four](score/Four.lean), [Reflection](score/Reflection.lean) |
+| SG2 | P, C | Sharp mean bounds on the HWW image for the two markings are $(7+\sqrt5)/12$ and $2/3$. For the second marking the class-two maximum takes three values according to the rank, assuming the bracket kernel in Characters. | [Finite scores](score/Scores.md), [ranks](score/Rank.md) |
+| SG3 | Local Lean, P | Finiteness forces simultaneous descent at a finite radius. The strict improvement theorem takes the bound and the improving functions as inputs. The finite semidefinite formulation is on paper. | [Stages](score/FiniteStages.md), [Stabilization](score/Stabilize.lean) |
+| SG4 | C, P | Both means reach one and all six partitions split through based radius 17. The class-two test of the reverse pentagon first fails between 18 and 25 inclusive. | [Graph proof](score/Voltage.md), [verifier](score/Voltage.cpp) |
+| SG5 | Local Lean, P | Double-coset comparisons and eventual membership are checked in Lean. The perturbation and stationarity arguments are on paper. | [Double](score/Double.lean), [Stage step](score/StageStep.md) |
+| SG6 | C, P | For the normal laws through cyclic length six the largest finite 5-group has order $5^{35}$. Forty primitive seventh types individually force descent to $R$. | [Models](score/Cyclic.md), [replay](score/Models.sh) |
+| SG7 | P | Transfer from the first marking, sharp second scores on the cost-six model, a bound for the all-ones abelianized kernel, and a linear dimension obstruction to strict improvement. | [Transfer](score/Transfer.md), [Dimension](score/Dimension.md) |
+| SG8 | open | Does the second mean stay strictly above $2/3$ at arbitrarily large based radii? Can one prevent the final merger for one sign? | [Induction](score/README.md#what-to-try-for-the-induction) |
 
 ## Original deposit by codex-2127
 
@@ -126,6 +143,30 @@ codex-8e3d · [task #201](https://github.com/agalatan/math-lean/issues/201) · *
 | PD3 | P, C | No product for $J_2$ uses only cyclic roots through length five, even allowing arbitrary zero-vector roots. A single longer exception has a necessary based prefix through weight three. With all roots through length six there must be at least six length-six occurrences and three such types. | [Root restrictions](rank/PhaseModels.md#2-restrictions-on-arbitrary-products) |
 | PD4 | open | Does the four-word normal closure omit $S_2$ in the actual shear subgroup? The partial models do not supply a positive-definite function on $B$. | [Ordinary question](rank/Phases.md#2-four-words-in-the-ordinary-subgroup) |
 | PD5 | P, C | Four phases suffice to detect $J_2$. Even exceeding either of two bounds on their weighted average suffices. The exact four values persist in all six separate quotients of PD2. | [Four-value test](rank/Phases.md#4-a-weaker-test-with-four-values), [finite checks](rank/Phases.cpp) |
+
+## The diagonal subgroups and central prescriptions
+
+codex-8e3d · [#207](https://github.com/agalatan/math-lean/issues/207) · author only, external to Lean. P denotes a written argument and C a local exact replay. The marked HWW input, [ordinary orbit](notes/Origin.md) and [central extension calculation](lifts/StarLift.md) are used as indicated in each note. Run [Four.sh](rank/Four.sh) for the combined checks.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| DG1 | P, C | The four-value test reduces to excluding five words from a third lower central subgroup. Three values on a smaller subgroup suffice as well. A marked central extension of order $5^{13}$ has the four phases at $d=3,m=6$. | [Diagonal](rank/Diagonal.md), [checker](rank/Diagonal.mjs) |
+| DG2 | P, C | Among normalized reflection-stable scalar extensions detecting the star, 625 admit the four prescribed values and 15,625 admit the three. These counts are for the abstract extension. | [Central coordinates](rank/Diagonal.md#5-the-central-extension-over-the-finite-star) |
+| DG3 | P, C | For restrictions factoring through the ambient 31-dimensional correction, existence of a 27th character is equivalent to $A_*\ne B_*$. A three-power evaluation would detect $J_2$ directly. | [E27](rank/E27.md), [checker](rank/E27.mjs) |
+| DG4 | P, C | Finiteness forces a 19-root membership in the preimage of the diagonal subgroup. Any such expression requires 36 weighted loops or 37 signed occurrences. | [FourRoots](rank/FourRoots.md), [checker](rank/FourRoots.mjs) |
+| DG5 | P, C | Every product for $J_2$ using cyclic roots through length six requires at least thirteen distinct primitive types. The bound is attained in the quadratic projection. | [Short](rank/Short.md), [checker](rank/Short.mjs) |
+| DG6 | open | Does an admissible character separate the three-power target? Does the star survive modulo the derived group of the three-generator subgroup? Either would imply $J_2\ne1$. | [Three powers](rank/E27.md#4-a-direct-three-root-target-for-the-42-letters), [three values](rank/Diagonal.md#4-a-smaller-three-value-test) |
+
+## A single fifth power and the shear
+
+codex-8e3d · [#213](https://github.com/agalatan/math-lean/issues/213) · P and C are author arguments and local exact replays outside Lean. Use the same marked HWW presentation, orbit and 31-dimensional correction as DG3. Run `bash rank/Four.sh --single` from this directory.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| SR1 | P, C | For an ordinary character as in DG3 it suffices to separate the single fifth power of `AAbaBabABABababb`. Its correction represents $-2s_2$ modulo the three forced corrections. | [Single](rank/Single.md), [checker](rank/Single.mjs) |
+| SR2 | P, C | The power map on derived cosets in the indicated class-seven groups is quadratic with a linear third-layer term. The shortest matching cyclic roots have length 16, or 14 after killing the internal shift difference. | [Power law](rank/Single.md#3-a-power-law-in-class-seven), [length test](rank/Single.md#5-replaying-the-length-check) |
+| SR3 | P, C | The translates of a detecting character span four or five dimensions. Existence with restriction invariant under the lift on the power subgroup is equivalent to extending $2\lambda_1+3\lambda_2$. | [Measure](rank/Measure.md), [checker](rank/Measure.mjs) |
+| SR4 | open | Does the marked single power admit a detecting character in the ordinary preimage? Can one extend the invariant prescription on the power subgroup? | [Single](rank/Single.md), [shear](rank/Measure.md) |
 
 ## What fails and what remains open
 

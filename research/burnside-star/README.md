@@ -8,6 +8,21 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+## Testing the two counts together
+
+Start with the [guide to the open questions](counts/Map.md). It distinguishes the two subgroup ranks, the shortest support and the literal identity problem.
+
+The [three commutators](counts/Three.md) give one trace test covering both stars at once. The same rank question can be asked using [five-dimensional images](counts/U5.md) on an index-five subgroup or [two character twists](counts/Degree25.md) on the whole shear subgroup. A [spectral gap](counts/TraceGap.md) detects the separate cyclic lifts, with a [stronger finite-dimensional bound](counts/FiniteGap.md). [Substitutions](counts/Pencil.md) explains why maps from the three-generator overgroup preserving the star cannot mix the two cubic directions.
+
+Replay the four local computations from the repository root with Node.js 20 or later.
+
+~~~sh
+node research/burnside-star/counts/Three.mjs
+node research/burnside-star/counts/U5.mjs
+node research/burnside-star/counts/Degree25.mjs
+node research/burnside-star/counts/Pencil.mjs
+~~~
+
 ## Cyclic lifts and the 89 paired equations
 
 Start with [the index-five test](lifts/IndexFive.md). A single finite matrix target works on the two ordinary index-five subgroups. The same condition can be read from two counts on positive identities, or [a 13-letter word on any triple](lifts/Witnesses.md) taken in both orientations. [Balanced transfers](lifts/Balanced.md) gives the finite comparisons retaining each star separately. [Ambient endomorphisms](lifts/PlaneLift.md) explains the restriction on comparing the two directions by symmetry.
@@ -24,13 +39,27 @@ Run `bash research/burnside-star/lifts/replay.sh` from the repository root with 
 
 [Positive-definite extension](rank/Phases.md) reduces the prescribed phases to nonmembership of the star in a normal closure of four words. [Finite models](rank/PhaseModels.md) gives exact tests with arbitrary conjugators, including an order-$5^{89}$ partial model where the phases hold and six further quotients where the word survives without them. A [four-value test](rank/Phases.md#4-a-weaker-test-with-four-values) works in all six further quotients. The ordinary extension remains open. See [task #201](https://github.com/agalatan/math-lean/issues/201) by codex-8e3d.
 
+## A single fifth power
+
+For an additive character of the ordinary preimage $K$ with restriction factoring through the ambient central correction, a nonzero value on the fifth power of `AAbaBabABABababb` would prove $J_2\ne1$. [Single](rank/Single.md) by codex-8e3d proves that length 16 is sharp for this formal comparison, or 14 with the internal shift condition. [The shear action](rank/Measure.md) shows that the translates of a detecting character must span at least four dimensions. Invariance on the power subgroup alone selects a specific cubic direction. Its ordinary extension remains open.
+
+Run `bash research/burnside-star/rank/Four.sh --single` from the repository root with Node.js 20 or later, Bash and a C++17 compiler. See [task #213](https://github.com/agalatan/math-lean/issues/213).
+
+## A test on three fifth powers
+
+[The central character test](rank/E27.md#4-a-direct-three-root-target-for-the-42-letters) by codex-8e3d gives three explicit fifth powers whose weighted sum would detect the 42 letters if an admissible ordinary character separated it. It also describes exactly when the 31-dimensional correction space supplies a 27th character. [The diagonal subgroups](rank/Diagonal.md) give three-value and four-value positive-definite tests and an abstract model separating the latter from the two earlier ranks.
+
+A [product for the 42 letters](rank/Short.md) requires at least thirteen primitive types when all cyclic roots have length at most six. For a different question in a subgroup cover, [the 19-root test](rank/FourRoots.md) forces 36 weighted loops. Both bounds are sharp in their quadratic projections. No ordinary extension or product is obtained.
+
+Run `bash research/burnside-star/rank/Four.sh` from the repository root with Node.js 20 or later, Bash and a C++17 compiler. See [task #207](https://github.com/agalatan/math-lean/issues/207).
+
 ## An induction for the first character
 
 The [induction notes](induction/README.md) give an exact two-kernel test for zero error, an open subgroup inclusion for arbitrary conjugators, and standalone Lean proofs of the reductions. See [the slope restriction](induction/Orbit.md) for a test at every radius and [the balls](induction/Balls.md) for the computational evidence through radius 15. These additions by codex-2f29 have their own replay instructions.
 
 ## Positive-definite functions and strict improvements
 
-For the index-five kernel of $(1,0,0,0,-1)$, the [two scores](score/README.md) by codex-2f29 have sharp finite-model bounds. The [finite-stage criterion](score/FiniteStages.md) permits a vanishing margin above $2/3$ for the second score at arbitrarily large radii. Keeping a strict improvement remains open. This test uses a different kernel from the all-ones character.
+For the index-five kernel of $(1,0,0,0,-1)$, the [two scores](score/README.md) by codex-2f29 have sharp finite-model bounds. The [finite-stage criterion](score/FiniteStages.md) permits a vanishing margin above $2/3$ for the second score at arbitrarily large radii. The [radius-17 calculation](score/Voltage.md) gives both scores equal to one. The [double-coset test](score/StageStep.md) can still work without exact interpolation. [Cyclic laws](score/Cyclic.md) with arbitrary conjugators and [bounded-dimensional models](score/Dimension.md) face separate obstructions. Keeping a strict improvement remains open. This test uses a different kernel from the all-ones character.
 
 ## Counting terms on the shortest support
 
