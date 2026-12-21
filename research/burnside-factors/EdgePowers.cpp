@@ -53,6 +53,51 @@ void discriminants(){
  }
  cout<<triples<<" triples and 125 homogeneous quadratics checked.\n";
 }
+// #379. Through degree ten, the five b-translates suffice for ker exp_a.
+// Find the quotient on which all five conjugations have the same action.
+// Then allow arbitrary higher differences at the first-moment test.
+void firstMoment(E x){
+ assert(nc==221);
+ vector<E> current={x};
+ vector<E> generators;
+ for(int i=0;i<5;i++)generators.push_back(ad(pw(A,i),B));
+ Mat errors,columns={logrow(x)};
+ for(int d=1;d<=4;d++){
+  vector<E> next;
+  for(const E &z:current)for(const E &g:generators){
+   E y=comm(z,g);
+   next.push_back(y);
+   auto v=logrow(y);
+   if(next.size()==1)columns.push_back(v);
+   for(int k=0;k<nc;k++)v[k]=(v[k]+4*columns[d][k])%5;
+   errors.push_back(v);
+  }
+  current=std::move(next);
+ }
+ assert(errors.size()==780);
+ int cases=0;
+ for(int s=0;s<64;s++)if(__builtin_popcount(s)==4){
+  Basis b;
+  b.add(full[6]);
+  for(int j=0;j<6;j++)if(s>>j&1)b.add(full[j]);
+  assert(b.depth()==184);
+  b.add(errors);
+  bool vertical=s&32;
+  assert(b.depth()==(vertical?187:190));
+  for(int j=0;j<=4;j++){
+   bool independent=b.independent(columns[j],true);
+   assert(independent==(j<(vertical?2:3)));
+  }
+  cases++;
+ }
+ assert(cases==15);
+ cout<<"15 four-direction models have ranks 2 (vertical) or 3 (no vertical).\n";
+ // These rows carry no root tag. Use them on every label test below.
+ full[6].insert(full[6].end(),errors.begin(),errors.end());
+ for(int d=2;d<=4;d++)full[6].push_back(columns[d]);
+ marks.push_back(columns[1]);
+}
+
 int main(){
  setup();
  const string J="aabABABaBBabAbABababABBABaBabAABabbabAbbAB";
@@ -93,6 +138,7 @@ int main(){
  // higher coordinates. Only keep degrees through ten (221 columns).
  nc=count_if(coords.begin(),coords.end(),[](int i){return len[i]<=10;});
  assert(nc==221);
+ firstMoment(x);
  for(int i=0;i<6;i++)for(int k=0;k<5;k++){
   E q=(i==5?B:A*pw(B,i))*pw(gen[0].e,k);
   grid(q,1,1,1,fixedArea[i][k]);
@@ -131,6 +177,6 @@ int main(){
  b.add(full[6]);b.add(full[5]);
  labels(b,31);
  assert(tested==6875);
- cout<<tested<<" restricted spans exclude each of the three targets.\n";
+ cout<<tested<<" restricted spans exclude the three targets and the first moment.\n";
  discriminants();
 }
