@@ -92,4 +92,116 @@ theorem finish (five : ∀ t : G, t^5 = 1) (adj : Ascent G)
     Together b a :=
   adj b a (adj b (cj b a) (descent five adj r hb hy hz test))
 
+-- codex-8e3d, #425. Direct comparison with the second pentagon.
+namespace Short
+
+/-- Two reflected triple commutators force a finite pair. -/
+theorem reflected (five : ∀ t : G, t^5 = 1) (adj : Ascent G) {r q : G}
+    (h : cm (cm q r) q = (cm (cm r q) r)⁻¹) : Together r q := by
+  let c := cm r q
+  have invc : cm q r = c⁻¹ := by unfold c cm cj; group
+  rw [invc] at h
+  change cm c⁻¹ q = (cm c r)⁻¹ at h
+  have fix : cj c (r⁻¹*q) = c := by
+    calc
+      cj c (r⁻¹*q) = cj c (q*c⁻¹*r⁻¹) := by unfold c cm cj; group
+      _ = cj (c*(cm c⁻¹ q)⁻¹) r⁻¹ := by unfold cm cj; group
+      _ = c := by rw [h]; unfold cm cj; group
+  let z := cj c⁻¹ r⁻¹
+  have l : cj z r = c⁻¹ := by unfold z cj; group
+  have k : cj z q = c⁻¹ := by
+    calc
+      cj z q = (cj c (r⁻¹*q))⁻¹ := by unfold z cj; group
+      _ = c⁻¹ := by rw [fix]
+  exact pair five adj l k
+
+def block (u v w t : G) := t*w⁻¹*t⁻¹*u*(v*v)
+
+def pentagon (u v w : G) :=
+  block u v w 1 * block u v w (v*v) * block u v w v⁻¹ *
+    block u v w v * block u v w (v*v)⁻¹
+
+def gap (v w : G) := v*(cj v w)⁻¹
+
+def target (v w : G) :=
+  cm (cm (gap v w) (cj (gap v w) v)) (gap v w)
+
+private theorem compare (five : ∀ t : G, t^5 = 1) (adj : Ascent G) {u v w : G}
+    (f : G →* G) (hu : f u = cj u⁻¹ (v*v*w))
+    (hv : f v = cj v⁻¹ w) (hw : f w = w⁻¹)
+    (test : pentagon u v w = target v w) : Together v w := by
+  let r := gap v w
+  have hr : f r = cj r v := by
+    unfold r gap cj
+    simp only [map_mul,map_inv,hv,hw,cj]
+    group
+  have hq : f (cj r v) = r := by
+    rw [show f (cj r v) = cj (f r) (f v) by simp only [cj,map_mul,map_inv],hr,hv]
+    unfold r gap cj
+    group
+  have hs : f (pentagon u v w) = (pentagon u v w)⁻¹ := by
+    simp only [pentagon,block,map_mul,map_inv,map_one,hu,hv,hw,cj]
+    group
+  have hf : f (target v w) = cm (cm (cj r v) r) (cj r v) := by
+    have e (x y : G) : f (cm x y) = cm (f x) (f y) := by simp only [cm,cj,map_inv,map_mul]
+    change f (cm (cm r (cj r v)) r) = _
+    rw [e,e,hr,hq]
+  rw [test,hf] at hs
+  obtain ⟨L,hL,h1,h2⟩ := adj r v (reflected five adj hs)
+  have he : cj v w = r⁻¹ * v := by unfold r gap; group
+  exact adj v w ⟨L,hL,h2,by rw [he]; exact L.mul_mem (L.inv_mem h1) h2⟩
+
+def literal (a b : G) : G :=
+  let A := a⁻¹
+  let B := b⁻¹
+  a * a * b * A * B * A * B * a * B * B * a * b * A * b * A * B * a * b * a * b * A *
+    B * B * A * B * a * B * a * b * A * A * B * a * b * b * a * b * A * b * b * A * B
+
+theorem literal_eq {a b : G} (h : b^5 = 1) :
+    pentagon b (cj b a) (cj (cj b a) a) = cj (literal a b) (b*a*a) := by
+  let A := a⁻¹
+  let B := b⁻¹
+  let x := A * A * B * a * a * b * A
+  let y := A * B * a * B * B * a * b * A * b * A * B * a * b * a * b * A
+  let z := A * B * a * B * a * b * A * A * B * a * b * b * a * b * A * b * b * a
+  have h4 : b*b*b*b = B := by
+    calc
+      _ = b^5*b⁻¹ := by simp [pow_succ, mul_assoc]
+      _ = B := by rw [h, one_mul]
+  have h3 : b*b*b = B*B := by
+    calc
+      _ = b*b*b*b*B := by unfold B; group
+      _ = B*B := by rw [h4]
+  calc
+    _ = x*(b*b*b*b)*y*(b*b*b)*z := by
+      unfold x y z A B pentagon block cj
+      group
+      simp only [zpow_ofNat, pow_succ, pow_zero, one_mul, mul_assoc]
+    _ = x*B*y*(B*B)*z := by rw [h4,h3]
+    _ = cj (literal a b) (b*a*a) := by
+      unfold x y z A B literal cj
+      group
+
+/-- The endomorphism is specified on the original marks only. -/
+theorem finish (five : ∀ t : G, t^5 = 1) (adj : Ascent G)
+    {a b : G} (f : G →* G)
+    (ha : f a = cj (b⁻¹*b⁻¹*a) (cj b a*cj b a*cj (cj b a) a))
+    (hb : f b = cj b⁻¹ (cj b a*cj b a*cj (cj b a) a))
+    (test : cj (literal a b) (b*a*a) = target (cj b a) (cj (cj b a) a)) :
+    Together b a := by
+  have hv : f (cj b a) = cj (cj b a)⁻¹ (cj (cj b a) a) := by
+    simp only [cj,map_mul,map_inv,ha,hb]
+    group
+  have hw : f (cj (cj b a) a) = (cj (cj b a) a)⁻¹ := by
+    simp only [cj,map_mul,map_inv,ha,hb]
+    group
+    rw [mul_assoc, ← pow_two]
+    exact congrArg (fun x => a^(-2 : ℤ)*b^(-1 : ℤ)*x) (zpow_natCast a 2).symm
+  rw [← literal_eq (five b)] at test
+  obtain ⟨L,hL,hv',ha'⟩ := adj (cj b a) a (compare five adj f hb hv hw test)
+  have eq : b = a * cj b a * a⁻¹ := by unfold cj; group
+  exact ⟨L,hL,by rw [eq]; exact L.mul_mem (L.mul_mem ha' hv') (L.inv_mem ha'),ha'⟩
+
+end Short
+
 end ReflectionStep

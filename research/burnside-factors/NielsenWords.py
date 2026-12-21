@@ -139,5 +139,33 @@ def pentagon():
     assert len(w) == 134
     print("Reflection and five positions checked, comparison length", len(w))
 
+    # Short reflection. Check the Lean spelling against the shared literal.
+    source = Path(__file__).with_name("ReflectionStep.lean").read_text()
+    literal = source.split("def literal (", 1)[1].split("let B := b⁻¹", 1)[1].split("theorem", 1)[0]
+    assert re.sub(r"[\s*]", "", literal) == x
+    v, w = "Aba", "AAbaa"
+
+    def block(t):
+        return t + inv(w) + inv(t) + "b" + v * 2
+
+    S = conj(x, "baa")
+    assert red("".join(block(t) for t in ("", v*2, inv(v), v, inv(v)*2)), True) == S
+    r = red(v + inv(conj(v, w)), True)
+    q = conj(r, v)
+    m = red(conj(r, inv(v)) + inv(r), True)
+    U = comm(comm(r, q), r)
+    X = comm(comm(r, m), r)
+
+    def reflection(y):
+        return conj(sub(y, "BBa", "B"), v*2 + w)
+
+    assert [reflection(y) for y in (r, q, S)] == [q, r, inv(S)]
+    assert reflection(U) == conj(X, r+v)
+    test = red(inv(U) + S, True)
+    while len(test) >= 2 and test[0].lower() == test[-1].lower():
+        test = red(test[1:] + test[0], True)
+    assert len(test) == 94
+    print("Short reflection, literal Lean word and comparison length", len(test))
+
 if __name__ == "__main__":
     pentagon()
