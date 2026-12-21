@@ -12,7 +12,9 @@
 // usage: pq <hww.txt> <L> <levels> [shear|plain] [star]
 //         [roots=<file>] [report=<n>]
 //   "shear": the relators are also closed under the shear;  "star": the star subgroup in the last quotient;
-//   probe=n: at level 1, the words of length n whose fifth power is a multiple of a test word;
+//   probefile=<file>: the test of probe= for the words of a file;
+//   closure=<file>: for each root of the file, the test words in the normal closure of its fifth power in the
+//   last quotient;  probe=n: at level 1, the words of length n whose fifth power is a multiple of a test word;
 //   roots=: more roots, one word per line;  rel=<word or name of a test word>: one more relator;  report=n: list the words of length n whose fifth power is not 1 in
 //   the last quotient
 #include <cassert>
@@ -20,6 +22,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -190,6 +193,19 @@ int main(int argc, char** argv) {
       if (!x.nf.empty()) { printf("root %s: fifth power not trivial at the previous level\n", k.c_str()); return 1; }
       sp.add(x.tv);
     }
+    for (int i = 4; i < argc; i++) if (level == 1 && string(argv[i]).rfind("probefile=", 0) == 0) {
+      // the same test as probe=, for the words of a file (any length)
+      vector<int> v; for (auto& [name, w] : test) if (name == "J2") { El x = ev(w); sp.reduce(x.tv); v = x.tv; }
+      ifstream f(argv[i] + 10); string w; long tot = 0, hit = 0;
+      while (f >> w) {
+        El x1 = ev(w), x = x1; mulel(x, x1); { El x2 = x; mulel(x, x2); } mulel(x, x1); tot++;
+        if (!x.nf.empty()) continue;
+        sp.reduce(x.tv);
+        for (int c = 1; c < 5; c++) { bool eq = true; for (int t = 0; t < T && eq; t++) if ((x.tv[t] - c * v[t]) % 5) eq = false;
+          if (eq) { hit++; printf("CAND %s\n", w.c_str()); } }
+      }
+      printf("probefile: %ld words, fifth power on the line of J2 at level 1: %ld\n", tot, hit); fflush(stdout);
+    }
     for (int i = 4; i < argc; i++) if (level == 1 && string(argv[i]).rfind("probe=", 0) == 0) {
       // which roots of the given length have a fifth power proportional, at this level, to each test word
       int len = atoi(argv[i] + 6);
@@ -197,20 +213,22 @@ int main(int argc, char** argv) {
       string w(len, 'a'); const char* al = "abAB"; vector<int> d(len, 0); long tot = 0, nz = 0; map<string, long> cnt;
       for (;;) {
         for (int q = 0; q < len; q++) w[q] = al[d[q]];
-        if (red(w) == w && (w[0] ^ 32) != w[len - 1]) {
-          string w5; for (int q = 0; q < 5; q++) w5 += w;
-          El x = ev(w5); tot++;
+        bool canon = red(w) == w && (w[0] ^ 32) != w[len - 1];
+        if (canon) { string wi(w.rbegin(), w.rend()); for (char& c : wi) c ^= 32;
+          for (int q = 0; q < len && canon; q++) { if (w.substr(q) + w.substr(0, q) < w || wi.substr(q) + wi.substr(0, q) < w) canon = false; } }
+        if (canon) {
+          El x1 = ev(w), x = x1; mulel(x, x1); { El x2 = x; mulel(x, x2); } mulel(x, x1); tot++;   // x1^5
           if (x.nf.empty()) {
             sp.reduce(x.tv); bool z = true; for (int t : x.tv) if (t) z = false;
             if (!z) { nz++;
               for (auto& [name, v] : tv) for (int c = 1; c < 5; c++) { bool eq = true; for (int t = 0; t < T && eq; t++) if ((x.tv[t] - c * v[t]) % 5) eq = false;
-                if (eq) { if (cnt[name]++ < 6) printf("   %s^5 = %s^%d at level 1\n", w.c_str(), name.c_str(), c); } }
+                if (eq) { cnt[name]++; if (name == "J2") printf("CAND %s\n", w.c_str()); } }
             }
           } else nz++;
         }
         int q = len - 1; while (q >= 0 && ++d[q] == 4) d[q--] = 0; if (q < 0) break;
       }
-      printf("probe: words of length %d: %ld, fifth power not 1 at level 1: %ld;", len, tot, nz);
+      printf("probe: words of length %d up to rotation and inversion: %ld, fifth power not 1 at level 1: %ld;", len, tot, nz);
       for (auto& [name, c] : cnt) printf("  proportional to %s: %ld", name.c_str(), c);
       printf("\n"); fflush(stdout);
     }
@@ -257,6 +275,53 @@ int main(int argc, char** argv) {
     printf("words of length %d: %d, with a nontrivial fifth power in the last quotient: %d\n", len, tot, bad);
   }
   // ------------------------------------------------------------ the star subgroup in the last quotient
+  for (int i = 4; i < argc; i++) if (string(argv[i]).rfind("closure=", 0) == 0) {
+    // for each root r of the file: which test words lie in the normal closure of r^5 in the last quotient
+    T = 0; PT.assign(G.n + 1, -1); CT.assign(G.n + 1, vector<int>(G.n + 1, -1));
+    El a = one(), b = one(); a.nf = {1}; b.nf = {2}; El ai = inverse(a), bi = inverse(b);
+    auto ev = [&](const string& w) { El x = one(); for (char c : w) mulel(x, c == 'a' ? a : c == 'b' ? b : c == 'A' ? ai : bi); return x; };
+    auto mul = [&](const El& x, const El& y) { El z = x; mulel(z, y); return z; };
+    auto pw = [&](const El& x, int k) { El z = one(); for (int q = 0; q < k; q++) mulel(z, x); return z; };
+    auto comm = [&](const El& x, const El& y) { return mul(mul(inverse(x), inverse(y)), mul(x, y)); };
+    auto lead = [&](const El& x) { int c = 0; while (c < (int)x.nf.size() && x.nf[c] == x.nf[0]) c++; return make_pair(x.nf[0], c); };
+    ifstream f(argv[i] + 8); string r; map<string, El> tw; for (auto& [name, w] : test) tw[name] = ev(w);
+    // the closures are sorted into classes of equal normal subgroups; the classes start with those of the test words
+    vector<string> todo; for (auto& [name, w] : test) todo.push_back("=" + name);
+    while (f >> r) todo.push_back(r);
+    vector<pair<size_t, El>> classes; vector<string> cname; map<int, long> csize;
+    for (const string& r : todo) {
+      El gen = r[0] == '=' ? tw[r.substr(1)] : ev(r + r + r + r + r);
+      map<int, El> basis; vector<El> q{gen};
+      auto sift = [&](El x) { while (!x.nf.empty()) { auto [g, e] = lead(x); auto it = basis.find(g); if (it == basis.end()) break; x = mul(pw(it->second, 5 - e), x); } return x; };
+      while (!q.empty()) {
+        El x = sift(q.back()); q.pop_back(); if (x.nf.empty()) continue;
+        auto [g, e] = lead(x); static const int invs[5] = {0, 1, 3, 2, 4}; x = pw(x, invs[e]);
+        q.push_back(pw(x, 5)); q.push_back(comm(x, a)); q.push_back(comm(x, b));
+        for (auto& [j, y] : basis) q.push_back(comm(x, y));
+        basis[g] = x;
+      }
+      int cls = -1;
+      for (size_t c = 0; c < classes.size(); c++) if (classes[c].first == basis.size() && sift(classes[c].second).nf.empty()) cls = c;
+      if (cls < 0) { cls = classes.size(); classes.push_back({basis.size(), gen}); cname.push_back(r); }
+      csize[cls]++;
+      printf("closure of %s%s: order 5^%zu, class %d (%s); inside:", r.c_str(), r[0] == '=' ? "" : "^5", basis.size(), cls, cname[cls].c_str());
+      for (auto& [name, x] : tw) if (sift(x).nf.empty()) {
+        printf(" %s", name.c_str());
+        if (r[0] != '=' && basis.size() <= 6) {   // is the test word conjugate to a power of the generator? (orbit inside the closure)
+          for (int c = 1; c < 5; c++) {
+            set<vector<int>> seen; vector<El> orb{pw(gen, c)}; seen.insert(orb[0].nf);
+            for (size_t o = 0; o < orb.size(); o++) for (const El* g : {&a, &b}) {
+              El y = mul(mul(inverse(*g), orb[o]), *g); if (seen.insert(y.nf).second) orb.push_back(y); }
+            if (seen.count(x.nf)) printf(" (conjugate to the %d-th power, orbit %zu)", c, orb.size());
+          }
+        }
+      }
+      printf("\n"); fflush(stdout);
+    }
+    printf("classes of normal closures:");
+    for (auto& [c, k] : csize) printf("  %d (%s, 5^%zu): %ld", c, cname[c].c_str(), classes[c].first, k);
+    printf("\n");
+  }
   bool star = false; for (int i = 4; i < argc; i++) if (string(argv[i]) == "star") star = true;
   if (star) {
     T = 0; PT.assign(G.n + 1, -1); CT.assign(G.n + 1, vector<int>(G.n + 1, -1));

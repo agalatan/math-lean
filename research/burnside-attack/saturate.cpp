@@ -3,8 +3,14 @@
 // and a queued word keeps its full 128-bit masks, so the cap may go up to 120 letters (it was 76).
 // A sixth argument bounds the length of the roots used in the moves (the first argument bounds only the roots
 // of the starting insertions).  With it the search stays inside G_L = <a, b | k^5, |k| <= L>.
+// With SATURATE_MEET set and several input words, the program stops when the first word and another one reach
+// the same cyclic word (they are then conjugate modulo the fifth powers used); the input words themselves are
+// entered too in that mode.
+// Further arguments: single longer roots that the moves may use as well.
 // Search after a single fifth-power multiplication at any cyclic cut.
 // Uses exact visited keys, unsigned 128-bit masks and a queue.
+#include <set>
+#include <tuple>
 #include <cstdint>
 #include <cassert>
 #include <cstring>
@@ -28,12 +34,13 @@ int anchor(Word s){
   }
   return first(z);
 }
-struct Row{B a,b;unsigned next,parent;unsigned char n,cut,p,k,turn;};
+struct Row{B a,b;unsigned next,parent;unsigned char n,cut,p,k,turn,org;}; // org: the input word it comes from
 vector<Row> q;
 constexpr int L=1<<23;
 unsigned table[L];
 I moves=0,growths=0,ties=0,expanded=0,roots=0,tries=0,costs[128]={};
 int cap,rootLen,best=42,freeGrowth;
+bool meet=false; // set by the environment variable SATURATE_MEET: stop when the first input word meets another one
 unsigned limit;
 bool allrot,stopped=false;
 vector<string> words;
@@ -60,10 +67,21 @@ void put(Word s,unsigned parent,int cut,int p,int k,const string* base=nullptr,i
  h^=h>>23;h*=0xC2B2AE3D27D4EB4FULL;h^=h>>34;
  auto& slot=table[h&(L-1)];
  for(unsigned z=slot;z;z=q[z].next){
-    const auto& r=q[z];if(r.a==a&&r.b==b&&r.n==s.n)return;
+    const auto& r=q[z];
+    if(r.a==a&&r.b==b&&r.n==s.n){
+      int org=base?seed:q[parent].org;
+      if(meet&&(r.org==0)!=(org==0)){   // the first input word and another one reach the same cyclic word
+        cout<<"MEET at "<<show(s)<<"\nfirst path:"<<endl;path(z);
+        cout<<"second path, ending with the move "<<cut<<" "<<p<<" "<<k<<" to the same word:"<<endl;
+        if(base)cout<<"seed "<<*base<<" at "<<cut<<" on "<<words[seed]<<endl;else path(parent);
+        exit(0);
+      }
+      return;
+    }
  }
  if(base){parent=source.size();source.push_back({*base,seed});}
- unsigned id=q.size();q.push_back({a,b,slot,parent,(uint8_t)s.n,(uint8_t)cut,(uint8_t)p,(uint8_t)k,(uint8_t)turn});
+ unsigned id=q.size();unsigned char org=base?seed:q[parent].org;
+ q.push_back({a,b,slot,parent,(uint8_t)s.n,(uint8_t)cut,(uint8_t)p,(uint8_t)k,(uint8_t)turn,org});
  slot=id;costs[s.n]++;
  if(s.n<best){best=s.n;cout<<"NEW "<<best<<" id "<<id<<endl;path(id);if(best==0)exit(0);}
  if(id>=limit)stopped=true;
@@ -77,11 +95,12 @@ I rev(I x){
  return x;
 #endif
 }
+static int extraMax=0; static set<tuple<int,I,I>> extra; // argv[7..]: longer roots allowed in the moves, with rotations and inverses
 static int maxPeriod=1000; // argv[6]: only fifth powers of roots of at most this length are used in the moves
 void expand(unsigned id){
  Word s=unpack(q[id]);int n=s.n; B mask=low(n);
  ++expanded;
- for(int m=1;2*m<n&&m<=maxPeriod;++m){
+ for(int m=1;2*m<n&&m<=max(maxPeriod,extraMax);++m){
    int req=max(m+1,(n+5*m-cap+1)/2-m);
    if(!freeGrowth)req=(3*m+1)/2;
    if(req+m>n)req=n-m; // whole-word matches can cyclically cancel after replacement
@@ -92,6 +111,7 @@ void expand(unsigned id){
    B start=eq==mask?B(1):z&~rot(eq,n-1,n);
    while(start){
      int i=first(start);start&=start-1;
+     if(m>maxPeriod&&!extra.count({m,I(rot(s.a,i,n)&low(m)),I(rot(s.b,i,n)&low(m))}))continue;
      B stop=mask^rot(eq,i,n);
      int k=min({n,5*m,stop?m+first(stop):n});
      if(k<=2*m||(!freeGrowth&&2*k<5*m))continue;
@@ -137,8 +157,14 @@ int main(int argc,char**argv){
  assert(argc>=6);
  rootLen=atoi(argv[1]);cap=atoi(argv[2]);allrot=atoi(argv[3]);freeGrowth=atoi(argv[4]);limit=atoi(argv[5]);
  if(argc>6)maxPeriod=atoi(argv[6]);
+ meet=getenv("SATURATE_MEET")!=nullptr;
+ for(int t=7;t<argc;t++){string r=argv[t],ri(r.rbegin(),r.rend());for(char&c:ri)c^=32;int m=r.size();assert(m<=60);extraMax=max(extraMax,m);
+  for(const string& x:{r,ri})for(int j=0;j<m;j++){I a=0,b=0;for(int k=0;k<m;k++){char c=x[(j+k)%m];if((c|32)=='a')a|=I(1)<<k;if(c&32)b|=I(1)<<k;}extra.insert({m,a,b});}}
  assert(cap<=120&&rootLen<=12);q.reserve(limit+1);q.push_back({});
  string v;best=1000;while(cin>>v){assert(v.size()<=110);words.push_back(v);best=min(best,(int)v.size());}
+ if(meet)for(int j=0;j<(int)words.size();j++){const string&w=words[j];B a=0,b=0;static const string none="input";
+   for(int k=(int)w.size()-1;k>=0;--k){a=(a<<1)|(w[k]&1);b=(b<<1)|((w[k]>>5)&1);}
+   put({a,b,(int)w.size()},0,0,0,0,&none,j);}
  for(int n=1;n<=rootLen;++n)gen("",n);
  cout<<"roots "<<roots<<" tests "<<tries<<" seeds "<<source.size()<<endl;
  for(unsigned i=1;i<q.size()&&!stopped;++i){

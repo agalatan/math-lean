@@ -565,3 +565,65 @@ in $G_6$" was the wrong sharpening: the right one is the same question for $G_{1
 ($J_1\equiv J_2^{2}\equiv L_{47}$), and `pq … probe=n` lists the roots whose fifth power lies on that line: 12 words
 of length 6 (the rotations of $[a,b^2]$ = `abbABB` and of its inverse, $(abbABB)^5\equiv J_1^4\equiv J_2^3$) and 28
 of length 7.
+
+## 19. One more root: $J_1$ and $J_2$ are fifth powers of short words in the 5-quotient of $G_5$ (C)
+
+The certificate of section 18 says more than $J_1=1$: since 24 of its 25 factors are 1 in $G_5$,
+$$J_1\ \text{is conjugate in } G_5 \text{ to } \rho^{\pm5},\qquad \rho=ba^2ba^{-1}b^{-1}a^{-1}ba^{-2}\ (\text{10 letters}).$$
+(Replayed directly: `saturate.cpp` in its new meet mode, `SATURATE_MEET=1`, started from $J_1$, $\rho^5$ and
+$\rho^{-5}$ with roots at most 5, finds a common cyclic word at cap 56.) So the question for $J_2$ can be put in
+the same form: **is there a word $y$ with $J_2$ conjugate to $y^{\pm5}$ in $G_5$?** A positive answer is a
+certificate of $J_2=1$ in $B$.
+
+**The necessary condition in 5-groups, exactly.** Let $Q_5$ be the largest finite 5-quotient of $G_5$ (order
+$5^{56}$, section 11). `pq … probe=n` finds the words $y$ of length $n$ (up to rotation and inversion) whose fifth
+power lies on the line of $J_2$ in the first layer above $R$ — a necessary condition, because the first layer is
+central ($J_1$, $J_2$, $L_{47}$ span the same line there). `pq … closure=<file>` then computes the normal closure
+of $y^5$ in $Q_5$, tests which test words lie in it, and whether a test word is conjugate in $Q_5$ to a power of
+$y^5$ (the conjugacy class is enumerated).
+
+| length of $y$ | words | $y^5$ on the line | $J_1\in\langle\langle y^5\rangle\rangle$ | $J_2\in\langle\langle y^5\rangle\rangle$ | $L_{47}\in\langle\langle y^5\rangle\rangle$ |
+|---|---|---|---|---|---|
+| 6 | 66 | 1 | 0 | 0 | 0 |
+| 7 | 158 | 2 | 0 | 0 | 0 |
+| 8 | 418 | 3 | 0 | 0 | 0 |
+| 9 | 1,098 | 12 | 0 | 0 | 0 |
+| 10 | 2,968 | 24 | 2 | 0 | 0 |
+| 11 | 8,054 | 84 | 4 | 0 | 0 |
+| 12, 13 | 83,507 | 1,081 | 56 | **22** | 0 |
+
+- The closures have order 5 or $5^4$. The normal closures of $J_1$, $J_2$, $L_{47}$, $E_-$ in $Q_5$ have order
+  $5^4$ and that of $E_+$ order $5^3$; they are five different subgroups.
+- Consequences that are theorems about finite 5-groups: **$J_2$ is not a consequence of the fifth powers of the
+  words of length at most 5 together with the fifth power of one word of length at most 11** (for $J_1$: at most
+  9), and $L_{47}$ not with one word of length at most 13.
+- **$J_2$ passes the test at lengths 12 and 13.** For 22 words $y$, $\langle\langle y^5\rangle\rangle=\langle\langle
+  J_2\rangle\rangle$ in $Q_5$, and $J_2$ is conjugate in $Q_5$ to $y^{5c}$: $c=\pm2$ for 20 of them and
+  $c=\pm1$ for two,
+  $$y_1=a^{-2}b^{-1}a^{-2}ba^2b^{-1}a^2b^2=[a^2,b^{-1}a^2b]\,b,\qquad y_2=a^{-2}b^{-1}a^{-2}b^2a^2b^{-1}a^2b$$
+  (13 letters; $J_2\sim y_1^5$, $J_2\sim y_2^{-5}$ in $Q_5$). The same test gives $c=\pm1$ for all seven roots of
+  $J_1$, among them $\rho$, for which the conjugacy is true in $G_5$.
+
+So the finite 5-groups, which separated $J_2$ from $J_1$ for one extra root of length at most 11, stop doing so at
+length 13. This is the first test in this folder in which $J_2$ behaves like the word that is known to be trivial,
+and it moves the estimate of section 10: the "$=1$" side has a concrete target,
+$$J_2\ \sim\ \bigl([a^2,b^{-1}a^2b]\,b\bigr)^{5}\quad\text{in } G_5\ ?$$
+
+**Where the roots come from** (`helper_roots.py`, in $\Gamma_R$). $J_1=g_1^5$ and $g_1$ commutes with its helper
+$C_1=(a^{-1}b^{-1}a)s$ of order five, so $z=g_1^iC_1^j$ with $2i+j\equiv0$ is an element of $B$ with $z^5=J_1^i$.
+Four of the seven roots of $J_1$ of length at most 11, among them $\rho$, are conjugate in $\Gamma_R$ to
+$g_1C_1^3$ or $g_1^4C_1^2$: the single root of $J_1$ **is** the helper. For $J_2$ this mechanism does not exist
+(section 1: an element of $R$ of the form $g_2^ih^j$ with $h$ commuting with $g_2$ lies in $C_R(g_2)$ and has
+trivial fifth power). So $y_1$ is a root of another kind, and the conjugacy $J_2\sim y_1^5$ in $Q_5$ has no
+explanation in $\Gamma_R$; it may be an accident of the 5-quotient. All centralizers $C_R(y)$ of these roots have
+order $5^9$, like $C_R(g_2)$.
+
+**The search for the conjugacy in $G_5$** (`SATURATE_MEET=1 saturate 5 <cap> 1 1 <limit> <P>` on the three words
+$J_2$, $y_1^5$, $y_1^{-5}$; moves with roots at most $P$; the control $J_1$, $\rho^{\pm5}$ meets at cap 56, $P=5$):
+
+| $P$ | cap | result |
+|---|---|---|
+| 5 | 68, 72, 76, 84 | exhausted (0.7, 1.2, 2.7, 42.8 million cyclic words), no meeting |
+
+The component of $y_1^{\pm5}$ is tiny (256 words at cap 72): the 65-letter word is rigid under short roots, so
+this is in effect a one-sided search from $J_2$.
