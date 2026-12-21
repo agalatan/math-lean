@@ -26,6 +26,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
+* [What one changed cell remembers](CellCosets.md) proves injectivity on the full adjacent subgroup in the quotient by elements of finite conjugacy class. Either coset of a cell already determines the input on a deeper residual. Two matching rows force equality of both marks for the indicated substitution family. [Task #337](https://github.com/agalatan/math-lean/issues/337), paper arguments with a local Lean check of the two-row implication.
+
 * [Pairwise separation with one residual input](PairCover.md) proves that a repetition among the five changes at every residual conjugator is equivalent to finiteness. It removes the extra kernel assumption by excluding a simultaneous cover of conjugated pairs by locally finite cosets. [One word value for all five changes](ValueInput.md) restricts that input to a single 42-letter value on the residual if there are at least 16 maximal kernels, in particular if the single forward implication fails. [Task #335](https://github.com/agalatan/math-lean/issues/335), paper arguments outside Lean.
 
 * [Separating changes at one residual input](SameInput.md) shows that infinitude forces all five changes by one common residual conjugator to miss any prescribed finite list and avoid six same-input equalities. Two distinct maximal normal subgroups of the finite residual give avoidance of all ten equalities. This would apply if the forward implication fails. [Task #333](https://github.com/agalatan/math-lean/issues/333), paper proof outside Lean.
