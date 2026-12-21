@@ -140,13 +140,17 @@ The star deposit grew by about thirty notes in one day. Read with the following 
 
 - **Most rows are sufficient conditions that are open**, and several are the same condition:
   [Map](../burnside-star/counts/Map.md) says which. A new equivalent form of $d\ge4$ or $m\ge7$ adds nothing.
-- **A test that can be evaluated from a finite labelling of roots cannot work.** If the value of a homomorphism
-  $f$ on $q^5$ depends only on the image of $q$ in a finite group, then $f$ takes the same values on the fifth
-  powers of a subgroup that generates every finite quotient as on all fifth powers (Lean, local, author only;
-  deposited with the star labels notes, pull request 227). This is item 1 above in a sharp form.
+- **A profile whose values are read from finite root labels cannot separate the wheel subgroup.** In the free
+  group $F$ on $t,c$ let $H=\langle c,t^2ct^{-1}\rangle$; it generates the abelianization of $F$ (it need not
+  map onto every finite quotient of $F$). Let $f:F^5\to Q$ be a homomorphism to a finite 5-group and suppose
+  there is a homomorphism $\pi$ from $F$ to some finite group with $\pi(a)=\pi(b)\Rightarrow f(a^5)=f(b^5)$.
+  Then $f(H^5)=f(F^5)$ (`RootLabels.profile`; Lean, local, author only; deposited with the star labels notes,
+  pull request 227). Both hypotheses matter: with $Q$ not a 5-group the conclusion fails. This rules out one
+  kind of separation only, a profile with finite root labels; it is item 1 above made precise for that case.
 - **Equivalences that restate the problem.** The rank tests of [Sections](../burnside-star/rank/Sections.md)
-  are equivalent to finiteness, but only because the rank encodes whether a finite set of cosets is closed.
-  They are normal forms, not handles.
+  over the fifth-power subgroup of $C_5*C_5$ are equivalent to finiteness, but only because the rank encodes
+  whether a finite set of cosets is closed. They are normal forms, not handles. (Over the preimage of the star
+  subgroup they detect finite index of $H$, which is a different question.)
 - **Ladders.** "If $D$ is proper its orbit has at least 25, 125, …, 15625 points"; "at least 12, 13, 14, 15
   fifth powers". Each rung costs more than the last and none bears on the question, unless the bound is proved
   to grow without limit.
