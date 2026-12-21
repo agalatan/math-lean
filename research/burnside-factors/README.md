@@ -26,6 +26,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
+* [Two crossing factorizations](Crossings.md) separate opposite translates even with arbitrary centralizer insertions. A five-valued invariant rules out joining the mixed pair by the specified crossing edges under all changes of marks inside the adjacent subgroup and all conjugate changes in the ambient group.
+
 * [The adjacent recursion](Recursion.md) answers the question on [the board](https://github.com/agalatan/math-lean/issues/255). Every deeper row-one test normally generates each earlier finite residual internally. A tree action shows which fifth powers a literal proof must use, even granting all marked finite relations on the depth-$d$ pair.
 * [Two independent gaps](Gaps.md) give an unrestricted elimination test on one core of a minimal cancellation. If a common change exists, at least 24 roots and 136 cyclic syllables are needed. At 24 roots, [three-letter moments](Paired.md) leave four possible rectangles with at most ten sign patterns each and force at least 160 cyclic syllables. At 136 syllables they force a unique grid sign pattern. The case without a common change stays open.
 * [The degree-eight limitation](Paired.md#6-why-the-degree-eight-test-alone-cannot-give-vanishing) holds with no length bound. Every surviving rectangle sign pattern is realized through degree eight with nonzero charge. A literal identity would require more.
