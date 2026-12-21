@@ -26,6 +26,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
+* [Pairwise separation with one residual input](PairCover.md) proves that a repetition among the five changes at every residual conjugator is equivalent to finiteness. It removes the extra kernel assumption by excluding a simultaneous cover of conjugated pairs by locally finite cosets. [One word value for all five changes](ValueInput.md) restricts that input to a single 42-letter value on the residual if there are at least 16 maximal kernels, in particular if the single forward implication fails. [Task #335](https://github.com/agalatan/math-lean/issues/335), paper arguments outside Lean.
+
 * [Separating changes at one residual input](SameInput.md) shows that infinitude forces all five changes by one common residual conjugator to miss any prescribed finite list and avoid six same-input equalities. Two distinct maximal normal subgroups of the finite residual give avoidance of all ten equalities. This would apply if the forward implication fails. [Task #333](https://github.com/agalatan/math-lean/issues/333), paper proof outside Lean.
 
 * [Commuting directions in the forward plane](PlaneRows.md) shows that in any infinite solution of the forward equation in [#48](https://github.com/agalatan/math-lean/issues/48), at most one of the 36 pairs of lines across distinct shifts can commute. Only two specified choices remain candidates. [Task #329](https://github.com/agalatan/math-lean/issues/329), paper argument and exact coset replays outside Lean.
