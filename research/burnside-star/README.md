@@ -8,6 +8,8 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+[Doubling the period](cancellation/DoublePeriod.md) classifies the primitive $2m$-turn roots after imposing the period $m$ laws. All have infinite order and their cyclic subgroups form a malnormal family after explicit pairings. For $m=2$ this reduces the next step from 60 types to 52, preserving the quadratic total. The effect of imposing all 52 laws remains open. See [task #296](https://github.com/agalatan/math-lean/issues/296).
+
 ## Mixing two and four cyclic syllables
 
 [Counting the four-syllable roots](rank/MixedFour.md) shows that a product for $J_2$ using roots of at most four cyclic syllables needs at least eleven occurrences with both pairs of exponents unequal. An identity with nonzero quadratic total needs at least fourteen. Both bounds also allow arbitrary reversible roots. See [which longer roots are covered](rank/MixedFour.md#2-a-version-without-a-length-cutoff) and [task #292](https://github.com/agalatan/math-lean/issues/292).
