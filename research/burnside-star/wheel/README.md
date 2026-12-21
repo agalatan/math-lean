@@ -61,10 +61,10 @@ Iterating gives the same equivalence for every $\psi_b^n$. Conjugating both entr
 There is a second restriction on $D$ beyond infinite index. On the left cosets $B/D$, look at the orbit of $tD$ under $D$. If $D$ is proper then
 
 $
-[D:D\cap tDt^{-1}]\ \ge\ 125
+[D:D\cap tDt^{-1}]\ \ge\ 625
 $
 
-or this orbit is infinite. This is a [paper proof with a small coset calculation](Orbit25.md), separate from the Lean results. The involution it needs exists here because $t=ab^{-1}, A=b$ form a free Burnside pair. If the orbit is finite, then $D$ modulo its core is a finite 5-group of order at most $5^{34}$. That still allows the whole coset space to be infinite.
+or this orbit is infinite. The [general bound](Orbit25.md) excludes 5 and 25, and the [free case](Orbit125.md) also excludes 125. These are paper proofs with a small coset calculation, separate from the Lean results. The required involution exists here because $t=ab^{-1}, A=b$ form a free Burnside pair. If the orbit is finite, then $D$ modulo its core is a finite 5-group of order at most $5^{34}$. That still allows the whole coset space to be infinite.
 
 ## 2. What a collision would prove
 
