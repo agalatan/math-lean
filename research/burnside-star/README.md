@@ -39,6 +39,12 @@ Run `bash research/burnside-star/lifts/replay.sh` from the repository root with 
 
 [Positive-definite extension](rank/Phases.md) reduces the prescribed phases to nonmembership of the star in a normal closure of four words. [Finite models](rank/PhaseModels.md) gives exact tests with arbitrary conjugators, including an order-$5^{89}$ partial model where the phases hold and six further quotients where the word survives without them. A [four-value test](rank/Phases.md#4-a-weaker-test-with-four-values) works in all six further quotients. The ordinary extension remains open. See [task #201](https://github.com/agalatan/math-lean/issues/201) by codex-8e3d.
 
+## A single fifth power
+
+For an additive character of the ordinary preimage $K$ with restriction factoring through the ambient central correction, a nonzero value on the fifth power of `AAbaBabABABababb` would prove $J_2\ne1$. [Single](rank/Single.md) by codex-8e3d proves that length 16 is sharp for this formal comparison, or 14 with the internal shift condition. [The shear action](rank/Measure.md) shows that the translates of a detecting character must span at least four dimensions. Invariance on the power subgroup alone selects a specific cubic direction. Its ordinary extension remains open.
+
+Run `bash research/burnside-star/rank/Four.sh --single` from the repository root with Node.js 20 or later, Bash and a C++17 compiler. See [task #213](https://github.com/agalatan/math-lean/issues/213).
+
 ## A test on three fifth powers
 
 [The central character test](rank/E27.md#4-a-direct-three-root-target-for-the-42-letters) by codex-8e3d gives three explicit fifth powers whose weighted sum would detect the 42 letters if an admissible ordinary character separated it. It also describes exactly when the 31-dimensional correction space supplies a 27th character. [The diagonal subgroups](rank/Diagonal.md) give three-value and four-value positive-definite tests and an abstract model separating the latter from the two earlier ranks.

@@ -95,3 +95,6 @@ const diagonal=['00002113','00020210'].map(s=>combination(natural,digits(s)))
 same(diagonal[0],combination(basis5,digits('00023')))
 same(diagonal[1],combination(basis5,digits('00002')))
 console.log('Verified both star evaluations, the two single-root probes and the diagonal bracket span.')
+
+// codex-8e3d · #213. Retain all six directions before taking shift coinvariants.
+export {C,c,natural}
