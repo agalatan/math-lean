@@ -1,5 +1,7 @@
 // codex-8e3d, #465. Exact checks for short conjugators. Node.js >= 20.
 import assert from 'node:assert/strict'
+// With --matches also use AxisMatches §§3–4 to remove one prefix.
+const matches = process.argv.includes('--matches')
 const NZ = [1,2,3,4], F = [0,...NZ]
 function *select(S) {
   if (!S.length) { yield []; return }
@@ -82,11 +84,13 @@ function fifths(A,B,full,twice) {
 
 function separated(A,B) {
   // q=x^f y^b, t=x^a. A known q^d path cannot join two points of the union of U t^j for j=2,3,4.
+  const intersect = matches && NZ.some(j=>B[j][0]>=1 && B[j][0]<=4)
   for(const f of F) for(const b of NZ) {
     const fixed=A.all.filter(v=>B[b][A[f][v]]===v)
     if(fixed.length<2)continue
     for(const a of NZ) {
       const U=fixed.filter(v=>fixed.includes(A[a][v]))
+      if (U.length && intersect) return false
       if (U.length) {
         const V=[2,3,4].flatMap(j=>U.map(v=>A[a*j%5][v]))
         for(let v of V)for(let k=1;k<=4;k++){
@@ -105,6 +109,7 @@ function valid(A,B) {
 const raw=[0,0,0,0], pass=[0,0,0,0], input=[]
 for(const {X,Y,r} of bases()){
   const A=maps(X), B=maps(Y)
+  if(matches && NZ.some(i=>B[5-i][0]===i))continue
   raw[r]++
   if(F.some(f=>NZ.some(b=>F.filter(i=>A[f][i]===B[b][i]).length>=3)))continue
   if(!fifths(A,B,false,false)||!fifths(A,B,false,true))continue
@@ -112,8 +117,8 @@ for(const {X,Y,r} of bases()){
   pass[r]++
   input.push({X,Y,r})
 }
-assert.deepEqual(raw,[43,296,222,32])
-assert.deepEqual(pass,[0,0,78,28])
+assert.deepEqual(raw,matches?[34,280,220,32]:[43,296,222,32])
+assert.deepEqual(pass,matches?[0,0,76,28]:[0,0,78,28])
 
 function test(pairs) {
   let partial=0,placements=0
@@ -170,12 +175,13 @@ function test(pairs) {
 }
 const P=F.map(b=>[0,b]).concat([[1,1],[1,2],[1,3],[2,1],[2,2],[2,4],[3,1],[3,2],[3,4],[4,1],[4,2]])
 
-const words = P.flatMap(([a,b])=>F.map(c=>[a,b,c].join('')))
-assert.equal(new Set(words).size,80)
+const pairs=matches?P.filter(([a,b])=>a!==1 || b!==2):P
+const words = pairs.flatMap(([a,b])=>F.map(c=>[a,b,c].join('')))
+assert.equal(new Set(words).size,matches?75:80)
 for(const j of F) {
   assert(words.includes('0'+j+'0'))
   assert(words.includes(j+'10'))
 }
-const counts = test(P)
-assert.deepEqual(counts,[4205,11664])
+const counts = test(pairs)
+assert.deepEqual(counts,matches?[3573,6400]:[4205,11664])
 console.log('PASS', {words:words.length, raw, pass, partial:counts[0], placements:counts[1]})
