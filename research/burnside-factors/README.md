@@ -54,6 +54,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 * [Distinct lines in conjugate subgroups](Lines.md) gives rank-$d$ elementary abelian groups in $5^d$ rows under the four exceptional laws and infinitude. Every nonidentity pair across rows generates an infinite group in every nontrivial quotient of the finite residual. Under the pointed tests the corresponding commutators move one common point. [Task #316](https://github.com/agalatan/math-lean/issues/316), paper argument and free replay outside Lean.
 
+* [One pentagon input](SingleInput.md) tests just one conjugator on all base pairs. Under a repetition on every pair the obstruction to agreement on the normal closure is perfect. If it survives, some infinite pair containing the conjugator has at most three maximal residual kernels. [Task #346](https://github.com/agalatan/math-lean/issues/346), paper argument and free replay outside Lean.
+
 * [Varying pentagon collisions](CollisionAction.md) shows that a repetition for every base pair and every input in a normal subgroup forces all five changes to agree. It characterizes this by two commutator conditions. For the subgroup of $J_2$-values these would bound each cyclic module by dimension 16. [Task #338](https://github.com/agalatan/math-lean/issues/338), paper argument and exact computation outside Lean.
 
 * [Testing laws on tuples](LawTuples.md) separates the five single-cell changes of the same pentagon from one another under (L) and infinitude. It gives a pointed criterion for laws of arbitrary arity and a common list up to bounded deletions in all nontrivial residual quotients. [Task #327](https://github.com/agalatan/math-lean/issues/327), paper argument and free replay outside Lean.
