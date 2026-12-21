@@ -111,6 +111,71 @@ struct OrbitTest {
     }
 };
 
+// SwappedDirections.md. The high part of L and the subgroups generated
+// by conjugation differences, before adjoining any direction rows.
+struct Swapped {
+    E x,delta,test;
+    Mat high,all,linear,fibre;
+    vector<E> z;
+    vector<Mat> column;
+
+    Swapped() {
+        E u=B,v=ad(inv(A),B),w=ad(inv(A),v);
+        E p=w*ad(inv(v),inv(w)),t=comm(p,w);
+        assert(w.wt()==1 && p.wt()==3 && t.wt()==4);
+        high=span({pw(w,5),comm(t,w),comm(t,p)},{p,w});
+
+        E r=v*ad(inv(u),inv(v)),q=ad(inv(v),r);
+        test=comm(ad(inv(A),comm(r,q)),q);
+
+        x=readWord(literal);
+        assert(x.wt()==6);
+        delta=comm(x,A);
+        auto edges=brackets({x},{A,B});
+        all=span(edges,{A,B});
+        linear=span(brackets(edges,{A,B}),{A,B});
+        linear.push_back(row(comm(x,B)));
+
+        vector<E> M={pw(A,5)};
+        for(int i=0;i<5;i++) {
+            z.push_back(ad(inv(pw(A,i)),x));
+            M.push_back(ad(inv(pw(A,i)),B));
+        }
+        linear.push_back(row(z[3]));
+        for(const auto &y : z) column.push_back(span(brackets({y},M),M));
+        vector<E> kernel;
+        for(const auto &g : gen)
+            if(int(g.s.size())+x.wt()<=n) kernel.push_back(g.e);
+        fibre=span(brackets({z[3]},kernel),kernel);
+    }
+
+    void check(Basis &b,int mask,bool controlAdded) const {
+        int base=b.depth();
+        bool vertical=mask&32;
+        assert(b.independent(row(test))==(!controlAdded || !vertical));
+        b.add(high);
+        int level=b.depth();
+        b.add(all);
+        assert(b.independent(row(x))==(controlAdded || vertical));
+        b.pop(level);
+        if(!controlAdded && !vertical) {
+            b.add(linear);
+            assert(b.independent(row(delta)));
+            b.pop(level);
+            for(int i=0;i<5;i++) {
+                b.add(column[i]);
+                assert(b.independent(row(z[i]))==(mask!=30 || i!=3));
+                b.pop(level);
+            }
+            if(mask==30) {
+                b.add(fibre);
+                assert(b.independent(row(z[3])));
+            }
+        }
+        b.pop(base);
+    }
+};
+
 int main() {
     setup();
     nc=int(coords.size());
@@ -132,18 +197,29 @@ int main() {
         {35,1,3,4,3,0,0}, {35,1,3,4,3,0,0},
         {34,1,3,4,3,0,0}, {34,1,3,4,3,0,0}
     };
-    int cases=0;
-    for (int mask=33;mask<64;++mask) {
+    Swapped swapped;
+    int cases=0,comparisons=0;
+    for (int mask=1;mask<64;++mask) {
+        int count=__builtin_popcount(mask);
+        bool original=mask>=33;
+        if(!original && count!=3 && count!=4) continue;
         Basis b;
         b.add(full[6]);
         for (int i=0;i<6;i++) if (mask>>i&1) b.add(full[i]);
         for (int j=0;j<=1;j++) {
             if (j) b.add(j1);
-            auto v=orbit.test(b);
-            assert(v==table[2*(__builtin_popcount(mask)-2)+j]);
-            ++cases;
+            if (original) {
+                auto v=orbit.test(b);
+                assert(v==table[2*(count-2)+j]);
+                ++cases;
+            }
+            if(count+j==4) {
+                swapped.check(b,mask,j);
+                ++comparisons;
+            }
         }
     }
-    assert(cases==62);
+    assert(cases==62 && comparisons==35);
     cout<<cases<<" direction and control cases checked"<<endl;
+    cout<<comparisons<<" swapped-pair tests including the exceptional fibre checked"<<endl;
 }

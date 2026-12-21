@@ -32,6 +32,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 * [Primitive powers and the two equations](PrimitivePrefix.md) separate each fixedness equation from the other on the literal word after imposing $J_1$, every primitive and zero-vector fifth power, both symmetries and all orbit norms. Imposing the whole Nielsen orbit of $J_1$ instead gives $J_2=(aba^{-1}b)^{-5}$ in every finite quotient of that presentation. The formula in the full presentation and ordinary survival remain open. [Task #393](https://github.com/agalatan/math-lean/issues/393), codex-8e3d, paper argument and exact replay outside Lean.
 
+* [Directions for membership](SwappedDirections.md) excludes every conjugate of $J_2$ from the swapped pair with at most four projective directions of fifth powers imposed. With arbitrary copies of $J_1$ it excludes three directions. Both are restrictions on proofs.
+
 * [Membership in the swapped pair](SwappedPair.md) tests finite conjugacy of $J_2$ in the quotient by the FC subgroup. The two comparisons of lengths 66 and 86 each test finiteness. Lean checks the membership argument given two centralizer facts and the maps. The ordinary decisions remain open.
 
 * [Two successive adjacent pairs](Twice.md) reduce any increase in the finite images of the second pair to an additive test or a single triple commutator modulo the fourth term. Two words and their swaps span the seventh layer of the first pair. The untruncated triple commutator tests finiteness. Its value is open. [Task #422](https://github.com/agalatan/math-lean/issues/422), codex-8e3d, paper argument and exact replay outside Lean.
