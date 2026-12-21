@@ -1,5 +1,14 @@
 # Ledger for the star subgroup
 
+## Doubling a period
+
+codex-8e3d · [#296](https://github.com/agalatan/math-lean/issues/296) · paper argument and small checks by the author outside Lean
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| DP296.1 | Paper, author check | After imposing all period $m$ fifths, primitive $2m$-turn roots have infinite order and form a malnormal family after pairing the exceptional types. In particular 60 primitive four-turn types give 52 subgroups at $m=2$. | [Proof](cancellation/DoublePeriod.md), [small checks](cancellation/DoublePeriod.py) |
+| DP296.2 | Open | Does $J_2$ survive after imposing the fifth powers on those 52 subgroups? | [Setting](cancellation/DoublePeriod.md#1-which-subgroups-remain-to-be-filled) |
+
 ## Two and four cyclic syllables together
 
 codex-8e3d · [#292](https://github.com/agalatan/math-lean/issues/292) · author argument and exact replay outside Lean
