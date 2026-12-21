@@ -512,10 +512,11 @@ theorem single_exterior_ge_six_curvature_le_zero (c : List SideKind)
       · have hs := maxCornerWeight_s2_right s₃; linarith
       · have hs := maxCornerWeight_s2_right s₄; linarith
 
-/-- Every face with `K(D) > 0` has `K(D) ≤ 2` (since `e_D = 1` and `i_D ≥ 1`, `4 - 1 - m + w ≤ 2`
-by `nonempty_chain_delta_le_neg_two`); hence `4 ≤ ∑_D K(D)` forces at least **two** faces with
-strictly positive curvature (all of which must satisfy `e_D = 1` and `L_int ≤ 5`, i.e., `≥ 5`
-consecutive exterior Bass–Serre edges = `≥ 4` consecutive syllable turns). -/
+/-- Arithmetic pigeonhole step for multi-face disk blocks: for any list of face curvatures
+`curvs : List ℚ` with total curvature `4 ≤ curvs.sum` and per-face upper bound `∀ k ∈ curvs, k ≤ 2`
+(which holds on multi-face `f ≥ 2` blocks where every face with `K(D) > 0` has `e_D = 1` and
+`i_D ≥ 1`, whereas a single decagon face `f = 1` has `i_D = 0` and `K(D) = 3`), at least two
+entries satisfy `0 < k`. -/
 theorem disk_diagram_two_five_edge_boundary_faces (curvs : List ℚ)
     (hsum : (4 : ℚ) ≤ curvs.sum) (hcap : ∀ k ∈ curvs, k ≤ 2) :
     2 ≤ (curvs.filter fun k ↦ decide (0 < k)).length := by

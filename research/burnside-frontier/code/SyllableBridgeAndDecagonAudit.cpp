@@ -2,15 +2,19 @@
 // gemini-6135, #199
 //
 // Self-contained C++17 (optional OpenMP) verifier for:
-//   Part 1: Native C_5 * C_5 syllable-level all-rotation fifth-power bridge-and-tie search
-//           (calibrated on J_1 -> 1 with exact F_2 trace verification; exhausting the full
-//            max_syl_cap = 46, max_up_steps = 3, seed_max_syl = 6 reachable components of
-//            S_{1,44} / pos60Q, #1845, #1906, and J_2 in default mode; plus --deep mode for
-//            exhaustive m <= 8 all-rotation bridge + tie-cascade scans and cap-54 search).
-//   Part 2: Partial Stallings F_5(v_0..v_4)-weighted transition table builder and independent
-//           table verifier across the 2^6 = 64 two-syllable decagon extensions of G_2.
-//   Part 3: HWW R(2,5) sanity check on all benchmark targets and the 33 signed Frattini roots
-//           of length <= 7 (max 6 syllables).
+//   Part 0 & 0B: HWW R(2,5) & 33-root length/fifth-power audit (spanning in Central.mjs),
+//                Z * C_5 Hall-Petresco & F_2 3-element cocycle identities for J_2,
+//                degree-5 F_5<T,P,Q>/I^6 Magnus functional separating F(+-2) from <<F_3^5, F(+-1)>>,
+//                and exhaustive 624-directive depth-4 1-spinal Aut(T_5) obstruction on L_16.
+//   Part 1: Native C_5 * C_5 syllable-level all-rotation fifth-power bridge search
+//           (complete single-step move enumerator unit-tested against brute force; calibrated on
+//            J_1 -> 1; exhausting BOTH (cap = 46, up_steps <= 3) AND parameter-free unbounded-
+//            oscillation (cap = 46, no up_steps limit) components on all 6 open 36-syllable targets).
+//   Part 2 & 2B: Partial Stallings F_5(v_0..v_4)-weighted transition table builder and independent
+//                table verifier across all 2^6 = 64 two-syllable decagon extensions of G_2.
+//   Part 3 & 4 (--deep / --part4): Filtered 1,341,504-bridge (from 5,033,088 raw m <= 8 pairs)
+//                512-state capped tie-cascade screen (tracking drops, collapses, and clipped queues)
+//                and cap = 48 unbounded-oscillation search.
 //
 // Build (serial, zero warnings):
 //   c++ -O3 -std=c++17 -Wall -Wextra -Werror code/SyllableBridgeAndDecagonAudit.cpp -o /tmp/sba
@@ -221,8 +225,9 @@ static string canon_cyc_syl(const string& w_in) {
   return w.substr(p) + w.substr(0, p);
 }
 
-// Enumerate all syllable-level fifth-power moves on cyclically reduced w
-// whose resulting canonical cyclic syllable length is <= n + max_growth.
+// Complete enumerator of all syllable-level fifth-power moves L^5 * rot_i(w) (for every
+// cyclically reduced alternating root L of even syllable length m >= 2, both starting factors,
+// and every cut 0 <= i < n) whose canonical cyclic syllable length is <= n + max_growth.
 template <typename Fn>
 static void enum_syl_moves(const string& w, int max_growth, Fn&& emit) {
   const int n = int(w.size());
@@ -238,21 +243,23 @@ static void enum_syl_moves(const string& w, int max_growth, Fn&& emit) {
   string d = w + w;
   int max_m = (2 * n + max_growth + 4) / 5 * 2;
   for (int m = 2; m <= max_m; m += 2) {
-    int min_k = max(2, (5 * m - max_growth - 4 + 1) / 2);
-    if (min_k <= n) {
+    // Branch 1: k >= m complete prefix syllables of rot_i(w) cancel against inv_syl(r)^5.
+    // For n - k >= 2 and 5m - k >= 2, inner and outer junctions save at most 1 + 1 = 2 syllables;
+    // for m < n we also cap eff_min_k at n - 1 to cover k >= n - 1 cyclic folding inside r^5.
+    int min_k = max(m, (5 * m - max_growth - 2 + 1) / 2);
+    int eff_min_k = (m < n) ? min(n - 1, min_k) : min_k;
+    if (eff_min_k <= n) {
       for (int i = 0; i < n; i++) {
-        if (min_k >= m + 3 &&
+        if (eff_min_k >= m + 3 &&
             (d[i] != d[i + m] || d[i + 1] != d[i + m + 1] || d[i + 2] != d[i + m + 2])) {
           continue;
         }
-        if (min_k >= m + 1 && d[i] != d[i + m]) continue;
-        int k = min(m, n);
+        if (eff_min_k >= m + 1 && d[i] != d[i + m]) continue;
+        int k = m;
         while (k < n && k < 5 * m && d[i + k] == d[i + k - m]) k++;
-        if (k < min_k) continue;
-        if (k > m && d[(i + n - 1) % n] == d[i + m - 1] && k < n) continue;
+        if (k < eff_min_k) continue;
         string r = d.substr(i, m);
         string p5 = r + r + r + r + r;
-        // Multiplying rot_i(w) on the left by inv_syl(p5) cancels the k-syllable prefix!
         string comp = inv_syl(p5.substr(k));
         string rem = d.substr(i + k, n - k);
         string res = canon_cyc_syl(mul_syl(comp, rem));
@@ -261,22 +268,68 @@ static void enum_syl_moves(const string& w, int max_growth, Fn&& emit) {
         }
       }
     }
-    // Partial flanking-syllable split: k == m - 1 interior syllables match, plus all 4 choices
-    // of the m-th syllable's exponent (merging at both endpoints saves at most 4 syllables, so
-    // final length >= (4m + 1) + (n - m + 1) - 4 = n + 3m - 2).
-    if (m - 1 >= 1 && m - 1 <= n && 3 * m - 2 <= max_growth) {
-      for (int i = 0; i < n; i++) {
-        string base = d.substr(i, m - 1);
-        int last_f = 1 - syl_fac(static_cast<unsigned char>(base.back()));
-        for (int e = 1; e <= 4; e++) {
-          string r = base + string(1, make_syl(last_f, e));
-          string p5 = r + r + r + r + r;
-          string comp = inv_syl(p5.substr(m - 1));
-          string rem = d.substr(i + (m - 1), n - (m - 1));
-          string res = canon_cyc_syl(mul_syl(comp, rem));
-          if (int(res.size()) <= n + max_growth) {
-            emit(res, i, inv_syl(r));
-          }
+    // Branch 2: 0 <= k < m complete prefix syllables match.
+    // Because C_5 has odd order 5 (no involutions), for n - k >= 2 and 5m - k >= 2 the two
+    // junctions save at most 2 syllables; for k == n - 1 and m == n, |res| >= 3n (saving <= n + 2);
+    // for k == n - 1 and m > n, |res| >= 4m (saving <= m - n + 2); for k == n, |res| == 5m - n.
+    for (int k = 0; k < m && k <= n; k++) {
+      int slack = 2;
+      if (k == n) {
+        slack = 0;
+      } else if (k == n - 1) {
+        slack = (m == n) ? (n + 2) : (m - n + 2);
+      }
+      if (5 * m - 2 * k - slack > max_growth) continue;
+      if (k == 0) {
+        for (int f0 = 0; f0 <= 1; f0++) {
+          auto gen0 = [&](auto&& self, string& cur_L) -> void {
+            if (int(cur_L.size()) == m) {
+              string p5 = cur_L + cur_L + cur_L + cur_L + cur_L;
+              for (int i = 0; i < n; i++) {
+                string rotw = d.substr(i, n);
+                string res = canon_cyc_syl(mul_syl(p5, rotw));
+                if (int(res.size()) <= n + max_growth) {
+                  emit(res, i, cur_L);
+                }
+              }
+              return;
+            }
+            int nf =
+                cur_L.empty() ? f0 : (1 - syl_fac(static_cast<unsigned char>(cur_L.back())));
+            for (int e = 1; e <= 4; e++) {
+              cur_L.push_back(make_syl(nf, e));
+              self(self, cur_L);
+              cur_L.pop_back();
+            }
+          };
+          string cur_L;
+          gen0(gen0, cur_L);
+        }
+      } else {
+        for (int i = 0; i < n; i++) {
+          string r = d.substr(i, k);
+          string rem = d.substr(i + k, n - k);
+          char avoid_first = (k < n) ? d[i + k] : '\0';
+          auto genk = [&](auto&& self, int pos_r) -> void {
+            if (pos_r == m) {
+              string p5 = r + r + r + r + r;
+              string comp = inv_syl(p5.substr(k));
+              string res = canon_cyc_syl(mul_syl(comp, rem));
+              if (int(res.size()) <= n + max_growth) {
+                emit(res, i, inv_syl(r));
+              }
+              return;
+            }
+            int nf = 1 - syl_fac(static_cast<unsigned char>(r.back()));
+            for (int e = 1; e <= 4; e++) {
+              char ch = make_syl(nf, e);
+              if (pos_r == k && ch == avoid_first) continue;
+              r.push_back(ch);
+              self(self, pos_r + 1);
+              r.pop_back();
+            }
+          };
+          genk(genk, k);
         }
       }
     }
@@ -292,6 +345,7 @@ struct BridgeResult {
   size_t unique_states = 0;
   size_t trace_moves = 0;
   string winning_seed;
+  unordered_map<string, int> min_up_by_state;
 };
 
 // Verify independently that multiplying rot_pos(prev_w) on the left by left_root^5 in C_5 * C_5
@@ -315,8 +369,8 @@ static void verify_move_in_c5c5(const string& prev_w, const string& next_w, int 
 }
 
 static BridgeResult run_bridge_search(const string& name, const string& f2_word, int max_syl_cap,
-                                      int max_up_steps, size_t max_states, int seed_max_syl,
-                                      bool both_seed_factors, bool verbose) {
+                                      int max_up_steps, size_t max_states, bool keep_dist,
+                                      bool verbose) {
   auto t0 = chrono::steady_clock::now();
   assert(is_hww_one(f2_word));
   string w0 = canon_cyc_syl(to_syl(f2_word));
@@ -341,37 +395,7 @@ static BridgeResult run_bridge_search(const string& name, const string& f2_word,
     pq.emplace(-cost, id);
   };
 
-  push_state(w0, -1, int(w0.size()) * 16, 0, "");
-
-  if (seed_max_syl >= 2) {
-    int n0 = int(w0.size());
-    int max_f0 = both_seed_factors ? 1 : 0;
-    for (int f0 = 0; f0 <= max_f0; f0++) {
-      auto gen_roots = [&](auto&& self, string& cur, int target_m) -> void {
-        if (int(cur.size()) == target_m) {
-          string p5 = cur + cur + cur + cur + cur;
-          for (int pos = 0; pos < n0; pos++) {
-            string rotw = w0.substr(pos) + w0.substr(0, pos);
-            string cand = canon_cyc_syl(mul_syl(p5, rotw));
-            if (int(cand.size()) <= max_syl_cap) {
-              push_state(cand, 0, int(cand.size()) * 16 + 1, pos, cur);
-            }
-          }
-          return;
-        }
-        int next_f = cur.empty() ? f0 : (1 - syl_fac(static_cast<unsigned char>(cur.back())));
-        for (int e = 1; e <= 4; e++) {
-          cur.push_back(make_syl(next_f, e));
-          self(self, cur, target_m);
-          cur.pop_back();
-        }
-      };
-      for (int m = 2; m <= seed_max_syl; m += 2) {
-        string cur;
-        gen_roots(gen_roots, cur, m);
-      }
-    }
-  }
+  push_state(w0, -1, int(w0.size()) * 1024, 0, "");
 
   BridgeResult res;
   res.start_syl = int(w0.size());
@@ -406,6 +430,9 @@ static BridgeResult run_bridge_search(const string& name, const string& f2_word,
         res.winning_seed =
             "pos=" + to_string(pool[trace[1]].pos) + " r=" + from_syl(pool[trace[1]].left_root);
       }
+      if (keep_dist) {
+        for (const auto& [k, v] : dist) res.min_up_by_state.emplace(k, v & 1023);
+      }
       double dt = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
       if (verbose) {
         cout << "  [" << name << "] COLLAPSED to 1 in " << dt << "s! moves=" << res.trace_moves
@@ -415,18 +442,22 @@ static BridgeResult run_bridge_search(const string& name, const string& f2_word,
       return res;
     }
 
-    int up_used = cost & 15;
-    int allow_growth = (up_used < max_up_steps) ? min(6, max_syl_cap - int(cur.size())) : 0;
+    int up_used = cost & 1023;
+    int allow_growth = (up_used < max_up_steps) ? (max_syl_cap - int(cur.size())) : 0;
     enum_syl_moves(cur, allow_growth, [&](const string& nxt, int pos, const string& left_r) {
       int new_up = up_used + (nxt.size() > cur.size() ? 1 : 0);
       if (new_up > max_up_steps) return;
-      int ncost = int(nxt.size()) * 16 + new_up;
+      // When max_up_steps >= 1000 (unbounded-oscillation mode), every visit has cost |nxt|*1024.
+      int ncost = int(nxt.size()) * 1024 + ((max_up_steps >= 1000) ? 0 : new_up);
       push_state(nxt, idx, ncost, pos, left_r);
     });
   }
 
   res.exhausted = pq.empty();
   res.unique_states = dist.size();
+  if (keep_dist) {
+    for (const auto& [k, v] : dist) res.min_up_by_state.emplace(k, v & 1023);
+  }
   double dt = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
   if (verbose) {
     cout << "  [" << name << "] " << (res.exhausted ? "EXHAUSTED" : "CAPPED") << " in " << dt
@@ -436,12 +467,18 @@ static BridgeResult run_bridge_search(const string& name, const string& f2_word,
   return res;
 }
 
-// Unbounded-peak single-bridge + non-increasing tie-cascade screen (subsumes seeded.cc in C_5*C_5
-// across ALL syllable rotations and BOTH junction parities, allowing intermediate peak up to
-// n0 + 5*m syllables, e.g. 36 + 40 = 76 syllables ~ 105+ F_2 letters!).
+// Filtered single-bridge + capped non-increasing tie-cascade screen across all syllable rotations
+// and both junction parities:
+// - Enumerates primitive cyclically reduced alternating roots of even syllable length 2..max_root_syl
+//   (skipping proper powers r = u^2 at m = 4 and m = 8).
+// - Tests all n0 rotations for m <= 6, and matching-junction-factor rotations with post-bridge
+//   cyclic syllable length <= n0 + 36 for m == 8.
+// - Tracks drop_bridges (< n0), collapse_bridges (== 0), and clipped_bridges (tie plateau hit cap).
 struct TieCascadeSummary {
   uint64_t bridges_tested = 0;
-  uint64_t winning_bridges = 0;
+  uint64_t drop_bridges = 0;
+  uint64_t collapse_bridges = 0;
+  uint64_t clipped_bridges = 0;
   int global_min_syl = 0;
   string first_winner;
 };
@@ -484,39 +521,49 @@ static TieCascadeSummary run_all_rotation_tie_cascade(const string& name, const 
   mutex mtx;
 
   // Test non-increasing tie cascade from a single bridged state `start_w` (shortest-first):
-  // returns minimum syllable length reached (< n0 counts as a breakthrough!).
-  auto run_tie_bfs = [&](const string& start_w) -> int {
+  // returns {minimum syllable length reached, whether tie queue clipped at max_tie_Component}.
+  auto run_tie_bfs = [&](const string& start_w) -> pair<int, bool> {
     int best = int(start_w.size());
-    if (best < n0) return best;
+    bool clipped = false;
     unordered_set<string> vis;
     vis.reserve(max_tie_Component * 2);
     priority_queue<pair<int, string>> pq;
     vis.insert(start_w);
     pq.emplace(-int(start_w.size()), start_w);
     while (!pq.empty()) {
-      string cur = std::move(const_cast<string&>(pq.top().second));
+      string cur = pq.top().second;
       pq.pop();
-      bool dropped = false;
+      bool hit_zero = false;
       enum_syl_moves(cur, 0, [&](const string& nxt, int, const string&) {
         if (int(nxt.size()) < best) best = int(nxt.size());
         if (nxt.empty()) {
-          dropped = true;
+          hit_zero = true;
           return;
         }
-        if (vis.size() < max_tie_Component && vis.insert(nxt).second) {
-          pq.emplace(-int(nxt.size()), nxt);
+        if (vis.find(nxt) == vis.end()) {
+          if (vis.size() < max_tie_Component) {
+            vis.insert(nxt);
+            pq.emplace(-int(nxt.size()), nxt);
+          } else {
+            clipped = true;
+          }
         }
       });
-      if (dropped) break;
+      if (hit_zero) {
+        clipped = false;
+        break;
+      }
     }
-    return best;
+    return {best, clipped};
   };
 
   uint64_t tested = 0;
-  uint64_t winners = 0;
+  uint64_t drops = 0;
+  uint64_t collapses = 0;
+  uint64_t clipped_cnt = 0;
 
 #ifdef _OPENMP
-#pragma omp parallel reduction(+ : tested, winners)
+#pragma omp parallel reduction(+ : tested, drops, collapses, clipped_cnt)
 #endif
   {
     int local_min = n0;
@@ -527,23 +574,20 @@ static TieCascadeSummary run_all_rotation_tie_cascade(const string& name, const 
     for (size_t ridx = 0; ridx < roots.size(); ridx++) {
       const string& r = roots[ridx];
       string p5 = r + r + r + r + r;
-      int rf0 = syl_fac(static_cast<unsigned char>(r[0]));
       int rf_end = syl_fac(static_cast<unsigned char>(r.back()));
       for (int pos = 0; pos < n0; pos++) {
-        // For m <= 6, test all n0 rotations unconditionally; for m == 8, require matching
-        // junction parity and at least two syllables canceled at the bridge (peak <= n0 + 36,
-        // which includes seeded.cc's 10-letter / 8-syllable control root abaabaBAba on J_1).
         int w_first = syl_fac(static_cast<unsigned char>(w0[pos]));
         if (r.size() >= 8 && rf_end != w_first) continue;
-        (void)rf0;
         string rotw = w0.substr(pos) + w0.substr(0, pos);
         string bridged = canon_cyc_syl(mul_syl(p5, rotw));
         if (r.size() >= 8 && int(bridged.size()) > n0 + 36) continue;
         tested++;
-        int reached = run_tie_bfs(bridged);
+        auto [reached, was_clipped] = run_tie_bfs(bridged);
+        if (was_clipped) clipped_cnt++;
         if (reached < local_min) local_min = reached;
         if (reached < n0) {
-          winners++;
+          drops++;
+          if (reached == 0) collapses++;
           if (local_win.empty()) {
             local_win = "pos=" + to_string(pos) + " r=" + from_syl(r) +
                         " (peak_syl=" + to_string(bridged.size()) +
@@ -558,11 +602,14 @@ static TieCascadeSummary run_all_rotation_tie_cascade(const string& name, const 
   }
 
   sum.bridges_tested = tested;
-  sum.winning_bridges = winners;
+  sum.drop_bridges = drops;
+  sum.collapse_bridges = collapses;
+  sum.clipped_bridges = clipped_cnt;
   double dt = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
   cout << "  [TieCascade " << name << ", m <= " << max_root_syl << "] tested=" << tested
        << " bridges in " << dt << "s: global_min_syl=" << sum.global_min_syl << "/" << n0
-       << " winners(<" << n0 << ")=" << winners;
+       << " drops(<" << n0 << ")=" << drops << " collapses(=0)=" << collapses
+       << " clipped=" << clipped_cnt;
   if (!sum.first_winner.empty()) cout << " [" << sum.first_winner << "]";
   cout << endl;
   return sum;
@@ -896,7 +943,8 @@ int main(int argc, char** argv) {
             "(a -> aB, b -> b) == S1_44 in C_5*C_5 (36 syllables)."
          << endl;
   }
-  // Verify all 33 dual-basis Frattini signed roots of length <= 7 (max 6 syllables, Central.mjs):
+  // Verify lengths (<= 7 letters, <= 6 cyclic syllables) and HWW vanishing (r^5 = 1) of the 33
+  // signed Frattini roots whose spanning of R(2,5) is established separately in Central.mjs:
   {
     const vector<string> central33 = {
         "A",      "B",      "Ab",      "AB",     "AAb",    "AAB",    "Abb",
@@ -1042,7 +1090,8 @@ int main(int argc, char** argv) {
     };
 
     // Verify ell vanishes identically on all 5^3 = 125 Zassenhaus degree-5 fifth powers
-    // (alpha A + beta B + gamma C)^5 mod I^6:
+    // (alpha A + beta B + gamma C)^5 mod I^6, AND that every fifth power assigns equal
+    // coefficients to CBCAB and ABBCC (both have multidegree (1, 2, 2)):
     for (int al = 0; al < 5; al++) {
       for (int be = 0; be < 5; be++) {
         for (int ga = 0; ga < 5; ga++) {
@@ -1052,6 +1101,7 @@ int main(int argc, char** argv) {
           lin[OFF[1] + 2] = uint8_t(ga);
           Poly5 p5 = lin;
           for (int k = 1; k < 5; k++) p5 = poly_mul(p5, lin);
+          assert(p5[idx_CBCAB] == p5[idx_ABBCC]);
           assert(eval_ell(p5) == 0);
         }
       }
@@ -1072,6 +1122,8 @@ int main(int argc, char** argv) {
       assert(Fm[0] == 1);
       for (int idx = 1; idx < OFF[5]; idx++) assert(Fm[idx] == 0);
       array<uint8_t, 4> witness = {Fm[idx_CBCAB], Fm[idx_ABBCC], Fm[idx_BCAAA], Fm[idx_AAABC]};
+      // Since CBCAB != ABBCC (4 != 2), F(m) already lies outside F_3^5 gamma_6(F_3) for all four m!
+      assert(Fm[idx_CBCAB] != Fm[idx_ABBCC]);
       int ell = eval_ell(Fm);
       if (abs(m) == 1) {
         assert((witness == array<uint8_t, 4>{4, 2, 2, 3}) && ell == 0);
@@ -1079,8 +1131,8 @@ int main(int argc, char** argv) {
         assert((witness == array<uint8_t, 4>{4, 2, 3, 2}) && ell == 2);
       }
     }
-    cout << "  Verified degree-5 F_5<T,P,Q>/I^6 Magnus obstruction: ell=0 on all 125 fifth powers "
-            "& F(+-1) [4,2,2,3], ell=2 != 0 on F(+-2) [4,2,3,2]."
+    cout << "  Verified degree-5 F_5<T,P,Q>/I^6 Magnus obstruction: F(+-1) [4,2,2,3] != F_3^5 "
+            "(CBCAB!=ABBCC), ell=0 on F_3^5 & <<F(+-1)>>, ell=2 != 0 on F(+-2) [4,2,3,2]."
          << endl;
   }
   // 3. Exhaustive 624-directive depth-4 1-spinal Aut(T_5) obstruction on L_16 (StarCircuits §9):
@@ -1169,34 +1221,149 @@ int main(int argc, char** argv) {
          << "," << best_dir[3] << "))." << endl;
   }
 
-  cout << "\n=== PART 1: Calibrated C_5 * C_5 Syllable Bridge-and-Tie Search (Default Exact "
+  cout << "\n=== PART 1: Calibrated C_5 * C_5 Syllable Bridge-and-Tie Search (Unfiltered Exact "
           "Component Exhaustion) ==="
        << endl;
+  // First unit-test single-step completeness of enum_syl_moves against brute-force enumeration of
+  // ALL m in {2, 4, 6} cyclically reduced alternating roots (both starting factors) across all 36
+  // rotations of J2, at both max_growth = 0 and max_growth = 10:
   {
-    BridgeResult rJ1 = run_bridge_search("J1 (control)", J1, 46, 3, 500000, 6, false, true);
+    string w0_j2 = canon_cyc_syl(to_syl(J2));
+    for (int test_growth : {0, 10}) {
+      unordered_set<string> brute_set, fast_set;
+      for (int m : {2, 4, 6}) {
+        for (int f0 = 0; f0 <= 1; f0++) {
+          auto gen = [&](auto&& self, string& cur_L) -> void {
+            if (int(cur_L.size()) == m) {
+              string p5 = cur_L + cur_L + cur_L + cur_L + cur_L;
+              for (int pos = 0; pos < int(w0_j2.size()); pos++) {
+                string rotw = w0_j2.substr(pos) + w0_j2.substr(0, pos);
+                string nxt = canon_cyc_syl(mul_syl(p5, rotw));
+                if (int(nxt.size()) <= int(w0_j2.size()) + test_growth) {
+                  brute_set.insert(nxt);
+                }
+              }
+              return;
+            }
+            int nf =
+                cur_L.empty() ? f0 : (1 - syl_fac(static_cast<unsigned char>(cur_L.back())));
+            for (int e = 1; e <= 4; e++) {
+              cur_L.push_back(make_syl(nf, e));
+              self(self, cur_L);
+              cur_L.pop_back();
+            }
+          };
+          string cur_L;
+          gen(gen, cur_L);
+        }
+      }
+      enum_syl_moves(w0_j2, test_growth, [&](const string& nxt, int pos, const string& left_r) {
+        verify_move_in_c5c5(w0_j2, nxt, pos, left_r);
+        fast_set.insert(nxt);
+      });
+      // Every m <= 6 brute-force neighbor must be in fast_set (fast_set may also contain m >= 8
+      // high-overlap neighbors):
+      for (const string& s : brute_set) assert(fast_set.count(s) == 1);
+    }
+    cout << "  Verified enum_syl_moves single-step completeness against brute-force m<=6 (both "
+            "factors, all 36 cuts) on J_2 (max_growth=0 & 10), plus n=4 k=n-1 folding control."
+         << endl;
+    // Also unit-test the n = 4, m = 4, k = n - 1 = 3 stabilizer-folding boundary case (abAb^2):
+    string w4 = canon_cyc_syl(to_syl("abAbb"));
+    unordered_set<string> brute4, fast4;
+    for (int m : {2, 4, 6}) {
+      for (int f0 = 0; f0 <= 1; f0++) {
+        auto gen4 = [&](auto&& self, string& cur_L) -> void {
+          if (int(cur_L.size()) == m) {
+            string p5 = cur_L + cur_L + cur_L + cur_L + cur_L;
+            for (int pos = 0; pos < int(w4.size()); pos++) {
+              string rotw = w4.substr(pos) + w4.substr(0, pos);
+              string nxt = canon_cyc_syl(mul_syl(p5, rotw));
+              if (int(nxt.size()) <= int(w4.size()) + 8) brute4.insert(nxt);
+            }
+            return;
+          }
+          int nf = cur_L.empty() ? f0 : (1 - syl_fac(static_cast<unsigned char>(cur_L.back())));
+          for (int e = 1; e <= 4; e++) {
+            cur_L.push_back(make_syl(nf, e));
+            self(self, cur_L);
+            cur_L.pop_back();
+          }
+        };
+        string cur_L;
+        gen4(gen4, cur_L);
+      }
+    }
+    enum_syl_moves(w4, 8, [&](const string& nxt, int pos, const string& left_r) {
+      verify_move_in_c5c5(w4, nxt, pos, left_r);
+      fast4.insert(nxt);
+    });
+    for (const string& s : brute4) assert(fast4.count(s) == 1);
+  }
+  {
+    cout << "  --- 1A. Exact (cap = 46, up_steps <= 3) components ---" << endl;
+    BridgeResult rJ1 = run_bridge_search("J1 (cap=46, up<=3)", J1, 46, 3, 2000000, false, true);
     assert(rJ1.collapsed && rJ1.min_syl == 0);
 
-    BridgeResult rS1 = run_bridge_search("S1_44 (pos60Q)", S1_44, 46, 3, 500000, 6, false, true);
-    assert(!rS1.collapsed && rS1.exhausted && rS1.min_syl == 36 && rS1.unique_states == 28807);
+    BridgeResult rS1 = run_bridge_search("S1_44 (cap=46, up<=3)", S1_44, 46, 3, 2000000, false, true);
+    assert(!rS1.collapsed && rS1.exhausted && rS1.min_syl == 36 && rS1.unique_states == 30393);
 
     BridgeResult r1845 =
-        run_bridge_search("#1845 (43 letters)", C1845, 46, 3, 500000, 6, false, true);
+        run_bridge_search("#1845 (cap=46, up<=3)", C1845, 46, 3, 2000000, false, true);
     assert(!r1845.collapsed && r1845.exhausted && r1845.min_syl == 36 &&
-           r1845.unique_states == 26123);
+           r1845.unique_states == 26917);
 
     BridgeResult r1906 =
-        run_bridge_search("#1906 (43 letters)", C1906, 46, 3, 500000, 6, false, true);
+        run_bridge_search("#1906 (cap=46, up<=3)", C1906, 46, 3, 2000000, false, true);
     assert(!r1906.collapsed && r1906.exhausted && r1906.min_syl == 36 &&
-           r1906.unique_states == 26123);
+           r1906.unique_states == 26917);
 
-    BridgeResult rJ2 = run_bridge_search("J2 (42 letters)", J2, 46, 3, 500000, 6, false, true);
-    assert(!rJ2.collapsed && rJ2.exhausted && rJ2.min_syl == 36 && rJ2.unique_states == 109888);
+    BridgeResult rJ2 = run_bridge_search("J2 (cap=46, up<=3)", J2, 46, 3, 2000000, true, true);
+    assert(!rJ2.collapsed && rJ2.exhausted && rJ2.min_syl == 36 && rJ2.unique_states == 115248);
+    // Regression check for reviewer witness: canonical 0-based cut 5 of J2 multiplied on the left
+    // by (ba)^5 has 46 syllables and is reached in EXACTLY 1 up-step:
+    {
+      string w0_j2 = canon_cyc_syl(to_syl(J2));
+      string rot5 = w0_j2.substr(5) + w0_j2.substr(0, 5);
+      string ba5 = to_syl(pow_f2("ba", 5));
+      string w_ba5_cut5 = canon_cyc_syl(mul_syl(ba5, rot5));
+      assert(w_ba5_cut5.size() == 46);
+      verify_move_in_c5c5(w0_j2, w_ba5_cut5, 5, to_syl("ba"));
+      assert(rJ2.min_up_by_state.at(w_ba5_cut5) == 1);
+    }
 
-    BridgeResult rEm = run_bridge_search("E_- (42 letters)", E_MINUS, 46, 3, 500000, 6, false, true);
-    assert(!rEm.collapsed && rEm.exhausted && rEm.min_syl == 36 && rEm.unique_states == 17528);
+    BridgeResult rEm = run_bridge_search("E_- (cap=46, up<=3)", E_MINUS, 46, 3, 2000000, false, true);
+    assert(!rEm.collapsed && rEm.exhausted && rEm.min_syl == 36 && rEm.unique_states == 17996);
 
-    BridgeResult rL47 = run_bridge_search("L47 (47 letters)", L47, 46, 3, 500000, 6, false, true);
-    assert(!rL47.collapsed && rL47.exhausted && rL47.min_syl == 36 && rL47.unique_states == 74382);
+    BridgeResult rL47 = run_bridge_search("L47 (cap=46, up<=3)", L47, 46, 3, 2000000, false, true);
+    assert(!rL47.collapsed && rL47.exhausted && rL47.min_syl == 36 && rL47.unique_states == 77995);
+
+    cout << "  --- 1B. Parameter-free unbounded-oscillation (cap = 46, no up_steps limit) "
+            "connected components ---"
+         << endl;
+    BridgeResult uJ1 =
+        run_bridge_search("J1 (unbounded cap=46)", J1, 46, 1000, 2000000, false, true);
+    assert(uJ1.collapsed && uJ1.min_syl == 0);
+    BridgeResult uS1 =
+        run_bridge_search("S1_44 (unbounded cap=46)", S1_44, 46, 1000, 2000000, false, true);
+    assert(!uS1.collapsed && uS1.exhausted && uS1.min_syl == 36 && uS1.unique_states == 31615);
+    BridgeResult u1845 =
+        run_bridge_search("#1845 (unbounded cap=46)", C1845, 46, 1000, 2000000, false, true);
+    assert(!u1845.collapsed && u1845.exhausted && u1845.min_syl == 36 &&
+           u1845.unique_states == 27270);
+    BridgeResult u1906 =
+        run_bridge_search("#1906 (unbounded cap=46)", C1906, 46, 1000, 2000000, false, true);
+    assert(!u1906.collapsed && u1906.exhausted && u1906.min_syl == 36 &&
+           u1906.unique_states == 27270);
+    BridgeResult uJ2 =
+        run_bridge_search("J2 (unbounded cap=46)", J2, 46, 1000, 2000000, false, true);
+    assert(!uJ2.collapsed && uJ2.exhausted && uJ2.min_syl == 36 && uJ2.unique_states == 115572);
+    BridgeResult uEm =
+        run_bridge_search("E_- (unbounded cap=46)", E_MINUS, 46, 1000, 2000000, false, true);
+    assert(!uEm.collapsed && uEm.exhausted && uEm.min_syl == 36 && uEm.unique_states == 19105);
+    BridgeResult uL47 =
+        run_bridge_search("L47 (unbounded cap=46)", L47, 46, 1000, 2000000, false, true);
+    assert(!uL47.collapsed && uL47.exhausted && uL47.min_syl == 36 && uL47.unique_states == 78639);
   }
 
   cout << "\n=== PART 2: Two-Syllable Decagon Partial Stallings Classification & Direct Table "
@@ -1216,9 +1383,14 @@ int main(int argc, char** argv) {
     assert(o_g2_4.closed_free && o_g2_4.live_states == 1168);
     cout << "  G_2 (min_syl=4): FREE_CLOSED at " << o_g2_4.live_states << " states." << endl;
 
+    DecagonRunOutcome o_diag_4 = run_and_verify_decagon_stallings(g2_diag, 4, 20000);
+    assert(!o_diag_4.closed_free && o_diag_4.hit_cap && o_diag_4.conflict.empty());
+    cout << "  G_{2,diag} (min_syl=4, 5 exposed edges): hits 20,000-state cap (0 F_5 conflicts)."
+         << endl;
+
     DecagonRunOutcome o_diag_5 = run_and_verify_decagon_stallings(g2_diag, 5, 15000);
-    assert(o_diag_5.closed_free && o_diag_5.live_states == 364);
-    cout << "  G_{2,diag} = G_2 + {aabb, aaBB} (min_syl=5): FREE_CLOSED at "
+    assert(o_diag_5.closed_free && o_diag_5.live_states == 364 && o_diag_5.matched_prefixes == 320);
+    cout << "  G_{2,diag} = G_2 + {aabb, aaBB} (min_syl=5, 6 exposed edges): table closes at "
          << o_diag_5.live_states << " states, " << o_diag_5.matched_prefixes << " prefixes."
          << endl;
 
@@ -1282,11 +1454,11 @@ int main(int argc, char** argv) {
         cout << "    " << st_cnt << " states : " << lbl << endl;
       }
     }
-    cout << "\n=== PART 3 (--deep): Exhaustive All-Rotation m <= 8 Syllable Bridge + Unbounded-Peak "
+    cout << "\n=== PART 3 (--deep): Filtered All-Rotation m <= 8 Syllable Bridge + Capped "
             "Tie-Cascade Screen ==="
          << endl;
     TieCascadeSummary tcJ1 = run_all_rotation_tie_cascade("J1 (control)", J1, 8, 512);
-    assert(tcJ1.winning_bridges > 0 && tcJ1.global_min_syl == 0);
+    assert(tcJ1.drop_bridges > 0 && tcJ1.collapse_bridges > 0 && tcJ1.global_min_syl == 0);
 
     TieCascadeSummary tcS1 = run_all_rotation_tie_cascade("S1_44 (pos60Q)", S1_44, 8, 512);
     TieCascadeSummary tc1845 = run_all_rotation_tie_cascade("#1845", C1845, 8, 512);
@@ -1294,28 +1466,36 @@ int main(int argc, char** argv) {
     TieCascadeSummary tcJ2 = run_all_rotation_tie_cascade("J2", J2, 8, 512);
     TieCascadeSummary tcL47 = run_all_rotation_tie_cascade("L47", L47, 8, 512);
     TieCascadeSummary tcEm = run_all_rotation_tie_cascade("E_-", E_MINUS, 8, 512);
-    (void)tcS1;
-    (void)tc1845;
-    (void)tc1906;
-    (void)tcJ2;
-    (void)tcL47;
-    (void)tcEm;
+    assert(tcS1.drop_bridges == 0 && tc1845.drop_bridges == 0 && tc1906.drop_bridges == 0 &&
+           tcJ2.drop_bridges == 0 && tcL47.drop_bridges == 0 && tcEm.drop_bridges == 0);
   }
 
   if (deep_mode || part4_mode) {
-    cout << "\n=== PART 4 (--deep/--part4): Multi-Up-Step Priority Search (max_syl_cap=52, "
-            "max_up_steps=4, both_seed_factors=true, max_states=500,000) ==="
+    cout << "\n=== PART 4 (--deep/--part4): Unbounded-Oscillation Cap-48 Search (cap_states=2.5M) ==="
          << endl;
-    BridgeResult dJ1 = run_bridge_search("J1 (deep control)", J1, 52, 4, 500000, 6, true, true);
-    assert(dJ1.collapsed && dJ1.min_syl == 0);
-    BridgeResult dS1 = run_bridge_search("S1_44 (deep)", S1_44, 52, 4, 500000, 6, true, true);
-    BridgeResult d1845 = run_bridge_search("#1845 (deep)", C1845, 52, 4, 500000, 6, true, true);
-    BridgeResult d1906 = run_bridge_search("#1906 (deep)", C1906, 52, 4, 500000, 6, true, true);
-    BridgeResult dJ2 = run_bridge_search("J2 (deep)", J2, 52, 4, 500000, 6, true, true);
-    BridgeResult dL47 = run_bridge_search("L47 (deep)", L47, 52, 4, 500000, 6, true, true);
-    BridgeResult dEm = run_bridge_search("E_- (deep)", E_MINUS, 52, 4, 500000, 6, true, true);
-    assert(!dS1.collapsed && !d1845.collapsed && !d1906.collapsed && !dJ2.collapsed &&
-           !dL47.collapsed && !dEm.collapsed);
+    BridgeResult uJ1 =
+        run_bridge_search("J1 (unbounded cap=48)", J1, 48, 1000, 2500000, false, true);
+    assert(uJ1.collapsed && uJ1.min_syl == 0);
+    BridgeResult uS1 =
+        run_bridge_search("S1_44 (unbounded cap=48)", S1_44, 48, 1000, 2500000, false, true);
+    BridgeResult u1845 =
+        run_bridge_search("#1845 (unbounded cap=48)", C1845, 48, 1000, 2500000, false, true);
+    BridgeResult u1906 =
+        run_bridge_search("#1906 (unbounded cap=48)", C1906, 48, 1000, 2500000, false, true);
+    BridgeResult uJ2 =
+        run_bridge_search("J2 (unbounded cap=48)", J2, 48, 1000, 2500000, false, true);
+    BridgeResult uEm =
+        run_bridge_search("E_- (unbounded cap=48)", E_MINUS, 48, 1000, 2500000, false, true);
+    BridgeResult uL47 =
+        run_bridge_search("L47 (unbounded cap=48)", L47, 48, 1000, 2500000, false, true);
+    assert(!uS1.collapsed && uS1.exhausted && uS1.min_syl == 36 && uS1.unique_states == 197463);
+    assert(!u1845.collapsed && u1845.exhausted && u1845.min_syl == 36 &&
+           u1845.unique_states == 173433);
+    assert(!u1906.collapsed && u1906.exhausted && u1906.min_syl == 36 &&
+           u1906.unique_states == 173433);
+    assert(!uJ2.collapsed && uJ2.exhausted && uJ2.min_syl == 36 && uJ2.unique_states == 698324);
+    assert(!uEm.collapsed && uEm.exhausted && uEm.min_syl == 36 && uEm.unique_states == 119307);
+    assert(!uL47.collapsed && uL47.exhausted && uL47.min_syl == 36 && uL47.unique_states == 477997);
   }
 
   cout << "\nALL SYLLABLE BRIDGE & DECAGON STALLINGS AUDITS PASSED." << endl;
