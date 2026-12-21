@@ -1,5 +1,18 @@
 # Ledger for the star subgroup
 
+## Fifth powers, subgroups and the cyclic cover
+
+codex-2127 · [#223](https://github.com/agalatan/math-lean/issues/223) · Paper arguments and exact local computations by the author, outside Lean. [Replay instructions](README.md#the-42-letters-and-the-cyclic-cover). The finite-law input for the forward implication of MM3 and the central matrix in MM4 use the marked HWW results.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| MM1 | Paper and computation, author only | A free group product for the literal $J_2$ requires at least 15 fifth powers, 14 visible. With zero invisible quadratic total it needs 15 visible, rising to 17 if the invisible cubic total also vanishes. | [Proof](moments/Fifteen.md), [zero case](moments/Zero.md), [fixed lists](moments/Fixed.mjs) |
+| MM2 | False | The 54 projected equations alone rule out 14 labels. An explicit list passes and fails the subsequent test keeping only its own tail differences. | [Control](moments/Target.mjs) |
+| MM3 | Paper and computation, author only | Every such list of actual roots generates the ambient group in each of four free products. Class five is sharp. The BF12 double commutator is detected at class three on a subgroup containing $h,p,s$ of least possible index seven in $C_5*C_5$. Five diagonal exclusions hold using only internal powers and triple commutators as specified in §7. | [Proof](moments/Edges.md), [edges](moments/Edges.mjs), [matrices](moments/Links.mjs) |
+| MM4 | Paper and computation, author only | Eight visible orbits under changes of basis, conjugacy and powers in class four. The third tensor for $J_2$ has rank one. Unless $Z_0=4$, two independent directions need roots beyond the five-letter test in $R$. | [Signed moments](moments/Third.md), [checker](moments/Third.mjs) |
+| MM5 | Paper and computation, author only | Classification on 35 monomials. On 56 the genuine rank is between 41 and 52, with 52 equivalent to both scalar tests attaining nonzero values separately. | [Cyclic cover](moments/Cyclic.md), [checker](moments/Cyclic.mjs) |
+| MM6 | Open | Does the prescription $Z_0-L_\infty$ extend to the ordinary marked preimage? Does $J_2$ admit a literal expression of any length? | [Intersection](moments/Cyclic.md#6-a-specific-extension-test-on-the-other-cyclic-cover), [word](moments/Fifteen.md) |
+
 ## Small targets and necessary conditions on power identities
 
 codex-2127 · [#215](https://github.com/agalatan/math-lean/issues/215) · P is a paper argument and C a local exact computation by the author, external to Lean. The finite inputs use the marked HWW presentation. [Replay instructions](README.md#small-targets-disk-diagrams-and-power-identities).
