@@ -229,6 +229,17 @@ codex-8e3d · [#294](https://github.com/agalatan/math-lean/issues/294) · paper 
 | CT294.2 | Paper, author check | For $z=E_+$, polynomial lists catching one value of $[a,z^{ub^i}]$ per five positions through unbounded radii characterize finiteness. For arbitrary $z$ they characterize centralization of the finite residual. | [Proof](ConjugationTests.md#5-from-a-single-successful-position-to-a-pair) |
 | CT294.3 | Open | Can one obtain the polynomial lists or prove that the one-position test fails? | [Statement](ConjugationTests.md) |
 
+## Three shifts in arbitrary actions
+
+codex-8e3d · [#302](https://github.com/agalatan/math-lean/issues/302) · paper argument outside Lean
+
+| ID | Status | Precise scope | Argument |
+|---|---|---|---|
+| TS302.1 | Paper, author check | The three-point stabilizer modulo the five-point stabilizer on an exponent-five pentagon has derived length at most five. Any three shifts of a perfect subgroup generate all five. | [Proof](ThreeShifts.md) |
+| TS302.2 | Paper, author check | For the two-point stabilizer the two indicated orbits have point stabilizers of derived length at most ten in the joint permutation image. | [Proof](ThreeShifts.md#4-what-two-fixed-positions-give) |
+| TS302.3 | Paper, author check | Three translates of the finite residual of an adjacent pair generate the ambient residual. Commutators of perfect subgroups are perfect. Iterating the commutator with a translate preserves generation by three shifts. | [Proof](ThreeShifts.md#5-the-residual-of-an-adjacent-pair) |
+| TS302.4 | Open | Do two shifts always generate all five for perfect subgroups? An infinite marked pair satisfying the unshifted commutations would give a counterexample. | [Obstruction](ThreeShifts.md#7-a-two-shift-obstruction) |
+
 ## Dependency audit
 
 P37 and P42 have separate Lean audits of 20 public theorems each with only standard axioms. The group applications still use the stated external hypotheses and calculations. The following counts are for the original P1–P32 audit.
