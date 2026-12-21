@@ -227,3 +227,55 @@ const M = span([...L, ...Z.map(v => act(v,'a')), ...Y.map(v => act(v,'A'))])
 console.log('dimensions Z, Y, L, M in formal coordinates', Z.length, Y.length, L.length, M.length)
 assert.equal(M.length, base.length)
 assert.deepEqual([Z.length, Y.length, L.length, M.length], [7,7,16,29])
+
+// Recheck the formal columns independently as an extremal example.
+// A matrix row represents the right action on a basis vector.
+const n = base.length
+assert.equal(base[0], 0)
+const eye = Uint16Array.from({length:n*n}, (_,i) => +(i%(n+1) === 0))
+
+function mul(a, b) {
+  const v = new Uint16Array(n*n)
+  // Each entry is at most 29*4*4 before reduction.
+  for (let i = 0; i < n*n; i += n) for (let k = 0; k < n; k++) {
+    const f = a[i+k]
+    if (f) for (let j = 0; j < n; j++) v[i+j] += f*b[k*n+j]
+  }
+  for (let i = 0; i < n*n; i++) v[i] %= 5
+  return v
+}
+
+const delta = a => Uint16Array.from(a, (x,i) => (x+5-eye[i])%5)
+const mats = {}
+for (const c of letters) {
+  const m = new Uint16Array(n*n)
+  base.forEach((v,i) => {
+    const w = act(e(v), c)
+    for (let j = 0; j < w.length; j += 2) {
+      const k = base.indexOf(w[j])
+      assert(k >= 0)
+      m[i*n+k] = w[j+1]
+    }
+  })
+  mats[c] = m
+}
+for (const c of 'abc') assert.deepEqual(mul(mats[c], mats[inv(c)]), eye)
+const row = w => [...w].reduce((z,c) => mul(z,mats[c]), eye).slice(0,n)
+for (const w of ['b','c','ab','ac']) assert.deepEqual(row(w), row(w.slice(0,-1)))
+for (const [i,t] of base.entries()) assert.deepEqual(row(W[t]), eye.slice(n*i,n*i+n))
+
+// P is a positive product and Q is the product of the associated differences.
+let norms = 0
+function check(P, Q, depth) {
+  if (depth === 9) {
+    assert(!Q.some(Boolean))
+    return
+  }
+  const R = delta(P), S = mul(R,R)
+  assert(!mul(S,S).some(Boolean))
+  norms++
+  for (const c of 'abc') check(mul(P,mats[c]), mul(Q,delta(mats[c])), depth+1)
+}
+check(eye, eye, 0)
+assert.equal(norms, 9841)
+console.log('Positive norms verified', norms)

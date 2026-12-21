@@ -13,7 +13,7 @@ $$
                  5q+2q^2,\qquad
        q=\binom{3+\sum_{j=1}^6 r^j}{3}.
 $$
-With two additional steps the rank is at most **29**. For one additional step the sharp rank is [twelve](TwoStepRank.md). Moreover $\langle t,H\rangle/N$ is locally finite, even if $H$ is infinitely generated.
+With two additional steps the rank is at most **29**, and this is sharp. For one additional step the sharp rank is [twelve](TwoStepRank.md). Moreover $\langle t,H\rangle/N$ is locally finite, even if $H$ is infinitely generated.
 
 **Twisted application.** Use the [ordinary marks and twisted shift](TwistedPowers.md) for $x=J_2$ and $t=\mathtt{aabAB}$. Assuming only that $\theta$ fixes $x_1$ and $x_{-1}$, the orbit of $x$ under **arbitrary words** on the five $\theta^i(t)$ is finite. Indeed $\theta(x)=x$ and $\theta^5$ is conjugation by $x$ on the left. Thus $[x,x_1]=1$ and the five steps have both neighbors in common. Take $r=4$. The [25 comparisons](TwoStepRank.md#3-testing-the-five-steps) can improve the bound but are unnecessary for finiteness of this orbit.
 
@@ -91,6 +91,14 @@ Apply this to $F$ acting on $Z(N)$, with the norm condition obtained by expandin
 
 **Local finiteness.** The kernel of the action of $P$ on the mixed span is exactly $P\cap N$. It fixes the five original entries, and conversely $N$ centralizes the whole span. The image is finite by finite dimension over a finite field. Every finite list in $\langle t,H\rangle$ lies in such a $P$ by using the finitely many $H$-letters in spellings of the list. This proves local finiteness modulo $N$.
 
+## 4. Attainment with three steps
+
+On the last 29 formal columns take as a matrix row the reduced signed append of the corresponding letter. Write $A,B,C$ for the matrices of $a,b,c$. For this lower bound forget the derivation of the matrices. The check verifies the inverse matrices and starts the first row vector $v$ at the empty word. Acting by the 29 retained words gives the 29 basis vectors. Both $B,C$ fix $v$ and $vA$.
+
+The script tests $(P-1)^4=0$ on all $1+3+\dots+3^8=9{,}841$ positive products of $A,B,C$ through length eight, including the identity. It checks all $3^9$ products of nine matrices from $A-1,B-1,C-1$ vanish. All products use residues between zero and four, so an entry is at most $29\cdot 16$ before reduction. Exactly as in [Two steps §2](TwoStepRank.md#2-attainment-and-a-finite-norm-check), put a binary variable at every position of an arbitrary positive word, replacing a letter $S$ by $1+z(S-1)$. For the resulting product $P(z)$, the matrix $(P(z)-1)^4$ has degree at most eight because products of nine differences vanish. On binary inputs it is multilinear after reducing powers. The checks on supports of size at most eight annihilate every coefficient by induction on support. Thus $(P-1)^4=0$ always. Inverse letters give no extra cases since $A^5=B^5=C^5=1$.
+
+It follows that the semidirect product of the vector space by this matrix group, with the indicated right conjugation action, has exponent five. Take $x=v$ and the three steps $A,AB,AC$. The neighbor checks give the hypotheses, and the three steps generate all three matrices, so the 29 basis vectors belong to the orbit. This is an external example, with no assertion on a literal word in free marks.
+
 ## Replay
 
 From the repository root with Python 3.10 or later and Node 20 or later run
@@ -99,4 +107,4 @@ From the repository root with Python 3.10 or later and Node 20 or later run
 node research/burnside-factors/OrbitSpan.mjs
 ~~~
 
-The script uses Python with assertions enabled in the same directory for the two-step input. This is an upper bound. Sharpness for three or more steps is open here.
+The script uses Python with assertions enabled in the same directory for the two-step input. Sharp ranks for four or more steps remain open here.
