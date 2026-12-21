@@ -128,6 +128,8 @@ Run `python3 -B research/burnside-star/rank/Sections.py` and `python3 -B researc
 
 [Five shear comparisons](rank/ShearRows.md) give a finiteness test in the ordinary group. Any four commutations suffice. A second test compares the literal 42-letter words $E_+$ and $J_2$ up to conjugacy. Both tests remain open. Run `python3 -B rank/ShearRows.py` from this directory for the spelling checks.
 
+[Length-independent fifth-root tests](rank/Powers.md) exclude a single additional fifth for $E_+$ after all short laws. Comparing $J_2$ with $E_+$ requires at least two additional fifths even with every zero-vector power allowed. See the [replay](rank/Powers.md#replay).
+
 ## Simultaneous character values on two subgroups
 
 [Two subgroups and seven placements](rank/Seven.md) constructs one character meeting the shear and reflection conditions and vanishing on three families of conjugated fifth powers for conjugators in the union of two index-25 subgroups of $D_a$. Requiring constancy for all of $D_a$ would prove infinitude. The constructed character fails that condition. [The dimension bound](rank/LineBound.md) shows that arbitrary simultaneous interpolation on any three lines in the 125-point coordinate space would prove infinitude. Two specified lines admit interpolation on the finite cosets. A separate interpolation argument permits arbitrary values at seven placements without the reflection sign.
