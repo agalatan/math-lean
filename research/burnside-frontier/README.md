@@ -72,4 +72,4 @@ cd research/burnside-frontier
 )
 ~~~
 
-Last verified against `master` at `c89720d`.
+Last verified against `master` at `3a678c5`.

@@ -34,14 +34,15 @@
 //                 A on shift 2 gives lower bound >= 156,841 distinct elements and `reduce_fast`
 //                 gives matching upper bound <= 156,841 (exact #B_6 = 156,841, 24 relations from
 //                 R_+ = bcdabcDCCBBA and R_- = bcDCBcdabCBA), while A certifies pi_0(w_12) =
-//                 (x^-2 y)^5 != 1 in G_2 (order 1009).
+//                 (x^-2 y)^5 != 1 in G_2 (permutation order 11,099 = 11 * 1009 in A).
 //               * Joint Pi = (pi_0..pi_4) : F_5 -> G_2^5 on all 664,301 reduced F_5 half-words of
 //                 length <= 6: A on shifts (2, 0, 3) separates all 664,301 half-words (0 collisions,
 //                 proving no nontrivial 5-mark relation of F_5-length <= 12 exists in G_4).
 //               * Verifies W_20 = [S_1, R_{-1}] (20 marks, 166 F_2 letters) vanishes across all 5
-//                 retractions, while A certifies pi_3(S_1) and pi_2(R_{-1}) have order 1009 in
-//                 Sym(F_11^2 x F_1009), and checks the H_3(F_5) Fox Jacobian ranks (106 on G_4,
-//                 107 with S_1, R_{-1} dependent on G_4 + S_1, 108 with J_2; v_i |-> (0, 1, 0)).
+//                 retractions, while A certifies permutation orders 11,099 for pi_3(S_1) and 1,009
+//                 for pi_2(R_{-1}) in Sym(F_11^2 x F_1009), and checks the H_3(F_5) Fox Jacobian
+//                 ranks (106 on G_4, 107 with S_1, R_{-1} dependent on G_4 + S_1, 108 with J_2;
+//                 v_i |-> (0, 1, 0)).
 //   Part 3: Independent verification of the three coarse edge-orbit rows on q = AABAb and cells
 //           (220, 103, 213, 110) + reflections in Sections.md §2 (SC2), confirming the singleton
 //           cut-2 crossings at 220 and 110 and the 2-crossing cut-0 shear pair 120 -> 010.
@@ -746,6 +747,19 @@ struct FiniteG2CocycleAction {
     return {id, z};
   }
 
+  int64_t permutation_order(const string& sw) const {
+    int64_t ord = 1;
+    for (int i = 0; i < 121; ++i) {
+      int t = i, z = 0, k = 0;
+      do {
+        tie(t, z) = apply_word(t, z, sw);
+        ++k;
+      } while (t != i);
+      ord = lcm(ord, int64_t(k) * (z == 0 ? 1 : P));
+    }
+    return ord;
+  }
+
   // Pack image of 5 starts (0, t, 0), t = 0..4, into a single 128-bit or 5-uint32 tuple:
   struct Eval5 {
     array<uint32_t, 5> pt;
@@ -1036,7 +1050,10 @@ static void run_part2_finite_actions_and_five_retractions(bool deep) {
   string pi0_w12 = eval_mark_word_pij(ker_pi2_w, 0);
   assert(fmt_xy(pi0_w12) == "XXyXXyXXyXXyXXy");
   assert(!(actA.step5(actA.init5(), pi0_w12) == actA.init5()));
-  cout << "  Certified ker(pi_2) 12-mark witness abbccd(bcdabc)^-1: pi_2=1, pi_0=(X^2 y)^5 != 1 in A.\n";
+  int64_t ord_pi0_w12 = actA.permutation_order(pi0_w12);
+  assert(ord_pi0_w12 == 11099);
+  cout << "  Certified ker(pi_2) 12-mark witness abbccd(bcdabc)^-1: pi_2=1, pi_0=(X^2 y)^5 != 1 (order "
+       << ord_pi0_w12 << " in A).\n";
 
   // 3. Exact finite-homomorphism separation of ALL 664,301 F_5 half-words (len <= 6) via A on shifts (2, 0, 3):
   {
@@ -1091,9 +1108,11 @@ static void run_part2_finite_actions_and_five_retractions(bool deep) {
   assert(eval_mark_word_pij("abcde", 0).empty());
   assert(eval_mark_word_pij("abcde", 2).empty());
   assert(eval_mark_word_pij("edcba", 3).empty());
-  // In action A, any 5th power fixes F_11^2 and translates the F_1009 fiber, so nonzero translation has prime order 1009!
   assert(!(actA.step5(actA.init5(), p3_s1) == actA.init5()));
   assert(!(actA.step5(actA.init5(), p2_rm1) == actA.init5()));
+  int64_t ord_p3_s1 = actA.permutation_order(p3_s1);
+  int64_t ord_p2_rm1 = actA.permutation_order(p2_rm1);
+  assert(ord_p3_s1 == 11099 && ord_p2_rm1 == 1009);
 
   // 5. Check G_4's H_3(F_5) Fox Jacobian (rank 106 / 126): each v_i maps to (0, 1, 0) in H_3(F_5)
   //    (exp_a = 0, exp_b = 1), S_1 adds +1 rank (106 -> 107) with R_{-1} dependent on G_4 + S_1,
@@ -1170,8 +1189,9 @@ static void run_part2_finite_actions_and_five_retractions(bool deep) {
   bool indep_j2_after_s1 = insert_row(row_j2, true);
   assert(indep_s1 && !indep_rm1_after_s1 && indep_j2_after_s1 && rank_g4 == 108);
   cout << "  Verified W_20 = [S_1, R_{-1}] (20 marks, 166 F_2 letters) in \\bigcap_{j=0}^4 ker(pi_j),\n"
-       << "    order 1009 in A for pi_3(S_1)=" << fmt_xy(p3_s1) << " & pi_2(R_{-1})=" << fmt_xy(p2_rm1)
-       << ", and H_3(F_5) Fox ranks 106 -> 107 (+S_1, R_{-1} dep) -> 108 (+J_2).\n";
+       << "    orders in A: pi_3(S_1)=" << fmt_xy(p3_s1) << " (" << ord_p3_s1
+       << "), pi_2(R_{-1})=" << fmt_xy(p2_rm1) << " (" << ord_p2_rm1 << "),\n"
+       << "    and H_3(F_5) Fox ranks 106 -> 107 (+S_1, R_{-1} dep) -> 108 (+J_2).\n";
 }
 
 // ---------------------------------------------------------------------------
