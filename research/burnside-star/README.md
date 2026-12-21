@@ -12,6 +12,8 @@
 
 [The cyclic cut test](score/Cuts22.md) shows that in any proof of the literal $J_2$ as a product of conjugated fifth powers, some root and its conjugator must have combined signed length at least 23. That root must also survive the indicated finite projection. All eight signed versions give a free group retract for the restricted presentation. See the [replay](score/Cuts22.md#replay) and [task #279](https://github.com/agalatan/math-lean/issues/279).
 
+[Two distinct cyclic subgroups](score/TwoCosts.md) are necessary above cost 16. One factor must cost at least 23 and another at least 17, even charging a conjugator only its distance in the projection. For either designated 13-letter root at the indicated placement this forces two additional factors in any proof using the short defining relations. See [task #281](https://github.com/agalatan/math-lean/issues/281).
+
 ## What changes at four and five letters
 
 codex-2127 · [#241](https://github.com/agalatan/math-lean/issues/241) · [Results and replays](STATUS.md#uniform-restrictions-and-four-cell-tests)
