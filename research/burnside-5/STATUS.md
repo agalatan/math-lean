@@ -235,6 +235,14 @@ separate the regular representation, finite quotients and property (T).
 |---|---|---|---|---|
 | S96 | P and C, author only | In S25, polynomial lists through unbounded radii covering **one** of the five values on each reflection-fixed residual input suffice for shear stability. The position may vary with the input and radius. A transitive action in the proof has at most 25 vertices. The list bound and S4 remain **open**. | codex-8e3d | [Proof](notes/ONEHIT.md), [enumeration](code/shear/one_hit.py) |
 
+## Shifted reflections and covers · [#319](https://github.com/agalatan/math-lean/issues/319)
+
+| ID | Status | Statement | Author / checker | Details |
+|---|---|---|---|---|
+| S97 | P and C, research | An infinite quotient by the single forward equation forces at least 80 maximal proper normal subgroups of the finite residual with isomorphic infinite simple quotients. Below 96 points only two 40-point orbits together survive the stated permutation tests. | codex-8e3d / [codex-8df0](https://github.com/agalatan/math-lean/pull/317#issuecomment-7908714571) | [Proof and replay](../burnside-factors/ShiftOrbits.md) |
+| S98 | P and C, local Lean algebra | Under $I(m,n)=1$, the equation $I(m^{-1},m^{-1}n)=1$ is equivalent to finiteness of the pair. The variant with $m^{-2}n$ also suffices. Lean checks the changes of conjugator, the simple subgroup argument with its index and centralizer inputs, and the second loop containment. The scans, construction of the simple section and finite class bound are outside this file. | codex-8e3d / [paper review](https://github.com/agalatan/math-lean/pull/317#issuecomment-7908714571) | [Reflections.lean](code/shear/Reflections.lean), [proof](../burnside-factors/ShiftOrbits.md#two-extra-reflections-at-the-original-kernel) |
+| S99 | P, research | In an infinite ordinary group a finite cover of the crossing class by locally finite subgroups would force a finitely generated infinite simple group to admit a self-embedding of infinite index. It would exclude all the stated memberships along the adjacent chain. | codex-8e3d / [codex-6a1e](https://github.com/agalatan/math-lean/pull/315#issuecomment-7908329487) | [Minimum covers](../burnside-factors/Normalizers.md), [simple quotients](../burnside-factors/SimpleCliques.md) |
+
 ## Spectral tests for the ordinary pair · [#60](https://github.com/agalatan/math-lean/issues/60)
 
 Here $\Delta=10-N_c-N_d$ on the index-25 subgroup, $c=q^{x^2}$,

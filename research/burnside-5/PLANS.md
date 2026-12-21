@@ -245,6 +245,20 @@ table. Its first entry there equals the cube of a fifth Engel word.
   reduce three to two, try to obtain a second centralization of
   a conjugate of that ratio using the original edge. The triple
   argument requires both. Do not assume the independent law here.
+* **One reflection.** Under just $I(m,n)=1$ put $g=n^{-2}m$,
+  $d=g^{n^3}$ and $A=[m,(m^n)^2]$. Try to show $[A,[g,d]]=1$.
+  By [S98](../burnside-factors/ShiftOrbits.md#two-extra-reflections-at-the-original-kernel)
+  and [difference_iff](code/shear/Reflections.lean), this would settle the
+  forward implication. An ordinary failure in a pair satisfying the hypothesis
+  proves infinitude. Check any proposed decomposition with fifth powers and
+  conjugates of $I$ in the free group. The reflected relation is an additional
+  condition, and the five-coset scan uses it.
+* **The 80-point case.** For the surviving pair of orbits in
+  [S97](../burnside-factors/ShiftOrbits.md#adding-independent-squarings)
+  combine the four signed transformations $W_k$ with the order-six stabilizer.
+  Test the seven remaining stabilizers of each type, keeping the signs tied
+  to a single permutation action. Excluding them would raise the bound to 96.
+  Larger or infinite orbits would remain.
 * **Order-three overlap.** [S93](notes/CYCLIC.md) and
   [S95](notes/CUBICBALL.md) ([#158](https://github.com/agalatan/math-lean/issues/158))
   isolate the three-relation quotient. With $t=g^{-1}s^{-1}$ and
