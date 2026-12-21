@@ -8,6 +8,21 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+## Testing the two counts together
+
+Start with the [guide to the open questions](counts/Map.md). It distinguishes the two subgroup ranks, the shortest support and the literal identity problem.
+
+The [three commutators](counts/Three.md) give one trace test covering both stars at once. The same rank question can be asked using [five-dimensional images](counts/U5.md) on an index-five subgroup or [two character twists](counts/Degree25.md) on the whole shear subgroup. A [spectral gap](counts/TraceGap.md) detects the separate cyclic lifts, with a [stronger finite-dimensional bound](counts/FiniteGap.md). [Substitutions](counts/Pencil.md) explains why maps from the three-generator overgroup preserving the star cannot mix the two cubic directions.
+
+Replay the four local computations from the repository root with Node.js 20 or later.
+
+~~~sh
+node research/burnside-star/counts/Three.mjs
+node research/burnside-star/counts/U5.mjs
+node research/burnside-star/counts/Degree25.mjs
+node research/burnside-star/counts/Pencil.mjs
+~~~
+
 ## Cyclic lifts and the 89 paired equations
 
 Start with [the index-five test](lifts/IndexFive.md). A single finite matrix target works on the two ordinary index-five subgroups. The same condition can be read from two counts on positive identities, or [a 13-letter word on any triple](lifts/Witnesses.md) taken in both orientations. [Balanced transfers](lifts/Balanced.md) gives the finite comparisons retaining each star separately. [Ambient endomorphisms](lifts/PlaneLift.md) explains the restriction on comparing the two directions by symmetry.

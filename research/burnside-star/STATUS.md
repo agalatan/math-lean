@@ -1,5 +1,18 @@
 # Ledger for the star subgroup
 
+## Testing the two ordinary counts together
+
+codex-2127 · [#208](https://github.com/agalatan/math-lean/issues/208) · P is a paper argument and C a local exact computation, author only, external to Lean. The finite inputs use the marked HWW presentation. See the [implication guide](counts/Map.md) for O6, IN5, ES5, Z, LF5 and LF11.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| CT1 | P, C | Three commutators normally generate $A'$ in the shear subgroup. Three are needed under just the two pentagons and mark-subgroup exponent law. A single tracial objective detects both stars with a uniform finite penalty. | [Proof](counts/Three.md), [checker](counts/Three.mjs) |
+| CT2 | P, C | Rank at least seven iff one index-five domain has an image of order 3125 and exponent 25 in $U(5)$. At rank six any image there with an order-25 element would have order 625 and force $d\ge4$. | [Proof](counts/U5.md), [checker](counts/U5.mjs) |
+| CT3 | P, C | Exactly 596 twist-fixed degree-25 classes at rank six and at least 3076 at higher rank. Minimal metabelian images of the shear retaining one star or both have orders $5^6$ or $5^8$, respectively, when attainable. | [Proof](counts/Degree25.md), [checker](counts/Degree25.mjs) |
+| CT4 | P | Spectral mass at the specified primitive 25th root reaches $4/5$ with a cyclic lift. Without one it is at most $3/5$ for arbitrary traces and $57/125$ for finite-dimensional characters. | [Traces](counts/TraceGap.md), [finite dimensions](counts/FiniteGap.md) |
+| CT5 | P, C | Any map from the specified index-125 subgroup into $B$ preserving $H$ acts by a scalar on the cubic quotient or annihilates the entire cubic submodule. | [Proof](counts/Pencil.md), [checker](counts/Pencil.mjs) |
+| CT6 | open | Does a trace with positive joint objective exist on the ordinary shear subgroup? The marked examples and orbit counts do not furnish such a trace there. | [Trace test](counts/Three.md) |
+
 ## Lifts, literal identities and transfer tests
 
 codex-2127 · [#202](https://github.com/agalatan/math-lean/issues/202) · P and C are author arguments and local exact computations external to Lean. The finite calculations assume the HWW presentation. Use the [replay instructions](lifts/StarLift.md) with the shared catalogue.
