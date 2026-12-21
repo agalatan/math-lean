@@ -9,10 +9,11 @@
 //        * `refl_k+1` (277 norms, NEW): 10 loops, 287 relators -> 2,114,415 names, 1 survivor
 //          (eliminates matrix `(4, 1, 0, 1)` and order-6 stabilizer `P8` via
 //          `BurnsideFrontier.finiteness_of_commute_forwardA_mp2`);
-//        * `CentAll6_Q8` (277 norms, NEW): 55 row-centralizer loops of `A` for `k = +2`
-//          (`(4, 2, 0, 1) in Q8`) + translated `[A, g]`, `[A, h_{+2}]`, and `Q8` forward relators
-//          -> 1,337,506 names, 1 survivor (eliminates `Q8` via
-//          `BurnsideFrontier.finiteness_of_commute_forwardA_mp2`);
+//        * `CentAll6_Q8` (277 norms, NEW): 7 raw seeds in `<A, g, h_2>` (`(4, 2, 0, 1) in Q8`,
+//          net `(g, h_2)`-exponent `0 mod 5`) conjugated by `g^i` and `h_2^i` (`-2 <= i <= 2`),
+//          deduplicated to 55 `C_R(A)` loops, plus 30 translated `[A, g]`, `[A, h_2]`, and `Q8`
+//          forward relators -> 1,337,506 names, 1 survivor (`[R : C_R(A)] = 1`, eliminating `Q8`
+//          via `BurnsideFrontier.finiteness_of_commute_forwardA_mp2`);
 //        * `H_P6_C(MN)` (277 norms, NEW): 3 row-centralizer loops (`[1, 6, 6]`) in basis
 //          `(m, n) = ("b", "AB")` (`m^{-1} n^{-1} -> "a"`) + 30 translated `P6` forward relators
 //          -> 868,124 names, 5 survivors (`[G : C_G(m^{-1} n^{-1})] <= 25`, eliminating `P6` via
@@ -23,18 +24,20 @@
 //      `G / N_z` of order `240`, surviving valid vertices per assignment, and distinct short
 //      automorphism profiles), exact universal class-4 exponent-5 quotient orders inside
 //      `1 + I subset F_5<X,Y>/I^5` (`5^7` for single `I = 1`, `5^5 = 3,125` on 10 remaining
-//      stabilizers, `5^6 = 15,625` on `Q5`), and exact enumeration of all `384` valid `(d, e)`
-//      assignments on size `96` (`UU = 48 + 48`), exhibiting an explicit assignment violating
-//      `W_k(i) in {i, z(i)}`.
+//      stabilizers, `5^6 = 15,625` on `Q5`), and exact enumeration of all four size-`96` multisets
+//      with an orbit `> 24` (`AAU = 0, ABU = 0, BBU = 0, UU = 384`), exhibiting an explicit
+//      valid `(d, e)` assignment on `UU` violating `W_k(i) in {i, z(i)}`.
 //   3. Finite exponent-5 algebraic spot checks for `(alpha - 1)^2 (beta - 1)^2 = 0` on `F_5^5`
 //      (`exponent_five_mixed_norm_sq_mul_sq`) and involution fixed-point projection
 //      `theta(g (g^{-1} theta(g))^3) = g (g^{-1} theta(g))^3` on `UT_5(F_5)` (`|UT_5(F_5)| = 5^{10}`,
 //      class 4, exponent 5; `exponent_five_involution_fix_proj`).
 //
-// Compile & run from repository root (clean under Clang and GCC `-Wall -Wextra -Werror`):
-//   c++ -O3 -std=c++17 -Wall -Wextra -Werror \
-//     research/burnside-frontier/code/ShiftOrbitsAndCentralizerAudit.cpp \
-//     -o /tmp/shift_orbits_audit && /tmp/shift_orbits_audit
+/*
+ * Compile & run from repository root (clean under Clang and GCC `-Wall -Wextra -Werror`):
+ *   c++ -O3 -std=c++17 -Wall -Wextra -Werror \
+ *     research/burnside-frontier/code/ShiftOrbitsAndCentralizerAudit.cpp \
+ *     -o /tmp/shift_orbits_audit && /tmp/shift_orbits_audit
+ */
 
 #ifdef NDEBUG
 #undef NDEBUG
@@ -1417,68 +1420,80 @@ static void run_part2_pq80_and_class4_audit() {
        << "killers, 48 profiles) -> 44 surviving (after P6 elimination, "
        << distinct_profiles_with_p6.size() << " distinct profiles)" << endl;
 
-  // Size 96 (`UU` = 48 + 48): enumerate all 384 valid `(d, e)` assignments and exhibit a witness
-  // violating `W_k(i) in {i, z(i)}`:
+  // Size 96 (`AAU`, `ABU`, `BBU`, `UU`): enumerate all valid `(d, e)` assignments across all four
+  // size-96 multisets containing an orbit `> 24`, verifying `0, 0, 0, 384` and exhibiting a
+  // witness on `UU` violating `W_k(i) in {i, z(i)}`:
   {
+    set<Mat2> baseA = build_subgroup({kMatA, kMatR});
+    set<Mat2> baseB = build_subgroup({kMatA, kMatS});
     set<Mat2> baseU = build_subgroup({kMatA});
-    vector<int> a96, j96, r96, s96;
-    vector<set<Mat2>> st96;
-    build_code_cosets(H, baseU, a96, j96, r96, s96, st96);
-    build_code_cosets(H, baseU, a96, j96, r96, s96, st96);
-    assert(a96.size() == 96);
-    vector<int> z96(96, 0);
-    for (int i = 0; i < 96; ++i)
-      z96[static_cast<size_t>(i)] = r96[static_cast<size_t>(s96[static_cast<size_t>(i)])];
-
-    int uu_solutions = 0;
-    bool found_violation = false;
-    int viol_k = -1, viol_i = -1, viol_t = -1, viol_zi = -1;
-    function<void(vector<int>)> search_uu = [&](vector<int> d) {
-      auto it = find(d.begin(), d.end(), -1);
-      if (it == d.end()) {
-        vector<int> e(96, 0);
-        for (int x = 0; x < 96; ++x)
-          e[static_cast<size_t>(x)] =
-              j96[static_cast<size_t>(d[static_cast<size_t>(j96[static_cast<size_t>(x)])])];
-        for (int x = 0; x < 96; ++x)
-          if (d[static_cast<size_t>(e[static_cast<size_t>(x)])] !=
-              e[static_cast<size_t>(d[static_cast<size_t>(x)])])
-            return;
-        ++uu_solutions;
-        if (!found_violation) {
-          for (int k = 1; k <= 4 && !found_violation; ++k) {
-            for (int i = 0; i < 96; ++i) {
-              int t = i;
-              for (int st = 0; st < 2 * k; ++st) t = a96[static_cast<size_t>(t)];
-              for (int st = 0; st < 3; ++st) t = e[static_cast<size_t>(t)];
-              for (int st = 0; st < k; ++st) t = a96[static_cast<size_t>(t)];
-              t = e[static_cast<size_t>(t)];
-              if (t != i && t != z96[static_cast<size_t>(i)]) {
-                found_violation = true;
-                viol_k = k;
-                viol_i = i;
-                viol_t = t;
-                viol_zi = z96[static_cast<size_t>(i)];
-                break;
+    auto count_96 = [&](const vector<set<Mat2>>& parts, bool* out_viol, int* ok, int* oi, int* ot,
+                        int* ozi) -> int {
+      vector<int> a96, j96, r96, s96;
+      vector<set<Mat2>> st96;
+      for (const auto& p : parts) build_code_cosets(H, p, a96, j96, r96, s96, st96);
+      assert(a96.size() == 96);
+      vector<int> z96(96, 0);
+      for (int i = 0; i < 96; ++i)
+        z96[static_cast<size_t>(i)] = r96[static_cast<size_t>(s96[static_cast<size_t>(i)])];
+      int cnt = 0;
+      function<void(vector<int>)> go = [&](vector<int> d) {
+        auto it = find(d.begin(), d.end(), -1);
+        if (it == d.end()) {
+          vector<int> e(96, 0);
+          for (int x = 0; x < 96; ++x)
+            e[static_cast<size_t>(x)] =
+                j96[static_cast<size_t>(d[static_cast<size_t>(j96[static_cast<size_t>(x)])])];
+          for (int x = 0; x < 96; ++x)
+            if (d[static_cast<size_t>(e[static_cast<size_t>(x)])] !=
+                e[static_cast<size_t>(d[static_cast<size_t>(x)])])
+              return;
+          ++cnt;
+          if (out_viol && !*out_viol) {
+            for (int k = 1; k <= 4 && !*out_viol; ++k) {
+              for (int i = 0; i < 96; ++i) {
+                int t = i;
+                for (int st = 0; st < 2 * k; ++st) t = a96[static_cast<size_t>(t)];
+                for (int st = 0; st < 3; ++st) t = e[static_cast<size_t>(t)];
+                for (int st = 0; st < k; ++st) t = a96[static_cast<size_t>(t)];
+                t = e[static_cast<size_t>(t)];
+                if (t != i && t != z96[static_cast<size_t>(i)]) {
+                  *out_viol = true;
+                  *ok = k;
+                  *oi = i;
+                  *ot = t;
+                  *ozi = z96[static_cast<size_t>(i)];
+                  break;
+                }
               }
             }
           }
+          return;
         }
-        return;
-      }
-      int x = static_cast<int>(it - d.begin());
-      for (int y = 0; y < 96; ++y) {
-        if (d[static_cast<size_t>(y)] >= 0) continue;
-        auto [ok, nxt] = extend_d(d, x, y, a96, j96, r96, s96, z96);
-        if (ok) search_uu(std::move(nxt));
-      }
+        int x = static_cast<int>(it - d.begin());
+        for (int y = 0; y < 96; ++y) {
+          if (d[static_cast<size_t>(y)] >= 0) continue;
+          auto [good, nxt] = extend_d(d, x, y, a96, j96, r96, s96, z96);
+          if (good) go(std::move(nxt));
+        }
+      };
+      go(vector<int>(96, -1));
+      return cnt;
     };
-    search_uu(vector<int>(96, -1));
-    assert(uu_solutions == 384);
+
+    int aau_sols = count_96({baseA, baseA, baseU}, nullptr, nullptr, nullptr, nullptr, nullptr);
+    int abu_sols = count_96({baseA, baseB, baseU}, nullptr, nullptr, nullptr, nullptr, nullptr);
+    int bbu_sols = count_96({baseB, baseB, baseU}, nullptr, nullptr, nullptr, nullptr, nullptr);
+    bool found_violation = false;
+    int viol_k = -1, viol_i = -1, viol_t = -1, viol_zi = -1;
+    int uu_solutions =
+        count_96({baseU, baseU}, &found_violation, &viol_k, &viol_i, &viol_t, &viol_zi);
+    assert(aau_sols == 0 && abu_sols == 0 && bbu_sols == 0 && uu_solutions == 384);
     assert(found_violation);
-    cout << "  Size 96 (UU = 48+48): " << uu_solutions
-         << " valid (d, e) assignments; explicit witness violates W_k(i) in {i, z(i)} at k="
-         << viol_k << ", i=" << viol_i << ", W_k(i)=" << viol_t << " != z(i)=" << viol_zi << endl;
+    cout << "  Size 96 (AAU=" << aau_sols << ", ABU=" << abu_sols << ", BBU=" << bbu_sols
+         << ", UU=" << uu_solutions
+         << "): explicit UU witness violates W_k(i) in {i, z(i)} at k=" << viol_k << ", i="
+         << viol_i << ", W_k(i)=" << viol_t << " != z(i)=" << viol_zi << endl;
   }
 }
 
