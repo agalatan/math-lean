@@ -78,4 +78,4 @@ cd research/burnside-frontier
 )
 ~~~
 
-Last verified against `master` at `df2256a`.
+Last verified against `master` at `9bd23ad`.

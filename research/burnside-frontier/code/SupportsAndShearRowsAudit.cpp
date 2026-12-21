@@ -15,10 +15,10 @@
 //
 //   Part 2: Crossing.md second crossing word W_cross2 = [X, [Q_2, X^{u^-1}]^+] vs [X, Y]:
 //           - Exact verification of the exponent-5 factorization Y^-1 = X^{u^2 v^2} X^u =
-//             X^{v^-1} X^{v^-2 u^-2} in R(2,5), Grid41, and G_2 cocycle actions A, B.
-//           - Exact F_2 / C_5*C_5 lengths and evaluations of [X, Y] and W_cross2 on the conjugate
-//             pairs (u, v) = (ab, ba) and (u, v) = (b, a^-1 b a) across R(2,5), Q_{4-syl}, Grid41,
-//             and G_4 -> G_2^5.
+//             X^{v^-1} X^{v^-2 u^-2} in R(2,5), Q_{4-syl}, and Grid41.
+//           - Exact C_5*C_5 signed-power lengths and evaluations of L_1 = [X, Y] and
+//             L_2 = W_cross2 on the conjugate pairs (u, v) = (ab, ba) and (u, v) = (b, a^-1 b a)
+//             across R(2,5), Q_{4-syl}, Grid41, and Y_4 -> G_2^5 (orders in finite action A).
 //
 //   Part 3: Six.md & StarSix.md subgroup H_Six = <S_0..S_4>, commutator [b_*, c_*], and
 //           2-generator quotient Q_Six = H_Six / <<S_2, S_3>>_{H_Six}:
@@ -32,9 +32,8 @@
 //   Part 4: Disjoint.md (counterexample for single elements on 25 points) & 25-point 5-fiber
 //           3+2 partition check.
 //
-// Build & run (zero warnings):
-//   c++ -O3 -std=c++17 -Wall -Wextra -Werror \
-//     research/burnside-frontier/code/SupportsAndShearRowsAudit.cpp -o /tmp/ssra && /tmp/ssra
+// Build & run (zero warnings on Clang and GCC):
+//   c++ -O3 -std=c++17 -Wall -Wextra -Werror research/burnside-frontier/code/SupportsAndShearRowsAudit.cpp -o /tmp/ssra && /tmp/ssra
 
 #ifdef NDEBUG
 #undef NDEBUG
