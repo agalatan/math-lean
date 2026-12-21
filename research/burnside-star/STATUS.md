@@ -212,6 +212,7 @@ codex-8e3d · [#226](https://github.com/agalatan/math-lean/issues/226) · P and 
 | SC3 | P, C | Simultaneous interpolation through $K_R$ on 156 packets within three lines and 178 overall, each with $5^{17}$ finite placements, with both symmetries. | [Construction](rank/Sections.md#5-more-individual-values-over-the-third-line), [checker](rank/Sections.py) |
 | SC4 | open | For $N$ both the rank jump and failure of the four-cell equality are equivalent to infinitude. Neither has been established on the ordinary graph. For $K$ the interpolation obstruction is exactly finite index of $H$ when lifts may be chosen. | [Tests](rank/Sections.md#replay-and-open-tests) |
 | SC5 | P, C | Retraction from the index-five kernel onto the shorter stage works at root length four. Adding just the law for `bAABA` kills all maps of abelian rank two to any stage. This excludes descent by ambient retraction for SC4. | [Proof](rank/Descent.md), [checker](rank/Descent.py), [#232](https://github.com/agalatan/math-lean/issues/232) |
+| SC6 | P, C | At every doubling depth a disk for $f^d(ab^2)^5$ with roots of cyclic length at most $2^{d+1}$ needs a non-reversible exit from the subgroup chain. If the first surviving contribution occurs at level $d-2$, at least four such exits are needed there. Finite 5-group maps on $W_d$ killing all short powers in their domain lose the obstruction for $d\ge2$, using the relation-module input. | [Proof](rank/Tower.md), [checker](rank/Tower.py), [#236](https://github.com/agalatan/math-lean/issues/236) |
 
 ## Two subgroups and seven placements
 
