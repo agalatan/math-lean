@@ -8,6 +8,16 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+## What changes at four and five letters
+
+codex-2127 · [#241](https://github.com/agalatan/math-lean/issues/241) · [Results and replays](STATUS.md#uniform-restrictions-and-four-cell-tests)
+
+Count letters in the root whose fifth power is imposed. All conjugates are allowed. Through four letters [the five marks have independent integral exponent sums](disks/FourBoundary.md). At five the forward pentagon holds and [every quotient of derived length at most three kills the 42 letters](rank/DerivedFive.md). A [finite solvable image involving any other prime](rank/Monomial.md) must have order at least $5^7\cdot11^{125}$.
+
+For the four cells of the section test we can now fix the representatives arbitrarily. At infinite index all individual placements of a single section are independent. At finite index they have [one relation in the Star cover](rank/FixedSection.md) and [two in the regular cover](rank/FiniteWeights.md). The [regular-cover proof](rank/RegularSection.md) makes failure of either regular relation sufficient for infinitude. We have no such failure yet.
+
+Other routes have separate hypotheses. [Splitting vertices](cancellation/Sphere.md) and [common variations](cancellation/Common.md) limit the parameters in a minimal cancellation. The [spectral obstruction](rank/Spectral.md) identifies five additional norm families sufficient for finite exponent-five models. [Four Joint evaluations](rank/JointFour.md) give a growth criterion. [Five generators](rank/FiveMarks.md) treats the conditional marked-triple problem.
+
 ## Connected cancellations and Burau torsion
 
 In any literal product of fifth powers equal to one in a free group, choose two linear coordinates modulo five. Among the roots on which both coordinates vanish, [the sum of the **full** exponent vectors vanishes modulo five](cancellation/Connected.md). Consequently a smallest counterexample to the quadratic zero-vector test LF11 in $C_5*C_5$ has connected cancellations in both colors and its roots generate the whole group.
