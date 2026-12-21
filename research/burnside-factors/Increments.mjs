@@ -76,3 +76,12 @@ for(const i of F) for(const r of F) {
   assert.deepEqual(w,[0,0,1,0,i,3*r,-r,-r*i].map(mod))
 }
 console.log('Increment offsets, free cancellations, action table and 25 transfers passed')
+
+// For y_i = x^i y, b is fixed by x and b^y = -a.
+// The first two offsets use g, the third uses g = u^y.
+eq(comm(conj('u','y'),conj('b','yy')),conj(comm('u',conj('b','y')),'y'))
+for(const i of F) for(const j of F) if(i!==j) {
+  eq(y(i)+inv(y(j)),pow('x',i-j))
+  assert(F.some(k=>mod(k*(i-j))===1))
+}
+assert.equal(3+3*4,15)

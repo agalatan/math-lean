@@ -20,8 +20,11 @@ Then the following hold.
    $T_x^y=T_z$. Each of $S,u,v$ centralizes both subgroups.
    The same statements hold for their images in $Q=B/\mathrm{FC}(B)$.
 
-We do not prove that the two groups commute with one another or that
-the full case occurs. Neither infinitude nor $J_2$ is decided here.
+3. The join $T=\langle T_x,T_z\rangle$ is elementary abelian. It lies
+   in five distinct elementary abelian subgroups of rank at most 15,
+   one normalized by each $y_i$, in both $B$ and $Q$.
+
+We do not decide whether the full case occurs, infinitude or $J_2$.
 
 ## 1. Two rows with two commuting offsets
 
@@ -138,6 +141,36 @@ If the two subgroups coincide, their common image is finite and
 normalized by $y,z$, contradicting FC rigidity of $Q$ since it contains
 $h$. This proves claim 2.
 
+## 4. The common subgroup and five extensions
+
+The element $g$ commutes with $b$ and $b^y=-a$ by claim 2.
+It commutes also with $b^{y^2}$ since $g=u^y$ and $u$ commutes
+with $a$. Hence three-position propagation gives commutation of
+$g$ with the whole $y$-orbit of $b$. So the $y$-orbits of $u,b$
+commute elementwise. Reflecting gives the same for $v,a$, and the
+orbit of $a$ generates the same subgroup as that of $b$.
+
+Now $L_i=L+i a$ and $t^{y_i^{-1}}=R-i b$ by reflection of $L_{-i}$.
+These two elements commute by claim 1, since they are translates of
+$u$ and $-v$ respectively. In particular $L,R$ commute. We just
+proved $[L,b]=[R,a]=1$, so $i=1$ gives $[a,b]=1$ by cancellation.
+This finishes the cross commutations between $T_x$ and $T_z$.
+Also the orbit of $b$ under $y$ commutes internally by the commuting
+row theorem since $b^y=-a$.
+
+Define $F_0$ by adjoining the three $y$-orbits of $u,v,b$ to $W_0$.
+This group is abelian by the preceding argument and claim 1, since
+all three base elements centralize the $y$-invariant $W_0$. Each
+orbit has product one by the fifth-power norm. Thus $F_0$ has rank
+at most $3+3\cdot4=15$. It contains $T$ by the formulas for
+$g,t,L,R,a$ and is normalized by $y$. The shear preserves $T$
+since it fixes $u,v,a,b$, preserves $S$ and shifts the lists
+$L+i a,R-i b$. Hence $F_i=\sigma^i F_0$ contains $T$ and is
+normalized by $y_i$. If two images in $Q$ coincide, their common
+finite subgroup contains $h$ and is normalized by two distinct
+$y_i$, which generate $Q$. This contradicts FC rigidity. In
+particular each extension of $T$ is strict by shear symmetry.
+
 ## Replay and remaining question
 
 Run from the root with Node.js.
@@ -149,7 +182,6 @@ node research/burnside-factors/Increments.mjs
 This replays the prior free-word checks, the offset and cancellation
 steps and the affine action formulas. The subgroup arguments are on paper.
 
-Only the cross commutators of $L,a$ with $R,b$ remain to test mutual
-commutation of $T_x,T_z$. We have $[L+i a,R-i b]=1$ for each $i$
-by claim 1 and reflection of the indices. These diagonal relations
-alone do not give a proof of all the cross commutations.
+The open step here is to control the different $F_i$ together.
+Each is normalized by its own $y_i$. Normalization of one by a
+second generator $y_j$ would exclude the full case.
