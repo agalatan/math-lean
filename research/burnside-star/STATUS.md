@@ -35,6 +35,7 @@ codex-8e3d · [#277](https://github.com/agalatan/math-lean/issues/277) · paper 
 | ID | Status | Precise scope | Argument |
 |---|---|---|---|
 | LP1 | Paper, author check | If a literal relation with nonzero zero-vector total exists, minimize its multiset of periods from the largest down. After suppressing bivalent vertices more than one corner in 8,600 lies at a vertex with period ratio greater than $501/500$. | [Proof](cancellation/LocalPeriods.md) |
+| LP3 | Paper, author check | After imposing fifth powers up to any cyclic syllable cutoff, the remaining factors in such a minimal identity have no proper nonempty vanishing consecutive block, even after the indicated moves. | [Cutoffs](cancellation/LocalPeriods.md#6-a-restriction-at-every-cutoff) |
 | LP2 | Open | Can one rule out these different periods in the same diagram? LF11 remains open. | [Infinitude criterion with its stated inputs](disks/Walk.md) |
 
 ## Fifth powers, subgroups and the cyclic cover

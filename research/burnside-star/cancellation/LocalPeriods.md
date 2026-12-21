@@ -288,3 +288,42 @@ $$
 using $S\le B+H$ and then (4), since $46\cdot1682<8600\cdot9$.
 The left side of the final bound is the number of corners after
 suppression. This proves the claimed proportion.
+
+## 6. A restriction at every cutoff
+
+There is another consequence of the same minimality that does not
+require a diagram. For $t\ge0$ put
+$$
+ H_t=D/\langle\!\langle u^5:\ell(u)\le t\rangle\!\rangle
+$$
+where $\ell$ is **cyclic syllable length**. In the projected identity
+discard the entries of length at most $t$. If at least two entries remain,
+no proper nonempty consecutive block of the remaining fifth powers has
+product one in $H_t$. This holds after cyclic rotation and after any
+sequence of adjacent moves
+$$
+                     (x,y)\mapsto(y,y^{-5}xy^5)
+$$
+on the roots, or their inverses. In particular the successive partial
+products give a closed path with no repeated vertices except its endpoints.
+
+Indeed the moves preserve the product of fifth powers in $D$, the
+multiset of periods and the total $Z_0$. Use them to move all the
+discarded entries to the end and then to arrange the surviving entries
+as required. Crossing a discarded entry does not change a surviving
+root in $H_t$. Lift the chosen block to the corresponding product $V$
+of fifth powers in $D$, rotating the full identity to write it as
+$VW=1$. Both parts contain a root longer than $t$.
+
+If the block vanishes in $H_t$ then $V$ has another expression $U$ in
+$D$ using only fifth powers of roots of cyclic length at most $t$, with
+arbitrary conjugators absorbed in the roots. Now $VU^{-1}=1$ and
+$UW=1$ are identities with strictly smaller period multisets. Their
+totals add to $Z_0$, because inversion negates the contribution of
+each root in $U$. This contradicts minimality.
+
+More generally if the image of $V$ is the image of $h^5$ for $h\in D$,
+then at least one of $V,W$ has all root lengths at most
+$\max(t,\ell(h))$. Otherwise use the same argument with $U$ containing
+one additional factor $h^5$. No assumption that $H_t$ is finite, or
+that fifth roots in $H_t$ are unique, enters this restriction.
