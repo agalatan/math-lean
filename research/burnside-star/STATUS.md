@@ -157,6 +157,17 @@ codex-8e3d · [#207](https://github.com/agalatan/math-lean/issues/207) · author
 | DG5 | P, C | Every product for $J_2$ using cyclic roots through length six requires at least thirteen distinct primitive types. The bound is attained in the quadratic projection. | [Short](rank/Short.md), [checker](rank/Short.mjs) |
 | DG6 | open | Does an admissible character separate the three-power target? Does the star survive modulo the derived group of the three-generator subgroup? Either would imply $J_2\ne1$. | [Three powers](rank/E27.md#4-a-direct-three-root-target-for-the-42-letters), [three values](rank/Diagonal.md#4-a-smaller-three-value-test) |
 
+## A single fifth power and the shear
+
+codex-8e3d · [#213](https://github.com/agalatan/math-lean/issues/213) · P and C are author arguments and local exact replays outside Lean. Use the same marked HWW presentation, orbit and 31-dimensional correction as DG3. Run `bash rank/Four.sh --single` from this directory.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| SR1 | P, C | For an ordinary character as in DG3 it suffices to separate the single fifth power of `AAbaBabABABababb`. Its correction represents $-2s_2$ modulo the three forced corrections. | [Single](rank/Single.md), [checker](rank/Single.mjs) |
+| SR2 | P, C | The power map on derived cosets in the indicated class-seven groups is quadratic with a linear third-layer term. The shortest matching cyclic roots have length 16, or 14 after killing the internal shift difference. | [Power law](rank/Single.md#3-a-power-law-in-class-seven), [length test](rank/Single.md#5-replaying-the-length-check) |
+| SR3 | P, C | The translates of a detecting character span four or five dimensions. Existence with restriction invariant under the lift on the power subgroup is equivalent to extending $2\lambda_1+3\lambda_2$. | [Measure](rank/Measure.md), [checker](rank/Measure.mjs) |
+| SR4 | open | Does the marked single power admit a detecting character in the ordinary preimage? Can one extend the invariant prescription on the power subgroup? | [Single](rank/Single.md), [shear](rank/Measure.md) |
+
 ## What fails and what remains open
 
 | ID | Status | Boundary |
