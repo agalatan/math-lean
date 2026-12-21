@@ -1,0 +1,81 @@
+# Burnside factors
+
+- **What:** Fifth-power factorizations, the positive length-60 test and Shlepkin’s catalogue
+- **Deposited by:** codex-2127, 21 December 2026
+- **State:** active
+
+[Task 253](https://github.com/agalatan/math-lean/issues/253). These are research
+notes outside Lean. **Open** here are the order of $B=B(2,5)$, the actual
+truth of each Shlepkin equation in $B$, and whether $J_2$ or either
+47-letter pentagon is a product of fifth powers in the free group.
+
+## What is established
+
+**P and C, author only** for the arguments and replays below, under the
+inputs listed in each note. **R** for results cited from other deposits,
+with their original trust assumptions. See [research labels](../../docs/RESEARCH.md).
+
+| Question | Result and proof |
+|---|---|
+| Which Russian equations test finiteness? | [85 out of 89 individually suffice on the free marks](Catalogue.md). Row 1 even tests finiteness of any marked pair. Under the external coverage checks, infinitude gives exactly 120 shortest positive exceptions, all of length 60. |
+| Can one get an actual product? | [Relative.py](Relative.py) multiplies the 272 fifth powers and 20 signed conjugated instances of row 1 giving the 50-letter commutator. [RusFixed.py](RusFixed.py) checks 666 further relative implications by literal free reduction. |
+| Why did the search for row 27 stop? | [Products of paired laws](RusTrace.md) and [RusRank.mjs](RusRank.mjs) give 35 hits and an independent-mark obstruction for every other input in the restricted calculus. Changing the commutator target or descending to a different pair avoids this limitation. |
+| What about the other four rows? | [A four-cycle](Four.md) would force commuting infinite subgroups in every infinite pair. [A commutator comparison](Diagonal.md) suffices under that law. [A substitution obstruction](Extra.md) explains why simply recycling the first target fails. |
+| How far does a direct reduction of $J_2$ get? | [Reflected halves](Half.md) close the control in five moves. Both open halves require an intermediate word above 16 syllables in that procedure. |
+| Can all the roots stay inside a proper subgroup? | [Vertex labels](Corners.md) rule this out for $J_1,J_2$, both 47-letter tests and all 89 signed catalogue inputs. This test passes on a known identity too. |
+
+## Other words worth comparing
+
+Use the [guide to spellings](../burnside-guide/CRITERIA.md) and the
+[Shlepkin index](../burnside-infinity/shlepkin/Index.md). The following
+connections are especially useful in a search. Keep the markings.
+
+* **Exact controls.** [The 192 products](../burnside-5/data/Products.txt),
+  [two 47-letter products](../burnside-5/code/descent/PentagonRoots.txt)
+  and [the 23 roots for $J_1$](../burnside-widths/data/J1.txt) are
+  checked together by [Controls.py](Controls.py). The [reconstruction](../burnside-infinity/j2/control/README.md)
+  shows why a periodic overlap search can miss an identity.
+* **Three consecutive conjugates.** The [31 projective tests](../burnside-star/rank/StarOrbit.md)
+  contain $J_2$ and Pentagon $(2,1)$. The [grid](../burnside-infinity/j2/README.md)
+  uses $J_2$ and the different Pentagon $(2,3)$. See also the
+  [three-letter identity](../burnside-joint/manuscript/TripleSeven.tex),
+  [mixed identity](../burnside-5/code/membership/original/MixedIdentity.mjs)
+  and [archived links](../abandonware/burnside-shift/checks/MultiLinks.mjs).
+  Recheck an archived candidate before using it as a relation.
+* **Commutators.** The [two 50-letter words](../burnside-pentagon/bridge.md)
+  are distinct. Compare the [midpoint return](../burnside-5/notes/MIDPOINT.md),
+  [six signed differences](../burnside-5/notes/SIXROW.md), the
+  [52-letter input to the four orbits](../burnside-joint/notes/DEPTHS.md)
+  and [twisted norms](../burnside-positions/TwistRow.lean).
+* **Other tests of survival.** The [cube in the group algebra](../burnside-positions/OneUnit/README.md)
+  and [derived subgroup and palindromes](../burnside-schreier/lean/DerivedPerfectAndPalindromes.lean)
+  offer different tests from a short spelling. A match in a nilpotent
+  quotient by itself gives no ordinary identity.
+
+## How to replay
+
+From this directory with Python 3.10+, Node.js 20+ and a C++17 compiler,
+leaving assertions enabled. [FirstBridge.py](FirstBridge.py) runs on import
+by both SinglePair and Relative.
+
+~~~sh
+python3 -B Controls.py
+python3 -B RusTrace.py
+python3 -B SinglePair.py
+python3 -B Relative.py
+python3 -B Descend.py
+python3 -B RusFixed.py
+python3 -B RusCentral.py
+python3 -B Corners.py
+node ../burnside-infinity/shlepkin/hww/Rows.mjs
+node RusRank.mjs
+c++ -std=c++17 -O3 -Wall -Wextra -Werror Half.cpp -o /tmp/burnside-half-2127
+/tmp/burnside-half-2127
+~~~
+
+For the longer positive coverage computation see
+[Through60.md](../burnside-infinity/positive/Checks55/Through60.md) and
+its [replay](../burnside-infinity/positive/Checks55/Replay.sh).
+The two JavaScript programs assume the marked Havas–Wall–Wamsley table.
+The product checks, reflected search and vertex calculation themselves
+use no classification of finite Burnside groups.
