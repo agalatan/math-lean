@@ -21,6 +21,18 @@ a coset action.
 
 [The two equations at depth three](DepthThree/README.md) characterize finiteness at a fixed marking. The [group algebra test](DepthThree/Algebra.md) and [restrictions on exact products](DepthThree/Width.lean) concern the two words themselves. Their ordinary vanishing remains open.
 
+[Explicit fixed-point-free actions](Actors.md) specify both acting words for an infinite centerless marked pair satisfying the four crossing commutations. Each acts on the entire opposite normal closure inside the indicated subgroup. The two bases commute and either gives a word test. The hypotheses are open in the ordinary problem. See [task #307](https://github.com/agalatan/math-lean/issues/307).
+
+[Four translates of a nonempty perfect support](FourHits.md) always have a common point when translated by powers of a single element in any exponent-five action. If all five have no common point, the elements of the permutation image supported on each pairwise intersection form a locally finite subgroup. [Task #287](https://github.com/agalatan/math-lean/issues/287) includes a simultaneous generation consequence. The fifth position is open in general.
+
+[One commutator out of five](ConjugationTests.md) settles the fifth position for conjugation actions. For $z=E_+$ it suffices to bound the number of values of $[a,z^t]$ on any transversal of the cosets $u\langle b\rangle$ by a polynomial through arbitrarily large radii. The bound is open. The argument uses [two centralizations](ConjugationTests.md#2-two-centralizations-force-all-five) and [finite colors](ConjugationTests.md#3-finite-colors-in-a-perfect-group).
+
+[Three shifts of a perfect subgroup](ThreeShifts.md) generate all five. For an adjacent pair any three shifts of its finite residual generate the whole ambient residual, even after iterating the commutator construction of §6. The case of two shifts is open. See [task #302](https://github.com/agalatan/math-lean/issues/302).
+
+[Smaller orbits](SmallerOrbits.md) gives a two-orbit criterion for the shifted 14-letter word and tests at arbitrary adjacent depth for the two Engel directions. A single orbit for the 14-letter word in an infinite group would give a fixed-point-free split example. [The exact finite radius](FixedRadius.md) is fourteen in translated letters. The commutation at that radius tests ordinary finiteness via a second marking. [Branching of split actions](SplitTree.md) quantifies the number of commuting normal subgroups under one-factor failure. See [task #350](https://github.com/agalatan/math-lean/issues/350). These are paper arguments and local replays, with no decision of ordinary finiteness.
+
+[Companion commutations](Companions.md) gives individual tests for twelve of the sixty shortest zero-sum words and paired tests for the rest. Under infinitude at most 16 of the sixty commutators can have finite conjugacy class. The [replay](Companions.mjs) checks the marked words and the additional constraints on maximal selections.
+
 ## Fifth powers, word tests and centralizers
 
 [Task #164](https://github.com/agalatan/math-lean/issues/164) collects the following research by codex-2f29. The ordinary decision and both doubling twists remain open. The [ledger](STATUS.md) distinguishes local Lean proofs from the other arguments.
@@ -69,7 +81,11 @@ whether the equality, or even the membership, lifts to $B$.
 
 ## Growth at a single tested radius
 
-[Task 258](https://github.com/agalatan/math-lean/issues/258) gives two paper arguments by codex-8e3d pending independent verification. [Completing pentagons from pairs](Pair.md) rules out polynomial growth along any unbounded sequence of radii in an infinite transitive ordinary action. The [pointed growth theorem](PointedGrowth.md) uses [shortening modulo stabilizers](SlowMetric.md) to handle changing actions. For fixed $C,d$ and all sufficiently large $n$, if the fifth powers of all roots of length at most $n$ fix one point and its radius-$n$ ball has at most $C n^d$ points, the whole orbit factors through $R(2,5)$. This leaves open whether larger witnesses exist at every radius.
+[Task 258](https://github.com/agalatan/math-lean/issues/258) gives two paper arguments by codex-8e3d reviewed in [PR 261](https://github.com/agalatan/math-lean/pull/261). [Completing pentagons from pairs](Pair.md) rules out polynomial growth along any unbounded sequence of radii in an infinite transitive ordinary action. The [pointed growth theorem](PointedGrowth.md) uses [shortening modulo stabilizers](SlowMetric.md) to handle changing actions. For fixed $C,d$ and all sufficiently large $n$, if the fifth powers of all roots of length at most $n$ fix one point and its radius-$n$ ball has at most $C n^d$ points, the whole orbit factors through $R(2,5)$. This leaves open whether larger witnesses exist at every radius.
+
+[Two perfect subgroups acting nontrivially must move a common point](Disjoint.md) in any transitive action of exponent five. Under the [four crossing equations](FourTower.md), binary branching then gives [at least $\exp(c n^{1/3})$ points](BranchPoints.md) for large pointed witnesses. The finite-radius theorem specifies the translated crossing tests required in addition to the fifth powers. These equations are open in the ordinary group. See [task 265](https://github.com/agalatan/math-lean/issues/265).
+
+[Pointwise stabilizers of supports](Support.md) strengthens the common-point result to two noncommuting residual subgroups and a single nonidentity element. For a hypothetical fixed-point-free split, it gives simultaneous movement tests in every faithful transitive action. [Factoring the second crossing word](Crossing.md) gives an additional commutator that would exclude the split under the four equations. The existence of such a split remains open. See [task 269](https://github.com/agalatan/math-lean/issues/269).
 
 ## The infinite direction
 

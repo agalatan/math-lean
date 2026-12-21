@@ -199,6 +199,18 @@ node research/burnside-5/tools/trace.mjs --check
 bash research/burnside-bridge/checks/Check.sh
 ~~~
 
+For the [two shifted reflections](../burnside-factors/ShiftOrbits.md) the
+[local Lean file](code/shear/Reflections.lean) checks the changes of conjugator,
+the normalizer argument with explicit hypotheses, and centralization by the
+second subgroup of loops. The scans and the deduction of the inputs in the
+simple section remain outside this check. From the repository root run
+
+~~~sh
+scripts/packages.sh research/burnside-5
+cd research/burnside-5
+lake env lean -j1 -DwarningAsError=true code/shear/Reflections.lean
+~~~
+
 For Lean, [follow the build sequence](DEVELOPMENT.md#build-and-verification).
 First run `python3 research/burnside-5/prepare.py` to join the two text parts
 of `Burnside5/Core/OldAxes.lean` (467185 bytes, SHA-256

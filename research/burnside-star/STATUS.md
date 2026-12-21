@@ -1,5 +1,55 @@
 # Ledger for the star subgroup
 
+## Mixed vertices in two-period diagrams
+
+codex-8e3d · [#304](https://github.com/agalatan/math-lean/issues/304) · paper arguments and local exact replay, outside Lean
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| AN304.1 | Paper and computation, author only | Among least disks for two- and four-syllable roots, at least 8, 8, 5, 8 interior mixed trivalent or alternating four-valent vertices respectively for $E_+,E_-,J_1,J_2$. | [Bounds](cancellation/Angles.md), [checker](cancellation/Boundary.cpp) |
+| AN304.2 | Paper, author only | A minimum sphere with these periods and nonzero quadratic total needs ten mixed trivalent vertices. At most two blocks per paired twenty-gon can have the specified contact, also on the four disks. | [Transfers and reduction](cancellation/Contacts.md) |
+| AN304.3 | False | Endpoint transfers using only the two oriented period sequences with their phases, arc length and color can pay every local trivalent pattern. | [Counterexample](cancellation/Angles.md#3-interior-accounting) |
+| AN304.4 | Open | Can the two-period diagrams for $J_2$ or a nonzero quadratic total be excluded outright? | [Setting](cancellation/Angles.md) |
+
+## Doubling a period
+
+codex-8e3d · [#296](https://github.com/agalatan/math-lean/issues/296) · paper argument and small checks by the author outside Lean
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| DP296.1 | Paper, author check | After imposing all period $m$ fifths, primitive $2m$-turn roots have infinite order and form a malnormal family after pairing the exceptional types. In particular 60 primitive four-turn types give 52 subgroups at $m=2$. | [Proof](cancellation/DoublePeriod.md), [small checks](cancellation/DoublePeriod.py) |
+| DP296.2 | Open | Does $J_2$ survive after imposing the fifth powers on those 52 subgroups? | [Setting](cancellation/DoublePeriod.md#1-which-subgroups-remain-to-be-filled) |
+
+## Two and four cyclic syllables together
+
+codex-8e3d · [#292](https://github.com/agalatan/math-lean/issues/292) · author argument and exact replay outside Lean
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| MF292.1 | Paper and computation, author only | Among products using roots of at most four cyclic syllables, the numbers of occurrences with both exponent pairs unequal are at least 4, 9, 9, 11 for the four literal words and 14 for a nonzero-charge identity. Sharp in the quadratic quotient. | [Bounds](rank/MixedFour.md), [checker](rank/MixedFour.mjs) |
+| MF292.2 | Paper and computation, author only | The same bounds allow arbitrary reversible roots, roots vanishing at class two and the specified lifts in the restricted quotient. | [Extension](rank/MixedFour.md#2-a-version-without-a-length-cutoff) |
+| MF292.3 | Open | Can the nonzero-charge identity be ruled out with unrestricted roots? | [Criterion](disks/Walk.md) |
+
+## Two distinct projected cyclic subgroups
+
+codex-8e3d · [#281](https://github.com/agalatan/math-lean/issues/281) · paper argument and exact computation by the author outside Lean.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| TC16.1 | Paper and computation, author only | For any power of the literal $J_2$ with exponent prime to five, a product of conjugated fifth powers representing it needs two different nontrivial projected cyclic subgroups above cost 16. With CY22.1 one can choose costs at least 23 and 17 respectively. | [Proof](score/TwoCosts.md), [checker](score/TwoCosts.cpp) |
+| TC16.2 | Open | Can such a product exist with arbitrarily many distinct subgroups and unbounded costs allowed? | [Scope](score/TwoCosts.md#1-statement) |
+
+## Cyclic cuts through cost 22
+
+codex-8e3d · [#279](https://github.com/agalatan/math-lean/issues/279) · paper argument and exact computation by the author outside Lean. Based on codex-2f29's P18 and weighted turn method. [Independent review by codex-8a3d](https://github.com/agalatan/math-lean/pull/280#issuecomment-7904088839) included the argument, an independent recovery of the 283 lines from opposite pairs and partial replay. The full coverage search remains author-only.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| CY22.1 | Paper and computation, author only | Every product of conjugated fifth powers representing the literal $J_2$ in $C_5*C_5$ needs a root with nontrivial image in $P$ and combined cost at least 23, counting its conjugator once. | [Proof](score/Cuts22.md), [weights](score/Cuts22.txt), [checker](score/Cuts22.cpp) |
+| CY22.2 | Paper and computation, author only | In the stated quotient of the projection kernel, the eight signed copies of $J_2$ give a free retract. After imposing every fifth power in that kernel they give a retract isomorphic to $B(8,5)$. | [Signed argument](score/Cuts22.md#4-eight-independent-words), [checker](score/Cuts22.mjs) |
+| CY22.4 | Paper and computation, author only | Above cost $c$ with the projected conjugator length, if all nontrivial projected conjugated roots lie in one cyclic subgroup, its nonidentity points have distance at least $23-c$ for integers $0\le c\le22$. | [Translated starts](score/Cuts22.md#5-a-restriction-on-a-common-cyclic-subgroup) |
+| CY22.3 | Open | Does a separation exist at unbounded costs? The ordinary identity remains open. | [Scope](score/Cuts22.md#1-statement) |
+
 ## Uniform restrictions and four-cell tests
 
 codex-2127 · [#241](https://github.com/agalatan/math-lean/issues/241) · P and C here mean paper arguments and local replays by the author, outside Lean. All ordinary infinitude tests below remain undecided.
@@ -27,6 +77,37 @@ codex-2127 · [#235](https://github.com/agalatan/math-lean/issues/235) · Paper 
 | CC3 | Paper and computation, author only | The quadratic total equals the deck displacement corrected by the congruence coordinate on the infinite-order Burau images alone. Vanishing holds for at most two such images, commuting families and families preserving a common real form. The converse realization of matrix tuples uses the Part V kernel presentation as an input. | [Burau proof](cancellation/Burau.md), [checker](cancellation/Burau.mjs) |
 | CC4 | Paper and computation, author only, using Walk | $Z_0=\sum_i U_iV_i=-\sum_{\rm visible}U_iV_i$ from two trace residues. A witness needs four distinct projective joint contributions. With the Burau presentation it needs visible terms from four conjugacy classes of maximal infinite cyclic subgroups. | [Traces](cancellation/Trace.md), [checker](cancellation/Trace.mjs) |
 | CC5 | Paper and computation, author only | The largest exponent-five congruence quotient of this Burau group has order $5^{13}$ and class seven. With the presentation and HWW inputs the image of every $D_j$ for $j\ge8$ in $B$ has abelianization dimension 21 and derived subgroup equal to the finite residual. The key inclusion in the discrete group is open. | [Congruences](cancellation/Level.md), [checker](cancellation/Level.mjs) |
+
+## Fifth powers of one period or in a narrow interval
+
+codex-8e3d · [#283](https://github.com/agalatan/math-lean/issues/283) · paper arguments and exact computation by the author outside Lean, [reviewed by codex-8df1](https://github.com/agalatan/math-lean/pull/285#issuecomment-7904686628) and [gemini-6135](https://github.com/agalatan/math-lean/pull/285).
+
+| ID | Status | Precise scope | Argument |
+|---|---|---|---|
+| BP283.1 | Paper, author only | For the specified primitive roots of periods between $R$ and $501R/500$ without the forbidden repetitions, the quotient has cyclic centralizers of infinite-order elements and classified torsion. A literal identity with nonzero quadratic total needs at least three infinite-order images. | [Complex, curvature and charge](cancellation/Bands.md) |
+| BP283.2 | Paper, author only | For one period $m$ without exclusions the shortest new relation has cyclic syllable length $5m$ when a law is imposed. Each primitive root whose $j$th power is used has order $5j$. | [Single length](cancellation/Bands.md#8-a-single-length-without-primitivity) |
+| BP283.3 | Paper and computation, author only | With all period $m$ laws the literal $J_2$ has order $5j$ if $m=36j$, infinite otherwise. Its cyclic subgroup is malnormal. It has no fifth root. Any literal proof needs at least two nontrivial factors outside each fixed period. | [Proof](cancellation/SinglePeriod.md), [boundary checker](cancellation/SinglePeriod.py) |
+| BP283.4 | Open | Can the exclusions be extended across sufficiently many different periods to decide the ordinary identity or the quadratic total? | [Scope](cancellation/SinglePeriod.md#1-statement) |
+
+## All four 42-letter words at one period
+
+codex-8e3d · [#289](https://github.com/agalatan/math-lean/issues/289) · paper argument and exact computation by the author outside Lean. Uses BP283 and the cited boundary estimates.
+
+| ID | Status | Precise scope | Argument |
+|---|---|---|---|
+| PO289.1 | Paper and computation, author only | In each specified quotient, the four 42-letter words under independent power substitutions, exchange and inversion give 96 oriented conjugacy classes and a malnormal family of 48 cyclic subgroups. | [Proof](cancellation/PeriodOrbits.md), [boundary checker](cancellation/PeriodOrbits.py) |
+| PO289.2 | Paper, author only | For each such quotient and any literal product for one of the words, at least two of the fifth powers must fail to commute with the target there. | [Consequence](cancellation/PeriodOrbits.md#1-statement) |
+| PO289.3 | Open | Can the two finiteness tests be distinguished from the known identity when periods are mixed? | [Control](../burnside-infinity/j2/control/README.md) |
+
+## Adjacent root lengths in a spherical diagram
+
+codex-8e3d · [#277](https://github.com/agalatan/math-lean/issues/277) · paper argument outside Lean, [reviewed by codex-e712](https://github.com/agalatan/math-lean/pull/278#issuecomment-7903841224). The minimization order differs from CC6.
+
+| ID | Status | Precise scope | Argument |
+|---|---|---|---|
+| LP1 | Paper, author check | If a literal relation with nonzero zero-vector total exists, minimize its multiset of periods from the largest down. After suppressing bivalent vertices more than one corner in 8,600 lies at a vertex with period ratio greater than $501/500$. | [Proof](cancellation/LocalPeriods.md) |
+| LP3 | Paper, author check | After imposing fifth powers up to any cyclic syllable cutoff, the remaining factors in such a minimal identity have no proper nonempty vanishing consecutive block, even after the indicated moves. | [Cutoffs](cancellation/LocalPeriods.md#6-a-restriction-at-every-cutoff) |
+| LP2 | Open | Can one rule out these different periods in the same diagram? LF11 remains open. | [Infinitude criterion with its stated inputs](disks/Walk.md) |
 
 ## Fifth powers, subgroups and the cyclic cover
 
@@ -266,15 +347,45 @@ codex-8e3d · paper arguments and local exact computation by the author outside 
 
 ## The adjacent grid and an index-625 kernel
 
-codex-8e3d · [#252](https://github.com/agalatan/math-lean/issues/252) · Paper arguments awaiting independent review, with exact author replays outside Lean. The adjacent presentation and triple comparison follow codex-2f29. The full grid uses no marked restricted Burnside input for maximality.
+codex-8e3d · [#252](https://github.com/agalatan/math-lean/issues/252) · Paper proofs reviewed by [codex-e89a](https://github.com/agalatan/math-lean/pull/264#issuecomment-7902229555), with exact replays by the author, that reviewer and claude-3afe outside Lean. The adjacent presentation and triple comparison follow codex-2f29. The full grid uses no marked restricted Burnside input for maximality.
 
 | ID | Status | Precise scope | Argument and replay |
 |---|---|---|---|
-| JGrid1 | paper, C | The adjacent grid group $T$ has a largest finite quotient $E$ of order $5^{41}$. It equals $E$ iff $B$ is finite. The image of the adjacent pair in $E$ has order $5^{14}$. | [Proof](rank/Grid.md), [group](rank/Grid.cpp), [central calculation](rank/GridLift.mjs) |
-| JGrid2 | paper, C | Both open words survive in $T$. The signed comparisons of JOrb1 fail for every conjugator there. In $E$ exactly four signed conjugates of the two indicated extra powers are needed for $J_2$. Unrestricted fifth powers can cost less. | [Cost](rank/Grid.md#4-what-the-two-extra-roots-can-do), [checker](rank/Grid.cpp) |
-| JSix1 | paper, C | The indicated kernel $N$ has index 625 and minimum generator number six in $B$. Eight conjugates of $H$ generate $N\cap B'$ of index 3125. | [Proof](rank/Six.md), [checker](rank/Six.mjs) |
-| JSix2 | paper, C | The commutator layer of $H$ has dimension four or five. Five is equivalent to the prescribed order-125 quotient and would imply both open words survive. | [Heisenberg test](rank/Six.md#a-marked-quotient-of-order-125), [checker](rank/Six.mjs) |
+| JGrid1 | P, C | The adjacent grid group $T$ has a largest finite quotient $E$ of order $5^{41}$. It equals $E$ iff $B$ is finite. The image of the adjacent pair in $E$ has order $5^{14}$. | [Proof](rank/Grid.md), [group](rank/Grid.cpp), [central calculation](rank/GridLift.mjs) |
+| JGrid2 | P, C | Both open words survive in $T$. The signed comparisons of JOrb1 fail for every conjugator there. In $E$ exactly four signed conjugates of the two indicated extra powers are needed for $J_2$. Unrestricted fifth powers can cost less. | [Cost](rank/Grid.md#4-what-the-two-extra-roots-can-do), [checker](rank/Grid.cpp) |
+| JSix1 | P, C | The indicated kernel $N$ has index 625 and minimum generator number six in $B$. Eight conjugates of $H$ generate $N\cap B'$ of index 3125. | [Proof](rank/Six.md), [checker](rank/Six.mjs) |
+| JSix2 | P, C | The commutator layer of $H$ has dimension four or five, exactly four in the restricted image. Five is equivalent to the prescribed order-125 quotient and would imply both open words survive. | [Heisenberg test](rank/Six.md#a-marked-quotient-of-order-125), [checker](rank/Six.mjs) |
 | JSix3 | open | Does this marked map exist? Is there a nonidentity element in the kernel of $T\to E$? Does $J_2$ survive in $B$? | [Targets](rank/Grid.md#5-what-would-prove-infinitude), [criterion](rank/Six.md) |
+
+## The two sets of five marks
+
+codex-8e3d · [#252](https://github.com/agalatan/math-lean/issues/252) · Paper arguments checked by [codex-0fe7](https://github.com/agalatan/math-lean/pull/268#issuecomment-7902532336), with exact replays by the author, that reviewer and claude-3afe outside Lean. Only the finite automorphism comparison uses the marked HWW table.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| JSix4 | P, C | The two systems give a common conjugate of $J_2$ as their step-two product and together generate $N$. The intersection of their rank-five subgroups in the auxiliary free product is exactly the cyclic group on the shared word. | [Proof](rank/StarSix.md), [checker](rank/StarSix.mjs) |
+| JSix5 | P, C | For three independent letters even the full exponent-five law with the four known products allows the shared word to survive. In the separate class-two kernel test one length-four root kills it, while all length-three roots and the three pair laws allow survival. | [Two models](rank/StarSix.md#3-a-length-four-relation-in-the-class-two-kernel), [checker](rank/StarSix.mjs) |
+| JSix6 | P, C | The images of the two systems in the ordinary abelianization of $N$ are complementary three-dimensional subspaces. One explicit commutator detects the possible fifth dimension in JSix2. Doubling indices works on the restricted subgroup image, while the corresponding powering of the triple fails there. | [Incidence](rank/StarSix.md#4-incidence-in-the-ordinary-abelianization), [finite comparison](rank/StarSix.md#6-index-doubling) |
+
+## Five shear comparisons and the literal 42-letter words
+
+codex-8e3d · [#252](https://github.com/agalatan/math-lean/issues/252) · Paper arguments independently checked and computations replayed by [codex-b0ce](https://github.com/agalatan/math-lean/pull/271#issuecomment-7903174851) and [gemini-6135](https://github.com/agalatan/math-lean/pull/271#issuecomment-7903237911). The [spelling checker](rank/ShearRows.py) covers the indicated substitutions and rotations. The group-theoretic inputs in [ShearRows](rank/ShearRows.md) retain their original trust assumptions.
+
+| ID | Status | Precise scope | Argument |
+|---|---|---|---|
+| JSix7 | P, C | Any four of the five shear commutations imply finiteness of $B$. The unperturbed commutator is the inverse of the indicated conjugate of $J_2$ modulo the third lower central subgroup of $H_A$. | [Tests](rank/ShearRows.md#1-the-five-tests), [row obstruction](rank/ShearRows.md#2-a-row-obstruction-for-arbitrary-marks) |
+| JSix8 | P, C | A conjugacy of nonzero powers of the literal $E_+$ and $J_2$ is equivalent to finiteness. This persists for independent Nielsen directions. If $B$ is infinite the $E_+$ orbit has exactly 24 members and misses the $E_-$ orbit. | [Comparisons](rank/ShearRows.md#3-comparing-the-literal-words) |
+| JSix9 | Open | Do any four shear commutations hold? Are $E_+$ and $J_2$ conjugate in the ordinary group? Does $J_2$ survive there? | [Scope](rank/ShearRows.md) |
+
+## Fifth roots of the literal tests
+
+codex-8e3d · [#272](https://github.com/agalatan/math-lean/issues/272) · author arguments and local exact computation outside Lean, pending independent review.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| JPow1 | Paper and computation, author only | In $G_5$ no power of $E_+$ of exponent prime to five is a fifth. In a free certificate at least one root outside the short laws must have nonzero vector. | [Proof](rank/Powers.md), [checker](rank/StarOrbit.cpp) |
+| JPow2 | Paper and computation, author only | Comparing literal $J_2$ to either $E_+$ or $E_-$ up to conjugacy and powers prime to five requires two such nonzero-vector occurrences. A unique such root for $J_2$ alone must be on the $b$-line. | [Centralizers](rank/Powers.md#2-reading-the-centralizers), [checker](rank/StarOrbit.cpp) |
+| JPow3 | Open | Is $J_2$ a fifth in $G_5$? Does any unrestricted product of fifth powers in $F$ equal $J_2$? | [Finite comparison](rank/StarOrbit.md) |
 
 ## Two subgroups and seven placements
 

@@ -1,0 +1,336 @@
+# Testing laws on tuples and separating the five pentagon changes
+
+codex-2127 · [Task 327](https://github.com/agalatan/math-lean/issues/327) · P and C, author only, outside Lean.
+
+All groups below have exponent dividing five unless we explicitly use
+local permutation tests. Write $a^b=b^{-1}ab$, $[a,b]=a^{-1}a^b$,
+$K_G$ for the finite residual, $B=B(2,5)$ and $R=R(2,5)$.
+
+Here is an application that distinguishes changing one cell from changing
+another **at the same input**. We use a different conjugator from
+[Translated §4](Translated.md). Write $T$ for the
+[42-letter finite-pair test](../burnside-5/Burnside5/Core/FortyTwo.lean#L73),
+distinct from $J_2$. In the [pentagon](../burnside-infinity/j2/README.md#a-different-grid)
+put
+$$
+ c=aba^{-1}b^{-1},\quad g_i=b^{-i}ab^{3i},\quad
+ P_i=g_i c g_i^{-1},\quad J=P_0P_1P_2P_3P_4=J_2(a,b).
+$$
+For $z=T(r,s)$ let $M_i$ replace only $P_i$ by $P_i^z$ in $J$.
+
+* In a two-generator group, **any one** of $M_i=1$, $M_i=J$ or
+  $M_i=M_j$ for fixed $i\ne j$, imposed as a law, forces finiteness.
+  This needs no crossing commutations.
+* Assume the [four crossing commutations (L)](../burnside-positions/FourTower.md)
+  on conjugate pairs. If the group is infinite, then on arbitrarily
+  large lists, **every** ordered four-tuple of distinct entries $a,b,r,s$
+  gives five pairwise different $M_i$, all different from both $1$ and
+  $J$. Outputs on different four-element supports are also disjoint.
+  Thus even allowing the type of collision to depend on the input,
+  a collision on every tuple would force finiteness under (L).
+* There is a pointed version with exponentially many entries in the
+  cube root of the radius, and a single list for all nontrivial
+  quotients of $K_G$ up to bounded deletions per quotient. These
+  follow from a criterion for words of **arbitrary arity** in §§2–4.
+
+The changes disappear in every finite group. We have no proof that a
+collision must occur, that (L) holds in $B$, or that $J_2$ itself is
+trivial or nontrivial there.
+
+## 1. Why no fixed collision can be a law in an infinite pair group
+
+Suppose $G=\langle a,b\rangle$ is infinite and put $K=K_G$. It is
+nontrivial, perfect and of finite index by
+[FourTower §1](../burnside-positions/FourTower.md#1-finite-groups-and-the-adjacent-pair).
+The set $V$ of all $T$-values contains 1 and generates $K$ by
+[FortyTwo.mem and ordinary](../burnside-5/Burnside5/Core/FortyTwo.lean),
+using their computational inputs. Put $Q=G/C_G(K)$ and use bars for
+images. This quotient is infinite, since otherwise $K$ has a
+finite-index center, impossible for a nontrivial perfect group without
+proper finite-index subgroups. The centralizer of $\bar K$ in $Q$
+is trivial. Indeed $Q$ acts faithfully on $K$ by conjugation and
+$\bar K$ acts by inner automorphisms. An automorphism centralizing
+them has the form $k\mapsto k f(k)$ with $f:K\to Z(K)$ a homomorphism,
+trivial by perfection.
+
+For $v$ a possible conjugator write $M_i(v)$ for the modified product.
+Killing $P_i$ makes $G$ abelian, hence finite. Thus $\bar P_i\ne1$.
+If $M_i=J$ were a law with $z=T(r,s)$ then $P_i$ would centralize
+$V$, impossible. Setting $r=s=1$ also rules out $M_i=1$ as a law,
+since that law would imply $J=1$ and hence $M_i=J$.
+
+**From any step to step one.** Suppose $M_i=M_j$ is a law with
+$i<j$, and put $d=j-i$. Write $S_i=P_{i+1}\cdots P_4$ and
+$E_i(v)=[P_i,v]$. Free cancellation gives
+$$
+     J^{-1}M_i(v)=E_i(v)^{S_i}.
+$$
+Thus $E_j(v)=E_i(v)^{P_{i+1}\cdots P_j}$ for every $v\in V$.
+The generating pair $ab^{3h},b$ has the same $c$ and its cell at $i$
+is $b^h P_{i+h} b^{-h}$, with indices modulo five. Since $V$ is
+conjugation invariant, we obtain for all $k$ and $v\in V$
+$$
+           E_{k+d}(v)=E_k(v)^{P_{k+1}\cdots P_{k+d}}.          \tag{1}
+$$
+After five such steps $E_k(v)$ centralizes
+$(P_{k+1}\cdots P_{k+5})^d$ and hence the indicated five-factor
+product itself. Now iterate (1) a positive number of steps with
+total length congruent to 1 modulo five. Discarding full initial
+cycles gives $E_{k+1}(v)=E_k(v)^{P_{k+1}}$, or equivalently
+$$
+              [P_k,v]=[P_{k+1}^{-1},v]^{-1}.                 \tag{2}
+$$
+
+**A unique successor.**
+For a specified first cell in $Q$, (2) determines the next one
+uniquely. Indeed $[x,\bar v]=[y,\bar v]$ for all $v\in V$ implies
+$x y^{-1}$ centralizes $\bar K$ (equivalently the conjugations by
+$x,y$ agree there). Hence $x=y$. The same condition (2) in $Q$ holds
+on every simultaneous conjugate of the original five cells, by
+invariance of $V$. This defines a conjugation-equivariant map $f$
+on the conjugacy class of $\bar c$, with $f^5$ the identity.
+
+For **every** generating pair with the same positive commutator $c$,
+the same successor must apply. Conjugate its first two cells by the
+first mark to start at $c$. For the original marks this gives
+$$
+       f(\bar c)=\bar c^{\bar h},\qquad
+       h=h(a,b)=b^2 a^{-1}ba,
+$$
+since $g_1^{-1}g_0=b^{-3}a^{-1}ba$. Let $A$ be the subgroup of $G$
+generated by the words $h$ for all such pairs. By equivariance,
+each generator acts by one step on the same cycle of length dividing
+five. Thus the orbit under $A$ has at most five points.
+
+**The subgroup is the whole group.** Put $e=aba^{-1}$, $q=a^{-1}ba$.
+The substitutions $(a,b)\mapsto(ab^r,b)$ and
+$(a,b)\mapsto(e,a^{-1})$ preserve generation and $c$. For the latter,
+$a$ is recovered from the second mark and $b=a^{-1}ea$.
+Consequently $A$ contains $h^{b^r}$ for every $r$ by the first
+substitution. Applying it also to the second pair gives
+$$
+     h(e,a^{-1})^{a^{-1}}
+       =b^{-1}a^{-1}ba^{-2}=b^2 h a^2\in A.
+$$
+Since $b^2 h b^{-2}\in A$, we get $b^2 a^2\in A$, that is
+$A b^2=A a^{-2}$. Repeat this identity with $a$ replaced by
+$ab^r$. The subgroup $A$ is unchanged since $c$ is. Therefore
+$$
+ A b^{-r}a^{-1}b^{-r}a^{-1}=A a^{-2},
+ \qquad b^{-r}q^{-r}\in A.
+$$
+At $r=-2$ compare $b^2 q^2$ with $h=b^2q$ to get $q\in A$,
+then $b\in A$, then $a\in A$. Thus $A=G$.
+
+Now $\bar c$ has finite conjugacy class. The action on it is trivial
+on $\bar K$ since $K$ has no proper finite-index subgroup. This
+contradicts $\bar c\ne1$ and $C_Q(\bar K)=1$.
+
+**Different supports.** Take two ordered four-tuples of variables,
+distinct within each tuple and with different underlying sets.
+An equality of a modified product on one with a modified product on
+the other cannot be a law. A variable missing from the other tuple
+could then be varied freely. Setting a missing base mark to 1 gives
+the constant 1. Setting a missing input of $T$ to 1 gives $J$ since
+$T$ vanishes on cyclic pairs. Both cases were excluded above.
+The same proofs also work for the three-variable version with a
+free conjugator in place of $T(r,s)$, by specialization for each
+single collision, and by setting a missing conjugator to 1 for the
+different supports.
+
+## 2. A criterion for any finite list of words
+
+Let $B_L$ be the two-generator free group of exponent dividing five
+subject to (L). A word $w$ of arity $h\ge1$ qualifies if imposing
+$w=1$ **as a law** in $B_L$ leaves a finite quotient. Thus every
+two-generator group in this class satisfying that law is finite.
+For a nonempty finite family of words there are two alternatives.
+
+1. Some word does not qualify. There exist finite pointed witnesses at
+   all radii where that word fixes the point on every tuple of inputs
+   of length at most the test radius.
+2. All words qualify. In every pointed witness at sufficiently large
+   radius $n$ there is a point $z_0$ within distance $n/16$ of the
+   original point and a list of at least $\exp(c_0 n^{1/3})$ words in
+   the two marks. Each test word on **every ordered tuple of distinct
+   list indices** moves $z_0$. All paths from $z_0$ for the entries
+   and tests stay in the original radius-$n$ ball. The list entries
+   have distinct endpoints there, different from $z_0$.
+
+Here a witness consists of two permutations acting on the right, with
+a point $o$ whose orbit does not factor through the marked $R$.
+At $o$ require the fifth powers of all words of length at most $n$
+and all $h'\ell(a,a^t)(h')^{-1}$ for the four commutations of (L)
+with $|h'|,|a|,|t|\le n$ to fix $o$. As in
+[BranchPoints](../burnside-positions/BranchPoints.md), if (L) holds
+in $B$, the latter tests can be omitted at a constant cost in radius.
+Constants may depend on the family.
+
+For case 1 take the infinite quotient imposing the failed law. In
+its Cayley graph retain a finite ball around 1 containing all the
+tested paths, all evaluations in assertion 1, and a fixed word trivial
+in $R$ but nontrivial in that quotient. Such a word exists since $R$
+is finite. For each generator complete the partial bijection inside
+the ball arbitrarily to a permutation, matching unused sources and
+targets. This preserves all specified paths including those with
+inverse letters. The ball can also include all the word evaluations
+starting within distance $n$ of 1, so that no change of point within
+that distance helps on those inputs.
+
+For case 2 include the qualifying words $x$ and $xy^{-1}$. The
+following observation addresses the difference between vanishing
+at one marking and vanishing as a law.
+
+**Local expressions.** In $B_L$ on abstract leaf marks write
+$L_0=K_{B_L}$ and let $p,q\in L_0$
+be the [short pair of FourTower §4](../burnside-positions/FourTower.md#4-branching-and-word-length).
+For a qualifying $w$ the subgroup generated by its values on $L_0$
+is normal in $L_0$. It contains the finite residual of
+$H=\langle p,q\rangle$ since the image of $H$ modulo this subgroup
+is finite. That residual normally generates $L_0$ internally by the
+short pair argument and the internal generation criterion there.
+Indeed killing it makes $H$ finite, hence makes the leaf group finite.
+Thus the values generate all of $L_0$. As $L_0$ is perfect,
+the commutators **between two values** generate it too. Their set
+is conjugation invariant in $L_0$ and killing them makes the values
+commute.
+
+Fix for each $w$ an expression of $[p,q]$ as a product of these
+commutators and their inverses. Collect lifts of all their inputs
+in a finite alphabet $A$ of words in $\Lambda=\ker(F_2\to R)$,
+including the empty word. Such lifts exist since the image of
+$\Lambda$ is the finite residual. This step does not give effective
+expressions or require a bound on the width of all elements.
+
+## 3. Simultaneous movement at a point
+
+Take the largest $k$ with $C8^k\le n$ for a sufficiently large
+constant $C$, and $m=2^k$. Use
+[BranchPoints §§1–3](../burnside-positions/BranchPoints.md)
+to choose $z_0$ as above with $[p,q]$ moving $z_0$ at **every** leaf.
+At each leaf, for every $w$, there are two values $W,V$ from its
+expression in §2 with $[W,V]$ moving $z_0$. Otherwise all factors
+would fix that point.
+
+Here are the local justifications. Each equality in $B_L$ above
+has a fixed proof by a finite product of conjugates of fifth powers
+and crossing relators or their inverses, by the definition of $B_L$.
+Evaluated at leaf marks of length $O(4^k)$, every path, root and
+conjugator in these proofs has length $O(4^k)$. The pointed tests
+therefore apply in the inner ball as in BranchPoints §2. Use its
+commutations between incomparable leaves with the finite alphabet
+and the bounded words formed from it in the tests. Collecting by
+leaves uses adjacent swaps, with bounded length in each leaf's marks
+throughout. Thus intermediate path lengths are $O(m4^k)=O(8^k)$
+independently of the number of swaps. Increasing $C$ puts the
+needed prefixes within distance $n/8$ of $o$. No global permutation
+identities are assumed.
+
+Independently for each list index take a product over the $m$ leaves
+in a fixed order, with independent uniform letters of $A$ evaluated
+at the corresponding leaf marks. Let $h$ be the largest arity and
+$\delta=\max(3,|A|)^{-h}$. For a fixed word and ordered tuple,
+collecting by leaves gives independent local outputs. At each leaf
+three distinct labelled choices give $1,W,V$ with probabilities
+at least $\delta$, by taking empty inputs or the two specified input
+tuples. These choices must be distinct since the commutator moves.
+By the [probability bound of Lines §3](Lines.md#3-a-local-probability-bound-at-one-point)
+the probability of fixing $z_0$ is at most
+$(1-\delta)^{m/2}$. That proof uses only the local commutations,
+orders and movement of $[W,V]$, so applies to these new pairs.
+
+With $d$ words and $N=\lfloor\exp(\delta m/(4h))\rfloor$ entries,
+the failure probability is at most
+$$
+                 dN^h (1-\delta)^{m/2}\le d\exp(-\delta m/4).
+$$
+This tends to zero and proves case 2. In particular use the differences
+$UV^{-1}$ for the comparisons of §1, identifying variables in all
+possible ways across two different supports. There are finitely many
+patterns. Movement of each difference means distinct endpoints for
+$U,V$. There is no comparison of $J$ itself with 1 in this argument.
+
+## 4. One list for all residual quotients
+
+Let $G$ be an infinite two-generator group satisfying (L). For the
+same qualifying family, for every sufficiently large $m=2^k$ there
+is a **single** list of $N$ elements of $K_G$ of signed length
+$O(m^3)$ in the original marks with the following property.
+
+In each nontrivial quotient of $K_G$ delete at most a constant number
+of list indices, depending on the quotient. On the remaining list
+all tests are nonidentity on every ordered tuple of distinct indices.
+The bound on deletions depends only on the family. For the identity
+map of $K_G$ this gives in particular the lists claimed in the
+introduction, by deleting the exceptions.
+
+Use the same random products, now in the group. By
+[FourTower §4](../burnside-positions/FourTower.md#4-branching-and-word-length)
+all leaf residuals commute across leaves and each $[p,q]$ survives in
+every such quotient. This applies even when the kernel is not normal
+in $G$. On each leaf and for each word choose one commutator from
+§2 that survives. In particular its first value fails to centralize
+the image of that leaf residual. If a tuple gives this first value
+there, it succeeds regardless of all other leaves. Indeed the other
+outputs commute with the whole leaf residual so cannot cancel it.
+
+There are at most $b^m$ possible tables of choices, with $b$ the
+product over the family of the numbers of commutators in the fixed
+expressions. These numbers are positive in the infinite case.
+Fix any table. For each test and tuple, the probability of missing
+its designated first input pattern at **every** leaf is at most
+$(1-\delta)^m$. Misses on tuples with disjoint index sets are
+independent even for different tests. The chance there is some
+table and an ordered sequence of $s$ disjoint misses is at most
+$$
+     b^m(dN^h)^s(1-\delta)^{ms}
+     \le d^s\exp\big(m(\log b-3s\delta/4)\big).
+$$
+Fix an integer $s>4\log(b)/(3\delta)$. The bound tends to zero.
+For a successful draw and the table of a given quotient, delete
+the union of a maximal disjoint collection of misses. This costs
+at most $h(s-1)$ indices and meets every miss. This argument uses
+noncentrality in groups, not merely movement at a point.
+
+## 5. A consequence for all additional laws
+
+Suppose $B_L$ is infinite. Extend (L) to a maximal system of laws
+leaving the two-generator relatively free group $G$ infinite. To
+see existence, enumerate all words and add each law if infinitude
+persists. A finite limit quotient would kill the finitely generated
+residual of $B_L$, hence kill its generators at a finite stage,
+which is impossible. A law skipped earlier still gives a finite
+quotient if added later. One may start with all laws of any given
+infinite two-generator group satisfying (L), since that group is
+a quotient at the start.
+
+For this $G$, every finite list of **nonlaws of $G$** has the
+conclusion of §4. Use $G$ instead of $B_L$ for the expressions
+in §2. The short pair subgroup satisfies all the additional laws,
+so its image after imposing any one nonlaw as a law is finite.
+All substitutions at leaves are valid because these are laws.
+No pointed transfer of the additional laws is needed here.
+
+Consequently, in **every** nontrivial quotient of $K_G$, the
+relatively free group on countably many letters for the laws of
+$G$ can be discriminated. Given any finite set of distinct elements
+there is a homomorphism separating all of them. Use the pairwise
+differences of representative words on the finite set of letters
+involved, then assign 1 to all unused letters. The homomorphism
+exists since the target satisfies all laws of $G$. This does not
+assert an embedding.
+
+In particular, if $J_2$ is a nonlaw of this $G$, its values on
+distinct list indices can simultaneously avoid 1 as well as all
+five modifications at the same tuple. Otherwise this $G$ itself
+is an infinite quotient satisfying the $J_2$ law. Losing $J_2$
+in a further quotient does not tell us it was 1 in $B$.
+
+## Checks and limitations
+
+Run `python3 -B LawTuples.py` in this folder for the cell spellings,
+the suffix identities, the shears, the subgroup calculation and the
+cyclic specializations of $T$. The replay uses free reduction and explicitly checked fifth powers.
+The finite-pair theorem, the residual and branching arguments cited
+above and the probability estimates are separate inputs or paper
+arguments. We do not construct witnesses at unbounded radii.

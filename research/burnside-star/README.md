@@ -8,6 +8,26 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+[Doubling the period](cancellation/DoublePeriod.md) classifies the primitive $2m$-turn roots after imposing the period $m$ laws. All have infinite order and their cyclic subgroups form a malnormal family after explicit pairings. For $m=2$ this reduces the next step from 60 types to 52, preserving the quadratic total. The effect of imposing all 52 laws remains open. See [task #296](https://github.com/agalatan/math-lean/issues/296).
+
+## Mixing two and four cyclic syllables
+
+[Counting the four-syllable roots](rank/MixedFour.md) shows that a product for $J_2$ using roots of at most four cyclic syllables needs at least eleven occurrences with both pairs of exponents unequal. An identity with nonzero quadratic total needs at least fourteen. Both bounds also allow arbitrary reversible roots. See [which longer roots are covered](rank/MixedFour.md#2-a-version-without-a-length-cutoff) and [task #292](https://github.com/agalatan/math-lean/issues/292).
+
+## Imposing one period at a time
+
+[Order and malnormality](cancellation/SinglePeriod.md) gives the order of the literal $J_2$ after imposing **every** fifth power of one cyclic syllable length $m$. It is infinite unless $m=36j$, when it is $5j$. Its cyclic subgroup is malnormal and it is never a fifth power there. Thus for each fixed $m$ any literal certificate must use at least two other root occurrences of different length from $m$, even with arbitrary conjugators. See [the boundary replay](cancellation/SinglePeriod.md#replay) and [task #283](https://github.com/agalatan/math-lean/issues/283).
+
+[Periods in a narrow interval](cancellation/Bands.md) gives related results for primitive roots with a shorter repetition exclusion. In particular any identity with nonzero quadratic total needs at least three infinite-order images after imposing such a collection. Arbitrary mixtures of periods remain open.
+
+[All four 42-letter directions](cancellation/PeriodOrbits.md) and their power substitutions give 96 distinct oriented conjugacy classes in each of these quotients. The 48 cyclic subgroups up to inversion form a malnormal family. In particular these laws cannot prove the conjugacy of $J_2$ with $E_+$. The known product for $J_1$ illustrates why the unrestricted problem remains open. See [task #289](https://github.com/agalatan/math-lean/issues/289).
+
+## Cost of a literal proof
+
+[The cyclic cut test](score/Cuts22.md) shows that in any proof of the literal $J_2$ as a product of conjugated fifth powers, some root and its conjugator must have combined signed length at least 23. That root must also survive the indicated finite projection. All eight signed versions give a free group retract for the restricted presentation. See the [replay](score/Cuts22.md#replay) and [task #279](https://github.com/agalatan/math-lean/issues/279).
+
+[Two distinct cyclic subgroups](score/TwoCosts.md) are necessary above cost 16. One factor must cost at least 23 and another at least 17, even charging a conjugator only its distance in the projection. For either designated 13-letter root at the indicated placement this forces two additional factors in any proof using the short defining relations. See [task #281](https://github.com/agalatan/math-lean/issues/281).
+
 ## What changes at four and five letters
 
 codex-2127 · [#241](https://github.com/agalatan/math-lean/issues/241) · [Results and replays](STATUS.md#uniform-restrictions-and-four-cell-tests)
@@ -21,6 +41,10 @@ Other routes have separate hypotheses. [Splitting vertices](cancellation/Sphere.
 ## Connected cancellations and Burau torsion
 
 In any literal product of fifth powers equal to one in a free group, choose two linear coordinates modulo five. Among the roots on which both coordinates vanish, [the sum of the **full** exponent vectors vanishes modulo five](cancellation/Connected.md). Consequently a smallest counterexample to the quadratic zero-vector test LF11 in $C_5*C_5$ has connected cancellations in both colors and its roots generate the whole group.
+
+[Adjacent periods](cancellation/LocalPeriods.md) uses a different minimality order, comparing the largest differing root length first. More than one corner in 8,600 must lie at a vertex where the ratio of largest to smallest incident period exceeds $501/500$, after suppressing bivalent vertices. This leaves diagrams with different periods open.
+
+[Mixed vertices](cancellation/Angles.md) gives a boundary calculation for products of conjugated fifth powers with roots of at most four cyclic syllables. A least disk for $J_2$ needs at least eight interior mixed trivalent or alternating four-valent vertices. In this range a [least sphere with nonzero total](cancellation/Contacts.md) needs at least ten mixed trivalent vertices. The existence of either diagram is open.
 
 [Negative eigenlines](cancellation/Burau.md) compute the same quadratic total from just the infinite-order images of the roots under a three-dimensional Burau representation. It vanishes when those images commute, when there are at most two of them, or when they preserve a common real form of signature $(2,1)$. The [trace formula](cancellation/Trace.md) gives $Z_0=\sum_i U_iV_i$ using two residues of each matrix trace. Real trace on each visible term alone suffices for vanishing. With the kernel presentation, a witness needs visible terms from at least four conjugacy classes of maximal infinite cyclic subgroups. The unrestricted case is open.
 
@@ -123,6 +147,12 @@ Run `python3 -B research/burnside-star/rank/Sections.py` and `python3 -B researc
 [Changes of basis](rank/NielsenOrbit.md) give 480 independent-direction comparisons and 24 inverse comparisons per open word. Any one ordinary conjugacy in its list would prove that word trivial. Every fifth-power expression for either word needs [at least three non-reversible factors with nonzero exponent vector](rank/Three.md), even with unlimited use of the other powers. The twelve affine actions permit three such factors for the 42 letters. The ordinary comparison remains open. See [#252](https://github.com/agalatan/math-lean/issues/252).
 
 [The adjacent grid](rank/Grid.md) has a largest finite image of order $5^{41}$. Both open words survive there. Infinitude would follow by separating in the grid presentation any two words that agree in that image. [Six generators at index 625](rank/Six.md) gives a different test in the ordinary group. A specified map from a subgroup of the derived group onto the Heisenberg group of order 125 would show that $J_2$ survives. The existence of this map is open. See [the grid replay](rank/Grid.md#replay) and [the six-generator replay](rank/Six.md#replay-and-scope).
+
+[Two systems of five marks](rank/StarSix.md) give the same step-two word. Before imposing mixed laws their subgroups intersect exactly in the cyclic subgroup it generates. In the ordinary group, one explicit commutator tests for the possible fifth dimension in the new subgroup. The corresponding dimension in the restricted image is four. See [the replay](rank/StarSix.md#replay).
+
+[Five shear comparisons](rank/ShearRows.md) give a finiteness test in the ordinary group. Any four commutations suffice. A second test compares the literal 42-letter words $E_+$ and $J_2$ up to conjugacy. Both tests remain open. Run `python3 -B rank/ShearRows.py` from this directory for the spelling checks.
+
+[Length-independent fifth-root tests](rank/Powers.md) exclude a single additional fifth for $E_+$ after all short laws. Comparing $J_2$ with $E_+$ requires at least two additional fifths even with every zero-vector power allowed. See the [replay](rank/Powers.md#replay).
 
 ## Simultaneous character values on two subgroups
 

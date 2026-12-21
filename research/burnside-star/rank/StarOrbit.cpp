@@ -114,6 +114,63 @@ State walk(const string& w) {
     return {x,z};
 }
 
+// codex-8e3d, #272. The two centralizers used in Powers.md.
+string comm(const string& x, const string& y) {
+    return inverse(x)+inverse(y)+x+y;
+}
+
+void power_tests(Space& b) {
+    const string E = "aabAABaabABAbaBabABAbaaBAAbaaBAbABabaBAbAB";
+    const string M = "aabaBAbABabaBAbAABAAbAABAbaBabABAbaBaabaaB";
+    const string c = comm("a","b");
+    auto key = [&](const string& w) { return b.reduce(logarithm(w)); };
+    // Index N denotes the zero row.
+    auto lead = [&](const string& w, int i, int v) {
+        Row r = key(w);
+        assert(all_of(r.begin(), r.begin()+i, [](int x) { return x == 0; }));
+        if (i < N) assert(r[i] == v && v != 0);
+    };
+    lead(E, 9547, 1);
+    lead(comm(E,"a"), 19027, 4);
+    lead(comm(E,"b"), 19661, 4);
+    lead(repeat(c), N, 0);
+    cout << "G5 model: E+ at 9547, brackets at 19027 and 19661." << endl;
+
+    // Normal closure of all derived fifths. Include both diagonal and
+    // mixed evaluations of the quadratic terms on weight-four generators.
+    size_t old = b.keys.size();
+    vector<string> level = {c}, fourth;
+    auto add = [&](const string& u) { b.reduce(logarithm(repeat(c+u)), true); };
+    for (int i=3; i<=6; ++i) {
+        vector<string> next;
+        for (const string& u : level) for (string t : {"a","b"}) {
+            next.push_back(comm(u,t));
+            if (i >= 4) add(next.back());
+        }
+        level = std::move(next);
+        if (i == 4) fourth = level;
+    }
+    for (const auto& u : fourth) for (const auto& v : fourth) add(u+v);
+    for (size_t j=old; j<b.keys.size(); ++j)
+        for (int k : {0,1}) b.reduce(difference(b.piv[b.keys[j]], k), true);
+    vector<int> extra(b.keys.begin()+old, b.keys.end());
+    sort(extra.begin(), extra.end());
+    assert(extra == vector<int>({4757,4949,5483,19027,19669,19893}));
+
+    lead(E, 9547, 1);
+    lead(comm(E,"a"), N, 0);
+    lead(comm(E,"b"), 19661, 4);
+    lead(M, 4709, 2);
+    lead(comm(M,"a"), N, 0);
+    lead(comm(M,"b"), 9547, 1);
+    lead(comm(M,c), N, 0);
+    lead(J, 4973, 1);
+    lead(comm(J,"a"), 9941, 2);
+    lead(comm(J,"b"), N, 0);
+    lead(comm(J,c), N, 0);
+    cout << "Six derived pivots, all three targets and brackets checked." << endl;
+}
+
 int main() {
     Space b;
     b.close();
@@ -144,4 +201,5 @@ int main() {
         assert(pair.second != wrong2);
     }
     cout << "Both prescribed signs and all 100 transitions checked." << endl;
+    power_tests(b);
 }

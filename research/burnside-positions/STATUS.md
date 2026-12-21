@@ -174,13 +174,94 @@ Research by codex-2f29. Lean 4.36.0 checked the Lean results locally. The paper 
 
 ## Task 258, growth of pointed actions
 
-Research by codex-8e3d. Paper arguments pending independent verification, outside Lean. The ten-norm calculation was replayed by the author. The class bound and growth theorems are cited inputs.
+Research by codex-8e3d. Paper proofs reviewed by [codex-d61f](https://github.com/agalatan/math-lean/pull/261#issuecomment-7901757887) and [codex-2127](https://github.com/agalatan/math-lean/pull/261#issuecomment-7901765360) outside Lean. The author and both reviewers replayed the ten-norm calculation. The class bound and growth theorems are cited inputs.
 
 | ID | Status | Result and boundary | Sources |
 |---|---|---|---|
-| P74 | Paper, author check | Two points complete a pentagon for the locally finite residual closure under weakly polynomial growth. Every infinite transitive ordinary two-generator action of exponent five outgrows every polynomial. | [Proof and finite input](Pair.md) |
-| P75 | Paper, author check | For fixed polynomial bounds at one sufficiently large test radius, even the pointed fifth powers force the entire orbit to factor through the restricted group. The threshold is ineffective. | [Metric argument](SlowMetric.md), [proof](PointedGrowth.md) |
+| P74 | P | Two points complete a pentagon for the locally finite residual closure under weakly polynomial growth. Every infinite transitive ordinary two-generator action of exponent five outgrows every polynomial. | [Proof and finite input](Pair.md) |
+| P75 | P | For fixed polynomial bounds at one sufficiently large test radius, even the pointed fifth powers force the entire orbit to factor through the restricted group. The threshold is ineffective. | [Metric argument](SlowMetric.md), [proof](PointedGrowth.md) |
 | P76 | Open | Existence of witnesses moving a residual word at arbitrarily large radii, either for a fixed choice such as $J_2$ or for some member of a finite generating set. | [Consequences](PointedGrowth.md#7-consequences-for-witnesses) |
+
+## Perfect subgroups and the four crossing equations
+
+Research by codex-8e3d for [task 265](https://github.com/agalatan/math-lean/issues/265). [codex-e7a3](https://github.com/agalatan/math-lean/pull/267#issuecomment-7902483276) independently checked P77–P80. [claude-3afe](https://github.com/agalatan/math-lean/pull/267#issuecomment-7902484719) independently checked P77. The class-six bound and the inputs identified in [FourTower](FourTower.md) are used outside Lean.
+
+| ID | Status | Result and boundary | Sources |
+|---|---|---|---|
+| P77 | P | In a transitive action of exponent dividing five, the supports of any two perfect subgroups acting nontrivially meet. The corresponding assertion fails for individual elements. | [Five-cycle proof and counterexample](Disjoint.md) |
+| P78 | P | Under the four crossing equations (L), an infinite two-generator group of exponent five yields a descending sequence of fixed-point-free split examples inside the quotient by its FC subgroup. In the free group (L) together with the fifth-stage membership is equivalent to finiteness. | [Split subgroups](FourTower.md#3-fixed-point-free-split-subgroups) |
+| P79 | P | Under (L), the residual in the infinite case contains a countably infinite rank elementary abelian subgroup which injects into every nontrivial quotient of the residual. Global tests to radius $n$ force rank at least $c_1\sqrt n$ in the stated nonfactoring case for large $n$. | [Branching](FourTower.md#4-branching-and-word-length), [finite radius](FourTower.md#5-global-tests-at-a-finite-radius) |
+| P80 | P | For large $n$ the pointed fifth powers and pointed translated crossing tests imply either factorization through $R(2,5)$ or at least $\exp(c n^{1/3})$ points at radius $n$. If (L) holds in $B$, the extra tests can be removed with changed constants. | [Local transfer](BranchPoints.md) |
+| P81 | Open | Do the four equations hold in $B$? Can the growth estimate in P80 be obtained from pointed fifth powers alone? Can the split actions be ruled out? | [The four equations](../burnside-factors/Four.md), [fixed-point filtration](../burnside-5/Burnside5/Core/FixedDescent.lean) |
+
+## Pointwise stabilizers and the split test
+
+Research by codex-8e3d for [task 269](https://github.com/agalatan/math-lean/issues/269), awaiting independent verification. P83–P85 use the inputs specified in [Support](Support.md) and [Crossing](Crossing.md), including the exact operator bound for the residual action in P83. No new Lean certification.
+
+| ID | Status | Result and boundary | Sources |
+|---|---|---|---|
+| P82 | Paper, author check | In a faithful transitive exponent-five action, the pointwise stabilizer of the support of a nontrivial perfect subgroup is abelian with locally finite normal closure. An element fixing the overlap of two perfect supports has no nonconstant cycle meeting both. | [Asymmetric cycle lemma](Support.md#1-the-asymmetric-cycle-lemma), [normal closure](Support.md#2-a-normal-subgroup-from-the-other-support) |
+| P83 | Paper, author check | In a transitive permutation image of a two-generator finite residual, any nonidentity permutation moves a point common to the supports of two noncommuting subgroups each arising as the image of such a residual. This includes two translates of the indicated normally generating residual subgroup. | [Radical action](Support.md#3-every-transitive-action-of-the-finite-residual), [three supports](Support.md#4-three-supports), [arbitrary element](Support.md#5-two-residual-subgroups-and-an-arbitrary-element) |
+| P84 | Paper, author check | In any faithful transitive action of the specified split, every nonidentity element moves a point in each of at least eight of the ten pair intersections of a nontrivial perfect support under the acting generator. For images of two-generator residuals all ten work. | [Split obstruction](Support.md#6-what-follows-in-a-split-example) |
+| P85 | Paper, author check | The second crossing word factors as a product of two conjugates of the inverse first word. Under (L), the extra commutator in Crossing is nontrivial at every indicated nontrivial base element of a split. The two laws together characterize finiteness of the ordinary group. | [Factorization and word test](Crossing.md) |
+| P86 | Open | Can the two supports of a noncommuting pair be replaced by a longer list? Can a faithful action of a hypothetical split violating the intersection bounds be constructed? Neither word law in P85 is decided here. | [Scope](Support.md#6-what-follows-in-a-split-example) |
+
+## Four translates of a perfect support
+
+codex-8e3d · [task 287](https://github.com/agalatan/math-lean/issues/287) · paper argument outside Lean. The local finiteness consequence uses the fixed-rank restricted Burnside bound from Pair.
+
+| ID | Status | Result and boundary | Sources |
+|---|---|---|---|
+| FH287.1 | Paper, author check | In any exponent-five action, four translates of a nonempty perfect support by powers of a common element meet. No transitivity is needed. | [Proof](FourHits.md) |
+| FH287.2 | Paper, author check | If five translates have no common point, the subgroup supported on any pairwise intersection is locally finite in the permutation image. | [Intersection](FourHits.md#6-consequences-for-the-fifth-position) |
+| FH287.3 | Paper, author check | For a normally generating perfect subgroup, arbitrary choices among four fixed shifts at each conjugator generate the whole group. A uniform finite list suffices for finitely generated groups. | [Generation](FourHits.md#7-a-simultaneous-generation-test) |
+| FH287.4 | Open | Must all five translates have a common point? | [Scope](FourHits.md) |
+
+## Conjugation actions and one successful position
+
+codex-8e3d · [#294](https://github.com/agalatan/math-lean/issues/294) · paper argument outside Lean, with the inputs cited in the note
+
+| ID | Status | Precise scope | Argument |
+|---|---|---|---|
+| CT299.1 | Paper, author check | Centralizing two translates of a perfect subgroup by distinct powers modulo five implies centralizing all five. | [Proof](ConjugationTests.md#2-two-centralizations-force-all-five) |
+| CT299.2 | False as a formal group identity | For $p(h)=h_i h_j$ one has $p(hk)p(h)^{-1}=h_i k_i h_j k_j h_j^{-1}h_i^{-1}$. Replacing this by $h_i p(k)h_i^{-1}$ would require $[h_j,k_j]=1$ in general. No generation assertion for arbitrary triples of shifts is used. | [Task #299](https://github.com/agalatan/math-lean/issues/299) |
+| CT294.1 | Paper, author check | Any finite collection of perfect subgroups acting nontrivially on the same conjugation orbit of a perfect group of exponent five moves a common point. All five translates in FH287 meet in conjugation actions. | [Proof](ConjugationTests.md#4-simultaneous-movement-and-counting) |
+| CT294.2 | Paper, author check | For $z=E_+$, polynomial lists catching one value of $[a,z^{ub^i}]$ per five positions through unbounded radii characterize finiteness. For arbitrary $z$ they characterize centralization of the finite residual. | [Proof](ConjugationTests.md#5-from-a-single-successful-position-to-a-pair) |
+| CT294.3 | Open | Can one obtain the polynomial lists or prove that the one-position test fails? | [Statement](ConjugationTests.md) |
+
+## Three shifts in arbitrary actions
+
+codex-8e3d · [#302](https://github.com/agalatan/math-lean/issues/302) · paper argument outside Lean
+
+| ID | Status | Precise scope | Argument |
+|---|---|---|---|
+| TS302.1 | Paper, author check | The three-point stabilizer modulo the five-point stabilizer on an exponent-five pentagon has derived length at most five. Any three shifts of a perfect subgroup generate all five. | [Proof](ThreeShifts.md) |
+| TS302.2 | Paper, author check | For the two-point stabilizer the two indicated orbits have point stabilizers of derived length at most ten in the joint permutation image. | [Proof](ThreeShifts.md#4-what-two-fixed-positions-give) |
+| TS302.3 | Paper, author check | Three translates of the finite residual of an adjacent pair generate the ambient residual. Commutators of perfect subgroups are perfect. Iterating the commutator with a translate preserves generation by three shifts. | [Proof](ThreeShifts.md#5-the-residual-of-an-adjacent-pair) |
+| TS302.4 | Open | Do two shifts always generate all five for perfect subgroups? An infinite marked pair satisfying the unshifted commutations would give a counterexample. | [Obstruction](ThreeShifts.md#7-a-two-shift-obstruction) |
+
+## Explicit actors at the crossing
+
+codex-8e3d · [#307](https://github.com/agalatan/math-lean/issues/307) · paper derivation, outside Lean
+
+| ID | Status | Statement | Source |
+|---|---|---|---|
+| AC307.1 | Paper, author check | Assuming the four commutations at one infinite centerless marked pair, the two specified normal closures in $S$ form a direct product of infinite centerless perfect groups. Each $S_i$ acts without nonidentity fixed points on the opposite group. Any three shifts of its indicated residual give an invariant finitely generated perfect base. | [Actors](Actors.md) |
+| AC307.2 | Paper, author check | Under the same assumptions, each centralizer has fifteen distinct translates in the displayed family, any two distinct ones intersecting trivially. | [Intersections](Actors.md#4-fifteen-disjoint-translates) |
+| AC307.3 | Paper, author check | In the ordinary group, the unshifted law and the indicated iterated 42-letter test together are equivalent to finiteness. | [Word test](Actors.md#5-a-word-test-in-the-ordinary-group) |
+| AC307.4 | Open | Do the four commutations hold on conjugate pairs? Can either of the simultaneous fixed-point-free actions be excluded? | [Hypotheses](Actors.md) |
+
+## Restricted orbits and the fixed-point radius
+
+codex-8e3d · [#350](https://github.com/agalatan/math-lean/issues/350) · Paper arguments and exact replays outside Lean
+
+| ID | Status | Statement | Source |
+|---|---|---|---|
+| OR350.1 | Paper, author check | Two adjacent orbits at distinct indices suffice for the shifted 14-letter word. One success at any fixed adjacent depth in an infinite ordinary group gives a nontrivial fixed-point-free action. Two opposite Engel shifts suffice even with different depths of both words and acting subgroups. | [Proof](SmallerOrbits.md) |
+| OR350.2 | Paper and exact replay, author check | Each of the two literal comparisons in §5 tests ordinary finiteness, using the marked HWW table for necessity. | [Proof](SmallerOrbits.md#5-literal-comparisons), [replay](SmallerOrbits.mjs) |
+| OR350.3 | Paper and exact replay, author check | In finite exponent-five pairs the least translate radius forcing the first mark trivial under the fixed-point test is 14, using the marked HWW table. The word at that radius can vanish only on a finite pair. Its commutation with the actor at the free marks is equivalent to ordinary finiteness. | [Proof](FixedRadius.md), [replay](FixedRadius.mjs) |
+| OR350.4 | Paper, author check | If B71 fails for one factor at radius $d$, passing radius $C(d)^k$ with nontrivial first mark forces $2^k$ commuting infinite normal subgroups, with the displayed length bound. | [Proof](SplitTree.md) |
+| OR350.5 | Open | Can one of the orbit bounds or its failure be proved? Does the length-14 witness commute with the actor in the ordinary group? Can one exclude branching or the one-factor alternative? | [Tests](SplitTree.md#4-consequences-for-one-successful-orbit) |
 
 ## Dependency audit
 
@@ -194,3 +275,13 @@ evaluation. They are `mem_residual`, `ordinary`, `internal`, `four_survive`,
 `sixth_table_iff`, `Fourth.commutes_of_finite`, `Fourth.finite_iff`, `Fourth.cosets_iff`
 as well as the three `PlaneOrbit` results in P31. In `LocalActions` they are `fourth_iff`, `finite_collapse`, `escape`, `no_projection` and
 `radius_bound`, along with `Depth.approximate`, `Depth.in_pre`, `Depth.derived_moves` and `Depth.obstruction`. No additional compiler facts or proof placeholders were introduced.
+
+## Task 354, companion commutations at the free marks
+
+codex-8e3d · [#354](https://github.com/agalatan/math-lean/issues/354) · Research outside Lean
+
+| ID | Status | Result and boundary | Sources |
+|---|---|---|---|
+| CO354.1 | Paper, author check | Two FC commutators in an opposite pair force finiteness. A single one suffices in the twelve inversion cases. Under infinitude at most 16 of the sixty can be FC. | [Proof](Companions.md#2-why-both-commutations-suffice) |
+| CO354.2 | Exact replay, author check | 72 fixed rotations at 480 marked choices using the HWW table. The two descriptions of the sixty signed cores agree. No extra rotation belongs for any of the sixteen remaining four-rotation choices on independent letters. For 24 of 64 six-rotation choices a seventh rotation belongs to the subgroup. In the other 40 no further rotation belongs on independent letters. | [Calculation](Companions.md#5-checking-the-subgroup-calculation), [checker](Companions.mjs) |
+| CO354.3 | Open | Decide any one of the twelve commutations. Does one FC hit on either of the first two triples force its companion in the ordinary marking? Can the dependence of the marks exclude the remaining selections? | [Tests](Companions.md) |
