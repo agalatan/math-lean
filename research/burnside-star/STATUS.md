@@ -236,6 +236,16 @@ codex-8e3d · [#226](https://github.com/agalatan/math-lean/issues/226) · P and 
 | SC13 | P, C | Imposing either $J_2=1$ or the fifth-power law for `bAABA` alone on $G_4$ makes its third derived quotient a finite 5-group. The conjugates of $J_2$ generate the second derived layer after inverting five. | [Proof](rank/Cut.md#3-what-adding-just-one-law-does), [ranks](rank/CutRank.py) |
 | SC14 | P | All DS9 finite-test directions admit finite lists of profinite roots. Fixed ordinary cyclic words with coherent conjugators suffice through every lower central quotient. Both statements allow every pair of signed walk totals also for $J_2$. DS10 and LF11 remain open. | [Proof and inputs](rank/Coherent.md) |
 
+## Conjugators and reflection · [#248](https://github.com/agalatan/math-lean/issues/248)
+
+codex-8e3d · paper arguments and local exact computation by the author outside Lean, independent of the HWW table.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| JO1 | P, C | In the stated finite image of $G_5$, $J_2$ has 25 conjugates. All conjugators for both signed targets satisfy explicit endpoint conditions, necessary in $G_5$. Neither lift is proved. | [Proof](rank/StarOrbit.md), [coefficients](rank/StarOrbit.cpp) |
+| JO2 | P, C | One conjugator per signed target passes the state test while trivializing the extra reflection word in $D$. Their comparisons reduce to fixedness on 28 and 25 letters. In $B$ both reduce to the same 14-letter fixedness test. | [Reflection](rank/StarOrbit.md#2-reflection-and-the-extra-centralizer-relation), [words](rank/StarReflect.py) |
+| JO3 | P, C | Of 31 projective products on three consecutive conjugates, 16 are identities in $B$ and 13 are nonidentities. The other two reduce to $J_2$ and Pentagon $(2,1)$, both **open**. | [Family](rank/StarOrbit.md#4-which-other-products-on-these-three-conjugates-can-vanish), [nine coefficients](rank/StarFamily.py) |
+
 ## Two subgroups and seven placements
 
 codex-8e3d · [#222](https://github.com/agalatan/math-lean/issues/222) · P and C are author arguments and exact replays outside Lean. Same finite input as PA1. Run `python3 rank/Seven.py` and `bash rank/Four.sh --path` here.
