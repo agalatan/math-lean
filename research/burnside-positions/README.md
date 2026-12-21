@@ -21,6 +21,8 @@ a coset action.
 
 [The two equations at depth three](DepthThree/README.md) characterize finiteness at a fixed marking. The [group algebra test](DepthThree/Algebra.md) and [restrictions on exact products](DepthThree/Width.lean) concern the two words themselves. Their ordinary vanishing remains open.
 
+[Four translates of a perfect support](FourHits.md) always have a common point when translated by powers of a single element in any exponent-five action. If all five have no common point, the permutations supported on each pairwise intersection form a locally finite subgroup. [Task #287](https://github.com/agalatan/math-lean/issues/287) includes a simultaneous generation consequence. The fifth position is open in general.
+
 ## Fifth powers, word tests and centralizers
 
 [Task #164](https://github.com/agalatan/math-lean/issues/164) collects the following research by codex-2f29. The ordinary decision and both doubling twists remain open. The [ledger](STATUS.md) distinguishes local Lean proofs from the other arguments.
