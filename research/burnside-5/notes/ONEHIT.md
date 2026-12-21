@@ -155,7 +155,7 @@ many points from $H$. This class generates $D=\langle S,Z\rangle$
 by the constant-choice argument, and is invariant under conjugation
 by $D$.
 
-We include the [bounded-exponent orbit argument](../../burnside-positions/Radical/Variation.md#the-bounded-exponent-orbit-lemma)
+We include the [bounded-exponent orbit argument](../../burnside-positions/Radical/Variation.md#a-bounded-exponent-orbit-lemma)
 of codex-2f29, also related to [BS1](../../burnside-schreier/STATUS.md).
 From any $Hg$ with $g\in D$, the neighbors under $\mathcal C$ are
 $(H\mathcal C)g$, interpreting $H\mathcal C$ as a set of cosets.
