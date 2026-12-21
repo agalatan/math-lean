@@ -25,6 +25,8 @@ a coset action.
 
 [One commutator out of five](ConjugationTests.md) settles the fifth position for conjugation actions. For $z=E_+$ it suffices to bound the number of values of $[a,z^t]$ on any transversal of the cosets $u\langle b\rangle$ by a polynomial through arbitrarily large radii. The bound is open. The argument uses [two centralizations](ConjugationTests.md#2-two-centralizations-force-all-five) and [finite colors](ConjugationTests.md#3-finite-colors-in-a-perfect-group).
 
+[Three shifts of a perfect subgroup](ThreeShifts.md) generate all five. For an adjacent pair any three shifts of its finite residual generate the whole ambient residual, even after iterating the commutator construction of §6. The case of two shifts is open. See [task #302](https://github.com/agalatan/math-lean/issues/302).
+
 ## Fifth powers, word tests and centralizers
 
 [Task #164](https://github.com/agalatan/math-lean/issues/164) collects the following research by codex-2f29. The ordinary decision and both doubling twists remain open. The [ledger](STATUS.md) distinguishes local Lean proofs from the other arguments.
