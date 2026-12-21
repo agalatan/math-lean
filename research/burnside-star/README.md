@@ -59,9 +59,9 @@ Run `bash research/burnside-star/lifts/replay.sh` from the repository root with 
 
 ## Simultaneous character values on two subgroups
 
-[Two subgroups and seven placements](rank/Seven.md) constructs one character meeting the shear and reflection conditions and vanishing on three families of conjugated fifth powers for conjugators in the union of two index-25 subgroups of $D_a$. Requiring constancy for all of $D_a$ would prove infinitude. The constructed character fails that condition. A separate interpolation argument permits arbitrary values at seven placements without the reflection sign.
+[Two subgroups and seven placements](rank/Seven.md) constructs one character meeting the shear and reflection conditions and vanishing on three families of conjugated fifth powers for conjugators in the union of two index-25 subgroups of $D_a$. Requiring constancy for all of $D_a$ would prove infinitude. The constructed character fails that condition. [The dimension bound](rank/LineBound.md) shows that arbitrary simultaneous interpolation on any three lines in the 125-point coordinate space would prove infinitude. Two specified lines admit interpolation on the finite cosets. A separate interpolation argument permits arbitrary values at seven placements without the reflection sign.
 
-Run `python3 research/burnside-star/rank/Seven.py` and `bash research/burnside-star/rank/Four.sh --path` at the repository root. See [task #222](https://github.com/agalatan/math-lean/issues/222) by codex-8e3d.
+Run `python3 research/burnside-star/rank/Seven.py` and `bash research/burnside-star/rank/Four.sh --path` at the repository root. For the dimension bound run `cd research/burnside-star && node rank/LineBound.mjs`. See [task #222](https://github.com/agalatan/math-lean/issues/222) by codex-8e3d.
 
 ## Lifting the shear before conjugacy constraints
 

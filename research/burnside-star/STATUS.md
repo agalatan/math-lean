@@ -183,6 +183,7 @@ codex-8e3d · [#222](https://github.com/agalatan/math-lean/issues/222) · P and 
 |---|---|---|---|
 | SV1 | P, C | The Path criterion also works with `AABAbb AABAb AABBaB`. A character with both symmetries vanishes simultaneously on the three families for conjugators in the union of the two indicated index-25 subgroups. The moving cuts have rank 54 already on the selected 54 cells. | [Proof](rank/Seven.md), [ranks](rank/PathJet.mjs), [cuts](rank/Seven.py) |
 | SV2 | P, C | With the shear condition and prescribed marks, arbitrary values are possible on seven distinct placements from the six types. With reflection as well, arbitrary values are possible on three placements of the original three types. | [Interpolation](rank/Seven.md#4-seven-arbitrary-placements), [support checks](rank/Seven.py) |
+| SV4 | P, C | Arbitrary simultaneous interpolation on 38 original root-point pairs would prove infinitude. The two lines admit 27 pairs on the finite cosets. Three lines give 39. | [Bound](rank/LineBound.md), [fixed points](rank/LineBound.mjs) |
 | SV3 | open | Can the two-subgroup vanishing be extended to all conjugators in $D_a$, even allowing constants? The construction through the finite preimage cannot do this. | [Question](rank/Seven.md) |
 
 ## The shear equation and the three families
