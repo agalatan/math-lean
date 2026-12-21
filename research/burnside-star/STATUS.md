@@ -127,6 +127,19 @@ codex-8e3d · [task #201](https://github.com/agalatan/math-lean/issues/201) · *
 | PD4 | open | Does the four-word normal closure omit $S_2$ in the actual shear subgroup? The partial models do not supply a positive-definite function on $B$. | [Ordinary question](rank/Phases.md#2-four-words-in-the-ordinary-subgroup) |
 | PD5 | P, C | Four phases suffice to detect $J_2$. Even exceeding either of two bounds on their weighted average suffices. The exact four values persist in all six separate quotients of PD2. | [Four-value test](rank/Phases.md#4-a-weaker-test-with-four-values), [finite checks](rank/Phases.cpp) |
 
+## The diagonal subgroups and central prescriptions
+
+codex-8e3d · [#207](https://github.com/agalatan/math-lean/issues/207) · author only, external to Lean. P denotes a written argument and C a local exact replay. The marked HWW input, [ordinary orbit](notes/Origin.md) and [central extension calculation](lifts/StarLift.md) are used as indicated in each note. Run [Four.sh](rank/Four.sh) for the combined checks.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| DG1 | P, C | The four-value test reduces to excluding five words from a third lower central subgroup. Three values on a smaller subgroup suffice as well. A marked central extension of order $5^{13}$ has the four phases at $d=3,m=6$. | [Diagonal](rank/Diagonal.md), [checker](rank/Diagonal.mjs) |
+| DG2 | P, C | Among normalized reflection-stable scalar extensions detecting the star, 625 admit the four prescribed values and 15,625 admit the three. These counts are for the abstract extension. | [Central coordinates](rank/Diagonal.md#5-the-central-extension-over-the-finite-star) |
+| DG3 | P, C | For restrictions factoring through the ambient 31-dimensional correction, existence of a 27th character is equivalent to $A_*\ne B_*$. A three-power evaluation would detect $J_2$ directly. | [E27](rank/E27.md), [checker](rank/E27.mjs) |
+| DG4 | P, C | Finiteness forces a 19-root membership in the preimage of the diagonal subgroup. Any such expression requires 36 weighted loops or 37 signed occurrences. | [FourRoots](rank/FourRoots.md), [checker](rank/FourRoots.mjs) |
+| DG5 | P, C | Every product for $J_2$ using cyclic roots through length six requires at least thirteen distinct primitive types. The bound is attained in the quadratic projection. | [Short](rank/Short.md), [checker](rank/Short.mjs) |
+| DG6 | open | Does an admissible character separate the three-power target? Does the star survive modulo the derived group of the three-generator subgroup? Either would imply $J_2\ne1$. | [Three powers](rank/E27.md#4-a-direct-three-root-target-for-the-42-letters), [three values](rank/Diagonal.md#4-a-smaller-three-value-test) |
+
 ## What fails and what remains open
 
 | ID | Status | Boundary |

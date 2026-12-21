@@ -219,3 +219,6 @@ assert.equal(span(U16.concat(family16.slice(13))),9)
 assert.deepEqual(family16.slice(13).map(c=>expected.map(l=>
   mod(c.reduce((s,x,i)=>s+x*Number(l[i]),0)))),[[0,3],[3,4],[0,2]])
 console.log('Verified the 13 independent images modulo U and the final three pairs.')
+
+// codex-8e3d · #207. Reuse the paired collection for the central test.
+export {plus,mod,mul,inverse,power,bracket,one,five,span,U16,constraints,reversed}

@@ -264,3 +264,6 @@ for(let i=0;i<N;i++){
 }
 assert.deepEqual(second.stats(),[31,31,31])
 console.log('16 types, differences only: 31,34,34 and 31,31,31 after Y')
+
+// codex-8e3d · #207. Reuse the collector for the four diagonal words.
+export {second as secondJet}

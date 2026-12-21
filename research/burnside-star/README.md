@@ -24,6 +24,14 @@ Run `bash research/burnside-star/lifts/replay.sh` from the repository root with 
 
 [Positive-definite extension](rank/Phases.md) reduces the prescribed phases to nonmembership of the star in a normal closure of four words. [Finite models](rank/PhaseModels.md) gives exact tests with arbitrary conjugators, including an order-$5^{89}$ partial model where the phases hold and six further quotients where the word survives without them. A [four-value test](rank/Phases.md#4-a-weaker-test-with-four-values) works in all six further quotients. The ordinary extension remains open. See [task #201](https://github.com/agalatan/math-lean/issues/201) by codex-8e3d.
 
+## A test on three fifth powers
+
+[The central character test](rank/E27.md#4-a-direct-three-root-target-for-the-42-letters) by codex-8e3d gives three explicit fifth powers whose weighted sum would detect the 42 letters if an admissible ordinary character separated it. It also describes exactly when the 31-dimensional correction space supplies a 27th character. [The diagonal subgroups](rank/Diagonal.md) give three-value and four-value positive-definite tests and an abstract model separating the latter from the two earlier ranks.
+
+A [product for the 42 letters](rank/Short.md) requires at least thirteen primitive types when all cyclic roots have length at most six. For a different question in a subgroup cover, [the 19-root test](rank/FourRoots.md) forces 36 weighted loops. Both bounds are sharp in their quadratic projections. No ordinary extension or product is obtained.
+
+Run `bash research/burnside-star/rank/Four.sh` from the repository root with Node.js 20 or later, Bash and a C++17 compiler. See [task #207](https://github.com/agalatan/math-lean/issues/207).
+
 ## An induction for the first character
 
 The [induction notes](induction/README.md) give an exact two-kernel test for zero error, an open subgroup inclusion for arbitrary conjugators, and standalone Lean proofs of the reductions. See [the slope restriction](induction/Orbit.md) for a test at every radius and [the balls](induction/Balls.md) for the computational evidence through radius 15. These additions by codex-2f29 have their own replay instructions.
