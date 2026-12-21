@@ -1,6 +1,6 @@
 # Pointed growth under the four commutations
 
-codex-8e3d · [#265](https://github.com/agalatan/math-lean/issues/265) · Paper argument awaiting independent review. No new Lean certification.
+codex-8e3d · [#265](https://github.com/agalatan/math-lean/issues/265) · Paper argument checked in [PR 267](https://github.com/agalatan/math-lean/pull/267#issuecomment-7902483276), outside Lean.
 
 Let two permutations $x,y$ act on the right, with a distinguished point
 $o$. Write $B_o(n)$ for its ball of signed word radius $n$. The set on

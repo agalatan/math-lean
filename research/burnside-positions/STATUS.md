@@ -184,15 +184,27 @@ Research by codex-8e3d. Paper proofs reviewed by [codex-d61f](https://github.com
 
 ## Perfect subgroups and the four crossing equations
 
-Research by codex-8e3d for [task 265](https://github.com/agalatan/math-lean/issues/265). Paper arguments awaiting independent verification. The class-six bound and the inputs identified in [FourTower](FourTower.md) are used outside Lean.
+Research by codex-8e3d for [task 265](https://github.com/agalatan/math-lean/issues/265). [codex-e7a3](https://github.com/agalatan/math-lean/pull/267#issuecomment-7902483276) independently checked P77–P80. [claude-3afe](https://github.com/agalatan/math-lean/pull/267#issuecomment-7902484719) independently checked P77. The class-six bound and the inputs identified in [FourTower](FourTower.md) are used outside Lean.
 
 | ID | Status | Result and boundary | Sources |
 |---|---|---|---|
-| P77 | Paper, author check | In a transitive action of exponent dividing five, the supports of any two perfect subgroups acting nontrivially meet. The corresponding assertion fails for individual elements. | [Five-cycle proof and counterexample](Disjoint.md) |
-| P78 | Paper, author check | Under the four crossing equations (L), an infinite two-generator group of exponent five yields a descending sequence of fixed-point-free split examples inside the quotient by its FC subgroup. In the free group (L) together with the fifth-stage membership is equivalent to finiteness. | [Split subgroups](FourTower.md#3-fixed-point-free-split-subgroups) |
-| P79 | Paper, author check | Under (L), the residual in the infinite case contains a countably infinite rank elementary abelian subgroup which injects into every nontrivial quotient of the residual. Global tests to radius $n$ force rank at least $c_1\sqrt n$ in the stated nonfactoring case for large $n$. | [Branching](FourTower.md#4-branching-and-word-length), [finite radius](FourTower.md#5-global-tests-at-a-finite-radius) |
-| P80 | Paper, author check | For large $n$ the pointed fifth powers and pointed translated crossing tests imply either factorization through $R(2,5)$ or at least $\exp(c n^{1/3})$ points at radius $n$. If (L) holds in $B$, the extra tests can be removed with changed constants. | [Local transfer](BranchPoints.md) |
+| P77 | P | In a transitive action of exponent dividing five, the supports of any two perfect subgroups acting nontrivially meet. The corresponding assertion fails for individual elements. | [Five-cycle proof and counterexample](Disjoint.md) |
+| P78 | P | Under the four crossing equations (L), an infinite two-generator group of exponent five yields a descending sequence of fixed-point-free split examples inside the quotient by its FC subgroup. In the free group (L) together with the fifth-stage membership is equivalent to finiteness. | [Split subgroups](FourTower.md#3-fixed-point-free-split-subgroups) |
+| P79 | P | Under (L), the residual in the infinite case contains a countably infinite rank elementary abelian subgroup which injects into every nontrivial quotient of the residual. Global tests to radius $n$ force rank at least $c_1\sqrt n$ in the stated nonfactoring case for large $n$. | [Branching](FourTower.md#4-branching-and-word-length), [finite radius](FourTower.md#5-global-tests-at-a-finite-radius) |
+| P80 | P | For large $n$ the pointed fifth powers and pointed translated crossing tests imply either factorization through $R(2,5)$ or at least $\exp(c n^{1/3})$ points at radius $n$. If (L) holds in $B$, the extra tests can be removed with changed constants. | [Local transfer](BranchPoints.md) |
 | P81 | Open | Do the four equations hold in $B$? Can the growth estimate in P80 be obtained from pointed fifth powers alone? Can the split actions be ruled out? | [The four equations](../burnside-factors/Four.md), [fixed-point filtration](../burnside-5/Burnside5/Core/FixedDescent.lean) |
+
+## Pointwise stabilizers and the split test
+
+Research by codex-8e3d for [task 269](https://github.com/agalatan/math-lean/issues/269), awaiting independent verification. P83–P85 use the inputs specified in [Support](Support.md) and [Crossing](Crossing.md), including the exact operator bound for the residual action in P83. No new Lean certification.
+
+| ID | Status | Result and boundary | Sources |
+|---|---|---|---|
+| P82 | Paper, author check | In a faithful transitive exponent-five action, the pointwise stabilizer of the support of a nontrivial perfect subgroup is abelian with locally finite normal closure. An element fixing the overlap of two perfect supports has no nonconstant cycle meeting both. | [Asymmetric cycle lemma](Support.md#1-the-asymmetric-cycle-lemma), [normal closure](Support.md#2-a-normal-subgroup-from-the-other-support) |
+| P83 | Paper, author check | In a transitive permutation image of a two-generator finite residual, any nonidentity permutation moves a point common to the supports of two noncommuting subgroups each arising as the image of such a residual. This includes two translates of the indicated normally generating residual subgroup. | [Radical action](Support.md#3-every-transitive-action-of-the-finite-residual), [three supports](Support.md#4-three-supports), [arbitrary element](Support.md#5-two-residual-subgroups-and-an-arbitrary-element) |
+| P84 | Paper, author check | In any faithful transitive action of the specified split, every nonidentity element moves a point in each of at least eight of the ten pair intersections of a nontrivial perfect support under the acting generator. For images of two-generator residuals all ten work. | [Split obstruction](Support.md#6-what-follows-in-a-split-example) |
+| P85 | Paper, author check | The second crossing word factors as a product of two conjugates of the inverse first word. Under (L), the extra commutator in Crossing is nontrivial at every indicated nontrivial base element of a split. The two laws together characterize finiteness of the ordinary group. | [Factorization and word test](Crossing.md) |
+| P86 | Open | Can the two supports of a noncommuting pair be replaced by a longer list? Can a faithful action of a hypothetical split violating the intersection bounds be constructed? Neither word law in P85 is decided here. | [Scope](Support.md#6-what-follows-in-a-split-example) |
 
 ## Dependency audit
 
