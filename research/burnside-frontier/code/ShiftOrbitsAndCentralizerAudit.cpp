@@ -2,8 +2,8 @@
 // Self-contained deterministic C++17 verifier for `TwoCentralizationsAndShiftOrbits.lean` & Note 7:
 //   1. Exact `PairedCover`-style right-coset enumerations (with full post-closure verification of
 //      subgroup generator loops, all 10 bijective generator edges on every surviving coset, and
-//      every cyclic relator at every surviving coset) using the 277 unshortened length-<=3
-//      fifth-power step norms (`a..e` / `A..E`):
+//      every cyclic relator at every surviving coset) using the 277 cyclically freely reduced
+//      length-<=3 fifth-power step norms (`a..e` / `A..E`):
 //        * `refl_k-2` (47 norms): 10 loops, 57 relators -> 4,789 names, 1 survivor (`ShiftOrbits.md`);
 //        * `refl_k-2` (277 norms): 10 loops, 287 relators -> 412 names, 1 survivor;
 //        * `refl_k+1` (277 norms, NEW): 10 loops, 287 relators -> 2,114,415 names, 1 survivor
@@ -22,11 +22,12 @@
 //      `H`-stabilizers (`5 P + 6 Q`, down from `7 P + 7 Q = 14`), all 16 valid `(d, e)`
 //      assignments on `PQ-80` (exact BFS group orders `4 x 480`, `4 x 7,680`, `8 x 15,360` with
 //      `G / N_z` of order `240`, surviving valid vertices per assignment, and distinct short
-//      automorphism profiles), exact universal class-4 exponent-5 quotient orders inside
-//      `1 + I subset F_5<X,Y>/I^5` (`5^7` for single `I = 1`, `5^5 = 3,125` on 10 remaining
-//      stabilizers, `5^6 = 15,625` on `Q5`), and exact enumeration of all four size-`96` multisets
-//      with an orbit `> 24` (`AAU = 0, ABU = 0, BBU = 0, UU = 384`), exhibiting an explicit
-//      valid `(d, e)` assignment on `UU` violating `W_k(i) in {i, z(i)}`.
+//      automorphism profiles), exact universal class-<=4 exponent-5 quotient orders inside
+//      `1 + I subset F_5<X,Y>/I^5` (`5^7` for single `I = 1`, `5^5 = 3,125` of class 3 on 10
+//      remaining stabilizers, `5^6 = 15,625` of class 4 on `Q5`), and exact enumeration of all
+//      four size-`96` multisets with an orbit `> 24` (`AAU = 0, ABU = 0, BBU = 0, UU = 384` with
+//      `352` violating and `32` preserving `z`-pairs), exhibiting an explicit valid `(d, e)`
+//      assignment on `UU` violating `W_k(i) in {i, z(i)}`.
 //   3. Finite exponent-5 algebraic spot checks for `(alpha - 1)^2 (beta - 1)^2 = 0` on `F_5^5`
 //      (`exponent_five_mixed_norm_sq_mul_sq`) and involution fixed-point projection
 //      `theta(g (g^{-1} theta(g))^3) = g (g^{-1} theta(g))^3` on `UT_5(F_5)` (`|UT_5(F_5)| = 5^{10}`,
@@ -236,7 +237,7 @@ static vector<string> build_shared47() {
   return out;
 }
 
-// 277 unshortened length-<=3 fifth-power step norms of `pairedInputs.mjs` / `PairedCover.cpp`.
+// 277 cyclically freely reduced length-<=3 fifth-power step norms (`PairedCover.cpp`, no `x^5`).
 static vector<string> build_unshortened_norms_277() {
   auto inv_i = [](const Word& w) {
     Word r(w.rbegin(), w.rend());
@@ -1100,7 +1101,7 @@ static void build_code_cosets(const vector<Mat2>& H, const set<Mat2>& base_stab,
 }
 
 static void run_part2_pq80_and_class4_audit() {
-  cout << "\n=== PART 2: H, PQ-80 Extensions, Class-4 Quotients & 96 UU Witness ===" << endl;
+  cout << "\n=== PART 2: H, PQ-80 Extensions, Class-<=4 Quotients & 96 UU Witness ===" << endl;
   vector<Mat2> H = build_H_group();
   map<Mat2, AutMN> H_lifts = build_H_lifts();
 
@@ -1180,8 +1181,9 @@ static void run_part2_pq80_and_class4_audit() {
   assert(rk5_count == 10 && rk6_count == 1);
   cout << "  Order-6 H-stabilizers: " << old_P << " P + " << old_Q << " Q = 14 -> " << surv_P
        << " P (P0,P3,P4,P5,P9) + " << surv_Q << " Q (Q1,Q2,Q4,Q5,Q6,Q9) = 11 surviving" << endl;
-  cout << "  Universal class-4 exponent-5 quotients: single I=1 -> 5^7; remaining 11 stabs -> "
-       << rk5_count << " at 5^5 = 3,125 and " << rk6_count << " (Q5) at 5^6 = 15,625" << endl;
+  cout << "  Universal class-<=4 exponent-5 quotients: single I=1 -> 5^7; remaining 11 stabs -> "
+       << rk5_count << " at 5^5 = 3,125 (class 3) and " << rk6_count
+       << " (Q5) at 5^6 = 15,625 (class 4)" << endl;
 
   // Build `PQ-80` and enumerate all 16 valid `(d, e)` assignments:
   vector<int> a, j, r, s;
@@ -1427,8 +1429,8 @@ static void run_part2_pq80_and_class4_audit() {
     set<Mat2> baseA = build_subgroup({kMatA, kMatR});
     set<Mat2> baseB = build_subgroup({kMatA, kMatS});
     set<Mat2> baseU = build_subgroup({kMatA});
-    auto count_96 = [&](const vector<set<Mat2>>& parts, bool* out_viol, int* ok, int* oi, int* ot,
-                        int* ozi) -> int {
+    auto count_96 = [&](const vector<set<Mat2>>& parts, int* out_viol_cnt, bool* out_viol, int* ok,
+                        int* oi, int* ot, int* ozi) -> int {
       vector<int> a96, j96, r96, s96;
       vector<set<Mat2>> st96;
       for (const auto& p : parts) build_code_cosets(H, p, a96, j96, r96, s96, st96);
@@ -1449,8 +1451,9 @@ static void run_part2_pq80_and_class4_audit() {
                 e[static_cast<size_t>(d[static_cast<size_t>(x)])])
               return;
           ++cnt;
-          if (out_viol && !*out_viol) {
-            for (int k = 1; k <= 4 && !*out_viol; ++k) {
+          if (out_viol_cnt) {
+            bool this_viol = false;
+            for (int k = 1; k <= 4 && !this_viol; ++k) {
               for (int i = 0; i < 96; ++i) {
                 int t = i;
                 for (int st = 0; st < 2 * k; ++st) t = a96[static_cast<size_t>(t)];
@@ -1458,15 +1461,19 @@ static void run_part2_pq80_and_class4_audit() {
                 for (int st = 0; st < k; ++st) t = a96[static_cast<size_t>(t)];
                 t = e[static_cast<size_t>(t)];
                 if (t != i && t != z96[static_cast<size_t>(i)]) {
-                  *out_viol = true;
-                  *ok = k;
-                  *oi = i;
-                  *ot = t;
-                  *ozi = z96[static_cast<size_t>(i)];
+                  this_viol = true;
+                  if (out_viol && !*out_viol) {
+                    *out_viol = true;
+                    *ok = k;
+                    *oi = i;
+                    *ot = t;
+                    *ozi = z96[static_cast<size_t>(i)];
+                  }
                   break;
                 }
               }
             }
+            if (this_viol) ++(*out_viol_cnt);
           }
           return;
         }
@@ -1481,19 +1488,24 @@ static void run_part2_pq80_and_class4_audit() {
       return cnt;
     };
 
-    int aau_sols = count_96({baseA, baseA, baseU}, nullptr, nullptr, nullptr, nullptr, nullptr);
-    int abu_sols = count_96({baseA, baseB, baseU}, nullptr, nullptr, nullptr, nullptr, nullptr);
-    int bbu_sols = count_96({baseB, baseB, baseU}, nullptr, nullptr, nullptr, nullptr, nullptr);
+    int aau_sols =
+        count_96({baseA, baseA, baseU}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    int abu_sols =
+        count_96({baseA, baseB, baseU}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    int bbu_sols =
+        count_96({baseB, baseB, baseU}, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    int uu_violating = 0;
     bool found_violation = false;
     int viol_k = -1, viol_i = -1, viol_t = -1, viol_zi = -1;
-    int uu_solutions =
-        count_96({baseU, baseU}, &found_violation, &viol_k, &viol_i, &viol_t, &viol_zi);
+    int uu_solutions = count_96({baseU, baseU}, &uu_violating, &found_violation, &viol_k, &viol_i,
+                                &viol_t, &viol_zi);
     assert(aau_sols == 0 && abu_sols == 0 && bbu_sols == 0 && uu_solutions == 384);
-    assert(found_violation);
+    assert(uu_violating == 352 && found_violation);
     cout << "  Size 96 (AAU=" << aau_sols << ", ABU=" << abu_sols << ", BBU=" << bbu_sols
-         << ", UU=" << uu_solutions
-         << "): explicit UU witness violates W_k(i) in {i, z(i)} at k=" << viol_k << ", i="
-         << viol_i << ", W_k(i)=" << viol_t << " != z(i)=" << viol_zi << endl;
+         << ", UU=" << uu_solutions << " [" << uu_violating << " violating, "
+         << (uu_solutions - uu_violating)
+         << " preserving]): explicit UU witness violates W_k(i) in {i, z(i)} at k=" << viol_k
+         << ", i=" << viol_i << ", W_k(i)=" << viol_t << " != z(i)=" << viol_zi << endl;
   }
 }
 
