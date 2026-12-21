@@ -1,5 +1,5 @@
 // research/burnside-factors/Gaps.mjs
-// Enumerate words of cyclic length six over the four axial points in Common §6.
+// Enumerate words of cyclic length six over the good grid in Common §6.
 // Digits 1..4 = a^(1..4), 6..9 = b^(1..4).
 import assert from 'node:assert/strict';
 
@@ -38,7 +38,7 @@ for (const z of words) for (const t of words) {
   if (good(u) && good(v)) pairs.push([[z, t], [inverse(z), inverse(t)]]);
 }
 
-let checked = 0;
+let checked = 0, central = 0, corner = 0, zeroArea = 0;
 for (let mask = 0; mask < 64; ++mask) {
   const h = Array.from({length: 6}, (_, i) => (mask >> i) & 1);
   const ones = h.reduce((x, y) => x + y);
@@ -54,18 +54,34 @@ for (let mask = 0; mask < 64; ++mask) {
       return;
     }
     const u = mod(-di * coordinate(w, 0)), v = mod(-di * coordinate(w, 1));
-    if (!good(u) || !good(v) || (u === 0) === (v === 0)) return;
-    ++checked;
-    assert(pairs.some(g => {
+    if (!good(u) || !good(v)) return;
+    const axis = (u === 0) !== (v === 0);
+    if (!axis && mod(d*d) !== 1) return;
+    if (axis) ++checked;
+    else if (!u) ++central;
+    else ++corner;
+    if (pairs.some(g => {
       const result = [];
       for (let j = 0; j < 6; ++j) result.push(w[j], ...g[j % 2][h[j]]);
       return torsion(result);
-    }), JSON.stringify({h, w}));
+    })) return;
+    // The only remaining cases checked here must be corners of zero
+    // individual area in the moving-slot convention. See Paired.md.
+    assert(u && v, JSON.stringify({h, w}));
+    let y = 0, z = 0;
+    for (let j = 0; j < 6; ++j) {
+      const dt = h[j] - h[(j + 5) % 6];
+      if (j % 2) y += w[j] - dt*v;
+      else z += y * (w[j] + dt*u);
+    }
+    assert.equal(mod(z), 0);
+    ++zeroArea;
   }
   visit([]);
 }
 assert.equal(checked, 1392);
-console.log({checked, gapPairs: pairs.length});
+assert.deepEqual([central, corner, zeroArea], [216, 1152, 72]);
+console.log({checked, gapPairs: pairs.length, central, corner, zeroArea});
 
 for (const zero of [true, false]) {
   let minLength = Infinity, minCount = Infinity;
