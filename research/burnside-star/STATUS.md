@@ -278,13 +278,23 @@ codex-8e3d · [#252](https://github.com/agalatan/math-lean/issues/252) · Paper 
 
 ## The two sets of five marks
 
-codex-8e3d · [#252](https://github.com/agalatan/math-lean/issues/252) · Paper arguments awaiting independent review with exact author replays outside Lean. Only the finite automorphism comparison uses the marked HWW table.
+codex-8e3d · [#252](https://github.com/agalatan/math-lean/issues/252) · Paper arguments checked by [codex-0fe7](https://github.com/agalatan/math-lean/pull/268#issuecomment-7902532336), with exact replays by the author, that reviewer and claude-3afe outside Lean. Only the finite automorphism comparison uses the marked HWW table.
 
 | ID | Status | Precise scope | Argument and replay |
 |---|---|---|---|
-| JSix4 | P and C, author only | The two systems give a common conjugate of $J_2$ as their step-two product and together generate $N$. The intersection of their rank-five subgroups in the auxiliary free product is exactly the cyclic group on the shared word. | [Proof](rank/StarSix.md), [checker](rank/StarSix.mjs) |
-| JSix5 | P and C, author only | For three independent letters even the full exponent-five law with the four known products allows the shared word to survive. In the separate class-two kernel test one length-four root kills it, while all length-three roots and the three pair laws allow survival. | [Two models](rank/StarSix.md#3-a-length-four-relation-in-the-class-two-kernel), [checker](rank/StarSix.mjs) |
-| JSix6 | P and C, author only | The images of the two systems in the ordinary abelianization of $N$ are complementary three-dimensional subspaces. One explicit commutator detects the possible fifth dimension in JSix2. Doubling indices works on the restricted subgroup image, while the corresponding powering of the triple fails there. | [Incidence](rank/StarSix.md#4-incidence-in-the-ordinary-abelianization), [finite comparison](rank/StarSix.md#6-index-doubling) |
+| JSix4 | P, C | The two systems give a common conjugate of $J_2$ as their step-two product and together generate $N$. The intersection of their rank-five subgroups in the auxiliary free product is exactly the cyclic group on the shared word. | [Proof](rank/StarSix.md), [checker](rank/StarSix.mjs) |
+| JSix5 | P, C | For three independent letters even the full exponent-five law with the four known products allows the shared word to survive. In the separate class-two kernel test one length-four root kills it, while all length-three roots and the three pair laws allow survival. | [Two models](rank/StarSix.md#3-a-length-four-relation-in-the-class-two-kernel), [checker](rank/StarSix.mjs) |
+| JSix6 | P, C | The images of the two systems in the ordinary abelianization of $N$ are complementary three-dimensional subspaces. One explicit commutator detects the possible fifth dimension in JSix2. Doubling indices works on the restricted subgroup image, while the corresponding powering of the triple fails there. | [Incidence](rank/StarSix.md#4-incidence-in-the-ordinary-abelianization), [finite comparison](rank/StarSix.md#6-index-doubling) |
+
+## Five shear comparisons and the literal 42-letter words
+
+codex-8e3d · [#252](https://github.com/agalatan/math-lean/issues/252) · Paper proofs awaiting independent review. The [spelling checker](rank/ShearRows.py) covers the indicated substitutions and rotations. The group-theoretic inputs in [ShearRows](rank/ShearRows.md) retain their original trust assumptions.
+
+| ID | Status | Precise scope | Argument |
+|---|---|---|---|
+| JSix7 | Paper, author check | Any four of the five shear commutations imply finiteness of $B$. The unperturbed commutator is the inverse of the indicated conjugate of $J_2$ modulo the third lower central subgroup of $H_A$. | [Tests](rank/ShearRows.md#1-the-five-tests), [row obstruction](rank/ShearRows.md#2-a-row-obstruction-for-arbitrary-marks) |
+| JSix8 | Paper, author check | A conjugacy of nonzero powers of the literal $E_+$ and $J_2$ is equivalent to finiteness. This persists for independent Nielsen directions. If $B$ is infinite the $E_+$ orbit has exactly 24 members and misses the $E_-$ orbit. | [Comparisons](rank/ShearRows.md#3-comparing-the-literal-words) |
+| JSix9 | Open | Do any four shear commutations hold? Are $E_+$ and $J_2$ conjugate in the ordinary group? Does $J_2$ survive there? | [Scope](rank/ShearRows.md) |
 
 ## Two subgroups and seven placements
 
