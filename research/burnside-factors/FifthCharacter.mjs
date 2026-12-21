@@ -87,3 +87,4 @@ const alpha=comm(f,g),beta=comm(f,h),ch=comm(W[0],h)
 assert.equal(subgroup([...H3,beta,mul(ch,inv(alpha)),comm(g,h)]).length,H3.length)
 assert.equal(subgroup([...H3,alpha,comm(W[0],f),comm(W[0],g)]).length,H2.length)
 console.log('Literal norm, shear, reflection, five central offsets, wedges and HWW layers checked')
+export {W,D,v,subgroup,derived}
