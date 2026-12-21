@@ -388,8 +388,39 @@ E parse(const string& s) {
     return x;
 }
 
+// Increment of the literal path when started at an arbitrary point.
+// Only x = r p^{-1} can contribute at a prefix p, for some supported r.
+void directions() {
+    const string J="aabABABaBBabAbABababABBABaBabAABabbabAbbAB";
+    map<E,int> increment;
+    E p=0;
+    for(char c:J){
+        int i=(c=='a'||c=='A')?1:2;
+        E q=mul(p,base[i-1]*((c=='a'||c=='b')?1:4));
+        if(i==1){
+            E ip=inverse(p), iq=inverse(q);
+            for(auto [r,w]:f){
+                increment[mul(r,ip)]+=w;
+                increment[mul(r,iq)]-=w;
+            }
+        }
+        p=q;
+    }
+    assert(!p && increment.at(0)==-1);
+    set<E> match;
+    for(auto [x,w]:increment) if((w+1)%5==0) match.insert(x);
+    size_t pairs=0;
+    for(E x:match) if(x && match.count(inverse(x))){
+        ++pairs;
+        assert(!within(x,22));
+    }
+    cout<<match.size()<<" matching starts, "<<pairs
+        <<" nonidentity starts also matching at the inverse."<<endl;
+    assert(match.size()==5008 && pairs==2);
+}
+
 int main(int argc,char** argv){
-    assert(argc==2);
+    assert(argc==2 || (argc==3 && string(argv[2])=="--directions"));
     pc::validate();
     fast_tables();
     make_ball();
@@ -406,6 +437,8 @@ int main(int argc,char** argv){
     }
     assert(in.eof() && support.size()==283);
     mark();
+    directions();
+    if(argc==3)return 0;
     size_t incidence=0;
     vector<set<Line>> rows(support.size());
     #ifdef _OPENMP

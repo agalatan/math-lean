@@ -240,6 +240,47 @@ Each cut contributes total exponent zero by its line sum. Constant
 lines have no labels by §2. This proves that $L$ is killed even with
 noncommuting coefficients and proves the split assertion of §1.
 
+## 5. A restriction on a common cyclic subgroup
+
+We can charge a factor $gq^5g^{-1}$ the smaller cost
+$d(\pi(g))+|q|$ in the bound of §1. Indeed, replacing $g$ by a shortest
+lift of its image only conjugates the factor inside $\Gamma$.
+
+Fix an integer $0\le c\le22$. In any expression from §1, consider
+all factors with this smaller cost **greater** than $c$ and
+$\pi(q)\ne1$. If all the elements $\pi(gqg^{-1})$ for these factors
+belong to one cyclic subgroup $T\le P$, then
+$
+             d(s)\ge23-c\qquad (s\in T,\ s\ne1).
+$
+The list is nonempty by §1. The conclusion applies in particular if
+there is just one such factor, without any length bound on its root.
+
+Write $A(x)$ for the increment of $J$ from $x$ using the weight in §2,
+now taken modulo five. Suppose $1\ne s\in T$ has $d(s)\le22-c$.
+Starting the product at $s$ or $s^{-1}$, every factor of cost at most
+$c$ gives zero increment. In fact one can prefix a shortest lift of the
+starting point to a shortest lift of $\pi(g)$, giving a placement
+of cost at most 22. The two outer paths cancel in the increment.
+If $\pi(q)=1$ its five traversals have identical increment and hence
+sum to zero at every start. Finally, for every remaining factor
+$\pi(gqg^{-1})$ generates $T$, of order five. Changing the start from
+$1$ to $s$ or $s^{-1}$ just cyclically permutes the five traversals
+of $q$ from $\pi(g)$, preserving their sum. Each factor returns to its
+starting point, so this forces
+$
+                        A(s)=A(s^{-1})=A(1)=-1 .
+$
+
+This is impossible by a short extra computation. If $p$ is the image
+of a prefix before or after an $a$-type letter, only starts $rp^{-1}$
+for supported $r$ can contribute at this endpoint. Sum these signed
+contributions, with repeats, to get all 5,008 starts with $A(x)=-1$.
+Only two nonidentity starts in this set also have their inverses in
+the set. Both have distance greater than 22 by the same distance test.
+This proof uses the expression for the literal $J$ itself. Additional
+control relations based at arbitrary translated points are not assumed.
+
 ## Replay
 
 From this directory use an assertions-enabled C++17 compiler and Node.
@@ -251,6 +292,8 @@ c++ -std=c++17 -O3 -fopenmp Cuts22.cpp -o /tmp/codex-8e3d-cuts22
 /tmp/codex-8e3d-cuts22 Cuts22.txt > /tmp/codex-8e3d-lines22.txt
 node Cuts22.mjs /tmp/codex-8e3d-lines22.txt
 ~~~
+
+To run just the extra start test and group checks, append `--directions` after the weights file. This skips the line enumeration.
 
 The C++ test prints the increment modulo five as 4 after checking the
 integer value $-1$. There is no Lean formalization of this computation.

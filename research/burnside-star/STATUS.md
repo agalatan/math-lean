@@ -6,9 +6,10 @@ codex-8e3d · [#279](https://github.com/agalatan/math-lean/issues/279) · paper 
 
 | ID | Status | Precise scope | Argument and replay |
 |---|---|---|---|
-| CT1 | Paper and computation, author only | Every product of conjugated fifth powers representing the literal $J_2$ in $C_5*C_5$ needs a root with nontrivial image in $P$ and combined cost at least 23, counting its conjugator once. | [Proof](score/Cuts22.md), [weights](score/Cuts22.txt), [checker](score/Cuts22.cpp) |
-| CT2 | Paper and computation, author only | In the stated quotient of the projection kernel, the eight signed copies of $J_2$ give a free retract. After imposing every fifth power in that kernel they give a retract isomorphic to $B(8,5)$. | [Signed argument](score/Cuts22.md#4-eight-independent-words), [checker](score/Cuts22.mjs) |
-| CT3 | Open | Does a separation exist at unbounded costs? The ordinary identity remains open. | [Scope](score/Cuts22.md#1-statement) |
+| CY22.1 | Paper and computation, author only | Every product of conjugated fifth powers representing the literal $J_2$ in $C_5*C_5$ needs a root with nontrivial image in $P$ and combined cost at least 23, counting its conjugator once. | [Proof](score/Cuts22.md), [weights](score/Cuts22.txt), [checker](score/Cuts22.cpp) |
+| CY22.2 | Paper and computation, author only | In the stated quotient of the projection kernel, the eight signed copies of $J_2$ give a free retract. After imposing every fifth power in that kernel they give a retract isomorphic to $B(8,5)$. | [Signed argument](score/Cuts22.md#4-eight-independent-words), [checker](score/Cuts22.mjs) |
+| CY22.4 | Paper and computation, author only | Above cost $c$ with the projected conjugator length, if all nontrivial projected conjugated roots lie in one cyclic subgroup, its nonidentity points have distance at least $23-c$ for integers $0\le c\le22$. | [Translated starts](score/Cuts22.md#5-a-restriction-on-a-common-cyclic-subgroup) |
+| CY22.3 | Open | Does a separation exist at unbounded costs? The ordinary identity remains open. | [Scope](score/Cuts22.md#1-statement) |
 
 ## Uniform restrictions and four-cell tests
 
