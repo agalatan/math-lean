@@ -88,6 +88,10 @@ and the pairs with different normalized classes that commute **exactly** in $\Ga
 
 ## 4. The third four-vertex question, $(t,m)=(2,1)$ (C, partial)
 
+(State after round three: the canonical form was not ported to C++. Of the 14 cases of `w21h.py 1` only the first
+finished (section 8); the second, $f_1^+$, did not finish in 65 minutes and was stopped, so the estimate of 100 s
+per case in section 8 is wrong and the question is where section 8 leaves it.)
+
 $w=u_4u_2^2u_0u_1^{-1}$; its class commutes modulo $\gamma_3$ with the node $n_3=e_2-e_3+e_4$ only, and
 $|C_R(w)|=5^{10}$ (`w21.py`). Burnside-Pentagon shows that no conjugate of $u_i$ or $f_i^\pm$ commutes with $w$.
 A chain $w - c' - f'$ needs $c'\in C(w)$ of class a multiple of $n_3$ ($4\cdot5^9$ candidates).
@@ -771,6 +775,8 @@ Control: $w_1$ in $G_4$, where it is proved not 1 (`Tower.md`): exhausted at cap
 | word | roots | cap | result |
 |---|---|---|---|
 | $w_2$ (45 letters) | $\le8$ | 56, 64, 72 | exhausted (881; 15,228; 4,219,792 words), stays at 45 letters |
+| $w_2$ | $\le6$ | 72 / 80, 88 | exhausted (767,820 words), 45 letters / limit of 55 million reached, 45 |
+| $w_2$ | $\le7$ | 80 | limit reached, 45 |
 | $T_0$ (48 letters) | $\le6$ | 60, 70 | exhausted (144,765; 41,086,132), shortest form 44 letters |
 | $T_0$ | $\le8$ | 60 / 70 | exhausted (144,779), 44 letters / limit of 55 million reached, 44 |
 | $T_0$ | $\le10$ | 60 / 70 | exhausted (217,796), 44 letters / limit reached, 44 |
