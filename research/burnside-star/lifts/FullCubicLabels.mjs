@@ -155,6 +155,9 @@ for(let [x,y] of dirs)for(let k=0;k<=3;k++)for(let d=0;d<=1;d++)for(let e=0;e<=1
 }
 assert.equal(ns,936)
 assert.equal(pivots.filter(Boolean).length,330)
+const tailPivots=pivots.slice()
+export function projectCubic(v){return reduceRow(tailPivots,v)}
+export { cols, prefix, fifth, suffix }
 console.log("Fixed-label differences, samples and rank",ns,330)
 const tests=coords.map(i=>{
  const [x,y,z,u,v]=lines[i]

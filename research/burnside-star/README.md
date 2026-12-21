@@ -8,6 +8,22 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+## The 42 letters and the cyclic cover
+
+Any literal expression of $J_2$ in the free group requires [at least fifteen fifth powers](moments/Fifteen.md), including fourteen with nonzero exponent vector modulo five. The proof gives an explicit degree-ten linear functional for each of the 2,500 lists surviving the projected test. [Third moments](moments/Third.md) detect reversal and classify the eight visible root orbits in the class-four quotient.
+
+Regardless of the number of powers, [their roots must generate the whole ambient group](moments/Edges.md), also in $C_5*C_5$. The Hall–Petresco double commutator survives an exponent-five class-three test on an index-seven subgroup containing its three inputs. This tests where a proof may take place. It leaves the ambient word question open.
+
+[The cyclic cover](moments/Cyclic.md) identifies the intersection that controls the signed moments and classifies the remaining two modules. The last two sections compare the five-letter substitution and the two lines of conjugators with these tests.
+
+Run the author checks for [#223](https://github.com/agalatan/math-lean/issues/223) from the repository root with Node.js 20 or later. These are exact local computations outside Lean.
+
+~~~sh
+for f in Zero Scan Leading Fixed Cyclic Third Edges Links; do
+  node "research/burnside-star/moments/$f.mjs" || exit 1
+done
+~~~
+
 ## Small targets, disk diagrams and power identities
 
 The [signed walk test](disks/Walk.md) introduces a second question on literal identities. On each root with nonzero horizontal exponent vector, take the third centered moment of the heights of the horizontal steps, using their normalized signs as weights. If the exponent-weighted sum always vanishes, then the ordinary group is infinite. The proof identifies 113 dimensions of genuine identity totals inside a 135-dimensional space forced by finiteness. [The matrix calculation](disks/Radius.md) works at every root length and identifies the alternating part by these moments.

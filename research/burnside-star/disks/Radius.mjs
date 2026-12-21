@@ -213,3 +213,12 @@ const equalDiffs=equalPairs.map(([u,v])=>{
 })
 assert.equal(rank(equalDiffs),17)
 console.log('17 independent differences of fifth powers with identical walk labels.')
+
+// On elements of ker(F -> R), evaluate the central correction modulo W_5.
+// The lifted generators have order five, so four copies give an inverse.
+export function relationMatrix(w){
+ const letters={a:[1],b:[2],A:[1,1,1,1],B:[2,2,2,2]}
+ const [point,tail]=collect([...w].flatMap(c=>letters[c]))
+ assert(zero(point))
+ return matrix(charge(image(tail)))
+}

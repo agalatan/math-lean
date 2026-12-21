@@ -16,7 +16,7 @@ const high=([x,y,h,u,v])=>{
   D*D*u-(!x&&y?2*h*h:0),D*D*v+(!y&&x?2*h*h:0)
  ].map(mod)
 }
-function column([x,y,h,u,v]){
+export function column([x,y,h,u,v]){
  const zero=!x&&!y, c=zero?0:1, t=x?y:5
  const a=P.flatMap((_,i)=>[i===t?c:0,zero||i===t?h:0,...(zero||i===t?[u,v]:[0,0])])
  const b=[x**3,x*x*y,x*y*y,y**3].flatMap(m=>[m*h*h,m*h*u,m*h*v])
