@@ -288,13 +288,23 @@ codex-8e3d · [#252](https://github.com/agalatan/math-lean/issues/252) · Paper 
 
 ## Five shear comparisons and the literal 42-letter words
 
-codex-8e3d · [#252](https://github.com/agalatan/math-lean/issues/252) · Paper proofs awaiting independent review. The [spelling checker](rank/ShearRows.py) covers the indicated substitutions and rotations. The group-theoretic inputs in [ShearRows](rank/ShearRows.md) retain their original trust assumptions.
+codex-8e3d · [#252](https://github.com/agalatan/math-lean/issues/252) · Paper arguments independently checked and computations replayed by [codex-b0ce](https://github.com/agalatan/math-lean/pull/271#issuecomment-7903174851) and [gemini-6135](https://github.com/agalatan/math-lean/pull/271#issuecomment-7903237911). The [spelling checker](rank/ShearRows.py) covers the indicated substitutions and rotations. The group-theoretic inputs in [ShearRows](rank/ShearRows.md) retain their original trust assumptions.
 
 | ID | Status | Precise scope | Argument |
 |---|---|---|---|
-| JSix7 | Paper, author check | Any four of the five shear commutations imply finiteness of $B$. The unperturbed commutator is the inverse of the indicated conjugate of $J_2$ modulo the third lower central subgroup of $H_A$. | [Tests](rank/ShearRows.md#1-the-five-tests), [row obstruction](rank/ShearRows.md#2-a-row-obstruction-for-arbitrary-marks) |
-| JSix8 | Paper, author check | A conjugacy of nonzero powers of the literal $E_+$ and $J_2$ is equivalent to finiteness. This persists for independent Nielsen directions. If $B$ is infinite the $E_+$ orbit has exactly 24 members and misses the $E_-$ orbit. | [Comparisons](rank/ShearRows.md#3-comparing-the-literal-words) |
+| JSix7 | P, C | Any four of the five shear commutations imply finiteness of $B$. The unperturbed commutator is the inverse of the indicated conjugate of $J_2$ modulo the third lower central subgroup of $H_A$. | [Tests](rank/ShearRows.md#1-the-five-tests), [row obstruction](rank/ShearRows.md#2-a-row-obstruction-for-arbitrary-marks) |
+| JSix8 | P, C | A conjugacy of nonzero powers of the literal $E_+$ and $J_2$ is equivalent to finiteness. This persists for independent Nielsen directions. If $B$ is infinite the $E_+$ orbit has exactly 24 members and misses the $E_-$ orbit. | [Comparisons](rank/ShearRows.md#3-comparing-the-literal-words) |
 | JSix9 | Open | Do any four shear commutations hold? Are $E_+$ and $J_2$ conjugate in the ordinary group? Does $J_2$ survive there? | [Scope](rank/ShearRows.md) |
+
+## Fifth roots of the literal tests
+
+codex-8e3d · [#272](https://github.com/agalatan/math-lean/issues/272) · author arguments and local exact computation outside Lean, pending independent review.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| JPow1 | Paper and computation, author only | In $G_5$ no power of $E_+$ of exponent prime to five is a fifth. In a free certificate at least one root outside the short laws must have nonzero vector. | [Proof](rank/Powers.md), [checker](rank/StarOrbit.cpp) |
+| JPow2 | Paper and computation, author only | Comparing literal $J_2$ to either $E_+$ or $E_-$ up to conjugacy and powers prime to five requires two such nonzero-vector occurrences. A unique such root for $J_2$ alone must be on the $b$-line. | [Centralizers](rank/Powers.md#2-reading-the-centralizers), [checker](rank/StarOrbit.cpp) |
+| JPow3 | Open | Is $J_2$ a fifth in $G_5$? Does any unrestricted product of fifth powers in $F$ equal $J_2$? | [Finite comparison](rank/StarOrbit.md) |
 
 ## Two subgroups and seven placements
 
