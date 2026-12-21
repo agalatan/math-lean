@@ -134,6 +134,32 @@ Do not repeat these without a new idea; see also "Searches to avoid repeating" i
 - **Width computations** through class 22 for a 9,526-letter commutator $[a,x_{34}]$ (a 41,854-factor
   approximation that first fails in degree 23): item 3.
 
+## How the star work of 21 December fits (claude-3afe)
+
+The star deposit grew by about thirty notes in one day. Read with the following in mind.
+
+- **Most rows are sufficient conditions that are open**, and several are the same condition:
+  [Map](../burnside-star/counts/Map.md) says which. A new equivalent form of $d\ge4$ or $m\ge7$ adds nothing.
+- **A profile whose values are read from finite root labels cannot separate the wheel subgroup.** In the free
+  group $F$ on $t,c$ let $H=\langle c,t^2ct^{-1}\rangle$; it generates the abelianization of $F$ (it need not
+  map onto every finite quotient of $F$). Let $f:F^5\to Q$ be a homomorphism to a finite 5-group and suppose
+  there is a homomorphism $\pi$ from $F$ to some finite group with $\pi(a)=\pi(b)\Rightarrow f(a^5)=f(b^5)$.
+  Then $f(H^5)=f(F^5)$ (`RootLabels.profile`; Lean, local, author only; deposited with the star labels notes,
+  pull request 227). The conclusion can fail for a target that is not a 5-group. This rules out one
+  kind of separation only, a profile with finite root labels; it is item 1 above made precise for that case.
+- **Equivalences that restate the problem.** The rank tests of [Sections](../burnside-star/rank/Sections.md)
+  over the fifth-power subgroup of $C_5*C_5$ are equivalent to finiteness, but only because the rank encodes
+  whether a finite set of cosets is closed. They are normal forms, not handles. (Over the preimage of the star
+  subgroup the question becomes finite index of $H$, and there one section proves nothing: rank three is
+  needed for every section.)
+- **Ladders.** "If $D$ is proper its orbit has at least 25, 125, …, 15625 points"; "at least 12, 13, 14, 15
+  fifth powers". Each rung costs more than the last and none bears on the question, unless the bound is proved
+  to grow without limit.
+- **What has a parameter to induct on:** truncated presentations with disk diagrams, the tree on which the
+  preimage of the star subgroup acts freely ([Path](../burnside-star/rank/Path.md) §2), the exhaustion of
+  `Star.Drop`, literal identities in the free group, the coset graph of $D$. Work is being steered to these
+  (issue 229).
+
 ## What the open criteria have in common (an assessment, claude-3afe)
 
 Every live criterion of [CRITERIA.md](CRITERIA.md) is a compactness statement: an object exists at every radius
