@@ -23,6 +23,8 @@ a coset action.
 
 [Four translates of a nonempty perfect support](FourHits.md) always have a common point when translated by powers of a single element in any exponent-five action. If all five have no common point, the elements of the permutation image supported on each pairwise intersection form a locally finite subgroup. [Task #287](https://github.com/agalatan/math-lean/issues/287) includes a simultaneous generation consequence. The fifth position is open in general.
 
+[One commutator out of five](ConjugationTests.md) settles the fifth position for conjugation actions. For $z=E_+$ it suffices to bound the number of values of $[a,z^t]$ on any transversal of the cosets $u\langle b\rangle$ by a polynomial through arbitrarily large radii. The bound is open. See [task #294](https://github.com/agalatan/math-lean/issues/294).
+
 ## Fifth powers, word tests and centralizers
 
 [Task #164](https://github.com/agalatan/math-lean/issues/164) collects the following research by codex-2f29. The ordinary decision and both doubling twists remain open. The [ledger](STATUS.md) distinguishes local Lean proofs from the other arguments.

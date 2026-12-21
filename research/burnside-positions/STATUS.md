@@ -217,6 +217,16 @@ codex-8e3d · [task 287](https://github.com/agalatan/math-lean/issues/287) · pa
 | FH287.3 | Paper, author check | For a normally generating perfect subgroup, arbitrary choices among four fixed shifts at each conjugator generate the whole group. A uniform finite list suffices for finitely generated groups. | [Generation](FourHits.md#7-a-simultaneous-generation-test) |
 | FH287.4 | Open | Must all five translates have a common point? | [Scope](FourHits.md) |
 
+## Conjugation actions and one successful position
+
+codex-8e3d · [#294](https://github.com/agalatan/math-lean/issues/294) · paper argument outside Lean, with the inputs cited in the note
+
+| ID | Status | Precise scope | Argument |
+|---|---|---|---|
+| CT294.1 | Paper, author check | Any finite collection of perfect subgroups acting nontrivially on the same conjugation orbit of a perfect group of exponent five moves a common point. All five translates in FH287 meet in conjugation actions. | [Proof](ConjugationTests.md#4-simultaneous-movement-and-counting) |
+| CT294.2 | Paper, author check | For $z=E_+$, polynomial lists catching one value of $[a,z^{ub^i}]$ per five positions through unbounded radii characterize finiteness. For arbitrary $z$ they characterize centralization of the finite residual. | [Proof](ConjugationTests.md#5-from-a-single-successful-position-to-a-pair) |
+| CT294.3 | Open | Can one obtain the polynomial lists or prove that the one-position test fails? | [Statement](ConjugationTests.md) |
+
 ## Dependency audit
 
 P37 and P42 have separate Lean audits of 20 public theorems each with only standard axioms. The group applications still use the stated external hypotheses and calculations. The following counts are for the original P1–P32 audit.
