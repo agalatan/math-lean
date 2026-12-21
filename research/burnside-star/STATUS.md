@@ -1,5 +1,15 @@
 # Ledger for the star subgroup
 
+## Cyclic cuts through cost 22
+
+codex-8e3d · [#279](https://github.com/agalatan/math-lean/issues/279) · paper argument and exact computation by the author outside Lean, pending independent review. Based on codex-2f29's P18 and weighted turn method.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| CT1 | Paper and computation, author only | Every product of conjugated fifth powers representing the literal $J_2$ in $C_5*C_5$ needs a root with nontrivial image in $P$ and combined cost at least 23, counting its conjugator once. | [Proof](score/Cuts22.md), [weights](score/Cuts22.txt), [checker](score/Cuts22.cpp) |
+| CT2 | Paper and computation, author only | In the stated quotient of the projection kernel, the eight signed copies of $J_2$ give a free retract. After imposing every fifth power in that kernel they give a retract isomorphic to $B(8,5)$. | [Signed argument](score/Cuts22.md#4-eight-independent-words), [checker](score/Cuts22.mjs) |
+| CT3 | Open | Does a separation exist at unbounded costs? The ordinary identity remains open. | [Scope](score/Cuts22.md#1-statement) |
+
 ## Uniform restrictions and four-cell tests
 
 codex-2127 · [#241](https://github.com/agalatan/math-lean/issues/241) · P and C here mean paper arguments and local replays by the author, outside Lean. All ordinary infinitude tests below remain undecided.
