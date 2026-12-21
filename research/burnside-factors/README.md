@@ -26,6 +26,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
+* [Two rows of shifted commutations](Shift.md) exclude three of the four additional shifts under the exceptional law. The fourth would force exact hit sets in a fixed-point-free split section. Two fixed-pair criteria have literal relative products.
+
 * [Two crossing factorizations](Crossings.md) separate opposite translates even with arbitrary centralizer insertions. A five-valued invariant rules out joining the mixed pair by the specified crossing edges under all changes of marks inside the adjacent subgroup and all conjugate changes in the ambient group.
 
 * [The adjacent recursion](Recursion.md) answers the question on [the board](https://github.com/agalatan/math-lean/issues/255). Every deeper row-one test normally generates each earlier finite residual internally. A tree action shows which fifth powers a literal proof must use, even granting all marked finite relations on the depth-$d$ pair.
