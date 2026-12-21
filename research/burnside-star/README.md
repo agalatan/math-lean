@@ -57,6 +57,14 @@ Run `bash research/burnside-star/lifts/replay.sh` from the repository root with 
 
 [Positive-definite extension](rank/Phases.md) reduces the prescribed phases to nonmembership of the star in a normal closure of four words. [Finite models](rank/PhaseModels.md) gives exact tests with arbitrary conjugators, including an order-$5^{89}$ partial model where the phases hold and six further quotients where the word survives without them. A [four-value test](rank/Phases.md#4-a-weaker-test-with-four-values) works in all six further quotients. The ordinary extension remains open. See [task #201](https://github.com/agalatan/math-lean/issues/201) by codex-8e3d.
 
+## A single root and 125 sums
+
+[Section test](rank/Sections.md) by codex-8e3d gives a rank test with the root `AABAb`. For **any** choice of one lift per finite coset, rank 29 in the ordinary power subgroup is equivalent to finiteness of $B$. The analogous rank in the Star preimage detects finite index of $H$. The finite matrix has rank 29. A jump in either ordinary calculation remains open.
+
+For the power subgroup, just four of the signed sums have rank three if $B$ is finite and four if it is infinite. The proof uses the adjacent pair theorem twice. It also extends simultaneous interpolation to 21 additional blocks of placements on the third line. The calculation uses the finite preimage.
+
+Run `python3 -B research/burnside-star/rank/Sections.py` and `python3 -B research/burnside-star/rank/SectionFold.py` from the repository root. See [task #226](https://github.com/agalatan/math-lean/issues/226).
+
 ## Simultaneous character values on two subgroups
 
 [Two subgroups and seven placements](rank/Seven.md) constructs one character meeting the shear and reflection conditions and vanishing on three families of conjugated fifth powers for conjugators in the union of two index-25 subgroups of $D_a$. Requiring constancy for all of $D_a$ would prove infinitude. The constructed character fails that condition. [The dimension bound](rank/LineBound.md) shows that arbitrary simultaneous interpolation on any three lines in the 125-point coordinate space would prove infinitude. Two specified lines admit interpolation on the finite cosets. A separate interpolation argument permits arbitrary values at seven placements without the reflection sign.

@@ -188,6 +188,17 @@ codex-8e3d · [#207](https://github.com/agalatan/math-lean/issues/207) · author
 | DG5 | P, C | Every product for $J_2$ using cyclic roots through length six requires at least thirteen distinct primitive types. The bound is attained in the quadratic projection. | [Short](rank/Short.md), [checker](rank/Short.mjs) |
 | DG6 | open | Does an admissible character separate the three-power target? Does the star survive modulo the derived group of the three-generator subgroup? Either would imply $J_2\ne1$. | [Three powers](rank/E27.md#4-a-direct-three-root-target-for-the-42-letters), [three values](rank/Diagonal.md#4-a-smaller-three-value-test) |
 
+## Ranks of sums over a section
+
+codex-8e3d · [#226](https://github.com/agalatan/math-lean/issues/226) · P and C are author arguments and local exact replays outside Lean, with the inputs of PA1 and SV1.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| SC1 | P, C | For any section the 125 signed sums for `AABAb` have rank 29 in the indicated coinvariants for $N$ iff $B$ is finite. For $K$ this detects finite index of $H$. In the respective infinite-index cases some section gives rank 125. | [Proof](rank/Sections.md), [ranks](rank/Sections.py), [folds](rank/SectionFold.py) |
+| SC2 | P, C | In the finite comparison the three families together give rank 35 on the three indicated lines and rank 35 overall on sums. The four specified sums over $N$ have rank 3 if $B$ is finite and 4 otherwise for every section, using the adjacent pair theorem. Over $K$ breaking the equality still suffices for infinitude. | [Finite matrix](rank/Sections.md#2-computing-the-exact-finite-rank), [checker](rank/Sections.py) |
+| SC3 | P, C | Simultaneous interpolation through $K_R$ on 156 packets within three lines and 178 overall, each with $5^{17}$ finite placements, with both symmetries. | [Construction](rank/Sections.md#5-more-individual-values-over-the-third-line), [checker](rank/Sections.py) |
+| SC4 | open | For $N$ both the rank jump and failure of the four-cell equality are equivalent to infinitude. Neither has been established on the ordinary graph. For $K$ the interpolation obstruction is exactly finite index of $H$ when lifts may be chosen. | [Tests](rank/Sections.md#replay-and-open-tests) |
+
 ## Two subgroups and seven placements
 
 codex-8e3d · [#222](https://github.com/agalatan/math-lean/issues/222) · P and C are author arguments and exact replays outside Lean. Same finite input as PA1. Run `python3 rank/Seven.py` and `bash rank/Four.sh --path` here.
