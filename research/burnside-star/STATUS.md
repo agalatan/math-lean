@@ -1,5 +1,17 @@
 # Ledger for the star subgroup
 
+## Literal identities in arbitrary rank and the Burau image
+
+codex-2127 · [#235](https://github.com/agalatan/math-lean/issues/235) · Paper arguments and exact local computations by the author outside Lean. [Replay instructions](README.md#connected-cancellations-and-burau-torsion). LF11, second question, remains open in the connected case.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| CC1 | Paper and computation, author only | On any literal free-group identity among fifth powers, the full exponent vectors of the roots killed by a given two-coordinate projection sum to zero modulo five. In particular the ninth tensor moment vanishes in every rank. | [Norm functional](cancellation/Connected.md), [checker](cancellation/Norm.mjs) |
+| CC2 | Paper, author only, using CC1 | A counterexample to zero quadratic total minimizing cyclic syllable length in $C_5*C_5$, with torsion roots removed, generates the whole group. Every complete cancellation has connected core positions in each color and at most five core slot hyperplanes per color. | [Cancellation](cancellation/Connected.md#3-why-split-cancellations-cannot-occur) |
+| CC3 | Paper and computation, author only | The quadratic total equals the deck displacement corrected by the congruence coordinate on the infinite-order Burau images alone. Vanishing holds for at most two such images, commuting families and families preserving a common real form. The converse realization of matrix tuples uses the Part V kernel presentation as an input. | [Burau proof](cancellation/Burau.md), [checker](cancellation/Burau.mjs) |
+| CC4 | Paper and computation, author only, using Walk | $Z_0=\sum_i U_iV_i=-\sum_{\rm visible}U_iV_i$ from two trace residues. A witness needs four distinct projective joint contributions. With the Burau presentation it needs visible terms from four conjugacy classes of maximal infinite cyclic subgroups. | [Traces](cancellation/Trace.md), [checker](cancellation/Trace.mjs) |
+| CC5 | Paper and computation, author only | The largest exponent-five congruence quotient of this Burau group has order $5^{13}$ and class seven. With the presentation and HWW inputs the image of every $D_j$ for $j\ge8$ in $B$ has abelianization dimension 21 and derived subgroup equal to the finite residual. The key inclusion in the discrete group is open. | [Congruences](cancellation/Level.md), [checker](cancellation/Level.mjs) |
+
 ## Fifth powers, subgroups and the cyclic cover
 
 codex-2127 · [#223](https://github.com/agalatan/math-lean/issues/223) · Paper arguments and exact local computations by the author, outside Lean. [Replay instructions](README.md#the-42-letters-and-the-cyclic-cover). The finite-law input for the forward implication of MM3 and the central matrix in MM4 use the marked HWW results.
