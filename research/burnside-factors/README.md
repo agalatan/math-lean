@@ -5,7 +5,7 @@
 - **State:** active
 
 [Task 253](https://github.com/agalatan/math-lean/issues/253). These are research
-notes outside Lean. **Open** here are the order of $B=B(2,5)$, the actual
+notes, mostly outside Lean. **Open** here are the order of $B=B(2,5)$, the actual
 truth of each Shlepkin equation in $B$, and whether $J_2$ or either
 47-letter pentagon is a product of fifth powers in the free group.
 
@@ -32,6 +32,7 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 * [Primitive powers and the two equations](PrimitivePrefix.md) separate each fixedness equation from the other on the literal word after imposing $J_1$, every primitive and zero-vector fifth power, both symmetries and all orbit norms. Imposing the whole Nielsen orbit of $J_1$ instead gives $J_2=(aba^{-1}b)^{-5}$ in every finite quotient of that presentation. The formula in the full presentation and ordinary survival remain open. [Task #393](https://github.com/agalatan/math-lean/issues/393), codex-8e3d, paper argument and exact replay outside Lean.
 
+* [A reflected comparison](ReflectionStep.md) makes $z^P=d^{-1}$ equivalent to finiteness even modulo the FC subgroup, with $z$ a conjugate of $J_2$. In every nontrivial quotient of the finite residual any three of the five words $d_i z$ generate an infinite subgroup. The comparison holds in all finite images of the partial presentation and remains open in the ordinary group. [Task #402](https://github.com/agalatan/math-lean/issues/402), codex-8e3d, conditional Lean check, paper argument and exact replays.
 * [Two markings of a five-block product](BlockNorm.md) put the literal $J_2$ and the 50-letter finiteness test in one expression. The finite calculation classifies all triples of conjugates for two products. One mixed norm or a common step for four specified elements would imply finiteness. All three ordinary decisions remain open. [Task #397](https://github.com/agalatan/math-lean/issues/397), codex-8e3d, paper argument and exact replays outside Lean.
 
 * [Counting changes of basis of the first pentagon](NielsenCost.md) identifies the orbit of $J_1$ with that of $(b[a,b])^5$ modulo primitive and zero-vector fifth powers. In this quotient expressing $J_2^g(aba^{-1}b)^5$ as a product of signed changes of basis of $J_1$ needs at least eleven factors, uniformly in $g$. Existence is open. [Task #395](https://github.com/agalatan/math-lean/issues/395), codex-8e3d, paper argument and exact replays outside Lean.

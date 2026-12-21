@@ -1,4 +1,4 @@
-"""Short word checks in NielsenCost §1. codex-8e3d, #395."""
+"""Short word checks in NielsenCost §1, BlockNorm and ReflectionStep. codex-8e3d, #395."""
 from pathlib import Path
 import re
 
@@ -111,6 +111,33 @@ def pentagon():
     assert len(special) == 50 and special == target[8:] + target[:8]
     print("Literal J2, repeated input and 50-letter bridge checked")
     print("Second pentagon and the conjugator of the four-letter root checked")
+
+    # ReflectionStep. Epsilon inverts a shifted copy of J2.
+    T = conj("b", "a")
+    X, Y = "b", conj("b", T)
+    def eps(w):
+        return conj(sub(w, "a", "B"), T)
+
+    h = "baBBabb"
+    assert red(sub(inv(h) + x + h, "a", "B"), True) == conj(inv(x), h)
+    z = conj(x, h + T * 3)
+    p, q = comm(X, inv(Y)), red(Y + X, True)
+    P, Q = conj(p, q), conj(inv(p), inv(q))
+    d, v = comm(P, Q), red(inv(P) + Q, True)
+    assert (eps(X), eps(Y), eps(z)) == (inv(Y), inv(X), inv(z))
+    assert (eps(P), eps(Q), eps(d), eps(v)) == (Q, P, inv(d), inv(v))
+    # Keep integer indices here. Only in exponent five is v^5 = 1 automatic.
+    def position(i):
+        power = v * i if i >= 0 else inv(v) * (-i)
+        return conj(d, inv(P + power))
+
+    for i in range(5):
+        assert eps(position(i)) == inv(position(1-i))
+    w = red(conj(z, P) + d, True)
+    while len(w) >= 2 and w[0].lower() == w[-1].lower():
+        w = red(w[1:] + w[0], True)
+    assert len(w) == 134
+    print("Reflection and five positions checked, comparison length", len(w))
 
 if __name__ == "__main__":
     pentagon()

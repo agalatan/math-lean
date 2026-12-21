@@ -206,6 +206,15 @@ int main(int argc, char **argv) {
     assert(b.independent(row(x)));
     assert(!b.independent(row(x*pw(id.eval("abAb"),5))));
     assert(!b.independent(row(inv(x)*pw(powers[0],2)*pw(powers[1],2))));
+    // ReflectionStep. ad(g,u) = g u g^-1.
+    E T=ad(inv(A),B), Y=ad(inv(T),B), p=comm(B,inv(Y)), q=Y*B;
+    E P=ad(inv(q),p), Q=ad(q,inv(p)), d=comm(P,Q);
+    E z=ad(inv(id.eval("baBBabb")*pw(T,3)),x);
+    assert(b.independent(row(d)));
+    assert(!b.independent(row(d*x)));
+    assert(!b.independent(row(ad(inv(P),z)*d)));
+    assert(!b.independent(row(inv(x)*comm(p,ad(inv(Y),p)))));
+    cout << "Reflected comparison and repeated-input bridge checked" << endl;
     for (const auto &v : powers) assert(b.independent(row(v),true));
     assert(logOrder(b) == 34);
     cout << "Central kernel, four-letter root and two-root formulas checked" << endl;
