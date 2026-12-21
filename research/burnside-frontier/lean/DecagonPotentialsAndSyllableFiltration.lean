@@ -551,8 +551,9 @@ theorem decagon_no_endblock_boundary_walk
   have h5 := decagon_walk_turn_weight_le_five hwalk
   omega
 
-/-- Index-5 retraction `(b₀, b₁, b₂, b₃, b₄) ↦ (x, y, y⁻¹, x⁻¹, 1)` sending `Y(G_{2-syl})` onto
-any 2-generated group `H` (in particular `C₅ * C₅` when `x⁵ = y⁵ = 1`). -/
+/-- Index-5 retraction `(b₀, b₁, b₂, b₃, b₄) ↦ (x, y, y⁻¹, x⁻¹, 1)` killing every cyclic-step
+decagon product in an arbitrary group `H` (and descending from `Y(G_{2-syl})` onto any 2-generated
+group `H = ⟨x, y⟩` satisfying `x⁵ = y⁵ = 1`, in particular `C₅ * C₅`). -/
 def decagonRetract {H : Type*} [Group H] (x y : H) (i : ℕ) : H :=
   match i % 5 with
   | 0 => x

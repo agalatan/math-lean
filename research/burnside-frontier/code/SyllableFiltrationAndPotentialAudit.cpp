@@ -20,14 +20,16 @@
 //             dividing 5^36 (exact maximal 5-quotient Q_{4-syl} of order 5^36).
 //           - Degree-14 mod-5 Magnus cross-check (log_5 |P_{15}(G_{2-syl})| = 222,
 //             log_5 |P_{15}(G_{4-syl})| = 36), evaluation of benchmark words in Q_{4-syl}
-//             (J_1, J_2, S_{1,44}, pos60Q, #1845, #1906, E_+, E_-, L_{47}, z_{70} all = 1, while
-//              124-letter W_{gap} and Schreier character lambda = 2 e_{31} + e_{32} != 0 survive),
+//             (J_1, J_2, S_{1,44}, L_1 R_1^-1, #1845, #1906, E_+, E_-, L_{47} all = (0, 0),
+//              while L_{1981} R_{1981}^-1 = (3, 0), pos60Q = (1, 0), and z70Word = (2, 0) survive
+//              in ker(Q_{4-syl} -> Q_6) = <x_35>, and delta = W_{gap} = (4, 2) survives in Q_6),
 //             and projective-line classification of all 680 primitive 6-syllable root types in F_5^2.
-//   Part 3: Mod-p (p = 1,000,003) Fox Jacobian rational homology dim_Q H_1(ker(G -> Q); Q)
+//   Part 3: Mod-p (p = 1,000,003) Fox Jacobian homology dim_{F_p} H_1(ker(G -> Q); F_p)
 //           over Q = (Z/5Z)^2 (|Q| = 25) and Q = H_3(F_5) (|Q| = 125) in default mode, and
 //           (--deep) delayed-modulo OpenMP elimination over Class-3 Q = N_{2,3}(F_5) (|Q| = 3,125,
-//           max H_1 = 3,126) across G_2, G_{2-syl}, G_4, G_{4-syl}, G_6, G_8 plus G_8 restricted-
-//           root bridge screening on w_2 = f^2(ab^2)^5.
+//           max H_1 = 3,126) across G_2, G_{2-syl}, G_4, G_5, G_{4-syl}, G_6, G_8, plus exact
+//           unbounded-oscillation forward-reachable exhaustion on w_2 = f^2(ab^2)^5 = (AbaBAbbab)^5
+//           in G_8 (cap = 46 default, cap = 48 under --part3b / --deep).
 //
 // Build (serial, zero warnings):
 //   c++ -O3 -std=c++17 -Wall -Wextra -Werror research/burnside-frontier/code/SyllableFiltrationAndPotentialAudit.cpp -o /tmp/sfpa
@@ -743,6 +745,45 @@ static vector<string> enum_primitive_syl_types(int m) {
   return reps;
 }
 
+static vector<string> enum_roots_let_syl(int max_let, int max_syl) {
+  set<string> seen;
+  vector<string> out;
+  auto dfs = [&](auto&& self, vector<string>& syls, int let_len) -> void {
+    if (!syls.empty() && syls.size() % 2 == 0) {
+      string s;
+      for (const auto& u : syls) s += u;
+      int m = int(syls.size());
+      bool proper = false;
+      for (int d = 2; d <= m; d++) {
+        if (m % d == 0) {
+          bool eq = true;
+          for (int i = 0; i < m; i++)
+            if (syls[i] != syls[i % (m / d)]) eq = false;
+          if (eq) proper = true;
+        }
+      }
+      if (!proper) {
+        string key = canon_cyc_syl(to_syl(s));
+        if (seen.insert(key).second) out.push_back(s);
+      }
+    }
+    if (int(syls.size()) == max_syl) return;
+    int fac = syls.empty() ? -1 : ((syls.back()[0] == 'a' || syls.back()[0] == 'A') ? 0 : 1);
+    for (const string& nxt : vector<string>{"a", "A", "aa", "AA", "b", "B", "bb", "BB"}) {
+      int nf = (nxt[0] == 'a' || nxt[0] == 'A') ? 0 : 1;
+      if (fac != -1 && nf == fac) continue;
+      if (fac == -1 && nf == 1) continue;
+      if (let_len + int(nxt.size()) > max_let) continue;
+      syls.push_back(nxt);
+      self(self, syls, let_len + int(nxt.size()));
+      syls.pop_back();
+    }
+  };
+  vector<string> syls;
+  dfs(dfs, syls, 0);
+  return out;
+}
+
 struct BasisMod5 {
   int ncols;
   vector<vector<uint8_t>> piv;
@@ -1131,14 +1172,10 @@ static void run_part2_q4syl_and_magnus(const char* argv0) {
   const string POS60Q = "aabababbaababbabaababbaabbababaabbaabbababaabbaababbabaababb";
   const string C1845 = "AbaBAAbaBAbaBAAbaBAbABAbAABaabaaBaabAABAbAB";
   const string C1906 = "abaBabaaBAAbAABAAbaaBabaBabABaabABabABaabAB";
+  // Verbatim E_+ and E_- from CRITERIA.md / Routes.md / FortyTwo.lean:
+  const string E_PLUS = "aabAABaabABAbaBabABAbaaBAAbaaBAbABabaBAbAB";
   const string E_MINUS = "aabaBAbABabaBAbAABAAbAABAbaBabABAbaBaabaaB";
-  // E_+ = b-inverted (b <-> B) partner of E_-? Wait: check HWW = 1 on b-inverted partner!
-  string e_plus_b_inv = E_MINUS;
-  for (char& ch : e_plus_b_inv) {
-    if (ch == 'b') ch = 'B';
-    else if (ch == 'B') ch = 'b';
-  }
-  const string E_PLUS = e_plus_b_inv;
+  assert(E_PLUS.size() == 42 && E_MINUS.size() == 42);
   // Verbatim z70Word from PositiveGapAndCentralizerFrontier.lean (shlepkin1981R ++ shlepkin1981T):
   const string Z70 =
       "babaababbabaababbaabbabaabbabaabbaab"
@@ -1251,40 +1288,68 @@ static void run_part2_q4syl_and_magnus(const char* argv0) {
   assert(ex_l1[35] == 0 && ex_l1[36] == 0);
   assert(ex_1981[35] == 3 && ex_1981[36] == 0);
 
-  // Verify G_6 (all roots of letter length <= 6) kills x_35 and preserves x_36 identically:
-  bool g6_hits_35 = false;
-  for (const string& r6 : tria) {
-    if (r6.size() <= 6) {
-      auto ex6 = eval_q4syl(pow_f2(r6, 5));
-      for (int i = 1; i <= 34; i++) assert(ex6[i] == 0);
-      assert(ex6[36] == 0);
-      if (ex6[35] != 0) g6_hits_35 = true;
-    }
+  // Verify explicitly on ALL 59 cyclic-letter-length <= 6 root types (r_G6) that:
+  // (1) in F33 (the 33-coord central Frattini cover R(2,5)^*), a^5, b^5 + r_G6 span rank 32/33
+  //     with free last coordinate [32] = ABaBabb (so ALL 7- and 8-letter 4-syllable icosagons
+  //     already vanish in Q_6 of Cyclic.md §§1-3, making Q_6 = Q_{4-syl} / <x_35> of order 5^35!);
+  // (2) every root in r_G6 evaluates in Q_{4-syl} to ex[1..34] == 0 and ex[36] == 0 while hitting
+  //     ex[35] != 0 on (ABabAb)^5.
+  const auto r_G6_all = enum_roots_let_syl(6, 6);
+  assert(r_G6_all.size() == 59);
+  BasisMod5 F33_G6(33);
+  for (const string& base : vector<string>{"aaaaa", "bbbbb"}) {
+    auto [ex, z] = collect34_central(base);
+    F33_G6.add(vector<uint8_t>(z.begin(), z.end()));
   }
+  bool g6_hits_35 = false;
+  for (const string& r6 : r_G6_all) {
+    auto [ex_c, z_c] = collect34_central(pow_f2(r6, 5));
+    F33_G6.add(vector<uint8_t>(z_c.begin(), z_c.end()));
+    auto ex6 = eval_q4syl(pow_f2(r6, 5));
+    for (int i = 1; i <= 34; i++) assert(ex6[i] == 0);
+    assert(ex6[36] == 0);
+    if (ex6[35] != 0) g6_hits_35 = true;
+  }
+  assert(F33_G6.rank == 32 && F33_G6.piv[32].empty());
+  for (int i = 0; i < 32; i++) assert(!F33_G6.piv[i].empty() && F33_G6.piv[i][32] == 0);
   assert(g6_hits_35 && ex_delta[36] != 0);
 
   auto c_wgap = eval_q4syl(W_GAP);
   assert(c_wgap == collect36(str_to_w(W_GAP)).exps);
   for (int i = 1; i <= 34; i++) assert(c_wgap.at(i) == 0);
   int wg35 = c_wgap[35], wg36 = c_wgap[36];
-  assert(wg35 == 4 && wg36 == 2);
-  // Since lambda(delta) = 1 and lambda(W_gap) = 1 (from v_0 v_3^-1 v_0^-1 = d_1^-1), check ratio!
+  assert(wg35 == 4 && wg36 == 2 && ex_delta[35] == 4 && ex_delta[36] == 2);
+  // Check exact reduced letter lengths and canonical cyclic syllable counts reported in Note 3 §4.2:
+  auto ls = [](const string& w) {
+    return make_pair(int(w.size()), int(canon_cyc_syl(to_syl(w)).size()));
+  };
+  assert(ls(J1) == make_pair(42, 36) && ls(J2) == make_pair(42, 36) &&
+         ls(E_PLUS) == make_pair(42, 36) && ls(E_MINUS) == make_pair(42, 36) &&
+         ls(C1845) == make_pair(43, 36) && ls(C1906) == make_pair(43, 36) &&
+         ls(S1_44) == make_pair(44, 36) && ls(L47) == make_pair(47, 36) &&
+         ls(L1_R1_INV) == make_pair(60, 44) && ls(SH1981_DIFF) == make_pair(72, 52) &&
+         ls(POS60Q) == make_pair(60, 42) && ls(Z70) == make_pair(70, 48) &&
+         ls(DELTA_STAR) == make_pair(232, 138) && ls(W_GAP) == make_pair(124, 96));
+
+  // Pulling back Cyclic.md §§1-3's descended Q_6 character lambda_{Q_6} along U(Q_{4-syl}) -> U(Q_6)
+  // kills ker(Q_{4-syl} -> Q_6) = <x_35> and normalizes on delta (lambda(delta) = 1) to 3*x_36:
   static const int inv5[5] = {0, 1, 3, 2, 4};
   const int lam_scale = inv5[ex_delta[36]];
-  assert((lam_scale * ex_delta[36]) % 5 == 1 && (lam_scale * wg36) % 5 == 1);
-  cout << "  [2E] Q_{4-syl} benchmark evaluation: J_1, J_2, S_{1,44}, #1845, #1906, E_+, E_-, "
-          "L_{47} ALL = (0, 0) in ker(Q_{4-syl} -> R(2,5));"
-       << "\n       L_1 R_1^-1 = (" << int(ex_l1[35]) << ", " << int(ex_l1[36])
-       << "), L_{1981} R_{1981}^-1 = (" << int(ex_1981[35]) << ", " << int(ex_1981[36]) << ");"
-       << "\n       pos60Q = (1, 0) [lambda=0], z70Word = (2, 0) [lambda=0], delta = ("
-       << int(ex_delta[35]) << ", " << int(ex_delta[36]) << ") [lambda=1], 124-letter W_gap = ("
-       << wg35 << ", " << wg36 << ") [lambda=1], spanning F_5^2 (lambda = " << lam_scale
-       << "*x_36 mod 5; G_6 kills x_35 and keeps x_36)!" << endl;
+  assert(lam_scale == 3 && (lam_scale * ex_delta[36]) % 5 == 1 && (lam_scale * wg36) % 5 == 1);
+  cout << "  [2E] Q_{4-syl} benchmark evaluation (F33_G6 rank=32/33 => Q_6 = Q_{4-syl}/<x_35>):"
+       << "\n       J_1, J_2, E_+, E_- (42/36), #1845, #1906 (43/36), S_{1,44} (44/36), L_{47} "
+          "(47/36) ALL = (0, 0);"
+       << "\n       L_1 R_1^-1 (60/44) = (0, 0), L_{1981} R_{1981}^-1 (72/52) = ("
+       << int(ex_1981[35]) << ", " << int(ex_1981[36]) << ");"
+       << "\n       pos60Q (60/42) = (1, 0), z70Word (70/48) = (2, 0) [in ker(Q_{4-syl}->Q_6)];"
+       << "\n       delta (232/138) = (" << int(ex_delta[35]) << ", " << int(ex_delta[36])
+       << ") [lambda_{Q_6}=1], W_gap (124/96) = (" << wg35 << ", " << wg36
+       << ") [lambda_{Q_6}=1], spanning F_5^2 (pulled-back lambda_{Q_6} = 3*x_36 mod 5)!" << endl;
 
   // Classify all 680 primitive 6-syllable root types by projective line in F_5^2 = <(x_35, x_36)>:
   int cnt_zero = 0;
   map<pair<int, int>, int> line_cnt;
-  int ker_lambda_nonzero_q = 0;
+  int ker_q6_nonzero_q = 0;
   for (const string& r : tria) {
     auto ex = eval_q4syl(pow_f2(r, 5));
     for (int i = 1; i <= 34; i++) assert(ex[i] == 0);
@@ -1294,7 +1359,7 @@ static void run_part2_q4syl_and_magnus(const char* argv0) {
     } else {
       pair<int, int> proj = (u == 0) ? make_pair(0, 1) : make_pair(1, (v * inv5[u]) % 5);
       line_cnt[proj]++;
-      if (v == 0) ker_lambda_nonzero_q++;
+      if (v == 0) ker_q6_nonzero_q++;
     }
   }
   cout << "  [2F] 680 primitive 6-syllable (30-gon) types in ker(Q_{4-syl} -> R(2,5)) = F_5^2:"
@@ -1302,11 +1367,11 @@ static void run_part2_q4syl_and_magnus(const char* argv0) {
   for (auto [ln, cnt] : line_cnt) {
     cout << " [" << ln.first << ":" << ln.second << "]=" << cnt;
   }
-  cout << " (ker(lambda) \\ {0} = [1:0] has " << ker_lambda_nonzero_q << " types)." << endl;
+  cout << " (ker(Q_{4-syl}->Q_6) \\ {0} = [1:0] has " << ker_q6_nonzero_q << " types)." << endl;
 }
 
 // ============================================================================
-// Part 3: Delayed-Modulo Fox Jacobian Rational Homology H_1(ker(G -> Q); Q)
+// Part 3: Delayed-Modulo Fox Jacobian Homology H_1(ker(G -> Q); F_{1000003})
 // ============================================================================
 
 static constexpr int64_t MODP = 1000003;
@@ -1483,43 +1548,17 @@ static vector<pair<int, uint32_t>> fox_sparse_row(const Quotient5& Q, int q0, co
   return out;
 }
 
-static vector<string> enum_roots_let_syl(int max_let, int max_syl) {
-  set<string> seen;
-  vector<string> out;
-  auto dfs = [&](auto&& self, vector<string>& syls, int let_len) -> void {
-    if (!syls.empty() && syls.size() % 2 == 0) {
-      string s;
-      for (const auto& u : syls) s += u;
-      int m = int(syls.size());
-      bool proper = false;
-      for (int d = 2; d <= m; d++) {
-        if (m % d == 0) {
-          bool eq = true;
-          for (int i = 0; i < m; i++)
-            if (syls[i] != syls[i % (m / d)]) eq = false;
-          if (eq) proper = true;
-        }
-      }
-      if (!proper) {
-        string key = canon_cyc_syl(to_syl(s));
-        if (seen.insert(key).second) out.push_back(s);
-      }
-    }
-    if (int(syls.size()) == max_syl) return;
-    int fac = syls.empty() ? -1 : ((syls.back()[0] == 'a' || syls.back()[0] == 'A') ? 0 : 1);
-    for (const string& nxt : vector<string>{"a", "A", "aa", "AA", "b", "B", "bb", "BB"}) {
-      int nf = (nxt[0] == 'a' || nxt[0] == 'A') ? 0 : 1;
-      if (fac != -1 && nf == fac) continue;
-      if (fac == -1 && nf == 1) continue;
-      if (let_len + int(nxt.size()) > max_let) continue;
-      syls.push_back(nxt);
-      self(self, syls, let_len + int(nxt.size()));
-      syls.pop_back();
-    }
-  };
-  vector<string> syls;
-  dfs(dfs, syls, 0);
-  return out;
+static string apply_tower_f(const string& s) {
+  // Tower.md §1 doubling substitution: f(a) = b, f(b) = a^-1 b a = "Aba"
+  string out;
+  for (char c : s) {
+    if (c == 'a') out += "b";
+    else if (c == 'A') out += "B";
+    else if (c == 'b') out += "Aba";
+    else if (c == 'B') out += "aBA";
+    else assert(false);
+  }
+  return red_f2(out);
 }
 
 static void run_part3_fox_homology(bool deep_mode, bool part3b_only) {
@@ -1533,14 +1572,18 @@ static void run_part3_fox_homology(bool deep_mode, bool part3b_only) {
   assert(r_G2.size() == 2 && r_2syl.size() == 8 && r_G4.size() == 11 && r_G5.size() == 27 &&
          r_4syl.size() == 68 && r_G6.size() == 59 && r_G8.size() == 332);
 
-  const string w0 = pow_f2("abb", 5);        // (ab^2)^5
-  const string w1 = pow_f2("bAbba", 5);      // f(ab^2)^5
-  const string w2 = pow_f2("AbABAbbab", 5);  // f^2(ab^2)^5
+  const string rt0 = "abb";
+  const string rt1 = apply_tower_f(rt0);
+  const string rt2 = apply_tower_f(rt1);
+  assert(rt1 == "bAbba" && rt2 == "AbaBAbbab");
+  const string w0 = pow_f2(rt0, 5);  // (ab^2)^5
+  const string w1 = pow_f2(rt1, 5);  // f(ab^2)^5 = (bAbba)^5
+  const string w2 = pow_f2(rt2, 5);  // f^2(ab^2)^5 = (AbaBAbbab)^5
   const string J2 = "aabABABaBBabAbABababABBABaBabAABabbabAbbAB";
   const string S1_44 = "abaaBaabaBAAbaBaabaaBabaaBAbABAbaaBAbABAbaaB";
 
   if (!part3b_only) {
-    cout << "\n=== PART 3: Mod-1000003 Fox Jacobian Rational Homology H_1(ker(G -> Q); Q) ==="
+    cout << "\n=== PART 3: Mod-1000003 Fox Jacobian Homology H_1(ker(G -> Q); F_1000003) ==="
          << endl;
 
   vector<int> classes = {1, 2};
@@ -1603,8 +1646,8 @@ static void run_part3_fox_homology(bool deep_mode, bool part3b_only) {
       if (expected_dim >= 0) assert(h1_dim == expected_dim);
       double dt = chrono::duration<double>(chrono::steady_clock::now() - ts).count();
       cout << "  Q=" << Q.name << " (|Q|=" << Q.n << ") " << pname << " (#rels=" << rels.size()
-           << "): rank=" << B.rank << "/" << max_dim << " => dim_Q H_1 = " << h1_dim << " (" << dt
-           << "s)";
+           << "): rank=" << B.rank << "/" << max_dim << " => dim_F1000003 H_1 = " << h1_dim << " ("
+           << dt << "s)";
       for (const auto& [nm, pw] : probes) {
         bool nz = B.is_independent(fox_sparse_row(Q, 0, pw));
         cout << " [" << nm << ":" << (nz ? "NZ" : "0") << "]";
