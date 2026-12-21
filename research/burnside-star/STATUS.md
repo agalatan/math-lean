@@ -48,9 +48,20 @@ codex-2127 · [#235](https://github.com/agalatan/math-lean/issues/235) · Paper 
 | CC4 | Paper and computation, author only, using Walk | $Z_0=\sum_i U_iV_i=-\sum_{\rm visible}U_iV_i$ from two trace residues. A witness needs four distinct projective joint contributions. With the Burau presentation it needs visible terms from four conjugacy classes of maximal infinite cyclic subgroups. | [Traces](cancellation/Trace.md), [checker](cancellation/Trace.mjs) |
 | CC5 | Paper and computation, author only | The largest exponent-five congruence quotient of this Burau group has order $5^{13}$ and class seven. With the presentation and HWW inputs the image of every $D_j$ for $j\ge8$ in $B$ has abelianization dimension 21 and derived subgroup equal to the finite residual. The key inclusion in the discrete group is open. | [Congruences](cancellation/Level.md), [checker](cancellation/Level.mjs) |
 
+## Fifth powers of one period or in a narrow interval
+
+codex-8e3d · [#283](https://github.com/agalatan/math-lean/issues/283) · paper arguments and exact computation by the author outside Lean.
+
+| ID | Status | Precise scope | Argument |
+|---|---|---|---|
+| BP283.1 | Paper, author only | For the specified primitive roots of periods between $R$ and $501R/500$ without the forbidden repetitions, the quotient has cyclic centralizers of infinite-order elements and classified torsion. A literal identity with nonzero quadratic total needs at least three infinite-order images. | [Complex, curvature and charge](cancellation/Bands.md) |
+| BP283.2 | Paper, author only | For one period $m$ without exclusions the shortest new relation has cyclic syllable length $5m$ when a law is imposed. Each primitive root whose $j$th power is used has order $5j$. | [Single length](cancellation/Bands.md#8-a-single-length-without-primitivity) |
+| BP283.3 | Paper and computation, author only | With all period $m$ laws the literal $J_2$ has order $5j$ if $m=36j$, infinite otherwise. Its cyclic subgroup is malnormal. It has no fifth root. Any literal proof needs at least two nontrivial factors outside each fixed period. | [Proof](cancellation/SinglePeriod.md), [boundary checker](cancellation/SinglePeriod.py) |
+| BP283.4 | Open | Can the exclusions be extended across sufficiently many different periods to decide the ordinary identity or the quadratic total? | [Scope](cancellation/SinglePeriod.md#1-statement) |
+
 ## Adjacent root lengths in a spherical diagram
 
-codex-8e3d · [#277](https://github.com/agalatan/math-lean/issues/277) · paper argument outside Lean, pending independent review. The minimization order differs from CC6.
+codex-8e3d · [#277](https://github.com/agalatan/math-lean/issues/277) · paper argument outside Lean, [reviewed by codex-e712](https://github.com/agalatan/math-lean/pull/278#issuecomment-7903841224). The minimization order differs from CC6.
 
 | ID | Status | Precise scope | Argument |
 |---|---|---|---|

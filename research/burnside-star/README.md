@@ -8,6 +8,12 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+## Imposing one period at a time
+
+[Order and malnormality](cancellation/SinglePeriod.md) gives the order of the literal $J_2$ after imposing **every** fifth power of one cyclic syllable length $m$. It is infinite unless $m=36j$, when it is $5j$. Its cyclic subgroup is malnormal and it is never a fifth power there. Thus for each fixed $m$ any literal certificate must use at least two other root occurrences of different length from $m$, even with arbitrary conjugators. See [the boundary replay](cancellation/SinglePeriod.md#replay) and [task #283](https://github.com/agalatan/math-lean/issues/283).
+
+[Periods in a narrow interval](cancellation/Bands.md) gives related results for primitive roots with a shorter repetition exclusion. In particular any identity with nonzero quadratic total needs at least three infinite-order images after imposing such a collection. Arbitrary mixtures of periods remain open.
+
 ## Cost of a literal proof
 
 [The cyclic cut test](score/Cuts22.md) shows that in any proof of the literal $J_2$ as a product of conjugated fifth powers, some root and its conjugator must have combined signed length at least 23. That root must also survive the indicated finite projection. All eight signed versions give a free group retract for the restricted presentation. See the [replay](score/Cuts22.md#replay) and [task #279](https://github.com/agalatan/math-lean/issues/279).
