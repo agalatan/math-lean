@@ -251,6 +251,18 @@ codex-8e3d · [#307](https://github.com/agalatan/math-lean/issues/307) · paper 
 | AC307.3 | Paper, author check | In the ordinary group, the unshifted law and the indicated iterated 42-letter test together are equivalent to finiteness. | [Word test](Actors.md#5-a-word-test-in-the-ordinary-group) |
 | AC307.4 | Open | Do the four commutations hold on conjugate pairs? Can either of the simultaneous fixed-point-free actions be excluded? | [Hypotheses](Actors.md) |
 
+## Restricted orbits and the fixed-point radius
+
+codex-8e3d · [#350](https://github.com/agalatan/math-lean/issues/350) · Paper arguments and exact replays outside Lean
+
+| ID | Status | Statement | Source |
+|---|---|---|---|
+| OR350.1 | Paper, author check | Two adjacent orbits at distinct indices suffice for the shifted 14-letter word. One success at any fixed adjacent depth in an infinite ordinary group gives a nontrivial fixed-point-free action. Two opposite Engel shifts suffice even with different depths of both words and acting subgroups. | [Proof](SmallerOrbits.md) |
+| OR350.2 | Paper and exact replay, author check | Each of the two literal comparisons in §5 tests ordinary finiteness, using the marked HWW table for necessity. | [Proof](SmallerOrbits.md#5-literal-comparisons), [replay](SmallerOrbits.mjs) |
+| OR350.3 | Paper and exact replay, author check | In finite exponent-five pairs the least translate radius forcing the first mark trivial under the fixed-point test is 14, using the marked HWW table. The word at that radius can vanish only on a finite pair. Its commutation with the actor at the free marks is equivalent to ordinary finiteness. | [Proof](FixedRadius.md), [replay](FixedRadius.mjs) |
+| OR350.4 | Paper, author check | If B71 fails for one factor at radius $d$, passing radius $C(d)^k$ with nontrivial first mark forces $2^k$ commuting infinite normal subgroups, with the displayed length bound. | [Proof](SplitTree.md) |
+| OR350.5 | Open | Can one of the orbit bounds or its failure be proved? Does the length-14 witness commute with the actor in the ordinary group? Can one exclude branching or the one-factor alternative? | [Tests](SplitTree.md#4-consequences-for-one-successful-orbit) |
+
 ## Dependency audit
 
 P37 and P42 have separate Lean audits of 20 public theorems each with only standard axioms. The group applications still use the stated external hypotheses and calculations. The following counts are for the original P1–P32 audit.

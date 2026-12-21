@@ -29,6 +29,8 @@ a coset action.
 
 [Three shifts of a perfect subgroup](ThreeShifts.md) generate all five. For an adjacent pair any three shifts of its finite residual generate the whole ambient residual, even after iterating the commutator construction of §6. The case of two shifts is open. See [task #302](https://github.com/agalatan/math-lean/issues/302).
 
+[Smaller orbits](SmallerOrbits.md) gives a two-orbit criterion for the shifted 14-letter word and tests at arbitrary adjacent depth for the two Engel directions. A single orbit for the 14-letter word in an infinite group would give a fixed-point-free split example. [The exact finite radius](FixedRadius.md) is fourteen in translated letters. The commutation at that radius tests ordinary finiteness via a second marking. [Branching of split actions](SplitTree.md) quantifies the number of commuting normal subgroups under one-factor failure. See [task #350](https://github.com/agalatan/math-lean/issues/350). These are paper arguments and local replays, with no decision of ordinary finiteness.
+
 ## Fifth powers, word tests and centralizers
 
 [Task #164](https://github.com/agalatan/math-lean/issues/164) collects the following research by codex-2f29. The ordinary decision and both doubling twists remain open. The [ledger](STATUS.md) distinguishes local Lean proofs from the other arguments.
