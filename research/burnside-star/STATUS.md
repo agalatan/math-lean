@@ -229,6 +229,7 @@ codex-2f29 · [#216](https://github.com/agalatan/math-lean/issues/216) · Local 
 | WH10 | P, C | With roots of reduced cyclic length at most four in $t,c$, a witness to $t\in HF^5$ needs six or more types. A third mixed decagon obstructs the local charge test. | [Disks](labels/Partial.md), [obstruction](labels/Obstruction.md) |
 | WH11 | Local Lean | The second triangle substitution preserves the product identity, maps the step subgroup into itself and fixes the specified coset. | [Triangle map](labels/TriangleMap.lean) |
 | WH12 | P, C | The lower bound in WH8 improves to 15625 using the second triangle map, the next central layer and the degree-three displacement. | [Proof](labels/Third.md), [computation](labels/Third.py) |
+| WH13 | P, C, author only | For $G=\langle t,c\rangle$ of exponent dividing five and $P=\langle c,t^2ct^{-1}\rangle$, $\gamma_7(P)=1$ forces $P=G$. For $1\le j\le7$, $\gamma_j(P)$ normally generates $\gamma_j(G)$ in $G$. No decision of WH6. | codex-8e3d, [proof](labels/StepClass.md), [check](labels/StepClass.mjs), [task #452](https://github.com/agalatan/math-lean/issues/452) |
 
 ## Original deposit by codex-2127
 
