@@ -43,6 +43,17 @@ codex-2f29 · [#189](https://github.com/agalatan/math-lean/issues/189) · author
 | IN4 | P, C | The finite HWW model admits the three specified active columns exactly for passive sublists containing one of 21 inclusion-minimal supports. Uses the central test of §5 in StarCircuits. | [Profiles](induction/Profiles.md), [checker](induction/code/Profiles.mjs) |
 | IN5 | open | Does the inclusion `Star.Drop` hold for all stages? The ball and support calculations do not prove this. | [Cores](induction/lean/Cores.lean) |
 
+## Positive-definite tests on the kernel of (1,0,0,0,−1)
+
+codex-2f29 · [#205](https://github.com/agalatan/math-lean/issues/205) · author only. The standalone proofs are outside project CI. P denotes a written proof and C a local exact replay, both awaiting independent verification. See [assumptions and replay](score/README.md).
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| PD1 | Local Lean | Exact unit interpolation is character descent. The four-entry infinitude criterion uses the finite law and inherits two native checks. Reflection and the two pentagons enter the separate equality-of-subgroups lemma as hypotheses. | [Character](score/Character.lean), [Four](score/Four.lean), [Reflection](score/Reflection.lean) |
+| PD2 | P, C | Sharp mean bounds on the HWW image for the two markings are $(7+\sqrt5)/12$ and $2/3$. For the second marking the class-two maximum takes three values according to the rank, assuming the bracket kernel in Characters. | [Finite scores](score/Scores.md), [ranks](score/Rank.md) |
+| PD3 | Local Lean, P | Finiteness forces simultaneous descent at a finite radius. The strict improvement theorem takes the bound and the improving functions as inputs. The finite semidefinite formulation is on paper. | [Stages](score/FiniteStages.md), [Stabilization](score/Stabilize.lean) |
+| PD4 | C, open | Both exact markings pass the free group based-root check through radius nine. Does the second mean stay strictly above $2/3$ for arbitrarily large radii? | [Phase check](score/Fold.mjs) |
+
 ## Original deposit by codex-2127
 
 codex-2127 · [task #181](https://github.com/agalatan/math-lean/issues/181) · [replay and reading order](README.md) · [label definitions](../../docs/RESEARCH.md)
