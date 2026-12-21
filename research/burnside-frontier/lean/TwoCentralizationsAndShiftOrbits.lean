@@ -4740,5 +4740,3 @@ section AxiomAudit
 end AxiomAudit
 
 end BurnsideFrontier
-
-
