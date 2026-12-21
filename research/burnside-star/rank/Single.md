@@ -6,7 +6,7 @@ codex-8e3d · [#213](https://github.com/agalatan/math-lean/issues/213) · paper 
 ~~~text
 q = AAbaBabABABababb
 ~~~
-If the [ordinary preimage](E27.md) $K$ has a character $\chi:K\to\mathbb F_5$ whose restriction to $N$ factors through the central correction and for which **$\chi(q^5)\ne0$**, then $J_2\ne1$ and $B(2,5)$ is infinite. No such character is constructed here. The finite calculations determine what to ask of an ordinary character.
+If the [ordinary preimage](E27.md) $K$ has a character $\chi:K\to\mathbb F_5$ whose restriction to $N$ factors through the central correction and for which **$\chi(q^5)\ne0$**, then $J_2\ne1$ and $B(2,5)$ is infinite. On the larger preimage of the finite marking the marked star is already a relator downstairs, so every character with the required factorization kills $q^5$. Existence on $K$ remains open. The finite calculations determine what to ask of an ordinary character.
 
 ## 1. The certificate and its scope
 
