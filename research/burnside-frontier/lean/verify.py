@@ -21,6 +21,8 @@ new = [
     here / "PositiveGapAndCentralizerFrontier.lean",
     here / "BridgeGrowthAndDecagon.lean",
     here / "DecagonPotentialsAndSyllableFiltration.lean",
+    here / "StatementAndAdjacency.lean",
+    here / "StatementAndConsecutiveTriple.lean",
 ]
 modules = [*new]
 
