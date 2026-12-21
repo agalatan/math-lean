@@ -26,6 +26,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
+* [Separating changes at one residual input](SameInput.md) shows that infinitude forces all five changes by one common residual conjugator to miss any prescribed finite list and avoid six same-input equalities. Two distinct maximal normal subgroups of the finite residual give avoidance of all ten equalities. This would apply if the forward implication fails. [Task #333](https://github.com/agalatan/math-lean/issues/333), paper proof outside Lean.
+
 * [Commuting directions in the forward plane](PlaneRows.md) shows that in any infinite solution of the forward equation in [#48](https://github.com/agalatan/math-lean/issues/48), at most one of the 36 pairs of lines across distinct shifts can commute. Only two specified choices remain candidates. [Task #329](https://github.com/agalatan/math-lean/issues/329), paper argument and exact coset replays outside Lean.
 
 * [One hit in the whole grid](WholeGrid.md) allows one varying position among all 25 cells and restricts the inputs to the finite residual of any fixed adjacent descendant in the indicated chain. The required polynomial bound is open. [Task #329](https://github.com/agalatan/math-lean/issues/329), paper argument outside Lean.
