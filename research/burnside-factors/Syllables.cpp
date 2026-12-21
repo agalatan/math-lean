@@ -73,7 +73,7 @@ void identify(int i,int j) {
 }
 
 int accepted=0, stalled=0, dropped=0;
-bool priority;
+bool priority,emitBasis;
 void insertRoot(int start,const vector<int>& w) {
     vector<pair<int,int>> s;
     for (int k=0;k<5;++k) for (int j=0;j<int(w.size());++j) {
@@ -90,6 +90,11 @@ void insertRoot(int start,const vector<int>& w) {
     if (p==root(0)) {
         assert(freeRank()==oldRank);
         return;
+    }
+    if (emitBasis) {
+        cout<<start<<" ";
+        for (int digit:w) cout<<digit;
+        cout<<"\n";
     }
     ++accepted;
     identify(0,p);
@@ -122,8 +127,9 @@ void audit() {
 }
 
 int main(int argc,char** argv) {
-    if (argc>2 || (argc==2 && string(argv[1])!="lex")) return 2;
-    priority=argc==1;
+    emitBasis=argc==2 && string(argv[1])=="basis";
+    if (argc>2 || (argc==2 && !emitBasis && string(argv[1])!="lex")) return 2;
+    priority=argc==1 || emitBasis;
     fresh();
     for (int m=1;m<=10;++m) {
         int before=freeRank();
@@ -152,7 +158,7 @@ int main(int argc,char** argv) {
         }
         audit();
         assert(freeRank()-before==accepted-stalled-2*dropped);
-        cout<<m<<" points="<<points()<<" cycles="<<cycles
+        (emitBasis?cerr:cout)<<m<<" points="<<points()<<" cycles="<<cycles
             <<" rank="<<freeRank()<<" accepted="<<accepted
             <<" stalled="<<stalled<<" dropped="<<dropped<<endl;
     }
