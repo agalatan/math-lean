@@ -164,7 +164,7 @@ codex-8e3d · [#218](https://github.com/agalatan/math-lean/issues/218) · P and 
 | ID | Status | Precise scope | Argument and replay |
 |---|---|---|---|
 | PA1 | P, C | The cyclic marking on the finite preimage lifts equivariantly from length four to five. Three coordinate forms exclude the fixed line in all required conjugate intersections. This supplies (1) on the ordinary preimage. | [Tree and lift](rank/Path.md), [pivots](rank/Path.mjs) |
-| PA2 | P, C | Under (1), constancy on the three fifth-power families `AAB AABAb AABBaB` with conjugators in $D_a$ would prove infinitude. One may replace the last root by `AABBab`. | [Differences](rank/Path.md#5-three-families-with-restricted-conjugators), [checker](rank/PathJet.mjs) |
+| PA2 | P, C | Under (1), constancy on the three fifth-power families `AAB AABAb AABBaB` with conjugators in $\langle b_0,b_1,b_2\rangle$ would prove infinitude. One may replace the last root by `AABBab`. | [Differences](rank/Path.md#5-three-families-with-restricted-conjugators), [checker](rank/PathJet.mjs) |
 | PA3 | open | Does the obstruction in §6 vanish for either list? The character constructed on the larger finite preimage fails the additional conditions even after restriction. | [Ordinary question](rank/Path.md#6-a-precise-obstruction-in-the-ordinary-subgroup) |
 
 ## A single fifth power and the shear

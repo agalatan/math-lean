@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 const load = name => import(pathToFileURL(process.cwd()+'/'+name).href)
 const {rows} = await load('../burnside-5/tools/hww.mjs')
-const {mod,closure,v,inv,a,b,power,product,ad,bracket} = await load('code/Hww.mjs')
+const {mod,closure,v,inv,a,b,power,product,ad,bracket,mul,zero} = await load('code/Hww.mjs')
 
 const lead = x => x.findIndex(Boolean)
 const derived = gens => closure(gens.flatMap(x => gens.map(y => bracket(x,y))),gens)
@@ -34,3 +34,19 @@ assert.equal(last(z),3)
 console.log('Pivots for G, G-prime and L:', ...[G,Gp,L].map(B=>B.map(lead).join(',')))
 console.log('Two low forms on the escaping pivots:', L8.slice(0,2).map(first))
 console.log('Final form on the fixed-line representative:', last(z))
+
+// In R_a, the subgroup F on three successive b_i has index 25.
+// Reduce on the right, so the state of g is its left coset gF.
+const F = closure([b,...pair])
+assert.deepEqual(Array.from({length:33},(_,i)=>i+2).filter(i=>!F.some(x=>lead(x)===i)),[6,11])
+function representative(x) {
+  for(const u of F) while(x[lead(u)]) x=mul(x,u)
+  return x
+}
+const orbit=[zero()]
+for(const x of orbit) for(const d of v.slice(0,4)) {
+  const y=representative(mul(d,x))
+  if(orbit.every(z=>z[6]!==y[6] || z[11]!==y[11])) orbit.push(y)
+}
+assert.equal(orbit.length,25)
+console.log('Pivots omitted in R_a: 6,11. Orbit size:',orbit.length)
