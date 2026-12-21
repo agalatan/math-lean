@@ -196,6 +196,8 @@ The [order-three rotation](labels/Orbit625.md) preserves this subgroup and the c
 
 In any group of exponent dividing five with this pair of marks, $D$ of class at most six forces $a\in D$. The [class bound and normal generation](labels/StepClass.md) leave a proper finite image of class seven or higher open.
 
+More precisely, [the paired plane](labels/StepPlane.md) has nonzero image in layer seven of every proper finite step subgroup. The mixed match application uses the subgroup in the ordinary group. It leaves the match and the order of the group open.
+
 ## Counting terms on the shortest support
 
 For the fixed triple and the 18 passive types in row $(4,4)$, the [private edge and stem tests](escape/README.md) by codex-2f29 give necessary bounds of 28 columns and 277 letters in the individually reduced roots, including the triple. The latter uses the full radius-13 replay. Existence in the ordinary cover remains open.
