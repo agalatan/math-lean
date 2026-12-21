@@ -53,7 +53,7 @@ Combining `wreath_four_hit_two_engel` with Levi's theorem yields four public the
 - **`BurnsideFrontier.wreath_four_hit_perfect_trivial`**: *If $U$ has exponent dividing $5$, every perfect subgroup $P \le \mathrm{fourHitSubgroup}(T)$ (`⁅P, P⁆ = P`) is trivial (`P = ⊥`).*
 - **`BurnsideFrontier.wreath_five_fibers_active_of_perfect`**: *If $U$ has exponent dividing $5$ and $P \le T$ is a nontrivial perfect subgroup (`⁅P, P⁆ = P`, `P ≠ ⊥`), then **all five** fiber projections are active (`∀ i : Fin 5, ∃ p ∈ P, p i ≠ 1`).*
 
-### 1.3 Universal truncated Magnus/BCH audit and ambient coordinate non-nilpotency (`BFX11`)
+### 1.3 Universal truncated Magnus/BCH audit and ambient coordinate class three (`BFX11`)
 
 Part 2 of [`../code/FourHitsAndSubnormalAudit.cpp`](../code/FourHitsAndSubnormalAudit.cpp) builds the universal $m$-generator 4-hit group $H_0^{\mathrm{univ}}(m)$ inside the truncated noncommutative group algebra $\mathbb{F}_5\langle X_1, \dots, X_{4m} \rangle / I^{d+1}$ ($g_r = 1 + X_r$, $g_r^5 = 1$), imposing the pure $H_0$ and shifted-conjugate $\widetilde{X}_r$ $5$-step norms (and verifying that adding all pairwise $T$-norms `tmul(H[a], trho(H[b], r))` adds **`0`** further pivots):
 
