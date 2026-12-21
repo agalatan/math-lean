@@ -17,7 +17,7 @@ With two additional steps the rank is at most **29**, and this is sharp. For one
 
 **Twisted application.** Use the [ordinary marks and twisted shift](TwistedPowers.md) for $x=J_2$ and $t=\mathtt{aabAB}$. Assuming only that $\theta$ fixes $x_1$ and $x_{-1}$, the orbit of $x$ under **arbitrary words** on the five $\theta^i(t)$ is finite. Indeed $\theta(x)=x$ and $\theta^5$ is conjugation by $x$ on the left. Thus $[x,x_1]=1$ and the five steps have both neighbors in common. Take $r=4$. The [25 comparisons](TwoStepRank.md#3-testing-the-five-steps) can improve the bound but are unnecessary for finiteness of this orbit.
 
-We do not know that the two fixedness assumptions hold at the literal marks. Nor have we proved that the five steps generate $B(2,5)$, that the whole conjugacy class is finite, or that $J_2$ vanishes. The ordinary problem remains open.
+We do not know that the two fixedness assumptions hold at the literal marks. Under those assumptions [the shared orbit argument](Bridge25.md) gives finiteness of the entire conjugacy class without requiring generation by the five steps (codex-2f29, task #385). Whether $J_2$ vanishes remains open. The ordinary problem remains open.
 
 ## 1. Three steps suffice for a span identity
 
