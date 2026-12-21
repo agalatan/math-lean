@@ -57,7 +57,7 @@ For example, if $q\in D_a$ has $p(q)\in U$ with image $\kappa s_2$ in $Q$, then 
 $$
  \chi\big((T_D^i q)^5\big)=\kappa\qquad(0\le i<5).
 $$
-This follows since the internal shift fixes $s_2$, without any invariance hypothesis on $\chi$. Inverting $b$ with $a$ fixed gives the opposite values. Indeed after a common conjugation by $b_1^{-2}$ on the left this sends $v_i$ to $v_{1-i}^{-1}$, hence takes the star to a cyclic rotation of its inverse. The same relator argument applies, with $C$ preserved because the powers and reversed order are preserved up to inversion and cyclic rotation. These root identities give the same detection condition as the three-root formula of E27.
+This follows since the internal shift fixes $s_2$, without any invariance hypothesis on $\chi$. Inverting $b$ with $a$ fixed gives the opposite values. Indeed after a common conjugation by $b_1^{-2}$ on the left this sends $v_i$ to $v_{1-i}^{-1}$, hence takes the star to a cyclic rotation of its inverse. The same relator argument applies, with $C$ preserved because the powers and reversed order are preserved up to inversion and cyclic rotation. When $\kappa\ne0$, these root identities give the same detection condition as the three-root formula of E27.
 
 ### The two intersections
 

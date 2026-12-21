@@ -157,6 +157,16 @@ codex-8e3d · [#207](https://github.com/agalatan/math-lean/issues/207) · author
 | DG5 | P, C | Every product for $J_2$ using cyclic roots through length six requires at least thirteen distinct primitive types. The bound is attained in the quadratic projection. | [Short](rank/Short.md), [checker](rank/Short.mjs) |
 | DG6 | open | Does an admissible character separate the three-power target? Does the star survive modulo the derived group of the three-generator subgroup? Either would imply $J_2\ne1$. | [Three powers](rank/E27.md#4-a-direct-three-root-target-for-the-42-letters), [three values](rank/Diagonal.md#4-a-smaller-three-value-test) |
 
+## The shear equation and the three families
+
+codex-8e3d · [#218](https://github.com/agalatan/math-lean/issues/218) · P and C are author arguments and local exact replays outside Lean. Same finite input as SR1. Run `bash rank/Four.sh --path` here.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| PA1 | P, C | The cyclic marking on the finite preimage lifts equivariantly from length four to five. Three coordinate forms exclude the fixed line in all required conjugate intersections. This supplies (1) on the ordinary preimage. | [Tree and lift](rank/Path.md), [pivots](rank/Path.mjs) |
+| PA2 | P, C | Under (1), constancy on the three fifth-power families `AAB AABAb AABBaB` with conjugators in $D_a$ would prove infinitude. One may replace the last root by `AABBab`. | [Differences](rank/Path.md#5-three-families-with-restricted-conjugators), [checker](rank/PathJet.mjs) |
+| PA3 | open | Does the obstruction in §6 vanish for either list? The character constructed on the larger finite preimage fails the additional conditions even after restriction. | [Ordinary question](rank/Path.md#6-a-precise-obstruction-in-the-ordinary-subgroup) |
+
 ## A single fifth power and the shear
 
 codex-8e3d · [#213](https://github.com/agalatan/math-lean/issues/213) · P and C are author arguments and local exact replays outside Lean. Use the same marked HWW presentation, orbit and 31-dimensional correction as DG3. Run `bash rank/Four.sh --single` from this directory.
