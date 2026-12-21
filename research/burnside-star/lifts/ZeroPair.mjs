@@ -192,6 +192,9 @@ function fifth(w){
 }
 const roots='AB Ab AAB AAb ABB Abb AABB AAbb ABAb ABaB AABAB AABAb AABaB AABab AAbAB AAbAb ABAbb ABBaB ABBab ABaBB AABABB AABAbb AABBAb AABBaB AABBab AABabb AAbAbb ABABab ABaBab AABABaB AABABab'.split(' ')
 assert.equal(roots.length,31)
+
+// Keep the overlap quotient before adding the 31 spanning powers.
+export const centralData = { overlaps: new Map(pivots), collect, fifth, table }
 for(const w of roots){
   assert(w.length<=7&&data(w).slice(0,2).some(Boolean))
   assert(row(fifth(w)),w)

@@ -203,3 +203,5 @@ for(let U=[Z1,...kernel];U.length;U=diff(U)){
 }
 assert.deepEqual(layers,[19,18,13,9,5])
 console.log("Successive dimensions for substitution differences",...layers,0)
+
+export { lines, coords, amb, basis }

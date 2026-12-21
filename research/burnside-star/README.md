@@ -8,6 +8,24 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+## Small targets, disk diagrams and power identities
+
+The [signed walk test](disks/Walk.md) introduces a second question on literal identities. On each root with nonzero horizontal exponent vector, take the third centered moment of the heights of the horizontal steps, using their normalized signs as weights. If the exponent-weighted sum always vanishes, then the ordinary group is infinite. The proof identifies 113 dimensions of genuine identity totals inside a 135-dimensional space forced by finiteness. [The matrix calculation](disks/Radius.md) works at every root length and identifies the alternating part by these moments.
+
+The [minimum-order theorem](disks/Order7.md) reduces the seventh character to two fixed targets of orders $5^6$ and $5^7$ for the whole shear subgroup. At rank six any exponent-25 image has order at least $5^{10}$. [Twelve matrix tests](disks/Flags.md) distinguish the possible class-six quotients. The [finite permutation formulation](disks/Ambient.md) expresses the missing descent as tests on **every** finite list of ambient relations.
+
+The [finite-dimensional spectral bound](disks/Nine.md) improves to $9/25$ in the absence of a cyclic lift. A [quadratic count](disks/QuadraticFive.md) detects the exceptional degree-five case on an index-five domain and implies $d\ge4$ if it holds on every ordinary identity there.
+
+In the partial presentation with [all eight decagons](disks/Decagons.md), the five marks freely generate, with [linear filling area](disks/Area.md) and [undistorted word length](disks/Paths.md). They remain free after adding [all single sign changes](disks/PowerFour.md). The full exponent law has more relations. For the separate literal identity route see the [matrix identity](disks/Polar.md), the [eight-type case](disks/Types.md) and the [length-six obstruction in arbitrary Nielsen bases](disks/Radius.md).
+
+Run the exact local checks for [#215](https://github.com/agalatan/math-lean/issues/215) from the repository root with Node.js 20 or later.
+
+~~~sh
+for f in Decagons PowerFour Flags Nine QuadraticFive Polar Walk Radius; do
+  node "research/burnside-star/disks/$f.mjs" || exit 1
+done
+~~~
+
 ## Testing the two counts together
 
 Start with the [guide to the open questions](counts/Map.md). It distinguishes the two subgroup ranks, the shortest support and the literal identity problem.
