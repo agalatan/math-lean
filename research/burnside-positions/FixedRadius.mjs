@@ -55,6 +55,24 @@ const product = by(P, inverseWord(H)) + by(P, H) + inverseWord(P + P)
 assert.equal(reduceWord(spell(left) + inverseWord(spell(right))), reduceWord(by(product, S + S + 't')))
 console.log('Balanced product spelling verified in the free product.')
 
+// A second marking interchanges the blocks and inverts the common centralizer target.
+const same = (v, w) => assert.equal(reduceWord(v), reduceWord(w))
+const block = (h,p) => h + p + inverseWord(h + h)
+const A = block(H,P), B1 = block(P,H), V = P + inverseWord(H)
+const C = by('t',inverseWord(S+S))
+same(A+B1, product)
+same(B1+A, by(A+B1,A))
+same(A, by(V,inverseWord(H)))
+same(inverseWord(B1), by(A,inverseWord(V)))
+const newT = by('T',S), newN = 'n' + S
+const newS = by(newT,inverseWord(newN))
+same(newS, inverseWord(S))
+same(inverseWord(newT + newT), H)
+same(by(newT + newT, newS), P)
+same(by(newT,inverseWord(newS + newS)), inverseWord(C))
+same(by('t',inverseWord(S+S+'t')), C)
+console.log('Reversed marking, centralizer target and adjacent descent verified.')
+
 // Append g_i on the right, caching the conjugated block on g_(i+1),...,g_10.
 // Recursion strictly increases i. The tail on g_11,...,g_34 is added linearly.
 const work = Array.from({length: 11}, blank)
