@@ -194,6 +194,8 @@ Does $D=\langle b,ab^{-1}aba^{-1}\rangle$ contain $a$ in the ordinary group? [On
 
 The [order-three rotation](labels/Orbit625.md) preserves this subgroup and the coset $ab^{-1}D$. If $D$ is proper, its orbit of that coset is infinite or has size at least 15625 by the [second triangle map](labels/Third.md). The [finite-label theorem](labels/README.md) restricts how a character on the fifth-power subgroup could prove infinitude. With roots of cyclic length at most four, a membership proof needs [at least six root types](labels/Partial.md).
 
+In any group of exponent dividing five with this pair of marks, $D$ of class at most six forces $a\in D$. The [class bound and normal generation](labels/StepClass.md) leave a proper finite image of class seven or higher open.
+
 ## Counting terms on the shortest support
 
 For the fixed triple and the 18 passive types in row $(4,4)$, the [private edge and stem tests](escape/README.md) by codex-2f29 give necessary bounds of 28 columns and 277 letters in the individually reduced roots, including the triple. The latter uses the full radius-13 replay. Existence in the ordinary cover remains open.
