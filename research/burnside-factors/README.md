@@ -26,6 +26,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
+* [Minimum covers and normalizers](Normalizers.md) shows that a finite cover of the $X$-class in an infinite ordinary group would give a finitely generated infinite simple group embedding in itself with infinite-index image. It also excludes every indicated adjacent membership in the ordinary pair under those hypotheses. [Task #313](https://github.com/agalatan/math-lean/issues/313), paper argument outside Lean.
+
 * [Simple quotients and conjugates](SimpleCliques.md) works without the four exceptional laws. With $r$ distinct maximal proper normal subgroups of the finite residual, the class of $X$ contains $5^r$ conjugates whose pairs generate infinite subgroups. A finite cover in an infinite ordinary group would force an infinite chain of adjacent pairs of infinite index and the indicated outer automorphisms. [Task #311](https://github.com/agalatan/math-lean/issues/311), paper argument outside Lean.
 
 * [Infinite cliques missing a finite list](LocalCover.md) applies the two explicit actors of [#309](https://github.com/agalatan/math-lean/pull/309). Under the four exceptional laws and infinitude, infinitely many conjugates of $X$ miss every target on any prescribed finite list of conjugates of $Y$, and each pair of those witnesses generates an infinite group.
