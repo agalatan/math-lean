@@ -20,6 +20,7 @@ here = Path(__file__).resolve().parent
 new = [
     here / "PositiveGapAndCentralizerFrontier.lean",
     here / "BridgeGrowthAndDecagon.lean",
+    here / "DecagonPotentialsAndSyllableFiltration.lean",
 ]
 modules = [*new]
 

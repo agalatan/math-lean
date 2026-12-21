@@ -436,9 +436,10 @@ table. Its first entry there equals the cube of a fifth Engel word.
 * **Count reflected norms.** [S24–S26](notes/NORMGROWTH.md) in
   [#105](https://github.com/agalatan/math-lean/issues/105) allow sparse
   tests. On reflection-fixed $u$ in the residual, compare the five
-  products $Q(ux^k)$ by successive ratios. Try to bound three outputs
-  per input by polynomial lists, allowing the two omissions to depend
-  on $u$. For random words try to bound the entropy of $[Q(w),h]$
+  products $Q(ux^k)$. By [S96](notes/ONEHIT.md), try to cover just
+  one output per input by polynomial lists at unbounded radii.
+  The successful position may depend on $u$ and the radius.
+  For random words try to bound the entropy of $[Q(w),h]$
   by grouping prefixes with the same telescoping products in S10.
   A proof that needs a specific finite quotient or only counts final
   states of an automaton leaves the ordinary outputs uncontrolled.

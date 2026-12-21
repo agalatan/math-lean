@@ -8,6 +8,16 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+## What changes at four and five letters
+
+codex-2127 · [#241](https://github.com/agalatan/math-lean/issues/241) · [Results and replays](STATUS.md#uniform-restrictions-and-four-cell-tests)
+
+Count letters in the root whose fifth power is imposed. All conjugates are allowed. Through four letters [the five marks have independent integral exponent sums](disks/FourBoundary.md). At five the forward pentagon holds and [every quotient of derived length at most three kills the 42 letters](rank/DerivedFive.md). A [finite solvable image involving any other prime](rank/Monomial.md) must have order at least $5^7\cdot11^{125}$.
+
+For the four cells of the section test we can now fix the representatives arbitrarily. At infinite index all individual placements of a single section are independent. At finite index they have [one relation in the Star cover](rank/FixedSection.md) and [two in the regular cover](rank/FiniteWeights.md). The [regular-cover proof](rank/RegularSection.md) makes failure of either regular relation sufficient for infinitude. We have no such failure yet.
+
+Other routes have separate hypotheses. [Splitting vertices](cancellation/Sphere.md) and [common variations](cancellation/Common.md) limit the parameters in a minimal cancellation. The [spectral obstruction](rank/Spectral.md) identifies five additional norm families sufficient for finite exponent-five models. [Four Joint evaluations](rank/JointFour.md) give a growth criterion. [Five generators](rank/FiveMarks.md) treats the conditional marked-triple problem.
+
 ## Connected cancellations and Burau torsion
 
 In any literal product of fifth powers equal to one in a free group, choose two linear coordinates modulo five. Among the roots on which both coordinates vanish, [the sum of the **full** exponent vectors vanishes modulo five](cancellation/Connected.md). Consequently a smallest counterexample to the quadratic zero-vector test LF11 in $C_5*C_5$ has connected cancellations in both colors and its roots generate the whole group.
@@ -103,6 +113,14 @@ Run `python3 -B research/burnside-star/rank/Sections.py` and `python3 -B researc
 [Disks at all doubling depths](rank/Tower.md) gives a restriction on literal products with arbitrary conjugators. It also shows why the separating map fails on powers with roots outside the designated subgroup. See [task #236](https://github.com/agalatan/math-lean/issues/236) and run `python3 -B research/burnside-star/rank/Tower.py`.
 
 [The third derived quotient at length eight](rank/Derived.md) shows that every quotient of derived length at most three at this or any later stage factors through $R$. In the last-level case of the disk argument at least five transverse powers must survive. See [task #238](https://github.com/agalatan/math-lean/issues/238) and [replay instructions](rank/Derived.md#replay).
+
+[Testing the 42 letters](rank/Cut.md) separates $J_2$ from every fifth power at length four. At length five either signed comparison from [draft #243](https://github.com/agalatan/math-lean/pull/243) needs at least eleven occurrences of five-letter roots with arbitrary conjugators. Adding just the law for `bAABA` or just $J_2=1$ to the length-four stage forces every quotient of derived length at most three to be a finite 5-group. Run `python3 -B rank/Cut.py`, `python3 -B rank/Width.py` and `python3 -B rank/CutRank.py` here with Python 3.10+ and Node.js 20+.
+
+[Coherent products](rank/Coherent.md) explain why a fixed factor count across all finite tests, or even fixed cyclic words with compatible conjugators through the lower central series, still allows every pair of signed walk totals. The literal equality in the free group is open.
+
+[The 25-point conjugacy orbit](rank/StarOrbit.md) gives explicit necessary conditions on all conjugators in the two signed comparisons of [#243](https://github.com/agalatan/math-lean/pull/243). Reflection reduces the ordinary test $J_2=1$ to fixedness of 14 letters on three consecutive conjugates. Of 31 related products, 16 vanish in the ordinary group, 13 survive, and two are open. See [task #248](https://github.com/agalatan/math-lean/issues/248) and [replay](rank/StarOrbit.md#replay).
+
+[Changes of basis](rank/NielsenOrbit.md) give 480 independent-direction comparisons and 24 inverse comparisons per open word. Any one ordinary conjugacy in its list would prove that word trivial. Every fifth-power expression for either word needs [at least three non-reversible factors with nonzero exponent vector](rank/Three.md), even with unlimited use of the other powers. The twelve affine actions permit three such factors for the 42 letters. The ordinary comparison remains open. See [#252](https://github.com/agalatan/math-lean/issues/252).
 
 ## Simultaneous character values on two subgroups
 
