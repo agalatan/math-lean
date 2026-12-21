@@ -26,6 +26,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
+* [Fifteen relations for the finite triple](TripleNorms.md) recover exactly the marked finite images of the consecutive triple and prove fifteen individual additional words are necessary. Eight specified relations are compulsory for the shifted memberships using this list. Modulo the three known lines the two remaining lines lie exactly three commutator steps down from the marked kernel on independent generators. [Task #343](https://github.com/agalatan/math-lean/issues/343), paper arguments and exact JS replays under the HWW input. The ordinary problem is open.
+
 * [One shifted 14-letter word](OneShift.md) gives a membership criterion in the FC quotient and an explicit 24-letter witness equation equivalent to ordinary finiteness. Lean checks the first with standard axioms and the second with two compiled checks. [Two row relations](OneShiftRows.md) isolate three mixed families in independent triples, with a class-seven implication and class-six counterexamples when a family is removed. [Task #341](https://github.com/agalatan/math-lean/issues/341), paper arguments and exact JS replays for the independent triples. Ordinary membership remains open.
 
 * [What one changed cell remembers](CellCosets.md) proves injectivity on the full adjacent subgroup in the quotient by elements of finite conjugacy class. Either coset of a cell already determines the input on a deeper residual. Two matching rows force equality of both marks for the indicated substitution family. [Task #337](https://github.com/agalatan/math-lean/issues/337), paper arguments with a local Lean check of the two-row implication.
