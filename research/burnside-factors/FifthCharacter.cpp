@@ -237,6 +237,34 @@ struct FullPairTest {
     }
 };
 
+// codex-8e3d, #449. PrefixMoments.md. In the free lifts include S
+// as an extra generator, since no exponent law on b is assumed.
+struct PrefixMoments {
+    Mat second, affine;
+
+    PrefixMoments() {
+        E u=B,v=ad(inv(A),B),w=ad(inv(A),v);
+        E p=ad(inv(u),v),r=v*inv(p),lambda=inv(w)*u*inv(v);
+        E s=ad(inv(u*A*A),readWord(literal));
+        assert(s.wt()==6 && r.wt()==3 && lambda.wt()==1);
+        vector<E> gens{lambda,v,r};
+        auto first=brackets({s},gens);
+        assert(first.size()==3);
+        gens.push_back(s);
+        second=span(brackets(first,gens),gens);
+        cout<<"Second differences including commutation with S: "<<second.size()<<endl;
+        affine.push_back(row(s));
+        for(const auto &c:first) affine.push_back(row(c));
+    }
+
+    void check(Basis &b) const {
+        int base=b.depth();
+        b.add(second);
+        for(const auto &r:affine) assert(b.independent(r,true));
+        b.pop(base);
+    }
+};
+
 int main() {
     setup();
     nc=int(coords.size());
@@ -260,7 +288,8 @@ int main() {
     };
     Swapped swapped;
     FullPairTest pairTest(swapped);
-    int cases=0,comparisons=0;
+    PrefixMoments moments;
+    int cases=0,comparisons=0,prefixes=0;
     for (int mask=1;mask<64;++mask) {
         int count=__builtin_popcount(mask);
         bool original=mask>=33;
@@ -268,6 +297,10 @@ int main() {
         Basis b;
         b.add(full[6]);
         for (int i=0;i<6;i++) if (mask>>i&1) b.add(full[i]);
+        if(count==4) {
+            moments.check(b);
+            ++prefixes;
+        }
         for (int j=0;j<=1;j++) {
             if (j) b.add(j1);
             if (original) {
@@ -282,6 +315,8 @@ int main() {
             }
         }
     }
+    assert(prefixes==15);
+    cout<<prefixes<<" four-direction affine quotients checked at rank four"<<endl;
     assert(cases==62 && comparisons==35);
     cout<<cases<<" direction and control cases checked"<<endl;
     cout<<comparisons<<" swapped-pair tests including the exceptional fibre checked"<<endl;
