@@ -162,3 +162,5 @@ for(const i of five.slice(1)) for(const j of five.slice(1)) for(const k of five.
   assert.deepEqual(reduce(value(err)),reduce(plus(zero(),scalar,target)))
 }
 console.log('Witness vector',coordinates.join(''),'and 64 scalar multiples')
+
+export {relations,red,restore,N,C}
