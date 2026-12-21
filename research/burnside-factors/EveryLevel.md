@@ -69,7 +69,7 @@ $(3A+10)M$, by reading the inverses via preimages.
 $\Psi_{A_0M}(c^s)=\Psi_{A_0M}(c)$ for all $s\in S$ are impossible.
 Indeed $D_s=c^{-1}c^s$ would commute locally with every fixed letter
 $t\in S$, by using $t^{c^{-1}}$ as a query. Its length is at most
-$2M+|t|$. By $D_{uv}=D_u^v D_v$, these discrepancies then multiply
+$2M+|t|$. By $D_{uv}=D_v D_u^v$, these discrepancies then multiply
 like a homomorphism on any fixed words on $S$, locally. Explicitly
 expand a word by suffix conjugations. Each conjugation by a fixed
 suffix can be removed, and the factors commute with one another
