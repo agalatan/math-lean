@@ -26,7 +26,7 @@ $$
  C_{220}+C_{103}=C_{213}+C_{110}.
  \tag{1}
 $$
-This equality is forced in the corresponding finite-index case. In the infinite-index case there exists a choice of section breaking it. For $N$ we prove more in §2 below. **Every section breaks (1) if $B$ is infinite.** For $K$ we make no such assertion.
+This equality is forced in the corresponding finite-index case. In the infinite-index case there exists a choice of section breaking it. For $N$ we prove more in §2 below. **Every section breaks (1) if $B$ is infinite.** For $K$, [FixedSection](FixedSection.md) now shows that every section breaks (1) if $[B:H]$ is infinite.
 
 Section 5 gives the consequence for individual character values over the third line. The sums and the individual values have different ranks.
 
@@ -196,4 +196,4 @@ python3 -B research/burnside-star/rank/SectionFold.py
 
 Both scripts use [Seven.py](Seven.py). They check the small model, scalar ranks, support restrictions, packet selection and word folds. The group-theoretic arguments use the inputs of Path and Seven. There is no Lean verification here.
 
-For a concrete section, order the letters $b_{-1},b_0,b_1,b_2,b_3$, and choose the first shortest positive representative in each finite coset. The rank for this fixed choice is open. A single ordinary orbit row outside the 29-dimensional space would suffice. For $N$, testing (1) alone suffices. For $K$ we have no proof that it must fail for this particular section under infinite index. Neither test separates $J_2$ directly. For that stronger goal see the [central prescription](Measure.md).
+For a concrete section, order the letters $b_{-1},b_0,b_1,b_2,b_3$, and choose the first shortest positive representative in each finite coset. The rank for this fixed choice is open. A single ordinary orbit row outside the 29-dimensional space would suffice. For $N$, testing (1) alone suffices. For $K$, (1) fails for this particular section exactly at infinite index by [FixedSection](FixedSection.md). For individual weighted placements in the regular cover, see [RegularSection](RegularSection.md) and [FiniteWeights](FiniteWeights.md). Neither test separates $J_2$ directly. For that stronger goal see the [central prescription](Measure.md).
