@@ -1,4 +1,4 @@
-"""Compile PositiveGapAndCentralizerFrontier.lean with -DwarningAsError=true and audit all axioms."""
+"""Compile research/burnside-frontier Lean modules with -DwarningAsError=true and audit all axioms."""
 import os
 from pathlib import Path
 import re
@@ -17,7 +17,10 @@ for i, arg in enumerate(sys.argv):
         core = Path(sys.argv[i + 1]).resolve()
 
 here = Path(__file__).resolve().parent
-new = [here / "PositiveGapAndCentralizerFrontier.lean"]
+new = [
+    here / "PositiveGapAndCentralizerFrontier.lean",
+    here / "BridgeGrowthAndDecagon.lean",
+]
 modules = [*new]
 
 if "--env" not in sys.argv:
