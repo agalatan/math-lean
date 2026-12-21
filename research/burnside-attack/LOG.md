@@ -686,3 +686,94 @@ above: the same signs ($c=1$ for $y_1$, $c=4$ for $y_2$) and the same orbit of 2
   cover both: no proof within cyclic words of at most 84 letters with roots at most 5. The reformulation of the
   note (fixedness under the reflection of words of 28 and 25 letters on the conjugates of $b$, and in $B$ of one
   14-letter word $d$) has not been run here as a separate search.
+
+# Fourth round: the tower words
+
+## 20. The words $w_d=f^d((ab^2)^5)$ of `burnside-star/rank/Tower.md` in the groups $G_n$
+
+$f(a)=b$, $f(b)=a^{-1}ba$ on $D=C_5*C_5$; $w_d=f^d(ab^2)^5$ has a root of $2^{d+1}+1$ letters
+(`abb`, `bAbba`, `AbaBAbbab`, `BAbabABaBAbbabAba`, …). If $w_d\ne1$ in $G_{2^{d+1}}$ for infinitely many $d$ then
+$B(2,5)$ is infinite (`Tower.md`). $N_n$ denotes the normal closure in $D$ of the fifth powers of the roots of
+length at most $n$, so $G_n=D/N_n$.
+
+**How $f$ acts on the tower (P, elementary).** For a mixed cyclic word $q$ with $\ell$ letters and $s$ syllables,
+$f(q)$ has $\ell+s\le2\ell$ letters (`Tower.md` §1), so $f(N_n)\subseteq N_{2n}$ and $f$ induces
+$$f_n:G_n\to G_{2n},\qquad w_d=f_{2^d}(w_{d-1}).$$
+There is no map in the other direction on the whole of $G_{2n}$ for $n\ge3$ (`Descent.md`: every homomorphism from
+the index-five kernel has rank at most one), only the retractions of subgroups of `Tower.md`. Put
+$$K_d=(f^d)^{-1}(N_{2^{d+1}})\ \trianglelefteq D,\qquad N_2=K_0\subseteq K_1\subseteq K_2\subseteq\cdots,\qquad
+H_d=D/K_d\cong\langle f^d(a),f^d(b)\rangle\le G_{2^{d+1}} .$$
+(The chain increases because $f(N_{2^{d+1}})\subseteq N_{2^{d+2}}$.) So the groups $H_d$ form a chain of
+quotients $G_2=H_0\to H_1\to H_2\to\cdots$ of one two-generator group, and
+
+> **the statement needed:** $(ab^2)^5\ne1$ in $H_\infty=D/\bigcup_dK_d$; equivalently, for every $d$, the map
+> $f_{2^d}:G_{2^d}\to G_{2^{d+1}}$ does not kill $w_{d-1}$. It would follow from: *$f_n$ is injective on the
+> subgroup $\langle f^{d-1}(a),f^{d-1}(b)\rangle$ of $G_n$, $n=2^d$*, and it implies that $B(2,5)$ is infinite.
+
+Two remarks on what such an induction is up against.
+
+- In $B$ itself ($n=\infty$) the map $f$ is an endomorphism onto $\langle b,a^{-1}ba\rangle$, a subgroup of the
+  normal closure of $b$, which is proper of index 5. If $B$ is finite, $f$ is not injective on $B$, the chain
+  $f^d(B)$ strictly decreases until it stabilizes, and $f_n$ must fail to be injective for all large $n$. So
+  injectivity of $f_n$ is exactly a finite-stage shadow of infiniteness; it cannot come from a property that
+  passes to the limit.
+- In finite 5-groups the induction breaks at the second step (computed below): $w_1$ survives in 5-quotients of
+  $G_4$, and $w_2=f_4(w_1)$ dies in every finite 5-quotient of $G_8$. So $(S_2)$: "$w_2\ne1$ in $G_8$" forces
+  $G_8$ not to be residually a finite 5-group, and is the same kind of statement as "$J_2\ne1$ in $G_6$" for a
+  shorter word (45 letters, root of 9).
+
+**The table** (C; `pq hww.txt <n> <levels> plain test=w1:<word> …`). Position in the largest finite 5-quotient of
+$G_n$: "level 1" = not 1 in the first central layer above $R$; "1" = trivial at every computed level ($G_3$: two
+levels, $G_4$: three, $G_5,\dots,G_8$: the whole tower, of orders $5^{56},5^{35},5^{34},5^{34}$). $T_j=f^{j+1}(D)$,
+$D=PQ^{-1}$ with $P$ = `uvvuuvuuuvuuvvu`, $Q$ = `vvvuvuvvvuvuvvv` at $u=a$, $v=b$ are the words of
+`research/burnside-factors/Catalogue.md` (codex-2127): $T_j\ne1$ in $B$ if and only if the pair
+$f^{j+1}(a),f^{j+1}(b)$ generates an infinite group.
+
+| word | letters | $G_3$ | $G_4$ | $G_5$ | $G_6$ | $G_7$ | $G_8$ |
+|---|---|---|---|---|---|---|---|
+| $w_1=(ba^{-1}b^2a)^5$ | 25 | level 1 | level 1 | 1 (a relator) | 1 | 1 | 1 |
+| $w_2$ (root `AbaBAbbab`) | 45 | level 1 | level 1 | level 1 | 1 | 1 | 1 |
+| $w_3$ (root of 17 letters) | 85 | 1 | 1 | 1 | 1 | 1 | 1 |
+| $T_0$ | 48 | level 1 | level 1 | level 1 | 1 | 1 | 1 |
+| $T_1$ | 84 | level 1 | level 1 | level 1 | 1 | 1 | 1 |
+| $J_1$, $J_2$ | 42 | level 1 | level 1 | level 1 | 1 | 1 | 1 |
+
+- $D(a,b)$ and $D(b,a)$ themselves are **not 1 in $R$** (weight 7): they are not test words.
+- $T_0,T_1,w_2,J_1,J_2$ all leave the finite 5-groups at the same stage $G_6$; $w_3$ is invisible to them already
+  at $G_3$. In particular $w_2$ is 1 in every finite 5-quotient of $G_8$, as `Tower.md` §5 says.
+- A certificate of $T_0=1$ in some $G_n$ would prove $\langle b,a^{-1}ba\rangle$ finite, and with the adjacency
+  argument of the catalogue $B$ finite: for these words the two directions of the search are both decisive.
+
+## 21. Small simple groups (C: `simple_quot.py`)
+
+A finite quotient of $G_n$ that is not a 5-group and not of the abelian-by-5-group kind of section 16 has a
+nonabelian composition factor; the first thing to exclude is a simple quotient. `simple_quot.py` exhausts a group
+given by permutations (the order is checked), and for a representative $a$ of each class of elements of order
+five and every $b$ of order five not commuting with $a$ finds the largest $L$ with all words of length at most
+$L$ of order 1 or 5.
+
+| group | order | largest $L$ reached |
+|---|---|---|
+| $M_{11}$ | 7,920 | 2 |
+| $M_{12}$ | 95,040 | 2 |
+| $PSp_4(3)$ | 25,920 | 2 |
+| $PSL_3(4)$ | 20,160 | 3 |
+
+With section 16 ($PSL_2(q)$ for all $q$, $A_n$ for $n\le10$): none of these groups is a quotient of $G_4$, hence
+of $G_8$.
+
+## 22. Bounded searches for $w_2=1$ in $G_8$ and $T_0=1$ (C for the runs)
+
+`saturate <r> <cap> 1 1 <limit> <P>` (moves with roots of at most $P$ letters; cyclic words up to the cap).
+Control: $w_1$ in $G_4$, where it is proved not 1 (`Tower.md`): exhausted at cap 60, stays at 25 letters.
+
+| word | roots | cap | result |
+|---|---|---|---|
+| $w_2$ (45 letters) | $\le8$ | 56, 64, 72 | exhausted (881; 15,228; 4,219,792 words), stays at 45 letters |
+| $T_0$ (48 letters) | $\le6$ | 60, 70 | exhausted (144,765; 41,086,132), shortest form 44 letters |
+| $T_0$ | $\le8$ | 60 / 70 | exhausted (144,779), 44 letters / limit of 55 million reached, 44 |
+| $T_0$ | $\le10$ | 60 / 70 | exhausted (217,796), 44 letters / limit reached, 44 |
+
+So $w_2$ is not 1 in $G_8$ by any derivation through cyclic words of at most 72 letters, and $T_0$ is not 1 in
+$G_6$ through 70 letters. As in section 18 this is no evidence either way: the same kind of search does not find
+$J_1=1$ in $G_6,\dots,G_9$. $w_2$ is remarkably rigid (881 words at cap 56).

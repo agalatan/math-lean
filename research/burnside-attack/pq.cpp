@@ -12,6 +12,7 @@
 // usage: pq <hww.txt> <L> <levels> [shear|plain] [star]
 //         [roots=<file>] [report=<n>]
 //   "shear": the relators are also closed under the shear;  "star": the star subgroup in the last quotient;
+//   test=<name>:<word>: one more test word;  cand=<name>: the test word that probe= and probefile= aim at;
 //   probefile=<file>: the test of probe= for the words of a file;
 //   closure=<file>: for each root of the file, the test words in the normal closure of its fifth power in the
 //   last quotient;  probe=n: at level 1, the words of length n whose fifth power is a multiple of a test word;
@@ -142,6 +143,7 @@ static string sigma(const string& w) { string r; for (char c : w) { if (c == 'a'
 
 int main(int argc, char** argv) {
   load(argv[1]); int L = atoi(argv[2]), levels = atoi(argv[3]); bool shear = argc > 4 && string(argv[4]) == "shear";
+  string candName = "J2";     // cand=<name>: the test word whose line probe= and probefile= look for
   map<string, string> test = {
     {"J1", "aabAABaBBabAbbABababABABaBabAbABabbabABBAB"}, {"J2", "aabABABaBBabAbABababABBABaBabAABabbabAbbAB"},
     {"E+", "aabAABaabABAbaBabABAbaaBAAbaaBAbABabaBAbAB"}, {"E-", "aabaBAbABabaBAbAABAAbAABAbaBabABAbaBaabaaB"},
@@ -161,6 +163,10 @@ int main(int argc, char** argv) {
     printf("%zu extra roots from %s\n", roots.size() - m, argv[i] + 6);
   }
   vector<string> relators;
+  for (int i = 4; i < argc; i++) if (string(argv[i]).rfind("cand=", 0) == 0) candName = argv[i] + 5;
+  for (int i = 4; i < argc; i++) if (string(argv[i]).rfind("test=", 0) == 0) {       // more test words: test=<name>:<word>
+    string t = argv[i] + 5; size_t c = t.find(':'); test[t.substr(0, c)] = t.substr(c + 1);
+  }
   for (int i = 4; i < argc; i++) if (string(argv[i]).rfind("rel=", 0) == 0) {        // extra relators (not fifth powers)
     string w = argv[i] + 4; if (test.count(w)) w = test[w]; relators.push_back(w);
     printf("extra relator %s\n", argv[i] + 4);
@@ -195,7 +201,7 @@ int main(int argc, char** argv) {
     }
     for (int i = 4; i < argc; i++) if (level == 1 && string(argv[i]).rfind("probefile=", 0) == 0) {
       // the same test as probe=, for the words of a file (any length)
-      vector<int> v; for (auto& [name, w] : test) if (name == "J2") { El x = ev(w); sp.reduce(x.tv); v = x.tv; }
+      vector<int> v; for (auto& [name, w] : test) if (name == candName) { El x = ev(w); sp.reduce(x.tv); v = x.tv; }
       ifstream f(argv[i] + 10); string w; long tot = 0, hit = 0;
       while (f >> w) {
         El x1 = ev(w), x = x1; mulel(x, x1); { El x2 = x; mulel(x, x2); } mulel(x, x1); tot++;
@@ -222,7 +228,7 @@ int main(int argc, char** argv) {
             sp.reduce(x.tv); bool z = true; for (int t : x.tv) if (t) z = false;
             if (!z) { nz++;
               for (auto& [name, v] : tv) for (int c = 1; c < 5; c++) { bool eq = true; for (int t = 0; t < T && eq; t++) if ((x.tv[t] - c * v[t]) % 5) eq = false;
-                if (eq) { cnt[name]++; if (name == "J2") printf("CAND %s\n", w.c_str()); } }
+                if (eq) { cnt[name]++; if (name == candName) printf("CAND %s\n", w.c_str()); } }
             }
           } else nz++;
         }
