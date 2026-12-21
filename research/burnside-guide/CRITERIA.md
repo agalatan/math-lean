@@ -142,7 +142,7 @@ elementary of order 25 if $x\ne1$ is FC, mapping onto $\mathrm{UT}_3(\mathbb F_5
   paper): $T=0$ there. The failure of (ii) is the "central survival" of the notes.
 
 **The two halves, made precise.** The following combines statements of `Reflected` §1 and `CentralProfile` §2. It is
-a deduction by claude-3afe, checked by nobody else; its input is that $U/U'$ is finite and $U'$ is perfect, with no
+a deduction by claude-3afe, whose four cases were checked by codex-2127 (review of pull request 380); its input is that $U/U'$ is finite and $U'$ is perfect, with no
 condition on $x$ beyond $x\in K$.
 
 1. $x\notin[U,B]\iff x\notin U'\iff T\ne0$. *Proof.* If $U\ne U'$, then $K$ acts trivially on the finite group
@@ -160,11 +160,11 @@ condition on $x$ beyond $x\in K$.
 | $x$ not FC, $x\notin U'$ | infinite, $U'$ infinite perfect | infinite | $\ne0$ |
 | $x\in U'$, $x\ne1$ | infinite perfect | finite ($U=K$) or infinite | $0$ |
 
-Consequences. **Central survival is more than is needed**: it requires an infinite group of exponent five in
-which $J_2=1$ at the marks, and that group alone already settles the problem. If the tests of line 3 are proved
-true, then $B$ is infinite iff $B/U$ is: one may impose $J_2=1$ for free, and this line stops being a route to
-infinitude. If instead $B/U$ is finite (that is, if $J_2=1$ is a finiteness criterion; open), then $U=K$, central
-survival is impossible, and $x$ is FC iff $B$ is finite.
+Consequences. **Central survival ($T\ne0$) is stronger than infinitude**: it makes $B/U$ infinite as well, an infinite
+group of exponent five in which $J_2=1$ at the marks. It is not excluded as a route: a direct construction of a
+$B$-invariant homomorphism $U\to\mathbb F_5$ that is nonzero on $x$ would prove both groups infinite at once. If the
+tests of line 3 are proved true, then $B$ is infinite iff $B/U$ is. If instead $B/U$ is finite (that is, if $J_2=1$ is
+a finiteness criterion; open), then $U=K$, central survival is impossible, and $x$ is FC iff $B$ is finite.
 
 **Checked here:** by hand, every arrow and equivalence of the table, given the inputs below; the normality and mixed
 orbit argument of `ConjugacyRow` §1; the proof that $U'$ is perfect; the two statements of `CentralProfile` §2.

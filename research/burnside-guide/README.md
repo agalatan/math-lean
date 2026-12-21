@@ -50,9 +50,11 @@ X". Each such equivalence is also a target for infinitude (show that X fails), w
    letters), or that the first equation $S_1$ of Shlepkin's list is false (30 letters a side; an equivalence since
    21 December). $J_2\ne1$ and $d\ge4$ for the star subgroup also suffice, but no converse is known, so they are at
    least as hard. All are spelled out in [CRITERIA.md](CRITERIA.md).
-6. The tests derived from $J_2$ on 21 December ($\theta$-fixedness, the commutator $c$, central survival) are at least
-   as hard to refute as $J_2=1$, and their truth does not decide $J_2$:
-   [which way each test points](CRITERIA.md#the-j_2-line-which-way-each-test-points).
+6. The tests derived from $J_2$ on 21 December ($\theta$-fixedness, the commutator $c$, the vanishing $T=0$ of the
+   central class) all hold if $J_2=1$. Refuting any of them proves $J_2\ne1$, so it is at least as hard; the truth of
+   one of them does not decide $J_2$. Central *survival* points the other way: it is the failure $T\ne0$ of the last
+   test, and it proves $J_2\ne1$ and infinitude.
+   [Which way each test points](CRITERIA.md#the-j_2-line-which-way-each-test-points).
 
 ## What is here
 
