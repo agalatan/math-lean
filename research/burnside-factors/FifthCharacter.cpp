@@ -176,6 +176,67 @@ struct Swapped {
     }
 };
 
+
+// Transverse.md, #441. The full adjacent pair P=<v,w> and exact
+// conjugacy in the remaining four-direction model.
+struct FullPairTest {
+    Mat high;
+    vector<E> low,deep;
+
+    explicit FullPairTest(const Swapped &sw) {
+        E v=ad(inv(A),B),w=ad(inv(A),v);
+        Group p;
+        p.add(v);
+        p.add(w);
+        p.close();
+        for(const auto &g:p.b) if(g.wt()>=5) high.push_back(row(g));
+        assert(p.b.size()==121 && high.size()==117 && !p.bad);
+        for(const auto &g:gen)
+            if(int(g.s.size())+sw.x.wt()<=n)
+                (g.s.size()<=3 ? low : deep).push_back(g.e);
+        assert(low.size()==3 && deep.size()==38);
+        assert(gen[0].s=="ab" && gen[1].s=="aab" && gen[2].s=="abb");
+    }
+
+    void prefixes(Basis &b,const E &z) const {
+        int base=b.depth(), hits=0;
+        for(int i=0;i<125;i++) {
+            E u=z;
+            int k=i;
+            for(const auto &g:low) {
+                u=ad(pw(g,-(k%5)),u);
+                k/=5;
+            }
+            // Weight at least 6+4+4 is invisible through degree 13.
+            for(const auto &c:brackets({u},deep)) b.add(row(c));
+            bool hit=!b.independent(row(u));
+            assert(hit==((i%5+i/5%5)%5==1));
+            if(hit) ++hits;
+            b.pop(base);
+        }
+        assert(hits==25);
+    }
+
+    void check(Basis &b,const Swapped &sw,int mask,bool controlAdded) const {
+        int base=b.depth();
+        b.add(high);
+        int level=b.depth();
+        b.add(sw.all);
+        bool exceptional=!controlAdded && !(mask&32);
+        assert(b.independent(row(sw.x))==!exceptional);
+        b.pop(level);
+        if(exceptional) {
+            for(int i=0;i<5;i++) {
+                b.add(sw.column[i]);
+                assert(b.independent(row(sw.z[i]))==(mask!=30 || i!=3));
+                b.pop(level);
+            }
+            if(mask==30) prefixes(b,sw.z[3]);
+        }
+        b.pop(base);
+    }
+};
+
 int main() {
     setup();
     nc=int(coords.size());
@@ -198,6 +259,7 @@ int main() {
         {34,1,3,4,3,0,0}, {34,1,3,4,3,0,0}
     };
     Swapped swapped;
+    FullPairTest pairTest(swapped);
     int cases=0,comparisons=0;
     for (int mask=1;mask<64;++mask) {
         int count=__builtin_popcount(mask);
@@ -215,6 +277,7 @@ int main() {
             }
             if(count+j==4) {
                 swapped.check(b,mask,j);
+                pairTest.check(b,swapped,mask,j);
                 ++comparisons;
             }
         }
@@ -222,4 +285,5 @@ int main() {
     assert(cases==62 && comparisons==35);
     cout<<cases<<" direction and control cases checked"<<endl;
     cout<<comparisons<<" swapped-pair tests including the exceptional fibre checked"<<endl;
+    cout<<comparisons<<" full-pair tests and 125 low conjugator prefixes checked"<<endl;
 }
