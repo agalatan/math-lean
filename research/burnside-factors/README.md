@@ -26,6 +26,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
+* [Simple quotients and conjugates](SimpleCliques.md) works without the four exceptional laws. With $r$ distinct maximal proper normal subgroups of the finite residual, the class of $X$ contains $5^r$ conjugates whose pairs generate infinite subgroups. A finite cover in an infinite ordinary group would force an infinite chain of adjacent pairs of infinite index and the indicated outer automorphisms. [Task #311](https://github.com/agalatan/math-lean/issues/311), paper argument outside Lean.
+
 * [Infinite cliques missing a finite list](LocalCover.md) applies the two explicit actors of [#309](https://github.com/agalatan/math-lean/pull/309). Under the four exceptional laws and infinitude, infinitely many conjugates of $X$ miss every target on any prescribed finite list of conjugates of $Y$, and each pair of those witnesses generates an infinite group.
 
 * [Two commuting hits lie in one coset](PerfectShifts.md) closes the remaining shift of [the two-row test](Shift.md) under the exceptional law. For an infinite pair at most nine of the 25 indicated commutators vanish. A single word of length at most $64 k^2$ avoids two hits on each of $k$ specified infinite pairs. A conjugator of length at most 25 suffices to miss any five conjugates of $Y$.
