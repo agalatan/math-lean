@@ -26,6 +26,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 ## Following the tests through further substitutions
 
+* [One shifted 14-letter word](OneShift.md) gives a membership criterion in the FC quotient and an explicit 24-letter witness equation equivalent to ordinary finiteness. Lean checks the first with standard axioms and the second with two compiled checks. [Two row relations](OneShiftRows.md) isolate three mixed families in independent triples, with a class-seven implication and class-six counterexamples when a family is removed. [Task #341](https://github.com/agalatan/math-lean/issues/341), paper arguments and exact JS replays for the independent triples. Ordinary membership remains open.
+
 * [What one changed cell remembers](CellCosets.md) proves injectivity on the full adjacent subgroup in the quotient by elements of finite conjugacy class. Either coset of a cell already determines the input on a deeper residual. Two matching rows force equality of both marks for the indicated substitution family. [Task #337](https://github.com/agalatan/math-lean/issues/337), paper arguments with a local Lean check of the two-row implication.
 
 * [Pairwise separation with one residual input](PairCover.md) proves that a repetition among the five changes at every residual conjugator is equivalent to finiteness. It removes the extra kernel assumption by excluding a simultaneous cover of conjugated pairs by locally finite cosets. [One word value for all five changes](ValueInput.md) restricts that input to a single 42-letter value on the residual if there are at least 16 maximal kernels, in particular if the single forward implication fails. [Task #335](https://github.com/agalatan/math-lean/issues/335), paper arguments outside Lean.
