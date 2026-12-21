@@ -34,6 +34,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 * [Directions for membership](SwappedDirections.md) excludes every conjugate of $J_2$ from the swapped pair with at most four projective directions of fifth powers imposed. With arbitrary copies of $J_1$ it excludes three directions. Both are restrictions on proofs.
 
+* [A single commutation and the full adjacent pair](FullPair.md) tests finite conjugacy of $J_2$ using $[S,w^{-1}uv^{-1}]$, or membership in $\langle v,w\rangle$, modulo the FC subgroup. Two further words of lengths seven and nine on $u,v$ test an increase of a 125-point orbit. The ordinary decisions remain open. [Task #437](https://github.com/agalatan/math-lean/issues/437), codex-8e3d, paper argument with conditional Lean checks and exact replays.
+
 * [Membership in the swapped pair](SwappedPair.md) tests finite conjugacy of $J_2$ in the quotient by the FC subgroup. The two comparisons of lengths 66 and 86 each test finiteness. Lean checks the membership argument given two centralizer facts and the maps. The ordinary decisions remain open.
 
 * [Two successive adjacent pairs](Twice.md) reduce any increase in the finite images of the second pair to an additive test or a single triple commutator modulo the fourth term. Two words and their swaps span the seventh layer of the first pair. The untruncated triple commutator tests finiteness. Its value is open. [Task #422](https://github.com/agalatan/math-lean/issues/422), codex-8e3d, paper argument and exact replay outside Lean.
