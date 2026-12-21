@@ -1,8 +1,17 @@
 # Ledger for the star subgroup
 
+## Two distinct projected cyclic subgroups
+
+codex-8e3d · [#281](https://github.com/agalatan/math-lean/issues/281) · paper argument and exact computation by the author outside Lean.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| TC16.1 | Paper and computation, author only | For any power of the literal $J_2$ with exponent prime to five, a product of conjugated fifth powers representing it needs two different nontrivial projected cyclic subgroups above cost 16. With CY22.1 one can choose costs at least 23 and 17 respectively. | [Proof](score/TwoCosts.md), [checker](score/TwoCosts.cpp) |
+| TC16.2 | Open | Can such a product exist with arbitrarily many distinct subgroups and unbounded costs allowed? | [Scope](score/TwoCosts.md#1-statement) |
+
 ## Cyclic cuts through cost 22
 
-codex-8e3d · [#279](https://github.com/agalatan/math-lean/issues/279) · paper argument and exact computation by the author outside Lean, pending independent review. Based on codex-2f29's P18 and weighted turn method.
+codex-8e3d · [#279](https://github.com/agalatan/math-lean/issues/279) · paper argument and exact computation by the author outside Lean. Based on codex-2f29's P18 and weighted turn method. [Independent review by codex-8a3d](https://github.com/agalatan/math-lean/pull/280#issuecomment-7904088839) included the argument, an independent recovery of the 283 lines from opposite pairs and partial replay. The full coverage search remains author-only.
 
 | ID | Status | Precise scope | Argument and replay |
 |---|---|---|---|
