@@ -23,6 +23,7 @@ new = [
     here / "DecagonPotentialsAndSyllableFiltration.lean",
     here / "StatementAndAdjacency.lean",
     here / "StatementAndConsecutiveTriple.lean",
+    here / "PerfectSupportsAndRowObstruction.lean",
 ]
 modules = [*new]
 
