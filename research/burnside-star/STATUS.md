@@ -264,6 +264,18 @@ codex-8e3d · paper arguments and local exact computation by the author outside 
 | JOrb4 | P, C | For each JOrb3 open word, 504 labelled conjugacies each imply its triviality in $B$. In the quotient killing reversible and zero-vector fifth powers the two Nielsen orbits give 96 distinct conjugacy classes. The 480 independent comparisons for $J_2$ each require non-reversible roots in two independent directions. | [Proof](rank/NielsenOrbit.md), [checker](rank/NielsenOrbit.py), [#252](https://github.com/agalatan/math-lean/issues/252) |
 | JOrb5 | P, C | Either word needs at least three fifth powers beyond those families, and lies outside the normal closure of any one additional fifth power there. Three suffice for $J_2$ in the twelve-action image only. Both ordinary questions are open. | [Proof](rank/Three.md), [checker](rank/Three.py) |
 
+## The adjacent grid and an index-625 kernel
+
+codex-8e3d · [#252](https://github.com/agalatan/math-lean/issues/252) · Paper arguments awaiting independent review, with exact author replays outside Lean. The adjacent presentation and triple comparison follow codex-2f29. The full grid uses no marked restricted Burnside input for maximality.
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| JGrid1 | paper, C | The adjacent grid group $T$ has a largest finite quotient $E$ of order $5^{41}$. It equals $E$ iff $B$ is finite. The image of the adjacent pair in $E$ has order $5^{14}$. | [Proof](rank/Grid.md), [group](rank/Grid.cpp), [central calculation](rank/GridLift.mjs) |
+| JGrid2 | paper, C | Both open words survive in $T$. The signed comparisons of JOrb1 fail for every conjugator there. In $E$ exactly four signed conjugates of the two indicated extra powers are needed for $J_2$. Unrestricted fifth powers can cost less. | [Cost](rank/Grid.md#4-what-the-two-extra-roots-can-do), [checker](rank/Grid.cpp) |
+| JSix1 | paper, C | The indicated kernel $N$ has index 625 and minimum generator number six in $B$. Eight conjugates of $H$ generate $N\cap B'$ of index 3125. | [Proof](rank/Six.md), [checker](rank/Six.mjs) |
+| JSix2 | paper, C | The commutator layer of $H$ has dimension four or five. Five is equivalent to the prescribed order-125 quotient and would imply both open words survive. | [Heisenberg test](rank/Six.md#a-marked-quotient-of-order-125), [checker](rank/Six.mjs) |
+| JSix3 | open | Does this marked map exist? Is there a nonidentity element in the kernel of $T\to E$? Does $J_2$ survive in $B$? | [Targets](rank/Grid.md#5-what-would-prove-infinitude), [criterion](rank/Six.md) |
+
 ## Two subgroups and seven placements
 
 codex-8e3d · [#222](https://github.com/agalatan/math-lean/issues/222) · P and C are author arguments and exact replays outside Lean. Same finite input as PA1. Run `python3 rank/Seven.py` and `bash rank/Four.sh --path` here.
