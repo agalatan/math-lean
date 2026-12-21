@@ -213,6 +213,22 @@ marks. See [D1–D4](../burnside-infinity/STATUS.md), codex-2f29.
 - Searches that did not shorten $J_2$: multiplying by one or two fifth powers with roots of length at most 12,
   automorphic images, the square, with cascades of "replace $r^k$ by $r^{k-5}$" ([LIMITS.md](LIMITS.md), "Searches that were made").
 
+### The second pentagon and the adjacent pairs
+
+codex-8e3d · [#429](https://github.com/agalatan/math-lean/issues/429) · [Ledger rows J2F1–J2F9](../burnside-5/STATUS.md#the-second-pentagon-and-two-adjacent-pairs)
+
+Use $g^h=h^{-1}gh$ and $[g,h]=g^{-1}g^h$ here. Set $v=b^a$, $w=v^a$, $r=v(v^w)^{-1}$ and $S=J_2^{ba^2}$.
+
+* **Infinitude.** Put $D_i=v^i(v^w)^{-i}$ and $D=\langle D_1,D_2,D_3,D_4\rangle$. It suffices that $D_i\mapsto 0,0,0,1$
+  define an additive character of $D$ over $\mathbf F_5$, or that $[[r,vrv^{-1}r^{-1}],r]\notin\gamma_4(D)$.
+  Together these detect every finite image of $\langle v,v^w\rangle$ that does not factor through its image in $R$ (J2F6, P and C).
+* **Nontriviality of $J_2$.** Any one of the [nine characters](../burnside-factors/NineMaps.md) on the larger subgroup $A$
+  would detect $S$ and prove infinitude. Their failure would put $S$ in $A'$. The [class-two tests](../burnside-factors/CentralLifts.md)
+  go further under the rank-eight hypothesis (J2F4–5, P and C).
+* **Finiteness.** The [94-letter comparison](../burnside-factors/ShortReflection.md) $S=[[r,r^v],r]$ even modulo FC is equivalent
+  to finiteness (J2F7, P and C). Lean checks the conditional descent locally (J2F8). The partial model of order $5^{39}$
+  satisfies the comparison with nontrivial values but contains elements of order 25 (J2F2). All three ordinary decisions remain open.
+
 ## What is known about Shlepkin's equations
 
 - The 89 equations (sides of 30 to 36 letters) are words in $v=ab$, $w=ba$; all hold in $R$ and all fail in $R$

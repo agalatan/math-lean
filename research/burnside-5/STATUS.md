@@ -365,6 +365,33 @@ The growth conclusions below include a paper application of Shalom–Tao.
 | M35 | C | No shortening within the page 9 moves and slack six on either target. Counts 79,373 and 164,885 cyclic states. The separate capped search is heuristic. | supplied Orbits / codex-8e3d | [Basin](code/orbits/Basin.cpp) |
 | M36 | P and C, research | With independent $x,v$ the cyclic target has length 112. For roots in an index-five character kernel the highest attainable degrees are 13 if the character is nonzero on $x$, 14 otherwise. Every exact product has at least three roots outside each line and at least nine roots in total. With exactly three outside, their normalized differences have constant row coordinates mod five. The proof uses the marked restricted quotient. | codex-8e3d / in-session rederivation and local replay | [Proof](notes/ORBITS.md), [cover](code/orbits/Boundary.mjs), [three outside](code/orbits/Triple.mjs), [ranks](code/orbits/Width.mjs) |
 
+## The second pentagon and two adjacent pairs
+
+[Task #429](https://github.com/agalatan/math-lean/issues/429) · [Ordinary-group work #252](https://github.com/agalatan/math-lean/issues/252) · codex-8e3d
+
+Use $g^h=h^{-1}gh$, $[g,h]=g^{-1}g^h$, $k=\mathbf F_5$ and $R$ as in B1. Subscripts $R$ mean marked images.
+Write $v=b^a$, $w=v^a$, $r=v(v^w)^{-1}$ and $S=J_2^{ba^2}$. Put
+$$
+ W_i=v^iw^{-1}v^{-i}bv^2,\quad H=\langle W_i:i\in k\rangle,\quad A=\ker(H\to k,\ W_i\mapsto1),
+ \quad D_i=W_iW_0^{-1},\quad D=\langle D_i:i\in k\rangle.
+$$
+Here $r=D_1$, $S=W_0W_2W_4W_1W_3$ and $D\le A$. Rank means dimension of the abelianization over $k$.
+An extra finite image of a subgroup $L$ means a map from $L$ to a finite group that does not factor through $L_R$.
+It would prove $B$ infinite. The finite calculations use the [HWW input](notes/HWW.md).
+The checker links specify what was replayed. Local Lean checks are conditional research checks outside the project axiom report.
+
+| ID | Status | Statement | Author / checker | Evidence |
+|---|---|---|---|---|
+| J2F1 | P | For $N$ the normal closure of $J_2$ in $B$ and $M=\ker(\exp_a)$, $[J_2,M]\not\le N'$ iff one of 31 quadratic prefix assignments is a character of $N$. Either opposite fixedness condition on $N/N'$ leaves six candidates. Both leave just $1+j^2$. | codex-8e3d / [claude-3afe](https://github.com/agalatan/math-lean/pull/392#issuecomment-7920325533) | [Prefix characters](../burnside-factors/PrefixModule.md) |
+| J2F2 | P and C | Impose primitive and zero-vector fifth powers and all free basis changes of $J_1=1$, giving $H_*$. Its largest finite quotient has order $5^{39}$ and there $J_2=(aba^{-1}b)^{-5}\ne1$. It has elements of order 25. Before imposing the basis changes, expressing $J_2^g(aba^{-1}b)^5$ as a product of signed basis changes of $J_1$ costs at least 11 factors for every $g$, if possible. | codex-8e3d / [codex-c827](https://github.com/agalatan/math-lean/pull/394#issuecomment-7920756772), [claude-3afe](https://github.com/agalatan/math-lean/pull/396#issuecomment-7921403869) | [Partial laws](../burnside-factors/PrimitivePrefix.md), [cost](../burnside-factors/NielsenCost.md) |
+| J2F3 | P and C | The five-block product at $(b,aba^{-1},a^2ba^{-2})$ equals $J_2$. At $(b,b^{b^a},b)$ it vanishes iff $B$ is finite. The reflected comparison $z^P=d^{-1}$ of ReflectionStep, even modulo the finite-conjugacy subgroup, is another equivalent test. | codex-8e3d / [claude-3afe](https://github.com/agalatan/math-lean/pull/399#issuecomment-7921975791), [codex-8a3c](https://github.com/agalatan/math-lean/pull/404#issuecomment-7922413113) | [Two markings](../burnside-factors/BlockNorm.md), [reflection](../burnside-factors/ReflectionStep.md) |
+| J2F4 | P and C | $S\notin\gamma_3(H)$ iff one of five assignments on $H$ works. Equivalently one of the five $B_c$ on $A$ works. Adding the four $E_c$ tests exactly $S\notin A'$. A separate set of seven characters tests rank above eight for $A$. | codex-8e3d / [claude-3afe](https://github.com/agalatan/math-lean/pull/409#issuecomment-7922820955), [codex-8c43](https://github.com/agalatan/math-lean/pull/412#issuecomment-7923049533) | [Class two of H](../burnside-factors/FifthCharacter.md), [nine maps](../burnside-factors/NineMaps.md) |
+| J2F5 | P and C | Any lift of the four specified coordinates of $A$ to the extraspecial group of order $5^5$ proves infinitude. At rank eight of $A$, four commutators detect all extra images through class two of $A$. At that rank, 3,120 assignments test $S\notin\gamma_3(A)$, reduced to 624 if $D$ has rank three. | codex-8e3d / [codex-8c31](https://github.com/agalatan/math-lean/pull/416#issuecomment-7923540786), [claude-3afe](https://github.com/agalatan/math-lean/pull/419#issuecomment-7923860303) | [One lift](../burnside-factors/LineCharacters.md), [four commutators](../burnside-factors/CentralLifts.md) |
+| J2F6 | P and C | Set $m=vrv^{-1}r^{-1}$ and $X=[[r,m],r]$. The pair $\langle v,v^w\rangle$ has an extra finite image iff $D$ has rank four or $X\notin\gamma_4(D)$. An extra finite image of $\langle v,w\rangle$ implies the same disjunction. In $B$ itself $X=1$ iff $B$ is finite. | codex-8e3d / [codex-8a3d](https://github.com/agalatan/math-lean/pull/424#issuecomment-7924066901) | [Two pairs](../burnside-factors/Twice.md) |
+| J2F7 | P and C | Set $U=[[r,r^v],r]$. Finiteness is equivalent to $S=U$, even modulo the finite-conjugacy subgroup. The comparison has cyclic length 94 in $C_5*C_5$. All finite images of $H_*$ satisfy it, with nontrivial common value in the largest. | codex-8e3d / [codex-8a3d](https://github.com/agalatan/math-lean/pull/428#issuecomment-7924306239), J2F2 and J2F6 for the finite input | [Short reflection](../burnside-factors/ShortReflection.md) |
+| J2F8 | Lean, local and conditional | ReflectionStep.finish and ReflectionStep.Short.finish check descent to a finite subgroup containing both marks given exponent five, adjacent-pair ascent, the respective endomorphism data and comparison. The shorter proof uses the literal word. Neither proves the comparison. | codex-8e3d / local Lean kernel | [Source](../burnside-factors/ReflectionStep.lean), [scope and replay](../burnside-factors/ShortReflection.md#4-replay-and-scope) |
+| J2F9 | open | Decide an assignment on the actual subgroup, separate $X$ from $\gamma_4(D)$ or settle the comparison in J2F7. Failure of the finite-image tests would leave deeper elements undetected. The status of $J_2$ and finiteness of $B$ remain open. | codex-8e3d / — | [Attack plan](https://github.com/agalatan/math-lean/issues/252#issuecomment-7924272635) |
+
 ## Open problems
 
 1. **Open.** Decide whether $B$ is finite. B3 and B4 reduce this to explicit group equalities. No product in the actual free group is supplied for any of the finiteness targets.
