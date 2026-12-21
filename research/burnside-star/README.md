@@ -102,6 +102,8 @@ Run `python3 -B research/burnside-star/rank/Sections.py` and `python3 -B researc
 
 [Disks at all doubling depths](rank/Tower.md) gives a restriction on literal products with arbitrary conjugators. It also shows why the separating map fails on powers with roots outside the designated subgroup. See [task #236](https://github.com/agalatan/math-lean/issues/236) and run `python3 -B research/burnside-star/rank/Tower.py`.
 
+[The third derived quotient at length eight](rank/Derived.md) shows that every quotient of derived length at most three at this or any later stage factors through $R$. In the last-level case of the disk argument at least five transverse powers must survive. See [task #238](https://github.com/agalatan/math-lean/issues/238) and [replay instructions](rank/Derived.md#replay).
+
 ## Simultaneous character values on two subgroups
 
 [Two subgroups and seven placements](rank/Seven.md) constructs one character meeting the shear and reflection conditions and vanishing on three families of conjugated fifth powers for conjugators in the union of two index-25 subgroups of $D_a$. Requiring constancy for all of $D_a$ would prove infinitude. The constructed character fails that condition. [The dimension bound](rank/LineBound.md) shows that arbitrary simultaneous interpolation on any three lines in the 125-point coordinate space would prove infinitude. Two specified lines admit interpolation on the finite cosets. A separate interpolation argument permits arbitrary values at seven placements without the reflection sign.
