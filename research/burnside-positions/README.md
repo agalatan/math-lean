@@ -27,6 +27,8 @@ a coset action.
 
 [One commutator out of five](ConjugationTests.md) settles the fifth position for conjugation actions. For $z=E_+$ it suffices to bound the number of values of $[a,z^t]$ on any transversal of the cosets $u\langle b\rangle$ by a polynomial through arbitrarily large radii. The bound is open. The argument uses [two centralizations](ConjugationTests.md#2-two-centralizations-force-all-five) and [finite colors](ConjugationTests.md#3-finite-colors-in-a-perfect-group).
 
+[Two residuals](TwoResiduals.md) leave only [two explicit words](TwoResiduals.mjs) to generate the full residual. For ordinary free marks a single membership tests equality. The same overlap argument reduces finite index of the subgroup in FullPair to the earlier first orbit and one more 16-letter word. See [task #475](https://github.com/agalatan/math-lean/issues/475).
+
 [Three simultaneous shifts](ThreeShiftIndex.md) of any finitely generated subgroup have finite index in the join of all five. The coset action has derived length at most four. The three-point stabilizer modulo the five-point stabilizer has class at most three, sharp by an [exact two-row example](ThreeShiftIndex.py). See [task #471](https://github.com/agalatan/math-lean/issues/471).
 
 [Three shifts of a perfect subgroup](ThreeShifts.md) generate all five. For an adjacent pair any three shifts of its finite residual generate the whole ambient residual, even after iterating the commutator construction of §6. The case of two shifts is open. See [task #302](https://github.com/agalatan/math-lean/issues/302).
