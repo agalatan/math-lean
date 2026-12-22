@@ -41,7 +41,7 @@ function shifted(w){
 // Every identification follows from a base loop, a fifth power at
 // an arbitrary vertex, or equal successors of identified vertices.
 const alphabet='uUvV'
-function enumerate(words){
+export function enumerate(words,relators=roots){
   const par=[0,1], rows=[[],[]]
   function find(i){
     if(!i)return 0
@@ -78,7 +78,7 @@ function enumerate(words){
   }
   for(const w of words)loop(1,w)
   for(let i=1;i<par.length;i++)if(find(i)===i){
-    for(const w of roots)loop(i,w.repeat(5))
+    for(const w of relators)loop(i,w.repeat(5))
   }
   let n=0
   for(let i=1;i<par.length;i++)if(find(i)===i){
