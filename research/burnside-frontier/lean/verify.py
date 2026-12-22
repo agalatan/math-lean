@@ -28,6 +28,7 @@ new = [
     here / "TwoCentralizationsAndShiftOrbits.lean",
     here / "CollisionDescentAndSingleInput.lean",
     here / "CellCosetsAndNormalizerGrowth.lean",
+    here / "InfiniteOrderJ2AndClass6.lean",
 ]
 modules = [*new]
 
