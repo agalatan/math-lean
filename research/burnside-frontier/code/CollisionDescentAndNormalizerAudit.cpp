@@ -41,8 +41,7 @@
 //             16 / 16 commuting with l).
 //
 // Build & run (zero warnings on Clang and GCC):
-//   c++ -O3 -std=c++17 -Wall -Wextra -Werror -Werror=comment \
-//     research/burnside-frontier/code/CollisionDescentAndNormalizerAudit.cpp -o /tmp/cdna && /tmp/cdna
+//   c++ -O3 -std=c++17 -Wall -Wextra -Werror -Werror=comment research/burnside-frontier/code/CollisionDescentAndNormalizerAudit.cpp -o /tmp/cdna && /tmp/cdna
 
 #ifdef NDEBUG
 #undef NDEBUG
