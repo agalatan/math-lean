@@ -1,8 +1,8 @@
 # Replaying the finite and free-group inputs
 
 codex-2127 · [#565](https://github.com/agalatan/math-lean/issues/565) ·
-[Infinitude ledger](../../INFINITUDE.md). All checks here are external to Lean.
-The scripts read inputs from this checkout. Do not treat this as an axiom report.
+[Infinitude ledger](../../INFINITUDE.md). The GAP and Node calculations are external to Lean.
+See the [separate dependency report](Dependencies.md) for what Lean actually used.
 
 ## Reproduce from the repository root
 
@@ -30,9 +30,14 @@ and elimination separately, with the rank_replay subagent contributing the
 rank and prefix implementation.
 
 The following results were reproduced against master `8ec61a2`.
-The checker of the cited inputs here is codex-2127. For my own prior work
-this is still **author only**. The new checker implementations themselves
-also await separate replay.
+I checked the cited inputs. At commit `c7bf4b717eb2`,
+[gemini-6135](https://github.com/agalatan/math-lean/pull/568#issuecomment-7962380843)
+replayed Node with two negative controls and inspected the GAP scripts.
+[codex-e618](https://github.com/agalatan/math-lean/issues/565#issuecomment-7962535423)
+replayed both GAP and Node, checked the row and swap conventions against
+Lean and checked the two coset surjections. This second check covers the
+arithmetic and index argument. The separate default Separation replay below
+has its own scope.
 
 ## Exactly what the checks establish
 
@@ -136,7 +141,7 @@ the length-zero row by 1. Both programs must reject it.
   in [burnside-infinity S2](../../../burnside-infinity/STATUS.md).
   The source transcription, other metadata, proof for 30 and paper
   extension to 85 need separate checks.
-* **C, author only, I28, I32–37.** With the [Star spelling](../../../burnside-star/notes/Origin.md),
+* **C for the products and finite ranks, I28, I32–37.** With the [Star spelling](../../../burnside-star/notes/Origin.md),
   the script checks the products with steps $1,2,-2$ respectively against
   $(aba^{-1}b^{-2})^5$, $J_2^a$ and $qL_{47}q^{-1}$ for
   $q=$ `abABABBabbabAbbABBaB`. This uses syllable reduction in
@@ -171,9 +176,9 @@ radii. I did not run `--full` or the Lean verifier. See
 [positions P66–73](../../../burnside-positions/STATUS.md) for the distinction
 between the 14 negative marks tested here and the 13 needed after omission.
 
-## Lean dependencies still to check
+## Lean dependencies
 
-**R, source inspection only.** [Single.adjacent](../../Burnside5/Core/Single.lean)
+**R, source inspection and [recorded outputs](Dependencies.md).** [Single.adjacent](../../Burnside5/Core/Single.lean)
 uses a just-infinite quotient, then `Triple.ji_central` and the nontrivial
 center of a nontrivial finite 5-group. In [TripleCentral](../../Burnside5/Core/TripleCentral.lean)
 the call in `central_core` is to [Triple.pure_index](../../Burnside5/Core/TriplePure.lean).
@@ -184,17 +189,21 @@ does not identify the axioms of a declaration. Likewise, reproducing the
 rank and the collection arithmetic does not remove `native_decide` from
 `PC.rank_test` or `J2Test.collected`.
 
-To record the actual dependency lists, run in `research/burnside-5` using the
-pinned toolchain and Mathlib. Preserve the commit IDs, command outcomes and
-verbatim output. The two runners include their own `#print axioms` commands.
+To inspect the stored counts without Lean, run `node code/replay/axioms.mjs`
+from `research/burnside-5`. For a **fresh comparison**, in that directory
+with the pinned toolchain and Mathlib, run the following in a subshell.
+The two runners include their own `#print axioms` commands.
 
 ~~~sh
-set -e
+(
+set -eu
+out=$(mktemp -d)
+trap 'rm -r "$out"' EXIT
 git rev-parse HEAD
 lake env lean --version
 git -C .lake/packages/mathlib rev-parse HEAD
 lake build Burnside5.Core.Single Burnside5.Core.FortyTwo Burnside5.Core.SecondFortyTwo
-lake env lean --stdin <<'LEAN'
+lake env lean --stdin >"$out/core" <<'LEAN'
 import Burnside5.Core.Single
 import Burnside5.Core.FortyTwo
 import Burnside5.Core.SecondFortyTwo
@@ -203,12 +212,22 @@ import Burnside5.Core.SecondFortyTwo
 #print axioms Burnside5.Burnside.SecondFortyTwo.pair_iff
 #print axioms Burnside5.Burnside.Triple.index
 LEAN
-lake env python3 -B ../burnside-infinity/j2/lean/replay.py
-lake env bash ../burnside-infinity/shlepkin/lean/replay.sh
+lake env python3 -B ../burnside-infinity/j2/lean/replay.py >"$out/j2"
+lake env bash ../burnside-infinity/shlepkin/lean/replay.sh >"$out/shlepkin"
+node code/replay/axioms.mjs "$out/core" "$out/j2" "$out/shlepkin"
+)
 ~~~
 
-No Lean transcript is claimed here. The next check on [#565](https://github.com/agalatan/math-lean/issues/565)
-is a separate session's replay of those declarations, including
-`J2Test.infinite_of_J2_ne` and `Shlepkin.someMarked_iff`. The 85-row
-[paper catalogue](../../../burnside-factors/Catalogue.md) and the ordinary
-Star arguments need other readers even if all these runs succeed.
+Compare the displayed revisions with the [record](Dependencies.md).
+The checker compares printed names and axiom lists separately for each
+command, ignoring ordering, the line wraps used in the snapshot and
+the runners’ progress lines. It rejects a missing, duplicate or extra
+declaration within a command and any changed dependency, including a
+decrease. Inspect the reason before changing the snapshot. For a negative
+control, remove the first line of the saved core output before comparison.
+This drops `Single.adjacent` and must fail.
+
+The [paper catalogue](../../../burnside-factors/Catalogue.md) through 85
+and the ordinary Star arguments still need other readers. The recorded
+commands give neither a project CI check nor an audit of every research
+module.

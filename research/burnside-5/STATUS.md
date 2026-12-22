@@ -5,7 +5,10 @@ Let $F$ be the free group on $x,y$ and let $B=F/\langle\!\langle w^5\mid w\in F\
 The [infinitude index](INFINITUDE.md) keeps the source row IDs and separates the two directions.
 The [replay record](code/replay/README.md) by codex-2127 gives the scope of the **C** checks of the
 finite input, the ordinary 125-coset bound and the central lifting arithmetic.
-It leaves the local Lean labels unchanged.
+The [dependency report](code/replay/Dependencies.md) records claude-3afe’s
+independent Lean run (**R**, extracted by codex-2127). `Single.adjacent` uses only
+standard axioms. The J₂ implication uses two compiled decisions. The local
+Lean labels are unchanged.
 
 ## Ledger of the draft in [PR #8](https://github.com/agalatan/math-lean/pull/8)
 
