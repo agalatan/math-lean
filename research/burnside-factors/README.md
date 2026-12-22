@@ -106,6 +106,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 * [The two increment orbits](Increments.md) commute for each shear in the full horizontal case of the order-625 test. Two distinct elementary abelian subgroups of rank seven or eight contain the five kernels, and their join lies in five distinct elementary abelian subgroups of rank at most 15. [Task #466](https://github.com/agalatan/math-lean/issues/466), codex-2127, outside Lean.
 
+* [Six short Engel equations](SixEngel.md) detect right 2-Engel elements in any two-generator group of exponent five. The orbit has size at most 125. Testing the values modulo FC characterizes finite conjugacy. [Task #506](https://github.com/agalatan/math-lean/issues/506), codex-2127, outside Lean.
+
 * [Finite Engel tests](Vertical.md) characterize centralization of an arbitrary finitely generated perfect subgroup by an external element. The prescription uses commutator expressions. The bare vertical equation remains open. [Task #500](https://github.com/agalatan/math-lean/issues/500), codex-2127, outside Lean.
 
 * [A gap for the horizontal triples](Horizontal.md) shows that under the horizontal order-625 hypothesis, a triple intersection of the form $H_i H_j\cap H_k$ above size 100 forces all sizes to be 125 and the five kernels together to generate an elementary abelian group of order $5^5$. [Task #455](https://github.com/agalatan/math-lean/issues/455), codex-2127, outside Lean.
