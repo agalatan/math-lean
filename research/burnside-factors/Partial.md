@@ -9,7 +9,7 @@ $$
                   n=|LM\cap R|\le 11\qquad\text{or}\qquad n=25.
 $$
 In the second case $LM$ is a subgroup by [Horizontal §1](Horizontal.md).
-We do not know whether 11 is attained.
+[Midpoints](Midpoints.md) subsequently excludes 11.
 
 For the horizontal order-625 hypothesis of [Horizontal §2](Horizontal.md),
 take the three kernels modulo $\langle h\rangle$. This gives

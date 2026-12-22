@@ -95,6 +95,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 * [What the first loss of a triangle forces](Surface.md) shows that the three powers either extend together to a basis or give a genus-three surface word in a rank-six free factor at every intermediate level. A first loss kills 32 independent classes simultaneously. Existence of a loss remains open. [Task #408](https://github.com/agalatan/math-lean/issues/408), codex-2127, paper argument and free replay outside Lean.
 
+* [Eleven hits are impossible](Midpoints.md) improves the horizontal upper bound to 50. [Plane counts](Midpoints.py), [coset replay](Midpoints.cpp), [task #489](https://github.com/agalatan/math-lean/issues/489), codex-2127, outside Lean.
+
 * [Products of two planes](Partial.md) sharpen the horizontal bound from 100 to 55. For pairwise disjoint planes (apart from the identity) in any exponent-five group, at most eleven elements of a third plane lie in the product of the other two unless all 25 do. [Coset replay](Partial.py), [task #478](https://github.com/agalatan/math-lean/issues/478), codex-2127, outside Lean.
 
 * [Four runs](FourRuns.md) exclude the full horizontal case below, giving the upper bound 100. Thirteen commutations suffice for an abelian orbit under two marks, five for finiteness using SecondFortyTwo, and nine for finite conjugacy of the literal $J_2$. [Exact replay](FourRuns.py), [task #477](https://github.com/agalatan/math-lean/issues/477), codex-8e3d, outside Lean.
