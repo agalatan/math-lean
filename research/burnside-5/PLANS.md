@@ -235,16 +235,22 @@ table. Its first entry there equals the cube of a fifth Engel word.
   the common freedom in the six degree-six columns. A linear fit
   permits more combinations than an actual product. Require an
   explicit free reduction for a positive result.
-* **Three marked shifts.** [S69–S71](notes/SHIFTCOVER.md)
-  ([#141](https://github.com/agalatan/math-lean/issues/141)) prove
-  the paired inner equations sufficient in the ordinary group and
-  settle the independent law problem. For $t=a^b$, $c=a^t$ seek
-  finite conjugacy of $I(a,c)$ or three of the five outer equalities
-  $E(a,a^j t)=1$. Both $I(a,c)$ and $S(a,c)$ are nontrivial in the
-  finite marking. For two shifts only one ratio is available. To
-  reduce three to two, try to obtain a second centralization of
-  a conjugate of that ratio using the original edge. The triple
-  argument requires both. Do not assume the independent law here.
+* **One marked ratio.** By [S101](notes/EDGEPARTNERS.md)
+  ([#543](https://github.com/agalatan/math-lean/issues/543)), under
+  shear stability it suffices to show that $V$ and $c^t c$ are
+  partners, with $t=a^b,c=a^t$. Without stability seek a second
+  partner $(c^t c)^c$. A single hit forces every infinite conjugate
+  pair to split off $\langle a\rangle$ from the subgroup generated
+  by $a$ and the admissible centralizing multipliers. Try to violate
+  this by a product of multipliers. The [paired inner test](notes/SHIFTCOVER.md)
+  still needs both inner relations. The individual inner value is
+  nontrivial in the finite marking.
+* **A single family.** In [S102](notes/EDGEFAMILY.md) take $Z=c^t c$.
+  Compare $D(ux^i)$ on fixed and inverted residual inputs by the
+  sixth Engel test. Try to exclude three pairwise nonpartners at a
+  fixed position, or allow the position to vary with each input.
+  A nonidentity value instead proves infinitude. Checking $D$ in
+  the largest finite image cannot distinguish the alternatives.
 * **One reflection.** Under just $I(m,n)=1$ put $g=n^{-2}m$,
   $d=g^{n^3}$ and $A=[m,(m^n)^2]$. Try to show $[A,[g,d]]=1$.
   By [S98](../burnside-factors/ShiftOrbits.md#two-extra-reflections-at-the-original-kernel)

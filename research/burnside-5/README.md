@@ -141,7 +141,12 @@ for shear stability, even when $j$ varies with $u$.
 entry to be a whole set whose right differences pairwise generate
 finite subgroups. A uniform bound on the size of a set of selected
 values in which every two generate an infinite group also suffices.
-These bounds and the first-edge equality are open.
+Under stability, [one finite pair](notes/EDGEPARTNERS.md) now
+suffices at the first edge, including a pair from two shifted steps
+of the same edge. [A combined test](notes/EDGEFAMILY.md) uses the
+same five choices of position on both fixed and inverted residual
+inputs. Its bounds, an actual finite pair and the first-edge
+equality remain open.
 
 [One increment](notes/FIXED.md) gives a separate route. Finite range of
 $L(vy)$ on inverted $v$ in $M$ would suffice by S16. S17 gives five
