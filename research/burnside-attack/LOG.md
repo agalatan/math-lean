@@ -1020,3 +1020,47 @@ hypotheses (OppositeStep §4, ledger row B62).
 **State.** The gap is open. Its exact form: under (H), for some conjugate $p$ of $A$ with $\langle A,p\rangle$
 infinite, a second conjugate $q'$ of $A$ with $A^{q'}=p$; or a second partner subgroup $F(A)^g$ containing
 $D_r(A,p)$ by any other means.
+
+## 30. Centralizer elements of a generator recorded in `research/`: list and verdicts (survey, no result)
+
+Question left by section 29: is there, anywhere in `research/`, an unconditional identity $[c,y]=1$ in $B$ with
+$c\notin\langle y\rangle$, and does it give the second conjugator $q'=cq$ that the gap needs?
+
+**How the search was done.** `grep` over every `*.md` and `*.tex` under `research/` (this folder excluded) for
+"centraliz/centralis", `C_B(`, `C_R(`, "commutes with": 346 files have a hit. The centralizer of a *generator*
+of $B$ (patterns $C_B$, $C_N$, $C_K$ of $x,y,a,b$) is named in 9 files only; those were read at every hit:
+`burnside-5/main.tex`, `burnside-5/STATUS.md`, `burnside-5/notes/PLANE.md`, `burnside-5/sources/Burnside-Grid.tex`,
+`burnside-pentagon/fixed.md`, `ledger.md`, `STATUS.md`, `burnside-factors/OppositeStep.md`, `Crossings.md`. Of the
+other 337 files I read the matching lines of the twelve with the most hits (Increments, StepClass, positions
+`STATUS.md`, PlaneRows, Neighbors, Crossings, the centralizer note of burnside-frontier, FIXED, MIRROR,
+TwistedPowers, Third, OneOverlap) and of MEMBERSHIP and the sources Burnside-Period, -progress, -J. The rest
+was not read line by line, and no script was rerun for its output. So this is a survey of what is *recorded*,
+not a proof that nothing exists.
+
+| # | candidate | where | holds in | supplies $q'$? |
+|---|---|---|---|---|
+| 1 | $C_R(y)=\langle y\rangle\times V$, $V$ elementary abelian of order $5^8$ on eight explicit vectors (pivots 11, 16, 23, 25, 26, 29, 32, 34) | `burnside-pentagon/fixed.md`, ledger B55 | $R$ only (**C**) | in $R$ yes, but only in a way that is empty for the gap (below) |
+| 2 | the fixed image $I=\pi C_N(y)\le V$ | fixed.md, B61–B64 | $\dim I$ unknown; $\dim I\ge5$ only *if* $x\in L_5(B)$ | no: no element of $C_N(y)$ is exhibited |
+| 3 | the 76 shortest words $w$ (length 31) commuting with $y$ in $R$, e.g. `XyxyXYxyXyxyXYxYXyxYXYxyXyxYXYx` | B55, B56, `FixedLift.mjs` | $R$; in $B$ each commutation is open, and for 16 of them it is equivalent to finiteness | no |
+| 4 | $D=[f,y^{-1}e]=y^{-1}(y^e)^2(y^{e^2})^{-1}$; $[D,y]=1$ iff $\langle y,e\rangle$ finite | B54 (**Lean**) | conditional (an equivalence, not an identity) | no; and if it held, everything is inside $F(y)$ |
+| 5 | $C_N(y)=1$ in some infinite marked group iff all finite stages $L_i$ are avoided; $x\notin L_4(B)$ | B50–B52 (Lean, and P author only) | the ledger keeps $C_N(y)=1$ as a live possibility for a quotient | shows the opposite direction is open |
+| 6 | $c_1=y^{-1}y^{W_r(y,y^x)}\in C_B(y)$ | OppositeStep §4 | only under the step commutation $Z_r=1$ | no (section 29, attempt 1) |
+| 7 | $[g,h]=1$, $(gh^j)^5=g^5\in C_B(h)$, $h=((bb^a)(bb^a)^a)^a$ | `sources/Burnside-Period.tex`, theorem "An independent commuting direction" | in $S=B\rtimes\langle s\rangle$, with $g\notin B$; $g^5$ is trivial in $R$ | no: $h$ is a product of four conjugates of $b$, not a conjugate of a generator, and the commuting element is a twisted one |
+| 8 | helpers of $J_1$, $S_{-1}$: $e$ commuting with $g_1=(\mathtt{aabAAB},s^2)$ | burnside-frontier centralizer note; my sections 1, 19 | in $R\rtimes\langle s\rangle$; in $B$ only as the hypothesis $eg=ge$ of a Lean lemma | no |
+| 9 | "$z$ commuting with two translates $a^{b^i},a^{b^j}$ makes $\langle z,b\rangle$ finite"; "$C_{\bar Q}(\bar a)\cap\bar H=1$ in $B/\mathrm{FC}(B)$" | burnside-positions P1, P6 (**Lean**) | implications and a statement in a quotient | no element given |
+| 10 | $C_B(A)$ for the group $A$ of automorphisms (squarings and the swap): cyclic of order 5 iff $B$ finite | sources Burnside-progress, -J; MEMBERSHIP | centralizer of automorphisms, not of a generator | not the object needed |
+| 11 | commuting rows, good steps, $C_B(J)\supseteq\langle\delta(s)\rangle$ | Neighbors, PlaneRows, StepClass, TwistedPowers | each under a stated hypothesis (a fixed point, a commutation, a quotient by FC) | no |
+
+**Verdict.** No unconditional element of $C_B(y)\setminus\langle y\rangle$ is recorded in what I read; every
+candidate holds in $R$, or in a twisted extension, or under a hypothesis that is itself one of the open tests.
+The ledger in fact treats the opposite as open (row 5).
+
+**What $R$ says about the gap (P, mine only).** In $R$ a second conjugator always exists, for a reason that
+cannot survive: $R$ has class 12 and the swap of the generators is an automorphism, so $[\gamma_{11}(R),q]\ne1$
+for every conjugate $q$ of a generator (otherwise both generators centralize $\gamma_{11}$ and
+$\gamma_{12}=1$). For $g\in\gamma_{11}$ with $z=[q,g]\ne1$ one has $q'=q^g=qz$ with $z$ central: $q'\sim q$,
+$q'\ne q$, $A^{q'}=A^q$. But then $d=q'^3q^{-3}=z^3$ is central and $F(A)^d=F(A)$: the intersection is empty
+of content. So the finite quotient can never serve as evidence for a replacement: there the second element of
+$Q(p)$ comes from the centre, and the case the proof needs has trivial centralizer.
+
+**State.** Section 29's gap is unchanged: open, with no candidate in the repository.
