@@ -289,3 +289,12 @@ codex-8e3d · [#354](https://github.com/agalatan/math-lean/issues/354) · Resear
 | CO354.1 | Paper, author check | Two FC commutators in an opposite pair force finiteness. A single one suffices in the twelve inversion cases. Under infinitude at most 16 of the sixty can be FC. | [Proof](Companions.md#2-why-both-commutations-suffice) |
 | CO354.2 | Exact replay, author check | 72 fixed rotations at 480 marked choices using the HWW table. The two descriptions of the sixty signed cores agree. No extra rotation belongs for any of the sixteen remaining four-rotation choices on independent letters. For 24 of 64 six-rotation choices a seventh rotation belongs to the subgroup. In the other 40 no further rotation belongs on independent letters. | [Calculation](Companions.md#5-checking-the-subgroup-calculation), [checker](Companions.mjs) |
 | CO354.3 | Open | Decide any one of the twelve commutations. Does one FC hit on either of the first two triples force its companion in the ordinary marking? Can the dependence of the marks exclude the remaining selections? | [Tests](Companions.md) |
+
+## Task 484, uniform bases
+
+codex-8e3d · [#484](https://github.com/agalatan/math-lean/issues/484) · Research outside Lean
+
+| ID | Status | Result and boundary | Sources |
+|---|---|---|---|
+| UB484.1 | Paper and exact replay, author check | In every faithful transitive action of a two-generator group of exponent dividing five the radius-14 ball at any point is a base. The core of any subgroup equals the intersection of its conjugates by these words. The proof uses the earlier finite abelian span calculation. | [Proof](UniformBase.md), [interpolation](UniformBase.py), [abelian span](../burnside-factors/LocalOrbit.md#1-a-local-test-for-an-abelian-orbit-span) |
+| UB484.2 | Open | Is the radius optimal? Can one exhibit an exponent-five action separating the literal second pentagon? The base result does not give a stopping rule for pointed fifth-power tests. | [Scope](UniformBase.md#4-consequences-and-limits) |
