@@ -128,6 +128,7 @@ def quadratic():
                 D = Z
             assert not mult(mult(D, D), D)
     print("Cyclic dimension 18 and 63 cubic identities verified.")
+    return X, Y, mult  # Reused in burnside-factors/Rectangles.py.
 
 
 if __name__ == "__main__":
