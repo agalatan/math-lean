@@ -37,7 +37,7 @@ $$
  v_j=v^{e^j},\quad z_0=1,\quad z_{i+1}=b v_{2i} z_i,\quad
  t_i=e^{2i} b^i .
 $$
-Use $k=bv$ and the substitution $\psi(a)=(ab^{-2})^k$, $\psi(b)=b^k$ of [ShortPartners](ShortPartners.md#4-a-single-letter-for-the-literal-pentagon). In the free product of the two order-five cyclic groups the [replay](LiteralB.mjs) gives
+Use $k=bv$ and the substitution $\psi(a)=(ab^{-2})^k$, $\psi(b)=b^k$ of [ShortPartners](ShortPartners.md#4-a-single-letter-for-the-literal-pentagon). In $\mathbb Z*C_5$, with $a$ of infinite order and $b^5=1$, this substitution defines an endomorphism since it sends $b$ to a conjugate. It also induces an endomorphism of $B$ by the exponent law. We need no induced map on $C_5*C_5$. The [replay](LiteralB.mjs) in $\mathbb Z*C_5$ gives
 $$
  \psi(J)=J,\qquad \psi^i(b)=b^{z_i},\qquad \psi^i(v)=v^{e^{2i}z_i}
       \quad(0\le i<5),\qquad z_5=J^{-1}.
@@ -92,4 +92,4 @@ node research/burnside-factors/ShortPartners.mjs
 node research/burnside-factors/FinitePartners.mjs
 ~~~
 
-The first replay uses only word reduction modulo the two generator fifth powers. The other two check the cited word and finite inputs. The deductions using finite partners and propagation are on paper. There is no new Lean verification.
+The first replay uses only word reduction modulo $b^5=1$. The other two check the cited word and finite inputs. The deductions using finite partners and propagation are on paper. There is no new Lean verification.
