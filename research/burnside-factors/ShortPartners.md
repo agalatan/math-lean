@@ -137,7 +137,7 @@ AAgkkGCgiiiGEEgfGeegIIGccgKGaa
 Multiplying the value by $\varepsilon(a)=babb$ gives $b^3$. Thus $a,b\in F(J)$.
 * For $t=ba$ use the same eleven letters with this new input. They generate $B$ by the small coset check below.
 
-In each case subgroup closure and the two-pair theorem give the result. The test with step $b$ alone remains open here. The generation argument cannot work directly for $b$ as both substitutions preserve the kernel of the exponent of $a$ modulo five and $J$ belongs to that kernel.
+In each case subgroup closure and the two-pair theorem give the result. The [test with step $b$ alone](LiteralB.md) uses mixed finite pairs. The generation argument cannot work directly for $b$ as both substitutions preserve the kernel of the exponent of $a$ modulo five and $J$ belongs to that kernel.
 
 **The coset check.** Use the [Coset125](Coset125.py) loop construction. Start with a name for the subgroup and trace the eleven words there as loops. At every remaining name trace the fifth powers of the sixteen roots in the checker. A new name records the endpoint of a path. Identify the endpoints of required loops and merge the same-letter successors of equal names, including inverse edges. This only identifies equal right cosets. The run uses 2,024 names and ends with a single name and all four edges present. Thus both generators belong to the subgroup.
 
