@@ -251,6 +251,18 @@ table. Its first entry there equals the cube of a fifth Engel word.
   fixed position, or allow the position to vary with each input.
   A nonidentity value instead proves infinitude. Checking $D$ in
   the largest finite image cannot distinguish the alternatives.
+* **Midpoint and norm.** For [S103](notes/PARTNERMIDPOINT.md)
+  ([#550](https://github.com/agalatan/math-lean/issues/550)), take
+  $m=m(x^y,x^{y^{-1}})$ and $e=E_5(m,x)$. Test $e=1$ directly.
+  The fourth term survives in $R$. For the combined test try to put
+  one $D(ux^j)$ in $F(x)$ for each fixed residual input, starting at
+  $u=1,e$. The first already requires the edge pair. For the plain
+  norm try comparisons with $Q(m)$ using four transverse
+  roots. After killing one fifth on the cyclic cover there are three
+  remaining conjugacy classes. Test the same choices of conjugators
+  across the six assignments in [S105](notes/NORMFOUR.md).
+  [S104](notes/NORMTWIST.md) excludes a commuting shear factor at $m$
+  but gives no obstruction at $e$.
 * **One reflection.** Under just $I(m,n)=1$ put $g=n^{-2}m$,
   $d=g^{n^3}$ and $A=[m,(m^n)^2]$. Try to show $[A,[g,d]]=1$.
   By [S98](../burnside-factors/ShiftOrbits.md#two-extra-reflections-at-the-original-kernel)
