@@ -13,7 +13,7 @@ $$
                   [u_i,v_j]=1\quad\Longrightarrow\quad
                   \langle u\rangle=\langle v\rangle .
 $$
-Moreover the common line must be $\langle g^{-1}A\rangle$ or $\langle g^{-2}A\rangle$, and **at most one** of these lines can occur in a fixed infinite solution. Thus among the six lines in each of two distinct shifted planes, at most one of the 36 ordered choices can commute.
+Moreover the common line must be $\langle g^{-1}A\rangle$ or $\langle g^{-2}A\rangle$, and **at most one** of these lines can occur in a fixed infinite solution. Thus among the six lines in each of two distinct shifted planes, at most one of the 36 ordered choices can commute. In fact [Neighbors §1](Neighbors.md#1-no-commuting-directions-for-the-forward-equation) excludes all 36 choices, using §2 below for independent directions and a general argument for parallel ones.
 
 For example $[g,A^n]=1$ suffices for finiteness. Even allowing any independent directions instead of these two and any distinct shifts still suffices. We have no proof that an appropriate commutation occurs. The implication of [S66](../burnside-5/notes/SHIFTED.md#s66-the-product-test) from finiteness to the shifted relation uses the stated finite Burnside calculation there.
 
@@ -136,4 +136,4 @@ node "$s/shiftedCosets.mjs"
 
 The last command replays the [S67](../burnside-5/notes/SHIFTED.md#s67-five-signed-cases-in-the-ordinary-group) input. The first scanner uses the prefix of [PairedCover.cpp](../burnside-5/code/shear/PairedCover.cpp). The second adapts the independent right coset routine of [threeShifts.mjs](../burnside-5/code/shear/threeShifts.mjs).
 
-The individual cases $g^{-1}A$ and $g^{-2}A$ remain open. No search cutoff is used as a deduction. This is a restriction on an infinite solution of the forward equation. Neither the shifted implication, the value of $J_2$ nor finiteness of the ordinary group is decided.
+The [fixed element test](Neighbors.md#1-no-commuting-directions-for-the-forward-equation) rules out both individual cases $g^{-1}A$ and $g^{-2}A$ as well. No search cutoff is used as a deduction. This is a restriction on an infinite solution of the forward equation. Neither the shifted implication, the value of $J_2$ nor finiteness of the ordinary group is decided.
