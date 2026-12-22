@@ -935,3 +935,26 @@ There is no exact computation to run here.
 marked quotient with $\langle a,J\rangle$ finite, $\langle a,J^b\rangle$ is finite. A counterexample is an infinite
 marked quotient and would prove $B$ infinite; a proof needs a second hit that is not a substituted copy of the
 first.
+
+## 28. $J_2$ against $y_1^{\pm5}$ beyond 84 letters, rerun on `yo` (22 Dec)
+
+The one lost search of section 26 that mattered, run again: `SATURATE_MEET=1 saturate 5 <cap> 1 1 270000000 5`
+(built with `-DTABLE_BITS=28`) on the three words $J_2$, $y_1^5$, $y_1^{-5}$, $y_1=$ `AABAAbaaBaabb`, moves with
+roots of length at most 5, on `yo` under AGENTS.md section 5a (one core, 15 GB cap, no runner online).
+
+| cap | result |
+|---|---|
+| 88 | limit of 270 million queued cyclic words reached (262.7 million expanded), no meeting, minimum 42 |
+| 92 | limit of 270 million queued cyclic words reached (261.0 million expanded), no meeting, minimum 42 |
+
+Neither cap was exhausted, so this is **N**, not a statement about $G_5$: within 270 million words in breadth-first
+order from $J_2$ no word of the component of $y_1^{\pm5}$ appears and nothing shorter than 42 letters is reached.
+The exhausted range stays at cap 84 (section 19). At cap 88 the queue at the limit peaks at lengths 84 to 86
+(27 to 28 million words each) and is still growing; an exhaustion at 88 would need several times this memory.
+The complete outputs (the number of words of each length) are kept locally in
+`handoff/claude-3afe-worker-y1search/`, not in the repository.
+
+An obstacle met and worked around: on `yo` lingering is off, so a job started with `systemd-run --user --scope`
+is killed when the last ssh session of the user closes (the first start died after a minute this way, the same
+failure as on `big`). The rerun was kept alive by an ssh session held open from the laptop; no setting of the
+machine was changed. The folder on `yo` is deleted.
