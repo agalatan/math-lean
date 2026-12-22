@@ -156,6 +156,9 @@ doing this for the inputs themselves would require finiteness, by
 [a commuting shear factor](notes/NORMTWIST.md) is impossible. Each
 literal norm and each comparison of positions [requires four or more
 transverse fifth powers](notes/NORMFOUR.md) in any exact product.
+For the literal words at a fixed shear step, [five directions and
+at least twelve roots of nonzero vector](notes/NORMDIRECTIONS.md)
+are necessary. The first three individual positions require fourteen.
 
 [One increment](notes/FIXED.md) gives a separate route. Finite range of
 $L(vy)$ on inverted $v$ in $M$ would suffice by S16. S17 gives five
