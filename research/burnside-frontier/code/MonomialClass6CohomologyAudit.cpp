@@ -1174,6 +1174,7 @@ int main(int argc, char** argv) {
       array<int, 10> scaled = c6_orbs14[idx];
       for (int k = 0; k < 10; k++) scaled[k] = (scaled[k] * sc) % 5;
       assert(solve_q14_orbit(scaled, roots4, true) == h1_g4);
+      assert(solve_q14_orbit(scaled, roots5, false) == 0);
     }
     int h1_g5 = solve_q14_orbit(c6_orbs14[idx], roots5, false);
     assert(h1_g5 == 0);
