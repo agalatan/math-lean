@@ -853,3 +853,31 @@ What the computations here say about $n\ge5$:
 
 So for $n\ge5$ both "finite" and "infinite" are open, and they are the same open problem as $B$ for all large $n$
 if $B$ is finite.
+
+# Sixth round
+
+## 26. Issue 530 from the side of the groups $G_n$: the tower cannot separate $[J_2,J_2^a]$ from $[J_2,J_2^b]$ (C, negative)
+
+Question of issue 530 (`research/burnside-factors/LiteralB.md`, `QuotientPentagon.md`): with $U$ the normal closure
+of $J=J_2$, does $[J,J^a]$ alone normally generate $U'$ in every marked quotient of $B$? A marked quotient where
+$[J,J^a]=1$ and $[J,J^b]\ne1$ would prove $J\ne1$ and $B$ infinite. Every computable marked quotient of $B$ is a
+quotient of $R$, where $J=1$; so the only finite groups in which the two relators can be compared at all are
+quotients of the groups $G_n$ with $J\ne1$, which are not quotients of $B$. That comparison (`pq … test=Ca:<word>
+… closure=<empty file>`, the words $[J,J^u]=J^{-1}(J^u)^{-1}JJ^u$ for $u=a$, $b$, $v=aba^{-1}b^{-1}a^{-2}$, and the same
+for $J_1$):
+
+| group | order | $\lvert\langle\langle J_2\rangle\rangle\rvert$ | $[J,J^a]$, $[J,J^b]$, $[J,J^v]$ (also for $J_1$) |
+|---|---|---|---|
+| largest finite 5-quotient of $G_5$ | $5^{56}$ | $5^4$ | all 1 at every level |
+| $G_4$, three levels above $R$ | $5^{74}$ | $5^5$ | all 1 |
+| $G_3$, two levels above $R$ | $5^{73}$ | $5^3$ | all 1 |
+
+**Dead for this tool, with the reason.** In each of these quotients the normal closure of $J$ is a small subgroup
+inside the kernel onto $R$, on which the next commutator vanishes; the three commutators are trivial together, so
+nothing is separated. For $G_5,\dots,G_8$ this is final (the whole 5-quotient is computed: $U'=1$ in every finite
+5-quotient of $G_n$, $n\ge5$). For $G_3$, $G_4$ deeper levels could in principle make $U$ nonabelian, but the
+orders ($5^{74}$ after three levels of $G_4$) put them out of reach here, and they would say nothing about $B$.
+
+**Lost.** Four searches started on the machine `big` on 21 December ($J_2$ against $y_1^{\pm5}$ to 96 letters,
+$w_2$ against $[a,b^2]^{\pm10}$ to 100, the control for a non-helper root of $J_1$ to 66, $J_2$ in $G_6$ to 78)
+ran to the end, but the machine was reclaimed before their output was copied off. Nothing from them is claimed.
