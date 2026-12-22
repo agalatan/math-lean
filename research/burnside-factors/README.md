@@ -17,6 +17,7 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 | Question | Result and proof |
 |---|---|
+| Is the S114 cyclic root cutoff sharp? | [Two cuts of one prefix](SharpCuts.md) attain it at unbounded lengths on pairs normally generating the finite residual. The proof controls only the initial peak. |
 | Which Russian equations test finiteness? | [85 out of 89 individually suffice on the free marks](Catalogue.md). Row 1 even tests finiteness of any marked pair. Under the external coverage checks, infinitude gives exactly 120 shortest positive exceptions, all of length 60. |
 | Can one get an actual product? | [Relative.py](Relative.py) multiplies the 272 fifth powers and 20 signed conjugated instances of row 1 giving the 50-letter commutator. [RusFixed.py](RusFixed.py) checks 666 further relative implications by literal free reduction. |
 | Why did the search for row 27 stop? | [Products of paired laws](RusTrace.md) and [RusRank.mjs](RusRank.mjs) give 35 hits and an independent-mark obstruction for every other input in the restricted calculus. Changing the commutator target or descending to a different pair avoids this limitation. |
