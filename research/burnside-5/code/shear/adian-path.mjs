@@ -249,3 +249,30 @@ console.log('S121: 96 commutator memberships, 16 failures for direct conjugates'
   assert.equal(derived.coset(mul(...basis.map((w,i) => pow(w,exponents[i])))), derived.coset(one))
   console.log('S123: level two, abelian rank 4, relation', exponents.join(' '))
 }
+
+// S125. Rotation and two deeper memberships, codex-8e3d, #600.
+{
+  const u = value('XyxY'), short = value('XyxyXYxY')
+  assert.deepEqual(inv(mul(inv(u), short, u)),value('yXYxyXyxYY'))
+  const row = Array.from({length:5},(_,i) => mul(inv(pow(u,i)),short,pow(u,i)))
+  assert.equal(new Set(row.map(w => w.join(','))).size,5)
+  for (const w of row) assert.equal(H.coset(w),H.coset(one))
+  const discrepancy = (k,delta,offset) => stages[k].map((w,j) => {
+    const target = 3*Math.floor(j/3) + ((j+offset)%3)
+    return first(mul(stages[k+delta][target],inv(w)))
+  })
+  assert(discrepancy(6,20,1).every(i => i===-1))
+  assert(discrepancy(5,20,1).every(i => i===33))
+  const failures = [12,20,30].map(d=>discrepancy(6,d,0)[0])
+  assert.deepEqual(failures,[20,3,2])
+  // H above is the stable image of H_k for k >= 3.
+  for (let k=1; k<=65; k++) {
+    const p = stages[k], d = mul(p[0],p[4])
+    for (const [t,n] of [[x,3],[y,2]]) {
+      let u = mul(inv(t),d,t)
+      for (let j=0;j<n;j++) u = bracket(d,u)
+      assert.equal(H.coset(u),H.coset(one))
+    }
+  }
+  console.log('S125: five distinct marks in H3, rotation from 6, least period 60, 130 memberships')
+}
