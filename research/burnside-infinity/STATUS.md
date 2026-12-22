@@ -41,8 +41,9 @@ with no presumption that any such product exists.
 | S1 | R | [Source references](shlepkin/README.md) and [89 transcribed pairs](shlepkin/Shlepkin-89.csv). The numbered tables are in the longer paper. The short abstract supplies the subgroup question. |
 | S2 | C | [Audit](shlepkin/Audit.py), [collector](shlepkin/hww/Rows.mjs) and [subgroup certificate](shlepkin/hww/Order.md). All 89 hold in $R$ at the original marking, all fail on independent marks. The image of $\langle ab,ba\rangle$ has order $5^{14}$. Bounded transformations give at most 16 tests. |
 | S3 | Local Lean | [Six rows](shlepkin/lean/Shlepkin.lean) test finiteness of the generated subgroup for any pair. [Another 24](shlepkin/lean/Catalogue.lean) test it on the free pair. [The combined theorem](shlepkin/lean/Combined.lean) equates $Z\ne1$ with failure of all 30. [Shlepkin.necessary](shlepkin/lean/Conditional.lean) records constraints if $B$ is infinite and J₂ is a law. |
-| S4 | P | [Width argument for the literal words](shlepkin/width/Proof.md). Lower bounds 12 for 30 inputs and 13 for 59. The four-label relaxation retains four targets. Shared prefixes through degree three handle 250 and 251. Triangular matrices handle 1859 and 1893 at cost twelve. |
-| S5 | C | [Width results](shlepkin/width/Results.csv), [truncated ideal checks](shlepkin/algebra/Ideals.cpp) and [cross-tabulation](shlepkin/Index.md). Among the 30 criteria only 1845, 1906 and 2035 have computed bound 12. The component containing row 1 is disjoint from the criteria. |
+| S4 | P | [Width argument for the literal words](shlepkin/width/Proof.md). The first stage gives bounds 12 for 30 inputs and 13 for 59. The four-label relaxation retains four targets. Shared prefixes through degree three handle 250 and 251. Triangular matrices handle 1859 and 1893 at cost twelve. |
+| S5 | C | [Width results](shlepkin/width/Results.csv), [truncated ideal checks](shlepkin/algebra/Ideals.cpp) and [cross-tabulation](shlepkin/Index.md). Among the 30 Lean criteria only 1845, 1906 and 2035 have first-stage bound 12. The component containing row 1 is disjoint from the Lean criteria. |
+| S6 | P and C, author only | codex-8e3d. [Six-pair exclusion](shlepkin/width/Pairs.md) with [Pairs.cpp](shlepkin/width/Pairs.cpp) raises all 30 remaining bounds to 13, with unrestricted roots. [Based.cpp](shlepkin/width/Based.cpp) separately forces placement cost at least 13 for some factor on either spelling, with no count limit. Existence remains open. |
 
 ## J₂, Shlepkin and Star
 
@@ -100,8 +101,9 @@ The scan concerns identity words over two positive letters.
 1. Decide whether $K=1$. Neither branch is established. In particular
    there is no all-stage separation proof, infinite model or proof of
    $Z=1$ here.
-2. Decide J₂, L₄₇ and row 1. No implication from infinitude to failure
-   of any particular one of these three tests is claimed.
+2. Decide J₂, L₄₇ and row 1. The [paper criterion](../burnside-factors/Catalogue.md)
+   implies that row 1 fails if $B$ is infinite. The individual implications
+   from infinitude to failure of J₂ or L₄₇ remain open here.
 3. Prove a separating invariant that persists through every larger
    presentation, or supply an exact finite derivation for a marked row.
    The [finite controls](routes/towers.md) and [width obstruction](positive/Width/Width.md)

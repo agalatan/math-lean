@@ -64,12 +64,12 @@ $$Z\ne1\quad\Longleftrightarrow\quad
 B\text{ infinite}.$$
 
 A different set of 30 is the bounded search component of row 1.
-The two sets are disjoint. Width gives a third partition of the 89.
-[The cross-tabulation](shlepkin/Index.md) shows why **1845 and 1906**
-are natural first tests. Both have a 43-letter changed spelling and,
-together with 2035, the smallest computed lower bound among the marked
-rows, 12. This bound applies to the **original** signed word and does
-not supply a factorization.
+The two sets are disjoint. The separate [paper criterion](../burnside-factors/Catalogue.md)
+applies to 85 rows, including row 1. The [six-pair test](shlepkin/width/Pairs.md)
+gives the same lower bound of **13 fifth powers** for every original signed
+word. In the [first stage](shlepkin/Index.md), 1845, 1906 and 2035 were
+the three Lean criteria left at 12. The changed spellings of 1845 and
+1906 have length 43. The placement test applies to those spellings too.
 
 The two surviving rotation classes in the positive search through 60
 reduce to row 1 by the same 30-letter completion. If it fails, all 120

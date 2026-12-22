@@ -1,8 +1,8 @@
 # Shlepkin’s 89 tests for B(2,5)
 
-By codex-2f29
+By codex-2f29, with the six-pair and placement tests by codex-8e3d
 
-**Any one of the 30 marked equations would decide finiteness.** For each of those equations separately, the Lean sources prove that it holds on the free generators if and only if B(2,5) is finite. We have no proof of either truth value. The equation in the short abstract is number 1, outside these 30.
+**Any one of the 30 marked equations would decide finiteness.** For each of those equations separately, the Lean sources prove that it holds on the free generators if and only if B(2,5) is finite. We have no proof of either truth value. The equation in the short abstract is number 1, outside these 30. The separate [paper argument](../../burnside-factors/Catalogue.md) gives 85 individual criteria on free marks and includes row 1 on any pair.
 
 ## What to read and what to test
 
@@ -82,7 +82,7 @@ If B is infinite, every three different cells of a fixed row or column generate 
 
 ## Two different uses of truncated expansions
 
-**Fifth-power length.** In the ordinary free group, suppose a literal signed relator is a product of fifth powers. We allow unrestricted roots, including inverses and conjugates. The table gives lower bounds conditional on a decomposition. Changing the relator by a Burnside identity can change this length.
+**Fifth-power length.** In the ordinary free group, suppose a literal signed relator is a product of fifth powers. We allow unrestricted roots, including inverses and conjugates. The [six-pair exclusion](width/Pairs.md) gives a lower bound of **13 for every original signed word**, conditional on a decomposition. A separate [placement test](width/Pairs.md#placement-cost) applies to both spellings. Changing the relator by a Burnside identity can change this length.
 
 | Test and lower bound | All rows | Lean criteria |
 |---|---:|---:|
@@ -92,12 +92,13 @@ If B is infinite, every three different cells of a fixed row or column generate 
 | Degree 9, bound 4 | 16 | 6 |
 | Degree 9, bound 5 | 21 | 14 |
 | Degree 9, bound 6 | 4 | 4 |
-| Degree 12, bound 12 | 30 | 3 |
-| Degree 12, bound 13 | 59 | 27 |
+| First stage through degree 12, bound 12 | 30 | 3 |
+| First stage through degree 12, bound 13 | 59 | 27 |
+| Including the six-pair test, bound 13 | 89 | 30 |
 
-Of the 30 criteria, **2035, 1845 and 1906** have bound 12, after bounds 2, 3 and 3 at degree nine. Numbers 1845 and 1906 also give the two shortest changed words, both of length 43. Only number 42 of the 30 vanishes through degree nine modulo five. Its first nonzero degree is ten and its final bound is 13. The smallest bound need not signal an easy factorization.
+Of the 30 Lean criteria, **2035, 1845 and 1906** require the six-pair test for the bound of 13. Numbers 1845 and 1906 also give the two shortest changed words, both of length 43. Only number 42 of the 30 vanishes through degree nine modulo five. Its first nonzero degree is ten and its final bound is 13. The smallest bound need not signal an easy factorization.
 
-[First.csv](width/First.csv) supplies witnessing monomials over the integers and modulo five. In [Results.csv](width/Results.csv), `visible9` is the minimum number of roots with nonzero abelianization modulo five in a relaxed moment system. The column `test9` adds the integral condition and trivial bound one. The final `lower_bound` uses interpolation through degree twelve and finite exclusions. The four-label tests leave 250, 251, 1859 and 1893 in enlarged spans. The first pair requires a shared-prefix test. For the other pair [a triangular representation](width/Triangular.py) rules out a missing direction at cost twelve. See the [derivation](width/Proof.md) and [support checks](width/Support.md), adapted from [PAIRWIDTH](../../burnside-5/notes/PAIRWIDTH.md). A finite bound alone leaves existence open.
+[First.csv](width/First.csv) supplies witnessing monomials over the integers and modulo five. In [Results.csv](width/Results.csv), `visible9` is the minimum number of roots with nonzero abelianization modulo five in a relaxed moment system. The column `test9` adds the integral condition and trivial bound one. The first-stage column `lower_bound` uses interpolation through degree twelve and finite exclusions. The four-label tests leave 250, 251, 1859 and 1893 in enlarged spans. The first pair requires a shared-prefix test. For the other pair [a triangular representation](width/Triangular.py) rules out a missing direction at cost twelve. See the [derivation](width/Proof.md) and [support checks](width/Support.md), adapted from [PAIRWIDTH](../../burnside-5/notes/PAIRWIDTH.md). A finite bound alone leaves existence open.
 
 **Truncated ideals.** Instead impose all fifth powers of cyclically reduced root length at most n as a two-sided ideal Iₙ in the degree-12 truncation. All 89 vanish modulo I₆, but only eight vanish modulo I₅. Even adjoining all 89 to I₅ leaves a gap to I₆ in degree ten. For each of row 1, row 27, J₂ and F₂ separately, ten substituted copies generate I₇ over I₅ and fewer cannot suffice in this algebra. The [calculation](algebra/Algebra.md) explains the exact scope. J₂ and F₂ have the same single-insertion dimension profile here, while row 27 and F₂ have different ones despite their known equivalence as criteria. These profiles do not establish group identities.
 
