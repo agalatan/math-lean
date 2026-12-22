@@ -830,7 +830,8 @@ runs with $P\ge6$ have both.
 ## 25. Which $G_n$ are known to be infinite
 
 $B$ is the limit of the $G_n$, so $B$ is infinite if and only if every $G_n$ is, and a proof that one $G_n$ is
-finite would prove $B$ finite (then $G_n=B=R$ from that $n$ on, of order $5^{34}$).
+finite would prove $B$ finite (then $B=R$, of order $5^{34}$, and $G_m=R$ for all large $m$; $G_n$ itself need
+not be $R$: a finite $G_5$ would have order at least $5^{56}$).
 
 | $n$ | largest finite 5-quotient | infinite? |
 |---|---|---|
