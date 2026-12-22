@@ -235,16 +235,38 @@ table. Its first entry there equals the cube of a fifth Engel word.
   the common freedom in the six degree-six columns. A linear fit
   permits more combinations than an actual product. Require an
   explicit free reduction for a positive result.
-* **Three marked shifts.** [S69–S71](notes/SHIFTCOVER.md)
-  ([#141](https://github.com/agalatan/math-lean/issues/141)) prove
-  the paired inner equations sufficient in the ordinary group and
-  settle the independent law problem. For $t=a^b$, $c=a^t$ seek
-  finite conjugacy of $I(a,c)$ or three of the five outer equalities
-  $E(a,a^j t)=1$. Both $I(a,c)$ and $S(a,c)$ are nontrivial in the
-  finite marking. For two shifts only one ratio is available. To
-  reduce three to two, try to obtain a second centralization of
-  a conjugate of that ratio using the original edge. The triple
-  argument requires both. Do not assume the independent law here.
+* **One marked ratio.** By [S101](notes/EDGEPARTNERS.md)
+  ([#543](https://github.com/agalatan/math-lean/issues/543)), under
+  shear stability it suffices to show that $V$ and $c^t c$ are
+  partners, with $t=a^b,c=a^t$. Without stability seek a second
+  partner $(c^t c)^c$. A single hit forces every infinite conjugate
+  pair to split off $\langle a\rangle$ from the subgroup generated
+  by $a$ and the admissible centralizing multipliers. Try to violate
+  this by a product of multipliers. The [paired inner test](notes/SHIFTCOVER.md)
+  still needs both inner relations. The individual inner value is
+  nontrivial in the finite marking.
+* **A single family.** In [S102](notes/EDGEFAMILY.md) take $Z=c^t c$.
+  Compare $D(ux^i)$ on fixed and inverted residual inputs by the
+  sixth Engel test. Try to exclude three pairwise nonpartners at a
+  fixed position, or allow the position to vary with each input.
+  A nonidentity value instead proves infinitude. Checking $D$ in
+  the largest finite image cannot distinguish the alternatives.
+* **Midpoint and norm.** For [S103](notes/PARTNERMIDPOINT.md)
+  ([#550](https://github.com/agalatan/math-lean/issues/550)), take
+  $m=m(x^y,x^{y^{-1}})$ and $e=E_5(m,x)$. Test $e=1$ directly.
+  The fourth term survives in $R$. For the combined test try to put
+  one $D(ux^j)$ in $F(x)$ for each fixed residual input, starting at
+  $u=1,e$. The first already requires the edge pair. For the plain
+  norm, [S106](notes/NORMDIRECTIONS.md) rules out four transverse
+  roots on the literal comparisons, even with unlimited horizontal
+  roots. At positions 3 and 4 check the six-pair case with one
+  quadratic label per direction. Compare the next coefficients
+  across all pairs before committing to a root search. For the
+  larger family with changes to the seeds in the third lower
+  central subgroup of the horizontal free group, use the six
+  assignments of [S105](notes/NORMFOUR.md) instead.
+  [S104](notes/NORMTWIST.md) excludes a commuting shear factor at $m$
+  but gives no obstruction at $e$.
 * **One reflection.** Under just $I(m,n)=1$ put $g=n^{-2}m$,
   $d=g^{n^3}$ and $A=[m,(m^n)^2]$. Try to show $[A,[g,d]]=1$.
   By [S98](../burnside-factors/ShiftOrbits.md#two-extra-reflections-at-the-original-kernel)
@@ -453,6 +475,13 @@ table. Its first entry there equals the cube of a fifth Engel word.
   products $Q(ux^k)$. By [S96](notes/ONEHIT.md), try to cover just
   one output per input by polynomial lists at unbounded radii.
   The successful position may depend on $u$ and the radius.
+  [S100](notes/NORMRECTANGLE.md) allows a bound on pairwise
+  nonpartners instead. Start with two inputs $u,v$ and try to
+  force one finite pair among $Q(ux^i),Q(vx^j)$ at the same fixed
+  position $i=j=0$ by the Engel test. For a weaker target take
+  three inputs and allow any two of their position-zero outputs
+  to be partners. Test the same implication for accepted inputs
+  using the recurrent state of S8.
   For random words try to bound the entropy of $[Q(w),h]$
   by grouping prefixes with the same telescoping products in S10.
   A proof that needs a specific finite quotient or only counts final

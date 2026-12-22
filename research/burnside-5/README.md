@@ -136,8 +136,29 @@ would give finiteness from a finite range of values together with the
 unbounded radii $n$ a list of polynomial size in $n$ covers at least
 one norm at $ux^j$ for every reflection-fixed $u\in M$ of length at
 most $n$. This [one-position condition](notes/ONEHIT.md) suffices
-for shear stability, even when $j$ varies with $u$. The list bound
-and the first-edge equality are open.
+for shear stability, even when $j$ varies with $u$.
+[The rectangle argument](notes/NORMRECTANGLE.md) allows each list
+entry to be a whole set whose right differences pairwise generate
+finite subgroups. A uniform bound on the size of a set of selected
+values in which every two generate an infinite group also suffices.
+Under stability, [one finite pair](notes/EDGEPARTNERS.md) now
+suffices at the first edge, including a pair from two shifted steps
+of the same edge. [A combined test](notes/EDGEFAMILY.md) uses the
+same five choices of position on both fixed and inverted residual
+inputs. Its bounds, an actual finite pair and the first-edge
+equality remain open.
+
+[Two starting slots](notes/PARTNERMIDPOINT.md#5-a-single-partner-on-the-output-side)
+give a test on fixed residual inputs alone. One selected combined
+output per input must generate a finite subgroup with $x$. Even
+doing this for the inputs themselves would require finiteness, by
+[the reflected midpoint](notes/PARTNERMIDPOINT.md). For that midpoint,
+[a commuting shear factor](notes/NORMTWIST.md) is impossible. Each
+literal norm and each comparison of positions [requires four or more
+transverse fifth powers](notes/NORMFOUR.md) in any exact product.
+For the literal words at a fixed shear step, [five directions and
+at least twelve roots of nonzero vector](notes/NORMDIRECTIONS.md)
+are necessary. The first three individual positions require fourteen.
 
 [One increment](notes/FIXED.md) gives a separate route. Finite range of
 $L(vy)$ on inverted $v$ in $M$ would suffice by S16. S17 gives five
