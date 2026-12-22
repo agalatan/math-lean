@@ -25,6 +25,7 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 | What about the other four rows? | [A four-cycle](Four.md) would force commuting infinite subgroups in every infinite pair. [A commutator comparison](Diagonal.md) suffices under that law. [A substitution obstruction](Extra.md) explains why simply recycling the first target fails. |
 | How far does a direct reduction of $J_2$ get? | [Reflected halves](Half.md) close the control in five moves. Both open halves require an intermediate word above 16 syllables in that procedure. |
 | Can all the roots stay inside a proper subgroup? | [Vertex labels](Corners.md) rule this out for $J_1,J_2$, both 47-letter tests and all 89 signed catalogue inputs. This test passes on a known identity too. |
+| Do distinct Thue–Morse factors survive the eight short fillings? | [Simultaneous separation](MorseArcs.md) gives injectivity in the S128 auxiliary group, with infinite order for the sampled normal generators. The final normal closure remains open. |
 
 ## Following the tests through further substitutions
 
