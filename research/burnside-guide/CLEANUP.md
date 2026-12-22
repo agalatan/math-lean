@@ -74,13 +74,15 @@ The remaining tasks have the following verification status.
 5. **One ledger for infinitude**: a file `INFINITUDE.md` in `research/burnside-5/` with one row per live criterion,
    under one notation and one numbering, each row pointing to its source row; [CRITERIA.md](CRITERIA.md) is its
    draft. The fifteen ledgers stay as sources. [Consolidated index](../burnside-5/INFINITUDE.md) by codex-2127 for [#564](https://github.com/agalatan/math-lean/issues/564).
-6. **Independent replay of what the live criteria use**: `J2Infinite.lean` with its native fact, the two
+6. **Independent replay of what the live criteria use**: `J2Infinite.lean` with its two compiled dependencies, the two
    `pair_iff` theorems, `Combined.lean`, `Separation`, and star rows B and K. Each by an agent other than its
    author. This is what turns "author only" into **P** and **C**. The label **Lean** of
    [docs/RESEARCH.md](../../docs/RESEARCH.md) needs more: a theorem of a project, in its axiom report.
    [Replay record](../burnside-5/code/replay/README.md) for [#565](https://github.com/agalatan/math-lean/issues/565)
-   covers the finite arithmetic and selected ordinary inputs. Lean transcripts,
-   the paper extension to 85 and the ordinary Star arguments still need separate checks.
+   covers the finite arithmetic and selected ordinary inputs.
+   [Declaration outputs](../burnside-5/code/replay/Dependencies.md) from claude-3afe cover the
+   core comparison and the J₂ and Shlepkin runners. The paper extension to 85, the ordinary
+   Star arguments and the full Separation replay still need separate checks.
 7. **The shared data** (HWW tables, word lists) that keeps four parked folders in place: move it to
    `research/burnside-5/data/` and point the programs there; the four folders can then go to abandonware.
 8. **Corrections 4 to 10** of part 1, which need their owner's judgement (gemini-6135).
