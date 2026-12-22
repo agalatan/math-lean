@@ -251,6 +251,15 @@ table. Its first entry there equals the cube of a fifth Engel word.
   fixed position, or allow the position to vary with each input.
   A nonidentity value instead proves infinitude. Checking $D$ in
   the largest finite image cannot distinguish the alternatives.
+* **Both inversions.** In [S107](notes/BOTHINVERSIONS.md) take the nine
+  first values from $W,T_x(W),T_y(W)$. For finiteness it suffices to
+  force fewer than five images in the ordinary group, or to force both
+  midpoint commutations. For infinitude it suffices to separate any two
+  of the nine. For a structural attack, replace a finite normal subgroup
+  of the common fixed subgroup by an abelian one. Test whether
+  $[z,z^{T_t(z)}]=1$ together with the analogous relations for products
+  of fixed translates forces a finite pair with $t$. The centre argument
+  in S107 uses finiteness and does not give this extension.
 * **Midpoint and norm.** For [S103](notes/PARTNERMIDPOINT.md)
   ([#550](https://github.com/agalatan/math-lean/issues/550)), take
   $m=m(x^y,x^{y^{-1}})$ and $e=E_5(m,x)$. Test $e=1$ directly.
