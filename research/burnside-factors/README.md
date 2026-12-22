@@ -28,6 +28,7 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 | Can all the roots stay inside a proper subgroup? | [Vertex labels](Corners.md) rule this out for $J_1,J_2$, both 47-letter tests and all 89 signed catalogue inputs. This test passes on a known identity too. |
 | Do distinct Thue–Morse factors survive the eight short fillings? | [Simultaneous separation](MorseArcs.md) gives injectivity in the S128 auxiliary group, with infinite order for the sampled normal generators. The final normal closure remains open. |
 | How many conjugates of missing powers can kill a sampled prefix? | [Counting conjugates](Defects.md) bounds their number below by one plus cyclic syllable length divided by 50, with a linear upper control on fifth powers. Existence for the prefix itself is open. |
+| Can arbitrarily long inverse pairs of fifth-power roots avoid the count? | [The surface estimate](Handles.md) charges a handle for a pair and bounds signed root multiplicities using stable commutator length in S128. Unrestricted proofs remain open. |
 
 ## Following the tests through further substitutions
 
