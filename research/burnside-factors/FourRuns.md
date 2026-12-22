@@ -53,6 +53,8 @@ First all words of at most two runs follow by inversion and varying one exponent
 
 For four runs $x^a y^b x^c y^d$, the case $a=c$ follows as in §1 using $R=x^a y^b$ and $V=y^{d-b}$. The case $b=d$ follows by inversion with exchanged marks, since the argument at $a=c$ works in either alphabet order. Zeros also give good words. Starting at the listed $xyXY$ with $(a,b,c,d)=(1,1,-1,-1)$, vary $c$ using $0,1,-1$. For each nonzero $c\ne1$, vary $a$ using $0,1,c$. This gives every $a,c$ with $b=1,d=-1$, including $c=1$ by interpolation in $c$ using the three nonzero values different from one. Repeat with $d$ and $b$ in that order. This fills the four runs needed in §1.
 
+**Pointed actions.** The thirteen words can replace the set of differences in the [iteration of LocalOrbit §2](LocalOrbit.md#2-iterating-without-a-global-exponent-assumption). Indeed its uniform implication uses the commutations for an external element in an exponent-five quotient, precisely the scope above. Once the orbit span is abelian, the [two-generator norm bound](../burnside-positions/Pair.md#5-why-two-generators-suffice-for-the-last-step) again makes it finite. Thus one may choose the conjugators of its iteration from this list, with length recurrence $|w'|\le4|w|+16$ since each conjugator has length at most four. The transfer to local fifth-power tests still uses fixed expressions in a normal closure, with no numerical threshold on test radius claimed.
+
 ## 3. Five commutations for SecondFortyTwo
 
 In $B$ on free marks $x,y$ let $h$ be SecondFortyTwo. By [PairCores §6](PairCores.md#6-for-f-even-commutation-suffices) the substitutions
