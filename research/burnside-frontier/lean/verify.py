@@ -29,6 +29,7 @@ new = [
     here / "CollisionDescentAndSingleInput.lean",
     here / "CellCosetsAndNormalizerGrowth.lean",
     here / "InfiniteOrderJ2AndClass6.lean",
+    here / "AdianAutomorphismsAndMorseWitness.lean",
 ]
 modules = [*new]
 
