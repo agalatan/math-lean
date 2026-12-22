@@ -973,17 +973,30 @@ int main(int argc, char** argv) {
   }
   const string W64 = reduce_w(x5 + inv_w(y5));
   assert(W64.size() == 64 && cyclic_w(W64) == W64);
-  const string W54 = reduce_w(sub_ab(W64, "aB", "b"));
+  const string raw_w54 = sub_ab(W64, "aB", "b");
+  assert(raw_w54.size() == 96);
+  const string W54 = reduce_w(raw_w54);
   const string EXPECTED_W54 = "abaaBabaBaabaaBaabaBabaaBabABAAbABAbAABAAbAABAbABAAbAB";
   assert(W54 == EXPECTED_W54 && W54.size() == 54 && cyclic_w(W54) == W54);
-  // Check C_5 * C_5 normality AND S118/S119 tight-cutoff goodness (no period-p run of length
-  // >= floor(11*p/4)+1 linearly or cyclically on W_54 + W_54 for 1 <= p < 54):
+  assert((raw_w54.size() - W54.size()) == 2 * 21);
+  assert(red5_gen(W54) == W54);
+  auto cyc_syllables = [](const string& w) {
+    int n = (int)w.size(), s = 0;
+    auto is_a = [](char c) { return c == 'a' || c == 'A'; };
+    for (int i = 0; i < n; ++i) {
+      if (is_a(w[i]) != is_a(w[(i + 1) % n])) ++s;
+    }
+    return s;
+  };
+  assert(cyc_syllables(W64) == 44 && cyc_syllables(W54) == 44);
+  // Check S118/S119 tight-cutoff goodness across ALL windows of the full 108-letter doubled word
+  // W_54 + W_54 (which includes linear tight-goodness of W_54 and all cyclic wraparound windows):
   {
     string ww = W54 + W54;
-    for (int p = 1; p < (int)W54.size(); ++p) {
+    for (int p = 1; p <= (int)ww.size(); ++p) {
       int m = (11 * p) / 4 + 1;
-      if (m > (int)W54.size()) break;
-      for (int i = 0; i < (int)W54.size(); ++i) {
+      if (m > (int)ww.size()) break;
+      for (int i = 0; i + m <= (int)ww.size(); ++i) {
         assert(ww.compare(i, m - p, ww, i + p, m - p) != 0);
       }
     }
@@ -994,7 +1007,8 @@ int main(int argc, char** argv) {
   assert(HWWAndQ4Syl::lead_idx(r_w54.first) == 0 && r_w54.second == make_pair(0, 0));
   int g41_w64 = Grid41Group::lead_idx(g41.eval(W64));
   int g41_w54 = Grid41Group::lead_idx(g41.eval(W54));
-  cout << "[Part 1] W_64 -> W_54 (54 letters, C_5*C_5-normal): Q_{4-syl} lifts W_64=(2,0), W_54=(0,0); "
+  cout << "[Part 1] W_64 -> W_54 (96 raw -> 54 letters via 21 cancellations, 44 cyc syl, "
+       << "W_54+W_54 tight-good): Q_{4-syl} lifts W_64=(2,0), W_54=(0,0); "
        << "Grid41 leads W_64=" << g41_w64 << " (wt " << g41.weight[g41_w64] << "), W_54="
        << g41_w54 << " (wt " << g41.weight[g41_w54] << ").\n";
 
@@ -1067,7 +1081,8 @@ int main(int argc, char** argv) {
   }
   cout << "[Part 1] Verified <U,V> ~= <D,E> ~= <A_*,B_*> in R(2,5): |H|=5^14, LCS=[14,12,11,9,6,4,0] "
        << "(class 6, ~= Q_14 = B(2,5)/gamma_7), derived=[14,12,6,0]; "
-       << "compressed |W_4|: 304 -> 206 -> 204 -> 190 -> 186.\n";
+       << "Aut(B(2,5)) |W_4|: 304 -> 206 (18-let D,E) -> 204 (14-let A_*,B_*) -> 190 (15-let x->x^2); "
+       << "Nielsen pair |W_4|: 186.\n";
 
   // Verify Q_{4-syl} (5^36) / Q_6 (5^35) root-length >= 7 barrier on S111 & S112:
   string D_iota = sub_ab(D, "A", "b"), E_iota = sub_ab(E, "A", "b");
