@@ -160,6 +160,13 @@ For the literal words at a fixed shear step, [five directions and
 at least twelve roots of nonzero vector](notes/NORMDIRECTIONS.md)
 are necessary. The first three individual positions require fourteen.
 
+[Both generator inversions](notes/BOTHINVERSIONS.md) fix a single word
+normally generating the finite residual inside itself. Under infinitude
+each round of the midpoint construction gives at least a fivefold
+increase while the conjugacy orbit is finite, even after projection
+to a maximal simple quotient of the residual. The general lower bound
+is by round, with rapidly increasing word lengths.
+
 [One increment](notes/FIXED.md) gives a separate route. Finite range of
 $L(vy)$ on inverted $v$ in $M$ would suffice by S16. S17 gives five
 explicit values where a single equality would suffice. Both targets are
