@@ -26,6 +26,8 @@ new = [
     here / "PerfectSupportsAndRowObstruction.lean",
     here / "FourHitsAndSubnormalClassTwo.lean",
     here / "TwoCentralizationsAndShiftOrbits.lean",
+    here / "CollisionDescentAndSingleInput.lean",
+    here / "CellCosetsAndNormalizerGrowth.lean",
 ]
 modules = [*new]
 
