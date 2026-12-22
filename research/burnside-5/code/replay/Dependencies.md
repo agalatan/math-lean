@@ -24,7 +24,7 @@ and private name markers as printed in each context.
 | `Single.adjacent` | All three | None |
 | `Triple.index` (control) | All three | `Triple.checked` |
 | `FortyTwo.pair_iff`, `SecondFortyTwo.pair_iff` | All three | `Axis.passA`, `Axis.passB`, `PC.rank_test` |
-| `J2Test.infinite_of_J2_ne` | `propext` | `PC.rank_test`, `collected` |
+| `J2Test.infinite_of_J2_ne` | All three | `PC.rank_test`, `collected` |
 | `Shlepkin.someMarked_iff` | All three | The same three as the pair theorems and `Shlepkin.collected` for 25, 33, 297 and 1846 |
 
 The [comparison](axioms.mjs) counts 117 print results for 109 distinct displayed
