@@ -14,6 +14,22 @@ the triple intersection sizes in the ordinary group are at most
 overlap in [FourRuns §3](FourRuns.md). This does not decide the
 order hypothesis, infinitude or $J_2$.
 
+**Sharpness for general planes.** Take the direct product of a central
+plane with basis $l,m$ and the upper unitriangular group of degree
+three over $\mathbf F_5$, with $t=I+E_{12}$ and $p=I+E_{23}$.
+This group has exponent five since strictly upper triangular matrices
+have cube zero. Take
+$$
+ L=\langle l,t\rangle,\qquad M=\langle m,p\rangle,\qquad
+ R=\langle lm,tp\rangle.
+$$
+The two central coordinates and the first superdiagonal show pairwise
+separation. For $(lm)^a(tp)^b$ the only candidate product has factors
+$l^a t^b,m^a p^b$. Comparing the top right entries of $(tp)^b$ and
+$t^b p^b$ gives $b(b+1)/2=b^2$, precisely $b=0,1$. All five values
+of $a$ work in both cases. This realizes ten hits. Sharpness for the
+specific horizontal subgroups remains open.
+
 ## 1. Three projections
 
 Suppose there are exactly eleven hits $r=lm$. Regard the eleven
@@ -211,5 +227,4 @@ rmdir "$tmp"
 ~~~
 
 The paper steps, including the passage from subgroup equations to
-the finite lists, require independent review. Whether ten hits
-are possible remains open here.
+the finite lists, require independent review.
