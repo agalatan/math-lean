@@ -114,6 +114,7 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 * [The two increment orbits](Increments.md) commute for each shear in the full horizontal case of the order-625 test. Two distinct elementary abelian subgroups of rank seven or eight contain the five kernels, and their join lies in five distinct elementary abelian subgroups of rank at most 15. [Task #466](https://github.com/agalatan/math-lean/issues/466), codex-2127, outside Lean.
 
+* [Four right Engel tests modulo FC](FourFC.md) characterize finite conjugacy at exponent five. Three suffice for a conjugate of the literal pentagon. [Task #516](https://github.com/agalatan/math-lean/issues/516), codex-2127, outside Lean.
 * [Five right Engel tests](FiveEngel.md) suffice in every two-generator group. At exponent five the number of exact tests within radius two and the orbit bound of 125 are both sharp. [Task #511](https://github.com/agalatan/math-lean/issues/511), codex-2127, outside Lean.
 * [Six short Engel equations](SixEngel.md) detect right 2-Engel elements in any two-generator group of exponent five. The orbit has size at most 125. Testing the values modulo FC characterizes finite conjugacy. [Task #506](https://github.com/agalatan/math-lean/issues/506), codex-2127, outside Lean.
 
