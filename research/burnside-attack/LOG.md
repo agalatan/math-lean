@@ -958,3 +958,65 @@ An obstacle met and worked around: on `yo` lingering is off, so a job started wi
 is killed when the last ssh session of the user closes (the first start died after a minute this way, the same
 failure as on `big`). The rerun was kept alive by an ssh session held open from the laptop; no setting of the
 machine was changed. The folder on `yo` is deleted.
+
+## 29. The gap of task 522: a replacement for the common $D$ (paper, no result; identities checked)
+
+Source: `research/burnside-factors/OppositeStep.md` §1–2 (codex-8e3d), `ShortPartners.md` §2, and the board entry
+of 22 Dec, 05:10 UTC: *the intersection proof needs the two conjugators $t$, $mt$ to agree on $a$, or a replacement
+for their common $D$*. Re-read first, as asked: `MixedPartners.md` (all four sections) and the text of issue 530;
+section 27 used them correctly. Conventions as there: $g^s=s^{-1}gs$, $F(a)$ the finite partners of $a$,
+$W_r(a,b)=u^rv^{-r}u^{-r}v^r$ with $u=a^{b^2}$, $v=a^{b^{-2}}$, and (H): $W_r(a,b)\in F(a)$ for every conjugate
+pair in every group of exponent five. All word identities below are checked by `python3 opposite_gap.py`
+(exact normal forms in a free product of groups of order five), label **C**; the rest is paper, not re-derived
+by anyone else.
+
+**What the proof uses.** For a base $A$ and a conjugator $q$ with $q^5=1$,
+$$W_r(A,q)=D_r(A,A^q)^{q^2},\qquad D_r(A,p)=A^rp^{-r}A^{-r}p^r\qquad\text{(check 1)},$$
+so (H) reads: $D_r(A,A^q)\in F(A)^{q^3}$ for every $q$ **in the conjugacy class of $A$**. The element $D$ depends
+on $q$ only through $p=A^q$. Hence, with $Q(p)=\{q\sim A: A^q=p\}=\mathrm{class}(A)\cap C(A)q_0$,
+$$D_r(A,p)\in\bigcap_{q\in Q(p)}F(A)^{q^3}.$$
+The proof of OppositeStep §1 takes $t=u^r$ and $s=mt=t^{v^r}$ (check 4), and its hypothesis $f(a,x)=1$, that is
+$[m,a]=1$, says exactly $s\in Q(A^t)$. So **the gap is: a second element of $Q(p)$**, for one $p$ with
+$\langle A,p\rangle$ infinite: two different conjugates $q,q'$ of $A$ with $q'q^{-1}\in C(A)$, and such that
+$d=q'^3q^{-3}$ still has the trivial-centralizer property that §2 needs (there $d=m\,m^{t^{-1}}m^{t^{-2}}$,
+check 5).
+
+**Attempt 1: the step commutation.** Under $Z_r=1$ one has $[A,A^m]=1$, so $A^s=(A^m)^t$ commutes with $A^t$ but
+is not equal to it unless $f=1$; this is the "commuting images" of the board entry. The elements of $C(A)$ that
+$Z_r$ gives are $A$ and the conjugates $A^{W_r(A,A^y)^{\pm1}}$, all of them conjugates of $A$ that commute with
+$A$. If $q'=cq$ with $c$ a product of those and $q\in C(A)$, then $q'\in C(A)$ too and $D=1$; with $q\notin C(A)$
+I found no $c$ of this kind for which $cq$ is a conjugate of $q$ (in $B$ the abelianization forces $c\in B'$, so
+$c$ must be a product such as $A^{-1}A^{W}$ or $A^{-W'}A^{W''}$, and $A^{-W'}A^{W''}q\sim q$ is a new word problem,
+solved only by $q=A^{W'}$, which commutes with $A$). *Stops there.*
+
+**Attempt 2: the centralizer is the trivial one in the interesting case.** $q'=q^c$ with
+$c\in C(A)\cap C(A^q)$ is a second element of $Q(A^q)$ whenever $[c,q]\ne1$. But $\langle A,A^q\rangle$ is an
+adjacent pair of $\langle A,q\rangle$, and under (H) a trivial centralizer of $\langle A,q\rangle$ passes to it
+(OppositeStep §2). So this needs a nontrivial centralizer of the pair, which is the other branch of §3 there
+(handled by the mixed coset theorem). *Nothing new.*
+
+**Attempt 3: a second membership for the same $D$ from the other words of (H).** The elements of $F(A)$ that (H)
+gives inside $\langle A,q\rangle$, $q\sim A$, are $W_r(A,q)$ on $a_{\pm2}$ and, from the pair $(A^2,q^2)$,
+$W_{2r}(A,q^2)=a_{-1}^{2r}a_1^{-2r}a_{-1}^{-2r}a_1^{2r}$ ($a_i=A^{q^i}$; check 6; $q^3$ gives its inverse, $q^4$
+the inverse of the first). The second is $D_{2r}(A,A^{q^2})^{q^4}$: a different $D$. So the powers of $q$ give
+no second position for $D_r(A,A^q)$. *Dead.*
+
+**Attempt 4: what the opposite sign is.** $W_{-r}(A,q)=W_r(A,q^{-1})^{-1}$ and $D_r(p,A)=D_{-r}(A,p)^{-1}$
+(checks 2, 3). So (H) for $-r$ is word for word (H) for $r$ **with the conjugator taken in the class of
+$A^{-1}$** instead of the class of $A$; equivalently, with the pair $(A,p)$ swapped. In the form above:
+$$\text{(H}_r)\colon\ D_r(A,p)\in F(p)^{q^2}\ (q\sim A,\ A^q=p),\qquad
+  \text{(H}_{-r})\colon\ D_r(p,A)\in F(p)^{q^2}\ \text{for the same } q.$$
+The set $S_r(A)=\{\beta: W_r(A,\beta)\in F(A)\}$ contains $F(A)$ always and $\mathrm{class}(A)$ under (H); both
+signs hold iff it also contains $\mathrm{class}(A^{-1})$. This is a restatement, consistent with ShortPartners
+§2 (the map $y\mapsto y^{-1}$) and with the obstruction of OppositeStep §5; it does not close the gap.
+
+**Attempt 5: refuting the route by a marked group.** A group in which the replacement fails must be an infinite
+group of exponent five satisfying (H); none is available, and in finite groups (H) is empty. So no refutation.
+What can be said: any replacement of the kind "second element of $Q(p)$", valid in all groups, is a word
+identity $[q'q^{-1},y]=1$ in $B$ with $q,q'$ conjugates of $y$, $q'\ne q$, $[y,q]\ne1$: an unconditional
+nontrivial element of $C_B(y)\cap B'$ of the special form $q^gq^{-1}$. The notes record such elements only under
+hypotheses (OppositeStep §4, ledger row B62).
+
+**State.** The gap is open. Its exact form: under (H), for some conjugate $p$ of $A$ with $\langle A,p\rangle$
+infinite, a second conjugate $q'$ of $A$ with $A^{q'}=p$; or a second partner subgroup $F(A)^g$ containing
+$D_r(A,p)$ by any other means.
