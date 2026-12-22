@@ -2,11 +2,15 @@
 
 [Catalogue and words](Shlepkin-89.csv) · [Width data](width/Results.csv) · [Proof of the bounds](width/Proof.md) · [Interpretation](README.md)
 
-The three sets below are disjoint. Width is a **lower bound** on the
+**All 89 original words require at least 13 fifth powers** by the
+[six-pair exclusion](width/Pairs.md) together with the first stage.
+The tables below show the first stage alone so the remaining 30 cases
+can be identified for replay. The three sets below are disjoint.
+Width is a **lower bound** on the
 number of unrestricted fifth powers for the original signed word.
 It need not be attained or carry over to the changed spelling.
 
-| Set | Bound 12 | Bound 13 | Total |
+| Set | First stage 12 | First stage 13 | Total |
 |---|---:|---:|---:|
 | Criterion | 3 | 27 | 30 |
 | Row 1 class | 13 | 17 | 30 |
@@ -17,7 +21,7 @@ in the transformed relator. Class is the smallest printed identifier
 in the bounded search component. A theorem link proves equivalence
 with finiteness on the free generators. A dash records no such claim.
 
-| ID | Side | Changed | Class | Bound | Lean criterion |
+| ID | Side | Changed | Class | First stage | Lean criterion |
 |---:|---:|---:|---:|---:|---|
 | 1 | 30 | 44 | 1 | 12 | — |
 | 2 | 30 | 44 | 1 | 12 | — |

@@ -32,6 +32,10 @@ case "${1:-quick}" in
     ./check < Plans.txt
     c++ -O3 -std=c++17 "$base/width/Triples.cpp" -o triples
     ./triples
+    c++ -O3 -std=c++17 "$base/width/Pairs.cpp" -o pairs
+    ./pairs Results.csv
+    c++ -O3 -std=c++17 "$base/width/Based.cpp" -o based
+    ./based 10 "$base/Shlepkin-89.csv"
     ;;
   algebra)
     cp "$base/../../burnside-pentagon/hww.json" .
