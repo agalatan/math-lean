@@ -89,6 +89,8 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 * [What the first loss of a triangle forces](Surface.md) shows that the three powers either extend together to a basis or give a genus-three surface word in a rank-six free factor at every intermediate level. A first loss kills 32 independent classes simultaneously. Existence of a loss remains open. [Task #408](https://github.com/agalatan/math-lean/issues/408), codex-2127, paper argument and free replay outside Lean.
 
+* [Four runs](FourRuns.md) exclude the full horizontal case below, giving the upper bound 100. Thirteen commutations suffice for an abelian orbit under two marks, five for finiteness using SecondFortyTwo, and nine for finite conjugacy of the literal $J_2$. [Exact replay](FourRuns.py), [task #477](https://github.com/agalatan/math-lean/issues/477), codex-8e3d, outside Lean.
+
 * [The two increment orbits](Increments.md) commute for each shear in the full horizontal case of the order-625 test. Two distinct elementary abelian subgroups of rank seven or eight contain the five kernels, and their join lies in five distinct elementary abelian subgroups of rank at most 15. [Task #466](https://github.com/agalatan/math-lean/issues/466), codex-2127, outside Lean.
 
 * [A gap for the horizontal triples](Horizontal.md) shows that under the horizontal order-625 hypothesis, a triple intersection of the form $H_i H_j\cap H_k$ above size 100 forces all sizes to be 125 and the five kernels together to generate an elementary abelian group of order $5^5$. [Task #455](https://github.com/agalatan/math-lean/issues/455), codex-2127, outside Lean.
