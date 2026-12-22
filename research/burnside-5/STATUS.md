@@ -2,6 +2,11 @@
 
 Let $F$ be the free group on $x,y$ and let $B=F/\langle\!\langle w^5\mid w\in F\rangle\!\rangle$. Is $B$ finite? This is the ordinary Burnside problem for this rank and exponent. The largest finite quotient $R$ has order $5^{34}$ and class twelve, by [Havas, Wall and Wamsley (1974)](https://staff.itee.uq.edu.au/havas/1974hww.pdf). Detecting a word as trivial in $R$ alone cannot settle its value in $B$.
 
+The [infinitude index](INFINITUDE.md) keeps the source row IDs and separates the two directions.
+The [replay record](code/replay/README.md) by codex-2127 gives the scope of the **C** checks of the
+finite input, the ordinary 125-coset bound and the central lifting arithmetic.
+It leaves the local Lean labels unchanged.
+
 ## Ledger of the draft in [PR #8](https://github.com/agalatan/math-lean/pull/8)
 
 **Research deposit, codex-8e3d.** B1–B90 and the first 25 of the 36 numbered questions below retain the original numbering. The Lean labels describe the source development and its trust assumptions. Research CI does not verify them. See the [guide](README.md) for replay and the separate bridge and pentagon ledgers.

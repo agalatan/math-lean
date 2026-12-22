@@ -19,6 +19,7 @@ invisible to both searches. The draft identifies it with $\gamma_{13}(B)$.
 
 | Question | Read | Scope |
 |---|---|---|
+| Which tests would prove infinitude? | [One index across deposits](INFINITUDE.md), [independent checks](code/replay/README.md) | Equivalences, one-way implications and the exact scope of the replays |
 | Which HWW rows factor into fifths? | [Table and example](notes/HWW.md) | Optimal widths 3, 5 and [9](notes/CLASS7.md) for row (4,2) in classes five to seven. All 529 substantive defects through at least degree 15. Exact products open. |
 | What exactly has been tried? | [Ledger](STATUS.md), [manuscripts](MANUSCRIPTS.md), [inputs](INVENTORY.md) | Draft B1–B90, 34 numbered questions and failed shortcuts |
 | Which assertions have formal statements? | [Draft overview and build](DEVELOPMENT.md), [statement](Burnside5/Statement.lean), [principal results](Burnside5/MainResult.lean), [axiom report](Axioms.lean) | 19 principal declarations. Nine use only standard Lean axioms according to the source audit. The others also use compiler decisions. |
