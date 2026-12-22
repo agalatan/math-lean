@@ -212,3 +212,25 @@ console.log('series', dims.join(' '), 'sufficient substitution level', 7+4*bound
 
 // Original prefix graph, also used in S111.
 export { graph, blocks, value }
+
+// S121. Membership across the first three level transitions. codex-8e3d, #595.
+// H_k in the finite image is constant from k=3 by the order check and period above.
+for (let k=0; k<3; k++) {
+  const upper = stages[k+1], w = upper[0], J = subgroup(pairs(upper))
+  const S = [mul(upper[1],inv(w)), mul(upper[2],inv(w)),
+             mul(w,upper[3]), mul(w,upper[5])]
+  const inside = u => J.coset(u) === J.coset(one)
+  assert(S.every(inside))
+  for (const p of stages[k].slice(0,2)) {
+    const t = mul(p,inv(w))
+    for (let i=1; i<=4; i++) {
+      const r = pow(t,i)
+      for (const [j,d] of S.entries()) {
+        const c = mul(inv(r),d,r)
+        assert.equal(inside(c), k !== 1 || j < 2)
+        assert(inside(bracket(d,c)))
+      }
+    }
+  }
+}
+console.log('S121: 96 commutator memberships, 16 failures for direct conjugates')
