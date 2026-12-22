@@ -209,3 +209,6 @@ for (const [i,C] of series.entries())
 const bound = 4 * dims.reduce((a,b) => a+b)
 assert.equal(bound, 444)
 console.log('series', dims.join(' '), 'sufficient substitution level', 7+4*bound)
+
+// Original prefix graph, also used in S111.
+export { graph, blocks, value }
