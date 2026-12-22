@@ -270,8 +270,9 @@ For a fixed $L$ the right-hand side *can* have a finite witness: a finite group 
 words of length at most $L$ have order five and $J_2\ne1$. Such groups are not of exponent five, and none of the
 four limits applies to a single $L$. A proof of $J_2\ne1$ is a family of such witnesses for all $L$ (by limit 4 the
 family cannot be linear of bounded degree; by sections 11 and 12 it cannot consist of 5-groups).
-The other kind of object that escapes the limits is a finite quotient of a subgroup of **infinite** index of $B$:
-this is what the star subgroup $H$ of `research/burnside-star` is (section 13).
+The other kind of object that escapes the limits is a finite quotient of a subgroup of **infinite** index of $B$;
+the star subgroup $H$ of `research/burnside-star` (section 13) is a candidate, **if** it has infinite index, which
+is not known even when $B$ is infinite (`burnside-star/rank/FixedSection.md` leaves the finite-index case open).
 
 ## 11. The 5-quotient tower of $G_L$ (C: `pq.cpp`)
 
@@ -295,7 +296,7 @@ $K=M_F/[M_F,F]M_F^5$ of the 5-cover of $R$ has **dimension 33**; with all roots 
 
 - **$J_2$, $L_{47}$, $E_+$, $E_-$ (and $J_1$) are not consequences of the fifth powers of the words of length at
   most 5**, whatever the length of the derivation: they are not 1 in a finite 5-group of order $5^{44}$
-  ($5^{52}$ for $E_+$) in which all those fifth powers are 1. For $J_2$ this extends the small-cancellation result
+  ($5^{50}$, level 3, for $E_-$; $5^{52}$, level 4, for $E_+$) in which all those fifth powers are 1. For $J_2$ this extends the small-cancellation result
   of `burnside-star/notes/Geometry.md` (roots of length at most 2) to length 5.
 - **The largest finite 5-quotients of $G_5$, $G_6$, $G_7$ have orders $5^{56}$, $5^{35}$, $5^{34}$** (the last is
   $R$). All five test words are 1 in the last two. (When a level adds no generator the tower has ended: a larger
@@ -357,8 +358,8 @@ lines" are the same statement. What each picture sees that the other does not:
 - The pentagon picture sees **all** elements of nonzero degree at once (800 classes, 100 on the lines, the
   census of section 7), and proves that two general rules never reach the lines. It says nothing about why.
 - The star picture takes **one** such element, written as $vD^k$ with $D$ of known order five, and studies the
-  subgroup $H$ that the conjugates of $v$ generate. $H$ has infinite index in $B$ if $B$ is infinite, so its finite
-  quotients are not limited by $R$ (limit 3 of section 10 does not apply): $J_2\ne1$ would follow from a
+  subgroup $H$ that the conjugates of $v$ generate. If $H$ has infinite index in $B$ (not known, even if $B$ is infinite: the
+  finite-index case is open in `burnside-star/rank/FixedSection.md`), its finite quotients are not limited by $R$ (limit 3 of section 10 does not apply): $J_2\ne1$ would follow from a
   homomorphism of $H$ onto the Heisenberg group with $(v_0,\dots,v_4)\mapsto(X,1,Y,Y^{-1},X^{-1})$
   ("$\lambda^\star$ descends", $d=5$); $B$ infinite already from $d\ge4$. Its characters $\lambda,\lambda^\star$ live
   on $U=\ker\chi\le H\le B$, in degree zero; they are not functions on the classes of $F_5^5$.
@@ -429,7 +430,7 @@ line has order five. Equivalent form used: $J_2\ne1$ in $G_L$ for every $L$.
 2. an infinite group: a normal form or a diagram argument for $G_L$. The small-cancellation argument of
    `Geometry.md` breaks when $(a^2b)^5$ is added, at $L=3$; the classical graded method needs exponents far above
    five because a relator $k^5$ overlaps its own shifts in a fifth of its length and more.
-3. a finite quotient of a subgroup of infinite index of $B$: the star subgroup. Section 13: in the approximations
+3. a finite quotient of a subgroup of infinite index of $B$: the star subgroup, if its index is infinite (open). Section 13: in the approximations
    $G_5$ the word $J_2$ does not survive in the class-two quotient of $H$, so the $\lambda^\star$ form of this
    route may be empty even if $J_2\ne1$; the $\lambda$ form (infinitude without $J_2$) is not affected.
 
@@ -512,12 +513,12 @@ finite 5-quotient $Q_6$ of $G_6$ is the central extension of $R$ by the remainin
   `burnside-star/notes/Characters.md` ($\lambda(\delta)=1$, trivial in $R$) is $z^3$ in $Q_6$, in
   $\gamma_2(H)\setminus\gamma_3(H)$. So **$\delta\ne1$ in $G_6$**: a certificate of $\delta=1$ in $B$, if there
   is one, needs a root of length at least 7; and in $Q_6$ the lower central ranks of $H$ are 4, 4, 4, 1 ($d=4$).
-- **The relators that kill it** (`q6words.py`). Of the 2,188 cyclically reduced words of length 7, 560 have a
+- **The relators that kill it** (`q6words.py`). Of the 2,188 cyclically reduced words $w$ of length 7, 560 have a
   fifth power $z^e\ne1$ in $Q_6$: 80 cyclic words with their rotations; $e(w^{-1})=-e(w)$. All 80 have the same
   shape: six syllables, five of length 1 and one of length 2 (`aabABab`, …; 80 of the 128 cyclic words of that
   shape). $e=\pm1$ when the exponent sums $(x,y)$ modulo 5 are $(0,\pm1)$ or $(\pm1,0)$, and $e=\pm2$ for the
   twelve classes $(\pm1,\pm2),(\pm2,\pm1),(\pm2,\pm2)$; no word with sums $(0,0)$, $(0,\pm2)$, $(\pm2,0)$,
-  $(\pm1,\pm1)$ contributes. The other 1,628 words of length 7 are 1 in $Q_6$, so they leave $d=4$ (in this
+  $(\pm1,\pm1)$ contributes. The fifth powers of the other 1,628 words of length 7 are 1 in $Q_6$, so they leave $d=4$ (in this
   quotient; in $G_6$ itself they are new relators and nothing is known).
   Any one of the 560 brings the 5-quotient down to $R$.
 
@@ -556,9 +557,9 @@ word.
 **A certificate for $J_1$ with short roots** (`j1_chain.txt`, checked by `verify_chain.py` through free reduction
 only): $J_1$ is a product of 25 conjugates of fifth powers, 24 of roots of length at most 5 and **one** of the
 root `baabaBAbAA` of length 10. So
-$$6\le L(J_1)\le10,\qquad J_1\in\langle\langle k^5\ (|k|\le5),\ (ba^2ba^{-1}b^{-1}a^{-1}ba^{-2})^5\rangle\rangle .$$
-(The Lean certificate has 23 roots of lengths up to 43; this one is shorter in every root but one fifth power
-longer.)
+$$6\le L(J_1)\le10,\qquad J_1\in\langle\langle k^5\ (|k|\le5),\ (ba^2bab^{-1}a^{-1}ba^{-2})^5\rangle\rangle .$$
+(The Lean certificate has 23 roots of lengths up to 43; this one is shorter in every root but has two more fifth
+powers.)
 
 **What is decided about $J_2$ in $G_6$: nothing.** And the control explains why that is the expected outcome
 whatever the truth in $B$: $J_1$ is 1 in $B$, yet nothing here decides whether $J_1=1$ in $G_6,\dots,G_9$; the
@@ -574,7 +575,7 @@ of length 7.
 ## 19. One more root: $J_1$ and $J_2$ are fifth powers of short words in the 5-quotient of $G_5$ (C)
 
 The certificate of section 18 says more than $J_1=1$: since 24 of its 25 factors are 1 in $G_5$,
-$$J_1\ \text{is conjugate in } G_5 \text{ to } \rho^{\pm5},\qquad \rho=ba^2ba^{-1}b^{-1}a^{-1}ba^{-2}\ (\text{10 letters}).$$
+$$J_1\ \text{is conjugate in } G_5 \text{ to } \rho^{\pm5},\qquad \rho=ba^2bab^{-1}a^{-1}ba^{-2}\ (\text{10 letters}).$$
 (Replayed directly: `saturate.cpp` in its new meet mode, `SATURATE_MEET=1`, started from $J_1$, $\rho^5$ and
 $\rho^{-5}$ with roots at most 5, finds a common cyclic word at cap 56.) So the question for $J_2$ can be put in
 the same form: **is there a word $y$ with $J_2$ conjugate to $y^{\pm5}$ in $G_5$?** A positive answer is a

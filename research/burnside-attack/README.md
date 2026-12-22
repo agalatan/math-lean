@@ -45,7 +45,8 @@ $PSL_3(4)$, $PSL_3(5)$ are not quotients of $G_4$.
 conjugate to $y_1^{\pm5}$ in $G_5$ (which would give $J_2=1$ in $B$)? **Finite 5-groups cannot answer from $L=6$
 on**: every finite 5-group quotient of $G_7$ is a quotient of $R$, where all these words are 1, and $G_6$ adds a
 single central element that the test words do not see. A proof of $J_2\ne1$ in some $G_L$, $L\ge6$, needs a
-quotient that is not a finite 5-group, and none is known for $L\ge4$.
+quotient that is not a finite 5-group, and none is known for $L\ge5$ (for $L=4$, LOG §19 cites one that detects
+$J_2$).
 
 **Relation to the tower $G_n$ of `research/burnside-star/rank`** (`Tower.md`, `Descent.md`, `Derived.md`,
 codex-8e3d). It is the same tower: their $G_n$ is the quotient of $C_5*C_5$ by the fifth powers of the roots of
