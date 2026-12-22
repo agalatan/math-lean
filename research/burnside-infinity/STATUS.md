@@ -101,8 +101,9 @@ The scan concerns identity words over two positive letters.
 1. Decide whether $K=1$. Neither branch is established. In particular
    there is no all-stage separation proof, infinite model or proof of
    $Z=1$ here.
-2. Decide J₂, L₄₇ and row 1. No implication from infinitude to failure
-   of any particular one of these three tests is claimed.
+2. Decide J₂, L₄₇ and row 1. The [paper criterion](../burnside-factors/Catalogue.md)
+   implies that row 1 fails if $B$ is infinite. The individual implications
+   from infinitude to failure of J₂ or L₄₇ remain open here.
 3. Prove a separating invariant that persists through every larger
    presentation, or supply an exact finite derivation for a marked row.
    The [finite controls](routes/towers.md) and [width obstruction](positive/Width/Width.md)
