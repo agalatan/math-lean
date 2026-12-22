@@ -910,9 +910,11 @@ $\langle a,z\rangle$ finite in $B$ by fifth-power laws, such that $a,z,J$ genera
 **Attempt 3: the rotation identity without the substitutions.** $J^{-1}=r_1r_2r_3r_4r_5$ with $r_i=b^{z_i}$,
 $r_5=b^{J^{-1}}$ (issue 530). Under the hypothesis $b\in H$ the last factor is a hit for free, and the identity
 becomes $r_1r_2r_3r_4=b^{-1}J^{-1}$, an element of $\langle b,J\rangle$: one equation on four conjugates of $b$,
-which forces none of the positions $z_1,\dots,z_4$ individually. The shear form $J=w\,\sigma^2(w)\sigma^4(w)\sigma(w)
-\sigma^3(w)$, $w=a^2ba^{-1}b^{-1}a^{-1}b^{-1}$, gives the literal identity $J^w=\sigma^2(J)$ in $C_5*C_5$, but $\sigma$
-is again a substitution. *Stops at:* every identity found moves $J$ to a substituted copy of itself, and a
+which forces none of the positions $z_1,\dots,z_4$ individually. The shear form: with $D=a^2ba^{-1}b^{-1}a^{-1}b^{-1}$
+and $\tau\colon a\mapsto ab^{-1},\ b\mapsto b$ (so $\sigma=\tau^{-1}\colon a\mapsto ab$), in $C_5*C_5$ one has
+$J=D\,\tau^2(D)\tau^4(D)\tau(D)\tau^3(D)$ and $D^{-1}JD=\tau^2(J)=\sigma^3(J)$ (**C**, `python3 shear_form.py`,
+exact normal forms; it agrees with the steward's $\sigma^3(J_2)=D^{-1}J_2D$). But $\tau$ is again a substitution.
+*Stops at:* every identity found moves $J$ to a substituted copy of itself, and a
 substituted copy is a hit only under the substituted hypothesis.
 
 **Attempt 4: why the substitutions cannot simply be dropped.** If $\phi$ is an automorphism of $B$ with
