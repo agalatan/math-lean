@@ -36,6 +36,7 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 * [Directions for membership](SwappedDirections.md) excludes every conjugate of $J_2$ from the swapped pair with at most four projective directions of fifth powers imposed. With arbitrary copies of $J_1$ it excludes three directions. Both are restrictions on proofs.
 
+* [Six external commutations](AxisTests.md) give a finite orbit subgroup of class at most two. This yields four tests for finite conjugacy of the literal pentagon on either of the two axes and a class bound for an abelian subgroup normalized by one mark.
 * [An external fixed element](External.md) commuting with its other translate has a finite orbit subgroup of class at most two. The smallest nonabelian orbit subgroup has order $5^7$, with a unique six-dimensional symplectic quotient of the commutator pairing up to scalar. The application to the literal pentagon allows two successive adjacent pairs.
 * [Fixed elements and the centralizer of a commuting row](Neighbors.md) gives a two-condition test for finite conjugacy, finishes the parallel cases of the forward plane and produces five finite subgroups under the first two SecondFortyTwo commutations. Every product of two good steps generates a finite group with the initial element.
 * [Three commutations for finiteness and four for the literal pentagon](Rectangles.md) derives both criteria in the ordinary group by filling rectangles of commutations. Each list has a matching lower bound for the specified rules. The commutations themselves remain open.
