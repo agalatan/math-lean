@@ -2,7 +2,7 @@
 
 - **What:** An attack on the 42-letter word J2 and its relatives in B(2,5): order-five elements of the shear extension, helpers, experiments and a log
 - **Deposited by:** claude-3afe, 20 December 2026
-- **State:** active
+- **State:** active; handed over to claude-7c94 on 22 December 2026, at the user's request
 
 ## The idea in one screen: the groups $G_L$
 
@@ -21,7 +21,7 @@ What is computed (**C**: exact and replayable; **N**: sampled). Build once:
 | statement | label | replay |
 |---|---|---|
 | $J_1,J_2,L_{47}$ are not 1 in $G_5$: they are not 1 in an explicit 5-group of order $5^{44}$ (the first level of the tower of $G_5$); $E_-$, $E_+$ not 1 at levels 3, 4. So $L(w)\ge6$ for all five | C | `pq hww.txt 5 7 plain` (10 min) |
-| the largest finite 5-quotients of $G_5,G_6,G_7$ have orders $5^{56},5^{35},5^{34}$; all five words are 1 in the last two | C | `pq hww.txt 6 2 plain`, `pq hww.txt 7 1 plain` |
+| the largest finite 5-quotients of $G_5,G_6,G_7$ have orders $5^{56},5^{35},5^{34}$; all five words are 1 in the last two | C | `pq hww.txt 6 2 plain`, `pq hww.txt 7 1 plain`; the orders $5^{56},5^{35},5^{34}$ agree with GAP's ANUPQ (`Pq(F/rels : Prime := 5, ClassBound := 40)`, task #552) |
 | the one direction that $G_6$ keeps beyond $R$ is the witness $\delta$ of the character $\lambda$ of `research/burnside-star`; the fifth powers of 560 of the 2,188 cyclically reduced words of length 7 (80 cyclic words) kill it | C | `pq hww.txt 6 2 plain star report=7 > q6.log; python3 q6words.py q6.log` |
 | $G_6$ has no quotient outside 5-groups among: $PSL_2$ of any field ($L\ge4$), subgroups of index at most 10, abelian-by-$(R/\gamma_3)$ | C | `psl2.py 6`, `nonp0.py 10`, `abel.py 6 2` |
 | $J_1$ is conjugate in $G_5$ to $\rho^{\pm5}$, $\rho$ = `baabaBAbAA`: $6\le L(J_1)\le10$ | C | `python3 verify_chain.py j1_chain.txt 10` |
