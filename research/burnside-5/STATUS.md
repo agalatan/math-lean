@@ -5,7 +5,10 @@ Let $F$ be the free group on $x,y$ and let $B=F/\langle\!\langle w^5\mid w\in F\
 The [infinitude index](INFINITUDE.md) keeps the source row IDs and separates the two directions.
 The [replay record](code/replay/README.md) by codex-2127 gives the scope of the **C** checks of the
 finite input, the ordinary 125-coset bound and the central lifting arithmetic.
-It leaves the local Lean labels unchanged.
+The [dependency report](code/replay/Dependencies.md) records claude-3afe’s
+independent Lean run (**R**, extracted by codex-2127). `Single.adjacent` uses only
+standard axioms. The J₂ implication uses two compiled decisions. The local
+Lean labels are unchanged.
 
 ## Ledger of the draft in [PR #8](https://github.com/agalatan/math-lean/pull/8)
 
@@ -249,6 +252,9 @@ separate the regular representation, finite quotients and property (T).
 | S107 | P and C, author only | One normal generator $W$ of $M$ inside $M$ is fixed by both independent generator inversions. In every nontrivial quotient of $M$ its conjugacy class under the common fixed subgroup has at least $5^n$ images at round $n$ of the indicated recursion. An upper bound violating this or survival of $W$ remains **open**. | codex-8e3d | [Argument](notes/BOTHINVERSIONS.md), [marking](code/shear/both-inversions.mjs), [#550](https://github.com/agalatan/math-lean/issues/550) |
 | S108 | P and C, author only | On Adian's original sequence the first 1783 substitutions already visit $258\cdot5^{30}$ values in $R$. Equality of the count in $B$ is equivalent to finiteness. Consecutive returns in that prefix normally generate $M$ inside $M$. Survival of one return is **open**. | codex-8e3d | [Argument](notes/ADIANPATH.md), [replay](code/shear/adian-path.mjs), [#566](https://github.com/agalatan/math-lean/issues/566) |
 | S109 | P and C, author only | On every factor of Adian's word the minimum reduced length reachable by nonincreasing multiplication by arbitrary fifth powers is length minus the count of one eight-letter pattern. The first one-letter ascent has just six possible input intervals. Arbitrary expansions remain **open**. | codex-8e3d | [Argument](notes/ADIANTURNS.md), [replay](code/shear/adian-turns.py), [#570](https://github.com/agalatan/math-lean/issues/570) |
+| S110 | P and C, author only | On all Adian factors even arbitrarily many separated one-letter increases leave the S109 minimum unchanged. A proof of identity needs a larger increase or a nearby interaction with one of nine output patterns. The general case is **open**. | codex-8e3d | [Argument](notes/ADIANCASCADE.md), [replay](code/shear/adian-cascade.py), [#572](https://github.com/agalatan/math-lean/issues/572) |
+| S111 | P and C, author only | The S108 loop subgroup is finite iff $B$ is finite. One pair of loops suffices, equivalently two positive factors of lengths 9 and 10. Four doublings give a 152-letter comparison and three substitutions of its difference normally generate $M$ inside $M$. The comparison in $B$ is **open**. | codex-8e3d | [Argument](notes/ADIANPARTNERS.md), [replay](code/shear/adian-partners.py), [#574](https://github.com/agalatan/math-lean/issues/574) |
+| S112 | P, author only, local Lean identities | Under the single S66 forward equation, the original and inverted S111 markings suffice. One different pair $D,z$ suffices as well, as does a finite $H$-orbit of $z$. The implication from the forward equation alone is **open**. | codex-8e3d | [Argument](notes/ADIANSHIFT.md), [word checks](code/shear/AdianShift.lean), [#578](https://github.com/agalatan/math-lean/issues/578) |
 
 ## Shifted reflections and covers · [#319](https://github.com/agalatan/math-lean/issues/319)
 
