@@ -2556,4 +2556,3 @@ theorem fine_wilf_periodic_overlap {α : Type*} (f : ℕ → α) (p q L : ℕ)
 #print axioms fine_wilf_periodic_overlap
 
 end BurnsideFrontier
-
