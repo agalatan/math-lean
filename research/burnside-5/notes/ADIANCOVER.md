@@ -88,7 +88,7 @@ The first computation searches directed edges for a shortest positive
 return. The second runs the simultaneous path search with both choices
 of first turn type, checking acyclicity and counting the starting edge.
 It follows that distinct translates of $T$, indexed by $D/H$, intersect
-in at most 20 edges. Indeed if the same core edge occurred on both
+in a subtree of diameter at most 20. Indeed if the same core edge occurred on both
 sides at a shared edge then the translating elements would differ on
 the right by an element of $H$, by freeness on edges. In particular
 $H$ is malnormal in $D$. A nontrivial common element would have its
@@ -185,8 +185,8 @@ the second small.
 4. The entire axis of $U$, a line, used only for testing paths.
 
 In the free group on the labels kill all labels of closed walks in
-$\Gamma$. We claim that **a path in any cover or line whose label becomes
-trivial must have identical endpoints**. This implies both required
+$\Gamma$. We claim that **a path in any large component or line whose
+label becomes trivial must have identical endpoints**. This implies both required
 injections. Indeed, the normal subgroup of $D$ defining $G$ is
 contained in $N$, and its elements, represented as based loops in
 $K_{5,5}$, die in the label presentation. Each conjugated relator
@@ -259,8 +259,8 @@ cycle or the line.
 
 Suppose the path claim fails. Use a connected plane map on the
 sphere with one distinguished face reading a path in $\Gamma$ with
-different endpoints in a cover or line, cut at a marked corner. Each other face reads
-a closed walk in $\Gamma$. Such a map exists by van Kampen's lemma,
+different endpoints in a large component or line, cut at a marked
+corner. Each other face reads a closed walk in $\Gamma$. Such a map exists by van Kampen's lemma,
 allowing bridges. Minimize the number of ordinary faces over all
 counterexamples, then the number of edges. Each ordinary face has
 freely nontrivial label. Otherwise the expression for the boundary
@@ -272,12 +272,30 @@ No edge has its two occurrences identified by a label symmetry on
 the lifts, comparing them in a common direction. For distinct incident
 faces we could then erase the edge to join their walks, first aligning
 the lifts. This keeps a lifted closed walk or preserves the open
-endpoints, also if the cut abuts the edge. For a bridge we can erase
-the bridge and discard the component away from the marked corner.
-Indeed the segment between its two occurrences on that side is a
-closed walk upstairs, and the lift at the retained endpoint agrees
-on the two sides. This reduces faces or edges. In particular there
-is no vertex of degree one except possibly at the cut.
+endpoints, also if the cut abuts the edge.
+
+For a bridge use a separate argument. Its two occurrences lie on
+the same face. Take the component on the side away from the marked
+corner, so the intervening walk on that side is read continuously
+in the chosen lift. If this lift is in a large component or line,
+the intervening walk **must close in that lift by minimality**.
+Indeed the discarded side with that walk as distinguished boundary
+is itself a diagram with fewer ordinary faces or the same number
+and fewer edges. This includes the case of a single vertex. If the
+lift is in a small cycle, the two aligned occurrences necessarily
+use the same edge, since all ten edge labels are distinct. In fact
+the five successive pairs of labels in abelian coordinates differ
+by multiples of $(r,-s)$ between pairs and by $(r,0)$ within each
+pair, up to translation and choice of starting point. Thus the
+intervening walk closes in this case too. Simply knowing that a
+symmetry aligns two occurrences in a large component would not
+justify this step.
+
+Local injectivity now makes the two occurrences traverse the same
+lifted edge in reverse directions. Erasing the bridge and the discarded
+side keeps the required lift on the retained side and reduces faces
+or edges. This proves the assertion. In particular there is no vertex
+of degree one except possibly at the cut.
 
 Suppress vertices of degree two except the marked vertex. Call
 the resulting edges arcs. Freely reduce the label of each arc
@@ -287,8 +305,8 @@ surviving edge would contradict minimality. At each ordinary face
 cyclically reduce the concatenation as well. The remaining nonempty
 closed walk has length at least the girth of its component. We use
 the surviving length of each incidence on small faces and the
-separately reduced lengths on large ones. The distinguished path is in a cover or line throughout.
-Merging at an aligned edge preserves that component up to isomorphism.
+separately reduced lengths on large ones. The distinguished path stays
+in a large component or line, since merging preserves its lift.
 
 Give each arc two units of weight, split equally except between
 large and small, where the large incidence gets $3/20$ and the
@@ -309,14 +327,17 @@ Allocate half of each remainder to each incident vertex.
 * Losing even one extra edge on a small side improves the endpoint
   contribution by $3/10$.
 
-Thus a cubic vertex with three small corners breaks even. Not all
-three arcs can have length two, since the signs at the $x$ turns
-of the oriented small circuits must be opposite across each such
-arc. With two small corners, a deficit would require all of the
+Thus an unmarked cubic vertex with three small corners breaks even. If all
+three arcs have length two the deficit is at most $3/5$, made up if
+one whole incidence disappears under cyclic reduction. Otherwise
+each retains an edge, fixing its direction on the oriented decagon.
+The signs at the $x$ turns must then be opposite across each of the
+three arcs, impossible on an odd cycle. With two small corners, a deficit would require all of the
 lengths $2,3,3$ with no losses on the small sides. This is precisely
 the excluded junction. With fewer small corners no deficit is possible.
 For degree $d\ge4$ even the crude deficit $d/5$ is at most $2d-6$.
-At the marked vertex of degree one or two the deficit is at most $d/5$.
+At the marked vertex use the crude $d/5$ bound at **any** degree,
+since the lift through the marked corner need not be continuous.
 
 For $V,E,F$ the numbers of vertices, arcs and faces including
 the distinguished face, Euler gives
