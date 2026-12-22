@@ -152,8 +152,8 @@ than $n$ surviving positions inside the match. Both are impossible.
 The remaining possibility is $m=N=2q+e$ with $0\le e\le14$, since
 $\lceil(q-2)/2\rceil\ge15$ for $q\ge31$. Call the junction with
 $aa$ the seam and the junction with the same directed sign change
-but only one $a$ its twin. Take eight letters on each side of the
-sign change at each. The two resulting factors each occur exactly
+but only one $a$ its twin. At each junction take the eight letters before
+the first junction $a$ and eight starting there. Both factors occur exactly
 once by the length-16 and junction checks above.
 
 For $e=0$ a cyclic square contradicts uniqueness. Otherwise, indexing
