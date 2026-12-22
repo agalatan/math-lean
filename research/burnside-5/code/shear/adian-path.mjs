@@ -234,3 +234,18 @@ for (let k=0; k<3; k++) {
   }
 }
 console.log('S121: 96 commutator memberships, 16 failures for direct conjugates')
+
+// S123. One linear relation in the finite image of level two. codex-8e3d, #599.
+{
+  const [a,b,c,f,g,h] = stages[2]
+  const basis = [mul(b,inv(a)), mul(c,inv(a)), mul(a,f), mul(a,g), mul(a,h)]
+  const L = subgroup(basis)
+  const derived = subgroup(L.rows.flatMap((u,i) => L.rows.slice(0,i).map(v => bracket(u,v))))
+  assert.equal(L.rank, 31)
+  assert.equal(derived.rank, 27)
+  for (const v of derived.rows) for (const u of basis)
+    assert.equal(derived.coset(bracket(v,u)), derived.coset(one))
+  const exponents = [2,1,2,2,1]
+  assert.equal(derived.coset(mul(...basis.map((w,i) => pow(w,exponents[i])))), derived.coset(one))
+  console.log('S123: level two, abelian rank 4, relation', exponents.join(' '))
+}
