@@ -27,9 +27,10 @@ assert.equal(T.slice(0,16),'abbabaabbaababba')
 assert.equal(T[5],'a')
 for(const i of [5,7]){
   const end=flip(T.at(-1))+T.slice(0,i)
-  const c0=T.slice(i+2,i+10)
-  assert.notEqual(c0,reverse(end).slice(0,8))
-  console.log('cut',i,c0,reverse(end).slice(0,8))
+  const width=i===5?2:8
+  const c0=T.slice(i+2,i+2+width)
+  assert.notEqual(c0,reverse(end).slice(0,width))
+  console.log('cut',i,c0,reverse(end).slice(0,width))
 }
 
 function neighbors(w,p){
