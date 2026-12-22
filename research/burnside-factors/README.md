@@ -36,6 +36,7 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 * [Directions for membership](SwappedDirections.md) excludes every conjugate of $J_2$ from the swapped pair with at most four projective directions of fifth powers imposed. With arbitrary copies of $J_1$ it excludes three directions. Both are restrictions on proofs.
 
+* [A sharp 21-letter step](VerticalPair.md) tests finiteness by commutation at a free generator. All shorter steps are classified. Includes 1,068 exact ordinary reductions, twelve remaining candidates, a reversal test and a necessary finite pair for the vertical equation.
 * [Two arbitrary generating steps](GeneratingSteps.md) suffice for finite conjugacy, with a stronger external statement for adjacent pairs. A single commutation now characterizes finite conjugacy of the literal $J_2$. Either generator gives a finiteness test with SecondFortyTwo. The commutations remain open.
 * [One commutation for finiteness](TwoTests.md) reduces SecondFortyTwo to its $y$-translate and the literal pentagon to two commutations on either axis. The external criteria use a square or three positions on a line. The commutations remain open.
 * [Six external commutations](AxisTests.md) give a finite orbit subgroup of class at most two. This yields four tests for finite conjugacy of the literal pentagon on either of the two axes and a class bound for an abelian subgroup normalized by one mark.
