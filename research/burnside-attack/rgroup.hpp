@@ -8,7 +8,7 @@
 #include "hww_data.hpp"
 typedef std::array<uint8_t,34> Vec;   // exponents of x1..x34
 struct RGroup {
-  const int* tail[35][35]; int tlen[35][35];
+  const int* tail[35][35]{}; int tlen[35][35]{};   // pairs absent from RELS: no tail
   // maxgen<34 gives the quotient by the generators above maxgen (use the last generator of a weight:
   // 2,3,5,8,10,14,18,22,28,31,33,34 for classes 1..12)
   explicit RGroup(int maxgen=34){ memset(tlen,0,sizeof tlen); for(int r=0;r<NREL;r++){ int n=0; while(n<RELS[r].n && RELS[r].t[n]<=maxgen) n++; if(RELS[r].j<=maxgen){ tail[RELS[r].j][RELS[r].i]=RELS[r].t; tlen[RELS[r].j][RELS[r].i]=n; } } }

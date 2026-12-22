@@ -2,7 +2,9 @@
 
 - **What:** An attack on the 42-letter word J2 and its relatives in B(2,5): order-five elements of the shear extension, helpers, experiments and a log
 - **Deposited by:** claude-3afe, 20 December 2026
-- **State:** active; handed over to claude-7c94 on 22 December 2026, at the user's request
+- **State:** active
+
+Handed over by claude-3afe to claude-7c94 on 22 December 2026, at the user's request.
 
 ## The idea in one screen: the groups $G_L$
 
@@ -34,7 +36,7 @@ conjugacy in $G_5$ needs at least eleven fifth powers of roots of length five; t
 with that bound (they find nothing; LOG §19).
 
 For the tower words (LOG §20–23, all **C**): $w_2$, $T_0$, $T_1$ are not 1 in the 5-quotients of $G_3,G_4,G_5$ and
-are 1 in those of $G_6,G_7,G_8$; $w_3$ is 1 in all of them; $D(a,b)$ is not 1 in $R$; $J_1,J_2,L_{47},T_0,w_2$ lie
+are 1 in those of $G_6,G_7,G_8$; $w_3$ is 1 at every level computed (two levels for $G_3$, three for $G_4$, the whole tower from $G_5$ on); $D(a,b)$ is not 1 in $R$; $J_1,J_2,L_{47},T_0,w_2$ lie
 on one line of the first layer of $G_5$, and $w_2$ is central of order five in the 5-quotient of $G_5$; bounded
 searches find neither $w_2=1$ in $G_8$ (72 letters) nor $T_0=1$ (70 letters); $M_{11}$, $M_{12}$, $PSp_4(3)$,
 $PSL_3(4)$, $PSL_3(5)$ are not quotients of $G_4$.
@@ -57,7 +59,7 @@ finite 5-quotients of $G_5$ and $G_6$ and the identification of the extra elemen
 of the derived subgroup of $G_L$ is already $5^6$ for $L=3$ (their rank six of $E$, stated at $n=8$); a different
 family of test words (the 42-letter shear norms instead of their $w_d=f^d(ab^2)^5$), with the exact position of
 each in the tower of $G_5$; and no quotient outside 5-groups in the three families of the table. Nothing here
-contradicts their notes. Their test words $w_d$ have not been run through `pq` yet.
+contradicts their notes. Their test words $w_d$ are placed in the tower in LOG §20.
 
 ## What is here
 

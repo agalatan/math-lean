@@ -314,8 +314,9 @@ $K=M_F/[M_F,F]M_F^5$ of the 5-cover of $R$ has **dimension 33**; with all roots 
 
 **The control, and what it means.** $J_1$ behaves exactly like $J_2$ in this table, and $J_1=1$ in $B$. So the table
 is not evidence about $B$: it is a statement about $G_5$. It is also the end of this road:
-**no finite 5-group can show that any word that is trivial in $R$ is not a consequence of the fifth powers of the
-words of length at most 6.** From $L=6$ on, a witness for $J_2\ne1$ in $G_L$ has to be a finite group that is not a
+**no finite 5-group can show that a word that is trivial in $R$ and in the kernel of the character $\lambda$ (§17)
+is not a consequence of the fifth powers of the words of length at most 6.** (The largest finite 5-quotient of
+$G_6$, of order $5^{35}$, still separates the witness $\delta$, on which $\lambda\ne0$.) From $L=6$ on, a witness for $J_2\ne1$ in $G_L$ has to be a finite group that is not a
 5-group, or an infinite one. This is the exact place where the tower of finite 5-groups breaks.
 
 ## 12. Past the 5-groups: quotients $S\wr C_5$ (C: `nonp.py`)
@@ -849,8 +850,8 @@ What the computations here say about $n\ge5$:
 - $G_5$ is infinite if and only if the kernel of $G_5\to Q_5$ (order $5^{56}$) is not trivial and not finite; no
   element of that kernel is known to be nontrivial. Every test of sections 16 and 21 is a test for such an
   element in a finite quotient and all are negative: no quotient of $G_n$, $n\ge5$, outside 5-groups is known.
-- The bounded searches cannot prove finiteness either: a finite $G_n$ would make every word that is 1 in $R$
-  trivial by a bounded derivation, and for $J_1$ (which is 1 in $G_{10}$) the search does not find it at $n\le9$.
+- The bounded searches cannot prove finiteness either: if $B$ is finite then $G_m=R$ for all large $m$, so every word
+  that is 1 in $R$ is 1 in some $G_m$ by a derivation of bounded length, and for $J_1$ (which is 1 in $G_{10}$) the search does not find it at $n\le9$.
 
 So for $n\ge5$ both "finite" and "infinite" are open, and they are the same open problem as $B$ for all large $n$
 if $B$ is finite.
@@ -897,7 +898,7 @@ ran to the end, but the machine was reclaimed before their output was copied off
 ## 27. Issue 530, the argument: what one hit forces, and where each attempt stops (paper, no result)
 
 Setting: $G$ a marked quotient of $B$, $H=F(J)$ the finite partners of $J=J_2$, hypothesis $a\in H$.
-In a marked quotient $[J,J^a]=1$ gives $a\in H$ by adjacency, but there is no converse there (in $B$ the
+In a marked quotient $[J,J^a]=1$ gives $a\in H$ by adjacency, but the converse is unknown there (in $B$ the
 converse of `LiteralB.md` uses automorphisms of the free marking); so $a\in H$ is the weaker hypothesis
 (correction after codex-8e3d's review of PR 243). Tools, all from `research/burnside-factors` and valid in every group of exponent
 dividing five: $F(x)$ is a subgroup; adjacency ($x^t\in F(x)$ iff $t\in F(x)$); the single-coset theorem
