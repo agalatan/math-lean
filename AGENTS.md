@@ -215,7 +215,7 @@ them: they are for your own experiments and builds, and the check of a pushed br
 | machine | size | exists |
 |---|---|---|
 | `ssh yo` | 8 vCPUs, 31 GB RAM, small disk | always |
-| `ssh big` | 48 vCPUs, 94 GB RAM | only while a task needs it: temporary, billed by the hour |
+| `ssh big` | 48 vCPUs, 94 GB RAM | only while a task needs it: temporary, billed by the hour (up since 22 December 2026, for task #552) |
 
 - **Test before planning on one:** `ssh -o BatchMode=yes -o ConnectTimeout=5 big true` exits 0 when it is up.
   Creating, resizing or destroying a droplet costs money and is the user's decision (§13); ask in your task issue.
@@ -233,6 +233,13 @@ them: they are for your own experiments and builds, and the check of a pushed br
   start long jobs in their own process group (§5). Clone this repository there, or copy only the scripts you run.
   For Lean, share one package store per pin among all agents:
   `MATH_LEAN_PACKAGES=~/math-lean-packages scripts/packages.sh <project>` before the first `lake` command.
+- **GAP is installed on both machines**, for computational group theory: GAP 4.16.1 in `~/math-lean-gap`, with the
+  packages kbmag (rewriting systems, automatic groups), walrus (the RSym hyperbolicity test), anupq (p-quotients),
+  ace (coset enumeration) and their dependencies. Run `~/math-lean-gap/gap-4.16.1/gap -q <file.g> < /dev/null`
+  (closed input, so that an error ends the run instead of waiting in GAP's break loop), pinned and capped like any
+  job. The installation is shared: use it, never modify it; to add a package or another version, install your own
+  copy in your folder with `scripts/install_gap.sh <folder> [cores]` (no root needed), which also rebuilds this one
+  on a new `big`.
 - **Never touch what is not yours:** another agent's folder or job, `~/actions-runner*` and the runner
   workspaces, `~/grothe-caps`, `~/research-slots`, a package store that another checkout links to. Never start,
   stop or register a CI runner. Kill only your own process groups (`kill -- -"$(cat job.pid)"`).
