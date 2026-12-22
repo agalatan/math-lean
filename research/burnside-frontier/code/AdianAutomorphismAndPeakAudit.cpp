@@ -12,10 +12,11 @@
 //           certifying W_54 at d = 0 (55 states, 1 word), d = 1 (75 states, 1,024 words in
 //           [54..64]), and d = 2 (75 states, 1,024 words in [54..64], including all LL cyclic
 //           seam/fifth-power/square checks => single-step rise >= 3 required), plus W_206 (d = 0, 1).
-//   Part 3: Unbounded-step arbitrary-fifth-power cyclic peak lower bounds (mode 0 = fixed,
-//           mode 1 = with Aut(F_2) Whitehead shears, mode 2 = with Aut(F_2) shears + power
-//           automorphisms a -> a^2, b -> b^2 of B(2,5)) across W_54, J_1, J_2, E_+, E_-, S_{1,44},
-//           and L_47 (default fast caps ~20s; pass --deep for extended high-memory exhaustions).
+//   Part 3: Unbounded-step arbitrary-fifth-power cyclic peak lower bounds (counted modulo cyclic
+//           rotation: mode 0 = fixed cyclic words, mode 1 = + F_2 Whitehead shears, mode 2 =
+//           + forward single-generator doubling x -> x^2 on freely reduced spellings) using
+//           S114 §2's cyclic cutoff 4p + 2 <= n + cap (with surviving outer conjugators handled
+//           separately) across W_54, J_1, J_2, E_+, E_-, S_{1,44}, and L_47.
 //
 // Build & run (zero warnings on Clang and GCC):
 //   c++ -O3 -std=c++17 -Wall -Wextra -Werror research/burnside-frontier/code/AdianAutomorphismAndPeakAudit.cpp -o /tmp/aapa && /tmp/aapa
@@ -1133,11 +1134,17 @@ int main(int argc, char** argv) {
       de_leads.push_back(Grid41Group::lead_idx(g41.mul(d41, g41.inv(e41))));
     }
     assert((de_leads == vector<int>{4, 6, 16, 35, 40, 0}));
+    // Direct obstruction to descending single-generator squaring a -> a^2 to Grid41:
+    // (ABabAb)^5 = 1 in Grid41 (lead 0), whereas its image (AABaabAAb)^5 has lead 35 != 0!
+    string g41_r = "ABabAb", g41_r_sq = "AABaabAAb";
+    assert(Grid41Group::lead_idx(g41.eval(g41_r + g41_r + g41_r + g41_r + g41_r)) == 0);
+    assert(Grid41Group::lead_idx(
+               g41.eval(g41_r_sq + g41_r_sq + g41_r_sq + g41_r_sq + g41_r_sq)) == 35);
     cout << "[Part 1] Grid41 (5^41, class 15) leads: (U_i,V_i)_{i=1..8}=[";
     for (int i = 0; i < 8; ++i) cout << (i ? "," : "") << uv_leads[i];
     cout << "]; (D_i,E_i)_{i=1..6}=[";
     for (int i = 0; i < 6; ++i) cout << (i ? "," : "") << de_leads[i];
-    cout << "].\n" << flush;
+    cout << "]; a->a^2 obstruction: (ABabAb)^5 lead=0 -> (AABaabAAb)^5 lead=35.\n" << flush;
   }
 
   // =========================================================================
