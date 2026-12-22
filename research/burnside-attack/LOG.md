@@ -881,3 +881,55 @@ orders ($5^{74}$ after three levels of $G_4$) put them out of reach here, and th
 **Lost.** Four searches started on the machine `big` on 21 December ($J_2$ against $y_1^{\pm5}$ to 96 letters,
 $w_2$ against $[a,b^2]^{\pm10}$ to 100, the control for a non-helper root of $J_1$ to 66, $J_2$ in $G_6$ to 78)
 ran to the end, but the machine was reclaimed before their output was copied off. Nothing from them is claimed.
+
+## 27. Issue 530, the argument: what one hit forces, and where each attempt stops (paper, no result)
+
+Setting: $G$ a marked quotient of $B$, $H=F(J)$ the finite partners of $J=J_2$, hypothesis $a\in H$
+(equivalently $[J,J^a]=1$). Tools, all from `research/burnside-factors` and valid in every group of exponent
+dividing five: $F(x)$ is a subgroup; adjacency ($x^t\in F(x)$ iff $t\in F(x)$); the single-coset theorem
+($T(x,y)=\{g:x^g\in F(y)\}$ is a subgroup containing $F(x),F(y)$ when $x\in F(y)$, of infinite index if proper);
+conjugator recovery; the external adjacent theorem. Nothing below is new mathematics; it records what was tried.
+
+**Attempt 1: restate the target with the coset theorem.** With $T=T(a,J)=T(J,a)$: $T$ is a subgroup containing
+$F(a)$ and $F(J)$, hence $a$, $J$ and the finite group $P=\langle a,J\rangle$. If $b\in T$ then $T=G$ and $J$ is
+FC (`QuotientPentagon.md` §2, or directly: $J$ is then a common partner of $a$ and $a^b$, so it centralizes the
+finite residual, which contains all its conjugates). So in $G$
+$$[J,J^a]=1\ \Rightarrow\ [J,J^b]=1\qquad\Longleftrightarrow\qquad b\in T(J,a),\ \text{i.e. } \langle a,\ J^{b}\rangle
+\text{ is finite}.$$
+This is the "position" form: the positions $g$ with $\langle J^g,a\rangle$ finite form the subgroup $T$, and the
+question is whether the single position $g=b$ is in it. *Stops at:* the only positions the hypothesis gives are
+those of $\langle F(a),F(J)\rangle$, and the only elements of $F(a)$ and $F(J)$ known in every $G$ are those of $P$.
+
+**Attempt 2: a sufficient condition inside $B$.** Since $F_G(a)$ contains the image of $F_B(a)$, the implication
+holds in every marked quotient as soon as $\langle F_B(a),J\rangle$ has finite index in $B$ (then $T$ has finite
+index, so $T=G$). *Stops at:* no element of $F_B(a)$ outside $\langle a\rangle$ is known; by adjacency a conjugate
+$a^g$ is in $F_B(a)$ only if $g$ is, and $b\in F_B(a)$ is the finiteness of $B$. So this is not easier than the
+problem. (It does say which kind of literal identity would suffice: any word $z\notin\langle a\rangle$ with
+$\langle a,z\rangle$ finite in $B$ by fifth-power laws, such that $a,z,J$ generate a subgroup of finite index.)
+
+**Attempt 3: the rotation identity without the substitutions.** $J^{-1}=r_1r_2r_3r_4r_5$ with $r_i=b^{z_i}$,
+$r_5=b^{J^{-1}}$ (issue 530). Under the hypothesis $b\in H$ the last factor is a hit for free, and the identity
+becomes $r_1r_2r_3r_4=b^{-1}J^{-1}$, an element of $\langle b,J\rangle$: one equation on four conjugates of $b$,
+which forces none of the positions $z_1,\dots,z_4$ individually. The shear form $J=w\,\sigma^2(w)\sigma^4(w)\sigma(w)
+\sigma^3(w)$, $w=a^2ba^{-1}b^{-1}a^{-1}b^{-1}$, gives the literal identity $J^w=\sigma^2(J)$ in $C_5*C_5$, but $\sigma$
+is again a substitution. *Stops at:* every identity found moves $J$ to a substituted copy of itself, and a
+substituted copy is a hit only under the substituted hypothesis.
+
+**Attempt 4: why the substitutions cannot simply be dropped.** If $\phi$ is an automorphism of $B$ with
+$\phi(J)=J^{\pm1}$, the class of marked quotients is closed under re-marking by $\phi$, and in the new marks the
+word $J$ is the same element. Hence the statement "for every marked quotient, $t\in F(J)$ implies $J$ FC" is
+*equivalent* for $t$ and for $\phi(t)$, one $t$ at a time; what does not follow is the conjunction. In $B$ itself
+the hits at $\phi^i(t)$ hold together (the proof of `ShortPartners.md` §4 uses eleven of them); in a marked
+quotient one starts from exactly one. So a proof for all marked quotients must produce a second hit from the
+first by an identity that is not a symmetry of $J$. *Stops at:* no such identity known.
+
+**Attempt 5 (the search of the coordinator's item 1), not run, with the reason.** Looking for short $w$ with
+$[J,J^w]$ in the normal closure of $[J,J^a]$ modulo fifth powers needs a test of membership. Section 26 shows
+that every finite filter available ($R$, the 5-quotients of $G_3,G_4,G_5$) sends all these commutators to 1, so
+the filters discard nothing; and the words have 174 letters and more, beyond the 120 letters of `saturate.cpp`.
+There is no exact computation to run here.
+
+**Where this leaves issue 530.** Open. The implication for the single letter $a$ is equivalent to: in every
+marked quotient with $\langle a,J\rangle$ finite, $\langle a,J^b\rangle$ is finite. A counterexample is an infinite
+marked quotient and would prove $B$ infinite; a proof needs a second hit that is not a substituted copy of the
+first.
