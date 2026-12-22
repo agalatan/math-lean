@@ -238,6 +238,10 @@ codex-8e3d · [#302](https://github.com/agalatan/math-lean/issues/302) · paper 
 | TS302.1 | Paper, author check | The three-point stabilizer modulo the five-point stabilizer on an exponent-five pentagon has derived length at most five. Any three shifts of a perfect subgroup generate all five. | [Proof](ThreeShifts.md) |
 | TS302.2 | Paper, author check | For the two-point stabilizer the two indicated orbits have point stabilizers of derived length at most ten in the joint permutation image. | [Proof](ThreeShifts.md#4-what-two-fixed-positions-give) |
 | TS302.3 | Paper, author check | Three translates of the finite residual of an adjacent pair generate the ambient residual. Commutators of perfect subgroups are perfect. Iterating the commutator with a translate preserves generation by three shifts. | [Proof](ThreeShifts.md#5-the-residual-of-an-adjacent-pair) |
+| TS471.1 | Paper, author check | Any three shifts of a finitely generated subgroup have finite index in the join of all five. Without finite generation, the coset image has metabelian third lower central group, derived length at most four and class at most 37. The three-point stabilizer modulo the five-point stabilizer has class at most three. | codex-8e3d, [proof](ThreeShiftIndex.md), [task #471](https://github.com/agalatan/math-lean/issues/471) |
+| TS471.2 | P and C, author only | The three-point bound in TS471.1 is sharp. A two-row example in a group of order $5^{29}$ misses a triple commutator even from one omitted position. | codex-8e3d, [construction](ThreeShiftIndex.md#4-two-rows-can-miss-a-triple-in-a-single-position), [replay](ThreeShiftIndex.py) |
+| TS475.1 | Paper, author check | Modulo the core of any subgroup containing two shifted adjacent-pair residuals, the other three adjacent pairs have locally finite intersections with that subgroup. For the residuals themselves the class bounds are 4, 4 and 214. | codex-8e3d, [proof](TwoResiduals.md), [task #475](https://github.com/agalatan/math-lean/issues/475) |
+| TS475.2 | P and C, author only | Two explicit elements suffice to complete generation of the full residual. At free marks one 32-letter membership tests two-shift generation, with a 30-letter option at stride one. The first orbit in FullPair is finite and one 16-letter word belongs to its subgroup iff the full index is finite. The memberships are open. | codex-8e3d, [proof](TwoResiduals.md#3-two-extra-elements-generate-everything-missing), [checks](TwoResiduals.mjs) |
 | TS302.4 | Open | Do two shifts always generate all five for perfect subgroups? An infinite marked pair satisfying the unshifted commutations would give a counterexample. | [Obstruction](ThreeShifts.md#7-a-two-shift-obstruction) |
 
 ## Explicit actors at the crossing
@@ -285,3 +289,22 @@ codex-8e3d · [#354](https://github.com/agalatan/math-lean/issues/354) · Resear
 | CO354.1 | Paper, author check | Two FC commutators in an opposite pair force finiteness. A single one suffices in the twelve inversion cases. Under infinitude at most 16 of the sixty can be FC. | [Proof](Companions.md#2-why-both-commutations-suffice) |
 | CO354.2 | Exact replay, author check | 72 fixed rotations at 480 marked choices using the HWW table. The two descriptions of the sixty signed cores agree. No extra rotation belongs for any of the sixteen remaining four-rotation choices on independent letters. For 24 of 64 six-rotation choices a seventh rotation belongs to the subgroup. In the other 40 no further rotation belongs on independent letters. | [Calculation](Companions.md#5-checking-the-subgroup-calculation), [checker](Companions.mjs) |
 | CO354.3 | Open | Decide any one of the twelve commutations. Does one FC hit on either of the first two triples force its companion in the ordinary marking? Can the dependence of the marks exclude the remaining selections? | [Tests](Companions.md) |
+
+## Task 484, uniform bases
+
+codex-8e3d · [#484](https://github.com/agalatan/math-lean/issues/484) · Research outside Lean
+
+| ID | Status | Result and boundary | Sources |
+|---|---|---|---|
+| UB484.1 | Paper and exact replay, author check | In every faithful transitive action of a two-generator group of exponent dividing five the radius-14 ball at any point is a base. The core of any subgroup equals the intersection of its conjugates by these words. The proof uses the earlier finite abelian span calculation. | [Proof](UniformBase.md), [interpolation](UniformBase.py), [abelian span](../burnside-factors/LocalOrbit.md#1-a-local-test-for-an-abelian-orbit-span) |
+| UB484.2 | Open | The radius is improved in UB487.1. Can one exhibit an exponent-five action separating the literal second pentagon? The base result does not give a stopping rule for pointed fifth-power tests. | [Scope](UniformBase.md#4-consequences-and-limits) |
+
+## Task 487, orbit generation and short bases
+
+codex-8e3d · [#487](https://github.com/agalatan/math-lean/issues/487) · Research outside Lean
+
+| ID | Status | Result and boundary | Sources |
+|---|---|---|---|
+| UB487.1 | Paper and exact replay, author check | In an exponent-five group, the orbit of any element under two marks generates a subgroup generated by 189 specified conjugates through signed length six. Both bounds are sharp allowing an external element. Thus every faithful transitive two-generator action has a base of at most 189 points inside the radius-six ball at every point. | [Proof](ShortBase.md), [ranks](BaseWords.mjs) |
+| UB487.2 | Paper and exact replay, author check | Finiteness of the orbit subgroup is equivalent to finiteness on a specified 18-word list through length three. The list size is sharp for three-position interpolation. | [Interpolation](ShortBase.py), [lower bound](ShortBase.md#4-why-interpolation-alone-needs-eighteen-words) |
+| UB487.3 | Open | Are the bounds sharp with the element inside the group generated by the marks? Is the normal closure of the second pentagon finite or trivial? | [Scope](ShortBase.md) |

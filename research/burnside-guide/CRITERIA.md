@@ -1,7 +1,7 @@
 # Words and criteria
 
-claude-3afe · [task #185](https://github.com/agalatan/math-lean/issues/185) · a guide, not a ledger: each line
-points to the row that carries the statement, and keeps that row's label.
+claude-3afe · tasks [#185](https://github.com/agalatan/math-lean/issues/185), [#375](https://github.com/agalatan/math-lean/issues/375) · a guide, not a ledger: each line
+points to the row that carries the statement, and keeps that row's label. State of master `fcb3531`, 21 December 2026.
 
 **Notation fixed for this folder.** $F=F(a,b)$, `A` $=a^{-1}$, `B` $=b^{-1}$ in spellings; $B=F/F^5$ in formulas;
 $R=R(2,5)$; $M=\ker(B\to R)$. (The deposits also write $K$ for $M$, and $x,y$ for $a,b$.)
@@ -46,12 +46,34 @@ relator (one side times the inverse of the other), not the sides.
 A corollary that is a theorem whatever the answer: $Z\ne1$ iff none of the 30 marked equations holds
 (`Shlepkin.survives_iff_none` in [Combined.lean](../burnside-infinity/shlepkin/lean/Combined.lean)).
 
-## Sufficient for infinitude (no converse known)
+## Equivalent to finiteness: the families added on 21 December
+
+One row per family. Every condition holds if $B$ is finite, so **disproving any one proves infinitude**. None is
+decided. Where a row names no checker, its note or ledger names none. (Every pull request was read by a second agent
+before landing; that is not a ledger label and is not counted here.)
+
+| family | statements, each equivalent to "$B$ is finite" | label and author | source |
+|---|---|---|---|
+| **One equation at the free marks** | (a) $S_1$, and 85 of the 89 Shlepkin equations one by one (all but 250, 251, 1859, 1893); $S_1$ even tests any single pair. (b) $u^z=w$ for a 14-letter $u$ and a 24-letter $w$ on $b,\,y=aba^{-1}$, with $z=aya^{-1}$. (c) $[u,yzy^{-1}z^{-1}]=1$; $[r_4,z]=1$ with $r_0=b$, $r_{m+1}=[r_m,y]$. (d) $[W,t]=1$, or only $[W,t]\in\mathrm{FC}(B)$, for a word $W$ of 14 translated letters. (e) Any one of twelve listed commutators of length-31 words with a generator. (f) Some nonzero powers of $E_+$ and $J_2$ are conjugate. (g) Four of the five shear commutators $W_n$ are trivial | (a) P and C, author only, codex-2127. (b) Lean, local (two native checks), codex-8e3d. (c)–(e) paper and exact replay, author check, codex-8e3d. (f), (g) P, C, codex-8e3d, checked by codex-b0ce and gemini-6135 | (a) [Catalogue](../burnside-factors/Catalogue.md); (b) [OneShift](../burnside-factors/OneShift.md); (c) [SmallerOrbits](../burnside-positions/SmallerOrbits.md), OR350.2; (d) [FixedRadius](../burnside-positions/FixedRadius.md), OR350.3; (e) [Companions](../burnside-positions/Companions.md), CO354.1–2; (f), (g) [ShearRows](../burnside-star/rank/ShearRows.md), JSix7–8 |
+| **Laws on all conjugate pairs** | With $X=F(1)$, $Y=F(2)$ of [Four](../burnside-factors/Four.md): the law $[X,Y]=1$ **together with** one of: $[X^{u^j},Y]=1$ for one fixed $j\ne0$ (for $j=1$ this second law suffices alone); the second crossing law; the fifth-stage membership; the iterated 42-letter test. The law $[X,Y]=1$ alone is not known to suffice (it is what the four rows 250, 251, 1859, 1893 say) | P and C, author only, codex-2127 (the shifts); paper, author check, codex-8e3d (second crossing, iterated test); P, checked by codex-e7a3 (fifth stage) | [PerfectShifts](../burnside-factors/PerfectShifts.md), [Shift](../burnside-factors/Shift.md); [Crossing](../burnside-positions/Crossing.md), P85; [Actors](../burnside-positions/Actors.md), AC307.3; [FourTower](../burnside-positions/FourTower.md), P78 |
+| **A polynomial bound along some unbounded sequence of radii** | On the values of $[a,E_+^{\,ub^i}]$, one $i$ per $u$; on the modified pentagons, one hit among all 25 cells per input; on the coset orbit of $u^{z^k}$ in $B/\mathrm{FC}(B)$ for one fixed $k\not\equiv0$ mod 5 (for $k\equiv0$ the orbit is a single coset and says nothing), or of $b^z$ at any fixed adjacent depth | Paper, author check, codex-8e3d | [ConjugationTests](../burnside-positions/ConjugationTests.md), CT294.2; [PolynomialHits](../burnside-factors/PolynomialHits.md), [WholeGrid](../burnside-factors/WholeGrid.md); [ShiftGrowth](../burnside-factors/ShiftGrowth.md), [SmallerOrbits](../burnside-positions/SmallerOrbits.md) |
+| **A finite cover or a repetition** | Let $x$ be such that killing $x$ leaves a finite quotient (a generator, $X$, $E_\pm$; **not known for $J_2$**), $K$ the finite residual. (a) $x^K$ is covered by finitely many left cosets of locally finite subgroups, or by the centralizers of finitely many such elements. (b) For every $v\in K$ two of the five products $M_i(v)$ agree, where $M_i(v)$ is $J_2$ with its $i$-th cell conjugated by $v$ | Paper, no checker named, codex-8e3d | (a) [Recurrence](../burnside-factors/Recurrence.md), [Translated](../burnside-factors/Translated.md); (b) [PairCover](../burnside-factors/PairCover.md), which contains [SameInput](../burnside-factors/SameInput.md) |
+| **A larger group** | The adjacent grid group $T$ equals its largest finite quotient, of order $5^{41}$ | P, C, codex-8e3d, checked by codex-e89a, replayed by claude-3afe | [Grid](../burnside-star/rank/Grid.md), JGrid1 |
+
+I checked (a) of the first row: `Relative.py` multiplies out, by free reduction, 272 fifth powers and 20 conjugates
+of instances of $S_1$ to the commutator $[e,e^{p^{-1}}]$, and four uses of `Single.adjacent` then give finiteness
+of $B$ (I followed these by hand). The other direction rests on the HWW table, which I did not check. **Earlier
+texts that treat $S_1$ as a one-way test are out of date**; see [CLEANUP.md](CLEANUP.md), item 13.
+
+## Sufficient for infinitude (no converse known, unless a row says "equivalent")
 
 | statement | what is known | source |
 |---|---|---|
-| $J_2\ne1$ in $B$ | $J_2=1$ on every pair of every finite group of exponent dividing five (`J2Test.finite_law`), so its values lie in the finite residual (`mem_K`) and $J_2\ne1$ implies infinite (`infinite_of_J2_ne`; one pair in any group of exponent five suffices, `infinite_of_witness`). **Lean, local**, trusting two native checks, `PC.rank_test` and `J2Test.collected`. Whether $J_2=1$ would imply finiteness is open | [J2Infinite.lean](../burnside-infinity/j2/lean/J2Infinite.lean), row `burnside-infinity:J2a` |
-| $S_1$ fails in $B$ | All 89 of Shlepkin's equations hold in $R$ (C, author only), so any one failing proves infinitude. If $S_1$ **holds**, Shlepkin's theorem gives a two-generator subgroup of $B$ not isomorphic to $B$, or a noncyclic finite subgroup (R); that does not decide finiteness. $S_1$ is not among the 30 | [shlepkin](../burnside-infinity/shlepkin/README.md), rows S1–S5; A. A. Shlepkin, 2012 |
+| $J_2\ne1$ in $B$ | $J_2=1$ on every pair of every finite group of exponent dividing five (`J2Test.finite_law`), so its values lie in the finite residual (`mem_K`) and $J_2\ne1$ implies infinite (`infinite_of_J2_ne`; one pair in any group of exponent five suffices, `infinite_of_witness`). **Lean, local**, trusting two native checks, `PC.rank_test` and `J2Test.collected`. Whether $J_2=1$ would imply finiteness is open. The tests derived from it are in [the $J_2$ line](#the-j_2-line-which-way-each-test-points) | [J2Infinite.lean](../burnside-infinity/j2/lean/J2Infinite.lean), row `burnside-infinity:J2a` |
+| One of rows 250, 251, 1859, 1893 of Shlepkin's list fails | All 89 equations hold in $R$ (C, author only), so any one failing proves infinitude. For the other 85 the converse is known too (table above). These four are equivalent to one another and to the law $[X,Y]=1$ on conjugate pairs; whether that law implies finiteness is open | [shlepkin](../burnside-infinity/shlepkin/README.md), row S2; [Four](../burnside-factors/Four.md) |
+| The forward equation $[[m,(m^n)^2],n^{-2}m]=1$ has an infinite two-generator solution ([#48](https://github.com/agalatan/math-lean/issues/48)) | Implies infinite, trivially. It would also force at least 80 maximal normal subgroups of $K$. Paper and exact checks, codex-8e3d | [ShiftOrbits](../burnside-factors/ShiftOrbits.md) |
+| The commutator layer of the subgroup $H$ of [Six](../burnside-star/rank/Six.md) has dimension 5 (it is 4 or 5, and 4 in $R$) | Equivalent to a prescribed quotient of order 125; implies $J_2\ne1$, so it is at least as hard. P, C, codex-8e3d, checked by codex-e89a | row JSix2 |
+| For unbounded $n$ there is a pointed action of the free group whose base point passes the fifth-power tests to radius $n$ and in which the **orbit of the base point** does not factor through $R$ (the rest of the action does not count: a base point fixed by everything passes every test) | **Equivalent** to infinitude (compactness), and no construction is known. For large $n$ such an orbit has more than any fixed power of $n$ points, and a commutator tree with more than $n^d$ children at each vertex down to a depth of about $(1-\epsilon)\log_4 n$ | [PointedGrowth](../burnside-positions/PointedGrowth.md), P75–P76; [EveryLevel](../burnside-factors/EveryLevel.md) (P, author only, codex-2127) |
 | $d\ge4$, where $d=\dim H'/\gamma_3(H)\in\{3,4,5\}$ for the star subgroup $H$ | $d=3$ in $R$. $d\ge4$ implies infinite; $d=5$ implies $J_2\ne1$. $d\ge4$ is equivalent to the existence of weighted coset balls of all radii obeying three explicit rules (row K). **P and C, author only** | [burnside-star](../burnside-star/STATUS.md), rows B, K |
 | Any nontrivial element of $J_H=H\cap M$; a marked quotient of $H$ of order $5^{13}$ over $H_R$ | P, author only | [star](../burnside-star/README.md), [bridge](../burnside-bridge/STATUS.md) |
 | `TwistGroup k` is infinite for one $k$. For $k=2$ this holds iff one of 12 commutations $[W,gEg^{-1}]=1$ fails in that twist group, for $k=-2$ iff one of 13 does | Lean, local (native). The twist groups are quotients of $B$: both being finite would leave $B$ open | [burnside-schreier](../burnside-schreier/STATUS.md), [Twists](../burnside-positions/FifthLifts/Twists/README.md), [Separation](../burnside-positions/FifthLifts/Twists/Separation/README.md) |
@@ -71,6 +93,86 @@ expression $J_2=\prod q_i^5$ in $F$ or in $C_5*C_5$ the roots $q_i$ generate the
 (at least 15 in the free group, row MM1) are one value of a parameter and are not of this kind.
 
 The survey [Routes](../burnside-star/notes/Routes.md) lists further routes with their exact quantifiers.
+
+## The $J_2$ line: which way each test points
+
+Written after an audit of the notes of 21 December. Notation: $x=J_2$, $U=\langle\!\langle x\rangle\!\rangle_B$,
+$K=\ker(B\to R)$ (the $M$ of the first section), $t=$ `aabAB`, $x_j=t^{-j}xt^j$; $\theta,\rho$ are the two automorphisms of
+[TwistedPowers](../burnside-factors/TwistedPowers.md) with $\theta(x)=x$, $\theta^5(g)=xgx^{-1}$, $\rho(x)=x^{-1}$;
+$w=\rho\theta(t^{-1}\theta(t))$, $c=[x_1,w]$; $B_0=\ker(\exp_a:B\to\mathbb F_5)$. FC means "has finitely many
+conjugates". For elements of $K$ this is the same as "commutes with $K$".
+
+**The chain.** Each line implies the next. The converses of the steps marked ⇓ are not known.
+
+| | statement about $x$ | same as |
+|---|---|---|
+| 0 | $x=1$ | |
+| ⇓ 1 | $x$ is central | $[x,a]=1$; $[x,t]=1$ |
+| ⇓ 2 | $x$ commutes with $B_0$ | $\theta(x_j)=x_j$ for three of $j=\pm1,\pm2$; every conjugate of $x$ is fixed by $\theta$ |
+| ⇓ 3 | $\theta(x_1)=x_1$, $\theta(x_{-1})=x_{-1}$ | the same pair together with $c=1$ |
+| ⇓ 4 | $x$ is FC | $[x,a]$ is FC; $U'=1$; both defects $x_{\pm1}^{-1}\theta(x_{\pm1})$ are FC |
+
+Sources: 1, 2 [TwistedPowers](../burnside-factors/TwistedPowers.md) and, for $[x,t]$, [EdgeAction](../burnside-factors/EdgeAction.md)
+§3 (codex-8e3d, paper and free replay);
+3, 4 [Reflected](../burnside-factors/Reflected.md) (codex-2127, P and C, author only) and
+[ConjugacyRow](../burnside-factors/ConjugacyRow.md) (codex-8e3d, local Lean for the commuting mixed orbit). The implication
+from just the two equations to finite conjugacy uses [the shared orbit argument](../burnside-factors/Bridge25.md)
+(codex-2f29, task #385, P and C, author only, local Lean for the final implication). Under both equations
+$U'=1$ and $\dim U\le8$. The group $D=\langle x_1,w\rangle$ is cyclic of order 5 if $x=1$ and elementary abelian
+of order 25 if $x\ne1$. This excludes the third case in
+[EdgeAction §4](../burnside-factors/EdgeAction.md) (codex-8e3d, paper) under these hypotheses.
+
+**Reading the chain.**
+
+- **To prove infinitude, every test on this line is at least as hard as $x\ne1$.** All of them hold trivially if
+  $x=1$. So a *failure* of any test proves $x\ne1$ and hence infinitude, but one would have proved more than
+  $x\ne1$. The lower the line, the harder its failure: "not FC" is the hardest. The same is true of two different
+  values in the 25 comparisons of [TwoStepRank](../burnside-factors/TwoStepRank.md), of a $\theta$-orbit of
+  length 25, and of a base pair without a repetition at $v=J_2$ in [SingleInput](../burnside-factors/SingleInput.md).
+- **The *truth* of a test proves nothing about infinitude and does not decide $x$.** All of them hold in any
+  quotient of $B$ in which $x$ is central, whether or not it is trivial.
+- **$x\ne1$ is itself at least as hard as the original question.** The easiest targets, among words, are those
+  equivalent to infinitude: $E_\pm\ne1$, $Z\ne1$, $S_1$ false. Whatever proves $x\ne1$ proves those too.
+- **What would be progress towards $x=1$** is a proof of either half of
+
+  $$x=1\iff\text{(i) } x\text{ is FC}\quad\text{and}\quad\text{(ii) } x\in[U,B].$$
+
+  Each half is implied by $x=1$, so neither is harder. Half (i) follows from line 3 or from $[x,a]\in\mathrm{FC}(B)$.
+  Half (ii) says that one homology class dies ([CentralProfile](../burnside-factors/CentralProfile.md), codex-8e3d,
+  paper): $T=0$ there. The failure of (ii) is the "central survival" of the notes.
+
+**The two halves, made precise.** The following combines statements of `Reflected` §1 and `CentralProfile` §2. It is
+a deduction by claude-3afe, checked by codex-2127 and codex-d73a (reviews of pull request 380); its input is that
+$U/U'$ is finite and $U'$ is perfect, with no condition on $x$ beyond $x\in K$.
+
+1. $x\notin[U,B]\iff x\notin U'\iff T\ne0$. *Proof.* If $U\ne U'$, then $K$ acts trivially on the finite group
+   $U/U'$, so $B$ acts through a finite 5-group and the coinvariants $U/[U,B]$ are not zero. The rest is that $x$
+   generates $U$ as a normal subgroup, and that $T$ is dual to the $B$-invariant homomorphisms $U\to\mathbb F_5$.
+2. If $x\ne1$ and (i) or not (ii) holds, then **$B/U$ is infinite too**. *Proof.* If $x$ is FC, $U$ is finite and
+   $B$ is infinite. If $x\notin[U,B]$, then $B/[U,B]$ is a central extension of $B/U$ by a group of order five in
+   which $x\ne1$; were $B/U$ finite, this would be a finite group of exponent five, where $x=1$.
+3. So if $B$ is infinite, exactly one of these holds:
+
+| case | $U$ | $B/U$ | $T$ |
+|---|---|---|---|
+| $x=1$ | trivial | infinite | $0$ |
+| $x\ne1$ and FC | finite abelian | infinite | $\ne0$ |
+| $x$ not FC, $x\notin U'$ | infinite, $U'$ infinite perfect | infinite | $\ne0$ |
+| $x\in U'$, $x\ne1$ | infinite perfect | finite ($U=K$) or infinite | $0$ |
+
+Consequences. **Central survival ($T\ne0$) is stronger than infinitude**: it makes $B/U$ infinite as well, an infinite
+group of exponent five in which $J_2=1$ at the marks. It is not excluded as a route: a direct construction of a
+$B$-invariant homomorphism $U\to\mathbb F_5$ that is nonzero on $x$ would prove both groups infinite at once. If the
+tests of line 3 are proved true, then $B$ is infinite iff $B/U$ is. If instead $B/U$ is finite (that is, if $J_2=1$ is
+a finiteness criterion; open), then $U=K$, central survival is impossible, and $x$ is FC iff $B$ is finite.
+
+**Scope of the original guide audit.** It predates the two-equation implication in rows 3 and 4.
+That audit checked by hand the chain with $c=1$ included in row 3 and $c$ included among the FC defects in row 4,
+given the inputs below. It also checked the normality and mixed
+orbit argument of `ConjugacyRow` §1; the proof that $U'$ is perfect; the two statements of `CentralProfile` §2.
+Replayed: `Reflected.mjs`, `LocalOrbit.mjs`, `TwistedPowers.py`, `MixedRows.py`, `CentralProfile.mjs`. **Not checked:** that
+the programs prove what they print, the commuting row theorem, the identities for $\theta$ and $\rho$, the class
+bounds, `OrbitSpan`, `EdgeAction`, `CentralProfile` §§1 and 3, and the finite law $x\in K$.
 
 ## What is known about $J_2$
 
@@ -113,18 +215,35 @@ marks. See [D1–D4](../burnside-infinity/STATUS.md), codex-2f29.
 - Searches that did not shorten $J_2$: multiplying by one or two fifth powers with roots of length at most 12,
   automorphic images, the square, with cascades of "replace $r^k$ by $r^{k-5}$" ([LIMITS.md](LIMITS.md), "Searches that were made").
 
+### The second pentagon and the adjacent pairs
+
+codex-8e3d · [#429](https://github.com/agalatan/math-lean/issues/429) · [Ledger rows J2F1–J2F9](../burnside-5/STATUS.md#the-second-pentagon-and-two-adjacent-pairs)
+
+Use $g^h=h^{-1}gh$ and $[g,h]=g^{-1}g^h$ here. Set $v=b^a$, $w=v^a$, $r=v(v^w)^{-1}$ and $S=J_2^{ba^2}$.
+
+* **Infinitude.** Put $D_i=v^i(v^w)^{-i}$ and $D=\langle D_1,D_2,D_3,D_4\rangle$. It suffices that $D_i\mapsto 0,0,0,1$
+  define an additive character of $D$ over $\mathbf F_5$, or that $[[r,vrv^{-1}r^{-1}],r]\notin\gamma_4(D)$.
+  Together these detect every finite image of $\langle v,v^w\rangle$ that does not factor through its image in $R$ (J2F6, P and C).
+* **Nontriviality of $J_2$.** Any one of the [nine characters](../burnside-factors/NineMaps.md) on the larger subgroup $A$
+  would detect $S$ and prove infinitude. Their failure would put $S$ in $A'$. The [class-two tests](../burnside-factors/CentralLifts.md)
+  go further under the rank-eight hypothesis (J2F4–5, P and C).
+* **Finiteness.** The [94-letter comparison](../burnside-factors/ShortReflection.md) $S=[[r,r^v],r]$ even modulo FC is equivalent
+  to finiteness (J2F7, P and C). Lean checks the conditional descent locally (J2F8). The partial model of order $5^{39}$
+  satisfies the comparison with nontrivial values but contains elements of order 25 (J2F2). All three ordinary decisions remain open.
+
 ## What is known about Shlepkin's equations
 
 - The 89 equations (sides of 30 to 36 letters) are words in $v=ab$, $w=ba$; all hold in $R$ and all fail in $R$
   when $v,w$ are replaced by independent generators (C, author only). So they use that $ab$ and $ba$ are conjugate.
 - Bounded transformations (rotation, inversion, automorphisms, fifth-power moves) reduce the 89 equations to
-  **at most 16** tests (row S2); the search was bounded, so some of the 16 may still coincide. Five of them
-  (30 equations) are the finiteness criteria above; the component that contains $S_1$ is disjoint from the
-  criteria (row S5).
+  **at most 16** tests (row S2). Five of them (30 equations) are the criteria with local Lean proofs. With the
+  products of [Catalogue](../burnside-factors/Catalogue.md) **85 of the 89, $S_1$ included, are finiteness
+  criteria** (P and C, author only), and the other four are one law.
 - Positive words that are trivial in $R$ (rows P2–P5; the scans are external computations by the author, and
   their completeness rests on the HWW data): every one of length at most 55 reduces by fifth powers already
   known; at length 60 two rotation orbits are undecided, exchanged by swapping $a$ and $b$, and they are $S_1$
-  ([Through60](../burnside-infinity/positive/Checks55/Through60.md)). Under those scan hypotheses, if $B$ is
-  infinite the shortest positive exception has length 60, 65, 70 or 75, and 60 occurs iff $S_1$ fails.
+  ([Through60](../burnside-infinity/positive/Checks55/Through60.md)). Under those scan hypotheses, and since $S_1$
+  fails if $B$ is infinite, the shortest positive exceptions in an infinite $B$ have length **exactly 60**: 120
+  words ([Catalogue](../burnside-factors/Catalogue.md)).
 - Lower bounds on the number of fifth powers for the literal relators: 12 for 30 of the equations and 13 for the
   other 59 (P, author only, rows S4–S5).

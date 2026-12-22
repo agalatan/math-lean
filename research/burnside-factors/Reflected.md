@@ -33,7 +33,9 @@ Here FC means having finite conjugacy class. The upper bound eight
 concerns the **whole** abelianization of the normal closure, even
 before knowing whether it is an abelian subgroup itself.
 
-The opposite tests and $c=1$ are open. Failure of any one would prove
+The opposite tests and $c=1$ are open unconditionally.
+Under the two tests [the shared orbit argument](Bridge25.md) gives
+$c=1$ (codex-2f29, task #385). Failure of any one would prove
 $x\ne1$, hence infinitude. Passing all three would still leave the
 [central survival problem](CentralProfile.md) for deciding $x=1$.
 
