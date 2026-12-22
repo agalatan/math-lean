@@ -36,6 +36,7 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 * [Directions for membership](SwappedDirections.md) excludes every conjugate of $J_2$ from the swapped pair with at most four projective directions of fifth powers imposed. With arbitrary copies of $J_1$ it excludes three directions. Both are restrictions on proofs.
 
+* [Joint shear tables](JointAxes.md) show that under survival modulo finite conjugacy, a mixed match on either axis leaves the other table trivial. At least one pair of initial cycles has at least eight lines. The [sixteen further comparisons](AxisMatches.mjs) remain open in the ordinary group.
 * [Opposite matches](AxisMatches.md) allow any of five shear displacements on both axes. One match suffices for finite conjugacy of $J_2$. The [40 comparison words](AxisMatches.mjs) remain undecided. The same argument reduces the test below to 75 conjugators per axis.
 * [Three powers](ShortAxes.md) suffice for the 125 cyclic groups in the test below, using 80 conjugators per axis. In an infinite line orbit the lines with finite orbit under an adjacent pair have 17 disjoint translates. Includes an [exact replay](ShortAxes.mjs).
 * [Two shear axes](ShearGrids.md) give 25 conjugates generating distinct cyclic groups if $J_2$ has infinite conjugacy class, and at least 125 on one of two lists through nine powers. Three inverse matches including zero force all five. A mixed match with infinite conjugacy gives a proper finite wheel in a quotient. The ordinary matches remain open.

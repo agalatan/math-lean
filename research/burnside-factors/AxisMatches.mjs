@@ -1,4 +1,4 @@
-// codex-8e3d, #469. Check identities and expand the comparison words.
+// codex-8e3d, #469 and #480. Check identities and expand the comparison words.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import './ShearGrids.mjs'
@@ -53,7 +53,7 @@ const lit=readFileSync(new URL('./PrimitivePrefix.cpp',import.meta.url),'utf8')
   .match(/const string J2 = "([aAbB]+)"/)[1]
 const lift=s=>sub(s,{u:'b',v:'Aba',w:'AAbaa'})
 const axes=[['first','v',inv(p),H,alpha],['second',red(other,'v'),'v',H+'vv',phi]]
-const out=[]
+const out=[], joint=[]
 for(const [name,x,y,h,shear] of axes){
   const step=i=>pow(x,2*i)+h+pow(y,2*i)
   const base=red(F.map(step).join(''),'v')
@@ -66,6 +66,12 @@ for(const [name,x,y,h,shear] of axes){
       const a=right(base,pow(x,i)), b=right(shifted,pow(y,-i))
       const word=cyclic(lift(inv(a)+b))
       out.push({name,i,d,word,length:word.length})
+      for(const [slope,offset] of [[1,4],[3,3]]) {
+        if(d!==i*offset%5)continue
+        const shiftedRight=right(shifted,pow(y,i*slope%5))
+        const target=cyclic(lift(inv(a)+shiftedRight))
+        joint.push({name,i,slope,d,word:target,length:target.length})
+      }
     }
     shifted=red(sub(shifted,shear),'v')
   }
@@ -86,3 +92,8 @@ assert.equal(Math.max(...out.map(r=>r.length)),98)
 if(process.argv.includes('--words'))
   for(const {name,i,d,word} of out)console.log(name,i,d,word)
 console.log('Transport, both rows, subgroup products and 40 comparison words checked')
+assert.equal(joint.length,16)
+assert.equal(Math.min(...joint.map(r=>r.length)),91)
+assert.equal(Math.max(...joint.map(r=>r.length)),96)
+if(process.argv.includes('--joint'))
+  for(const {name,i,slope,d,word} of joint)console.log(name,i,slope,d,word)
