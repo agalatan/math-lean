@@ -27,6 +27,8 @@ a coset action.
 
 [One commutator out of five](ConjugationTests.md) settles the fifth position for conjugation actions. For $z=E_+$ it suffices to bound the number of values of $[a,z^t]$ on any transversal of the cosets $u\langle b\rangle$ by a polynomial through arbitrarily large radii. The bound is open. The argument uses [two centralizations](ConjugationTests.md#2-two-centralizations-force-all-five) and [finite colors](ConjugationTests.md#3-finite-colors-in-a-perfect-group).
 
+[Exactly 189 conjugators of length at most six](ShortBase.md) generate the orbit subgroup of every element under two marks, even for an external element. Both bounds are sharp in that setting. For actions of the two-generator group this gives a base of at most 189 points in every radius-six ball. [Eighteen words](ShortBase.py) test finiteness of the orbit subgroup. See [task #487](https://github.com/agalatan/math-lean/issues/487).
+
 [A uniform base](UniformBase.md) gives a radius of 14 in every faithful transitive action of any two-generator group of exponent dividing five. In particular every subgroup core and every normal closure are determined by conjugates through that radius. The proof uses [six interpolations](UniformBase.py), four-run propagation and the abelian span calculation. See [task #484](https://github.com/agalatan/math-lean/issues/484).
 
 [Two residuals](TwoResiduals.md) leave only [two explicit words](TwoResiduals.mjs) to generate the full residual. For ordinary free marks a single membership tests equality. The same overlap argument reduces finite index of the subgroup in FullPair to the earlier first orbit and one more 16-letter word. See [task #475](https://github.com/agalatan/math-lean/issues/475).
