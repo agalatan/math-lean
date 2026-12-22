@@ -118,14 +118,14 @@ for(const i of [5,9]){
       assert(!F.has(f)&&!sibling.includes(f)&&!other.includes(f))
       assert.equal(word.indexOf(f),37)
       assert.equal(word.lastIndexOf(f),37)
+      const possible=[]
+      for(let j=38;j<53;j++)for(let e=1;e<=14;e++){
+        if(word.slice(j-e,j)!==word.slice(j,j+e))continue
+        const repaired=word.slice(0,j-e)+word.slice(j)
+        if(repaired.includes(sibling.slice(37,53)))possible.push([j-45,e])
+      }
+      assert.deepEqual(possible,word===seam?[[1,1]]:[])
+      console.log('cut',i,word===seam?'seam':'twin',f,possible)
     }
-    const possible=[]
-    for(let j=38;j<53;j++)for(let e=1;e<=14;e++){
-      if(seam.slice(j-e,j)!==seam.slice(j,j+e))continue
-      const repaired=seam.slice(0,j-e)+seam.slice(j)
-      if(repaired.includes(twin.slice(37,53)))possible.push([j-45,e])
-    }
-    assert.deepEqual(possible,[[1,1]])
-    console.log('cut',i,seam.slice(37,53),possible)
   }
 }

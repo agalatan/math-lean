@@ -156,17 +156,25 @@ but only one $a$ its twin. Take eight letters on each side of the
 sign change at each. The two resulting factors each occur exactly
 once by the length-16 and junction checks above.
 
-Every length-16 factor wholly inside the linear periodic match occurs
-at least twice ($q$ is much larger than 16). Thus the seam factor must
-cross its wrap. For $e=0$ a cyclic square already contradicts uniqueness.
-Otherwise the last $e$ letters equal the first $e$. Delete the last $e$
-to get a cyclic square. The distant twin factor survives, so it must
-now have a second occurrence at the deletion. Both tests are local.
-For each of the 15 interior cuts in the seam factor, test equality of
-the adjacent $e$-letter strings and existence of the twin factor in the
-repaired seam neighborhood. The 45-letter margins cover the deletion
-and any new occurrence. Only $e=1$ with the cut between the two $a$'s
-passes.
+For $e=0$ a cyclic square contradicts uniqueness. Otherwise, indexing
+from zero, a unique factor of length 16 must start in one of
+$$
+   [q+e-15,q-1]\quad\text{or}\quad[2q+e-15,2q+e-1].
+$$
+Indeed starts from 0 through $q+e-16$ repeat $q$ places later, and
+starts from $q$ through $2q+e-16$ repeat $q$ places earlier. The two
+junctions are more than 90 letters apart in either direction. Thus
+one of their factors straddles the wrap and the other is near the
+midpoint. We must test **both assignments**.
+
+The last $e$ letters equal the first $e$. Delete the last $e$ to get
+a cyclic square. The factor near the midpoint survives, so it must
+now have a second occurrence at the deletion. For each of the 15
+interior cuts in the wrapping factor, test equality of the adjacent
+$e$-letter strings and existence of the other factor in the repaired
+neighborhood. The 45-letter margins cover the deletion and any new
+occurrence. No cut in the twin passes. In the seam only $e=1$ with
+the cut between the two $a$'s passes.
 
 The match therefore reads $(a E a F)^2a$, where $E,F$ are the modified
 copies of $c,C$ in either order. The unused segment of the power is
