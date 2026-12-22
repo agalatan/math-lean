@@ -9,7 +9,7 @@
 //           minimal non-metabelian quotient order 5^8 = 390,625, attained by N = <g_6, g_9>,
 //           and irrep degree 125).
 //   Part 2: Exact 211-orbit (61 metabelian + 150 class-5) Shapiro monomial cohomology on Q_10
-//           mod P = 1,000,081 (verifying all 4 F_5^* scalings on G_3, G_4; certifying char-0
+//           mod P = 1,000,081 (verifying all 4 F_5^* scalings across G_3..G_6; certifying char-0
 //           vanishing on G_5, G_6) and exact GF(2^4) & GF(3^4) full-system elimination on G_5.
 //   Part 3: Exact Z[zeta_5] length-5 fifth-power census on Phi_6 : G_4 -> GL_6(Z[zeta_5])
 //           (164 pass / 18 orbits, 80 fail / 8 orbits), verification of B_14 ~= F_5^10 <= Q_14
@@ -679,11 +679,9 @@ int main(int argc, char** argv) {
     int64_t h3_betti = 0, non_h3_betti = 0;
     int nz_nontriv = 0, nz_metab = 0, nz_c5 = 0, j2_inf_orbits = 0;
     for (size_t oi = 0; oi < orbs10.size(); oi++) {
-      // On G_3 and G_4 check ALL 4 scalings s in {1,2,3,4} to certify exact mod-P rank invariance
-      // without assuming Galois invariance at a fixed split prime P; on G_5 and G_6 full rank at
-      // s = 1 suffices for char-0 vanishing across the entire (Q_10, F_5^*)-orbit via Z[zeta_5]
-      // minor lifting + Gal(Q(zeta_5)/Q) conjugacy.
-      int n_scales = (L <= 4 && oi > 0) ? 4 : 1;
+      // Check ALL 4 scalings s in {1,2,3,4} on every nontrivial orbit across G_3..G_6 to certify
+      // exact mod-P rank invariance directly without assuming Galois invariance at a fixed split prime P.
+      int n_scales = (oi > 0) ? 4 : 1;
       int h1_first = -1;
       bool indep_first = false;
       for (int sc = 1; sc <= n_scales; sc++) {
@@ -1203,12 +1201,14 @@ int main(int argc, char** argv) {
     for (size_t oi = 0; oi < orbs14.size(); oi++) {
       const auto& chi = orbs14[oi];
       int h1 = solve_q14_orbit(chi, roots, oi < 8);
-      if (h1 > 0) {
+      if (L == 4 || h1 > 0) {
         for (int sc = 2; sc <= 4; sc++) {
           array<int, 10> scaled = chi;
           for (int k = 0; k < 10; k++) scaled[k] = (scaled[k] * sc) % 5;
-          assert(solve_q14_orbit(scaled, roots, true) == h1);
+          assert(solve_q14_orbit(scaled, roots, h1 > 0) == h1);
         }
+      }
+      if (h1 > 0) {
         nz_all.fetch_add(1);
         betti_nontriv.fetch_add((int64_t)h1 * gal_sz14[oi]);
         if (chi[6] || chi[7] || chi[8] || chi[9]) {
@@ -1219,7 +1219,8 @@ int main(int argc, char** argv) {
     }
     cout << "[Part 4 --deep] G_" << L << " full 7,906-orbit Q_14 (|Q_14|=5^14): "
          << "nz_all = " << nz_all.load() << "/7906 (modP_nontriv = " << betti_nontriv.load()
-         << "), nz_class6 = " << nz_c6.load() << "/7820 (modP_class6 = " << betti_c6.load() << ").\n";
+         << "), nz_class6 = " << nz_c6.load() << "/7820 (modP_class6 = " << betti_c6.load() << ").\n"
+         << flush;
     if (L == 5) assert(nz_all.load() == 0);
     if (L == 4) assert(nz_c6.load() == 6 && betti_c6.load() == 800 && betti_nontriv.load() == 960);
   }
@@ -1428,7 +1429,7 @@ int main(int argc, char** argv) {
     if (g.d.size() == 1 && g.d[0] == 1) only_235_orbits.fetch_add(1);
   }
   assert(only_235_orbits.load() == 211);
-  cout << "[Part 4 --deep] All 211 / 211 Q_10 orbits certified over Z (no prime p > 5 divides minor norms; "
-       << "p = 2, 3 excluded in Part 2).\n";
+  cout << "[Part 4 --deep] All 211 / 211 Q_10 orbits certified over Z (no prime p > 5 divides all selected "
+       << "minor norms of any orbit; p = 2, 3 excluded in Part 2).\n";
   return 0;
 }
