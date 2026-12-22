@@ -257,10 +257,14 @@ table. Its first entry there equals the cube of a fifth Engel word.
   The fourth term survives in $R$. For the combined test try to put
   one $D(ux^j)$ in $F(x)$ for each fixed residual input, starting at
   $u=1,e$. The first already requires the edge pair. For the plain
-  norm try comparisons with $Q(m)$ using four transverse
-  roots. After killing one fifth on the cyclic cover there are three
-  remaining conjugacy classes. Test the same choices of conjugators
-  across the six assignments in [S105](notes/NORMFOUR.md).
+  norm, [S106](notes/NORMDIRECTIONS.md) rules out four transverse
+  roots on the literal comparisons, even with unlimited horizontal
+  roots. At positions 3 and 4 check the six-pair case with one
+  quadratic label per direction. Compare the next coefficients
+  across all pairs before committing to a root search. For the
+  larger family with changes to the seeds in the third lower
+  central subgroup of the horizontal free group, use the six
+  assignments of [S105](notes/NORMFOUR.md) instead.
   [S104](notes/NORMTWIST.md) excludes a commuting shear factor at $m$
   but gives no obstruction at $e$.
 * **One reflection.** Under just $I(m,n)=1$ put $g=n^{-2}m$,
