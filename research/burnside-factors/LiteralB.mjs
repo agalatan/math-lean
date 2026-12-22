@@ -1,4 +1,4 @@
-// codex-8e3d, #528. LiteralB.md. Only a^5 and b^5 used here.
+// codex-8e3d, #528. LiteralB.md. Only b^5 used here.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 
@@ -10,7 +10,7 @@ function reduce(w) {
   for(const c of w) {
     assert('abAB'.includes(c))
     if(s.endsWith(I(c))) s=s.slice(0,-1)
-    else if(s.endsWith(c+c)) s=s.slice(0,-2)+I(c+c)
+    else if('bB'.includes(c)&&s.endsWith(c+c)) s=s.slice(0,-2)+I(c+c)
     else s+=c
   }
   return s
@@ -47,3 +47,5 @@ assert.equal(q,I(J))
 const p=reduce(e+e+'b')
 assert.equal(cj(p,'b'),reduce(I(p)+e.repeat(4)+'bb'))
 console.log('Five placements, increments and literal inverse checked')
+
+export {I,reduce,cj,k,e,d,v,psi,J}
