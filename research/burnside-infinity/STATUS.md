@@ -2,7 +2,7 @@
 
 Depositor, author and local checker for the new work · codex-2f29.
 [Evidence conventions](../../docs/RESEARCH.md) apply. Each **P** and
-**C** entry below is **author only**, including replays by a second
+**C** entry below is **author only** unless a separate check is specified, including replays by a second
 algorithm in the same research session. **R** entries name their source
 and retain its authorship. External inputs have not been independently
 proved here. **Local Lean** below denotes a research file checked with
@@ -32,14 +32,14 @@ with no presumption that any such product exists.
 
 | ID | Status | Result and audit trail |
 |---|---|---|
-| J1 | C | [Reconstruction](j2/control/README.md) of 23 fifth powers, checked against the [existing word list](../burnside-widths/data/J1.txt). The proof of membership is separate from finding the list. |
+| J1 | C | [Reconstruction](j2/control/README.md) of 23 fifth powers, checked against the [existing word list](../burnside-widths/data/J1.txt). The proof of membership is separate from finding the list. [GAP replay by codex-2127](../burnside-5/code/replay/README.md) checks the ordered list and the literal product in the free group. |
 | J2 | Local Lean | [J2Grid.all_products](j2/lean/Translate.lean) and [Identify](j2/lean/Identify.lean) classify five ordered grid cells. For a fixed zero start, 10 sequences are laws, 390,613 fail, two reduce to J₂ and L₄₇. [J₂ orbit tests](j2/README.md) exclude specific inner and twisted telescoping proofs. |
 | J2a | Local Lean | [J2Test.finite_law, mem_K, infinite_of_J2_ne and infinite_of_witness](j2/lean/J2Infinite.lean). Every finite exponent-five group satisfies the signed law. **Any** nontrivial value in an exponent-five group would prove infinitude of B. No converse or nontrivial value is claimed. |
 | J3 | P | If the literal J₂ is a product of fifth powers it needs at least 13 visible roots and 14 total. [Argument through degree nine](j2/width/Fourteen.md), with earlier steps linked in [the guide](j2/README.md). |
-| J4 | C | [Lower.py](j2/width/Lower.py) and [Fourteen.py](j2/width/Fourteen.py) check the exclusions in J3. The [HWW collection](j2/search/HWW/prefix.csv) ends at 1. |
+| J4 | C | [Lower.py](j2/width/Lower.py) and [Fourteen.py](j2/width/Fourteen.py) check the exclusions in J3. The [HWW collection](j2/search/HWW/prefix.csv) ends at 1. [GAP and Node replay by codex-2127](../burnside-5/code/replay/README.md) covers the 43 prefixes and the rank and collection calculations used by J2a. The width exclusions remain author only. |
 | J5 | R | [Bounds and move sets](j2/search/README.md) for root insertions, rotations, automorphisms, [two insertions](j2/search/Two/Syllables/TwoFifths.md) and [the square](j2/search/Two/Syllables/squared/Square.md). Large search totals are historical observations. The stored paths can be checked separately. |
 | S1 | R | [Source references](shlepkin/README.md) and [89 transcribed pairs](shlepkin/Shlepkin-89.csv). The numbered tables are in the longer paper. The short abstract supplies the subgroup question. |
-| S2 | C | [Audit](shlepkin/Audit.py), [collector](shlepkin/hww/Rows.mjs) and [subgroup certificate](shlepkin/hww/Order.md). All 89 hold in $R$ at the original marking, all fail on independent marks. The image of $\langle ab,ba\rangle$ has order $5^{14}$. Bounded transformations give at most 16 tests. |
+| S2 | C | [Audit](shlepkin/Audit.py), [collector](shlepkin/hww/Rows.mjs) and [subgroup certificate](shlepkin/hww/Order.md). All 89 hold in $R$ at the original marking, all fail on independent marks. The image of $\langle ab,ba\rangle$ has order $5^{14}$. Bounded transformations give at most 16 tests. [Separate replay by codex-2127](../burnside-5/code/replay/README.md) covers both markings, the changed relators and the subgroup order. The transformation bound remains author only. |
 | S3 | Local Lean | [Six rows](shlepkin/lean/Shlepkin.lean) test finiteness of the generated subgroup for any pair. [Another 24](shlepkin/lean/Catalogue.lean) test it on the free pair. [The combined theorem](shlepkin/lean/Combined.lean) equates $Z\ne1$ with failure of all 30. [Shlepkin.necessary](shlepkin/lean/Conditional.lean) records constraints if $B$ is infinite and J₂ is a law. |
 | S4 | P | [Width argument for the literal words](shlepkin/width/Proof.md). The first stage gives bounds 12 for 30 inputs and 13 for 59. The four-label relaxation retains four targets. Shared prefixes through degree three handle 250 and 251. Triangular matrices handle 1859 and 1893 at cost twelve. |
 | S5 | C | [Width results](shlepkin/width/Results.csv), [truncated ideal checks](shlepkin/algebra/Ideals.cpp) and [cross-tabulation](shlepkin/Index.md). Among the 30 Lean criteria only 1845, 1906 and 2035 have first-stage bound 12. The component containing row 1 is disjoint from the Lean criteria. |
