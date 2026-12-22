@@ -453,6 +453,13 @@ table. Its first entry there equals the cube of a fifth Engel word.
   products $Q(ux^k)$. By [S96](notes/ONEHIT.md), try to cover just
   one output per input by polynomial lists at unbounded radii.
   The successful position may depend on $u$ and the radius.
+  [S100](notes/NORMRECTANGLE.md) allows a bound on pairwise
+  nonpartners instead. Start with two inputs $u,v$ and try to
+  force one finite pair among $Q(ux^i),Q(vx^j)$ at the same fixed
+  position $i=j=0$ by the Engel test. For a weaker target take
+  three inputs and allow any two of their position-zero outputs
+  to be partners. Test the same implication for accepted inputs
+  using the recurrent state of S8.
   For random words try to bound the entropy of $[Q(w),h]$
   by grouping prefixes with the same telescoping products in S10.
   A proof that needs a specific finite quotient or only counts final

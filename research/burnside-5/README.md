@@ -136,8 +136,12 @@ would give finiteness from a finite range of values together with the
 unbounded radii $n$ a list of polynomial size in $n$ covers at least
 one norm at $ux^j$ for every reflection-fixed $u\in M$ of length at
 most $n$. This [one-position condition](notes/ONEHIT.md) suffices
-for shear stability, even when $j$ varies with $u$. The list bound
-and the first-edge equality are open.
+for shear stability, even when $j$ varies with $u$.
+[The rectangle argument](notes/NORMRECTANGLE.md) allows each list
+entry to be a whole set whose right differences pairwise generate
+finite subgroups. A uniform bound on the size of a set of selected
+values in which every two generate an infinite group also suffices.
+These bounds and the first-edge equality are open.
 
 [One increment](notes/FIXED.md) gives a separate route. Finite range of
 $L(vy)$ on inverted $v$ in $M$ would suffice by S16. S17 gives five

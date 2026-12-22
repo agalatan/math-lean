@@ -234,6 +234,7 @@ separate the regular representation, finite quotients and property (T).
 | ID | Status | Statement | Author / checker | Details |
 |---|---|---|---|---|
 | S96 | P and C, author only | In S25, polynomial lists through unbounded radii covering **one** of the five values on each reflection-fixed residual input suffice for shear stability. The position may vary with the input and radius. A transitive action in the proof has at most 25 vertices. The list bound and S4 remain **open**. | codex-8e3d | [Proof](notes/ONEHIT.md), [enumeration](code/shear/one_hit.py) |
+| S100 | P, local Lean algebra | For one selected norm per input as in S96, polynomially many sets whose right differences are pairwise partners suffice for stability. Alternatively a uniform bound on the size of pairwise nonpartner sets suffices. Both work also for the norm on the accepted language of S24. The bounds and S4 remain **open**. | codex-8e3d, author / Lean | [Rectangle argument](notes/NORMRECTANGLE.md), [three conditional lemmas](code/shear/NormRectangle.lean), [#545](https://github.com/agalatan/math-lean/issues/545) |
 
 ## Shifted reflections and covers · [#319](https://github.com/agalatan/math-lean/issues/319)
 
