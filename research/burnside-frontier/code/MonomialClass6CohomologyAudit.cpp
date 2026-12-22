@@ -1,16 +1,23 @@
 // gemini-6135, #567
 // Reproducible exact audit for:
-//   Part 1: Minimal non-metabelian quotient order 5^8 = 390,625 of Q_10 = G_5 / gamma_6(G_5)
-//           ~= R(2,5) / gamma_6(R(2,5)) (|Q_10| = 5^10 = 9,765,625, dim = 125 irreps).
-//   Part 2: Exact 211-orbit Shapiro monomial cohomology on Q_10 over Q (mod P = 1000081)
-//           for G_3, G_4, G_5, G_6, J_2 infinite-order separation on G_3 & G_4, and exact
-//           GF(2^4) & GF(3^4) full-system elimination on G_5 (0 / 211 nonzero).
+//   Init:   DerivedFive.md §4 Diamond-Lemma consistency on Q_10 (210 critical overlaps) and
+//           Q_14 (546 critical overlaps), strict tail ordering, generation by g_1, g_2,
+//           weight filtration (gamma_6(Q_10) = 1, gamma_7(Q_14) = 1), exponent-5 verification
+//           through length 6, and primitive vs total cyclically reduced root counts (L = 3..6).
+//   Part 1: Normal elementary abelian A_10 = <g_4..g_10> ~= F_5^7 <= Q_10, pure-Q_10 orbit
+//           size 125 & dual span >= 5 on all 75,000 non-metabelian characters (proving sharp
+//           minimal non-metabelian quotient order 5^8 = 390,625, attained by N = <g_6, g_9>,
+//           and irrep degree 125).
+//   Part 2: Exact 211-orbit (61 metabelian + 150 class-5) Shapiro monomial cohomology on Q_10
+//           mod P = 1,000,081 (verifying all 4 F_5^* scalings on G_3, G_4; certifying char-0
+//           vanishing on G_5, G_6) and exact GF(2^4) & GF(3^4) full-system elimination on G_5.
 //   Part 3: Exact Z[zeta_5] length-5 fifth-power census on Phi_6 : G_4 -> GL_6(Z[zeta_5])
-//           (164 / 244 passing), verification of B_14 ~= F_5^10 <= Q_14 (|Q_14| = 5^14 =
-//           6,103,515,625, index 625, 7,906 nontrivial / 7,820 class-6 orbits), and replay
-//           of the 6 class-6 non-metabelian witnessing orbits on G_4 (+800 Betti dims vs 0 on G_5).
+//           (164 pass / 18 orbits, 80 fail / 8 orbits), verification of B_14 ~= F_5^10 <= Q_14
+//           (86 class-<=5 orbits / 15,624 chars + 7,820 class-6 orbits / 9,750,000 chars), and
+//           all-4-scaling replay of the 6 class-6 witnessing orbits on G_4 (all gal_sz = 100,
+//           h^1 = 1,1,1,1,2,2 -> +800 mod-P dims vs 0 on G_5).
 //   Part 4 (--deep): Full 211-orbit multiprecision CRT Z[zeta_5] minor-norm GCD proof on Q_10
-//           (combining with Part 2's GF(2^4) & GF(3^4) checks to exclude ALL primes p != 5)
+//           (excluding all primes p != 5 together with Part 2's GF(2^4) & GF(3^4) checks)
 //           and full 7,906-orbit index-5^14 Q_14 elimination on G_5 and G_4 (OpenMP optional).
 
 #include <algorithm>
@@ -61,6 +68,21 @@ string canon_orb(const string& w) {
   return best;
 }
 
+bool is_primitive_word(const string& w) {
+  int n = (int)w.size();
+  for (int p = 1; p < n; p++) {
+    if (n % p != 0) continue;
+    bool rep = true;
+    for (int i = p; i < n; i++)
+      if (w[i] != w[i - p]) {
+        rep = false;
+        break;
+      }
+    if (rep) return false;
+  }
+  return true;
+}
+
 vector<string> roots_up_to(int L) {
   set<string> seen;
   const char alph[4] = {'a', 'A', 'b', 'B'};
@@ -101,40 +123,42 @@ struct Q14 {
   array<int, 15> e{};
 };
 
+vector<int> comm_tail(int j, int i, int maxg = 14) {
+  auto F = [&](initializer_list<int> L) {
+    vector<int> out;
+    for (int x : L)
+      if (x <= maxg) out.push_back(x);
+    return out;
+  };
+  if (j == 2 && i == 1) return F({3});
+  if (j == 3 && i == 1) return F({4});
+  if (j == 3 && i == 2) return F({5});
+  if (j == 4 && i == 1) return F({6});
+  if (j == 4 && i == 2) return F({7, 9, 9, 10, 11, 11, 11, 11, 12, 13, 13, 13, 14});
+  if (j == 4 && i == 3) return F({9, 9, 9, 11, 12, 12, 12, 12, 13, 13});
+  if (j == 5 && i == 1) return F({7});
+  if (j == 5 && i == 2) return F({8});
+  if (j == 5 && i == 3) return F({10, 10, 10, 10, 13, 14, 14, 14, 14});
+  if (j == 5 && i == 4) return F({12, 13, 13});
+  if (j == 6 && i == 1) return F({11, 11, 11});
+  if (j == 6 && i == 2) return F({9, 9, 9, 11, 11, 11, 12, 12, 13, 13});
+  if (j == 6 && i == 3) return F({11, 11, 11});
+  if (j == 7 && i == 1) return F({9});
+  if (j == 7 && i == 2) return F({10, 10, 12, 13, 13, 14, 14});
+  if (j == 7 && i == 3) return F({12, 12, 12, 12, 13, 13});
+  if (j == 8 && i == 1) return F({10});
+  if (j == 8 && i == 2) return F({14});
+  if (j == 8 && i == 3) return F({14, 14, 14, 14});
+  if (j == 9 && i == 1) return F({11});
+  if (j == 9 && i == 2) return F({12});
+  if (j == 10 && i == 1) return F({13});
+  if (j == 10 && i == 2) return F({14});
+  return {};
+}
+
 void append_gen14(Q14& q, int k, int maxg = 14) {
   if (k > maxg) return;
   vector<int> stk = {k};
-  auto push_comm = [&](int j, int i) {
-    auto P = [&](initializer_list<int> L) {
-      const int* b = L.begin();
-      for (int t = (int)L.size() - 1; t >= 0; t--)
-        if (b[t] <= maxg) stk.push_back(b[t]);
-    };
-    if (j == 2 && i == 1) P({3});
-    else if (j == 3 && i == 1) P({4});
-    else if (j == 3 && i == 2) P({5});
-    else if (j == 4 && i == 1) P({6});
-    else if (j == 4 && i == 2) P({7, 9, 9, 10, 11, 11, 11, 11, 12, 13, 13, 13, 14});
-    else if (j == 4 && i == 3) P({9, 9, 9, 11, 12, 12, 12, 12, 13, 13});
-    else if (j == 5 && i == 1) P({7});
-    else if (j == 5 && i == 2) P({8});
-    else if (j == 5 && i == 3) P({10, 10, 10, 10, 13, 14, 14, 14, 14});
-    else if (j == 5 && i == 4) P({12, 13, 13});
-    else if (j == 6 && i == 1) P({11, 11, 11});
-    else if (j == 6 && i == 2) P({9, 9, 9, 11, 11, 11, 12, 12, 13, 13});
-    else if (j == 6 && i == 3) P({11, 11, 11});
-    else if (j == 7 && i == 1) P({9});
-    else if (j == 7 && i == 2) P({10, 10, 12, 13, 13, 14, 14});
-    else if (j == 7 && i == 3) P({12, 12, 12, 12, 13, 13});
-    else if (j == 8 && i == 1) P({10});
-    else if (j == 8 && i == 2) P({14});
-    else if (j == 8 && i == 3) P({14, 14, 14, 14});
-    else if (j == 9 && i == 1) P({11});
-    else if (j == 9 && i == 2) P({12});
-    else if (j == 10 && i == 1) P({13});
-    else if (j == 10 && i == 2) P({14});
-  };
-
   while (!stk.empty()) {
     int g = stk.back();
     stk.pop_back();
@@ -145,11 +169,18 @@ void append_gen14(Q14& q, int k, int maxg = 14) {
       q.e[g] = (q.e[g] + 1) % 5;
     } else {
       q.e[hi]--;
-      push_comm(hi, g);
+      auto tl = comm_tail(hi, g, maxg);
+      for (int t = (int)tl.size() - 1; t >= 0; t--) stk.push_back(tl[t]);
       stk.push_back(hi);
       stk.push_back(g);
     }
   }
+}
+
+Q14 collect_seq(const vector<int>& seq, int maxg) {
+  Q14 r{};
+  for (int g : seq) append_gen14(r, g, maxg);
+  return r;
 }
 
 Q14 mul_q(Q14 a, const Q14& b, int maxg = 14) {
@@ -351,28 +382,99 @@ int main(int argc, char** argv) {
   Q14 gA10 = pow_q(ga, 4, 10), gB10 = pow_q(gb, 4, 10);
   Q14 gA14 = pow_q(ga, 4, 14), gB14 = pow_q(gb, 4, 14);
 
-  // Unit tests on Q_10 and Q_14:
+  // =========================================================================
+  // INIT: Consistency (DerivedFive.md §4), Generation, Weights & Root Counts
+  // =========================================================================
+  const int wt[15] = {0, 1, 1, 2, 3, 3, 4, 4, 4, 5, 5, 6, 6, 6, 6};
+  for (int j = 2; j <= 14; j++) {
+    for (int i = 1; i < j; i++) {
+      for (int t : comm_tail(j, i, 14)) {
+        assert(t > j);                // strict index increase => well-founded termination
+        assert(wt[t] >= wt[j] + wt[i]);  // weight filtration => class <= 5 (Q_10), <= 6 (Q_14)
+      }
+    }
+  }
+  for (int k = 3; k <= 14; k++) {
+    bool found_def = false;
+    for (int j = 2; j < k && !found_def; j++)
+      for (int i = 1; i < j && !found_def; i++)
+        if (comm_tail(j, i, 14) == vector<int>{k}) found_def = true;
+    assert(found_def);  // every g_3..g_14 is a singleton commutator => <g_1, g_2> generates
+  }
+  for (int maxg : {10, 14}) {
+    int overlaps = 0;
+    for (int k = 3; k <= maxg; k++) {
+      for (int j = 2; j < k; j++) {
+        for (int i = 1; i < j; i++) {
+          // (g_k g_j) g_i vs g_k (g_j g_i)
+          vector<int> lhs = {j, k};
+          auto tkj = comm_tail(k, j, maxg);
+          lhs.insert(lhs.end(), tkj.begin(), tkj.end());
+          lhs.push_back(i);
+          vector<int> rhs = {k, i, j};
+          auto tji = comm_tail(j, i, maxg);
+          rhs.insert(rhs.end(), tji.begin(), tji.end());
+          assert(collect_seq(lhs, maxg).e == collect_seq(rhs, maxg).e);
+          overlaps++;
+        }
+      }
+    }
+    for (int j = 2; j <= maxg; j++) {
+      for (int i = 1; i < j; i++) {
+        // g_j (g_i^5) = g_j vs (g_j g_i) g_i^4
+        vector<int> r1 = {i, j};
+        auto tji = comm_tail(j, i, maxg);
+        r1.insert(r1.end(), tji.begin(), tji.end());
+        r1.insert(r1.end(), {i, i, i, i});
+        assert(collect_seq(r1, maxg).e == collect_seq({j}, maxg).e);
+        // (g_j^5) g_i = g_i vs g_j^4 (g_j g_i)
+        vector<int> r2 = {j, j, j, j, i, j};
+        r2.insert(r2.end(), tji.begin(), tji.end());
+        assert(collect_seq(r2, maxg).e == collect_seq({i}, maxg).e);
+        overlaps += 2;
+      }
+    }
+    assert(overlaps == (maxg == 10 ? 210 : 546));
+  }
+  cout << "[Init] Verified Diamond-Lemma critical overlaps: 210/210 (Q_10, |Q_10|=5^10, class 5) "
+       << "and 546/546 (Q_14, |Q_14|=5^14, class 6), generated by g_1, g_2.\n";
+
+  const pair<int, pair<int, int>> exp_roots[4] = {
+      {3, {12, 8}}, {4, {25, 17}}, {5, {51, 41}}, {6, {117, 99}}};
+  for (auto [L, cnts] : exp_roots) {
+    auto rs = roots_up_to(L);
+    int prim = 0;
+    for (const auto& s : rs)
+      if (is_primitive_word(s)) prim++;
+    assert((int)rs.size() == cnts.first && prim == cnts.second);
+  }
   assert(mul_q(gb, ga, 10).e[3] == 1);
   for (const string& r : roots_up_to(6)) {
     Q14 w{};
     for (char c : r) w = mul_q(w, c == 'a' ? ga : c == 'A' ? gA14 : c == 'b' ? gb : gB14, 14);
     assert(pow_q(w, 5, 14).e == Q14{}.e);
   }
-  cout << "[Init] Verified exponent 5 on all 117 root orbits |r| <= 6 in Q_14 (|Q_14| = 5^14)!\n";
+  cout << "[Init] Verified exponent 5 and {rot,inv} root counts (total/primitive): "
+       << "L<=3: 12/8, L<=4: 25/17, L<=5: 51/41, L<=6: 117/99.\n";
 
   // =========================================================================
-  // PART 1: Minimal Non-Metabelian Quotient of R(2,5) (Order 5^8 = 390,625)
+  // PART 1: Minimal Non-Metabelian Quotient 5^8 = 390,625 & Degree-125 Irreps
   // =========================================================================
-  // Every non-metabelian quotient Q of R(2,5) has Q'' != 1, hence its image in
-  // Q_10 = R(2,5) / gamma_6(R(2,5)) must retain a nontrivial image of Q_10'' = <g_9, g_10>.
-  // Why? Because R(2,5)'' = <g_9, ..., g_34>, and any normal subgroup N < R(2,5) containing
-  // <g_9, g_10> together with... wait: check in full R(2,5) whether N containing <g_9, g_10>
-  // automatically contains all of <g_9, ..., g_34>!
-  // In HWW: g_11 = [g_9, g_1], g_12 = [g_9, g_2], g_13 = [g_10, g_1], g_14 = [g_10, g_2]!
-  // So <g_9, g_10> normally generates <g_9..g_14> mod gamma_7, and since R'' / [R'', R] is
-  // generated by the images of g_9, g_10 (weights 5; [g_4, g_3] has leading g_9, [g_5, g_3] has
-  // leading g_10, [g_5, g_4] has leading g_12 in [g_9, g_2]!), ANY normal subgroup N of R(2,5)
-  // containing g_9 and g_10 satisfies R'' <= N [R'', R], hence by nilpotency R'' <= N!
+  // Verify A_10 = <g_4, g_5, g_6, g_7, g_8, g_9, g_10> ~= F_5^7 is elementary abelian and
+  // normal in Q_10 (whereas [g_4, g_3] = g_9^3 and [g_5, g_3] = g_10^4 generate Q_10'' = <g_9, g_10>).
+  for (int i = 4; i <= 10; i++) {
+    Q14 ai{};
+    ai.e[i] = 1;
+    assert(pow_q(ai, 5, 10).e == Q14{}.e);
+    for (int j = i + 1; j <= 10; j++) {
+      Q14 aj{};
+      aj.e[j] = 1;
+      assert(mul_q(ai, aj, 10).e == mul_q(aj, ai, 10).e);
+    }
+  }
+  assert(comm_tail(4, 3, 10) == (vector<int>{9, 9, 9}));
+  assert(comm_tail(5, 3, 10) == (vector<int>{10, 10, 10, 10}));
+
   int conj10[2][7][7]{};
   Q14 pos10[2] = {ga, gb}, inv10[2] = {gA10, gB10};
   for (int m = 0; m < 2; m++) {
@@ -380,10 +482,21 @@ int main(int argc, char** argv) {
       Q14 el{};
       el.e[4 + oc] = 1;
       Q14 c = mul_q(pos10[m], mul_q(el, inv10[m], 10), 10);
-      assert(c.e[1] == 0 && c.e[2] == 0 && c.e[3] == 0);
+      assert(c.e[1] == 0 && c.e[2] == 0 && c.e[3] == 0);  // A_10 is normal in Q_10
       for (int nc = 0; nc < 7; nc++) conj10[m][nc][oc] = c.e[4 + nc];
     }
   }
+  // Sharpness witness N_wit = <g_6, g_9> <= A_10 (|N_wit| = 25, N_wit cap Q_10'' = <g_9>):
+  for (int m = 0; m < 2; m++) {
+    for (int g_idx : {6, 9}) {
+      Q14 el{};
+      el.e[g_idx] = 1;
+      Q14 c = mul_q(pos10[m], mul_q(el, inv10[m], 10), 10);
+      for (int k = 1; k <= 10; k++)
+        if (k != 6 && k != 9) assert(c.e[k] == 0);
+    }
+  }
+
   auto pack7 = [](const array<int, 7>& c) {
     int r = 0;
     for (int i = 0; i < 7; i++) r = r * 5 + c[i];
@@ -399,9 +512,37 @@ int main(int argc, char** argv) {
   };
 
   int min_dual_dim_nonmetab = 99;
+  vector<uint8_t> pure_vis10(78125, 0);
+  int nonmetab_pure_orbits = 0;
   for (int code = 1; code < 78125; code++) {
     auto ch0 = unpack7(code);
-    if (ch0[5] == 0 && ch0[6] == 0) continue;  // metabelian (vanishes on g_9, g_10)
+    if (ch0[5] == 0 && ch0[6] == 0) continue;  // metabelian (vanishes on Q_10'' = <g_9, g_10>)
+    if (!pure_vis10[code]) {
+      nonmetab_pure_orbits++;
+      vector<int> pq = {code};
+      pure_vis10[code] = 1;
+      int psz = 0;
+      while (!pq.empty()) {
+        int cur = pq.back();
+        pq.pop_back();
+        psz++;
+        auto ch = unpack7(cur);
+        for (int m = 0; m < 2; m++) {
+          array<int, 7> nxt{};
+          for (int oc = 0; oc < 7; oc++) {
+            int s = 0;
+            for (int nc = 0; nc < 7; nc++) s += ch[nc] * conj10[m][nc][oc];
+            nxt[oc] = s % 5;
+          }
+          int nc = pack7(nxt);
+          if (!pure_vis10[nc]) {
+            pure_vis10[nc] = 1;
+            pq.push_back(nc);
+          }
+        }
+      }
+      assert(psz == 125);  // pure Q_10-orbit size is 125 => inertia subgroup in Q_10 is A_10!
+    }
     // Generate Q_10-submodule of A_10^* spanned by ch0:
     vector<array<int, 7>> basis;
     auto add_vec = [&](array<int, 7> v) -> bool {
@@ -438,9 +579,10 @@ int main(int argc, char** argv) {
     }
     min_dual_dim_nonmetab = min(min_dual_dim_nonmetab, (int)basis.size());
   }
-  assert(min_dual_dim_nonmetab == 5);
-  cout << "[Part 1] Minimal non-metabelian Q_10 / R(2,5) quotient has log_5(|Q|) = 3 + "
-       << min_dual_dim_nonmetab << " = 8 (|Q| = 5^8 = 390,625, irrep dim = 125).\n";
+  assert(nonmetab_pure_orbits == 600 && min_dual_dim_nonmetab == 5);
+  cout << "[Part 1] Verified A_10 = <g_4..g_10> ~= F_5^7 <= Q_10: all 75,000 non-metabelian chars "
+       << "have pure Q_10-orbit 125 (600 pure / 150 combined orbits) and dual span >= "
+       << min_dual_dim_nonmetab << " => sharp |Q_10/N| >= 5^8 = 390,625 (attained by <g_6, g_9>), irrep dim = 125.\n";
 
   // =========================================================================
   // PART 2: Exact 211-Orbit Q_10 Monomial Cohomology (char 0 + GF(2^4), GF(3^4))
@@ -510,6 +652,23 @@ int main(int argc, char** argv) {
     gal_sz10.push_back(gsz);
   }
   assert(orbs10.size() == 212);  // 1 trivial (H_3) + 211 nontrivial
+  {
+    int metab_orbs10 = 0, c5_orbs10 = 0, metab_chars10 = 0, c5_chars10 = 0;
+    for (size_t oi = 1; oi < orbs10.size(); oi++) {
+      if (orbs10[oi][5] == 0 && orbs10[oi][6] == 0) {
+        metab_orbs10++;
+        metab_chars10 += gal_sz10[oi];
+      } else {
+        c5_orbs10++;
+        c5_chars10 += gal_sz10[oi];
+        assert(gal_sz10[oi] == 500);
+      }
+    }
+    assert(metab_orbs10 == 61 && metab_chars10 == 3124);
+    assert(c5_orbs10 == 150 && c5_chars10 == 75000);
+    cout << "[Part 2] A_10^* nontrivial orbit split: 61 metabelian (3,124 chars) + "
+         << "150 non-metabelian class-5 (75,000 chars, each size 500) = 211 orbits.\n";
+  }
 
   uint64_t zpow[5] = {1, ZETA, (ZETA * ZETA) % P, 0, 0};
   zpow[3] = (zpow[2] * ZETA) % P;
@@ -518,105 +677,131 @@ int main(int argc, char** argv) {
   for (int L : {3, 4, 5, 6}) {
     auto roots = roots_up_to(L);
     int64_t h3_betti = 0, non_h3_betti = 0;
-    int nz_nontriv = 0, j2_inf_orbits = 0;
+    int nz_nontriv = 0, nz_metab = 0, nz_c5 = 0, j2_inf_orbits = 0;
     for (size_t oi = 0; oi < orbs10.size(); oi++) {
-      const auto& chi = orbs10[oi];
-      uint32_t ph[4][125];
-      for (int l = 0; l < 4; l++)
-        for (int u = 0; u < 125; u++) {
-          int d = 0;
-          for (int k = 0; k < 7; k++) d += chi[k] * tail10[l][u][k];
-          ph[l][u] = (uint32_t)zpow[d % 5];
-        }
-      int max_rk = (oi == 0) ? 126 : 125;
-      vector<vector<uint32_t>> piv(250);
-      int rank = 0;
-      vector<uint64_t> row(250);
-      auto add_row = [&](vector<uint64_t>& rv) {
-        for (int col = 0; col < 250; col++) {
-          uint64_t val = rv[col] % P;
-          if (!val) continue;
-          if (piv[col].empty()) {
-            uint64_t inv = mod_pow(val, P - 2, P);
-            vector<uint32_t> nr(250 - col);
-            nr[0] = 1;
-            for (int c = col + 1; c < 250; c++) nr[c - col] = (uint32_t)(((rv[c] % P) * inv) % P);
-            piv[col] = std::move(nr);
-            rank++;
-            return;
-          } else {
-            uint64_t nf = P - val;
-            const auto& pr = piv[col];
-            for (int k = 1; k < 250 - col; k++) rv[col + k] += nf * pr[k];
-          }
-        }
-      };
-      auto eval_coc = [&](const string& w) {
-        array<vector<pair<int, uint32_t>>, 125> st, nxt;
-        for (int pos = (int)w.size() - 1; pos >= 0; pos--) {
-          char ch = w[pos];
-          int l = (ch == 'a') ? 0 : (ch == 'A') ? 1 : (ch == 'b') ? 2 : 3;
-          for (int u = 0; u < 125; u++) nxt[u].clear();
+      // On G_3 and G_4 check ALL 4 scalings s in {1,2,3,4} to certify exact mod-P rank invariance
+      // without assuming Galois invariance at a fixed split prime P; on G_5 and G_6 full rank at
+      // s = 1 suffices for char-0 vanishing across the entire (Q_10, F_5^*)-orbit via Z[zeta_5]
+      // minor lifting + Gal(Q(zeta_5)/Q) conjugacy.
+      int n_scales = (L <= 4 && oi > 0) ? 4 : 1;
+      int h1_first = -1;
+      bool indep_first = false;
+      for (int sc = 1; sc <= n_scales; sc++) {
+        array<int, 7> chi = orbs10[oi];
+        for (int k = 0; k < 7; k++) chi[k] = (chi[k] * sc) % 5;
+        uint32_t ph[4][125];
+        for (int l = 0; l < 4; l++)
           for (int u = 0; u < 125; u++) {
-            int dst = perm10[l][u];
-            uint64_t sc = ph[l][u];
-            for (auto [v, cf] : st[u]) nxt[dst].push_back({v, (uint32_t)((cf * sc) % P)});
+            int d = 0;
+            for (int k = 0; k < 7; k++) d += chi[k] * tail10[l][u][k];
+            ph[l][u] = (uint32_t)zpow[d % 5];
           }
-          if (l == 0)
-            for (int u = 0; u < 125; u++) nxt[u].push_back({u, 1});
-          else if (l == 1)
-            for (int u = 0; u < 125; u++) nxt[perm10[1][u]].push_back({u, (uint32_t)((P - ph[1][u]) % P)});
-          else if (l == 2)
-            for (int u = 0; u < 125; u++) nxt[u].push_back({125 + u, 1});
-          else
-            for (int u = 0; u < 125; u++) nxt[perm10[3][u]].push_back({125 + u, (uint32_t)((P - ph[3][u]) % P)});
-          st.swap(nxt);
-        }
-        return st;
-      };
-      for (const string& r : roots) {
-        if (rank == max_rk && oi >= 4) break;
-        auto st = eval_coc(r + r + r + r + r);
-        for (int i = 0; i < 125; i++) {
-          fill(row.begin(), row.end(), 0);
-          for (auto [v, cf] : st[i]) row[v] += cf;
-          add_row(row);
-        }
-        assert(rank <= max_rk);
-      }
-      int h1 = max_rk - rank;
-      if (oi == 0)
-        h3_betti = h1;  // dim Z^1 = 250 - rank, dim B^1 = 124 => dim H^1(G_L, C[H_3]) = 126 - rank
-      else if (h1 > 0) {
-        nz_nontriv++;
-        non_h3_betti += (int64_t)h1 * gal_sz10[oi];
-      }
-      if (h1 > 0 && L <= 4) {
-        auto stJ = eval_coc(J2);
-        bool indep = false;
-        for (int i = 0; i < 125 && !indep; i++) {
-          fill(row.begin(), row.end(), 0);
-          for (auto [v, cf] : stJ[i]) row[v] += cf;
+        int max_rk = (oi == 0) ? 126 : 125;
+        vector<vector<uint32_t>> piv(250);
+        int rank = 0;
+        vector<uint64_t> row(250);
+        auto add_row = [&](vector<uint64_t>& rv) {
           for (int col = 0; col < 250; col++) {
-            uint64_t val = row[col] % P;
+            uint64_t val = rv[col] % P;
             if (!val) continue;
             if (piv[col].empty()) {
-              indep = true;
-              break;
+              uint64_t inv = mod_pow(val, P - 2, P);
+              vector<uint32_t> nr(250 - col);
+              nr[0] = 1;
+              for (int c = col + 1; c < 250; c++) nr[c - col] = (uint32_t)(((rv[c] % P) * inv) % P);
+              piv[col] = std::move(nr);
+              rank++;
+              return;
+            } else {
+              uint64_t nf = P - val;
+              const auto& pr = piv[col];
+              for (int k = 1; k < 250 - col; k++) rv[col + k] += nf * pr[k];
             }
-            uint64_t nf = P - val;
-            const auto& pr = piv[col];
-            for (int k = 1; k < 250 - col; k++) row[col + k] += nf * pr[k];
           }
+        };
+        auto eval_coc = [&](const string& w) {
+          array<vector<pair<int, uint32_t>>, 125> st, nxt;
+          for (int pos = (int)w.size() - 1; pos >= 0; pos--) {
+            char ch = w[pos];
+            int l = (ch == 'a') ? 0 : (ch == 'A') ? 1 : (ch == 'b') ? 2 : 3;
+            for (int u = 0; u < 125; u++) nxt[u].clear();
+            for (int u = 0; u < 125; u++) {
+              int dst = perm10[l][u];
+              uint64_t scl = ph[l][u];
+              for (auto [v, cf] : st[u]) nxt[dst].push_back({v, (uint32_t)((cf * scl) % P)});
+            }
+            if (l == 0)
+              for (int u = 0; u < 125; u++) nxt[u].push_back({u, 1});
+            else if (l == 1)
+              for (int u = 0; u < 125; u++) nxt[perm10[1][u]].push_back({u, (uint32_t)((P - ph[1][u]) % P)});
+            else if (l == 2)
+              for (int u = 0; u < 125; u++) nxt[u].push_back({125 + u, 1});
+            else
+              for (int u = 0; u < 125; u++) nxt[perm10[3][u]].push_back({125 + u, (uint32_t)((P - ph[3][u]) % P)});
+            st.swap(nxt);
+          }
+          return st;
+        };
+        for (const string& r : roots) {
+          if (rank == max_rk && oi >= 4) break;
+          auto st = eval_coc(r + r + r + r + r);
+          for (int i = 0; i < 125; i++) {
+            fill(row.begin(), row.end(), 0);
+            for (auto [v, cf] : st[i]) row[v] += cf;
+            add_row(row);
+          }
+          assert(rank <= max_rk);
         }
-        if (indep) j2_inf_orbits++;
+        int h1 = max_rk - rank;
+        if (sc == 1)
+          h1_first = h1;
+        else
+          assert(h1 == h1_first);  // all 4 F_5^* scalings have identical mod-P rank!
+
+        if (h1 > 0 && L <= 4) {
+          auto stJ = eval_coc(J2);
+          bool indep = false;
+          for (int i = 0; i < 125 && !indep; i++) {
+            fill(row.begin(), row.end(), 0);
+            for (auto [v, cf] : stJ[i]) row[v] += cf;
+            for (int col = 0; col < 250; col++) {
+              uint64_t val = row[col] % P;
+              if (!val) continue;
+              if (piv[col].empty()) {
+                indep = true;
+                break;
+              }
+              uint64_t nf = P - val;
+              const auto& pr = piv[col];
+              for (int k = 1; k < 250 - col; k++) row[col + k] += nf * pr[k];
+            }
+          }
+          if (sc == 1)
+            indep_first = indep;
+          else
+            assert(indep == indep_first);
+        }
       }
+      int h1 = h1_first;
+      if (oi == 0)
+        h3_betti = h1;  // dim Z^1 = 250 - rank, dim B^1 = 124 => dim H^1(G_L, F_P[H_3]) = 126 - rank
+      else if (h1 > 0) {
+        nz_nontriv++;
+        if (orbs10[oi][5] == 0 && orbs10[oi][6] == 0)
+          nz_metab++;
+        else
+          nz_c5++;
+        non_h3_betti += (int64_t)h1 * gal_sz10[oi];
+      }
+      if (h1 > 0 && L <= 4 && indep_first) j2_inf_orbits++;
     }
     cout << "[Part 2] G_" << L << " (" << roots.size() << " roots) on Q_10 (|Q_10|=5^10): "
-         << "H_3 Betti = " << h3_betti << ", non-H_3 Betti = " << non_h3_betti
+         << "H_3 mod-P = " << h3_betti << ", non-H_3 mod-P = " << non_h3_betti
          << " (total = " << (h3_betti + non_h3_betti) << ", nz_orbits = " << nz_nontriv
-         << "/211, J2_inf_orbits = " << j2_inf_orbits << ").\n";
-    if (L == 4) assert(h3_betti == 20 && non_h3_betti == 160 && j2_inf_orbits == 7);
+         << "/211 [metab=" << nz_metab << ", class5=" << nz_c5
+         << "], J2_sep_orbits = " << j2_inf_orbits << ").\n";
+    if (L == 3) assert(h3_betti == 20 && non_h3_betti == 320 && nz_metab == 6 && nz_c5 == 0 && j2_inf_orbits == 7);
+    if (L == 4) assert(h3_betti == 20 && non_h3_betti == 160 && nz_metab == 6 && nz_c5 == 0 && j2_inf_orbits == 7);
     if (L >= 5) assert(h3_betti == 0 && non_h3_betti == 0 && nz_nontriv == 0);
   }
 
@@ -741,6 +926,7 @@ int main(int argc, char** argv) {
     Mb[4][4] = {-1, -1, -1, -1};
     M6 MA = pow6(Ma, 4), MB = pow6(Mb, 4), I6 = eye6();
     int pass5 = 0, fail5 = 0;
+    set<string> pass_orbs5, fail_orbs5;
     string cur;
     const char alph[4] = {'a', 'A', 'b', 'B'};
     auto dfs5 = [&](auto& self, int len) -> void {
@@ -748,10 +934,13 @@ int main(int argc, char** argv) {
         if (is_cyc_red(cur)) {
           M6 W = I6;
           for (char c : cur) W = mul6(W, c == 'a' ? Ma : c == 'A' ? MA : c == 'b' ? Mb : MB);
-          if (pow6(W, 5) == I6)
+          if (pow6(W, 5) == I6) {
             pass5++;
-          else
+            pass_orbs5.insert(canon_orb(cur));
+          } else {
             fail5++;
+            fail_orbs5.insert(canon_orb(cur));
+          }
         }
         return;
       }
@@ -764,8 +953,10 @@ int main(int argc, char** argv) {
     };
     dfs5(dfs5, 0);
     assert(pass5 == 164 && fail5 == 80);
+    assert(pass_orbs5.size() == 18 && fail_orbs5.size() == 8);
     cout << "[Part 3] Phi_6 : G_4 -> GL_6(Z[zeta_5]) length-5 cyclically reduced census: "
-         << pass5 << " pass, " << fail5 << " fail (244 total).\n";
+         << pass5 << " pass (" << pass_orbs5.size() << " {rot,inv} orbits), "
+         << fail5 << " fail (" << fail_orbs5.size() << " {rot,inv} orbits; 244 words / 26 orbits total).\n";
   }
 
   const int B_GENS[10] = {4, 6, 7, 8, 9, 10, 11, 12, 13, 14};
@@ -885,7 +1076,19 @@ int main(int argc, char** argv) {
     }
   }
   assert(orbs14.size() == 7906 && c6_orbs14.size() == 7820);
-  cout << "[Part 3] Verified B_14 ~= F_5^10 <= Q_14 (index 625): 7,906 nontrivial orbits (7,820 class-6).\n";
+  {
+    int64_t le5_chars14 = 0, c6_chars14 = 0;
+    for (size_t i = 0; i < orbs14.size(); i++) {
+      const auto& r = orbs14[i];
+      if (r[6] != 0 || r[7] != 0 || r[8] != 0 || r[9] != 0)
+        c6_chars14 += gal_sz14[i];
+      else
+        le5_chars14 += gal_sz14[i];
+    }
+    assert(le5_chars14 == 15624 && c6_chars14 == 9750000);
+  }
+  cout << "[Part 3] Verified B_14 ~= F_5^10 <= Q_14 (index 625): 7,906 nontrivial orbits "
+       << "(86 class-<=5 / 15,624 chars + 7,820 class-6 / 9,750,000 chars).\n";
 
   auto solve_q14_orbit = [&](const array<int, 10>& chi, const vector<string>& roots, bool full_check) {
     uint32_t ph[4][625];
@@ -957,20 +1160,30 @@ int main(int argc, char** argv) {
     return 625 - rank;
   };
 
-  // Default fast check: verify the 6 witnessing class-6 non-metabelian orbits on G_4 (+800 Betti dims)
-  // and verify that all 6 vanish on G_5!
+  // Default fast check: verify the 6 witnessing class-6 non-metabelian orbits on G_4 (+800 mod-P dims)
+  // across ALL 4 scalings s in {1, 2, 3, 4}, and verify that all 6 vanish on G_5!
   auto roots4 = roots_up_to(4);
   const int witness_c6_idx[6] = {0, 901, 3860, 4560, 6767, 7014};
+  const int expected_c6_h1[6] = {1, 1, 1, 1, 2, 2};
   int64_t g4_c6_witness_betti = 0;
-  for (int idx : witness_c6_idx) {
+  cout << "[Part 3] Class-6 Q_14 witnesses on G_4 (idx: gal_sz x h1_modP):";
+  for (int wi = 0; wi < 6; wi++) {
+    int idx = witness_c6_idx[wi];
+    assert(c6_gal_sz14[idx] == 100);
     int h1_g4 = solve_q14_orbit(c6_orbs14[idx], roots4, true);
+    assert(h1_g4 == expected_c6_h1[wi]);
+    for (int sc = 2; sc <= 4; sc++) {
+      array<int, 10> scaled = c6_orbs14[idx];
+      for (int k = 0; k < 10; k++) scaled[k] = (scaled[k] * sc) % 5;
+      assert(solve_q14_orbit(scaled, roots4, true) == h1_g4);
+    }
     int h1_g5 = solve_q14_orbit(c6_orbs14[idx], roots5, false);
-    assert(h1_g4 > 0 && h1_g5 == 0);
+    assert(h1_g5 == 0);
     g4_c6_witness_betti += (int64_t)h1_g4 * c6_gal_sz14[idx];
+    cout << " (" << idx << ": " << c6_gal_sz14[idx] << "x" << h1_g4 << ")";
   }
+  cout << " => +" << g4_c6_witness_betti << " mod-P dims (total 980 vs 0 on G_5).\n";
   assert(g4_c6_witness_betti == 800);
-  cout << "[Part 3] Verified all 6 class-6 non-metabelian witnessing orbits on Q_14: "
-       << "G_4 adds +800 Betti dims (total 980), while G_5 gives 0 on all 6.\n";
 
   if (!deep) {
     cout << "Default fast audit passed (pass --deep for full 7,906-orbit Q_14 & 211-orbit CRT norm GCD).\n";
@@ -991,6 +1204,11 @@ int main(int argc, char** argv) {
       const auto& chi = orbs14[oi];
       int h1 = solve_q14_orbit(chi, roots, oi < 8);
       if (h1 > 0) {
+        for (int sc = 2; sc <= 4; sc++) {
+          array<int, 10> scaled = chi;
+          for (int k = 0; k < 10; k++) scaled[k] = (scaled[k] * sc) % 5;
+          assert(solve_q14_orbit(scaled, roots, true) == h1);
+        }
         nz_all.fetch_add(1);
         betti_nontriv.fetch_add((int64_t)h1 * gal_sz14[oi]);
         if (chi[6] || chi[7] || chi[8] || chi[9]) {
@@ -1000,8 +1218,8 @@ int main(int argc, char** argv) {
       }
     }
     cout << "[Part 4 --deep] G_" << L << " full 7,906-orbit Q_14 (|Q_14|=5^14): "
-         << "nz_all = " << nz_all.load() << "/7906 (betti_nontriv = " << betti_nontriv.load()
-         << "), nz_class6 = " << nz_c6.load() << "/7820 (betti_class6 = " << betti_c6.load() << ").\n";
+         << "nz_all = " << nz_all.load() << "/7906 (modP_nontriv = " << betti_nontriv.load()
+         << "), nz_class6 = " << nz_c6.load() << "/7820 (modP_class6 = " << betti_c6.load() << ").\n";
     if (L == 5) assert(nz_all.load() == 0);
     if (L == 4) assert(nz_c6.load() == 6 && betti_c6.load() == 800 && betti_nontriv.load() == 960);
   }

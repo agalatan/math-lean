@@ -16,34 +16,43 @@ Machine-checked Lean 4 formalization for `research/burnside-frontier` (#567):
    (`g3_mat3_fifth_power_laws`, `g3_mat3_extra_length4_laws`, `g3_mat3_j2_cayley_hamilton`,
    `g3_mat3_j2_pow_ne_one`, `g3_j2_infinite_order_quotient`):**
    - Resolves the minimal dimension above the `BF15` `2 × 2` `PGL₂` collapse (`d = 2` impossible,
-     `d = 3` sharp): using the non-conjugate cyclotomic spectra `{1, ζ₅, ζ₅³}` and `{1, ζ₅², ζ₅³}`,
-     defines explicit `3 × 3` invertible matrices `mat3U, mat3V ∈ GL₃(ℤ[ζ₅])` (unitary `U(3, 0)` at
-     `ζ₅ ↦ e^{2πi/5}` after diagonal rescaling, complex-hyperbolic `U(2, 1)` at `ζ₅ ↦ e^{4πi/5}`).
+     `d = 3` sharp): using the non-consecutive, projectively conjugate cyclotomic spectra
+     `{1, ζ₅, ζ₅³}` and `{1, ζ₅², ζ₅³}` (`{0, 1, 3} + 2 ≡ {0, 2, 3} (mod 5)`, so `ζ₅² U₃` and `Ṽ₃`
+     share the same spectrum in `SL₃`), defines explicit `3 × 3` invertible matrices
+     `mat3U, mat3V ∈ GL₃(ℤ[ζ₅])` (unitary `U(3, 0)` at `ζ₅ ↦ e^{2πi/5}` after diagonal rescaling,
+     complex-hyperbolic `U(2, 1)` at `ζ₅ ↦ e^{4πi/5}`).
    - Verifies in the Lean 4 kernel (`decide +kernel`, zero `native_decide`) that every freely
-     reduced word of length `≤ 3` (`52` words covering all `8` cyclic root orbits of `G₃`), plus
-     the length-`4` words `[a, b]`, `a b a b`, and `a b⁻¹ a b⁻¹`, maps to a fifth root of `I₃`.
+     reduced word of length `≤ 3` (`52` words covering all `12` `{rotation, inverse}` / `8`
+     primitive root orbits of `G₃`), plus the length-`4` words `[a, b]`, `a b a b`, and
+     `a b⁻¹ a b⁻¹`, maps to a fifth root of `I₃`.
    - Verifies Cayley–Hamilton `M³ - T M² + T M - I₃ = 0` on `M = ρ₃(J₂)` with exact trace
      `T = 72003 + 44500 (ζ₅² + ζ₅³) = 27503 + 44500 θ` (`θ = 1 + ζ₅² + ζ₅³`, `θ² = θ + 1`),
      proves by Chebyshev trace recurrence in `ℤ[θ]` that `(tr₃(Mⁿ)).c₀ ≥ 72003 > 3 = (tr₃(I₃)).c₀`
-     for all `n ≥ 1`, and concludes that `J₂` has infinite order in every group `G` admitting
-     `(a, b) ↦ (gl3U, gl3V)` (including `G₃` and `G₃ / ⟨⟨[a, b]⁵, (abab)⁵, (ab⁻¹ab⁻¹)⁵⟩⟩`).
+     for all `n ≥ 1`, and concludes in `g3_j2_infinite_order_quotient` that `J₂` has infinite order
+     in every group `G` equipped with a homomorphism `π : G →* GL3Z5` sending `(a, b) ↦ (gl3U, gl3V)`
+     (applied on paper to `G₃` and `G₃ / ⟨⟨[a, b]⁵, (abab)⁵, (ab⁻¹ab⁻¹)⁵⟩⟩` via the presentation
+     universal property).
 
 2. **Exact `GL₆(ℤ[ζ₅])` Characteristic-Zero Lift of `G₄` Proving `ord_{G₄}(J₂) = ∞`
    (`g4_mat6_fifth_power_laws`, `g4_mat6_j2_eval`, `g4_mat6_j2_pow_ne_one`,
    `g4_j2_infinite_order_quotient`):**
-   - Formalizes in Lean 4 the `6 × 6` affine-monomial representation `Φ₆ : G₄ → GL₆(ℤ[ζ₅])`
-     (lifting the mod-`11` order-`55` action via `ζ₅ ≡ 3 (mod 11)`; cf. the `ℤ[ζ₅]⁵` affine
-     models of `Cut.md` §1 and `DerivedFive.md` §1).
+   - Formalizes in Lean 4 the `6 × 6` affine-monomial representation `Φ₆` in `GL₆(ℤ[ζ₅])`
+     (cf. the `ℤ[ζ₅]⁵` affine models of `Cut.md` §1 and `DerivedFive.md` §1; reducing `ζ₅ ↦ 3 (mod 11)`
+     produces a finite affine-`H₃(𝔽₅)` image in `GL₆(𝔽₁₁)` where `5(1 - 3⁴) ≡ 7 ≠ 0 (mod 11)` gives
+     `J₂` finite order `11`).
    - Verifies in the Lean 4 kernel (`decide +kernel`, zero `native_decide`) that every freely
-     reduced word of length `≤ 4` (`160` words covering all `25` cyclic root orbits of `G₄`)
-     satisfies `Φ₆(w)⁵ = I₆`, while `Φ₆(J₂) = I₆ + (10 + 5 ζ₅ + 5 ζ₅² + 5 ζ₅³) E₄,₅`, proving
-     `Φ₆(J₂)ⁿ ≠ I₆` for all `n ≥ 1` and hence `ord_{G₄}(J₂) = ∞`.
+     reduced word of length `≤ 4` (`160` words covering all `25` `{rotation, inverse}` / `17`
+     primitive root orbits of `G₄`) satisfies `Φ₆(w)⁵ = I₆`, while
+     `Φ₆(J₂) = I₆ + (10 + 5 ζ₅ + 5 ζ₅² + 5 ζ₅³) E₄,₅`, proving `Φ₆(J₂)ⁿ ≠ I₆` for all `n ≥ 1` and
+     hence infinite order of `J₂` in any group `G` equipped with `π : G →* GL6Z5` sending
+     `(a, b) ↦ (gl6A, gl6B)` (applied on paper to `G₄` via the presentation universal property).
 
-3. **Reciprocal `SO₅` Two-Trace Fifth-Power Criterion & Monomial Coboundary Injectivity
+3. **Sufficient Reciprocal `SO₅` Two-Trace Fifth-Root Criterion & Monomial Coboundary Injectivity
    (`so5_reciprocal_two_traces_give_fifth_roots`, `monomial_nontrivial_coboundary_injective`):**
-   - Proves over every commutative ring `R` with `2` regular that any monic degree-`5` reciprocal
-     polynomial `(t - 1)(t⁴ - c₁ t³ + c₂ t² - c₁ t + 1)` with vanishing power-sum traces
-     `1 + c₁ = 0` and `1 + c₁² - 2 c₂ = 0` equals `t⁵ - 1` identically.
+   - Proves over every commutative ring `R` with `2` regular the sufficient condition that any monic
+     degree-`5` reciprocal polynomial `(t - 1)(t⁴ - c₁ t³ + c₂ t² - c₁ t + 1)` with vanishing
+     power-sum traces `1 + c₁ = 0` and `1 + c₁² - 2 c₂ = 0` equals `t⁵ - 1` identically (uniform
+     fifth-root spectrum; not necessary for `M⁵ = I₅`, e.g. `M = I₅`).
    - Proves the finite-index monomial coboundary injectivity lemma certifying that on an induced
      monomial module `Ind_B^Q(χ)` from `B ◁ Q` where every coset `u` admits `b_u` fixing `u` with
      `1 - ph b_u u` regular, any vector `v` invariant on a monoid generating set `S` of `Q` vanishes
@@ -416,8 +425,9 @@ lemma mem_reducedWordsUpTo_of_reduced {w : List SignLetter} {L : Nat}
   rw [hlen]
   exact mem_reducedWordsExact_of_reduced w hred
 
-/-- Every freely reduced word `w` of length `1 ≤ |w| ≤ 3` (`52` words, covering all `8` cyclic root
-    orbits of `G₃`) satisfies `(evalWord gl3U gl3V w) ^ 5 = 1` in `GL₃(ℤ[ζ₅])`. -/
+/-- Every freely reduced word `w` of length `1 ≤ |w| ≤ 3` (`52` words, covering all `12`
+    `{rotation, inverse}` / `8` primitive root orbits of `G₃`) satisfies
+    `(evalWord gl3U gl3V w) ^ 5 = 1` in `GL₃(ℤ[ζ₅])`. -/
 theorem g3_mat3_fifth_power_laws :
     ∀ w ∈ reducedWordsUpTo 3, (evalWord gl3U gl3V w) ^ 5 = 1 := by
   intro w hw
@@ -559,8 +569,9 @@ theorem g3_mat3_j2_pow_ne_one (n : Nat) (hn : 1 ≤ n) :
   obtain ⟨ha, hb, hda, hdb⟩ := j2Cheb_strict_growth k
   linarith
 
-/-- Universal consequence for `G₃`: in any group `G` equipped with `π : G →* GL3Z5` sending
-    `a ↦ gl3U, b ↦ gl3V` (satisfied by `G₃` and `G₃ / ⟨⟨[a, b]⁵, (abab)⁵, (ab⁻¹ab⁻¹)⁵⟩⟩` via
+/-- Homomorphism transfer for `G₃`: in any group `G` equipped with an explicit homomorphism
+    `π : G →* GL3Z5` sending `a ↦ gl3U, b ↦ gl3V` (instantiated on paper for `G₃` and
+    `G₃ / ⟨⟨[a, b]⁵, (abab)⁵, (ab⁻¹ab⁻¹)⁵⟩⟩` via the presentation universal property together with
     `g3_mat3_fifth_power_laws` and `g3_mat3_extra_length4_laws`),
     `(evalWord a b j2Word) ^ n ≠ 1` for every `n ≥ 1`. -/
 theorem g3_j2_infinite_order_quotient {G : Type*} [Group G] (a b : G)
@@ -840,8 +851,9 @@ lemma affEval_toMat : ∀ w : List SignLetter,
         mat6Mul (evalLetter gl6A gl6B c).val (evalWord gl6A gl6B cs).val
       rw [affMul_toMat, affLetter_toMat, affEval_toMat cs]
 
-/-- Every freely reduced word `w` of length `1 ≤ |w| ≤ 4` (`160` words, covering all `25` cyclic root
-    orbits of `G₄`) satisfies `(evalWord gl6A gl6B w) ^ 5 = 1` in `GL₆(ℤ[ζ₅])`. -/
+/-- Every freely reduced word `w` of length `1 ≤ |w| ≤ 4` (`160` words, covering all `25`
+    `{rotation, inverse}` / `17` primitive root orbits of `G₄`) satisfies
+    `(evalWord gl6A gl6B w) ^ 5 = 1` in `GL₆(ℤ[ζ₅])`. -/
 theorem g4_mat6_fifth_power_laws :
     ∀ w ∈ reducedWordsUpTo 4, (evalWord gl6A gl6B w) ^ 5 = 1 := by
   intro w hw
@@ -900,8 +912,9 @@ theorem g4_mat6_j2_pow_ne_one (n : Nat) (hn : 1 ≤ n) :
   simp [mat6Trans45, mat6Id, j2TransVec] at h45
   omega
 
-/-- Universal consequence for `G₄`: in any group `G` equipped with `π : G →* GL6Z5` sending
-    `a ↦ gl6A, b ↦ gl6B` (satisfied by `G₄` via `g4_mat6_fifth_power_laws`),
+/-- Homomorphism transfer for `G₄`: in any group `G` equipped with an explicit homomorphism
+    `π : G →* GL6Z5` sending `a ↦ gl6A, b ↦ gl6B` (instantiated on paper for `G₄` via the
+    presentation universal property together with `g4_mat6_fifth_power_laws`),
     `(evalWord a b j2Word) ^ n ≠ 1` for every `n ≥ 1`. -/
 theorem g4_j2_infinite_order_quotient {G : Type*} [Group G] (a b : G)
     (π : G →* GL6Z5) (ha : π a = gl6A) (hb : π b = gl6B)
@@ -920,13 +933,15 @@ theorem g4_j2_infinite_order_quotient {G : Type*} [Group G] (a b : G)
     rw [← hmap_word j2Word, ← map_pow, hpow, map_one]
   exact g4_mat6_j2_pow_ne_one n hn h1
 
-/-! ## Section 4: Reciprocal `SO₅` Two-Trace Fifth-Power Criterion & Monomial Coboundary Lemma -/
+/-! ## Section 4: Sufficient `SO₅` Two-Trace Fifth-Root Criterion & Monomial Coboundary Lemma -/
 
-/-- **Two-Trace Fifth-Power Characterization for `SO₅` Reciprocal Characteristic Polynomials:**
+/-- **Sufficient Two-Trace Fifth-Root Criterion for `SO₅` Reciprocal Characteristic Polynomials:**
     Over any commutative ring `R` where `2` is regular (`∀ x : R, 2 * x = 0 → x = 0`), any monic
     degree-`5` reciprocal polynomial `p(t) = (t - 1)(t⁴ - c₁ t³ + c₂ t² - c₁ t + 1)` (the
     characteristic polynomial of any `M ∈ SO₅(R)`) whose first two Newton power-sum traces
-    `s₁ = 1 + c₁` and `s₂ = 1 + c₁² - 2 c₂` vanish satisfies `p(t) = t⁵ - 1` identically. -/
+    `s₁ = 1 + c₁` and `s₂ = 1 + c₁² - 2 c₂` vanish satisfies `p(t) = t⁵ - 1` identically
+    (uniform fifth-root spectrum; sufficient for `M⁵ = I₅`, though not necessary since e.g. `I₅`
+    has characteristic polynomial `(t - 1)⁵`). -/
 theorem so5_reciprocal_two_traces_give_fifth_roots {R : Type*} [CommRing R]
     (h2reg : ∀ x : R, (2 : R) * x = 0 → x = 0)
     (c1 c2 t : R)
