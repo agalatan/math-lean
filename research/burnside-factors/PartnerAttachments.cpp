@@ -626,18 +626,22 @@ void coverControl(){
     assert(g.move(x,1,1,false)==x);
     cout<<"balanced control after";g.audit(2);cout<<endl;
 }
+#include "PartnerDependencies.hpp"
 int main(int argc,char** argv){
     if(argc>1 && string(argv[1])=="cover-control"){coverControl();return 0;}
     int n=argc>1?stoi(argv[1]):9;
     bool signedCost=argc>2 && string(argv[2])=="signed";
     bool cover=argc>2 && string(argv[2])=="cover";
+    bool dependencies=argc>2 && string(argv[2])=="dependencies";
+    bool queries=argc>2 && string(argv[2])=="dependency-queries";
+    vector<partnerdep::Code> roots;
     assert(n>=2 && n<=11);
     Graph g;g.move(0,0,1,true);
     Word w;
     for(int m=1;m<=n;++m){
         Stage st;
         vector<uint8_t> oldMask;
-        if(!signedCost && (m==11 || (cover && m>=2))){
+        if(!signedCost && !dependencies && !queries && (m==11 || (cover && m>=2))){
             oldMask.resize(g.g.size());
             for(int i=0;i<int(g.g.size());++i){
                 assert(g.g[i].up<0);
@@ -651,7 +655,10 @@ int main(int argc,char** argv){
             if(remaining==0){
                 if(!w.empty()){
                     if(replay)assert(g.read(fifth(w),false)==g.rep(0));
-                    else st.insert(g,w);
+                    else {
+                        uint64_t before=st.accepted;st.insert(g,w);
+                        if(dependencies && st.accepted!=before)roots.push_back(partnerdep::encode(w));
+                    }
                 }
                 return;
             }
@@ -670,6 +677,7 @@ int main(int argc,char** argv){
             <<" overlap="<<st.overlap<<" torsion="<<st.torsion
             <<" maxOld="<<st.maxOld<<" crossLevel="<<g.stageMerges-oldstage<<" forcedY="<<g.loops-oldloops;
         g.audit();
+        if(dependencies || queries)assert(g.loops==oldloops);
         cout<<" first="<<st.first<<" last="<<st.last<<endl;
         if(!signedCost){
             const uint64_t added[]={0,0,8,24,120,456,2040,7944,32600,129424,523688,2087014};
@@ -683,6 +691,27 @@ int main(int argc,char** argv){
         }
         assert(st.tested>0);
         if(m<n)g.compact();
+    }
+    if(dependencies){
+        if(n==11)assert(roots.size()==2783318);
+        partnerdep::run(g,roots);
+    }
+    if(queries){
+        string label,raw;int good=0,bad=0;
+        while(cin>>label>>raw){
+            Word word;int ey=0;
+            assert(raw.size()%2==0);
+            for(size_t i=0;i<raw.size();i+=2){
+                assert((raw[i]=='x'||raw[i]=='y') && raw[i+1]>='1' && raw[i+1]<='4');
+                int c=raw[i]=='y',e=raw[i+1]-'0';
+                if(c)ey=(ey+e)%5;
+                push(word,{c,e});
+            }
+            assert(ey==0);
+            if(g.read(word,false)==g.rep(0))++good;
+            else {++bad;cout<<"missing "<<label<<" "<<raw<<endl;}
+        }
+        cout<<"membership good="<<good<<" bad="<<bad<<endl;
     }
     if(argc>2 && string(argv[2])=="extra"){
         int depth=argc>3?stoi(argv[3]):2;assert(depth>=0 && depth<=4);
