@@ -378,6 +378,66 @@ function jointCheck() {
   console.log('Degree 15 modulo S4 passes on', m.free.length, 'coordinates.');
 }
 
+// BF37 projected signed double area along the path of prefixes.
+function area(word, i=0, j=0, k=0) {
+  // Start with linear action S^i T^j zeta^k. Current displacement measured
+  // by row zero, x = coefficient 1 minus coefficient 0, y = coefficient 2.
+  let x=0, y=0, z=0;
+  const start=25*i+5*j+k;
+  for (const c of word) {
+    if (c === 'b') j=(j+1)%5;
+    if (c === 'B') j=(j+4)%5;
+    if (c === 'A') { i=(i+4)%5; k=(k+5-j)%5; }
+    if ((c==='a'||c==='A') && (i===1 || i===3)) {
+      const row=5-i, s=(c==='a'?1:-1)*(row-3);
+      const ph=(j*row+k)%5;
+      const dx=s*((ph===1)-(ph===0)), dy=s*((ph===2)-(ph===4));
+      z+=x*dy-y*dx;
+      x+=dx;
+      y+=dy;
+    }
+    if (c === 'a') { i=(i+1)%5; k=(k+j)%5; }
+  }
+  assert(start===25*i+5*j+k);
+  return [x,y,z];
+}
+
+function rejectReorderings() {
+  let checked=0;
+  function short(w) {
+    if (w) for (let i=0; i<5; ++i) for (let j=0; j<5; ++j) for (let k=0; k<5; ++k) {
+      assert(area(w.repeat(5), i, j, k).every(x => x === 0));
+      ++checked;
+    }
+    if (w.length < 4) for (const c of 'abAB') short(w+c);
+  }
+  short('');
+  assert.equal(checked, 42500);
+  const cells = [...light, ...heavy];
+  const r = reduce(inverse(J) + product(cells));
+  const phases = w => [0,1,2].map(k => area(w, 0, 0, k));
+  const v = phases(r);
+  const weights = [1,3,1];
+  for (const [k, [x,y,z]] of v.entries()) {
+    assert(!x && !y);
+    assert.equal(z, [64540,27200,44680][k]);
+  }
+  const score = v.reduce((s, u, i) => s + weights[i]*u[2], 0);
+  assert.equal(score, 190820);
+  assert.equal(score % 50, 20);
+  const t = cells.map(e => phases(product([e])));
+  for (let i=0; i<t.length; ++i) for (let j=0; j<i; ++j) {
+    let change=0;
+    for (const [k, [x,y]] of t[i].entries()) {
+      const [a,b] = t[j][k];
+      change += 2*weights[k]*(x*b-y*a);
+    }
+    assert(change % 50 === 0);
+  }
+  console.log('Projected area score', score, 'is 20 modulo 50 in every order.');
+}
+
 freeAndAffine();
+rejectReorderings();
 obstruction();
 jointCheck();

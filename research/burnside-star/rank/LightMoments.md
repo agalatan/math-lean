@@ -421,8 +421,8 @@ for BF37. There are two different answers.
 * **Allow the helpers to change.** Seven is the minimum for the
   joint test $(F/(S_4D_{16}),\rho)$. A single explicit product with
   seven length-five and 76 heavy factors passes both components.
-  The freely reduced residual has **247,623 letters**. Membership
-  of this residual in $S_4$ remains open.
+  The freely reduced residual has **247,623 letters**. An area test
+  shows that no permutation of these factors works in $G_4$.
 
 Here $D_i=D_i(F)$ is the mod-five dimension series. Both tests
 are necessary for a literal free product with these restrictions.
@@ -569,6 +569,66 @@ of §5 applies by projection to degree fourteen. This proves
 sharpness for the joint test only. In particular neither the
 76 heavy cells nor any number of them has been shown to give
 a full certificate with seven helpers.
+
+### An area test rules out every ordering
+
+Fix the **actual** 83 conjugated fifths of the simultaneous
+product, including all their placements. In any order, even with
+arbitrary shorter fifths inserted, they cannot give $J$ in $F$.
+In particular the new residual has **infinite order** in $G_4$.
+
+For a word $w$, trace in the BF37 lattice the translation vectors
+of its successive prefixes starting at zero. The step at a letter
+is the translation of that letter acted on by the linear part
+of the preceding prefix. In particular a letter followed by its
+inverse retraces its step. Project this path to the integer plane
+as follows. First apply a fixed linear part $U=\zeta^k S^i T^j$
+to every vector, then take row zero. For row entry
+$\sum_{s=0}^4 c_s\zeta^s$ use the two coordinates
+$
+                  (x,y)=(c_1-c_0,\ c_2-c_4).
+$
+They are independent of the redundant choice of coefficients.
+Record the displacement $d_U$ and signed double area
+$A_U=\sum (x\,\Delta y-y\,\Delta x)$ of the projected path.
+
+The routine **area** updates the linear state by right
+multiplication. At $a$ the step comes from $-e_2+e_4$ in the
+current frame, then $(i,j,k)$ changes to $(i+1,j,k+j)$.
+At $A$ first undo this change and then take the negative step.
+The letters $b,B$ only change $j$. For any fixed starting frame
+and words $v,w$ with identity linear part, concatenation gives
+$
+ d_U(vw)=d_U(v)+d_U(w),\qquad
+ A_U(vw)=A_U(v)+A_U(w)+\det(d_U(v),d_U(w)).
+$
+
+For every nonempty word of length at most four, its fifth
+has identity linear part and zero displacement and area in
+**every** starting frame. The checker runs all
+$(4+16+64+256)\cdot125=42500$ cases. Consequently a conjugated
+short fifth contributes zero. The middle loop based at the
+end of the conjugator has zero area even after translation
+because its displacement is zero. The return path retraces
+the conjugator. In particular on $\ker\rho$ each $A_U$ is an
+integer homomorphism killing $S_4$.
+
+For the literal residual $r$ the areas in frames
+$I,\zeta I,\zeta^2 I$ are respectively $64540,27200,44680$.
+Since $\rho(r)=1$, already the first value proves infinite order
+modulo $S_4$. To keep the obstruction after rearrangement use
+$
+             A_I+3A_{\zeta I}+A_{\zeta^2 I}
+                   =190820\equiv20\pmod{50}
+             \qquad\text{on }r .
+$
+Each cell has identity linear part. Interchanging adjacent cells
+changes each area by twice the determinant of their displacements,
+up to sign, leaving the displacement of the whole path unchanged.
+The weighted sum of these changes is divisible by 50 for every
+one of the $\binom{83}{2}=3403$ pairs, checked in
+**rejectReorderings**. This proves the claim for all permutations.
+The test does not rule out changing the roots or their placements.
 
 ## Replay
 
