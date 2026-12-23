@@ -11,14 +11,15 @@
 //                cyclotomic norms for unit-ideal certification in Z[zeta_5, 1/5], and reporting
 //                both initial row-selection passes and 0 post-GCD rectangular M x N eliminations,
 //                under BF57 and pure 30-bit-prime selection).
-//           [1C] Deterministic replay on the 107 (4-pair 375x375) + 6 (11010 500x125) = 113
+//           [1C] Deterministic replay on the 107 (4-pair 2500x375) + 6 (11010 500x125) = 113
 //                supplied distinct BF57 Class-7 split-residual input systems (kRes4_107, kRes3_6:
 //                pairwise-distinctness + admissibility + selected-slice verification with 0
-//                post-GCD rectangular eliminations default; full 23/16-prime 5-stripped CRT
-//                norm-GCD replay under both BF57 and pure F_{p_0} shuffled selection under --deep).
+//                post-GCD rectangular eliminations vs 452 in BF57 default; full 23/16-prime
+//                5-stripped CRT norm-GCD replay under both BF57 and pure F_{p_0} shuffled
+//                selection under --deep).
 //   Part 2: [2A] Exact F_2 replay of J_1's 23-factor (522 raw -> 330 cyclic), 25-factor S114
 //                linear_proof (634 raw -> 330 cyclic, giving Pi_total(J_1) <= 330), and 27-factor
-//                shear_proof (315 -> 360).
+//                shear_proof (315 step-local, 350 sheared basis, 360 in (a, b)).
 //           [2B] Prefix-cached Q_14(G_5) (|Q| = 5^56) single-cell b-line census (non-D-reduced
 //                L=14 AAABAAbAABBaab at (+1, (0,1)), shortening in D to Y_2^-1; L=13..14 3044/22/2,
 //                7352/26/14 + extremal L=15..17 orbits default; full L=13..17 201,959 types -> 600
@@ -26,9 +27,10 @@
 //           [2C] Native C++17 port of Central.mjs (595 pairs, 32 defining + 7,106 overlaps, rk 562
 //                -> 33 basis fifths), Cut.py action-1 charge, and Jet.mjs collector(true) (4,165
 //                coords -> [31, 51, 84]), verifying unpinned & Q_14(G_5)-pinned S167 §5 E_2-relaxation
-//                total-perimeter floors ([550, 560, 540, 470, 420] unpinned and [550, 580, 560, 480,
-//                420] pinned across L=13..17, proving Pi_total(J_2) >= 420 > 330 >= Pi_total(J_1) for
-//                all Pi_>=6 <= 85).
+//                total-perimeter floors ([550, 560, 540, 520, 460] unpinned and [550, 580, 560, 520,
+//                460] pinned across all 314 orbit reps for L=13..17 under --deep, proving
+//                Pi(C) >= 460 > 330 >= Pi_total(J_1) for every F_2-certificate C of J_2 with
+//                Pi_>=6(C) <= 85).
 //   Part 3: Radius-23 T_3 = S u E_1 u E_2 u E_3 (3,216 + 442 + 2,680 + 15,103 = 21,441 points)
 //           audit: 365 FreeFold23 traffic, 21,291 archived Q_23 roots (449 strict-T_3 of rk 373,
 //           full T_3-rk 3,624, hRed = 4,809, 293,598 outside vertices), 2-core unit-propagation
@@ -1387,7 +1389,7 @@ void run_class7_113_residuals(bool deep) {
     }
   }
 
-  atomic<int> bf4_sel{0}, bf4_non11{0}, p0_4_gcd1{0}, p0_4_res{0}, p0_4_sel{0};
+  atomic<int> bf4_sel{0}, bf4_non11{0}, bf_rect_baseline{0}, p0_4_gcd1{0}, p0_4_res{0}, p0_4_sel{0};
   parallel_for(107, [&](size_t oi) {
     vector<SpRow> rows = build_rows_375(kRes4_107[oi]);
     vector<vector<int>> bf_sels; int sp = 0;
@@ -1400,8 +1402,13 @@ void run_class7_113_residuals(bool deep) {
       if (!norm_div_by_split(375, rows, sel, 31u, r31)) d31 = false;
     }
     bf4_sel.fetch_add(sp);
-    assert(d11 || d31);
-    if (!d11 || d31) bf4_non11.fetch_add(1);
+    int n_split4 = (d11 ? 1 : 0) + (d31 ? 1 : 0);
+    assert(n_split4 == 1);
+    bf_rect_baseline.fetch_add(4 * n_split4);
+    if (!d11 || d31) {
+      assert(oi == 43 && !d11 && d31);
+      bf4_non11.fetch_add(1);
+    }
     if (d11) assert(selected_slices_certify_split_prime(375, rows, bf_sels, 11ULL));
     if (d31) assert(selected_slices_certify_split_prime(375, rows, bf_sels, 31ULL));
 
@@ -1425,7 +1432,9 @@ void run_class7_113_residuals(bool deep) {
         g_bf = g_bf.is_zero() ? nm : gcd_ubig(g_bf, nm);
       }
       assert(!g_bf.is_one());
-      for (uint64_t ell : factor_ubig_residual(g_bf))
+      auto facs4 = factor_ubig_residual(g_bf);
+      assert((int)facs4.size() == n_split4);
+      for (uint64_t ell : facs4)
         assert(selected_slices_certify_split_prime(375, rows, bf_sels, ell));
 
       UBig g_p0(0); vector<vector<int>> p0_sels;
@@ -1459,6 +1468,7 @@ void run_class7_113_residuals(bool deep) {
     }
     bf3_sel.fetch_add(sp);
     assert(d11 && selected_slices_certify_split_prime(125, rows125, bf_sels, 11ULL));
+    bf_rect_baseline.fetch_add(4);
 
     if (!deep) {
       vector<vector<int>> p0_sels;
@@ -1475,7 +1485,9 @@ void run_class7_113_residuals(bool deep) {
         g_bf = g_bf.is_zero() ? nm : gcd_ubig(g_bf, nm);
       }
       assert(!g_bf.is_one());
-      for (uint64_t ell : factor_ubig_residual(g_bf))
+      auto facs3 = factor_ubig_residual(g_bf);
+      assert(facs3.size() == 1 && facs3[0] == 11ULL);
+      for (uint64_t ell : facs3)
         assert(selected_slices_certify_split_prime(125, rows125, bf_sels, ell));
 
       UBig g_p0(0); vector<vector<int>> p0_sels;
@@ -1496,16 +1508,16 @@ void run_class7_113_residuals(bool deep) {
     }
   });
 
-  assert(bf4_sel.load() == 642 && bf4_non11.load() == 1 && bf3_sel.load() == 36);
+  assert(bf4_sel.load() == 642 && bf4_non11.load() == 1 && bf3_sel.load() == 36 && bf_rect_baseline.load() == 452);
   if (deep) {
     assert(p0_4_gcd1.load() == 106 && p0_4_res.load() == 1 && p0_4_sel.load() == 239);
     assert(p0_3_gcd1.load() == 6 && p0_3_res.load() == 0 && p0_3_sel.load() == 12);
   }
 
   double sec = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
-  cout << "  [1C] Class-7 113 supplied BF57 split-residual systems (107 distinct 4-pair 375x375 + 6 distinct 11010 500x125) verified:\n"
+  cout << "  [1C] Class-7 113 supplied BF57 split-residual systems (107 distinct 4-pair 2500x375 + 6 distinct 11010 500x125) verified:\n"
        << "       BF57 6-slice schedule: 113/113 certified via selected dxd slices (" << (bf4_sel.load() + bf3_sel.load())
-       << " selection passes, 0 post-GCD rectangular eliminations vs 456 in BF57)";
+       << " selection passes, 0 post-GCD rectangular eliminations vs " << bf_rect_baseline.load() << " in BF57)";
   if (deep) {
     cout << "\n       Pure F_{p_0} (p_0=1000000021) shuffled CRT: 112/113 5-stripped Norm-GCD=1 (106/107 + 6/6) + 1/113 via slices ("
          << (p0_4_sel.load() + p0_3_sel.load()) << " F_{p_0} selection passes, 0 post-GCD rectangular eliminations; " << sec << "s)\n";
@@ -1525,7 +1537,7 @@ void run(bool deep) {
 } // namespace Part1
 
 // ============================================================================
-// PART 2: J_1 Perimeter 330, Q_14(G_5) L=13..17 Census, and Native E_2 Floor 420
+// PART 2: J_1 Perimeter 330, Q_14(G_5) L=13..17 Census, and Native E_2 Floor 460
 // ============================================================================
 namespace Part2 {
 
@@ -1609,7 +1621,8 @@ void verify_j1_perimeters() {
   };
   string sw = canonical_rot(kJ1);
   bool sheared = false;
-  int sheared_cyc_sum = 0, orig_basis_cyc_sum = 0, n_fifths = 0;
+  int step_local_cyc_sum = 0, sheared_basis_cyc_sum = 0, orig_basis_cyc_sum = 0, n_fifths = 0;
+  int pre_orig_sum = 0, pre_sheared_sum = 0, post_sheared_sum = 0, post_orig_sum = 0;
   for (auto [off, p] : shear_steps) {
     if (p == 0) {
       sw = canonical_rot(apply_shear(sw, "bA"));
@@ -1619,19 +1632,29 @@ void verify_j1_perimeters() {
       sw = sw.substr(off) + sw.substr(0, off);
       string s = inv_word(sw.substr(0, p));
       string s_cyc = cyc_reduce_word(s);
-      sheared_cyc_sum += (int)s_cyc.size();
-      // Pull back from sheared basis (a, b' = bA => b = b' a) to original (a, b) basis:
-      // Wait: forward shear in S114 replaces letter 'b' by "bA", i.e. phi(b) = bA, phi(a) = a.
-      // Thus a word s(a, b) after shear represents phi^{-1}(s)(a, b) where phi^{-1}(b) = ba!
+      step_local_cyc_sum += (int)s_cyc.size();
+      // Forward shear phi(b) = bA, phi(a) = a; inverse pullback phi^{-1}(b') = ba, phi^{-1}(a) = a:
+      string sheared_s = sheared ? s_cyc : apply_shear(s, "bA");
       string orig_s = sheared ? apply_shear(s, "ba") : s_cyc;
+      sheared_basis_cyc_sum += (int)sheared_s.size();
       orig_basis_cyc_sum += (int)orig_s.size();
+      if (!sheared) {
+        pre_orig_sum += (int)orig_s.size();
+        pre_sheared_sum += (int)sheared_s.size();
+      } else {
+        post_sheared_sum += (int)sheared_s.size();
+        post_orig_sum += (int)orig_s.size();
+      }
       sw = canonical_rot(cyc_reduce_word(s + s + s + s + s + sw));
     }
   }
   assert(sw.empty() && n_fifths == 27);
-  assert(5 * sheared_cyc_sum == 315 && orig_basis_cyc_sum == 72 && 5 * orig_basis_cyc_sum == 360);
+  assert(pre_orig_sum == 16 && pre_sheared_sum == 23 && post_sheared_sum == 47 && post_orig_sum == 56);
+  assert(step_local_cyc_sum == 63 && 5 * step_local_cyc_sum == 315);
+  assert(sheared_basis_cyc_sum == 70 && 5 * sheared_basis_cyc_sum == 350);
+  assert(orig_basis_cyc_sum == 72 && 5 * orig_basis_cyc_sum == 360);
   cout << "  [2A] Verified J_1 F_2 certificates: 23-factor (522 raw -> 330 cyclic), 25-factor (634 raw -> 330 cyclic), "
-       << "27-factor shear_proof (315 sheared -> 360 in (a,b))\n" << flush;
+       << "27-factor shear_proof (315 step-local, 350 sheared basis, 360 in (a,b))\n" << flush;
 }
 
 // Fast degree-14 restricted-Lyndon Magnus engine for Q_14(G_5) (|Q| = 5^56):
@@ -2580,7 +2603,7 @@ struct Basis84 {
 static int wgt5(int c) { c = ((c % 5) + 5) % 5; return min(c, 5 - c); }
 static int sgn5(int c) { c = ((c % 5) + 5) % 5; return c < 3 ? c : c - 5; }
 
-void run_native_e2_separation(const vector<HeavyHit>& orbit_reps) {
+void run_native_e2_separation(const vector<HeavyHit>& orbit_reps, bool deep) {
   auto t0 = chrono::steady_clock::now();
   NativeCentral C;
   NativeJetE2 J;
@@ -2707,7 +2730,7 @@ void run_native_e2_separation(const vector<HeavyHit>& orbit_reps) {
     auto initC = solveCentral(jSub);
     int tchg = (jChg - eps * hv.chg % 5 + 10) % 5;
 
-    struct Prof { int lowEv, low; array<int, 29> c; };
+    struct Prof { int lowEv, low, q; array<int, 29> c; };
     vector<Prof> profs;
     profs.reserve(15625);
     for (const auto& fp : allFree) {
@@ -2737,7 +2760,7 @@ void run_native_e2_separation(const vector<HeavyHit>& orbit_reps) {
       if (c[tIndices[0]] == 0 && q != 0) cost += 20;
       int low = cost + (abs(ea) + abs(eb)) / 5;
       int lowEv = ((L + low) % 2 != 0) ? (low + 1) : low;
-      profs.push_back({lowEv, low, c});
+      profs.push_back({lowEv, low, q, c});
     }
     sort(profs.begin(), profs.end(), [](const Prof& a, const Prof& b) { return a.lowEv < b.lowEv; });
 
@@ -2783,13 +2806,14 @@ void run_native_e2_separation(const vector<HeavyHit>& orbit_reps) {
       return visit(visit, m - 1, delta);
     };
 
-    auto checkSupport = [&](const array<int, 29>& c, int budget, const Vec84& delta) {
+    auto checkSupport = [&](const array<int, 29>& c, int q, int budget, const Vec84& delta) {
       array<int, 29> baseState;
       baseState.fill(-9);
       for (int w = 2; w < 29; ++w)
         if (c[w]) baseState[w] = (wgt5(c[w]) == 1) ? sgn5(c[w]) : 0;
       for (size_t ti = 1; ti < tIndices.size(); ++ti) assert(c[tIndices[ti]] == c[tIndices[0]]);
-      bool hasSpecial = (c[tIndices[0]] == 0);
+      // The 20-letter base charge for two present T-types was paid ONLY when c|T == 0 && q != 0:
+      bool hasSpecial = (c[tIndices[0]] == 0 && q != 0);
       vector<int> optList;
       for (int w = 2; w < 29; ++w) {
         if (hasSpecial && words[w].isT) continue;
@@ -2846,7 +2870,7 @@ void run_native_e2_separation(const vector<HeavyHit>& orbit_reps) {
         if (pr.lowEv > capLight) break;
         Vec84 delta = d0;
         for (int w = 2; w < 29; ++w) if (pr.c[w]) delta = add_scale84(delta, -pr.c[w], words[w].jet[0]);
-        if (checkSupport(pr.c, capLight - pr.low, delta)) return 5 * totLen;
+        if (checkSupport(pr.c, pr.q, capLight - pr.low, delta)) return 5 * totLen;
       }
     }
     return 5 * (maxTot + 2);
@@ -2867,7 +2891,7 @@ void run_native_e2_separation(const vector<HeavyHit>& orbit_reps) {
     int pu = exact_min_perimeter(hh, false, capU);
     int capP = best_pinned[hh.len].load(memory_order_relaxed) / 5;
     int pp = exact_min_perimeter(hh, true, capP);
-    assert(pu >= 420 && pp >= 420);
+    assert(pu >= 460 && pp >= 460);
     lock_guard<mutex> lk(min_mtx);
     if (!min_unpinned.count(hh.len) || pu < min_unpinned[hh.len] ||
         (pu == min_unpinned[hh.len] && hh.w < wit_unpinned[hh.len])) {
@@ -2895,14 +2919,17 @@ void run_native_e2_separation(const vector<HeavyHit>& orbit_reps) {
   }
   parallel_for(rest_idx.size(), [&](size_t k) { eval_one_rep(orbit_reps[rest_idx[k]]); });
 
-  cout << "  [2C] Native C++17 Central+Cut+Jet(E_2) S167-§5 relaxation floors verified (" << orbit_reps.size() << " reps, "
+  cout << "  [2C] Native C++17 Central+Cut+Jet(E_2) S167-§5 relaxation floors verified (" << orbit_reps.size()
+       << (deep ? " exhaustive theta-orbit reps, " : " reps: exhaustive L=13..14 + sampled L=15..17, ")
        << chrono::duration<double>(chrono::steady_clock::now() - t0).count() << "s):\n"
        << "       unpinned E_2-relaxation floors L=13..17: ["
        << min_unpinned[13] << ", " << min_unpinned[14] << ", " << min_unpinned[15] << ", "
        << min_unpinned[16] << ", " << min_unpinned[17] << "]\n"
        << "       Q_14(G_5)-pinned E_2-relaxation floors L=13..17: ["
        << min_pinned[13] << ", " << min_pinned[14] << ", " << min_pinned[15] << ", "
-       << min_pinned[16] << ", " << min_pinned[17] << "] => Pi_total(J_2) >= 420 > 330 >= Pi_total(J_1) (for Pi_>=6 <= 85)!\n";
+       << min_pinned[16] << ", " << min_pinned[17] << "]"
+       << (deep ? " => Pi(C) >= 460 > 330 >= Pi_total(J_1) across all F_2-certificates C with Pi_>=6(C) <= 85!\n"
+                : " (sampled L=15..17; pass --deep for exhaustive 314-rep Pi(C) >= 460 proof)\n");
   for (int L = 13; L <= 17; ++L) {
     const auto& hp = hit_pinned[L];
     cout << "       L=" << L << " pinned min=" << min_pinned[L] << ": " << hp.w
@@ -2915,8 +2942,8 @@ void run_native_e2_separation(const vector<HeavyHit>& orbit_reps) {
   assert(min_unpinned[13] == 550 && min_pinned[13] == 550);
   assert(min_unpinned[14] == 560 && min_pinned[14] == 580);
   assert(min_unpinned[15] == 540 && min_pinned[15] == 560);
-  assert(min_unpinned[16] == 470 && min_pinned[16] == 480);
-  assert(min_unpinned[17] == 420 && min_pinned[17] == 420);
+  assert(min_unpinned[16] == 520 && min_pinned[16] == 520);
+  assert(min_unpinned[17] == 460 && min_pinned[17] == 460);
 
   // Also check how many of the 10 length-5 central coordinates of J_2 are matched directly by AABABabaaBabAABaB^5:
   {
@@ -2928,10 +2955,10 @@ void run_native_e2_separation(const vector<HeavyHit>& orbit_reps) {
 }
 
 void run(bool deep) {
-  cout << "=== PART 2: J_1 Perimeter <= 330 & S167-§5 Q_14(G_5) x E_2 Relaxation Floor (420 > 330 for Pi_>=6 <= 85) ===\n" << flush;
+  cout << "=== PART 2: J_1 Perimeter <= 330 & S167-§5 Q_14(G_5) x E_2 Relaxation Floor (460 > 330 for Pi_>=6(C) <= 85) ===\n" << flush;
   verify_j1_perimeters();
   auto reps = run_q14_single_cell_census(deep);
-  run_native_e2_separation(reps);
+  run_native_e2_separation(reps, deep);
 }
 
 } // namespace Part2
