@@ -17,6 +17,7 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 
 | Question | Result and proof |
 |---|---|
+| What happens for opposite turns? | [Commutators with the second marking](PartnerInverse.md) handle both magnitudes on all opposite-sign pairs at once. In one partial action the fifth power of a discrepancy commutator has infinite base orbit exactly on the nontrivial ordinary centralizer. [Replay](PartnerInverse.py). |
 | Can the fifth power also have order one? | [Independent four-turn orders](PartnerFour.md) allow any positive order or infinity independently for each cyclic type with distinct $P$ lines and unequal $Q$ magnitudes. One partial action realizes prescribed lists of orbit lengths at all ordinary labels. [Replay](PartnerFour.py). |
 | How much freedom remains under mixed fifth powers? | [Orders and stages](PartnerStages.md) prescribe the order of certain fifth powers independently across subgroups, with the same finite images. In one partial presentation the global long laws needed for $r$ rectangle pieces stop at stage $r$, sharp for every $r\ge6$. Unrestricted fifth powers remain open. [Replay](PartnerStages.py). |
 | Can the same action cover longer alternating words? | [Powers across cyclic subgroups](PartnerLines.md) add S147 on every pair of lines and two choices of mixed long laws over $B*C_5$. Both preserve the unique fixed base and all finite images of the exponent-five quotient. One choice has a sharp four-piece disk theorem, the other recovers that quotient by one filling. [Replay](PartnerLines.py). |

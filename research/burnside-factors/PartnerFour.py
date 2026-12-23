@@ -87,7 +87,7 @@ def short_end_twice(q, r, same):
     return depth(q, rev(r))*(12//len(q) + 12//len(r))
 
 
-def contacts():
+def contacts(variants=variants, charge=charge):
     arcs = vertices = 0
     for at_p in [False, True]:
         for p in variants(at_p):
