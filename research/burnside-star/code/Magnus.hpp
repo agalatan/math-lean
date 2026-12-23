@@ -13,7 +13,7 @@
 #include <vector>
 #include <utility>
 using namespace std;
-static_assert(10<=n && n<=14);
+static_assert(10<=n && n<=15);
 constexpr int N=2<<n;
 int len[N];
 // a[0] holds the extra additive character, a[1] is unused.
