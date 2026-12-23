@@ -6,7 +6,7 @@
 
 ## Start with the rank question
 
-Does the exceptional pair in [#723](https://github.com/agalatan/math-lean/pull/723) eventually merge? By [#727](https://github.com/agalatan/math-lean/pull/727) a merger decides finiteness of the ordinary Burnside group $B(2,5)$. [Four](Four.md) converts this into a question about five translates of one vector. Their rank can only be zero or four. It is four at every syllable radius from 11 through **19** by [the free retraction](Retraction.md). Start with [the incidence test](Midpoint.md) and [the joint rank formula](Matrix.md). The [ledger](STATUS.md) distinguishes the inputs, bounded results and open induction.
+Does the exceptional pair in [#723](https://github.com/agalatan/math-lean/pull/723) eventually merge? By [#727](https://github.com/agalatan/math-lean/pull/727) a merger decides finiteness of the ordinary Burnside group $B(2,5)$. [Four](Four.md) converts this into a question about five translates of one vector. Their rank can only be zero or four. It is four at every syllable radius from 11 through **20** by [the free retraction](Retraction.md). Start with [the incidence test](Midpoint.md) and [the joint rank formula](Matrix.md). The [ledger](STATUS.md) distinguishes the inputs, bounded results and open induction.
 
 The [affine extension test](Affine.md) reduces the unrestricted induction to preserving one coordinate in a sequence of linear systems. A method using homomorphisms on the whole restricted kernel faces [two finite cutoffs](Diameter.md). The [root restrictions](RankCells.md) give an all-radius result for some restricted families and explain why the same argument permits all 64 known mergers at radius nine.
 

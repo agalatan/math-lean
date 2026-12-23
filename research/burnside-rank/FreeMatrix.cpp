@@ -129,7 +129,7 @@ int main(){
         }
     }
     assert(complete);
-    assert((points.size()==9&&hits.size()==14)||(points.size()==17&&hits.size()==44));
+    assert((points.size()==9&&hits.size()==14)||(points.size()==17&&(hits.size()==44||hits.size()==64)));
     set<V> base,flipped;
     for(const string& w:points){
         base.insert(eval(scale(w,0,1,1)));

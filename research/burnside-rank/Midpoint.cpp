@@ -219,7 +219,8 @@ int main(int argc,char**argv){
         if(argc>2)for(string v:{"a1b1a1b2a3b2a1b1a1b2a3b2a4b4a4b3a2b3",
                                 "b2a3b2a4b4a4b2a3b2a4b4a4b3a2b3a1b1a1"}){
             Str w=parse(v);
-            for(int offset:{39,51}){
+            const int first=(radius>=20 ? 37 : 39);
+            for(int offset:{first,90-first}){
                 Str p;
                 for(int i=0;i<offset;++i)p.push_back(w[i%w.size()]);
                 marks.push_back({show(w)+":"+to_string(offset),p});
@@ -306,6 +307,13 @@ int main(int argc,char**argv){
             map<int,int> lengths;
             for(auto& row:sums)++lengths[int(row.first.size())];
             assert(lengths[15]==4&&lengths[17]==2&&lengths[18]==8&&lengths[19]==30);
+        }
+        if(radius==20&&marks.size()==17){
+            assert(!failures&&sums.size()==64);
+            map<int,int> lengths;
+            for(auto& row:sums)++lengths[int(row.first.size())];
+            assert(lengths[15]==4&&lengths[17]==2&&lengths[18]==8);
+            assert(lengths[19]==30&&lengths[20]==20);
         }
         return failures?1:0;
     }
