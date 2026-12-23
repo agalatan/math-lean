@@ -15,13 +15,13 @@
 //             y-norm + extension laws + all 60 primitive two-syllable 4-turn 20-gon axes including
 //             [x, y]^5 = 1): all 17 covered pairs collapse to 1 coset, while (0, 1), (0, 3), (4, 1)
 //             exceed 50,000 cosets default (400,000 in --deep);
-//           - [1D] Evaluates the projective shear realization G_{3, sigma_a} \rtimes_alpha C_5 ->
-//             PGL_3(Q(zeta_5)) induced by BF50's intertwiner S_1 (S_1^5 = c I_3), audits which of the
-//             144 S149 base laws hold in G_{3, sigma_a} (58 / 144 hold; G_{3, sigma_a} is a local
-//             111-relator shear-closed quotient rather than global exponent 5), and certifies exact
-//             BigInt complex-hyperbolic loxodromic infinite order (|tr|_{U(2,1)} > 3) of the
-//             denominator-free base words [b^{-i} a b^i, a^{-1} b^{-i} a b^{i+1} a] (l = 0, i in {1,3})
-//             and a b^{-2} a b ((l, i) = (4, 1)).
+//           - [1D] Evaluates the projective shear realization <U_3, V_3, [S_1]> <= PGL_3(Q(zeta_5))
+//             induced by BF50's intertwiner S_1 (U_3 S_1 = S_1(U_3 V_3), V_3 S_1 = S_1 V_3,
+//             S_1^5 = c I_3, realizing s by [S_1]), audits which of the 144 S149 base laws hold in
+//             the matrix image <U_3, V_3> <= GL_3(Z[zeta_5]) (56 / 144 hold; (a^2 b^{+-2})^5 already
+//             fail), and certifies exact BigInt complex-hyperbolic loxodromic infinite order
+//             (|tr|_{U(2,1)} > 3) of the denominator-free base words
+//             [b^{-i} a b^i, a^{-1} b^{-i} a b^{i+1} a] (l = 0, i in {1,3}) and a b^{-2} a b ((4, 1)).
 //   Part 2: S147 820-weight G_16 (80 phases) & G_14 (72 phases) Stallings folding + exterior
 //           potential relaxation on W_{70, S149}, all 16 S149 §4 reflected commutators, and
 //           direct norms q_{0, 1}..q_{0, 4} adjoined to H + bench-12 (rank 17, 503e/487v):
@@ -36,8 +36,9 @@
 //             Grid41 (5^41), G_{3, sigma_a} (BigInt |tr|_{U(2,1)} > 3), and Phi_6 : G_4 -> GL_6(Z[zeta_5]);
 //           - Generates S_min = A_15[773091..2371490] (1,598,400 symbols on {y x y^-1, y^2 x y^-2,
 //             y^4 x y^-4}+), verifies tau(S_min) = 1 in R(2,5) under BOTH markings (x=a, y=b) and
-//             (x=b, y=a), and certifies exact nonzero pure translations (divisible by 5, surviving mod 25,
-//             hence infinite order in G_4) under BOTH markings via monomial-affine + full 6x6 cross-check.
+//             (x=b, y=a), and certifies directly across all 5 translation coordinates t_0..t_4 that
+//             Phi_6(tau(S_min)) is a nonzero pure translation in I_6 + 5 Z[zeta_5]^5 \ (I_6 + 25 Z[zeta_5]^5)
+//             (hence infinite order in G_4) under BOTH markings.
 //   Part 4: Tight-cutoff periodicity, S113 closed finite languages (d = 0: 71 states / 1 word;
 //           d = 1: 113 states / 1,024 words in [70..82], vs d = 2 9->11 (AbaB)^5 activation on
 //           W_{70, S149}[3..11] = AbaBAbaBa), and S114 §2 unbounded-step cyclic peak BFS lower
@@ -975,36 +976,41 @@ static void run_part1(const HWWAndQ4Syl& hq, bool deep) {
   }
   for (int i = 1; i <= 34; ++i) assert(has[i]);
 
+  auto alpha_step = [&](El34 cur) -> El34 {
+    vector<pair<int, int>> fac;
+    while (true) {
+      int p = 0;
+      for (int i = 1; i <= 34; ++i)
+        if (cur[i]) {
+          p = i;
+          break;
+        }
+      if (!p) break;
+      int c = cur[p];
+      fac.push_back({p, c});
+      cur = hww_mul(cur, hww_pw(u_piv[p], (5 - c) % 5));
+    }
+    El34 img{};
+    for (int idx = (int)fac.size() - 1; idx >= 0; --idx) {
+      auto [p, c] = fac[idx];
+      img = hww_mul(img, hww_pw(v_piv[p], c));
+    }
+    return img;
+  };
   auto alpha_act = [&](El34 x, int k) -> El34 {
     k = mod5(k);
-    for (int step = 0; step < k; ++step) {
-      vector<pair<int, int>> fac;
-      El34 cur = x;
-      while (true) {
-        int p = 0;
-        for (int i = 1; i <= 34; ++i)
-          if (cur[i]) {
-            p = i;
-            break;
-          }
-        if (!p) break;
-        int c = cur[p];
-        fac.push_back({p, c});
-        cur = hww_mul(cur, hww_pw(u_piv[p], (5 - c) % 5));
-      }
-      El34 img{};
-      for (int idx = (int)fac.size() - 1; idx >= 0; --idx) {
-        auto [p, c] = fac[idx];
-        img = hww_mul(img, hww_pw(v_piv[p], c));
-      }
-      x = img;
-    }
+    for (int step = 0; step < k; ++step) x = alpha_step(x);
     return x;
   };
   for (int i = 1; i <= 34; ++i) {
     El34 gi{};
     gi[i] = 1;
-    assert(alpha_act(gi, 5) == gi);
+    El34 cur = gi;
+    for (int step = 0; step < 5; ++step) {
+      cur = alpha_step(cur);
+      if (i == 1 && step == 0) assert(cur == g12);
+    }
+    assert(cur == gi);
   }
 
   using ExtEl = pair<int, El34>;
@@ -1085,13 +1091,159 @@ static void run_part1(const HWWAndQ4Syl& hq, bool deep) {
         }
       assert(rk34 == 34 && rk8 == 8);
       ++full_r25_count;
+    }
+  }
+  // Independent 100% HWW-free verification on Q_4 \rtimes_alpha C_5 (5^9, universal class-4
+  // exponent-5 quotient) inside (1 + I)^x \subset F_5<X, Y> / I^5 (31 monomials of deg 0..4):
+  using Mag4 = array<uint8_t, 31>;
+  static constexpr int mag_off[5] = {0, 1, 3, 7, 15};
+  auto mag_mul = [](const Mag4& a, const Mag4& b) -> Mag4 {
+    Mag4 c{};
+    for (int da = 0; da <= 4; ++da) {
+      for (int ma = 0; ma < (1 << da); ++ma) {
+        int va = a[mag_off[da] + ma];
+        if (!va) continue;
+        for (int db = 0; da + db <= 4; ++db) {
+          for (int mb = 0; mb < (1 << db); ++mb) {
+            int vb = b[mag_off[db] + mb];
+            if (!vb) continue;
+            int idx = mag_off[da + db] + ((ma << db) | mb);
+            c[idx] = (uint8_t)((c[idx] + va * vb) % 5);
+          }
+        }
+      }
+    }
+    return c;
+  };
+  auto mag_pow = [&](Mag4 a, int e) -> Mag4 {
+    e = mod5(e);
+    Mag4 r{};
+    r[0] = 1;
+    for (int s = 0; s < e; ++s) r = mag_mul(r, a);
+    return r;
+  };
+  Mag4 mId{}, mX{}, mY{}, dX{}, dY{};
+  mId[0] = 1;
+  mX[0] = 1;
+  mX[1] = 1;
+  mY[0] = 1;
+  mY[2] = 1;
+  Mag4 mXY = mag_mul(mX, mY);
+  dX = mXY;
+  dX[0] = 0;
+  dY[2] = 1;
+  auto alpha_mag_step = [&](const Mag4& u) -> Mag4 {
+    Mag4 out{};
+    out[0] = u[0];
+    for (int d = 1; d <= 4; ++d) {
+      for (int m = 0; m < (1 << d); ++m) {
+        int v = u[mag_off[d] + m];
+        if (!v) continue;
+        Mag4 prod = mId;
+        for (int bit = d - 1; bit >= 0; --bit)
+          prod = mag_mul(prod, ((m >> bit) & 1) ? dY : dX);
+        for (int j = 0; j < 31; ++j) out[j] = (uint8_t)((out[j] + v * prod[j]) % 5);
+      }
+    }
+    return out;
+  };
+  for (int j = 0; j < 31; ++j) {
+    Mag4 ej{};
+    ej[j] = 1;
+    Mag4 cur = ej;
+    for (int s = 0; s < 5; ++s) cur = alpha_mag_step(cur);
+    assert(cur == ej);
+  }
+  auto alpha_mag_act = [&](Mag4 u, int k) -> Mag4 {
+    k = mod5(k);
+    for (int s = 0; s < k; ++s) u = alpha_mag_step(u);
+    return u;
+  };
+  auto mag_subgroup_dim = [&](vector<Mag4> gens) -> int {
+    array<Mag4, 31> mpiv{};
+    array<bool, 31> mhas{};
+    while (!gens.empty()) {
+      Mag4 u = gens.back();
+      gens.pop_back();
+      assert(u[0] == 1);
+      while (true) {
+        int p = 0;
+        for (int j = 1; j < 31; ++j)
+          if (u[j]) {
+            p = j;
+            break;
+          }
+        if (!p) break;
+        if (mhas[p]) {
+          u = mag_mul(u, mag_pow(mpiv[p], (5 - u[p]) % 5));
+        } else {
+          static const int inv5[5] = {0, 1, 3, 2, 4};
+          u = mag_pow(u, inv5[u[p]]);
+          mhas[p] = true;
+          mpiv[p] = u;
+          for (int j = 1; j < 31; ++j)
+            if (mhas[j] && j != p) {
+              Mag4 ui = mag_pow(u, 4), vj = mpiv[j], vji = mag_pow(vj, 4);
+              gens.push_back(mag_mul(mag_mul(ui, vji), mag_mul(u, vj)));
+            }
+          break;
+        }
+      }
+    }
+    int d = 0;
+    for (int j = 1; j < 31; ++j)
+      if (mhas[j]) ++d;
+    return d;
+  };
+  assert(mag_subgroup_dim({mX, mY}) == 8);
+  using MagExt = pair<int, Mag4>;
+  auto mext_mul = [&](const MagExt& a, const MagExt& b) -> MagExt {
+    return {(a.first + b.first) % 5, mag_mul(alpha_mag_act(a.second, b.first), b.second)};
+  };
+  auto mext_inv = [&](const MagExt& a) -> MagExt {
+    int ie = (5 - a.first) % 5;
+    MagExt ia = {ie, alpha_mag_act(mag_pow(a.second, 4), ie)};
+    assert((mext_mul(a, ia) == MagExt{0, mId}));
+    return ia;
+  };
+  MagExt msx = {1, mX};
+  for (int l : {0, 2, 3, 4}) {
+    for (int i = 0; i < 5; ++i) {
+      MagExt yi = {0, mag_pow(mY, i)};
+      MagExt mb = mext_mul(mext_mul(mext_inv(yi), MagExt{l, mX}), yi);
+      map<int, MagExt> reps;
+      reps[0] = {0, mId};
+      vector<MagExt> q = {{0, mId}};
+      while (!q.empty() && reps.size() < 5) {
+        MagExt cur = q.back();
+        q.pop_back();
+        for (const auto& gen : {msx, mb}) {
+          MagExt nxt = mext_mul(cur, gen);
+          if (!reps.count(nxt.first)) {
+            reps[nxt.first] = nxt;
+            q.push_back(nxt);
+          }
+        }
+      }
+      assert(reps.size() == 5);
+      vector<Mag4> sw;
+      for (auto& [e, r] : reps) {
+        (void)e;
+        for (const auto& gen : {msx, mb}) {
+          MagExt rg = mext_mul(r, gen);
+          MagExt sc = mext_mul(rg, mext_inv(reps[rg.first]));
+          assert(sc.first == 0);
+          sw.push_back(sc.second);
+        }
+      }
+      assert(mag_subgroup_dim(std::move(sw)) == 8);
       ++full_q4_count;
     }
   }
   assert(full_r25_count == 20 && full_q4_count == 20);
   cout << "  [1B] Verified 20 / 20 stride pairs (l, i) (l != 1) — including omitted (0,1), (0,3),\n"
        << "       (4,1) — generate 100% of R(2,5) \\rtimes_alpha C_5 (5^35) AND 100% of HWW-free\n"
-       << "       metabelian Q_4 \\rtimes_alpha C_5 (5^9, class 4).\n";
+       << "       class-4 Q_4 \\rtimes_alpha C_5 (5^9, verified directly in F_5<X,Y>/I^5).\n";
 
   // [1C] 209-law finite-presentation Todd-Coxeter separation (17 covered vs 3 omitted):
   TCWord tx = {0}, ty = {2}, ts = {4};
@@ -1102,46 +1254,52 @@ static void run_part1(const HWWAndQ4Syl& hq, bool deep) {
       tc_cat(tc_cj(ty, ts), tc_inv(ty)),
       tc_cat(tc_cj(tx, ts), tc_inv(tc_cat(tx, ty))),
   };
-  vector<string> s149_base_words;
   const int units[4] = {1, -1, 2, -2};
-  auto str_pow = [](const string& u, int e) {
-    return (e > 0) ? rep_str(u, e) : rep_str(inv_w(u), -e);
-  };
   for (int r : {1, 2}) {
     for (int m : units) {
       laws.push_back(tc_pow(tc_cat(tc_pow(tx, r), tc_pow(ty, m)), 5));
-      s149_base_words.push_back(red_w(rep_str(str_pow("a", r) + str_pow("b", m), 5)));
     }
   }
   for (int k : units) {
     for (int d : {1, 2}) {
       TCWord norm_xk;
-      string norm_xk_s;
       for (int j = 0; j < 5; ++j) {
         norm_xk = tc_cat(norm_xk, tc_cj(tc_pow(tx, k), tc_pow(ty, (j * d) % 5)));
-        norm_xk_s += str_pow("B", (j * d) % 5) + str_pow("a", k) + str_pow("b", (j * d) % 5);
       }
       laws.push_back(norm_xk);
-      s149_base_words.push_back(red_w(norm_xk_s));
       for (int l : {1, 2}) {
         for (int v : units) {
           TCWord w = tc_cat(tc_pow(tx, k), tc_pow(tc_cj(tx, tc_pow(ty, l)), v));
-          string ws = str_pow("a", k) + str_pow("B", l) + str_pow("a", v) + str_pow("b", l);
           laws.push_back(tc_pow(w, 5));
-          s149_base_words.push_back(red_w(ws + ws + ws + ws + ws));
           TCWord norm_w;
-          string norm_ws;
           for (int j = 0; j < 5; ++j) {
             norm_w = tc_cat(norm_w, tc_cj(w, tc_pow(ty, (j * d) % 5)));
-            norm_ws += str_pow("B", (j * d) % 5) + ws + str_pow("b", (j * d) % 5);
           }
           laws.push_back(norm_w);
-          s149_base_words.push_back(red_w(norm_ws));
         }
       }
     }
   }
-  assert(laws.size() == 149 && s149_base_words.size() == 144);
+  assert(laws.size() == 149);
+  auto tc_base_to_str = [](const TCWord& w) -> string {
+    static constexpr char lut[4] = {'a', 'A', 'b', 'B'};
+    assert(!w.empty());
+    string out;
+    out.reserve(w.size());
+    for (int c : w) {
+      assert(0 <= c && c < 4);
+      out.push_back(lut[c]);
+    }
+    return red_w(out);
+  };
+  vector<string> s149_base_words;
+  s149_base_words.reserve(144);
+  for (size_t idx = 5; idx < laws.size(); ++idx) {
+    string lw = tc_base_to_str(laws[idx]);
+    assert(!lw.empty());
+    s149_base_words.push_back(std::move(lw));
+  }
+  assert(s149_base_words.size() == 144);
   // Add all 60 primitive 2-syllable 4-turn 20-gon axes (including [x, y]^5; deduplicated up to
   // cyclic shift & inversion):
   auto canon_tc_cyc = [](const TCWord& w) {
@@ -1192,7 +1350,7 @@ static void run_part1(const HWWAndQ4Syl& hq, bool deep) {
        << "       17 / 17 covered pairs collapse to 1 coset; 3 / 3 omitted pairs (0,1), (0,3),\n"
        << "       (4,1) exceed " << tc_cap << " cosets without closing.\n";
 
-  // [1D] Exact projective realization G_{3, sigma_a} \rtimes_alpha C_5 -> PGL_3(Q(zeta_5)) via S_1:
+  // [1D] Exact projective realization <U_3, V_3, [S_1]> <= PGL_3(Q(zeta_5)) (s <-> [S_1]):
   const Z5 Z0 = {0, 0, 0, 0}, Z1 = {1, 0, 0, 0}, ZETA = {0, 1, 0, 0}, ZETA3 = {0, 0, 0, 1},
            INV_PHI = {-1, 0, -1, -1};
   MatZ5<3> U3 = {{{Z1, Z0, Z0}, {Z0, ZETA, Z0}, {Z0, Z0, ZETA3}}};
@@ -1209,11 +1367,17 @@ static void run_part1(const HWWAndQ4Syl& hq, bool deep) {
   for (int r = 0; r < 3; ++r)
     for (int c = 0; c < 3; ++c) assert(S1_5[r][c] == ((r == c) ? c_scalar : Z0));
 
-  int g3_laws_ok = 0;
+  int g3_laws_ok = 0, g3_distinct_ok = 0;
+  set<string> distinct_base_words;
   for (const string& lw : s149_base_words) {
-    if (eval_mat(lw, U3, V3, U3i, V3i) == mat_id<3>()) ++g3_laws_ok;
+    assert(!lw.empty());
+    bool holds = (eval_mat(lw, U3, V3, U3i, V3i) == mat_id<3>());
+    if (holds) ++g3_laws_ok;
+    if (distinct_base_words.insert(lw).second && holds) ++g3_distinct_ok;
   }
-  assert(g3_laws_ok == 58);
+  assert(g3_laws_ok == 56 && distinct_base_words.size() == 112 && g3_distinct_ok == 52);
+  assert(eval_mat("aabb" "aabb" "aabb" "aabb" "aabb", U3, V3, U3i, V3i) != mat_id<3>());
+  assert(eval_mat("aaBB" "aaBB" "aaBB" "aaBB" "aaBB", U3, V3, U3i, V3i) != mat_id<3>());
 
   // Omitted pair (0, 1) and (0, 3): [b^{-i} a b^i, a^{-1} b^{-i} a b^{i+1} a]
   for (int i : {1, 3}) {
@@ -1224,18 +1388,20 @@ static void run_part1(const HWWAndQ4Syl& hq, bool deep) {
     MatZ5<3> M = eval_mat(comm_om, U3, V3, U3i, V3i);
     Z5 tr = mat_tr(M);
     assert(exact_u21_trace_gt_3(tr));
-    cout << "  [1D] Omitted (0," << i << ") base element in G_{3,sigma_a} (len=" << comm_om.size()
+    cout << "  [1D] Omitted (0," << i << ") base element in <U_3,V_3> (len=" << comm_om.size()
          << "): tr=" << z_str(tr) << ", |tr|_{U(2,1)} ~= " << fixed << setprecision(3)
          << abs_u21_display(tr) << " > 3 (infinite order).\n";
   }
-  // Omitted pair (4, 1): tilde_a * tilde_b_{4,1} = [c * U_3 V_3^{-2} U_3 V_3] = [a B B a b]
+  // Omitted pair (4, 1): ([S_1] [U_3]) * ([V_3^-1] [S_1^4] [U_3] [V_3])
+  // = [S_1 U_3 V_3^-1 S_1^-1 * S_1^5 * U_3 V_3] = [U_3 V_3^-2 U_3 V_3] = [a B B a b]:
   {
     string w41 = "aBBab";
     MatZ5<3> M41 = eval_mat(w41, U3, V3, U3i, V3i);
     Z5 tr41 = mat_tr(M41);
     assert(exact_u21_trace_gt_3(tr41));
-    cout << "  [1D] Omitted (4,1) base element aBBab in G_{3,sigma_a} (" << g3_laws_ok
-         << " / 144 S149 base laws hold):"
+    cout << "  [1D] Omitted (4,1) base element aBBab in <U_3,V_3> (" << g3_laws_ok
+         << " / 144 S149 base list entries, " << g3_distinct_ok
+         << " / 112 distinct words hold in <U_3,V_3>):"
          << " tr=" << z_str(tr41) << ", |tr|_{U(2,1)} ~= " << fixed << setprecision(3)
          << abs_u21_display(tr41) << " > 3 (infinite order).\n";
   }
@@ -1845,12 +2011,37 @@ static void run_part3(const HWWAndQ4Syl& hq, const Grid41Group& g41) {
     assert((cur.t[0] == Z5{4, 3, 2, 1} && cur.t[4] == Z5{-1, -2, -3, -4}));
     assert(HWWAndQ4Syl::lead_idx(ex) == 0 && zz == make_pair(0, 0) &&
            Grid41Group::lead_idx(r41) == 35 && r41[35] == 3);
+    // Separate audit of all 4 pre5 fifth-power roots in s149W70Trace (ops 5, 10, 15, 21):
+    const array<string, 4> trace_roots = {"AbaB", "AbABabAB", "ABab", "AABab"};
+    for (int ri = 0; ri < 4; ++ri) {
+      const string& rt = trace_roots[ri];
+      string p5 = rt + rt + rt + rt + rt;
+      auto r41_p5 = g41.eval(p5);
+      MatZ5<6> m6_p5 = eval_mat(p5, A6, B6, A6i, B6i);
+      if (ri == 1) {
+        // Only (AbABabAB)^5 (op 10, len 8) survives in Grid41:
+        assert(Grid41Group::lead_idx(r41_p5) != 0);
+        assert(m6_p5 == mat_id<6>());
+      } else if (ri == 3) {
+        // Only (AABab)^5 (op 21, len 5) survives under Phi_6 (pure translation t_0=(-1,-2,-3,-4)):
+        assert(Grid41Group::lead_idx(r41_p5) == 0);
+        Aff6Fast af_p5 = Aff6Fast::from_mat6(m6_p5);
+        assert((af_p5.col == array<int, 5>{0, 1, 2, 3, 4} &&
+                af_p5.ph == array<int, 5>{0, 0, 0, 0, 0}));
+        assert((af_p5.t[0] == Z5{-1, -2, -3, -4}));
+      } else {
+        assert(Grid41Group::lead_idx(r41_p5) == 0);
+        assert(m6_p5 == mat_id<6>());
+      }
+    }
     cout << "  [3A] W_{70, S149}: R(2,5) lead=" << HWWAndQ4Syl::lead_idx(ex)
          << ", Q_{4-syl} z=(" << zz.first << "," << zz.second
          << "), Grid41 lead=" << Grid41Group::lead_idx(r41) << " (exp="
          << (Grid41Group::lead_idx(r41) ? (int)r41[Grid41Group::lead_idx(r41)] : 0) << "),\n"
          << "       rho_3 tr=" << z_str(tr3) << " (|tr|_{U(2,1)} ~= " << fixed << setprecision(1)
-         << abs_u21_display(tr3) << " > 3), Phi_6 t_0=(4,3,2,1) != 0 mod 5.\n";
+         << abs_u21_display(tr3) << " > 3), Phi_6 t_0=(4,3,2,1) != 0 mod 5;\n"
+         << "       s149W70Trace 4 pre5 roots: only (AbABabAB)^5 != 1 in Grid41 (op 10),\n"
+         << "       only (AABab)^5 != I_6 in Phi_6 (op 21, t_0=(-1,-2,-3,-4)).\n";
   }
 
   // [3B] All 16 S149 §4 commutators:
@@ -1933,7 +2124,7 @@ static void run_part3(const HWWAndQ4Syl& hq, const Grid41Group& g41) {
     cout << "  [3C] BS23 Arson tau(S_min) (1,598,400 ternary symbols, x=" << x_s << ", y=" << y_s
          << "): R(2,5) = 1,\n"
          << "       Phi_6 pure translation t_0=" << z_str(cur_aff.t[0]) << ", t_1=" << z_str(cur_aff.t[1])
-         << "\n       (0 mod 5 since tau(S_min) in ker(F_2 -> M(2,5)), nonzero mod 25 => infinite order in G_4!).\n";
+         << "\n       (all 5 coords t_0..t_4 directly verified 0 mod 5, nonzero mod 25 => infinite order in G_4!).\n";
   }
 }
 
