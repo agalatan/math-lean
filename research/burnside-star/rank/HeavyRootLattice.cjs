@@ -42,6 +42,94 @@ function frameRank(w){
   }
   return [i,j,k];
 }
+if (process.argv.includes('--reorder-tail')) {
+  const mod5 = x => (x % 5 + 5) % 5;
+  const magnus7 = magnus(7, 4);
+  for (const [g, w, k] of cellsRank)
+    assert(magnus7.project(magnus7.log(magnus7.fifth(g + power(w, k) + inverse(g))))
+      .every(x => x === 0));
+  let basePairs = 0;
+  for (let i = 0; i < oldRank.length; ++i) for (let j = i + 1; j < oldRank.length; ++j) {
+    assert.equal(Math.abs(pairRank(oldRank[i], oldRank[j]) % 25), 0);
+    ++basePairs;
+  }
+  const tails = [], deep = [], restricted = [];
+  const extendBasis = (basis, w, v, divisor) => {
+    const coords = coRank(v);
+    assert(coords.every(x => x % divisor === 0));
+    const row = coords.map(x => mod5(x / divisor));
+    if (rankMod5([...basis.map(x => x.row), row]) > basis.length) basis.push({w, row});
+  };
+  for (let n = 3; n <= 12; ++n) for (let m = 0; m < 2 ** n; ++m) {
+    const s = (m + 2 ** n).toString(2).slice(1).replaceAll('0', 'a').replaceAll('1', 'b');
+    if (!lyndon(s)) continue;
+    const w = L(s), v = translation(w);
+    if (n >= 7) tails.push(v);
+    if (n <= 8) tails.push(v.map(x => 5 * x));
+    if (n === 12) extendBasis(deep, w, v, 5);
+    if (n <= 8) extendBasis(restricted, w, v, 1);
+  }
+  // The ordinary tail basis covers through weight 11, and all weight-12
+  // Lyndon words include the nine representatives for the deep layer.
+  // The scaled gamma3 representatives cover phase-zero restricted fifths.
+  const originalTranslations = oldRank.map(r => r.map(mod5));
+  let mixedPairs = 0;
+  for (let i = 7; i < cellsRank.length; ++i) {
+    const [g, w, k] = cellsRank[i];
+    const frames = Array.from({length: 5}, (_, r) => frameRank(g + power(w, r + 1)));
+    const seen = new Set();
+    for (const v of tails) {
+      const change = Array(20).fill(0);
+      for (const frame of frames) {
+        const row = coRank(act(v, ...frame));
+        for (let j = 0; j < 20; ++j) change[j] += k * row[j];
+      }
+      assert(change.every(x => x % 5 === 0));
+      const divided = change.map(x => mod5(x / 5));
+      const key = divided.join(',');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      for (const original of originalTranslations) {
+        assert.equal(mod5(pairRank(divided, original)), 0);
+        ++mixedPairs;
+      }
+    }
+  }
+  assert.equal(deep.length, 9);
+  assert.equal(restricted.length, 11);
+  const base = cellsRank.map(c => walkRank(product([c])));
+  const target = walkRank(inverse(J));
+  const area = data => {
+    let c = target;
+    for (const d of data) c = catRank(c, d);
+    return (c.z % 25 + 25) % 25;
+  };
+  assert.equal(area(base), 5);
+  const columns = words => {
+    const cols = [];
+    for (let i = 7; i < cellsRank.length; ++i) for (const u of words) {
+      const [g, w, k] = cellsRank[i];
+      const d = walkRank(product([[g, reduce(w + u), k]]));
+      const change = d.p.map((x, j) => x - base[i].p[j]);
+      assert(change.every(x => x % 5 === 0));
+      const data = base.slice();
+      data[i] = d;
+      const score = area(data) - 5;
+      assert.equal(Math.abs(score % 5), 0);
+      cols.push([...change.map(x => mod5(x / 5)), mod5(score / 5)]);
+    }
+    return cols;
+  };
+  const deepColumns = columns(deep.map(x => x.w));
+  const restrictedColumns = columns(restricted.map(x => power(x.w, 5)));
+  const bridgeRanks = [rankMod5(deepColumns), rankMod5(restrictedColumns),
+    rankMod5([...deepColumns, ...restrictedColumns])];
+  assert.deepEqual(bridgeRanks, [1, 1, 1]);
+  console.log({magnus7_zero_cells: cellsRank.length, base_ordering_pairs: basePairs,
+    changed_against_base_ordering_pairs: mixedPairs,
+    deep_restricted_joint_scored_column_ranks: bridgeRanks});
+  return;
+}
 // The new alternating area is an invariant modulo the short fifth powers.
 // Check every word of length at most four in every one of the 125 frames.
 let shortAreaChecksRank=0;
@@ -235,6 +323,7 @@ for(let weight=8;weight<=maxWeightRank;weight++){
     'constraint rank',base,'with score',scored,'score forced',base===scored);
 }
 
+let restrictedBlockRank;
 if(process.argv.includes('--restricted-tail')){
   // Close the D_7/gamma_7 = gamma_2^5 F^25 tail gap.
   // Through Magnus degree 15, F^25 is invisible and a fifth c^5 with
@@ -259,6 +348,18 @@ if(process.argv.includes('--restricted-tail')){
     if(next>translationBasisDimRank){translationBasisRank.push({s,ls,v});translationBasisDimRank=next}
   }
   assert.equal(translationBasisRank.length,11);
+  // With a phase-zero fifth the inserted tail translation is 5t.
+  // The mixed term with an ordinary tail therefore reads the latter
+  // translation only modulo five.  Deep ordinary translations are
+  // divisible by five, so only this low translation basis is needed.
+  const mod5 = x => (x % 5 + 5) % 5;
+  const ordinaryBasis = [];
+  for (const t of tailTranslationsRank) {
+    const v = coRank(t).map(mod5);
+    if (rankMod5([...ordinaryBasis.map(s => coRank(s).map(mod5)), v]) > ordinaryBasis.length)
+      ordinaryBasis.push(t);
+  }
+  assert.equal(ordinaryBasis.length, 2);
   const subRestrictedRank=(x,y)=>Int32Array.from(x,(a,i)=>a-y[i]);
   const diffRestrictedRank=(v,b)=>subRestrictedRank(act(v,1-b,b,0),v);
   const uniqueRestrictedRank=vs=>[...new Map(vs.map(v=>[
@@ -281,6 +382,24 @@ if(process.argv.includes('--restricted-tail')){
   const rBF=[],rDegree=[],rScore=[];let zeroBFNonzeroPhase=0;
   const restrictedCellsRank=process.argv.includes('--restricted-one-cell')?[7]:
     Array.from({length:cellsRank.length-7},(_,i)=>i+7);
+  let ordinaryRestrictedChecks = 0;
+  for (const i of restrictedCellsRank) {
+    const [g, w] = cellsRank[i];
+    const frames = Array.from({length: 5}, (_, r) => frameRank(g + power(w, r + 1)));
+    const images = t => frames.map(f => coRank(act(t, ...f)).map(mod5));
+    for (const x of ordinaryBasis.map(images))
+      for (const y of translationBasisRank.map(t => images(translation(t.ls)))) {
+        let value = 0;
+        for (let r = 0; r < 5; ++r) {
+          value += pairRank(x[r], y[r]);
+          for (let s = r + 1; s < 5; ++s)
+            value += pairRank(x[r], y[s]) + pairRank(y[r], x[s]);
+        }
+        assert.equal(mod5(value), 0);
+        ++ordinaryRestrictedChecks;
+      }
+  }
+  assert.equal(ordinaryRestrictedChecks, restrictedCellsRank.length * 22);
   for(const i of restrictedCellsRank)for(const t of restrictedTailsRank){
     const [g,w,k]=cellsRank[i],cell=[g,reduce(w+t.u),k];
     const bf=coRank(translation(product([cell]))).map((v,j)=>v-oldRank[i][j]);
@@ -317,6 +436,7 @@ if(process.argv.includes('--restricted-tail')){
   const allSatRows=allSat.basis.map(r=>r.map(v=>(v%5+5)%5));
   const base=rankMod5([...allDegreeRows,...allSatRows]);
   const scored=rankMod5([...allDegreeRows,...allSatRows,[...scoreRank,...rScore]]);
+  restrictedBlockRank = {bf: rBF, degree: rDegree, score: rScore};
   // The BF central extension makes the score at most quadratic in the
   // gamma_3 translation parameter.  Verify that its full second difference
   // (including the diagonal) vanishes on a basis, for both possible
@@ -349,6 +469,7 @@ if(process.argv.includes('--restricted-tail')){
     'columns',rBF.length,'nonzero-phase zero-BF columns',zeroBFNonzeroPhase,
     'BF/5 rank',rankMod5(rBF.map(c=>c.map(v=>v/5))),
     'degree rank',rankMod5(rDegree),'mixed checks',restrictedMixedChecksRank,
+    'ordinary/restricted mixed checks',ordinaryRestrictedChecks,
     'unsaturated ranks',unsatBase,unsatScored,
     'saturated literal ranks',base,scored,
     'score forced',unsatBase===unsatScored);
@@ -476,6 +597,19 @@ if(process.argv.includes('--uniform-tail')){
     ...combinedDegreeRowsRank,...combinedUnsatRowsRank,combinedScoreRank]);
   assert.equal(combinedUnsatBaseRank,112);
   assert.equal(combinedUnsatScoredRank,112);
+  if (restrictedBlockRank) {
+    const bf = combinedUnsatRowsRank.map((row, i) =>
+      [...row, ...restrictedBlockRank.bf.map(column => (column[i] / 5 % 5 + 5) % 5)]);
+    const degree = combinedDegreeRowsRank.map((row, i) =>
+      [...row, ...restrictedBlockRank.degree.map(column => column[i])]);
+    const score = [...combinedScoreRank, ...restrictedBlockRank.score];
+    const both = rankMod5([...degree, ...bf]);
+    const bothWithScore = rankMod5([...degree, ...bf, score]);
+    assert.equal(both, 112);
+    assert.equal(bothWithScore, 112);
+    console.log('joint ordinary/restricted unsaturated ranks', both, bothWithScore,
+      'columns', score.length);
+  }
   const combinedSatRowsRank=combinedSatRank.basis.map(r=>r.map(x=>(x%5+5)%5));
   const combinedBaseRank=rankMod5([...combinedDegreeRowsRank,...combinedSatRowsRank]);
   const combinedScoredRank=rankMod5([...combinedDegreeRowsRank,...combinedSatRowsRank,combinedScoreRank]);

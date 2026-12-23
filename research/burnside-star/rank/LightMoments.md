@@ -808,9 +808,10 @@ replays the Smith form and the exact saturation:
 ~~~sh
 node research/burnside-star/rank/HeavyRootLattice.cjs
 node research/burnside-star/rank/HeavyRootLattice.cjs --max-weight 11 --uniform-tail
-node research/burnside-star/rank/HeavyRootLattice.cjs --restricted-tail
+node research/burnside-star/rank/HeavyRootLattice.cjs --max-weight 11 --uniform-tail --restricted-tail
 node research/burnside-star/rank/UniformTailClosure.cjs
 node research/burnside-star/rank/UniformTailClosure.cjs --restricted-cover
+node research/burnside-star/rank/HeavyRootLattice.cjs --reorder-tail
 ~~~
 
 The first command optionally uses Python with SymPy to cross-check the Smith
@@ -818,8 +819,8 @@ form; its pure-JavaScript saturation asserts the same 5-adic ranks when
 SymPy is unavailable.  The second is the long ordinary all-column replay;
 the third adds the restricted-fifth columns and polarizations.  The fourth
 independently replays the ordinary translation-plus-125-frame-area module
-and its seven-dimensional kernel, while the fifth closes the one-dimensional
-intrinsic-area kernel left by the eleven restricted translations.  The long replay
+and its seven-dimensional kernel. The fifth checks the entire restricted
+cover modulo 25.  The long ordinary replay
 also asserts the 42,500 short-law checks, the 1,264,716 low/low checks,
 the 6,156 deep/deep checks, the 88,236 low/deep checks and both the
 unsaturated 112/112 and saturated 123/123 ranks rather than merely printing
@@ -847,48 +848,98 @@ area in every one of the 125 starting frames.
 The exact BF module calculation selects eleven literal Lyndon tails of
 weights three through eight spanning \(M/5M\).  The weight-nine layer is
 already divisible by five, so no deeper translation direction is missing.
-All nonzero phases are equivalent to \(e=1\) after raising \(c\) to a power
-prime to five; the corresponding cyclotomic sum is a unit.  The replay also
-checks all four nonzero phases directly on the low representatives.
 
-For the missing intrinsic coordinate, put the exact mod-five central cover
-in class-two logarithmic coordinates.  Closing the two weight-three
-generators under conjugation by \(a,b\) and under the Lie bracket gives a
-12-dimensional subalgebra.  Its translation projection has rank 11, so
-the intrinsic-area kernel has dimension one.  That kernel has zero
-five-frame norm for every starting frame and every one of the 120
-noncentral order-five elements of \(H_3(\mathbb F_5)\): 15,000 exact
-equalities.  Hence changing a representative without changing its
-translation cannot change the outer heavy-root score.  For a nonzero
-central phase the inner and outer norms commute, so the same vanishing
-also kills the possible double-norm contribution.
+The frame-area cover of \(\gamma_3\) is computed over \(\mathbb Z/25\).
+For closed walks its product is addition plus the alternating cocycle
+\(B\) in the area coordinate, with bracket \(2B\). Since 2 is a unit,
+generating a subgroup in these coordinates is equivalent to closing the
+generators under module operations and the bracket. Closing the two
+weight-three generators under this operation and conjugation by
+\(a,b\) gives 12 unit pivots and 42 pivots divisible by five.
 
-There is no remaining degree-fifteen coordinate.  Through degree eleven,
-when \(e\ne0\), \(c^5\) differs from a power of the basic commutator fifth
-only inside its normal closure, already imposed by \(S_4\).  When \(e=0\),
-\(c\) starts in degree three and \(c^5\) starts in degree fifteen; the outer
-fifth norm raises it by four more degrees.  Finally an element of \(F^{25}\)
-starts in Magnus degree 25, while its BF37 image is zero modulo 25.
+With phase zero, taking the fifth multiplies the cover coordinates by
+five. The reduction of the cover modulo five has dimension 12, with
+translation rank 11 and a one-dimensional area kernel. This kernel has
+zero five-frame norm from each of the 125 starting frames along each of
+the 120 noncentral elements of \(H_3(\mathbb F_5)\). These 15,000 checks
+allow the eleven translation representatives to account for every
+phase-zero fifth in the heavy cells.
+
+With phase one, write \(c=qv\) with \(q=[a,b]\) and \(v\in\gamma_3\).
+The literal relation \(q^5=1\) holds in the cover. Thus \((qv)^5\)
+is the ordered product of the five conjugates \(q^{-j}vq^j\) with
+\(j=4,3,2,1,0\). In the cover it is a polynomial of degree at most two
+in the coordinates of \(v\), since conjugation is linear and the product
+has a bilinear correction. Its values on the 54 module generators and
+its 1,485 second differences, including diagonals, are zero modulo 25.
+They determine the polynomial by expansion on any linear combination of
+those generators. For any other nonzero phase, raise \(c\) to a power
+prime to five giving phase one. Its fifth is the corresponding prime-to-five
+power of \(c^5\), so \(c^5\) itself vanishes in the finite 5-group cover.
+
+There is no remaining degree-fifteen coordinate. In the nonzero phase,
+the leading term of \(c^5\) is a multiple of that of \(q^5\) in degree
+ten. At degree eleven the new term is the derivative of the fifth-power
+map at the degree-two component of \(q\) in the direction of the
+degree-three change. The latter is a bracket with a degree-one element,
+since \(L_3=[L_1,L_2]\) and \(L_2\) is generated by the leading term
+of \(q\). The derivative is the same bracket with the leading term of
+\(q^5\), by the Leibniz rule. Both terms vanish modulo the normal
+closure of \(q^5\) and degree twelve. The outer fifth norm then raises
+the first possible term by four degrees. In phase zero, \(c\) starts
+in degree three and \(c^5\) starts in degree fifteen.
+
+The \(F^{25}\) factor starts in Magnus degree 25. In the frame-area
+cover, \(w^{25}\) can have nonzero translation modulo 25, for example
+when \(w=\mathtt{aabaB}\). To include it, collect \(w^5\) modulo
+\(\gamma_3\): because its frame is trivial, it is a product of an
+element of \(\gamma_3\) and powers of \(a^5,b^5,q^5\). These three
+words vanish in the cover, so \(w^{25}\) is the fifth of a phase-zero
+element there.
 
 The literal replay uses 124 nonzero weight-two/three labels and the eleven
 translation-basis tails at phases zero and one, in every heavy cell: 11,096
 columns.  All 8,436 nonzero-phase columns have zero BF displacement, the
 complete restricted block has BF/5 rank one and degree-fifteen rank zero,
-and the decisive unsaturated BF/5-plus-degree ranks remain 112/112
-without/with the score.  The saturated literal-column ranks remain
-123/123 as a separate audit.  It also checks all
+and the combined low, deep and restricted matrix has unsaturated
+BF/5-plus-degree ranks 112/112 without/with the score. The columns in
+the saturated literal-column audit are checked separately. There is also
+a shorter independent check of the combined rank in `--reorder-tail`.
+The 684 deep columns and the 836 phase-zero representative columns, both
+with degree-fifteen coordinates zero, each span the same line in the
+21 BF/5 and score coordinates: the two separate ranks and the rank of
+their union are all one. Thus adding the whole restricted block to the
+ordinary 112/112 replay leaves both ranks unchanged. The literal replay also checks all
 \(76\cdot2\cdot11^2=18{,}392\) ordered second differences, including the
 diagonal.  They vanish in both BF/5 and the score, proving linearity for
 arbitrary products and powers of translations rather than only for the
-chosen basis words.
+chosen basis words. Products of restricted tails in the same root have
+zero mixed area because their translations are multiples of five.
+For mixing an ordinary and a restricted change in the same root, the
+ordinary translation need only be read modulo five. Its span has
+dimension two, with the deep ordinary translations zero at that
+precision. The 1,672 checks on pairs of the two ordinary and eleven
+restricted translation directions give zero mixed area in all 76 cells.
 
-Consequently the obstruction survives **every** \(D_7\)-lift of the roots
-in these 76 fixed cells, not merely every ordinary lower-central lift.  It
-still does not control a different choice of the three (C_6)-classes,
-different placements or outer exponents, or a different heavy-cell
-multiset.  It is therefore an obstruction for this family, not a
-product/nonproduct decision for (J_2) and not a decision of the ordinary
-Burnside problem.
+The same calculation excludes permutations of the 83 cells *after*
+their roots are lifted. For the area, write a changed displacement as
+\(p_i+5u_i\). The effect of an adjacent swap, up to sign, is
+\(2B(p_i+5u_i,p_j+5u_j)\). The \(u_i,u_j\) term vanishes modulo 25.
+The `--reorder-tail` replay checks \(B(p_i,p_j)=0\bmod25\)
+and \(B(u_i,p_j)=0\bmod5\) for every generating displacement change
+and every original displacement, giving 3,403 original pair checks and
+243,688 mixed pair checks after deduplication. The cover reductions
+above supply the finite lists for the ordinary and restricted tails.
+For the Magnus projection, the same replay verifies that all 83
+original factors are in filtration degree at least eight modulo
+\(S_4\). Lifting a root by \(D_7\) preserves that property, so the
+commutator of two changed factors is in degree at least sixteen modulo
+\(S_4\). All parts of the obstruction are invariant under adjacent swaps.
+
+The obstruction now covers every \(D_7\)-lift and ordering of these
+fixed cells. The three \(C_6\)-classes, placements, exponents and the
+cell multiset are fixed throughout. The ordinary-group status of
+\(J_2\) and infinitude remain open.
 
 ## Replay
 

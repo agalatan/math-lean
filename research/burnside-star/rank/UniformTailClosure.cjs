@@ -284,117 +284,123 @@ function uniformTailClosure() {
   };
 
   if (process.argv.includes('--restricted-cover')) {
-    // The gamma_3 component inside c in a restricted fifth c^5 has an
-    // intrinsic 125-frame area which is not determined by its BF
-    // translation.  Work in logarithmic coordinates for the exact
-    // class-two mod-5 cover.  In these coordinates the normal closure of
-    // the two weight-three generators is the Lie subalgebra closed under
-    // a,b-conjugation and brackets.
-    const mod5 = x => (x % 5 + 5) % 5;
-    const rawStateOf = w => {
-      const at0 = walk(w), p = mod25(at0.p).map(x => x % 5), z = [];
+    // Closed walks form a class-two group with alternating cocycle B.
+    // Work modulo 25 throughout: reducing only the inner norm modulo 5
+    // would lose a digit of the final score.
+    const mod = x => (x % 25 + 25) % 25;
+    const frames = Array.from({length: 125}, (_, i) =>
+      [Math.floor(i / 25), Math.floor(i / 5) % 5, i % 5]);
+    const frameIndex = ([i, j, k]) => 25 * i + 5 * j + k;
+    const add = (x, y) => x.map((a, i) => mod(a + y[i]));
+    const subtract = (x, y) => x.map((a, i) => mod(a - y[i]));
+    const zeroState = Array(145).fill(0);
+    const state = w => {
       assert.deepEqual(frameOf(w), [0, 0, 0]);
-      for (let i = 0; i < 5; ++i) for (let j = 0; j < 5; ++j)
-        for (let k = 0; k < 5; ++k) z.push(mod5(walk(w, i, j, k).z));
-      return [...p, ...z];
+      return [...walk(w).p, ...frames.map(f => walk(w, ...f).z)];
     };
-    const pAtFrame = (p, f) => mod25(co(act(inflate20(p), ...f))).map(x => x % 5);
-    const logState = raw => {
-      const p = raw.slice(0, 20), z = raw.slice(20);
-      return [...p, ...z.map((x, n) => {
-        const f = [(n / 25) | 0, ((n % 25) / 5) | 0, n % 5], pf = pAtFrame(p, f);
-        return mod5(x - 3 * pair(pf, pf));
-      })];
+    const inFrames = v => {
+      const p = inflate20(v.slice(0, 20));
+      return frames.map(f => co(act(p, ...f)).map(mod));
     };
-    const rawState = log => {
-      const p = log.slice(0, 20), z = log.slice(20);
-      return [...p, ...z.map((x, n) => {
-        const f = [(n / 25) | 0, ((n % 25) / 5) | 0, n % 5], pf = pAtFrame(p, f);
-        return mod5(x + 3 * pair(pf, pf));
-      })];
-    };
-    const logStateOf = w => logState(rawStateOf(w));
-    const conjugateLog = (v, letter) => logState(conjugateState(rawState(v), letter));
-    const bracketLog = (x, y) => {
-      const xp = x.slice(0, 20), yp = y.slice(0, 20), z = [];
-      for (let i = 0; i < 5; ++i) for (let j = 0; j < 5; ++j)
-        for (let k = 0; k < 5; ++k) {
-          const f = [i, j, k], px = pAtFrame(xp, f), py = pAtFrame(yp, f);
-          z.push(mod5(pair(px, py) - pair(py, px)));
-        }
-      return [...Array(20).fill(0), ...z];
-    };
-    const g3Words = [L('aab'), L('abb')];
-    for (const w of g3Words) for (const letter of ['a', 'b']) {
-      const inv = letter === 'a' ? 'A' : 'B';
-      assert.deepEqual(conjugateLog(logStateOf(w), letter),
-        logStateOf(letter + w + inv));
-    }
-    const literalBracket = reduce(inverse(g3Words[0]) + inverse(g3Words[1]) +
-      g3Words[0] + g3Words[1]);
-    assert.deepEqual(bracketLog(logStateOf(g3Words[0]), logStateOf(g3Words[1])),
-      logStateOf(literalBracket));
-    let g3Cover = rrefMod5(g3Words.map(logStateOf));
-    for (;;) {
-      const brackets = [];
-      for (let i = 0; i < g3Cover.length; ++i) for (let j = i + 1; j < g3Cover.length; ++j)
-        brackets.push(bracketLog(g3Cover[i], g3Cover[j]));
-      const next = rrefMod5([...g3Cover,
-        ...g3Cover.map(v => conjugateLog(v, 'a')),
-        ...g3Cover.map(v => conjugateLog(v, 'b')),
-        ...brackets]);
-      if (next.length === g3Cover.length) { g3Cover = next; break; }
-      g3Cover = next;
-    }
-    const augmentedG3 = g3Cover.map((r, i) => [
-      ...r, ...Array.from({length: g3Cover.length}, (_, j) => i === j ? 1 : 0)]);
-    let g3TranslationRank = 0;
-    for (let col = 0; col < 20; ++col) {
-      let p = g3TranslationRank;
-      while (p < augmentedG3.length && !augmentedG3[p][col]) ++p;
-      if (p === augmentedG3.length) continue;
-      [augmentedG3[p], augmentedG3[g3TranslationRank]] =
-        [augmentedG3[g3TranslationRank], augmentedG3[p]];
-      const inv = [0, 1, 3, 2, 4][augmentedG3[g3TranslationRank][col]];
-      for (let j = col; j < augmentedG3[g3TranslationRank].length; ++j)
-        augmentedG3[g3TranslationRank][j] = augmentedG3[g3TranslationRank][j] * inv % 5;
-      for (let i = 0; i < augmentedG3.length; ++i)
-        if (i !== g3TranslationRank && augmentedG3[i][col]) {
-          const a = augmentedG3[i][col];
-          for (let j = col; j < augmentedG3[i].length; ++j)
-            augmentedG3[i][j] = (augmentedG3[i][j] -
-              a * augmentedG3[g3TranslationRank][j] + 25) % 5;
-        }
-      ++g3TranslationRank;
-    }
-    const g3AreaKernel = augmentedG3.slice(g3TranslationRank).map(r => r.slice(0, 145));
-    assert.equal(g3Cover.length, 12);
-    assert.equal(g3TranslationRank, 11);
-    assert.equal(g3AreaKernel.length, 1);
-    assert(g3AreaKernel.every(v => v.slice(0, 20).every(x => x === 0)));
-    let restrictedKernelNormChecks = 0;
-    for (const v of g3AreaKernel) for (let hi = 0; hi < 5; ++hi)
-      for (let hj = 0; hj < 5; ++hj) for (let hk = 0; hk < 5; ++hk) {
-        if (hi === 0 && hj === 0) continue;
-        const h = [hi, hj, hk];
-        for (let fi = 0; fi < 5; ++fi) for (let fj = 0; fj < 5; ++fj)
-          for (let fk = 0; fk < 5; ++fk) {
-            const f = [fi, fj, fk]; let sum = 0;
-            for (let n = 0; n < 5; ++n) {
-              const q = frameMul(f, framePow(h, n));
-              sum += v[20 + 25 * q[0] + 5 * q[1] + q[2]];
-            }
-            assert.equal(sum % 5, 0); ++restrictedKernelNormChecks;
-          }
-      }
-    assert.equal(restrictedKernelNormChecks, 1 * 120 * 125);
-    console.log(JSON.stringify({
-      restricted_gamma3_cover_rank: g3Cover.length,
-      restricted_gamma3_translation_rank: g3TranslationRank,
-      restricted_gamma3_area_kernel: g3AreaKernel.length,
-      restricted_kernel_norm_checks: restrictedKernelNormChecks,
+    const areas = (x, y) => x.map((v, i) => mod(pair(v, y[i])));
+    const multiply = (x, y) => add(add(x, y), [
+      ...Array(20).fill(0), ...areas(inFrames(x), inFrames(y)),
+    ]);
+    const transitions = new Map([...('abAB')].map(letter => {
+      const h = frameOf(letter);
+      return [letter, {
+        h,
+        frames: frames.map(f => frameIndex(frameMul(f, h))),
+        displacement: frames.map(f => letter === 'a' ? co(act(ea, ...f)) :
+          letter === 'A' ? co(act(ea, ...frameMul(f, h))).map(x => -x) :
+          Array(20).fill(0)),
+      }];
     }));
+    const conjugate = (v, letter) => {
+      const t = transitions.get(letter), p = inFrames(v);
+      return [...p[frameIndex(t.h)], ...t.frames.map((j, i) =>
+        mod(v[20 + j] - 2 * pair(p[j], t.displacement[i])))];
+    };
+    const conjugateBy = (v, word) => {
+      for (let i = word.length - 1; i >= 0; --i) v = conjugate(v, word[i]);
+      return v;
+    };
+    const units = Array.from({length: 25}, (_, x) =>
+      Array.from({length: 25}, (_, y) => y).find(y => x * y % 25 === 1));
+    function moduleBasis(input) {
+      const rows = input.map(v => v.slice());
+      let n = 0;
+      const eliminate = (d, col) => {
+        const i = rows.findIndex((v, j) => j >= n &&
+          (d === 1 ? v[col] % 5 !== 0 : v[col] !== 0));
+        if (i < 0) return;
+        [rows[n], rows[i]] = [rows[i], rows[n]];
+        rows[n] = rows[n].map(x => mod(x * units[rows[n][col] / d]));
+        for (let j = n + 1; j < rows.length; ++j) {
+          const c = rows[j][col] / d;
+          if (c) rows[j] = rows[j].map((x, k) => mod(x - c * rows[n][k]));
+        }
+        ++n;
+      };
+      for (let j = 0; j < 145; ++j) eliminate(1, j);
+      const free = n;
+      assert(rows.slice(n).every(v => v.every(x => x % 5 === 0)));
+      for (let j = 0; j < 145; ++j) eliminate(5, j);
+      return {basis: rows.slice(0, n), free, torsion: n - free};
+    }
+
+    const c = L('ab'), w = [L('aab'), L('abb')];
+    for (const rel of ['a', 'b', c]) assert.deepEqual(state(power(rel, 5)), zeroState);
+    for (const v of w) for (const l of 'abAB')
+      assert.deepEqual(conjugate(state(v), l), state(l + v + inverse(l)));
+    assert.deepEqual(multiply(...w.map(state)), state(w.join('')));
+    let m = moduleBasis(w.map(state));
+    for (;;) {
+      const old = m, images = old.basis.map(inFrames), generators = [...old.basis];
+      for (const v of old.basis) for (const l of 'ab') generators.push(conjugate(v, l));
+      for (let i = 0; i < images.length; ++i) for (let j = i + 1; j < images.length; ++j)
+        generators.push([...Array(20).fill(0), ...areas(images[i], images[j]).map(x => mod(2*x))]);
+      m = moduleBasis(generators);
+      if (2*m.free + m.torsion === 2*old.free + old.torsion) break;
+    }
+    const fifth = v => {
+      let out = zeroState;
+      for (let j = 4; j >= 0; --j) out = multiply(out, conjugateBy(v, power(c, -j)));
+      return out;
+    };
+    for (const v of w)
+      assert.deepEqual(fifth(state(v)), state(power(c + v, 5)));
+    const base = m.basis.map(fifth), generators = [...base];
+    for (let i = 0; i < m.basis.length; ++i) for (let j = i; j < m.basis.length; ++j)
+      generators.push(subtract(subtract(fifth(add(m.basis[i], m.basis[j])), base[i]), base[j]));
+    assert(generators.every(v => v.slice(0, 20).every(x => x === 0)));
+    assert.deepEqual([m.free, m.torsion], [12, 42]);
+    assert(generators.every(v => v.every(x => x === 0)));
+    const gamma3Mod5 = rrefMod5(m.basis);
+    const areaOnly = gamma3Mod5.filter(v => v.slice(0, 20).every(x => x === 0));
+    assert.equal(gamma3Mod5.length, 12);
+    assert.equal(areaOnly.length, 1);
+    const w25 = state(power('aabaB', 25));
+    assert.deepEqual(w25.slice(0, 4), [15, 5, 20, 10]);
+    assert.deepEqual(w25, state(power('aabaB', 5)).map(x => mod(5 * x)));
+    let checks = 0;
+    for (const v of areaOnly) for (const h of frames) {
+      if (h[0] === 0 && h[1] === 0) continue;
+      const orbit = Array.from({length: 5}, (_, j) => framePow(h, j));
+      for (const f of frames) {
+        const z = orbit.reduce((sum, hj) => sum + v[20 + frameIndex(frameMul(f, hj))], 0);
+        assert.equal(z % 5, 0);
+        ++checks;
+      }
+    }
+    assert.equal(checks, 120 * 125);
+    console.log(JSON.stringify({gamma3_mod25: [m.free, m.torsion],
+      gamma3_mod5: gamma3Mod5.length, phase_zero_kernel_dimension: areaOnly.length,
+      phase_zero_kernel_norm_checks: checks,
+      nonzero_phase_fifths_and_polarizations_zero_mod25: generators.length}));
+    return;
   }
+
   let kernelNormChecks = 0;
   for (const v of areaKernel) for (let hi = 0; hi < 5; ++hi)
     for (let hj = 0; hj < 5; ++hj) for (let hk = 0; hk < 5; ++hk) {
