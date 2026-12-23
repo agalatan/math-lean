@@ -12,7 +12,7 @@ $$
  \end{aligned}
 $$
 
-Of the [twelve shortest tests](ShortPartners.md), four are still paired by sign. We study the ordinary hypothesis
+The [two-norm proof](OppositeNorms.md) makes each of the [twelve shortest tests](ShortPartners.md) an individual criterion. Here we study the ordinary hypothesis
 $$
                        W_r(y,y^x)\in F(y) .                         \tag{H}
 $$
@@ -23,7 +23,7 @@ This follows from the length-21 step commutation $Z_r(y,y^x)=1$ by adjacency. Be
 * Under the stronger commutation, every finite image of $P$ has order at most $5^{19}$ and class at most eight. The opposite commutator $Z_{-r}(a,b)$ then normally generates the finite residual of $P$ **inside that residual**.
 * Unconditionally, in the independent class-seven marking, even arbitrary products of the substitutions in §5 cannot supply the opposite sign. We obtain a lower bound on transverse fifth powers in an ordinary proof.
 
-These are restrictions and conditional reductions. Neither (H), the commutation, the order of $B$ nor the literal $J_2$ is decided here.
+In view of [OppositeNorms §§1–3](OppositeNorms.md), (H) alone implies finiteness of $B$, as does $c_2=1$ alone. The conditional arguments about infinite two-generator groups under (H) thus have an impossible premise. We retain the separate finite calculations and the arguments for comparison. Neither (H), the commutation, the order of $B$ nor the literal $J_2$ is decided here.
 
 ## 1. Two conjugators with the same first step
 
@@ -168,7 +168,7 @@ In the independent group $Z_r$ and its swap have layer-seven vectors $0300$ and 
 $$
                  K_P=\langle Z_{-r}(a,b)^{K_P}\rangle .
 $$
-Consequently an infinite example satisfying one commutation would have the opposite commutator nontrivial but invisible **even in all finite images of the adjacent pair**.
+In fact [one commutation already implies finiteness](OppositeNorms.md#2-a-single-relation-in-the-residual), so in this case $K_P=1$ and the opposite commutator is trivial.
 
 ## 5. An obstruction to obtaining the opposite sign by products
 
