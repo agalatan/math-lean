@@ -215,80 +215,71 @@ int main() {
   assert(lag3_and_repeat_bonus(encode_str("abababababababababab")) == 480); // (ab)^10 = 24 * 20
   assert(lag3_and_repeat_bonus(encode_str("abababababab")) == 288);         // (ab)^6 = 24 * 12
 
-  // Verify bounded max-heap candidate retention on (ab)^10 matches unpruned full sort 100% (zero pre-cutoff drops!)
+  // Exercise the EXACT production `expand_cyclic_parent_production` loop directly (codex-8e3d PR#41 nonblocking #2):
+  // Compare tight bounded max-heap retention vs unpruned cap=100000 on BOTH (ab)^10 and codex-2f29's J_2 step-4 parent!
   {
-    string w_ab10 = canon_rot(encode_str("abababababababababab"));
-    auto z_ab10 = c33.coords_encoded(hww, w_ab10);
-    vector<uint32_t> p_ab10;
-    fws.seed_parent(dfa3, w_ab10, p_ab10);
-    string ww = w_ab10 + w_ab10;
-    struct SimpleCand {
-      double sc;
-      string ck;
-      bool operator<(const SimpleCand &o) const { return sc != o.sc ? sc < o.sc : ck < o.ck; }
-    };
-    vector<SimpleCand> all_cands;
-    unordered_map<string, double> seen_best;
+    vector<RootBrick> bricks_t;
     for (const string &pr : light_prims) {
+      int p = int(pr.size());
+      int min_m = (p <= 2) ? 1 : 2;
+      set<string> rots;
       for (const string &u : {pr, inv_word(pr)}) {
-        int p = int(u.size());
         string uu = u + u;
-        set<string> rots;
         for (int j = 0; j < p; ++j) rots.insert(uu.substr(j, p));
-        for (const string &s : rots) {
-          string s5_inv;
-          string si = inv_word(s);
-          for (int r = 0; r < 5; ++r) s5_inv += si;
-          auto zd = c33.coords_encoded(hww, s5_inv);
-          int min_m = (p <= 2) ? 1 : 2;
-          for (int i = 0; i < int(w_ab10.size()); ++i) {
-            int k = 0;
-            while (k < int(w_ab10.size()) && k < 5 * p && ww[i + k] == s[k % p]) ++k;
-            if (k < min_m) continue;
-            string raw;
-            if (5 * p > k) raw.append(s5_inv, 0, 5 * p - k);
-            if (int(w_ab10.size()) > k) raw.append(ww, i + k, int(w_ab10.size()) - k);
-            string cyc = cyc_reduce(raw);
-            int clen = int(cyc.size());
-            if (clen == 0 || clen < int(w_ab10.size()) || clen > 40) continue;
-            string ck = canon_rot(cyc);
-            int fn = fws.eval_delta(dfa3, p_ab10[i], s5_inv);
-            int syl = c5_syllable_count(cyc, true);
-            int pbon = periodic_bonus(cyc, true);
-            int rbon = lag3_and_repeat_bonus(cyc);
-            auto zn = c33.step_z(z_ab10, zd, false);
-            int zcost = central33::CentralCollector::lee_cost(zn, 3);
-            double sc = double(fn) + 0.65 * clen + 0.25 * syl + 0.60 * zcost - 0.35 * pbon - 0.18 * rbon;
-            if (!seen_best.count(ck)) {
-              seen_best[ck] = sc;
-              all_cands.push_back({sc, ck});
-            }
-          }
+      }
+      for (const string &s : rots) {
+        string si = inv_word(s), s5_inv;
+        for (int k = 0; k < 5; ++k) s5_inv += si;
+        bricks_t.push_back(RootBrick{s, s5_inv, p, min_m, c33.coords_encoded(hww, s5_inv)});
+      }
+    }
+    vector<BrickTrieNode> trie_t(1);
+    for (int bid = 0; bid < int(bricks_t.size()); ++bid) {
+      const auto &rb = bricks_t[bid];
+      int cur = 0;
+      for (int d = 0; d < rb.min_match; ++d) {
+        int c = uint8_t(rb.s[d % rb.p]);
+        if (trie_t[cur].nxt[c] < 0) {
+          trie_t[cur].nxt[c] = int(trie_t.size());
+          trie_t.emplace_back();
         }
+        cur = trie_t[cur].nxt[c];
       }
+      trie_t[cur].brick_ids.push_back(bid);
     }
-    // Check that codex-8e3d's child AAAA b (ab)^9 is present and properly ranked in a bounded cap-8 max-heap!
-    string child_8e3d = canon_rot(cyc_reduce(encode_str("AAAAb") + encode_str("ababababababababab")));
-    assert(seen_best.count(child_8e3d) == 1);
-    const size_t cap_k = 8;
-    assert(all_cands.size() > cap_k);
-    vector<SimpleCand> heap_k;
-    for (const auto &c : all_cands) {
-      if (heap_k.size() < cap_k) {
-        heap_k.push_back(c);
-        if (heap_k.size() == cap_k) make_heap(heap_k.begin(), heap_k.end());
-      } else if (c < heap_k.front()) {
-        pop_heap(heap_k.begin(), heap_k.end());
-        heap_k.back() = c;
-        push_heap(heap_k.begin(), heap_k.end());
+
+    auto verify_prod_heap = [&](const string &parent_ascii, int max_l, size_t tight_cap) {
+      string pw = encode_str(parent_ascii);
+      auto pz = c33.coords_encoded(hww, pw);
+      unordered_map<string, int> own_m = {{canon_rot(pw), 0}}, opp_m;
+      CyclicScoreWeights wt;
+      auto run_with_cap = [&](size_t cap_v) {
+        FlatSeenFilter seen_f;
+        IncrementalFoxWorkspace fws_t(dfa3.num_states);
+        vector<uint32_t> pref_t;
+        unordered_map<string, central33::ZVec> dz_cache;
+        vector<CyclicCand> loc_v, prio_v;
+        expand_cyclic_parent_production(
+            0, pw, pz, dfa3, hww, c33, bricks_t, trie_t, true, false, false, false,
+            max_l, int(pw.size()), cap_v, wt, own_m, opp_m, seen_f, fws_t, pref_t, dz_cache, loc_v, prio_v);
+        sort(loc_v.begin(), loc_v.end());
+        return make_pair(loc_v, prio_v);
+      };
+      auto [loc_tight, prio_tight] = run_with_cap(tight_cap);
+      auto [loc_full, prio_full] = run_with_cap(100000);
+      assert(prio_tight.size() == prio_full.size());
+      assert(loc_full.size() > tight_cap && loc_tight.size() == tight_cap);
+      for (size_t idx = 0; idx < tight_cap; ++idx) {
+        assert(loc_tight[idx].next_canon == loc_full[idx].next_canon);
+        assert(loc_tight[idx].score == loc_full[idx].score);
       }
-    }
-    sort(heap_k.begin(), heap_k.end());
-    sort(all_cands.begin(), all_cands.end());
-    for (size_t idx = 0; idx < cap_k; ++idx) {
-      assert(heap_k[idx].ck == all_cands[idx].ck);
-      assert(heap_k[idx].sc == all_cands[idx].sc);
-    }
+    };
+
+    verify_prod_heap("abababababababababab", 40, 8);
+    // codex-2f29 PR#33 #1 exact J_2 step-4 parent (retains ABABA at cut 66 with score 48.01 inside top-12!)
+    verify_prod_heap(
+        "aabABABaBBabAbbabbababbababbababbababbababbababbababbababbababababABBABaBabAABabbabAbbAB",
+        110, 12);
   }
 
   // Unit-test emit_unfolded_cyclic_chain across a <theta>-flipped intermediate node!

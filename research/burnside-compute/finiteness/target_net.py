@@ -635,7 +635,6 @@ def build_manifest(hww: HWWCollector, open80_path=None, tc_scan: bool = True) ->
             "would_prove": "Finite <a,baB> / Shlepkin Row 29 (W_54 has tau_b & tau_a zero-drop mirror symmetries!)",
             "engine": "bbeam",
             "mode": "collapse",
-            "req_mirror_aut": "AbaB",
             "lhs": W54_WORD,
             "rhs": "",
             "lhs_len": len(W54_WORD),
@@ -644,6 +643,8 @@ def build_manifest(hww: HWWCollector, open80_path=None, tc_scan: bool = True) ->
             "beam": 60000,
             "steps": 60,
             **annotate_rel(W54_WORD),
+            "req_mirror_aut": "AbaB",
+            "mirror_aut": "AbaB",
         },
         {
             "id": "fin_OneShift_uz_eq_w",

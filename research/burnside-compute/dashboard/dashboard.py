@@ -573,8 +573,9 @@ async function refresh() {
       if (mj.bf37_g4_identity !== undefined) {
         invBadges.push(mj.bf37_g4_identity ? `BF37 G\u2084=identity` : `BF37 G\u2084\u22601`);
       }
-      if (mj.mirror_aut) {
-        invBadges.push(`W(B\u2082) mirror=${mj.mirror_aut}`);
+      const mirBadge = mj.req_mirror_aut || mj.mirror_aut;
+      if (mirBadge) {
+        invBadges.push(`W(B\u2082) mirror=${esc(mirBadge)}`);
       }
       const invLine = invBadges.length ? `<div class="sub-note">${invBadges.join(' &middot; ')}</div>` : '';
 
@@ -701,6 +702,7 @@ class DashboardStateCache:
         self.manifest_jobs = mf["split_finiteness_jobs"] + mf["j2_jobs"]
         self.scheduled_specs = fleet.build_scheduled_job_specs(manifest=mf, hww=hww)
         self.spec_by_id = {sp["id"]: sp for sp in self.scheduled_specs}
+        self.manifest_claims = {sp["id"]: sp["claim"] for sp in self.scheduled_specs}
         self.math_summary = {
             "sos": sos_pincer.run_cutting_plane_diagnostic(),
             "dag": hww_dag.run_dag_analysis(),
@@ -710,13 +712,13 @@ class DashboardStateCache:
                 "s1_count": len(mf["v_todd_coxeter_certified_targets"]),
             },
         }
-        self._cached_fleet = fleet.probe_fleet(self.hosts)
+        self._cached_fleet = fleet.probe_fleet(self.hosts, manifest_claims=self.manifest_claims)
         self._last_poll = time.time()
 
     def get_state(self, max_age: float = 3.0) -> dict:
         with self._lock:
             if time.time() - self._last_poll > max_age:
-                self._cached_fleet = fleet.probe_fleet(self.hosts)
+                self._cached_fleet = fleet.probe_fleet(self.hosts, manifest_claims=self.manifest_claims)
                 self._last_poll = time.time()
             job_eval = {
                 sp["id"]: fleet.evaluate_job_fleet_status(sp, self._cached_fleet)
@@ -773,10 +775,26 @@ def render_terminal_snapshot(st: dict) -> str:
             sp = (st.get("job_eval") or {}).get(c.get("job", ""))
             if sp and sp.get("verified") and sp.get("verified_cert", {}).get("run_id") == c.get("run_id"):
                 lines.append(f"   *** VERIFIED CERTIFICATE: {c['file']} -> {c['summary']} ***")
+        jmetas = h.get("job_metas") or {}
+        live_our_cmds = [p.get("cmd", "") for p in h.get("processes", []) if p.get("ours")]
         for t in h.get("telemetry", []):
             if "step" in t:
+                jid = t.get("job", "?")
+                ev_j = (st.get("job_eval") or {}).get(jid) or {}
+                is_live = bool((jmetas.get(jid) or {}).get("live")) or any(f" {jid} " in cmd for cmd in live_our_cmds)
+                raw_st = t.get("status", "?")
+                if ev_j.get("verified"):
+                    disp_st = "VERIFIED"
+                elif is_live:
+                    disp_st = "RUNNING"
+                elif raw_st == "SOLVED":
+                    disp_st = "UNVERIFIED"
+                elif raw_st == "RUNNING":
+                    disp_st = "STOPPED"
+                else:
+                    disp_st = raw_st
                 lines.append(
-                    f"   [SEARCH {t.get('job','?'):26s}] {t.get('status','?'):10s} "
+                    f"   [SEARCH {jid:26s}] {disp_st:10s} "
                     f"step {t.get('step',0):2d}/{t.get('max_steps',0):<2d} | "
                     f"start={t.get('start_len','-')} shortest={t.get('min_len','-')} "
                     f"now={t.get('cur_len','-')} Fox={t.get('min_fox','-')} | "

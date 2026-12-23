@@ -441,17 +441,50 @@ class TestFinitenessAndGems(unittest.TestCase):
             )
             self.assertEqual(r_bad_dir.returncode, 2)
 
-            # (c) LIMIT / non-collapsing run MUST unlink any pre-existing stale --emit-cert file (gemini-6135 PR#31 #2)!
+            # (c) LIMIT / non-collapsing run MUST unlink any pre-existing stale --emit-cert file (gemini-6135 PR#31 #2),
+            #     AND enforce hard maxStates bound (states=2 on maxStates=2, codex-2f29 PR#44 nonblocking #1)!
             self.assertTrue(cert_p.exists())
             lim_jf = td_p / "j2_lim.jobs"
-            lim_jf.write_text("j2ab 38 1 AABabbabAbbABaabABABaBBabAbABababABBABaBab\n", encoding="utf-8")
+            lim_jf.write_text("j2ab 64 2 AABabbabAbbABaabABABaBBabAbABababABBABaBab\n", encoding="utf-8")
             r_lim = subprocess.run(
-                [str(self.c5bfs_bin), "--mode", "unconditional", "--threads", "1",
+                [str(self.c5bfs_bin), "--mode", "unconditional", "--exact-p", "--threads", "1",
                  "--jobs", str(lim_jf), "--emit-cert", str(cert_p)],
                 capture_output=True, text=True, check=True,
             )
-            self.assertIn("LIMIT", r_lim.stdout)
+            self.assertIn("LIMIT states=2 ", r_lim.stdout)
             self.assertFalse(cert_p.exists())
+
+            # (d) Path-aliasing and directory/nonregular protections on --emit-cert (codex-8e3d PR#41 #1 & codex-2f29 PR#44 #3):
+            alias_jf = td_p / "alias_input.jobs"
+            alias_orig = "one 40 400 aB\n"
+            alias_jf.write_text(alias_orig, encoding="utf-8")
+            for alias_arg in (str(alias_jf), str(td_p / "." / "alias_input.jobs")):
+                r_alias = subprocess.run(
+                    [str(self.c5bfs_bin), "--mode", "unconditional", "--threads", "1",
+                     "--jobs", str(alias_jf), "--emit-cert", alias_arg],
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(r_alias.returncode, 2)
+                self.assertTrue(alias_jf.is_file(), "c5bfs deleted --jobs file when --emit-cert aliased it!")
+                self.assertEqual(alias_jf.read_text(encoding="utf-8"), alias_orig)
+
+            tel_alias = td_p / "tel.jsonl"
+            r_tel_alias = subprocess.run(
+                [str(self.c5bfs_bin), "--mode", "unconditional", "--threads", "1",
+                 "--jobs", str(alias_jf), "--telemetry", str(tel_alias), "--emit-cert", str(tel_alias)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r_tel_alias.returncode, 2)
+
+            empty_dir = td_p / "keep_empty_dir"
+            empty_dir.mkdir()
+            r_dir_dest = subprocess.run(
+                [str(self.c5bfs_bin), "--mode", "unconditional", "--threads", "1",
+                 "--jobs", str(alias_jf), "--emit-cert", str(empty_dir)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r_dir_dest.returncode, 2)
+            self.assertTrue(empty_dir.is_dir(), "c5bfs deleted an empty directory passed to --emit-cert!")
 
     def test_11_single_alphabet_boundary_normalization_regressions(self):
         # Regression (codex-8e3d §2): HWWCollector.is_trivial('xY') must be False (not True!),
@@ -564,17 +597,78 @@ class TestFinitenessAndGems(unittest.TestCase):
         self.assertTrue(ok_ci4)
         self.assertEqual(sum(s["cores"] for s in slots_ci4), 4)
 
-        # Stage guard refuses below 25% CPU/RAM floor; remote launch cmd gates spec write with `&&` + worker ack
+        # Stage guard refuses below 25% CPU/RAM floor AND refuses when cumulative 8 CI cores are already held!
         ok_stg, _, _ = fleet.check_stage_host_guard(h_2f29)
         self.assertFalse(ok_stg)
+        self.assertFalse(fleet.check_stage_host_guard(h_ci_already_8)[0])
+
         lcmd = fleet.build_remote_launch_command(
             "j_test", "j_test-123-0", "unit-123", {"cores": 4, "core_range": "44-47", "mem_gb": 6},
             {"id": "j_test", "claim": {"mode": "collapse", "max_root_len": 0, "target": "aaaaa"}},
         )
         self.assertIn("jobs/j_test.j_test-123-0.spec.json", lcmd)
-        self.assertIn("JSONEOF\n} && mv -f", lcmd)
         self.assertIn(".host_launch.lock", lcmd)
+        self.assertIn("check_locked_launch_eligibility", lcmd)
         self.assertIn('m.get("run_id") == rid', lcmd)
+        # Spec write must happen INSIDE the host-locked Python block, NEVER before acquiring the lock!
+        self.assertNotIn("cat > ", lcmd)
+
+        # Round-3 host-lock eligibility regressions (codex-8e3d PR#41 #2, #4, #5 & codex-2f29 PR#44 #2):
+        sp_lock = {"id": "j_same", "claim": {"mode": "collapse", "max_root_len": 0, "target": "aaaaa"}}
+        # (a) Planned 12-17 slot when CI came online before lock -> REFUSED (12-17 not in [24..47])!
+        self.assertFalse(
+            fleet.check_locked_launch_eligibility(
+                h_ci, sp_lock, {"cores": 6, "core_range": "12-17", "mem_gb": 10}, max_share=0.5
+            )[0]
+        )
+        # (b) Unrelated userland pinned computation in all_pinned_cores (40-43) -> REFUSES overlapping 40-43 slot!
+        h_unrel_pin = dict(h_ci, ci_runner_active=False, all_pinned_cores=[40, 41, 42, 43])
+        self.assertFalse(
+            fleet.check_locked_launch_eligibility(
+                h_unrel_pin, sp_lock, {"cores": 4, "core_range": "40-43", "mem_gb": 10}, max_share=0.5
+            )[0]
+        )
+        # (c) Two controllers starting same job ID `j_same` on disjoint cores (36-41 already live, second wants 24-35)
+        #     -> REFUSED even with rerun_finished=True!
+        h_dup_job = {
+            "reachable": True, "bins_ready": True, "disk_avail_gb": 48.0,
+            "nproc": 48, "free_cores_est": 42, "mem_total_gb": 96.0, "mem_avail_gb": 81.0,
+            "ci_runner_active": False, "processes": [],
+            "job_metas": {"j_same": {"job": "j_same", "state": "RUNNING", "live": True, "core_range": "36-41", "mem_gb": 10}},
+        }
+        self.assertFalse(
+            fleet.check_locked_launch_eligibility(
+                h_dup_job, sp_lock, {"cores": 12, "core_range": "24-35", "mem_gb": 20},
+                max_share=0.5, rerun_finished=True,
+            )[0]
+        )
+        # (d) Valid second worker on CI host (76 GiB avail, 2 x (4c, 19G)) & non-CI host (44 free -> 33 free, 2 x 11c)
+        #     -> ACCEPTED against unsplit remaining capacity (no double integer-division loss)!
+        h_ci_second = {
+            "reachable": True, "bins_ready": True, "disk_avail_gb": 48.0,
+            "nproc": 48, "free_cores_est": 40, "mem_total_gb": 96.0, "mem_avail_gb": 76.0,
+            "ci_runner_active": True,
+            "processes": [{"ours": True, "affinity": "44-47", "cpu_pct": 400.0, "mem_pct": 0.2}],
+            "job_metas": {"j_first": {"job": "j_first", "state": "RUNNING", "live": True, "core_range": "44-47", "mem_gb": 19}},
+        }
+        sp_second = {"id": "j_second", "claim": {"mode": "collapse", "max_root_len": 0, "target": "bbbbb"}}
+        self.assertTrue(
+            fleet.check_locked_launch_eligibility(
+                h_ci_second, sp_second, {"cores": 4, "core_range": "40-43", "mem_gb": 19}, max_share=0.5
+            )[0]
+        )
+        h_nonci_second = {
+            "reachable": True, "bins_ready": True, "disk_avail_gb": 48.0,
+            "nproc": 48, "free_cores_est": 33, "mem_total_gb": 96.0, "mem_avail_gb": 76.0,
+            "ci_runner_active": False,
+            "processes": [{"ours": True, "affinity": "37-47", "cpu_pct": 1100.0, "mem_pct": 0.2}],
+            "job_metas": {"j_first": {"job": "j_first", "state": "RUNNING", "live": True, "core_range": "37-47", "mem_gb": 19}},
+        }
+        self.assertTrue(
+            fleet.check_locked_launch_eligibility(
+                h_nonci_second, sp_second, {"cores": 11, "core_range": "26-36", "mem_gb": 19}, max_share=0.5
+            )[0]
+        )
 
         # Cumulative RAM deduction: if existing live meta already reserved 40G on 94G host (avail 48G),
         # non_our_avail <= 48G -> floor(48*0.5) - 40 <= 0 -> MUST REFUSE additional launch!
@@ -706,6 +800,27 @@ class TestFinitenessAndGems(unittest.TestCase):
             "VERIFIED",
         )
 
+        # Regression (codex-8e3d PR#41 #3 & codex-2f29 PR#44 #1):
+        # Old FINISHED_NO_HIT metadata missing `search_sig` (e.g. pre-tau_a W54 from 55d4779) MUST re-queue!
+        w54_sp = by_id["fin_W54_mirror_tauA"]
+        old_w54_state = {
+            "hosts": [{
+                "host": "big",
+                "processes": [],
+                "job_metas": {
+                    w54_sp["id"]: {
+                        "job": w54_sp["id"],
+                        "state": "FINISHED_NO_HIT",
+                        "claim": w54_sp["claim"],
+                        "live": False,
+                    }
+                },
+                "telemetry": [],
+                "verified_certs": [],
+            }]
+        }
+        self.assertEqual(fleet.select_jobs_for_launch([w54_sp], old_w54_state, 1), [w54_sp])
+
     def test_14_atomic_cert_lifecycle_and_fail_closed_dashboard_gating(self):
         with tempfile.TemporaryDirectory() as td:
             base = pathlib.Path(td)
@@ -803,6 +918,70 @@ class TestFinitenessAndGems(unittest.TestCase):
             self.assertEqual(rc_e2, 1)
             self.assertFalse(acc_p.exists())
             self.assertEqual(json.loads(meta_p.read_text(encoding="utf-8"))["state"], "REJECTED_CERT")
+
+            # Case F (codex-2f29 PR#44 #1 upgrade / inherited-file reproduction):
+            # Simulate an inherited pre-v2 (or tampered) accepted.json + meta.json + .cert on disk for fin_Eplus_split21
+            # holding a COLLAPSE proof of `aaaaa` while claim is the 21=21 BIDIR_EQ equation.
+            # `validate_accepted_cert_record(..., base_dir=base)` and `probe_fleet(["local"])` MUST reject it and re-queue!
+            eplus_sp = [s for s in fleet.build_scheduled_job_specs(hww=self.hww) if s["id"] == "fin_Eplus_split21"][0]
+            fake_home = base / "fake_home"
+            rem_root = fake_home / fleet.REMOTE_DIR
+            for sub in ("jobs", "certs", "verifier", "fleet", "bin"):
+                (rem_root / sub).mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / "verifier" / "verify_cert.py", rem_root / "verifier" / "verify_cert.py")
+            shutil.copy2(ROOT / "fleet" / "fleet.py", rem_root / "fleet" / "fleet.py")
+            # Symlink finiteness so fleet.py import inside probe_host succeeds cleanly
+            os.symlink(str(ROOT / "finiteness"), str(rem_root / "finiteness"))
+
+            wrong_cert_p = rem_root / "certs" / "fin_Eplus_split21.old-run.cert"
+            wrong_cert_p.write_text(
+                "MODE: COLLAPSE\nStart (len 5): aaaaa\n  Turn 1: rot=0, mult by (a)^-5 -> len 0\n",
+                encoding="utf-8",
+            )
+            import hashlib as _hl
+            c_sha = _hl.sha256(wrong_cert_p.read_bytes()).hexdigest()
+            v_sha = _hl.sha256((rem_root / "verifier" / "verify_cert.py").read_bytes()).hexdigest()
+
+            for schema_val in (None, fleet.CERT_SCHEMA_VERSION):
+                legacy_meta = {
+                    "job": "fin_Eplus_split21",
+                    "run_id": "old-run",
+                    "state": "VERIFIED",
+                    "claim": eplus_sp["claim"],
+                    "cert_sha256": c_sha,
+                    "verifier_sha256": v_sha,
+                }
+                legacy_acc = {
+                    "job": "fin_Eplus_split21",
+                    "run_id": "old-run",
+                    "claim": eplus_sp["claim"],
+                    "verifier_argv": eplus_sp["verifier_argv"],
+                    "cert_sha256": c_sha,
+                    "verifier_sha256": v_sha,
+                    "accepted_line": "ACCEPTED [COLLAPSE]: target (len 5) is 1 in F_2/F_2^5 via 1 fifth-power steps (cyclic peak 5)",
+                    "cert_file": wrong_cert_p.name,
+                }
+                if schema_val:
+                    legacy_meta["cert_schema"] = schema_val
+                    legacy_acc["cert_schema"] = schema_val
+                (rem_root / "jobs" / "fin_Eplus_split21.meta.json").write_text(json.dumps(legacy_meta), encoding="utf-8")
+                (rem_root / "certs" / "fin_Eplus_split21.accepted.json").write_text(json.dumps(legacy_acc), encoding="utf-8")
+
+                self.assertFalse(
+                    fleet.validate_accepted_cert_record(
+                        legacy_acc, legacy_meta, "fin_Eplus_split21", eplus_sp["claim"], base_dir=rem_root
+                    )
+                )
+                old_home = os.environ.get("HOME")
+                try:
+                    os.environ["HOME"] = str(fake_home)
+                    st_loc = fleet.probe_fleet(["local"], manifest_claims={eplus_sp["id"]: eplus_sp["claim"]})
+                finally:
+                    if old_home is not None:
+                        os.environ["HOME"] = old_home
+                self.assertEqual(st_loc["hosts"][0]["verified_certs"], [])
+                self.assertFalse(fleet.evaluate_job_fleet_status(eplus_sp, st_loc)["verified"])
+                self.assertEqual(fleet.select_jobs_for_launch([eplus_sp], st_loc, 1), [eplus_sp])
 
 
 if __name__ == "__main__":

@@ -26,6 +26,7 @@ Enforces `AGENTS.md` §5a & §6 fail-closed:
 import argparse
 import concurrent.futures as cf
 import fcntl
+import hashlib
 import json
 import math
 import os
@@ -42,9 +43,12 @@ sys.path.insert(0, str(ROOT_DIR / "finiteness"))
 import target_net  # noqa: E402
 
 REMOTE_DIR = "gemini-a631-burnside-compute"
+ENGINE_SEARCH_VERSION = "bbeam-v3"
+CERT_SCHEMA_VERSION = "cert-v2"
 MIN_FREE_DISK_GB = 3.0
 MIN_SLOT_CORES = 2
 MIN_SLOT_MEM_GB = 3
+_CACHED_MANIFEST_CLAIMS = None
 
 DROPLET_PRICING = {
     "big": {
@@ -216,10 +220,19 @@ def verifier_argv_from_claim(claim: dict) -> list:
 
 
 def validate_accepted_cert_record(
-    cert_data: dict, meta_data: dict, expected_job: str = "", expected_claim: dict = None
+    cert_data: dict,
+    meta_data: dict,
+    expected_job: str = "",
+    expected_claim: dict = None,
+    base_dir: pathlib.Path = None,
 ) -> bool:
-    """Fail-closed validator for atomic `certs/<job>.accepted.json` against `jobs/<job>.meta.json` and manifest claim."""
+    """Fail-closed validator for versioned, SHA-256-bound `certs/<job>.accepted.json` against `jobs/<job>.meta.json`,
+    current manifest claim, and (when `base_dir` is provided) independent `verify_cert.py` replay of the `.cert` bytes.
+    Unversioned (`cert_schema != CERT_SCHEMA_VERSION`) inherited records are quarantined fail-closed.
+    """
     if not isinstance(cert_data, dict) or not isinstance(meta_data, dict):
+        return False
+    if cert_data.get("cert_schema") != CERT_SCHEMA_VERSION or meta_data.get("cert_schema") != CERT_SCHEMA_VERSION:
         return False
     job = cert_data.get("job")
     if not isinstance(job, str) or not job:
@@ -235,14 +248,42 @@ def validate_accepted_cert_record(
     if not isinstance(claim, dict) or claim != meta_data.get("claim"):
         return False
     try:
-        verifier_argv_from_claim(claim)
+        derived_argv = verifier_argv_from_claim(claim)
     except ValueError:
         return False
+    if cert_data.get("verifier_argv") != derived_argv:
+        return False
     if expected_claim is not None and claim != expected_claim:
+        return False
+    c_sha = cert_data.get("cert_sha256", "")
+    v_sha = cert_data.get("verifier_sha256", "")
+    if not (isinstance(c_sha, str) and len(c_sha) == 64 and c_sha == meta_data.get("cert_sha256")):
+        return False
+    if not (isinstance(v_sha, str) and len(v_sha) == 64 and v_sha == meta_data.get("verifier_sha256")):
         return False
     acc = cert_data.get("accepted_line", "")
     if not isinstance(acc, str) or not acc.startswith("ACCEPTED ["):
         return False
+
+    if base_dir is not None:
+        base_p = pathlib.Path(base_dir).resolve()
+        raw_name = os.path.basename(str(cert_data.get("cert_file", "") or ""))
+        cert_p = base_p / "certs" / raw_name
+        ver_p = base_p / "verifier" / "verify_cert.py"
+        if not raw_name or not cert_p.is_file() or not ver_p.is_file():
+            return False
+        if hashlib.sha256(cert_p.read_bytes()).hexdigest() != c_sha:
+            return False
+        if hashlib.sha256(ver_p.read_bytes()).hexdigest() != v_sha:
+            return False
+        v_res = subprocess.run(
+            [sys.executable, "-O", str(ver_p)] + derived_argv + [str(cert_p)],
+            cwd=str(base_p),
+            capture_output=True,
+            text=True,
+        )
+        if v_res.returncode != 0 or (v_res.stdout or "").strip() != acc:
+            return False
     return True
 
 
@@ -287,83 +328,43 @@ def _exact_disk_mem_guards(hinfo: dict) -> tuple:
     return True, "ok"
 
 
-def check_stage_host_guard(hinfo: dict) -> tuple:
-    """Enforce §5a disk + 25% free floor + half-free >= (2 cores, 3G RAM) before compiling/self-testing on a host."""
-    if not hinfo.get("reachable"):
-        return False, f"host unreachable: {hinfo.get('error', 'unknown')}", {}
-    ok_dm, msg_dm = _exact_disk_mem_guards(hinfo)
-    if not ok_dm:
-        return False, msg_dm, {}
-    nproc = int(hinfo.get("nproc", 0))
-    free_c = int(hinfo.get("free_cores_est", 0))
-    total_mem = float(hinfo.get("mem_total_gb", 0.0))
-    avail_mem = float(hinfo.get("mem_avail_gb", 0.0))
-    if "mem_avail_kib" in hinfo:
-        avail_mem = int(hinfo["mem_avail_kib"]) / 1048576.0
-    if "mem_total_kib" in hinfo:
-        total_mem = int(hinfo["mem_total_kib"]) / 1048576.0
-    if nproc <= 0 or total_mem <= 0.0:
-        return False, "invalid host CPU/RAM probe", {}
-    if free_c < math.ceil(nproc * 0.25) or avail_mem < total_mem * 0.25:
-        return (
-            False,
-            f"below 25% free floor for staging (free_cores={free_c}/{nproc}, avail_mem={avail_mem:.2f}G/{total_mem:.2f}G)",
-            {},
-        )
-    half_cores = int(math.floor(free_c * 0.5))
-    half_mem = int(math.floor(avail_mem * 0.5))
-    if half_cores < MIN_SLOT_CORES or half_mem < MIN_SLOT_MEM_GB:
-        return (
-            False,
-            f"half-free staging budget ({half_cores} cores, {half_mem}G RAM) below minimum "
-            f"({MIN_SLOT_CORES} cores, {MIN_SLOT_MEM_GB}G RAM)",
-            {},
-        )
-    ci_active = bool(hinfo.get("ci_runner_active"))
-    hi_start = (nproc // 2) if ci_active else 0
-    pinned_busy = set()
-    for p in hinfo.get("processes", []):
-        parsed = parse_core_list(p.get("affinity", ""), nproc)
-        if parsed and len(parsed) < nproc:
-            pinned_busy |= parsed
-    cand_cores = [c for c in range(nproc - 1, hi_start - 1, -1) if c not in pinned_busy]
-    if len(cand_cores) < MIN_SLOT_CORES:
-        return False, "fewer than 2 unpinned cores available in allowed staging range", {}
-    sc = sorted(cand_cores[:MIN_SLOT_CORES])
-    core_range = f"{sc[0]}-{sc[-1]}" if sc == list(range(sc[0], sc[-1] + 1)) else ",".join(str(x) for x in sc)
-    return True, "ok", {"mem_gb": min(4, half_mem), "core_range": core_range}
-
-
-def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5) -> tuple:
-    """Pure §5a cumulative resource guard & slot allocator.
-    Never rounds up above floor(free * max_share), and deducts existing burnside-compute allocations
-    from BOTH the cumulative host share and the 8-core CI ceiling.
+def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_bins: bool = True) -> tuple:
+    """Compute unsplit remaining cumulative §5a CPU, RAM, and allowed core set on a host.
+    Shared by `check_stage_host_guard`, `compute_host_slot_budget`, and `check_locked_launch_eligibility`
+    so staging, planning, and locked single-slot launch checks enforce identical cumulative invariants
+    without double-splitting integer capacities across two slots.
     """
     if not (0.0 < max_share <= 0.5):
         raise ValueError(f"--max-share must be in (0.0, 0.5] per AGENTS.md §5a (got {max_share})")
-    if not hinfo.get("reachable") or not hinfo.get("bins_ready"):
-        return False, "host unreachable or binaries not staged", []
+    if not hinfo.get("reachable"):
+        return False, f"host unreachable: {hinfo.get('error', 'unknown')}", {}
+    if require_bins and not hinfo.get("bins_ready"):
+        return False, "host unreachable or binaries not staged", {}
 
     ok_dm, msg_dm = _exact_disk_mem_guards(hinfo)
     if not ok_dm:
-        return False, msg_dm, []
+        return False, msg_dm, {}
 
     nproc = int(hinfo.get("nproc", 0))
     free_c = int(hinfo.get("free_cores_est", 0))
     total_mem = int(hinfo["mem_total_kib"]) / 1048576.0 if "mem_total_kib" in hinfo else float(hinfo.get("mem_total_gb", 0.0))
     avail_mem = int(hinfo["mem_avail_kib"]) / 1048576.0 if "mem_avail_kib" in hinfo else float(hinfo.get("mem_avail_gb", 0.0))
     if nproc <= 0 or total_mem <= 0.0:
-        return False, "invalid host CPU/RAM probe", []
+        return False, "invalid host CPU/RAM probe", {}
 
     if free_c < math.ceil(nproc * 0.25) or avail_mem < total_mem * 0.25:
         return (
             False,
             f"below 25% free floor (free_cores={free_c}/{nproc}, avail_mem={avail_mem:.2f}G/{total_mem:.2f}G)",
-            [],
+            {},
         )
 
-    # Measure existing burnside-compute core & RAM reservations on this host
+    # Include ALL userland pinned affinities on the host (independent of command name) + our live metadata!
     pinned_busy = set()
+    for c_idx in hinfo.get("all_pinned_cores", []):
+        if isinstance(c_idx, int) and 0 <= c_idx < nproc:
+            pinned_busy.add(c_idx)
+
     our_pinned_cores = set()
     our_unpinned_cores = 0
     our_busy_cpu_cores = 0.0
@@ -414,17 +415,43 @@ def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5) -> tuple:
             False,
             f"cumulative §5a budget ({budget_cores} new cores after {existing_our_cores} active, {mem_cap_gb}G RAM) "
             f"is below job minimum ({MIN_SLOT_CORES} cores, {MIN_SLOT_MEM_GB}G RAM)",
-            [],
+            {},
         )
 
     min_core_id = (nproc // 2) if ci_active else 0
     candidate_cores = [c for c in range(nproc - 1, min_core_id - 1, -1) if c not in pinned_busy]
     candidate_cores.reverse()
     if len(candidate_cores) < MIN_SLOT_CORES:
-        return False, "fewer than 2 unpinned cores available in allowed range", []
+        return False, "fewer than 2 unpinned cores available in allowed range", {}
 
     budget_cores = min(budget_cores, len(candidate_cores))
-    chosen_cores = candidate_cores[-budget_cores:]
+    return True, "ok", {
+        "nproc": nproc,
+        "budget_cores": budget_cores,
+        "mem_cap_gb": mem_cap_gb,
+        "candidate_cores": candidate_cores,
+        "existing_our_cores": existing_our_cores,
+    }
+
+
+def check_stage_host_guard(hinfo: dict, max_share: float = 0.5) -> tuple:
+    """Enforce full cumulative §5a disk, 25% free floor, CI 8-core ceiling, and half-free >= (2c, 3G) before staging."""
+    ok, reason, cap = compute_host_unsplit_capacity(hinfo, max_share=max_share, require_bins=False)
+    if not ok:
+        return False, reason, {}
+    sc = sorted(cap["candidate_cores"][-MIN_SLOT_CORES:])
+    core_range = f"{sc[0]}-{sc[-1]}" if sc == list(range(sc[0], sc[-1] + 1)) else ",".join(str(x) for x in sc)
+    return True, "ok", {"mem_gb": min(4, cap["mem_cap_gb"]), "core_range": core_range}
+
+
+def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5) -> tuple:
+    """Pure §5a cumulative resource guard & slot allocator."""
+    ok, reason, cap = compute_host_unsplit_capacity(hinfo, max_share=max_share, require_bins=True)
+    if not ok:
+        return False, reason, []
+    budget_cores = cap["budget_cores"]
+    mem_cap_gb = cap["mem_cap_gb"]
+    chosen_cores = cap["candidate_cores"][-budget_cores:]
 
     n_slots = 2 if (budget_cores >= 2 * MIN_SLOT_CORES and mem_cap_gb >= 2 * MIN_SLOT_MEM_GB) else 1
     slot_c = budget_cores // n_slots
@@ -506,6 +533,7 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
 
         ver_args = verifier_argv_from_claim(claim)
         search_sig = {
+            "engine_version": ENGINE_SEARCH_VERSION,
             "claim": claim,
             "beam": beam,
             "steps": steps,
@@ -563,10 +591,9 @@ def evaluate_job_fleet_status(sp: dict, fleet_state: dict) -> dict:
             st = m.get("state", "")
             if st == "FINISHED_NO_HIT":
                 claim_ok = (exp_claim is None) or (m.get("claim") == exp_claim)
-                # Backward-compatible when search_sig is omitted in synthetic unit-test fixtures
-                sig_ok = (exp_sig is None) or (m.get("search_sig") is None and m.get("claim") is None) or (
-                    m.get("search_sig") == exp_sig if m.get("search_sig") is not None else claim_ok
-                )
+                # When a search_sig is specified on the current spec, require exact search_sig equality
+                # (so older metadata missing search_sig or using an older mirror/engine version is NOT reused!).
+                sig_ok = (m.get("search_sig") == exp_sig) if (exp_sig is not None) else claim_ok
                 if claim_ok and sig_ok:
                     finished_no_hit = True
             elif st in ("REJECTED_CERT", "FAILED_SOLVER"):
@@ -579,6 +606,47 @@ def evaluate_job_fleet_status(sp: dict, fleet_state: dict) -> dict:
         "finished_no_hit": finished_no_hit and matched_cert is None,
         "failed_or_rejected": failed_or_rejected and not is_live and matched_cert is None,
     }
+
+
+def check_locked_launch_eligibility(
+    hinfo: dict, spec: dict, req_slot: dict, max_share: float = 0.5, rerun_finished: bool = False
+) -> tuple:
+    """Host-lock eligibility gate verifying:
+      1. `spec['id']` is NOT already running on this host (even with `--rerun-finished`, preventing duplicate writers),
+         and has not just completed for the current signature (unless `rerun_finished` is True).
+      2. Unsplit remaining cumulative host/CI capacity covers `(req_c, req_m)` (no double-split rounding loss).
+      3. Every requested core in `req_slot['core_range']` lies inside the freshly recomputed eligible `candidate_cores`
+         (so if CI came online or another process pinned those cores before the lock, launch fails closed).
+    """
+    ev = evaluate_job_fleet_status(spec, {"hosts": [hinfo]})
+    if ev["live"]:
+        return False, f"job {spec.get('id')} is already running live on this host"
+    if (not rerun_finished) and (ev["verified"] or ev["finished_no_hit"]):
+        return False, f"job {spec.get('id')} already completed for current signature"
+
+    ok, reason, cap = compute_host_unsplit_capacity(hinfo, max_share=max_share, require_bins=True)
+    if not ok:
+        return False, reason
+
+    nproc = cap["nproc"]
+    req_c = int(req_slot.get("cores", 0))
+    req_m = int(req_slot.get("mem_gb", 0))
+    req_set = parse_core_list(str(req_slot.get("core_range", "")), nproc)
+    elig_set = set(cap["candidate_cores"])
+
+    if req_c < MIN_SLOT_CORES or req_m < MIN_SLOT_MEM_GB or len(req_set) != req_c:
+        return False, f"invalid requested slot ({req_c}c, {req_m}G, range={req_slot.get('core_range')!r})"
+    if req_c > cap["budget_cores"] or req_m > cap["mem_cap_gb"]:
+        return (
+            False,
+            f"unsplit remaining capacity ({cap['budget_cores']}c/{cap['mem_cap_gb']}G) < requested ({req_c}c/{req_m}G)",
+        )
+    if not (req_set <= elig_set):
+        return (
+            False,
+            f"requested cores {req_slot.get('core_range')!r} outside permitted unpinned range (eligible={sorted(elig_set)})",
+        )
+    return True, "ok"
 
 
 def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun_finished: bool = False) -> list:
@@ -719,11 +787,18 @@ def run_verified_job_lifecycle(
 
     final_raw = certs_dir / f"{jid}.{run_id}.cert"
     os.replace(tmp_raw, final_raw)
+    ver_py_path = base_dir / "verifier" / "verify_cert.py"
+    cert_sha256 = hashlib.sha256(final_raw.read_bytes()).hexdigest()
+    verifier_sha256 = hashlib.sha256(ver_py_path.read_bytes()).hexdigest()
 
     cert_record = {
+        "cert_schema": CERT_SCHEMA_VERSION,
         "job": jid,
         "run_id": run_id,
         "claim": claim,
+        "verifier_argv": derived_ver_argv,
+        "cert_sha256": cert_sha256,
+        "verifier_sha256": verifier_sha256,
         "accepted_line": acc_line,
         "cert_file": final_raw.name,
         "verified_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -731,7 +806,15 @@ def run_verified_job_lifecycle(
     tmp_acc = certs_dir / f".tmp.{jid}.{run_id}.accepted.json"
     tmp_acc.write_text(json.dumps(cert_record, indent=2), encoding="utf-8")
     # Update meta to VERIFIED first, then atomically publish accepted.json so readers never see a mismatch
-    write_meta("VERIFIED", {"accepted_line": acc_line})
+    write_meta(
+        "VERIFIED",
+        {
+            "cert_schema": CERT_SCHEMA_VERSION,
+            "accepted_line": acc_line,
+            "cert_sha256": cert_sha256,
+            "verifier_sha256": verifier_sha256,
+        },
+    )
     os.replace(tmp_acc, acc_json_path)
     return 0
 
@@ -989,6 +1072,41 @@ for ln in ps_out.splitlines():
             "ours": proc_is_ours(pid_i, args),
         })
 
+# Inspect ALL userland CPU affinities & total host CPU% without collecting foreign command lines!
+all_pinned_cores = set()
+if os.path.isdir("/proc"):
+    for e_name in os.listdir("/proc"):
+        if not e_name.isdigit():
+            continue
+        try:
+            st_txt = open(f"/proc/{e_name}/status", encoding="utf-8", errors="replace").read()
+            if "VmSize:" not in st_txt:
+                continue  # skip kernel per-CPU threads
+            for sln in st_txt.splitlines():
+                if sln.startswith("Cpus_allowed_list:"):
+                    aset = set()
+                    for part in sln.split(":", 1)[1].strip().split(","):
+                        part = part.strip()
+                        if "-" in part:
+                            a_s, b_s = part.split("-", 1)
+                            if a_s.isdigit() and b_s.isdigit():
+                                for cx in range(max(0, int(a_s)), min(nproc - 1, int(b_s)) + 1):
+                                    aset.add(cx)
+                        elif part.isdigit() and 0 <= int(part) < nproc:
+                            aset.add(int(part))
+                    if aset and len(aset) < nproc:
+                        all_pinned_cores |= aset
+                    break
+        except Exception:
+            pass
+
+total_cpu_pct = 0.0
+for pcpu_ln in sh("ps -eo pcpu= 2>/dev/null").splitlines():
+    try:
+        total_cpu_pct += float(pcpu_ln.strip())
+    except Exception:
+        pass
+
 telemetry = []
 certs = []
 job_metas = {}
@@ -1024,26 +1142,30 @@ for tf in sorted(glob.glob(os.path.join(base, "telemetry", "*.jsonl"))):
     except Exception:
         pass
 
-# Fail-closed certificate reader: ONLY accepts non-empty JSON matching jobs/<job>.meta.json!
+# Fail-closed certificate reader: quarantines unversioned/inherited records and re-verifies .cert bytes against claim!
+fleet_mod = None
+if os.path.isfile(os.path.join(base, "fleet", "fleet.py")):
+    import sys as _sys
+    _sys.path.insert(0, os.path.join(base, "fleet"))
+    try:
+        import fleet as fleet_mod
+    except Exception:
+        fleet_mod = None
+
 for cf_path in sorted(glob.glob(os.path.join(base, "certs", "*.accepted.json"))):
     try:
         c = json.loads(open(cf_path, encoding="utf-8").read())
         jid = c.get("job", "")
         m = job_metas.get(jid)
         raw_cf = os.path.basename(str(c.get("cert_file", "") or ""))
-        raw_cf_full = os.path.join(base, "certs", raw_cf) if raw_cf else ""
-        if (isinstance(m, dict)
-            and m.get("state") == "VERIFIED"
-            and c.get("run_id") and c.get("run_id") == m.get("run_id")
-            and isinstance(c.get("claim"), dict)
-            and c.get("claim") == m.get("claim")
-            and raw_cf_full and os.path.isfile(raw_cf_full) and os.path.getsize(raw_cf_full) > 0
-            and isinstance(c.get("accepted_line"), str)
-            and c["accepted_line"].startswith("ACCEPTED [")):
+        if (fleet_mod is not None
+            and fleet_mod.validate_accepted_cert_record(c, m, expected_job=jid, base_dir=base)):
             certs.append({
+                "cert_schema": c["cert_schema"],
                 "job": jid,
                 "run_id": c["run_id"],
                 "claim": c["claim"],
+                "cert_sha256": c["cert_sha256"],
                 "cert_file": raw_cf,
                 "file": os.path.basename(cf_path),
                 "summary": c["accepted_line"][:400],
@@ -1065,6 +1187,8 @@ print(json.dumps({
     "ci_runner_active": runner,
     "staged": staged,
     "bins_ready": bins_ready,
+    "all_pinned_cores": sorted(all_pinned_cores),
+    "total_cpu_pct": total_cpu_pct,
     "processes": procs,
     "telemetry": telemetry,
     "job_metas": job_metas,
@@ -1094,7 +1218,10 @@ PY
         data["cost_so_far_usd"] = round((up_s / 3600.0) * pmeta["hourly_usd"], 2)
         for p in data.get("processes", []):
             p["diagnosis"] = "" if p.get("ours") else diagnose_foreign_cmd(p.get("cmd", ""))
-        busy_cores_est = sum(p["cpu_pct"] for p in data.get("processes", [])) / 100.0
+        busy_cores_est = max(
+            sum(p["cpu_pct"] for p in data.get("processes", [])) / 100.0,
+            float(data.get("total_cpu_pct", 0.0)) / 100.0,
+        )
         free_cores_est = max(0, int(data["nproc"] - max(data["load1"], busy_cores_est)))
         data["free_cores_est"] = free_cores_est
         return data
@@ -1102,22 +1229,31 @@ PY
         return {"host": host, "reachable": False, "error": f"parse error: {e}", **pmeta}
 
 
-def probe_fleet(hosts: list) -> dict:
+def get_cached_manifest_claims() -> dict:
+    global _CACHED_MANIFEST_CLAIMS
+    if _CACHED_MANIFEST_CLAIMS is None:
+        _CACHED_MANIFEST_CLAIMS = {sp["id"]: sp["claim"] for sp in build_scheduled_job_specs()}
+    return _CACHED_MANIFEST_CLAIMS
+
+
+def probe_fleet(hosts: list, manifest_claims: dict = None) -> dict:
     hosts = dedupe_hosts(hosts)
     with cf.ThreadPoolExecutor(max_workers=max(1, len(hosts))) as ex:
         results = list(ex.map(probe_host, hosts))
     # Bind verified_certs for scheduled manifest jobs strictly to the current manifest claim!
-    manifest_claims = {sp["id"]: sp["claim"] for sp in build_scheduled_job_specs()}
-    for h in results:
-        if not h.get("reachable"):
-            continue
-        filtered = []
-        for c in h.get("verified_certs", []):
-            jid = c.get("job", "")
-            if jid in manifest_claims and c.get("claim") != manifest_claims[jid]:
+    if results:
+        if manifest_claims is None:
+            manifest_claims = get_cached_manifest_claims()
+        for h in results:
+            if not h.get("reachable"):
                 continue
-            filtered.append(c)
-        h["verified_certs"] = filtered
+            filtered = []
+            for c in h.get("verified_certs", []):
+                jid = c.get("job", "")
+                if jid in manifest_claims and c.get("claim") != manifest_claims[jid]:
+                    continue
+                filtered.append(c)
+            h["verified_certs"] = filtered
     tot_hr = round(sum(h.get("hourly_usd", 0.0) for h in results if h.get("reachable")), 2)
     tot_mo = sum(h.get("monthly_usd", 0) for h in results if h.get("reachable"))
     tot_so_far = round(sum(h.get("cost_so_far_usd", 0.0) for h in results if h.get("reachable")), 2)
@@ -1178,21 +1314,36 @@ def stage_hosts(hosts: list) -> None:
     if not build_host and remote_hosts:
         raise RuntimeError(f"None of {remote_hosts} has g++ installed to compile binaries")
 
+    def _locked_stage_run(unit_s: str, inner_sh: str) -> str:
+        py_guard = (
+            "import fcntl, os, subprocess, sys\n"
+            f'base = os.path.expanduser("~/{REMOTE_DIR}")\n'
+            'sys.path.insert(0, os.path.join(base, "fleet"))\n'
+            "import fleet\n"
+            'os.makedirs(os.path.join(base, "jobs"), exist_ok=True)\n'
+            'lf = open(os.path.join(base, "jobs", ".host_launch.lock"), "w")\n'
+            "fcntl.flock(lf.fileno(), fcntl.LOCK_EX)\n"
+            'ok, reason, caps = fleet.check_stage_host_guard(fleet.probe_host("local"))\n'
+            "if not ok:\n"
+            "    sys.stderr.write(f'stage host-lock guard refused: {reason}\\n')\n"
+            "    sys.exit(3)\n"
+            f"cmd = ['systemd-run', '--user', '--scope', '--quiet', '--unit=' + {json.dumps(unit_s)}, "
+            "f'-p', f'MemoryMax={caps[\"mem_gb\"]}G', '--', 'taskset', '-c', caps['core_range'], "
+            f"'bash', '-c', {json.dumps(inner_sh)}]\n"
+            "sys.exit(subprocess.run(cmd, cwd=base).returncode)\n"
+        )
+        return f"cd ~/{REMOTE_DIR} && python3 -c {shlex.quote(py_guard)}"
+
     if build_host:
-        bcaps = stage_caps[build_host]
         bunit = f"gemini-a631-stage-{int(time.time())}-{os.getpid()}"
         print(f"[stage] Compiling zero-dependency x86_64 C++17 binaries on {build_host} (-Wall -Wextra -Werror) ...")
-        compile_cmd = (
-            f"cd ~/{REMOTE_DIR} && "
-            f"systemd-run --user --scope --quiet --unit={shlex.quote(bunit)} -p MemoryMax={bcaps['mem_gb']}G -- "
-            f"taskset -c {bcaps['core_range']} bash -c "
-            + shlex.quote(
-                "g++ -O3 -std=c++17 -Wall -Wextra -Werror -pthread -static-libstdc++ -static-libgcc "
-                "engine/bbeam.cpp -o bin/.bbeam.new && mv -f bin/.bbeam.new bin/bbeam && "
-                "g++ -O3 -std=c++17 -Wall -Wextra -Werror -pthread -static-libstdc++ -static-libgcc "
-                "engine/c5bfs.cpp -o bin/.c5bfs.new && mv -f bin/.c5bfs.new bin/c5bfs && "
-                "./bin/bbeam --word aA --threads 1 | python3 -O verifier/verify_cert.py --target aA"
-            )
+        compile_cmd = _locked_stage_run(
+            bunit,
+            "g++ -O3 -std=c++17 -Wall -Wextra -Werror -pthread -static-libstdc++ -static-libgcc "
+            "engine/bbeam.cpp -o bin/.bbeam.new && mv -f bin/.bbeam.new bin/bbeam && "
+            "g++ -O3 -std=c++17 -Wall -Wextra -Werror -pthread -static-libstdc++ -static-libgcc "
+            "engine/c5bfs.cpp -o bin/.c5bfs.new && mv -f bin/.c5bfs.new bin/c5bfs && "
+            "./bin/bbeam --word aA --threads 1 | python3 -O verifier/verify_cert.py --target aA",
         )
         rc, out, err = run_ssh(build_host, compile_cmd, timeout=90)
         if rc != 0:
@@ -1206,22 +1357,19 @@ def stage_hosts(hosts: list) -> None:
             subprocess.run(["scp", "-q", f"{build_host}:~/{REMOTE_DIR}/bin/bbeam",
                             f"{build_host}:~/{REMOTE_DIR}/bin/c5bfs", str(tmp_bin_dir)], check=True)
             for oh in other_remotes:
-                ocaps = stage_caps[oh]
                 ounit = f"gemini-a631-stest-{int(time.time())}-{os.getpid()}"
                 print(f"[stage] Syncing compiled x86_64 binaries atomically to {oh} and running remote self-test ...")
                 subprocess.run(["scp", "-q", str(tmp_bin_dir / "bbeam"), f"{oh}:~/{REMOTE_DIR}/bin/.bbeam.new"], check=True)
                 subprocess.run(["scp", "-q", str(tmp_bin_dir / "c5bfs"), f"{oh}:~/{REMOTE_DIR}/bin/.c5bfs.new"], check=True)
                 rc, out, err = run_ssh(
                     oh,
-                    f"cd ~/{REMOTE_DIR} && "
-                    f"chmod +x bin/.bbeam.new bin/.c5bfs.new && "
+                    f"cd ~/{REMOTE_DIR} && chmod +x bin/.bbeam.new bin/.c5bfs.new && "
                     f"mv -f bin/.bbeam.new bin/bbeam && mv -f bin/.c5bfs.new bin/c5bfs && "
-                    f"systemd-run --user --scope --quiet --unit={shlex.quote(ounit)} -p MemoryMax={ocaps['mem_gb']}G -- "
-                    f"taskset -c {ocaps['core_range']} bash -c "
-                    + shlex.quote(
+                    + _locked_stage_run(
+                        ounit,
                         "./bin/bbeam --word aA --threads 1 | python3 -O verifier/verify_cert.py --target aA && "
                         "python3 finiteness/sos_pincer.py --telemetry telemetry/sos_pincer.jsonl && "
-                        "python3 finiteness/hww_dag.py --telemetry telemetry/hww_dag.jsonl"
+                        "python3 finiteness/hww_dag.py --telemetry telemetry/hww_dag.jsonl",
                     ),
                     timeout=60,
                 )
@@ -1234,12 +1382,10 @@ def stage_hosts(hosts: list) -> None:
 
         rc_diag, out_diag, err_diag = run_ssh(
             build_host,
-            f"cd ~/{REMOTE_DIR} && "
-            f"systemd-run --user --scope --quiet --unit={shlex.quote(bunit)}-diag -p MemoryMax={bcaps['mem_gb']}G -- "
-            f"taskset -c {bcaps['core_range']} bash -c "
-            + shlex.quote(
+            _locked_stage_run(
+                f"{bunit}-diag",
                 "python3 finiteness/sos_pincer.py --telemetry telemetry/sos_pincer.jsonl && "
-                "python3 finiteness/hww_dag.py --telemetry telemetry/hww_dag.jsonl"
+                "python3 finiteness/hww_dag.py --telemetry telemetry/hww_dag.jsonl",
             ),
             timeout=45,
         )
@@ -1248,17 +1394,23 @@ def stage_hosts(hosts: list) -> None:
 
 
 def build_remote_launch_command(
-    jname: str, run_id: str, unit_name: str, sl: dict, spec: dict, max_share: float = 0.5
+    jname: str,
+    run_id: str,
+    unit_name: str,
+    sl: dict,
+    spec: dict,
+    max_share: float = 0.5,
+    rerun_finished: bool = False,
 ) -> str:
     """Build atomic remote launch command holding a host-side `fcntl.flock` on `jobs/.host_launch.lock`
-    across live §5a re-probing, immutable per-run spec write, systemd-run scope launch, and worker `meta.json` ack.
+    across `check_locked_launch_eligibility` (checking live duplicate job IDs, unsplit remaining capacity,
+    and eligible core subset), immutable per-run spec write, systemd-run scope launch, and worker `meta.json` ack.
     """
     spec_payload = json.dumps(spec)
     spec_rel = f"jobs/{jname}.{run_id}.spec.json"
     q_spec = shlex.quote(spec_rel)
     q_unit = shlex.quote(unit_name)
     q_run = shlex.quote(run_id)
-    q_jname = shlex.quote(jname)
     q_cores = shlex.quote(str(sl["core_range"]))
 
     inner_worker = (
@@ -1280,22 +1432,19 @@ def build_remote_launch_command(
         'os.makedirs(os.path.join(base, "jobs"), exist_ok=True)\n'
         'lf = open(os.path.join(base, "jobs", ".host_launch.lock"), "w")\n'
         "fcntl.flock(lf.fileno(), fcntl.LOCK_EX)\n"
+        f"sp = json.loads({json.dumps(spec_payload)})\n"
+        f"req_sl = {json.dumps({'cores': int(sl['cores']), 'core_range': str(sl['core_range']), 'mem_gb': int(sl['mem_gb'])})}\n"
         'hinfo = fleet.probe_host("local")\n'
-        f"ok, reason, live_slots = fleet.compute_host_slot_budget(hinfo, max_share={float(max_share)})\n"
-        "avail_c = sum(s['cores'] for s in live_slots)\n"
-        "avail_m = sum(s['mem_gb'] for s in live_slots)\n"
-        f"req_c, req_m = {int(sl['cores'])}, {int(sl['mem_gb'])}\n"
-        f"req_set = fleet.parse_core_list({json.dumps(str(sl['core_range']))}, int(hinfo.get('nproc', 1)))\n"
-        "busy_set = set()\n"
-        "for p in hinfo.get('processes', []):\n"
-        "    cs = fleet.parse_core_list(p.get('affinity', ''), int(hinfo.get('nproc', 1)))\n"
-        "    if cs and len(cs) < int(hinfo.get('nproc', 1)): busy_set |= cs\n"
-        "for m in (hinfo.get('job_metas') or {}).values():\n"
-        "    if isinstance(m, dict) and m.get('live') and m.get('state') == 'RUNNING':\n"
-        "        busy_set |= fleet.parse_core_list(str(m.get('core_range', '')), int(hinfo.get('nproc', 1)))\n"
-        "if (not ok) or avail_c < req_c or avail_m < req_m or (req_set & busy_set):\n"
-        "    sys.stderr.write(f'host-lock guard refused concurrent slot: {reason} (avail={avail_c}c/{avail_m}G)\\n')\n"
+        f"ok, reason = fleet.check_locked_launch_eligibility(hinfo, sp, req_sl, max_share={float(max_share)}, rerun_finished={bool(rerun_finished)})\n"
+        "if not ok:\n"
+        "    sys.stderr.write(f'host-lock guard refused launch: {reason}\\n')\n"
         "    sys.exit(3)\n"
+        f"spec_p = os.path.join(base, {json.dumps(spec_rel)})\n"
+        "tmp_sp = spec_p + '.tmp'\n"
+        "with open(tmp_sp, 'w', encoding='utf-8') as sf:\n"
+        "    sf.write(json.dumps(sp))\n"
+        "    sf.flush()\n"
+        "os.replace(tmp_sp, spec_p)\n"
         f"r = subprocess.run(['setsid', '-f', 'bash', '-c', {json.dumps(inner_worker)}], "
         "stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)\n"
         "if r.returncode != 0: sys.exit(r.returncode)\n"
@@ -1317,16 +1466,16 @@ def build_remote_launch_command(
 
     return (
         f"cd ~/{REMOTE_DIR} && "
-        f"{{ cat > {q_spec}.tmp << 'JSONEOF'\n{spec_payload}\nJSONEOF\n}} && "
-        f"mv -f {q_spec}.tmp {q_spec} && "
-        f"cp -f {q_spec} jobs/{q_jname}.spec.json && "
+        f"(command -v loginctl >/dev/null 2>&1 && loginctl enable-linger \"$USER\" >/dev/null 2>&1 || true) && "
         f"systemd-run --user --scope --quiet --unit={q_unit}-probe -p MemoryMax={int(sl['mem_gb'])}G -- true && "
         f"python3 -c {shlex.quote(locked_launch_py)}"
     )
 
 
-def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool = False) -> None:
-    """Launch preflighted finiteness & J_2 shards strictly within cumulative AGENTS.md §5a budgets."""
+def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool = False) -> bool:
+    """Launch preflighted finiteness & J_2 shards strictly within cumulative AGENTS.md §5a budgets.
+    Returns False (causing CLI exit 1) if any planned launch fails closed under the remote host lock.
+    """
     if not (0.0 < max_share <= 0.5):
         raise SystemExit(f"ERROR: --max-share must be in (0.0, 0.5] per AGENTS.md §5a (got {max_share})")
 
@@ -1335,7 +1484,8 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
     with open(lock_path, "w", encoding="utf-8") as lock_f:
         fcntl.flock(lock_f.fileno(), fcntl.LOCK_EX)
         specs = build_scheduled_job_specs()
-        state = probe_fleet(hosts)
+        claims_map = {sp["id"]: sp["claim"] for sp in specs}
+        state = probe_fleet(hosts, manifest_claims=claims_map)
 
         # Compute available cumulative §5a slots across deduplicated hosts
         host_slots = []
@@ -1352,15 +1502,16 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
             total_slots += len(slots)
 
         if total_slots == 0:
-            return
+            return True
 
         queued_jobs = select_jobs_for_launch(specs, state, max_count=total_slots, rerun_finished=rerun_finished)
         if not queued_jobs:
             print("[launch] All manifest jobs are either currently running or already completed (pass --rerun-finished to replay).")
-            return
+            return True
 
         q_idx = 0
         ts_now = int(time.time())
+        any_failed = False
         for host, slots in host_slots:
             for s_i, sl in enumerate(slots):
                 if q_idx >= len(queued_jobs):
@@ -1371,7 +1522,9 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
                 run_id = f"{jname}-{ts_now}-{os.getpid()}-{s_i}"
                 unit_name = f"gemini-a631-bc-{jname}-{ts_now}-{s_i}"
 
-                remote_cmd = build_remote_launch_command(jname, run_id, unit_name, sl, sp, max_share=max_share)
+                remote_cmd = build_remote_launch_command(
+                    jname, run_id, unit_name, sl, sp, max_share=max_share, rerun_finished=rerun_finished
+                )
                 rc, _, err = run_ssh(host, remote_cmd, timeout=25)
                 if rc == 0:
                     print(
@@ -1379,7 +1532,9 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
                         f"(cores {sl['core_range']}, systemd MemoryMax={sl['mem_gb']}G)"
                     )
                 else:
+                    any_failed = True
                     print(f"[launch] FAILED closed on {host} for {jname}: {err.strip() or 'worker did not acknowledge startup'}")
+        return not any_failed
 
 
 def stop_our_jobs(hosts: list) -> None:
@@ -1500,9 +1655,11 @@ def main():
         stage_hosts(hosts)
         print_status_report(probe_fleet(hosts))
     elif args.action == "launch":
-        launch_safe_shards(hosts, max_share=args.max_share, rerun_finished=args.rerun_finished)
+        ok_launch = launch_safe_shards(hosts, max_share=args.max_share, rerun_finished=args.rerun_finished)
         time.sleep(1)
         print_status_report(probe_fleet(hosts))
+        if not ok_launch:
+            sys.exit(1)
     elif args.action == "stop":
         stop_our_jobs(hosts)
 

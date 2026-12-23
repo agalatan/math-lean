@@ -37,10 +37,14 @@
 #include <cstdlib>
 #include <cstring>
 #include <deque>
+#include <errno.h>
+#include <fcntl.h>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <sys/stat.h>
 #include <thread>
 #include <unistd.h>
 #include <unordered_map>
@@ -671,20 +675,67 @@ int main(int argc, char **argv) {
            << jobList.size() << " jobs)\n";
       return 2;
     }
-    // Purge any stale certificate at destination BEFORE running so LIMIT/EXHAUSTED/NOT-IN-K never leaves old proofs!
-    std::remove(emit_cert_path.c_str());
-    if (ifstream(emit_cert_path).good()) {
-      cerr << "output error: cannot remove stale --emit-cert file " << emit_cert_path << "\n";
+    namespace fs = std::filesystem;
+    std::error_code ec_em;
+    fs::path em_norm = fs::weakly_canonical(fs::path(emit_cert_path), ec_em);
+    if (ec_em) em_norm = fs::absolute(fs::path(emit_cert_path), ec_em).lexically_normal();
+
+    struct stat st_em {};
+    bool em_exists = (::lstat(emit_cert_path.c_str(), &st_em) == 0);
+    if (!em_exists && errno != ENOENT) {
+      cerr << "output error: cannot inspect --emit-cert destination " << emit_cert_path << "\n";
       return 2;
     }
-    string probe_tmp = emit_cert_path + ".tmp." + to_string(long(getpid()));
-    ofstream probe_f(probe_tmp, ios::out | ios::trunc);
-    if (!probe_f.is_open() || !probe_f.good()) {
-      cerr << "output error: cannot write --emit-cert destination " << emit_cert_path << "\n";
+    if (em_exists && !S_ISREG(st_em.st_mode)) {
+      cerr << "output error: --emit-cert destination must be a regular file (not a directory/symlink/special): "
+           << emit_cert_path << "\n";
       return 2;
     }
-    probe_f.close();
-    std::remove(probe_tmp.c_str());
+
+    auto aliases_dest = [&](const string &other_p, const char *flag_name) -> bool {
+      if (other_p.empty()) return false;
+      std::error_code ec_o;
+      fs::path o_norm = fs::weakly_canonical(fs::path(other_p), ec_o);
+      if (ec_o) o_norm = fs::absolute(fs::path(other_p), ec_o).lexically_normal();
+      if (em_norm == o_norm) {
+        cerr << "input error: --emit-cert destination aliases " << flag_name << " (" << other_p << ")\n";
+        return true;
+      }
+      struct stat st_o {};
+      if (em_exists && ::stat(other_p.c_str(), &st_o) == 0 &&
+          st_em.st_dev == st_o.st_dev && st_em.st_ino == st_o.st_ino) {
+        cerr << "input error: --emit-cert destination refers to the same inode as " << flag_name << "\n";
+        return true;
+      }
+      return false;
+    };
+    if (aliases_dest(jobs_path, "--jobs") || aliases_dest(telemetry_path, "--telemetry") ||
+        aliases_dest(table_path, "--table")) {
+      return 2;
+    }
+
+    // Purge any stale regular certificate file BEFORE running so LIMIT/EXHAUSTED/NOT-IN-K never leaves old proofs!
+    if (em_exists) {
+      if (::unlink(emit_cert_path.c_str()) != 0) {
+        cerr << "output error: cannot unlink stale --emit-cert file " << emit_cert_path << "\n";
+        return 2;
+      }
+    }
+
+    string probe_tmpl = emit_cert_path + ".tmp.XXXXXX";
+    vector<char> tmpl_buf(probe_tmpl.begin(), probe_tmpl.end());
+    tmpl_buf.push_back('\0');
+    int pfd = ::mkstemp(tmpl_buf.data());
+    if (pfd < 0) {
+      cerr << "output error: cannot create exclusive temp file for --emit-cert " << emit_cert_path << "\n";
+      return 2;
+    }
+    int cr = ::close(pfd);
+    int ur = ::unlink(tmpl_buf.data());
+    if (cr != 0 || ur != 0) {
+      cerr << "output error: failed temp-file probe for --emit-cert " << emit_cert_path << "\n";
+      return 2;
+    }
   }
 
   hww34::Collector col;
@@ -783,6 +834,7 @@ int main(int argc, char **argv) {
 
       long best_cond_short = -1;
       string best_cond_status = "";
+      bool hit_state_limit = false;
       for (size_t b = 0; b < batch.size() && found < 0; ++b) {
         ++expanded;
         uint32_t pid = batch[b];
@@ -810,10 +862,15 @@ int main(int argc, char **argv) {
             continue;
           }
 
+          int l = int(x.s.size());
+          if (l > 0 && long(nodes.size()) >= maxStates) {
+            hit_state_limit = true;
+            continue;
+          }
+
           uint32_t nid = uint32_t(nodes.size());
           idx[x.s] = nid;
           nodes.push_back({x.s, pid, x.tag, step_clean, x.witness});
-          int l = int(x.s.size());
 
           if (l == 0) {
             found = nid;
@@ -834,6 +891,9 @@ int main(int argc, char **argv) {
       if (found < 0 && best_cond_short >= 0) {
         found = best_cond_short;
         status = best_cond_status;
+      } else if (found < 0 && hit_state_limit) {
+        status = "LIMIT";
+        break;
       }
 
       if (!telemetry_path.empty() && (expanded % 256 == 0 || found >= 0)) {
@@ -865,24 +925,38 @@ int main(int argc, char **argv) {
                nd.s.size(), nd.witness.c_str(), nd.s.c_str());
       }
       if (!emit_cert_path.empty() && status == "SUCCESS-UNCONDITIONAL") {
-        string tmp_cert = emit_cert_path + ".tmp." + to_string(long(getpid()));
-        ofstream cf_out(tmp_cert, ios::out | ios::trunc);
-        if (!cf_out.is_open()) {
-          cerr << "output error: failed to open " << tmp_cert << "\n";
+        string tmp_tmpl = emit_cert_path + ".tmp.XXXXXX";
+        vector<char> tbuf(tmp_tmpl.begin(), tmp_tmpl.end());
+        tbuf.push_back('\0');
+        int fd = ::mkstemp(tbuf.data());
+        if (fd < 0) {
+          cerr << "output error: failed to create exclusive temp cert near " << emit_cert_path << "\n";
           return 2;
         }
-        cf_out << "MODE: C5BFS\n";
-        cf_out << "C5Start (len " << nodes[path[0]].s.size() << "): " << nodes[path[0]].s << "\n";
+        ::fchmod(fd, 0644);
+        ostringstream cert_ss;
+        cert_ss << "MODE: C5BFS\n";
+        cert_ss << "C5Start (len " << nodes[path[0]].s.size() << "): " << nodes[path[0]].s << "\n";
         for (size_t pi = 1; pi < path.size(); ++pi) {
           const auto &nd = nodes[path[pi]];
-          cf_out << "  C5Turn " << pi << ": " << nd.tag << " " << nd.witness
-                 << " -> len " << nd.s.size() << " canon=" << nd.s << "\n";
+          cert_ss << "  C5Turn " << pi << ": " << nd.tag << " " << nd.witness
+                  << " -> len " << nd.s.size() << " canon=" << nd.s << "\n";
         }
-        cf_out.flush();
-        bool ok_write = cf_out.good();
-        cf_out.close();
-        if (!ok_write || std::rename(tmp_cert.c_str(), emit_cert_path.c_str()) != 0) {
-          std::remove(tmp_cert.c_str());
+        const string payload = cert_ss.str();
+        size_t off = 0;
+        bool ok_write = true;
+        while (off < payload.size()) {
+          ssize_t wr = ::write(fd, payload.data() + off, payload.size() - off);
+          if (wr <= 0) {
+            if (wr < 0 && errno == EINTR) continue;
+            ok_write = false;
+            break;
+          }
+          off += size_t(wr);
+        }
+        if (::close(fd) != 0) ok_write = false;
+        if (!ok_write || std::rename(tbuf.data(), emit_cert_path.c_str()) != 0) {
+          ::unlink(tbuf.data());
           cerr << "output error: failed to finalize --emit-cert file " << emit_cert_path << "\n";
           return 2;
         }

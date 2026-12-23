@@ -530,6 +530,170 @@ static void emit_unfolded_cyclic_chain(ostream &os, const vector<HistoryNode> &h
   if (out_true_end) *out_true_end = cur_true;
 }
 
+struct CyclicCand {
+  double score;
+  int fox_n;
+  int syl_n;
+  int pbon;
+  int parent_hist;
+  int rot_off;
+  uint8_t theta_fl;
+  central33::ZVec z_next;
+  string s_root;
+  string next_canon;
+  bool operator<(const CyclicCand &o) const {
+    if (score != o.score) return score < o.score;
+    return next_canon < o.next_canon;
+  }
+};
+
+struct CyclicScoreWeights {
+  double alpha = 0.65;
+  double beta_per = 0.35;
+  double gamma_syl = 0.25;
+  double zeta_cent = 0.60;
+  double eta_rep = 0.18;
+};
+
+// Production cyclic parent expansion + bounded max-heap retention (shared directly with test_bbeam_core.cpp)
+static void expand_cyclic_parent_production(
+    int h_idx, const string &w, const central33::ZVec &parent_z,
+    const BurnsideQuotientDFA &dfa, const hww34::Collector &hww, const central33::CentralCollector &c33,
+    const vector<RootBrick> &bricks, const vector<BrickTrieNode> &trie,
+    bool use_c33, bool use_theta, bool light_only, bool bidir_conj,
+    int max_len, int global_min_len, size_t local_cap, const CyclicScoreWeights &wt,
+    const unordered_map<string, int> &own_map, const unordered_map<string, int> &opp_map,
+    FlatSeenFilter &local_seen, IncrementalFoxWorkspace &fws, vector<uint32_t> &pref_st,
+    unordered_map<string, central33::ZVec> &dyn_z_cache,
+    vector<CyclicCand> &loc, vector<CyclicCand> &prio) {
+  const int n = int(w.size());
+  if (n == 0) return;
+
+  auto canon_key = [&](const string &cyc, uint8_t &theta_flag) -> string {
+    string c1 = canon_rot(cyc);
+    theta_flag = 0;
+    if (!use_theta || c1.empty()) return c1;
+    string c2 = canon_rot(theta_word(c1));
+    if (c2 < c1) {
+      theta_flag = 1;
+      return c2;
+    }
+    return c1;
+  };
+
+  auto push_cand = [&](CyclicCand &&c) {
+    uint64_t h = wyhash_str(c.next_canon);
+    if (!local_seen.insert(h) || own_map.count(c.next_canon)) return;
+    // Priority records go into separate `prio` vector — NEVER breaks `loc` max-heap invariant!
+    if (c.next_canon.empty() || int(c.next_canon.size()) < global_min_len ||
+        (bidir_conj && opp_map.count(c.next_canon))) {
+      prio.push_back(std::move(c));
+      return;
+    }
+    if (loc.size() < local_cap) {
+      loc.push_back(std::move(c));
+      if (loc.size() == local_cap) make_heap(loc.begin(), loc.end());
+    } else if (c < loc.front()) {
+      pop_heap(loc.begin(), loc.end());
+      loc.back() = std::move(c);
+      push_heap(loc.begin(), loc.end());
+    }
+  };
+
+  fws.seed_parent(dfa, w, pref_st);
+  string ww = w + w;
+
+  for (int i = 0; i < n; ++i) {
+    uint32_t hi = pref_st[i];
+    char prev_char = ww[i + n - 1];
+
+    // (1) Walk 4-way Trie simultaneously for all light & special heavy bricks
+    int node = 0;
+    for (int d = 0; d < n; ++d) {
+      int c = uint8_t(ww[i + d]);
+      node = trie[node].nxt[c];
+      if (node < 0) break;
+      for (int bid : trie[node].brick_ids) {
+        const RootBrick &rb = bricks[bid];
+        const int p = rb.p;
+        int k = d + 1;
+        while (k < n && k < 5 * p && ww[i + k] == rb.s[k % p]) ++k;
+        // Skip left-extendible interior contact (same cyclic child as cut i-1)
+        if (k < n && k < 5 * p && prev_char == rb.s[p - 1]) continue;
+        // Exact length identity holds whenever k < n && k < 5*p; when k == 5*p or k == n,
+        // outer wrap-around cancellation can collapse raw much further, so never pre-prune!
+        if (k < n && k < 5 * p && (n + 5 * p - 2 * k > max_len)) continue;
+
+        string raw;
+        raw.reserve(max(0, 5 * p - k) + max(0, n - k));
+        if (5 * p > k) raw.append(rb.s5_inv, 0, 5 * p - k);
+        if (n > k) raw.append(ww, i + k, n - k);
+        string cyc = cyc_reduce(raw);
+        const int clen = int(cyc.size());
+        if (clen > max_len) continue;
+
+        int fn = fws.eval_delta(dfa, hi, rb.s5_inv);
+        int syl = c5_syllable_count(cyc, true);
+        int pbon = periodic_bonus(cyc, true);
+        int rbon = lag3_and_repeat_bonus(cyc);
+        uint8_t tfl = 0;
+        string ck = canon_key(cyc, tfl);
+        central33::ZVec zn = use_c33 ? c33.step_z(parent_z, rb.z_delta, tfl != 0) : central33::ZVec{};
+        int zcost = use_c33 ? central33::CentralCollector::lee_cost(zn, 3) : 0;
+        double sc = double(fn) + wt.alpha * double(clen) + wt.gamma_syl * double(syl) +
+                    wt.zeta_cent * double(zcost) - wt.beta_per * double(pbon) - wt.eta_rep * double(rbon);
+        push_cand(CyclicCand{sc, fn, syl, pbon, h_idx, i, tfl, zn, rb.s, std::move(ck)});
+      }
+    }
+
+    // (2) Dynamic periodic detector for arbitrary heavy roots 6 <= p <= 18 with k >= ceil(1.75*p)
+    if (!light_only) {
+      for (int p = 6; p <= 18; ++p) {
+        int need_k = (7 * p + 3) / 4; // 1.75 periods (Fox.cpp gem!)
+        if (need_k > n) break;
+        if (inv_let(uint8_t(ww[i])) == int(uint8_t(ww[i + p - 1]))) continue;
+        int k = p;
+        while (k < n && k < 5 * p && ww[i + k] == ww[i + (k % p)]) ++k;
+        if (k < need_k) continue;
+        // Skip left-extendible interior contact ONLY when match is neither full word nor full 5th power!
+        if (k < n && k < 5 * p && prev_char == ww[i + p - 1]) continue;
+
+        string s = ww.substr(i, p);
+        string s_inv = inv_word(s);
+        string s5_inv;
+        s5_inv.reserve(5 * p);
+        for (int r = 0; r < 5; ++r) s5_inv += s_inv;
+
+        string raw;
+        if (5 * p > k) raw.append(s5_inv, 0, 5 * p - k);
+        if (n > k) raw.append(ww, i + k, n - k);
+        string cyc = cyc_reduce(raw);
+        if (int(cyc.size()) > max_len) continue;
+
+        int fn = fws.eval_delta(dfa, hi, s5_inv);
+        int syl = c5_syllable_count(cyc, true);
+        int pbon = periodic_bonus(cyc, true);
+        int rbon = lag3_and_repeat_bonus(cyc);
+        uint8_t tfl = 0;
+        string ck = canon_key(cyc, tfl);
+        central33::ZVec zn{};
+        int zcost = 0;
+        if (use_c33) {
+          // Any rotation of s conjugates s^-5, which is central in F_2 / ([N, F_2] N^5)!
+          if (dyn_z_cache.size() >= 65536) dyn_z_cache.clear();
+          auto [it_z, fresh] = dyn_z_cache.try_emplace(canon_rot(s));
+          if (fresh) it_z->second = c33.coords_encoded(hww, s5_inv);
+          zn = c33.step_z(parent_z, it_z->second, tfl != 0);
+          zcost = central33::CentralCollector::lee_cost(zn, 3);
+        }
+        double sc = double(fn) + wt.alpha * double(cyc.size()) + wt.gamma_syl * double(syl) +
+                    wt.zeta_cent * double(zcost) - wt.beta_per * double(pbon) - wt.eta_rep * double(rbon);
+        push_cand(CyclicCand{sc, fn, syl, pbon, h_idx, i, tfl, zn, std::move(s), std::move(ck)});
+      }
+    }
+  }
+}
+
 #ifndef BBEAM_LIBRARY_ONLY
 int main(int argc, char **argv) {
   int nilp_c = 4;
@@ -588,10 +752,12 @@ int main(int argc, char **argv) {
   if ((nilp_c != 3 && nilp_c != 4) || beam_width < 1 || max_steps < 1 || max_len < 1 ||
       (mode != "collapse" && mode != "bidir-conj" && mode != "bidir-eq") ||
       !std::isfinite(alpha) || !std::isfinite(beta_per) || !std::isfinite(zeta_cent) ||
-      alpha < 0.0 || beta_per < 0.0 || zeta_cent < 0.0) {
-    cerr << "ERROR: invalid CLI numeric/mode arguments (alpha, beta, zeta must be finite and >= 0)\n";
+      !std::isfinite(gamma_syl) || !std::isfinite(eta_rep) ||
+      alpha < 0.0 || beta_per < 0.0 || zeta_cent < 0.0 || gamma_syl < 0.0 || eta_rep < 0.0) {
+    cerr << "ERROR: invalid CLI numeric/mode arguments (weights must be finite and >= 0)\n";
     return 2;
   }
+  const CyclicScoreWeights cyc_weights{alpha, beta_per, gamma_syl, zeta_cent, eta_rep};
 
   auto t_boot = chrono::steady_clock::now();
   BurnsideQuotientDFA dfa;
@@ -666,7 +832,10 @@ int main(int argc, char **argv) {
   // MODE: BIDIR_EQ (Linear Meet-in-the-Middle for U == V mod F_2^5)
   // ============================================================================
   if (mode == "bidir-eq") {
-    if (lhs_word.empty() && rhs_word.empty()) std::abort();
+    if (lhs_word.empty() && rhs_word.empty()) {
+      cerr << "ERROR: --mode bidir-eq requires --lhs and/or --rhs!\n";
+      return 2;
+    }
     string start_L = free_reduce(encode_str(lhs_word));
     string start_R = free_reduce(encode_str(rhs_word));
     if (!hww.is_trivial_encoded(start_L + inv_word(start_R))) {
@@ -979,23 +1148,6 @@ int main(int argc, char **argv) {
   int global_min_fox = fn0;
   int steps_completed = 0;
 
-  struct Cand {
-    double score;
-    int fox_n;
-    int syl_n;
-    int pbon;
-    int parent_hist;
-    int rot_off;
-    uint8_t theta_fl;
-    central33::ZVec z_next;
-    string s_root;
-    string next_canon;
-    bool operator<(const Cand &o) const {
-      if (score != o.score) return score < o.score;
-      return next_canon < o.next_canon;
-    }
-  };
-
   for (int step = 1; step <= max_steps && (!beam_A.empty() || !beam_B.empty()); ++step) {
     auto ts = chrono::steady_clock::now();
     steps_completed = step;
@@ -1011,7 +1163,7 @@ int main(int argc, char **argv) {
 
       int side_width = bidir_conj ? max(1, beam_width / 2) : beam_width;
       const size_t local_cap = size_t(side_width * 3 / max(1, n_threads)) + 1024;
-      vector<vector<Cand>> th_heap(n_threads), th_prio(n_threads);
+      vector<vector<CyclicCand>> th_heap(n_threads), th_prio(n_threads);
       atomic<int> next_bi{0};
 
       vector<thread> pool;
@@ -1025,132 +1177,20 @@ int main(int argc, char **argv) {
           unordered_map<string, central33::ZVec> dyn_z_cache;
           dyn_z_cache.reserve(4096);
 
-          auto push_cand = [&](Cand &&c) {
-            uint64_t h = wyhash_str(c.next_canon);
-            if (!local_seen.insert(h) || own_map.count(c.next_canon)) return;
-            // Priority records go into separate `prio` vector — NEVER breaks `loc` max-heap invariant!
-            if (c.next_canon.empty() || int(c.next_canon.size()) < global_min_len ||
-                (bidir_conj && opp_map.count(c.next_canon))) {
-              prio.push_back(std::move(c));
-              return;
-            }
-            if (loc.size() < local_cap) {
-              loc.push_back(std::move(c));
-              if (loc.size() == local_cap) make_heap(loc.begin(), loc.end());
-            } else if (c < loc.front()) {
-              pop_heap(loc.begin(), loc.end());
-              loc.back() = std::move(c);
-              push_heap(loc.begin(), loc.end());
-            }
-          };
-
           while (true) {
             int bi = next_bi.fetch_add(1, memory_order_relaxed);
             if (bi >= int(cur_beam.size())) break;
             int h_idx = cur_beam[bi];
-            const string &w = history[h_idx].word;
-            const int n = int(w.size());
-            if (n == 0) continue;
-
-            fws.seed_parent(dfa, w, pref_st);
-            string ww = w + w;
-
-            for (int i = 0; i < n; ++i) {
-              uint32_t hi = pref_st[i];
-              char prev_char = ww[i + n - 1];
-
-              // (1) Walk 4-way Trie simultaneously for all light & special heavy bricks
-              int node = 0;
-              for (int d = 0; d < n; ++d) {
-                int c = uint8_t(ww[i + d]);
-                node = trie[node].nxt[c];
-                if (node < 0) break;
-                for (int bid : trie[node].brick_ids) {
-                  const RootBrick &rb = bricks[bid];
-                  const int p = rb.p;
-                  int k = d + 1;
-                  while (k < n && k < 5 * p && ww[i + k] == rb.s[k % p]) ++k;
-                  // Skip left-extendible interior contact (same cyclic child as cut i-1)
-                  if (k < n && k < 5 * p && prev_char == rb.s[p - 1]) continue;
-                  // Exact length identity holds whenever k < n && k < 5*p; when k == 5*p or k == n,
-                  // outer wrap-around cancellation can collapse raw much further, so never pre-prune!
-                  if (k < n && k < 5 * p && (n + 5 * p - 2 * k > max_len)) continue;
-
-                  string raw;
-                  raw.reserve(max(0, 5 * p - k) + max(0, n - k));
-                  if (5 * p > k) raw.append(rb.s5_inv, 0, 5 * p - k);
-                  if (n > k) raw.append(ww, i + k, n - k);
-                  string cyc = cyc_reduce(raw);
-                  const int clen = int(cyc.size());
-                  if (clen > max_len) continue;
-
-                  int fn = fws.eval_delta(dfa, hi, rb.s5_inv);
-                  int syl = c5_syllable_count(cyc, true);
-                  int pbon = periodic_bonus(cyc, true);
-                  int rbon = lag3_and_repeat_bonus(cyc);
-                  uint8_t tfl = 0;
-                  string ck = canon_key(cyc, tfl);
-                  central33::ZVec zn = use_c33 ? c33.step_z(history[h_idx].z_cent, rb.z_delta, tfl != 0)
-                                               : central33::ZVec{};
-                  int zcost = use_c33 ? central33::CentralCollector::lee_cost(zn, 3) : 0;
-                  double sc = double(fn) + alpha * double(clen) + gamma_syl * double(syl) +
-                              zeta_cent * double(zcost) - beta_per * double(pbon) - eta_rep * double(rbon);
-                  push_cand(Cand{sc, fn, syl, pbon, h_idx, i, tfl, zn, rb.s, std::move(ck)});
-                }
-              }
-
-              // (2) Dynamic periodic detector for arbitrary heavy roots 6 <= p <= 18 with k >= ceil(1.75*p)
-              if (!light_only) {
-                for (int p = 6; p <= 18; ++p) {
-                  int need_k = (7 * p + 3) / 4; // 1.75 periods (Fox.cpp gem!)
-                  if (need_k > n) break;
-                  if (inv_let(uint8_t(ww[i])) == int(uint8_t(ww[i + p - 1]))) continue;
-                  int k = p;
-                  while (k < n && k < 5 * p && ww[i + k] == ww[i + (k % p)]) ++k;
-                  if (k < need_k) continue;
-                  // Skip left-extendible interior contact ONLY when match is neither full word nor full 5th power!
-                  if (k < n && k < 5 * p && prev_char == ww[i + p - 1]) continue;
-
-                  string s = ww.substr(i, p);
-                  string s_inv = inv_word(s);
-                  string s5_inv;
-                  s5_inv.reserve(5 * p);
-                  for (int r = 0; r < 5; ++r) s5_inv += s_inv;
-
-                  string raw;
-                  if (5 * p > k) raw.append(s5_inv, 0, 5 * p - k);
-                  if (n > k) raw.append(ww, i + k, n - k);
-                  string cyc = cyc_reduce(raw);
-                  if (int(cyc.size()) > max_len) continue;
-
-                  int fn = fws.eval_delta(dfa, hi, s5_inv);
-                  int syl = c5_syllable_count(cyc, true);
-                  int pbon = periodic_bonus(cyc, true);
-                  int rbon = lag3_and_repeat_bonus(cyc);
-                  uint8_t tfl = 0;
-                  string ck = canon_key(cyc, tfl);
-                  central33::ZVec zn{};
-                  int zcost = 0;
-                  if (use_c33) {
-                    // Any rotation of s conjugates s^-5, which is central in F_2 / ([N, F_2] N^5)!
-                    if (dyn_z_cache.size() >= 65536) dyn_z_cache.clear();
-                    auto [it_z, fresh] = dyn_z_cache.try_emplace(canon_rot(s));
-                    if (fresh) it_z->second = c33.coords_encoded(hww, s5_inv);
-                    zn = c33.step_z(history[h_idx].z_cent, it_z->second, tfl != 0);
-                    zcost = central33::CentralCollector::lee_cost(zn, 3);
-                  }
-                  double sc = double(fn) + alpha * double(cyc.size()) + gamma_syl * double(syl) +
-                              zeta_cent * double(zcost) - beta_per * double(pbon) - eta_rep * double(rbon);
-                  push_cand(Cand{sc, fn, syl, pbon, h_idx, i, tfl, zn, std::move(s), std::move(ck)});
-                }
-              }
-            }
+            expand_cyclic_parent_production(
+                h_idx, history[h_idx].word, history[h_idx].z_cent, dfa, hww, c33, bricks, trie,
+                use_c33, use_theta, light_only, bidir_conj, max_len, global_min_len, local_cap,
+                cyc_weights, own_map, opp_map, local_seen, fws, pref_st, dyn_z_cache, loc, prio);
           }
         });
       }
       for (auto &th : pool) th.join();
 
-      vector<Cand> merged;
+      vector<CyclicCand> merged;
       size_t tot = 0;
       for (int tid = 0; tid < n_threads; ++tid) tot += th_prio[tid].size() + th_heap[tid].size();
       merged.reserve(tot);
