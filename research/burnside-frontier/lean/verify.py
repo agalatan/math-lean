@@ -31,6 +31,7 @@ new = [
     here / "InfiniteOrderJ2AndClass6.lean",
     here / "AdianAutomorphismsAndMorseWitness.lean",
     here / "AdianCharacterAndLevelBounds.lean",
+    here / "PartnerEdgesAndShearIntertwiner.lean",
 ]
 modules = [*new]
 
