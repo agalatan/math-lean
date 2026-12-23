@@ -149,6 +149,15 @@ int main(){
         auto v=image(scale(mid(spelling(w))+inverse(M),0,1,1));
         assert(v==((w=="xY"||w=="XXYY") ? vector<int>{} : vector<int>{-1}));
     }
+    if(hits.size()==64){
+        // This particular reading fails at the very next layer.
+        const string q=expand("b1a1b1a1b1a1b4a2b3a4b4a4b3a2b3a1b1a1b2a3b2",21);
+        assert(syllables(q)==21);
+        assert(image(q+q+q+q+q)==vector<int>{1});
+        const string shortRoot="bbbb"+q+"b";
+        assert(syllables(shortRoot)==20);
+        assert(image(shortRoot+shortRoot+shortRoot+shortRoot+shortRoot).empty());
+    }
     assert(image(scale(H,0,1,1))==vector<int>{1});
     for(const string& w:hits){
         string v=expand(w,5*int(w.size())/2);

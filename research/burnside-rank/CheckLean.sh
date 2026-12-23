@@ -8,3 +8,4 @@ libs=$(printf '%s:' "$repo"/template/.lake/packages/*/.lake/build/lib/lean)
 export LEAN_PATH="${libs%:}"
 lean -j1 -DwarningAsError=true Binary.lean
 lean -j1 -DwarningAsError=true Supports.lean
+lean -j1 -DwarningAsError=true Symmetry.lean

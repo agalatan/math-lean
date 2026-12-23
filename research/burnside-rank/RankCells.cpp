@@ -30,7 +30,7 @@ void pal(const E& x,int start,int cost,Basis& z,vector<E>& roots) {
     }
 }
 
-int main() {
+int main(int argc, char** argv) {
     setup();
     // Use all monomials in degrees 5 through 10, with no compression.
     coords.clear();
@@ -129,6 +129,33 @@ int main() {
     assert(u!=w);
     for (int i=0;i<nc;i++) assert((w[i]+v[i])%5==target[i]);
 
+    if(argc>1){
+        assert(argc==2 && string(argv[1])=="--symmetry");
+        set<array<int,3>> slots;
+        Basis seen;
+        int nrows=0,i,j,k;
+        string w;
+        while(cin>>i>>j>>k>>w){
+            E q;
+            assert(0<=i && i<6 && 0<=j && j<5 && 1<=k && k<=4);
+            assert(slots.insert({i,j,k}).second);
+            for(char c:w){
+                assert(c=='a'||c=='b');
+                q=q*(c=='a'?A:B);
+            }
+            Row r=project(fifth(q));
+            auto v=matrix(r);
+            int x=i<5, y=i<5?i:1;
+            assert(v==vector<int>({k*x*x%5,k*y*y%5,k*x*y%5,
+                k*j*j%5,k*x*j%5,k*y*j%5}));
+            seen.add(r);
+            nrows++;
+        }
+        assert(cin.eof() && nrows==120 && seen.depth()==17 && !seen.independent(target));
+        cout<<"Symmetry examples "<<nrows<<" span "<<seen.depth()
+            <<" target outside "<<seen.independent(target)<<endl;
+        return 0;
+    }
     // Include repeated indices, so this also tests all smaller supports.
     Basis span;
     int seen=0,admitted=0;
