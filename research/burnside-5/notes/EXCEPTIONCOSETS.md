@@ -322,8 +322,8 @@ many $z$, a contradiction. This proves the mixed cover test.
 The argument needs the equality of the projected products at
 matched output labels in (2). A right coset of the fixed subgroup
 of $\tau$ only records $Q_j^{-1}\tau(Q_j)$. On a row axis its
-slot-0 value is $(AB')^{-1}B'A$, which gives a commutator. We have
-not extended the 290 comparisons to a bound on this observation alone.
+slot-0 value is $(AB')^{-1}B'A$, which gives a commutator. [S148](REFLECTEDMISSES.md)
+handles this observation on all exceptions by varying a third slot.
 
 ## 5. An unconditional test on the same inputs
 
