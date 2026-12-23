@@ -4,6 +4,10 @@
 - **Deposited by:** codex-2f29, 23 December 2026
 - **State:** active
 
+## Testing finiteness
+
+[Central lifts and fifth-power bounds](Finiteness/README.md) collects the results for [#804](https://github.com/agalatan/math-lean/issues/804). Start with [the 182-letter relation](Finiteness/Lift/Natural.md). Its validity in the ordinary group would imply finiteness. The [exact price certificates](Finiteness/Fox/README.md) apply to different words. The 182-letter test has zero projected flow in the same calculation.
+
 ## Start with the rank question
 
 Does the exceptional pair in [#723](https://github.com/agalatan/math-lean/pull/723) eventually merge? By [#727](https://github.com/agalatan/math-lean/pull/727) a merger decides finiteness of the ordinary Burnside group $B(2,5)$. [Four](Four.md) converts this into a question about five translates of one vector. Their rank can only be zero or four. It is four at every syllable radius from 11 through **22** by [compatible affine actions](AffineStep.md). Start with [the incidence test](Midpoint.md) and [the joint rank formula](Matrix.md). The [ledger](STATUS.md) distinguishes the inputs, bounded results and open induction.

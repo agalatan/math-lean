@@ -1,0 +1,2 @@
+minus primitive roots=348 tests=1068708 value=55871702/1000003 lower=56
+plus primitive roots=348 tests=1074450 value=56222704/1000003 lower=57

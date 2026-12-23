@@ -1,0 +1,4 @@
+minus count roots=372 tests=1039926 value=406500000/10000010 lower=41
+minus length roots=372 tests=326430 value=675000000/1000000 lower=675
+plus count roots=372 tests=1040856 value=407375001/10000010 lower=41
+plus length roots=372 tests=276954 value=660000000/1000000 lower=665

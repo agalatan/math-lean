@@ -1,0 +1,42 @@
+D length=372 Fox=276 width=64 steps=50 cap=710 overlap=200% alpha=6/10
+1 selected=52 seen=53 min_length=372 min_Fox=276 front=277
+2 selected=64 seen=117 min_length=372 min_Fox=276 front=276
+5 selected=64 seen=309 min_length=372 min_Fox=276 front=277
+10 selected=64 seen=629 min_length=372 min_Fox=276 front=278
+15 selected=64 seen=949 min_length=372 min_Fox=276 front=277
+20 selected=64 seen=1269 min_length=372 min_Fox=276 front=278
+25 selected=64 seen=1589 min_length=372 min_Fox=276 front=277
+30 selected=64 seen=1909 min_length=372 min_Fox=276 front=278
+35 selected=64 seen=2229 min_length=372 min_Fox=276 front=279
+40 selected=64 seen=2549 min_length=372 min_Fox=276 front=278
+45 selected=64 seen=2869 min_length=372 min_Fox=276 front=279
+50 selected=64 seen=3189 min_length=372 min_Fox=276 front=280
+NO HIT D selected=3189 min_length=372 min_Fox=276
+adjacent length=182 Fox=0 width=64 steps=50 cap=710 overlap=200% alpha=6/10
+1 selected=24 seen=25 min_length=182 min_Fox=0 front=5
+2 selected=64 seen=89 min_length=182 min_Fox=0 front=0
+5 selected=64 seen=281 min_length=182 min_Fox=0 front=5
+10 selected=64 seen=601 min_length=182 min_Fox=0 front=0
+15 selected=64 seen=921 min_length=182 min_Fox=0 front=5
+20 selected=64 seen=1241 min_length=182 min_Fox=0 front=0
+25 selected=64 seen=1561 min_length=182 min_Fox=0 front=15
+30 selected=64 seen=1881 min_length=182 min_Fox=0 front=10
+35 selected=64 seen=2201 min_length=182 min_Fox=0 front=5
+40 selected=64 seen=2521 min_length=182 min_Fox=0 front=10
+45 selected=64 seen=2841 min_length=182 min_Fox=0 front=5
+50 selected=64 seen=3161 min_length=182 min_Fox=0 front=5
+NO HIT adjacent selected=3161 min_length=182 min_Fox=0
+longtest length=608 Fox=572 width=64 steps=50 cap=710 overlap=200% alpha=6/10
+1 selected=48 seen=49 min_length=608 min_Fox=572 front=573
+2 selected=64 seen=113 min_length=608 min_Fox=572 front=572
+5 selected=64 seen=305 min_length=608 min_Fox=572 front=574
+10 selected=64 seen=625 min_length=608 min_Fox=572 front=575
+15 selected=64 seen=945 min_length=608 min_Fox=572 front=575
+20 selected=64 seen=1265 min_length=608 min_Fox=572 front=574
+25 selected=64 seen=1585 min_length=608 min_Fox=572 front=575
+30 selected=64 seen=1905 min_length=608 min_Fox=572 front=574
+35 selected=64 seen=2225 min_length=608 min_Fox=572 front=575
+40 selected=64 seen=2545 min_length=608 min_Fox=572 front=574
+45 selected=64 seen=2865 min_length=608 min_Fox=572 front=574
+50 selected=64 seen=3185 min_length=608 min_Fox=572 front=575
+NO HIT longtest selected=3185 min_length=608 min_Fox=572

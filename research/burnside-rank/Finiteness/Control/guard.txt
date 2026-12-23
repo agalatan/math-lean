@@ -1,0 +1,8 @@
+cap 43 nodes 7 heights [(42, 1), (43, 6)]
+cap 44 nodes 26 heights [(42, 1), (43, 6), (44, 19)]
+cap 45 nodes 110 heights [(42, 1), (43, 6), (44, 19), (45, 84)]
+cap 46 nodes 446 heights [(42, 1), (43, 6), (44, 19), (45, 84), (46, 336)]
+cap 43 nodes 7 heights [(42, 1), (43, 6)]
+cap 44 nodes 26 heights [(42, 1), (43, 6), (44, 19)]
+cap 45 nodes 109 heights [(42, 1), (43, 6), (44, 19), (45, 83)]
+cap 46 nodes 440 heights [(42, 1), (43, 6), (44, 19), (45, 83), (46, 331)]

@@ -1,0 +1,32 @@
+eplus length=42 Fox=42 width=4096 steps=60 cap=106 overlap=200% alpha=6/10
+1 selected=8 seen=9 min_length=42 min_Fox=42 front=43
+2 selected=36 seen=45 min_length=42 min_Fox=42 front=44
+5 selected=1312 seen=1933 min_length=42 min_Fox=42 front=45
+10 selected=4096 seen=22037 min_length=42 min_Fox=42 front=48
+15 selected=4096 seen=42517 min_length=42 min_Fox=42 front=52
+20 selected=4096 seen=62997 min_length=42 min_Fox=42 front=47
+25 selected=4096 seen=83477 min_length=42 min_Fox=42 front=50
+30 selected=4096 seen=103957 min_length=42 min_Fox=42 front=50
+35 selected=4096 seen=124437 min_length=42 min_Fox=42 front=50
+40 selected=4096 seen=144917 min_length=42 min_Fox=42 front=42
+45 selected=4096 seen=165397 min_length=42 min_Fox=42 front=45
+50 selected=4096 seen=185877 min_length=42 min_Fox=42 front=42
+55 selected=4096 seen=206357 min_length=42 min_Fox=42 front=48
+60 selected=4096 seen=226837 min_length=42 min_Fox=42 front=49
+NO HIT eplus selected=226837 min_length=42 min_Fox=42
+eminus length=42 Fox=42 width=4096 steps=60 cap=106 overlap=200% alpha=6/10
+1 selected=8 seen=9 min_length=42 min_Fox=42 front=43
+2 selected=36 seen=45 min_length=42 min_Fox=42 front=44
+5 selected=1312 seen=1933 min_length=42 min_Fox=42 front=45
+10 selected=4096 seen=22037 min_length=42 min_Fox=42 front=48
+15 selected=4096 seen=42517 min_length=42 min_Fox=42 front=51
+20 selected=4096 seen=62997 min_length=42 min_Fox=42 front=50
+25 selected=4096 seen=83477 min_length=42 min_Fox=42 front=43
+30 selected=4096 seen=103957 min_length=42 min_Fox=42 front=44
+35 selected=4096 seen=124437 min_length=42 min_Fox=42 front=43
+40 selected=4096 seen=144917 min_length=42 min_Fox=42 front=46
+45 selected=4096 seen=165397 min_length=42 min_Fox=42 front=47
+50 selected=4096 seen=185877 min_length=42 min_Fox=42 front=42
+55 selected=4096 seen=206357 min_length=42 min_Fox=42 front=42
+60 selected=4096 seen=226837 min_length=42 min_Fox=42 front=50
+NO HIT eminus selected=226837 min_length=42 min_Fox=42
