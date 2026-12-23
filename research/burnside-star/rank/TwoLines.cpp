@@ -1,6 +1,6 @@
 // research/burnside-star/rank/TwoLines.cpp
 // codex-2127, #754 and #761. All root lengths. See TwoLines.md for the reductions.
-#include "../../burnside-5/code/shear/ExceptionalModel.hpp"
+#include "FifthWords.hpp"
 
 constexpr int m=42;
 #include "DiagonalSpace.hpp"
@@ -242,22 +242,6 @@ void placements(int d,int e){
   cout<<"singleton slope "<<d<<": 500 pairs, 15 residuals, 25 quadruples, moment tests passed"<<endl;
 }
 
-string freeReduce(const string &word){
-  string r;
-  for(char c:word){
-    if(!r.empty() && (r.back()^32)==c)r.pop_back();
-    else r.push_back(c);
-  }
-  return r;
-}
-string L(const string &s){
-  if(s.size()==1)return s;
-  for(size_t i=1;i<s.size();i++)if(lyndon(s.substr(i))){
-    string x=L(s.substr(0,i)),y=L(s.substr(i));
-    return freeReduce(inverseWord(x)+inverseWord(y)+x+y);
-  }
-  abort();
-}
 void products(Basis &q,const string &word){
   auto verify=[&](const vector<string> &roots,size_t length){
     string product;
