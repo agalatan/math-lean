@@ -1,0 +1,37 @@
+'Burnside5.Burnside.Last.Compression.factor' depends on axioms: [propext]
+'Burnside5.Burnside.Last.Compression.generate' depends on axioms: [propext, Quot.sound]
+'Burnside5.Burnside.Last.Compression.second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Last.Compression.finite_of_76' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Axis.passA._native.native_decide.ax_1_1,
+ Axis.passB._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.Compression.finite_test' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.Compression.finite_short' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.Compression.indexed_near' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Axis.passA._native.native_decide.ax_1_1,
+ Axis.passB._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.Compression.shear_positions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Burnside5.Burnside.Last.Compression.finite_of_182' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Axis.passA._native.native_decide.ax_1_1,
+ Axis.passB._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.Compression.reduce_182' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Axis.passA._native.native_decide.ax_1_1,
+ Axis.passB._native.native_decide.ax_1_1,
+ rank_test._native.native_decide.ax_1_1]
+'Burnside5.Burnside.Last.Compression.infinite_of_failure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ rank_test._native.native_decide.ax_1_1]
