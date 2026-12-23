@@ -267,6 +267,67 @@ boundaries are nonzero, so this is not only the free-module case.
 These are exact author replays; the infinite-alphabet assertions
 are paper arguments, not conclusions from finite controls.
 
+## 6. The quantitative target if the finite group is the restricted one
+
+By the restricted Burnside input quoted in [HWW](../burnside-5/notes/HWW.md),
+if $B$ is finite, then $B=R(2,5)$ with the indicated marked table.
+There is a much weaker target than zero defect.
+
+The exact [centralizer replay](CentralizerMarkers.mjs) uses the
+existing HWW collector. Let $T_i=\langle g_i,\ldots,g_{34}\rangle$
+be the triangular tails, with $T_{35}=1$. They are normal with
+$T_i/T_{i+1}\cong C_5$ central in $R/T_{i+1}$ by the triangular
+commutator table. Starting from the whole group, at step $i$
+restrict the subgroup $H_i=\{g:[g,y]\in T_i\}$ to the kernel
+of the homomorphism
+$
+     \phi_i:H_i\to\mathbb F_5,\qquad
+     \phi_i(g)=[g,y]_i .
+$
+A triangular basis of $H_i$ consists of elements with distinct
+leading coordinates whose ordered products exhaust $H_i$. If
+$\phi_i$ is zero on this basis, nothing changes. Otherwise choose
+the element with largest leading coordinate of nonzero image,
+and take a power $t$ of it with $\phi_i(t)=1$. Omit that pivot
+and replace each other basis element $b$ by
+$b t^{-\phi_i(b)}$. Each new element is in the kernel and retains
+its leading coordinate: any later pivot already has zero image.
+The ordered products of the remaining pivots are distinct.
+There are exactly $|H_i|/5$ of them, so they exhaust the kernel.
+This proves the algorithm without enumerating the group and
+without treating arbitrary noncommuting coordinates as a vector
+space.
+
+For the two marks, respectively, the replay finds these leading
+coordinates of centralizer bases:
+$
+\begin{array}{c|l}
+ g_1&1,11,16,23,25,26,29,32,34\\
+ g_2&2,14,17,24,27,28,31,33,34 .
+\end{array}
+$
+In each case there are 25 nonzero steps, leaving order
+$5^9=1,953,125$. The fixed-vertex module therefore has dimension
+$
+          5^8-1=\boxed{390624}
+$
+if the ordinary group is finite. This is exact conditional on
+the marked HWW table; it is not a computation of the ordinary
+centralizer. Run the independent centralizer replay with
+
+    node research/burnside-factors/CentralizerMarkers.mjs
+
+In a finite ordinary group the ascending sequence $P_n$ stabilizes:
+its union $D^5\langle y\rangle$ has finite index in the finitely
+generated free product and is finitely generated. Each of its
+finitely many generators belongs to some finite stage. Thus the
+norm-defect dimension would equal 390624 at every sufficiently
+large radius. It follows that even the upper bound **390623
+along an unbounded sequence of radii** would suffice for
+infinitude. This tolerates remote fixed vertices as well as
+arbitrarily many harmless free-rank losses. No such unbounded
+upper bound is proved here.
+
 **Open target.** Prove that every norm of a two-chain which
 happens to be a two-cycle is the norm of an actual two-cycle,
 uniformly through every attachment in the ordinary based
