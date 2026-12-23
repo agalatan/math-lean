@@ -1,0 +1,5 @@
+MIRROR PATH 1
+Start (len 5): bbbbb
+MIRROR PATH 2
+Start (len 5): bbbbb
+  Turn 1: rot=0, mult by (bb)^-5 -> len 5

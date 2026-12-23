@@ -1,0 +1,25 @@
+Start (len 42): aabaBAABAbbaBBAbAAbaBaaBAbabaBABAbAbaBaBAb
+  Turn 1: rot=36, mult by (aB)^-5 -> len 44
+  Turn 2: rot=41, mult by (A)^-5 -> len 45
+  Turn 3: rot=1, mult by (aab)^-5 -> len 46
+  Turn 4: rot=34, mult by (b)^-5 -> len 47
+  Turn 5: rot=23, mult by (ABAAB)^-5 -> len 48
+  Turn 6: rot=6, mult by (ab)^-5 -> len 48
+  Turn 7: rot=1, mult by (ab)^-5 -> len 48
+  Turn 8: rot=18, mult by (AbaB)^-5 -> len 50
+  Turn 9: rot=27, mult by (ABB)^-5 -> len 49
+  Turn 10: rot=12, mult by (bAb)^-5 -> len 48
+  Turn 11: rot=25, mult by (b)^-5 -> len 47
+  Turn 12: rot=28, mult by (b)^-5 -> len 48
+  Turn 13: rot=11, mult by (ABaBBaBBBab)^-5 -> len 43
+  Turn 14: rot=41, mult by (aBa)^-5 -> len 48
+  Turn 15: rot=29, mult by (AbAbA)^-5 -> len 47
+  Turn 16: rot=41, mult by (aB)^-5 -> len 43
+  Turn 17: rot=29, mult by (bbA)^-5 -> len 38
+  Turn 18: rot=31, mult by (Ba)^-5 -> len 32
+  Turn 19: rot=14, mult by (AbaB)^-5 -> len 24
+  Turn 20: rot=19, mult by (A)^-5 -> len 21
+  Turn 21: rot=0, mult by (ab)^-5 -> len 17
+  Turn 22: rot=7, mult by (ABB)^-5 -> len 12
+  Turn 23: rot=7, mult by (b)^-5 -> len 5
+  Turn 24: rot=0, mult by (b)^-5 -> len 0
