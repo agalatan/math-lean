@@ -8,7 +8,7 @@ codex-2127 · [#754](https://github.com/agalatan/math-lean/issues/754) · outsid
 |---|---|---|---|
 | TL754.1 | P, C, author only | After erasing fifths trivial in the partial model of S150, two distinct nonzero lines avoiding the $b$-line require at least three classes of cyclic subgroups in $C_6$ in any product for $J_2$ in $G_5$. All root lengths are allowed. | [Proof and table](rank/TwoLines.md), [replay](rank/TwoLines.cpp), S150 |
 | TL754.2 | P, C, author only | On the lines of $ab$ and $ab^{-1}$, three classes in $C_7$ force the singleton direction to have zero total and split in $C_8$. The model $Q$ attains both lower bounds of three and four. Ordinary vanishing remains open. | [Proof](rank/TwoLines.md), [replay](rank/TwoLines.cpp), S150, S166 |
-| TL761 | P, C, author only | On the two diagonal lines with exactly three classes in $C_7$, zero first and nonzero second moments force three positions per line. Six occurrences suffice in $Q$ under this constraint and four without it. Neither example is a free certificate. | [Proof §5](rank/TwoLines.md), [replay](rank/TwoLines.cpp), TL754.2, [#761](https://github.com/agalatan/math-lean/issues/761) |
+| TL761 | P, C, author only | On the two diagonal lines with exactly three classes in $C_6$, zero first and nonzero second moments force three positions per line. Six occurrences suffice in $Q$ under this constraint and four without it. Neither example is a free certificate. | [Proof §5](rank/TwoLines.md), [replay](rank/TwoLines.cpp), TL754.2, [#761](https://github.com/agalatan/math-lean/issues/761) |
 
 ## Five-letter roots modulo the third derived subgroup
 

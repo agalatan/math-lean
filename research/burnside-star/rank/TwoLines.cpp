@@ -133,6 +133,10 @@ void prepare(const Basis &q,int slope){
     }
 
     if(slope==1||slope==4){
+      // For every prefix on a diagonal, all degree-seven lift
+      // changes already lie in its central degree-eight image.
+      assert(tails[slope].piv.size()==1);
+      for(int k:free.piv)assert(tails[slope].reduce(free.rows[k])==V{});
       auto orbit=translates(u,all);
       powers[slope].insert(orbit.begin(),orbit.end());
     }

@@ -38,7 +38,7 @@ bounds make no assertion in $G_5$.
 | Any pair containing $\infty$ or $Z$ | 2 | 2 | 2 |
 
 For the exceptional pair $\{1,4\}$, if there are just three classes
-in $C_7$, the direction represented by one class has total exponent
+in $C_6$, the direction represented by one class has total exponent
 vector **zero** and that class must split into at least two in $C_8$.
 In this three-class case §5 forces at least three distinct positions
 on each line by the first two moments, hence at least six occurrences.
@@ -149,9 +149,20 @@ containing $J$ in the full $Q$.
 
 ## 3. Why the two diagonal lines need a fourth class
 
-Let $d,e$ be $1,4$ in either order. Suppose three classes in $C_7$
+Let $d,e$ be $1,4$ in either order. Suppose three classes in $C_6$
 suffice, one on $d$ and two on $e$. Let $T$ be the sum of all
 $U_8(h)$ on the two slopes. It is central of dimension two.
+
+**On these two slopes $U_7(h)=U_8(h)$ for every prefix.** Indeed the
+degree-eight image depends only on the linear part of $h$. In
+$(hk-1)^5$ a term involving a degree-eight change must use that change
+once and four linear parts to stay through degree twelve. The replay
+checks that the image has dimension one per slope, and for each of the
+50 prefixes reduces the entire normal span of its degree-seven and
+degree-eight changes against that one row. All reductions vanish.
+By additivity in §1 this also treats arbitrary degree-six corrections
+already present in a representative.
+
 For each class, fix one normalized fifth. Any other normalized fifth
 is a conjugate of this one up to $T$, by the lift calculation.
 The replay enumerates all $h^5+f_h(k)$ and removes duplicates modulo
@@ -219,7 +230,7 @@ identity nor infinitude.
 ## 5. Three classes force quadratic moments on both lines
 
 Retain exactly the two diagonal directions and exactly three classes
-in $C_7$. This section counts **individual fifth powers**. In each
+in $C_6$. This section counts **individual fifth powers**. In each
 $u_i^5$ include its conjugator and sign in the actual root $u_i$.
 No restriction on word length is needed.
 
@@ -282,11 +293,8 @@ $$
 $$
 
 Write $T_s$ for the span of degree-eight lift changes on slope $s$
-in §1. It is the same one-dimensional space for every prefix on that
-slope. Indeed changing the root by a term of degree eight changes
-the fifth through degree twelve only by terms with that change once
-and four copies of the linear part, by expanding $(u-1)^5$.
-The replay also checks the dimension.
+in §1. By §3 this same one-dimensional space also contains all
+degree-seven lift changes.
 
 Take one normalized fifth vector per class, with the common prefix
 chosen as in §1. Every occurrence in it contributes its multiplier
@@ -350,7 +358,7 @@ These projected differences do not depend on central tail choices.
 
 The function **products** spells the roots, multiplies their fifths
 in the full $Q$, and also freely reduces $J^{-1}$ times each product.
-Here are the six roots attaining three classes in $C_7$ and four
+Here are the six roots attaining three classes in both $C_6$ and $C_7$ and four
 in $C_8$ simultaneously. Use $x,y,z$ from §4 and put
 $$
 \begin{aligned}
@@ -374,7 +382,7 @@ positions are $0,1,3$ with weights $-1,-1,2$. On slope four the
 two normalized measures are a unit mass at zero and equal weights
 $1/2$ at two and three.
 
-If the number of $C_7$ classes is unrestricted, four occurrences
+If the number of $C_6$ classes is unrestricted, four occurrences
 suffice in $Q$ by the other product in the replay. Four are necessary
 by §3. The freely reduced residual lengths are respectively **6500**
 and **3494**, so neither literal product is a free certificate.
