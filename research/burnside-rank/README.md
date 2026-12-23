@@ -18,6 +18,8 @@ The [symmetry argument](Symmetry.md) keeps rank four at every radius for a famil
 
 The [affine extension test](Affine.md) reduces the unrestricted induction to preserving one coordinate in a sequence of linear systems. A method using homomorphisms on the whole restricted kernel faces [two finite cutoffs](Diameter.md). The [root restrictions](RankCells.md) give an all-radius result for some restricted families and explain why the same argument permits all 64 known mergers at radius nine.
 
+[Based fifth powers and index](Index/README.md) separates 1,056 generators at radius 23 after changing placements. One common conjugation by a fifth gives an injection through 39 keeping exactly the same ordinary values. [Two copies](Index/ThreeSteps.md) show how simultaneous independence can disappear between 25 and 28 even with deeper substitution. The literal pair at radius 23 still requires an infinitude hypothesis.
+
 ## What an induction still needs
 
 [The follow-up](https://github.com/agalatan/math-lean/issues/751) gives two ways to attack the next step.
