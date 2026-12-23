@@ -8,7 +8,7 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
-[How many classes of roots does a proof of the second pentagon need?](rank/TwoLines.md) treats arbitrary lengths after discarding fifths trivial in the partial group of S150. On the two lines of $ab$ and $ab^{-1}$ the minimum in that model rises from three classes of cyclic subgroups in $C_7$ to four in $C_8$. Only the lower bounds transfer to free certificates.
+[How many classes of roots does a proof of the second pentagon need?](rank/TwoLines.md) treats arbitrary lengths after discarding fifths trivial in the partial group of S150. On the two lines of $ab$ and $ab^{-1}$ the minimum in that model rises from three classes of cyclic subgroups in $C_7$ to four in $C_8$. With exactly three classes in $C_7$, two moment tests force at least three positions per diagonal. Only the lower bounds transfer to free certificates.
 
 [Which five-letter roots force the two pentagons?](rank/SingleFifth.md) gives exact tests modulo the third derived subgroup after imposing all powers through four. The order of $J_2$ is determined for every set of five-letter laws. For vanishing, each pentagon needs all four pairs of root types represented. Given $J_1$, any three pairs force $J_2$. The converse needs a particular pair among the three.
 
