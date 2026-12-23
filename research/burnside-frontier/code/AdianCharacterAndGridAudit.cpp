@@ -4,28 +4,32 @@
 //   Part 1: S123-S128 level-2 rank-5 Adian subgroup H = <b a^-1, c a^-1, a f, a g, a h>
 //           and fifth character chi = (0, 1, 0, 0, 0):
 //           - Exact class-by-class (c = 1..12) nilpotent filtration in R(2,5)/gamma_{c+1}
-//             ([R/gamma_{c+1} : H_c] = 125 from c = 4, dim(H_c / H_c') = [1,1,2,3,3,4,4,4,4,4,4,4]);
-//           - Exact collapse of chi in Q_{4-syl} (5^36: |H_{Q4}| = 5^33, |H' H^5| = 5^29, dim = 4,
-//             with (af)^5 = (1,3), (ag)^5 = (3,4), (ah)^5 = (2,1) spanning <(1,3)>) and in
-//             Grid41 (5^41, class 15: |H_{G41}| = 5^38, |H' H^5| = 5^34, dim = 4, chi killed even
-//             while J_2 != 1 and L_47 != 1);
+//             ([R/gamma_{c+1} : H_c] = 125 from c = 4, dim(H_c / H_c') = [1,2,2,3,3,4,4,4,4,4,4,4],
+//             with W_chi in H_c' for all c and W_chi != 1 from c = 3);
+//           - Exact collapse of chi in Q_{4-syl} (5^36, non-exponent-5 maximal 5-quotient of G_{4-syl}:
+//             |H_{Q4}| = 5^33, |H' H^5| = 5^29, dim = 4, with (af)^5 = (1,3), (ag)^5 = (3,4),
+//             (ah)^5 = (2,1) spanning <(1,3)>) and in Grid41 (5^41, class 15: |H_{G41}| = 5^38,
+//             |H' H^5| = 5^34, dim = 4, chi killed even while J_2 != 1 and L_47 != 1);
 //           - Independent verification of the HWW-free 3-equation cyclic wreath invariant InvWreath
 //             in N_{2,3}(F_5)^5 \rtimes C_5, central projection Q16 = N_{2,3}(F_5)^5 / ker(w_Z)
-//             (w_Z = (1,0,4,0,1; 0,2,3,2,0)), direct-product subgroup SubE = K_6 x Z(Q16) (|SubE| = 5^7),
-//             and degree-3 polynomial homomorphism thetaHom synced with AdianCharacterAndLevelBounds.lean,
-//             confirming 0 charge on all 25 G_4 root orbits and nonzero charges (1, 1, 1, 4) on
-//             q_5^5 = (a^2 b a B)^5 (5 letters), S124 Z = (a b^2 a^2 b)^5, and S128 U^5, V^5.
-//   Part 2: Exact 125-coset Reidemeister-Schreier F_5 and F_{1000003} homology of \widetilde{H} = \pi_R^{-1}(H_R)
-//           (126 Schreier generators) across C_5*C_5, G_2, G_{2-syl}, G_3, G_4, G_4 + (a^2 b a B)^5,
-//           G_5, G_{4-syl}, G_6, G_7, G_8: certifying survival of W_chi = (2,1,2,2,1) through G_4
-//           (dim_F5 = 5, dim_Q = 0 from G_{2-syl}) and sharp drop to dim_F5 = 4 (killing W_chi)
-//           already upon adjoining the single 5-letter fifth power (a^2 b a B)^5 (and across G_5..G_8).
-//   Part 3: Full 5^171-order wreath hierarchy R(2,5)^5 \rtimes C_5 across nilpotency classes
-//           c in {3, 4, 5, 6, 8, 12} (25 to 170 base F_5-coordinates, 205 with R(2,5) x F_5),
-//           verifying ker_rank(H -> H_R in M_c^5) = 5 d_c - 27 (c >= 4; 2 at c = 3),
-//           dim(N_{G_4}) = 0, dim(N_{G_5}) = 5 d_c - 30 (already killing chi across ALL classes c = 3..12),
-//           dim(N_{G_{4-syl}}) = 5 d_c - 28, and dim(N_{G_6}) = 5 d_c - 27 (100% exhaustion of the
-//           143-dimensional wreath kernel already at root length 6).
+//             (w_Z = (1,0,4,0,1; 0,2,3,2,0)), 9-equation subgroup SubEWreath (5^16 in WreathN23,
+//             5^7 in Q16), and degree-3 polynomial homomorphism thetaHom synced with
+//             AdianCharacterAndLevelBounds.lean, confirming 0 charge on all 25 G_4 root orbits and
+//             nonzero charges (1, 1, 1, 4) on q_5^5 = (a^2 b a B)^5, S124 Z = (a b^2 a^2 b)^5, and S128 U^5, V^5.
+//   Part 2: Exact 125-coset Reidemeister-Schreier F_5 and F_{1000003} homology of the index-125
+//           stabilizer preimage \widetilde{H}_n = \pi_n^{-1}(H_R) (126 Schreier generators) across
+//           C_5*C_5, G_2, G_{2-syl}, G_3, G_4, G_4 + (a^2 b a B)^5, G_5, G_{4-syl}, G_6, G_7, G_8:
+//           certifying dim_{F_{1000003}} = 72, 24, 0..0, survival of [W_chi] through G_4 (dim_F5 = 5),
+//           HWW-free equality [W_chi] = [transport_u((a^2 b a B)^5)] in H_1(\widetilde{H}_{G_4}; F_5)
+//           across all 125 cosets u, and sharp drop to dim_F5 = 4 (killing [W_chi]) at G_4 + (a^2 b a B)^5..G_8.
+//   Part 3: Non-abelian 5-height shift-wreath hierarchy M_c^5 \rtimes C_5 across sampled nilpotency
+//           classes c in {3, 4, 5, 6} (and {8, 12} under --deep, up to R(2,5)^5 \rtimes C_5 of order
+//           5^171, 205 polycyclic coordinates in R(2,5) x R(2,5)^5 x F_5), verifying log_5 |K_c| =
+//           5 d_c - 27 (c >= 4; 2 at c = 3) for the projected kernel K_c <= H_{wr,c} <= M_c^5,
+//           explicit subgroup inclusions {1} = N_{G_4} <= N_{G_5} <= K_c, N_{G_{4-syl}} <= K_c, and
+//           K_c = N_{G_6} (log_5 orders 0, 5 d_c - 30, 5 d_c - 28, 5 d_c - 27), failure of chi to
+//           descend to H_{wr,c} / N_{G_5} ([W_chi] in [H_{wr,c}, H_{wr,c}] N_{G_5}), and survival of
+//           the literal element W_chi != 1 (leading slot 3) modulo N_{G_6}.
 //   Part 4: S120 (ADIANEIGHTEEN.md) 25-cell 18-block shear grid W_{k,i} = [m_k, m_k^{x_{k,i}}]
 //           across (U, V) (19 letters, cyc len [1104..5040], 0/25 nonzero in R, Q_{4-syl}, Grid41),
 //           (D, E) (18 letters, cyc len [876..4032], 0/25 in Q_{4-syl}, 20/25 at lead = 35 in Grid41),
@@ -491,6 +495,15 @@ struct PolySub {
       if (has[i]) ++d;
     return d;
   }
+
+  bool contains(Vec g) const {
+    for (int i = 1; i <= M; ++i) {
+      if (g[i] == 0) continue;
+      if (!has[i]) return false;
+      g = mulF(pw(basis[i], -int(g[i])), g);
+    }
+    return true;
+  }
 };
 
 static hww_ns::V hww_mul_trunc(hww_ns::V a, const hww_ns::V& b, int mc) {
@@ -563,7 +576,11 @@ int main(int argc, char** argv) {
   HWWAndQ4Syl q4(argv0);
   Grid41Group g41(argv0);
   vector<string> basis = build_s123_level2_basis();
-  const int classCut[13] = {0, 2, 3, 5, 8, 10, 14, 18, 22, 26, 29, 32, 34};
+  const string wchi_word =
+      reduce_w(basis[0] + basis[0] + basis[1] + basis[2] + basis[2] + basis[3] + basis[3] + basis[4]);
+  const auto e_wchi36 = q4.eval36(wchi_word);
+  const auto e_b1_36 = q4.eval36(basis[1]);
+  const int classCut[13] = {0, 2, 3, 5, 8, 10, 14, 18, 22, 28, 31, 33, 34};
 
   // =========================================================================
   // PART 1: Nilpotent filtration, Q_{4-syl} & Grid41 collapses, and HWW-free Q16
@@ -622,9 +639,20 @@ int main(int argc, char** argv) {
     int ab = subH.dim() - derH.dim();
     int idx = mc - subH.dim();
     assert(ab == exp_ab_dims[cl] && idx == exp_idx_log5[cl]);
+    array<uint8_t, 35> v_wchi{}, v_b1{};
+    bool wchi_nz = false;
+    for (int i = 1; i <= mc; ++i) {
+      v_wchi[i] = e_wchi36[i];
+      v_b1[i] = e_b1_36[i];
+      if (v_wchi[i]) wchi_nz = true;
+    }
+    assert(subH.contains(v_wchi) && derH.contains(v_wchi));
+    assert(wchi_nz == (cl >= 3));
+    if (cl >= 6) assert(!derH.contains(v_b1));
   }
-  cout << "[Part 1] R(2,5)/gamma_{c+1} (c=1..12): index [Q_c : H_c] = 5^[1,1,2,3..3] (125 from c=4..12); "
-          "dim(H_c / H_c') = [1,2,2,3,3,4,4,4,4,4,4,4] (stabilizing at class 6, Q_14)."
+  cout << "[Part 1] R(2,5)/gamma_{c+1} (c=1..12, cuts 2,3,5,8,10,14,18,22,28,31,33,34): "
+          "index [Q_c : H_c] = 5^[1,1,2,3..3] (125 from c=4..12); "
+          "dim(H_c / H_c') = [1,2,2,3,3,4,4,4,4,4,4,4] (W_chi in H_c', W_chi != 1 for c>=3)."
        << endl;
 
   // Q_{4-syl} (5^36) check
@@ -981,35 +1009,34 @@ int main(int argc, char** argv) {
     struct PresExpect {
       string name;
       const vector<string>* rlist;
+      size_t exp_rsize;
       int exp_f5;
       int exp_imH;
       bool exp_killed;
       int exp_q;
     };
     vector<PresExpect> specs = {
-        {"C_5*C_5", &r_c5c5, 77, 5, false, 67},
-        {"G_2", &r_g2, 29, 5, false, 19},
-        {"G_{2-syl}", &r_g2syl, 5, 5, false, 0},
-        {"G_3", &r_g3, 5, 5, false, 0},
-        {"G_4", &r_g4, 5, 5, false, 0},
-        {"G_4+(a^2baB)^5", &r_g4_plus_q5, 4, 4, true, 0},
-        {"G_5", &r_g5, 4, 4, true, 0},
-        {"G_{4-syl}", &r_g4syl, 4, 4, true, 0},
-        {"G_6", &r_g6, 4, 4, true, 0},
-        {"G_7", &r_g7, 4, 4, true, 0},
-        {"G_8", &r_g8, 4, 4, true, 0},
+        {"C_5*C_5", &r_c5c5, 2, 77, 5, false, 72},
+        {"G_2", &r_g2, 6, 29, 5, false, 24},
+        {"G_{2-syl}", &r_g2syl, 72, 5, 5, false, 0},
+        {"G_3", &r_g3, 12, 5, 5, false, 0},
+        {"G_4", &r_g4, 25, 5, 5, false, 0},
+        {"G_4+(a^2baB)^5", &r_g4_plus_q5, 26, 4, 4, true, 0},
+        {"G_5", &r_g5, 51, 4, 4, true, 0},
+        {"G_{4-syl}", &r_g4syl, 358, 4, 4, true, 0},
+        {"G_6", &r_g6, 117, 4, 4, true, 0},
+        {"G_7", &r_g7, 275, 4, 4, true, 0},
+        {"G_8", &r_g8, 693, 4, 4, true, 0},
     };
+    vector<vector<int64_t>> g4_rel_rows;
     for (const auto& sp : specs) {
+      assert(sp.rlist->size() == sp.exp_rsize);
       vector<vector<int64_t>> rel_rows;
       for (const string& r : *sp.rlist) {
         string r5 = r + r + r + r + r;
         for (int u = 0; u < 125; ++u) rel_rows.push_back(trace_loop_vec(u, r5));
       }
-      for (int i = 0; i < 5; ++i) {
-        vector<int64_t> row5(nvars, 0);
-        for (int j = 0; j < nvars; ++j) row5[j] = 5 * basis_vecs[i][j];
-        rel_rows.push_back(row5);
-      }
+      if (sp.name == "G_4") g4_rel_rows = rel_rows;
       auto [rnk5, killed5] = rank_and_in_span(rel_rows, wchi_vec, 5);
       auto [rnkQ, _] = rank_and_in_span(rel_rows, wchi_vec, 1000003);
       auto aug = rel_rows;
@@ -1019,9 +1046,22 @@ int main(int argc, char** argv) {
       assert(dim_f5 == sp.exp_f5 && dim_imH == sp.exp_imH && killed5 == sp.exp_killed &&
              dim_q == sp.exp_q);
     }
-    cout << "[Part 2] 125-coset Schreier homology (126 gens): dim_F5 = 77 (C5*C5), 29 (G_2), "
-            "5 (G_{2-syl}, G_3, G_4: W_chi SURVIVES) -> 4 (G_4+(a^2baB)^5, G_5, G_{4-syl}, G_6..G_8: W_chi KILLED); "
-            "dim_F1000003 = 67, 19, 0..0."
+    // HWW-free S130 check on \widetilde{H}_{G_4} = \pi_{M(2,5)}^{-1}(H_{M(2,5)}):
+    // In H_1(\widetilde{H}_{G_4}; F_5), [W_chi] equals every coset transport of (a^2 b a B)^5!
+    {
+      string q5 = "aabaBaabaBaabaBaabaBaabaB";
+      for (int u = 0; u < 125; ++u) {
+        auto v_u = trace_loop_vec(u, q5);
+        vector<int64_t> diff_u(nvars, 0);
+        for (int j = 0; j < nvars; ++j) diff_u[j] = wchi_vec[j] - v_u[j];
+        auto [rnk_g4, eq_mod_g4] = rank_and_in_span(g4_rel_rows, diff_u, 5);
+        assert(rnk_g4 == 121 && eq_mod_g4);
+      }
+    }
+    cout << "[Part 2] 125-coset Schreier homology of pi_n^{-1}(H_R) (126 gens; rlist sizes "
+            "2,6,72,12,25,26,51,358,117,275,693): dim_F5 = 77 (C5*C5), 29 (G_2), "
+            "5 (G_{2-syl}, G_3, G_4: [W_chi] SURVIVES, matching every coset lift of (a^2baB)^5) -> "
+            "4 (G_4+(a^2baB)^5..G_8: [W_chi] KILLED); dim_F1000003 = 72, 24, 0..0."
          << endl;
   }
 
@@ -1074,7 +1114,64 @@ int main(int argc, char** argv) {
         return make_pair(outs, s);
       };
 
-      // 3a. ker_rank(H -> H_R) in R(2,5) x M_c^5 x F_5
+      // 3a. Projected kernel K_c <= H_{wr,c} <= M_c^5 of H_{joint,c} -> H_R in R(2,5) x M_c^5 x F_5
+      struct BaseEl {
+        array<hww_ns::V, 5> p{};
+        uint8_t chi = 0;
+      };
+      auto mulB = [&](const BaseEl& A, const BaseEl& B) {
+        BaseEl C;
+        for (int h = 0; h < 5; ++h) C.p[h] = hww_mul_trunc(A.p[h], B.p[h], mc);
+        C.chi = uint8_t((A.chi + B.chi) % 5);
+        return C;
+      };
+      auto powB = [&](const BaseEl& A, int e) {
+        BaseEl cur{};
+        e = mod5(e);
+        for (int r = 0; r < e; ++r) cur = mulB(cur, A);
+        return cur;
+      };
+      auto commB = [&](const BaseEl& A, const BaseEl& B) {
+        return mulB(powB(mulB(B, A), 4), mulB(A, B));
+      };
+      int D_base = 5 * mc + 1;
+      auto get_c = [&](const BaseEl& A, int idx) -> int {
+        if (idx <= 5 * mc) {
+          int off = idx - 1;
+          return A.p[off / mc][(off % mc) + 1];
+        }
+        return A.chi;
+      };
+
+      vector<BaseEl> kbas(5 * mc + 1);
+      vector<bool> khas(5 * mc + 1, false);
+      auto siftK_add = [&](BaseEl g) {
+        g.chi = 0;
+        for (int i = 1; i <= 5 * mc; ++i) {
+          int v = get_c(g, i);
+          if (!v) continue;
+          if (!khas[i]) {
+            static const int inv5[5] = {0, 1, 3, 2, 4};
+            kbas[i] = powB(g, inv5[v]);
+            khas[i] = true;
+            return true;
+          }
+          g = mulB(powB(kbas[i], 5 - v), g);
+        }
+        return false;
+      };
+      auto in_K = [&](BaseEl g) {
+        g.chi = 0;
+        for (int i = 1; i <= 5 * mc; ++i) {
+          int v = get_c(g, i);
+          if (!v) continue;
+          if (!khas[i]) return false;
+          g = mulB(powB(kbas[i], 5 - v), g);
+        }
+        return true;
+      };
+
+      int exp_ker = (cl == 3) ? 2 : (5 * mc - 27);
       {
         struct Tup {
           hww_ns::V r{};
@@ -1144,32 +1241,31 @@ int main(int argc, char** argv) {
         for (int i = 1; i <= D; ++i)
           if (has[i]) {
             tot++;
-            if (i > 34) ker++;
+            if (i > 34) {
+              ker++;
+              BaseEl kb;
+              kb.p = bas[i].p;
+              siftK_add(kb);
+            }
           }
-        int exp_ker = (cl == 3) ? 2 : (5 * mc - 27);
         assert(tot - ker == 31 && ker == exp_ker && !has[D]);
+        bool chk = true;
+        while (chk) {
+          chk = false;
+          vector<int> idxs;
+          for (int i = 1; i <= 5 * mc; ++i)
+            if (khas[i]) idxs.push_back(i);
+          for (size_t a = 0; a < idxs.size(); ++a)
+            for (size_t b = 0; b < a; ++b)
+              if (siftK_add(commB(kbas[idxs[a]], kbas[idxs[b]]))) chk = true;
+        }
+        int kdim = 0;
+        for (int i = 1; i <= 5 * mc; ++i)
+          if (khas[i]) kdim++;
+        assert(kdim == exp_ker);
       }
 
       // 3b. Normal closures N_{G_4}, N_{G_5}, N_{G_{4-syl}}, N_{G_6} in M_c^5
-      struct BaseEl {
-        array<hww_ns::V, 5> p{};
-        uint8_t chi = 0;
-      };
-      auto mulB = [&](const BaseEl& A, const BaseEl& B) {
-        BaseEl C;
-        for (int h = 0; h < 5; ++h) C.p[h] = hww_mul_trunc(A.p[h], B.p[h], mc);
-        C.chi = uint8_t((A.chi + B.chi) % 5);
-        return C;
-      };
-      auto powB = [&](const BaseEl& A, int e) {
-        BaseEl cur{};
-        e = mod5(e);
-        for (int r = 0; r < e; ++r) cur = mulB(cur, A);
-        return cur;
-      };
-      auto commB = [&](const BaseEl& A, const BaseEl& B) {
-        return mulB(powB(mulB(B, A), 4), mulB(A, B));
-      };
       auto conj_a = [&](const BaseEl& N) {
         BaseEl C;
         for (int h = 0; h < 5; ++h) C.p[h] = N.p[(h + 4) % 5];
@@ -1181,15 +1277,14 @@ int main(int argc, char** argv) {
           C.p[h] = hww_mul_trunc(hww_inv_trunc(row[h], mc), hww_mul_trunc(N.p[h], row[h], mc), mc);
         return C;
       };
-      int D = 5 * mc + 1;
-      auto get_c = [&](const BaseEl& A, int idx) -> int {
-        if (idx <= 5 * mc) {
-          int off = idx - 1;
-          return A.p[off / mc][(off % mc) + 1];
-        }
-        return A.chi;
-      };
-      auto check_norm = [&](const vector<string>& rlist, int exp_ndim, bool exp_surv) {
+      BaseEl wchi_wr{};
+      {
+        auto [outs, s] = eval_wr(wchi_word);
+        assert(s == 0);
+        wchi_wr.p = outs;
+      }
+      auto check_norm = [&](const vector<string>& rlist, int exp_ndim, bool exp_chi_descends,
+                            bool expect_eq_K) {
         vector<BaseEl> nbas(5 * mc + 1);
         vector<bool> nhas(5 * mc + 1, false);
         auto siftN = [&](BaseEl g) {
@@ -1205,6 +1300,15 @@ int main(int argc, char** argv) {
             g = mulB(powB(nbas[i], 5 - v), g);
           }
           return false;
+        };
+        auto lead_mod_N = [&](BaseEl g) {
+          for (int i = 1; i <= 5 * mc; ++i) {
+            int v = get_c(g, i);
+            if (!v) continue;
+            if (!nhas[i]) return i;
+            g = mulB(powB(nbas[i], 5 - v), g);
+          }
+          return 0;
         };
         for (const string& r : rlist) {
           auto [outs, s] = eval_wr(r + r + r + r + r);
@@ -1228,13 +1332,35 @@ int main(int argc, char** argv) {
         }
         int ndim = 0;
         for (int i = 1; i <= 5 * mc; ++i)
-          if (nhas[i]) ndim++;
+          if (nhas[i]) {
+            ndim++;
+            // Verify N_{G_*} <= K_c <= H_{wr,c} explicitly on every pivot (including N_{G_{4-syl}}):
+            assert(in_K(nbas[i]));
+          }
         assert(ndim == exp_ndim);
+        if (expect_eq_K) {
+          // Sift every projected 3a kernel pivot into N_{G_6} to prove K_c <= N_{G_6} and hence K_c == N_{G_6}:
+          for (int i = 1; i <= 5 * mc; ++i)
+            if (khas[i]) assert(lead_mod_N(kbas[i]) == 0);
+        }
+        // Literal ordered word W_chi = b_0^2 b_1 b_2^2 b_3^2 b_4 remains non-identity (lead 3) mod N_{G_*}:
+        assert(lead_mod_N(wchi_wr) == 3);
+        if (cl >= 6 && expect_eq_K) {
+          assert(nhas[4] && nhas[5] && lead_mod_N(commB(nbas[5], nbas[4])) == 0);
+          BaseEl cm54 = commB(nbas[5], nbas[4]);
+          int first_nz = 0;
+          for (int i = 1; i <= 5 * mc; ++i)
+            if (get_c(cm54, i)) {
+              first_nz = i;
+              break;
+            }
+          assert(first_nz == 12);  // N_{G_6} = K_c is genuinely non-abelian for c >= 6
+        }
 
-        vector<BaseEl> hbas(D + 1);
-        vector<bool> hhas(D + 1, false);
+        vector<BaseEl> hbas(D_base + 1);
+        vector<bool> hhas(D_base + 1, false);
         auto siftH = [&](BaseEl g) {
-          for (int i = 1; i <= D; ++i) {
+          for (int i = 1; i <= D_base; ++i) {
             int v = get_c(g, i);
             if (!v) continue;
             if (!hhas[i]) {
@@ -1259,23 +1385,26 @@ int main(int argc, char** argv) {
         while (ch) {
           ch = false;
           vector<int> idxs;
-          for (int i = 1; i <= D; ++i)
+          for (int i = 1; i <= D_base; ++i)
             if (hhas[i]) idxs.push_back(i);
           for (size_t a = 0; a < idxs.size(); ++a)
             for (size_t b = 0; b < a; ++b)
               if (siftH(commB(hbas[idxs[a]], hbas[idxs[b]]))) ch = true;
         }
-        assert((!hhas[D]) == exp_surv);
+        assert((!hhas[D_base]) == exp_chi_descends);
       };
 
-      check_norm(r_g4, 0, true);
-      check_norm(r_g5, (cl == 3) ? 2 : (5 * mc - 30), false);
-      check_norm(r_g4syl, (cl == 3) ? 2 : (5 * mc - 28), false);
-      check_norm(r_g6, (cl == 3) ? 2 : (5 * mc - 27), false);
+      check_norm(r_g4, 0, true, false);
+      check_norm(r_g5, (cl == 3) ? 2 : (5 * mc - 30), false, (cl == 3));
+      check_norm(r_g4syl, (cl == 3) ? 2 : (5 * mc - 28), false, (cl == 3));
+      check_norm(r_g6, (cl == 3) ? 2 : (5 * mc - 27), false, true);
       cout << "[Part 3] Wreath M_" << cl << "^5 \\rtimes C_5 (" << (5 * mc)
-           << " coords): N_{G4}=0 (chi SURVIVES), N_{G5}=" << ((cl == 3) ? 2 : (5 * mc - 30))
-           << " (chi killed), N_{G4syl}=" << ((cl == 3) ? 2 : (5 * mc - 28))
-           << ", N_{G6}=" << ((cl == 3) ? 2 : (5 * mc - 27)) << " (full kernel)." << endl;
+           << " coords): log_5|K_c|=" << exp_ker
+           << ", log_5|N_{G4}|=0 (chi descends), log_5|N_{G5}|="
+           << ((cl == 3) ? 2 : (5 * mc - 30))
+           << " (chi fails to descend; literal W_chi lead=3 != 0), log_5|N_{G4syl}|="
+           << ((cl == 3) ? 2 : (5 * mc - 28)) << " (<= K_c), log_5|N_{G6}|=" << exp_ker
+           << " (N_{G6} == K_c verified both ways)." << endl;
     }
   }
 
@@ -1349,6 +1478,7 @@ int main(int argc, char** argv) {
         auto xki41 = conj41(a41, g41.pow_k(sk41, i));
         auto W41 = g41.comm(mk41, conj41(mk41, xki41));
         int leadG = Grid41Group::lead_idx(W41);
+        if (exp_g41_nz == 20) assert((leadG != 0) == (k != 1));
         if (leadG) {
           nz_g41++;
           assert(leadG == 35 && g41.weight[leadG] == 10);
@@ -1356,7 +1486,8 @@ int main(int argc, char** argv) {
       }
     }
     assert(nz_r == 0 && nz_q4 == exp_q4_nz && nz_q6 == 0 && nz_g41 == exp_g41_nz);
-    cout << "[Part 4] S120 25-cell grid on " << label << " (|u|+|v|=" << (uw.size() + vw.size())
+    cout << "[Part 4] S120 25-cell grid [m_k, m_k^{x_{k,i}}] on " << label
+         << " (|u|+|v|=" << (uw.size() + vw.size())
          << "): cyc_len=[" << min_len << ".." << max_len << "], nz_R=0/25, nz_Q4=" << nz_q4
          << "/25, nz_Q6=0/25, nz_Grid41=" << nz_g41 << "/25." << endl;
   };
