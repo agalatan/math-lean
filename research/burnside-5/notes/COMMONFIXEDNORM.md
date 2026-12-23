@@ -31,9 +31,9 @@ radii at **one** position suffices for shear stability.
 
 **Pointwise alternative.** At each input put $c=[x,ux^j]$ and
 $q=Q_j(u)$. We may discard every input for which
-$
+$$
                  \langle q,c\rangle\text{ is finite}.                 \tag{*}
-$
+$$
 This means exactly that $q$ and **one** of its four nonzero cyclic
 rotations generate a finite subgroup. In particular $(*)$ for every
 $u\in C$ would suffice for shear stability with no range estimate.
@@ -304,7 +304,8 @@ $$
 $$
 This has linear length cost and gives every element of $C$ by
 taking $w=u$. Proving $(*)$ for this family at $j=0$ would suffice for stability.
-One can also bound the number of $D_0$ values just where $(*)$ fails. Combined with the separate
+It would also suffice to bound the number of $D_0$ values by a
+polynomial just where $(*)$ fails. Combined with the separate
 [first-edge hypothesis](EDGEPARTNERS.md) this would give finiteness.
 Conversely if $B$ is finite, $C=1$ and the outputs are trivial.
 Any nonidentity output in $B$ witnesses infinitude since it lies
