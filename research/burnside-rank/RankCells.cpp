@@ -1,4 +1,5 @@
 // codex-2f29. Degree-ten selection test for H. See RankCells.md.
+#include <array>
 #include <set>
 constexpr int n=10;
 #include "../burnside-star/code/Magnus.hpp"

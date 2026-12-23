@@ -6,17 +6,17 @@ of its character and the word calculations are outside Lean.
 
 Let $D=C_5*C_5$, $J=\ker(D\to R)$ and let $\Gamma$ be the 32 marking
 automorphisms of [Matrix](Matrix.md). Let $S$ consist of all $q^5$
-for $q$ of at most 20 syllables. For **every** $n\ge11$, keep the
-following roots of length at most $n$.
+for $q$ of at most 20 syllables. For **every** $n\ge11$, let $K_n$ be the
+normal closure **inside $J$** of the union of three families.
 
-1. All roots of length at most 20.
-2. All roots in $J$.
-3. Every root $q$ for which some $\gamma\in\Gamma$ sends $q^5$ to
-   a $J$-conjugate of $q^{-5}$.
+1. The entire fixed list $S$.
+2. All internal fifths $y^5$ with $y\in J$, without a length bound.
+3. The fifths of roots $q$ of length at most $n$ for which some
+   $\gamma\in\Gamma$ sends $q^5$ to a $J$-conjugate of $q^{-5}$.
 
-Take the normal closure of the retained fifths **inside $J$**.
-The comparison rank is four at every stage, even in this larger
-subgroup. For the unbounded third family alone, the degree-ten test
+Only the third family grows with $n$. The five $H$-translates of
+$[\alpha]+[\beta]$ in $H_1(K_n;\mathbb F_2)/(1+s)$ have rank four
+at every stage. For the unbounded third family alone, the degree-ten test
 of [RankCells](RankCells.md) sees all thirty cells, every nonzero
 matrix scalar in each cell, and the entire 17-dimensional span,
 even after imposing an arbitrary lower bound on root length.
@@ -39,7 +39,10 @@ inverse and conjugate by $J$ therefore still has value zero modulo
 five. This is the closure statement formalized by
 `Wheel125.Symmetry.obstruction`. The resulting subgroups are
 $s$-stable since $s\in\Gamma$ and $J$ is invariant. They contain
-$H^5$ and the two palindrome fifths from radius eleven. They are
+$H^5$ by family 2 since $H\in J$, and both palindrome fifths by family 1.
+The unrestricted inclusion of $H^5$ matters. Through radius 20 a
+length bound on all three families would leave the entire normal
+closure in $\ker\Psi$, whereas $\Psi(H^5)=t_1^5\ne1$. The $K_n$ are
 normalized by $H\in J$, and miss $H$ by the character. Apply [Four](Four.md)
 to obtain rank four. The same calculation works on the union.
 
