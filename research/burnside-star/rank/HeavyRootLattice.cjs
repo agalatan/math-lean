@@ -6,6 +6,9 @@ const path = require('node:path');
 
 function heavyRootLattice() {
   // Append after JointProduct.cjs before its final calls.
+const maxAtRank=process.argv.indexOf('--max-weight');
+const maxWeightRank=maxAtRank>=0?Number(process.argv[maxAtRank+1]):7;
+assert(Number.isInteger(maxWeightRank)&&maxWeightRank>=7&&maxWeightRank<=11);
 const coRank=v=>Array.from({length:20},(_,i)=>v[5*(i>>2)+i%4]-v[5*(i>>2)+4]);
 const rootsRank=Array.from({length:128},(_,i)=>(128+i).toString(2).slice(1)
   .replaceAll('0','a').replaceAll('1','b')).filter(lyndon);
@@ -74,21 +77,33 @@ for(let i=7;i<cellsRank.length;i++)for(const s of rootsRank){
 }
 assert(columnsRank.every(c=>c.every(x=>x%5===0)));
 // Additivity inside one changed root is the only quadratic point not
-// implied immediately by the preceding divisibility.  For all ordered
-// pairs of weight-seven/eight tails, check the exact mixed area in the
-// five copies.  The signed outer exponent merely scales this value.
-const tailWordsRank=[
-  ...rootsRank.map(L),
-  ...Array.from({length:256},(_,i)=>(256+i).toString(2).slice(1)
-    .replaceAll('0','a').replaceAll('1','b')).filter(lyndon).map(L)
-];
-assert.equal(tailWordsRank.length,48);
+// implied immediately by the preceding divisibility.  Check the exact
+// mixed area in the five copies for all ordered tail pairs through the
+// requested weight (and always through weight eight, for the default
+// replay).  The signed outer exponent merely scales this value.
+const tailMaxWeightRank=Math.max(8,maxWeightRank);
+const tailWordsRank=[];
+for(let weight=7;weight<=tailMaxWeightRank;weight++)tailWordsRank.push(
+  ...Array.from({length:1<<weight},(_,i)=>(i+(1<<weight)).toString(2).slice(1)
+    .replaceAll('0','a').replaceAll('1','b')).filter(lyndon).map(L));
+const expectedTailCountsRank=[18,48,104,203,389][tailMaxWeightRank-7];
+assert.equal(tailWordsRank.length,expectedTailCountsRank);
+const tailTranslationMapRank=new Map;
+for(const t of tailWordsRank){
+  const v=translation(t),key=v.map(x=>(x%25+25)%25).join(',');
+  if(!tailTranslationMapRank.has(key))tailTranslationMapRank.set(key,v);
+}
+const tailTranslationsRank=[...tailTranslationMapRank.values()];
+if(tailMaxWeightRank<=10)assert.equal(tailTranslationsRank.length,
+  ({8:34,9:60,10:92})[tailMaxWeightRank]);
+console.log('tail words through weight',tailMaxWeightRank,tailWordsRank.length,
+  'unique translations mod 25',tailTranslationsRank.length);
 let mixedAreaChecksRank=0;
 for(let c=7;c<cellsRank.length;c++){
   const [g,w]=cellsRank[c];
-  const images=tailWordsRank.map(t=>Array.from({length:5},(_,r)=>{
+  const images=tailTranslationsRank.map(t=>Array.from({length:5},(_,r)=>{
     const [i,j,k]=frameRank(g+power(w,r+1));
-    return coRank(act(translation(t),i,j,k));
+    return coRank(act(t,i,j,k));
   }));
   for(const X of images)for(const Y of images){
     let mixed=0;
@@ -99,9 +114,10 @@ for(let c=7;c<cellsRank.length;c++){
     assert.equal((mixed%25+25)%25,0);mixedAreaChecksRank++;
   }
 }
-assert.equal(mixedAreaChecksRank,76*48*48);
+assert.equal(mixedAreaChecksRank,76*tailTranslationsRank.length*tailTranslationsRank.length);
 console.log('new-area relation checks',shortAreaChecksRank,
   'mixed-tail checks',mixedAreaChecksRank);
+if(process.argv.includes('--area-only'))return;
 function rankMod5(rows){
   rows=rows.map(r=>r.map(x=>(x%5+5)%5));let rank=0;
   for(let col=0;col<rows[0].length&&rank<rows.length;col++){
@@ -185,12 +201,10 @@ console.log('5-saturation steps',saturationRank.steps,
   'degree15 plus saturated BF rank',baseExactRank,
   'with score',withScoreExactRank,
   'score forced',withScoreExactRank===baseExactRank);
-const maxAtRank=process.argv.indexOf('--max-weight');
-const maxWeightRank=maxAtRank>=0?Number(process.argv[maxAtRank+1]):7;
-assert(Number.isInteger(maxWeightRank)&&maxWeightRank>=7&&maxWeightRank<=11);
 for(let weight=8;weight<=maxWeightRank;weight++){
   const roots=Array.from({length:1<<weight},(_,i)=>(i+(1<<weight)).toString(2).slice(1)
     .replaceAll('0','a').replaceAll('1','b')).filter(lyndon).map(s=>[s,L(s)]);
+  assert.equal(roots.length,({8:30,9:56,10:99,11:186})[weight]);
   let tested=0;
   for(let i=7;i<cellsRank.length;i++)for(const [,ls] of roots){
     const [g,w,k]=cellsRank[i],cell=[g,reduce(w+ls),k];
