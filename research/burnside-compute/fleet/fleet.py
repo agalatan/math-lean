@@ -255,9 +255,9 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, force: bool = False)
     job_specs = [
         ("fin_Eplus_split21",
          "./bin/bbeam --mode bidir-eq --name fin_Eplus_split21 "
-         "--lhs BAbABaabBBabbABAbabAb --rhs bABAbaBabBBAbbAAbaBab "
+         "--lhs BAbABaabAABaabABAbaBa --rhs ABAbaBabAABaabAABabaB "
          "--beam 60000 --steps 60 --maxlen 64 --threads {th} --telemetry telemetry/fin_Eplus_split21.jsonl",
-         "--lhs BAbABaabBBabbABAbabAb --rhs bABAbaBabBBAbbAAbaBab"),
+         "--lhs BAbABaabAABaabABAbaBa --rhs ABAbaBabAABaabAABabaB"),
         ("fin_Adjacent76_46x46",
          "./bin/bbeam --mode bidir-eq --name fin_Adjacent76_46x46 "
          "--lhs BAbABabABaabABAbaBabABabABAbaBAbaaBAbABabaBAba "
