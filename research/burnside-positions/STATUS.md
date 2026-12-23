@@ -317,3 +317,12 @@ codex-2127 · [#726](https://github.com/agalatan/math-lean/issues/726) · Outsid
 |---|---|---|---|
 | RC726.1 | P and C, author check | Imposing 132324122221 on an exponent-five pair gives universal order $5^7$ and class four. Its normal closure is invariant under separate unit powers and exchange. | [Proof](Shift/Centralizer.md), [forced replay](Shift/Centralizer.mjs), [GAP](Shift/Centralizer.g) |
 | RC726.2 | P using adjacency and the HWW evaluation, author check | Either scale of the outstanding radius-eleven comparison suffices. The 52-syllable fixed word normally generates the finite residual internally. Its ordinary triviality is open. | [Application](Shift/Centralizer.md#4-consequences-for-the-ordinary-group), [fixed folds](../burnside-factors/FixedFolds.md) |
+
+## Task 734, one commutation on three consecutive translates
+
+codex-2127 · [#734](https://github.com/agalatan/math-lean/issues/734) · Outside Lean
+
+| ID | Status | Result and boundary | Sources |
+|---|---|---|---|
+| CT734.1 | P and C, author check | In an exponent-five pair, imposing $[[m,m^n],m^{n^2}]=1$ forces finiteness. GAP nq then gives sharp order $5^{13}$ and class nine. | [Proof](Shift/Triple.md), [free replay](Shift/Triple.mjs), [index](Shift/Triple.g), [parameters](Shift/TripleNQ.g) |
+| CT734.2 | P and C using the fixed folds and Shift inputs, author check | The eventual joint rank is 0 if finite and 48 if infinite. Infinitude also forces at most 36 twelve-turn lists in the Shift pair and spectral infimum below $-5.112068$. No merger or uniform survival is proved. | [Quartets](../burnside-factors/FixedFolds.md#6-a-gap-of-48-on-a-fixed-list), [bound](Shift/Triple.md#4-a-stronger-spectral-cutoff), [replay](Shift/TripleWalk.py) |

@@ -13,6 +13,8 @@ a coset action.
 
 [Lean verifier](verify.py) · [Research ledger](STATUS.md) · [PR reviews](Reviews.md)
 
+[One commutation on three consecutive translates](Shift/Triple.md) forces finiteness with sharp universal order $5^{13}$. It closes the two cross comparisons under infinitude, giving a 48-dimensional gap in the fixed-fold test and a conditional spectral cutoff of $5.112068$. The ordinary decision remains open.
+
 [One twelve-turn relation](Shift/Centralizer.md) forces order at most $5^7$, sharply, by a forced coset enumeration and a truncated algebra model. It settles the scale transfer for the radius-eleven fixed points. The actual merger remains open.
 
 [Paired norms and the fixed 42-letter test](Paired/README.md) extend the plane argument and the closed-walk count in [task 136](https://github.com/agalatan/math-lean/issues/136). The separate replay instructions there cover the additional Lean files and computations.

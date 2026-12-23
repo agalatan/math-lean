@@ -61,6 +61,8 @@ node research/burnside-star/cancellation/Level.mjs
 
 ## The 42 letters and the cyclic cover
 
+[A basis of 33 fifth powers](moments/ShortBasis.md) at the shortest possible maximum signed length, seven, can miss both 42-letter words. A single further fifth power can force full integral generation and still miss both. Replay with `node research/burnside-star/moments/ShortBasis.mjs` from the repository root.
+
 Any literal expression of $J_2$ in the free group requires [at least fifteen fifth powers](moments/Fifteen.md), including fourteen with nonzero exponent vector modulo five. The proof gives an explicit degree-ten linear functional for each of the 2,500 lists surviving the projected test. [Third moments](moments/Third.md) detect reversal and classify the eight visible root orbits in the class-four quotient.
 
 Regardless of the number of powers, [their roots must generate the whole ambient group](moments/Edges.md), also in $C_5*C_5$. The Hall–Petresco double commutator survives an exponent-five class-three test on an index-seven subgroup containing its three inputs. This tests where a proof may take place. It leaves the ambient word question open.
