@@ -24,7 +24,9 @@ Then the three classes determine twelve signed moments of the light
 roots uniquely. At least **seven** length-five roots are necessary.
 Section 5 attains seven in the degree-fourteen quotient and shows
 that the same 23 heavy factors require at least 164 such helpers
-in an actual free certificate.
+in an actual free certificate. Section 6 separates the original seven
+placements independently of the heavy lifts and attains seven
+through degree fifteen and in BF37 simultaneously with new placements.
 For the three classes $x,y,z$ in [TwoLines §4](TwoLines.md#4-checking-the-boundaries)
 at least **thirteen** are necessary. The seven- and thirteen-helper lower
 bounds allow arbitrary lifts in the indicated classes, arbitrary signs,
@@ -401,6 +403,173 @@ and the list. Neither is needed for verification. This last list
 is only an affine check. Existence of any ordinary light filling
 of $J^{-1}P_H$ remains open.
 
+## 6. Seven helpers in the two tests together
+
+[Task #781](https://github.com/agalatan/math-lean/issues/781).
+Subagent jointverification found the paired score and the revised
+light placements.
+
+Keep exactly the three $C_6$ classes of §5, with all heavy
+multiplicities, signs, lifts and conjugators allowed. Write $\rho$
+for BF37. There are two different answers.
+
+* **Fix the seven helpers of §5 with their placements.** No heavy
+  list can complete them even in the joint test
+  $(F/(S_4D_{12}),\rho)$. This still holds if each light
+  conjugator is changed modulo $D_4$ (its image in $F/D_4$ stays
+  fixed), the factors are reordered and any shorter fifths are added.
+* **Allow the helpers to change.** Seven is the minimum for the
+  joint test $(F/(S_4D_{16}),\rho)$. A single explicit product with
+  seven length-five and 76 heavy factors passes both components.
+  The freely reduced residual has **247,623 letters**. Membership
+  of this residual in $S_4$ remains open.
+
+Here $D_i=D_i(F)$ is the mod-five dimension series. Both tests
+are necessary for a literal free product with these restrictions.
+Neither tests equality in the ordinary Burnside group.
+
+### Separating the original placements
+
+The checker [JointProduct.cjs](JointProduct.cjs) uses the quotient
+logarithm of §2 through degree eleven, now imposing just $S_4$.
+There are 56 nonpivot columns. Let $v$ be the remainder in column
+order (zero-based), and let $t$ be the integral translation vector
+in the basis of §5. Define
+$
+\begin{aligned}
+ f(v)&=3v_{10}+2v_{26}+4v_{27}+2v_{30}+2v_{40}+4v_{41}
+       +v_{43}+3v_{44}+2v_{45}+2v_{49}\pmod 5,\\
+ W&=\begin{pmatrix}
+ 0&0&9&12\\0&0&21&18\\0&12&12&0\\0&0&0&0\\0&3&3&0
+ \end{pmatrix},\qquad \lambda(t)=\langle W,t\rangle,\\
+ \chi(v,t)&=5f(v)+\lambda(t)\pmod {25}.
+\end{aligned}
+$
+This score is additive on elements that have weight at least eight
+modulo $S_4$ and act by translations. Indeed the bracket vanishes
+through degree eleven. The checker verifies this weight for $J$,
+every reduced length-five fifth and the fifths of the three prefixes.
+The linear parts are trivial by §5. For $P$ the seven signed
+light cells in **original**, we get
+
+| word | $f$ | $\lambda$ modulo 25 | $\chi$ |
+|---|---:|---:|---:|
+| $J$ | 3 | 5 | 20 |
+| $P$ | 3 | 10 | 0 |
+| $JP^{-1}$ | 0 | 20 | 20 |
+
+A $D_4$ change of light conjugator acts trivially on these logs
+because $4+8=12$, and its linear part in BF37 is trivial. All
+shorter laws vanish in both components.
+
+We prove the score vanishes on **every** heavy fifth in the
+specified classes. First take a displayed prefix $h$. On the pair
+of coordinates apply the simultaneous conjugation differences
+$(C_a-1,S-1)$ and $(C_b-1,T-1)$, with $C$ denoting left conjugation.
+The routine **kills** checks zero score on $h^5$ and on every
+iterated difference through length four. At length four the
+log is zero and every further linear translate of the vector
+is killed by $\lambda$ modulo 25, checked on all
+$\zeta^k S^iT^j$ with $\zeta=\zeta_5$. Thus every longer difference
+is killed. Expanding conjugations as identity plus difference
+proves vanishing for all conjugates. Inverses are covered since
+the generators have order five in both images.
+
+The marked quotient $C_6$ is $F/(S_4D_7)$ since the length-five
+laws start at weight eight modulo $S_4$. Both tests kill $S_4$.
+Up to conjugation and raising to a power prime to five, any
+root in a prescribed class therefore has the form $hu$ in both
+tests, with $u\in D_7$. Taking that power scales the score of its
+fifth by a unit modulo 25.
+
+* In the log, replacing $h$ by $hu$ changes the fifth only in
+  degree eleven, by $\sum_{i=0}^4 H^i U H^{4-i}$ for $H$ and $U$
+  the degree-one and degree-seven terms. This follows by expanding
+  the fifth power of the nonconstant part. It is central and linear
+  in $U$. The 18 ordinary weight-seven Lyndon brackets span the
+  layer, since seven is prime to five. All 18 changes have $f=0$
+  for all three prefixes.
+* In the affine action let $M$ be the translation lattice of
+  $\gamma_3(F)$ and $I$ the augmentation ideal for the linear group
+  $P_0=\langle S,T\rangle$. Then
+  $
+           \rho(D_7)\ \subseteq\ I^4M+5M .
+  $
+  Indeed $D_7=\gamma_7\gamma_2^5 F^{25}$ by the dimension subgroup
+  formula. The two commutators $L(\mathtt{aab}),L(\mathtt{abb})$
+  normally generate $\gamma_3$, since killing them makes the
+  basic commutator central. Thus their translation orbits generate
+  $M$, and four more commutations give $I^4M$. In $\gamma_2$ a
+  nonidentity scalar linear part has zero fifth norm. With trivial
+  scalar, the commutator exponent is divisible by five, and the
+  fifth of the basic commutator is trivial in BF37, so the vector
+  lies in $M$. Also every fifth maps into $M$ by collecting modulo
+  $\gamma_3$ and using $a^5=b^5=[a,b]^5=1$ there in the action.
+  This accounts for both remaining factors.
+
+For linear part $C=\zeta^k ST^d$ of the prefix, $d=1,4$, the
+translation change on taking the fifth is
+$N(C)t$ with $N(C)=1+C+\cdots+C^4$ and $t=\rho(u)$, since
+$N(C)C=N(C)$. The routine **norms** checks that $\lambda N(C)$
+kills $M$ modulo five and $I^4M$ modulo 25 for all ten choices.
+The latter test uses all fourfold products of $S-1,T-1$ on both
+orbits. They suffice because these differences generate $I$ as a
+right ideal, so their products generate its powers as right ideals.
+Conjugation preserves $I^4M+5M$ and only changes the phase $k$
+in $C$. This finishes the lift check. Adding up would give
+$20=0$ modulo 25 for any completion of **original**.
+
+The cutoff for **this score** is sharp. Multiply the seven old
+conjugators on the left by arbitrary elements of $D_3$. Modulo
+$D_4$ write their coordinates on $L(\mathtt{aab}),L(\mathtt{abb})$
+as $(x_i,y_i)$ in list order. Translation is unchanged. The log
+changes linearly, since the first change has degree at least
+eleven and further commutators vanish. Testing the two brackets
+at each position gives the necessary equation
+$
+ (1,1,4,4,4,3,2)\cdot x + (2,2,3,3,0,0,0)\cdot y =4
+ \quad\text{in }\mathbb F_5.
+$
+Exactly $5^{13}$ of the $5^{14}$ choices clear this score.
+For example $x_1=4$ and all other entries zero work for the
+score. We make no claim of completion for these placements.
+
+### A simultaneous product
+
+The array **light** replaces the original helpers. A heavy row
+$(g,i,k,s)$ chooses prefix $i$ (numbered from zero) and appends
+powers of the seventeen weight-seven brackets in **tails**, in
+the order given, with the signed digit convention of §5. If
+$w$ is this word, the cell is $g(w^k)^5g^{-1}$. Each $k$ is
+prime to five and all three classes occur. The cyclic lengths
+of the powered heavy roots range from 92 to 4180. The checker
+freely reduces the inverse target followed by the cells and
+applies BF37 to this literal residual. Its translation is zero.
+
+For the other component we multiply the same units in order
+through degree fifteen. On $D_5$ fourfold products vanish.
+Use $\log(1+Z)=Z+2Z^2+2Z^3$ in characteristic five, including
+the cubic term. The conjugation-invariant span of the short logs
+is again the log of their normal closure. To see this directly,
+write $X,Y$ for logs of elements in that closure. The second
+difference of conjugation by $\exp(X)$ on $Y$ is $[X,[X,Y]]$.
+Subtracting half this from the first difference puts $[X,Y]$
+in the span. Conversely triple brackets are logs of triple
+commutators. The double commutator correction is central and
+a linear combination of such triples, so brackets themselves
+are realized as logs. Correcting a product first by its half
+bracket and then by central triples realizes addition of logs.
+All denominators in these class-three formulas are units.
+
+The restricted Lyndon projection now includes fifths of
+weight-three brackets. As in §2 it is triangular by initial
+degree. There are 4717 columns and 224 remain after imposing
+$S_4$. The whole residual projects to zero. The lower bound
+of §5 applies by projection to degree fourteen. This proves
+sharpness for the joint test only. In particular neither the
+76 heavy cells nor any number of them has been shown to give
+a full certificate with seven helpers.
+
 ## Replay
 
 From the repository root with assertions enabled, C++17 and Node.js 20+
@@ -413,10 +582,11 @@ for name in TwoLines LightMoments SevenHelpers; do
     "$d/$name.cpp" -o "/tmp/codex-2127-$name" && "/tmp/codex-2127-$name"
 done
 node "$d/LightTurns.cjs"
+node "$d/JointProduct.cjs"
 ~~~
 
 The C++ programs share [the degree-twelve elimination](DiagonalSpace.hpp)
 and [S150 arithmetic](../../burnside-5/code/shear/ExceptionalModel.hpp).
-The Node replay uses independent word and Magnus arithmetic.
+The Node replays use independent word and Magnus arithmetic.
 The weights were found by linear programming. Verification needs
 only integers and no solver.
