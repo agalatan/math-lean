@@ -71,8 +71,8 @@ Pure-Mathlib Lean 4 formalization for `research/burnside-frontier` (#660, Refs #
      `T = -23328447 - 14417775 (ζ₅² + ζ₅³) = -8910672 - 14417775 θ`, proves infinite order of `W₅₄`
      (and every `σ_a^k(W₅₄)`, including `k = 1` giving `W₆₄ = A₅ B₅⁻¹`) via alternating Chebyshev
      trace growth in `ℤ[θ]`, and proves in `GL₆(ℤ[ζ₅])` (`G₄`) that `Φ₆(W₅₄)` is a pure translation
-     matrix of infinite order whose `(0, 5)` entry `-3 - 6 ζ₅ - 4 ζ₅² - 2 ζ₅³` survives modulo `5`
-     with exact order `5`.
+     matrix of infinite order whose `(0, 5)` entry `-3 - 6 ζ₅ - 4 ζ₅² - 2 ζ₅³` survives in
+     `GL₆(ℤ[ζ₅] / (5))` with exact order `5`.
 -/
 
 namespace BurnsideFrontier
@@ -2573,7 +2573,7 @@ theorem s139_commutator_fifth_endpoint_farkas_obstruction
 /-! ## Section 4: Whitehead `a`-Shear Intertwiner `S₁ ∈ M₃(ℤ[ζ₅])` & Infinite Order of `W₅₄` -/
 
 /-- Explicit denominator-free Whitehead `a`-shear intertwiner `S₁ ∈ M₃(ℤ[ζ₅])` satisfying
-`U₃ S₁ = S₁ (U₃ V₃)` and `V₃ S₁ = S₁ V₃` (`det(S₁) = -3 - 6 ζ₅ - 4 ζ₅² - 2 ζ₅³`, norm `-125`). -/
+`U₃ S₁ = S₁ (U₃ V₃)` and `V₃ S₁ = S₁ V₃` (`det(S₁) = -3 - 6 ζ₅ - 4 ζ₅² - 2 ζ₅³`, norm `+125`). -/
 def mat3ShearS1 : Mat3Z5
   | 0, 0 => 1
   | 0, 1 => 1

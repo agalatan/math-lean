@@ -550,6 +550,12 @@ static void run_part1() {
   assert(ts_b12.edges.size() == 411 && ts_b12.vertices == 400 && max_1144_run(ts_b12) == 8);
   assert(ts_Hb12.edges.size() == 503 && ts_Hb12.vertices == 487 && max_1144_run(ts_Hb12) == 8);
 
+  // Verify exact single-word unchanged 1144-run bounds (#1845 and #1906 attain 8; POS60Q, Z70 = 3):
+  assert(max_1144_run(fold_and_incidence({to_xy(C1845)})) == 8);
+  assert(max_1144_run(fold_and_incidence({to_xy(C1906)})) == 8);
+  assert(max_1144_run(fold_and_incidence({to_xy(POS60Q)})) == 3);
+  assert(max_1144_run(fold_and_incidence({to_xy(Z70)})) == 3);
+
   auto verify_extension = [&](const string& name, const set<string>& allowed, size_t exp_P,
                               size_t exp_nvars, size_t exp_missing, bool check_joint_17) {
     vector<Phase> P;
@@ -822,16 +828,94 @@ static void run_part1() {
     cout << "  [" << name << "] |P|=" << M << ", norm_pairs=" << sub_keys.size()
          << ", pad_score*8=" << pad_sc << ", missing_axes=" << missing.size()
          << " (worst=" << worst_axis << "):\n"
-         << "       H (rank 5, 100e/96v, max1144=4): score=" << sc_H
-         << " | core-5 (rank 5, 168e/164v, max1144=6): score=" << sc_b5
-         << " | bench-12 (rank 12, 411e/400v, max1144=8): score=" << sc_b12;
+         << "       H (rank 5, 100e/96v, unch1144=4): score=" << sc_H
+         << " | core-5 (rank 5, 168e/164v, unch1144=6): score=" << sc_b5
+         << " | bench-12 (rank 12, 411e/400v, unch1144=8 => <=16 edges < 1599): score=" << sc_b12;
     if (check_joint_17) {
       int sc_Hb12 = run_score(ts_Hb12.turns, false);
       assert(sc_Hb12 == -42);
-      cout << "\n       H + bench-12 JOINT (rank 17, 503e/487v, max1144=8 < 1599): score="
-           << sc_Hb12 << " (>= -54 > -60 => F_17 embeds freely!).\n";
+      cout << "\n       H + bench-12 JOINT (rank 17, 503e/487v, unch1144=8 => <=16 edges < 1599): "
+           << "score=" << sc_Hb12 << " (>= -54 > -60 => F_17 embeds freely!).\n";
     } else {
-      cout << " (>= -54 > -60 => F_5 and F_12 embed freely!).\n";
+      // Certify the 72-turn closed negative-cost cycle (cost = -9, so relaxed score = -inf)
+      // on H + bench-12 in G_16 (obstructing this endpoint table on the 17-word union without
+      // refuting F_17 <= G_16):
+      const string cyc72 =
+          "341311424411114444141141441211434411112221122122211121211221222112212121";
+      assert(cyc72.size() == 72);
+      int NP = M + 8;
+      auto debit = [&](int p) -> int { return (p < M) ? cost(p) : 0; };
+      auto val = [&](int p, int q, int d) -> int {
+        bool a = (p < M), b = (q < M);
+        if (a && b) return min(32, earn[(sh_idx[p] * M + q) * 5 + d]);
+        if (!a && !b) {
+          auto [pa, pb] = lp[p - M];
+          auto [qa, qb] = lp[q - M];
+          (void)pb;
+          (void)qb;
+          return ((pa + 1) % 4 == qa && (qa < 2) == (d <= 2)) ? 0 : 28;
+        }
+        if (a) {
+          auto [qa, qb] = lp[q - M];
+          (void)qa;
+          return (mod5(P[p][1] + qb) == d) ? 16 : 27;
+        }
+        auto [pa, pb] = lp[p - M];
+        (void)pb;
+        int diff = mod5(d - P[q][0]);
+        bool low = ((pa + 1) % 4) < 2;
+        bool match = low ? (diff == 1 || diff == 2) : (diff == 3 || diff == 4);
+        return match ? 16 : 27;
+      };
+      map<pair<int, int>, int> sid;
+      vector<pair<int, int>> states;
+      for (const auto& [st, _] : ts_Hb12.turns) {
+        sid[st] = (int)states.size();
+        states.push_back(st);
+      }
+      int NS = (int)states.size();
+      vector<map<int, int>> opp_map(NS);
+      for (int s = 0; s < NS; ++s) {
+        auto [i, t] = states[s];
+        for (auto [d, j] : ts_Hb12.turns.at({i, 1 - t})) opp_map[s][d] = sid.at({j, 1 - t});
+      }
+      const int INF = 1000000000;
+      int best_cyc = INF;
+      for (int s0 = 0; s0 < NS; ++s0) {
+        int s = s0;
+        bool closed_s = true;
+        for (char ch : cyc72) {
+          int d = ch - '0';
+          auto it = opp_map[s].find(d);
+          if (it == opp_map[s].end()) {
+            closed_s = false;
+            break;
+          }
+          s = it->second;
+        }
+        if (!closed_s || s != s0) continue;
+        // Closed 72-step turn cycle s_0 -> ... -> s_72 == s_0 verified in opp_adj; find min
+        // closed phase weight over p_0 == p_72 in 0..NP-1:
+        vector<vector<int>> dp(NP, vector<int>(NP, INF));
+        for (int p0 = 0; p0 < NP; ++p0) dp[p0][p0] = 0;
+        for (char ch : cyc72) {
+          int d = ch - '0';
+          vector<vector<int>> ndp(NP, vector<int>(NP, INF));
+          for (int p = 0; p < NP; ++p) {
+            for (int q = 0; q < NP; ++q) {
+              int step_w = val(p, q, d) - debit(q);
+              for (int p0 = 0; p0 < NP; ++p0) {
+                if (dp[p0][p] < INF) ndp[p0][q] = min(ndp[p0][q], dp[p0][p] + step_w);
+              }
+            }
+          }
+          dp = std::move(ndp);
+        }
+        for (int p0 = 0; p0 < NP; ++p0) best_cyc = min(best_cyc, dp[p0][p0]);
+      }
+      assert(best_cyc == -9);
+      cout << " (>= -54 > -60 => F_5 and F_12 embed freely; joint H+bench-12 has 72-turn DP cycle "
+           << "cost=" << best_cyc << " => score=-inf for this table).\n";
     }
   };
 
@@ -1021,9 +1105,9 @@ static void run_part2() {
   const auto p_star = anti(HWWEngine::basis(7));
   for (int i = 1; i <= 8; ++i) assert(p_star[i] == (i == 7 ? 1 : 0));
 
-  // Build 4-op generator set and 76-op full E_y endomorphism suite:
+  // Build 4-op generator set and deduplicated 73-op tested E_y substitution suite:
   const vector<HWWEngine::Endom> four_ops = {psi, theta, twist1, twist2};
-  vector<HWWEngine::Endom> full_ops = {
+  vector<HWWEngine::Endom> raw_ops = {
       psi,
       theta,
       twist1,
@@ -1034,10 +1118,41 @@ static void run_part2() {
       eng.extend_map(HWWEngine::mul(HWWEngine::pow(x, 2), y), y),
   };
   for (int m = 1; m <= 34; ++m) {
-    full_ops.push_back(eng.extend_map(HWWEngine::basis(m), y));
-    full_ops.push_back(eng.extend_map(HWWEngine::mul(x, HWWEngine::basis(m)), y));
+    raw_ops.push_back(eng.extend_map(HWWEngine::basis(m), y));
+    raw_ops.push_back(eng.extend_map(HWWEngine::mul(x, HWWEngine::basis(m)), y));
   }
-  assert(full_ops.size() == 76);
+  vector<HWWEngine::Endom> tested_ops;
+  set<pair<HWWEngine::El, HWWEngine::El>> seen_op_imgs;
+  for (const auto& op : raw_ops) {
+    auto img = make_pair(HWWEngine::apply_map(op, x), HWWEngine::apply_map(op, y));
+    if (seen_op_imgs.insert(img).second) tested_ops.push_back(op);
+  }
+  assert(tested_ops.size() == 73);
+
+  // Build all 500 class-2 representatives (x, y) -> (x^a y^b g_3^c, y^k): since Q_4 = R(2,5)/gamma_5
+  // has nilpotency class 4, Z_2(Q_4) >= gamma_3(Q_4), so these 500 maps exhaust the mod-gamma_5
+  // images of EVERY seed s in gamma_3(R(2,5)) across the ENTIRE 4*5^34-element monoid E_y!
+  const auto g3 = HWWEngine::basis(3);
+  vector<HWWEngine::Endom> ops500_mod_g5;
+  ops500_mod_g5.reserve(500);
+  for (int a = 0; a < 5; ++a) {
+    for (int b = 0; b < 5; ++b) {
+      for (int c0 = 0; c0 < 5; ++c0) {
+        auto gx = HWWEngine::mul(HWWEngine::mul(HWWEngine::pow(x, a), HWWEngine::pow(y, b)),
+                                 HWWEngine::pow(g3, c0));
+        for (int k = 1; k <= 4; ++k) {
+          ops500_mod_g5.push_back(eng.extend_map(gx, HWWEngine::pow(y, k)));
+        }
+      }
+    }
+  }
+  assert(ops500_mod_g5.size() == 500);
+  vector<HWWEngine::El> gamma5_gens;
+  for (int i = 9; i <= 34; ++i) gamma5_gens.push_back(HWWEngine::basis(i));
+  auto full_monoid_mod_gamma5 = [&](vector<HWWEngine::El> seeds) {
+    seeds.insert(seeds.end(), gamma5_gens.begin(), gamma5_gens.end());
+    return closure_under(seeds, ops500_mod_g5);
+  };
 
   // Build the 5 targets V_y(d^{s^r}):
   const auto s = HWWEngine::mul(HWWEngine::act(x, y), HWWEngine::inv(x));
@@ -1057,9 +1172,9 @@ static void run_part2() {
     assert(HWWEngine::apply_map(psi, cand) == HWWEngine::inv(cand));
     assert(HWWEngine::apply_map(theta, cand) == HWWEngine::inv(cand));
     auto cl4 = closure_under({cand}, four_ops);
-    auto cl76 = closure_under({cand}, full_ops);
+    auto cl73 = closure_under({cand}, tested_ops);
     assert(cl4.pivots == exp_shift_pivots);
-    assert(cl4.canon_key == cl76.canon_key);
+    assert(cl4.canon_key == cl73.canon_key);
     for (const auto& V : targets) assert(HWWEngine::first(cl4.reduce(V)) < 0);
     if (j == 0) {
       ref_key = cl4.canon_key;
@@ -1068,36 +1183,53 @@ static void run_part2() {
       assert(cl4.canon_key == ref_key);
     }
   }
+  // Exact full-monoid E_y upper bound for <y, p_*>_{E_y} via mod-gamma_5 exhaustion:
+  auto p_shift_full_ub = full_monoid_mod_gamma5({p_star});
+  assert(p_shift_full_ub.pivots.size() == 29);
+  for (int miss : {1, 3, 4, 5, 6}) assert(!p_shift_full_ub.piv.count(miss));
 
-  // Partner-edge 25-grid test on P_shift:
-  vector<pair<int, int>> grid_hits;
+  // Partner-edge 25-grid test on both P_{shift,S73} and the full-monoid E_y upper-bound subgroup:
+  vector<pair<int, int>> grid_hits, grid_hits_ub;
   for (int a0 = 0; a0 < 5; ++a0) {
     for (int b0 = 0; b0 < 5; ++b0) {
       auto g = HWWEngine::mul(HWWEngine::mul(HWWEngine::pow(x, a0), y),
                               HWWEngine::pow(x, (5 - b0) % 5));
       if (HWWEngine::first(p_shift.reduce(g)) < 0) grid_hits.emplace_back(a0, b0);
+      if (HWWEngine::first(p_shift_full_ub.reduce(g)) < 0) grid_hits_ub.emplace_back(a0, b0);
     }
   }
   assert(grid_hits.size() == 1 && grid_hits[0] == make_pair(0, 0));
-  cout << "  [2B] All 5 shift candidates p_* g_34^j (j=0..4) collapse to ONE unique E_y-subgroup\n"
-       << "       P_shift <= R(2,5) of order 5^23 (pivots [2,7,8,10,12,14,15,17,18,20,21,22,24..34]),\n"
-       << "       containing all 5 V_y(d^{s^r}) targets and hitting {x^a y x^{-b}} strictly at (0,0) (1/25).\n";
+  assert(grid_hits_ub.size() == 1 && grid_hits_ub[0] == make_pair(0, 0));
+  cout << "  [2B] All 5 shift candidates p_* g_34^j (j=0..4) collapse under S_4 and S_73 to ONE\n"
+       << "       tested subgroup P_{shift,S73} <= R(2,5) of order 5^23 (hence ONE common full-E_y\n"
+       << "       closure of order in [5^23, 5^29], missing {1,3,4,5,6}, containing all 5 V_y(d^{s^r})\n"
+       << "       targets, and hitting {x^a y x^{-b}} strictly at (0,0) 1/25 across all of E_y).\n";
 
-  // 3. Contrast against shift-free E_y-closures (S136 §2 and VerticalPair):
+  // 3. Contrast against shift-free closures (S136 §2 and VerticalPair) under S_73 and full E_y:
   const auto c = HWWEngine::bracket(x, y);
   const auto a1 = HWWEngine::bracket(c, x);
   const auto b1 = HWWEngine::bracket(c, y);
   const auto v1 = HWWEngine::bracket(a1, y);
   const auto w1 = HWWEngine::bracket(b1, y);
   const auto bv2 = HWWEngine::mul(b1, HWWEngine::pow(v1, 2));
-  auto cl_bv2 = closure_under({bv2}, full_ops);
-  auto cl_w = closure_under({w1}, full_ops);
-  auto cl_s136_small = closure_under({bv2, w1}, full_ops);
-  assert(cl_bv2.pivots.size() == 26 && cl_w.pivots.size() == 20 && cl_s136_small.pivots.size() == 26);
+  auto cl_bv2 = closure_under({bv2}, tested_ops);
+  auto cl_w = closure_under({w1}, tested_ops);
+  auto cl_s136_small = closure_under({bv2, w1}, tested_ops);
+  const vector<int> exp_w_pivots = {2,  8,  10, 12, 14, 17, 18, 20, 21, 22,
+                                    24, 25, 26, 27, 28, 30, 31, 32, 33, 34};
+  assert(cl_bv2.pivots.size() == 26 && cl_w.pivots == exp_w_pivots &&
+         cl_s136_small.pivots.size() == 26);
   assert(!cl_s136_small.piv.count(7) && HWWEngine::first(cl_s136_small.reduce(targets[0])) > 0);
+  auto ub_s136_small = full_monoid_mod_gamma5({bv2, w1});
+  auto ub_w = full_monoid_mod_gamma5({w1});
+  assert(ub_s136_small.pivots.size() == 29 && !ub_s136_small.piv.count(7) &&
+         HWWEngine::first(ub_s136_small.reduce(targets[0])) > 0);
+  assert(ub_w.pivots.size() == 28 && !ub_w.piv.count(7) &&
+         HWWEngine::first(ub_w.reduce(targets[0])) > 0);
 
   const vector<int> exp_vp_pivots = {2, 8, 10, 12, 14, 17, 20, 22, 24, 26, 27, 28, 30, 31, 32, 33, 34};
   int vp_count = 0;
+  string ref_vp_key;
   for (int eps : {1, 4}) {
     auto bx = HWWEngine::act(y, HWWEngine::pow(x, eps));
     array<HWWEngine::El, 5> ak{};
@@ -1105,9 +1237,13 @@ static void run_part2() {
     for (int l : {1, 4}) {
       auto wd = HWWEngine::mul(HWWEngine::mul(HWWEngine::pow(ak[1], l), HWWEngine::pow(ak[3], l)),
                                HWWEngine::mul(HWWEngine::pow(ak[2], l), HWWEngine::pow(ak[4], l)));
-      auto cl = closure_under({wd}, full_ops);
+      auto cl = closure_under({wd}, tested_ops);
       assert(cl.pivots == exp_vp_pivots);
-      assert(HWWEngine::first(cl.reduce(targets[0])) > 0);
+      if (vp_count == 0) ref_vp_key = cl.canon_key;
+      else assert(cl.canon_key == ref_vp_key);
+      auto ub_vp = full_monoid_mod_gamma5({wd});
+      assert(ub_vp.pivots.size() == 28 && !ub_vp.piv.count(7) &&
+             HWWEngine::first(ub_vp.reduce(targets[0])) > 0);
       vp_count++;
     }
     for (int l : {1, 4}) {
@@ -1115,17 +1251,20 @@ static void run_part2() {
         auto al = HWWEngine::pow(ak[2], l), am = HWWEngine::pow(ak[3], m);
         auto wd = HWWEngine::mul(HWWEngine::mul(al, am),
                                  HWWEngine::mul(HWWEngine::inv(al), HWWEngine::inv(am)));
-        auto cl = closure_under({wd}, full_ops);
-        assert(cl.pivots == exp_vp_pivots);
-        assert(HWWEngine::first(cl.reduce(targets[0])) > 0);
+        auto cl = closure_under({wd}, tested_ops);
+        assert(cl.pivots == exp_vp_pivots && cl.canon_key == ref_vp_key);
+        auto ub_vp = full_monoid_mod_gamma5({wd});
+        assert(ub_vp.pivots.size() == 28 && !ub_vp.piv.count(7) &&
+               HWWEngine::first(ub_vp.reduce(targets[0])) > 0);
         vp_count++;
       }
     }
   }
   assert(vp_count == 12);
-  cout << "  [2C] Shift-free E_y-closures verified disjoint from V_y(d): <y, b*v^2, w>_{E_y} has\n"
-       << "       dim 26 (pivot 7 absent; <y, w>_{E_y} dim 20), and all 12 VerticalPair length-21\n"
-       << "       commuting-translate words close to dim 17 ([2,8,10,12,14,17,20,22,24,26..28,30..34]).\n";
+  cout << "  [2C] Shift-free closures verified disjoint from V_y(d) under both S_73 and full E_y:\n"
+       << "       <y, b*v^2, w>: S_73 dim=26, full-E_y <= 5^29 (pivot 7 absent);\n"
+       << "       <y, w>: S_73 dim=20 ([2,8,10,12,14,17,18,20..22,24..28,30..34]), full-E_y <= 5^28;\n"
+       << "       all 12 VerticalPair words: ONE S_73 subgroup of dim=17, full-E_y <= 5^28.\n";
 }
 
 // ============================================================================
@@ -1252,8 +1391,164 @@ static Z5 det3(const MatZ5<3>& M) {
   return z_add(z_add(t0, t1), t2);
 }
 
-static double abs_u21_trace(const Z5& tr) {
-  // Complex-hyperbolic U(2, 1) embedding zeta_5 -> exp(4*pi*i/5):
+static Z5 gal_z5(const Z5& x, int s) {
+  // Galois automorphism sigma_s : zeta_5 -> zeta_5^s (s in {1, 2, 3, 4}):
+  static const Z5 p0 = {1, 0, 0, 0}, p1 = {0, 1, 0, 0}, p2 = {0, 0, 1, 0}, p3 = {0, 0, 0, 1},
+                  p4 = {-1, -1, -1, -1};
+  const array<Z5, 5> pw = {p0, p1, p2, p3, p4};
+  Z5 acc = {0, 0, 0, 0};
+  for (int k = 0; k < 4; ++k) {
+    Z5 term = pw[(k * s) % 5];
+    for (int i = 0; i < 4; ++i) acc[i] += x[k] * term[i];
+  }
+  return acc;
+}
+
+static Z5 norm_q_zeta5(const Z5& x) {
+  return z_mul(z_mul(gal_z5(x, 1), gal_z5(x, 2)), z_mul(gal_z5(x, 3), gal_z5(x, 4)));
+}
+
+// Signed arbitrary-precision integer (base 10^9) for exact trace-square verification
+// 2*(|tr|_{U(2,1)}^2 - 9) = A + sqrt(5)*B >= A + min(2*B, 3*B) > 0 (since squares of ~10^27
+// traces reach ~10^54, exceeding signed 128-bit range):
+struct BigInt {
+  static constexpr uint64_t BASE = 1000000000ULL;
+  int sign = 0;             // -1, 0, +1
+  vector<uint32_t> limbs;   // little-endian base 10^9
+
+  static BigInt from_i128(I128 v) {
+    BigInt r;
+    if (v == 0) return r;
+    r.sign = (v < 0) ? -1 : 1;
+    unsigned __int128 u = (v < 0) ? (-(unsigned __int128)v) : (unsigned __int128)v;
+    while (u > 0) {
+      r.limbs.push_back((uint32_t)(u % BASE));
+      u /= BASE;
+    }
+    return r;
+  }
+
+  void trim() {
+    while (!limbs.empty() && limbs.back() == 0) limbs.pop_back();
+    if (limbs.empty()) sign = 0;
+  }
+
+  static int cmp_abs(const BigInt& a, const BigInt& b) {
+    if (a.limbs.size() != b.limbs.size()) return (a.limbs.size() < b.limbs.size()) ? -1 : 1;
+    for (int i = (int)a.limbs.size() - 1; i >= 0; --i) {
+      if (a.limbs[i] != b.limbs[i]) return (a.limbs[i] < b.limbs[i]) ? -1 : 1;
+    }
+    return 0;
+  }
+
+  static BigInt add_abs(const BigInt& a, const BigInt& b) {
+    BigInt r;
+    size_t n = max(a.limbs.size(), b.limbs.size());
+    r.limbs.resize(n, 0);
+    uint64_t carry = 0;
+    for (size_t i = 0; i < n; ++i) {
+      uint64_t s = carry + (i < a.limbs.size() ? a.limbs[i] : 0) +
+                   (i < b.limbs.size() ? b.limbs[i] : 0);
+      r.limbs[i] = (uint32_t)(s % BASE);
+      carry = s / BASE;
+    }
+    if (carry) r.limbs.push_back((uint32_t)carry);
+    return r;
+  }
+
+  static BigInt sub_abs(const BigInt& a, const BigInt& b) {
+    // Assumes |a| >= |b|
+    BigInt r;
+    r.limbs.resize(a.limbs.size(), 0);
+    int64_t borrow = 0;
+    for (size_t i = 0; i < a.limbs.size(); ++i) {
+      int64_t d = (int64_t)a.limbs[i] - (i < b.limbs.size() ? (int64_t)b.limbs[i] : 0) - borrow;
+      if (d < 0) {
+        d += (int64_t)BASE;
+        borrow = 1;
+      } else {
+        borrow = 0;
+      }
+      r.limbs[i] = (uint32_t)d;
+    }
+    r.trim();
+    return r;
+  }
+
+  BigInt operator-() const {
+    BigInt r = *this;
+    r.sign = -r.sign;
+    return r;
+  }
+
+  friend BigInt operator+(const BigInt& a, const BigInt& b) {
+    if (a.sign == 0) return b;
+    if (b.sign == 0) return a;
+    if (a.sign == b.sign) {
+      BigInt r = add_abs(a, b);
+      r.sign = a.sign;
+      return r;
+    }
+    int c = cmp_abs(a, b);
+    if (c == 0) return BigInt{};
+    if (c > 0) {
+      BigInt r = sub_abs(a, b);
+      r.sign = a.sign;
+      return r;
+    }
+    BigInt r = sub_abs(b, a);
+    r.sign = b.sign;
+    return r;
+  }
+
+  friend BigInt operator-(const BigInt& a, const BigInt& b) { return a + (-b); }
+
+  friend BigInt operator*(const BigInt& a, const BigInt& b) {
+    if (a.sign == 0 || b.sign == 0) return BigInt{};
+    BigInt r;
+    r.sign = a.sign * b.sign;
+    r.limbs.assign(a.limbs.size() + b.limbs.size(), 0);
+    for (size_t i = 0; i < a.limbs.size(); ++i) {
+      uint64_t carry = 0;
+      for (size_t j = 0; j < b.limbs.size(); ++j) {
+        unsigned __int128 cur =
+            (unsigned __int128)r.limbs[i + j] + (unsigned __int128)a.limbs[i] * b.limbs[j] + carry;
+        r.limbs[i + j] = (uint32_t)(cur % BASE);
+        carry = (uint64_t)(cur / BASE);
+      }
+      size_t k = i + b.limbs.size();
+      while (carry > 0) {
+        uint64_t cur = (uint64_t)r.limbs[k] + carry;
+        r.limbs[k] = (uint32_t)(cur % BASE);
+        carry = cur / BASE;
+        ++k;
+      }
+    }
+    r.trim();
+    return r;
+  }
+};
+
+static bool exact_u21_trace_gt_3(const Z5& tr) {
+  // Append v_4 = 0 to (tr_0, tr_1, tr_2, tr_3), put c_j = sum_{i=0}^4 v_i v_{(i+j) mod 5}.
+  // At zeta_5 = exp(4*pi*i/5), 2*(|tr|^2 - 9) = A + sqrt(5)*B with A = 2*c_0 - c_1 - c_2 - 18
+  // and B = c_2 - c_1. Since 2 < sqrt(5) < 3, A + min(2*B, 3*B) > 0 certifies |tr|_{U(2,1)} > 3!
+  array<BigInt, 5> v = {BigInt::from_i128(tr[0]), BigInt::from_i128(tr[1]),
+                        BigInt::from_i128(tr[2]), BigInt::from_i128(tr[3]), BigInt::from_i128(0)};
+  array<BigInt, 3> c{};
+  for (int j = 0; j < 3; ++j) {
+    BigInt s;
+    for (int i = 0; i < 5; ++i) s = s + (v[i] * v[(i + j) % 5]);
+    c[j] = s;
+  }
+  BigInt A = (BigInt::from_i128(2) * c[0]) - c[1] - c[2] - BigInt::from_i128(18);
+  BigInt B = c[2] - c[1];
+  BigInt lower = A + ((B.sign >= 0) ? (BigInt::from_i128(2) * B) : (BigInt::from_i128(3) * B));
+  return lower.sign > 0;
+}
+
+static double abs_u21_trace_display(const Z5& tr) {
+  // Display-only approximation at zeta_5 -> exp(4*pi*i/5):
   const double ang = 4.0 * acos(-1.0) / 5.0;
   double re = 0.0, im = 0.0;
   for (int k = 0; k < 4; ++k) {
@@ -1291,6 +1586,7 @@ static void run_part3() {
   MatZ5<3> V3 = {{{Z0, Z1, Z0}, {INV_PHI, Z0, Z1}, {INV_PHI, Z0, z_neg(INV_PHI)}}};
   MatZ5<3> U3i = mat_pow(U3, 4), V3i = mat_pow(V3, 4);
   assert(mat_mul(U3, U3i) == mat_id<3>() && mat_mul(V3, V3i) == mat_id<3>());
+  assert(det3(V3) == Z1 && det3(U3) == ZETA4 && det3(mat_mul(U3, V3)) == ZETA4);
 
   // Unit-normalized Whitehead a-shear intertwiner S_1 synced with PartnerEdgesAndShearIntertwiner.lean:
   MatZ5<3> S1{};
@@ -1301,6 +1597,7 @@ static void run_part3() {
   assert(mat_mul(V3, S1) == mat_mul(S1, V3));
   const Z5 dS1 = det3(S1);
   assert((dS1 == Z5{-3, -6, -4, -2}));
+  assert((norm_q_zeta5(dS1) == Z5{125, 0, 0, 0}));
   const Z5 cS1_5 = {10, 20, 15, 5};
   const Z5 cInv = {-3, -6, 1, -7};
   assert(mat_pow(S1, 5) == mat_scale(cS1_5, mat_id<3>()));
@@ -1308,11 +1605,13 @@ static void run_part3() {
   MatZ5<3> S1_adj25 = mat_scale(cInv, mat_pow(S1, 4));
   assert((mat_mul(S1, S1_adj25) == mat_scale(Z5{25, 0, 0, 0}, mat_id<3>())));
   cout << "  [3A] Verified Whitehead a-shear intertwiner S_1 in M_3(Z[zeta_5]):\n"
-       << "       U_3 S_1 == S_1(U_3 V_3), V_3 S_1 == S_1 V_3, det(S_1) = " << z5_str(dS1)
-       << ",\n       S_1^5 = (10, 20, 15, 5) * I_3, and S_1 * ((-3,-6,1,-7) S_1^4) = 25 * I_3.\n";
+       << "       det(U_3)=det(U_3 V_3)=zeta_5^4, det(V_3)=1, det(S_1)=" << z5_str(dS1)
+       << " (field norm +125),\n"
+       << "       S_1^5 = (10, 20, 15, 5) * I_3, and S_1 * ((-3,-6,1,-7) S_1^4) = 25 * I_3.\n";
 
   // Enumerate all 52 freely reduced length <= 3 words + {[a, b], abab, ab^-1ab^-1} and their
-  // sigma_a-orbits, verifying M^5 == I_3 across all 111 distinct cyclically reduced roots:
+  // k = 0..4 sigma_a-images (shear exponent reduced mod 5), verifying M^5 == I_3 across all 111
+  // distinct cyclically reduced spellings:
   vector<string> seeds = {"abAB", "abab", "aBaB"};
   function<void(string&, int)> gen = [&](string& cur, int L) {
     if ((int)cur.size() == L) {
@@ -1348,8 +1647,9 @@ static void run_part3() {
   }
   assert(by_len[1] == 4 && by_len[2] == 12 && by_len[3] == 28 && by_len[4] == 10 &&
          by_len[5] == 12 && by_len[6] == 10 && by_len[7] == 12);
-  cout << "  [3B] Verified rho_3(r)^5 == I_3 across all 111 distinct cyclically reduced roots in\n"
-       << "       the sigma_a-orbits of G_3 + {[a,b], abab, aBaB} (L=1..7 counts: 4,12,28,10,12,10,12).\n";
+  cout << "  [3B] Verified rho_3(r)^5 == I_3 across all 111 distinct cyclically reduced spellings\n"
+       << "       for k=0..4 (shear exponent mod 5) of G_3 + {[a,b], abab, aBaB} "
+       << "(L=1..7: 4,12,28,10,12,10,12).\n";
 
   // Build Phi_6 : G_4 -> GL_6(Z[zeta_5]):
   MatZ5<6> A6{};
@@ -1421,8 +1721,8 @@ static void run_part3() {
   for (const auto& [nm, w] : targets) {
     auto M3 = eval_mat_word(w, U3, V3, U3i, V3i);
     Z5 tr = mat_tr(M3);
-    double u21 = abs_u21_trace(tr);
-    assert(M3 != mat_id<3>() && u21 > 3.0);
+    assert(M3 != mat_id<3>() && exact_u21_trace_gt_3(tr));
+    double u21 = abs_u21_trace_display(tr);
 
     auto M6 = eval_mat_word(w, A6, B6, A6i, B6i);
     // Verify M6 lies in the pure-translation kernel (upper-left 5x5 == I_5):
@@ -1440,13 +1740,17 @@ static void run_part3() {
       assert(nz_trans == 5 && nondiv5);
     } else if (nm == "J2") {
       assert(nz_trans == 1 && !nondiv5);
+    } else if (nm == "W_BF12") {
+      assert(nz_trans == 2 && !nondiv5);
     } else if (nm.rfind("[J2,", 0) == 0) {
-      assert(nz_trans == 0);
+      assert(nz_trans == 0 && !nondiv5);
+    } else {
+      assert(false);
     }
     cout << "  [3C] " << left << setw(15) << nm << " (len=" << right << setw(3) << w.size()
-         << "): |tr(rho_3)|_U21 = " << scientific << setprecision(3) << u21 << fixed
-         << " (> 3 => ord=inf in G_{3,sigma_a}) | Phi_6 nz_trans=" << nz_trans
-         << ", survives_mod_5=" << (nondiv5 ? "YES" : "no") << "\n";
+         << "): exact BigInt |tr|_U21 > 3 (disp " << scientific << setprecision(3) << u21 << fixed
+         << ") | Phi_6 nz_trans=" << nz_trans << ", Z[zeta_5]/(5)=" << (nondiv5 ? "NZ(ord 5)" : "0")
+         << "\n";
   }
 }
 
