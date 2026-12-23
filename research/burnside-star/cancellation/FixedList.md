@@ -174,17 +174,29 @@ Indeed with $Z_i=(b^2a^2)^i$ the reduced word for $h_i$ is
 $$
             a^2 Z_i b (a^{-1} Z_i b)^4 a^2.
 $$
-Within $t h_i t^{-1} h_i^{-1}$ there are no mergers between the
-four factors. At a join to the next commutator the last $a^{-2}$ of
-$h_i^{-1}$ and the initial $a$ of $t$ combine to $a^{-1}$.
+The joins from $t$ to $h_i$ and from $h_i$ to $t^{-1}$ are reduced.
+At the next join the last $a^{-1}$ of $t^{-1}$ and the initial $a^{-2}$
+of $h_i^{-1}$ merge to $a^2$. The junction reads
+$$
+  (b^{-1}a^{-1})^4 b^{-1} a^2 b^{-1} (a^{-2}b^{-2})^i\cdots .
+$$
+No negative marker contains the new positive syllable. No positive
+marker can contain it either, since both neighbors are negative.
+At a join to the next commutator the last $a^{-2}$ of $h_i^{-1}$
+and the initial $a$ of $t$ combine to $a^{-1}$. Its neighbors
+$b^{-2},b$ have opposite signs and the merged syllable cannot be
+the first syllable of a negative marker (which is $b^{-1}$). Its left
+neighbor $b^{-2}$ also prevents it from ending the required negative
+run, whose penultimate syllable would be $b^{-1}$.
+
 Every $t$ therefore retains at least its final four $ab$ pairs.
 The only runs $(ab)^3$ are within these copies of $t$, and only the
 final three pairs are followed by $a^2$. The following $Z_i b$
-then gives exactly $M_i$. Conversely the only runs
-$(b^{-1}a^{-1})^3$ are inside $t^{-1}$. None can finish an inverse
-marker, since such a run would have to be immediately preceded by
-$a^{-2}$, whereas $t^{-1}$ is preceded by the final $a^2$ of $h_i$
-and its internal pairs are preceded by $a^{-1}$. This proves the claim.
+then gives exactly $M_i$. The only runs $(b^{-1}a^{-1})^3$ are within
+the four surviving full pairs of each $t^{-1}$. None can finish an
+inverse marker, since such a run would have to be immediately preceded
+by $a^{-2}$, whereas the first pair is preceded by the final $a^2$ of
+$h_i$ and subsequent pairs by $a^{-1}$. This proves the claim.
 
 The vector $\Psi(G)$ thus has value one except at most five coordinates,
 since $\Psi(g)=0$. Taking the fifth power changes $5\Psi(G)$ in at most
