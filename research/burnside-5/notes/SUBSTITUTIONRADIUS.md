@@ -71,6 +71,20 @@ of length 55 or more if it has a proof. This gives no such lower
 bound on the original unconjugated words. The control $a^5$ shows why
 a single large radius cannot settle the issue.
 
+**The whole HWW table with the same substitution.** For the 529
+nondefining commutator defects take exactly [the table expansion](../code/hww/table.py),
+using $b$ for its second mark. All their reduced spellings begin with
+a negative letter and end with a positive letter. Thus choosing a
+geodesic $t$ ending in $a^{-1}$ gives (1) for **all 529 at once**.
+Alternatively take the original $t$ ending in $b$ and set $s=t a^{-1}$.
+For every one of the 529 words and the three preceding controls,
+$a^{-1}w a$ reduces to a nonempty word neither starting with $b^{-1}$
+nor ending with $b$. The replay checks both assertions. Thus **one
+conjugator of length 137** at $n=54$ forces the same
+lower bound on every member of this combined list. We use the
+whole commutator times inverse tail, excluding the 32 freely
+trivial defining rows.
+
 For any fixed nonempty reduced $w$ trivial in $R$, infinitude is
 equivalent to (1) for some $t$ of length $d_n+1$ at arbitrarily large
 $n$. In fact if the group is infinite there is a witness at **every**

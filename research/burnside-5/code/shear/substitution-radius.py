@@ -4,6 +4,8 @@ Run from the repository root with assertions. A missing path is a proof
 of nonmembership because the inverse graph is folded, with no saturation.
 """
 from collections import deque
+from pathlib import Path
+import runpy
 
 if not __debug__:
     raise RuntimeError("Enable assertions")
@@ -134,7 +136,29 @@ def shell(f, n):
     raise AssertionError("closed under conjugation")
 
 
+def check_hww():
+    table = runpy.run_path(str(Path(__file__).resolve().parents[1] / "hww/table.py"))
+    defects = []
+    for j, i in table["pairs"]:
+        d = table["rel"](j, i).translate(str.maketrans("uU", "bB"))
+        assert (not d) == (len(table["rows"].get((j, i), ())) == 1)
+        if d:
+            assert d[0] in "AB" and d[-1] in "ab"
+            defects.append(d)
+    assert len(defects) == 529
+    c, d = "a", "baB"
+    for _ in range(3):
+        c, d = c+d, d+c
+    w54 = table["reduce_word"](c+d+inverse(c)+inverse(d))
+    assert len(w54) == 54
+    for w in [*defects, J2, w54, "a"*5]:
+        inner = table["reduce_word"]("A" + w + "a")
+        assert inner and inner[0] != "B" and inner[-1] != "b"
+    print("Verified 529 HWW defects and the three controls")
+
+
 def check():
+    check_hww()
     # Bound for the image in C5*C5, by signed letter cost.
     rank = 1 + 3*5**33
     count, one, two = 0, 4, 0
