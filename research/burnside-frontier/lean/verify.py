@@ -35,6 +35,7 @@ new = [
     here / "DirectNormsAndShearArray.lean",
     here / "DirectNormsAndQueueDefect.lean",
     here / "MirrorPeakAndClassSeven.lean",
+    here / "GlobalPerimeterAndCoverObstructions.lean",
 ]
 modules = [*new]
 
