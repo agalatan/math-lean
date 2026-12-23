@@ -235,6 +235,125 @@ for(let weight=8;weight<=maxWeightRank;weight++){
     'constraint rank',base,'with score',scored,'score forced',base===scored);
 }
 
+if(process.argv.includes('--restricted-tail')){
+  // Close the D_7/gamma_7 = gamma_2^5 F^25 tail gap.
+  // Through Magnus degree 15, F^25 is invisible and a fifth c^5 with
+  // c in gamma_2 depends only on the weight-2 and weight-3 coordinates
+  // of c.  Enumerate those literal representatives, then close the deeper
+  // BF translation freedom by an exact module basis and polarization test.
+  const c2Rank=L('ab'),c3aRank=L('aab'),c3bRank=L('abb');
+  const restrictedTailsRank=[];
+  for(let e=0;e<5;e++)for(let x=0;x<5;x++)for(let y=0;y<5;y++){
+    if(e===0&&x===0&&y===0)continue;
+    const c=reduce(power(c2Rank,e)+power(c3aRank,x)+power(c3bRank,y));
+    restrictedTailsRank.push({e,x,y,c,u:reduce(power(c,5))});
+  }
+  // Add literal gamma_3 tails whose BF translations span the full mod-five
+  // image of gamma_3.  These test the deeper translation freedom inside c,
+  // both when the commutator phase is zero and when it is nonzero.
+  const translationBasisRank=[];let translationBasisDimRank=0;
+  for(let weight=3;weight<=8;weight++)for(const s of Array.from({length:1<<weight},(_,i)=>(i+(1<<weight)).toString(2).slice(1)
+    .replaceAll('0','a').replaceAll('1','b')).filter(lyndon)){
+    const ls=L(s),v=coRank(translation(ls)).map(x=>(x%5+5)%5);
+    const next=rankMod5([...translationBasisRank.map(t=>t.v),v]);
+    if(next>translationBasisDimRank){translationBasisRank.push({s,ls,v});translationBasisDimRank=next}
+  }
+  assert.equal(translationBasisRank.length,11);
+  const subRestrictedRank=(x,y)=>Int32Array.from(x,(a,i)=>a-y[i]);
+  const diffRestrictedRank=(v,b)=>subRestrictedRank(act(v,1-b,b,0),v);
+  const uniqueRestrictedRank=vs=>[...new Map(vs.map(v=>[
+    coRank(v).map(x=>(x%25+25)%25).join(','),v])).values()];
+  let restrictedLayerRank=[translation(c3aRank),translation(c3bRank)];
+  for(let weight=3;weight<=9;weight++){
+    restrictedLayerRank=uniqueRestrictedRank(restrictedLayerRank);
+    const rows=restrictedLayerRank.map(v=>coRank(v).map(x=>(x%5+5)%5));
+    if(weight<=8)assert.equal(rankMod5([...translationBasisRank.map(t=>t.v),...rows]),11);
+    else assert(rows.every(v=>v.every(x=>x===0)));
+    restrictedLayerRank=restrictedLayerRank.flatMap(v=>[
+      diffRestrictedRank(v,0),diffRestrictedRank(v,1)]);
+  }
+  for(const t of translationBasisRank){
+    for(const e of [0,1]){
+      const c=reduce((e?c2Rank:'')+t.ls);
+      restrictedTailsRank.push({e,x:null,y:null,c,u:reduce(power(c,5)),basis:t.s});
+    }
+  }
+  const rBF=[],rDegree=[],rScore=[];let zeroBFNonzeroPhase=0;
+  const restrictedCellsRank=process.argv.includes('--restricted-one-cell')?[7]:
+    Array.from({length:cellsRank.length-7},(_,i)=>i+7);
+  for(const i of restrictedCellsRank)for(const t of restrictedTailsRank){
+    const [g,w,k]=cellsRank[i],cell=[g,reduce(w+t.u),k];
+    const bf=coRank(translation(product([cell]))).map((v,j)=>v-oldRank[i][j]);
+    if(t.e!==0&&bf.every(v=>v%25===0))zeroBFNonzeroPhase++;
+    rBF.push(bf);
+    // c^5 agrees through degree 11 with the normal closure of the basic
+    // commutator fifth when e != 0; when e = 0 it starts in degree 15.
+    // After the outer fifth norm, neither case changes the degree-15 quotient.
+    // Verify the literal statement once on the first cell for every label.
+    if(i===restrictedCellsRank[0]){
+      const z=m15Rank.project(m15Rank.log(m15Rank.fifth(g+power(cell[1],k)+inverse(g))));
+      assert(z.every((v,j)=>(v-old15Rank[i][j]+5)%5===0));
+    }
+    rDegree.push(Array(224).fill(0));
+    const d=walkRank(product([cell]));d.m=dataRank[i].m;
+    const next=dataRank.slice();next[i]=d;
+    const q=(totalRank(next)-5+25)%25;assert.equal(q%5,0);rScore.push(q/5);
+  }
+  const allBF=[...columnsRank,...rBF];
+  assert(allBF.every(c=>c.every(v=>v%5===0)));
+  const allBFRows=Array.from({length:20},(_,j)=>allBF.map(c=>c[j]));
+  const allSat=saturateAtFiveRank(allBFRows.map(r=>r.map(v=>v/5)));
+  const allDegree=[...degreeRank,...rDegree];
+  const allDegreeRows=Array.from({length:224},(_,j)=>allDegree.map(c=>c[j]));
+  // The restricted reduction controls BF modulo 25.  Transfer it to the
+  // low-weight calculation only on the unsaturated (BF/5) mod-5 rows; the
+  // 5-saturated rows inspect BF modulo 125 and are retained only as a
+  // literal-column audit.
+  const allUnsatRows=allBFRows.map(r=>r.map(v=>(v/5%5+5)%5));
+  const unsatBase=rankMod5([...allDegreeRows,...allUnsatRows]);
+  const unsatScored=rankMod5([
+    ...allDegreeRows,...allUnsatRows,[...scoreRank,...rScore]]);
+  assert.equal(unsatBase,112);assert.equal(unsatScored,112);
+  const allSatRows=allSat.basis.map(r=>r.map(v=>(v%5+5)%5));
+  const base=rankMod5([...allDegreeRows,...allSatRows]);
+  const scored=rankMod5([...allDegreeRows,...allSatRows,[...scoreRank,...rScore]]);
+  // The BF central extension makes the score at most quadratic in the
+  // gamma_3 translation parameter.  Verify that its full second difference
+  // (including the diagonal) vanishes on a basis, for both possible
+  // commutator phases.  This promotes the basis-column check to arbitrary
+  // products and powers of gamma_3 translations.
+  let restrictedMixedChecksRank=0;
+  const restrictedDatumRank=(i,c)=>{
+    const [g,w,k]=cellsRank[i],cell=[g,reduce(w+power(c,5)),k];
+    const bf=coRank(translation(product([cell]))).map((v,j)=>v-oldRank[i][j]);
+    assert(bf.every(v=>v%5===0));
+    const d=walkRank(product([cell]));d.m=dataRank[i].m;
+    const next=dataRank.slice();next[i]=d;
+    const q=(totalRank(next)-5+25)%25;assert.equal(q%5,0);
+    return {bf:bf.map(v=>(v/5%5+5)%5),q:q/5};
+  };
+  for(const i of restrictedCellsRank)for(const e of [0,1]){
+    const prefix=e?c2Rank:'';
+    const zero=restrictedDatumRank(i,prefix);
+    const one=translationBasisRank.map(t=>restrictedDatumRank(i,reduce(prefix+t.ls)));
+    for(let x=0;x<translationBasisRank.length;x++)for(let y=0;y<translationBasisRank.length;y++){
+      const xy=restrictedDatumRank(i,reduce(prefix+translationBasisRank[x].ls+translationBasisRank[y].ls));
+      assert.equal((xy.q-one[x].q-one[y].q+zero.q+25)%5,0);
+      assert(xy.bf.every((v,j)=>(v-one[x].bf[j]-one[y].bf[j]+zero.bf[j]+25)%5===0));
+      restrictedMixedChecksRank++;
+    }
+  }
+  console.log('restricted tail closure cells',restrictedCellsRank.length,
+    'tails',restrictedTailsRank.length,
+    'gamma3 translation basis',translationBasisRank.length,
+    'columns',rBF.length,'nonzero-phase zero-BF columns',zeroBFNonzeroPhase,
+    'BF/5 rank',rankMod5(rBF.map(c=>c.map(v=>v/5))),
+    'degree rank',rankMod5(rDegree),'mixed checks',restrictedMixedChecksRank,
+    'unsaturated ranks',unsatBase,unsatScored,
+    'saturated literal ranks',base,scored,
+    'score forced',unsatBase===unsatScored);
+}
+
 if(process.argv.includes('--uniform-tail')){
   // In the BF37 affine image, gamma_3 is a translation module generated by
   // [a,b,a] and [a,b,b].  From gamma_3 onward, bracketing with a or b is the

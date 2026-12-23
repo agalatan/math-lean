@@ -282,6 +282,119 @@ function uniformTailClosure() {
     while (n--) r = frameMul(r, x);
     return r;
   };
+
+  if (process.argv.includes('--restricted-cover')) {
+    // The gamma_3 component inside c in a restricted fifth c^5 has an
+    // intrinsic 125-frame area which is not determined by its BF
+    // translation.  Work in logarithmic coordinates for the exact
+    // class-two mod-5 cover.  In these coordinates the normal closure of
+    // the two weight-three generators is the Lie subalgebra closed under
+    // a,b-conjugation and brackets.
+    const mod5 = x => (x % 5 + 5) % 5;
+    const rawStateOf = w => {
+      const at0 = walk(w), p = mod25(at0.p).map(x => x % 5), z = [];
+      assert.deepEqual(frameOf(w), [0, 0, 0]);
+      for (let i = 0; i < 5; ++i) for (let j = 0; j < 5; ++j)
+        for (let k = 0; k < 5; ++k) z.push(mod5(walk(w, i, j, k).z));
+      return [...p, ...z];
+    };
+    const pAtFrame = (p, f) => mod25(co(act(inflate20(p), ...f))).map(x => x % 5);
+    const logState = raw => {
+      const p = raw.slice(0, 20), z = raw.slice(20);
+      return [...p, ...z.map((x, n) => {
+        const f = [(n / 25) | 0, ((n % 25) / 5) | 0, n % 5], pf = pAtFrame(p, f);
+        return mod5(x - 3 * pair(pf, pf));
+      })];
+    };
+    const rawState = log => {
+      const p = log.slice(0, 20), z = log.slice(20);
+      return [...p, ...z.map((x, n) => {
+        const f = [(n / 25) | 0, ((n % 25) / 5) | 0, n % 5], pf = pAtFrame(p, f);
+        return mod5(x + 3 * pair(pf, pf));
+      })];
+    };
+    const logStateOf = w => logState(rawStateOf(w));
+    const conjugateLog = (v, letter) => logState(conjugateState(rawState(v), letter));
+    const bracketLog = (x, y) => {
+      const xp = x.slice(0, 20), yp = y.slice(0, 20), z = [];
+      for (let i = 0; i < 5; ++i) for (let j = 0; j < 5; ++j)
+        for (let k = 0; k < 5; ++k) {
+          const f = [i, j, k], px = pAtFrame(xp, f), py = pAtFrame(yp, f);
+          z.push(mod5(pair(px, py) - pair(py, px)));
+        }
+      return [...Array(20).fill(0), ...z];
+    };
+    const g3Words = [L('aab'), L('abb')];
+    for (const w of g3Words) for (const letter of ['a', 'b']) {
+      const inv = letter === 'a' ? 'A' : 'B';
+      assert.deepEqual(conjugateLog(logStateOf(w), letter),
+        logStateOf(letter + w + inv));
+    }
+    const literalBracket = reduce(inverse(g3Words[0]) + inverse(g3Words[1]) +
+      g3Words[0] + g3Words[1]);
+    assert.deepEqual(bracketLog(logStateOf(g3Words[0]), logStateOf(g3Words[1])),
+      logStateOf(literalBracket));
+    let g3Cover = rrefMod5(g3Words.map(logStateOf));
+    for (;;) {
+      const brackets = [];
+      for (let i = 0; i < g3Cover.length; ++i) for (let j = i + 1; j < g3Cover.length; ++j)
+        brackets.push(bracketLog(g3Cover[i], g3Cover[j]));
+      const next = rrefMod5([...g3Cover,
+        ...g3Cover.map(v => conjugateLog(v, 'a')),
+        ...g3Cover.map(v => conjugateLog(v, 'b')),
+        ...brackets]);
+      if (next.length === g3Cover.length) { g3Cover = next; break; }
+      g3Cover = next;
+    }
+    const augmentedG3 = g3Cover.map((r, i) => [
+      ...r, ...Array.from({length: g3Cover.length}, (_, j) => i === j ? 1 : 0)]);
+    let g3TranslationRank = 0;
+    for (let col = 0; col < 20; ++col) {
+      let p = g3TranslationRank;
+      while (p < augmentedG3.length && !augmentedG3[p][col]) ++p;
+      if (p === augmentedG3.length) continue;
+      [augmentedG3[p], augmentedG3[g3TranslationRank]] =
+        [augmentedG3[g3TranslationRank], augmentedG3[p]];
+      const inv = [0, 1, 3, 2, 4][augmentedG3[g3TranslationRank][col]];
+      for (let j = col; j < augmentedG3[g3TranslationRank].length; ++j)
+        augmentedG3[g3TranslationRank][j] = augmentedG3[g3TranslationRank][j] * inv % 5;
+      for (let i = 0; i < augmentedG3.length; ++i)
+        if (i !== g3TranslationRank && augmentedG3[i][col]) {
+          const a = augmentedG3[i][col];
+          for (let j = col; j < augmentedG3[i].length; ++j)
+            augmentedG3[i][j] = (augmentedG3[i][j] -
+              a * augmentedG3[g3TranslationRank][j] + 25) % 5;
+        }
+      ++g3TranslationRank;
+    }
+    const g3AreaKernel = augmentedG3.slice(g3TranslationRank).map(r => r.slice(0, 145));
+    assert.equal(g3Cover.length, 12);
+    assert.equal(g3TranslationRank, 11);
+    assert.equal(g3AreaKernel.length, 1);
+    assert(g3AreaKernel.every(v => v.slice(0, 20).every(x => x === 0)));
+    let restrictedKernelNormChecks = 0;
+    for (const v of g3AreaKernel) for (let hi = 0; hi < 5; ++hi)
+      for (let hj = 0; hj < 5; ++hj) for (let hk = 0; hk < 5; ++hk) {
+        if (hi === 0 && hj === 0) continue;
+        const h = [hi, hj, hk];
+        for (let fi = 0; fi < 5; ++fi) for (let fj = 0; fj < 5; ++fj)
+          for (let fk = 0; fk < 5; ++fk) {
+            const f = [fi, fj, fk]; let sum = 0;
+            for (let n = 0; n < 5; ++n) {
+              const q = frameMul(f, framePow(h, n));
+              sum += v[20 + 25 * q[0] + 5 * q[1] + q[2]];
+            }
+            assert.equal(sum % 5, 0); ++restrictedKernelNormChecks;
+          }
+      }
+    assert.equal(restrictedKernelNormChecks, 1 * 120 * 125);
+    console.log(JSON.stringify({
+      restricted_gamma3_cover_rank: g3Cover.length,
+      restricted_gamma3_translation_rank: g3TranslationRank,
+      restricted_gamma3_area_kernel: g3AreaKernel.length,
+      restricted_kernel_norm_checks: restrictedKernelNormChecks,
+    }));
+  }
   let kernelNormChecks = 0;
   for (const v of areaKernel) for (let hi = 0; hi < 5; ++hi)
     for (let hj = 0; hj < 5; ++hj) for (let hk = 0; hk < 5; ++hk) {
