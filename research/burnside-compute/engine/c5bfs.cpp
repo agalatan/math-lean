@@ -39,6 +39,7 @@
 #include <deque>
 #include <fstream>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <unordered_map>
@@ -125,14 +126,23 @@ static W fromDigits(const string &s) {
   return w;
 }
 
+// A word token must use strictly ONE alphabet: 'abAB', 'xyXY' (read as 'abAB'), or digits '1234'
+// (alternating syllable exponents starting with x). Mixed or empty tokens are rejected.
+static bool validWord(const string &s) {
+  if (s.empty()) return false;
+  auto all = [&](const char *allowed) { return s.find_first_not_of(allowed) == string::npos; };
+  return all("abAB") || all("xyXY") || all("1234");
+}
+
 static W parseWord(const string &s) {
+  if (!validWord(s)) std::abort();
   W o;
-  if (!s.empty() && isdigit(unsigned(s[0]))) {
+  if (isdigit(static_cast<unsigned char>(s[0]))) {
     for (size_t j = 0; j < s.size(); ++j) linPush(o, mk(int(j & 1), s[j] - '0'));
   } else {
     for (char ch : s) {
-      int g = (ch == 'a' || ch == 'A') ? 0 : 1;
-      linPush(o, mk(g, islower(unsigned(ch)) ? 1 : 4));
+      int g = (ch == 'a' || ch == 'A' || ch == 'x' || ch == 'X') ? 0 : 1;
+      linPush(o, mk(g, islower(static_cast<unsigned char>(ch)) ? 1 : 4));
     }
   }
   return cyc(o);
@@ -326,9 +336,20 @@ struct HWWLookupTable {
   }
 };
 
+static string sylsToF2(const W &u) {
+  string out;
+  for (int c : u) {
+    int g = G(c), e = Ex(c);
+    if (e <= 2) out.append(size_t(e), g == 0 ? 'a' : 'b');
+    else out.append(size_t(5 - e), g == 0 ? 'A' : 'B');
+  }
+  return out.empty() ? "aA" : out;
+}
+
 struct Succ {
   string s;
   char tag; // 'P', 'A', or 'T'
+  string witness;
 };
 
 struct ExpandConfig {
@@ -340,19 +361,23 @@ struct ExpandConfig {
 };
 
 static void emit_succ(const W &lin, char tag, int cap, vector<Succ> &out,
-                      unordered_map<string, char> &seen) {
+                      unordered_map<string, char> &seen, const string &witness = "") {
   W c = cyc(lin);
   if (int(c.size()) > cap) return;
   string s = canon(c);
   auto it = seen.find(s);
   if (it == seen.end()) {
     seen.emplace(s, tag);
-    out.push_back({std::move(s), tag});
+    out.push_back({std::move(s), tag, witness});
   } else if (it->second == 'T' && tag != 'T') {
     // Promote conditional 'T' edge to unconditional 'P'/'A' edge within the same expansion!
     it->second = tag;
     for (auto &x : out)
-      if (x.s == s) { x.tag = tag; break; }
+      if (x.s == s) {
+        x.tag = tag;
+        x.witness = witness;
+        break;
+      }
   }
 }
 
@@ -397,44 +422,86 @@ static void expand_state(const string &st, const ExpandConfig &cfg, vector<Succ>
   if (n == 0) return;
 
   // 1. Unconditional P-moves FIRST (so clean edges never lose to T!)
-  // Exact mathematical bound for literal p-syllable prefixes:
-  //   cyc_len(ui^5 * rot) >= n + 5*p - 2*k - 2 >= 5*p - n - 2 => p <= (cap + n + 2) / 5
-  const int max_p_lit = min(n, (cfg.cap + n + 2) / 5);
+  // Evaluate ALL literal prefix lengths p = 1..n across every rotation without length-cutoff assumptions
+  // (since post-multiplication cyclic reduction can cascade arbitrarily far past the 2-endpoint bound).
+  struct PrePower {
+    W p5;
+    string f2_root;
+  };
+  static const vector<PrePower> kShortPowers2 = []() {
+    vector<PrePower> res;
+    for (int g0 = 0; g0 < 2; ++g0)
+      for (int e1 = 1; e1 <= 4; ++e1)
+        for (int e2 = 1; e2 <= 4; ++e2) {
+          W rt = {uint8_t(mk(g0, e1)), uint8_t(mk(1 - g0, e2))};
+          W s;
+          for (int r = 0; r < 5; ++r) { linPush(s, rt[0]); linPush(s, rt[1]); }
+          res.push_back({std::move(s), sylsToF2(rt)});
+        }
+    return res;
+  }();
+  static const vector<PrePower> kShortPowers3 = []() {
+    vector<PrePower> res;
+    for (int g0 = 0; g0 < 2; ++g0)
+      for (int e1 = 1; e1 <= 4; ++e1)
+        for (int e2 = 1; e2 <= 4; ++e2)
+          for (int e3 = 1; e3 <= 4; ++e3) {
+            if ((e1 + e3) % 5 == 0) continue; // g0^e1 (1-g0)^5e2 g0^-e1 == 1
+            W rt = {uint8_t(mk(g0, e1)), uint8_t(mk(1 - g0, e2)), uint8_t(mk(g0, e3))};
+            W s;
+            for (int r = 0; r < 5; ++r)
+              for (int c : rt) linPush(s, c);
+            res.push_back({std::move(s), sylsToF2(rt)});
+          }
+    return res;
+  }();
+
   for (int i = 0; i < n; ++i) {
     W rot(n);
     for (int j = 0; j < n; ++j) rot[j] = w[(i + j) % n];
 
-    for (int p = 1; p <= max_p_lit; ++p) {
-      // Fast periodic prefix run length k >= p before allocating s!
-      int k = p;
-      while (k < n && k < 5 * p && rot[k] == rot[k % p]) ++k;
-      // Odd p has boundary merge across copies of ui (effectively p_cyc <= p - 1)
-      if ((p & 1) == 0 && (n + 5 * p - 2 * k - 2 > cfg.cap)) continue;
-
+    for (int p = 1; p <= n; ++p) {
       W ui = invw(W(rot.begin(), rot.begin() + p));
       W s;
       s.reserve(4 * p + n);
       for (int r = 0; r < 5; ++r)
         for (int c : ui) linPush(s, c);
       for (int c : rot) linPush(s, c);
-      emit_succ(s, 'P', cfg.cap, out, seen);
+      emit_succ(s, 'P', cfg.cap, out, seen, "rot=" + to_string(i) + " mult=(" + sylsToF2(ui) + ")^5");
+
+      // In --exact-p mode, also test 1-syllable partial boundary merges where u agrees with rot[0..p-1)
+      // and merges partially on the p-th syllable (e.g. (a b a b^2)^-5 on J_2, (a b a b^3)^-5 on (ab)^5).
+      if (cfg.exact_P && p >= 2) {
+        int last_g = G(rot[p - 1]);
+        int last_e = Ex(rot[p - 1]);
+        for (int alt_e = 1; alt_e <= 4; ++alt_e) {
+          if (alt_e == last_e) continue;
+          W u_mod(rot.begin(), rot.begin() + p);
+          u_mod[p - 1] = uint8_t(mk(last_g, alt_e));
+          W ui_mod = invw(u_mod);
+          W sm;
+          sm.reserve(4 * p + n);
+          for (int r = 0; r < 5; ++r)
+            for (int c : ui_mod) linPush(sm, c);
+          for (int c : rot) linPush(sm, c);
+          emit_succ(sm, 'P', cfg.cap, out, seen, "rot=" + to_string(i) + " mult=(" + sylsToF2(ui_mod) + ")^5");
+        }
+      }
     }
 
-    // Optional exact non-prefix P-completions for small slacks d = cap - n (when 5*p - 2*k <= d + 2, k < p)
+    // In --exact-p mode, also test all 2-syllable and 3-syllable (1-syllable stemmed, e.g. (b^2 a^3 b^2)^5) fifth powers
     if (cfg.exact_P) {
       int slack = cfg.cap - n;
-      // Even period p = 2 (5p = 10): even with k = 1 partial merge on both ends, 10 - 4 = +6 syllables
-      if (slack >= 4) {
-        for (int g0 = 0; g0 < 2; ++g0) {
-          for (int e1 = 1; e1 <= 4; ++e1) {
-            for (int e2 = 1; e2 <= 4; ++e2) {
-              W q = {uint8_t(mk(g0, e1)), uint8_t(mk(1 - g0, e2))};
-              W s;
-              for (int r = 0; r < 5; ++r) { linPush(s, q[0]); linPush(s, q[1]); }
-              for (int c : rot) linPush(s, c);
-              emit_succ(s, 'P', cfg.cap, out, seen);
-            }
-          }
+      for (const auto &pp : kShortPowers2) {
+        W s = pp.p5;
+        for (int c : rot) linPush(s, c);
+        emit_succ(s, 'P', cfg.cap, out, seen, "rot=" + to_string(i) + " mult=(" + pp.f2_root + ")^5");
+      }
+      if (slack >= 6) {
+        for (const auto &pp : kShortPowers3) {
+          W s = pp.p5;
+          for (int c : rot) linPush(s, c);
+          emit_succ(s, 'P', cfg.cap, out, seen, "rot=" + to_string(i) + " mult=(" + pp.f2_root + ")^5");
         }
       }
     }
@@ -468,7 +535,8 @@ static void expand_state(const string &st, const ExpandConfig &cfg, vector<Succ>
               }
             }
           }
-          emit_succ(s, 'A', cfg.cap, out, seen);
+          string aw = "g=" + to_string(g_move) + " pre=" + to_string(pre) + " b=" + to_string(b) + " bal=" + to_string(bal);
+          emit_succ(s, 'A', cfg.cap, out, seen, aw);
         }
       }
     }
@@ -525,6 +593,7 @@ int main(int argc, char **argv) {
   string jobs_path = "";
   string table_path = "";
   string telemetry_path = "";
+  string emit_cert_path = "";
   bool exact_p = false;
 
   for (int i = 1; i < argc; ++i) {
@@ -535,6 +604,7 @@ int main(int argc, char **argv) {
     else if (arg == "--jobs" && i + 1 < argc) jobs_path = argv[++i];
     else if (arg == "--table" && i + 1 < argc) table_path = argv[++i];
     else if (arg == "--telemetry" && i + 1 < argc) telemetry_path = argv[++i];
+    else if (arg == "--emit-cert" && i + 1 < argc) emit_cert_path = argv[++i];
     else if (arg == "--exact-p") exact_p = true;
   }
 
@@ -548,6 +618,52 @@ int main(int argc, char **argv) {
     return 2;
   }
 
+  // Validate the ENTIRE job file before doing expensive collector/table initialization!
+  struct JobSpec {
+    string name;
+    int cap;
+    long maxStates;
+    string word;
+  };
+  vector<JobSpec> jobList;
+  {
+    ifstream in(jobs_path);
+    if (!in) {
+      cerr << "input error: cannot open " << jobs_path << "\n";
+      return 2;
+    }
+    auto parse_num = [](const string &t, long lo, long hi, long &out) {
+      if (t.empty() || t.size() > 12) return false;
+      for (char c : t)
+        if (!isdigit(static_cast<unsigned char>(c))) return false;
+      out = stol(t);
+      return lo <= out && out <= hi;
+    };
+    string line;
+    int ln = 0;
+    while (getline(in, line)) {
+      ++ln;
+      istringstream ss(line);
+      vector<string> tok;
+      string t;
+      while (ss >> t) tok.push_back(t);
+      if (tok.empty()) continue;
+      long c = 0, ms = 0;
+      if (tok.size() != 4 || !parse_num(tok[1], 2, 10000, c) ||
+          !parse_num(tok[2], 1, 4000000000L, ms) || !validWord(tok[3])) {
+        cerr << "input error in " << jobs_path << " line " << ln
+             << ": need `name cap maxstates word`, cap 2..10000, maxstates >= 1, "
+             << "word in one alphabet (abAB, xyXY or digits 1-4)\n";
+        return 2;
+      }
+      jobList.push_back({tok[0], int(c), ms, tok[3]});
+    }
+    if (jobList.empty()) {
+      cerr << "input error: no job in " << jobs_path << "\n";
+      return 2;
+    }
+  }
+
   hww34::Collector col;
   col.init(min(threads, 8));
 
@@ -556,12 +672,11 @@ int main(int argc, char **argv) {
     tab.build(col, m, threads, table_path.empty() ? nullptr : table_path.c_str());
   }
 
-  ifstream jobs(jobs_path);
-  string name, word;
-  int cap = 0;
-  long maxStates = 0;
-
-  while (jobs >> name >> cap >> maxStates >> word) {
+  for (const auto &job : jobList) {
+    const string &name = job.name;
+    const int cap = job.cap;
+    const long maxStates = job.maxStates;
+    const string &word = job.word;
     auto t0 = chrono::steady_clock::now();
     W w0 = parseWord(word);
     V v0 = {};
@@ -586,13 +701,14 @@ int main(int argc, char **argv) {
       uint32_t par;
       char tag;
       bool clean_uncond; // true iff reached purely via P and A from start
+      string witness;
     };
 
     vector<NodeMeta> nodes;
     unordered_map<string, uint32_t> idx;
     vector<deque<uint32_t>> bucket(cap + 1);
 
-    nodes.push_back({s0, 0, 'S', true});
+    nodes.push_back({s0, 0, 'S', true, ""});
     idx[s0] = 0;
 
     long found = -1;
@@ -647,6 +763,8 @@ int main(int argc, char **argv) {
         uint32_t pid = batch[b];
         bool par_clean = nodes[pid].clean_uncond;
 
+        long best_cond_short = -1;
+        string best_cond_status = "";
         for (auto &x : res[b]) {
           bool step_clean = par_clean && (x.tag != 'T');
           auto it = idx.find(x.s);
@@ -657,6 +775,7 @@ int main(int argc, char **argv) {
               nodes[eid].clean_uncond = true;
               nodes[eid].par = pid;
               nodes[eid].tag = x.tag;
+              nodes[eid].witness = x.witness;
               int el = int(x.s.size());
               if (el == 0) {
                 found = eid;
@@ -670,7 +789,7 @@ int main(int argc, char **argv) {
 
           uint32_t nid = uint32_t(nodes.size());
           idx[x.s] = nid;
-          nodes.push_back({x.s, pid, x.tag, step_clean});
+          nodes.push_back({x.s, pid, x.tag, step_clean, x.witness});
           int l = int(x.s.size());
 
           if (l == 0) {
@@ -679,11 +798,19 @@ int main(int argc, char **argv) {
             break;
           }
           if (allow_T && l <= 34) {
-            found = nid;
-            status = step_clean ? "SUCCESS-CONDITIONAL-SHORT" : "SUCCESS-CONDITIONAL-T";
-            break;
+            // Defer <=34 conditional stop until finishing res[b] so an l==0 collapse in the same batch wins!
+            if (best_cond_short < 0 || (step_clean && best_cond_status != "SUCCESS-CONDITIONAL-SHORT")) {
+              best_cond_short = nid;
+              best_cond_status = step_clean ? "SUCCESS-CONDITIONAL-SHORT" : "SUCCESS-CONDITIONAL-T";
+            }
+            continue;
           }
           bucket[l].push_back(nid);
+        }
+        if (found < 0 && best_cond_short >= 0) {
+          found = best_cond_short;
+          status = best_cond_status;
+          break;
         }
       }
 
@@ -707,9 +834,23 @@ int main(int argc, char **argv) {
         path.push_back(x);
         if (x == 0) break;
       }
-      for (int i = int(path.size()) - 1; i >= 0; --i) {
-        const auto &nd = nodes[path[i]];
-        printf("  %c [clean=%d len=%zu] %s\n", nd.tag, nd.clean_uncond ? 1 : 0, nd.s.size(), nd.s.c_str());
+      reverse(path.begin(), path.end());
+      printf("  S [clean=%d len=%zu] %s\n", nodes[path[0]].clean_uncond ? 1 : 0, nodes[path[0]].s.size(),
+             nodes[path[0]].s.c_str());
+      for (size_t pi = 1; pi < path.size(); ++pi) {
+        const auto &nd = nodes[path[pi]];
+        printf("  %c [clean=%d len=%zu] %s | %s\n", nd.tag, nd.clean_uncond ? 1 : 0,
+               nd.s.size(), nd.witness.c_str(), nd.s.c_str());
+      }
+      if (!emit_cert_path.empty() && status == "SUCCESS-UNCONDITIONAL") {
+        ofstream cf_out(emit_cert_path);
+        cf_out << "MODE: C5BFS\n";
+        cf_out << "C5Start (len " << nodes[path[0]].s.size() << "): " << nodes[path[0]].s << "\n";
+        for (size_t pi = 1; pi < path.size(); ++pi) {
+          const auto &nd = nodes[path[pi]];
+          cf_out << "  C5Turn " << pi << ": " << nd.tag << " " << nd.witness
+                 << " -> len " << nd.s.size() << " canon=" << nd.s << "\n";
+        }
       }
     }
     fflush(stdout);

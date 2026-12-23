@@ -59,9 +59,24 @@ static inline char let_to_char(int l) { return "abAB"[l & 3]; }
 static inline int inv_let(int l) { return l ^ 2; }
 
 static string encode_str(const string &s) {
+  if (s.empty()) return "";
+  const bool all_ab = (s.find_first_not_of("abAB") == string::npos);
+  const bool all_xy = (s.find_first_not_of("xyXY") == string::npos);
+  if (!all_ab && !all_xy) {
+    cerr << "ERROR: word must use a single alphabet ('abAB' or 'xyXY'), got: " << s << "\n";
+    std::exit(2);
+  }
   string out;
   out.reserve(s.size());
-  for (char c : s) out.push_back(char(char_to_let(c)));
+  for (char c : s) {
+    if (all_xy) {
+      if (c == 'x') c = 'a';
+      else if (c == 'y') c = 'b';
+      else if (c == 'X') c = 'A';
+      else if (c == 'Y') c = 'B';
+    }
+    out.push_back(char(char_to_let(c)));
+  }
   return out;
 }
 static string decode_str(const string &w) {
@@ -88,6 +103,15 @@ static string apply_wb2_enc(const array<uint8_t, 4> &mp, const string &w) {
   string r(w.size(), '\0');
   for (size_t i = 0; i < w.size(); ++i) r[i] = char(mp[uint8_t(w[i]) & 3]);
   return r;
+}
+
+static const vector<pair<string, array<uint8_t, 4>>> &get_wb2_auts() {
+  static const vector<pair<string, array<uint8_t, 4>>> kAuts = {
+      {"aBAb", {0, 3, 2, 1}}, {"AbaB", {2, 1, 0, 3}}, {"ABab", {2, 3, 0, 1}},
+      {"baBA", {1, 0, 3, 2}}, {"BAba", {3, 2, 1, 0}}, {"bABa", {1, 2, 3, 0}},
+      {"BabA", {3, 0, 1, 2}},
+  };
+  return kAuts;
 }
 
 // Lag-3 equal-letter count + adjacent equal-block repeat bonus (J_1-calibrated tie-breaker from research)
@@ -837,7 +861,11 @@ int main(int argc, char **argv) {
     return 0;
   }
 
-  if (!bidir_conj && !hww.is_trivial_encoded(true_start_A)) {
+  const bool start_A_in_N = hww.is_trivial_encoded(true_start_A);
+  const bool start_B_in_N = (!bidir_conj || hww.is_trivial_encoded(true_start_B));
+  const bool use_c33 = (start_A_in_N && start_B_in_N);
+
+  if (!bidir_conj && !start_A_in_N) {
     cerr << "ERROR: target word is NOT trivial in R(2,5)!\n";
     return 2;
   }
@@ -849,11 +877,7 @@ int main(int argc, char **argv) {
   string mirror_aut_ascii = "aBAb";
   array<uint8_t, 4> mirror_aut_enc = {0, 3, 2, 1};
   if (!no_mirror && !bidir_conj) {
-    const vector<pair<string, array<uint8_t, 4>>> wb2_auts = {
-        {"aBAb", {0, 3, 2, 1}}, {"AbaB", {2, 1, 0, 3}}, {"ABab", {2, 3, 0, 1}},
-        {"baBA", {1, 0, 3, 2}}, {"BAba", {3, 2, 1, 0}}, {"bABa", {1, 2, 3, 0}},
-        {"BaAb", {3, 0, 1, 2}},
-    };
+    const auto &wb2_auts = get_wb2_auts();
     string inv_c = canon_rot(inv_word(true_start_A));
     for (const auto &pr : wb2_auts) {
       if (canon_rot(apply_wb2_enc(pr.second, true_start_A)) == inv_c) {
@@ -885,14 +909,24 @@ int main(int argc, char **argv) {
   vector<uint32_t> init_pref;
 
   int fn0 = ws_init.seed_parent(dfa, true_start_A, init_pref);
-  central33::ZVec z0 = c33.coords_encoded(hww, true_start_A);
+  central33::ZVec z0 = use_c33 ? c33.coords_encoded(hww, true_start_A) : central33::ZVec{};
   history.push_back({-1, 0, "", true_start_A, fn0, c5_syllable_count(true_start_A, true), z0, 0, 0});
   reached_A[true_start_A] = 0;
 
   vector<int> beam_A = {0}, beam_B;
   if (bidir_conj) {
     int fnB = ws_init.seed_parent(dfa, true_start_B, init_pref);
-    central33::ZVec zB = c33.coords_encoded(hww, true_start_B);
+    central33::ZVec zB = use_c33 ? c33.coords_encoded(hww, true_start_B) : central33::ZVec{};
+    // Preflight heavy V / V_<=5 coset compatibility when light_only && both endpoints lie in N!
+    if (use_c33 && light_only) {
+      for (int q = 23; q < 33; ++q) {
+        if (z0[q] != zB[q]) {
+          cerr << "ERROR: --light-only bidir-conj endpoints lie in disjoint heavy Central33 fibers (slot "
+               << q << ": " << int(z0[q]) << " vs " << int(zB[q]) << ")!\n";
+          return 2;
+        }
+      }
+    }
     history.push_back({-1, 0, "", true_start_B, fnB, c5_syllable_count(true_start_B, true), zB, 1, 0});
     reached_B[true_start_B] = 1;
     beam_B.push_back(1);
@@ -999,31 +1033,36 @@ int main(int argc, char **argv) {
                   while (k < n && k < 5 * p && ww[i + k] == rb.s[k % p]) ++k;
                   // Skip left-extendible interior contact (same cyclic child as cut i-1)
                   if (k < n && k < 5 * p && prev_char == rb.s[p - 1]) continue;
-                  int est_len = n + 5 * p - 2 * k;
-                  if (est_len > max_len + 4) continue;
-
-                  // O(5p) incremental Fox evaluation BEFORE building/reducing strings!
-                  int fn = fws.eval_delta(dfa, hi, rb.s5_inv);
-                  if (loc.size() == local_cap && est_len >= global_min_len && !bidir_conj &&
-                      (double(fn) + alpha * double(max(0, est_len - 4)) - 12.0 >= loc.front().score)) {
-                    continue;
-                  }
+                  // Exact length identity holds whenever k < n && k < 5*p; when k == 5*p or k == n,
+                  // outer wrap-around cancellation can collapse raw much further, so never pre-prune!
+                  if (k < n && k < 5 * p && (n + 5 * p - 2 * k > max_len)) continue;
 
                   string raw;
                   raw.reserve(max(0, 5 * p - k) + max(0, n - k));
                   if (5 * p > k) raw.append(rb.s5_inv, 0, 5 * p - k);
                   if (n > k) raw.append(ww, i + k, n - k);
                   string cyc = cyc_reduce(raw);
-                  if (int(cyc.size()) > max_len) continue;
+                  const int clen = int(cyc.size());
+                  if (clen > max_len) continue;
+
+                  int fn = fws.eval_delta(dfa, hi, rb.s5_inv);
+                  // Sound mathematical lower bound on sc (since pbon <= 2*clen and rbon <= 2*clen):
+                  const double min_possible_sc =
+                      double(fn) + (alpha - 2.0 * max(0.0, beta_per) - 2.0 * max(0.0, eta_rep)) * double(clen);
+                  if (loc.size() == local_cap && clen >= global_min_len && !bidir_conj &&
+                      min_possible_sc >= loc.front().score) {
+                    continue;
+                  }
 
                   int syl = c5_syllable_count(cyc, true);
                   int pbon = periodic_bonus(cyc, true);
                   int rbon = lag3_and_repeat_bonus(cyc);
                   uint8_t tfl = 0;
                   string ck = canon_key(cyc, tfl);
-                  central33::ZVec zn = c33.step_z(history[h_idx].z_cent, rb.z_delta, tfl != 0);
-                  int zcost = central33::CentralCollector::lee_cost(zn, 3);
-                  double sc = double(fn) + alpha * double(cyc.size()) + gamma_syl * double(syl) +
+                  central33::ZVec zn = use_c33 ? c33.step_z(history[h_idx].z_cent, rb.z_delta, tfl != 0)
+                                               : central33::ZVec{};
+                  int zcost = use_c33 ? central33::CentralCollector::lee_cost(zn, 3) : 0;
+                  double sc = double(fn) + alpha * double(clen) + gamma_syl * double(syl) +
                               zeta_cent * double(zcost) - beta_per * double(pbon) - eta_rep * double(rbon);
                   push_cand(Cand{sc, fn, syl, pbon, h_idx, i, tfl, zn, rb.s, std::move(ck)});
                 }
@@ -1035,10 +1074,11 @@ int main(int argc, char **argv) {
                   int need_k = (7 * p + 3) / 4; // 1.75 periods (Fox.cpp gem!)
                   if (need_k > n) break;
                   if (inv_let(uint8_t(ww[i])) == int(uint8_t(ww[i + p - 1]))) continue;
-                  if (prev_char == ww[i + p - 1]) continue; // left-extendible
                   int k = p;
                   while (k < n && k < 5 * p && ww[i + k] == ww[i + (k % p)]) ++k;
                   if (k < need_k) continue;
+                  // Skip left-extendible interior contact ONLY when match is neither full word nor full 5th power!
+                  if (k < n && k < 5 * p && prev_char == ww[i + p - 1]) continue;
 
                   string s = ww.substr(i, p);
                   string s_inv = inv_word(s);
@@ -1058,9 +1098,13 @@ int main(int argc, char **argv) {
                   int rbon = lag3_and_repeat_bonus(cyc);
                   uint8_t tfl = 0;
                   string ck = canon_key(cyc, tfl);
-                  central33::ZVec zd = c33.coords_encoded(hww, s5_inv);
-                  central33::ZVec zn = c33.step_z(history[h_idx].z_cent, zd, tfl != 0);
-                  int zcost = central33::CentralCollector::lee_cost(zn, 3);
+                  central33::ZVec zn{};
+                  int zcost = 0;
+                  if (use_c33) {
+                    central33::ZVec zd = c33.coords_encoded(hww, s5_inv);
+                    zn = c33.step_z(history[h_idx].z_cent, zd, tfl != 0);
+                    zcost = central33::CentralCollector::lee_cost(zn, 3);
+                  }
                   double sc = double(fn) + alpha * double(cyc.size()) + gamma_syl * double(syl) +
                               zeta_cent * double(zcost) - beta_per * double(pbon) - eta_rep * double(rbon);
                   push_cand(Cand{sc, fn, syl, pbon, h_idx, i, tfl, zn, std::move(s), std::move(ck)});

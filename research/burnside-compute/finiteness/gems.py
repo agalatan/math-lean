@@ -35,8 +35,33 @@ SIGNED_PERMS_WB2 = (
     ("baBA", "swap (a <-> b)"),
     ("BAba", "swap_inv (a <-> B, b <-> A)"),
     ("bABa", "rot90 (a -> b, b -> A)"),
-    ("BaAb", "rot270 (a -> B, b -> a)"),
+    ("BabA", "rot270 (a -> B, b -> a)"),
 )
+
+
+def is_valid_wb2_aut(map4: str) -> bool:
+    """Verify map4 for 'abAB' is a nontrivial signed generator automorphism preserving inversion on every letter."""
+    if not isinstance(map4, str) or len(map4) != 4 or map4 == "abAB":
+        return False
+    if set(map4) != set("abAB"):
+        return False
+    return map4[2] == map4[0].swapcase() and map4[3] == map4[1].swapcase()
+
+
+def normalize_ab_word(w: str, allow_empty: bool = True) -> str:
+    """Validate word uses strictly ONE alphabet ('abAB' or 'xyXY') and normalize to 'abAB'."""
+    if not isinstance(w, str):
+        raise ValueError("word must be a string")
+    if not w:
+        if allow_empty:
+            return ""
+        raise ValueError("empty word is not allowed here")
+    s = set(w)
+    if s <= set("abAB"):
+        return w
+    if s <= set("xyXY"):
+        return w.translate(str.maketrans("xyXY", "abAB"))
+    raise ValueError(f"word must use a single alphabet ('abAB' or 'xyXY'), got invalid/mixed characters in {w!r}")
 
 
 def inv_w(w: str) -> str:
@@ -73,14 +98,18 @@ def canon_cyc(w: str) -> str:
 
 
 def apply_wb2_aut(map4: str, w: str) -> str:
+    if not is_valid_wb2_aut(map4):
+        raise ValueError(f"Invalid W(B_2) signed generator automorphism: {map4!r}")
+    w_norm = normalize_ab_word(w)
     tr = str.maketrans("abAB", map4)
-    return w.translate(tr)
+    return w_norm.translate(tr)
 
 
 def detect_all_mirror_auts(w: str) -> list:
     """Return all (map4, desc) signed generator automorphisms in W(B_2) sending W to rot(W^-1)."""
-    inv_c = canon_cyc(inv_w(w))
-    return [(map4, desc) for map4, desc in SIGNED_PERMS_WB2 if canon_cyc(apply_wb2_aut(map4, w)) == inv_c]
+    w_norm = normalize_ab_word(w)
+    inv_c = canon_cyc(inv_w(w_norm))
+    return [(map4, desc) for map4, desc in SIGNED_PERMS_WB2 if canon_cyc(apply_wb2_aut(map4, w_norm)) == inv_c]
 
 
 def detect_mirror_aut(w: str):
@@ -114,6 +143,7 @@ class Central33Collector:
             raise RuntimeError(f"Expected 199 sparse tail rows in central33.hpp, got {cnt}")
 
     def collect(self, w: str) -> tuple:
+        w = normalize_ab_word(w)
         exps = [0] * 35
         extras = [0] * (35 * 35)
         rel = self.rel
@@ -217,6 +247,7 @@ class BF37AffineG4:
         # Linear part of a is S (i -> i+1), linear part of b is T (mul row i by zeta^i).
         # Note T * S: (T S v)_i = zeta^i v_{i-1}, whereas (S T v)_i = zeta^{i-1} v_{i-1} = zeta^{-1} (T S v)_i.
         # Every linear part has unique normal form zeta^k * S^r * T^s with (r, s, k) in (Z/5Z)^3!
+        w = normalize_ab_word(w)
         v = [[0, 0, 0, 0] for _ in range(5)]
         r, s, k = 0, 0, 0
         for ch in reversed(w):
@@ -255,6 +286,7 @@ class BF37AffineG4:
         """BF37 Projected Signed Double-Area Homomorphism A_U : ker(Phi_6) -> Z (from JointProduct.cjs).
         Vanishes identically on all conjugated |v| <= 4 fifth powers across all 125 frames!
         """
+        w = normalize_ab_word(w)
         i, j, k = frame
         x, y, z = 0, 0, 0
         for c in w:

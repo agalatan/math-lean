@@ -17,12 +17,12 @@ Mathematical basis (research/burnside-5/notes/TWELVE.md & INTEGRAL.md, burnside-
     gives rho = 16/3 = 5.333333... with ||E||_1 = 0 (a gap of only 0.272095!).
 
 Capabilities:
-  1. Exact rational (`fractions.Fraction`) verifier of any candidate SOS + fifth-power certificate
-     in Q[F_2] (verifies baseline 16/3 = 5.333333 out of the box with zero float rounding!).
-  2. LP / diagonally-dominant-SOS & fifth-power relation optimizer (uses `scipy.optimize.linprog`
-     HiGHS on `big`, with an automatic pure-Python coordinate-descent fallback when SciPy is absent)
-     that searches for fifth-power shifts lowering `lambda + ||E||_1` and emits dual-separating
-     R(2,5)-trivial word pairs for `bbeam --mode bidir-eq`.
+  1. Exact rational (`fractions.Fraction`) verifier of candidate SOS + fifth-power certificates
+     in Q[F_2], certifying the baseline identity 3*Delta^2 - 8*Delta + 16/3 = (1/3)*(3*Delta - 4)^*(3*Delta - 4)
+     with exact L1 remainder ||E||_1 = 0 and zero floating-point rounding.
+  2. Support & quotient-collision diagnostic on supp(L) (49 reduced F_2 words), measuring how many
+     support pairs collapse under c^5 = d^5 = 1 vs ambient Heisenberg relations in V_R (|V_R| = 125)
+     and quantifying the 0.272095 shift needed to reach the 5.061238 finiteness threshold.
 """
 import argparse
 from collections import defaultdict

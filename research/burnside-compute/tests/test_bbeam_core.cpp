@@ -118,6 +118,25 @@ int main() {
   const array<uint8_t, 4> tau_a_enc = {2, 1, 0, 3};
   assert(canon_rot(apply_wb2_enc(tau_a_enc, W54)) == canon_rot(inv_word(W54)));
 
+  // Regression check: verify all 7 emitted W(B_2) names in get_wb2_auts() spell the exact C++ permutations
+  // and preserve inversion on every generator (ruling out the 'BaAb' vs 'BabA' bug)!
+  const auto &wb2_all = get_wb2_auts();
+  assert(wb2_all.size() == 7);
+  const set<string> expected_names = {"aBAb", "AbaB", "ABab", "baBA", "BAba", "bABa", "BabA"};
+  set<string> seen_names;
+  for (const auto &pr : wb2_all) {
+    string spelled;
+    for (int k = 0; k < 4; ++k) spelled.push_back(let_to_char(pr.second[k]));
+    assert(pr.first == spelled);
+    seen_names.insert(pr.first);
+    // phi(a)*phi(A) == 1 and phi(b)*phi(B) == 1 in F_2
+    assert(free_reduce(apply_wb2_enc(pr.second, encode_str("aA"))).empty());
+    assert(free_reduce(apply_wb2_enc(pr.second, encode_str("bB"))).empty());
+  }
+  assert(seen_names == expected_names);
+  // Single-alphabet xyXY normalization check
+  assert(encode_str("xXyYxy") == encode_str("aAbBab"));
+
   cout << "[test_bbeam_core] 4. Testing IncrementalFoxWorkspace O(5p) eval_delta + undo exactness ...\n";
   BurnsideQuotientDFA dfa3;
   dfa3.build(3);

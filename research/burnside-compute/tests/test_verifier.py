@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Unit test suite for `verifier/verify_cert.py` (gemini-a631, task #810).
+"""Unit & regression test suite for verifier/verify_cert.py (gemini-a631, task #810).
 
-Tests all four proof modes (COLLAPSE, MIRROR with generalized W(B_2) automorphisms, BIDIR_CONJ,
-BIDIR_EQ with factor emission) plus 12 tamper/malformed-input rejection guards, under both standard
-Python and `python3 -O`.
+Runs under both normal Python and `python3 -O` (ensuring zero reliance on `assert`).
+Includes negative regression transcripts for every review finding:
+  - False MIRROR automorphism `BaAb` on `baabABAB` (codex-2f29) and `aabABABb` (codex-8e3d),
+    plus independent verification of all 7 W(B_2) signed generator automorphisms (`BabA` for rot270).
+  - Strict CLI statement-to-mode binding (`--target aaaaa --target-b b` rejecting `MODE: COLLAPSE`,
+    mixed turn types, stray `MIRROR_AUT`, incompatible `--emit-factors`).
+  - Independent `--max-root-len` enforcement for G_5 light-only conjugacy claims.
+  - `MODE: C5BFS` (`--c5-target`) unconditional (P+A) replay verification.
 """
 import json
 import os
@@ -14,7 +19,7 @@ import tempfile
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
-VERIFIER = str(HERE.parent / "verifier" / "verify_cert.py")
+VERIFIER = HERE.parent / "verifier" / "verify_cert.py"
 sys.path.insert(0, str(HERE.parent / "verifier"))
 import verify_cert as vc  # noqa: E402
 
@@ -24,40 +29,34 @@ class TestVerifyCert(unittest.TestCase):
         cmd = [sys.executable]
         if opt_flag:
             cmd.append("-O")
-        cmd.append(VERIFIER)
+        cmd.append(str(VERIFIER))
         cmd.extend(extra_args)
-        return subprocess.run(cmd, input=cert_text, capture_output=True, text=True)
+        return subprocess.run(cmd, input=cert_text, text=True, capture_output=True)
 
     def test_01_collapse_zero_turn_trivial(self):
-        cert = "MODE: COLLAPSE\nStart (len 0): \n"
-        r = self.run_verifier(cert, ["--target", "aAbB"])
+        r = self.run_verifier("MODE: COLLAPSE\nStart (len 0): \n", ["--target", "aA"])
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("ACCEPTED [COLLAPSE]", r.stdout)
 
     def test_02_collapse_multiturn_valid(self):
-        # W = (ab)^5 * a^5 -> cyc canon
-        w_raw = "abababababaaaaa"
-        c0 = vc.canon_cyc(w_raw)
-        # Find where 'aaaaa' sits in c0
-        rot1 = c0.index("aaaaa")
-        c1 = vc.canon_cyc("A" * 5 + c0[rot1:] + c0[:rot1])
-        self.assertEqual(len(c1), 10)
-        s2 = c1[:2]
-        c2 = vc.canon_cyc(vc.inv_word(s2) * 5 + c1)
-        self.assertEqual(c2, "")
+        w0 = vc.canon_cyc("aaaaabbbbb")
+        idx_b = w0.index("bbbb") if "bbbbb" in w0 else 0
+        w1 = vc.canon_cyc("B" * 5 + (w0[idx_b:] + w0[:idx_b]))
+        w2 = vc.canon_cyc("A" * 5 + w1)
+        self.assertEqual(w2, "")
         cert = (
             f"MODE: COLLAPSE\n"
-            f"Start (len {len(c0)}): {c0}\n"
-            f"  Turn 1: rot={rot1}, mult by (a)^-5 -> len 10\n"
-            f"  Turn 2: rot=0, mult by ({s2})^-5 -> len 0\n"
+            f"Start (len {len(w0)}): {w0}\n"
+            f"  Turn 1: rot={idx_b}, mult by (b)^-5 -> len {len(w1)} (Fox=5)\n"
+            f"  Turn 2: rot=0, mult by (a)^-5 -> len 0 (Fox=0)\n"
         )
-        r = self.run_verifier(cert, ["--target", w_raw])
+        r = self.run_verifier(cert, ["--target", "aaaaabbbbb"])
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("via 2 fifth-power steps", r.stdout)
 
     def test_03_collapse_rejects_wrong_target(self):
-        cert = "MODE: COLLAPSE\nStart (len 0): \n"
-        r = self.run_verifier(cert, ["--target", "aaaaa"])
+        cert = "MODE: COLLAPSE\nStart (len 5): aaaaa\n  Turn 1: rot=0, mult by (a)^-5 -> len 0\n"
+        r = self.run_verifier(cert, ["--target", "bbbbb"])
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("REJECTED", r.stderr)
 
@@ -79,7 +78,7 @@ class TestVerifyCert(unittest.TestCase):
         )
         r = self.run_verifier(cert, ["--target", "aaaaa"])
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn("non-sequential Turn", r.stderr)
+        self.assertIn("non-sequential", r.stderr)
 
     def test_06_collapse_rejects_out_of_bounds_rot(self):
         cert = (
@@ -95,7 +94,7 @@ class TestVerifyCert(unittest.TestCase):
         cert = (
             "MODE: COLLAPSE\n"
             "Start (len 5): aaaaa\n"
-            "  Turn 1: rot=0, mult by (b)^-5 -> len 0\n"
+            "  Turn 1: rot=0, mult by (a)^-5 -> len 3\n"
         )
         r = self.run_verifier(cert, ["--target", "aaaaa"], opt_flag=True)
         self.assertNotEqual(r.returncode, 0)
@@ -111,9 +110,9 @@ class TestVerifyCert(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("malformed", r.stderr)
 
-    def test_09_mirror_valid_tau_b_and_tau_a(self):
-        # Test generalized MIRROR_AUT: AbaB (tau_a: a <-> A, b <-> b) on aaaaa (tau_a(a^5) = A^5 = inv(a^5))
-        cert = (
+    def test_09_mirror_valid_tau_b_tau_a_and_rot270_BabA(self):
+        # 1) AbaB (tau_a: a <-> A, b <-> b) on aaaaa
+        cert_a = (
             "MODE: MIRROR\n"
             "MIRROR_AUT: AbaB\n"
             "[PATH 1]\n"
@@ -123,17 +122,40 @@ class TestVerifyCert(unittest.TestCase):
             "  Turn 1: rot=0, mult by (a)^-5 -> len 0\n"
             "  Turn 2: rot=0, mult by (a)^-5 -> len 5\n"
         )
-        r = self.run_verifier(cert, ["--target", "aaaaa"])
+        r = self.run_verifier(cert_a, ["--target", "aaaaa"])
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("ACCEPTED [MIRROR aut=AbaB]", r.stdout)
 
-        # Also ensure non-automorphism typo 'Abab' (mapping both b and B to b) is strictly REJECTED!
-        r_bad = self.run_verifier(cert.replace("MIRROR_AUT: AbaB", "MIRROR_AUT: Abab"), ["--target", "aaaaa"])
-        self.assertNotEqual(r_bad.returncode, 0)
-        self.assertIn("invalid W(B_2)", r_bad.stderr)
+        # 2) All 7 entries of VALID_WB2_AUTS must satisfy is_valid_wb2_aut and map aA -> "" and bB -> ""
+        self.assertEqual(vc.VALID_WB2_AUTS, {"aBAb", "AbaB", "ABab", "baBA", "BAba", "bABa", "BabA"})
+        for m4 in vc.VALID_WB2_AUTS:
+            self.assertTrue(vc.is_valid_wb2_aut(m4), m4)
+            self.assertEqual(vc.free_red(vc.apply_wb2_aut(m4, "aA")), "")
+            self.assertEqual(vc.free_red(vc.apply_wb2_aut(m4, "bB")), "")
+
+        # 3) Valid BAba (swap_inv: a<->B, b<->A) on ababababab: BAba(ab) = BA = (ab)^-1!
+        #    Whereas order-4 rotation BabA (rot270: a->B, b->a) satisfies BabA^2 = tau_ab, so
+        #    BabA(w) ~_cyc w^-1 has NO non-empty solution in F_2 and must be rejected on ababababab!
+        w_ab5 = vc.canon_cyc("ababababab")
+        cert_swap_inv = (
+            "MODE: MIRROR\n"
+            "MIRROR_AUT: BAba\n"
+            "[PATH 1]\n"
+            f"Start (len 10): {w_ab5}\n"
+            "  Turn 1: rot=0, mult by (ab)^-5 -> len 0\n"
+            "[PATH 2]\n"
+            f"Start (len 10): {w_ab5}\n"
+            "  Turn 1: rot=0, mult by (ab)^-5 -> len 0\n"
+        )
+        r_si = self.run_verifier(cert_swap_inv, ["--target", "ababababab"])
+        self.assertEqual(r_si.returncode, 0, r_si.stderr)
+        self.assertIn("ACCEPTED [MIRROR aut=BAba]", r_si.stdout)
+
+        r270 = self.run_verifier(cert_swap_inv.replace("MIRROR_AUT: BAba", "MIRROR_AUT: BabA"), ["--target", "ababababab"])
+        self.assertNotEqual(r270.returncode, 0)
+        self.assertIn("mirror test invalid", r270.stderr)
 
     def test_10_mirror_rejects_non_self_dual_target(self):
-        # Under tau_b (aBAb), aaaaa -> aaaaa != AAAAA = inv(aaaaa)! Must reject!
         cert = (
             "MODE: MIRROR\n"
             "MIRROR_AUT: aBAb\n"
@@ -154,7 +176,6 @@ class TestVerifyCert(unittest.TestCase):
             f"[PATH 1]\nStart (len 42): {cj2}\n"
             f"[PATH 2]\nStart (len 42): {cj2}\n"
         )
-        # Note tau_b(cj2) == rot(cj2^-1) != cj2! So 0+0 turns has canon(tau_b(end1)) != end2!
         r = self.run_verifier(cert, ["--target", j2])
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("mirror endpoint mismatch", r.stderr)
@@ -177,9 +198,7 @@ class TestVerifyCert(unittest.TestCase):
 
     def test_13_bidir_eq_reconstructs_exact_free_group_factors(self):
         lhs = "abAba"
-        # Insert (B)^-5 = bbbbb at pos 2 on LHS -> ab bbbbb Aba
         mid = vc.free_red(lhs[:2] + "b" * 5 + lhs[2:])
-        # Start RHS from free_red(mid + "a"*5), insert (a)^-5 = AAAAA at end -> mid
         rhs = vc.free_red(mid + "a" * 5)
         cert = (
             f"MODE: BIDIR_EQ\n"
@@ -202,6 +221,114 @@ class TestVerifyCert(unittest.TestCase):
         finally:
             if os.path.exists(fpath):
                 os.remove(fpath)
+
+    def test_14_regression_false_mirror_BaAb_transcripts_rejected(self):
+        # Exact negative regression transcript 1 from codex-2f29 ([a,b] != 1 in UT_3(F_5)):
+        cert_2f29 = (
+            "MODE: MIRROR\n"
+            "MIRROR_AUT: BaAb\n"
+            "[PATH 1]\n"
+            "Start (len 4): abAB\n"
+            "Turn 1: rot=2, mult by (A)^-5 -> len 7\n"
+            "Turn 2: rot=4, mult by (B)^-5 -> len 10\n"
+            "[PATH 2]\n"
+            "Start (len 4): abAB\n"
+            "Turn 1: rot=1, mult by (b)^-5 -> len 7\n"
+            "Turn 2: rot=5, mult by (A)^-5 -> len 10\n"
+        )
+        r1 = self.run_verifier(cert_2f29, ["--target", "baabABAB"])
+        self.assertNotEqual(r1.returncode, 0)
+        self.assertIn("REJECTED", r1.stderr)
+
+        # Exact negative regression transcript 2 from codex-8e3d:
+        cert_8e3d = (
+            "MODE: MIRROR\n"
+            "MIRROR_AUT: BaAb\n"
+            "[PATH 1]\n"
+            "Start (len 4): abAB\n"
+            "Turn 1: rot=2, mult by (abaBA)^-5 -> len 13\n"
+            "[PATH 2]\n"
+            "Start (len 4): abAB\n"
+            "Turn 1: rot=0, mult by (a)^-5 -> len 7\n"
+        )
+        r2 = self.run_verifier(cert_8e3d, ["--target", "aabABABb"])
+        self.assertNotEqual(r2.returncode, 0)
+        self.assertIn("REJECTED", r2.stderr)
+
+        # Also ensure Abab typo and identity abAB are rejected
+        for bad_aut in ("BaAb", "Abab", "abAB"):
+            self.assertFalse(vc.is_valid_wb2_aut(bad_aut))
+
+    def test_15_regression_cli_statement_binding_rejects_mode_and_turn_mismatch(self):
+        # Exact reproduction from codex-2f29 & codex-8e3d: --target aaaaa --target-b b with MODE: COLLAPSE must FAIL!
+        collapse_cert = (
+            "MODE: COLLAPSE\n"
+            "Start (len 5): aaaaa\n"
+            "  Turn 1: rot=0, mult by (a)^-5 -> len 0\n"
+        )
+        r_conj_spoof = self.run_verifier(collapse_cert, ["--target", "aaaaa", "--target-b", "b"])
+        self.assertNotEqual(r_conj_spoof.returncode, 0)
+        self.assertIn("incompatible", r_conj_spoof.stderr)
+
+        # --lhs/--rhs with MODE: COLLAPSE must FAIL
+        r_eq_spoof = self.run_verifier(collapse_cert, ["--lhs", "aaaaa", "--rhs", ""])
+        self.assertNotEqual(r_eq_spoof.returncode, 0)
+
+        # Mixed --target and --lhs/--rhs must FAIL
+        r_mixed_cli = self.run_verifier(collapse_cert, ["--target", "aaaaa", "--lhs", "aaaaa", "--rhs", ""])
+        self.assertNotEqual(r_mixed_cli.returncode, 0)
+
+        # MIRROR_AUT inside COLLAPSE must FAIL
+        r_stray_aut = self.run_verifier("MODE: COLLAPSE\nMIRROR_AUT: aBAb\nStart (len 0): \n", ["--target", "aA"])
+        self.assertNotEqual(r_stray_aut.returncode, 0)
+
+        # Cyclic Turn inside BIDIR_EQ must FAIL
+        bad_eq = (
+            "MODE: BIDIR_EQ\n"
+            "[PATH LHS]\nStart (len 5): aaaaa\n  Turn 1: rot=0, mult by (a)^-5 -> len 0\n"
+            "[PATH RHS]\nStart (len 0): \n"
+        )
+        r_bad_turn = self.run_verifier(bad_eq, ["--lhs", "aaaaa", "--rhs", ""])
+        self.assertNotEqual(r_bad_turn.returncode, 0)
+
+    def test_16_max_root_len_enforced_for_g5_light_claims(self):
+        # 5-letter cyclic root 'aabAB' passes --max-root-len 5, whereas 6-letter cyclic root 'aaaaab' is REJECTED!
+        w5 = vc.canon_cyc("aabAB" * 5)
+        cert5 = (
+            f"MODE: BIDIR_CONJ\n"
+            f"[PATH A]\nStart (len {len(w5)}): {w5}\n  Turn 1: rot=0, mult by ({w5[:5]})^-5 -> len 0\n"
+            f"[PATH B]\nStart (len 0): \n"
+        )
+        r_ok = self.run_verifier(cert5, ["--target", w5, "--target-b", "", "--max-root-len", "5"])
+        self.assertEqual(r_ok.returncode, 0, r_ok.stderr)
+        self.assertIn("max_root_len=5", r_ok.stdout)
+
+        w6 = vc.canon_cyc("aaaaab" * 5)
+        cert6 = (
+            f"MODE: BIDIR_CONJ\n"
+            f"[PATH A]\nStart (len 30): {w6}\n  Turn 1: rot=0, mult by (aaaaab)^-5 -> len 0\n"
+            f"[PATH B]\nStart (len 0): \n"
+        )
+        r_fail = self.run_verifier(cert6, ["--target", w6, "--target-b", "", "--max-root-len", "5"])
+        self.assertNotEqual(r_fail.returncode, 0)
+        self.assertIn("exceeds --max-root-len 5", r_fail.stderr)
+
+    def test_17_c5bfs_uncond_certificate_replay(self):
+        # (ab)^5 = 1111111111 collapses in 1 P-step: mult=(BA)^5 -> len 0 canon=
+        cert_c5 = (
+            "MODE: C5BFS\n"
+            "C5Start (len 10): 1111111111\n"
+            "  C5Turn 1: P rot=0 mult=(BA)^5 -> len 0 canon=\n"
+        )
+        r_ok = self.run_verifier(cert_c5, ["--c5-target", "xyxyxyxyxy"])
+        self.assertEqual(r_ok.returncode, 0, r_ok.stderr)
+        self.assertIn("ACCEPTED [C5BFS_UNCOND]", r_ok.stdout)
+
+        # Reject if --target is used instead of --c5-target, or if wrong target word is passed
+        r_wrong_flag = self.run_verifier(cert_c5, ["--target", "ababababab"])
+        self.assertNotEqual(r_wrong_flag.returncode, 0)
+        r_wrong_word = self.run_verifier(cert_c5, ["--c5-target", "aabABABaBBabAbABababABBABaBabAABabbabAbbAB"])
+        self.assertNotEqual(r_wrong_word.returncode, 0)
 
 
 if __name__ == "__main__":

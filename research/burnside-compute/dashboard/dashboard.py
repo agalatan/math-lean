@@ -76,14 +76,14 @@ JOB_CATALOG = {
         "hit_gives": "proof that B(2,5) is finite",
         "section": "finiteness",
         "default_start_len": 80,
-        "default_cap": 96,
+        "default_cap": 116,
     },
     "fin_Q14Invisible_CommEplus": {
-        "title": "Q_14(G_5)-invisible commutator [[E_+, b], E_+] = 1 (Natural.md; vanishes in Central33 & Q_14(G_5)!)",
+        "title": "Q_14(G_5)-invisible commutator [[E_+, b], E_+] = 1 as 82 = 84 split E_+^b E_+ = E_+ E_+^b (Central33 = 0)",
         "hit_gives": "proof that B(2,5) is finite",
         "section": "finiteness",
-        "default_start_len": 170,
-        "default_cap": 180,
+        "default_start_len": 166,
+        "default_cap": 112,
     },
     "j2_mirror_theta_collapse": {
         "title": "42-letter second pentagon J_2 with <theta> 2x quotient & two-path zero-drop tau_b mirror test",
@@ -93,15 +93,15 @@ JOB_CATALOG = {
         "default_cap": 72,
     },
     "j2_bidir_Y1_plus5_light": {
-        "title": "Bidirectional G_5 light-only conjugacy search J_2 <-> Y_1^+5 (covers all 25 gamma_3(F_2) S169 phases!)",
-        "hit_gives": "proof of J_2 = 1",
+        "title": "Bidirectional G_5 light-only conjugacy search J_2 <-> Y_1^+5 (--max-root-len 5 enforced by verifier)",
+        "hit_gives": "proof of J_2 = 1 (via G_5)",
         "section": "j2",
         "default_start_len": 42,
         "default_cap": 76,
     },
     "j2_bidir_Y2_minus5_light": {
-        "title": "Bidirectional G_5 light-only conjugacy search J_2 <-> Y_2^-5 (second p=13 witness across all 25 phases)",
-        "hit_gives": "proof of J_2 = 1",
+        "title": "Bidirectional G_5 light-only conjugacy search J_2 <-> Y_2^-5 (--max-root-len 5 enforced by verifier)",
+        "hit_gives": "proof of J_2 = 1 (via G_5)",
         "section": "j2",
         "default_start_len": 42,
         "default_cap": 76,
@@ -363,6 +363,15 @@ HTML_PAGE = r"""<!DOCTYPE html>
 </div>
 
 <script>
+function esc(v) {
+  return String(v ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function fmtDur(sec) {
   if (!sec || sec < 0) return '—';
   const s = Math.round(sec);
@@ -392,19 +401,22 @@ async function refresh() {
       <div class="small-cap">$${fl.total_hourly_usd.toFixed(2)} / hr &middot; $${fl.total_monthly_usd.toLocaleString()} / mo combined</div>
     `;
 
-    // Collect verified certificates & live telemetry by job id
+    // Collect verified certificates (ONLY run-bound JSON validated by fleet.probe_host!) & live telemetry
     const certs = [];
+    const verifiedByJob = {};
     const telByJob = {};
     const procByJob = {};
     let runningCount = 0;
 
     for (const h of fl.hosts) {
       for (const c of (h.verified_certs || [])) {
-        certs.push(`[${h.host}] ${c.file}: ${c.summary}`);
+        certs.push(`[${esc(h.host)}] ${esc(c.file)} (${esc(c.run_id || 'verified')}): ${esc(c.summary)}`);
+        if (c.job) verifiedByJob[c.job] = { host: h.host, ...c };
       }
       for (const p of (h.processes || [])) {
+        if (!p.ours) continue;
         for (const jid of Object.keys(catalog)) {
-          if ((p.cmd || '').includes(jid)) {
+          if ((p.cmd || '').includes(` ${jid} `)) {
             procByJob[jid] = { host: h.host, ...p };
           }
         }
@@ -413,7 +425,7 @@ async function refresh() {
         if (t.job && catalog[t.job]) {
           const isProcAlive = !!procByJob[t.job];
           telByJob[t.job] = { host: h.host, alive: isProcAlive, ...t };
-          if (isProcAlive || t.status === 'SOLVED') runningCount += isProcAlive ? 1 : 0;
+          if (isProcAlive) runningCount += 1;
         }
       }
     }
@@ -433,10 +445,10 @@ async function refresh() {
       <p class="dim">Spectral SOS finiteness gap on V (&vert;V<sub>R</sub>&vert; = 125): certified &rho; = 16/3 (5.333333) vs TWELVE.md cutoff 5.061238 (remaining gap 0.272095). Control pentagon J&#8321; = 1 verified in both 21+21 zero-drop &tau;<sub>b</sub>-mirror and direct collapse modes.</p>
     `;
 
-    // Running now table (includes active burnside-compute jobs + any active external jobs)
+    // Running now table (ONLY live running processes — never unverified raw SOLVED telemetry!)
     const runRows = [];
     for (const [jid, t] of Object.entries(telByJob)) {
-      if (!t.alive && t.status !== 'SOLVED') continue;
+      if (!t.alive) continue;
       const meta = catalog[jid];
       const pinfo = procByJob[jid];
       const step = t.step || 0;
@@ -447,13 +459,13 @@ async function refresh() {
       const cLen = t.cur_len ?? mLen;
       const capL = t.max_len ?? meta.default_cap;
       const foxStr = (t.min_fox !== undefined && t.min_fox !== null) ? `; min R\u2084 Fox dist ${t.min_fox}` : '';
-      const coreNote = pinfo && pinfo.affinity ? `, cores ${pinfo.affinity}` : '';
+      const coreNote = pinfo && pinfo.affinity ? `, cores ${esc(pinfo.affinity)}` : '';
       runRows.push(`<tr>
         <td>
-          <div>${meta.title} <strong>(${t.host}${coreNote})</strong></div>
-          <div class="sub-note">job <code>${jid}</code> &middot; ${(t.visited||0).toLocaleString()} words visited &middot; beam ${(t.beam||0).toLocaleString()}</div>
+          <div>${esc(meta.title)} <strong>(${esc(t.host)}${coreNote})</strong></div>
+          <div class="sub-note">job <code>${esc(jid)}</code> &middot; ${(t.visited||0).toLocaleString()} words visited &middot; beam ${(t.beam||0).toLocaleString()}</div>
         </td>
-        <td>${meta.hit_gives}</td>
+        <td>${esc(meta.hit_gives)}</td>
         <td class="prog-wrap">
           <div>step ${step} of ${maxS}</div>
           <div class="pbar-bg"><div class="pbar-fill" style="width:${pct}%"></div></div>
@@ -469,11 +481,11 @@ async function refresh() {
       if (telByJob[jid] && telByJob[jid].alive) continue;
       const meta = catalog[jid];
       runRows.push(`<tr>
-        <td><div>${meta.title} <strong>(${p.host}, cores ${p.affinity||'all'})</strong></div><div class="sub-note">job <code>${jid}</code> &middot; building 390,625-state R\u2084 Fox DFA...</div></td>
-        <td>${meta.hit_gives}</td>
+        <td><div>${esc(meta.title)} <strong>(${esc(p.host)}, cores ${esc(p.affinity||'all')})</strong></div><div class="sub-note">job <code>${esc(jid)}</code> &middot; building 390,625-state R\u2084 Fox DFA...</div></td>
+        <td>${esc(meta.hit_gives)}</td>
         <td class="prog-wrap"><div>initializing</div><div class="pbar-bg"><div class="pbar-fill" style="width:4%"></div></div></td>
         <td>started at ${meta.default_start_len} letters (up to ${meta.default_cap} allowed)</td>
-        <td>${p.elapsed}</td>
+        <td>${esc(p.elapsed)}</td>
       </tr>`);
     }
     document.getElementById('running-tbody').innerHTML = runRows.length
@@ -485,14 +497,14 @@ async function refresh() {
     const pRows = [];
     for (const h of fl.hosts) {
       if (!h.reachable) {
-        mCards.push(`<div class="machine-block"><div class="machine-title"><strong>${h.display_name || h.host}</strong>: unreachable (${h.error||''})</div></div>`);
+        mCards.push(`<div class="machine-block"><div class="machine-title"><strong>${esc(h.display_name || h.host)}</strong>: unreachable (${esc(h.error||'')})</div></div>`);
         continue;
       }
       const memUsed = Math.max(0, h.mem_total_gb - h.mem_avail_gb);
       const hrRate = (h.hourly_usd || 0).toFixed(2);
       const costNow = (h.cost_so_far_usd || 0).toFixed(2);
       mCards.push(`<div class="machine-block">
-        <div class="machine-title"><strong>${h.host}</strong> (${h.nproc} cores, ${Math.round(h.mem_total_gb)} GB, $${hrRate} an hour &middot; ${h.display_name}):</div>
+        <div class="machine-title"><strong>${esc(h.host)}</strong> (${h.nproc} cores, ${Math.round(h.mem_total_gb)} GB, $${hrRate} an hour &middot; ${esc(h.display_name)}):</div>
         <div class="tiles-4">
           <div class="tile">
             <div class="val">${h.load1.toFixed(2)}</div>
@@ -514,12 +526,12 @@ async function refresh() {
       </div>`);
 
       pRows.push(`<tr>
-        <td><strong>${h.display_name || h.host}</strong></td>
-        <td>${h.size_spec || `${h.nproc} vCPU, ${Math.round(h.mem_total_gb)} GB`}</td>
+        <td><strong>${esc(h.display_name || h.host)}</strong></td>
+        <td>${esc(h.size_spec || `${h.nproc} vCPU, ${Math.round(h.mem_total_gb)} GB`)}</td>
         <td>$${hrRate}</td>
         <td>$${(h.monthly_usd || 0).toLocaleString()}</td>
-        <td>${h.up_since || '—'}</td>
-        <td>${h.uptime_human || '—'}</td>
+        <td>${esc(h.up_since || '—')}</td>
+        <td>${esc(h.uptime_human || '—')}</td>
         <td><strong>$${costNow}</strong></td>
       </tr>`);
     }
@@ -558,10 +570,11 @@ async function refresh() {
       }
       const invLine = invBadges.length ? `<div class="sub-note">${invBadges.join(' &middot; ')}</div>` : '';
 
-      if (t && t.status === 'SOLVED') {
+      if (verifiedByJob[jid]) {
+        const vc = verifiedByJob[jid];
         stateHtml = `<span class="st-done">verified proof!</span>`;
-        progHtml = `<div>step ${t.step} of ${t.max_steps} (${t.host})</div><div class="pbar-bg"><div class="pbar-fill" style="width:100%;background:var(--green)"></div></div>`;
-        wordHtml = `collapsed from ${t.start_len ?? meta.default_start_len} letters to <strong>0</strong> (${(t.visited||0).toLocaleString()} visited)${invLine}`;
+        progHtml = `<div>verified (${esc(vc.host)})</div><div class="pbar-bg"><div class="pbar-fill" style="width:100%;background:var(--green)"></div></div>`;
+        wordHtml = `<div><code>${esc(vc.summary)}</code></div>${invLine}`;
       } else if ((t && t.alive) || p) {
         const step = t ? t.step : 0;
         const maxS = t ? t.max_steps : 60;
@@ -574,6 +587,11 @@ async function refresh() {
         const cLen = (t && t.cur_len) ?? mLen;
         const capL = (t && t.max_len) ?? meta.default_cap;
         wordHtml = `started at ${sLen} letters; shortest reached <strong>${mLen}</strong>; best now ${cLen} (up to ${capL} allowed)${invLine}`;
+      } else if (t && t.status === 'SOLVED') {
+        // Solver emitted SOLVED in telemetry, NOT backed by a validated verified_certs record -> fail closed!
+        stateHtml = `<span style="color:var(--amber);font-weight:600">unverified / rejected</span>`;
+        progHtml = `<div>step ${t.step} of ${t.max_steps}</div>`;
+        wordHtml = `solver hit NOT verified by verify_cert.py (ignored fail-closed)${invLine}`;
       } else if (t) {
         const pct = Math.min(100, Math.round(((t.step||0) / Math.max(1, t.max_steps||60)) * 100));
         stateHtml = `<span class="st-noproof">${t.status === 'FINISHED_NO_HIT' ? 'finished, no proof' : 'paused'}</span>`;
@@ -584,7 +602,7 @@ async function refresh() {
       }
 
       allRows.push(`<tr>
-        <td><div>${meta.title}</div><div class="sub-note"><code>${jid}</code> &middot; mode <code>${mj.mode}</code></div></td>
+        <td><div>${esc(meta.title)}</div><div class="sub-note"><code>${esc(jid)}</code> &middot; mode <code>${esc(mj.mode)}</code></div></td>
         <td>${stateHtml}</td>
         <td class="prog-wrap">${progHtml}</td>
         <td>${wordHtml}</td>
@@ -635,16 +653,16 @@ async function refresh() {
       }
       for (const p of procs) {
         const ownerHtml = p.ours ? `<span class="st-done">burnside-compute</span>` : `<span style="color:var(--amber)">external</span>`;
-        const warn = p.diagnosis ? `<div class="warn-note">${p.diagnosis}</div>` : '';
+        const warn = p.diagnosis ? `<div class="warn-note">${esc(p.diagnosis)}</div>` : '';
         procRows.push(`<tr>
-          <td><strong>${h.host}</strong></td>
+          <td><strong>${esc(h.host)}</strong></td>
           <td>${ownerHtml}</td>
-          <td>${p.pid}</td>
-          <td><strong>${p.cpu_pct.toFixed(1)}%</strong></td>
-          <td>${p.mem_pct.toFixed(1)}%</td>
-          <td><code>${p.affinity||'all'}</code></td>
-          <td>${p.elapsed}</td>
-          <td><code>${p.cmd}</code>${warn}</td>
+          <td>${Number(p.pid)}</td>
+          <td><strong>${Number(p.cpu_pct).toFixed(1)}%</strong></td>
+          <td>${Number(p.mem_pct).toFixed(1)}%</td>
+          <td><code>${esc(p.affinity||'all')}</code></td>
+          <td>${esc(p.elapsed)}</td>
+          <td><code>${esc(p.cmd)}</code>${warn}</td>
         </tr>`);
       }
     }
@@ -676,7 +694,7 @@ class DashboardStateCache:
             "tnet": {
                 "split_count": len(mf["split_finiteness_jobs"]),
                 "j2_count": len(mf["j2_jobs"]),
-                "s1_count": len(mf["s1_todd_coxeter_certified_targets"]),
+                "s1_count": len(mf["v_todd_coxeter_certified_targets"]),
             },
         }
         self._cached_fleet = fleet.probe_fleet(self.hosts)
@@ -756,9 +774,24 @@ def render_terminal_snapshot(st: dict) -> str:
     return "\n".join(lines)
 
 
+def classify_job_display_state(tel_entry, proc_entry, verified_cert_entry) -> str:
+    """Fail-closed state classifier (exposed for deterministic unit tests):
+    returns 'VERIFIED' ONLY when verified_cert_entry is present, NEVER from raw telemetry SOLVED alone.
+    """
+    if verified_cert_entry is not None:
+        return "VERIFIED"
+    if (tel_entry and tel_entry.get("alive")) or proc_entry is not None:
+        return "RUNNING"
+    if tel_entry and tel_entry.get("status") == "SOLVED":
+        return "UNVERIFIED_HIT"
+    if tel_entry:
+        return "FINISHED_NO_PROOF" if tel_entry.get("status") == "FINISHED_NO_HIT" else "PAUSED"
+    return "QUEUED"
+
+
 def main():
     ap = argparse.ArgumentParser(description="Live Web & CLI dashboard for burnside-compute")
-    ap.add_argument("--hosts", default="big,mega", help="Comma-separated SSH hosts (e.g. big,mega,yo,local)")
+    ap.add_argument("--hosts", default="big", help="Comma-separated SSH hosts (default: big per AGENTS.md §5a)")
     ap.add_argument("--bind", default="127.0.0.1", help="HTTP bind address")
     ap.add_argument("--port", type=int, default=8787, help="HTTP port")
     ap.add_argument("--once", action="store_true", help="Print terminal dashboard snapshot once and exit")

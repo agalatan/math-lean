@@ -27,7 +27,7 @@ import pathlib
 import sys
 import time
 
-from gems import BF37AffineG4, Central33Collector, detect_mirror_aut
+from gems import BF37AffineG4, Central33Collector, detect_mirror_aut, normalize_ab_word
 
 HERE = pathlib.Path(__file__).resolve().parent
 HWW_JSON_CANDIDATES = [
@@ -145,6 +145,7 @@ class HWWCollector:
                     self._append(v, k)
 
     def eval_word(self, w: str) -> tuple:
+        w = normalize_ab_word(w)
         v = [0] * 35
         for ch in w:
             if ch == "a":
@@ -208,6 +209,7 @@ def cyc_syl(o: list) -> list:
 
 
 def to_syl(w: str) -> list:
+    w = normalize_ab_word(w)
     o = []
     for ch in w:
         lin_push(o, 0 if ch in "aA" else 1, 1 if ch.islower() else 4)
@@ -246,6 +248,7 @@ def digits_to_f2(s: str) -> str:
 
 
 def aut_compress_orbit(w_str: str, max_nodes: int = 160, slack: int = 4):
+    w_str = normalize_ab_word(w_str)
     c0 = canon_c5(to_syl(w_str))
     if not c0:
         return "", "", set()
@@ -521,10 +524,11 @@ def build_manifest(hww: HWWCollector, open80_path=None, tc_scan: bool = True) ->
     # 1. Split finiteness targets (ready for bbeam --mode bidir-eq or --mode collapse)
     e_plus_raw = "YXyXYxxyXXYxxyXYXyxYxyXYXyxxYXXyxxYXyXYxyx".translate(str.maketrans("xyXY", "abAB"))
     l21, r21 = e_plus_raw[:21], inv_w(e_plus_raw[21:])
-    # Q_14(G_5)-invisible finiteness commutator [[E_+, b], E_+] == 1 <=> [E_+, b] * E_+ == E_+ * [E_+, b]
-    comm_eb = comm_w(E_PLUS, "b")
-    q14_lhs = free_red(comm_eb + E_PLUS)
-    q14_rhs = free_red(E_PLUS + comm_eb)
+    # Q_14(G_5)-invisible finiteness commutator [[E_+, b], E_+] == 1:
+    # Since [E_+, b] = E_+^-1 * E_+^b, [[E_+, b], E_+] = 1 <=> E_+^b * E_+ == E_+ * E_+^b (lengths 82 and 84)!
+    e_plus_b = conj_w(E_PLUS, "b")
+    q14_lhs = free_red(e_plus_b + E_PLUS)
+    q14_rhs = free_red(E_PLUS + e_plus_b)
 
     # PR #807 gem: sharp 76-letter [U_46, w_12] == 1; since U_46 = U_34 * w_12, [U_46, w_12] == 1 <=> U_34 * w_12 == w_12 * U_34 (46 == 46)!
     if not ADJ76_U46.endswith(ADJ76_W12):
@@ -545,136 +549,172 @@ def build_manifest(hww: HWWCollector, open80_path=None, tc_scan: bool = True) ->
         {
             "id": "fin_Eplus_split21",
             "route": "Route4-BidirEq",
-            "proves": "Finite B(2,5) (FortyTwo.lean 21=21 split)",
+            "would_prove": "Finite B(2,5) (FortyTwo.lean 21=21 split)",
             "engine": "bbeam",
             "mode": "bidir-eq",
             "lhs": l21,
             "rhs": r21,
             "lhs_len": len(l21),
             "rhs_len": len(r21),
+            "max_len": 64,
+            "beam": 60000,
+            "steps": 60,
             **annotate_rel(free_red(l21 + inv_w(r21))),
         },
         {
             "id": "fin_Adjacent76_46x46",
             "route": "Route4-Q14Zero-Gem807",
-            "proves": "Finite B(2,5) (Adjacent [U_46,w_12]=1 <=> U_34*w_12 = w_12*U_34, 46=46 split with nonzero Central33 gradient!)",
+            "would_prove": "Finite B(2,5) (Adjacent [U_46,w_12]=1 <=> U_34*w_12 = w_12*U_34, 46=46 split with nonzero Central33 gradient!)",
             "engine": "bbeam",
             "mode": "bidir-eq",
             "lhs": adj46_lhs,
             "rhs": adj46_rhs,
             "lhs_len": len(adj46_lhs),
             "rhs_len": len(adj46_rhs),
+            "max_len": 84,
+            "beam": 60000,
+            "steps": 60,
             **annotate_rel(free_red(adj46_lhs + inv_w(adj46_rhs))),
         },
         {
             "id": "fin_Positive_U34_V29",
             "route": "Route4-BidirEq",
-            "proves": "Finite B(2,5) (Positive34.lean)",
+            "would_prove": "Finite B(2,5) (Positive34.lean)",
             "engine": "bbeam",
             "mode": "bidir-eq",
             "lhs": U_POS34,
             "rhs": V_POS29,
             "lhs_len": len(U_POS34),
             "rhs_len": len(V_POS29),
+            "max_len": 68,
+            "beam": 60000,
+            "steps": 60,
             **annotate_rel(free_red(U_POS34 + inv_w(V_POS29))),
         },
         {
             "id": "fin_Shlepkin_S1_30x30",
             "route": "Route4-BidirEq",
-            "proves": "Finite B(2,5) (Catalogue.md S_1)",
+            "would_prove": "Finite B(2,5) (Catalogue.md S_1)",
             "engine": "bbeam",
             "mode": "bidir-eq",
             "lhs": S1_LHS,
             "rhs": S1_RHS,
             "lhs_len": len(S1_LHS),
             "rhs_len": len(S1_RHS),
+            "max_len": 76,
+            "beam": 60000,
+            "steps": 60,
             **annotate_rel(free_red(S1_LHS + inv_w(S1_RHS))),
         },
         {
             "id": "fin_Shlepkin_D44_collapse",
             "route": "Route4-p6Trie-Gem",
-            "proves": "Finite B(2,5) (Catalogue.md 44-letter universal pair criterion D_44)",
+            "would_prove": "Finite B(2,5) (Catalogue.md 44-letter universal pair criterion D_44)",
             "engine": "bbeam",
             "mode": "collapse",
+            "max_trie_p": 6,
             "lhs": S1_D44,
             "rhs": "",
             "lhs_len": len(S1_D44),
             "rhs_len": 0,
+            "max_len": 72,
+            "beam": 60000,
+            "steps": 60,
             **annotate_rel(S1_D44),
         },
         {
             "id": "fin_W54_mirror_tauA",
             "route": "Route4-MirrorTauA-Gem",
-            "proves": "Finite <a,baB> / Shlepkin Row 29 (W_54 has tau_a zero-drop mirror symmetry!)",
+            "would_prove": "Finite <a,baB> / Shlepkin Row 29 (W_54 has tau_b & tau_a zero-drop mirror symmetries!)",
             "engine": "bbeam",
             "mode": "collapse",
             "lhs": W54_WORD,
             "rhs": "",
             "lhs_len": len(W54_WORD),
             "rhs_len": 0,
+            "max_len": 78,
+            "beam": 60000,
+            "steps": 60,
             **annotate_rel(W54_WORD),
         },
         {
             "id": "fin_OneShift_uz_eq_w",
             "route": "Route4-BidirEq-Gem",
-            "proves": "Finite B(2,5) (OneShift.lean u^z = w on <b, abA, aabAA>)",
+            "would_prove": "Finite B(2,5) (OneShift.lean u^z = w on <b, abA, aabAA>)",
             "engine": "bbeam",
             "mode": "bidir-eq",
             "lhs": uz_lhs,
             "rhs": w_os,
             "lhs_len": len(uz_lhs),
             "rhs_len": len(w_os),
+            "max_len": 116,
+            "beam": 50000,
+            "steps": 60,
             **annotate_rel(free_red(uz_lhs + inv_w(w_os))),
         },
         {
             "id": "fin_Q14Invisible_CommEplus",
             "route": "Route4-Q14Zero",
-            "proves": "Finite B(2,5) (Natural.md [[E_+,b],E_+]=1; vanishes in Q_14(G_5) & Central33=0!)",
+            "would_prove": "Finite B(2,5) (Natural.md [[E_+,b],E_+]=1 <=> E_+^b E_+ = E_+ E_+^b, 82=84 split; Central33=0!)",
             "engine": "bbeam",
             "mode": "bidir-eq",
             "lhs": q14_lhs,
             "rhs": q14_rhs,
             "lhs_len": len(q14_lhs),
             "rhs_len": len(q14_rhs),
+            "max_len": 112,
+            "beam": 50000,
+            "steps": 60,
             **annotate_rel(free_red(q14_lhs + inv_w(q14_rhs))),
         },
     ]
 
-    # 2. Bidirectional J_2 <-> Y_1^5 / Y_2^-5 light-only conjugacy jobs (curing #808 --mode rplus's 96% blind spot!)
+    # 2. Bidirectional J_2 <-> Y_1^5 / Y_2^-5 light-only G_5 conjugacy jobs (max_root_len = 5 enforced by verifier!)
     j2_jobs = [
         {
             "id": "j2_mirror_theta_collapse",
             "route": "J2-MirrorTheta",
-            "proves": "J_2 = 1 in B(2,5) (2x <theta> dedup + verified 2-path mirror check)",
+            "would_prove": "J_2 = 1 in B(2,5) (2x <theta> dedup + verified 2-path mirror check)",
             "engine": "bbeam",
             "mode": "collapse",
             "word": J2_WORD,
             "len": len(J2_WORD),
+            "max_len": 72,
+            "beam": 80000,
+            "steps": 60,
         },
         {
             "id": "j2_bidir_Y1_plus5_light",
             "route": "J2-BidirG5",
-            "proves": "J_2 ~ Y_1^+5 mod S_<=5 across ALL 25 gamma_3(F_2) S169 phases",
+            "would_prove": "J_2 ~ Y_1^+5 in G_5 = F_2/S_<=5 (implies J_2 = 1 in B(2,5))",
             "engine": "bbeam",
             "mode": "bidir-conj",
             "word": J2_WORD,
             "word_b": Y1_ROOT * 5,
             "light_only": True,
+            "max_root_len": 5,
+            "max_len": 76,
+            "beam": 80000,
+            "steps": 60,
         },
         {
             "id": "j2_bidir_Y2_minus5_light",
             "route": "J2-BidirG5",
-            "proves": "J_2 ~ Y_2^-5 mod S_<=5 across ALL 25 gamma_3(F_2) S169 phases",
+            "would_prove": "J_2 ~ Y_2^-5 in G_5 = F_2/S_<=5 (implies J_2 = 1 in B(2,5))",
             "engine": "bbeam",
             "mode": "bidir-conj",
             "word": J2_WORD,
             "word_b": inv_w(Y2_ROOT) * 5,
             "light_only": True,
+            "max_root_len": 5,
+            "max_len": 76,
+            "beam": 80000,
+            "steps": 60,
         },
     ]
 
-    # 3. Certify Engel-adjacent rung V = <q, q^a> (|V|_R = 125, 25 cosets) finiteness targets via Todd-Coxeter
-    s1_net = scan_s1_closing_targets(hww, max_uv_len=8, tc_cap=600) if tc_scan else []
+    # 3. Certify Engel-adjacent rung V = <q, q^a> (q = [[b,a],a], |V|_R = 125, 25 cosets over <q>) via Todd-Coxeter
+    v_net = scan_s1_closing_targets(hww, max_uv_len=8, tc_cap=600) if tc_scan else []
 
     # 4. Optional open80 Aut(B(2,5)) orbit compression
     open_clusters = []
@@ -708,7 +748,7 @@ def build_manifest(hww: HWWCollector, open80_path=None, tc_scan: bool = True) ->
         "elapsed_s": round(time.time() - t0, 3),
         "split_finiteness_jobs": split_finiteness_jobs,
         "j2_jobs": j2_jobs,
-        "s1_todd_coxeter_certified_targets": s1_net,
+        "v_todd_coxeter_certified_targets": v_net,
         "aut_compressed_clusters": open_clusters,
     }
 
@@ -717,7 +757,7 @@ def main():
     ap = argparse.ArgumentParser(description="Generate & certify prioritized B(2,5) finiteness target net")
     ap.add_argument("--open-list", help="Optional newline-delimited open word list to Aut(B(2,5))-compress")
     ap.add_argument("--out", default="", help="Write JSON manifest to file")
-    ap.add_argument("--no-tc-scan", action="store_true", help="Skip 12-step S_1 Todd-Coxeter scan")
+    ap.add_argument("--no-tc-scan", action="store_true", help="Skip V = <q, q^a> Todd-Coxeter scan")
     args = ap.parse_args()
 
     hww = HWWCollector()
@@ -731,7 +771,7 @@ def main():
     print(f"Target-Net ready in {manifest['elapsed_s']}s: "
           f"{len(manifest['split_finiteness_jobs'])} split finiteness jobs, "
           f"{len(manifest['j2_jobs'])} J2 jobs, "
-          f"{len(manifest['s1_todd_coxeter_certified_targets'])} Todd-Coxeter-certified <p,p^a> finiteness targets"
+          f"{len(manifest['v_todd_coxeter_certified_targets'])} Todd-Coxeter-certified V=<q,q^a> finiteness targets"
           + (f", {len(manifest['aut_compressed_clusters'])} compressed open orbits" if args.open_list else ""))
 
 
