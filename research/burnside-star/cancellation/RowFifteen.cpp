@@ -19,7 +19,7 @@ void closeRow(Basis &b,const E &l){
   Row v;
   v.reserve(nc);
   for(int j:coords)v.push_back(l.a[j]);
-  if(!b.independent(move(v),true))return;
+  if(!b.independent(std::move(v),true))return;
   if(l.wt()<n)for(int t:{0,1})closeRow(b,difference(l,t));
 }
 

@@ -32,6 +32,8 @@ new = [
     here / "AdianAutomorphismsAndMorseWitness.lean",
     here / "AdianCharacterAndLevelBounds.lean",
     here / "PartnerEdgesAndShearIntertwiner.lean",
+    here / "DirectNormsAndShearArray.lean",
+    here / "DirectNormsAndQueueDefect.lean",
 ]
 modules = [*new]
 
