@@ -1,0 +1,7 @@
+one-stem fifths, generators used by pure x cycles 1024 340
+graph edges vertices rank minimum-private 12073 11050 1024 1
+C maximum 1111408 / 64000
+T maxima, others and J1 26 14
+C after 14 560496 /64000
+J1 heavy arcs with successor, max consecutive sum 3566 22
+P depth histogram after removing core edges [(1, 15), (2, 53)]

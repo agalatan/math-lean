@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# codex-2f29. Use a matching template checkout with Mathlib available.
+set -euo pipefail
+repo=$(cd "${1:?pass the math-lean checkout}" && pwd)
+cd "$(dirname "$0")"
+export ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0
+libs=$(printf '%s:' "$repo"/template/.lake/packages/*/.lake/build/lib/lean)
+export LEAN_PATH="${libs%:}"
+lean -j1 -DwarningAsError=true Binary.lean

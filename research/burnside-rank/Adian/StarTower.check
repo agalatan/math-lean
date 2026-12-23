@@ -1,0 +1,15 @@
+Base log order 34 overlaps 7106 successive dimensions 31,11,10,9,9
+Base log order 43 overlaps 14147 successive dimensions 24,4,3,2,2
+Base log order 45 overlaps 16170 successive dimensions 26,6,5,4,3
+Base log order 48 overlaps 19552 successive dimensions 25,4,3,2,1
+Base log order 49 overlaps 20776 successive dimensions 26,5,4,3,2
+Base log order 51 overlaps 23376 successive dimensions 24,3,2,1,0
+J1=1, J2=g51=g3^5, [p,z,z,z,y]=g51^2, (xyXY)^5=g51^4
+Omit p sign -1 remainder pivot -1 y commutator 1
+Omit p sign 1 remainder pivot -1 y commutator 1
+Omit q sign -1 remainder pivot 38 y commutator 51:3
+Omit q sign 1 remainder pivot 38 y commutator 51:2
+Omit r sign -1 remainder pivot 38 y commutator 51:2
+Omit r sign 1 remainder pivot 38 y commutator 51:3
+Star lower central log orders 14,10,6,2,0
+Cyclic dual dimensions above the g51 line { '10': 78125 }

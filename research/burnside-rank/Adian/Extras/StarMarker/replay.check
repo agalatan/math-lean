@@ -1,0 +1,4 @@
+(0, 1, -1) edges 43 vertices 39 rank 5 unchanged 5 score -46
+(0, 1, -1, 2, -2) edges 71 vertices 65 rank 7 unchanged 5 score -46
+t conjugates (0, 1, -1, 2) edges 409 vertices 390 rank 20 unchanged 5 score -42
+t conjugates (0, 1, -1) edges 1509 vertices 1459 rank 51 unchanged 8 score -50

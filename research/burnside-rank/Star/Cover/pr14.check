@@ -1,0 +1,14 @@
+span 165
+type 1122 mandatory 13 slots 14 sample 0 nodes 1 valid 0
+type 1131 mandatory 8 slots 11 sample 67108864 nodes 87 valid 8
+type 1134 mandatory 11 slots 14 sample 0 nodes 21 valid 0
+type 1143 mandatory 11 slots 14 sample 0 nodes 21 valid 0
+type 1213 mandatory 8 slots 10 sample 1024 nodes 10 valid 2
+type 1214 mandatory 8 slots 12 sample 1024 nodes 87 valid 8
+type 1222 mandatory 8 slots 12 sample 1024 nodes 87 valid 8
+type 1423 mandatory 13 slots 14 sample 0 nodes 1 valid 0
+type 2131 mandatory 8 slots 10 sample 1024 nodes 10 valid 2
+type 2223 mandatory 7 slots 12 sample 1028 nodes 325 valid 5
+type 2232 mandatory 7 slots 12 sample 1056 nodes 325 valid 3
+type 2324 mandatory 8 slots 11 sample 67108864 nodes 87 valid 8
+nodes 1062

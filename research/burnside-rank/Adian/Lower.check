@@ -1,0 +1,15 @@
+suffix triples 5984
+U 41 42442 HWW identity
+V 43 21221 HWW identity
+W 44 21221 HWW identity
+Z 46 42442 HWW identity
+exponent tests 1453125
+log5 orders 31 27 24 17 9 4 0
+bracket kernel 125 of 15625
+triple ranks {"abc":3,"abd":3,"abe":3,"acd":1,"ace":3,"ade":3,"bcd":3,"bce":1,"bde":3,"cde":3}
+radical 1410 commuting vector pairs 18625 of 390625
+tags 2402403 1321404 1240313 2232303 rank 4; zero-charge rank 3
+pivot aabccdde 1334211 413
+edge-area rank sequence 25 49 74 97 113 119 121 122 124 125 130
+edge rank 126; extended rank 130; all four tags in row span
+HWW action checked; index 125

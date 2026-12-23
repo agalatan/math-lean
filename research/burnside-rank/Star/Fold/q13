@@ -1,0 +1,30 @@
+n 4 raw 170 compressed 100 branch 10 rank 304
+placed 148 rank 148 individual 156 extra 156
+losses
+n 5 raw 644 compressed 365 branch 35 rank 1216
+placed 592 rank 592 individual 156 extra 156
+losses
+n 6 raw 3816 compressed 2532 branch 165 rank 5296
+placed 604 rank 604 individual 156 extra 156
+losses
+n 7 raw 15083 compressed 9599 branch 875 rank 21184
+placed 2432 rank 2432 individual 156 extra 156
+losses
+n 8 raw 79774 compressed 55724 branch 2954 rank 86400
+placed 2496 rank 2496 individual 156 extra 156
+losses
+n 9 raw 322489 compressed 214480 branch 15294 rank 345424
+placed 10128 rank 10128 individual 156 extra 156
+losses
+n 10 raw 1607658 compressed 1141804 branch 50377 rank 1393296
+placed 10568 rank 10568 individual 156 extra 156
+losses
+n 11 raw 6522370 compressed 4436355 branch 257556 rank 5569312
+placed 41567 rank 41567 individual 148 extra 148
+losses 1112 1413 2122 2313 3242 3433 4142 4443
+n 12 raw 31135543 compressed 22256798 branch 838229 rank 22335440
+placed 41807 rank 41807 individual 148 extra 148
+losses 1112 1413 2122 2313 3242 3433 4142 4443
+n 13 raw 126316736 compressed 86945391 branch 4246282 rank 89305616
+placed 173309 rank 173309 individual 140 extra 140
+losses 1112 1211 1314 1323 1413 2122 2221 2313 3242 3334 3433 4142 4232 4241 4344 4443
