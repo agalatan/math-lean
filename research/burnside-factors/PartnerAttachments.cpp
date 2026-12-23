@@ -26,7 +26,8 @@ struct Graph {
     deque<Point> g;
     uint64_t oldmerges=0, stageMerges=0, merges=0, loops=0, extensions=0;
     int cutoff=0, stageCutoff=0;
-    Graph(){ int a=add(); g[a].edge[1]=a; }
+    bool saturate=true;
+    explicit Graph(bool forceUnique=true):saturate(forceUnique){ int a=add(); g[a].edge[1]=a; }
     int add() {
         assert(g.size()<400000000);
         int i=int(g.size()); g.emplace_back(); g[i].lo=i; return i;
@@ -69,7 +70,7 @@ struct Graph {
                 if(u<0)g[a].edge[c]=v;
                 else if(v>=0)q.emplace_back(u,v);
             }
-            if(g[a].edge[1]>=0 && rep(g[a].edge[1])==a && a!=rep(0)) {
+            if(saturate && g[a].edge[1]>=0 && rep(g[a].edge[1])==a && a!=rep(0)) {
                 ++loops; q.emplace_back(a,0);
             }
         }
@@ -96,7 +97,7 @@ struct Graph {
         g.swap(h);
     }
     // Check full permutations on defined ports, and unique y loop.
-    void audit(){
+    void audit(uint64_t expectedY=1){
         int base=rep(0);
         uint64_t missing[2]={}, fixed[2]={}, five[2]={}, live=0;
         for(int i=0;i<int(g.size());++i) if(g[i].up<0){
@@ -105,7 +106,7 @@ struct Graph {
                 int k=g[i].edge[c];
                 if(k<0){++missing[c];continue;}
                 k=rep(k);
-                if(k==i){++fixed[c]; if(c==1)assert(i==base);continue;}
+                if(k==i){++fixed[c]; if(c==1 && expectedY==1)assert(i==base);continue;}
                 for(int s=2;s<=5;++s){
                     assert(g[k].edge[c]>=0);
                     k=rep(g[k].edge[c]); assert((k==i)==(s==5));
@@ -113,11 +114,11 @@ struct Graph {
                 ++five[c];
             }
         }
-        assert(fixed[0]==0 && fixed[1]==1 && five[0]%5==0 && five[1]%5==0);
+        assert(fixed[0]==0 && fixed[1]==expectedY && five[0]%5==0 && five[1]%5==0);
         assert(move(0,0,1,false)>=0 && move(0,0,1,false)!=base);
         cout<<" points="<<live<<" x5="<<five[0]/5<<" y5="<<five[1]/5
             <<" rank="<<int64_t(1)+4*int64_t((five[0]+five[1])/5)-int64_t(live)
-            <<" xfixed="<<fixed[0]<<" freeX="<<missing[0]<<" freeY="<<missing[1];
+            <<" xfixed="<<fixed[0]<<" yfixed="<<fixed[1]<<" freeX="<<missing[0]<<" freeY="<<missing[1];
     }
 };
 void push(Word& z,pair<int,int> t){
@@ -263,11 +264,41 @@ int oldOrbit(Graph& g,const vector<uint8_t>& mask,int i,int c){
     }
     assert(k==i);return a;
 }
-void kernel(Graph& g,const vector<uint8_t>& mask){
+// A point (i,t) in the index-five cover carries total y-exponent t.
+// For a y orbit with representative min, its lifted orbit index is t+phase,
+// where phase is the number of forward steps from i to min.
+int oldPhase(Graph& g,int i,int c,int mn){
+    if(c==0)return 0;
+    for(int k=0;k<5;++k){
+        if(i==mn)return k;
+        i=g.g[i].edge[c];
+        assert(i>=0);
+    }
+    assert(false);return -1;
+}
+void orbitCollapses(Graph& g,const vector<uint8_t>& mask,int radius){
+    const int n=int(mask.size());
+    uint64_t collapsed[2]={},baseY=0;
+    for(int i=0;i<n;++i)for(int c=0;c<2;++c)if(mask[i]&(1<<c)){
+        int j=g.g[i].edge[c]; // old arrows retained
+        if(j==i)continue; // old fixed point
+        if(g.rep(j)!=g.rep(i))continue;
+        if(oldOrbit(g,mask,i,c)!=i)continue;
+        ++collapsed[c];
+        if(c==1 && g.rep(i)==g.rep(0))++baseY;
+    }
+    cout<<"old orbits radius="<<radius<<" collapsedX="<<collapsed[0]
+        <<" collapsedY="<<collapsed[1]<<" intoBase="<<baseY<<endl;
+    assert(collapsed[0]==0 && collapsed[1]==0); // checked transitions 2..11
+}
+void kernel(Graph& g,const vector<uint8_t>& mask,bool lift){
     const int n=int(mask.size());
     // Each column is the boundary of a difference of two old incidence
     // edges with the same image. Signs +,-,-,+.
     vector<array<int,4>> cols;
+    vector<array<uint8_t,4>> phases;
+    const int fixed=n+1; // base y orbit in old graph. Drop in the cover.
+    uint64_t sameOrbit=0,baseRows=0;
     unordered_map<int,int> first;
     for(int i=0;i<n;++i){
         int p=g.g[g.rep(i)].lo;
@@ -282,10 +313,24 @@ void kernel(Graph& g,const vector<uint8_t>& mask){
             }
             int u=n+2*oldOrbit(g,mask,i,c)+c;
             int v=n+2*oldOrbit(g,mask,j,c)+c;
-            cols.push_back({i,j,u==v?-1:u,u==v?-1:v});
+            if(lift){
+                int a=oldPhase(g,i,c,(u-n-c)/2),b=oldPhase(g,j,c,(v-n-c)/2);
+                if(u==v && a!=b)++sameOrbit;
+                if(u==fixed || v==fixed)++baseRows;
+                if(u==v && a==b)u=v=-1;
+                if(u==fixed)u=-1;
+                if(v==fixed)v=-1;
+                cols.push_back({i,j,u,v});
+                phases.push_back({0,0,uint8_t(a),uint8_t(b)});
+            }else cols.push_back({i,j,u==v?-1:u,u==v?-1:v});
         }
     }
     first.clear();first.rehash(0);
+    if(lift){
+        cout<<"cover columns with same orbit, different phase="<<sameOrbit
+            <<" active old base rows="<<baseRows<<endl;
+        assert(sameOrbit==0 && baseRows==0);
+    }
     // Compress row labels and construct row adjacency.
     vector<pair<int,int>> incidence;
     assert(cols.size()<100000000);
@@ -323,6 +368,147 @@ void kernel(Graph& g,const vector<uint8_t>& mask){
         v=(a[j]+v)%5;if(v<0)v+=5;
         if(v)a[j]=v;else a.erase(j);
     };
+    if(lift){
+        // T=z-1; coefficients are +/- (1+T)^phase. All peeled rows
+        // were unit pivots over R=F5[T]/T^5. A repeated row is counted
+        // twice in the incidence list (conservative, never a false pivot).
+        const int choose[5][5]={{1,0,0,0,0},{1,1,0,0,0},
+            {1,2,1,0,0},{1,3,3,1,0},{1,4,6,4,1}};
+        vector<int> deficits;
+        for(int h=1;h<=5;++h){
+            pivots.clear();
+            for(int k=0;k<int(cols.size());++k)if(live[k]){
+                for(int u=0;u<h;++u){
+                    Row a;
+                    for(int j=0;j<4;++j)if(cols[k][j]>=0){
+                        int e=phases[k][j];
+                        for(int v=0;v<=e && u+v<h;++v)
+                            add5(a,cols[k][j]*h+u+v,signs[j]*choose[e][v]);
+                    }
+                    while(!a.empty()){
+                        int r=a.begin()->first;int v=int(a.begin()->second);
+                        auto it=pivots.find(r);
+                        if(it==pivots.end()){
+                            for(auto& [j,w]:a)w=w*inv[v]%5;
+                            pivots.emplace(r,move(a));break;
+                        }
+                        for(auto [j,w]:it->second)add5(a,j,-v*w);
+                    }
+                }
+            }
+            int d=(int(cols.size())-peeled)*h-int(pivots.size());
+            deficits.push_back(d);
+            assert(d==152*h);
+            cout<<"cover truncation="<<h<<" rank="<<pivots.size()
+                <<" kernel="<<d<<endl;
+        }
+        assert(deficits[0]==152);
+        array<int,6> atLeast{};
+        int prev=0;
+        for(int h=1;h<=5;++h){
+            atLeast[h]=deficits[h-1]-prev;prev=deficits[h-1];
+            assert(atLeast[h]>=0);
+            if(h>1)assert(atLeast[h]<=atLeast[h-1]);
+        }
+        for(int h=1;h<=5;++h)
+            cout<<"cover kernel block size="<<h<<" count="
+                <<atLeast[h]-(h<5?atLeast[h+1]:0)<<endl;
+        // Try exact integral elimination with monomial unit pivots.
+        using Poly=array<int64_t,5>;
+        using ZRow=map<int,Poly>;
+        const Poly zero{};
+        auto plus=[&](ZRow& a,int j,const Poly& v,int sign){
+            auto& w=a[j];
+            for(int i=0;i<5;++i){
+                __int128 h=__int128(w[i])+__int128(sign)*v[i];
+                assert(h>numeric_limits<int64_t>::min() && h<=numeric_limits<int64_t>::max());
+                w[i]=int64_t(h);
+            }
+            if(w==zero)a.erase(j);
+        };
+        auto mul=[&](const Poly& a,const Poly& b){
+            Poly c{};
+            for(int i=0;i<5;++i)for(int j=0;j<5;++j){
+                int k=(i+j)%5;__int128 h=__int128(c[k])+__int128(a[i])*b[j];
+                assert(h>numeric_limits<int64_t>::min() && h<=numeric_limits<int64_t>::max());
+                c[k]=int64_t(h);
+            }
+            return c;
+        };
+        map<int,ZRow> zpiv;
+        vector<ZRow> blocked;
+        for(int k=0;k<int(cols.size());++k)if(live[k]){
+            ZRow a;
+            for(int j=0;j<4;++j)if(cols[k][j]>=0){
+                Poly v{};v[phases[k][j]]=signs[j]==1?1:-1;plus(a,cols[k][j],v,1);
+            }
+            while(!a.empty()){
+                int r=a.begin()->first;Poly v=a.begin()->second;
+                auto it=zpiv.find(r);
+                if(it==zpiv.end()){
+                    int e=-1;
+                    for(int i=0;i<5;++i)if(v[i]){
+                        if(e!=-1 || abs(v[i])!=1){e=-2;break;}
+                        e=i;
+                    }
+                    if(e<0){blocked.push_back(move(a));break;}
+                    Poly vInv{};vInv[(5-e)%5]=v[e];
+                    for(auto& [j,w]:a)w=mul(vInv,w);
+                    zpiv.emplace(r,move(a));break;
+                }
+                for(auto [j,w]:it->second)plus(a,j,mul(v,w),-1);
+            }
+        }
+        cout<<"cover integral ordered monomial pivots="<<zpiv.size()
+            <<" unresolved columns="<<blocked.size()<<endl;
+        // Reduce unresolved columns at *all* previously pivoted rows, including
+        // rows beyond their first non-monomial coefficient.
+        for(auto& a:blocked){
+            auto it=a.begin();
+            while(it!=a.end()){
+                int r=it->first;Poly v=it->second;
+                auto p=zpiv.find(r);
+                if(p==zpiv.end()){++it;continue;}
+                for(auto [j,w]:p->second)plus(a,j,mul(v,w),-1);
+                it=a.upper_bound(r);
+            }
+        }
+        auto invMonomial=[](const Poly& v){
+            Poly w{};int e=-1;
+            for(int i=0;i<5;++i)if(v[i]){
+                if(e!=-1 || abs(v[i])!=1)return Poly{};
+                e=i;
+            }
+            if(e>=0)w[(5-e)%5]=v[e];
+            return w;
+        };
+        int further=0;
+        while(true){
+            int col=-1,row=-1;Poly inv{};
+            for(int k=0;k<int(blocked.size()) && col<0;++k)
+                for(auto [r,v]:blocked[k]){
+                    inv=invMonomial(v);
+                    if(inv!=zero){col=k;row=r;break;}
+                }
+            if(col<0)break;
+            ZRow p=move(blocked[col]);blocked[col].clear();
+            for(auto& [j,w]:p)w=mul(inv,w);
+            for(auto& a:blocked){
+                auto it=a.find(row);
+                if(it==a.end())continue;
+                Poly v=it->second;
+                for(auto [j,w]:p)plus(a,j,mul(v,w),-1);
+            }
+            ++further;
+        }
+        int remaining=0;
+        for(const auto& a:blocked)if(!a.empty())++remaining;
+        cout<<"cover integral further monomial pivots="<<further
+            <<" total="<<zpiv.size()+further<<" remaining nonzero="<<remaining<<endl;
+        assert(zpiv.size()==7952 && further==72 && remaining==0);
+        assert(zpiv.size()+further==8024);
+        return;
+    }
     for(int k=0;k<int(cols.size());++k)if(live[k]){
         Row a;
         for(int j=0;j<4;++j)if(cols[k][j]>=0)add5(a,cols[k][j],signs[j]);
@@ -418,16 +604,40 @@ void exceptional(Graph& g,int depth){
     g.audit();cout<<" first="<<st.first<<" last="<<st.last<<endl;
     for(const auto& w:words)assert(g.read(fifth(w),false)==g.rep(0));
 }
+// A fifth-power attachment can introduce a remote y fixed point if
+// the earlier subgroup has an arbitrary balanced generator, rather than
+// being generated by actual fifth powers. See PartnerCover.md.
+void coverControl(){
+    Graph g(false);g.move(0,0,1,true);
+    auto y_i=[](int i){
+        Word w;push(w,{0,i});push(w,{1,1});push(w,{0,(5-i)%5});return w;
+    };
+    Word w=y_i(2);
+    for(auto s:y_i(3))push(w,s);
+    Word z=fifth(w),u=z;
+    for(auto s:inverse(y_i(1)))push(u,s);
+    push(u,{1,1});
+    g.fold(g.read(u),0);
+    cout<<"balanced control before";g.audit();cout<<endl;
+    int x=g.move(0,0,1,false);assert(x!=g.rep(0));
+    assert(g.move(x,1,1,true)!=x);
+    g.fold(g.read(z),0);
+    x=g.move(0,0,1,false);assert(x!=g.rep(0));
+    assert(g.move(x,1,1,false)==x);
+    cout<<"balanced control after";g.audit(2);cout<<endl;
+}
 int main(int argc,char** argv){
+    if(argc>1 && string(argv[1])=="cover-control"){coverControl();return 0;}
     int n=argc>1?stoi(argv[1]):9;
     bool signedCost=argc>2 && string(argv[2])=="signed";
+    bool cover=argc>2 && string(argv[2])=="cover";
     assert(n>=2 && n<=11);
     Graph g;g.move(0,0,1,true);
     Word w;
     for(int m=1;m<=n;++m){
         Stage st;
         vector<uint8_t> oldMask;
-        if(!signedCost && m==11){
+        if(!signedCost && (m==11 || (cover && m>=2))){
             oldMask.resize(g.g.size());
             for(int i=0;i<int(g.g.size());++i){
                 assert(g.g[i].up<0);
@@ -467,7 +677,10 @@ int main(int argc,char** argv){
             if(m<=11)assert(st.accepted==added[m] && st.overlap==overlaps[m]);
         }
         if(!signedCost && m>=10)quartets(g,m);
-        if(!oldMask.empty())kernel(g,oldMask);
+        if(!oldMask.empty()){
+            if(cover)orbitCollapses(g,oldMask,m);
+            if(m==11)kernel(g,oldMask,cover);
+        }
         assert(st.tested>0);
         if(m<n)g.compact();
     }
