@@ -252,7 +252,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <div class="wrap">
   <div class="top-bar">
     <div>
-      <h1>What is being computed on big and mega</h1>
+      <h1 id="hdr-title">What is being computed</h1>
       <div class="meta-line" id="hdr-sub">Connecting to droplets...</div>
     </div>
     <div class="spend-pill" id="spend-pill">
@@ -393,6 +393,9 @@ async function refresh() {
     const catalog = st.catalog;
     const manifestJobs = st.manifest_jobs;
 
+    const hostLabel = (fl.hosts || []).map(h => h.host).join(' and ') || 'big';
+    document.getElementById('hdr-title').textContent = `What is being computed on ${hostLabel}`;
+    document.title = `What is being computed on ${hostLabel} — B(2,5) Dashboard`;
     document.getElementById('hdr-sub').textContent =
       `Read from the machines at ${fl.timestamp} (live). Auto-refreshes every 5s. Task #810, agent gemini-a631.`;
 
@@ -401,18 +404,23 @@ async function refresh() {
       <div class="small-cap">$${fl.total_hourly_usd.toFixed(2)} / hr &middot; $${fl.total_monthly_usd.toLocaleString()} / mo combined</div>
     `;
 
-    // Collect verified certificates (ONLY run-bound JSON validated by fleet.probe_host!) & live telemetry
+    // Collect verified certificates ONLY when Python pre-validated claim == current manifest claim!
+    const jobEval = st.job_eval || {};
     const certs = [];
     const verifiedByJob = {};
     const telByJob = {};
     const procByJob = {};
     let runningCount = 0;
 
-    for (const h of fl.hosts) {
-      for (const c of (h.verified_certs || [])) {
-        certs.push(`[${esc(h.host)}] ${esc(c.file)} (${esc(c.run_id || 'verified')}): ${esc(c.summary)}`);
-        if (c.job) verifiedByJob[c.job] = { host: h.host, ...c };
+    for (const [jid, ev] of Object.entries(jobEval)) {
+      if (ev.verified && ev.verified_cert) {
+        const c = ev.verified_cert;
+        certs.push(`[${esc(c.host)}] ${esc(c.file)} (${esc(c.run_id || 'verified')}): ${esc(c.summary)}`);
+        verifiedByJob[jid] = c;
       }
+    }
+
+    for (const h of fl.hosts) {
       for (const p of (h.processes || [])) {
         if (!p.ours) continue;
         for (const jid of Object.keys(catalog)) {
@@ -423,7 +431,7 @@ async function refresh() {
       }
       for (const t of (h.telemetry || [])) {
         if (t.job && catalog[t.job]) {
-          const isProcAlive = !!procByJob[t.job];
+          const isProcAlive = !!(procByJob[t.job] || (jobEval[t.job] && jobEval[t.job].live));
           telByJob[t.job] = { host: h.host, alive: isProcAlive, ...t };
           if (isProcAlive) runningCount += 1;
         }
@@ -570,12 +578,13 @@ async function refresh() {
       }
       const invLine = invBadges.length ? `<div class="sub-note">${invBadges.join(' &middot; ')}</div>` : '';
 
+      const ev = jobEval[jid] || {};
       if (verifiedByJob[jid]) {
         const vc = verifiedByJob[jid];
         stateHtml = `<span class="st-done">verified proof!</span>`;
         progHtml = `<div>verified (${esc(vc.host)})</div><div class="pbar-bg"><div class="pbar-fill" style="width:100%;background:var(--green)"></div></div>`;
         wordHtml = `<div><code>${esc(vc.summary)}</code></div>${invLine}`;
-      } else if ((t && t.alive) || p) {
+      } else if (ev.live || (t && t.alive) || p) {
         const step = t ? t.step : 0;
         const maxS = t ? t.max_steps : 60;
         const pct = Math.min(100, Math.max(4, Math.round((step / Math.max(1, maxS)) * 100)));
@@ -587,16 +596,18 @@ async function refresh() {
         const cLen = (t && t.cur_len) ?? mLen;
         const capL = (t && t.max_len) ?? meta.default_cap;
         wordHtml = `started at ${sLen} letters; shortest reached <strong>${mLen}</strong>; best now ${cLen} (up to ${capL} allowed)${invLine}`;
-      } else if (t && t.status === 'SOLVED') {
-        // Solver emitted SOLVED in telemetry, NOT backed by a validated verified_certs record -> fail closed!
-        stateHtml = `<span style="color:var(--amber);font-weight:600">unverified / rejected</span>`;
-        progHtml = `<div>step ${t.step} of ${t.max_steps}</div>`;
-        wordHtml = `solver hit NOT verified by verify_cert.py (ignored fail-closed)${invLine}`;
-      } else if (t) {
-        const pct = Math.min(100, Math.round(((t.step||0) / Math.max(1, t.max_steps||60)) * 100));
-        stateHtml = `<span class="st-noproof">${t.status === 'FINISHED_NO_HIT' ? 'finished, no proof' : 'paused'}</span>`;
-        progHtml = `<div>step ${t.step} of ${t.max_steps}</div><div class="pbar-bg"><div class="pbar-fill" style="width:${pct}%"></div></div>`;
-        wordHtml = `started at ${t.start_len ?? meta.default_start_len} letters; shortest reached ${t.min_len} (${(t.visited||0).toLocaleString()} visited)${invLine}`;
+      } else if (ev.failed_or_rejected || (t && t.status === 'SOLVED')) {
+        // Failed/rejected verification or raw solver SOLVED without claim-matched verified_cert -> retryable warning!
+        stateHtml = `<span style="color:var(--amber);font-weight:600">unverified / retryable</span>`;
+        progHtml = t ? `<div>step ${t.step} of ${t.max_steps}</div>` : `<div>failed / rejected</div>`;
+        wordHtml = `not verified for current manifest claim (kept retryable in launch queue)${invLine}`;
+      } else if (ev.finished_no_hit) {
+        const pct = t ? Math.min(100, Math.round(((t.step||0) / Math.max(1, t.max_steps||60)) * 100)) : 100;
+        stateHtml = `<span class="st-noproof">finished, no proof</span>`;
+        progHtml = t ? `<div>step ${t.step} of ${t.max_steps}</div><div class="pbar-bg"><div class="pbar-fill" style="width:${pct}%"></div></div>` : `<div>completed</div>`;
+        wordHtml = t
+          ? `started at ${t.start_len ?? meta.default_start_len} letters; shortest reached ${t.min_len} (${(t.visited||0).toLocaleString()} visited)${invLine}`
+          : `completed current search configuration without proof${invLine}`;
       } else {
         wordHtml = `starts at ${meta.default_start_len} letters (words up to ${meta.default_cap} allowed)${invLine}`;
       }
@@ -683,11 +694,13 @@ setInterval(refresh, 5000);
 
 class DashboardStateCache:
     def __init__(self, hosts: list):
-        self.hosts = hosts
+        self.hosts = fleet.dedupe_hosts(hosts)
         self._lock = threading.Lock()
         hww = target_net.HWWCollector()
         mf = target_net.build_manifest(hww, tc_scan=True)
         self.manifest_jobs = mf["split_finiteness_jobs"] + mf["j2_jobs"]
+        self.scheduled_specs = fleet.build_scheduled_job_specs(manifest=mf, hww=hww)
+        self.spec_by_id = {sp["id"]: sp for sp in self.scheduled_specs}
         self.math_summary = {
             "sos": sos_pincer.run_cutting_plane_diagnostic(),
             "dag": hww_dag.run_dag_analysis(),
@@ -705,11 +718,16 @@ class DashboardStateCache:
             if time.time() - self._last_poll > max_age:
                 self._cached_fleet = fleet.probe_fleet(self.hosts)
                 self._last_poll = time.time()
+            job_eval = {
+                sp["id"]: fleet.evaluate_job_fleet_status(sp, self._cached_fleet)
+                for sp in self.scheduled_specs
+            }
             return {
                 "fleet": self._cached_fleet,
                 "math": self.math_summary,
                 "catalog": JOB_CATALOG,
                 "manifest_jobs": self.manifest_jobs,
+                "job_eval": job_eval,
             }
 
 
@@ -752,7 +770,9 @@ def render_terminal_snapshot(st: dict) -> str:
             f"bins_ready={h['bins_ready']}"
         )
         for c in h.get("verified_certs", []):
-            lines.append(f"   *** VERIFIED CERTIFICATE: {c['file']} -> {c['summary']} ***")
+            sp = (st.get("job_eval") or {}).get(c.get("job", ""))
+            if sp and sp.get("verified") and sp.get("verified_cert", {}).get("run_id") == c.get("run_id"):
+                lines.append(f"   *** VERIFIED CERTIFICATE: {c['file']} -> {c['summary']} ***")
         for t in h.get("telemetry", []):
             if "step" in t:
                 lines.append(
@@ -774,12 +794,16 @@ def render_terminal_snapshot(st: dict) -> str:
     return "\n".join(lines)
 
 
-def classify_job_display_state(tel_entry, proc_entry, verified_cert_entry) -> str:
+def classify_job_display_state(
+    tel_entry, proc_entry, verified_cert_entry, expected_claim: dict = None
+) -> str:
     """Fail-closed state classifier (exposed for deterministic unit tests):
-    returns 'VERIFIED' ONLY when verified_cert_entry is present, NEVER from raw telemetry SOLVED alone.
+    returns 'VERIFIED' ONLY when verified_cert_entry is present AND its claim matches expected_claim
+    (when provided), NEVER from raw telemetry SOLVED alone or from an obsolete claim with the same ID.
     """
     if verified_cert_entry is not None:
-        return "VERIFIED"
+        if expected_claim is None or verified_cert_entry.get("claim") == expected_claim:
+            return "VERIFIED"
     if (tel_entry and tel_entry.get("alive")) or proc_entry is not None:
         return "RUNNING"
     if tel_entry and tel_entry.get("status") == "SOLVED":
@@ -798,7 +822,7 @@ def main():
     ap.add_argument("--tui", action="store_true", help="Run refreshing terminal dashboard loop")
     args = ap.parse_args()
 
-    hosts = [h.strip() for h in args.hosts.split(",") if h.strip()]
+    hosts = fleet.dedupe_hosts(args.hosts.split(","))
     cache = DashboardStateCache(hosts)
 
     if args.once:

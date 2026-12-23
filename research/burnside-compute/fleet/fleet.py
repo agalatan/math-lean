@@ -25,12 +25,12 @@ Enforces `AGENTS.md` §5a & §6 fail-closed:
 """
 import argparse
 import concurrent.futures as cf
+import fcntl
 import json
 import math
 import os
 import pathlib
 import shlex
-import signal
 import subprocess
 import sys
 import time
@@ -89,31 +89,136 @@ def format_uptime_hm(uptime_s: float) -> str:
     return f"{hrs} h {mins} min"
 
 
+def dedupe_hosts(hosts: list) -> list:
+    """Deduplicate host list while preserving order so `--hosts big,big` never double-allocates."""
+    out = []
+    seen = set()
+    for h in hosts or []:
+        if not isinstance(h, str):
+            continue
+        hs = h.strip()
+        if hs and hs not in seen:
+            seen.add(hs)
+            out.append(hs)
+    return out
+
+
+def _resolve_under_prefix(path_str: str, base_for_rel: str, prefix: str) -> bool:
+    if not path_str:
+        return False
+    cand = path_str if os.path.isabs(path_str) else (os.path.join(base_for_rel, path_str) if base_for_rel else "")
+    if not cand:
+        return False
+    rc = os.path.realpath(cand)
+    return rc == prefix.rstrip("/") or (rc.rstrip("/") + "/").startswith(prefix)
+
+
 def is_process_ours(real_base_dir: str, proc_cwd: str, proc_exe: str, cmd: str) -> bool:
-    """Strictly classify a process as ours ONLY if its cwd, executable, or path tokens lie inside real_base_dir."""
+    """Strictly classify a process as ours ONLY if its executable or invoked program/script lies inside real_base_dir.
+    External utilities reading a file inside real_base_dir (e.g. `cat ~/gemini-a631-burnside-compute/README.md`)
+    are NEVER classified as ours.
+    """
     if not real_base_dir:
         return False
-    prefix = os.path.realpath(real_base_dir).rstrip("/") + "/"
-    for p in (proc_cwd, proc_exe):
-        if p:
-            rp = os.path.realpath(p).rstrip("/") + "/"
-            if rp.startswith(prefix):
-                return True
-    for tok in (cmd or "").split():
-        if tok.startswith("/") or REMOTE_DIR in tok:
-            if tok.startswith("/"):
-                rt = os.path.realpath(tok)
-                if rt.startswith(prefix):
+    real_base = os.path.realpath(real_base_dir).rstrip("/")
+    prefix = real_base + "/"
+
+    if proc_exe:
+        rexe = os.path.realpath(proc_exe).rstrip("/") + "/"
+        if rexe.startswith(prefix):
+            return True
+
+    cwd_real = os.path.realpath(proc_cwd).rstrip("/") if proc_cwd else ""
+    cwd_inside = bool(cwd_real and (cwd_real + "/").startswith(prefix))
+
+    try:
+        toks = shlex.split(cmd or "")
+    except ValueError:
+        toks = (cmd or "").split()
+    if not toks:
+        return False
+
+    # Strip leading wrappers (taskset / nice / env) if present in cmdline
+    idx = 0
+    while idx < len(toks):
+        b0 = os.path.basename(toks[idx])
+        if b0 == "taskset":
+            idx += 3 if (idx + 1 < len(toks) and toks[idx + 1].startswith("-")) else 2
+        elif b0 in ("nice", "nohup"):
+            idx += 2 if (idx + 1 < len(toks) and toks[idx + 1].startswith("-")) else 1
+        else:
+            break
+    if idx >= len(toks):
+        return False
+
+    prog = toks[idx]
+    prog_base = os.path.basename(prog)
+
+    # Case 1: Direct binary invocation (absolute path under real_base_dir, or relative path when cwd is inside real_base_dir)
+    if os.path.isabs(prog):
+        if _resolve_under_prefix(prog, "", prefix):
+            return True
+    elif ("/" in prog) and cwd_inside:
+        if _resolve_under_prefix(prog, cwd_real, prefix):
+            return True
+
+    # Case 2: Python interpreter whose executed script (first non-flag token) is a .py file inside real_base_dir
+    if prog_base.startswith("python"):
+        j = idx + 1
+        while j < len(toks) and toks[j].startswith("-"):
+            # Flags taking a separate argument (-m, -c, -W, -X) abort direct script matching
+            if toks[j] in ("-c", "-m", "-W", "-X"):
+                return False
+            j += 1
+        if j < len(toks):
+            script_tok = toks[j]
+            if script_tok.endswith(".py"):
+                if os.path.isabs(script_tok) and _resolve_under_prefix(script_tok, "", prefix):
                     return True
-            elif f"/{REMOTE_DIR}/" in tok or tok.startswith(f"{REMOTE_DIR}/"):
-                # Only trust relative REMOTE_DIR token if proc_cwd is unknown/inside prefix
-                if proc_cwd and (os.path.realpath(proc_cwd).rstrip("/") + "/").startswith(prefix):
+                if not os.path.isabs(script_tok) and cwd_inside and _resolve_under_prefix(script_tok, cwd_real, prefix):
                     return True
+
     return False
 
 
-def validate_accepted_cert_record(cert_data: dict, meta_data: dict, expected_job: str = "") -> bool:
-    """Fail-closed validator for atomic `certs/<job>.accepted.json` against `jobs/<job>.meta.json`."""
+def verifier_argv_from_claim(claim: dict) -> list:
+    """Derive exact verify_cert.py CLI arguments solely from a validated statement claim dict."""
+    if not isinstance(claim, dict):
+        raise ValueError("claim must be a dict")
+    mode = claim.get("mode")
+    max_root_len = claim.get("max_root_len", 0)
+    if not isinstance(max_root_len, int) or isinstance(max_root_len, bool) or max_root_len < 0:
+        raise ValueError(f"invalid max_root_len in claim: {max_root_len!r}")
+
+    if mode == "collapse":
+        target = claim.get("target")
+        if not isinstance(target, str) or not target:
+            raise ValueError("collapse claim requires non-empty string 'target'")
+        argv = ["--target", target]
+    elif mode == "bidir-conj":
+        target = claim.get("target")
+        target_b = claim.get("target_b")
+        if not isinstance(target, str) or not isinstance(target_b, str) or not target:
+            raise ValueError("bidir-conj claim requires string 'target' and 'target_b'")
+        argv = ["--target", target, "--target-b", target_b]
+    elif mode == "bidir-eq":
+        lhs = claim.get("lhs")
+        rhs = claim.get("rhs")
+        if not isinstance(lhs, str) or not isinstance(rhs, str):
+            raise ValueError("bidir-eq claim requires string 'lhs' and 'rhs'")
+        argv = ["--lhs", lhs, "--rhs", rhs]
+    else:
+        raise ValueError(f"unsupported claim mode: {mode!r}")
+
+    if max_root_len > 0:
+        argv += ["--max-root-len", str(max_root_len)]
+    return argv
+
+
+def validate_accepted_cert_record(
+    cert_data: dict, meta_data: dict, expected_job: str = "", expected_claim: dict = None
+) -> bool:
+    """Fail-closed validator for atomic `certs/<job>.accepted.json` against `jobs/<job>.meta.json` and manifest claim."""
     if not isinstance(cert_data, dict) or not isinstance(meta_data, dict):
         return False
     job = cert_data.get("job")
@@ -126,7 +231,14 @@ def validate_accepted_cert_record(cert_data: dict, meta_data: dict, expected_job
     run_id = cert_data.get("run_id")
     if not isinstance(run_id, str) or not run_id or meta_data.get("run_id") != run_id:
         return False
-    if cert_data.get("claim") != meta_data.get("claim") or not isinstance(cert_data.get("claim"), dict):
+    claim = cert_data.get("claim")
+    if not isinstance(claim, dict) or claim != meta_data.get("claim"):
+        return False
+    try:
+        verifier_argv_from_claim(claim)
+    except ValueError:
+        return False
+    if expected_claim is not None and claim != expected_claim:
         return False
     acc = cert_data.get("accepted_line", "")
     if not isinstance(acc, str) or not acc.startswith("ACCEPTED ["):
@@ -154,52 +266,156 @@ def parse_core_list(spec: str, nproc: int) -> set:
     return used
 
 
+def _exact_disk_mem_guards(hinfo: dict) -> tuple:
+    """Evaluate 3 GiB disk reserve and 25% free RAM floor using exact unrounded KiB when available."""
+    if "disk_avail_kib" in hinfo:
+        disk_kib = int(hinfo.get("disk_avail_kib", 0))
+        if disk_kib < int(MIN_FREE_DISK_GB * 1048576):
+            return False, f"free disk {disk_kib} KiB < {int(MIN_FREE_DISK_GB * 1048576)} KiB (3.0 GiB) reserve"
+    else:
+        disk_gb = float(hinfo.get("disk_avail_gb", 0.0))
+        if disk_gb < MIN_FREE_DISK_GB:
+            return False, f"free disk {disk_gb:.3f}G < {MIN_FREE_DISK_GB:.1f}G reserve required by §5a"
+
+    if "mem_total_kib" in hinfo and "mem_avail_kib" in hinfo:
+        mt_kib = int(hinfo.get("mem_total_kib", 0))
+        ma_kib = int(hinfo.get("mem_avail_kib", 0))
+        if mt_kib <= 0:
+            return False, "invalid host RAM probe"
+        if 4 * ma_kib < mt_kib:
+            return False, f"below 25% free RAM floor ({ma_kib} KiB / {mt_kib} KiB)"
+    return True, "ok"
+
+
+def check_stage_host_guard(hinfo: dict) -> tuple:
+    """Enforce §5a disk + 25% free floor + half-free >= (2 cores, 3G RAM) before compiling/self-testing on a host."""
+    if not hinfo.get("reachable"):
+        return False, f"host unreachable: {hinfo.get('error', 'unknown')}", {}
+    ok_dm, msg_dm = _exact_disk_mem_guards(hinfo)
+    if not ok_dm:
+        return False, msg_dm, {}
+    nproc = int(hinfo.get("nproc", 0))
+    free_c = int(hinfo.get("free_cores_est", 0))
+    total_mem = float(hinfo.get("mem_total_gb", 0.0))
+    avail_mem = float(hinfo.get("mem_avail_gb", 0.0))
+    if "mem_avail_kib" in hinfo:
+        avail_mem = int(hinfo["mem_avail_kib"]) / 1048576.0
+    if "mem_total_kib" in hinfo:
+        total_mem = int(hinfo["mem_total_kib"]) / 1048576.0
+    if nproc <= 0 or total_mem <= 0.0:
+        return False, "invalid host CPU/RAM probe", {}
+    if free_c < math.ceil(nproc * 0.25) or avail_mem < total_mem * 0.25:
+        return (
+            False,
+            f"below 25% free floor for staging (free_cores={free_c}/{nproc}, avail_mem={avail_mem:.2f}G/{total_mem:.2f}G)",
+            {},
+        )
+    half_cores = int(math.floor(free_c * 0.5))
+    half_mem = int(math.floor(avail_mem * 0.5))
+    if half_cores < MIN_SLOT_CORES or half_mem < MIN_SLOT_MEM_GB:
+        return (
+            False,
+            f"half-free staging budget ({half_cores} cores, {half_mem}G RAM) below minimum "
+            f"({MIN_SLOT_CORES} cores, {MIN_SLOT_MEM_GB}G RAM)",
+            {},
+        )
+    ci_active = bool(hinfo.get("ci_runner_active"))
+    hi_start = (nproc // 2) if ci_active else 0
+    pinned_busy = set()
+    for p in hinfo.get("processes", []):
+        parsed = parse_core_list(p.get("affinity", ""), nproc)
+        if parsed and len(parsed) < nproc:
+            pinned_busy |= parsed
+    cand_cores = [c for c in range(nproc - 1, hi_start - 1, -1) if c not in pinned_busy]
+    if len(cand_cores) < MIN_SLOT_CORES:
+        return False, "fewer than 2 unpinned cores available in allowed staging range", {}
+    sc = sorted(cand_cores[:MIN_SLOT_CORES])
+    core_range = f"{sc[0]}-{sc[-1]}" if sc == list(range(sc[0], sc[-1] + 1)) else ",".join(str(x) for x in sc)
+    return True, "ok", {"mem_gb": min(4, half_mem), "core_range": core_range}
+
+
 def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5) -> tuple:
-    """Pure §5a resource guard & slot allocator. Never rounds up above floor(free * max_share)."""
+    """Pure §5a cumulative resource guard & slot allocator.
+    Never rounds up above floor(free * max_share), and deducts existing burnside-compute allocations
+    from BOTH the cumulative host share and the 8-core CI ceiling.
+    """
     if not (0.0 < max_share <= 0.5):
         raise ValueError(f"--max-share must be in (0.0, 0.5] per AGENTS.md §5a (got {max_share})")
     if not hinfo.get("reachable") or not hinfo.get("bins_ready"):
         return False, "host unreachable or binaries not staged", []
 
-    disk_gb = float(hinfo.get("disk_avail_gb", 0.0))
-    if disk_gb < MIN_FREE_DISK_GB:
-        return False, f"free disk {disk_gb:.2f}G < {MIN_FREE_DISK_GB:.1f}G reserve required by §5a", []
+    ok_dm, msg_dm = _exact_disk_mem_guards(hinfo)
+    if not ok_dm:
+        return False, msg_dm, []
 
     nproc = int(hinfo.get("nproc", 0))
     free_c = int(hinfo.get("free_cores_est", 0))
-    total_mem = float(hinfo.get("mem_total_gb", 0.0))
-    avail_mem = float(hinfo.get("mem_avail_gb", 0.0))
+    total_mem = int(hinfo["mem_total_kib"]) / 1048576.0 if "mem_total_kib" in hinfo else float(hinfo.get("mem_total_gb", 0.0))
+    avail_mem = int(hinfo["mem_avail_kib"]) / 1048576.0 if "mem_avail_kib" in hinfo else float(hinfo.get("mem_avail_gb", 0.0))
     if nproc <= 0 or total_mem <= 0.0:
         return False, "invalid host CPU/RAM probe", []
 
     if free_c < math.ceil(nproc * 0.25) or avail_mem < total_mem * 0.25:
         return (
             False,
-            f"below 25% free floor (free_cores={free_c}/{nproc}, avail_mem={avail_mem:.1f}G/{total_mem:.1f}G)",
+            f"below 25% free floor (free_cores={free_c}/{nproc}, avail_mem={avail_mem:.2f}G/{total_mem:.2f}G)",
             [],
         )
 
-    budget_cores = int(math.floor(free_c * max_share))
-    mem_cap_gb = int(math.floor(avail_mem * max_share))
+    # Measure existing burnside-compute core & RAM reservations on this host
+    pinned_busy = set()
+    our_pinned_cores = set()
+    our_unpinned_cores = 0
+    our_busy_cpu_cores = 0.0
+    our_proc_mem_gb = 0.0
+    our_meta_mem_gb = 0.0
+
+    for p in hinfo.get("processes", []):
+        aff = p.get("affinity", "")
+        parsed = parse_core_list(aff, nproc)
+        is_pinned = bool(parsed and len(parsed) < nproc)
+        if is_pinned:
+            pinned_busy |= parsed
+        if p.get("ours"):
+            our_busy_cpu_cores += float(p.get("cpu_pct", 0.0)) / 100.0
+            our_proc_mem_gb += (float(p.get("mem_pct", 0.0)) / 100.0) * total_mem
+            if is_pinned:
+                our_pinned_cores |= parsed
+            else:
+                our_unpinned_cores += max(1, int(math.ceil(float(p.get("cpu_pct", 0.0)) / 100.0)))
+
+    for m in (hinfo.get("job_metas") or {}).values():
+        if isinstance(m, dict) and m.get("live") and m.get("state") == "RUNNING":
+            m_cores = parse_core_list(str(m.get("core_range", "")), nproc)
+            if m_cores and len(m_cores) < nproc:
+                pinned_busy |= m_cores
+                our_pinned_cores |= m_cores
+            our_meta_mem_gb += float(m.get("mem_gb", 0) or 0)
+
+    existing_our_cores = len(our_pinned_cores) + our_unpinned_cores
+    non_our_free = min(float(nproc), float(free_c) + max(our_busy_cpu_cores, float(existing_our_cores)))
+    cum_core_allowance = max(0, int(math.floor(non_our_free * max_share)) - existing_our_cores)
+
+    existing_our_mem_gb = max(our_proc_mem_gb, our_meta_mem_gb)
+    non_our_avail_mem = min(total_mem, avail_mem + our_proc_mem_gb)
+    cum_mem_allowance = max(
+        0, int(math.floor(non_our_avail_mem * max_share)) - int(math.ceil(existing_our_mem_gb))
+    )
+
+    budget_cores = min(int(math.floor(free_c * max_share)), cum_core_allowance)
+    mem_cap_gb = min(int(math.floor(avail_mem * max_share)), cum_mem_allowance)
     ci_active = bool(hinfo.get("ci_runner_active"))
     if ci_active:
-        budget_cores = min(budget_cores, 8)
+        ci_remaining = max(0, 8 - existing_our_cores)
+        budget_cores = min(budget_cores, ci_remaining)
 
     if budget_cores < MIN_SLOT_CORES or mem_cap_gb < MIN_SLOT_MEM_GB:
         return (
             False,
-            f"half-free budget ({budget_cores} cores, {mem_cap_gb}G RAM) is below job minimum "
-            f"({MIN_SLOT_CORES} cores, {MIN_SLOT_MEM_GB}G RAM)",
+            f"cumulative §5a budget ({budget_cores} new cores after {existing_our_cores} active, {mem_cap_gb}G RAM) "
+            f"is below job minimum ({MIN_SLOT_CORES} cores, {MIN_SLOT_MEM_GB}G RAM)",
             [],
         )
-
-    # Select idle core IDs (preferring upper half, and strictly upper half when CI runner is active)
-    pinned_busy = set()
-    for p in hinfo.get("processes", []):
-        aff = p.get("affinity", "")
-        parsed = parse_core_list(aff, nproc)
-        if parsed and len(parsed) < nproc:
-            pinned_busy |= parsed
 
     min_core_id = (nproc // 2) if ci_active else 0
     candidate_cores = [c for c in range(nproc - 1, min_core_id - 1, -1) if c not in pinned_busy]
@@ -255,8 +471,9 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             solver_cmd += ["--max-trie-p", str(int(raw["max_trie_p"]))]
         if raw.get("light_only"):
             solver_cmd.append("--light-only")
+        if raw.get("req_mirror_aut"):
+            solver_cmd += ["--mirror-aut", str(raw["req_mirror_aut"])]
 
-        ver_args = []
         claim = {"mode": mode, "max_root_len": max_root_len}
 
         if mode == "bidir-eq":
@@ -267,7 +484,6 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             if max(len(lhs), len(rhs)) >= max_len:
                 raise ValueError(f"Preflight failed for {jid}: operand length >= max_len ({max_len})!")
             solver_cmd += ["--lhs", lhs, "--rhs", rhs]
-            ver_args += ["--lhs", lhs, "--rhs", rhs]
             claim.update({"lhs": lhs, "rhs": rhs})
         elif mode == "collapse":
             w = raw.get("word") or raw.get("lhs", "")
@@ -277,7 +493,6 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             if len(cw) >= max_len:
                 raise ValueError(f"Preflight failed for {jid}: cyclic length {len(cw)} >= max_len ({max_len})!")
             solver_cmd += ["--word", w]
-            ver_args += ["--target", w]
             claim.update({"target": w})
         elif mode == "bidir-conj":
             wa = raw["word"]
@@ -285,13 +500,20 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             if max(len(target_net.cyc_red(wa)), len(target_net.cyc_red(wb))) >= max_len:
                 raise ValueError(f"Preflight failed for {jid}: endpoint cyclic length >= max_len ({max_len})!")
             solver_cmd += ["--word", wa, "--word-b", wb]
-            ver_args += ["--target", wa, "--target-b", wb]
             claim.update({"target": wa, "target_b": wb})
         else:
             raise ValueError(f"Unsupported mode {mode!r} in job {jid}")
 
-        if max_root_len > 0:
-            ver_args += ["--max-root-len", str(max_root_len)]
+        ver_args = verifier_argv_from_claim(claim)
+        search_sig = {
+            "claim": claim,
+            "beam": beam,
+            "steps": steps,
+            "max_len": max_len,
+            "max_trie_p": int(raw.get("max_trie_p", 5) or 5),
+            "light_only": bool(raw.get("light_only", False)),
+            "req_mirror_aut": str(raw.get("req_mirror_aut", "")),
+        }
 
         specs.append({
             "id": jid,
@@ -299,39 +521,78 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             "solver_argv_base": solver_cmd,
             "verifier_argv": ver_args,
             "claim": claim,
+            "search_sig": search_sig,
         })
     return specs
 
 
-def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun_finished: bool = False) -> list:
-    """Pick up to max_count queued jobs, refusing duplicate live jobs and advancing past completed runs."""
-    live_ids = set()
-    done_ids = set()
-    for h in fleet_state.get("hosts", []):
-        for p in h.get("processes", []):
-            if p.get("ours"):
-                for sp in specs:
-                    if f" {sp['id']} " in f" {p.get('cmd', '')} ":
-                        live_ids.add(sp["id"])
-        for jid, m in (h.get("job_metas") or {}).items():
-            st = m.get("state", "")
-            if m.get("live"):
-                live_ids.add(jid)
-            elif st in ("VERIFIED", "FINISHED_NO_HIT"):
-                done_ids.add(jid)
-        for t in h.get("telemetry", []):
-            jid = t.get("job", "")
-            if t.get("status") in ("FINISHED_NO_HIT", "SOLVED") and jid not in live_ids:
-                done_ids.add(jid)
+def evaluate_job_fleet_status(sp: dict, fleet_state: dict) -> dict:
+    """Evaluate a manifest job spec against probed fleet state using ONLY validated lifecycle artifacts
+    matching the current manifest `claim` and `search_sig`. Raw telemetry NEVER marks a job completed.
+    """
+    jid = sp["id"]
+    exp_claim = sp.get("claim")
+    exp_sig = sp.get("search_sig")
+    is_live = False
+    matched_cert = None
+    finished_no_hit = False
+    failed_or_rejected = False
 
+    for h in fleet_state.get("hosts", []):
+        hname = h.get("host", "")
+        metas = h.get("job_metas") or {}
+        m = metas.get(jid)
+        for p in h.get("processes", []):
+            if p.get("ours") and f" {jid} " in f" {p.get('cmd', '')} ":
+                is_live = True
+        if isinstance(m, dict) and m.get("live"):
+            is_live = True
+
+        # Check verified certificates ONLY when their claim matches current manifest claim!
+        for vc in h.get("verified_certs", []):
+            if vc.get("job") != jid:
+                continue
+            vc_claim = vc.get("claim")
+            if exp_claim is not None and vc_claim != exp_claim:
+                continue
+            if isinstance(m, dict) and m.get("state") == "VERIFIED" and m.get("run_id") == vc.get("run_id"):
+                if exp_claim is None or m.get("claim") == exp_claim:
+                    matched_cert = {"host": hname, **vc}
+
+        if isinstance(m, dict) and not m.get("live"):
+            st = m.get("state", "")
+            if st == "FINISHED_NO_HIT":
+                claim_ok = (exp_claim is None) or (m.get("claim") == exp_claim)
+                # Backward-compatible when search_sig is omitted in synthetic unit-test fixtures
+                sig_ok = (exp_sig is None) or (m.get("search_sig") is None and m.get("claim") is None) or (
+                    m.get("search_sig") == exp_sig if m.get("search_sig") is not None else claim_ok
+                )
+                if claim_ok and sig_ok:
+                    finished_no_hit = True
+            elif st in ("REJECTED_CERT", "FAILED_SOLVER"):
+                failed_or_rejected = True
+
+    return {
+        "live": is_live,
+        "verified": matched_cert is not None,
+        "verified_cert": matched_cert,
+        "finished_no_hit": finished_no_hit and matched_cert is None,
+        "failed_or_rejected": failed_or_rejected and not is_live and matched_cert is None,
+    }
+
+
+def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun_finished: bool = False) -> list:
+    """Pick up to max_count queued jobs, refusing duplicate live jobs, retrying REJECTED_CERT / FAILED_SOLVER
+    runs (even if raw solver telemetry says SOLVED), and ignoring obsolete runs whose claim/config changed.
+    """
     chosen = []
     for sp in specs:
         if len(chosen) >= max_count:
             break
-        jid = sp["id"]
-        if jid in live_ids:
+        ev = evaluate_job_fleet_status(sp, fleet_state)
+        if ev["live"]:
             continue
-        if not rerun_finished and jid in done_ids:
+        if not rerun_finished and (ev["verified"] or ev["finished_no_hit"]):
             continue
         chosen.append(sp)
     return chosen
@@ -351,8 +612,16 @@ def read_linux_start_ticks(pid: int) -> int:
         return 0
 
 
-def run_verified_job_lifecycle(base_dir: pathlib.Path, spec: dict, run_id: str, threads: int, unit_name: str = "") -> int:
-    """Execute solver -> independent verifier atomically. Never creates an accepted file unless verified."""
+def run_verified_job_lifecycle(
+    base_dir: pathlib.Path,
+    spec: dict,
+    run_id: str,
+    threads: int,
+    unit_name: str = "",
+    core_range: str = "",
+    mem_gb: int = 0,
+) -> int:
+    """Execute solver -> independent verifier atomically, deriving verifier_argv strictly from spec['claim']."""
     base_dir = base_dir.resolve()
     jobs_dir = base_dir / "jobs"
     certs_dir = base_dir / "certs"
@@ -381,11 +650,14 @@ def run_verified_job_lifecycle(base_dir: pathlib.Path, spec: dict, run_id: str, 
             "job": jid,
             "run_id": run_id,
             "unit": unit_name,
+            "core_range": core_range,
+            "mem_gb": int(mem_gb),
             "pid": pid,
             "pgid": pgid,
             "start_ticks": start_ticks,
             "base_dir": str(base_dir),
-            "claim": spec["claim"],
+            "claim": spec.get("claim"),
+            "search_sig": spec.get("search_sig"),
             "state": state_str,
             "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         }
@@ -394,6 +666,21 @@ def run_verified_job_lifecycle(base_dir: pathlib.Path, spec: dict, run_id: str, 
         tmp_m = jobs_dir / f".tmp.{jid}.{run_id}.meta.json"
         tmp_m.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         os.replace(tmp_m, meta_path)
+
+    # Derive verifier CLI arguments strictly from spec["claim"] and fail closed on any spec mismatch!
+    try:
+        claim = spec["claim"]
+        derived_ver_argv = verifier_argv_from_claim(claim)
+    except Exception as exc:
+        write_meta("FAILED_SOLVER", {"error": f"invalid claim in spec: {exc}"})
+        return 2
+
+    if "verifier_argv" in spec and list(spec["verifier_argv"]) != derived_ver_argv:
+        write_meta(
+            "FAILED_SOLVER",
+            {"error": f"claim/verifier_argv mismatch: derived {derived_ver_argv!r} != spec {spec['verifier_argv']!r}"},
+        )
+        return 2
 
     write_meta("RUNNING")
     tmp_raw = certs_dir / f".tmp.{jid}.{run_id}.raw"
@@ -416,8 +703,8 @@ def run_verified_job_lifecycle(base_dir: pathlib.Path, spec: dict, run_id: str, 
                    {"solver_rc": s_proc.returncode})
         return s_proc.returncode
 
-    # Solver exited 0: run independent verify_cert.py under python3 -O BEFORE publishing any accepted record!
-    ver_cmd = [sys.executable, "-O", str(base_dir / "verifier" / "verify_cert.py")] + list(spec["verifier_argv"]) + [str(tmp_raw)]
+    # Solver exited 0: run independent verify_cert.py under python3 -O using ONLY claim-derived flags!
+    ver_cmd = [sys.executable, "-O", str(base_dir / "verifier" / "verify_cert.py")] + derived_ver_argv + [str(tmp_raw)]
     v_proc = subprocess.run(ver_cmd, cwd=str(base_dir), capture_output=True, text=True)
     acc_line = (v_proc.stdout or "").strip()
 
@@ -436,7 +723,7 @@ def run_verified_job_lifecycle(base_dir: pathlib.Path, spec: dict, run_id: str, 
     cert_record = {
         "job": jid,
         "run_id": run_id,
-        "claim": spec["claim"],
+        "claim": claim,
         "accepted_line": acc_line,
         "cert_file": final_raw.name,
         "verified_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -451,8 +738,11 @@ def run_verified_job_lifecycle(base_dir: pathlib.Path, spec: dict, run_id: str, 
 
 def verify_meta_ownership(meta: dict, expected_base_dir: str, proc_table: dict = None) -> tuple:
     """Verify live process-group ownership before signaling.
-    `proc_table` (optional for deterministic unit testing):
-      {pid: {"pgid": int, "start_ticks": int, "cwd": str, "exe": str, "cmd": str}}
+    Requires:
+      1. `meta["state"] == "RUNNING"` (completed/failed metadata is NEVER signaled).
+      2. Recorded leader `pid` itself is STILL ALIVE, has `leader.pgid == pgid`, positive matching `start_ticks`,
+         matching unit in cgroup (when present), and passes strict `is_process_ours` (excluding external readers).
+      3. Every live member of `pgid` also passes strict `is_process_ours`.
     Returns (status: str, pgid_to_kill: int) where status is one of:
       'ALREADY_EXITED', 'VERIFIED_OURS', 'REFUSED_OWNERSHIP_MISMATCH'.
     """
@@ -460,31 +750,41 @@ def verify_meta_ownership(meta: dict, expected_base_dir: str, proc_table: dict =
         return "REFUSED_OWNERSHIP_MISMATCH", 0
     pid = int(meta.get("pid", 0) or 0)
     pgid = int(meta.get("pgid", 0) or 0)
-    rec_base = os.path.realpath(meta.get("base_dir", ""))
+    meta_ticks = int(meta.get("start_ticks", 0) or 0)
+    meta_state = meta.get("state", "RUNNING")
+    meta_unit = str(meta.get("unit", "") or "")
+    rec_base = os.path.realpath(meta.get("base_dir", "")) if meta.get("base_dir") else ""
     exp_base = os.path.realpath(expected_base_dir)
     if pid <= 1 or pgid <= 1 or rec_base != exp_base:
         return "REFUSED_OWNERSHIP_MISMATCH", 0
 
+    exp_prefix = exp_base.rstrip("/") + "/"
     if proc_table is not None:
         leader = proc_table.get(pid)
-        group_members = [info for p, info in proc_table.items() if info.get("pgid") == pgid]
+        group_members = [info for _p, info in proc_table.items() if info.get("pgid") == pgid]
         if leader is None and not group_members:
             return "ALREADY_EXITED", 0
-        if leader is not None:
-            if leader.get("pgid") != pgid:
-                return "REFUSED_OWNERSHIP_MISMATCH", 0
-            if meta.get("start_ticks") and leader.get("start_ticks") != meta.get("start_ticks"):
-                return "REFUSED_OWNERSHIP_MISMATCH", 0
-            if not is_process_ours(exp_base, leader.get("cwd", ""), leader.get("exe", ""), leader.get("cmd", "")):
-                return "REFUSED_OWNERSHIP_MISMATCH", 0
+        # Never signal non-RUNNING metadata or groups whose recorded leader PID has exited!
+        if meta_state != "RUNNING" or leader is None or meta_ticks <= 0:
+            return "REFUSED_OWNERSHIP_MISMATCH", 0
+        if int(leader.get("pgid", 0) or 0) != pgid or int(leader.get("start_ticks", 0) or 0) != meta_ticks:
+            return "REFUSED_OWNERSHIP_MISMATCH", 0
+        l_cwd = leader.get("cwd", "")
+        if not l_cwd or not (os.path.realpath(l_cwd).rstrip("/") + "/").startswith(exp_prefix):
+            return "REFUSED_OWNERSHIP_MISMATCH", 0
+        if meta_unit and leader.get("cgroup") and meta_unit not in str(leader.get("cgroup")):
+            return "REFUSED_OWNERSHIP_MISMATCH", 0
+        if not is_process_ours(exp_base, l_cwd, leader.get("exe", ""), leader.get("cmd", "")):
+            return "REFUSED_OWNERSHIP_MISMATCH", 0
         for gm in group_members:
             if not is_process_ours(exp_base, gm.get("cwd", ""), gm.get("exe", ""), gm.get("cmd", "")):
                 return "REFUSED_OWNERSHIP_MISMATCH", 0
         return "VERIFIED_OURS", pgid
 
-    # Live Linux /proc inspection
+    # Live Linux /proc inspection — fails closed if leader or any PGID member cannot be inspected!
     proc_dir = pathlib.Path(f"/proc/{pid}")
     live_group = []
+    leader_entry = None
     if pathlib.Path("/proc").is_dir():
         for entry in pathlib.Path("/proc").iterdir():
             if not entry.name.isdigit():
@@ -496,25 +796,50 @@ def verify_meta_ownership(meta: dict, expected_base_dir: str, proc_table: dict =
                 flds = raw[rp + 2 :].split()
                 p_pgid = int(flds[2])
                 p_ticks = int(flds[19])
+            except OSError:
+                if p == pid:
+                    return "REFUSED_OWNERSHIP_MISMATCH", 0
+                continue
             except Exception:
+                if p == pid:
+                    return "REFUSED_OWNERSHIP_MISMATCH", 0
                 continue
             if p == pid or p_pgid == pgid:
-                cwd = os.readlink(str(entry / "cwd")) if (entry / "cwd").exists() else ""
-                exe = os.readlink(str(entry / "exe")) if (entry / "exe").exists() else ""
+                try:
+                    cwd = os.readlink(str(entry / "cwd"))
+                    exe = os.readlink(str(entry / "exe"))
+                except OSError:
+                    # Unreadable cwd/exe (e.g. process owned by root/another user) -> refuse fail-closed!
+                    return "REFUSED_OWNERSHIP_MISMATCH", 0
                 try:
                     cmd = (entry / "cmdline").read_bytes().replace(b"\x00", b" ").decode("utf-8", "replace").strip()
-                except Exception:
-                    cmd = ""
-                live_group.append((p, p_pgid, p_ticks, cwd, exe, cmd))
+                except OSError:
+                    return "REFUSED_OWNERSHIP_MISMATCH", 0
+                try:
+                    cg = (entry / "cgroup").read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    cg = ""
+                rec = (p, p_pgid, p_ticks, cwd, exe, cmd, cg)
+                if p == pid:
+                    leader_entry = rec
+                if p_pgid == pgid:
+                    live_group.append(rec)
 
-    if not proc_dir.exists() and not live_group:
+    if not proc_dir.exists() and leader_entry is None and not live_group:
         return "ALREADY_EXITED", 0
-    for p, p_pgid, p_ticks, cwd, exe, cmd in live_group:
-        if p == pid:
-            if p_pgid != pgid:
-                return "REFUSED_OWNERSHIP_MISMATCH", 0
-            if meta.get("start_ticks") and p_ticks != int(meta["start_ticks"]):
-                return "REFUSED_OWNERSHIP_MISMATCH", 0
+    if meta_state != "RUNNING" or leader_entry is None or meta_ticks <= 0:
+        return "REFUSED_OWNERSHIP_MISMATCH", 0
+
+    _lp, l_pgid, l_ticks, l_cwd, l_exe, l_cmd, l_cg = leader_entry
+    if l_pgid != pgid or l_ticks != meta_ticks:
+        return "REFUSED_OWNERSHIP_MISMATCH", 0
+    if not l_cwd or not (os.path.realpath(l_cwd).rstrip("/") + "/").startswith(exp_prefix):
+        return "REFUSED_OWNERSHIP_MISMATCH", 0
+    if meta_unit and l_cg and (".scope" in l_cg or "gemini-a631" in l_cg) and meta_unit not in l_cg:
+        return "REFUSED_OWNERSHIP_MISMATCH", 0
+    if not is_process_ours(exp_base, l_cwd, l_exe, l_cmd):
+        return "REFUSED_OWNERSHIP_MISMATCH", 0
+    for _p, _p_pgid, _p_ticks, cwd, exe, cmd, _cg in live_group:
         if not is_process_ours(exp_base, cwd, exe, cmd):
             return "REFUSED_OWNERSHIP_MISMATCH", 0
     return "VERIFIED_OURS", pgid
@@ -571,25 +896,32 @@ load_s = sh("cat /proc/loadavg 2>/dev/null || sysctl -n vm.loadavg 2>/dev/null")
 load1 = float(load_s[0]) if load_s else 0.0
 load5 = float(load_s[1]) if len(load_s) > 1 else 0.0
 
+mem_total_kib, mem_avail_kib = 0, 0
 mem_total_gb, mem_avail_gb = 0.0, 0.0
 if os.path.exists("/proc/meminfo"):
     mi = {}
     for ln in open("/proc/meminfo"):
         k, v = ln.split(":", 1)
         mi[k.strip()] = int(v.strip().split()[0])
-    mem_total_gb = round(mi.get("MemTotal", 0) / 1048576.0, 1)
-    mem_avail_gb = round(mi.get("MemAvailable", mi.get("MemFree", 0)) / 1048576.0, 1)
+    mem_total_kib = int(mi.get("MemTotal", 0))
+    mem_avail_kib = int(mi.get("MemAvailable", mi.get("MemFree", 0)))
+    mem_total_gb = mem_total_kib / 1048576.0
+    mem_avail_gb = mem_avail_kib / 1048576.0
 elif sh("uname -s") == "Darwin":
     # Local macOS fallback for selftest snapshot
-    mem_total_gb = round(int(sh("sysctl -n hw.memsize") or 0) / (1024**3), 1)
-    mem_avail_gb = round(mem_total_gb * 0.5, 1)
+    mem_total_kib = int(sh("sysctl -n hw.memsize") or 0) // 1024
+    mem_avail_kib = mem_total_kib // 2
+    mem_total_gb = mem_total_kib / 1048576.0
+    mem_avail_gb = mem_avail_kib / 1048576.0
 
+disk_avail_kib = 0
 disk_avail_gb = 0.0
 df_out = sh("df -Pk ~ 2>/dev/null").splitlines()
 if len(df_out) >= 2:
     cols = df_out[-1].split()
     if len(cols) >= 4 and cols[3].isdigit():
-        disk_avail_gb = round(int(cols[3]) / 1048576.0, 2)
+        disk_avail_kib = int(cols[3])
+        disk_avail_gb = disk_avail_kib / 1048576.0
 
 uptime_s = 0.0
 if os.path.exists("/proc/uptime"):
@@ -601,18 +933,40 @@ if os.path.exists("/proc/uptime"):
 runner = bool(sh("pgrep -x Runner.Listener 2>/dev/null"))
 
 def proc_is_ours(pid_i, cmd_s):
-    for link_name in ("cwd", "exe"):
-        lp = f"/proc/{pid_i}/{link_name}"
-        if os.path.exists(lp):
-            try:
-                rp = os.path.realpath(os.readlink(lp)).rstrip("/") + "/"
-                if rp.startswith(base_prefix):
-                    return True
-            except Exception:
-                pass
-    for tok in cmd_s.split():
-        if tok.startswith("/") and (os.path.realpath(tok).startswith(base_prefix)):
-            return True
+    ep = f"/proc/{pid_i}/exe"
+    if os.path.exists(ep):
+        try:
+            if (os.path.realpath(os.readlink(ep)).rstrip("/") + "/").startswith(base_prefix):
+                return True
+        except Exception:
+            pass
+    cwd_r = ""
+    cp = f"/proc/{pid_i}/cwd"
+    if os.path.exists(cp):
+        try:
+            cwd_r = os.path.realpath(os.readlink(cp)).rstrip("/")
+        except Exception:
+            cwd_r = ""
+    cwd_in = bool(cwd_r and (cwd_r + "/").startswith(base_prefix))
+    toks = cmd_s.split()
+    if not toks:
+        return False
+    prog = toks[0]
+    pbase = os.path.basename(prog)
+    if os.path.isabs(prog) and (os.path.realpath(prog).rstrip("/") + "/").startswith(base_prefix):
+        return True
+    if ("/" in prog) and cwd_in and (os.path.realpath(os.path.join(cwd_r, prog)).rstrip("/") + "/").startswith(base_prefix):
+        return True
+    if pbase.startswith("python"):
+        j = 1
+        while j < len(toks) and toks[j].startswith("-"):
+            if toks[j] in ("-c", "-m", "-W", "-X"):
+                return False
+            j += 1
+        if j < len(toks) and toks[j].endswith(".py"):
+            st = toks[j] if os.path.isabs(toks[j]) else (os.path.join(cwd_r, toks[j]) if cwd_in else "")
+            if st and (os.path.realpath(st).rstrip("/") + "/").startswith(base_prefix):
+                return True
     return False
 
 ps_out = sh("ps -eo pid,pcpu,pmem,etime,args 2>/dev/null | grep -E 'bbeam|c5bfs|_run-job|\\./fox|\\./jsearch|li_sub\\.py|sos_pincer|target_net' | grep -v grep")
@@ -647,7 +1001,17 @@ for mf in sorted(glob.glob(os.path.join(base, "jobs", "*.meta.json"))):
         jid = m.get("job", "")
         if jid:
             mpid = int(m.get("pid", 0) or 0)
-            m["live"] = bool(mpid > 1 and os.path.exists(f"/proc/{mpid}"))
+            mticks = int(m.get("start_ticks", 0) or 0)
+            is_live = False
+            if m.get("state") == "RUNNING" and mpid > 1 and mticks > 0 and os.path.exists(f"/proc/{mpid}/stat"):
+                try:
+                    sraw = open(f"/proc/{mpid}/stat", encoding="utf-8").read()
+                    pticks = int(sraw[sraw.rfind(")") + 2 :].split()[19])
+                    pcmd = open(f"/proc/{mpid}/cmdline", "rb").read().replace(b"\x00", b" ").decode("utf-8", "replace").strip()
+                    is_live = (pticks == mticks and proc_is_ours(mpid, pcmd))
+                except Exception:
+                    is_live = False
+            m["live"] = is_live
             job_metas[jid] = m
     except Exception:
         pass
@@ -666,15 +1030,21 @@ for cf_path in sorted(glob.glob(os.path.join(base, "certs", "*.accepted.json")))
         c = json.loads(open(cf_path, encoding="utf-8").read())
         jid = c.get("job", "")
         m = job_metas.get(jid)
+        raw_cf = os.path.basename(str(c.get("cert_file", "") or ""))
+        raw_cf_full = os.path.join(base, "certs", raw_cf) if raw_cf else ""
         if (isinstance(m, dict)
             and m.get("state") == "VERIFIED"
             and c.get("run_id") and c.get("run_id") == m.get("run_id")
+            and isinstance(c.get("claim"), dict)
             and c.get("claim") == m.get("claim")
+            and raw_cf_full and os.path.isfile(raw_cf_full) and os.path.getsize(raw_cf_full) > 0
             and isinstance(c.get("accepted_line"), str)
             and c["accepted_line"].startswith("ACCEPTED [")):
             certs.append({
                 "job": jid,
                 "run_id": c["run_id"],
+                "claim": c["claim"],
+                "cert_file": raw_cf,
                 "file": os.path.basename(cf_path),
                 "summary": c["accepted_line"][:400],
             })
@@ -685,6 +1055,9 @@ print(json.dumps({
     "nproc": nproc,
     "load1": load1,
     "load5": load5,
+    "mem_total_kib": mem_total_kib,
+    "mem_avail_kib": mem_avail_kib,
+    "disk_avail_kib": disk_avail_kib,
     "mem_total_gb": mem_total_gb,
     "mem_avail_gb": mem_avail_gb,
     "disk_avail_gb": disk_avail_gb,
@@ -716,6 +1089,8 @@ PY
         data.update(pmeta)
         up_s = float(data.get("uptime_s", 0.0))
         data["uptime_human"] = format_uptime_hm(up_s)
+        if up_s > 0.0:
+            data["up_since"] = time.strftime("%d %b, %H:%M UTC", time.gmtime(time.time() - up_s))
         data["cost_so_far_usd"] = round((up_s / 3600.0) * pmeta["hourly_usd"], 2)
         for p in data.get("processes", []):
             p["diagnosis"] = "" if p.get("ours") else diagnose_foreign_cmd(p.get("cmd", ""))
@@ -728,8 +1103,21 @@ PY
 
 
 def probe_fleet(hosts: list) -> dict:
+    hosts = dedupe_hosts(hosts)
     with cf.ThreadPoolExecutor(max_workers=max(1, len(hosts))) as ex:
         results = list(ex.map(probe_host, hosts))
+    # Bind verified_certs for scheduled manifest jobs strictly to the current manifest claim!
+    manifest_claims = {sp["id"]: sp["claim"] for sp in build_scheduled_job_specs()}
+    for h in results:
+        if not h.get("reachable"):
+            continue
+        filtered = []
+        for c in h.get("verified_certs", []):
+            jid = c.get("job", "")
+            if jid in manifest_claims and c.get("claim") != manifest_claims[jid]:
+                continue
+            filtered.append(c)
+        h["verified_certs"] = filtered
     tot_hr = round(sum(h.get("hourly_usd", 0.0) for h in results if h.get("reachable")), 2)
     tot_mo = sum(h.get("monthly_usd", 0) for h in results if h.get("reachable"))
     tot_so_far = round(sum(h.get("cost_so_far_usd", 0.0) for h in results if h.get("reachable")), 2)
@@ -743,18 +1131,18 @@ def probe_fleet(hosts: list) -> dict:
 
 
 def stage_hosts(hosts: list) -> None:
-    """Sync burnside-compute sources, enforce >= 3 GB disk reserve, compile portable binaries, and self-test."""
+    """Sync burnside-compute sources, enforce §5a disk + 25% CPU/RAM guards, compile atomically, and self-test."""
+    hosts = dedupe_hosts(hosts)
     pre = probe_fleet(hosts)
     remote_hosts = [h for h in hosts if h != "local"]
+    stage_caps = {}
     for hinfo in pre["hosts"]:
         if hinfo["host"] == "local":
             continue
-        if not hinfo.get("reachable"):
-            raise RuntimeError(f"Host {hinfo['host']} is unreachable: {hinfo.get('error')}")
-        if float(hinfo.get("disk_avail_gb", 0.0)) < MIN_FREE_DISK_GB:
-            raise RuntimeError(
-                f"Refusing to stage on {hinfo['host']}: free disk {hinfo.get('disk_avail_gb')}G < {MIN_FREE_DISK_GB}G"
-            )
+        ok, reason, caps = check_stage_host_guard(hinfo)
+        if not ok:
+            raise RuntimeError(f"Refusing to stage on {hinfo['host']}: {reason}")
+        stage_caps[hinfo["host"]] = caps
 
     manifest_local = f"/tmp/gemini-a631-targets_manifest.{os.getpid()}.json"
     subprocess.run(
@@ -791,14 +1179,22 @@ def stage_hosts(hosts: list) -> None:
         raise RuntimeError(f"None of {remote_hosts} has g++ installed to compile binaries")
 
     if build_host:
+        bcaps = stage_caps[build_host]
+        bunit = f"gemini-a631-stage-{int(time.time())}-{os.getpid()}"
         print(f"[stage] Compiling zero-dependency x86_64 C++17 binaries on {build_host} (-Wall -Wextra -Werror) ...")
         compile_cmd = (
             f"cd ~/{REMOTE_DIR} && "
-            f"g++ -O3 -std=c++17 -Wall -Wextra -Werror -pthread -static-libstdc++ -static-libgcc engine/bbeam.cpp -o bin/bbeam && "
-            f"g++ -O3 -std=c++17 -Wall -Wextra -Werror -pthread -static-libstdc++ -static-libgcc engine/c5bfs.cpp -o bin/c5bfs && "
-            f"./bin/bbeam --word aA --threads 1 | python3 -O verifier/verify_cert.py --target aA"
+            f"systemd-run --user --scope --quiet --unit={shlex.quote(bunit)} -p MemoryMax={bcaps['mem_gb']}G -- "
+            f"taskset -c {bcaps['core_range']} bash -c "
+            + shlex.quote(
+                "g++ -O3 -std=c++17 -Wall -Wextra -Werror -pthread -static-libstdc++ -static-libgcc "
+                "engine/bbeam.cpp -o bin/.bbeam.new && mv -f bin/.bbeam.new bin/bbeam && "
+                "g++ -O3 -std=c++17 -Wall -Wextra -Werror -pthread -static-libstdc++ -static-libgcc "
+                "engine/c5bfs.cpp -o bin/.c5bfs.new && mv -f bin/.c5bfs.new bin/c5bfs && "
+                "./bin/bbeam --word aA --threads 1 | python3 -O verifier/verify_cert.py --target aA"
+            )
         )
-        rc, out, err = run_ssh(build_host, compile_cmd, timeout=60)
+        rc, out, err = run_ssh(build_host, compile_cmd, timeout=90)
         if rc != 0:
             raise RuntimeError(f"Compile failed on {build_host}: {err}\n{out}")
         print(f"[stage] {build_host} build & self-check: {out.strip()}")
@@ -810,16 +1206,24 @@ def stage_hosts(hosts: list) -> None:
             subprocess.run(["scp", "-q", f"{build_host}:~/{REMOTE_DIR}/bin/bbeam",
                             f"{build_host}:~/{REMOTE_DIR}/bin/c5bfs", str(tmp_bin_dir)], check=True)
             for oh in other_remotes:
-                print(f"[stage] Syncing compiled x86_64 binaries to {oh} and running remote self-test ...")
-                subprocess.run(["scp", "-q", str(tmp_bin_dir / "bbeam"), str(tmp_bin_dir / "c5bfs"),
-                                f"{oh}:~/{REMOTE_DIR}/bin/"], check=True)
+                ocaps = stage_caps[oh]
+                ounit = f"gemini-a631-stest-{int(time.time())}-{os.getpid()}"
+                print(f"[stage] Syncing compiled x86_64 binaries atomically to {oh} and running remote self-test ...")
+                subprocess.run(["scp", "-q", str(tmp_bin_dir / "bbeam"), f"{oh}:~/{REMOTE_DIR}/bin/.bbeam.new"], check=True)
+                subprocess.run(["scp", "-q", str(tmp_bin_dir / "c5bfs"), f"{oh}:~/{REMOTE_DIR}/bin/.c5bfs.new"], check=True)
                 rc, out, err = run_ssh(
                     oh,
-                    f"chmod +x ~/{REMOTE_DIR}/bin/bbeam ~/{REMOTE_DIR}/bin/c5bfs && "
-                    f"cd ~/{REMOTE_DIR} && ./bin/bbeam --word aA --threads 1 | python3 -O verifier/verify_cert.py --target aA && "
-                    f"python3 finiteness/sos_pincer.py --telemetry telemetry/sos_pincer.jsonl && "
-                    f"python3 finiteness/hww_dag.py --telemetry telemetry/hww_dag.jsonl",
-                    timeout=45,
+                    f"cd ~/{REMOTE_DIR} && "
+                    f"chmod +x bin/.bbeam.new bin/.c5bfs.new && "
+                    f"mv -f bin/.bbeam.new bin/bbeam && mv -f bin/.c5bfs.new bin/c5bfs && "
+                    f"systemd-run --user --scope --quiet --unit={shlex.quote(ounit)} -p MemoryMax={ocaps['mem_gb']}G -- "
+                    f"taskset -c {ocaps['core_range']} bash -c "
+                    + shlex.quote(
+                        "./bin/bbeam --word aA --threads 1 | python3 -O verifier/verify_cert.py --target aA && "
+                        "python3 finiteness/sos_pincer.py --telemetry telemetry/sos_pincer.jsonl && "
+                        "python3 finiteness/hww_dag.py --telemetry telemetry/hww_dag.jsonl"
+                    ),
+                    timeout=60,
                 )
                 if rc != 0:
                     raise RuntimeError(f"Remote self-test failed on {oh}: {err}\n{out}")
@@ -828,87 +1232,159 @@ def stage_hosts(hosts: list) -> None:
                 f.unlink()
             tmp_bin_dir.rmdir()
 
-        run_ssh(
+        rc_diag, out_diag, err_diag = run_ssh(
             build_host,
             f"cd ~/{REMOTE_DIR} && "
-            f"python3 finiteness/sos_pincer.py --telemetry telemetry/sos_pincer.jsonl && "
-            f"python3 finiteness/hww_dag.py --telemetry telemetry/hww_dag.jsonl",
-            timeout=30,
+            f"systemd-run --user --scope --quiet --unit={shlex.quote(bunit)}-diag -p MemoryMax={bcaps['mem_gb']}G -- "
+            f"taskset -c {bcaps['core_range']} bash -c "
+            + shlex.quote(
+                "python3 finiteness/sos_pincer.py --telemetry telemetry/sos_pincer.jsonl && "
+                "python3 finiteness/hww_dag.py --telemetry telemetry/hww_dag.jsonl"
+            ),
+            timeout=45,
         )
+        if rc_diag != 0:
+            raise RuntimeError(f"Diagnostic self-test failed on {build_host}: {err_diag}\n{out_diag}")
+
+
+def build_remote_launch_command(
+    jname: str, run_id: str, unit_name: str, sl: dict, spec: dict, max_share: float = 0.5
+) -> str:
+    """Build atomic remote launch command holding a host-side `fcntl.flock` on `jobs/.host_launch.lock`
+    across live §5a re-probing, immutable per-run spec write, systemd-run scope launch, and worker `meta.json` ack.
+    """
+    spec_payload = json.dumps(spec)
+    spec_rel = f"jobs/{jname}.{run_id}.spec.json"
+    q_spec = shlex.quote(spec_rel)
+    q_unit = shlex.quote(unit_name)
+    q_run = shlex.quote(run_id)
+    q_jname = shlex.quote(jname)
+    q_cores = shlex.quote(str(sl["core_range"]))
+
+    inner_worker = (
+        f"exec </dev/null >/dev/null 2>&1; cd ~/{REMOTE_DIR} && "
+        f"exec systemd-run --user --scope --quiet --unit={q_unit} "
+        f"-p MemoryMax={int(sl['mem_gb'])}G -- "
+        f"taskset -c {q_cores} "
+        f"python3 fleet/fleet.py _run-job --base-dir ~/{REMOTE_DIR} "
+        f"--spec-file {q_spec} "
+        f"--run-id {q_run} --threads {int(sl['cores'])} --unit {q_unit} "
+        f"--core-range {q_cores} --mem-gb {int(sl['mem_gb'])}"
+    )
+
+    locked_launch_py = (
+        "import fcntl, json, os, subprocess, sys, time\n"
+        f'base = os.path.expanduser("~/{REMOTE_DIR}")\n'
+        'sys.path.insert(0, os.path.join(base, "fleet"))\n'
+        "import fleet\n"
+        'os.makedirs(os.path.join(base, "jobs"), exist_ok=True)\n'
+        'lf = open(os.path.join(base, "jobs", ".host_launch.lock"), "w")\n'
+        "fcntl.flock(lf.fileno(), fcntl.LOCK_EX)\n"
+        'hinfo = fleet.probe_host("local")\n'
+        f"ok, reason, live_slots = fleet.compute_host_slot_budget(hinfo, max_share={float(max_share)})\n"
+        "avail_c = sum(s['cores'] for s in live_slots)\n"
+        "avail_m = sum(s['mem_gb'] for s in live_slots)\n"
+        f"req_c, req_m = {int(sl['cores'])}, {int(sl['mem_gb'])}\n"
+        f"req_set = fleet.parse_core_list({json.dumps(str(sl['core_range']))}, int(hinfo.get('nproc', 1)))\n"
+        "busy_set = set()\n"
+        "for p in hinfo.get('processes', []):\n"
+        "    cs = fleet.parse_core_list(p.get('affinity', ''), int(hinfo.get('nproc', 1)))\n"
+        "    if cs and len(cs) < int(hinfo.get('nproc', 1)): busy_set |= cs\n"
+        "for m in (hinfo.get('job_metas') or {}).values():\n"
+        "    if isinstance(m, dict) and m.get('live') and m.get('state') == 'RUNNING':\n"
+        "        busy_set |= fleet.parse_core_list(str(m.get('core_range', '')), int(hinfo.get('nproc', 1)))\n"
+        "if (not ok) or avail_c < req_c or avail_m < req_m or (req_set & busy_set):\n"
+        "    sys.stderr.write(f'host-lock guard refused concurrent slot: {reason} (avail={avail_c}c/{avail_m}G)\\n')\n"
+        "    sys.exit(3)\n"
+        f"r = subprocess.run(['setsid', '-f', 'bash', '-c', {json.dumps(inner_worker)}], "
+        "stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)\n"
+        "if r.returncode != 0: sys.exit(r.returncode)\n"
+        f'mp = os.path.join(base, "jobs", {json.dumps(jname)} + ".meta.json")\n'
+        f"rid = {json.dumps(run_id)}\n"
+        "ok_ack = False\n"
+        "for _ in range(40):\n"
+        "    if os.path.exists(mp):\n"
+        "        try:\n"
+        '            m = json.loads(open(mp, encoding="utf-8").read())\n'
+        '            if m.get("run_id") == rid:\n'
+        '                ok_ack = m.get("state") in ("RUNNING", "VERIFIED", "FINISHED_NO_HIT")\n'
+        "                break\n"
+        "        except Exception:\n"
+        "            pass\n"
+        "    time.sleep(0.1)\n"
+        "sys.exit(0 if ok_ack else 1)\n"
+    )
+
+    return (
+        f"cd ~/{REMOTE_DIR} && "
+        f"{{ cat > {q_spec}.tmp << 'JSONEOF'\n{spec_payload}\nJSONEOF\n}} && "
+        f"mv -f {q_spec}.tmp {q_spec} && "
+        f"cp -f {q_spec} jobs/{q_jname}.spec.json && "
+        f"systemd-run --user --scope --quiet --unit={q_unit}-probe -p MemoryMax={int(sl['mem_gb'])}G -- true && "
+        f"python3 -c {shlex.quote(locked_launch_py)}"
+    )
 
 
 def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool = False) -> None:
-    """Launch preflighted finiteness & J_2 shards strictly within AGENTS.md §5a budgets."""
+    """Launch preflighted finiteness & J_2 shards strictly within cumulative AGENTS.md §5a budgets."""
     if not (0.0 < max_share <= 0.5):
         raise SystemExit(f"ERROR: --max-share must be in (0.0, 0.5] per AGENTS.md §5a (got {max_share})")
 
-    specs = build_scheduled_job_specs()
-    state = probe_fleet(hosts)
+    hosts = dedupe_hosts(hosts)
+    lock_path = "/tmp/gemini-a631-burnside-fleet-launch.lock"
+    with open(lock_path, "w", encoding="utf-8") as lock_f:
+        fcntl.flock(lock_f.fileno(), fcntl.LOCK_EX)
+        specs = build_scheduled_job_specs()
+        state = probe_fleet(hosts)
 
-    # First compute available §5a slots across all requested hosts
-    host_slots = []
-    total_slots = 0
-    for hinfo in state["hosts"]:
-        host = hinfo["host"]
-        if host == "local":
-            continue
-        ok, reason, slots = compute_host_slot_budget(hinfo, max_share=max_share)
-        if not ok:
-            print(f"[launch] GUARD ({host}): refusing launch — {reason}")
-            continue
-        host_slots.append((host, slots))
-        total_slots += len(slots)
+        # Compute available cumulative §5a slots across deduplicated hosts
+        host_slots = []
+        total_slots = 0
+        for hinfo in state["hosts"]:
+            host = hinfo["host"]
+            if host == "local":
+                continue
+            ok, reason, slots = compute_host_slot_budget(hinfo, max_share=max_share)
+            if not ok:
+                print(f"[launch] GUARD ({host}): refusing launch — {reason}")
+                continue
+            host_slots.append((host, slots))
+            total_slots += len(slots)
 
-    if total_slots == 0:
-        return
+        if total_slots == 0:
+            return
 
-    queued_jobs = select_jobs_for_launch(specs, state, max_count=total_slots, rerun_finished=rerun_finished)
-    if not queued_jobs:
-        print("[launch] All manifest jobs are either currently running or already completed (pass --rerun-finished to replay).")
-        return
+        queued_jobs = select_jobs_for_launch(specs, state, max_count=total_slots, rerun_finished=rerun_finished)
+        if not queued_jobs:
+            print("[launch] All manifest jobs are either currently running or already completed (pass --rerun-finished to replay).")
+            return
 
-    q_idx = 0
-    ts_now = int(time.time())
-    for host, slots in host_slots:
-        for s_i, sl in enumerate(slots):
-            if q_idx >= len(queued_jobs):
-                break
-            sp = queued_jobs[q_idx]
-            q_idx += 1
-            jname = sp["id"]
-            run_id = f"{jname}-{ts_now}-{s_i}"
-            unit_name = f"gemini-a631-bc-{jname}-{ts_now}"
-            spec_payload = json.dumps(sp)
+        q_idx = 0
+        ts_now = int(time.time())
+        for host, slots in host_slots:
+            for s_i, sl in enumerate(slots):
+                if q_idx >= len(queued_jobs):
+                    break
+                sp = queued_jobs[q_idx]
+                q_idx += 1
+                jname = sp["id"]
+                run_id = f"{jname}-{ts_now}-{os.getpid()}-{s_i}"
+                unit_name = f"gemini-a631-bc-{jname}-{ts_now}-{s_i}"
 
-            # Fail-closed whole-tree systemd-run --user --scope -p MemoryMax=<N>G + setsid process group!
-            remote_cmd = (
-                f"cd ~/{REMOTE_DIR} && "
-                f"cat > jobs/{shlex.quote(jname)}.spec.json << 'JSONEOF'\n{spec_payload}\nJSONEOF\n"
-                f"systemd-run --user --scope --quiet --unit={shlex.quote(unit_name)}-probe -p MemoryMax={sl['mem_gb']}G -- true && "
-                f"setsid -f bash -c "
-                + shlex.quote(
-                    f"exec </dev/null >/dev/null 2>&1; cd ~/{REMOTE_DIR} && "
-                    f"exec systemd-run --user --scope --quiet --unit={shlex.quote(unit_name)} "
-                    f"-p MemoryMax={sl['mem_gb']}G -- "
-                    f"taskset -c {sl['core_range']} "
-                    f"python3 fleet/fleet.py _run-job --base-dir ~/{REMOTE_DIR} "
-                    f"--spec-file jobs/{shlex.quote(jname)}.spec.json "
-                    f"--run-id {shlex.quote(run_id)} --threads {sl['cores']} --unit {shlex.quote(unit_name)}"
-                )
-                + " </dev/null >/dev/null 2>&1"
-            )
-            rc, _, err = run_ssh(host, remote_cmd, timeout=20)
-            if rc == 0:
-                print(
-                    f"[launch] Started {jname} (run_id={run_id}) on {host} "
-                    f"(cores {sl['core_range']}, systemd MemoryMax={sl['mem_gb']}G)"
-                )
-            else:
-                print(f"[launch] FAILED closed on {host} for {jname}: {err.strip()}")
+                remote_cmd = build_remote_launch_command(jname, run_id, unit_name, sl, sp, max_share=max_share)
+                rc, _, err = run_ssh(host, remote_cmd, timeout=25)
+                if rc == 0:
+                    print(
+                        f"[launch] Started & acknowledged {jname} (run_id={run_id}) on {host} "
+                        f"(cores {sl['core_range']}, systemd MemoryMax={sl['mem_gb']}G)"
+                    )
+                else:
+                    print(f"[launch] FAILED closed on {host} for {jname}: {err.strip() or 'worker did not acknowledge startup'}")
 
 
 def stop_our_jobs(hosts: list) -> None:
-    """Stop ONLY live process groups verified via /proc to belong to ~/gemini-a631-burnside-compute."""
+    """Stop ONLY live RUNNING process groups verified via /proc to belong to ~/gemini-a631-burnside-compute."""
+    hosts = dedupe_hosts(hosts)
     stop_script = r"""
 python3 - << 'PY'
 import glob, json, os, signal, sys
@@ -927,8 +1403,11 @@ for mf in metas:
     except Exception as e:
         print(f"REFUSED malformed {os.path.basename(mf)}: {e}")
         continue
-    status, pgid = fleet.verify_meta_ownership(m, base)
     jid = m.get("job", os.path.basename(mf))
+    if m.get("state") != "RUNNING":
+        print(f"{jid}: skipped terminal state {m.get('state')!r}")
+        continue
+    status, pgid = fleet.verify_meta_ownership(m, base)
     if status == "ALREADY_EXITED":
         print(f"{jid}: already exited")
     elif status == "REFUSED_OWNERSHIP_MISMATCH":
@@ -956,7 +1435,7 @@ def print_status_report(state: dict) -> None:
             continue
         print(
             f"  [{h['host'].upper()}] {h['nproc']} vCPU | load1={h['load1']:.2f} (~{h['free_cores_est']} free) | "
-            f"RAM {h['mem_avail_gb']}/{h['mem_total_gb']} GB free | disk {h.get('disk_avail_gb', 0):.1f} GB free | "
+            f"RAM {h['mem_avail_gb']:.1f}/{h['mem_total_gb']:.1f} GB free | disk {h.get('disk_avail_gb', 0):.1f} GB free | "
             f"staged={h['staged']} bins={h['bins_ready']} CI_runner={h['ci_runner_active']}"
         )
         for c in h.get("verified_certs", []):
@@ -987,10 +1466,18 @@ def main():
         ap.add_argument("--run-id", required=True)
         ap.add_argument("--threads", type=int, default=2)
         ap.add_argument("--unit", default="")
+        ap.add_argument("--core-range", default="")
+        ap.add_argument("--mem-gb", type=int, default=0)
         args = ap.parse_args()
         spec = json.loads(pathlib.Path(args.spec_file).expanduser().read_text(encoding="utf-8"))
         rc = run_verified_job_lifecycle(
-            pathlib.Path(args.base_dir).expanduser(), spec, args.run_id, args.threads, args.unit
+            pathlib.Path(args.base_dir).expanduser(),
+            spec,
+            args.run_id,
+            args.threads,
+            args.unit,
+            args.core_range,
+            args.mem_gb,
         )
         sys.exit(rc)
 
@@ -1002,7 +1489,7 @@ def main():
     ap.add_argument("--json", action="store_true", help="Emit raw JSON status")
     args = ap.parse_args()
 
-    hosts = [h.strip() for h in args.hosts.split(",") if h.strip()]
+    hosts = dedupe_hosts(args.hosts.split(","))
     if args.action == "status":
         st = probe_fleet(hosts)
         if args.json:

@@ -4,7 +4,7 @@
 # and runs:
 #   1. C++ core & regression unit tests for bbeam/hww34/central33 (tests/test_bbeam_core.cpp)
 #   2. C++ core & regression unit tests for c5bfs equivariance/P-cascades/T-edges (tests/test_c5bfs_core.cpp)
-#   3. Python verifier unit & regression test suite under `python3 -O` (tests/test_verifier.py, 17 suites)
+#   3. Python verifier unit & regression test suite under `python3 -O` (tests/test_verifier.py, 18 suites)
 #   4. Python finiteness, gems, batch-parser & §5a fleet/lifecycle tests (tests/test_finiteness_and_gems.py, 14 suites)
 #   5. Deterministic `--threads 1` CLI integration proofs (MIRROR, COLLAPSE, verified C5BFS_UNCOND, dashboard)
 set -euo pipefail
@@ -21,7 +21,7 @@ echo "[1/5] Compiling & running C++ unit tests (test_bbeam_core & test_c5bfs_cor
 "$CXX" -O2 -std=c++17 -Wall -Wextra -Werror -pthread "$HERE/tests/test_c5bfs_core.cpp" -o "$TMP/test_c5bfs_core"
 "$TMP/test_c5bfs_core"
 
-echo "[2/5] Running Python verifier unit & regression tests (17 tests under python3 -O) ..."
+echo "[2/5] Running Python verifier unit & regression tests (18 tests under python3 -O) ..."
 python3 -O -m unittest discover -s "$HERE/tests" -p "test_verifier.py" -v
 
 echo "[3/5] Running Python finiteness, research-gems & §5a fleet lifecycle tests (14 suites) ..."

@@ -67,18 +67,58 @@ class TestFinitenessAndGems(unittest.TestCase):
     def tearDownClass(cls):
         cls._tmpdir.cleanup()
 
-    def test_01_central33_basis_duality_and_conjugation_invariance(self):
+    def test_01_central33_basis_duality_conjugation_and_seven_mjs_q6_dichotomy(self):
         for idx, rt in enumerate(gems.BASIS_ROOTS_33):
             base, z = self.c33.collect(rt * 5)
             self.assertTrue(all(x == 0 for x in base), f"Basis root {rt}^5 not in N")
             expected = tuple(1 if q == idx else 0 for q in range(33))
             self.assertEqual(z, expected, f"Duality failed at slot {idx} ({rt})")
+            prof_rt = self.c33.profile(rt * 5)
+            # Regression (codex-2f29 #1 & gemini-6135 #2): ALL 32 basis fifths through length 6 vanish in Q_6!
+            self.assertEqual(prof_rt["scalar_Q6"], 1 if idx == 32 else 0, f"Wrong Q_6 on {rt}^5")
 
         p_j2 = self.c33.profile(target_net.J2_WORD)
         p_conj = self.c33.profile(gems.free_red("abBBA" + target_net.J2_WORD + gems.inv_w("abBBA")))
         self.assertTrue(p_j2["in_R"])
         self.assertEqual(p_j2["z"], p_conj["z"])
         self.assertEqual(p_j2["scalar_Q6"], 0)
+
+        # Compare all 139 primitive cyclic syllable types through cost 7 against burnside-star/score/Seven.mjs!
+        types_by_cost = {i: [] for i in range(8)}
+
+        def visit_types(syls, s):
+            if syls and (len(syls) % 2 == 0):
+                keep = True
+                inv_syls = [w.swapcase()[::-1] for w in reversed(syls)]
+                for idx_a, arr in enumerate((syls, inv_syls)):
+                    for j in range(len(arr)):
+                        rot = "".join(arr[j:] + arr[:j])
+                        if rot < s or (idx_a == 0 and j > 0 and rot == s):
+                            keep = False
+                            break
+                    if not keep:
+                        break
+                if keep:
+                    types_by_cost[len(s)].append(s)
+            choices = ("B", "b", "BB", "bb") if (len(syls) % 2 == 1) else ("A", "a", "AA", "aa")
+            for a in choices:
+                if len(s) + len(a) <= 7:
+                    visit_types(syls + [a], s + a)
+
+        visit_types([], "")
+        self.assertEqual([len(types_by_cost[i]) for i in range(2, 8)], [2, 4, 5, 16, 32, 80])
+        for cost in range(2, 7):
+            for w in types_by_cost[cost]:
+                self.assertEqual(self.c33.profile(w * 5)["scalar_Q6"], 0, f"Cost-{cost} relator {w}^5 != 0 in Q_6")
+
+        expected_seven_select = (
+            "AABABaB AABABab AABAbaB AABAbab AABaBAB AABaBAb AABaBab AABabAB AABabAb AABabab "
+            "AAbABaB AAbABab AAbAbaB AAbAbab AAbaBAB AAbaBAb AAbaBaB AAbabAB AAbabAb AAbabaB "
+            "ABABBAb ABABBab ABABabb ABAbABB ABAbAbb ABAbaBB ABAbabb ABAbbAb ABAbbaB ABAbbab "
+            "ABBABab ABBAbaB ABBaBAb ABBaBab ABBabAb ABaBBAb ABaBBab ABaBabb ABabAbb ABabbAb"
+        ).split()
+        got_seven_select = [w for w in sorted(types_by_cost[7]) if self.c33.profile(w * 5)["scalar_Q6"] != 0]
+        self.assertEqual(got_seven_select, expected_seven_select)
 
     def test_02_central33_profiles_on_comm_eplus_adjacent76_and_s1(self):
         eb = target_net.comm_w(target_net.E_PLUS, "b")
@@ -104,8 +144,34 @@ class TestFinitenessAndGems(unittest.TestCase):
         pos_rel = gems.free_red(target_net.U_POS34 + gems.inv_w(target_net.V_POS29))
         prof_pos = self.c33.profile(pos_rel)
         self.assertTrue(prof_pos["in_R"])
-        self.assertEqual(prof_pos["scalar_Q6"], 4)
+        self.assertEqual(prof_pos["scalar_Q6"], 3)
         self.assertEqual(prof_pos["q4syl_pair"], [3, 3])
+
+        # Off-diagonal Q_6 regression fixtures (codex-8e3d PR#34):
+        # 1) ("ABabAb")^5 has q4syl_pair == [1, 0] and scalar_Q6 == 0 (NOT 2!)
+        prof_ab6 = self.c33.profile("ABabAb" * 5)
+        self.assertEqual(prof_ab6["q4syl_pair"], [1, 0])
+        self.assertEqual(prof_ab6["scalar_Q6"], 0)
+        # 2) 124-letter W_GAP from SyllableFiltrationAndPotentialAudit.cpp:1185-1197 has q4syl_pair == [4, 2]
+        #    and raw scalar_Q6 == 2 != 0 (normalized (3 * 2) % 5 == 1, NOT 0 as (2*4+2)%5 falsely gave!)
+        def pow_f2(u: str, e: int) -> str:
+            return gems.free_red(u * e) if e >= 0 else gems.free_red(gems.inv_w(u) * (-e))
+
+        v_star = [
+            gems.free_red(pow_f2("Aba", -k) + pow_f2("b", -k) + "abA" + pow_f2("b", k - 1) + pow_f2("Aba", k + 1))
+            for k in range(5)
+        ]
+        w_gap = gems.free_red(
+            v_star[0] + gems.inv_w(v_star[3]) + gems.inv_w(v_star[0]) + v_star[1] + v_star[3]
+            + gems.inv_w(v_star[1]) + v_star[3] + v_star[2] + gems.inv_w(v_star[1]) + v_star[2]
+            + gems.inv_w(v_star[3]) + pow_f2(v_star[2], -2) + v_star[1]
+        )
+        self.assertEqual(len(w_gap), 124)
+        prof_wgap = self.c33.profile(w_gap)
+        self.assertTrue(prof_wgap["in_R"])
+        self.assertEqual(prof_wgap["q4syl_pair"], [4, 2])
+        self.assertEqual(prof_wgap["scalar_Q6"], 2)
+        self.assertEqual((3 * prof_wgap["scalar_Q6"]) % 5, 1)
 
     def test_03_bf37_affine_g4_and_double_area_homomorphism(self):
         words_le4 = []
@@ -202,12 +268,30 @@ class TestFinitenessAndGems(unittest.TestCase):
             self.assertEqual(v30.returncode, 0, v30.stderr)
             self.assertIn(expect_substr, v30.stdout)
 
-        # Reject mixed alphabet in bbeam CLI cleanly (exit 2)
+        # Reject mixed alphabet and negative --zeta in bbeam CLI cleanly (exit 2)
         r_bad = subprocess.run(
             [str(self.bbeam_bin), "--class", "3", "--word", "abxY", "--threads", "1"],
             capture_output=True, text=True,
         )
         self.assertEqual(r_bad.returncode, 2)
+        r_neg_zeta = subprocess.run(
+            [str(self.bbeam_bin), "--class", "3", "--word", "aaaaa", "--zeta", "-0.5", "--threads", "1"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(r_neg_zeta.returncode, 2)
+
+        # Explicit --mirror-aut selection (codex-8e3d): AbaB rejects non-tau_a target bbbbb, accepts W_54
+        r_bad_mir = subprocess.run(
+            [str(self.bbeam_bin), "--class", "3", "--word", "bbbbb", "--mirror-aut", "AbaB", "--threads", "1"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(r_bad_mir.returncode, 2)
+        r_w54_tauA = subprocess.run(
+            [str(self.bbeam_bin), "--class", "3", "--word", target_net.W54_WORD, "--mirror-aut", "AbaB",
+             "--beam", "8", "--steps", "1", "--maxlen", "64", "--threads", "1"],
+            capture_output=True, text=True,
+        )
+        self.assertIn(r_w54_tauA.returncode, (0, 1))
 
         # Regression (gemini-6135 A.1): --mode bidir-conj --light-only must reject disjoint heavy Central33 fibers!
         r_disjoint_heavy = subprocess.run(
@@ -337,6 +421,38 @@ class TestFinitenessAndGems(unittest.TestCase):
             )
             self.assertIn("SUCCESS-UNCONDITIONAL", rc.stdout)
 
+            # 4) --emit-cert safety regressions (codex-8e3d #5 & codex-2f29):
+            #    (a) multi-job batch file with single --emit-cert path MUST exit 2 instead of truncating first proof;
+            #    (b) missing parent directory for --emit-cert MUST exit 2 (never exit 0)!
+            two_jf = td_p / "two.jobs"
+            two_jf.write_text("one 40 400 ababababab\ntwo 40 400 aA\n", encoding="utf-8")
+            r_two_cert = subprocess.run(
+                [str(self.c5bfs_bin), "--mode", "unconditional", "--threads", "1",
+                 "--jobs", str(two_jf), "--emit-cert", str(td_p / "two.cert")],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r_two_cert.returncode, 2)
+            self.assertIn("single-job", r_two_cert.stderr)
+
+            r_bad_dir = subprocess.run(
+                [str(self.c5bfs_bin), "--mode", "unconditional", "--threads", "1",
+                 "--jobs", str(long_jf), "--emit-cert", str(td_p / "no_such_parent_dir" / "out.cert")],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r_bad_dir.returncode, 2)
+
+            # (c) LIMIT / non-collapsing run MUST unlink any pre-existing stale --emit-cert file (gemini-6135 PR#31 #2)!
+            self.assertTrue(cert_p.exists())
+            lim_jf = td_p / "j2_lim.jobs"
+            lim_jf.write_text("j2ab 38 1 AABabbabAbbABaabABABaBBabAbABababABBABaBab\n", encoding="utf-8")
+            r_lim = subprocess.run(
+                [str(self.c5bfs_bin), "--mode", "unconditional", "--threads", "1",
+                 "--jobs", str(lim_jf), "--emit-cert", str(cert_p)],
+                capture_output=True, text=True, check=True,
+            )
+            self.assertIn("LIMIT", r_lim.stdout)
+            self.assertFalse(cert_p.exists())
+
     def test_11_single_alphabet_boundary_normalization_regressions(self):
         # Regression (codex-8e3d §2): HWWCollector.is_trivial('xY') must be False (not True!),
         # and aut_compress_orbit on j2xy must match j2ab (36 syllables, non-empty)!
@@ -349,6 +465,10 @@ class TestFinitenessAndGems(unittest.TestCase):
         self.assertEqual(len(dig_ab), 36)
         self.assertEqual(dig_ab, dig_xy)
         self.assertEqual(orb_ab, orb_xy)
+        # Regression (codex-2f29): aut_compress_orbit scores upon discovery and enforces max_nodes inside loop!
+        dig_1122, _f2_1122, orb_1122 = target_net.aut_compress_orbit("abababAABB", max_nodes=120)
+        self.assertEqual(dig_1122, "1122")
+        self.assertLessEqual(len(orb_1122), 120)
         for bad in ("abxY", "0", "a B"):
             with self.assertRaises(ValueError):
                 self.hww.is_trivial(bad)
@@ -385,11 +505,36 @@ class TestFinitenessAndGems(unittest.TestCase):
         self.assertFalse(ok_d)
         self.assertIn("disk", reason_d)
 
-        # 4) --max-share > 0.5 -> MUST RAISE ValueError!
+        # Exact unrounded KiB boundary guards (codex-8e3d PR#34):
+        # 3,145,727 KiB (< 3 GiB = 3,145,728 KiB, even though round(..., 2) == 3.00) -> MUST REFUSE!
+        h_kib_disk = {
+            "reachable": True, "bins_ready": True,
+            "disk_avail_kib": 3145727, "disk_avail_gb": 3145727 / 1048576.0,
+            "nproc": 48, "free_cores_est": 40,
+            "mem_total_kib": 98566144, "mem_avail_kib": 83886080,
+            "mem_total_gb": 94.0, "mem_avail_gb": 80.0,
+            "ci_runner_active": False, "processes": [],
+        }
+        self.assertFalse(fleet.compute_host_slot_budget(h_kib_disk, max_share=0.5)[0])
+        self.assertFalse(fleet.check_stage_host_guard(h_kib_disk)[0])
+
+        # 8,388,607 KiB available on 33,554,432 KiB (32 GiB) (< 25% = 8,388,608 KiB, though round(..., 1) == 8.0) -> MUST REFUSE!
+        h_kib_mem = {
+            "reachable": True, "bins_ready": True,
+            "disk_avail_kib": 41943040, "disk_avail_gb": 40.0,
+            "nproc": 32, "free_cores_est": 24,
+            "mem_total_kib": 33554432, "mem_avail_kib": 8388607,
+            "mem_total_gb": 32.0, "mem_avail_gb": 8388607 / 1048576.0,
+            "ci_runner_active": False, "processes": [],
+        }
+        self.assertFalse(fleet.compute_host_slot_budget(h_kib_mem, max_share=0.5)[0])
+        self.assertFalse(fleet.check_stage_host_guard(h_kib_mem)[0])
         with self.assertRaises(ValueError):
             fleet.compute_host_slot_budget(h_low_disk, max_share=0.55)
 
-        # 5) CI runner online on 48-core big -> total cores <= 8, pinned strictly in upper half [24..47]!
+        # 5) CI runner online on 48-core big -> total cores <= 8, pinned strictly in upper half [24..47],
+        #    AND cumulative repeat launches deduct existing burnside-compute cores (codex-2f29 #4, codex-8e3d #2)!
+        self.assertEqual(fleet.dedupe_hosts(["big", "mega", "big", " mega ", ""]), ["big", "mega"])
         h_ci = {
             "reachable": True, "bins_ready": True, "disk_avail_gb": 40.0,
             "nproc": 48, "free_cores_est": 44, "mem_total_gb": 94.0, "mem_avail_gb": 80.0,
@@ -402,12 +547,66 @@ class TestFinitenessAndGems(unittest.TestCase):
             for c in fleet.parse_core_list(s["core_range"], 48):
                 self.assertGreaterEqual(c, 24)
 
-        # 6) Strict `is_process_ours` & `verify_meta_ownership` refusal on foreign/reused PID!
+        # Cumulative CI reproduction: existing burnside-compute affinity 40-47 already consumes all 8 CI cores -> REFUSE!
+        h_ci_already_8 = {
+            "reachable": True, "bins_ready": True, "disk_avail_gb": 40.0,
+            "nproc": 48, "free_cores_est": 40, "mem_total_gb": 94.0, "mem_avail_gb": 80.0,
+            "ci_runner_active": True,
+            "processes": [{"ours": True, "affinity": "40-47", "cpu_pct": 800.0}],
+        }
+        ok_ci8, reason_ci8, slots_ci8 = fleet.compute_host_slot_budget(h_ci_already_8, max_share=0.5)
+        self.assertFalse(ok_ci8, reason_ci8)
+        self.assertEqual(slots_ci8, [])
+
+        # Partial CI reservation (44-47 = 4 cores active) -> allows at most 4 new cores (40-43), never 8!
+        h_ci_partial_4 = dict(h_ci_already_8, processes=[{"ours": True, "affinity": "44-47", "cpu_pct": 400.0}])
+        ok_ci4, _, slots_ci4 = fleet.compute_host_slot_budget(h_ci_partial_4, max_share=0.5)
+        self.assertTrue(ok_ci4)
+        self.assertEqual(sum(s["cores"] for s in slots_ci4), 4)
+
+        # Stage guard refuses below 25% CPU/RAM floor; remote launch cmd gates spec write with `&&` + worker ack
+        ok_stg, _, _ = fleet.check_stage_host_guard(h_2f29)
+        self.assertFalse(ok_stg)
+        lcmd = fleet.build_remote_launch_command(
+            "j_test", "j_test-123-0", "unit-123", {"cores": 4, "core_range": "44-47", "mem_gb": 6},
+            {"id": "j_test", "claim": {"mode": "collapse", "max_root_len": 0, "target": "aaaaa"}},
+        )
+        self.assertIn("jobs/j_test.j_test-123-0.spec.json", lcmd)
+        self.assertIn("JSONEOF\n} && mv -f", lcmd)
+        self.assertIn(".host_launch.lock", lcmd)
+        self.assertIn('m.get("run_id") == rid', lcmd)
+
+        # Cumulative RAM deduction: if existing live meta already reserved 40G on 94G host (avail 48G),
+        # non_our_avail <= 48G -> floor(48*0.5) - 40 <= 0 -> MUST REFUSE additional launch!
+        h_ram_sat = {
+            "reachable": True, "bins_ready": True, "disk_avail_gb": 40.0,
+            "nproc": 48, "free_cores_est": 40, "mem_total_gb": 94.0, "mem_avail_gb": 48.0,
+            "ci_runner_active": False, "processes": [],
+            "job_metas": {"j_active": {"job": "j_active", "state": "RUNNING", "live": True, "core_range": "44-47", "mem_gb": 40}},
+        }
+        ok_rsat, _, _ = fleet.compute_host_slot_budget(h_ram_sat, max_share=0.5)
+        self.assertFalse(ok_rsat)
+
+        # 6) Strict `is_process_ours` & `verify_meta_ownership` refusal on foreign/reused PID & file readers!
         base = "/home/user/gemini-a631-burnside-compute"
         self.assertFalse(fleet.is_process_ours(base, "/tmp/other", "/tmp/other/bbeam", "./bbeam --word aA"))
+        self.assertFalse(fleet.is_process_ours(base, "/home/user/other", "/bin/cat", f"cat {base}/README.md"))
+        self.assertFalse(fleet.is_process_ours(base, "/home/user/other", "/usr/bin/less", f"less {base}/README.md"))
+        self.assertFalse(fleet.is_process_ours(base, "/home/user/other", "/usr/bin/python3", f"python3 /tmp/x.py {base}/README.md"))
         self.assertTrue(fleet.is_process_ours(base, base, f"{base}/bin/bbeam", "./bin/bbeam --word aA"))
+        self.assertTrue(fleet.is_process_ours(base, base, "/usr/bin/python3", "python3 fleet/fleet.py _run-job --base-dir x"))
 
-        meta = {"job": "j1", "pid": 4242, "pgid": 4242, "start_ticks": 999111, "base_dir": base}
+        # Exact codex-8e3d & gemini-6135 reproduction: dead leader pid=100 + unrelated cat reader pid=101 in pgid=100
+        b_rev = "/home/review/" + fleet.REMOTE_DIR
+        m_rev = dict(state="VERIFIED", pid=100, pgid=100, start_ticks=9, base_dir=b_rev)
+        ps_rev = {101: dict(pgid=100, start_ticks=10, cwd="/home/review/other",
+                            exe="/bin/cat", cmd="cat " + b_rev + "/README.md")}
+        self.assertEqual(fleet.verify_meta_ownership(m_rev, b_rev, ps_rev), ("REFUSED_OWNERSHIP_MISMATCH", 0))
+        # Even if state were RUNNING, missing leader pid=100 MUST refuse!
+        m_rev_run = dict(m_rev, state="RUNNING")
+        self.assertEqual(fleet.verify_meta_ownership(m_rev_run, b_rev, ps_rev), ("REFUSED_OWNERSHIP_MISMATCH", 0))
+
+        meta = {"job": "j1", "state": "RUNNING", "pid": 4242, "pgid": 4242, "start_ticks": 999111, "base_dir": base}
         # Stale reused PID belonging to another agent -> REFUSED_OWNERSHIP_MISMATCH
         foreign_table = {
             4242: {"pgid": 4242, "start_ticks": 888222, "cwd": "/home/user/other-agent", "exe": "/usr/bin/sleep", "cmd": "sleep 99"}
@@ -427,6 +626,15 @@ class TestFinitenessAndGems(unittest.TestCase):
         # Already exited PID -> ALREADY_EXITED
         st_dead, _ = fleet.verify_meta_ownership(meta, base, proc_table={})
         self.assertEqual(st_dead, "ALREADY_EXITED")
+
+        # Leader with missing/foreign cwd MUST also refuse (codex-2127 PR#30 #1)
+        bad_cwd_table = {
+            4242: {"pgid": 4242, "start_ticks": 999111, "cwd": "/tmp", "exe": f"{base}/bin/bbeam", "cmd": f"{base}/bin/bbeam"}
+        }
+        self.assertEqual(
+            fleet.verify_meta_ownership(meta, base, proc_table=bad_cwd_table),
+            ("REFUSED_OWNERSHIP_MISMATCH", 0),
+        )
 
         # Verified ours -> VERIFIED_OURS
         good_table = {
@@ -457,8 +665,46 @@ class TestFinitenessAndGems(unittest.TestCase):
             for sp in batch:
                 self.assertNotIn(sp["id"], consumed)
                 consumed.append(sp["id"])
-                done_metas[sp["id"]] = {"job": sp["id"], "state": "FINISHED_NO_HIT", "live": False}
+                done_metas[sp["id"]] = {
+                    "job": sp["id"],
+                    "state": "FINISHED_NO_HIT",
+                    "claim": sp["claim"],
+                    "search_sig": sp["search_sig"],
+                    "live": False,
+                }
         self.assertEqual(consumed, [s["id"] for s in specs])
+
+        # Regression (codex-2f29 #3, codex-8e3d #3, gemini-6135 #3):
+        # Raw telemetry SOLVED with meta REJECTED_CERT MUST remain retryable (never retired by select_jobs_for_launch)!
+        rej_state = {
+            "hosts": [{
+                "processes": [],
+                "job_metas": {"j": {"job": "j", "state": "REJECTED_CERT", "live": False}},
+                "telemetry": [{"job": "j", "status": "SOLVED"}],
+                "verified_certs": [],
+            }]
+        }
+        self.assertEqual(fleet.select_jobs_for_launch([{"id": "j"}], rej_state, 1), [{"id": "j"}])
+
+        # Obsolete verified run for an old claim on the same job ID MUST NOT retire a revised manifest claim!
+        old_claim = {"mode": "collapse", "max_root_len": 0, "target": "aaaaa"}
+        new_claim = {"mode": "collapse", "max_root_len": 0, "target": "bbbbb"}
+        obs_state = {
+            "hosts": [{
+                "host": "big",
+                "processes": [],
+                "job_metas": {"j": {"job": "j", "state": "VERIFIED", "run_id": "r1", "claim": old_claim, "live": False}},
+                "telemetry": [],
+                "verified_certs": [{"job": "j", "run_id": "r1", "claim": old_claim, "file": "j.accepted.json", "summary": "ACCEPTED [COLLAPSE]"}],
+            }]
+        }
+        new_spec = {"id": "j", "claim": new_claim, "search_sig": {"claim": new_claim, "beam": 100}}
+        self.assertFalse(fleet.evaluate_job_fleet_status(new_spec, obs_state)["verified"])
+        self.assertEqual(fleet.select_jobs_for_launch([new_spec], obs_state, 1), [new_spec])
+        self.assertNotEqual(
+            dashboard.classify_job_display_state(None, None, obs_state["hosts"][0]["verified_certs"][0], expected_claim=new_claim),
+            "VERIFIED",
+        )
 
     def test_14_atomic_cert_lifecycle_and_fail_closed_dashboard_gating(self):
         with tempfile.TemporaryDirectory() as td:
@@ -513,15 +759,50 @@ class TestFinitenessAndGems(unittest.TestCase):
                 dashboard.classify_job_display_state({"status": "SOLVED", "alive": False}, None, cert_c),
                 "VERIFIED",
             )
-            # Stale run_id mismatch MUST fail closed
+            # Stale run_id or mismatched expected_claim MUST fail closed
             stale_cert = dict(cert_c, run_id="old-run-0")
             self.assertFalse(fleet.validate_accepted_cert_record(stale_cert, meta_c, "unit_test_job"))
+            self.assertFalse(
+                fleet.validate_accepted_cert_record(
+                    cert_c, meta_c, "unit_test_job",
+                    expected_claim={"mode": "collapse", "max_root_len": 0, "target": "b"},
+                )
+            )
 
             # Case D: Rerun following success where solver FAILS -> prior accepted.json is PURGED!
             write_solver_script("import sys\nsys.exit(1)\n")
             rc_d = fleet.run_verified_job_lifecycle(base, spec, "run-D", threads=1)
             self.assertNotEqual(rc_d, 0)
             self.assertFalse(acc_p.exists())
+
+            # Case E (codex-2f29 #3 reproduction): mismatched claim.target="b" vs verifier_argv=["--target","aaaaa"]
+            # with a valid a^5 proof MUST fail closed (exit 2, FAILED_SOLVER, NO accepted.json)!
+            write_solver_script(
+                'print("MODE: COLLAPSE\\nStart (len 5): aaaaa\\n  Turn 1: rot=0, mult by (a)^-5 -> len 0\\n")\n'
+            )
+            spoof_spec = {
+                "id": "unit_test_job",
+                "mode": "collapse",
+                "solver_argv_base": [sys.executable, str(fake_solver)],
+                "verifier_argv": ["--target", "aaaaa"],
+                "claim": {"mode": "collapse", "max_root_len": 0, "target": "b"},
+            }
+            rc_e = fleet.run_verified_job_lifecycle(base, spoof_spec, "run-E", threads=1)
+            self.assertEqual(rc_e, 2)
+            self.assertFalse(acc_p.exists())
+            self.assertEqual(json.loads(meta_p.read_text(encoding="utf-8"))["state"], "FAILED_SOLVER")
+
+            # And if verifier_argv is omitted on claim.target="b", claim-derived verifier_argv rejects a^5 proof!
+            spoof_spec_no_va = {
+                "id": "unit_test_job",
+                "mode": "collapse",
+                "solver_argv_base": [sys.executable, str(fake_solver)],
+                "claim": {"mode": "collapse", "max_root_len": 0, "target": "b"},
+            }
+            rc_e2 = fleet.run_verified_job_lifecycle(base, spoof_spec_no_va, "run-E2", threads=1)
+            self.assertEqual(rc_e2, 1)
+            self.assertFalse(acc_p.exists())
+            self.assertEqual(json.loads(meta_p.read_text(encoding="utf-8"))["state"], "REJECTED_CERT")
 
 
 if __name__ == "__main__":

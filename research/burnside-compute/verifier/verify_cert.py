@@ -286,6 +286,10 @@ def replay_linear_chain(start_line_info, turns, max_root_len: int = 0):
     return start_word, cur, factors, peak
 
 
+def _new_section_dict() -> dict:
+    return {"start": None, "cyc_turns": [], "lin_turns": [], "c5_start": None, "c5_turns": []}
+
+
 def parse_stream(lines):
     mode = "COLLAPSE"
     mode_seen = False
@@ -314,11 +318,11 @@ def parse_stream(lines):
             cur_sec = ms.group(1)
             if cur_sec in sections:
                 reject(f"duplicate section [{cur_sec}]")
-            sections[cur_sec] = {"start": None, "cyc_turns": [], "lin_turns": []}
+            sections[cur_sec] = _new_section_dict()
             continue
         m_st = RE_START.match(line)
         if m_st:
-            entry = sections.setdefault(cur_sec, {"start": None, "cyc_turns": [], "lin_turns": []})
+            entry = sections.setdefault(cur_sec, _new_section_dict())
             if entry["start"] is not None:
                 reject(f"multiple Start lines in section [{cur_sec}]")
             entry["start"] = (int(m_st.group(1)), m_st.group(2))
@@ -341,14 +345,14 @@ def parse_stream(lines):
             continue
         m_c5s = RE_C5_START.match(line)
         if m_c5s:
-            entry = sections.setdefault(cur_sec, {"start": None, "cyc_turns": [], "lin_turns": [], "c5_start": None, "c5_turns": []})
-            if entry.get("c5_start") is not None:
+            entry = sections.setdefault(cur_sec, _new_section_dict())
+            if entry["c5_start"] is not None:
                 reject("multiple C5Start lines in certificate stream")
             entry["c5_start"] = (int(m_c5s.group(1)), m_c5s.group(2))
             continue
         m_c5p = RE_C5_P_TURN.match(line)
         if m_c5p:
-            if cur_sec not in sections or sections[cur_sec].get("c5_start") is None:
+            if cur_sec not in sections or sections[cur_sec]["c5_start"] is None:
                 reject("C5Turn line appeared before C5Start line")
             sections[cur_sec]["c5_turns"].append(
                 ("P", int(m_c5p.group(1)), int(m_c5p.group(2)), m_c5p.group(3), int(m_c5p.group(4)), m_c5p.group(5))
@@ -356,7 +360,7 @@ def parse_stream(lines):
             continue
         m_c5a = RE_C5_A_TURN.match(line)
         if m_c5a:
-            if cur_sec not in sections or sections[cur_sec].get("c5_start") is None:
+            if cur_sec not in sections or sections[cur_sec]["c5_start"] is None:
                 reject("C5Turn line appeared before C5Start line")
             sections[cur_sec]["c5_turns"].append(
                 ("A", int(m_c5a.group(1)), int(m_c5a.group(2)), int(m_c5a.group(3)), int(m_c5a.group(4)),
@@ -420,6 +424,11 @@ def main():
 
     if aut_seen and mode != "MIRROR":
         reject(f"MIRROR_AUT header is not permitted in {mode} mode")
+
+    if mode != "C5BFS":
+        for sname, sec_d in sections.items():
+            if sec_d["c5_start"] is not None or sec_d["c5_turns"]:
+                reject(f"C5Start/C5Turn records are not permitted in {mode} mode (section [{sname}])")
 
     rl_tag = f" max_root_len={args.max_root_len}" if args.max_root_len > 0 else ""
 

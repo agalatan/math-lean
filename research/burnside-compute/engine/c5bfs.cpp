@@ -18,10 +18,10 @@
 //   2. Equivariant A-moves: iterates all 4 pre-scales c in {1..4} on the moved generator across
 //      all 4 shear parameters b in {1..4} and BOTH positive and balanced F_2 spellings (64 trials),
 //      making A-moves closed under canon(w)'s 16 diagonal power maps (x^a0, y^a1).
-//   3. Fast & exact P-moves: prunes impossible periods p > (cap + n + 2) / 5 and non-matching runs
-//      before allocating, removes the arbitrary p <= 40 ceiling, and with --exact-p also enumerates
-//      short (< p-syllable) partial-exponent boundary merges and outer stems so exhaustion under cap
-//      on small caps is genuinely complete.
+//   3. Fast & untruncated prefix/short P-moves: evaluates all literal prefix lengths p = 1..n across
+//      every rotation without arbitrary p <= 40 truncation, and with --exact-p adds 1-syllable
+//      partial boundary merges plus all 2-syllable and 3-syllable fifth powers. Frontier exhaustion
+//      is strictly relative to this generated move graph (not arbitrary non-prefix >= 4-syllable roots).
 //   4. Repaired & accelerated T-moves: allows length-increasing |u| + |u'| <= 34 replacements across
 //      both table lookup and MITM, packs 4-bit word length into table entries to skip useless DRAM scans,
 //      updates HWW vectors incrementally, and uses early-aborted O(n) canon(w) (~15x faster).
@@ -42,6 +42,7 @@
 #include <sstream>
 #include <string>
 #include <thread>
+#include <unistd.h>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -664,6 +665,28 @@ int main(int argc, char **argv) {
     }
   }
 
+  if (!emit_cert_path.empty()) {
+    if (jobList.size() != 1) {
+      cerr << "input error: --emit-cert requires a single-job input file (got "
+           << jobList.size() << " jobs)\n";
+      return 2;
+    }
+    // Purge any stale certificate at destination BEFORE running so LIMIT/EXHAUSTED/NOT-IN-K never leaves old proofs!
+    std::remove(emit_cert_path.c_str());
+    if (ifstream(emit_cert_path).good()) {
+      cerr << "output error: cannot remove stale --emit-cert file " << emit_cert_path << "\n";
+      return 2;
+    }
+    string probe_tmp = emit_cert_path + ".tmp." + to_string(long(getpid()));
+    ofstream probe_f(probe_tmp, ios::out | ios::trunc);
+    if (!probe_f.is_open() || !probe_f.good()) {
+      cerr << "output error: cannot write --emit-cert destination " << emit_cert_path << "\n";
+      return 2;
+    }
+    probe_f.close();
+    std::remove(probe_tmp.c_str());
+  }
+
   hww34::Collector col;
   col.init(min(threads, 8));
 
@@ -758,13 +781,13 @@ int main(int argc, char **argv) {
       }
       for (auto &th : pool) th.join();
 
+      long best_cond_short = -1;
+      string best_cond_status = "";
       for (size_t b = 0; b < batch.size() && found < 0; ++b) {
         ++expanded;
         uint32_t pid = batch[b];
         bool par_clean = nodes[pid].clean_uncond;
 
-        long best_cond_short = -1;
-        string best_cond_status = "";
         for (auto &x : res[b]) {
           bool step_clean = par_clean && (x.tag != 'T');
           auto it = idx.find(x.s);
@@ -798,7 +821,7 @@ int main(int argc, char **argv) {
             break;
           }
           if (allow_T && l <= 34) {
-            // Defer <=34 conditional stop until finishing res[b] so an l==0 collapse in the same batch wins!
+            // Defer <=34 conditional stop across the ENTIRE parallel batch so any l==0 collapse wins!
             if (best_cond_short < 0 || (step_clean && best_cond_status != "SUCCESS-CONDITIONAL-SHORT")) {
               best_cond_short = nid;
               best_cond_status = step_clean ? "SUCCESS-CONDITIONAL-SHORT" : "SUCCESS-CONDITIONAL-T";
@@ -807,11 +830,10 @@ int main(int argc, char **argv) {
           }
           bucket[l].push_back(nid);
         }
-        if (found < 0 && best_cond_short >= 0) {
-          found = best_cond_short;
-          status = best_cond_status;
-          break;
-        }
+      }
+      if (found < 0 && best_cond_short >= 0) {
+        found = best_cond_short;
+        status = best_cond_status;
       }
 
       if (!telemetry_path.empty() && (expanded % 256 == 0 || found >= 0)) {
@@ -843,13 +865,26 @@ int main(int argc, char **argv) {
                nd.s.size(), nd.witness.c_str(), nd.s.c_str());
       }
       if (!emit_cert_path.empty() && status == "SUCCESS-UNCONDITIONAL") {
-        ofstream cf_out(emit_cert_path);
+        string tmp_cert = emit_cert_path + ".tmp." + to_string(long(getpid()));
+        ofstream cf_out(tmp_cert, ios::out | ios::trunc);
+        if (!cf_out.is_open()) {
+          cerr << "output error: failed to open " << tmp_cert << "\n";
+          return 2;
+        }
         cf_out << "MODE: C5BFS\n";
         cf_out << "C5Start (len " << nodes[path[0]].s.size() << "): " << nodes[path[0]].s << "\n";
         for (size_t pi = 1; pi < path.size(); ++pi) {
           const auto &nd = nodes[path[pi]];
           cf_out << "  C5Turn " << pi << ": " << nd.tag << " " << nd.witness
                  << " -> len " << nd.s.size() << " canon=" << nd.s << "\n";
+        }
+        cf_out.flush();
+        bool ok_write = cf_out.good();
+        cf_out.close();
+        if (!ok_write || std::rename(tmp_cert.c_str(), emit_cert_path.c_str()) != 0) {
+          std::remove(tmp_cert.c_str());
+          cerr << "output error: failed to finalize --emit-cert file " << emit_cert_path << "\n";
+          return 2;
         }
       }
     }

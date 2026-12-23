@@ -330,6 +330,53 @@ class TestVerifyCert(unittest.TestCase):
         r_wrong_word = self.run_verifier(cert_c5, ["--c5-target", "aabABABaBBabAbABababABBABaBabAABabbabAbbAB"])
         self.assertNotEqual(r_wrong_word.returncode, 0)
 
+    def test_18_regression_rejects_stray_c5_records_in_non_c5_modes(self):
+        # 1) codex-8e3d reproduction: C5Start AFTER Start in MODE: COLLAPSE (must reject cleanly without KeyError!)
+        after_cert = (
+            "MODE: COLLAPSE\n"
+            "Start (len 0): \n"
+            "C5Start (len 10): 1111111111\n"
+        )
+        r_after = self.run_verifier(after_cert, ["--target", "aA"])
+        self.assertNotEqual(r_after.returncode, 0)
+        self.assertIn("REJECTED:", r_after.stderr)
+        self.assertNotIn("Traceback", r_after.stderr)
+
+        # 2) codex-2f29 reproduction: C5Start + out-of-range C5Turn 999 BEFORE Start in MODE: COLLAPSE
+        before_cert = (
+            "MODE: COLLAPSE\n"
+            "C5Start (len 10): 1111111111\n"
+            "  C5Turn 999: P rot=999 mult=(BA)^5 -> len 0 canon=\n"
+            "Start (len 0): \n"
+        )
+        r_before = self.run_verifier(before_cert, ["--target", "aA"])
+        self.assertNotEqual(r_before.returncode, 0)
+        self.assertIn("REJECTED:", r_before.stderr)
+        self.assertNotIn("Traceback", r_before.stderr)
+
+        # 3) Stray C5Start inside MIRROR, BIDIR_CONJ, and BIDIR_EQ sections
+        mirror_stray = (
+            "MODE: MIRROR\n"
+            "MIRROR_AUT: AbaB\n"
+            "[PATH 1]\nStart (len 0): \nC5Start (len 0): \n"
+            "[PATH 2]\nStart (len 0): \n"
+        )
+        self.assertNotEqual(self.run_verifier(mirror_stray, ["--target", "aA"]).returncode, 0)
+
+        conj_stray = (
+            "MODE: BIDIR_CONJ\n"
+            "[PATH A]\nStart (len 0): \nC5Start (len 0): \n"
+            "[PATH B]\nStart (len 0): \n"
+        )
+        self.assertNotEqual(self.run_verifier(conj_stray, ["--target", "aA", "--target-b", "bB"]).returncode, 0)
+
+        eq_stray = (
+            "MODE: BIDIR_EQ\n"
+            "[PATH LHS]\nStart (len 0): \nC5Start (len 0): \n"
+            "[PATH RHS]\nStart (len 0): \n"
+        )
+        self.assertNotEqual(self.run_verifier(eq_stray, ["--lhs", "", "--rhs", ""]).returncode, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -66,6 +66,41 @@ int main() {
     auto z = c33.coords_encoded(hww, kw);
     assert(central33::CentralCollector::scalar_q6(z) == 0);
   }
+  // Regression (codex-2f29 #1 & gemini-6135 #2):
+  // scalar_q6(z) = z[32] % 5 MUST vanish on ALL 32 basis fifth powers through length 6 (slots 0..31,
+  // including slot 31 = "ABabAb") AND on ALL 1,104 cyclically reduced words |w| <= 6, while equal to 1 on slot 32!
+  {
+    const auto &broots = central33::basis_roots_ascii();
+    for (int q = 0; q < 33; ++q) {
+      string r_enc = encode_str(broots[q]);
+      string r5;
+      for (int k = 0; k < 5; ++k) r5 += r_enc;
+      auto zq = c33.coords_encoded(hww, r5);
+      assert(central33::CentralCollector::scalar_q6(zq) == (q == 32 ? 1 : 0));
+    }
+    int cyc_le6_count = 0;
+    string cur_w;
+    auto dfs_cyc6 = [&](auto &self, int target_len) -> void {
+      if (int(cur_w.size()) == target_len) {
+        if (inv_let(uint8_t(cur_w.front())) == int(uint8_t(cur_w.back()))) return;
+        ++cyc_le6_count;
+        string w5;
+        w5.reserve(5 * target_len);
+        for (int k = 0; k < 5; ++k) w5 += cur_w;
+        auto zw = c33.coords_encoded(hww, w5);
+        assert(central33::CentralCollector::scalar_q6(zw) == 0);
+        return;
+      }
+      for (int c = 0; c < 4; ++c) {
+        if (!cur_w.empty() && inv_let(uint8_t(cur_w.back())) == c) continue;
+        cur_w.push_back(char(c));
+        self(self, target_len);
+        cur_w.pop_back();
+      }
+    };
+    for (int L = 1; L <= 6; ++L) dfs_cyc6(dfs_cyc6, L);
+    assert(cyc_le6_count == 1104);
+  }
   // Verify [[E_+, b], E_+] lies in [N, N] <= [N, F_2] (ZERO central defect across all 33 coords),
   // whereas PR #807's S_76 = [U_46, w_12] has U_46, w_12 outside N and NONZERO Central33 gradient!
   {
@@ -162,8 +197,99 @@ int main() {
   assert(c5_syllable_count(J1, true) == 36);
   assert(c5_syllable_count(J2, true) == 36);
   assert(c5_syllable_count(encode_str("aaaaa"), false) == 0);
-  assert(periodic_bonus(encode_str("abababab"), true) > 0);
+  // Rotation invariance of periodic_bonus (codex-2f29 PR#33 #3: a^40 b^5 vs a^39 b^5 a -> both 68!)
+  {
+    string w45_a = encode_str(string(40, 'a') + "bbbbb");
+    string w45_b = encode_str(string(39, 'a') + "bbbbba");
+    assert(canon_rot(w45_a) == canon_rot(w45_b));
+    assert(periodic_bonus(w45_a, true) == 68);
+    assert(periodic_bonus(w45_b, true) == 68);
+    for (size_t r = 0; r < J2.size(); ++r) {
+      string rot_j2 = J2.substr(r) + J2.substr(0, r);
+      assert(periodic_bonus(rot_j2, true) == periodic_bonus(J2, true));
+    }
+  }
   assert(lag3_and_repeat_bonus(encode_str("abaabaab")) > lag3_and_repeat_bonus(encode_str("abABaBab")));
+  // Exact repeat-bonus calibration regressions (codex-2f29 #2, codex-8e3d #4, gemini-6135 #1):
+  assert(lag3_and_repeat_bonus(encode_str("aaaaaaaaaaaaaaa")) == 615);     // a^15 = 41 * 15
+  assert(lag3_and_repeat_bonus(encode_str("abababababababababab")) == 480); // (ab)^10 = 24 * 20
+  assert(lag3_and_repeat_bonus(encode_str("abababababab")) == 288);         // (ab)^6 = 24 * 12
+
+  // Verify bounded max-heap candidate retention on (ab)^10 matches unpruned full sort 100% (zero pre-cutoff drops!)
+  {
+    string w_ab10 = canon_rot(encode_str("abababababababababab"));
+    auto z_ab10 = c33.coords_encoded(hww, w_ab10);
+    vector<uint32_t> p_ab10;
+    fws.seed_parent(dfa3, w_ab10, p_ab10);
+    string ww = w_ab10 + w_ab10;
+    struct SimpleCand {
+      double sc;
+      string ck;
+      bool operator<(const SimpleCand &o) const { return sc != o.sc ? sc < o.sc : ck < o.ck; }
+    };
+    vector<SimpleCand> all_cands;
+    unordered_map<string, double> seen_best;
+    for (const string &pr : light_prims) {
+      for (const string &u : {pr, inv_word(pr)}) {
+        int p = int(u.size());
+        string uu = u + u;
+        set<string> rots;
+        for (int j = 0; j < p; ++j) rots.insert(uu.substr(j, p));
+        for (const string &s : rots) {
+          string s5_inv;
+          string si = inv_word(s);
+          for (int r = 0; r < 5; ++r) s5_inv += si;
+          auto zd = c33.coords_encoded(hww, s5_inv);
+          int min_m = (p <= 2) ? 1 : 2;
+          for (int i = 0; i < int(w_ab10.size()); ++i) {
+            int k = 0;
+            while (k < int(w_ab10.size()) && k < 5 * p && ww[i + k] == s[k % p]) ++k;
+            if (k < min_m) continue;
+            string raw;
+            if (5 * p > k) raw.append(s5_inv, 0, 5 * p - k);
+            if (int(w_ab10.size()) > k) raw.append(ww, i + k, int(w_ab10.size()) - k);
+            string cyc = cyc_reduce(raw);
+            int clen = int(cyc.size());
+            if (clen == 0 || clen < int(w_ab10.size()) || clen > 40) continue;
+            string ck = canon_rot(cyc);
+            int fn = fws.eval_delta(dfa3, p_ab10[i], s5_inv);
+            int syl = c5_syllable_count(cyc, true);
+            int pbon = periodic_bonus(cyc, true);
+            int rbon = lag3_and_repeat_bonus(cyc);
+            auto zn = c33.step_z(z_ab10, zd, false);
+            int zcost = central33::CentralCollector::lee_cost(zn, 3);
+            double sc = double(fn) + 0.65 * clen + 0.25 * syl + 0.60 * zcost - 0.35 * pbon - 0.18 * rbon;
+            if (!seen_best.count(ck)) {
+              seen_best[ck] = sc;
+              all_cands.push_back({sc, ck});
+            }
+          }
+        }
+      }
+    }
+    // Check that codex-8e3d's child AAAA b (ab)^9 is present and properly ranked in a bounded cap-8 max-heap!
+    string child_8e3d = canon_rot(cyc_reduce(encode_str("AAAAb") + encode_str("ababababababababab")));
+    assert(seen_best.count(child_8e3d) == 1);
+    const size_t cap_k = 8;
+    assert(all_cands.size() > cap_k);
+    vector<SimpleCand> heap_k;
+    for (const auto &c : all_cands) {
+      if (heap_k.size() < cap_k) {
+        heap_k.push_back(c);
+        if (heap_k.size() == cap_k) make_heap(heap_k.begin(), heap_k.end());
+      } else if (c < heap_k.front()) {
+        pop_heap(heap_k.begin(), heap_k.end());
+        heap_k.back() = c;
+        push_heap(heap_k.begin(), heap_k.end());
+      }
+    }
+    sort(heap_k.begin(), heap_k.end());
+    sort(all_cands.begin(), all_cands.end());
+    for (size_t idx = 0; idx < cap_k; ++idx) {
+      assert(heap_k[idx].ck == all_cands[idx].ck);
+      assert(heap_k[idx].sc == all_cands[idx].sc);
+    }
+  }
 
   // Unit-test emit_unfolded_cyclic_chain across a <theta>-flipped intermediate node!
   {
@@ -180,9 +306,9 @@ int main() {
     string c2 = canon_rot(raw2);
 
     vector<HistoryNode> hist;
-    hist.push_back({-1, 0, "", root_c, 42, 36, {}, 0, 0});
-    hist.push_back({0, 3, s_a, th1, 43, 36, {}, 0, 1});
-    hist.push_back({1, 2, s_b, c2, 44, 36, {}, 0, 0});
+    hist.push_back({-1, 0, "", root_c, 42, 36, {}, 0, 0, 0});
+    hist.push_back({0, 3, s_a, th1, 43, 36, {}, 0, 1, 0});
+    hist.push_back({1, 2, s_b, c2, 44, 36, {}, 0, 0, 0});
 
     ostringstream oss;
     string unfolded_end;

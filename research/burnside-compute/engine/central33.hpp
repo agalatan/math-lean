@@ -10,8 +10,9 @@
 //   2. For every word w in N = ker(F_2 -> R(2,5)), z(w) is invariant under arbitrary conjugation
 //      and cyclic rotation in F_2, and multiplying by s^-5 shifts z(w) -> z(w) + z(s^-5) (mod 5)
 //      in 33 byte operations (< 3 ns, ZERO re-collection in the beam hot loop!).
-//   3. scalar_q6(z) = (2*z[31] + z[32]) % 5 is the exact central obstruction coordinate of Q_6
-//      (order 5^35, largest finite 5-quotient of G_6), and (z[31], z[32]) spans ker(Q_{4-syl} -> R).
+//   3. scalar_q6(z) = z[32] % 5 is the exact central obstruction coordinate of Q_6
+//      (order 5^35, largest finite 5-quotient of G_6), vanishing on all fifth powers through
+//      cyclic length 6 (slots 0..31), and (z[31], z[32]) spans ker(Q_{4-syl} -> R).
 
 #include "hww34.hpp"
 
@@ -389,7 +390,7 @@ struct CentralCollector {
     return lee_norm_light(z) + heavy_wt * lee_norm_heavy(z);
   }
   static inline int scalar_q6(const ZVec &z) {
-    return (2 * int(z[31]) + int(z[32])) % 5;
+    return int(z[32]) % 5;
   }
 };
 

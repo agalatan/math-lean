@@ -5,7 +5,8 @@ Integrates three high-leverage mathematical engines discovered across the resear
   1. `Central33Collector` (from `burnside-5/.../Central.mjs` + `tails.json`):
      Exact 33-coordinate central fifth-power cover F_2 / ([N, F_2] N^5) of order 5^67, dual to
      23 light fifth powers (|r|<=5), 9 length-6 fifth powers, and 1 length-7 fifth power, plus
-     the Q_6 (`5^35`) scalar character `(2*z[31] + z[32]) % 5` and Q_{4-syl} (`5^36`) pair `(z[31], z[32])`.
+     the Q_6 (`5^35`) central obstruction coordinate `z[32] % 5` (vanishing on all `|r| <= 6` fifth powers)
+     and Q_{4-syl} (`5^36`) pair `(z[31], z[32])`.
   2. `BF37AffineG4` (from `burnside-frontier/.../InfiniteOrderJ2AndClass6.lean` & `burnside-star/.../JointProduct.cjs`):
      Exact O(|w|) characteristic-0 cyclotomic `GL_6(Z[zeta_5])` affine representation Phi_6 on Z^20
      killing all 160 fifth powers of length <= 4, plus the Projected Signed Double-Area Homomorphism
@@ -209,7 +210,7 @@ class Central33Collector:
             "z": "".join(str(x) for x in z),
             "light_lee": light_lee,
             "heavy_lee": heavy_lee,
-            "scalar_Q6": (2 * z[31] + z[32]) % 5,
+            "scalar_Q6": z[32] % 5,
             "q4syl_pair": [z[31], z[32]],
         }
 

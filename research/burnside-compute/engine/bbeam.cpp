@@ -244,7 +244,8 @@ static int c5_syllable_count(const string &w, bool cyclic = true) {
 static int periodic_bonus(const string &w, bool cyclic = true) {
   const int n = int(w.size());
   if (n < 4) return 0;
-  string s = cyclic ? (w + w.substr(0, min(n, 32))) : w;
+  // Scan full doubled cycle when cyclic=true so periodic_bonus is 100% invariant across all rotations!
+  string s = cyclic ? (w + w) : w;
   const int lim = int(s.size());
   int best = 0;
   for (int p = 1; p <= min(13, n / 2); ++p) {
@@ -481,6 +482,7 @@ struct HistoryNode {
   central33::ZVec z_cent;
   uint8_t side;       // 0 = A/LHS, 1 = B/RHS
   uint8_t theta_used; // 1 if canon_theta flipped the result to theta(cyc)
+  int pbon;           // cached rotation-invariant periodic bonus
 };
 
 // Reconstruct untwisted cyclic proof steps from history chain even when <theta> symmetry dedup was used!
@@ -550,6 +552,7 @@ int main(int argc, char **argv) {
   double eta_rep = 0.18;
   bool light_only = false;
   bool no_mirror = false;
+  string req_mirror_aut = "";
 
   const string J2_ascii = "aabABABaBBabAbABababABBABaBabAABabbabAbbAB";
   const string Y1_ascii = "AABAAbaaBaabb";
@@ -573,8 +576,21 @@ int main(int argc, char **argv) {
     else if (arg == "--name" && i + 1 < argc) job_name = argv[++i];
     else if (arg == "--light-only") light_only = true;
     else if (arg == "--no-mirror") no_mirror = true;
+    else if (arg == "--mirror-aut" && i + 1 < argc) req_mirror_aut = argv[++i];
     else if (arg == "--max-trie-p" && i + 1 < argc) max_trie_p = clamp(stoi(argv[++i]), 3, 6);
     else if (arg == "--zeta" && i + 1 < argc) zeta_cent = stod(argv[++i]);
+    else {
+      cerr << "ERROR: unknown or incomplete CLI argument: " << arg << "\n";
+      return 2;
+    }
+  }
+
+  if ((nilp_c != 3 && nilp_c != 4) || beam_width < 1 || max_steps < 1 || max_len < 1 ||
+      (mode != "collapse" && mode != "bidir-conj" && mode != "bidir-eq") ||
+      !std::isfinite(alpha) || !std::isfinite(beta_per) || !std::isfinite(zeta_cent) ||
+      alpha < 0.0 || beta_per < 0.0 || zeta_cent < 0.0) {
+    cerr << "ERROR: invalid CLI numeric/mode arguments (alpha, beta, zeta must be finite and >= 0)\n";
+    return 2;
   }
 
   auto t_boot = chrono::steady_clock::now();
@@ -664,11 +680,11 @@ int main(int argc, char **argv) {
     vector<uint32_t> tmp_pref;
 
     int fn_L = ws0.seed_parent(dfa, start_L, tmp_pref, &start_R);
-    history.push_back({-1, 0, "", start_L, fn_L, c5_syllable_count(start_L, false), {}, 0, 0});
+    history.push_back({-1, 0, "", start_L, fn_L, c5_syllable_count(start_L, false), {}, 0, 0, 0});
     reached_L[start_L] = 0;
 
     int fn_R = ws0.seed_parent(dfa, start_R, tmp_pref, &start_L);
-    history.push_back({-1, 0, "", start_R, fn_R, c5_syllable_count(start_R, false), {}, 1, 0});
+    history.push_back({-1, 0, "", start_R, fn_R, c5_syllable_count(start_R, false), {}, 1, 0, 0});
     reached_R[start_R] = 1;
 
     if (start_L == start_R) {
@@ -789,7 +805,7 @@ int main(int argc, char **argv) {
         for (auto &c : merged) {
           if (own_map.count(c.next_w)) continue;
           int nid = int(history.size());
-          history.push_back({c.parent_idx, c.pos, c.s_root, c.next_w, c.fox_n, c.syl_n, {}, uint8_t(side), 0});
+          history.push_back({c.parent_idx, c.pos, c.s_root, c.next_w, c.fox_n, c.syl_n, {}, uint8_t(side), 0, 0});
           own_map[c.next_w] = nid;
           auto it = opp_map.find(c.next_w);
           if (it != opp_map.end()) {
@@ -872,22 +888,41 @@ int main(int argc, char **argv) {
 
   // Automatic <theta> 2x deduplication when theta fixes true_start_A cyclically (and single-target mode)
   bool use_theta = (!bidir_conj && canon_rot(theta_word(true_start_A)) == true_start_A);
-  // Automatic verified two-path mirror test across ALL 7 nontrivial W(B_2) signed generator automorphisms!
-  bool check_mirror = false;
-  string mirror_aut_ascii = "aBAb";
-  array<uint8_t, 4> mirror_aut_enc = {0, 3, 2, 1};
+  // Verified two-path mirror test across ALL matching W(B_2) signed generator automorphisms (or explicit --mirror-aut)!
+  vector<pair<string, array<uint8_t, 4>>> active_mirrors;
+  string solved_mirror_ascii = "aBAb";
+  array<uint8_t, 4> solved_mirror_enc = {0, 3, 2, 1};
+  if (!req_mirror_aut.empty() && (no_mirror || bidir_conj)) {
+    cerr << "ERROR: --mirror-aut is only allowed in collapse mode without --no-mirror\n";
+    return 2;
+  }
   if (!no_mirror && !bidir_conj) {
     const auto &wb2_auts = get_wb2_auts();
     string inv_c = canon_rot(inv_word(true_start_A));
-    for (const auto &pr : wb2_auts) {
-      if (canon_rot(apply_wb2_enc(pr.second, true_start_A)) == inv_c) {
-        check_mirror = true;
-        mirror_aut_ascii = pr.first;
-        mirror_aut_enc = pr.second;
-        // Note: <theta> unfolding is specific to tau_b (aBAb); disable use_theta if mirror uses non-tau_b aut
-        if (mirror_aut_ascii != "aBAb") use_theta = false;
-        break;
+    if (!req_mirror_aut.empty()) {
+      bool ok = false;
+      for (const auto &pr : wb2_auts) {
+        if (pr.first == req_mirror_aut && canon_rot(apply_wb2_enc(pr.second, true_start_A)) == inv_c) {
+          active_mirrors.push_back(pr);
+          ok = true;
+          break;
+        }
       }
+      if (!ok) {
+        cerr << "ERROR: requested --mirror-aut " << req_mirror_aut
+             << " is invalid or does not map target to target^-1 cyclically!\n";
+        return 2;
+      }
+    } else {
+      for (const auto &pr : wb2_auts) {
+        if (canon_rot(apply_wb2_enc(pr.second, true_start_A)) == inv_c) {
+          active_mirrors.push_back(pr);
+        }
+      }
+    }
+    // <theta> unfolding is specific to tau_b (aBAb); disable use_theta whenever any non-tau_b mirror is active
+    for (const auto &pr : active_mirrors) {
+      if (pr.first != "aBAb") use_theta = false;
     }
   }
 
@@ -910,7 +945,8 @@ int main(int argc, char **argv) {
 
   int fn0 = ws_init.seed_parent(dfa, true_start_A, init_pref);
   central33::ZVec z0 = use_c33 ? c33.coords_encoded(hww, true_start_A) : central33::ZVec{};
-  history.push_back({-1, 0, "", true_start_A, fn0, c5_syllable_count(true_start_A, true), z0, 0, 0});
+  history.push_back({-1, 0, "", true_start_A, fn0, c5_syllable_count(true_start_A, true), z0, 0, 0,
+                     periodic_bonus(true_start_A, true)});
   reached_A[true_start_A] = 0;
 
   vector<int> beam_A = {0}, beam_B;
@@ -927,7 +963,8 @@ int main(int argc, char **argv) {
         }
       }
     }
-    history.push_back({-1, 0, "", true_start_B, fnB, c5_syllable_count(true_start_B, true), zB, 1, 0});
+    history.push_back({-1, 0, "", true_start_B, fnB, c5_syllable_count(true_start_B, true), zB, 1, 0,
+                       periodic_bonus(true_start_B, true)});
     reached_B[true_start_B] = 1;
     beam_B.push_back(1);
     if (true_start_A == true_start_B) {
@@ -985,6 +1022,8 @@ int main(int argc, char **argv) {
           FlatSeenFilter local_seen;
           IncrementalFoxWorkspace fws(dfa.num_states);
           vector<uint32_t> pref_st;
+          unordered_map<string, central33::ZVec> dyn_z_cache;
+          dyn_z_cache.reserve(4096);
 
           auto push_cand = [&](Cand &&c) {
             uint64_t h = wyhash_str(c.next_canon);
@@ -1046,14 +1085,6 @@ int main(int argc, char **argv) {
                   if (clen > max_len) continue;
 
                   int fn = fws.eval_delta(dfa, hi, rb.s5_inv);
-                  // Sound mathematical lower bound on sc (since pbon <= 2*clen and rbon <= 2*clen):
-                  const double min_possible_sc =
-                      double(fn) + (alpha - 2.0 * max(0.0, beta_per) - 2.0 * max(0.0, eta_rep)) * double(clen);
-                  if (loc.size() == local_cap && clen >= global_min_len && !bidir_conj &&
-                      min_possible_sc >= loc.front().score) {
-                    continue;
-                  }
-
                   int syl = c5_syllable_count(cyc, true);
                   int pbon = periodic_bonus(cyc, true);
                   int rbon = lag3_and_repeat_bonus(cyc);
@@ -1101,8 +1132,11 @@ int main(int argc, char **argv) {
                   central33::ZVec zn{};
                   int zcost = 0;
                   if (use_c33) {
-                    central33::ZVec zd = c33.coords_encoded(hww, s5_inv);
-                    zn = c33.step_z(history[h_idx].z_cent, zd, tfl != 0);
+                    // Any rotation of s conjugates s^-5, which is central in F_2 / ([N, F_2] N^5)!
+                    if (dyn_z_cache.size() >= 65536) dyn_z_cache.clear();
+                    auto [it_z, fresh] = dyn_z_cache.try_emplace(canon_rot(s));
+                    if (fresh) it_z->second = c33.coords_encoded(hww, s5_inv);
+                    zn = c33.step_z(history[h_idx].z_cent, it_z->second, tfl != 0);
                     zcost = central33::CentralCollector::lee_cost(zn, 3);
                   }
                   double sc = double(fn) + alpha * double(cyc.size()) + gamma_syl * double(syl) +
@@ -1135,7 +1169,7 @@ int main(int argc, char **argv) {
         if (own_map.count(c.next_canon)) continue;
         int new_idx = int(history.size());
         history.push_back({c.parent_hist, c.rot_off, c.s_root, c.next_canon, c.fox_n, c.syl_n,
-                           c.z_next, uint8_t(side), c.theta_fl});
+                           c.z_next, uint8_t(side), c.theta_fl, c.pbon});
         own_map[c.next_canon] = new_idx;
 
         int clen = int(c.next_canon.size());
@@ -1156,16 +1190,21 @@ int main(int argc, char **argv) {
             break;
           }
         }
-        if (check_mirror && !c.next_canon.empty()) {
-          uint8_t dummy = 0;
-          string mir_key = canon_key(apply_wb2_enc(mirror_aut_enc, c.next_canon), dummy);
-          auto it = own_map.find(mir_key);
-          if (it != own_map.end()) {
-            solved_A = new_idx;
-            solved_B = it->second;
-            is_mirror_solve = true;
-            break;
+        if (!active_mirrors.empty() && !c.next_canon.empty()) {
+          for (const auto &mpr : active_mirrors) {
+            uint8_t dummy = 0;
+            string mir_key = canon_key(apply_wb2_enc(mpr.second, c.next_canon), dummy);
+            auto it = own_map.find(mir_key);
+            if (it != own_map.end()) {
+              solved_A = new_idx;
+              solved_B = it->second;
+              solved_mirror_ascii = mpr.first;
+              solved_mirror_enc = mpr.second;
+              is_mirror_solve = true;
+              break;
+            }
           }
+          if (is_mirror_solve) break;
         }
         unique_ids.push_back(new_idx);
       }
@@ -1200,8 +1239,7 @@ int main(int argc, char **argv) {
         for (size_t i = 0; i < unique_ids.size(); ++i)
           if (!chosen[i]) rem.push_back(i);
         sort(rem.begin(), rem.end(), [&](size_t a, size_t b) {
-          return periodic_bonus(history[unique_ids[a]].word, true) >
-                 periodic_bonus(history[unique_ids[b]].word, true);
+          return history[unique_ids[a]].pbon > history[unique_ids[b]].pbon;
         });
         for (size_t idx : rem) {
           if (int(next_beam.size()) >= side_width) break;
@@ -1238,12 +1276,12 @@ int main(int argc, char **argv) {
         string end1, end2;
         emit_unfolded_cyclic_chain(p1, history, solved_A, true_start_A, &end1);
         emit_unfolded_cyclic_chain(p2, history, solved_B, true_start_A, &end2);
-        if (canon_rot(apply_wb2_enc(mirror_aut_enc, end1)) == end2) {
-          cout << "MODE: MIRROR\nMIRROR_AUT: " << mirror_aut_ascii << "\n[PATH 1]\n"
+        if (canon_rot(apply_wb2_enc(solved_mirror_enc, end1)) == end2) {
+          cout << "MODE: MIRROR\nMIRROR_AUT: " << solved_mirror_ascii << "\n[PATH 1]\n"
                << p1.str() << "[PATH 2]\n" << p2.str();
           return 0;
         }
-        // Otherwise theta-parity differed on one branch (only possible when use_theta && mirror_aut == aBAb)
+        // Otherwise theta-parity differed on one branch (only possible when use_theta && solved_mirror == aBAb)
         if (use_theta && canon_rot(theta_word(end2)) == canon_rot(tau_b_word(end1))) {
           // Flip PATH 2 at root by applying theta to every turn of p2!
           vector<int> idxs;
@@ -1296,7 +1334,7 @@ int main(int argc, char **argv) {
             c_orig = canon_rot(cyc_reduce(s5 + u));
           }
           if (cur != canon_rot(tau_b_word(end1))) std::abort();
-          cout << "MODE: MIRROR\nMIRROR_AUT: " << mirror_aut_ascii << "\n[PATH 1]\n"
+          cout << "MODE: MIRROR\nMIRROR_AUT: " << solved_mirror_ascii << "\n[PATH 1]\n"
                << p1.str() << "[PATH 2]\n" << p2_dual.str();
           return 0;
         }

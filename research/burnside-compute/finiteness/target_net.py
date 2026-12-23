@@ -258,11 +258,15 @@ def aut_compress_orbit(w_str: str, max_nodes: int = 160, slack: int = 4):
     best_dig = c0
     best_f2 = cyc_red(w_str) if len(cyc_red(w_str)) <= len(digits_to_f2(c0)) else digits_to_f2(c0)
 
+    def consider(cand_dig: str) -> None:
+        nonlocal best_dig, best_f2
+        cf2 = digits_to_f2(cand_dig)
+        if (len(cand_dig), len(cf2), cand_dig) < (len(best_dig), len(best_f2), best_dig):
+            best_dig, best_f2 = cand_dig, cf2
+
     while q and len(vis) < max_nodes:
         u = q.popleft()
-        uf2 = digits_to_f2(u)
-        if (len(u), len(uf2)) < (len(best_dig), len(best_f2)):
-            best_dig, best_f2 = u, uf2
+        consider(u)
         w = [(j & 1, int(ch)) for j, ch in enumerate(u)]
         for g_move in (0, 1):
             for pre in (1, 2, 3, 4):
@@ -286,7 +290,10 @@ def aut_compress_orbit(w_str: str, max_nodes: int = 160, slack: int = 4):
                         if len(c) <= cap:
                             cc = canon_c5(c)
                             if cc not in vis:
+                                if len(vis) >= max_nodes:
+                                    return best_dig, best_f2, vis
                                 vis.add(cc)
+                                consider(cc)
                                 q.append(cc)
     return best_dig, best_f2, vis
 
@@ -628,6 +635,7 @@ def build_manifest(hww: HWWCollector, open80_path=None, tc_scan: bool = True) ->
             "would_prove": "Finite <a,baB> / Shlepkin Row 29 (W_54 has tau_b & tau_a zero-drop mirror symmetries!)",
             "engine": "bbeam",
             "mode": "collapse",
+            "req_mirror_aut": "AbaB",
             "lhs": W54_WORD,
             "rhs": "",
             "lhs_len": len(W54_WORD),
