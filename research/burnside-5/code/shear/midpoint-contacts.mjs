@@ -125,3 +125,71 @@ for (let i=0; i<5; ++i) {
   }
   console.log('translation',i,'coordinate 12 discrepancy',error[12])
 }
+
+// codex-8e3d, #801. Check the precise class-four coordinates from S177.
+const independent = evaluate(a,b)
+eq(independent.h.slice(1,9),pow(basis(7),4).slice(1,9))
+eq(independent.t.slice(1,9),mul(pow(basis(6),2),pow(basis(8),2)).slice(1,9))
+
+// S178. Now a,b are independent marks c,e of the intermediate group.
+// In weight >= 7 multiplication is addition. The tail has dimension 20.
+function rank(rows) {
+  const T = []
+  for (const w of rows) {
+    const r = Array.from(w)
+    for (let j=0; j<r.length; ++j) {
+      if (!r[j]) continue
+      if (!T[j]) {
+        T[j] = r.map(x=>x*rec[r[j]]%5)
+        break
+      }
+      const k = 5-r[j]
+      for (let i=j; i<r.length; ++i) r[i] = (r[i]+k*T[j][i])%5
+    }
+  }
+  return T.filter(Boolean).length
+}
+const seeds = [], list = [], edges = new Set()
+function edge(i,j) {
+  assert.ok(i<j && j<list.length)
+  edges.add(i+','+j)
+}
+
+for (const sign of [1,-1]) {
+  const r = a, d = sign===1 ? b : inv(b)
+  const x = mul(r,d), y = mul(d,r)
+  const {h,v,t} = evaluate(x,y)
+  seeds.push(h,t)
+  const base = list.length
+  const p = [one,r,inv(d),pow(r,2),d]
+  const q = p.slice()
+  if (sign===1) q[4] = pow(d,2)
+  list.push(...q.map(g=>by(h,g)),...p.map(g=>by(v,mul(g,pow(y,2)))))
+  eq(list[base],h)
+  eq(list[base+5],t)
+  for (const j of [base,base+5]) {
+    for (const [k,l] of [[1,3],[2,4]]) {
+      edge(j,j+k)
+      edge(j,j+l)
+      edge(j+k,j+l)
+    }
+  }
+  for (const [i,j,z] of [[0,0,pow(y,2)],[1,1,pow(x,2)],[2,2,pow(x,2)],
+                         [1,2,x],[2,1,pow(x,3)]]) {
+    eq(mul(p[j],pow(y,2),inv(q[i])),z)
+    edge(base+i,base+5+j)
+  }
+  // With independent c,e all length-five left-normed generator
+  // brackets on x,y vanish through weight seven.
+  let row = [bracket(x,y)]
+  for (let j=0; j<3; ++j) row = row.flatMap(z=>[bracket(z,x),bracket(z,y)])
+  for (const z of row) assert.ok(first(z)===-1 || first(z)>18)
+}
+for (const z of list) assert.ok(first(z)>=15)
+const vectors = seeds.map(z=>z.slice(15,19))
+eq(vectors.map(w=>w.join('')),['4424','1242','1124','4342'])
+eq(rank(vectors),4)
+eq(list.length,20)
+eq(rank(list.map(z=>z.slice(15))),20)
+eq(edges.size,34)
+console.log('layers',rank(vectors),list.length,'pairs',edges.size)
