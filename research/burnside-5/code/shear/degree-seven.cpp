@@ -59,9 +59,8 @@ int det(const Matrix &m, Order &order, int k) {
         if (!found[j]) {
           // Put this row in the next position without changing the order
           // of the other pivot rows, and sort pivots by their columns.
-          int s = order[l];
-          order[l] = order[row];
-          order[row] = s;
+          if (k == 1)
+            swap(order[l], order[row]);
           for (int i = j + 1; i < 15; i++)
             if (found[i])
               d = -d;

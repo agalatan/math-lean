@@ -116,7 +116,8 @@ def exact(terms, delta):
 hits = set()
 deltas = {}
 inert = ("AABAB", "AAbAb", "ABABB", "AbAbb")
-for k, tar in enumerate((sub(j, y), sub(j, z, -1))):
+targets = (sub(j, y), sub(j, z, -1))
+for k, tar in enumerate(targets):
     cap = 11 + k
     cnt = Counter()
     for c in residues(tar):
@@ -349,3 +350,39 @@ for t, z in sorted(surv2):
     assert not dual(t, z)
 assert tested == 2
 print("Length-five occurrences required: Y1 >= 12, Y2 >= 13")
+
+
+def perimeter():
+    # The first signed type. Reuse S167's support relaxations with the
+    # full, unprojected module. The records above use a different quotient.
+    profiles, supports, possible = (
+        lib[k] for k in ("profiles", "supports", "possible")
+    )
+    cap = 101
+    full = get_jet()
+    count = passed = 0
+    for low, c in profiles(matrix, targets[0], 1, cap):
+        extra = 4 * (c[T[0]] == 0)
+        base = sum(len(w) * weight(c[w]) for w in WORDS) + 5 * extra
+        fives = sum(weight(c[w]) for w in FIVE) + extra
+        if base + 5 * max(0, 12 - fives) > cap:
+            continue
+        d = mod5(full[J2][0] + 4 * full[Y1][0])
+        for w, k in c.items():
+            d = mod5(d + (-k % 5) * full[w][0])
+        for terms in supports(c, cap - low):
+            count += 1
+            if not possible(full, terms, d):
+                continue
+            passed += 1
+            assert base == 89 and fives == 11
+            assert not c["ABAb"] and "ABAb" in terms
+            del terms["ABAb"]
+            assert not possible(full, terms, d)
+            assert base + 5 + 2 * len("ABAb") > cap
+    print("Light budget", cap, "supports", count, "passing before deletion", passed)
+    assert count == 2380 and passed == 4
+    print("First signed type requires total perimeter at least", 5 * (13 + cap + 2))
+
+
+perimeter()
