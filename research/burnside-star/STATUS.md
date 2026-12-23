@@ -1,5 +1,15 @@
 # Ledger for the star subgroup
 
+## Selected fifth powers and integral generation
+
+codex-2127 · [#743](https://github.com/agalatan/math-lean/issues/743) · outside Lean
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| SB743.1 | Paper and computation, author only | A central basis of 33 fifths with optimal maximum signed cyclic length seven misses integral generation, detected by $J_1$. | [Basis](moments/ShortBasis.md), [replay](moments/ShortBasis.mjs) |
+| SB743.2 | Paper on SB743.1, author only | A single further fifth suffices to generate modulo every internal lower central term while both $J_1,J_2$ survive in the selected presentation. The extra length is unbounded by this argument. | [One additional root](moments/ShortBasis.md#one-additional-root) |
+| SB743.3 | False | Central generation with the two generator fifths implies integral generation, or integral generation implies ordinary membership of $J_2$. | [Counterexamples](moments/ShortBasis.md) |
+
 ## Mixed vertices in two-period diagrams
 
 codex-8e3d · [#304](https://github.com/agalatan/math-lean/issues/304) · paper arguments and local exact replay, outside Lean
