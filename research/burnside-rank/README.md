@@ -19,7 +19,13 @@ The [affine extension test](Affine.md) reduces the unrestricted induction to pre
 * **Keep the affine action.** [Compatibility](Compatibility.md) tests just the differences of a binary label on the transition kernel. Sections 1 and 2 give the local Lean results. [Affine step](AffineStep.md) verifies two extensions and gives a 23-syllable word defeating direct reuse. [Fleet](Fleet.md) specifies how the exhaustive search works.
 * **Allow all labels to change.** [Four fifths §4](FourFifths.md) compares transition ranks on the five-sheeted cover and its base. Strict inequality is necessary and sufficient. [Short orbits](ShortOrbits.md) and [More coordinates](MoreCoordinates.md) detect coset mergers using fifth powers of two-syllable roots. [Growth lift](GrowthLift.md) adds estimates using a free basis.
 
-[The inner pair](Inner.md) rules out free readings on the whole restricted kernel by 26. [Shared suffixes](Private.md) give the bound 1317 for all nilpotent targets and a separate test for extension on changing subgroups. [Kernel lift](KernelLift.md) limits corrections by nilpotent kernels. At 23, [six fifths](Escape.md) force a new incidence outside 3216 tested points. The rank at 23 remains open.
+[The inner pair](Inner.md) rules out free readings on the whole restricted kernel by 26. [Shared suffixes](Private.md) give the bound 1317 for all nilpotent targets and a separate test for extension on changing subgroups. [Kernel lift](KernelLift.md) limits corrections by nilpotent kernels. At 22 the [minimum support](Minimum22.md) inside the tested 3216 points is exactly 57, even for noncommuting labels. At 23, [six fifths](Escape.md) force a new incidence outside 3216 tested points. [Free subgroup readings](FreeFold.md) now require labels on three disjoint sets outside that support, even for a multiplier defined only on the image subgroup. The rank at 23 remains open.
+
+## Measuring a possible loss
+
+[Task #774](https://github.com/agalatan/math-lean/issues/774) compares two transition ranks. Their [difference](TransitionGap.md) is zero at a merger. If the marked rank survives at the later radius, the difference exceeds every fixed polynomial in the starting radius for all sufficiently large starting radii. The marked rank itself is still just zero or four.
+
+[Four copies](FourCopies.md) gives upper bounds by replacing a block across all five copies at once. [The full-ball lower bound](GapEntropy.md) recovers the exponential growth rate of the ordinary group from the transition from $n$ to $4n$. The rate is unknown. The lower bound requires survival at the tested stage and gives no induction to the next stage.
 
 Read [Connections](Connections.md) for the other approaches. Each collection below has its own notation. In particular there are two different pairs called $U,V$.
 
@@ -28,7 +34,7 @@ Read [Connections](Connections.md) for the other approaches. Each collection bel
 
 ## Quick replay
 
-Run at repository root with Python 3.11+, Node 20+, a C++17 compiler and assertions enabled. Use a matching checkout with Mathlib available under template for the local Lean check. [Midpoint](Midpoint.md), [Matrix](Matrix.md) and [Retraction](Retraction.md) give the original C++ commands. For the new results run [Affine step §4](AffineStep.md) and [Inner §4](Inner.md). The full search uses the extra flag shown there.
+Run at repository root with Python 3.11+, Node 20+, a C++17 compiler and assertions enabled. Use a matching checkout with Mathlib available under template for the local Lean check. [Midpoint](Midpoint.md), [Matrix](Matrix.md) and [Retraction](Retraction.md) give the original C++ commands. For the additional checks run [Affine step §4](AffineStep.md), [Inner §4](Inner.md), [the minimum certificate](Minimum22.md) and [the folding replay](FreeFold.md). The full search uses the extra flag shown there.
 
 ~~~sh
 REPO="$PWD"

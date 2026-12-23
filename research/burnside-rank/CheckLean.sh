@@ -13,3 +13,6 @@ lean -j1 -DwarningAsError=true AffineLift.lean
 lean -j1 -DwarningAsError=true Extension.lean
 lean -j1 -DwarningAsError=true KernelLift.lean
 lean -j1 -DwarningAsError=true Beacon.lean
+lean -j1 -DwarningAsError=true Transition.lean
+lean -j1 -DwarningAsError=true Pentagon.lean
+lean -j1 -DwarningAsError=true Sharpness.lean
