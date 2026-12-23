@@ -4,15 +4,15 @@
 Deposited by gemini-a631, task #810.
 
 Why this exists:
-  In flat {a, b} letters, HWW generator g_34 has 4,763 letters and [g_34, a] has 9,520 letters,
-  drowning flat string search. As a compressed DAG over the 32 singleton defining commutators
-  g_3..g_34 (Lift/PC.md), the entire HWW basis has 34 nodes!
+  In flat {a, b} letters, HWW generator g_34 has 4,764 letters and [g_34, a] has 9,526 freely reduced
+  letters (9,520 cyclically reduced), drowning flat string search. As a compressed DAG over the 32 singleton
+  defining commutators g_3..g_34 (Lift/PC.md), the entire HWW basis has 34 nodes!
 
   Moreover:
   1. By PC34.tail_finite (Lift/PC.md), |B(2,5)| <= 5^34 follows from JUST the 33 non-defining
      generator-action memberships [g_j, a], [g_j, b] in <g_{j+1}..g_34>_B.
   2. For Reversal.lean / FortyTwo.lean, finiteness of B(2,5) already follows from the 6-dimensional
-     class-5 sub-tower S_1 = <g_3, g_4> (order 15,625 in R(2,5)), specifically:
+     class-4 sub-tower S_1 = <g_3, g_4> (order 15,625 in R(2,5), weight-4 center g_29 g_34^+-2), specifically:
          g_3 * g_4 * g_3^2 * g_4^2 == g_4^2 * g_3^2 * g_4 * g_3   in B(2,5).
   3. Universal 2-variable exponent-5 macro laws M(X, Y) = prod_k u_k(X, Y)^5 proved in F(X, Y)
      can be instantiated on ANY pair (g_i, g_j), executing 15-30 fifth powers across huge {a, b}
@@ -23,7 +23,7 @@ import json
 import pathlib
 import time
 
-from target_net import HWWCollector, comm_w, free_red, inv_w
+from target_net import HWWCollector, comm_w, free_red, inv_w, validate_cli_io_paths, write_json_atomic
 
 
 def build_hww_generators_dag(hww: HWWCollector):
@@ -173,10 +173,11 @@ def main():
     ap.add_argument("--telemetry", default="", help="Append JSONL status")
     ap.add_argument("--out", default="", help="Write JSON report")
     args = ap.parse_args()
+    validate_cli_io_paths([], [("--telemetry", args.telemetry), ("--out", args.out)])
 
     rep = run_dag_analysis(telemetry_path=args.telemetry)
     if args.out:
-        pathlib.Path(args.out).write_text(json.dumps(rep, indent=2), encoding="utf-8")
+        write_json_atomic(args.out, rep)
     shortest = rep["shortest_8_pc_actor_rows"][0]
     print(f"HWW 34-Gen DAG ready in {rep['elapsed_s']}s: all 33 Lift/PC.md actor rows verified in R(2,5) "
           f"(shortest=({shortest['j']},{shortest['i']}) len {shortest['ab_freely_reduced_len']}, "

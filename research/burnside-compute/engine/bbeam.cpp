@@ -79,6 +79,60 @@ static string encode_str(const string &s) {
   }
   return out;
 }
+[[maybe_unused]] static void check_same_single_alphabet(const string &s1, const string &s2) {
+  string both = s1 + s2;
+  if (both.empty()) return;
+  const bool all_ab = (both.find_first_not_of("abAB") == string::npos);
+  const bool all_xy = (both.find_first_not_of("xyXY") == string::npos);
+  if (!all_ab && !all_xy) {
+    cerr << "ERROR: endpoint words must share a single alphabet ('abAB' or 'xyXY')\n";
+    std::exit(2);
+  }
+}
+
+// Exact F_5^33 Gaussian-elimination span check for static brick move sets (prevents impossible BIDIR_EQ runs!)
+static bool in_central33_brick_span(const vector<central33::ZVec> &deltas, const central33::ZVec &target_z) {
+  static constexpr int kInv5[5] = {0, 1, 3, 2, 4};
+  array<array<int, 33>, 33> basis{};
+  array<bool, 33> has_piv{};
+  has_piv.fill(false);
+
+  auto reduce_vec = [&](array<int, 33> &v) {
+    for (int col = 0; col < 33; ++col) {
+      int c = ((v[col] % 5) + 5) % 5;
+      v[col] = c;
+      if (c != 0 && has_piv[col]) {
+        for (int j = col; j < 33; ++j) {
+          v[j] = (v[j] - c * basis[col][j]) % 5;
+          if (v[j] < 0) v[j] += 5;
+        }
+      }
+    }
+  };
+
+  for (const auto &zd : deltas) {
+    array<int, 33> v{};
+    for (int j = 0; j < 33; ++j) v[j] = ((int(zd[j]) % 5) + 5) % 5;
+    reduce_vec(v);
+    for (int col = 0; col < 33; ++col) {
+      if (v[col] != 0) {
+        int inv = kInv5[v[col]];
+        for (int j = col; j < 33; ++j) basis[col][j] = (v[j] * inv) % 5;
+        has_piv[col] = true;
+        break;
+      }
+    }
+  }
+
+  array<int, 33> tv{};
+  for (int j = 0; j < 33; ++j) tv[j] = ((int(target_z[j]) % 5) + 5) % 5;
+  reduce_vec(tv);
+  for (int col = 0; col < 33; ++col) {
+    if (tv[col] != 0) return false;
+  }
+  return true;
+}
+
 static string decode_str(const string &w) {
   string out;
   out.reserve(w.size());
@@ -334,13 +388,47 @@ struct BurnsideQuotientDFA {
 // Incremental per-thread flat Fox workspace: O(|w|) seed, O(5p) evaluate + undo, ZERO allocations!
 struct IncrementalFoxWorkspace {
   vector<int16_t> cnt;
+  vector<int16_t> alt_cnt;
   vector<uint32_t> parent_touched;
   vector<uint32_t> brick_touched;
+  vector<uint32_t> alt_touched;
   int base_l1 = 0;
 
   explicit IncrementalFoxWorkspace(uint32_t num_states) : cnt(size_t(num_states) * 2, 0) {
     parent_touched.reserve(512);
     brick_touched.reserve(128);
+  }
+
+  // Exact fresh Fox L1 evaluation on canonical cyclic child when parent walk is non-closed in Q!
+  int eval_word_fresh(const BurnsideQuotientDFA &dfa, const string &u) {
+    if (alt_cnt.size() != cnt.size()) {
+      alt_cnt.assign(cnt.size(), 0);
+      alt_touched.reserve(256);
+    }
+    alt_touched.clear();
+    int l1 = 0;
+    uint32_t s = 0;
+    for (unsigned char c : u) {
+      if (c < 2) {
+        uint32_t k = (s << 1) | uint32_t(c);
+        int16_t old = alt_cnt[k];
+        int16_t nw = int16_t(old + 1);
+        alt_cnt[k] = nw;
+        l1 += std::abs(int(nw)) - std::abs(int(old));
+        alt_touched.push_back(k);
+        s = dfa.step[s][c];
+      } else {
+        s = dfa.step[s][c];
+        uint32_t k = (s << 1) | uint32_t(c & 1);
+        int16_t old = alt_cnt[k];
+        int16_t nw = int16_t(old - 1);
+        alt_cnt[k] = nw;
+        l1 += std::abs(int(nw)) - std::abs(int(old));
+        alt_touched.push_back(k);
+      }
+    }
+    for (uint32_t k : alt_touched) alt_cnt[k] = 0;
+    return l1;
   }
 
   inline void add_edge(uint32_t key, int16_t delta, int &l1, vector<uint32_t> &log) {
@@ -632,12 +720,12 @@ static void expand_cyclic_parent_production(
         const int clen = int(cyc.size());
         if (clen > max_len) continue;
 
-        int fn = fws.eval_delta(dfa, hi, rb.s5_inv);
+        uint8_t tfl = 0;
+        string ck = canon_key(cyc, tfl);
+        int fn = (pref_st[n] == 0) ? fws.eval_delta(dfa, hi, rb.s5_inv) : fws.eval_word_fresh(dfa, ck);
         int syl = c5_syllable_count(cyc, true);
         int pbon = periodic_bonus(cyc, true);
         int rbon = lag3_and_repeat_bonus(cyc);
-        uint8_t tfl = 0;
-        string ck = canon_key(cyc, tfl);
         central33::ZVec zn = use_c33 ? c33.step_z(parent_z, rb.z_delta, tfl != 0) : central33::ZVec{};
         int zcost = use_c33 ? central33::CentralCollector::lee_cost(zn, 3) : 0;
         double sc = double(fn) + wt.alpha * double(clen) + wt.gamma_syl * double(syl) +
@@ -670,12 +758,12 @@ static void expand_cyclic_parent_production(
         string cyc = cyc_reduce(raw);
         if (int(cyc.size()) > max_len) continue;
 
-        int fn = fws.eval_delta(dfa, hi, s5_inv);
+        uint8_t tfl = 0;
+        string ck = canon_key(cyc, tfl);
+        int fn = (pref_st[n] == 0) ? fws.eval_delta(dfa, hi, s5_inv) : fws.eval_word_fresh(dfa, ck);
         int syl = c5_syllable_count(cyc, true);
         int pbon = periodic_bonus(cyc, true);
         int rbon = lag3_and_repeat_bonus(cyc);
-        uint8_t tfl = 0;
-        string ck = canon_key(cyc, tfl);
         central33::ZVec zn{};
         int zcost = 0;
         if (use_c33) {
@@ -707,6 +795,10 @@ int main(int argc, char **argv) {
   string word_b = "";
   string lhs_word = "";
   string rhs_word = "";
+  bool has_word_a = false;
+  bool has_word_b = false;
+  bool has_lhs = false;
+  bool has_rhs = false;
   string telemetry_path = "";
   string job_name = "bbeam";
   double alpha = 0.65;
@@ -725,7 +817,7 @@ int main(int argc, char **argv) {
   for (int i = 1; i < argc; ++i) {
     string arg = argv[i];
     if (arg == "--version") {
-      printf("bbeam-v4\n");
+      printf("bbeam-v5\n");
       return 0;
     } else if (arg == "--class" && i + 1 < argc) nilp_c = stoi(argv[++i]);
     else if (arg == "--beam" && i + 1 < argc) beam_width = stoi(argv[++i]);
@@ -733,10 +825,10 @@ int main(int argc, char **argv) {
     else if (arg == "--maxlen" && i + 1 < argc) max_len = stoi(argv[++i]);
     else if (arg == "--threads" && i + 1 < argc) n_threads = max(1, stoi(argv[++i]));
     else if (arg == "--mode" && i + 1 < argc) mode = argv[++i];
-    else if (arg == "--word" && i + 1 < argc) word_a = argv[++i];
-    else if (arg == "--word-b" && i + 1 < argc) word_b = argv[++i];
-    else if (arg == "--lhs" && i + 1 < argc) lhs_word = argv[++i];
-    else if (arg == "--rhs" && i + 1 < argc) rhs_word = argv[++i];
+    else if (arg == "--word" && i + 1 < argc) { word_a = argv[++i]; has_word_a = true; }
+    else if (arg == "--word-b" && i + 1 < argc) { word_b = argv[++i]; has_word_b = true; }
+    else if (arg == "--lhs" && i + 1 < argc) { lhs_word = argv[++i]; has_lhs = true; }
+    else if (arg == "--rhs" && i + 1 < argc) { rhs_word = argv[++i]; has_rhs = true; }
     else if (arg == "--alpha" && i + 1 < argc) alpha = stod(argv[++i]);
     else if (arg == "--beta" && i + 1 < argc) beta_per = stod(argv[++i]);
     else if (arg == "--telemetry" && i + 1 < argc) telemetry_path = argv[++i];
@@ -771,16 +863,19 @@ int main(int argc, char **argv) {
   central33::CentralCollector c33;
   c33.init(hww);
 
-  // Build RootBricks and 4-way Trie (p <= max_trie_p: 348 bricks at p=5, or 1,020 bricks at p=6!)
+  // Build RootBricks and 4-way Trie (automatically closed under <rot, inv, theta> without duplicate bricks!)
   vector<RootBrick> bricks;
+  set<string> seen_brick_roots;
   auto add_root_family = [&](const string &prim, int min_m) {
     set<string> rots;
-    for (const string &u : {prim, inv_word(prim)}) {
+    string th = theta_word(prim);
+    for (const string &u : {prim, inv_word(prim), th, inv_word(th)}) {
       int p = int(u.size());
       string uu = u + u;
       for (int j = 0; j < p; ++j) rots.insert(uu.substr(j, p));
     }
     for (const string &s : rots) {
+      if (!seen_brick_roots.insert(s).second) continue;
       string s_inv = inv_word(s);
       string s5_inv;
       s5_inv.reserve(5 * s.size());
@@ -824,25 +919,37 @@ int main(int argc, char **argv) {
     if (telemetry_path.empty()) return;
     ofstream tf(telemetry_path, ios::app);
     double elapsed = chrono::duration<double>(chrono::steady_clock::now() - t_boot).count();
-    tf << "{\"job\":\"" << job_name << "\",\"mode\":\"" << mode << "\",\"step\":" << step
-       << ",\"max_steps\":" << max_steps << ",\"beam\":" << beam_width << ",\"threads\":" << n_threads
-       << ",\"status\":\"" << status << "\",\"start_len\":" << start_len << ",\"min_len\":" << min_len
-       << ",\"cur_len\":" << cur_len << ",\"max_len\":" << max_len << ",\"min_fox\":" << min_fox
-       << ",\"visited\":" << visited_sz << ",\"step_s\":" << dt_s << ",\"elapsed_s\":" << elapsed << "}\n";
+    const char *metric_kind = (mode == "bidir-eq") ? "pair_gap" : "word_len";
+    tf << "{\"job\":\"" << job_name << "\",\"mode\":\"" << mode << "\",\"metric\":\"" << metric_kind
+       << "\",\"step\":" << step << ",\"max_steps\":" << max_steps << ",\"beam\":" << beam_width
+       << ",\"threads\":" << n_threads << ",\"status\":\"" << status << "\",\"start_len\":" << start_len
+       << ",\"min_len\":" << min_len << ",\"cur_len\":" << cur_len << ",\"max_len\":" << max_len
+       << ",\"min_fox\":" << min_fox << ",\"visited\":" << visited_sz << ",\"step_s\":" << dt_s
+       << ",\"elapsed_s\":" << elapsed << "}\n";
   };
 
   // ============================================================================
   // MODE: BIDIR_EQ (Linear Meet-in-the-Middle for U == V mod F_2^5)
   // ============================================================================
   if (mode == "bidir-eq") {
-    if (lhs_word.empty() && rhs_word.empty()) {
-      cerr << "ERROR: --mode bidir-eq requires --lhs and/or --rhs!\n";
+    if (!has_lhs || !has_rhs) {
+      cerr << "ERROR: --mode bidir-eq requires both --lhs and --rhs!\n";
       return 2;
     }
+    check_same_single_alphabet(lhs_word, rhs_word);
     string start_L = free_reduce(encode_str(lhs_word));
     string start_R = free_reduce(encode_str(rhs_word));
-    if (!hww.is_trivial_encoded(start_L + inv_word(start_R))) {
+    string diff_LR = free_reduce(start_L + inv_word(start_R));
+    if (!hww.is_trivial_encoded(diff_LR)) {
       cerr << "ERROR: lhs * rhs^-1 is NOT trivial in R(2,5)!\n";
+      return 2;
+    }
+    vector<central33::ZVec> brick_deltas;
+    brick_deltas.reserve(bricks.size());
+    for (const auto &rb : bricks) brick_deltas.push_back(rb.z_delta);
+    if (!in_central33_brick_span(brick_deltas, c33.coords_encoded(hww, diff_LR))) {
+      cerr << "ERROR: Central33 span obstruction: lhs * rhs^-1 lies outside F_5^33 span of static root bricks "
+              "(use --max-trie-p 6)!\n";
       return 2;
     }
 
@@ -868,10 +975,13 @@ int main(int argc, char **argv) {
     vector<int> beam_L = {0}, beam_R = {1};
     const int start_gap = int(free_reduce(start_L + inv_word(start_R)).size());
     int min_gap = start_gap;
+    int last_cur_gap = start_gap;
     int min_fox_eq = fn_L;
+    int steps_done = 0;
 
     for (int step = 1; step <= max_steps && (!beam_L.empty() || !beam_R.empty()); ++step) {
       auto ts = chrono::steady_clock::now();
+      steps_done = step;
       int hit_L = -1, hit_R = -1;
 
       for (int side = 0; side < 2 && hit_L < 0; ++side) {
@@ -997,6 +1107,7 @@ int main(int argc, char **argv) {
         if (cur_gap < min_gap) min_gap = cur_gap;
         min_fox_eq = min({min_fox_eq, history[beam_L[0]].fox_norm, history[beam_R[0]].fox_norm});
       }
+      last_cur_gap = cur_gap;
       log_telemetry(step, hit_L >= 0 ? "SOLVED" : "RUNNING", start_gap, hit_L >= 0 ? 0 : min_gap,
                     hit_L >= 0 ? 0 : cur_gap, hit_L >= 0 ? 0 : min_fox_eq,
                     reached_L.size() + reached_R.size(), dt);
@@ -1020,21 +1131,26 @@ int main(int argc, char **argv) {
         return 0;
       }
     }
-    log_telemetry(max_steps, "FINISHED_NO_HIT", start_gap, min_gap, min_gap, min_fox_eq,
+    log_telemetry(steps_done, "FINISHED_NO_HIT", start_gap, min_gap, last_cur_gap, min_fox_eq,
                   reached_L.size() + reached_R.size(), 0.0);
-    cerr << "BIDIR_EQ finished without collision (visited=" << (reached_L.size() + reached_R.size()) << ")\n";
+    cerr << "BIDIR_EQ finished after " << steps_done
+         << " step(s) without collision (min_pair_gap=" << min_gap
+         << ", visited=" << (reached_L.size() + reached_R.size()) << ")\n";
     return 1;
   }
 
   // ============================================================================
   // MODES: COLLAPSE & BIDIR_CONJ (Cyclic Fifth-Power Prover)
   // ============================================================================
-  if (word_a.empty()) word_a = J2_ascii;
-  string true_start_A = canon_rot(cyc_reduce(encode_str(word_a)));
+  if (!has_word_a) word_a = J2_ascii;
   bool bidir_conj = (mode == "bidir-conj");
+  if (bidir_conj && has_word_a && has_word_b) {
+    check_same_single_alphabet(word_a, word_b);
+  }
+  string true_start_A = canon_rot(cyc_reduce(encode_str(word_a)));
   string true_start_B;
   if (bidir_conj) {
-    if (word_b.empty()) {
+    if (!has_word_b) {
       string y1 = encode_str(Y1_ascii), y1_5;
       for (int k = 0; k < 5; ++k) y1_5 += y1;
       true_start_B = canon_rot(cyc_reduce(y1_5));
@@ -1043,9 +1159,14 @@ int main(int argc, char **argv) {
     }
   }
 
-  // Instant 0-turn proof on freely trivial input (fixes #808 bug on e.g. --word aA)
+  // Instant 0-turn proof on freely trivial input (including explicit `--word ''` or identical `bidir-conj` endpoints)
   if (!bidir_conj && true_start_A.empty()) {
     cout << "MODE: COLLAPSE\nStart (len 0): \n";
+    return 0;
+  }
+  if (bidir_conj && true_start_A == true_start_B) {
+    cout << "MODE: BIDIR_CONJ\n[PATH A]\nStart (len " << true_start_A.size() << "): " << decode_str(true_start_A)
+         << "\n[PATH B]\nStart (len " << true_start_B.size() << "): " << decode_str(true_start_B) << "\n";
     return 0;
   }
 
@@ -1056,6 +1177,16 @@ int main(int argc, char **argv) {
   if (!bidir_conj && !start_A_in_N) {
     cerr << "ERROR: target word is NOT trivial in R(2,5)!\n";
     return 2;
+  }
+  if (light_only && use_c33) {
+    vector<central33::ZVec> brick_deltas;
+    brick_deltas.reserve(bricks.size());
+    for (const auto &rb : bricks) brick_deltas.push_back(rb.z_delta);
+    string cyc_diff = bidir_conj ? free_reduce(true_start_A + inv_word(true_start_B)) : true_start_A;
+    if (!in_central33_brick_span(brick_deltas, c33.coords_encoded(hww, cyc_diff))) {
+      cerr << "ERROR: Central33 span obstruction under --light-only (disjoint heavy Central33 fibers)!\n";
+      return 2;
+    }
   }
 
   // Automatic <theta> 2x deduplication when theta fixes true_start_A cyclically (and single-target mode)
@@ -1257,7 +1388,7 @@ int main(int argc, char **argv) {
       vector<int> next_beam;
       next_beam.reserve(side_width);
       vector<uint8_t> chosen(unique_ids.size(), 0);
-      int q_main = (side_width * 70) / 100;
+      int q_main = side_width > 0 ? max(1, (side_width * 70) / 100) : 0;
       int q_syl = (side_width * 15) / 100;
 
       for (size_t i = 0; i < unique_ids.size() && int(next_beam.size()) < q_main; ++i) {

@@ -430,6 +430,52 @@ class TestVerifyCert(unittest.TestCase):
             self.assertTrue(out_json.is_file())
             self.assertEqual(same_p.read_bytes(), cert_bytes)
 
+    def test_20_regression_duplicate_cli_flags_xyXY_alignment_and_free_red_nonalpha(self):
+        # 1) codex-2f29 #72 CLI strictness: duplicate flags MUST reject (never last-wins relax!)
+        w6 = vc.canon_cyc("aaaaab" * 5)
+        cert6 = (
+            f"MODE: COLLAPSE\n"
+            f"Start (len 30): {w6}\n"
+            f"  Turn 1: rot=0, mult by (aaaaab)^-5 -> len 0\n"
+        )
+        r_dup_bound = self.run_verifier(cert6, ["--target", w6, "--max-root-len", "5", "--max-root-len", "0"])
+        self.assertNotEqual(r_dup_bound.returncode, 0)
+        self.assertIn("duplicate CLI option", r_dup_bound.stderr)
+
+        r_dup_target = self.run_verifier("MODE: COLLAPSE\nStart (len 0): \n", ["--target", "aA", "--target", "aA"])
+        self.assertNotEqual(r_dup_target.returncode, 0)
+        self.assertIn("duplicate CLI option", r_dup_target.stderr)
+
+        r_dup_lhs = self.run_verifier(
+            "MODE: BIDIR_EQ\n[PATH LHS]\nStart (len 0): \n[PATH RHS]\nStart (len 0): \n",
+            ["--lhs", "", "--lhs", "", "--rhs", ""],
+        )
+        self.assertNotEqual(r_dup_lhs.returncode, 0)
+
+        # 2) codex-2f29 #72 §4: xyXY endpoint aliases accepted when single-alphabet, rejected when mixed with abAB
+        cert_a5 = "MODE: COLLAPSE\nStart (len 5): aaaaa\n  Turn 1: rot=0, mult by (a)^-5 -> len 0\n"
+        r_xy = self.run_verifier(cert_a5, ["--target", "xxxxx"])
+        self.assertEqual(r_xy.returncode, 0, r_xy.stderr)
+
+        cert_eq_a5 = (
+            "MODE: BIDIR_EQ\n"
+            "[PATH LHS]\nStart (len 5): aaaaa\n  LinearTurn 1: pos=0, insert (a)^-5 -> len 0\n"
+            "[PATH RHS]\nStart (len 0): \n"
+        )
+        r_xy_eq = self.run_verifier(cert_eq_a5, ["--lhs", "xxxxx", "--rhs", ""])
+        self.assertEqual(r_xy_eq.returncode, 0, r_xy_eq.stderr)
+
+        r_mixed_eq = self.run_verifier(cert_eq_a5, ["--lhs", "xxxxx", "--rhs", "aA"])
+        self.assertNotEqual(r_mixed_eq.returncode, 0)
+
+        # 3) codex-8e3d #75 §3.1: non-cased punctuation NEVER self-cancels in free_red!
+        self.assertEqual(vc.free_red("a!!"), "a!!")
+        r_bang = self.run_verifier(
+            "MODE: BIDIR_EQ\n[PATH LHS]\nStart (len 1): a\n[PATH RHS]\nStart (len 1): a\n",
+            ["--lhs", "a!!", "--rhs", "a"],
+        )
+        self.assertNotEqual(r_bang.returncode, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

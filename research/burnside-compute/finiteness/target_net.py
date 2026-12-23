@@ -60,7 +60,7 @@ def inv_w(w: str) -> str:
 def free_red(w: str) -> str:
     st = []
     for c in w:
-        if st and st[-1] == c.swapcase():
+        if st and st[-1] != c and st[-1] == c.swapcase():
             st.pop()
         else:
             st.append(c)
@@ -221,25 +221,40 @@ def inv_syl(w: list) -> list:
 
 
 def canon_c5(w: list) -> str:
+    """Canonical scaled C_5*C_5 digit key over all rotations of w and w^-1.
+
+    Each candidate start i scales even/odd syllables by a fixed pair (s_even, s_odd), so we build one
+    doubled byte string per distinct scale pair and compare O(n) C-level byte slices instead of
+    re-joining Python strings digit by digit (~50x faster than the naive O(n^2) Python loop).
+    """
     n = len(w)
     if n == 0:
         return ""
     best = None
     for v in (w, inv_syl(w)):
+        exps = [e for _g, e in v]
+        cache = {}
         for i in range(n):
-            a0 = RECIP[v[i][1]]
-            a1 = RECIP[v[(i + 1) % n][1]]
-            t = "".join(str((v[(i + j) % n][1] * (a1 if (j & 1) else a0)) % 5) for j in range(n))
+            a0 = RECIP[exps[i]]
+            a1 = RECIP[exps[(i + 1) % n]]
+            pair = (a0, a1) if (i & 1) == 0 else (a1, a0)
+            dbl = cache.get(pair)
+            if dbl is None:
+                s_even, s_odd = pair
+                row = bytes(48 + (e * (s_odd if (k & 1) else s_even)) % 5 for k, e in enumerate(exps))
+                dbl = row + row
+                cache[pair] = dbl
+            t = dbl[i:i + n]
             if best is None or t < best:
                 best = t
-    return best
+    return best.decode("ascii")
 
 
-def digits_to_f2(s: str) -> str:
+def digits_to_f2(s: str, s0: int = 1, s1: int = 1) -> str:
     out = []
     for j, ch in enumerate(s):
         g = j & 1
-        e = int(ch)
+        e = (int(ch) * (s1 if g else s0)) % 5
         if e <= 2:
             out.append(("a" if g == 0 else "b") * e)
         else:
@@ -247,20 +262,36 @@ def digits_to_f2(s: str) -> str:
     return "".join(out)
 
 
+def digits_to_best_f2(s: str) -> str:
+    """Choose the shortest F_2 representative across the 4 diagonal parity scales (s0, s1) in {1, 2}^2
+    (keeping the canonical C_5*C_5 digit key `s` separate).
+    """
+    if not s:
+        return ""
+    best = None
+    for s0 in (1, 2):
+        for s1 in (1, 2):
+            cand = digits_to_f2(s, s0, s1)
+            if best is None or (len(cand), cand) < (len(best), best):
+                best = cand
+    return best
+
+
 def aut_compress_orbit(w_str: str, max_nodes: int = 160, slack: int = 4):
     w_str = normalize_ab_word(w_str)
     c0 = canon_c5(to_syl(w_str))
     if not c0:
-        return "", "", set()
+        return "", "", {""}
     vis = {c0}
     q = deque([c0])
     cap = len(c0) + slack
     best_dig = c0
-    best_f2 = cyc_red(w_str) if len(cyc_red(w_str)) <= len(digits_to_f2(c0)) else digits_to_f2(c0)
+    init_f2 = digits_to_best_f2(c0)
+    best_f2 = cyc_red(w_str) if len(cyc_red(w_str)) < len(init_f2) else init_f2
 
     def consider(cand_dig: str) -> None:
         nonlocal best_dig, best_f2
-        cf2 = digits_to_f2(cand_dig)
+        cf2 = digits_to_best_f2(cand_dig)
         if (len(cand_dig), len(cf2), cand_dig) < (len(best_dig), len(best_f2), best_dig):
             best_dig, best_f2 = cand_dig, cf2
 
@@ -570,7 +601,7 @@ def build_manifest(hww: HWWCollector, open80_path=None, tc_scan: bool = True) ->
         },
         {
             "id": "fin_Adjacent76_46x46",
-            "route": "Route4-Q14Zero-Gem807",
+            "route": "Route4-Central33Grad-Gem807",
             "would_prove": "Finite B(2,5) (Adjacent [U_46,w_12]=1 <=> U_34*w_12 = w_12*U_34, 46=46 split with nonzero Central33 gradient!)",
             "engine": "bbeam",
             "mode": "bidir-eq",
@@ -589,6 +620,7 @@ def build_manifest(hww: HWWCollector, open80_path=None, tc_scan: bool = True) ->
             "would_prove": "Finite B(2,5) (Positive34.lean)",
             "engine": "bbeam",
             "mode": "bidir-eq",
+            "max_trie_p": 6,
             "lhs": U_POS34,
             "rhs": V_POS29,
             "lhs_len": len(U_POS34),
@@ -604,6 +636,7 @@ def build_manifest(hww: HWWCollector, open80_path=None, tc_scan: bool = True) ->
             "would_prove": "Finite B(2,5) (Catalogue.md S_1)",
             "engine": "bbeam",
             "mode": "bidir-eq",
+            "max_trie_p": 6,
             "lhs": S1_LHS,
             "rhs": S1_RHS,
             "lhs_len": len(S1_LHS),
@@ -653,6 +686,7 @@ def build_manifest(hww: HWWCollector, open80_path=None, tc_scan: bool = True) ->
             "would_prove": "Finite B(2,5) (OneShift.lean u^z = w on <b, abA, aabAA>)",
             "engine": "bbeam",
             "mode": "bidir-eq",
+            "max_trie_p": 6,
             "lhs": uz_lhs,
             "rhs": w_os,
             "lhs_len": len(uz_lhs),
@@ -726,32 +760,88 @@ def build_manifest(hww: HWWCollector, open80_path=None, tc_scan: bool = True) ->
     # 3. Certify Engel-adjacent rung V = <q, q^a> (q = [[b,a],a], |V|_R = 125, 25 cosets over <q>) via Todd-Coxeter
     v_net = scan_s1_closing_targets(hww, max_uv_len=8, tc_cap=600) if tc_scan else []
 
-    # 4. Optional open80 Aut(B(2,5)) orbit compression
+    # 4. Optional open80 Aut(B(2,5)) orbit compression (order-independent Union-Find over intersecting bounded balls)
     open_clusters = []
-    if open80_path and os.path.isfile(open80_path):
-        raw_words = [ln.strip() for ln in open(open80_path, encoding="utf-8") if ln.strip()]
+    if open80_path:
+        if not os.path.isfile(open80_path):
+            raise FileNotFoundError(f"--open-list file does not exist or is not a regular file: {open80_path}")
+        line_items = []
+        with open(open80_path, encoding="utf-8") as f_op:
+            for line_no, raw_ln in enumerate(f_op, 1):
+                w = raw_ln.strip()
+                if w:
+                    line_items.append((line_no, w))
+
         j1_orb = aut_compress_orbit(J1_WORD, max_nodes=120)[2]
         j2_orb = aut_compress_orbit(J2_WORD, max_nodes=120)[2]
-        global_map = {}
-        for idx, w in enumerate(raw_words, 1):
-            c0 = canon_c5(to_syl(w))
-            if c0 in global_map:
-                global_map[c0]["lines"].append(idx)
-                continue
-            b_dig, b_f2, orb = aut_compress_orbit(w, max_nodes=120)
-            tag = "J1_TRIVIAL_ORBIT" if (orb & j1_orb) else ("J2_ORBIT" if (orb & j2_orb) else "OPEN_ORBIT")
-            entry = {
-                "lines": [idx],
-                "orig_len": len(w),
-                "orig_syl": len(c0),
-                "compressed_syl": len(b_dig),
-                "compressed_f2_len": len(b_f2),
-                "status": tag,
-                "rep_word": b_f2,
-            }
+
+        n_it = len(line_items)
+        uf_par = list(range(n_it))
+
+        def _find(x: int) -> int:
+            while uf_par[x] != x:
+                uf_par[x] = uf_par[uf_par[x]]
+                x = uf_par[x]
+            return x
+
+        def _union(a: int, b: int) -> None:
+            ra, rb = _find(a), _find(b)
+            if ra != rb:
+                if ra < rb:
+                    uf_par[rb] = ra
+                else:
+                    uf_par[ra] = rb
+
+        per_item = []
+        key_owner = {}
+        for i, (line_no, w) in enumerate(line_items):
+            w_norm = normalize_ab_word(w)
+            c0 = canon_c5(to_syl(w_norm))
+            b_dig, b_f2, orb = aut_compress_orbit(w_norm, max_nodes=120)
+            per_item.append((line_no, w, c0, b_dig, b_f2, orb))
             for oc in orb:
-                global_map[oc] = entry
-            open_clusters.append(entry)
+                prev = key_owner.get(oc)
+                if prev is not None:
+                    _union(i, prev)
+                else:
+                    key_owner[oc] = i
+
+        comp_groups = {}
+        for i in range(n_it):
+            comp_groups.setdefault(_find(i), []).append(i)
+
+        for root_i in sorted(comp_groups):
+            idxs = comp_groups[root_i]
+            lines_list = [per_item[i][0] for i in idxs]
+            first_w = per_item[idxs[0]][1]
+            first_c0 = per_item[idxs[0]][2]
+            comp_orb = set()
+            best_pair = None
+            for i in idxs:
+                _ln, _w, _c0, bd, bf2, ob = per_item[i]
+                comp_orb |= ob
+                cand_k = (len(bd), len(bf2), bd, bf2)
+                if best_pair is None or cand_k < best_pair:
+                    best_pair = cand_k
+            best_dig_c, best_f2_c = best_pair[2], best_pair[3]
+            if "" in comp_orb or best_dig_c == "":
+                tag = "SOLVED_BY_AUT_P"
+                best_dig_c, best_f2_c = "", ""
+            elif comp_orb & j1_orb:
+                tag = "J1_TRIVIAL_ORBIT"
+            elif comp_orb & j2_orb:
+                tag = "J2_ORBIT"
+            else:
+                tag = "OPEN_ORBIT"
+            open_clusters.append({
+                "lines": lines_list,
+                "orig_len": len(first_w),
+                "orig_syl": len(first_c0),
+                "compressed_syl": len(best_dig_c),
+                "compressed_f2_len": len(best_f2_c),
+                "status": tag,
+                "rep_word": best_f2_c,
+            })
 
     return {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -763,12 +853,114 @@ def build_manifest(hww: HWWCollector, open80_path=None, tc_scan: bool = True) ->
     }
 
 
+def validate_cli_io_paths(in_roles: list, out_roles: list) -> None:
+    """Validate explicit CLI input files and output destinations (rejecting missing inputs, non-regular outputs,
+    and any pairwise path, inode, or case-insensitive collision before reading/writing).
+    """
+    import errno as _errno
+    import stat as _stat
+
+    for flag, p in in_roles:
+        if not p:
+            continue
+        try:
+            st_in = os.stat(p)
+        except OSError as exc:
+            sys.stderr.write(f"ERROR: cannot open {flag} ({p}): {exc}\n")
+            sys.exit(2)
+        if not _stat.S_ISREG(st_in.st_mode):
+            sys.stderr.write(f"ERROR: {flag} must be a regular file: {p}\n")
+            sys.exit(2)
+
+    for flag, p in out_roles:
+        if not p:
+            continue
+        fp = pathlib.Path(p)
+        par = fp.parent if str(fp.parent) != "" else pathlib.Path(".")
+        if not par.is_dir():
+            sys.stderr.write(f"ERROR: missing parent directory for {flag} ({p})\n")
+            sys.exit(2)
+        try:
+            st_o = os.lstat(p)
+            exists = True
+        except OSError as exc:
+            if exc.errno != _errno.ENOENT:
+                sys.stderr.write(f"ERROR: cannot inspect {flag} ({p}): {exc}\n")
+                sys.exit(2)
+            st_o = None
+            exists = False
+        if exists and not _stat.S_ISREG(st_o.st_mode):
+            sys.stderr.write(f"ERROR: {flag} destination must be a regular file (not directory/symlink/special): {p}\n")
+            sys.exit(2)
+
+    active = [(fl, p) for fl, p in (list(in_roles) + list(out_roles)) if p]
+    for i in range(len(active)):
+        fi, pi = active[i]
+        ri, ai = os.path.realpath(pi), os.path.abspath(pi)
+        si = os.stat(pi) if os.path.exists(pi) else None
+        li = None
+        try:
+            li = os.lstat(pi)
+        except OSError:
+            pass
+        for j in range(i + 1, len(active)):
+            fj, pj = active[j]
+            if ri == os.path.realpath(pj) or ai == os.path.abspath(pj):
+                sys.stderr.write(f"ERROR: {fi} aliases {fj} ({pj})\n")
+                sys.exit(2)
+            sj = os.stat(pj) if os.path.exists(pj) else None
+            lj = None
+            try:
+                lj = os.lstat(pj)
+            except OSError:
+                pass
+            if (si and sj and (si.st_dev, si.st_ino) == (sj.st_dev, sj.st_ino)) or (
+                li and lj and (li.st_dev, li.st_ino) == (lj.st_dev, lj.st_ino)
+            ):
+                sys.stderr.write(f"ERROR: {fi} and {fj} refer to the same inode\n")
+                sys.exit(2)
+            if si is None and sj is None and li is None and lj is None:
+                try:
+                    fd = os.open(pi, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                    os.close(fd)
+                    ci_hit = os.path.lexists(pj)
+                    os.unlink(pi)
+                    if ci_hit:
+                        sys.stderr.write(f"ERROR: {fi} aliases {fj} on case-insensitive filesystem\n")
+                        sys.exit(2)
+                except OSError:
+                    pass
+
+
+def write_json_atomic(dest_path: str, payload_obj) -> None:
+    import tempfile as _tempfile
+
+    dp = pathlib.Path(dest_path)
+    par = dp.parent if str(dp.parent) != "" else pathlib.Path(".")
+    fd, tmp_p = _tempfile.mkstemp(prefix=f".{dp.name}.tmp.", dir=str(par))
+    try:
+        os.fchmod(fd, 0o644)
+        raw = (json.dumps(payload_obj, indent=2) + "\n").encode("utf-8")
+        with os.fdopen(fd, "wb") as f_out:
+            f_out.write(raw)
+            f_out.flush()
+        os.replace(tmp_p, dest_path)
+    except Exception:
+        try:
+            os.unlink(tmp_p)
+        except OSError:
+            pass
+        raise
+
+
 def main():
     ap = argparse.ArgumentParser(description="Generate & certify prioritized B(2,5) finiteness target net")
     ap.add_argument("--open-list", help="Optional newline-delimited open word list to Aut(B(2,5))-compress")
     ap.add_argument("--out", default="", help="Write JSON manifest to file")
     ap.add_argument("--no-tc-scan", action="store_true", help="Skip V = <q, q^a> Todd-Coxeter scan")
     args = ap.parse_args()
+
+    validate_cli_io_paths([("--open-list", args.open_list or "")], [("--out", args.out)])
 
     hww = HWWCollector()
     manifest = build_manifest(hww, open80_path=args.open_list, tc_scan=not args.no_tc_scan)
@@ -777,7 +969,7 @@ def main():
         sys.exit("FATAL: split finiteness target failed R(2,5) HWW check!")
 
     if args.out:
-        pathlib.Path(args.out).write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        write_json_atomic(args.out, manifest)
     print(f"Target-Net ready in {manifest['elapsed_s']}s: "
           f"{len(manifest['split_finiteness_jobs'])} split finiteness jobs, "
           f"{len(manifest['j2_jobs'])} J2 jobs, "

@@ -252,6 +252,48 @@ struct HWWLookupTable {
     for (auto &th : pool) th.join();
   }
 
+  static inline bool packedToOrdinal(U packed, int max_m, U &ord_out) {
+    int len = int(packed & 15);
+    if (len == 0) {
+      if (packed != 0ULL) return false;
+      ord_out = 0ULL;
+      return true;
+    }
+    if (len > max_m) return false;
+    U g = (packed >> 4) & 1ULL;
+    U digits = packed >> 5;
+    if ((digits >> (2 * len)) != 0ULL) return false;
+    U base_len = ((2ULL << (2 * len)) - 5ULL) / 3ULL;
+    ord_out = base_len + (g << (2 * len)) + digits;
+    return true;
+  }
+
+  void dfs_verify(const hww34::Collector &col, const V &v, uint8_t *s, int len, int max_m,
+                  const uint32_t *ord_to_row, atomic<bool> &ok_flag) const {
+    if (!ok_flag.load(memory_order_relaxed)) return;
+    U lo, hi;
+    keyOf(v, lo, hi);
+    U packed = packWord(s, len);
+    U ord = 0;
+    if (!packedToOrdinal(packed, max_m, ord) || ord >= N) {
+      ok_flag.store(false, memory_order_relaxed);
+      return;
+    }
+    uint32_t r = ord_to_row[ord];
+    if (r >= N || T[r].h != mix64(lo) || T[r].hw != ((hi << 48) | packed)) {
+      ok_flag.store(false, memory_order_relaxed);
+      return;
+    }
+    if (len == max_m) return;
+    int g = 1 - G(s[len - 1]);
+    V c = v;
+    for (int e = 0; e < 4; ++e) {
+      col.mul_gen(c, g + 1);
+      s[len] = uint8_t((g << 2) | e);
+      dfs_verify(col, c, s, len + 1, max_m, ord_to_row, ok_flag);
+    }
+  }
+
   static V recollect_packed(const hww34::Collector &col, U packed, int max_m, bool &well_formed) {
     W w;
     unpack(packed, w);
@@ -313,7 +355,12 @@ struct HWWLookupTable {
         cerr << "table cache error: header or checksum mismatch in --table file " << cache_file << "\n";
         return false;
       }
-      // Verify sort order AND exact HWW recollection of every cached entry so 1-bit payload corruption cannot spoof T-moves!
+      // Verify STRICT sort order (rejecting duplicates), bijective ordinal coverage across all N words of length <= m,
+      // and exact HWW keys via prefix-sharing parallel DFS (~10x faster than per-row scratch recollection at m >= 10)!
+      uint32_t *ord_to_row = (uint32_t *)malloc(N * sizeof(uint32_t));
+      if (!ord_to_row) std::abort();
+      memset(ord_to_row, 0xFF, N * sizeof(uint32_t));
+
       atomic<bool> rows_valid{true};
       atomic<U> next_chunk{0};
       constexpr U kChunk = 4096;
@@ -325,20 +372,17 @@ struct HWWLookupTable {
             if (lo_i >= N) break;
             U hi_i = min(N, lo_i + kChunk);
             for (U i = lo_i; i < hi_i; ++i) {
-              if (i > 0 && (T[i].h < T[i - 1].h || (T[i].h == T[i - 1].h && T[i].hw < T[i - 1].hw))) {
+              if (i > 0 && (T[i].h < T[i - 1].h || (T[i].h == T[i - 1].h && T[i].hw <= T[i - 1].hw))) {
                 rows_valid.store(false, memory_order_relaxed);
                 break;
               }
               U packed = T[i].hw & ((1ULL << 48) - 1);
-              bool wf = false;
-              V vr = recollect_packed(col, packed, m, wf);
-              if (!wf) {
+              U ord = 0;
+              if (!packedToOrdinal(packed, m, ord) || ord >= N) {
                 rows_valid.store(false, memory_order_relaxed);
                 break;
               }
-              U klo, khi;
-              keyOf(vr, klo, khi);
-              if (T[i].h != mix64(klo) || (T[i].hw >> 48) != khi) {
+              if (__atomic_exchange_n(&ord_to_row[ord], uint32_t(i), __ATOMIC_RELAXED) != 0xFFFFFFFFU) {
                 rows_valid.store(false, memory_order_relaxed);
                 break;
               }
@@ -347,8 +391,46 @@ struct HWWLookupTable {
         });
       }
       for (auto &th : vpool) th.join();
+
+      if (rows_valid.load()) {
+        V v0 = {};
+        U lo0, hi0;
+        keyOf(v0, lo0, hi0);
+        uint32_t r0 = ord_to_row[0];
+        if (r0 >= N || T[r0].h != mix64(lo0) || T[r0].hw != (hi0 << 48)) {
+          rows_valid.store(false, memory_order_relaxed);
+        }
+        for (int g = 0; g < 2 && rows_valid.load(memory_order_relaxed); ++g) {
+          V v = {};
+          uint8_t s[16];
+          for (int e = 0; e < 4; ++e) {
+            col.mul_gen(v, g + 1);
+            s[0] = uint8_t((g << 2) | e);
+            dfs_verify(col, v, s, 1, min(m, 2), ord_to_row, rows_valid);
+          }
+        }
+        if (m >= 3 && rows_valid.load()) {
+          atomic<int> next_t{0};
+          vector<thread> dpool;
+          for (int tid = 0; tid < max(1, n_threads); ++tid) {
+            dpool.emplace_back([&]() {
+              while (rows_valid.load(memory_order_relaxed)) {
+                int t = next_t.fetch_add(1, memory_order_relaxed);
+                if (t >= 128) break;
+                int g = t >> 6, e1 = (t >> 4) & 3, e2 = (t >> 2) & 3, e3 = t & 3;
+                uint8_t s[16] = {uint8_t((g << 2) | e1), uint8_t(((1 - g) << 2) | e2), uint8_t((g << 2) | e3)};
+                V v = {};
+                for (int j = 0; j < 3; ++j) mulSyl(col, v, s[j]);
+                dfs_verify(col, v, s, 3, m, ord_to_row, rows_valid);
+              }
+            });
+          }
+          for (auto &th : dpool) th.join();
+        }
+      }
+      free(ord_to_row);
       if (!rows_valid.load()) {
-        cerr << "table cache error: HWW key/payload integrity check failed in --table file " << cache_file << "\n";
+        cerr << "table cache error: HWW key/payload/completeness integrity check failed in --table file " << cache_file << "\n";
         return false;
       }
     } else {
@@ -809,6 +891,20 @@ int main(int argc, char **argv) {
           cerr << "input error: " << active_roles[i].first << " and " << active_roles[j].first
                << " refer to the same inode\n";
           return 2;
+        }
+        if (!ok_si && !ok_sj && !ok_li && !ok_lj) {
+          int pfd = ::open(active_roles[i].second.c_str(), O_WRONLY | O_CREAT | O_EXCL, 0600);
+          if (pfd >= 0) {
+            ::close(pfd);
+            struct stat st_ci {};
+            bool ci_alias = (::lstat(active_roles[j].second.c_str(), &st_ci) == 0);
+            ::unlink(active_roles[i].second.c_str());
+            if (ci_alias) {
+              cerr << "input error: " << active_roles[i].first << " aliases " << active_roles[j].first
+                   << " on case-insensitive filesystem\n";
+              return 2;
+            }
+          }
         }
       }
     }

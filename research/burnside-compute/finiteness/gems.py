@@ -72,7 +72,7 @@ def inv_w(w: str) -> str:
 def free_red(w: str) -> str:
     st = []
     for c in w:
-        if st and st[-1] == c.swapcase():
+        if st and st[-1] != c and st[-1] == c.swapcase():
             st.pop()
         else:
             st.append(c)
@@ -123,8 +123,17 @@ def detect_mirror_aut(w: str):
 # 1. Exact 33-Dim Central Cover Collector (Order 5^67)
 # ============================================================================
 class Central33Collector:
+    # Shared across instances: parsed tail table and per-(HWW table fingerprint, word) collection results.
+    _TAIL_CACHE = None
+    _COLLECT_CACHE = {}
+    _COLLECT_CACHE_MAX = 200000
+
     def __init__(self, hww_rel):
         self.rel = hww_rel  # 35x35 list from HWWCollector
+        self._rel_fp = hash(tuple(tuple(tuple(cell) for cell in row) for row in hww_rel))
+        if Central33Collector._TAIL_CACHE is not None:
+            self.tail = Central33Collector._TAIL_CACHE
+            return
         self.tail = [[0] * 33 for _ in range(35 * 35)]
         hpp = (HERE.parent / "engine" / "central33.hpp").read_text(encoding="utf-8")
         in_raw = False
@@ -142,9 +151,21 @@ class Central33Collector:
                 cnt += 1
         if cnt != 199:
             raise RuntimeError(f"Expected 199 sparse tail rows in central33.hpp, got {cnt}")
+        Central33Collector._TAIL_CACHE = self.tail
 
     def collect(self, w: str) -> tuple:
         w = normalize_ab_word(w)
+        key = (self._rel_fp, w)
+        hit = Central33Collector._COLLECT_CACHE.get(key)
+        if hit is not None:
+            return hit
+        res = self._collect_uncached(w)
+        if len(Central33Collector._COLLECT_CACHE) >= Central33Collector._COLLECT_CACHE_MAX:
+            Central33Collector._COLLECT_CACHE.clear()
+        Central33Collector._COLLECT_CACHE[key] = res
+        return res
+
+    def _collect_uncached(self, w: str) -> tuple:
         exps = [0] * 35
         extras = [0] * (35 * 35)
         rel = self.rel

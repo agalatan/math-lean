@@ -318,6 +318,164 @@ int main() {
     assert(unfolded_end == canon_rot(theta_word(c2)));
   }
 
+  // Round-5 Regressions (codex-2f29 #72 §1-2, codex-8e3d #75 §1 & §3.2):
+  //   A. Central33 brick-span preflight: stock p<=5 + theta-closed specials (rank 27, z[25]=0) rejects
+  //      Positive34 U_34 * V_29^-1 (z[25]=1), while p<=6 + specials (full rank 33) accepts!
+  //   B. Exact depth-2 <theta>-quotient equivariance on J_2 at cap 72 (parents=888, reps=449,
+  //      expand_all(all) == expand_all(reps) == 92782, missing=0, extra=0)!
+  //   C. Nonclosed DFA walk Fox L1 score recomputed on canonical child (`abAbbbbb` -> `b` has Fox=1, not 3)!
+  {
+    auto build_stock_bricks = [&](int max_p, bool l_only) {
+      vector<RootBrick> bks;
+      set<string> seen_roots;
+      auto add_fam = [&](const string &prim, int min_m) {
+        set<string> rots;
+        string th = theta_word(prim);
+        for (const string &u : {prim, inv_word(prim), th, inv_word(th)}) {
+          int p = int(u.size());
+          string uu = u + u;
+          for (int j = 0; j < p; ++j) rots.insert(uu.substr(j, p));
+        }
+        for (const string &s : rots) {
+          if (!seen_roots.insert(s).second) continue;
+          string si = inv_word(s), s5_inv;
+          for (int k = 0; k < 5; ++k) s5_inv += si;
+          bks.push_back(RootBrick{s, s5_inv, int(s.size()), min_m, c33.coords_encoded(hww, s5_inv)});
+        }
+      };
+      int eff_p = l_only ? min(max_p, 5) : max_p;
+      for (const string &pr : enumerate_primitive_cyc_roots(eff_p)) {
+        int p = int(pr.size());
+        add_fam(pr, (p <= 2) ? 1 : (p <= 5 ? 2 : 3));
+      }
+      if (!l_only) {
+        for (const string &ha : {string("AABAAbaaBaabb"), string("AABAAbbaaBaab"), string("AABabab"),
+                                 string("AAbABAbAbb"), string("AABaBab"), string("AABAbABABB"),
+                                 string("AABAbaBaaB"), string("ABaBBaBBBab")}) {
+          string enc = encode_str(ha);
+          add_fam(enc, max(4, int(enc.size()) - 3));
+        }
+      }
+      vector<BrickTrieNode> tr(1);
+      for (int bid = 0; bid < int(bks.size()); ++bid) {
+        const auto &rb = bks[bid];
+        int cur = 0;
+        for (int d = 0; d < rb.min_match; ++d) {
+          int c = uint8_t(rb.s[d % rb.p]);
+          if (tr[cur].nxt[c] < 0) {
+            tr[cur].nxt[c] = int(tr.size());
+            tr.emplace_back();
+          }
+          cur = tr[cur].nxt[c];
+        }
+        tr[cur].brick_ids.push_back(bid);
+      }
+      return make_pair(bks, tr);
+    };
+
+    auto pr5 = build_stock_bricks(5, false);
+    const auto &bks5 = pr5.first;
+    const auto &tr5 = pr5.second;
+    auto pr6 = build_stock_bricks(6, false);
+    const auto &bks6 = pr6.first;
+    vector<central33::ZVec> del5, del6;
+    for (const auto &rb : bks5) {
+      assert(rb.z_delta[25] == 0);
+      del5.push_back(rb.z_delta);
+    }
+    int nz25_6 = 0;
+    for (const auto &rb : bks6) {
+      if (rb.z_delta[25] != 0) ++nz25_6;
+      del6.push_back(rb.z_delta);
+    }
+    assert(nz25_6 == 48);
+
+    // Positive34 U_POS34 / V_POS29 and Shlepkin S_1 S1_LHS / S1_RHS
+    string diff_pos34 = free_reduce(
+        encode_str("bbbaabbbababbbaabbbababbaaabbababb") +
+        inv_word(encode_str("ababbaaabbababbbaabbbababbbaa")));
+    assert(hww.is_trivial_encoded(diff_pos34));
+    auto z_pos34 = c33.coords_encoded(hww, diff_pos34);
+    assert(z_pos34[25] == 1);
+    assert(!in_central33_brick_span(del5, z_pos34));
+    assert(in_central33_brick_span(del6, z_pos34));
+
+    string diff_s1 = free_reduce(
+        encode_str("abbabaababbaabababbaababbabaab") +
+        inv_word(encode_str("bababaabbaabbababaabbaabbababa")));
+    assert(hww.is_trivial_encoded(diff_s1));
+    auto z_s1 = c33.coords_encoded(hww, diff_s1);
+    assert(z_s1[25] == 2);
+    assert(!in_central33_brick_span(del5, z_s1));
+    assert(in_central33_brick_span(del6, z_s1));
+
+    // Exact depth-2 <theta>-quotient equivariance on J_2 at cap 72!
+    {
+      FlatSeenFilter seen;
+      IncrementalFoxWorkspace fw(dfa3.num_states);
+      vector<uint32_t> pref;
+      unordered_map<string, central33::ZVec> dyn;
+      unordered_map<string, int> empty_m;
+      CyclicScoreWeights wt;
+      auto neighbors = [&](const string &w, bool quotient) {
+        seen.clear();
+        vector<CyclicCand> heap, priority;
+        expand_cyclic_parent_production(
+            0, w, {}, dfa3, hww, c33, bks5, tr5, false, quotient, false, false,
+            72, 0, 999999, wt, empty_m, empty_m, seen, fw, pref, dyn, heap, priority);
+        assert(heap.size() < 999999);
+        set<string> keys;
+        for (const auto &c : heap) keys.insert(c.next_canon);
+        for (const auto &c : priority) keys.insert(c.next_canon);
+        return keys;
+      };
+      const string start_j2 = canon_rot(J2);
+      auto all_p = neighbors(start_j2, false);
+      auto rep_p = neighbors(start_j2, true);
+      assert(all_p.size() == 888 && rep_p.size() == 449);
+      auto expand_layer = [&](const set<string> &layer) {
+        set<string> reached = rep_p;
+        reached.insert(start_j2);
+        for (const string &u : layer) {
+          auto ch = neighbors(u, true);
+          reached.insert(ch.begin(), ch.end());
+        }
+        return reached;
+      };
+      auto full_d2 = expand_layer(all_p);
+      auto quot_d2 = expand_layer(rep_p);
+      assert(full_d2.size() == 92782 && quot_d2.size() == 92782);
+      assert(full_d2 == quot_d2);
+    }
+
+    // Nonclosed DFA walk Fox L1 score: `abAbbbbb` (canon_rot = `abAbbbbb`) -> remove b^5 -> `b` with Fox=1!
+    {
+      auto pr_l = build_stock_bricks(5, true);
+      const auto &bks_l = pr_l.first;
+      const auto &tr_l = pr_l.second;
+      FlatSeenFilter seen;
+      IncrementalFoxWorkspace fw(dfa3.num_states);
+      vector<uint32_t> pref;
+      unordered_map<string, central33::ZVec> dyn;
+      unordered_map<string, int> own_m, opp_m = {{canon_rot(encode_str("b")), 1}};
+      CyclicScoreWeights wt;
+      vector<CyclicCand> heap, priority;
+      string w_nc = canon_rot(cyc_reduce(encode_str("abAbbbbb")));
+      own_m[w_nc] = 0;
+      expand_cyclic_parent_production(
+          0, w_nc, {}, dfa3, hww, c33, bks_l, tr_l, false, false, true, true,
+          8, 8, 1000, wt, own_m, opp_m, seen, fw, pref, dyn, heap, priority);
+      bool found_b_fox1 = false;
+      for (const auto &c : priority) {
+        if (c.next_canon == encode_str("b")) {
+          assert(c.fox_n == 1);
+          found_b_fox1 = true;
+        }
+      }
+      assert(found_b_fox1);
+    }
+  }
+
   cout << "[test_bbeam_core] ALL C++ BBEAM/HWW/CENTRAL33 UNIT TESTS PASSED!\n";
   return 0;
 }

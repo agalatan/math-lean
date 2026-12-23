@@ -53,6 +53,25 @@ def check_word_chars(w: str, label: str) -> None:
         reject(f"{label} contains characters outside abAB: {w!r}")
 
 
+def normalize_cli_word(w: str, label: str) -> str:
+    chars = set(w)
+    if chars <= VALID_CHARS:
+        return w
+    if chars <= set("xyXY"):
+        return w.translate(str.maketrans("xyXY", "abAB"))
+    reject(f"{label} must use a single alphabet ('abAB' or 'xyXY'): {w!r}")
+
+
+def normalize_cli_pair(w1: str, l1: str, w2: str, l2: str) -> tuple:
+    chars = set(w1 + w2)
+    if chars <= VALID_CHARS:
+        return w1, w2
+    if chars <= set("xyXY"):
+        tr = str.maketrans("xyXY", "abAB")
+        return w1.translate(tr), w2.translate(tr)
+    reject(f"{l1} and {l2} must share a single alphabet ('abAB' or 'xyXY'): {w1!r}, {w2!r}")
+
+
 def inv_word(w: str) -> str:
     return w[::-1].swapcase()
 
@@ -75,7 +94,7 @@ def apply_wb2_aut(map4: str, w: str) -> str:
 def free_red(w: str) -> str:
     st = []
     for c in w:
-        if st and st[-1] == c.swapcase():
+        if st and st[-1] != c and st[-1] == c.swapcase():
             st.pop()
         else:
             st.append(c)
@@ -377,15 +396,36 @@ def parse_stream(lines):
     return mode, mirror_aut, aut_seen, sections
 
 
+class _UniqueOptionAction(argparse.Action):
+    """Reject duplicate CLI flags so wrappers cannot accidentally relax or overwrite statement/bound args."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        seen = getattr(namespace, "_seen_opts", None)
+        if seen is None:
+            seen = set()
+            setattr(namespace, "_seen_opts", seen)
+        if self.dest in seen:
+            reject(f"duplicate CLI option {option_string or self.dest} is not allowed")
+        seen.add(self.dest)
+        setattr(namespace, self.dest, values)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Independent free-group certificate verifier")
-    ap.add_argument("--target", help="Expected target word W (alone for COLLAPSE/MIRROR, or with --target-b for BIDIR_CONJ)")
-    ap.add_argument("--target-b", help="Expected second word W_B (requires --target, allows ONLY BIDIR_CONJ)")
-    ap.add_argument("--lhs", help="Expected LHS word U (requires --rhs, allows ONLY BIDIR_EQ)")
-    ap.add_argument("--rhs", help="Expected RHS word V (requires --lhs, allows ONLY BIDIR_EQ)")
-    ap.add_argument("--c5-target", help="Expected target word W in abAB/xyXY/1234 (allows ONLY MODE: C5BFS)")
-    ap.add_argument("--max-root-len", type=int, default=0, help="Enforce cyclic root length <= P on every turn (0 = unrestricted)")
-    ap.add_argument("--emit-factors", help="Write verified conjugated fifth-power roots to JSON (BIDIR_EQ only)")
+    ap.add_argument("--target", action=_UniqueOptionAction,
+                    help="Expected target word W (alone for COLLAPSE/MIRROR, or with --target-b for BIDIR_CONJ)")
+    ap.add_argument("--target-b", action=_UniqueOptionAction,
+                    help="Expected second word W_B (requires --target, allows ONLY BIDIR_CONJ)")
+    ap.add_argument("--lhs", action=_UniqueOptionAction,
+                    help="Expected LHS word U (requires --rhs, allows ONLY BIDIR_EQ)")
+    ap.add_argument("--rhs", action=_UniqueOptionAction,
+                    help="Expected RHS word V (requires --lhs, allows ONLY BIDIR_EQ)")
+    ap.add_argument("--c5-target", action=_UniqueOptionAction,
+                    help="Expected target word W in abAB/xyXY/1234 (allows ONLY MODE: C5BFS)")
+    ap.add_argument("--max-root-len", action=_UniqueOptionAction, type=int, default=0,
+                    help="Enforce cyclic root length <= P on every turn (0 = unrestricted)")
+    ap.add_argument("--emit-factors", action=_UniqueOptionAction,
+                    help="Write verified conjugated fifth-power roots to JSON (BIDIR_EQ only)")
     ap.add_argument("cert_file", nargs="?", help="Certificate file (default: stdin)")
     args = ap.parse_args()
 
@@ -476,15 +516,15 @@ def main():
     rl_tag = f" max_root_len={args.max_root_len}" if args.max_root_len > 0 else ""
 
     if mode == "COLLAPSE":
-        check_word_chars(args.target, "--target")
+        target_w = normalize_cli_word(args.target, "--target")
         if set(sections.keys()) != {"DEFAULT"}:
             reject(f"unexpected sections in COLLAPSE mode: {sorted(sections.keys())}")
         sec = sections["DEFAULT"]
         if sec["lin_turns"]:
             reject("LinearTurn not allowed in COLLAPSE mode")
         start_w, end_w, n_turns, peak = replay_cyclic_chain(sec["start"], sec["cyc_turns"], args.max_root_len)
-        if start_w != canon_cyc(args.target):
-            reject(f"Start word {start_w!r} != canonical target {canon_cyc(args.target)!r}")
+        if start_w != canon_cyc(target_w):
+            reject(f"Start word {start_w!r} != canonical target {canon_cyc(target_w)!r}")
         if end_w != "":
             reject(f"replay ended at non-empty word of length {len(end_w)}")
         print(f"ACCEPTED [COLLAPSE{rl_tag}]: target (len {len(start_w)}) is 1 in F_2/F_2^5 "
@@ -492,10 +532,10 @@ def main():
         return
 
     if mode == "MIRROR":
-        check_word_chars(args.target, "--target")
-        exp_canon = canon_cyc(args.target)
-        mapped_target = apply_wb2_aut(mirror_aut, args.target)
-        if canon_cyc(mapped_target) != canon_cyc(inv_word(args.target)):
+        target_w = normalize_cli_word(args.target, "--target")
+        exp_canon = canon_cyc(target_w)
+        mapped_target = apply_wb2_aut(mirror_aut, target_w)
+        if canon_cyc(mapped_target) != canon_cyc(inv_word(target_w)):
             reject(f"target word does not satisfy aut({mirror_aut})(target) ~_cyc target^-1; mirror test invalid")
         if set(sections.keys()) != {"PATH 1", "PATH 2"}:
             reject("MIRROR mode requires exactly [PATH 1] and [PATH 2]")
@@ -514,8 +554,7 @@ def main():
         return
 
     if mode == "BIDIR_CONJ":
-        check_word_chars(args.target, "--target")
-        check_word_chars(args.target_b, "--target-b")
+        target_w, target_b_w = normalize_cli_pair(args.target, "--target", args.target_b, "--target-b")
         if set(sections.keys()) != {"PATH A", "PATH B"}:
             reject("BIDIR_CONJ mode requires exactly [PATH A] and [PATH B]")
         for sname in ("PATH A", "PATH B"):
@@ -523,9 +562,9 @@ def main():
                 reject(f"LinearTurn not allowed in BIDIR_CONJ [{sname}]")
         sa, enda, ta, pka = replay_cyclic_chain(sections["PATH A"]["start"], sections["PATH A"]["cyc_turns"], args.max_root_len)
         sb, endb, tb, pkb = replay_cyclic_chain(sections["PATH B"]["start"], sections["PATH B"]["cyc_turns"], args.max_root_len)
-        if sa != canon_cyc(args.target):
+        if sa != canon_cyc(target_w):
             reject("PATH A Start does not match --target")
-        if sb != canon_cyc(args.target_b):
+        if sb != canon_cyc(target_b_w):
             reject("PATH B Start does not match --target-b")
         if enda != endb:
             reject(f"PATH A and PATH B endpoints do not match ({len(enda)} vs {len(endb)} letters)")
@@ -534,8 +573,7 @@ def main():
         return
 
     if mode == "BIDIR_EQ":
-        check_word_chars(args.lhs, "--lhs")
-        check_word_chars(args.rhs, "--rhs")
+        lhs_w, rhs_w = normalize_cli_pair(args.lhs, "--lhs", args.rhs, "--rhs")
         if set(sections.keys()) != {"PATH LHS", "PATH RHS"}:
             reject("BIDIR_EQ mode requires exactly [PATH LHS] and [PATH RHS]")
         for sname in ("PATH LHS", "PATH RHS"):
@@ -543,9 +581,9 @@ def main():
                 reject(f"Cyclic Turn not allowed in BIDIR_EQ [{sname}]")
         sl, mid_l, fac_l, pkl = replay_linear_chain(sections["PATH LHS"]["start"], sections["PATH LHS"]["lin_turns"], args.max_root_len)
         sr, mid_r, fac_r, pkr = replay_linear_chain(sections["PATH RHS"]["start"], sections["PATH RHS"]["lin_turns"], args.max_root_len)
-        if sl != free_red(args.lhs):
+        if sl != free_red(lhs_w):
             reject("PATH LHS Start does not match freely reduced --lhs")
-        if sr != free_red(args.rhs):
+        if sr != free_red(rhs_w):
             reject("PATH RHS Start does not match freely reduced --rhs")
         if mid_l != mid_r:
             reject("PATH LHS and PATH RHS endpoints do not coincide")
@@ -559,7 +597,7 @@ def main():
             conj_root = free_red(h + r + inv_word(h))
             roots.append(conj_root)
             acc = free_red(acc + conj_root * 5)
-        expected_diff = free_red(args.lhs + inv_word(args.rhs))
+        expected_diff = free_red(lhs_w + inv_word(rhs_w))
         if acc != expected_diff:
             reject("internal free-group product reconstruction failed to match lhs * rhs^-1")
         if args.emit_factors:
@@ -570,7 +608,7 @@ def main():
                 os.fchmod(fd, 0o644)
                 payload_bytes = (
                     json.dumps(
-                        {"lhs": args.lhs, "rhs": args.rhs, "num_fifth_powers": len(roots), "roots": roots},
+                        {"lhs": lhs_w, "rhs": rhs_w, "num_fifth_powers": len(roots), "roots": roots},
                         indent=2,
                     )
                     + "\n"

@@ -423,6 +423,7 @@ async function refresh() {
 
     const telPriority = {};
     const liveRunRows = [];
+    const liveHostByJob = {};
     for (const h of fl.hosts) {
       const hMetas = h.job_metas || {};
       const hEval = hostJobEval[h.host] || {};
@@ -445,26 +446,61 @@ async function refresh() {
           }
         }
       }
+      const hTel = {};
       for (const t of (h.telemetry || [])) {
         if (t.job && catalog[t.job]) {
-          const jid = t.job;
-          const mh = hMetas[jid];
-          const hj = hEval[jid];
-          const isHostAlive = hj ? !!hj.live : !!((mh && mh.live) || hProcs[jid]);
-          const isHostVerified = !!hCerts[jid];
-          const isHostNoHit = hj ? !!hj.finished_no_hit : !!(mh && mh.state === 'FINISHED_NO_HIT');
-          const isHostFailed = hj ? !!hj.failed_or_rejected : !!(mh && (mh.state === 'REJECTED_CERT' || mh.state === 'FAILED_SOLVER'));
-          const row = { host: h.host, alive: isHostAlive, proc: hProcs[jid] || null, ...t };
-          if (isHostAlive) {
-            runningCount += 1;
-            liveRunRows.push(row);
+          hTel[t.job] = t;
+        }
+      }
+
+      // Evaluate EVERY catalog job on host h from lifecycle state FIRST (including initializing/STARTING jobs
+      // before their first telemetry record, and suppressing pre-purge telemetry while state === 'STARTING')!
+      const hostJobIds = new Set([...Object.keys(hEval), ...Object.keys(hMetas), ...Object.keys(hProcs), ...Object.keys(hTel)]);
+      for (const jid of hostJobIds) {
+        if (!catalog[jid]) continue;
+        const mh = hMetas[jid];
+        const hj = hEval[jid];
+        const p = hProcs[jid] || null;
+        const isStarting = !!(mh && mh.state === 'STARTING');
+        const isHostAlive = hj ? !!hj.live : !!((mh && mh.live) || p);
+        const isHostVerified = !!hCerts[jid];
+        const isHostNoHit = hj ? !!hj.finished_no_hit : !!(!isHostAlive && mh && mh.state === 'FINISHED_NO_HIT');
+        const isHostFailed = hj ? !!hj.failed_or_rejected : !!(!isHostAlive && mh && (mh.state === 'REJECTED_CERT' || mh.state === 'FAILED_SOLVER'));
+        // Never attach leftover pre-purge telemetry during STARTING!
+        const t = (!isStarting && hTel[jid]) ? hTel[jid] : null;
+
+        if (isHostAlive) {
+          runningCount += 1;
+          const liveEntry = {
+            job: jid,
+            host: h.host,
+            alive: true,
+            initializing: !t,
+            proc: p,
+            core_range: (p && p.affinity) || (mh && mh.core_range) || '',
+            ...(t || {}),
+          };
+          liveRunRows.push(liveEntry);
+          if (!liveHostByJob[jid] || String(h.host) < String(liveHostByJob[jid].host)) {
+            liveHostByJob[jid] = liveEntry;
           }
-          // Order-independent aggregation across hosts: verified (5) > live (4) > current finished_no_hit (3) > current failed (2) > stale (1)
-          const prio = isHostVerified ? 5 : (isHostAlive ? 4 : (isHostNoHit ? 3 : (isHostFailed ? 2 : 1)));
+        }
+
+        // Order-independent aggregation across hosts: verified (5) > live (4) > current finished_no_hit (3) > current failed (2) > stale (1)
+        const prio = isHostVerified ? 5 : (isHostAlive ? 4 : (isHostNoHit ? 3 : (isHostFailed ? 2 : 1)));
+        if (t || isHostAlive) {
+          const candRow = {
+            job: jid,
+            host: h.host,
+            alive: isHostAlive,
+            initializing: isHostAlive && !t,
+            proc: p,
+            ...(t || {}),
+          };
           const prevRow = telByJob[jid];
           const prevPrio = telPriority[jid] || 0;
           if (!prevRow || prio > prevPrio || (prio === prevPrio && String(h.host) < String(prevRow.host))) {
-            telByJob[jid] = row;
+            telByJob[jid] = candRow;
             telPriority[jid] = prio;
           }
         }
@@ -486,12 +522,27 @@ async function refresh() {
       <p class="dim">Spectral SOS finiteness gap on V (&vert;V<sub>R</sub>&vert; = 125): certified &rho; = 16/3 (5.333333) vs TWELVE.md cutoff 5.061238 (remaining gap 0.272095). Control pentagon J&#8321; = 1 verified in both 21+21 zero-drop &tau;<sub>b</sub>-mirror and direct collapse modes.</p>
     `;
 
-    // Running now table (ONLY live per-host running processes — never unverified raw SOLVED telemetry!)
+    // Running now table (ONLY live per-host running/initializing workers — never unverified raw SOLVED telemetry!)
     const runRows = [];
     for (const t of liveRunRows) {
       const jid = t.job;
       const meta = catalog[jid];
-      const pinfo = t.proc || procByJob[jid];
+      const pinfo = t.proc;
+      const coreNote = t.core_range ? `, cores ${esc(t.core_range)}` : '';
+      const isPairGapRun = (t.mode === 'bidir-eq' || t.metric === 'pair_gap');
+      if (t.initializing) {
+        const initDesc = isPairGapRun
+          ? `pair-gap search (per-word cap ${meta.default_cap})`
+          : `started at ${meta.default_start_len} letters (up to ${meta.default_cap} allowed)`;
+        runRows.push(`<tr>
+          <td><div>${esc(meta.title)} <strong>(${esc(t.host)}${coreNote})</strong></div><div class="sub-note">job <code>${esc(jid)}</code> &middot; initializing worker / building 390,625-state R\u2084 Fox DFA...</div></td>
+          <td>${esc(meta.hit_gives)}</td>
+          <td class="prog-wrap"><div>initializing</div><div class="pbar-bg"><div class="pbar-fill" style="width:4%"></div></div></td>
+          <td>${initDesc}</td>
+          <td>${pinfo ? esc(pinfo.elapsed) : 'starting'}</td>
+        </tr>`);
+        continue;
+      }
       const step = t.step || 0;
       const maxS = t.max_steps || 60;
       const pct = Math.min(100, Math.max(3, Math.round((step / Math.max(1, maxS)) * 100)));
@@ -500,7 +551,9 @@ async function refresh() {
       const cLen = t.cur_len ?? mLen;
       const capL = t.max_len ?? meta.default_cap;
       const foxStr = (t.min_fox !== undefined && t.min_fox !== null) ? `; min R\u2084 Fox dist ${t.min_fox}` : '';
-      const coreNote = pinfo && pinfo.affinity ? `, cores ${esc(pinfo.affinity)}` : '';
+      const runLenHtml = isPairGapRun
+        ? `started at pair gap ${sLen}; smallest pair gap <strong>${mLen}</strong>; pair gap now ${cLen} (per-word cap ${capL})${foxStr}`
+        : `started at ${sLen} letters; shortest reached <strong>${mLen}</strong>; best now ${cLen} (up to ${capL} allowed)${foxStr}`;
       runRows.push(`<tr>
         <td>
           <div>${esc(meta.title)} <strong>(${esc(t.host)}${coreNote})</strong></div>
@@ -512,21 +565,9 @@ async function refresh() {
           <div class="pbar-bg"><div class="pbar-fill" style="width:${pct}%"></div></div>
         </td>
         <td>
-          started at ${sLen} letters; shortest reached <strong>${mLen}</strong>; best now ${cLen} (up to ${capL} allowed)${foxStr}
+          ${runLenHtml}
         </td>
-        <td>${pinfo ? pinfo.elapsed : fmtDur(t.elapsed_s)}</td>
-      </tr>`);
-    }
-    // Also surface any newly starting burnside-compute process still building its DFA (before step 1 logs)
-    for (const [jid, p] of Object.entries(procByJob)) {
-      if (telByJob[jid] && telByJob[jid].alive) continue;
-      const meta = catalog[jid];
-      runRows.push(`<tr>
-        <td><div>${esc(meta.title)} <strong>(${esc(p.host)}, cores ${esc(p.affinity||'all')})</strong></div><div class="sub-note">job <code>${esc(jid)}</code> &middot; building 390,625-state R\u2084 Fox DFA...</div></td>
-        <td>${esc(meta.hit_gives)}</td>
-        <td class="prog-wrap"><div>initializing</div><div class="pbar-bg"><div class="pbar-fill" style="width:4%"></div></div></td>
-        <td>started at ${meta.default_start_len} letters (up to ${meta.default_cap} allowed)</td>
-        <td>${esc(p.elapsed)}</td>
+        <td>${pinfo ? esc(pinfo.elapsed) : fmtDur(t.elapsed_s)}</td>
       </tr>`);
     }
     document.getElementById('running-tbody').innerHTML = runRows.length
@@ -612,30 +653,43 @@ async function refresh() {
       }
       const invLine = invBadges.length ? `<div class="sub-note">${invBadges.join(' &middot; ')}</div>` : '';
 
+      const isGapJob = (mj.mode === 'bidir-eq' || (t && (t.mode === 'bidir-eq' || t.metric === 'pair_gap')));
       const ev = jobEval[jid] || {};
       if (verifiedByJob[jid]) {
         const vc = verifiedByJob[jid];
         stateHtml = `<span class="st-done">verified proof!</span>`;
         progHtml = `<div>verified (${esc(vc.host)})</div><div class="pbar-bg"><div class="pbar-fill" style="width:100%;background:var(--green)"></div></div>`;
         wordHtml = `<div><code>${esc(vc.summary)}</code></div>${invLine}`;
-      } else if (ev.live || (t && t.alive) || p) {
-        const step = t ? t.step : 0;
-        const maxS = t ? t.max_steps : 60;
-        const pct = Math.min(100, Math.max(4, Math.round((step / Math.max(1, maxS)) * 100)));
-        const hostName = (t && t.host) || (p && p.host) || '';
-        stateHtml = `<span class="st-running">running (${hostName})</span>`;
-        progHtml = `<div>step ${step} of ${maxS}</div><div class="pbar-bg"><div class="pbar-fill" style="width:${pct}%"></div></div>`;
-        const sLen = (t && t.start_len) ?? meta.default_start_len;
-        const mLen = (t && t.min_len) ?? sLen;
-        const cLen = (t && t.cur_len) ?? mLen;
-        const capL = (t && t.max_len) ?? meta.default_cap;
-        wordHtml = `started at ${sLen} letters; shortest reached <strong>${mLen}</strong>; best now ${cLen} (up to ${capL} allowed)${invLine}`;
+      } else if (ev.live || liveHostByJob[jid]) {
+        const lv = liveHostByJob[jid] || t;
+        const hostName = (lv && lv.host) || '';
+        stateHtml = `<span class="st-running">running (${esc(hostName)})</span>`;
+        if (!lv || lv.initializing) {
+          progHtml = `<div>initializing</div><div class="pbar-bg"><div class="pbar-fill" style="width:4%"></div></div>`;
+          wordHtml = isGapJob
+            ? `pair-gap search (per-word cap ${meta.default_cap})${invLine}`
+            : `started at ${meta.default_start_len} letters (up to ${meta.default_cap} allowed)${invLine}`;
+        } else {
+          const step = lv.step || 0;
+          const maxS = lv.max_steps || 60;
+          const pct = Math.min(100, Math.max(4, Math.round((step / Math.max(1, maxS)) * 100)));
+          progHtml = `<div>step ${step} of ${maxS}</div><div class="pbar-bg"><div class="pbar-fill" style="width:${pct}%"></div></div>`;
+          const sLen = lv.start_len ?? meta.default_start_len;
+          const mLen = lv.min_len ?? sLen;
+          const cLen = lv.cur_len ?? mLen;
+          const capL = lv.max_len ?? meta.default_cap;
+          wordHtml = isGapJob
+            ? `started at pair gap ${sLen}; smallest pair gap <strong>${mLen}</strong>; pair gap now ${cLen} (per-word cap ${capL})${invLine}`
+            : `started at ${sLen} letters; shortest reached <strong>${mLen}</strong>; best now ${cLen} (up to ${capL} allowed)${invLine}`;
+        }
       } else if (ev.finished_no_hit) {
         const pct = t ? Math.min(100, Math.round(((t.step||0) / Math.max(1, t.max_steps||60)) * 100)) : 100;
         stateHtml = `<span class="st-noproof">finished, no proof</span>`;
         progHtml = t ? `<div>step ${t.step} of ${t.max_steps}</div><div class="pbar-bg"><div class="pbar-fill" style="width:${pct}%"></div></div>` : `<div>completed</div>`;
         wordHtml = t
-          ? `started at ${t.start_len ?? meta.default_start_len} letters; shortest reached ${t.min_len} (${(t.visited||0).toLocaleString()} visited)${invLine}`
+          ? (isGapJob
+              ? `started at pair gap ${t.start_len ?? meta.default_start_len}; smallest pair gap ${t.min_len} (${(t.visited||0).toLocaleString()} visited)${invLine}`
+              : `started at ${t.start_len ?? meta.default_start_len} letters; shortest reached ${t.min_len} (${(t.visited||0).toLocaleString()} visited)${invLine}`)
           : `completed current search configuration without proof${invLine}`;
       } else if (ev.failed_or_rejected || (t && t.status === 'SOLVED')) {
         // Failed/rejected verification or raw solver SOLVED without claim-matched verified_cert -> retryable warning!
@@ -643,7 +697,9 @@ async function refresh() {
         progHtml = t ? `<div>step ${t.step} of ${t.max_steps}</div>` : `<div>failed / rejected</div>`;
         wordHtml = `not verified for current manifest claim (kept retryable in launch queue)${invLine}`;
       } else {
-        wordHtml = `starts at ${meta.default_start_len} letters (words up to ${meta.default_cap} allowed)${invLine}`;
+        wordHtml = isGapJob
+          ? `endpoints ${mj.lhs_len || meta.default_start_len}=${mj.rhs_len || meta.default_start_len} letters (per-word cap ${meta.default_cap})${invLine}`
+          : `starts at ${meta.default_start_len} letters (words up to ${meta.default_cap} allowed)${invLine}`;
       }
 
       allRows.push(`<tr>
@@ -840,9 +896,22 @@ def render_terminal_snapshot(st: dict) -> str:
                 host_verified_jobs.add(cj)
                 lines.append(f"   *** VERIFIED CERTIFICATE: {c['file']} -> {c['summary']} ***")
         live_our_cmds = [p.get("cmd", "") for p in h.get("processes", []) if p.get("ours")]
+        starting_live_jobs = set()
+        for jid_m, mh_m in sorted(jmetas.items()):
+            if jid_m.startswith("__") or not isinstance(mh_m, dict):
+                continue
+            if mh_m.get("state") == "STARTING" and mh_m.get("live"):
+                starting_live_jobs.add(jid_m)
+                lines.append(
+                    f"   [SEARCH {jid_m:26s}] {'STARTING':10s} "
+                    f"initializing (cores={mh_m.get('core_range','-')}, MemoryMax={mh_m.get('mem_gb','-')}G)"
+                )
         for t in h.get("telemetry", []):
             if "step" in t:
                 jid = t.get("job", "?")
+                if jid in starting_live_jobs:
+                    # Suppress leftover pre-purge telemetry while a new STARTING reservation is initializing!
+                    continue
                 mh = jmetas.get(jid) if isinstance(jmetas.get(jid), dict) else {}
                 is_live = bool(mh.get("live")) or any(f" {jid} " in cmd for cmd in live_our_cmds)
                 raw_st = t.get("status", "?")
@@ -856,11 +925,16 @@ def render_terminal_snapshot(st: dict) -> str:
                     disp_st = "STOPPED"
                 else:
                     disp_st = raw_st
+                is_gap = (t.get("mode") == "bidir-eq" or t.get("metric") == "pair_gap")
+                len_lbl = (
+                    f"start_gap={t.get('start_len','-')} min_gap={t.get('min_len','-')} gap_now={t.get('cur_len','-')}"
+                    if is_gap
+                    else f"start={t.get('start_len','-')} shortest={t.get('min_len','-')} now={t.get('cur_len','-')}"
+                )
                 lines.append(
                     f"   [SEARCH {jid:26s}] {disp_st:10s} "
                     f"step {t.get('step',0):2d}/{t.get('max_steps',0):<2d} | "
-                    f"start={t.get('start_len','-')} shortest={t.get('min_len','-')} "
-                    f"now={t.get('cur_len','-')} Fox={t.get('min_fox','-')} | "
+                    f"{len_lbl} Fox={t.get('min_fox','-')} | "
                     f"visited={t.get('visited',0):,}"
                 )
         for p in h.get("processes", []):

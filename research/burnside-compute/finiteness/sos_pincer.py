@@ -212,14 +212,17 @@ def run_cutting_plane_diagnostic(max_root_len: int = 3, telemetry_path: str = ""
 
 
 def main():
+    from target_net import validate_cli_io_paths, write_json_atomic
+
     ap = argparse.ArgumentParser(description="Route 1 SOS Pincer verifier & cutting-plane diagnostic")
     ap.add_argument("--telemetry", default="", help="Append JSONL status line")
     ap.add_argument("--out", default="", help="Write JSON report")
     args = ap.parse_args()
+    validate_cli_io_paths([], [("--telemetry", args.telemetry), ("--out", args.out)])
 
     rep = run_cutting_plane_diagnostic(telemetry_path=args.telemetry)
     if args.out:
-        pathlib.Path(args.out).write_text(json.dumps(rep, indent=2), encoding="utf-8")
+        write_json_atomic(args.out, rep)
     print(f"SOS Pincer verified: baseline lambda = {rep['baseline_lambda_exact']} ({rep['baseline_lambda_float']:.6f}), "
           f"TWELVE threshold = {rep['target_threshold_twelve']:.6f}, gap = {rep['remaining_gap']:.6f} | "
           f"supp(L)={rep['support_L']} -> {rep['distinct_V_R_images_in_supp_L']} V_R states "

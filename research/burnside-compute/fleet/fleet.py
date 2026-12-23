@@ -44,7 +44,7 @@ sys.path.insert(0, str(ROOT_DIR / "finiteness"))
 import target_net  # noqa: E402
 
 REMOTE_DIR = "gemini-a631-burnside-compute"
-ENGINE_SEARCH_VERSION = "bbeam-v4"
+ENGINE_SEARCH_VERSION = "bbeam-v5"
 C5BFS_ENGINE_VERSION = "c5bfs-v2"
 BUILD_MANIFEST_SCHEMA = "build-v1"
 CERT_SCHEMA_VERSION = "cert-v2"
@@ -189,6 +189,20 @@ def is_process_ours(real_base_dir: str, proc_cwd: str, proc_exe: str, cmd: str) 
     return False
 
 
+def is_starting_reservation_active(meta: dict, now_ts: float = None) -> bool:
+    """Single shared expiry predicate for pending `STARTING` reservations (used by both `probe_host`
+    and `run_verified_job_lifecycle` under `jobs/.host_launch.lock`).
+    """
+    if not isinstance(meta, dict) or meta.get("state") != "STARTING":
+        return False
+    try:
+        cts = float(meta.get("created_ts", 0.0) or 0.0)
+    except Exception:
+        return False
+    now_v = time.time() if now_ts is None else float(now_ts)
+    return cts > 0.0 and -5.0 <= (now_v - cts) < STARTING_RESERVATION_TTL_SEC
+
+
 def verifier_argv_from_claim(claim: dict) -> list:
     """Derive exact verify_cert.py CLI arguments solely from a validated statement claim dict."""
     if not isinstance(claim, dict):
@@ -200,13 +214,13 @@ def verifier_argv_from_claim(claim: dict) -> list:
 
     if mode == "collapse":
         target = claim.get("target")
-        if not isinstance(target, str) or not target:
-            raise ValueError("collapse claim requires non-empty string 'target'")
+        if not isinstance(target, str):
+            raise ValueError("collapse claim requires string 'target'")
         argv = ["--target", target]
     elif mode == "bidir-conj":
         target = claim.get("target")
         target_b = claim.get("target_b")
-        if not isinstance(target, str) or not isinstance(target_b, str) or not target:
+        if not isinstance(target, str) or not isinstance(target_b, str):
             raise ValueError("bidir-conj claim requires string 'target' and 'target_b'")
         argv = ["--target", target, "--target-b", target_b]
     elif mode == "bidir-eq":
@@ -278,8 +292,8 @@ def validate_accepted_cert_record(
             return False
         if hashlib.sha256(cert_p.read_bytes()).hexdigest() != c_sha:
             return False
-        if hashlib.sha256(ver_p.read_bytes()).hexdigest() != v_sha:
-            return False
+        # Re-verify intact .cert bytes directly under the CURRENT verifier/verify_cert.py and current claim
+        # (preserving `verifier_sha256` provenance in accepted.json without invalidating valid proofs on verifier upgrades!)
         v_res = subprocess.run(
             [sys.executable, "-O", str(ver_p)] + derived_argv + [str(cert_p)],
             cwd=str(base_p),
@@ -471,6 +485,123 @@ def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5) -> tuple:
     return True, "ok", slots
 
 
+_STATIC_BRICK_BASIS_CACHE = {}
+
+_SPECIAL_HEAVY_ROOTS_ASCII = (
+    "AABAAbaaBaabb",
+    "AABAAbbaaBaab",
+    "AABabab",
+    "AAbABAbAbb",
+    "AABaBab",
+    "AABAbABABB",
+    "AABAbaBaaB",
+    "ABaBBaBBBab",
+)
+
+
+def _normalize_f2_single_raw(w: str, jid: str, field_name: str) -> str:
+    if not isinstance(w, str):
+        raise ValueError(f"Preflight failed for {jid}: {field_name} must be a string")
+    if not w:
+        return ""
+    chars = set(w)
+    if chars <= set("abAB"):
+        return w
+    if chars <= set("xyXY"):
+        return w.translate(str.maketrans("xyXY", "abAB"))
+    raise ValueError(
+        f"Preflight failed for {jid}: {field_name} contains invalid or mixed-alphabet characters: {w!r}"
+    )
+
+
+def _normalize_f2_pair_raw(w1: str, f1: str, w2: str, f2: str, jid: str) -> tuple:
+    if not isinstance(w1, str) or not isinstance(w2, str):
+        raise ValueError(f"Preflight failed for {jid}: {f1} and {f2} must be strings")
+    both = w1 + w2
+    if not both:
+        return "", ""
+    chars = set(both)
+    if chars <= set("abAB"):
+        return w1, w2
+    if chars <= set("xyXY"):
+        tr = str.maketrans("xyXY", "abAB")
+        return w1.translate(tr), w2.translate(tr)
+    raise ValueError(
+        f"Preflight failed for {jid}: {f1} and {f2} must share a single alphabet ('abAB' or 'xyXY'): {w1!r}, {w2!r}"
+    )
+
+
+def _reduce_f5_vec(basis: dict, vec: tuple) -> tuple:
+    v = vec
+    for col in sorted(basis):
+        c = v[col] % 5
+        if c:
+            row = basis[col]
+            v = tuple((x - c * y) % 5 for x, y in zip(v, row))
+    return tuple(x % 5 for x in v)
+
+
+def _get_static_brick_f5_basis(hww, max_trie_p: int, light_only: bool) -> dict:
+    eff_p = min(max(3, min(6, int(max_trie_p))), 5) if light_only else max(3, min(6, int(max_trie_p)))
+    key = (eff_p, bool(light_only))
+    if key in _STATIC_BRICK_BASIS_CACHE:
+        return _STATIC_BRICK_BASIS_CACHE[key]
+
+    import itertools
+    c33 = target_net.Central33Collector(hww.rel)
+    theta_tr = str.maketrans("bB", "Bb")
+    basis = {}
+
+    if eff_p >= 5:
+        # By Central33 duality (verified in test_01), the 23 primitive basis roots of length <= 5
+        # map to e_0 .. e_22 (and all length <= 5 fifth powers vanish on slots 23..32);
+        # at eff_p == 6, the 9 length-6 primitive basis roots additionally map to e_23 .. e_31!
+        n_unit = 32 if eff_p >= 6 else 23
+        for col in range(n_unit):
+            basis[col] = tuple(1 if j == col else 0 for j in range(33))
+        extra_reps = set()
+    else:
+        extra_reps = set()
+        for n in range(1, eff_p + 1):
+            for tup in itertools.product("abAB", repeat=n):
+                w = "".join(tup)
+                if target_net.cyc_red(w) != w or w in (w + w)[1:-1]:
+                    continue
+                fam = {s[i:] + s[:i] for s in (w, target_net.inv_w(w)) for i in range(n)}
+                if min(fam) == w:
+                    extra_reps.add(w)
+
+    if not light_only:
+        seen_heavy_fams = set()
+        for hr in _SPECIAL_HEAVY_ROOTS_ASCII:
+            for cand in (hr, target_net.inv_w(hr).translate(theta_tr)):
+                p = len(cand)
+                fam = frozenset(s[i:] + s[:i] for s in (cand, target_net.inv_w(cand)) for i in range(p))
+                if fam not in seen_heavy_fams:
+                    seen_heavy_fams.add(fam)
+                    extra_reps.add(min(fam))
+
+    for u in sorted(extra_reps):
+        if len(basis) == 33:
+            break
+        _, zvec = c33.collect(u * 5)
+        rv = _reduce_f5_vec(basis, tuple(zvec))
+        if any(rv):
+            piv = next(i for i, x in enumerate(rv) if x)
+            inv = pow(rv[piv], -1, 5)
+            basis[piv] = tuple((x * inv) % 5 for x in rv)
+
+    _STATIC_BRICK_BASIS_CACHE[key] = basis
+    return basis
+
+
+def _in_static_brick_central33_span(hww, max_trie_p: int, light_only: bool, diff_word: str) -> bool:
+    c33 = target_net.Central33Collector(hww.rel)
+    _, target_z = c33.collect(target_net.free_red(diff_word))
+    basis = _get_static_brick_f5_basis(hww, max_trie_p=max_trie_p, light_only=light_only)
+    return not any(_reduce_f5_vec(basis, tuple(target_z)))
+
+
 def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
     """Single source of truth generating preflighted solver + verifier argv pairs from target_net.py."""
     if hww is None:
@@ -491,6 +622,8 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
         beam = int(raw.get("beam", 60000))
         steps = int(raw.get("steps", 60))
         max_root_len = int(raw.get("max_root_len", 0))
+        cfg_trie_p = int(raw.get("max_trie_p", 5) or 5)
+        cfg_light_only = bool(raw.get("light_only", False))
 
         solver_cmd = [
             "./bin/bbeam",
@@ -502,8 +635,8 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             "--telemetry", f"telemetry/{jid}.jsonl",
         ]
         if raw.get("max_trie_p"):
-            solver_cmd += ["--max-trie-p", str(int(raw["max_trie_p"]))]
-        if raw.get("light_only"):
+            solver_cmd += ["--max-trie-p", str(cfg_trie_p)]
+        if cfg_light_only:
             solver_cmd.append("--light-only")
         if raw.get("req_mirror_aut"):
             solver_cmd += ["--mirror-aut", str(raw["req_mirror_aut"])]
@@ -511,28 +644,43 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
         claim = {"mode": mode, "max_root_len": max_root_len}
 
         if mode == "bidir-eq":
-            lhs = target_net.free_red(raw["lhs"])
-            rhs = target_net.free_red(raw["rhs"])
-            if not hww.is_trivial(target_net.free_red(lhs + target_net.inv_w(rhs))):
+            raw_lhs, raw_rhs = _normalize_f2_pair_raw(raw["lhs"], "lhs", raw["rhs"], "rhs", jid)
+            lhs = target_net.free_red(raw_lhs)
+            rhs = target_net.free_red(raw_rhs)
+            diff_lr = target_net.free_red(lhs + target_net.inv_w(rhs))
+            if not hww.is_trivial(diff_lr):
                 raise ValueError(f"Preflight failed for {jid}: lhs * rhs^-1 is NOT trivial in R(2,5)!")
             if max(len(lhs), len(rhs)) >= max_len:
                 raise ValueError(f"Preflight failed for {jid}: operand length >= max_len ({max_len})!")
+            if not _in_static_brick_central33_span(hww, cfg_trie_p, cfg_light_only, diff_lr):
+                raise ValueError(
+                    f"Preflight failed for {jid}: Central33 span obstruction for linear move set "
+                    f"(max_trie_p={cfg_trie_p}, light_only={cfg_light_only})!"
+                )
             solver_cmd += ["--lhs", lhs, "--rhs", rhs]
             claim.update({"lhs": lhs, "rhs": rhs})
         elif mode == "collapse":
-            w = raw.get("word") or raw.get("lhs", "")
+            raw_w = raw["word"] if "word" in raw else raw.get("lhs", "")
+            w = _normalize_f2_single_raw(raw_w, jid, "word")
             cw = target_net.cyc_red(w)
             if not hww.is_trivial(cw):
                 raise ValueError(f"Preflight failed for {jid}: target word is NOT trivial in R(2,5)!")
             if len(cw) >= max_len:
                 raise ValueError(f"Preflight failed for {jid}: cyclic length {len(cw)} >= max_len ({max_len})!")
+            if cfg_light_only and not _in_static_brick_central33_span(hww, cfg_trie_p, True, cw):
+                raise ValueError(f"Preflight failed for {jid}: Central33 span obstruction under --light-only!")
             solver_cmd += ["--word", w]
             claim.update({"target": w})
         elif mode == "bidir-conj":
-            wa = raw["word"]
-            wb = raw["word_b"]
-            if max(len(target_net.cyc_red(wa)), len(target_net.cyc_red(wb))) >= max_len:
+            wa, wb = _normalize_f2_pair_raw(raw["word"], "word", raw["word_b"], "word_b", jid)
+            cwa = target_net.cyc_red(wa)
+            cwb = target_net.cyc_red(wb)
+            if max(len(cwa), len(cwb)) >= max_len:
                 raise ValueError(f"Preflight failed for {jid}: endpoint cyclic length >= max_len ({max_len})!")
+            if cfg_light_only and hww.is_trivial(cwa) and hww.is_trivial(cwb):
+                diff_ab = target_net.free_red(cwa + target_net.inv_w(cwb))
+                if not _in_static_brick_central33_span(hww, cfg_trie_p, True, diff_ab):
+                    raise ValueError(f"Preflight failed for {jid}: Central33 span obstruction under --light-only!")
             solver_cmd += ["--word", wa, "--word-b", wb]
             claim.update({"target": wa, "target_b": wb})
         else:
@@ -583,6 +731,11 @@ def evaluate_host_job_status(sp: dict, h: dict) -> dict:
             continue
         if exp_claim is not None and vc.get("claim") != exp_claim:
             continue
+        # A proof re-verified by the probe against its own persisted `verified_meta.json` stays VERIFIED even if a
+        # later retry attempt (spawn failure, failed solver, revoked launch) replaced the active `jobs/<jid>.meta.json`.
+        if vc.get("proof_meta_bound") and vc.get("run_id"):
+            host_cert = {"host": hname, **vc}
+            break
         if isinstance(m, dict) and m.get("state") == "VERIFIED" and m.get("run_id") == vc.get("run_id"):
             if exp_claim is None or m.get("claim") == exp_claim:
                 host_cert = {"host": hname, **vc}
@@ -796,6 +949,60 @@ def verify_staged_build_manifest(base_dir: pathlib.Path) -> bool:
         return False
 
 
+def _activate_staged_release_locked(base_dir: pathlib.Path, stage_dir: pathlib.Path) -> None:
+    """Internal helper publishing a verified `stage_dir` into `base_dir` while caller already holds `jobs/.host_launch.lock`."""
+    active_bm = base_dir / "bin" / "build_manifest.json"
+    if active_bm.exists():
+        active_bm.unlink()
+
+    if (stage_dir / "README.md").is_file():
+        tmp_rm = base_dir / ".README.md.tmp"
+        shutil.copy2(stage_dir / "README.md", tmp_rm)
+        os.replace(tmp_rm, base_dir / "README.md")
+
+    for sub in ("engine", "verifier", "finiteness", "fleet", "dashboard"):
+        src_sub = stage_dir / sub
+        dst_sub = base_dir / sub
+        if src_sub.is_dir():
+            for root_s, dirs_s, files_s in os.walk(src_sub):
+                rel_r = pathlib.Path(root_s).relative_to(src_sub)
+                (dst_sub / rel_r).mkdir(parents=True, exist_ok=True)
+                for d_n in list(dirs_s):
+                    if d_n == "__pycache__":
+                        dirs_s.remove(d_n)
+                for fn in files_s:
+                    if fn.endswith(".pyc"):
+                        continue
+                    sp_f = pathlib.Path(root_s) / fn
+                    dp_f = dst_sub / rel_r / fn
+                    tmp_f = dst_sub / rel_r / f".{fn}.stg.tmp"
+                    shutil.copy2(sp_f, tmp_f)
+                    os.replace(tmp_f, dp_f)
+
+    stg_tm = stage_dir / "jobs" / "targets_manifest.json"
+    if stg_tm.is_file():
+        tmp_tm = base_dir / "jobs" / ".targets_manifest.json.tmp"
+        shutil.copy2(stg_tm, tmp_tm)
+        os.replace(tmp_tm, base_dir / "jobs" / "targets_manifest.json")
+
+    for t_fn in ("sos_pincer.jsonl", "hww_dag.jsonl"):
+        stg_tf = stage_dir / "telemetry" / t_fn
+        if stg_tf.is_file():
+            tmp_tf = base_dir / "telemetry" / f".{t_fn}.tmp"
+            shutil.copy2(stg_tf, tmp_tf)
+            os.replace(tmp_tf, base_dir / "telemetry" / t_fn)
+
+    for b_fn in ("bbeam", "c5bfs"):
+        tmp_bf = base_dir / "bin" / f".{b_fn}.act.tmp"
+        shutil.copy2(stage_dir / "bin" / b_fn, tmp_bf)
+        os.chmod(tmp_bf, 0o755)
+        os.replace(tmp_bf, base_dir / "bin" / b_fn)
+
+    tmp_bm = base_dir / "bin" / ".build_manifest.json.act.tmp"
+    shutil.copy2(stage_dir / "bin" / "build_manifest.json", tmp_bm)
+    os.replace(tmp_bm, active_bm)
+
+
 def activate_staged_release_under_lock(base_dir: pathlib.Path, stage_dir: pathlib.Path) -> None:
     """Publish a fully compiled and self-tested staging release under `jobs/.host_launch.lock`.
     Invalidates active `bin/build_manifest.json` before replacing files and publishes the verified manifest last,
@@ -812,58 +1019,90 @@ def activate_staged_release_under_lock(base_dir: pathlib.Path, stage_dir: pathli
     lock_p = base_dir / "jobs" / ".host_launch.lock"
     with open(lock_p, "w", encoding="utf-8") as lf:
         fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
-        active_bm = base_dir / "bin" / "build_manifest.json"
-        if active_bm.exists():
-            active_bm.unlink()
-
-        if (stage_dir / "README.md").is_file():
-            tmp_rm = base_dir / ".README.md.tmp"
-            shutil.copy2(stage_dir / "README.md", tmp_rm)
-            os.replace(tmp_rm, base_dir / "README.md")
-
-        for sub in ("engine", "verifier", "finiteness", "fleet", "dashboard"):
-            src_sub = stage_dir / sub
-            dst_sub = base_dir / sub
-            if src_sub.is_dir():
-                for root_s, dirs_s, files_s in os.walk(src_sub):
-                    rel_r = pathlib.Path(root_s).relative_to(src_sub)
-                    (dst_sub / rel_r).mkdir(parents=True, exist_ok=True)
-                    for d_n in list(dirs_s):
-                        if d_n == "__pycache__":
-                            dirs_s.remove(d_n)
-                    for fn in files_s:
-                        if fn.endswith(".pyc"):
-                            continue
-                        sp_f = pathlib.Path(root_s) / fn
-                        dp_f = dst_sub / rel_r / fn
-                        tmp_f = dst_sub / rel_r / f".{fn}.stg.tmp"
-                        shutil.copy2(sp_f, tmp_f)
-                        os.replace(tmp_f, dp_f)
-
-        stg_tm = stage_dir / "jobs" / "targets_manifest.json"
-        if stg_tm.is_file():
-            tmp_tm = base_dir / "jobs" / ".targets_manifest.json.tmp"
-            shutil.copy2(stg_tm, tmp_tm)
-            os.replace(tmp_tm, base_dir / "jobs" / "targets_manifest.json")
-
-        for t_fn in ("sos_pincer.jsonl", "hww_dag.jsonl"):
-            stg_tf = stage_dir / "telemetry" / t_fn
-            if stg_tf.is_file():
-                tmp_tf = base_dir / "telemetry" / f".{t_fn}.tmp"
-                shutil.copy2(stg_tf, tmp_tf)
-                os.replace(tmp_tf, base_dir / "telemetry" / t_fn)
-
-        for b_fn in ("bbeam", "c5bfs"):
-            tmp_bf = base_dir / "bin" / f".{b_fn}.act.tmp"
-            shutil.copy2(stage_dir / "bin" / b_fn, tmp_bf)
-            os.chmod(tmp_bf, 0o755)
-            os.replace(tmp_bf, base_dir / "bin" / b_fn)
-
-        tmp_bm = base_dir / "bin" / ".build_manifest.json.act.tmp"
-        shutil.copy2(stage_dir / "bin" / "build_manifest.json", tmp_bm)
-        os.replace(tmp_bm, active_bm)
+        _activate_staged_release_locked(base_dir, stage_dir)
 
     shutil.rmtree(stage_dir, ignore_errors=True)
+
+
+def run_locked_stage_session(
+    base_dir: pathlib.Path,
+    stage_dir: pathlib.Path,
+    unit_name: str,
+    inner_stage_sh: str,
+    max_share: float = 0.5,
+    probe_fn=None,
+    runner_fn=None,
+) -> int:
+    """Hold `jobs/.host_launch.lock` continuously AND record `jobs/.stage_active.meta.json` across staging guard,
+    compilation, self-tests, build-manifest creation, and atomic release activation, cleaning up on every exit.
+    Serializes concurrent stage/launch operations and debits stage cores/RAM against cumulative §5a/CI ceilings.
+    """
+    base_dir = pathlib.Path(base_dir).resolve()
+    stage_dir = pathlib.Path(stage_dir).resolve()
+    for sub in ("engine", "verifier", "finiteness", "fleet", "dashboard", "bin", "telemetry", "certs", "jobs"):
+        (base_dir / sub).mkdir(parents=True, exist_ok=True)
+
+    lock_p = base_dir / "jobs" / ".host_launch.lock"
+    stage_meta_p = base_dir / "jobs" / ".stage_active.meta.json"
+    with open(lock_p, "w", encoding="utf-8") as lf:
+        fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+        try:
+            hinfo = (probe_fn or probe_host)("local")
+            ok, reason, caps = check_stage_host_guard(hinfo, max_share=max_share)
+            if not ok:
+                sys.stderr.write(f"stage host-lock guard refused: {reason}\n")
+                return 3
+
+            now_ts = time.time()
+            stg_res = {
+                "job": "__stage__",
+                "run_id": unit_name,
+                "unit": unit_name,
+                "core_range": str(caps["core_range"]),
+                "mem_gb": int(caps["mem_gb"]),
+                "state": "STARTING",
+                "created_ts": now_ts,
+                "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now_ts)),
+            }
+            tmp_sm = base_dir / "jobs" / f".tmp.stage.{os.getpid()}.json"
+            tmp_sm.write_text(json.dumps(stg_res, indent=2), encoding="utf-8")
+            os.replace(tmp_sm, stage_meta_p)
+
+            if runner_fn is not None:
+                rc = int(runner_fn(caps))
+            else:
+                cmd = [
+                    "systemd-run", "--user", "--scope", "--quiet", f"--unit={unit_name}",
+                    "-p", f"MemoryMax={int(caps['mem_gb'])}G", "--",
+                    "taskset", "-c", str(caps["core_range"]),
+                    "bash", "-c", inner_stage_sh,
+                ]
+                rc = subprocess.run(cmd, cwd=str(stage_dir)).returncode
+            if rc != 0:
+                return rc
+
+            write_build_manifest(stage_dir)
+            if not verify_staged_build_manifest(stage_dir):
+                raise RuntimeError(f"Staging release verification failed in {stage_dir}")
+            _activate_staged_release_locked(base_dir, stage_dir)
+            return 0
+        finally:
+            if stage_meta_p.exists():
+                try:
+                    stage_meta_p.unlink()
+                except OSError:
+                    pass
+            shutil.rmtree(stage_dir, ignore_errors=True)
+
+
+def _pin_immutable_file(src_p: pathlib.Path, dst_p: pathlib.Path) -> None:
+    """Pin an immutable per-run copy of `src_p` at `dst_p` via hardlink (or copy fallback across filesystems)."""
+    if dst_p.exists():
+        dst_p.unlink()
+    try:
+        os.link(src_p, dst_p)
+    except OSError:
+        shutil.copy2(src_p, dst_p)
 
 
 def run_verified_job_lifecycle(
@@ -875,11 +1114,13 @@ def run_verified_job_lifecycle(
     core_range: str = "",
     mem_gb: int = 0,
     require_reservation: bool = False,
+    pre_exec_hook=None,
 ) -> int:
     """Execute solver -> independent verifier atomically, deriving verifier_argv strictly from spec['claim'].
-    When `require_reservation=True` (used by detached fleet workers), atomically claims a matching `STARTING`
+    When `require_reservation=True` (used by detached fleet workers), atomically claims an unexpired `STARTING`
     reservation for `run_id` under `jobs/.host_launch.lock` before clearing old artifacts or running the solver,
-    aborting immediately if a launch timeout already revoked `run_id`.
+    and pins immutable per-run copies of both the verified solver binary and `verify_cert.py` under the same lock
+    so a concurrent release switch never misattributes a search version or verifier digest.
     """
     base_dir = base_dir.resolve()
     jobs_dir = base_dir / "jobs"
@@ -892,15 +1133,17 @@ def run_verified_job_lifecycle(
     meta_path = jobs_dir / f"{jid}.meta.json"
     lock_path = jobs_dir / ".host_launch.lock"
     acc_json_path = certs_dir / f"{jid}.accepted.json"
+    vmeta_json_path = certs_dir / f"{jid}.verified_meta.json"
     acc_legacy_txt = certs_dir / f"{jid}.accepted.txt"
     tel_path = tel_dir / f"{jid}.jsonl"
     err_path = jobs_dir / f"{jid}.err"
+    pin_dir = jobs_dir / f".pin.{jid}.{run_id}.{os.getpid()}"
 
     pid = os.getpid()
     pgid = os.getpgid(0)
     start_ticks = read_linux_start_ticks(pid)
 
-    def _write_meta_unlocked(state_str: str, extra: dict = None):
+    def _build_meta_payload(state_str: str, extra: dict = None) -> dict:
         payload = {
             "job": jid,
             "run_id": run_id,
@@ -918,11 +1161,59 @@ def run_verified_job_lifecycle(
         }
         if extra:
             payload.update(extra)
+        return payload
+
+    def _write_meta_unlocked(state_str: str, extra: dict = None):
+        payload = _build_meta_payload(state_str, extra)
         tmp_m = jobs_dir / f".tmp.{jid}.{run_id}.meta.json"
         tmp_m.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         os.replace(tmp_m, meta_path)
 
-    def write_meta_if_owned(state_str: str, extra: dict = None, cert_tmp: pathlib.Path = None) -> bool:
+    def write_meta_if_owned(
+        state_str: str,
+        extra: dict = None,
+        cert_tmp: pathlib.Path = None,
+        new_cert_name: str = "",
+    ) -> bool:
+        with open(lock_path, "w", encoding="utf-8") as lf:
+            fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+            try:
+                cur_m = json.loads(meta_path.read_text(encoding="utf-8"))
+            except Exception:
+                cur_m = {}
+            # Refuse to overwrite if `stop` transitioned this run out of RUNNING (e.g. STOPPED) or another run claimed jid!
+            if cur_m.get("run_id") != run_id or cur_m.get("state") != "RUNNING":
+                if cert_tmp is not None and cert_tmp.exists():
+                    cert_tmp.unlink()
+                return False
+            old_cert_name = ""
+            if cert_tmp is not None and acc_json_path.is_file():
+                try:
+                    old_cert_name = os.path.basename(str(json.loads(acc_json_path.read_text(encoding="utf-8")).get("cert_file", "") or ""))
+                except Exception:
+                    old_cert_name = ""
+            payload = _build_meta_payload(state_str, extra)
+            tmp_m = jobs_dir / f".tmp.{jid}.{run_id}.meta.json"
+            tmp_m.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+            os.replace(tmp_m, meta_path)
+            if cert_tmp is not None:
+                # Persist proof's own metadata independently of active attempt metadata so failed reruns never hide proofs!
+                tmp_vm = certs_dir / f".tmp.{jid}.{run_id}.verified_meta.json"
+                tmp_vm.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+                os.replace(tmp_vm, vmeta_json_path)
+                os.replace(cert_tmp, acc_json_path)
+                if old_cert_name and old_cert_name != new_cert_name:
+                    old_cp = certs_dir / old_cert_name
+                    if old_cp.is_file():
+                        try:
+                            old_cp.unlink()
+                        except OSError:
+                            pass
+            return True
+
+    shutil.rmtree(pin_dir, ignore_errors=True)
+    try:
+        # Phase 1: Under `.host_launch.lock`, claim unexpired `STARTING` reservation & pin immutable solver + verifier!
         with open(lock_path, "w", encoding="utf-8") as lf:
             fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
             if require_reservation:
@@ -930,144 +1221,157 @@ def run_verified_job_lifecycle(
                     cur_m = json.loads(meta_path.read_text(encoding="utf-8"))
                 except Exception:
                     cur_m = {}
-                if cur_m.get("run_id") != run_id:
-                    if cert_tmp is not None and cert_tmp.exists():
-                        cert_tmp.unlink()
-                    return False
-            _write_meta_unlocked(state_str, extra)
-            if cert_tmp is not None:
-                os.replace(cert_tmp, acc_json_path)
-            return True
+                if cur_m.get("run_id") != run_id or not is_starting_reservation_active(cur_m):
+                    if cur_m.get("run_id") == run_id and cur_m.get("state") == "STARTING":
+                        exp_m = dict(
+                            cur_m,
+                            state="LAUNCH_EXPIRED_REVOKED",
+                            updated_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                        )
+                        tmp_em = jobs_dir / f".tmp.{jid}.{run_id}.expired.json"
+                        tmp_em.write_text(json.dumps(exp_m, indent=2), encoding="utf-8")
+                        os.replace(tmp_em, meta_path)
+                    return 3
 
-    # Phase 1: Under `.host_launch.lock`, claim `STARTING` reservation (when required) BEFORE touching any artifact!
-    with open(lock_path, "w", encoding="utf-8") as lf:
-        fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
-        if require_reservation:
+            # Purge legacy unversioned accepted.txt and stale telemetry ONLY after claiming an unexpired reservation,
+            # while preserving any previously validated `accepted.json` + `verified_meta.json` until replaced by a new proof!
+            for stale in (acc_legacy_txt, tel_path):
+                if stale.exists():
+                    stale.unlink()
+
             try:
-                cur_m = json.loads(meta_path.read_text(encoding="utf-8"))
-            except Exception:
-                cur_m = {}
-            if cur_m.get("run_id") != run_id or cur_m.get("state") != "STARTING":
-                return 3
+                claim = spec["claim"]
+                derived_ver_argv = verifier_argv_from_claim(claim)
+            except Exception as exc:
+                _write_meta_unlocked("FAILED_SOLVER", {"error": f"invalid claim in spec: {exc}"})
+                return 2
 
-        # Purge any prior accepted certificates or stale telemetry ONLY after claiming ownership!
-        for stale in (acc_json_path, acc_legacy_txt, tel_path):
-            if stale.exists():
-                stale.unlink()
+            if "verifier_argv" in spec and list(spec["verifier_argv"]) != derived_ver_argv:
+                _write_meta_unlocked(
+                    "FAILED_SOLVER",
+                    {"error": f"claim/verifier_argv mismatch: derived {derived_ver_argv!r} != spec {spec['verifier_argv']!r}"},
+                )
+                return 2
 
+            ver_src = base_dir / "verifier" / "verify_cert.py"
+            if not ver_src.is_file():
+                _write_meta_unlocked("FAILED_SOLVER", {"error": f"missing verifier at {ver_src}"})
+                return 2
+            pin_dir.mkdir(parents=True, exist_ok=True)
+            pinned_ver = pin_dir / "verify_cert.py"
+            _pin_immutable_file(ver_src, pinned_ver)
+            pinned_ver_sha256 = hashlib.sha256(pinned_ver.read_bytes()).hexdigest()
+
+            solver_base = list(spec["solver_argv_base"])
+            prog_raw = solver_base[0] if solver_base else ""
+            prog_p = (pathlib.Path(prog_raw) if os.path.isabs(prog_raw) else (base_dir / prog_raw)).resolve()
+            req_eng_ver = (spec.get("search_sig") or {}).get("engine_version")
+            py_names = {"python", "python3", pathlib.Path(sys.executable).name}
+            verified_bin_meta = {}
+            exec_solver_argv = list(solver_base) + ["--threads", str(max(1, int(threads)))]
+
+            if prog_p.name in ("bbeam", "c5bfs") or (req_eng_ver and prog_p.name not in py_names):
+                exp_ver = req_eng_ver or (ENGINE_SEARCH_VERSION if prog_p.name == "bbeam" else C5BFS_ENGINE_VERSION)
+                in_base_bin = (prog_p.parent == (base_dir / "bin").resolve())
+                if in_base_bin and not verify_staged_build_manifest(base_dir):
+                    _write_meta_unlocked(
+                        "FAILED_SOLVER",
+                        {"error": f"unverified or interrupted staging release in {base_dir / 'bin'} (missing/mismatched build_manifest.json)"},
+                    )
+                    return 2
+                if not prog_p.is_file():
+                    _write_meta_unlocked("FAILED_SOLVER", {"error": f"missing solver executable {prog_p}"})
+                    return 2
+                pinned_prog = pin_dir / prog_p.name
+                _pin_immutable_file(prog_p, pinned_prog)
+                os.chmod(pinned_prog, 0o755)
+                act_ver = query_binary_version(pinned_prog, cwd=base_dir)
+                if act_ver != exp_ver:
+                    _write_meta_unlocked(
+                        "FAILED_SOLVER",
+                        {"error": f"stale or mismatched solver binary {prog_p.name}: expected {exp_ver!r}, got {act_ver!r}"},
+                    )
+                    return 2
+                exec_solver_argv[0] = str(pinned_prog)
+                verified_bin_meta = {
+                    "solver_binary_version": act_ver,
+                    "solver_binary_sha256": hashlib.sha256(pinned_prog.read_bytes()).hexdigest(),
+                    "build_manifest_verified": bool(in_base_bin),
+                }
+
+            _write_meta_unlocked("RUNNING", verified_bin_meta)
+
+        if pre_exec_hook is not None:
+            pre_exec_hook()
+
+        tmp_raw = certs_dir / f".tmp.{jid}.{run_id}.raw"
         try:
-            claim = spec["claim"]
-            derived_ver_argv = verifier_argv_from_claim(claim)
+            with open(tmp_raw, "w", encoding="utf-8") as out_f, open(err_path, "w", encoding="utf-8") as err_f:
+                s_proc = subprocess.run(exec_solver_argv, cwd=str(base_dir), stdout=out_f, stderr=err_f)
         except Exception as exc:
-            _write_meta_unlocked("FAILED_SOLVER", {"error": f"invalid claim in spec: {exc}"})
+            if tmp_raw.exists():
+                tmp_raw.unlink()
+            write_meta_if_owned("FAILED_SOLVER", {"error": str(exc)})
             return 2
 
-        if "verifier_argv" in spec and list(spec["verifier_argv"]) != derived_ver_argv:
-            _write_meta_unlocked(
-                "FAILED_SOLVER",
-                {"error": f"claim/verifier_argv mismatch: derived {derived_ver_argv!r} != spec {spec['verifier_argv']!r}"},
+        if s_proc.returncode != 0:
+            if tmp_raw.exists():
+                tmp_raw.unlink()
+            write_meta_if_owned(
+                "FINISHED_NO_HIT" if s_proc.returncode == 1 else "FAILED_SOLVER",
+                {"solver_rc": s_proc.returncode, **verified_bin_meta},
             )
-            return 2
+            return s_proc.returncode
 
-        # Verify actual solver executable build version AND staged build_manifest.json before stamping current search_sig!
-        solver_base = list(spec["solver_argv_base"])
-        prog_raw = solver_base[0] if solver_base else ""
-        prog_p = (pathlib.Path(prog_raw) if os.path.isabs(prog_raw) else (base_dir / prog_raw)).resolve()
-        req_eng_ver = (spec.get("search_sig") or {}).get("engine_version")
-        py_names = {"python", "python3", pathlib.Path(sys.executable).name}
-        verified_bin_meta = {}
-        if prog_p.name in ("bbeam", "c5bfs") or (req_eng_ver and prog_p.name not in py_names):
-            exp_ver = req_eng_ver or (ENGINE_SEARCH_VERSION if prog_p.name == "bbeam" else C5BFS_ENGINE_VERSION)
-            act_ver = query_binary_version(prog_p, cwd=base_dir)
-            if act_ver != exp_ver:
-                _write_meta_unlocked(
-                    "FAILED_SOLVER",
-                    {"error": f"stale or mismatched solver binary {prog_p.name}: expected {exp_ver!r}, got {act_ver!r}"},
-                )
-                return 2
-            in_base_bin = (prog_p.parent == (base_dir / "bin").resolve())
-            if in_base_bin and not verify_staged_build_manifest(base_dir):
-                _write_meta_unlocked(
-                    "FAILED_SOLVER",
-                    {"error": f"unverified or interrupted staging release in {base_dir / 'bin'} (missing/mismatched build_manifest.json)"},
-                )
-                return 2
-            verified_bin_meta = {
-                "solver_binary_version": act_ver,
-                "build_manifest_verified": bool(in_base_bin),
-            }
+        # Solver exited 0: run the PINNED verify_cert.py under python3 -O using ONLY claim-derived flags!
+        ver_cmd = [sys.executable, "-O", str(pinned_ver)] + derived_ver_argv + [str(tmp_raw)]
+        v_proc = subprocess.run(ver_cmd, cwd=str(base_dir), capture_output=True, text=True)
+        acc_line = (v_proc.stdout or "").strip()
 
-        _write_meta_unlocked("RUNNING", verified_bin_meta)
+        if v_proc.returncode != 0 or not acc_line.startswith("ACCEPTED ["):
+            if tmp_raw.exists():
+                tmp_raw.unlink()
+            write_meta_if_owned("REJECTED_CERT", {
+                "verifier_rc": v_proc.returncode,
+                "verifier_stderr": (v_proc.stderr or "").strip()[:400],
+            })
+            return 1
 
-    tmp_raw = certs_dir / f".tmp.{jid}.{run_id}.raw"
-    solver_argv = list(spec["solver_argv_base"]) + ["--threads", str(max(1, int(threads)))]
-    try:
-        with open(tmp_raw, "w", encoding="utf-8") as out_f, open(err_path, "w", encoding="utf-8") as err_f:
-            s_proc = subprocess.run(solver_argv, cwd=str(base_dir), stdout=out_f, stderr=err_f)
-    except Exception as exc:
-        if tmp_raw.exists():
-            tmp_raw.unlink()
-        write_meta_if_owned("FAILED_SOLVER", {"error": str(exc)})
-        return 2
+        final_raw = certs_dir / f"{jid}.{run_id}.cert"
+        os.replace(tmp_raw, final_raw)
+        cert_sha256 = hashlib.sha256(final_raw.read_bytes()).hexdigest()
 
-    if s_proc.returncode != 0:
-        if tmp_raw.exists():
-            tmp_raw.unlink()
-        # Distinguish normal beam exhaustion (exit 1) from crash/error (exit >= 2)
-        write_meta_if_owned(
-            "FINISHED_NO_HIT" if s_proc.returncode == 1 else "FAILED_SOLVER",
-            {"solver_rc": s_proc.returncode, **verified_bin_meta},
-        )
-        return s_proc.returncode
-
-    # Solver exited 0: run independent verify_cert.py under python3 -O using ONLY claim-derived flags!
-    ver_cmd = [sys.executable, "-O", str(base_dir / "verifier" / "verify_cert.py")] + derived_ver_argv + [str(tmp_raw)]
-    v_proc = subprocess.run(ver_cmd, cwd=str(base_dir), capture_output=True, text=True)
-    acc_line = (v_proc.stdout or "").strip()
-
-    if v_proc.returncode != 0 or not acc_line.startswith("ACCEPTED ["):
-        if tmp_raw.exists():
-            tmp_raw.unlink()
-        write_meta_if_owned("REJECTED_CERT", {
-            "verifier_rc": v_proc.returncode,
-            "verifier_stderr": (v_proc.stderr or "").strip()[:400],
-        })
-        return 1
-
-    final_raw = certs_dir / f"{jid}.{run_id}.cert"
-    os.replace(tmp_raw, final_raw)
-    ver_py_path = base_dir / "verifier" / "verify_cert.py"
-    cert_sha256 = hashlib.sha256(final_raw.read_bytes()).hexdigest()
-    verifier_sha256 = hashlib.sha256(ver_py_path.read_bytes()).hexdigest()
-
-    cert_record = {
-        "cert_schema": CERT_SCHEMA_VERSION,
-        "job": jid,
-        "run_id": run_id,
-        "claim": claim,
-        "verifier_argv": derived_ver_argv,
-        "cert_sha256": cert_sha256,
-        "verifier_sha256": verifier_sha256,
-        "accepted_line": acc_line,
-        "cert_file": final_raw.name,
-        "verified_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-    }
-    tmp_acc = certs_dir / f".tmp.{jid}.{run_id}.accepted.json"
-    tmp_acc.write_text(json.dumps(cert_record, indent=2), encoding="utf-8")
-    if not write_meta_if_owned(
-        "VERIFIED",
-        {
+        cert_record = {
             "cert_schema": CERT_SCHEMA_VERSION,
-            "accepted_line": acc_line,
+            "job": jid,
+            "run_id": run_id,
+            "claim": claim,
+            "verifier_argv": derived_ver_argv,
             "cert_sha256": cert_sha256,
-            "verifier_sha256": verifier_sha256,
-        },
-        cert_tmp=tmp_acc,
-    ):
-        if final_raw.exists():
-            final_raw.unlink()
-        return 3
-    return 0
+            "verifier_sha256": pinned_ver_sha256,
+            "accepted_line": acc_line,
+            "cert_file": final_raw.name,
+            "verified_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        }
+        tmp_acc = certs_dir / f".tmp.{jid}.{run_id}.accepted.json"
+        tmp_acc.write_text(json.dumps(cert_record, indent=2), encoding="utf-8")
+        if not write_meta_if_owned(
+            "VERIFIED",
+            {
+                "cert_schema": CERT_SCHEMA_VERSION,
+                "accepted_line": acc_line,
+                "cert_sha256": cert_sha256,
+                "verifier_sha256": pinned_ver_sha256,
+            },
+            cert_tmp=tmp_acc,
+            new_cert_name=final_raw.name,
+        ):
+            if final_raw.exists():
+                final_raw.unlink()
+            return 3
+        return 0
+    finally:
+        shutil.rmtree(pin_dir, ignore_errors=True)
 
 
 def verify_meta_ownership(meta: dict, expected_base_dir: str, proc_table: dict = None) -> tuple:
@@ -1217,7 +1521,7 @@ def diagnose_foreign_cmd(cmd: str) -> str:
 def probe_host(host: str) -> dict:
     probe_script = r"""
 python3 - << 'PY'
-import glob, json, os, subprocess, time
+import glob, hashlib, json, os, subprocess, sys, time
 
 def sh(c):
     return subprocess.run(c, shell=True, capture_output=True, text=True).stdout.strip()
@@ -1363,21 +1667,70 @@ certs = []
 job_metas = {}
 staged = os.path.isdir(base)
 
-fleet_mod = None
-if os.path.isfile(os.path.join(base, "fleet", "fleet.py")):
-    import sys as _sys
-    _sys.path.insert(0, os.path.join(base, "fleet"))
-    try:
-        import fleet as fleet_mod
-    except Exception:
-        fleet_mod = None
+# Self-contained probe (zero `import fleet` dependency on the remote installation so upgrades from any prior
+# revision never fail with AttributeError/ImportError)!
+EXP_BM_SCHEMA = """ + json.dumps(BUILD_MANIFEST_SCHEMA) + r"""
+EXP_BBEAM_VER = """ + json.dumps(ENGINE_SEARCH_VERSION) + r"""
+EXP_C5BFS_VER = """ + json.dumps(C5BFS_ENGINE_VERSION) + r"""
+EXP_CERT_SCHEMA = """ + json.dumps(CERT_SCHEMA_VERSION) + r"""
+STARTING_TTL_S = """ + repr(float(STARTING_RESERVATION_TTL_SEC)) + r"""
 
-bins_ready = bool(
-    fleet_mod is not None
-    and fleet_mod.verify_staged_build_manifest(fleet_mod.pathlib.Path(base))
+def _sha256_file(p):
+    return hashlib.sha256(open(p, "rb").read()).hexdigest()
+
+def _check_bins_ready():
+    try:
+        bb_p = os.path.join(base, "bin", "bbeam")
+        c5_p = os.path.join(base, "bin", "c5bfs")
+        bm_p = os.path.join(base, "bin", "build_manifest.json")
+        if not (os.path.isfile(bb_p) and os.path.isfile(c5_p) and os.path.isfile(bm_p)):
+            return False
+        bm = json.loads(open(bm_p, encoding="utf-8").read())
+        if not isinstance(bm, dict) or bm.get("schema") != EXP_BM_SCHEMA:
+            return False
+        if bm.get("bbeam_version") != EXP_BBEAM_VER or bm.get("c5bfs_version") != EXP_C5BFS_VER:
+            return False
+        return (_sha256_file(bb_p) == bm.get("bbeam_sha256")
+                and _sha256_file(c5_p) == bm.get("c5bfs_sha256"))
+    except Exception:
+        return False
+
+def _verifier_argv_from_claim(cl):
+    if not isinstance(cl, dict):
+        return None
+    mode = cl.get("mode")
+    mrl = cl.get("max_root_len", 0)
+    if not isinstance(mrl, int) or isinstance(mrl, bool) or mrl < 0:
+        return None
+    if mode == "collapse":
+        t = cl.get("target")
+        if not isinstance(t, str):
+            return None
+        av = ["--target", t]
+    elif mode == "bidir-conj":
+        t, tb = cl.get("target"), cl.get("target_b")
+        if not isinstance(t, str) or not isinstance(tb, str):
+            return None
+        av = ["--target", t, "--target-b", tb]
+    elif mode == "bidir-eq":
+        l, r = cl.get("lhs"), cl.get("rhs")
+        if not isinstance(l, str) or not isinstance(r, str):
+            return None
+        av = ["--lhs", l, "--rhs", r]
+    else:
+        return None
+    if mrl > 0:
+        av += ["--max-root-len", str(mrl)]
+    return av
+
+bins_ready = _check_bins_ready()
+now_probe = time.time()
+meta_files = sorted(
+    glob.glob(os.path.join(base, "jobs", "*.meta.json"))
+    + glob.glob(os.path.join(base, "jobs", ".stage_active.meta.json"))
 )
 
-for mf in sorted(glob.glob(os.path.join(base, "jobs", "*.meta.json"))):
+for mf in meta_files:
     try:
         m = json.loads(open(mf, encoding="utf-8").read())
         jid = m.get("job", "")
@@ -1396,7 +1749,7 @@ for mf in sorted(glob.glob(os.path.join(base, "jobs", "*.meta.json"))):
                     is_live = False
             elif st_m == "STARTING":
                 cts = float(m.get("created_ts", 0.0) or 0.0)
-                is_live = (cts > 0.0 and (time.time() - cts) < 60.0)
+                is_live = (cts > 0.0 and -5.0 <= (now_probe - cts) < STARTING_TTL_S)
             m["live"] = is_live
             job_metas[jid] = m
     except Exception:
@@ -1411,25 +1764,53 @@ for tf in sorted(glob.glob(os.path.join(base, "telemetry", "*.jsonl"))):
         pass
 
 # Fail-closed certificate reader: quarantines unversioned/inherited records and re-verifies .cert bytes against claim!
+ver_py_p = os.path.join(base, "verifier", "verify_cert.py")
+ver_py_sha = _sha256_file(ver_py_p) if os.path.isfile(ver_py_p) else ""
 
 for cf_path in sorted(glob.glob(os.path.join(base, "certs", "*.accepted.json"))):
     try:
         c = json.loads(open(cf_path, encoding="utf-8").read())
         jid = c.get("job", "")
-        m = job_metas.get(jid)
+        vm_path = os.path.join(base, "certs", f"{jid}.verified_meta.json")
+        proof_meta_bound = bool(jid and os.path.isfile(vm_path))
+        m = json.loads(open(vm_path, encoding="utf-8").read()) if proof_meta_bound else job_metas.get(jid)
         raw_cf = os.path.basename(str(c.get("cert_file", "") or ""))
-        if (fleet_mod is not None
-            and fleet_mod.validate_accepted_cert_record(c, m, expected_job=jid, base_dir=base)):
-            certs.append({
-                "cert_schema": c["cert_schema"],
-                "job": jid,
-                "run_id": c["run_id"],
-                "claim": c["claim"],
-                "cert_sha256": c["cert_sha256"],
-                "cert_file": raw_cf,
-                "file": os.path.basename(cf_path),
-                "summary": c["accepted_line"][:400],
-            })
+        if not (isinstance(c, dict) and isinstance(m, dict) and jid and raw_cf):
+            continue
+        if c.get("cert_schema") != EXP_CERT_SCHEMA or m.get("cert_schema") != EXP_CERT_SCHEMA:
+            continue
+        if m.get("job") != jid or m.get("state") != "VERIFIED" or not c.get("run_id") or m.get("run_id") != c.get("run_id"):
+            continue
+        cl = c.get("claim")
+        dav = _verifier_argv_from_claim(cl)
+        if dav is None or cl != m.get("claim") or c.get("verifier_argv") != dav:
+            continue
+        c_sha = c.get("cert_sha256", "")
+        v_sha = c.get("verifier_sha256", "")
+        acc_ln = c.get("accepted_line", "")
+        cert_fp = os.path.join(base, "certs", raw_cf)
+        if not (isinstance(c_sha, str) and len(c_sha) == 64 and c_sha == m.get("cert_sha256")):
+            continue
+        if not (isinstance(v_sha, str) and len(v_sha) == 64 and v_sha == m.get("verifier_sha256") and os.path.isfile(ver_py_p)):
+            continue
+        if not (isinstance(acc_ln, str) and acc_ln.startswith("ACCEPTED [") and os.path.isfile(cert_fp)):
+            continue
+        if _sha256_file(cert_fp) != c_sha:
+            continue
+        vr = subprocess.run([sys.executable, "-O", ver_py_p] + dav + [cert_fp], cwd=base, capture_output=True, text=True, timeout=30)
+        if vr.returncode != 0 or vr.stdout.strip() != acc_ln.strip():
+            continue
+        certs.append({
+            "cert_schema": c["cert_schema"],
+            "job": jid,
+            "run_id": c["run_id"],
+            "claim": cl,
+            "cert_sha256": c_sha,
+            "cert_file": raw_cf,
+            "file": os.path.basename(cf_path),
+            "summary": acc_ln[:400],
+            "proof_meta_bound": proof_meta_bound,
+        })
     except Exception:
         pass
 
@@ -1583,27 +1964,12 @@ def stage_hosts(hosts: list) -> None:
 
     def _locked_stage_build_and_activate(unit_s: str, inner_stage_sh: str) -> str:
         py_guard = (
-            "import fcntl, os, pathlib, subprocess, sys\n"
+            "import os, pathlib, sys\n"
             f'base = os.path.expanduser("~/{REMOTE_DIR}")\n'
             f"stg = os.path.join(base, {json.dumps(stage_rel)})\n"
             'sys.path.insert(0, os.path.join(stg, "fleet"))\n'
             "import fleet\n"
-            'os.makedirs(os.path.join(base, "jobs"), exist_ok=True)\n'
-            'lf = open(os.path.join(base, "jobs", ".host_launch.lock"), "w")\n'
-            "fcntl.flock(lf.fileno(), fcntl.LOCK_EX)\n"
-            'ok, reason, caps = fleet.check_stage_host_guard(fleet.probe_host("local"))\n'
-            "fcntl.flock(lf.fileno(), fcntl.LOCK_UN)\n"
-            "if not ok:\n"
-            "    sys.stderr.write(f'stage host-lock guard refused: {reason}\\n')\n"
-            "    sys.exit(3)\n"
-            f"cmd = ['systemd-run', '--user', '--scope', '--quiet', '--unit=' + {json.dumps(unit_s)}, "
-            "f'-p', f'MemoryMax={caps[\"mem_gb\"]}G', '--', 'taskset', '-c', caps['core_range'], "
-            f"'bash', '-c', {json.dumps(inner_stage_sh)}]\n"
-            "rc = subprocess.run(cmd, cwd=stg).returncode\n"
-            "if rc != 0:\n"
-            "    sys.exit(rc)\n"
-            "fleet.write_build_manifest(pathlib.Path(stg))\n"
-            "fleet.activate_staged_release_under_lock(pathlib.Path(base), pathlib.Path(stg))\n"
+            f"sys.exit(fleet.run_locked_stage_session(pathlib.Path(base), pathlib.Path(stg), {json.dumps(unit_s)}, {json.dumps(inner_stage_sh)}))\n"
         )
         return f"cd ~/{REMOTE_DIR}/{q_stage_rel} && python3 -c {shlex.quote(py_guard)}"
 
@@ -1700,6 +2066,14 @@ def locked_reserve_and_spawn(
         tmp_sp = jobs_dir / f".tmp.{jid}.{run_id}.spec.json"
         tmp_sp.write_text(json.dumps(spec), encoding="utf-8")
         os.replace(tmp_sp, spec_p)
+
+        # Once eligibility confirmed jid is not already live, purge stale telemetry under lock so STARTING never displays old progress
+        stale_tel = base_dir / "telemetry" / f"{jid}.jsonl"
+        if stale_tel.exists():
+            try:
+                stale_tel.unlink()
+            except OSError:
+                pass
 
         now_ts = time.time()
         start_meta = {
@@ -1892,21 +2266,108 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
         return not any_failed
 
 
+def stop_host_jobs_local(
+    base_dir: pathlib.Path,
+    proc_table: dict = None,
+    killpg_fn=None,
+    stop_unit_fn=None,
+) -> list:
+    """Stop live `RUNNING` PGIDs (verified via `/proc`) AND revoke pending `STARTING` reservations
+    atomically under `jobs/.host_launch.lock` so queued workers abort on startup instead of running post-stop.
+    """
+    import glob as _glob
+    import signal as _signal
+
+    if killpg_fn is None:
+        killpg_fn = os.killpg
+    base_p = pathlib.Path(base_dir).resolve()
+    jobs_dir = base_p / "jobs"
+    if not jobs_dir.is_dir():
+        return ["no job metadata files"]
+
+    lock_p = jobs_dir / ".host_launch.lock"
+    messages = []
+    with open(lock_p, "w", encoding="utf-8") as lf:
+        fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+        metas = sorted(_glob.glob(str(jobs_dir / "*.meta.json")))
+        if not metas:
+            return ["no job metadata files"]
+        for mf in metas:
+            try:
+                m = json.loads(pathlib.Path(mf).read_text(encoding="utf-8"))
+            except Exception as exc:
+                messages.append(f"REFUSED malformed {os.path.basename(mf)}: {exc}")
+                continue
+            jid = m.get("job", os.path.basename(mf))
+            st_m = m.get("state")
+            if st_m == "STARTING":
+                m["state"] = "STOPPED"
+                m["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                tmp_m = jobs_dir / f".tmp.stop.{jid}.{os.getpid()}.json"
+                tmp_m.write_text(json.dumps(m, indent=2), encoding="utf-8")
+                os.replace(tmp_m, mf)
+                unit_n = str(m.get("unit", "") or "")
+                if stop_unit_fn is not None:
+                    stop_unit_fn(unit_n)
+                elif unit_n:
+                    subprocess.run(
+                        ["systemctl", "--user", "stop", f"{unit_n}.scope"],
+                        stdin=subprocess.DEVNULL,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                    )
+                messages.append(f"{jid}: revoked pending STARTING reservation")
+                continue
+            if st_m != "RUNNING":
+                messages.append(f"{jid}: skipped terminal state {st_m!r}")
+                continue
+            status, pgid = verify_meta_ownership(m, str(base_p), proc_table=proc_table)
+            if status == "ALREADY_EXITED":
+                messages.append(f"{jid}: already exited")
+            elif status == "REFUSED_OWNERSHIP_MISMATCH":
+                messages.append(f"{jid}: REFUSED_OWNERSHIP_MISMATCH (will NOT signal unverified PID/PGID)")
+            elif status == "VERIFIED_OURS" and pgid > 1:
+                killpg_fn(pgid, _signal.SIGTERM)
+                m["state"] = "STOPPED"
+                m["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                tmp_m = jobs_dir / f".tmp.stop.{jid}.{os.getpid()}.json"
+                tmp_m.write_text(json.dumps(m, indent=2), encoding="utf-8")
+                os.replace(tmp_m, mf)
+                messages.append(f"{jid}: verified & stopped PGID {pgid}")
+    return messages
+
+
 def stop_our_jobs(hosts: list) -> None:
-    """Stop ONLY live RUNNING process groups verified via /proc to belong to ~/gemini-a631-burnside-compute."""
+    """Stop ONLY live RUNNING process groups verified via /proc AND revoke pending STARTING reservations."""
     hosts = dedupe_hosts(hosts)
     stop_script = r"""
 python3 - << 'PY'
-import glob, json, os, signal, sys
-sys.path.insert(0, os.path.expanduser("~/gemini-a631-burnside-compute/fleet"))
-import fleet
+import fcntl, glob, json, os, pathlib, signal, subprocess, sys, time
 
 base = os.path.realpath(os.path.expanduser("~/gemini-a631-burnside-compute"))
-metas = sorted(glob.glob(os.path.join(base, "jobs", "*.meta.json")))
+fleet_mod = None
+if os.path.isfile(os.path.join(base, "fleet", "fleet.py")):
+    sys.path.insert(0, os.path.join(base, "fleet"))
+    try:
+        import fleet as fleet_mod
+    except Exception:
+        fleet_mod = None
+
+if fleet_mod is not None and hasattr(fleet_mod, "stop_host_jobs_local"):
+    for ln in fleet_mod.stop_host_jobs_local(pathlib.Path(base)):
+        print(ln)
+    sys.exit(0)
+
+jobs_dir = os.path.join(base, "jobs")
+if not os.path.isdir(jobs_dir):
+    print("no job metadata files")
+    sys.exit(0)
+lf = open(os.path.join(jobs_dir, ".host_launch.lock"), "w")
+fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+metas = sorted(glob.glob(os.path.join(jobs_dir, "*.meta.json")))
 if not metas:
     print("no job metadata files")
     sys.exit(0)
-
 for mf in metas:
     try:
         m = json.loads(open(mf, encoding="utf-8").read())
@@ -1914,19 +2375,22 @@ for mf in metas:
         print(f"REFUSED malformed {os.path.basename(mf)}: {e}")
         continue
     jid = m.get("job", os.path.basename(mf))
-    if m.get("state") != "RUNNING":
-        print(f"{jid}: skipped terminal state {m.get('state')!r}")
+    if m.get("state") == "STARTING":
+        m["state"] = "STOPPED"
+        open(mf, "w", encoding="utf-8").write(json.dumps(m, indent=2))
+        print(f"{jid}: revoked pending STARTING reservation")
         continue
-    status, pgid = fleet.verify_meta_ownership(m, base)
-    if status == "ALREADY_EXITED":
-        print(f"{jid}: already exited")
-    elif status == "REFUSED_OWNERSHIP_MISMATCH":
-        print(f"{jid}: REFUSED_OWNERSHIP_MISMATCH (will NOT signal unverified PID/PGID)")
-    elif status == "VERIFIED_OURS" and pgid > 1:
+    if m.get("state") != "RUNNING" or fleet_mod is None:
+        print(f"{jid}: skipped state {m.get('state')!r}")
+        continue
+    status, pgid = fleet_mod.verify_meta_ownership(m, base)
+    if status == "VERIFIED_OURS" and pgid > 1:
         os.killpg(pgid, signal.SIGTERM)
         m["state"] = "STOPPED"
         open(mf, "w", encoding="utf-8").write(json.dumps(m, indent=2))
         print(f"{jid}: verified & stopped PGID {pgid}")
+    else:
+        print(f"{jid}: {status}")
 PY
 """
     for h in hosts:

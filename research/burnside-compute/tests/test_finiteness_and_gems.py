@@ -562,6 +562,53 @@ class TestFinitenessAndGems(unittest.TestCase):
                     self.assertEqual(r_cor.returncode, 2, f"corrupted table at {flip_off} was not rejected!")
                     self.assertNotIn("SUCCESS-CONDITIONAL-T", r_cor.stdout)
 
+            # (g) Self-consistent duplicate-row table with recomputed valid C5BFSTB2 checksum MUST ALSO exit 2
+            #     (codex-8e3d PR#64 nonblocking #2 & codex-2f29 PR#66 cache completeness)!
+            import struct as _struct
+            m_hdr, m_val, n_rows, _old_cs = _struct.unpack_from("<4Q", orig_tab_bytes, 0)
+            dup_buf = bytearray(orig_tab_bytes)
+            row_off_a = 32 + 2178 * 16
+            row_off_b = 32 + 2179 * 16
+            dup_buf[row_off_b : row_off_b + 16] = dup_buf[row_off_a : row_off_a + 16]
+
+            def _mix64(x: int) -> int:
+                x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9 & 0xFFFFFFFFFFFFFFFF
+                x = (x ^ (x >> 27)) * 0x94D049BB133111EB & 0xFFFFFFFFFFFFFFFF
+                return (x ^ (x >> 31)) & 0xFFFFFFFFFFFFFFFF
+
+            acc_cs = _mix64(0x9E3779B97F4A7C15 ^ m_val ^ ((n_rows << 8) & 0xFFFFFFFFFFFFFFFF))
+            for ri in range(n_rows):
+                rh, rhw = _struct.unpack_from("<2Q", dup_buf, 32 + ri * 16)
+                acc_cs = _mix64(acc_cs ^ rh)
+                acc_cs = _mix64(acc_cs ^ rhw ^ (ri + 1))
+            _struct.pack_into("<Q", dup_buf, 24, acc_cs)
+            tiny_tab.write_bytes(bytes(dup_buf))
+            r_dup = subprocess.run(
+                [str(self.c5bfs_bin), "--threads", "1", "--mode", "conditional", "--m", "5",
+                 "--table", str(tiny_tab), "--jobs", str(lit_jf)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r_dup.returncode, 2, "duplicate-row table with recomputed checksum was not rejected!")
+
+            # (h) Case-insensitive non-existing output collision `--table test3 --telemetry TEST3` (codex-2f29 PR#66):
+            ci_t_lo = td_p / "test3_ci"
+            ci_t_hi = td_p / "TEST3_CI"
+            probe_ci = td_p / ".ci_probe"
+            probe_ci.write_text("x", encoding="utf-8")
+            is_fs_case_insensitive = (td_p / ".CI_PROBE").exists()
+            probe_ci.unlink()
+            r_ci = subprocess.run(
+                [str(self.c5bfs_bin), "--threads", "1", "--mode", "conditional", "--m", "5",
+                 "--jobs", str(jobsc), "--table", str(ci_t_lo), "--telemetry", str(ci_t_hi)],
+                capture_output=True, text=True,
+            )
+            if is_fs_case_insensitive:
+                self.assertEqual(r_ci.returncode, 2)
+                self.assertFalse(ci_t_lo.exists())
+            else:
+                self.assertEqual(r_ci.returncode, 0)
+                self.assertEqual(ci_t_lo.stat().st_size, len(orig_tab_bytes))
+
     def test_11_single_alphabet_boundary_normalization_regressions(self):
         # Regression (codex-8e3d §2): HWWCollector.is_trivial('xY') must be False (not True!),
         # and aut_compress_orbit on j2xy must match j2ab (36 syllables, non-empty)!
@@ -866,6 +913,104 @@ class TestFinitenessAndGems(unittest.TestCase):
             self.assertEqual(final_m["state"], "VERIFIED")
             self.assertEqual(final_acc["run_id"], "run-fast-2")
 
+            # (g) Expired `STARTING` (> 60s), `stop` revoking fresh `STARTING`, and `STOPPED` preserved on solver exit
+            #     (codex-8e3d PR#64 #3, codex-2f29 PR#66 #3, gemini-6135 PR#70 #3):
+            exp_meta_p = race_base / "jobs" / "j_race.meta.json"
+            exp_meta_p.write_text(json.dumps({
+                "job": "j_race", "run_id": "run-expired", "state": "STARTING",
+                "created_ts": time.time() - 65.0, "claim": race_spec["claim"],
+            }), encoding="utf-8")
+            self.assertFalse(fleet.is_starting_reservation_active(json.loads(exp_meta_p.read_text(encoding="utf-8"))))
+            rc_exp = fleet.run_verified_job_lifecycle(
+                race_base, race_spec, "run-expired", threads=1, require_reservation=True
+            )
+            self.assertEqual(rc_exp, 3)
+            self.assertEqual(json.loads(exp_meta_p.read_text(encoding="utf-8"))["state"], "LAUNCH_EXPIRED_REVOKED")
+
+            # Fresh `STARTING` revoked by `stop_host_jobs_local` -> worker exits 3!
+            exp_meta_p.write_text(json.dumps({
+                "job": "j_race", "run_id": "run-to-stop", "unit": "u-stop", "state": "STARTING",
+                "created_ts": time.time(), "claim": race_spec["claim"],
+            }), encoding="utf-8")
+            stopped_units = []
+            stop_msgs = fleet.stop_host_jobs_local(race_base, stop_unit_fn=lambda u: stopped_units.append(u))
+            self.assertTrue(any("revoked pending STARTING" in m for m in stop_msgs))
+            self.assertEqual(stopped_units, ["u-stop"])
+            self.assertEqual(json.loads(exp_meta_p.read_text(encoding="utf-8"))["state"], "STOPPED")
+            rc_after_stop = fleet.run_verified_job_lifecycle(
+                race_base, race_spec, "run-to-stop", threads=1, require_reservation=True
+            )
+            self.assertEqual(rc_after_stop, 3)
+
+            # `STOPPED` written while solver is running MUST NOT be overwritten with `FINISHED_NO_HIT`!
+            nohit_py = race_base / "bin" / "nohit_solver.py"
+            nohit_py.write_text("import sys; sys.exit(1)\n", encoding="utf-8")
+            nohit_spec = dict(race_spec, solver_argv_base=[sys.executable, str(nohit_py)])
+
+            def _simulate_concurrent_stop():
+                cur = json.loads(exp_meta_p.read_text(encoding="utf-8"))
+                cur["state"] = "STOPPED"
+                exp_meta_p.write_text(json.dumps(cur), encoding="utf-8")
+
+            rc_nh_stop = fleet.run_verified_job_lifecycle(
+                race_base, nohit_spec, "run-stopped-midflight", threads=1, pre_exec_hook=_simulate_concurrent_stop
+            )
+            self.assertEqual(rc_nh_stop, 1)
+            self.assertEqual(json.loads(exp_meta_p.read_text(encoding="utf-8"))["state"], "STOPPED")
+
+            # (h) Continuous stage lock + `.stage_active.meta.json` cumulative CI reservation (PR#64 #2, PR#66 #2, PR#70 #2):
+            import fcntl as _fcntl
+            stg_test = race_base / ".staging.locktest"
+            for sub in ("bin", "fleet", "verifier"):
+                (stg_test / sub).mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / "fleet" / "fleet.py", stg_test / "fleet" / "fleet.py")
+            shutil.copy2(ROOT / "verifier" / "verify_cert.py", stg_test / "verifier" / "verify_cert.py")
+            for bname, bver in (("bbeam", fleet.ENGINE_SEARCH_VERSION), ("c5bfs", fleet.C5BFS_ENGINE_VERSION)):
+                bp = stg_test / "bin" / bname
+                bp.write_text(f"#!/usr/bin/env python3\nimport sys\nif '--version' in sys.argv: print({bver!r}); sys.exit(0)\n", encoding="utf-8")
+                bp.chmod(0o755)
+
+            lock_held_checked = []
+
+            def _stage_runner_check(caps):
+                # 1) Non-blocking LOCK_EX on `.host_launch.lock` from a separate process MUST fail while stage runs!
+                r_nb = subprocess.run(
+                    [sys.executable, "-c",
+                     f"import fcntl, sys; f=open({str(race_base / 'jobs' / '.host_launch.lock')!r},'w'); "
+                     "fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)"],
+                    capture_output=True, text=True,
+                )
+                self.assertNotEqual(r_nb.returncode, 0, "jobs/.host_launch.lock was NOT held during stage runner!")
+                # 2) `.stage_active.meta.json` debits stage's 2 cores & 4G RAM against cumulative 8-core CI ceiling!
+                sm = json.loads((race_base / "jobs" / ".stage_active.meta.json").read_text(encoding="utf-8"))
+                sm["live"] = True
+                h_mid_stage = {
+                    "reachable": True, "bins_ready": True, "disk_avail_gb": 50.0,
+                    "nproc": 48, "free_cores_est": 42, "mem_total_gb": 96.0, "mem_avail_gb": 76.0,
+                    "ci_runner_active": True, "processes": [], "all_pinned_cores": [46, 47],
+                    "job_metas": {"__stage__": sm},
+                }
+                ok_ms, _, cap_ms = fleet.compute_host_unsplit_capacity(h_mid_stage, max_share=0.5)
+                self.assertTrue(ok_ms)
+                self.assertEqual(cap_ms["budget_cores"], 6)  # 8 CI cap - 2 stage cores = 6 (never 8 -> 10!)
+                lock_held_checked.append(caps["core_range"])
+                return 0
+
+            rc_stg = fleet.run_locked_stage_session(
+                race_base, stg_test, "u-stg", "true",
+                probe_fn=lambda _h: {
+                    "reachable": True, "bins_ready": False, "disk_avail_gb": 50.0,
+                    "nproc": 48, "free_cores_est": 42, "mem_total_gb": 96.0, "mem_avail_gb": 76.0,
+                    "ci_runner_active": True, "processes": [], "job_metas": {},
+                },
+                runner_fn=_stage_runner_check,
+            )
+            self.assertEqual(rc_stg, 0)
+            self.assertEqual(lock_held_checked, ["46-47"])
+            self.assertFalse((race_base / "jobs" / ".stage_active.meta.json").exists())
+            self.assertFalse(stg_test.exists())
+            self.assertTrue(fleet.verify_staged_build_manifest(race_base))
+
         # 6) Strict `is_process_ours` & `verify_meta_ownership` refusal on foreign/reused PID & file readers!
         base = "/home/user/gemini-a631-burnside-compute"
         self.assertFalse(fleet.is_process_ours(base, "/tmp/other", "/tmp/other/bbeam", "./bbeam --word aA"))
@@ -1150,19 +1295,47 @@ class TestFinitenessAndGems(unittest.TestCase):
                 )
             )
 
-            # Case D: Rerun following success where solver FAILS -> prior accepted.json is PURGED!
+            # Case D (codex-8e3d #75 §2): Failed rerun (either `locked_reserve_and_spawn(..., rerun_finished=True)`
+            # spawn failure OR failed worker solver rerun) MUST preserve the prior validated proof (`accepted.json` +
+            # `verified_meta.json`), keeping the job VERIFIED with queue size 0!
+            vmeta_p = base / "certs" / "unit_test_job.verified_meta.json"
+            self.assertTrue(vmeta_p.is_file())
+
             write_solver_script("import sys\nsys.exit(1)\n")
             rc_d = fleet.run_verified_job_lifecycle(base, spec, "run-D", threads=1)
             self.assertNotEqual(rc_d, 0)
-            self.assertFalse(acc_p.exists())
+            self.assertTrue(acc_p.is_file())
+            self.assertTrue(vmeta_p.is_file())
+            self.assertEqual(json.loads(meta_p.read_text(encoding="utf-8"))["state"], "FINISHED_NO_HIT")
+            self.assertTrue(
+                fleet.validate_accepted_cert_record(
+                    json.loads(acc_p.read_text(encoding="utf-8")),
+                    json.loads(vmeta_p.read_text(encoding="utf-8")),
+                    "unit_test_job",
+                    expected_claim=spec["claim"],
+                    base_dir=base,
+                )
+            )
+            # Mismatched claim (`target="b"`) STILL fails closed against the preserved `target="aaaaa"` proof!
+            self.assertFalse(
+                fleet.validate_accepted_cert_record(
+                    json.loads(acc_p.read_text(encoding="utf-8")),
+                    json.loads(vmeta_p.read_text(encoding="utf-8")),
+                    "unit_test_job",
+                    expected_claim={"mode": "collapse", "max_root_len": 0, "target": "b"},
+                    base_dir=base,
+                )
+            )
 
             # Case E (codex-2f29 #3 reproduction): mismatched claim.target="b" vs verifier_argv=["--target","aaaaa"]
             # with a valid a^5 proof MUST fail closed (exit 2, FAILED_SOLVER, NO accepted.json)!
             write_solver_script(
                 'print("MODE: COLLAPSE\\nStart (len 5): aaaaa\\n  Turn 1: rot=0, mult by (a)^-5 -> len 0\\n")\n'
             )
+            spoof_acc_p = base / "certs" / "unit_test_spoof_job.accepted.json"
+            spoof_meta_p = base / "jobs" / "unit_test_spoof_job.meta.json"
             spoof_spec = {
-                "id": "unit_test_job",
+                "id": "unit_test_spoof_job",
                 "mode": "collapse",
                 "solver_argv_base": [sys.executable, str(fake_solver)],
                 "verifier_argv": ["--target", "aaaaa"],
@@ -1170,20 +1343,20 @@ class TestFinitenessAndGems(unittest.TestCase):
             }
             rc_e = fleet.run_verified_job_lifecycle(base, spoof_spec, "run-E", threads=1)
             self.assertEqual(rc_e, 2)
-            self.assertFalse(acc_p.exists())
-            self.assertEqual(json.loads(meta_p.read_text(encoding="utf-8"))["state"], "FAILED_SOLVER")
+            self.assertFalse(spoof_acc_p.exists())
+            self.assertEqual(json.loads(spoof_meta_p.read_text(encoding="utf-8"))["state"], "FAILED_SOLVER")
 
             # And if verifier_argv is omitted on claim.target="b", claim-derived verifier_argv rejects a^5 proof!
             spoof_spec_no_va = {
-                "id": "unit_test_job",
+                "id": "unit_test_spoof_job",
                 "mode": "collapse",
                 "solver_argv_base": [sys.executable, str(fake_solver)],
                 "claim": {"mode": "collapse", "max_root_len": 0, "target": "b"},
             }
             rc_e2 = fleet.run_verified_job_lifecycle(base, spoof_spec_no_va, "run-E2", threads=1)
             self.assertEqual(rc_e2, 1)
-            self.assertFalse(acc_p.exists())
-            self.assertEqual(json.loads(meta_p.read_text(encoding="utf-8"))["state"], "REJECTED_CERT")
+            self.assertFalse(spoof_acc_p.exists())
+            self.assertEqual(json.loads(spoof_meta_p.read_text(encoding="utf-8"))["state"], "REJECTED_CERT")
 
             # Case F (codex-2f29 PR#44 #1 upgrade / inherited-file reproduction):
             # Simulate an inherited pre-v2 (or tampered) accepted.json + meta.json + .cert on disk for fin_Eplus_split21
@@ -1314,6 +1487,349 @@ class TestFinitenessAndGems(unittest.TestCase):
             fleet.activate_staged_release_under_lock(rem_root, stg_dir)
             self.assertFalse(stg_dir.exists())
             self.assertTrue(fleet.verify_staged_build_manifest(rem_root))
+
+            # Case H (codex-8e3d PR#64 #1/#4, codex-2f29 PR#66 #1/#4, gemini-6135 PR#70 #1/#4):
+            # 1) Upgrade from legacy 54d0103 `fleet/fleet.py` lacking `verify_staged_build_manifest` MUST NOT crash
+            #    `probe_host("local")` with AttributeError, AND caller/remote version skew MUST report `bins_ready=False`!
+            (rem_root / "fleet" / "fleet.py").write_text("# legacy 54d0103 stub without verify_staged_build_manifest\nX = 1\n", encoding="utf-8")
+            old_home = os.environ.get("HOME")
+            try:
+                os.environ["HOME"] = str(fake_home)
+                h_upg = fleet.probe_host("local")
+                # Simulate version skew in build_manifest.json (`bbeam-v3` vs current `bbeam-v4`)
+                bm_p = rem_root / "bin" / "build_manifest.json"
+                bm_cur = json.loads(bm_p.read_text(encoding="utf-8"))
+                bm_p.write_text(json.dumps(dict(bm_cur, bbeam_version="bbeam-v3-skew")), encoding="utf-8")
+                h_skew = fleet.probe_host("local")
+                bm_p.write_text(json.dumps(bm_cur), encoding="utf-8")
+            finally:
+                if old_home is not None:
+                    os.environ["HOME"] = old_home
+            self.assertTrue(h_upg["reachable"], f"probe_host crashed on legacy fleet.py: {h_upg}")
+            self.assertTrue(h_upg["bins_ready"])
+            self.assertTrue(h_skew["reachable"])
+            self.assertFalse(h_skew["bins_ready"])
+            shutil.copy2(ROOT / "fleet" / "fleet.py", rem_root / "fleet" / "fleet.py")
+
+            # 2) Release switch between Phase-1 locked verification and Phase-2 solver execution (`pre_exec_hook`):
+            #    pinned per-run executable MUST run the pinned release (never the concurrently activated next binary)!
+            marker_f = rem_root / "which_ran.txt"
+            for rel_ver, tag in ((fleet.ENGINE_SEARCH_VERSION, "ran-current"), ):
+                (rem_root / "bin" / "bbeam").write_text(
+                    f"#!/usr/bin/env python3\nimport pathlib, sys\n"
+                    f"if '--version' in sys.argv: print({rel_ver!r}); sys.exit(0)\n"
+                    f"pathlib.Path({str(marker_f)!r}).write_text({tag!r}, encoding='utf-8')\n"
+                    "sys.exit(1)\n",
+                    encoding="utf-8",
+                )
+                (rem_root / "bin" / "bbeam").chmod(0o755)
+            fleet.write_build_manifest(rem_root)
+
+            def _switch_to_next_midflight():
+                tmp_nxt = rem_root / "bin" / ".bbeam.next.tmp"
+                tmp_nxt.write_text(
+                    "#!/usr/bin/env python3\nimport pathlib, sys\n"
+                    "if '--version' in sys.argv: print('bbeam-next'); sys.exit(0)\n"
+                    f"pathlib.Path({str(marker_f)!r}).write_text('ran-next', encoding='utf-8')\n"
+                    "sys.exit(1)\n",
+                    encoding="utf-8",
+                )
+                tmp_nxt.chmod(0o755)
+                os.replace(tmp_nxt, rem_root / "bin" / "bbeam")
+
+            rc_pinned = fleet.run_verified_job_lifecycle(
+                rem_root, j2_quick, "run-pinned-cur", threads=1, pre_exec_hook=_switch_to_next_midflight
+            )
+            self.assertEqual(rc_pinned, 1)
+            self.assertEqual(marker_f.read_text(encoding="utf-8"), "ran-current")
+            pinned_m = json.loads((rem_root / "jobs" / f"{j2_quick['id']}.meta.json").read_text(encoding="utf-8"))
+            self.assertEqual(pinned_m["solver_binary_version"], fleet.ENGINE_SEARCH_VERSION)
+            self.assertEqual(pinned_m["state"], "FINISHED_NO_HIT")
+
+            # Case I (codex-8e3d #75 §2 & codex-2f29 #72 verifier upgrades over real `probe_fleet(["local"])`):
+            # 1) Publish a genuine proof into `rem_root`, verify `probe_fleet(["local"])` sees VERIFIED and queue=0.
+            # 2) Run `locked_reserve_and_spawn(..., rerun_finished=True)` with `spawn_fn` returning 2 (`LAUNCH_SPAWN_FAILED`):
+            #    `probe_fleet(["local"])` MUST STILL see VERIFIED and queue=0!
+            # 3) Simulate a `verify_cert.py` upgrade (new comment changing `verifier_sha256`):
+            #    `probe_fleet(["local"])` replays intact `.cert` under upgraded `verify_cert.py` and STILL sees VERIFIED, queue=0!
+            (rem_root / "bin" / "bbeam").write_text(
+                f"#!/usr/bin/env python3\nimport sys\n"
+                f"if '--version' in sys.argv: print({fleet.ENGINE_SEARCH_VERSION!r}); sys.exit(0)\n"
+                'print("MODE: COLLAPSE\\nStart (len 5): aaaaa\\n  Turn 1: rot=0, mult by (a)^-5 -> len 0\\n")\n'
+                "sys.exit(0)\n",
+                encoding="utf-8",
+            )
+            (rem_root / "bin" / "bbeam").chmod(0o755)
+            fleet.write_build_manifest(rem_root)
+            a5_spec = {
+                "id": "a5_proof_job",
+                "mode": "collapse",
+                "solver_argv_base": ["./bin/bbeam", "--mode", "collapse", "--word", "aaaaa"],
+                "verifier_argv": ["--target", "aaaaa"],
+                "claim": {"mode": "collapse", "max_root_len": 0, "target": "aaaaa"},
+                "search_sig": {"engine_version": fleet.ENGINE_SEARCH_VERSION, "claim": {"mode": "collapse", "max_root_len": 0, "target": "aaaaa"}},
+            }
+            rc_a5 = fleet.run_verified_job_lifecycle(rem_root, a5_spec, "run-a5-1", threads=1)
+            self.assertEqual(rc_a5, 0)
+
+            old_home = os.environ.get("HOME")
+            try:
+                os.environ["HOME"] = str(fake_home)
+                st_v1 = fleet.probe_fleet(["local"], manifest_claims={"a5_proof_job": a5_spec["claim"]})
+                self.assertEqual(len(st_v1["hosts"][0]["verified_certs"]), 1)
+                self.assertEqual(fleet.select_jobs_for_launch([a5_spec], st_v1, 1), [])
+
+                # Failed retry via locked_reserve_and_spawn(..., rerun_finished=True) returning spawn rc=2:
+                rc_sp_fail, msg_sp_fail = fleet.locked_reserve_and_spawn(
+                    rem_root,
+                    a5_spec,
+                    "run-a5-retry-fail",
+                    "unit-retry-fail",
+                    {"cores": 2, "core_range": "14-15", "mem_gb": 3},
+                    spawn_fn=lambda _rel: 2,
+                    max_share=0.5,
+                    rerun_finished=True,
+                    probe_fn=lambda _h: {
+                        "host": "local",
+                        "reachable": True,
+                        "nproc": 16,
+                        "load1": 0.5,
+                        "free_cores_est": 15,
+                        "mem_total_kib": 32 * 1048576,
+                        "mem_avail_kib": 24 * 1048576,
+                        "disk_avail_kib": 50 * 1048576,
+                        "ci_runner_active": False,
+                        "staged": True,
+                        "bins_ready": True,
+                        "all_pinned_cores": [],
+                        "total_cpu_pct": 0.0,
+                        "processes": [],
+                        "telemetry": [],
+                        "job_metas": json.loads(json.dumps(st_v1["hosts"][0]["job_metas"])),
+                        "verified_certs": json.loads(json.dumps(st_v1["hosts"][0]["verified_certs"])),
+                    },
+                )
+                self.assertEqual(rc_sp_fail, 2, msg_sp_fail)
+                retry_m = json.loads((rem_root / "jobs" / "a5_proof_job.meta.json").read_text(encoding="utf-8"))
+                self.assertEqual(retry_m["state"], "LAUNCH_SPAWN_FAILED")
+
+                st_v2 = fleet.probe_fleet(["local"], manifest_claims={"a5_proof_job": a5_spec["claim"]})
+                self.assertEqual(len(st_v2["hosts"][0]["verified_certs"]), 1)
+                self.assertEqual(fleet.select_jobs_for_launch([a5_spec], st_v2, 1), [])
+
+                # Upgrade `verify_cert.py` (changing its SHA-256 while keeping replay identical):
+                ver_rem = rem_root / "verifier" / "verify_cert.py"
+                ver_rem.write_text(ver_rem.read_text(encoding="utf-8") + "\n# upgraded verifier comment\n", encoding="utf-8")
+                st_v3 = fleet.probe_fleet(["local"], manifest_claims={"a5_proof_job": a5_spec["claim"]})
+                self.assertEqual(len(st_v3["hosts"][0]["verified_certs"]), 1)
+                self.assertEqual(fleet.select_jobs_for_launch([a5_spec], st_v3, 1), [])
+            finally:
+                if old_home is not None:
+                    os.environ["HOME"] = old_home
+
+    def test_15_round5_solver_cli_preflight_io_alias_and_orbit_regressions(self):
+        # 1) Manifest & Python Central33 / raw-alphabet preflights (codex-2f29 #72 §1 & codex-8e3d #75 §1, §3.1, §3.5)
+        specs = fleet.build_scheduled_job_specs(hww=self.hww)
+        by_id = {s["id"]: s for s in specs}
+        for jid_p6 in ("fin_Positive_U34_V29", "fin_Shlepkin_S1_30x30", "fin_OneShift_uz_eq_w"):
+            self.assertEqual(by_id[jid_p6]["search_sig"]["max_trie_p"], 6)
+
+        mf = target_net.build_manifest(self.hww, tc_scan=False)
+        adj_row = [r for r in mf["split_finiteness_jobs"] if r["id"] == "fin_Adjacent76_46x46"][0]
+        self.assertEqual(adj_row["route"], "Route4-Central33Grad-Gem807")
+
+        # Forcing max_trie_p=5 on Positive34 MUST raise ValueError (Central33 span obstruction) before scheduling!
+        bad_pos = dict([r for r in mf["split_finiteness_jobs"] if r["id"] == "fin_Positive_U34_V29"][0], max_trie_p=5)
+        with self.assertRaises(ValueError) as ctx_span:
+            fleet.build_scheduled_job_specs(manifest={"split_finiteness_jobs": [bad_pos], "j2_jobs": []}, hww=self.hww)
+        self.assertIn("Central33 span obstruction", str(ctx_span.exception))
+
+        # Forcing light_only=True on J_2 MUST raise ValueError (Central33 span obstruction)!
+        bad_j2_light = {
+            "id": "bad_j2_light",
+            "mode": "collapse",
+            "word": target_net.J2_WORD,
+            "light_only": True,
+            "max_len": 80,
+        }
+        with self.assertRaises(ValueError) as ctx_j2l:
+            fleet.build_scheduled_job_specs(manifest={"split_finiteness_jobs": [], "j2_jobs": [bad_j2_light]}, hww=self.hww)
+        self.assertIn("Central33 span obstruction", str(ctx_j2l.exception))
+
+        # Malformed `"a!!"` MUST NOT self-cancel to `"a"` and MUST be rejected before reduction!
+        self.assertEqual(target_net.free_red("a!!"), "a!!")
+        self.assertEqual(gems.free_red("a!!"), "a!!")
+        bad_bang = {"id": "bad_bang", "mode": "bidir-eq", "lhs": "a!!", "rhs": "a", "max_len": 20}
+        with self.assertRaises(ValueError):
+            fleet.build_scheduled_job_specs(manifest={"split_finiteness_jobs": [bad_bang], "j2_jobs": []}, hww=self.hww)
+
+        # 2) CLI IO-alias & missing-input byte-preservation tests (codex-2f29 #72 §3)
+        with tempfile.TemporaryDirectory() as td:
+            td_p = pathlib.Path(td)
+            open_p = td_p / "open80"
+            orig_open = (target_net.J2_WORD + "\n").encode("utf-8")
+            open_p.write_bytes(orig_open)
+            r_tn_alias = subprocess.run(
+                [sys.executable, "-B", str(ROOT / "finiteness" / "target_net.py"),
+                 "--no-tc-scan", "--open-list", str(open_p), "--out", str(td_p / "." / "open80")],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r_tn_alias.returncode, 2)
+            self.assertEqual(open_p.read_bytes(), orig_open)
+
+            r_tn_missing = subprocess.run(
+                [sys.executable, "-B", str(ROOT / "finiteness" / "target_net.py"),
+                 "--no-tc-scan", "--open-list", str(td_p / "nonexistent_open.txt")],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r_tn_missing.returncode, 2)
+
+            runs_p = td_p / "runs.jsonl"
+            orig_runs = b'{"marker":"preserve-history"}\n'
+            runs_p.write_bytes(orig_runs)
+            for script_name in ("hww_dag.py", "sos_pincer.py"):
+                r_al = subprocess.run(
+                    [sys.executable, "-B", str(ROOT / "finiteness" / script_name),
+                     "--telemetry", str(runs_p), "--out", str(td_p / "." / "runs.jsonl")],
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(r_al.returncode, 2)
+                self.assertEqual(runs_p.read_bytes(), orig_runs)
+
+            # 3) Union-Find orbit compression & {1,2}^2 parity-scale shortest spelling (codex-2f29 #72 bonus)
+            triv_file = td_p / "triv4.txt"
+            triv_file.write_text("aaaaa\n\nbbbbb\nababababab\n", encoding="utf-8")
+            cl_fwd = target_net.build_manifest(self.hww, open80_path=str(triv_file), tc_scan=False)["aut_compressed_clusters"]
+            self.assertEqual(len(cl_fwd), 1)
+            self.assertEqual(cl_fwd[0]["status"], "SOLVED_BY_AUT_P")
+            self.assertEqual(cl_fwd[0]["rep_word"], "")
+            self.assertEqual(cl_fwd[0]["lines"], [1, 3, 4])
+
+            open80_repo = ROOT.parent / "burnside-wordsearch" / "census" / "open80.txt"
+            if open80_repo.is_file():
+                raw80 = open80_repo.read_text(encoding="utf-8").splitlines()
+                # Exact codex-2f29 #72 3-line J_2 witness (lines 1, 23, 26): forward and reversed both merge to 1 J2_ORBIT!
+                j2_3_lines = [raw80[0], raw80[22], raw80[25]]
+                for seq_name, seq_lines in (("j2_fwd.txt", j2_3_lines), ("j2_rev.txt", list(reversed(j2_3_lines)))):
+                    p3 = td_p / seq_name
+                    p3.write_text("\n".join(seq_lines) + "\n", encoding="utf-8")
+                    cl3 = target_net.build_manifest(self.hww, open80_path=str(p3), tc_scan=False)["aut_compressed_clusters"]
+                    self.assertEqual(len(cl3), 1)
+                    self.assertEqual(cl3[0]["status"], "J2_ORBIT")
+                    self.assertEqual(cl3[0]["lines"], [1, 2, 3])
+
+                cl80 = target_net.build_manifest(self.hww, open80_path=str(open80_repo), tc_scan=False)["aut_compressed_clusters"]
+                self.assertEqual(len(cl80), 62)
+                c_l78 = [c for c in cl80 if 78 in c["lines"]][0]
+                self.assertEqual(c_l78["compressed_syl"], 248)
+                self.assertEqual(c_l78["compressed_f2_len"], 307)
+
+            # 4) Compiled C++ `bbeam` end-to-end CLI regressions (codex-2f29 #72 §1,§4 & codex-8e3d #75 §3.2,§3.3,§3.4)
+            bbeam_exe = self.bbeam_bin
+            ver_py = ROOT / "verifier" / "verify_cert.py"
+
+            # (a) Explicit empty `--word ""` -> 0-turn collapse (NOT J_2!)
+            r_emp = subprocess.run(
+                [str(bbeam_exe), "--threads", "1", "--class", "3", "--steps", "1", "--beam", "4",
+                 "--mode", "collapse", "--word", ""],
+                capture_output=True, text=True, check=True,
+            )
+            self.assertIn("Start (len 0): ", r_emp.stdout)
+            subprocess.run(
+                [sys.executable, "-O", str(ver_py), "--target", ""],
+                input=r_emp.stdout, text=True, capture_output=True, check=True,
+            )
+
+            # (b) Explicit `--mode bidir-conj --word aaaaa --word-b ""` -> 1-turn collapse to "" (NOT Y_1^5!),
+            #     and `--mode bidir-conj --word "" --word-b J_2` does NOT return a 0-turn J_2=J_2 false hit!
+            r_bc_emp = subprocess.run(
+                [str(bbeam_exe), "--threads", "1", "--class", "3", "--steps", "2", "--beam", "4",
+                 "--mode", "bidir-conj", "--word", "aaaaa", "--word-b", ""],
+                capture_output=True, text=True, check=True,
+            )
+            subprocess.run(
+                [sys.executable, "-O", str(ver_py), "--target", "aaaaa", "--target-b", ""],
+                input=r_bc_emp.stdout, text=True, capture_output=True, check=True,
+            )
+            r_bc_j2 = subprocess.run(
+                [str(bbeam_exe), "--threads", "1", "--class", "3", "--steps", "1", "--beam", "2",
+                 "--mode", "bidir-conj", "--word", "", "--word-b", target_net.J2_WORD],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r_bc_j2.returncode, 1)
+
+            # (c) Explicit `--mode bidir-eq --lhs "" --rhs ""` -> 0-turn verified proof
+            r_eq_emp = subprocess.run(
+                [str(bbeam_exe), "--threads", "1", "--class", "3", "--steps", "1", "--beam", "4",
+                 "--mode", "bidir-eq", "--lhs", "", "--rhs", ""],
+                capture_output=True, text=True, check=True,
+            )
+            subprocess.run(
+                [sys.executable, "-O", str(ver_py), "--lhs", "", "--rhs", ""],
+                input=r_eq_emp.stdout, text=True, capture_output=True, check=True,
+            )
+
+            # (d) `xyXY` word alias end-to-end solver -> verifier
+            r_xy = subprocess.run(
+                [str(bbeam_exe), "--threads", "1", "--class", "3", "--steps", "2", "--beam", "4",
+                 "--word", "xxxxx"],
+                capture_output=True, text=True, check=True,
+            )
+            subprocess.run(
+                [sys.executable, "-O", str(ver_py), "--target", "xxxxx"],
+                input=r_xy.stdout, text=True, capture_output=True, check=True,
+            )
+
+            # (e) `bbeam` Central33 span preflight rejects Positive34 at `--max-trie-p 5` with rc=2!
+            r_obstr = subprocess.run(
+                [str(bbeam_exe), "--threads", "1", "--class", "3", "--steps", "1", "--beam", "4",
+                 "--mode", "bidir-eq", "--max-trie-p", "5",
+                 "--lhs", target_net.U_POS34, "--rhs", target_net.V_POS29],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r_obstr.returncode, 2)
+            self.assertIn("Central33 span obstruction", r_obstr.stderr)
+
+            # (f) Nonclosed walk Fox score: `abAbbbbb` vs `b` reports `len 1 (Fox=1)` and passes replay!
+            r_fox_nc = subprocess.run(
+                [str(bbeam_exe), "--mode", "bidir-conj", "--word", "abAbbbbb", "--word-b", "b",
+                 "--light-only", "--class", "3", "--beam", "4", "--steps", "1", "--maxlen", "8", "--threads", "1"],
+                capture_output=True, text=True, check=True,
+            )
+            self.assertIn("len 1 (Fox=1)", r_fox_nc.stdout)
+            subprocess.run(
+                [sys.executable, "-O", str(ver_py), "--target", "abAbbbbb", "--target-b", "b", "--max-root-len", "5"],
+                input=r_fox_nc.stdout, text=True, capture_output=True, check=True,
+            )
+
+            # (g) Linear early exhaustion reports actual `step=1` (NOT `60`) and `"metric":"pair_gap"`!
+            #     (Note: at --max-trie-p 3, Central33 span preflight already exits 2 on (abaB)^5; at --max-trie-p 4
+            #      --maxlen 10, Central33 span passes and step 1 exhausts with 0 valid children <= 10!)
+            tel_lin = td_p / "lin_exhaust.jsonl"
+            r_lin_ex = subprocess.run(
+                [str(bbeam_exe), "--mode", "bidir-eq", "--lhs", "abaBabaBab", "--rhs", "bABAbABAbA",
+                 "--max-trie-p", "4", "--light-only", "--maxlen", "9", "--steps", "60",
+                 "--beam", "4", "--threads", "1", "--class", "3", "--telemetry", str(tel_lin)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r_lin_ex.returncode, 1)
+            tel_rows = [json.loads(ln) for ln in tel_lin.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            self.assertEqual(tel_rows[-1]["status"], "FINISHED_NO_HIT")
+            self.assertEqual(tel_rows[-1]["step"], 1)
+            self.assertEqual(tel_rows[-1]["visited"], 2)
+            self.assertEqual(tel_rows[-1]["metric"], "pair_gap")
+
+            # (h) Width one (`--beam 1`) gives 1 primary slot and solves `aaaaabbbbb` in 2 steps!
+            r_beam1 = subprocess.run(
+                [str(bbeam_exe), "--word", "aaaaabbbbb", "--light-only", "--no-mirror",
+                 "--steps", "2", "--threads", "1", "--class", "3", "--maxlen", "30",
+                 "--alpha", "100", "--beam", "1"],
+                capture_output=True, text=True, check=True,
+            )
+            subprocess.run(
+                [sys.executable, "-O", str(ver_py), "--target", "aaaaabbbbb", "--max-root-len", "5"],
+                input=r_beam1.stdout, text=True, capture_output=True, check=True,
+            )
 
 
 if __name__ == "__main__":
