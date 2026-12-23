@@ -29,7 +29,7 @@ $$
 $$
 satisfies s(v)=v^{-1}, and g=f³vf³. In fact (f,v) is unique:
 given s(f)=f and s(v)=v^{-1}, for g=f³vf³ we have
-g^{-1}s(g)=f^{-3}v^{-2}f³, so \mu_s(g)=f³v^{-5}f³=f.
+g^{-1}s(g)=f^{-3}v^{-2}f³, so \mu_s(g)=f³v^5f³=f.
 Both projections are the identity on their respective sign sets.
 
 For an involution r commuting with s, both maps preserve either
