@@ -2,31 +2,39 @@
 // Standalone C++17 (multi-threaded via std::thread) verifier for:
 //   Part 1: [1A] Class-8 (Q_8 = R(2,5)/gamma_9, |Q_8| = 5^22, Z(Q_8) = <g_19..g_22> = F_5^4)
 //                central-character alternating-form rank dichotomy (4/624 rk=0 on the invariant
-//                (0,1,2,0) radical ray -> normal abelian gamma_4(Q_8) of order 5^17; 620/624 rk=2
-//                -> explicit normal abelian subgroups of order 5^16), 5x8 inner-shift rank floor
-//                ([2: 24, 3: 600] across all 625 weight-7 extensions), and 9 GL_2 x F_5^* / 16
-//                G_up x F_5^* central orbits.
+//                (0,1,2,0) radical ray -> normal mod-ker-abelian gamma_4(Q_8) of order 5^17; 620/624
+//                rk=2 -> explicit normal mod-ker-abelian subgroups A of order 5^16 with |A/ker|=5^13),
+//                joint (rk(omega), 5x8 inner-shift min-rank) census ((0,3)=4, (2,2)=24, (2,3)=596),
+//                and 9 GL_2 x F_5^* / 16 pure-G_up x F_5^* (r == 0 Borel) central orbits.
 //           [1B] Microsecond ideal-level selected-slice split-prime filter resolving 4/4 split-11
-//                16-slot Class-7 arrays purely from selected 15x15 slices with 0 rectangular M x N
-//                eliminations (companion to the 107/107 4-pair + 6/6 11010 = 113/113 Class-7 orbit
-//                split-residual slice audit on MirrorPeakPro5AndClass7Audit.cpp).
+//                16-slot Class-7 arrays purely from selected 15x15 slices (reporting both initial
+//                row-selection passes and 0 post-GCD rectangular M x N eliminations, under BF57 and
+//                pure 30-bit-prime selection).
+//           [1C] Deterministic replay of all 107 (4-pair 375x375) + 6 (11010 500x125) = 113 Class-7
+//                split-residual orbits (embedded table + selected-slice verification with 0 post-GCD
+//                rectangular eliminations default; full 4,255-orbit partition match + 23/16-prime CRT
+//                norm-GCD replay under both BF57 and pure F_{p_0} shuffled selection under --deep).
 //   Part 2: [2A] Exact F_2 replay of J_1's 23-factor (522 raw -> 330 cyclic), 25-factor S114
-//                linear_proof (634 raw -> 330 cyclic), and 27-factor shear_proof (315 -> 360).
+//                linear_proof (634 raw -> 330 cyclic, giving Pi_total(J_1) <= 330), and 27-factor
+//                shear_proof (315 -> 360).
 //           [2B] Prefix-cached Q_14(G_5) (|Q| = 5^56) single-cell b-line census (non-D-reduced
-//                L=14 AAABAAbAABBaab at (+1, (0,1)); L=13..14 3044/22/2, 7352/26/14 + extremal
-//                L=15..17 orbits default; full L=13..17 201,959 types -> 600 exact +-1 hits = 28
-//                theta-fixed + 286 theta-pairs = 314 orbit reps under --deep).
+//                L=14 AAABAAbAABBaab at (+1, (0,1)), shortening in D to Y_2^-1; L=13..14 3044/22/2,
+//                7352/26/14 + extremal L=15..17 orbits default; full L=13..17 201,959 types -> 600
+//                exact +-1 hits = 28 theta-fixed + 286 theta-pairs = 314 orbit reps under --deep).
 //           [2C] Native C++17 port of Central.mjs (595 pairs, 32 defining + 7,106 overlaps, rk 562
 //                -> 33 basis fifths), Cut.py action-1 charge, and Jet.mjs collector(true) (4,165
-//                coords -> [31, 51, 84]), verifying unpinned & Q_14(G_5)-pinned E_2 total-perimeter
-//                floors ([550, 560, 540, 470, 420] unpinned and [550, 580, 560, 480, 420] pinned
-//                across L=13..17, with L=17 AABABabaaBabAABaB attaining 420 > 330 = Pi_total(J_1)).
+//                coords -> [31, 51, 84]), verifying unpinned & Q_14(G_5)-pinned S167 §5 E_2-relaxation
+//                total-perimeter floors ([550, 560, 540, 470, 420] unpinned and [550, 580, 560, 480,
+//                420] pinned across L=13..17, proving Pi_total(J_2) >= 420 > 330 >= Pi_total(J_1) for
+//                all Pi_>=6 <= 85).
 //   Part 3: Radius-23 T_3 = S u E_1 u E_2 u E_3 (3,216 + 442 + 2,680 + 15,103 = 21,441 points)
 //           audit: 365 FreeFold23 traffic, 21,291 archived Q_23 roots (449 strict-T_3 of rk 373,
 //           full T_3-rk 3,624, hRed = 4,809, 293,598 outside vertices), 2-core unit-propagation
-//           invariance (0 / 21,440 removals), Stallings fold non-membership, and verified Round-1
-//           minimal-support F_5-character (|supp(f)| = 10: S=5, E1=1, E2=3, E3=1) with exact
-//           meet-in-the-middle syllable geodesic distance minGeodesic = 18.
+//           invariance (0 / 21,440 removals), Stallings fold non-membership, verified Round-1
+//           single-free-column RREF F_5-character witness (|supp(f_1)| = 10: S=5, E1=1, E2=3, E3=1)
+//           with exact meet-in-the-middle syllable geodesic distance minGeodesic = 18, and (--deep)
+//           deterministic portable Table(23, 12) Round-2 percolation replay (11,388 new roots ->
+//           32,679 total, rk 4,179, hRed = 3,197, single-free-column RREF witness support 119).
 
 #ifdef NDEBUG
 #error Enable assertions for this verifier.
@@ -45,6 +53,7 @@
 #include <functional>
 #include <iostream>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <set>
 #include <string>
@@ -249,7 +258,9 @@ void run_class8_census() {
 
   using Z4 = array<int, 4>;
   vector<Z4> nz_chars;
+  set<Z4> shift_rk2_chars;
   int rk0_cnt = 0, rk2_cnt = 0;
+  int rk0_shift3 = 0, rk2_shift2 = 0, rk2_shift3 = 0;
   int min_shift_rk_hist[6]{};
 
   for (int z19 = 0; z19 < 5; ++z19)
@@ -314,10 +325,22 @@ void run_class8_census() {
           }
           assert(min_rk == 2 || min_rk == 3);
           min_shift_rk_hist[min_rk]++;
+          if (ork == 0) {
+            assert(min_rk == 3);
+            ++rk0_shift3;
+          } else {
+            if (min_rk == 2) {
+              ++rk2_shift2;
+              shift_rk2_chars.insert({z19, z20, z21, z22});
+            } else {
+              ++rk2_shift3;
+            }
+          }
         }
   assert(nz_chars.size() == 624);
   assert(rk0_cnt == 4 && rk2_cnt == 620);
   assert(min_shift_rk_hist[2] == 24 && min_shift_rk_hist[3] == 600);
+  assert(rk0_shift3 == 4 && rk2_shift2 == 24 && rk2_shift3 == 596);
 
   // Build induced action of GL_2(F_5) and pure G_up on Z(Q_8)^*:
   using Mat4 = array<array<int, 4>, 4>;
@@ -340,10 +363,28 @@ void run_class8_census() {
           if ((p * s - q * r) % 5 == 0) continue;
           Mat4 M = induced_dual_mat(p, q, r, s);
           gl2_mats.push_back(M);
-          // Pure G_up preserves H = ker(exp_a), i.e., a -> a^p (q == 0), b -> a^r b^s:
-          if (q == 0) gup_mats.push_back(M);
+          // Pure G_up preserves H = ker(exp_a): since img[1] = a^p b^q and img[2] = a^r b^s,
+          // preserving exp_a == 0 on b requires r == 0 (a -> a^p b^q, b -> b^s):
+          if (r == 0) gup_mats.push_back(M);
         }
   assert(gl2_mats.size() == 480 && gup_mats.size() == 80);
+
+  // Verify the 24 min_shift_rk == 2 central characters form the unique size-24 GL_2 x F_5^*-orbit of (0,0,0,1):
+  {
+    set<Z4> orb0001;
+    Z4 seed = {0, 0, 0, 1};
+    for (const Mat4& M : gl2_mats)
+      for (int sc = 1; sc <= 4; ++sc) {
+        Z4 w{};
+        for (int i = 0; i < 4; ++i) {
+          int acc = 0;
+          for (int j = 0; j < 4; ++j) acc += M[i][j] * seed[j];
+          w[i] = (sc * acc) % 5;
+        }
+        orb0001.insert(w);
+      }
+    assert(orb0001.size() == 24 && orb0001 == shift_rk2_chars);
+  }
 
   auto count_orbits = [&](const vector<Mat4>& mats) {
     set<Z4> vis;
@@ -374,8 +415,9 @@ void run_class8_census() {
 
   double sec = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
   cout << "  [1A] Class-8 (|Q_8| = 5^22) census verified: 624 central chars = 4 (rk(omega)=0 on (0,3,1,0)=(0,1,2,0)^3 ray, "
-       << "|gamma_4|=5^17) + 620 (rk(omega)=2, explicit normal abelian |A|=5^16); 5x8 inner-shift min-rank [2:24, 3:600]; "
-       << "9 GL_2xF_5^* & 16 G_upxF_5^* orbits (" << sec << "s)\n" << flush;
+       << "|gamma_4|=5^17, min_shift_rk=3) + 620 (rk(omega)=2, explicit normal mod-ker-abelian |A|=5^16 with |A/ker|=5^13: "
+       << "24 on (0,0,0,1) GL_2-orbit w/ min_shift_rk=2 + 596 w/ min_shift_rk=3); "
+       << "9 GL_2xF_5^* & 16 pure-G_up(r==0)xF_5^* orbits (" << sec << "s)\n" << flush;
 }
 
 // Multiprecision & CRT helpers for selected-slice split-prime filter verification ([1B]):
@@ -677,9 +719,7 @@ void run_selected_slice_filter() {
   };
 
   int strict_gcd1 = 0, split_11_slice_resolved = 0, wreath_bad = 0;
-  #ifdef _OPENMP
-  #pragma omp parallel for schedule(dynamic) reduction(+:strict_gcd1, split_11_slice_resolved, wreath_bad)
-  #endif
+  int bf_sel_passes = 0, p0_gcd1 = 0, p0_slice_resolved = 0, p0_sel_passes = 0;
   for (size_t aid = 0; aid < unique_arrs.size(); ++aid) {
     const SlotArr& z = unique_arrs[aid];
     int fixed_slot = -1;
@@ -762,6 +802,38 @@ void run_selected_slice_filter() {
       return sel;
     };
 
+    auto pick15_shuffled = [&](uint32_t seed_att, uint32_t p, uint32_t z1) {
+      uint32_t zp[5] = {1u, z1, uint32_t((uint64_t)z1 * z1 % p), 0u, 0u};
+      zp[3] = uint32_t((uint64_t)zp[2] * z1 % p);
+      zp[4] = uint32_t((uint64_t)zp[3] * z1 % p);
+      int M = (int)mat_rows.size();
+      vector<int> perm(M);
+      for (int i = 0; i < M; ++i) perm[i] = i;
+      uint64_t st = 0x9e3779b97f4a7c15ULL ^ (seed_att * 0xbf58476d1ce4e5b9ULL);
+      for (int i = M - 1; i > 0; --i) {
+        st ^= st >> 12; st ^= st << 25; st ^= st >> 27;
+        swap(perm[i], perm[(st * 0x2545F4914F6CDD1DULL) % (i + 1)]);
+      }
+      vector<vector<uint32_t>> piv(15);
+      vector<int> sel;
+      for (int r : perm) {
+        if ((int)sel.size() == 15) break;
+        vector<uint32_t> row(15);
+        for (int c = 0; c < 15; ++c) row[c] = eval_15(r, c, p, zp);
+        for (int c = 0; c < 15; ++c) if (row[c]) {
+          if (piv[c].empty()) {
+            uint64_t inv = mpow64(row[c], p - 2, p);
+            for (int k = c; k < 15; ++k) row[k] = uint32_t(row[k] * inv % p);
+            piv[c] = std::move(row); sel.push_back(r); break;
+          }
+          uint64_t nf = p - row[c];
+          for (int k = c; k < 15; ++k) row[k] = uint32_t((row[k] + nf * piv[c][k]) % p);
+        }
+      }
+      return sel;
+    };
+
+    ++bf_sel_passes;
     vector<int> sel0 = pick15(0, primes[0].p, primes[0].z[1]);
     if ((int)sel0.size() < 15) { ++wreath_bad; continue; }
 
@@ -774,6 +846,7 @@ void run_selected_slice_filter() {
     UBig g(0);
     vector<vector<int>> saved_sels;
     for (int att = 0; att < 13; ++att) {
+      if (att > 0) ++bf_sel_passes;
       vector<int> sel = (att == 0) ? sel0 : pick15(att * 37, cands[att].first, cands[att].second);
       if ((int)sel.size() < 15) continue;
       vector<uint32_t> c_mod[4];
@@ -812,18 +885,623 @@ void run_selected_slice_filter() {
       }
       ++split_11_slice_resolved;
     }
+
+    // Pure 30-bit-prime shuffled selection (p_0 = 1000000021 > 10^9; zero small primes touched during row selection):
+    {
+      UBig gp(0);
+      vector<vector<int>> p0_sels;
+      for (int att = 0; att < 6; ++att) {
+        vector<int> sel = pick15_shuffled(att + 1, primes[0].p, primes[0].z[1]);
+        ++p0_sel_passes;
+        assert((int)sel.size() == 15);
+        vector<uint32_t> c_mod[4];
+        for (int i = 0; i < 4; ++i) c_mod[i].resize(3);
+        for (int pi = 0; pi < 3; ++pi) {
+          const SplitPrime& sp = primes[pi];
+          uint32_t p = sp.p, dval[5]{};
+          for (int j = 1; j <= 4; ++j) dval[j] = det15(sel, p, sp.z[j]);
+          for (int i = 0; i < 4; ++i) {
+            uint64_t sum = 0;
+            for (int j = 1; j <= 4; ++j) {
+              int e1 = (5 - (i * j) % 5) % 5;
+              sum = (sum + (uint64_t)dval[j] * ((sp.z[e1] + p - sp.z[j]) % p)) % p;
+            }
+            c_mod[i][pi] = uint32_t(sum * sp.inv5 % p);
+          }
+        }
+        array<SBig, 4> cf;
+        for (int i = 0; i < 4; ++i) cf[i] = crt_signed(primes, 3, c_mod[i]);
+        UBig nm = strip5(norm_z5(cf));
+        assert(!nm.is_zero());
+        p0_sels.push_back(sel);
+        gp = gp.is_zero() ? nm : gcd_ubig(gp, nm);
+        if (gp.is_one()) break;
+      }
+      if (gp.is_one()) {
+        ++p0_gcd1;
+      } else {
+        assert(gp.d.size() == 1 && (gp.d[0] == 11 || gp.d[0] == 31));
+        uint32_t ell = gp.d[0];
+        const array<uint32_t, 4> rts = (ell == 11u) ? array<uint32_t, 4>{3u, 4u, 5u, 9u} : array<uint32_t, 4>{2u, 4u, 8u, 16u};
+        for (uint32_t z_ell : rts) {
+          bool ok_root = false;
+          for (const auto& sel : p0_sels)
+            if (det15(sel, ell, z_ell) != 0) { ok_root = true; break; }
+          assert(ok_root);
+        }
+        ++p0_slice_resolved;
+      }
+    }
   }
   assert(1 + wreath_bad + strict_gcd1 + split_11_slice_resolved == 15625);
   assert(strict_gcd1 == 15296 && split_11_slice_resolved == 4 && wreath_bad == 324);
+  assert(p0_gcd1 == 15280 && p0_slice_resolved == 20 && p0_sel_passes == 31956);
   double sec = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
-  cout << "  [1B] Ideal-level selected-slice filter verified on 15,625 16-slot arrays: 15,296 Norm-GCD=1 + "
-       << "4 / 4 split-11 resolved purely from selected 15x15 slices (0 rectangular eliminations, " << sec << "s)\n" << flush;
+  cout << "  [1B] Ideal-level selected-slice filter verified on 15,625 16-slot arrays:\n"
+       << "       BF57 schedule: " << strict_gcd1 << " Norm-GCD=1 + " << split_11_slice_resolved << "/"
+       << split_11_slice_resolved << " split-11 via 15x15 slices ("
+       << bf_sel_passes << " selection passes, 0 post-GCD rectangular eliminations)\n"
+       << "       Pure >10^9 prime shuffled selection: " << p0_gcd1 << " Norm-GCD=1 + "
+       << p0_slice_resolved << "/" << p0_slice_resolved << " via 15x15 slices ("
+       << p0_sel_passes << " F_{p_0} selection passes, 0 post-GCD rectangular eliminations; " << sec << "s)\n" << flush;
 }
 
-void run() {
-  cout << "=== PART 1: Class-8 (|Q_8| = 5^22) Census & Ideal-Level Selected-Slice Filter ===\n" << flush;
+static constexpr uint8_t kRes4_107[107][13] = {
+  {2,0,0,0,0,0,0,0,0,0,0,1,3}, {0,1,0,0,0,0,0,0,0,0,0,1,3}, {0,2,0,0,0,0,0,0,0,0,0,1,3},
+  {0,0,0,1,0,0,0,0,0,0,0,1,3}, {3,1,0,1,0,0,0,0,0,0,0,1,3}, {4,1,0,1,0,0,0,0,0,0,0,1,3},
+  {4,2,0,1,0,0,0,0,0,0,0,1,3}, {1,0,1,1,0,0,0,0,0,0,0,1,3}, {2,0,1,1,0,0,0,0,0,0,0,1,3},
+  {4,1,1,1,0,0,0,0,0,0,0,1,3}, {0,2,1,1,0,0,0,0,0,0,0,1,3}, {1,2,1,1,0,0,0,0,0,0,0,1,3},
+  {3,2,1,1,0,0,0,0,0,0,0,1,3}, {0,0,0,2,0,0,0,0,0,0,0,1,3}, {1,2,0,2,0,0,0,0,0,0,0,1,3},
+  {3,2,0,2,0,0,0,0,0,0,0,1,3}, {0,3,0,2,0,0,0,0,0,0,0,1,3}, {2,3,0,2,0,0,0,0,0,0,0,1,3},
+  {0,0,1,2,0,0,0,0,0,0,0,1,3}, {1,2,1,2,0,0,0,0,0,0,0,1,3}, {2,3,1,2,0,0,0,0,0,0,0,1,3},
+  {4,3,1,2,0,0,0,0,0,0,0,1,3}, {1,0,0,0,0,1,0,0,0,0,0,1,3}, {3,0,0,0,0,1,0,0,0,0,0,1,3},
+  {4,0,0,0,0,1,0,0,0,0,0,1,3}, {1,1,0,0,0,1,0,0,0,0,0,1,3}, {0,2,0,0,0,1,0,0,0,0,0,1,3},
+  {1,2,0,0,0,1,0,0,0,0,0,1,3}, {3,2,0,0,0,1,0,0,0,0,0,1,3}, {4,2,0,0,0,1,0,0,0,0,0,1,3},
+  {0,4,0,0,0,1,0,0,0,0,0,1,3}, {2,4,0,0,0,1,0,0,0,0,0,1,3}, {4,4,0,0,0,1,0,0,0,0,0,1,3},
+  {4,0,1,0,0,1,0,0,0,0,0,1,3}, {2,1,1,0,0,1,0,0,0,0,0,1,3}, {0,2,1,0,0,1,0,0,0,0,0,1,3},
+  {3,3,1,0,0,1,0,0,0,0,0,1,3}, {1,4,1,0,0,1,0,0,0,0,0,1,3}, {3,0,0,1,0,1,0,0,0,0,0,1,3},
+  {4,0,0,1,0,1,0,0,0,0,0,1,3}, {0,1,0,1,0,1,0,0,0,0,0,1,3}, {2,1,0,1,0,1,0,0,0,0,0,1,3},
+  {2,2,0,1,0,1,0,0,0,0,0,1,3}, {4,2,0,1,0,1,0,0,0,0,0,1,3}, {1,3,0,1,0,1,0,0,0,0,0,1,3},
+  {4,3,0,1,0,1,0,0,0,0,0,1,3}, {1,4,0,1,0,1,0,0,0,0,0,1,3}, {3,0,0,3,0,1,0,0,0,0,0,1,3},
+  {1,2,0,3,0,1,0,0,0,0,0,1,3}, {2,2,0,3,0,1,0,0,0,0,0,1,3}, {1,3,0,3,0,1,0,0,0,0,0,1,3},
+  {3,3,0,3,0,1,0,0,0,0,0,1,3}, {0,4,0,3,0,1,0,0,0,0,0,1,3}, {1,4,0,3,0,1,0,0,0,0,0,1,3},
+  {2,4,0,3,0,1,0,0,0,0,0,1,3}, {3,0,1,3,0,1,0,0,0,0,0,1,3}, {4,0,1,3,0,1,0,0,0,0,0,1,3},
+  {1,1,1,3,0,1,0,0,0,0,0,1,3}, {1,2,1,3,0,1,0,0,0,0,0,1,3}, {2,4,1,3,0,1,0,0,0,0,0,1,3},
+  {1,0,0,0,0,2,0,0,0,0,0,1,3}, {2,0,0,0,0,2,0,0,0,0,0,1,3}, {1,1,0,0,0,2,0,0,0,0,0,1,3},
+  {0,2,0,0,0,2,0,0,0,0,0,1,3}, {1,2,0,0,0,2,0,0,0,0,0,1,3}, {2,2,0,0,0,2,0,0,0,0,0,1,3},
+  {4,2,0,0,0,2,0,0,0,0,0,1,3}, {4,3,0,0,0,2,0,0,0,0,0,1,3}, {1,4,0,0,0,2,0,0,0,0,0,1,3},
+  {2,4,0,0,0,2,0,0,0,0,0,1,3}, {1,0,1,0,0,2,0,0,0,0,0,1,3}, {4,1,1,0,0,2,0,0,0,0,0,1,3},
+  {2,2,1,0,0,2,0,0,0,0,0,1,3}, {4,2,1,0,0,2,0,0,0,0,0,1,3}, {0,4,1,0,0,2,0,0,0,0,0,1,3},
+  {4,4,1,0,0,2,0,0,0,0,0,1,3}, {4,1,0,1,0,2,0,0,0,0,0,1,3}, {1,2,0,1,0,2,0,0,0,0,0,1,3},
+  {4,3,0,1,0,2,0,0,0,0,0,1,3}, {3,4,0,1,0,2,0,0,0,0,0,1,3}, {0,0,1,1,0,2,0,0,0,0,0,1,3},
+  {1,0,1,1,0,2,0,0,0,0,0,1,3}, {2,0,1,1,0,2,0,0,0,0,0,1,3}, {2,3,1,1,0,2,0,0,0,0,0,1,3},
+  {0,4,1,1,0,2,0,0,0,0,0,1,3}, {2,4,1,1,0,2,0,0,0,0,0,1,3}, {0,0,0,2,0,2,0,0,0,0,0,1,3},
+  {2,0,0,2,0,2,0,0,0,0,0,1,3}, {3,0,0,2,0,2,0,0,0,0,0,1,3}, {0,1,0,2,0,2,0,0,0,0,0,1,3},
+  {3,1,0,2,0,2,0,0,0,0,0,1,3}, {1,2,0,2,0,2,0,0,0,0,0,1,3}, {1,3,0,2,0,2,0,0,0,0,0,1,3},
+  {1,4,0,2,0,2,0,0,0,0,0,1,3}, {2,4,0,2,0,2,0,0,0,0,0,1,3}, {0,0,3,3,0,0,1,0,0,0,0,1,3},
+  {1,1,1,0,0,1,1,0,0,0,0,1,3}, {3,4,0,2,0,1,1,0,0,0,0,1,3}, {4,1,3,2,0,1,1,0,0,0,0,1,3},
+  {4,0,0,3,0,1,1,0,0,0,0,1,3}, {3,2,0,4,0,1,1,0,0,0,0,1,3}, {4,0,0,3,0,2,1,0,0,0,0,1,3},
+  {4,4,0,3,0,2,1,0,0,0,0,1,3}, {1,0,2,3,0,2,1,0,0,0,0,1,3}, {0,0,2,4,0,2,1,0,0,0,0,1,3},
+  {0,0,4,4,0,3,0,0,0,0,1,1,3}, {4,0,0,0,0,0,0,2,0,1,0,0,1},
+};
+static constexpr uint8_t kRes3_6[6][13] = {
+  {1,4,4,2,0,1,0,0,1,0,0,1,3}, {2,4,4,2,0,1,0,0,1,0,0,1,3}, {3,4,4,2,0,1,0,0,1,0,0,1,3},
+  {2,4,4,0,0,2,0,0,1,0,0,1,3}, {3,4,4,0,0,2,0,0,1,0,0,1,3}, {4,4,4,0,0,2,0,0,1,0,0,1,3},
+};
+
+struct SpTerm { uint16_t col; int8_t sgn; uint8_t exp; };
+struct SpRow { uint8_t len = 0; SpTerm t[12]; };
+
+uint32_t det_mod_p(int N, const vector<SpRow>& rows, const vector<int>& sel, uint32_t p, const uint32_t zpow[5]) {
+  const uint64_t P2 = (uint64_t)p * p, LIMIT = UINT64_MAX - 2 * P2;
+  vector<uint64_t> M((size_t)N * N, 0);
+  for (int r = 0; r < N; ++r) {
+    const SpRow& sr = rows[sel[r]]; uint64_t* mr = &M[(size_t)r * N];
+    for (int k = 0; k < sr.len; ++k) {
+      uint32_t v = zpow[sr.t[k].exp], cur = (uint32_t)mr[sr.t[k].col];
+      mr[sr.t[k].col] = (sr.t[k].sgn > 0) ? (cur + v) % p : (cur + p - v) % p;
+    }
+  }
+  uint64_t det = 1; int swaps = 0;
+  for (int i = 0; i < N; ++i) {
+    int piv = -1;
+    for (int r = i; r < N; ++r) { M[(size_t)r * N + i] %= p; if (M[(size_t)r * N + i] != 0) { piv = r; break; } }
+    if (piv == -1) return 0;
+    if (piv != i) { swaps ^= 1; for (int c = i; c < N; ++c) swap(M[(size_t)i * N + c], M[(size_t)piv * N + c]); }
+    uint64_t pv = M[(size_t)i * N + i] % p; det = det * pv % p;
+    uint64_t inv_pv = mpow64(pv, p - 2, p); uint64_t* ri = &M[(size_t)i * N];
+    for (int c = i + 1; c < N; ++c) ri[c] = (ri[c] % p) * inv_pv % p;
+    for (int r = i + 1; r < N; ++r) {
+      uint64_t* rr = &M[(size_t)r * N]; uint64_t f = rr[i] % p; if (!f) continue;
+      uint64_t neg_f = p - f;
+      for (int c = i + 1; c < N; ++c) { uint64_t v = rr[c] + neg_f * ri[c]; if (v > LIMIT) v %= p; rr[c] = v; }
+    }
+  }
+  if ((swaps & 1) && det != 0) det = p - det;
+  return (uint32_t)det;
+}
+
+UBig minor_norm_stripped(int N, const vector<SpRow>& rows, const vector<int>& sel, const vector<SplitPrime>& primes, int K) {
+  vector<uint32_t> c_mod[4]; for (int i = 0; i < 4; ++i) c_mod[i].resize(K);
+  for (int pi = 0; pi < K; ++pi) {
+    const SplitPrime& sp = primes[pi]; uint32_t p = sp.p, dval[5]{};
+    for (int j = 1; j <= 4; ++j) {
+      uint32_t zp[5] = {1, sp.z[j], sp.z[(2 * j) % 5], sp.z[(3 * j) % 5], sp.z[(4 * j) % 5]};
+      dval[j] = det_mod_p(N, rows, sel, p, zp);
+    }
+    for (int i = 0; i < 4; ++i) {
+      uint64_t sum = 0;
+      for (int j = 1; j <= 4; ++j) {
+        int e1 = (5 - (i * j) % 5) % 5;
+        sum = (sum + (uint64_t)dval[j] * ((sp.z[e1] + p - sp.z[j]) % p)) % p;
+      }
+      c_mod[i][pi] = uint32_t(sum * sp.inv5 % p);
+    }
+  }
+  array<SBig, 4> coeffs; for (int i = 0; i < 4; ++i) coeffs[i] = crt_signed(primes, K, c_mod[i]);
+  return strip5(norm_z5(coeffs));
+}
+
+vector<uint64_t> factor_ubig_residual(UBig g) {
+  vector<uint64_t> out;
+  for (uint32_t p = 2; p <= 100000; p += (p == 2 ? 1 : 2)) {
+    if (mod_ubig_u32(g, p) == 0) {
+      if (p != 5) out.push_back(p);
+      while (mod_ubig_u32(g, p) == 0) g = div_ubig_u32(g, p);
+      if (g.is_one()) return out;
+    }
+  }
+  assert(g.d.size() <= 2);
+  uint64_t rem = 0; if (g.d.size() >= 1) rem |= g.d[0]; if (g.d.size() >= 2) rem |= ((uint64_t)g.d[1] << 32);
+  for (uint64_t d = 100001; d * d <= rem; d += 2) if (rem % d == 0) { out.push_back(d); while (rem % d == 0) rem /= d; }
+  if (rem > 1 && rem != 5) out.push_back(rem);
+  return out;
+}
+
+vector<int> select_pivot_rows_bf57(int N, const vector<SpRow>& rows, int rot_offset, const SplitPrime& fallback_sp, int& sel_passes) {
+  int M = (int)rows.size();
+  auto try_prime = [&](uint32_t p, const uint32_t zp[5]) {
+    ++sel_passes;
+    vector<vector<uint32_t>> piv(N); vector<int> chosen; chosen.reserve(N);
+    for (int step = 0; step < M && (int)chosen.size() < N; ++step) {
+      int r_idx = (rot_offset + step) % M; const SpRow& sr = rows[r_idx]; if (!sr.len) continue;
+      vector<uint32_t> row(N, 0); int fnz = N;
+      for (int k = 0; k < sr.len; ++k) {
+        int c = sr.t[k].col; uint32_t v = zp[sr.t[k].exp];
+        row[c] = (sr.t[k].sgn > 0) ? (row[c] + v) % p : (row[c] + p - v) % p;
+        if (c < fnz) fnz = c;
+      }
+      for (int c = fnz; c < N; ++c) if (row[c]) {
+        if (piv[c].empty()) {
+          uint64_t inv = mpow64(row[c], p - 2, p);
+          for (int k = c; k < N; ++k) if (row[k]) row[k] = uint32_t(row[k] * inv % p);
+          piv[c] = std::move(row); chosen.push_back(r_idx); break;
+        }
+        uint64_t nf = p - row[c]; const uint32_t* pr = piv[c].data();
+        for (int k = c; k < N; ++k) if (pr[k]) row[k] = uint32_t((row[k] + nf * pr[k]) % p);
+      }
+    }
+    return chosen;
+  };
+  const uint32_t z11s[4] = {3u, 4u, 5u, 9u};
+  uint32_t z1 = z11s[(rot_offset / 521) % 4];
+  uint32_t zp11[5] = {1u, z1, z1 * z1 % 11, z1 * z1 * z1 % 11, z1 * z1 * z1 * z1 % 11};
+  vector<int> sel = try_prime(11, zp11);
+  if ((int)sel.size() == N) return sel;
+  uint32_t zp_big[5] = {1u, fallback_sp.z[1], fallback_sp.z[2], fallback_sp.z[3], fallback_sp.z[4]};
+  return try_prime(fallback_sp.p, zp_big);
+}
+
+vector<int> select_shuffled_p0(int N, const vector<SpRow>& rows, const SplitPrime& sp, uint32_t seed_att) {
+  uint32_t p = sp.p, zp[5] = {1u, sp.z[1], sp.z[2], sp.z[3], sp.z[4]};
+  int M = (int)rows.size(); vector<int> perm(M); for (int i = 0; i < M; ++i) perm[i] = i;
+  uint64_t st = 0x9e3779b97f4a7c15ULL ^ (seed_att * 0xbf58476d1ce4e5b9ULL);
+  for (int i = M - 1; i > 0; --i) {
+    st ^= st >> 12; st ^= st << 25; st ^= st >> 27;
+    swap(perm[i], perm[(st * 0x2545F4914F6CDD1DULL) % (i + 1)]);
+  }
+  vector<vector<uint32_t>> piv(N); vector<int> chosen; chosen.reserve(N);
+  for (int r_idx : perm) {
+    if ((int)chosen.size() == N) break;
+    const SpRow& sr = rows[r_idx]; if (!sr.len) continue;
+    vector<uint32_t> row(N, 0); int fnz = N;
+    for (int k = 0; k < sr.len; ++k) {
+      int c = sr.t[k].col; uint32_t v = zp[sr.t[k].exp];
+      row[c] = (sr.t[k].sgn > 0) ? (row[c] + v) % p : (row[c] + p - v) % p;
+      if (c < fnz) fnz = c;
+    }
+    for (int c = fnz; c < N; ++c) if (row[c]) {
+      if (piv[c].empty()) {
+        uint64_t inv = mpow64(row[c], p - 2, p);
+        for (int k = c; k < N; ++k) if (row[k]) row[k] = uint32_t(row[k] * inv % p);
+        piv[c] = std::move(row); chosen.push_back(r_idx); break;
+      }
+      uint64_t nf = p - row[c]; const uint32_t* pr = piv[c].data();
+      for (int k = c; k < N; ++k) if (pr[k]) row[k] = uint32_t((row[k] + nf * pr[k]) % p);
+    }
+  }
+  return chosen;
+}
+
+bool norm_div_by_split(int N, const vector<SpRow>& rows, const vector<int>& sel, uint32_t ell, const array<uint32_t, 4>& rts) {
+  for (uint32_t z : rts) {
+    uint32_t zp[5] = {1u, z, uint32_t((uint64_t)z * z % ell), 0u, 0u};
+    zp[3] = uint32_t((uint64_t)zp[2] * z % ell); zp[4] = uint32_t((uint64_t)zp[3] * z % ell);
+    if (det_mod_p(N, rows, sel, ell, zp) == 0) return true;
+  }
+  return false;
+}
+
+bool selected_slices_certify_split_prime(int N, const vector<SpRow>& rows, const vector<vector<int>>& sels, uint64_t ell) {
+  assert(ell % 5 == 1 && ell <= UINT32_MAX);
+  uint32_t p = (uint32_t)ell, z1 = 1;
+  for (uint32_t g = 2; ; ++g) { uint32_t r = (uint32_t)mpow64(g, (p - 1) / 5, p); if (r != 1) { z1 = r; break; } }
+  for (int j = 1; j <= 4; ++j) {
+    uint32_t z = (uint32_t)mpow64(z1, j, p);
+    uint32_t zp[5] = {1u, z, uint32_t((uint64_t)z * z % p), 0u, 0u};
+    zp[3] = uint32_t((uint64_t)zp[2] * z % p); zp[4] = uint32_t((uint64_t)zp[3] * z % p);
+    bool ok = false;
+    for (const auto& sel : sels) if (det_mod_p(N, rows, sel, p, zp) != 0) { ok = true; break; }
+    if (!ok) return false;
+  }
+  return true;
+}
+
+void run_class7_113_residuals(bool deep) {
+  auto t0 = chrono::steady_clock::now();
+  vector<SplitPrime> primes = build_split_primes(25);
+  auto trunc18 = [](Q22 q) { for (int k = 19; k <= 22; ++k) q[k] = 0; return q; };
+  Q22 ga{}, gb{}; ga[1] = 1; gb[2] = 1;
+  Q22 B_elem[5]; B_elem[0] = gb;
+  for (int m = 1; m < 5; ++m) B_elem[m] = trunc18(cnj22(B_elem[m - 1], ga));
+  auto h_idx = [](const Q22& x) { return ((x[2] * 5 + x[3]) * 5 + x[4]) * 5 + x[5]; };
+  auto h_rep = [](int id) {
+    Q22 r{}; r[5] = uint8_t(id % 5); id /= 5; r[4] = uint8_t(id % 5); id /= 5;
+    r[3] = uint8_t(id % 5); id /= 5; r[2] = uint8_t(id % 5); return r;
+  };
+  int B_to[5][625]; uint8_t B_apart[5][625][13];
+  for (int m = 0; m < 5; ++m)
+    for (int id = 0; id < 625; ++id) {
+      Q22 prod = trunc18(mul22(B_elem[m], h_rep(id)));
+      B_to[m][id] = h_idx(prod);
+      for (int k = 0; k < 13; ++k) B_apart[m][id][k] = uint8_t(prod[6 + k] % 5);
+    }
+
+  const array<uint32_t, 4> r11 = {3u, 4u, 5u, 9u}, r31 = {2u, 4u, 8u, 16u};
+
+  // Precompute pair G_5-goodness lookup so we also assert admissibility of all 107 + 6 embedded reps:
+  Q22 slot_q18[5][5]{};
+  for (int i = 1; i <= 4; ++i)
+    for (int j = 1; j <= 4; ++j)
+      slot_q18[i][j] = trunc18(mul22(pow22(B_elem[0], i), mul22(pow22(B_elem[1], j),
+                       mul22(pow22(B_elem[0], 5 - i), pow22(B_elem[1], 5 - j)))));
+  const vector<int> active_gens = {5, 8, 10, 13, 14, 15, 17, 18};
+  using SlotArr = array<uint8_t, 16>;
+  vector<int> l2_to_arr(390625, -1); map<SlotArr, int> arr_map; vector<SlotArr> unique_arrs;
+  for (int idx = 0; idx < 390625; ++idx) {
+    int tmp = idx; uint8_t w[19]{}; for (int g : active_gens) { w[g] = uint8_t(tmp % 5); tmp /= 5; }
+    SlotArr z{};
+    for (int i = 1; i <= 4; ++i)
+      for (int j = 1; j <= 4; ++j) {
+        int s = 0; for (int g : active_gens) s += w[g] * slot_q18[i][j][g];
+        z[(i - 1) * 4 + (j - 1)] = uint8_t(s % 5);
+      }
+    auto [it, ok] = arr_map.emplace(z, (int)unique_arrs.size());
+    if (ok) unique_arrs.push_back(z);
+    l2_to_arr[idx] = it->second;
+  }
+  const pair<int, int> slopes6[6] = {{1, 1}, {1, 4}, {1, 2}, {1, 3}, {2, 1}, {2, 4}};
+  auto slot_id16 = [](int i, int j) -> int {
+    i = ((i % 5) + 5) % 5; j = ((j % 5) + 5) % 5;
+    return (i == 0 || j == 0) ? -1 : ((i - 1) * 4 + (j - 1));
+  };
+  vector<uint8_t> arr_g5(unique_arrs.size(), 0);
+  parallel_for(unique_arrs.size(), [&](size_t aid) {
+    const SlotArr& z = unique_arrs[aid];
+    int fixed_slot = -1; for (int k = 0; k < 16; ++k) if (z[k]) { fixed_slot = k; break; }
+    if (fixed_slot == -1) return;
+    int col_of[16], cc = 0; for (int k = 0; k < 16; ++k) col_of[k] = (k == fixed_slot) ? -1 : cc++;
+    vector<SpRow> rows; rows.reserve(150);
+    for (auto [s, t] : slopes6)
+      for (int i0 = 0; i0 < 5; ++i0) for (int j0 = 0; j0 < 5; ++j0) {
+        array<array<int, 5>, 15> coeff{}; int ci = i0, cj = j0, ph = 0;
+        for (int r5 = 0; r5 < 5; ++r5) {
+          ci = (ci + s) % 5;
+          for (int st = 0; st < t; ++st) {
+            int id1 = slot_id16(ci, cj), ph_inv = (ph + (id1 >= 0 ? (5 - z[id1]) % 5 : 0)) % 5;
+            if (id1 >= 0 && col_of[id1] >= 0) coeff[col_of[id1]][ph_inv] -= 1;
+            int nj = (cj + 1) % 5, id2 = slot_id16(ci, nj);
+            if (id2 >= 0 && col_of[id2] >= 0) coeff[col_of[id2]][ph_inv] += 1;
+            ph = (ph_inv + (id2 >= 0 ? z[id2] : 0)) % 5; cj = nj;
+          }
+        }
+        SpRow sr;
+        for (int c = 0; c < 15; ++c)
+          for (int e = 0; e < 5; ++e) {
+            int v = coeff[c][e];
+            while (v > 0) { sr.t[sr.len++] = {uint16_t(c), +1, uint8_t(e)}; --v; }
+            while (v < 0) { sr.t[sr.len++] = {uint16_t(c), -1, uint8_t(e)}; ++v; }
+          }
+        rows.push_back(sr);
+      }
+    vector<int> sel = select_shuffled_p0(15, rows, primes[0], 1);
+    if ((int)sel.size() == 15) arr_g5[aid] = 1;
+  });
+  vector<uint8_t> l2_g5(390625, 0);
+  for (int i = 0; i < 390625; ++i) l2_g5[i] = arr_g5[l2_to_arr[i]];
+  uint8_t pair_ag_A[5][625][8][13]{};
+  for (int m = 0; m < 5; ++m) {
+    Q22 am = pow22(ga, m);
+    for (int id = 0; id < 625; ++id) {
+      Q22 hr = h_rep(id);
+      for (int ag = 0; ag < 8; ++ag) {
+        Q22 x{}; x[active_gens[ag]] = 1;
+        Q22 y = trunc18(cnj22(trunc18(cnj22(x, am)), hr));
+        for (int k = 0; k < 13; ++k) pair_ag_A[m][id][ag][k] = uint8_t(y[6 + k] % 5);
+      }
+    }
+  }
+  auto is_pair_g5_good = [&](int m, const uint8_t* c) {
+    for (int id = 0; id < 625; ++id) {
+      int base_w[8]{};
+      for (int ag = 0; ag < 8; ++ag) {
+        int s = 0; for (int k = 0; k < 13; ++k) s += pair_ag_A[m][id][ag][k] * c[k];
+        base_w[ag] = s % 5;
+      }
+      int hi = 0, mult = 5; for (int ag = 1; ag < 8; ++ag) { hi += base_w[ag] * mult; mult *= 5; }
+      for (int v5 = 0; v5 < 5; ++v5) if (!l2_g5[hi + (base_w[0] + v5) % 5]) return false;
+    }
+    return true;
+  };
+
+  auto build_rows_375 = [&](const uint8_t* c) {
+    assert(is_pair_g5_good(0, c) && is_pair_g5_good(1, c) && is_pair_g5_good(2, c) && is_pair_g5_good(3, c));
+    struct Mon625 { array<int, 625> to; array<uint8_t, 625> ph; };
+    auto mul_L = [](const Mon625& X, const Mon625& Y) {
+      Mon625 Z{};
+      for (int i = 0; i < 625; ++i) { int mid = Y.to[i]; Z.to[i] = X.to[mid]; Z.ph[i] = uint8_t((Y.ph[i] + X.ph[mid]) % 5); }
+      return Z;
+    };
+    Mon625 L[5], Ls[5][5];
+    for (int m = 0; m < 5; ++m) {
+      for (int i = 0; i < 625; ++i) {
+        L[m].to[i] = B_to[m][i]; int s = 0; for (int k = 0; k < 13; ++k) s += B_apart[m][i][k] * c[k];
+        L[m].ph[i] = uint8_t(s % 5); Ls[m][0].to[i] = i; Ls[m][0].ph[i] = 0;
+      }
+      for (int s = 1; s < 5; ++s) Ls[m][s] = mul_L(Ls[m][s - 1], L[m]);
+    }
+    int cyc_col[4][625], cyc_ph[4][625];
+    for (int j = 1; j <= 3; ++j) {
+      fill(cyc_col[j], cyc_col[j] + 625, -1); int nc = 0;
+      for (int i = 0; i < 625; ++i) if (cyc_col[j][i] == -1) {
+        int cur = i, p = 0;
+        for (int st = 0; st < 5; ++st) {
+          cyc_col[j][cur] = (j - 1) * 125 + nc; cyc_ph[j][cur] = p;
+          p = (p + L[j].ph[cur]) % 5; cur = L[j].to[cur];
+        }
+        ++nc;
+      }
+      assert(nc == 125);
+    }
+    vector<SpRow> rows(2500);
+    for (int s = 1; s <= 4; ++s) {
+      Mon625 P4 = Ls[4][s], P43 = mul_L(P4, Ls[3][s]), P432 = mul_L(P43, Ls[2][s]);
+      const Mon625* Op[4] = {nullptr, &P432, &P43, &P4}; int base_r = (s - 1) * 625;
+      for (int j = 1; j <= 3; ++j) {
+        const Mon625& M = *Op[j];
+        for (int i = 0; i < 625; ++i) {
+          uint16_t col = uint16_t(cyc_col[j][i]); uint8_t ph = uint8_t(cyc_ph[j][i]);
+          SpRow& r1 = rows[base_r + i]; r1.t[r1.len++] = {col, +1, ph};
+          SpRow& r2 = rows[base_r + M.to[i]]; r2.t[r2.len++] = {col, -1, uint8_t((ph + M.ph[i]) % 5)};
+        }
+      }
+    }
+    return rows;
+  };
+
+  auto build_rows_125 = [&](const uint8_t* c) {
+    assert(is_pair_g5_good(0, c) && is_pair_g5_good(1, c) && !is_pair_g5_good(2, c) &&
+           is_pair_g5_good(3, c) && !is_pair_g5_good(4, c));
+    struct Mon625 { array<int, 625> to; array<uint8_t, 625> ph; };
+    auto mul_L = [](const Mon625& X, const Mon625& Y) {
+      Mon625 Z{};
+      for (int i = 0; i < 625; ++i) { int mid = Y.to[i]; Z.to[i] = X.to[mid]; Z.ph[i] = uint8_t((Y.ph[i] + X.ph[mid]) % 5); }
+      return Z;
+    };
+    Mon625 L[5], Ls[5][5];
+    for (int m = 0; m < 5; ++m) {
+      for (int i = 0; i < 625; ++i) {
+        L[m].to[i] = B_to[m][i]; int s = 0; for (int k = 0; k < 13; ++k) s += B_apart[m][i][k] * c[k];
+        L[m].ph[i] = uint8_t(s % 5); Ls[m][0].to[i] = i; Ls[m][0].ph[i] = 0;
+      }
+      for (int s = 1; s < 5; ++s) Ls[m][s] = mul_L(Ls[m][s - 1], L[m]);
+    }
+    Mon625 Ps[5]; for (int s = 1; s <= 4; ++s) Ps[s] = mul_L(Ls[4][s], Ls[3][s]);
+    // Also verify pure-monomial nonzero-phase loop elimination \cap_{s=1}^4 Fix(P_s) == {0}:
+    {
+      vector<uint8_t> alive(625, 1);
+      vector<pair<int, uint8_t>> adj[625];
+      for (int s = 1; s <= 4; ++s)
+        for (int i = 0; i < 625; ++i) {
+          int j = Ps[s].to[i]; uint8_t p = Ps[s].ph[i];
+          adj[i].push_back({j, p}); adj[j].push_back({i, uint8_t((5 - p) % 5)});
+        }
+      vector<int> vis(625, -1);
+      for (int i = 0; i < 625; ++i) if (vis[i] == -1) {
+        vector<int> comp = {i}; vis[i] = 0; bool conflict = false;
+        for (size_t qi = 0; qi < comp.size(); ++qi) {
+          int u = comp[qi];
+          for (auto [v, w] : adj[u]) {
+            int np = (vis[u] + w) % 5;
+            if (vis[v] == -1) { vis[v] = np; comp.push_back(v); }
+            else if (vis[v] != np) conflict = true;
+          }
+        }
+        assert(conflict);
+        for (int u : comp) alive[u] = 0;
+      }
+    }
+    int cyc1[625], ph1[625]; fill(cyc1, cyc1 + 625, -1); int nc1 = 0;
+    for (int i = 0; i < 625; ++i) if (cyc1[i] == -1) {
+      int cur = i, p = 0;
+      for (int st = 0; st < 5; ++st) { cyc1[cur] = nc1; ph1[cur] = p; p = (p + L[1].ph[cur]) % 5; cur = L[1].to[cur]; }
+      ++nc1;
+    }
+    assert(nc1 == 125);
+    vector<SpRow> rows125; rows125.reserve(500);
+    for (int s = 1; s <= 4; ++s) {
+      Mon625 Qs = mul_L(Ps[s], Ls[2][s]); Mon625 Pt[5], PtQ[5];
+      for (int i = 0; i < 625; ++i) { Pt[0].to[i] = i; Pt[0].ph[i] = 0; }
+      for (int t = 1; t < 5; ++t) Pt[t] = mul_L(Pt[t - 1], Ps[s]);
+      for (int t = 0; t < 5; ++t) PtQ[t] = mul_L(Pt[t], Qs);
+      vector<SpRow> srows(625);
+      for (int t = 0; t < 5; ++t) for (int i = 0; i < 625; ++i) {
+        uint16_t col = uint16_t(cyc1[i]); uint8_t ph = uint8_t(ph1[i]);
+        SpRow& r1 = srows[Pt[t].to[i]]; r1.t[r1.len++] = {col, +1, uint8_t((ph + Pt[t].ph[i]) % 5)};
+        SpRow& r2 = srows[PtQ[t].to[i]]; r2.t[r2.len++] = {col, -1, uint8_t((ph + PtQ[t].ph[i]) % 5)};
+      }
+      vector<uint8_t> seen_p(625, 0);
+      for (int i = 0; i < 625; ++i) if (!seen_p[i]) {
+        int cur = i; for (int st = 0; st < 5; ++st) { seen_p[cur] = 1; cur = Ps[s].to[cur]; }
+        rows125.push_back(srows[i]);
+      }
+    }
+    return rows125;
+  };
+
+  atomic<int> bf4_sel{0}, bf4_non11{0}, p0_4_gcd1{0}, p0_4_res{0}, p0_4_sel{0};
+  parallel_for(107, [&](size_t oi) {
+    vector<SpRow> rows = build_rows_375(kRes4_107[oi]);
+    vector<vector<int>> bf_sels; int sp = 0;
+    bool d11 = true, d31 = true;
+    for (int att = 0; att < 6; ++att) {
+      vector<int> sel = select_pivot_rows_bf57(375, rows, att * 521, primes[att % 5], sp);
+      assert((int)sel.size() == 375);
+      bf_sels.push_back(sel);
+      if (!norm_div_by_split(375, rows, sel, 11u, r11)) d11 = false;
+      if (!norm_div_by_split(375, rows, sel, 31u, r31)) d31 = false;
+    }
+    bf4_sel.fetch_add(sp);
+    assert(d11 || d31);
+    if (!d11 || d31) bf4_non11.fetch_add(1);
+    if (d11) assert(selected_slices_certify_split_prime(375, rows, bf_sels, 11ULL));
+    if (d31) assert(selected_slices_certify_split_prime(375, rows, bf_sels, 31ULL));
+
+    if (!deep) {
+      // Fast pure F_{p_0} (p_0 = 1000000021) shuffled slice check at ell in {11, 31}:
+      vector<vector<int>> p0_sels;
+      for (int att = 0; att < 3; ++att) {
+        p0_4_sel.fetch_add(1);
+        vector<int> sel = select_shuffled_p0(375, rows, primes[0], att + 1);
+        assert((int)sel.size() == 375);
+        p0_sels.push_back(sel);
+      }
+      assert(selected_slices_certify_split_prime(375, rows, p0_sels, 11ULL));
+      assert(selected_slices_certify_split_prime(375, rows, p0_sels, 31ULL));
+    } else {
+      // Full 23-prime multiprecision CRT norm-GCD reconstruction under both BF57 and pure F_{p_0} shuffled selection:
+      UBig g_bf(0);
+      for (const auto& sel : bf_sels) {
+        UBig nm = minor_norm_stripped(375, rows, sel, primes, 23);
+        assert(!nm.is_zero());
+        g_bf = g_bf.is_zero() ? nm : gcd_ubig(g_bf, nm);
+      }
+      assert(!g_bf.is_one());
+      for (uint64_t ell : factor_ubig_residual(g_bf))
+        assert(selected_slices_certify_split_prime(375, rows, bf_sels, ell));
+
+      UBig g_p0(0); vector<vector<int>> p0_sels;
+      for (int att = 0; att < 6; ++att) {
+        p0_4_sel.fetch_add(1);
+        vector<int> sel = select_shuffled_p0(375, rows, primes[0], att + 1);
+        UBig nm = minor_norm_stripped(375, rows, sel, primes, 23);
+        assert(!nm.is_zero());
+        p0_sels.push_back(sel); g_p0 = g_p0.is_zero() ? nm : gcd_ubig(g_p0, nm);
+        if (g_p0.is_one()) break;
+      }
+      if (g_p0.is_one()) p0_4_gcd1.fetch_add(1);
+      else {
+        p0_4_res.fetch_add(1);
+        for (uint64_t ell : factor_ubig_residual(g_p0))
+          assert(selected_slices_certify_split_prime(375, rows, p0_sels, ell));
+      }
+    }
+  });
+
+  atomic<int> bf3_sel{0}, p0_3_gcd1{0}, p0_3_res{0}, p0_3_sel{0};
+  parallel_for(6, [&](size_t oi) {
+    vector<SpRow> rows125 = build_rows_125(kRes3_6[oi]);
+    vector<vector<int>> bf_sels; int sp = 0;
+    bool d11 = true;
+    for (int att = 0; att < 6; ++att) {
+      vector<int> sel = select_pivot_rows_bf57(125, rows125, att * 131, primes[att % 5], sp);
+      assert((int)sel.size() == 125);
+      bf_sels.push_back(sel);
+      if (!norm_div_by_split(125, rows125, sel, 11u, r11)) d11 = false;
+    }
+    bf3_sel.fetch_add(sp);
+    assert(d11 && selected_slices_certify_split_prime(125, rows125, bf_sels, 11ULL));
+
+    if (!deep) {
+      vector<vector<int>> p0_sels;
+      p0_3_sel.fetch_add(1);
+      vector<int> sel = select_shuffled_p0(125, rows125, primes[0], 1);
+      assert((int)sel.size() == 125);
+      p0_sels.push_back(sel);
+      assert(selected_slices_certify_split_prime(125, rows125, p0_sels, 11ULL));
+    } else {
+      UBig g_bf(0);
+      for (const auto& sel : bf_sels) {
+        UBig nm = minor_norm_stripped(125, rows125, sel, primes, 16);
+        assert(!nm.is_zero());
+        g_bf = g_bf.is_zero() ? nm : gcd_ubig(g_bf, nm);
+      }
+      assert(!g_bf.is_one());
+      for (uint64_t ell : factor_ubig_residual(g_bf))
+        assert(selected_slices_certify_split_prime(125, rows125, bf_sels, ell));
+
+      UBig g_p0(0); vector<vector<int>> p0_sels;
+      for (int att = 0; att < 6; ++att) {
+        p0_3_sel.fetch_add(1);
+        vector<int> sel = select_shuffled_p0(125, rows125, primes[0], att + 1);
+        UBig nm = minor_norm_stripped(125, rows125, sel, primes, 16);
+        assert(!nm.is_zero());
+        p0_sels.push_back(sel); g_p0 = g_p0.is_zero() ? nm : gcd_ubig(g_p0, nm);
+        if (g_p0.is_one()) break;
+      }
+      if (g_p0.is_one()) p0_3_gcd1.fetch_add(1);
+      else {
+        p0_3_res.fetch_add(1);
+        for (uint64_t ell : factor_ubig_residual(g_p0))
+          assert(selected_slices_certify_split_prime(125, rows125, p0_sels, ell));
+      }
+    }
+  });
+
+  assert(bf4_sel.load() == 642 && bf4_non11.load() == 1 && bf3_sel.load() == 36);
+  if (deep) {
+    assert(p0_4_gcd1.load() == 106 && p0_4_res.load() == 1 && p0_4_sel.load() == 239);
+    assert(p0_3_gcd1.load() == 6 && p0_3_res.load() == 0 && p0_3_sel.load() == 12);
+  }
+
+  double sec = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
+  cout << "  [1C] Class-7 113 split-residual orbits (107 4-pair 375x375 + 6 11010 500x125) deterministically verified:\n"
+       << "       BF57 6-slice schedule: 113/113 certified via selected dxd slices (" << (bf4_sel.load() + bf3_sel.load())
+       << " selection passes, 0 post-GCD rectangular eliminations vs 456 in BF57)";
+  if (deep) {
+    cout << "\n       Pure F_{p_0} (p_0=1000000021) shuffled CRT: 112/113 Norm-GCD=1 (106/107 + 6/6) + 1/113 via slices ("
+         << (p0_4_sel.load() + p0_3_sel.load()) << " F_{p_0} selection passes, 0 post-GCD rectangular eliminations; " << sec << "s)\n";
+  } else {
+    cout << " + pure F_{p_0} slices certified (" << sec << "s)\n";
+  }
+  cout << flush;
+}
+
+void run(bool deep) {
+  cout << "=== PART 1: Class-8 (|Q_8| = 5^22) Census & Ideal-Level Selected-Slice Filter (Arrays + 113 Orbits) ===\n" << flush;
   run_class8_census();
   run_selected_slice_filter();
+  run_class7_113_residuals(deep);
 }
 
 } // namespace Part1
@@ -1279,8 +1957,11 @@ vector<HeavyHit> run_q14_single_cell_census(bool deep) {
   for (const string& tst : {kY1, kY2, string("AAABAAbAABBaab"), string("AABABabaaBabAABaB")})
     assert(M.pw5_word(tst).a == M.pw5(M.spell(tst)).a);
 
-  // Verify the non-D-reduced L=14 witness AAABAAbAABBaab (shortening in D to Y_1):
+  // Verify the non-D-reduced L=14 witness AAABAAbAABBaab (shortening in D via AAA -> aa to aaBAAbAABBaab ~_rot Y_2^-1):
   {
+    string d_short = "aaBAAbAABBaab"; // AAA -> aa on AAABAAbAABBaab
+    assert(canonical_rot(d_short) == canonical_rot(inv_word(kY2)));
+    assert(canonical_rot(d_short) != canonical_rot(kY1) && canonical_rot(d_short) != canonical_rot(inv_word(kY1)));
     Vec48 v14 = proj48(M.logarithm(M.pw5_word("AAABAAbAABBaab")));
     assert((lookup.at(v14) == State{0, 1}));
     assert(proj48(M.ad_conj(M.spell(gwords[{0, 1}]), M.logarithm(M.pw5_word("AAABAAbAABBaab")))) == proj48(j_log));
@@ -1534,16 +2215,7 @@ struct NativeCentral {
       "AAbbaB", "AAbbAB", "AABaab", "AABaBB", "ABabAb", "ABaBabb"
     };
     assert(roots33.size() == 33);
-    // Build 33x33 matrix whose r-th row is raw_free33(roots33[r]^5), then invert mod 5:
-    int M[33][66]{};
-    for (int r = 0; r < 33; ++r) {
-      string r5;
-      for (int t = 0; t < 5; ++t) r5 += roots33[r];
-      auto fv = raw_free33(r5);
-      for (int c = 0; c < 33; ++c) M[c][r] = fv[c]; // column r is basis vector r -> solve B * coords = fv
-      M[r][33 + r] = 1;
-    }
-    // Wait: set M_aug = [B | I] where column r of B is raw_free33(roots33[r]^5):
+    // Build augmented 33x66 matrix [B | I] where column r of B is raw_free33(roots33[r]^5), then invert mod 5:
     int Aug[33][66]{};
     for (int r = 0; r < 33; ++r) {
       string r5;
@@ -2203,14 +2875,14 @@ void run_native_e2_separation(const vector<HeavyHit>& orbit_reps) {
   }
   parallel_for(rest_idx.size(), [&](size_t k) { eval_one_rep(orbit_reps[rest_idx[k]]); });
 
-  cout << "  [2C] Native C++17 Central+Cut+Jet(E_2) verified (" << orbit_reps.size() << " reps, "
+  cout << "  [2C] Native C++17 Central+Cut+Jet(E_2) S167-§5 relaxation floors verified (" << orbit_reps.size() << " reps, "
        << chrono::duration<double>(chrono::steady_clock::now() - t0).count() << "s):\n"
-       << "       unpinned E_2 floors L=13..17: ["
+       << "       unpinned E_2-relaxation floors L=13..17: ["
        << min_unpinned[13] << ", " << min_unpinned[14] << ", " << min_unpinned[15] << ", "
        << min_unpinned[16] << ", " << min_unpinned[17] << "]\n"
-       << "       Q_14(G_5)-pinned E_2 floors L=13..17: ["
+       << "       Q_14(G_5)-pinned E_2-relaxation floors L=13..17: ["
        << min_pinned[13] << ", " << min_pinned[14] << ", " << min_pinned[15] << ", "
-       << min_pinned[16] << ", " << min_pinned[17] << "] => Pi_total(J_2) >= 420 > 330 = Pi_total(J_1)!\n";
+       << min_pinned[16] << ", " << min_pinned[17] << "] => Pi_total(J_2) >= 420 > 330 >= Pi_total(J_1) (for Pi_>=6 <= 85)!\n";
   for (int L = 13; L <= 17; ++L) {
     const auto& hp = hit_pinned[L];
     cout << "       L=" << L << " pinned min=" << min_pinned[L] << ": " << hp.w
@@ -2236,7 +2908,7 @@ void run_native_e2_separation(const vector<HeavyHit>& orbit_reps) {
 }
 
 void run(bool deep) {
-  cout << "=== PART 2: J_1 Perimeter 330 & Global Q_14(G_5) x E_2 Perimeter Separation (420 > 330) ===\n" << flush;
+  cout << "=== PART 2: J_1 Perimeter <= 330 & S167-§5 Q_14(G_5) x E_2 Relaxation Floor (420 > 330 for Pi_>=6 <= 85) ===\n" << flush;
   verify_j1_perimeters();
   auto reps = run_q14_single_cell_census(deep);
   run_native_e2_separation(reps);
@@ -2414,10 +3086,236 @@ struct VHash {
   }
 };
 
-void run(const string& rank_dir) {
+// Portable ISO C++17 Table(23, 12) + TScan for deterministic Round-2 percolation replay ([3D]):
+using TVec = array<uint8_t, 16>;
+static inline TVec add_tvec(const TVec& a, const TVec& b) {
+  TVec r{}; for (int i = 0; i < 13; ++i) r[i] = uint8_t((a[i] + b[i]) % 5); return r;
+}
+static inline TVec sub_tvec(const TVec& a, const TVec& b) {
+  TVec r{}; for (int i = 0; i < 13; ++i) r[i] = uint8_t((a[i] + 5 - b[i]) % 5); return r;
+}
+struct QState { TVec t{}; unsigned h = 0; };
+static QState to_qstate(const Q& q) {
+  QState s; s.h = pack(q, 1, 5);
+  for (int k = 0; k < 13; ++k) s.t[k] = q.d[k + 6];
+  return s;
+}
+static Q head_q(int h) {
+  Q q; for (int i = 5; i >= 1; --i) { q.d[i] = h % 5; h /= 5; } return q;
+}
+static Q prod_q(Q q, const Q& r) {
+  V t{}; copy(q.d.begin(), q.d.end(), t.begin());
+  for (int i = 1; i <= 18; ++i) for (int j = 0; j < r.d[i]; ++j) append(t, i);
+  copy_n(t.begin(), 19, q.d.begin());
+  return q;
+}
+struct TLinear {
+  TVec lo[125]{}, mid[25]{}, hi[625]{};
+  void set(const TVec* basis) {
+    for (int i = 1; i < 125; ++i) lo[i] = add_tvec(lo[i - (i % 5 ? 1 : (i % 25 ? 5 : 25))], basis[(i % 5 ? 2 : (i % 25 ? 1 : 0))]);
+    for (int i = 1; i < 25; ++i) mid[i] = add_tvec(mid[i - (i % 5 ? 1 : 5)], basis[(i % 5 ? 4 : 3)]);
+    for (int i = 1; i < 625; ++i) hi[i] = add_tvec(hi[i - (i % 5 ? 1 : (i % 25 ? 5 : (i % 125 ? 25 : 125)))], basis[(i % 5 ? 8 : (i % 25 ? 7 : (i % 125 ? 6 : 5)))]);
+  }
+  TVec operator()(const TVec& v) const {
+    int a = v[0] * 25 + v[1] * 5 + v[2], b = v[3] * 5 + v[4], c = v[5] * 125 + v[6] * 25 + v[7] * 5 + v[8];
+    return add_tvec(add_tvec(lo[a], mid[b]), hi[c]);
+  }
+};
+struct TRight {
+  QState head[3125];
+  TLinear delta;
+  explicit TRight(const Q& gq) {
+    for (int i = 0; i < 3125; ++i) head[i] = to_qstate(prod_q(head_q(i), gq));
+    TVec basis[13];
+    for (int i = 0; i < 13; ++i) {
+      Q a; a.d[6 + i] = 1;
+      QState p = to_qstate(prod_q(a, gq));
+      assert(p.h == head[0].h);
+      basis[i] = sub_tvec(sub_tvec(p.t, head[0].t), to_qstate(a).t);
+      if (i >= 9) for (int k = 0; k < 13; ++k) assert(!basis[i][k]);
+    }
+    delta.set(basis);
+  }
+  QState operator()(const QState& s) const {
+    QState b = head[s.h];
+    b.t = add_tvec(add_tvec(b.t, s.t), delta(s.t));
+    return b;
+  }
+};
+struct TPair { TVec second, third; };
+struct TPowers {
+  QState two[3125], three[3125];
+  TPair lo[3125][125], mid[125][25], hi[25][625];
+  void setup() {
+    TLinear action[5];
+    for (int i = 0; i < 5; ++i) {
+      Q h; h.d[i + 1] = 1; TVec basis[13];
+      for (int j = 0; j < 13; ++j) { Q a; a.d[6 + j] = 1; QState p = to_qstate(prod_q(a, h)); basis[j] = sub_tvec(p.t, to_qstate(a).t); }
+      action[i].set(basis);
+    }
+    for (int h = 0; h < 3125; ++h) {
+      Q head = head_q(h), sqr = prod_q(head, head);
+      two[h] = to_qstate(sqr); three[h] = to_qstate(prod_q(sqr, head));
+      auto apply = [&](TVec v) {
+        for (int i = 0; i < 5; ++i) for (int j = 0; j < head.d[i + 1]; ++j) v = add_tvec(v, action[i](v));
+        return v;
+      };
+      TVec a[9], b[9];
+      for (int i = 0; i < 9; ++i) {
+        TVec e{}; e[i] = 1; TVec v = apply(e), w = apply(v);
+        a[i] = sub_tvec(v, e); b[i] = sub_tvec(sub_tvec(add_tvec(v, w), e), e);
+      }
+      TLinear l, m; l.set(a); m.set(b);
+      for (int i = 0; i < 125; ++i) lo[h][i] = {l.lo[i], m.lo[i]};
+      if (h % 25 == 0) for (int i = 0; i < 25; ++i) mid[h / 25][i] = {l.mid[i], m.mid[i]};
+      if (h % 125 == 0) for (int i = 0; i < 625; ++i) hi[h / 125][i] = {l.hi[i], m.hi[i]};
+    }
+  }
+  pair<QState, QState> operator()(const QState& s) const {
+    const TVec& v = s.t;
+    int a = v[0] * 25 + v[1] * 5 + v[2], b = v[3] * 5 + v[4], c = v[5] * 125 + v[6] * 25 + v[7] * 5 + v[8];
+    const TPair& p = lo[s.h][a], &q = mid[s.h / 25][b], &r = hi[s.h / 125][c];
+    QState x = two[s.h], y = three[s.h];
+    for (int i = 0; i < 13; ++i) {
+      x.t[i] = uint8_t((x.t[i] + 2 * v[i] + p.second[i] + q.second[i] + r.second[i]) % 5);
+      y.t[i] = uint8_t((y.t[i] + 3 * v[i] + p.third[i] + q.third[i] + r.third[i]) % 5);
+    }
+    return {x, y};
+  }
+};
+static inline uint64_t qsig(const QState& s) {
+  uint64_t a = 0, b = 0;
+  memcpy(&a, s.t.data(), 8);
+  memcpy(&b, s.t.data() + 8, 8);
+  b += (uint64_t(s.h) << 43);
+  uint64_t z = a * 0x9e3779b97f4a7c15ULL + b * 0xb79abbf0a70131ccULL;
+  z ^= z >> 30; z *= 0xbf58476d1ce4e5b9ULL;
+  return z ^ (z >> 29);
+}
+struct TTable {
+  int radius, k, bits;
+  uint64_t mask, low;
+  vector<uint64_t> buckets;
+  const TRight* moves[2];
+  TTable(int n, int width, const TRight* m0, const TRight* m1)
+      : radius(n), k(width), bits(2 * k + 2), mask((1ULL << bits) - 1), low(mask), buckets(mask + 1, 0) {
+    moves[0] = m0; moves[1] = m1;
+    add({}, 1);
+    for (int i = 0; i < 2; ++i) insert(k, i, 2 + i, {});
+  }
+  void add(const QState& s, unsigned code) {
+    uint64_t z = qsig(s), p = z & mask;
+    while (buckets[p]) p = (p + 1) & mask;
+    buckets[p] = (z & ~low) | code;
+  }
+  void insert(int m, int c, unsigned code, QState v) {
+    for (int i = 0; i < 4; ++i) {
+      v = (*moves[c])(v);
+      unsigned next = code * 4 + i;
+      add(v, next);
+      if (m > 1) insert(m - 1, c ^ 1, next, v);
+    }
+  }
+  static Str expand(uint32_t code) {
+    if (code == 1) return {};
+    Str p; while (code >= 4) { p.push_back(2 * (code % 4)); code /= 4; }
+    reverse(p.begin(), p.end());
+    int color = code % 2;
+    for (auto& c : p) { c += color; color ^= 1; }
+    return p;
+  }
+};
+struct TScan {
+  const TTable& table;
+  const FastCollector& col;
+  const TPowers& powers;
+  V target;
+  TRight by;
+  QState aim;
+  set<Str> hits;
+  struct Query { uint64_t z; unsigned t, tail; int j; };
+  static constexpr int batch = 64;
+  Query queued[batch]; int count = 0;
+  static Q v_to_q(const V& v) { Q q; for (int i = 1; i <= 18; ++i) q.d[i] = v[i]; return q; }
+  TScan(const TTable& tbl, const FastCollector& c, const TPowers& pw, const V& tgt)
+      : table(tbl), col(c), powers(pw), target(tgt), by(v_to_q(tgt)), aim(to_qstate(v_to_q(tgt))) {}
+  V full_v(V st, const Str& w) const {
+    for (int c : w) for (int j = 0; j < c / 2 + 1; ++j) col.apply(st, c % 2 + 1);
+    return st;
+  }
+  void extend(Str& w) {
+    if ((int)w.size() == table.radius) return;
+    int c = 1 - w.back() % 2;
+    for (int i = 0; i < 4; ++i) { w.push_back(2 * i + c); hits.insert(min(w, inv_s(w))); extend(w); w.pop_back(); }
+  }
+  void accept(const Query& x, unsigned code) {
+    if (x.tail != 1 && (code >> (2 * table.k)) < 2) return;
+    Str t = TTable::expand(x.t), p = TTable::expand(code);
+    if (x.tail != 1) p = cat_s(p, inv_s(TTable::expand(x.tail)));
+    if (p.size() < t.size() || int(p.size() + t.size()) > table.radius) return;
+    Str w = cat_s(p, t);
+    if (w != normal_s(w) || w.empty()) return;
+    if (!x.j) {
+      if (full_v({}, p) == target) {
+        if (w.size() % 2 == 0) hits.insert(min(w, inv_s(w)));
+        extend(w);
+      }
+      return;
+    }
+    if (t.empty() && w.size() % 2) return;
+    V v{}; for (int i = 0; i < x.j; ++i) v = full_v(v, w);
+    if (full_v(v, p) == target) hits.insert(min(w, inv_s(w)));
+  }
+  void flush() {
+    for (int i = 0; i < count; ++i) {
+      uint64_t z = queued[i].z, index = z & table.mask;
+      for (uint64_t val; (val = table.buckets[index]); index = (index + 1) & table.mask)
+        if (((val ^ z) & ~table.low) == 0) accept(queued[i], unsigned(val & table.low));
+    }
+    count = 0;
+  }
+  void lookup(unsigned t, unsigned tail, int j, const QState& s) {
+    uint64_t z = qsig(s);
+    #if defined(__GNUC__) || defined(__clang__)
+    __builtin_prefetch(&table.buckets[z & table.mask], 0, 1);
+    #endif
+    queued[count++] = {z, t, tail, j};
+    if (count == batch) flush();
+  }
+  void suffix(unsigned t, unsigned tail, int j, int remaining, int c, QState s) {
+    for (int i = 0; i < 4; ++i) {
+      s = (*table.moves[c])(s); unsigned v = tail * 4 + i;
+      lookup(t, v, j, s);
+      if (remaining > 1) suffix(t, v, j, remaining - 1, c ^ 1, s);
+    }
+  }
+  void solve(unsigned t, int len, const QState& q) {
+    auto [x, y] = powers(q);
+    int rem = table.radius - table.k - len;
+    for (int j = len ? 1 : 0; j <= 3; ++j) {
+      if (2 * len == table.radius && (j == 3 || (j == 2 && (t >> (2 * len)) % 2))) continue;
+      QState p = j ? by(j == 1 ? x : (j == 2 ? q : y)) : aim;
+      lookup(t, 1, j, p);
+      if (rem <= 0) continue;
+      if (len == 0) for (int c = 0; c < 2; ++c) suffix(t, 2 + c, j, rem, c, p);
+      else { int c = 1 - (t >> (2 * len)) % 2; suffix(t, 2 + c, j, rem, c, p); }
+    }
+  }
+  void build(unsigned t, int len, int c, QState q) {
+    for (int i = 0; i < 4; ++i) {
+      q = (*table.moves[c])(q); unsigned v = t * 4 + i;
+      solve(v, len, q);
+      if (len < table.radius / 2) build(v, len + 1, c ^ 1, q);
+    }
+  }
+  void run() { solve(1, 0, aim); build(2, 1, 0, aim); build(3, 1, 1, aim); flush(); }
+};
+
+void run(const string& rank_dir, bool deep) {
   cout << "=== PART 3: Radius-23 T_3 (21,441 Points) Traffic, 2-Core, Stallings & Percolation Audit ===\n" << flush;
   auto t0 = chrono::steady_clock::now();
-  FastCollector col;
+  auto col_ptr = make_unique<FastCollector>();
+  FastCollector& col = *col_ptr;
   col.init();
 
   auto read_lines = [](const string& path, size_t expected) {
@@ -2830,8 +3728,72 @@ void run(const string& rank_dir) {
        << "365 FreeFold23 fifths: rk=365, zero-mod5=(0,0,5), single-touch=(282,2072,12046), ranges=([1,150],[1,136],[1,28]) (+253 at 1_R)\n"
        << "  [3B] 21,291 archived Q_23 roots: 449 strict-T_3 (rk=373), full T_3-rk=3,624, hRed=4,809, outside=293,598, "
        << "2-core removals=0, Stallings contains(H)=false\n"
-       << "  [3C] Verified Round-1 minimal-support F_5-character |supp(f)|=10 (S=5, E1=1, E2=3, E3=1) with exact "
+       << "  [3C] Verified Round-1 min-single-free-column RREF F_5-character witness |supp(f_1)|=10 (S=5, E1=1, E2=3, E3=1) with exact "
        << "syllable geodesic distance minGeodesic=" << min_geodesic << " (" << sec << "s)\n" << flush;
+
+  if (deep) {
+    auto t_r2 = chrono::steady_clock::now();
+    auto pw_ptr = make_unique<TPowers>();
+    TPowers& powers = *pw_ptr;
+    powers.setup();
+    Q qa{}, qb{}; qa.d[1] = 1; qb.d[2] = 1;
+    TRight ra(qa), rb(qb);
+    vector<set<Str>> scan_hits(suppPts.size());
+    {
+      TTable tbl(23, 12, &ra, &rb);
+      vector<thread> pool;
+      for (size_t i = 0; i < suppPts.size(); ++i)
+        pool.emplace_back([&, i]() {
+          TScan sc(tbl, col, powers, suppPts[i]);
+          sc.run();
+          scan_hits[i] = std::move(sc.hits);
+        });
+      for (auto& th : pool) th.join();
+    }
+    int new_roots = 0;
+    for (const auto& hs : scan_hits)
+      for (const Str& w : hs)
+        if (knownRoots.insert(w).second) {
+          ++new_roots;
+          bool inT3 = false; vector<int> fw; map<int, int> ie;
+          read_t3(repeat5_s(w), inT3, nullptr, fw, ie);
+          auto m5 = to_mod5(ie);
+          rrefFull.insert(m5);
+          allMod5Vecs.push_back(std::move(m5));
+        }
+    auto hRed2 = rrefFull.reduce(hMod5);
+    int best2 = 1000000, bestCol2 = -1, bestHval2 = 1;
+    for (auto [fc, hval] : hRed2) {
+      int tot = 1;
+      for (const auto& [pc, prow] : rrefFull.piv) if (prow.count(fc)) ++tot;
+      if (tot < best2) { best2 = tot; bestCol2 = fc; bestHval2 = hval; }
+    }
+    map<int, int> f2; int f2_fc = kInv5[bestHval2]; f2[bestCol2] = f2_fc;
+    for (const auto& [pc, prow] : rrefFull.piv) {
+      auto it = prow.find(bestCol2);
+      if (it != prow.end()) {
+        int val = (5 - (it->second * f2_fc) % 5) % 5;
+        if (val) f2[pc] = val;
+      }
+    }
+    assert(dot5(f2, hMod5) == 1);
+    for (const auto& rv : allMod5Vecs) assert(dot5(f2, rv) == 0);
+    int s2 = 0, e1_2 = 0, e2_2 = 0, e3_2 = 0;
+    for (auto [idx, _] : f2) {
+      if (idx < 3216) ++s2;
+      else if (idx < 3658) ++e1_2;
+      else if (idx < 6338) ++e2_2;
+      else ++e3_2;
+    }
+    assert(new_roots == 11388 && knownRoots.size() == 32679);
+    assert(rrefFull.piv.size() == 4179 && hRed2.size() == 3197);
+    assert(best2 == 119 && (int)f2.size() == 119 && s2 == 32 && e1_2 == 28 && e2_2 == 49 && e3_2 == 10);
+    cout << "  [3D] Deterministic Table(23,12) Round-2 percolation replay verified: new_roots=" << new_roots
+         << " -> total=" << knownRoots.size() << ", rk=" << rrefFull.piv.size() << ", hRed=" << hRed2.size()
+         << ", min-single-free-column RREF witness |supp(f_2)|=" << best2
+         << " (S=" << s2 << ", E1=" << e1_2 << ", E2=" << e2_2 << ", E3=" << e3_2 << "; "
+         << chrono::duration<double>(chrono::steady_clock::now() - t_r2).count() << "s)\n" << flush;
+  }
 }
 
 } // namespace Part3
@@ -2861,9 +3823,10 @@ int main(int argc, char** argv) {
   }
 
   readTable();
-  Part1::run();
+  setup();
+  Part1::run(deep);
   Part2::run(deep);
-  Part3::run(rank_dir);
+  Part3::run(rank_dir, deep);
   cout << "ALL CHECKS PASSED!\n";
   return 0;
 }

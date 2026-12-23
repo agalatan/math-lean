@@ -7,7 +7,7 @@ Pure-Mathlib Lean 4 formalization for `research/burnside-frontier` (#792; Refs #
 #764, #767, #769, #776, #783), importing `MirrorPeakAndClassSeven` (zero `HWW`, zero warnings,
 zero `sorry`, zero `native_decide`, standard axioms only):
 
-1. **Free Cyclic Reduction Conjugacy & Kernel-Verified Cyclic Cell Perimeter `Π_total(J₁) = 330`
+1. **Free Cyclic Reduction Conjugacy & Kernel-Verified Cyclic Cell Perimeter Bound `Π_total(J₁) ≤ 330`
    (`cycRedWord_conj_and_fifth_power`, `j1_23_and_25_certificates_cyclic_perimeter_330`):**
    - Defines free cyclic reduction `cycRedWord : List SignLetter → List SignLetter` (free stack
      reduction followed by iterative outer inverse peeling) and proves that `evalWord x y (cycRedWord w)`
@@ -39,30 +39,35 @@ zero `sorry`, zero `native_decide`, standard axioms only):
      `|Δ exp_a| + |Δ exp_b| ≤ 5 * (|w| - |w'|)` and the multi-cell `S167` §5 perimeter inequality
      `5 * ∑ |w_{D,i}| + |∑ ε_i exp_a(w_{D,i})| + |∑ ε_i exp_b(w_{D,i})| ≤ 5 * ∑ |w_{F,i}|`.
 
-3. **Solvable-Target Abelianization Ceiling, Finite-Cover Base-Sheet Telescoping Homomorphism &
-   Right-Gauge Invariance, and Disjoint Escape-Set Hitting Lower Bound
+3. **Solvable-Target Abelianization Ceiling for `K`-Vanishing Maps, Finite-Cover Base-Sheet
+   Telescoping Reading & Right-Gauge Invariance, and Disjoint Escape-Set Hitting Lower Bound
    (`solvable_target_trivial_of_abelianization_spanning_vanish`,
    `finite_cover_base_sheet_reading_hom_and_gauge`,
    `disjoint_escape_sets_hitting_lower_bound`):**
    - Proves that any homomorphism `Φ : J →* G₀` into a solvable group (`derivedSeriesStep d ⊤ = ⊥`)
-     vanishing on a (not necessarily normal!) subgroup `K ≤ J` with `K ⊔ ⁅⊤, ⊤⁆ = ⊤` is trivial
-     (`∀ x, Φ x = 1`, grounding `Private.md`'s `n_max(J, F₁₆ ⋊ C₅) ≤ 1317` without normal closure).
-   - Formalizes the telescoping finite-cover reading `coverRead` on cosets `D ⧸ U` into any
-     (possibly non-abelian) target group `G₀`, proving concatenation multiplicativity, inverse
-     reversal, loop homomorphism on `U`, and exact invariance under right-shift gauge `f c ↦ f c * g₀`
-     (allowing base-sheet gauge-fixing `f(x₀) = 1`).
-   - Proves that `r` pairwise disjoint escape sets `E₀, …, E_{r-1}` each forcing `ρ_f(h) ∈ ρ_f(Q)`
-     when `f ≡ 1` on `E_j` force at least `r` active non-identity labels across `⋃_j E_j`.
+     that **vanishes on** a (not necessarily normal!) subgroup `K ≤ J` (`∀ q ∈ K, Φ q = 1`) with
+     `K ⊔ ⁅⊤, ⊤⁆ = ⊤` is trivial (`∀ x, Φ x = 1`, grounding `Private.md`'s `n_max ≤ 1317` for maps
+     on `J` vanishing on `Q_n` without requiring `Q_n` to be normal).
+   - Formalizes the telescoping `a`-move sheet reading `coverWalkRead` on `List SignLetter`
+     (reading `f(s) * (f(stepX c s))⁻¹` on `a, A` and `1` on `b, B`) for any reversible transition
+     `stepX : SignLetter → X → X` into a (possibly non-abelian) target group `G₀`, proving
+     returning-loop concatenation multiplicativity at base sheet `s₀`, `freeRed` invariance
+     (descending to a homomorphism on the loop stabilizer in `F₂`), and exact invariance under
+     uniform right-shift gauge `f x ↦ f x * g₀` on every path (allowing base-sheet gauge-fixing
+     `f'(s₀) = 1`).
+   - Proves that `r` pairwise disjoint escape sets `E₀, …, E_{r-1}` each forcing `read f ∈ Q_img f`
+     when `f ≡ 1` on `E_j` force any separating labeling (`read f ∉ Q_img f`) to activate at least
+     one non-identity point in each `E_j` (`≥ r` active points across `⋃_j E_j`).
 
 4. **Ideal-Level Selected-Slice Full-Rank Criterion & Class-8 Three-Dimensional Alternating-Form
-   Normal Abelian Subgroup Theorem (`selected_slices_nonvanishing_certifies_full_rank`,
+   Normal Mod-Kernel-Abelian Subgroup Theorem (`selected_slices_nonvanishing_certifies_full_rank`,
    `class8_three_dim_alternating_isotropic_normal_abelian`):**
    - Proves over any integral domain `R` that if at least one selected `n × n` row slice of an
      `M × n` matrix `A` has nonzero determinant, then `A v = 0 → v = 0`.
-   - Proves over any integral domain `R` that every skew-symmetric bilinear form on `R³` admits two
-     `R`-linearly-independent vectors spanning a `2`-dimensional isotropic subspace, and proves
-     in any group `Q` with `G₅ ≤ A ≤ G₄`, `⁅⊤, G₄⁆ ≤ G₅`, and `⁅A, A⁆ ≤ K_Z` that `A` is normal
-     in all of `Q` with `A / K_Z` abelian.
+   - Proves over any integral domain `R` that every alternating bilinear form `skewForm3 α β γ` on
+     `R³` admits two `R`-linearly-independent vectors spanning a `2`-dimensional isotropic subspace,
+     and proves in any group `Q` with `G₅ ≤ A ≤ G₄`, `⁅⊤, G₄⁆ ≤ G₅`, and `⁅A, A⁆ ≤ K_Z` that `A`
+     is normal in all of `Q` with `A / K_Z` abelian (`∀ x ∈ A, ∀ y ∈ A, x * y * x⁻¹ * y⁻¹ ∈ K_Z`).
 -/
 
 namespace BurnsideFrontier
@@ -642,10 +647,11 @@ private lemma derivedSeriesStep_eq_self_of_perfect_loc {G : Type*} [Group G] {K 
       dsimp [derivedSeriesStep]
       rw [derivedSeriesStep_eq_self_of_perfect_loc hK n, hK]
 
-/-- **Solvable-Target Abelianization Ceiling (`Private.md` `n ≤ 1317` without normal closure):**
+/-- **Solvable-Target Abelianization Ceiling for `K`-Vanishing Homomorphisms (`Private.md` `n ≤ 1317`
+without normal closure):**
 If `G₀` is solvable (`derivedSeriesStep d ⊤ = ⊥`), `Φ : J →* G₀`, and `K ≤ J` is *any* (not
-necessarily normal!) subgroup such that `Φ` vanishes on `K` and `K` spans `J / [J, J]`
-(`K ⊔ ⁅⊤, ⊤⁆ = ⊤`), then `Φ` vanishes identically on all of `J`. -/
+necessarily normal!) subgroup such that `Φ` **vanishes on `K`** (`∀ q ∈ K, Φ q = 1`) and `K` spans
+`J / [J, J]` (`K ⊔ ⁅⊤, ⊤⁆ = ⊤`), then `Φ` vanishes identically on all of `J`. -/
 theorem solvable_target_trivial_of_abelianization_spanning_vanish
     {J G₀ : Type*} [Group J] [Group G₀] (d : ℕ)
     (hsolv : derivedSeriesStep d (⊤ : Subgroup G₀) = ⊥)
@@ -720,13 +726,14 @@ private lemma coverWalkRead_append {X G₀ : Type*} [Group G₀] (stepX : SignLe
 
 /-- **Finite-Cover Base-Sheet Reading Multiplicativity, Free-Cancellation Soundness & Non-Abelian
 Right-Shift Gauge Invariance:**
-For any reversible sheet transition `stepX : SignLetter → X → X` (`stepX c.inv (stepX c s) = s`,
-for example right multiplication on cosets `U \ D` of any finite-index cover `U ≤ D`) and any
-labeling `f : X → G₀` into a (possibly non-abelian) group `G₀`:
-1. `coverWalkRead` is multiplicative on concatenated loops returning to base sheet `s₀`;
-2. `coverWalkRead` is invariant under `freeRed` (so it descends to a homomorphism on the loop
-   stabilizer `U ≤ F₂`); and
-3. Right-multiplying all sheet labels by a constant `g₀ : G₀` (`f' s = f s * g₀`, which gauges
+For any reversible sheet transition `stepX : SignLetter → X → X` (`stepX c.inv (stepX c s) = s`)
+and any labeling `f : X → G₀` into a (possibly non-abelian) group `G₀`:
+1. `coverWalkRead` (reading `f(s) * (f(stepX c s))⁻¹` on `a, A` and `1` on `b, B`) is
+   multiplicative on concatenated words whose first factor returns to base sheet `s₀`;
+2. `coverWalkRead` and `coverWalkEnd` are invariant under `freeRed` (so `coverWalkRead` descends to
+   a homomorphism on the loop stabilizer of `s₀` in `F₂`; descending further to `D = C₅ * C₅` uses
+   `5`-cycle closure of `stepX` on `a, b`); and
+3. Right-multiplying all sheet labels by a constant `g₀ : G₀` (`f' x = f x * g₀`, which gauges
    `f'(s₀) = 1` via `g₀ = (f s₀)⁻¹`) leaves `coverWalkRead` **identically unchanged** on every
    path (even non-closed paths!). -/
 theorem finite_cover_base_sheet_reading_hom_and_gauge
@@ -790,9 +797,9 @@ theorem finite_cover_base_sheet_reading_hom_and_gauge
 
 /-- **General `r`-Stage Disjoint Escape-Set Hitting Lower Bound (`FreeFold.md` on arbitrary
 covers):** If `E : Fin r → Finset X` are pairwise disjoint sheet/point sets such that triviality
-of `f` on any `E j` forces `read f h ∈ Q_img f`, then any labeling `f : X → G₀` separating
-`read f h ∉ Q_img f` activates at least one non-identity point in each `E j` and has at least `r`
-active points across `⋃_j E_j`. -/
+of `f` on any `E j` forces `read f ∈ Q_img f`, then under the explicit separation hypothesis
+`read f ∉ Q_img f`, `f : X → G₀` activates at least one non-identity point in each `E j` and has at
+least `r` active points across `⋃_j E_j`. -/
 theorem disjoint_escape_sets_hitting_lower_bound
     {X G₀ α : Type*} [DecidableEq X] [One G₀] {r : ℕ}
     (E : Fin r → Finset X)
@@ -829,7 +836,7 @@ theorem disjoint_escape_sets_hitting_lower_bound
     _ ≤ ∑ j : Fin r, ((E j).filter fun x ↦ f x ≠ 1).card :=
       Finset.sum_le_sum fun j _ ↦ hcard_each j
 
-/-! ## Section 4: Ideal-Level Selected-Slice Filter & Class-8 Alternating-Form Normal Abelian Subgroups -/
+/-! ## Section 4: Ideal-Level Selected-Slice Filter & Class-8 Alternating-Form Mod-Kernel-Abelian Subgroups -/
 
 /-- **Ideal-Level Selected-Slice Full-Rank Criterion:**
 Over any integral domain `R`, if `A` is an `M × n` matrix and at least one pre-selected `n × n`
@@ -854,18 +861,19 @@ theorem selected_slices_nonvanishing_certifies_full_rank
     simpa [Matrix.mulVec, dotProduct, Matrix.one_apply] using congrFun hadj c
   exact (mul_eq_zero.mp hc).resolve_left hj
 
-/-- General `3 × 3` skew-symmetric bilinear form over a commutative ring `R`. -/
+/-- General `3 × 3` alternating bilinear form (`skewForm3 α β γ x x = 0` identically) over a
+commutative ring `R`. -/
 def skewForm3 {R : Type*} [CommRing R] (α β γ : R) (x y : Fin 3 → R) : R :=
   α * (x 0 * y 1 - x 1 * y 0) + β * (x 0 * y 2 - x 2 * y 0) + γ * (x 1 * y 2 - x 2 * y 1)
 
-/-- **Class-8 Three-Dimensional Alternating-Form & Normal Abelian Subgroup Theorem:**
-1. Over any integral domain `R`, every skew-symmetric bilinear form `skewForm3 α β γ` on `R³`
+/-- **Class-8 Three-Dimensional Alternating-Form & Normal Mod-Kernel-Abelian Subgroup Theorem:**
+1. Over any integral domain `R`, every alternating bilinear form `skewForm3 α β γ` on `R³`
    admits two `R`-linearly-independent vectors `u, v : Fin 3 → R` whose `R`-span is completely
    isotropic (`skewForm3 α β γ (s₁ • u + t₁ • v) (s₂ • u + t₂ • v) = 0`).
 2. In any group `Q` (such as `Q₈ = R(2,5)/γ₉(R(2,5))` with `G₄ = γ₄(Q₈)`, `G₅ = γ₅(Q₈)`, and
    `K_Z = ker χ_Z ≤ Z(Q₈)`), any subgroup `A` satisfying `G₅ ≤ A`, `A ≤ G₄`,
-   `⁅(⊤ : Subgroup Q), G₄⁆ ≤ G₅`, and `⁅A, A⁆ ≤ K_Z` is **normal in all of `Q`** and has
-   abelian quotient modulo `K_Z`. -/
+   `⁅(⊤ : Subgroup Q), G₄⁆ ≤ G₅`, and `⁅A, A⁆ ≤ K_Z` is **normal in all of `Q`** and is **abelian
+   modulo `K_Z`** (`∀ x ∈ A, ∀ y ∈ A, x * y * x⁻¹ * y⁻¹ ∈ K_Z`). -/
 theorem class8_three_dim_alternating_isotropic_normal_abelian :
     (∀ {R : Type*} [CommRing R] [IsDomain R] (α β γ : R),
       ∃ u v : Fin 3 → R,
