@@ -31,6 +31,8 @@ the number of light factors or the directions of the roots.
 Thus **every free certificate costs at least 65 in heavy perimeter**.
 At equality the full perimeter, counting light factors as well, is at
 least **550** or **620** according to the signed type (§5).
+[S169](LENGTHFIVE.md) also forces at least 12 or 13 length-five
+occurrences respectively at equality, even with unlimited shorter helpers.
 If every root has length at most eight, **at least four heavy
 occurrences** are necessary. This applies in particular to the
 seven- and eight-letter laws of S166, whose normal closures allow
