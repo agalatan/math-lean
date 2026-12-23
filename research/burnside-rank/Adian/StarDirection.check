@@ -1,0 +1,107 @@
+K 1 low 3 high 26
+K 2 low 3 high 26
+K 3 low 3 high 26
+All 3 x 14 moment tests passed
+omitted 1 total 125 hits 0 0 0
+omitted 2 total 125 hits 0 0 0
+omitted 3 total 125 hits 0 0 0
+omitted 4 total 125 hits 0 0 0
+K 1 low 3 high 56
+K 2 low 3 high 56
+K 3 low 3 high 56
+line 6 rank 9 samples 4 test 63
+line 5 rank 273 samples 157 test 63
+line 4 rank 273 samples 157 test 63
+line 3 rank 273 samples 157 test 63
+line 2 rank 273 samples 157 test 63
+line 1 rank 273 samples 157 test 63
+line 0 rank 273 samples 157 test 63
+cut 0 p maximal 15 23 27 29 30 39 43 45 46 51 53 54 57 58 60
+cut 0 qr maximal 15 23 27 29 30 39 43 45 46 51 53 54 57 58 60
+K 1 low 3 high 56
+K 2 low 3 high 56
+K 3 low 3 high 56
+line 6 rank 255 samples 4 test 63
+line 5 rank 376 samples 157 test 63
+line 4 rank 471 samples 157 test 63
+line 3 rank 471 samples 157 test 63
+line 2 rank 471 samples 157 test 63
+line 1 rank 471 samples 157 test 63
+line 0 rank 376 samples 157 test 63
+cut 1 p maximal 39 43 45 51 53 57
+cut 1 qr maximal 39 43 45 51 53 57
+K 1 low 3 high 56
+K 2 low 3 high 56
+K 3 low 3 high 56
+ K1+38 K2+38 K3+38 short 2 rank 460 test 63
+line 6 rank 469 samples 4 test 63
+line 5 rank 558 samples 157 test 63
+line 4 rank 558 samples 157 test 63
+line 3 rank 634 samples 157 test 63
+line 2 rank 634 samples 157 test 63
+line 1 rank 558 samples 157 test 63
+line 0 rank 558 samples 157 test 63
+cut 2 p maximal 5 6 9 10 20 24 36 40 51
+cut 2 qr maximal 37 38 41 42 44 51 52 56
+K 1 low 3 high 56
+K 2 low 3 high 56
+K 3 low 3 high 56
+ K1+38 K2+38 K3+38 short 2 rank 460 test 63
+ K1+24 K2+24 K3+24 short 3 rank 636 test 63
+line 6 rank 645 samples 4 test 63
+line 5 rank 688 samples 157 test 60
+line 4 rank 688 samples 157 test 63
+line 3 rank 681 samples 157 test 63
+line 2 rank 681 samples 157 test 63
+line 1 rank 688 samples 157 test 63
+line 0 rank 688 samples 157 test 63
+cut 3 p maximal 1 2 4 8 16
+cut 3 qr maximal 35 37 38 41 42 44 49 50 52 56
+K 1 low 3 high 56
+K 2 low 3 high 56
+K 3 low 3 high 56
+ K1+38 K2+38 K3+38 short 2 rank 460 test 63
+ K1+24 K2+24 K3+24 short 3 rank 636 test 63
+ K1+22 K2+22 K3+22 short 4 rank 661 test 63
+line 6 rank 664 samples 4 test 63
+line 5 rank 693 samples 157 test 60
+line 4 rank 693 samples 157 test 63
+line 3 rank 692 samples 157 test 63
+line 2 rank 692 samples 157 test 63
+line 1 rank 693 samples 157 test 63
+line 0 rank 693 samples 157 test 63
+cut 4 p maximal 1 2 4 8 16
+cut 4 qr maximal 3 5 6 9 10 17 18 20 24 33 34 44 48
+K 1 low 3 high 56
+K 2 low 3 high 56
+K 3 low 3 high 56
+ K1+38 K2+38 K3+38 short 2 rank 460 test 63
+ K1+24 K2+24 K3+24 short 3 rank 636 test 63
+ K1+22 K2+22 K3+22 short 4 rank 661 test 63
+ K1+10 K2+10 K3+10 short 5 rank 700 test 60
+line 6 rank 703 samples 4 test 60
+line 5 rank 711 samples 157 test 60
+line 4 rank 713 samples 157 test 60
+line 3 rank 713 samples 157 test 60
+line 2 rank 713 samples 157 test 60
+line 1 rank 713 samples 157 test 60
+line 0 rank 711 samples 157 test 60
+cut 5 p maximal
+cut 5 qr maximal 3 5 9 12 17 18 33 34 36 40 48
+K 1 low 3 high 56
+K 2 low 3 high 56
+K 3 low 3 high 56
+ K1+38 K2+38 K3+38 short 2 rank 460 test 63
+ K1+24 K2+24 K3+24 short 3 rank 636 test 63
+ K1+22 K2+22 K3+22 short 4 rank 661 test 63
+ K1+10 K2+10 K3+10 short 5 rank 700 test 60
+ K1+8 K2+8 K3+8 short 6 rank 715 test 60
+line 6 rank 715 samples 4 test 60
+line 5 rank 716 samples 157 test 0
+line 4 rank 716 samples 157 test 0
+line 3 rank 716 samples 157 test 0
+line 2 rank 716 samples 157 test 0
+line 1 rank 716 samples 157 test 0
+line 0 rank 716 samples 157 test 0
+cut 6 p maximal
+cut 6 qr maximal 0

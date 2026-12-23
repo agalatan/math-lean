@@ -1,0 +1,19 @@
+candidate z h chosen-law radii(z_0,z_1,z_2,z_-2,z_-1,h) upper
+1112 xy YXYXYXy xxyxy 2 9 17 11 3 7 11
+1211 xy YXYXYXYXyxy xxyxy 2 5 13 15 7 11 13
+1314 xY yXyXyXyXYxY xxYxY 2 5 13 15 7 11 13
+1323 xYY yyXyyXyyXyyxYY xyxYY 2 7 15 13 5 9 13
+1413 xY yXyXyXY xxYxY 2 9 17 11 3 7 11
+2122 xxy YXXYXXYXXy xxyXy 2 9 17 11 3 7 11
+2221 xxy YXXYXXYXXYXXyxxy xxyXy 2 5 13 15 7 11 13
+2313 xxYYX xyyXyyXyyX xyxYY 3 11 19 9 2 7 11
+3242 XXyyx XYYxYYxYYx xyxYY 3 11 19 9 2 7 11
+3334 XXY yxxyxxyxxyxxYXXY xxyXy 2 5 13 15 7 11 13
+3433 XXY yxxyxxyxxY xxyXy 2 9 17 11 3 7 11
+4142 Xy YxYxYxy xxYxY 2 9 17 11 3 7 11
+4232 Xyy YYxYYxYYxYYXyy xyxYY 2 7 15 13 5 9 13
+4241 Xy YxYxYxYxyXy xxYxY 2 5 13 15 7 11 13
+4344 XY yxyxyxyxYXY xxyxy 2 5 13 15 7 11 13
+4443 XY yxyxyxY xxyxy 2 9 17 11 3 7 11
+by radius 11 1112 1413 2122 2313 3242 3433 4142 4443
+by radius 13 also 1211 1314 1323 2221 3334 4232 4241 4344

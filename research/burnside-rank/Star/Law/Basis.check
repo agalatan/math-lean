@@ -1,0 +1,41 @@
+checks 7140 rank 562 of 595
+basis 563 x
+basis 564 y
+length 1 missing 31
+basis 565 xy
+basis 566 xY
+length 2 missing 29
+basis 567 xxy
+basis 568 xxY
+basis 569 xyy
+basis 570 xYY
+length 3 missing 25
+basis 571 xxyy
+basis 572 xxYY
+basis 573 xyxY
+basis 574 xyXy
+basis 575 xyXY
+length 4 missing 20
+basis 576 xxyxy
+basis 577 xxyxY
+basis 578 xxyXy
+basis 579 xxyXY
+basis 580 xxYxy
+basis 581 xxYxY
+basis 582 xyxYY
+basis 583 xyyXy
+basis 584 xyyXY
+basis 585 xyXyy
+length 5 missing 10
+basis 586 xxyxyy
+basis 587 xxyxYY
+basis 588 xxyyxY
+basis 589 xxyyXy
+basis 590 xxyyXY
+basis 591 xxyXXY
+basis 592 xxyXYY
+basis 593 xxYxYY
+basis 594 xyxyXY
+length 6 missing 1
+basis 595 xxyxyXy
+length 7 missing 0

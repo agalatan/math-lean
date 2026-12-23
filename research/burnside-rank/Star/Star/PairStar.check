@@ -1,0 +1,7 @@
+log |<a,m>| 3 pivots a,m,[a,m] 2,2,14
+pivots f1,d1,i,f2,d2 14,2,-1,-1,2
+conjugated first two marks agree
+all five transported marks agree
+stride 1 all five tests vanish, pair log orders 3,3,3,3,3
+stride 2 all five tests vanish, pair log orders 3,3,3,3,3
+successive Engel pivots for a,b 14,22,28,-1

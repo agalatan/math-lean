@@ -1,0 +1,7 @@
+classes 68, finite rank 29, complement 39
+ranks: base 16, plus two weighted lines 18, plus mixed orbit alone 38, both orbits 39
+736
+span [('1223', 1), ('1243', 1)] 38 38 total rank 3822 cols 4896
+span [] 16 16 total rank 1648 cols 2144
+span [('1223', 1)] 35 35 total rank 3475 cols 4704
+span [('1243', 1)] 36 36 total rank 3596 cols 4896

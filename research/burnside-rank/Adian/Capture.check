@@ -1,0 +1,8 @@
+weights 41 31 21 12 34 14 24 44
+rows 00000001 24430001 22320001 23220001 21130001 rank 5
+W fixed under the 33 triangular maps and killed at all 5 singular controls
+10 Star pairs, same centralizer line, alpha-orbit rank 4, lower central tail 12 8 5 1 0
+orbits [[14,27,28,31,33,34],[17,27,28,33,34],[24,27,28,33,34],[27,28,33,34],[28],[31],[33],[34]]
+subspaces 0 16 32 48 64 80 96 112 128 144 160 176 192 208 216 218 220 222 224 240 248 249 250 251 252 253 254 255
+singular substitutions send weight 6 to the four-dimensional tail, higher weights to zero
+checked all 120 ordered signed Star increments

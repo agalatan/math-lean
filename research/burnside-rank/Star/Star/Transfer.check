@@ -1,0 +1,11 @@
+marks [7, 9, 11, 11, 8]
+reverse roots 29 active 20 peak 45
+cyclic bounds 42 63
+shift 2 extra cost 22
+shift -2 extra cost 24
+shift 0 extra cost 22
+substitutions, reflections, pentagon rearrangements verified
+free lengths [7, 11, 15, 19, 23]
+compression shift 2 extra cost 66
+compression shift -2 extra cost 68
+compression shift 0 extra cost 50

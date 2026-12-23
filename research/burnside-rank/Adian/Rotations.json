@@ -1,0 +1,206 @@
+{
+  "signed_relator_1733": [
+    [
+      42,
+      "44",
+      6
+    ]
+  ],
+  "signed_relator_1734": [
+    [
+      17,
+      "11",
+      6
+    ]
+  ],
+  "signed_relator_1757": [
+    [
+      17,
+      "11",
+      6
+    ]
+  ],
+  "signed_relator_1781": [
+    [
+      42,
+      "44",
+      6
+    ]
+  ],
+  "signed_relator_1805": [
+    [
+      46,
+      "44",
+      6
+    ],
+    [
+      6,
+      "11",
+      5
+    ],
+    [
+      23,
+      "11",
+      5
+    ]
+  ],
+  "signed_relator_1806": [
+    [
+      34,
+      "44",
+      6
+    ],
+    [
+      43,
+      "11",
+      5
+    ],
+    [
+      24,
+      "11",
+      5
+    ]
+  ],
+  "signed_relator_1845": [
+    [
+      0,
+      "11",
+      7
+    ]
+  ],
+  "signed_relator_1857": [
+    [
+      15,
+      "11",
+      4
+    ],
+    [
+      3,
+      "11",
+      5
+    ]
+  ],
+  "signed_relator_1906": [
+    [
+      27,
+      "44",
+      7
+    ]
+  ],
+  "signed_relator_2027": [
+    [
+      0,
+      "11",
+      7
+    ]
+  ],
+  "signed_relator_2035": [
+    [
+      0,
+      "11",
+      7
+    ]
+  ],
+  "changed_generators_relator_25": [
+    [
+      7,
+      "4112",
+      11
+    ]
+  ],
+  "changed_generators_relator_26": [
+    [
+      25,
+      "1443",
+      11
+    ]
+  ],
+  "changed_generators_relator_28": [
+    [
+      3,
+      "4112",
+      11
+    ]
+  ],
+  "changed_generators_relator_30": [
+    [
+      21,
+      "1443",
+      11
+    ]
+  ],
+  "changed_generators_relator_1757": [
+    [
+      33,
+      "1444",
+      11
+    ],
+    [
+      3,
+      "1142",
+      11
+    ]
+  ],
+  "changed_generators_relator_1781": [
+    [
+      13,
+      "1141",
+      11
+    ],
+    [
+      3,
+      "1443",
+      11
+    ]
+  ],
+  "changed_generators_relator_1798": [
+    [
+      0,
+      "2114",
+      12
+    ]
+  ],
+  "changed_generators_relator_1861": [
+    [
+      0,
+      "1124",
+      8
+    ],
+    [
+      15,
+      "4211",
+      9
+    ]
+  ],
+  "changed_generators_relator_1894": [
+    [
+      19,
+      "4413",
+      9
+    ],
+    [
+      15,
+      "4314",
+      9
+    ]
+  ],
+  "changed_generators_relator_1981": [
+    [
+      0,
+      "2124",
+      10
+    ],
+    [
+      19,
+      "4413",
+      11
+    ]
+  ],
+  "changed_generators_relator_2027": [
+    [
+      5,
+      "1142",
+      11
+    ]
+  ]
+}

@@ -1,0 +1,34 @@
+edge base H 1 hits 12
+  18 a1b1a1b2a3b2a1b1a1b2a3b2a4b4a4b3a2b3 1
+  15 a1b1a1b2a3b2a2b3a2b3a2b3a3b1a1 1
+  18 a1b1a1b3a2b3a4b4a4b2a3b2a4b4a4b2a3b2 1
+  18 a1b1a3b3a2b3a2b3a2b2a3b1a4b4a4b4a4b4 -1
+  15 a1b1a3b3a2b3a2b3a2b2a3b2a1b1a1 -1
+  18 a2b3a2b3a2b3a1b4a4b1a1b1a1b1a1b3a3b2 -1
+  15 b2a3b2a4b4a4b1a1b1a1b1a1b3a3b2 -1
+  18 b2a3b2a4b4a4b2a3b2a4b4a4b3a2b3a1b1a1 -1
+  18 b2a3b3a1b1a1b1a1b1a4b4a1b3a2b3a2b3a2 1
+  15 b2a3b3a1b1a1b1a1b1a4b4a4b2a3b2 1
+  18 b3a2b3a4b4a4b2a3b2a1b1a1b2a3b2a1b1a1 -1
+  18 a4b4a2b2a3b2a3b2a3b3a2b4a1b1a1b1a1b1 -1
+edge a2b3a2 H 0 hits 3
+  15 a1b1a1b2a3b2a2b3a2b3a2b3a3b1a1 -1
+  17 a1b1a3b3a2b3a2b3a4b3a2b3a2b3a3b1a1 -1
+  18 a4b4a2b2a3b2a3b2a3b3a2b4a1b1a1b1a1b1 1
+edge a3b2a3 H 0 hits 3
+  18 a1b1a3b3a2b3a2b3a2b2a3b1a4b4a4b4a4b4 1
+  15 a1b1a3b3a2b3a2b3a2b2a3b2a1b1a1 1
+  17 a1b1a3b3a2b3a2b3a4b3a2b3a2b3a3b1a1 1
+edge b1a1b1 H 0 hits 3
+  18 a2b3a2b3a2b3a1b4a4b1a1b1a1b1a1b3a3b2 1
+  15 b2a3b2a4b4a4b1a1b1a1b1a1b3a3b2 1
+  17 b2a3b3a1b1a1b1a1b2a1b1a1b1a1b3a3b2 1
+edge b4a4b4 H 0 hits 3
+  18 b2a3b3a1b1a1b1a1b1a4b4a1b3a2b3a2b3a2 -1
+  15 b2a3b3a1b1a1b1a1b1a4b4a4b2a3b2 -1
+  17 b2a3b3a1b1a1b1a1b2a1b1a1b1a1b3a3b2 -1
+failure a1b1a1b2a3b2a1b1a1b2a3b2a4b4a4b3a2b3 1
+failure a1b1a1b3a2b3a4b4a4b2a3b2a4b4a4b2a3b2 1
+failure b2a3b2a4b4a4b2a3b2a4b4a4b3a2b3a1b1a1 -1
+failure b3a2b3a4b4a4b2a3b2a1b1a1b2a3b2a1b1a1 -1
+H 1 unbalanced fifths 4

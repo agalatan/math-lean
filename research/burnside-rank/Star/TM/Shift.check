@@ -1,0 +1,41 @@
+cost 1 inputs 1 placements 1 raw 1 compressed 1 branch 0 rank 0
+ k1 exit 1/11 k2 exit 1/13 k3 exit 1/31 k4 exit 1/53 k5 exit 1/111 k6 exit 1/213
+cost 2 inputs 1 placements 1 raw 10 compressed 5 branch 2 rank 16
+ k1 exit 3/11 k2 exit 3/13 k3 exit 3/31 k4 exit 3/53 k5 exit 3/111 k6 exit 3/213
+cost 3 inputs 2 placements 2 raw 18 compressed 8 branch 3 rank 32
+ k1 exit 3/11 k2 exit 4/13 k3 exit 3/31 k4 exit 5/53 k5 exit 3/111 k6 exit 5/213
+cost 4 inputs 6 placements 4 raw 58 compressed 30 branch 6 rank 112
+ k1 closed k2 exit 4/13 k3 exit 4/31 k4 exit 5/53 k5 exit 4/111 k6 exit 5/213
+cost 5 inputs 16 placements 10 raw 195 compressed 103 branch 16 rank 336
+ k1 closed k2 exit 4/13 k3 exit 4/31 k4 exit 6/53 k5 exit 4/111 k6 exit 6/213
+cost 6 inputs 52 placements 31 raw 670 compressed 375 branch 43 rank 1072
+ k1 closed k2 closed k3 exit 6/31 k4 exit 6/53 k5 exit 7/111 k6 exit 6/213
+cost 7 inputs 152 placements 80 raw 2327 compressed 1452 branch 145 rank 3440
+ k1 closed k2 closed k3 exit 6/31 k4 exit 6/53 k5 exit 7/111 k6 exit 6/213
+cost 8 inputs 432 placements 230 raw 7491 compressed 4718 branch 427 rank 10096
+ k1 closed k2 closed k3 exit 7/31 k4 exit 8/53 k5 exit 8/111 k6 exit 8/213
+cost 9 inputs 1120 placements 572 raw 22426 compressed 14591 branch 1261 rank 27728
+ k1 closed k2 closed k3 exit 8/31 k4 exit 8/53 k5 exit 8/111 k6 exit 8/213
+cost 10 inputs 3104 placements 1588 raw 68648 compressed 45361 branch 3557 rank 76160
+ k1 closed k2 closed k3 closed k4 exit 8/53 k5 exit 8/111 k6 exit 8/213
+cost 11 inputs 8832 placements 4456 raw 211789 compressed 142367 branch 10180 rank 215808
+ k1 closed k2 closed k3 closed k4 exit 8/53 k5 exit 9/111 k6 exit 8/213
+cost 12 inputs 25792 placements 12988 raw 670320 compressed 454147 branch 29631 rank 624080
+ k1 closed k2 closed k3 closed k4 exit 12/53 k5 exit 10/111 k6 exit 15/213
+cost 13 inputs 71936 placements 36096 raw 2061443 compressed 1412380 branch 84457 rank 1766352
+ k1 closed k2 closed k3 closed k4 exit 12/53 k5 exit 14/111 k6 exit 15/213
+cost 14 inputs 198144 placements 99360 raw 6176618 compressed 4243079 branch 237798 rank 4915840
+ k1 closed k2 closed k3 closed k4 exit 12/53 k5 exit 14/111 k6 exit 15/213
+cost 15 inputs 532480 placements 266592 raw 18093690 compressed 12499284 branch 659478 rank 13395520
+ k1 closed k2 closed k3 closed k4 exit 12/53 k5 exit 14/111 k6 exit 15/213
+cost 16 inputs 1481728 placements 741648 raw 53504239 compressed 37007607 branch 1840950 rank 37001312
+ k1 closed k2 closed k3 closed k4 exit 12/53 k5 exit 14/111 k6 exit 15/213
+compact raw 91105142 compressed 91105142 branch 4300433 rank 85669024
+cost 17 inputs 4171776 placements 2086752 raw 119597624 compressed 110708313 branch 5169408 rank 103531040
+ k1 closed k2 closed k3 closed k4 exit 12/53 k5 exit 14/111 k6 exit 15/213
+all required loops checked
+k4 missing after 112112221122
+k5 missing after 22112221121121
+k6 missing after 112112221121121
+k5 prefix length 22 persists
+k6 prefix length 22 persists
