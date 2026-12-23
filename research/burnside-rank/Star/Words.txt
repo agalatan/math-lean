@@ -1,0 +1,8 @@
+x3 4 BAba
+x5 8 ABaBAbab
+x7 16 BABabAbABaBAbaba
+x9 34 ABABabAbaBaBAbabABABabAbABaBAbabaa
+x11 68 AABABabAbaBaBAbabaBABabAbABaBAbabABABabAbaBaBAbabABABabAbABaBAbabaaa
+Freely reduced 102 AAABABabAbaBaBAbabaaBABabAbABaBAbabABABabAbaBaBAbabABABabAbABaBAbabaaBABabAbaBaBAbabABABabAbABaBAbabaa
+Cyclically reduced 98 ABABabAbaBaBAbabaaBABabAbABaBAbabABABabAbaBaBAbabABABabAbABaBAbabaaBABabAbaBaBAbabABABabAbABaBAbab
+Conjugating prefix AA

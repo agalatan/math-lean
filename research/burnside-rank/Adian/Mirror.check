@@ -1,0 +1,7 @@
+Free-word shear identities through depth 12
+d 1 edges 10 path [(0, 1), (2, 1), (2, 3), (4, 3), (4, 0)]
+d 2 edges 10 path [(0, 2), (4, 2), (4, 1), (3, 1), (3, 0)]
+d 3 edges 10 path [(0, 3), (1, 3), (1, 4), (2, 4), (2, 0)]
+d 4 edges 10 path [(0, 4), (3, 4), (3, 2), (1, 2), (1, 0)]
+{'same diagonal': 50, 'path': 200, 'exception': 50}
+possible infinite-pair counts among the 25 indexed points 250 275 300

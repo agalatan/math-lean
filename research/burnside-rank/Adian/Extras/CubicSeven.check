@@ -1,0 +1,73 @@
+offset 0
+H 88
+L 2 81
+L 3 74
+L 4 60
+transition passed
+base 142
+residual 70
+pre 62
+excluded 29 lines, admitted 1000 triangles in linear relaxation
+2 150 150 0 0 0
+3 1100 1100 1000 937500 587500
+4 4825 20 0 0 0
+5 15500 1520 40000 0 40000
+6 38760 320 250000 250000 0
+offset 1
+H 88
+L 2 81
+L 3 74
+L 4 60
+transition passed
+base 142
+residual 70
+pre 62
+excluded 29 lines, admitted 1000 triangles in linear relaxation
+2 150 150 0 0 0
+3 1100 1100 1000 312500 612500
+4 4825 20 0 0 0
+5 15500 1520 40000 0 40000
+6 38760 320 250000 250000 0
+offset 2
+H 88
+L 2 81
+L 3 74
+L 4 60
+transition passed
+base 142
+residual 70
+pre 62
+excluded 4 verticals, admitted 25 graphs and 1000 triangles, checking costs below five
+2 150 150 60 0 1500
+3 1100 0 0 0 0
+4 4825 20 0 0 0
+offset 3
+H 88
+L 2 81
+L 3 74
+L 4 60
+transition passed
+base 142
+residual 70
+pre 62
+excluded 29 lines, admitted 1000 triangles in linear relaxation
+2 150 150 0 0 0
+3 1100 1100 1000 1250000 575000
+4 4825 20 0 0 0
+5 15500 1520 40000 0 40000
+6 38760 320 250000 250000 0
+offset 4
+H 88
+L 2 81
+L 3 74
+L 4 60
+transition passed
+base 142
+residual 70
+pre 62
+excluded 29 lines, admitted 1000 triangles in linear relaxation
+2 150 150 0 0 0
+3 1100 1100 1000 1250000 575000
+4 4825 20 0 0 0
+5 15500 1520 40000 0 40000
+6 38760 320 250000 250000 0

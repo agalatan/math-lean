@@ -1,0 +1,16 @@
+core, scale 64000 open lower -675944 adjusted potential min -897536 CC sum 1280000
+short periods 68 oriented phases at first color 256
+PC maximum 1111418 / 64000 max edges 16
+inputs 194 axes 163 fifth-power axes 162
+F2 shares an axis with ['E-', 'F2']
+PT maximum 2240021/192000 J1 7 max edges 18
+CT maximum 181253/12000 6 J1 max edges 15
+TT readings 33652 maximum charge, edges and prices 1008/55 32 3/11 3/10
+HWW self comparison 12 4624 3/2312 3/2312
+All finite overlap checks passed.
+30 strong rows, distinct signed or changed axes 52
+strong axes including F2, new70 and F50 55
+cup product rank bound if infinite 232
+strong IDs 25,26,27,28,30,33,34,36,42,44,45,266,297,1757,1781,1805,1806,1822,1823,1845,1846,1850,1857,1891,1896,1906,1907,1981,2027,2035
+J1 replayed from 23 literal fifth powers
+All 89 Nielsen changes and S149 spelling verified

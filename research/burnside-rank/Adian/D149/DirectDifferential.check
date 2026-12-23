@@ -1,0 +1,11 @@
+base 238
+residual 144
+all two-slope exclusions passed
+aggregate words 9765625, nonzero through seven 16
+conditional exclusions 3750000
+prefix triples 500, quadratic systems 6000, solutions 30000
+base 129
+residual 253
+aggregate words 48828125, sparse nonzero 200
+affine exclusions 60000, quadratic profiles 4
+degree-six conjugacy exclusions 340

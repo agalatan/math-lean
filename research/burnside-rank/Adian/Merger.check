@@ -1,0 +1,88 @@
+M dimension 1 mixed overlaps 7106 plus 34 powers and action checks
+S147 exceptions [ '1141', '2232' ]
+aabAABaBBabAbbABababABABaBabAbABabbabABBAB 35:4
+aabABABaBBabAbABababABBABaBabAABabbabAbbAB 1
+step 1 1
+step 2 1
+step 3 1
+step 4 1
+E 28:1 33:2 34:4 35:4 target 35:1
+bracket 35:1
+bracket 35:4
+bracket 35:4
+0 [
+   2,  5,  8, 14, 17,
+  22, 26, 28, 31, 34,
+  35
+] 1 1
+1 [
+   2,  5,  8, 14, 17,
+  22, 26, 28, 31, 34,
+  35
+] 1 1
+2 [
+   2,  5,  8, 14, 17,
+  22, 26, 28, 31, 34,
+  35
+] 1 1
+H [
+   2,  5,  8, 10, 14, 17,
+  20, 22, 26, 28, 31, 34,
+  35
+] powers [
+  '1', '1', '1', '1',
+  '1', '1', '1', '1',
+  '1', '1', '1', '1',
+  '1'
+]
+weight 2 [
+   8, 14, 17, 22, 26,
+  28, 31, 34, 35
+] [ '35:1' ]
+weight 3 [ 14, 22, 28, 31, 34, 35 ] [ '35:3' ]
+weight 4 [ 28, 35 ] [ '35:3' ]
+weight 5 [] []
+M dimension 4 mixed overlaps 7106 plus 34 powers and action checks
+S147 exceptions []
+aabAABaBBabAbbABababABABaBabAbABabbabABBAB 35:2
+aabABABaBBabAbABababABBABaBabAABabbabAbbAB 35:1
+step 1 1
+step 2 35:1
+step 3 35:4
+step 4 1
+E 28:1 33:2 34:4 35:4 36:3 37:3 target 35:2
+bracket 35:2
+bracket 35:3
+bracket 35:3
+0 [
+   2,  5,  8, 14, 17,
+  22, 26, 28, 31, 34,
+  35
+] 1 1
+1 [
+   2,  5,  8, 14, 17,
+  22, 26, 28, 31, 34,
+  35
+] 35:4 36:3 35:3 36:2
+2 [
+   2,  5,  8, 14, 17,
+  22, 26, 28, 31, 34,
+  35
+] 35:2 36:2 35:4 36:3
+H [
+   2,  5,  8, 10, 14, 17,
+  20, 22, 26, 28, 31, 34,
+  35, 36
+] powers [
+  '1', '1', '1', '1',
+  '1', '1', '1', '1',
+  '1', '1', '1', '1',
+  '1', '1'
+]
+weight 2 [
+   8, 14, 17, 22, 26,
+  28, 31, 34, 35, 36
+] [ '35:2', '35:1 36:3' ]
+weight 3 [ 14, 22, 28, 31, 34, 35 ] [ '35:2' ]
+weight 4 [ 28, 35 ] [ '35:1' ]
+weight 5 [] []

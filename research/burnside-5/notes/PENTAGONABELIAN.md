@@ -89,7 +89,9 @@ image. This gives 2 and then 3. If $C\ne0$, the group
 $F/(S[N,N])$ is itself a finite solvable extension of $R$ by $C$
 and is not a 5-group.
 
-**Size restriction.** Using [Monomial](../../burnside-star/rank/Monomial.md),
+**Size restriction.** [S168](DEGREE125.md) strengthens the factor 125
+below to 625 by eliminating degree 125 in every remaining class.
+Using [Monomial](../../burnside-star/rank/Monomial.md),
 for every prime $\ell\ne5$ the valuation $v_\ell(|C|)$ is divisible by
 $125\operatorname{ord}_5(\ell)$. In particular $|C|$ is a perfect
 125th power, and if nontrivial it is at least $11^{125}$.
