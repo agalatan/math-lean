@@ -124,16 +124,14 @@ $\ell^j C/\ell^{j+1} C$. Summing the dimensions gives the valuation.
 Finally $\ell^{\operatorname{ord}_5(\ell)}$ is a prime power greater
 than one congruent to one modulo five, hence at least eleven.
 
-**Where to test.** With the additional input of
-[BF38 §§2.1–2.3](../../burnside-frontier/notes/INFINITE_ORDER_J2_AND_CLASS6_COHOMOLOGY_FRONTIER.md),
-the linear quotient $Q$ must have class at least six. Indeed the
+**Where to test.** By [S165](CLASS6.md), with the class-five input of
+[BF38 §§2.1–2.2](../../burnside-frontier/notes/INFINITE_ORDER_J2_AND_CLASS6_COHOMOLOGY_FRONTIER.md),
+the linear quotient $Q$ must have class at least seven. Indeed the
 surjection gives an affine cocycle that is not a coboundary since
 it takes nonzero values on the kernel of the linear action.
 Inflate to $G_5$ and apply the all-prime exclusion through class
-five there. Also $Q/\gamma_6(Q)$ is nonmetabelian of order at
-least $5^8$ by §2.1, so $|Q|\ge5^9$. At class six BF38 excludes
-characteristic $1{,}000{,}081$ as well. Rational vanishing alone
-leaves the possible torsion primes open.
+six. Also $Q/\gamma_6(Q)$ is nonmetabelian of order at
+least $5^8$ by BF38 §2.1, so $|Q|\ge5^{10}$.
 
 These are restrictions on the full short presentation. They decide
 neither perfection at seven nor the value of $J_2$ in $B(2,5)$.
