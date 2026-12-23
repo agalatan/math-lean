@@ -630,12 +630,13 @@ one of the $\binom{83}{2}=3403$ pairs, checked in
 **rejectReorderings**. This proves the claim for all permutations.
 The test does not rule out changing the roots or their placements.
 
-### Exact lattice obstruction for the first two lift layers
+### Exact lattice obstruction through ordinary weight ten
 
-[Task #781](https://github.com/agalatan/math-lean/issues/781) ·
+[Task #812](https://github.com/agalatan/math-lean/issues/812), following
+[task #781](https://github.com/agalatan/math-lean/issues/781) ·
 codex-2127.  Change each of the 76 heavy roots on the right by an
-ordinary Lyndon commutator, keeping its placement and exponent.  For
-weights seven and eight the area-plus-degree-fourteen score still
+ordinary Lyndon commutator, keeping its placement and exponent.  Through
+weights seven to ten the area-plus-degree-fourteen score still
 cannot be cleared while preserving both the degree-fifteen quotient
 and the **exact integral** BF37 translation.
 
@@ -683,7 +684,11 @@ gives 123.  Thus every integral combination of the weight-seven
 changes which preserves BF37 exactly and preserves degree fifteen
 also preserves the nonzero score.  Adjoining all
 \(30\cdot76=2280\) weight-eight columns, saturating the combined
-matrix again, gives the same ranks 123 and 123.
+matrix again, gives the same ranks 123 and 123.  The 56 new
+weight-nine Lyndon tails add 4,256 columns, for 7,904 in total; the 99
+new weight-ten tails add 7,524 more, for 15,428 in total.  At each stage
+the exact BF matrix still has entry gcd five, the saturation terminates
+after one divided-relation step, and the two ranks remain 123 and 123.
 
 There is a quadratic point in passing from individual columns to
 simultaneous root changes.  Displacement changes for every column are
@@ -695,10 +700,16 @@ of \(gw^r\), for \(1\le r\le5\).  The remaining mixed term is
  \sum_r B(X_r,Y_r)+
  \sum_{r<s}\bigl(B(X_r,Y_s)+B(Y_r,X_s)\bigr).
 \]
-The checker verifies that it is zero modulo 25 for all
-\(76\cdot48^2=175104\) ordered cell/tail-pair cases.  Bilinearity then
-handles arbitrary integral combinations, and the signed outer power
-only scales the result.  In the Magnus calculation two tails first
+The 203 Lyndon tails through weight ten have 92 distinct BF translation
+vectors modulo 25.  Since the displayed expression is bilinear and
+depends only on those vectors, it suffices to check
+\(76\cdot92^2=643264\) ordered cell/translation-pair cases.  They all
+vanish.  Through weight eight the 48 tails reduce to 34 translation
+vectors, so the current checker uses \(76\cdot34^2=87856\) cases; this
+is the compressed form of the earlier raw
+\(76\cdot48^2=175104\)-case audit.  Bilinearity then handles arbitrary
+integral combinations, and the signed outer power only scales the
+result.  In the Magnus calculation two tails first
 interact in degree at least \(7+7+3=17\); a single change starts in
 degree eleven, so interaction with another fifth starts in degree
 sixteen.  Neither affects the degree-fifteen rows.  These checks prove
@@ -710,14 +721,14 @@ replays the Smith form and the exact saturation:
 
 ~~~sh
 node research/burnside-star/rank/HeavyRootLattice.cjs
-node research/burnside-star/rank/HeavyRootLattice.cjs --max-weight 8
+node research/burnside-star/rank/HeavyRootLattice.cjs --max-weight 10
 ~~~
 
 The first command needs Node.js and Python with SymPy; the second is a
 longer all-column replay.  It also asserts the 42,500 short-law checks,
-the 175,104 mixed-tail checks and every stated rank rather than merely
-printing them.  We have not yet adjoined ordinary weights
-nine through eleven, nor proved that the restricted fifth component
+the 643,264 mixed-translation checks and every stated rank rather than
+merely printing them.  We have not yet adjoined ordinary weight eleven,
+nor proved that the restricted fifth component
 and the deeper exact-BF tail add no new columns.  Consequently this is
 an obstruction for the stated lift layers, not a proof about arbitrary
 representatives of the three \(C_6\)-classes and not a decision in the
