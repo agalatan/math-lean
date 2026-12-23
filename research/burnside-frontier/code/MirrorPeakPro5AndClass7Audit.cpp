@@ -892,7 +892,7 @@ SBig crt_signed(const vector<SplitPrime>& primes, int K, const vector<uint32_t>&
 }
 
 struct SpTerm { uint16_t col; int8_t sgn; uint8_t exp; };
-struct SpRow { uint8_t len = 0; SpTerm t[8]; };
+struct SpRow { uint8_t len = 0; SpTerm t[12]; };
 
 uint32_t det_mod_p(int N, const vector<SpRow>& rows, const vector<int>& sel,
                    uint32_t p, const uint32_t zpow[5]) {
@@ -1433,10 +1433,39 @@ void run(bool deep) {
   }
   assert(1 + wreath_bad + strict_gcd1 + split_11_full == 15625);
   assert(strict_gcd1 == 15296 && split_11_full == 4 && wreath_bad == 324);
+  {
+    // Verify slot-5 Heisenberg projection invariance on the 325 rejected arrays (1 zero + 324 rank<15):
+    for (int i = 1; i <= 4; ++i)
+      for (int j = 1; j <= 4; ++j)
+        assert(slot_q18[i][j][5] == uint8_t((i * j) % 5) ||
+               slot_q18[i][j][5] == uint8_t((5 - (i * j) % 5) % 5));
+    auto proj_ij = [&](const SlotArr& z) {
+      SlotArr p{};
+      int z11 = z[0];
+      for (int i = 1; i <= 4; ++i)
+        for (int j = 1; j <= 4; ++j)
+          p[(i - 1) * 4 + (j - 1)] = uint8_t((z[(i - 1) * 4 + (j - 1)] + 5 - (i * j * z11) % 5) % 5);
+      return p;
+    };
+    set<SlotArr> rej_proj;
+    for (size_t aid = 0; aid < unique_arrs.size(); ++aid)
+      if (!arr_g5_strict[aid]) rej_proj.insert(proj_ij(unique_arrs[aid]));
+    assert(rej_proj.size() == 121);
+    for (const auto& p : rej_proj) {
+      SlotArr tr{}, dbl{};
+      for (int i = 1; i <= 4; ++i)
+        for (int j = 1; j <= 4; ++j) {
+          tr[(i - 1) * 4 + (j - 1)] = p[(j - 1) * 4 + (i - 1)];
+          int i2 = (2 * i) % 5, j2 = (2 * j) % 5;
+          dbl[(i - 1) * 4 + (j - 1)] = p[(i2 - 1) * 4 + (j2 - 1)];
+        }
+      assert(rej_proj.count(proj_ij(tr)) && rej_proj.count(proj_ij(dbl)));
+    }
+  }
 
   vector<uint8_t> l2_g5(total_l2, 0);
   for (int i = 0; i < total_l2; ++i) l2_g5[i] = arr_g5_strict[l2_to_arr[i]];
-  cout << "  [3A] 16-slot census: 15,625 arrays = 1 zero + 324 wreath + 15,296 (Norm-GCD=1) + 4 (split-11 full rank 15/15)!\n" << flush;
+  cout << "  [3A] 16-slot census: 15,625 arrays = 1 zero + 324 (rank<15, 121 mod ij) + 15,296 (Norm-GCD=1) + 4 (split-11 full rank 15/15)!\n" << flush;
 
   // [3B] Build G_up (|G_up| = 800) and the 11 minimal single-swap central points:
   pair<int, int> defs[19]; bool has_def[19]{};
@@ -1518,7 +1547,10 @@ void run(bool deep) {
   vector<bool> keep_orb(up_orbs.size(), true);
   vector<int> ord(up_orbs.size());
   for (size_t i = 0; i < ord.size(); ++i) ord[i] = (int)i;
-  sort(ord.begin(), ord.end(), [&](int a, int b) { return up_orbs[a].size() > up_orbs[b].size(); });
+  sort(ord.begin(), ord.end(), [&](int a, int b) {
+    if (up_orbs[a].size() != up_orbs[b].size()) return up_orbs[a].size() > up_orbs[b].size();
+    return up_orbs[a][0] < up_orbs[b][0];
+  });
   for (int id : ord) {
     bool ok = true;
     for (auto z : up_orbs[id]) {
@@ -1598,22 +1630,16 @@ void run(bool deep) {
     return c;
   };
 
-  vector<Mat13> try_mats;
-  try_mats.reserve(1602);
-  try_mats.push_back(I13);
-  try_mats.push_back(M_swap);
-  for (const auto& M : G_up) {
-    try_mats.push_back(M);
-    try_mats.push_back(mul_mat13(M, M_swap));
-  }
-
-  // Default fast mode tests Central points {0, 3} (99 + 99 = 198 orbits, incl. the lone 3-pair orbit);
-  // --deep tests ALL 11 central points (4,255 orbits)!
+  // Pure-G_up admissible markings only (zero post-orbit M_swap! At most one initial M_swap
+  // entered the 11 retained central strata above per S165 §3).
+  // Default fast mode tests Central points {0, 3} (99 4-pair + 99 nonconsecutive 3-pair = 198 orbits);
+  // --deep tests ALL 11 central points (3,412 4-pair + 843 nonconsecutive 3-pair = 4,255 orbits)!
   vector<size_t> z_indices;
   if (deep) { for (size_t i = 0; i < 11; ++i) z_indices.push_back(i); }
   else z_indices = {0, 3};
 
-  vector<Char13> good4_reps, lone_reps;
+  vector<Char13> good4_reps, split3_reps;
+  int cnt_11111 = 0, cnt_11110 = 0, cnt_11010 = 0;
   for (size_t zi : z_indices) {
     Cent4 z = central_reps[zi];
     vector<Mat13> gens_z;
@@ -1621,9 +1647,10 @@ void run(bool deep) {
     for (const auto& M : G_up) if (proj4(act13(M, lift4(z))) == z) gens_z.push_back(M);
 
     vector<uint8_t> vis(1953125, 0);
-    vector<vector<int>> z_orbs;
+    vector<int> orb_first;
     for (int st = 0; st < 1953125; ++st) {
       if (vis[st]) continue;
+      orb_first.push_back(st);
       vector<int> orb = {st};
       vis[st] = 1;
       for (size_t qi = 0; qi < orb.size(); ++qi) {
@@ -1633,43 +1660,52 @@ void run(bool deep) {
           if (!vis[ni]) { vis[ni] = 1; orb.push_back(ni); }
         }
       }
-      z_orbs.push_back(std::move(orb));
     }
-
-    vector<uint8_t> z_found(z_orbs.size(), 0);
-    vector<Char13> z_chosen(z_orbs.size());
-    #ifdef _OPENMP
-    #pragma omp parallel for schedule(dynamic)
-    #endif
-    for (size_t oi = 0; oi < z_orbs.size(); ++oi) {
-      const auto& orb = z_orbs[oi];
-      z_chosen[oi] = unidx9(orb[0], z);
-      size_t stride = max<size_t>(1, orb.size() / 17);
-      bool ok = false;
-      for (const auto& M : try_mats) {
-        for (size_t ei = 0; ei < orb.size(); ei += stride) {
-          Char13 cand = act13(M, unidx9(orb[ei], z));
-          if (is_all4_g5_good(cand)) { z_chosen[oi] = cand; z_found[oi] = 1; ok = true; break; }
+    int z4 = 0, z3 = 0;
+    for (int st0 : orb_first) {
+      Char13 c0 = unidx9(st0, z);
+      int sbit = 0;
+      for (int m = 0; m < 5; ++m) sbit += is_pair_g5_good(m, c0);
+      if (sbit == 5) {
+        ++cnt_11111; ++z4;
+        good4_reps.push_back(c0);
+      } else if (sbit == 4) {
+        ++cnt_11110; ++z4;
+        Char13 cur = c0;
+        for (int r = 0; r < 5; ++r) {
+          if (is_all4_g5_good(cur)) break;
+          cur = act13(M_conj[0], cur);
         }
-        if (ok) break;
+        assert(is_all4_g5_good(cur));
+        good4_reps.push_back(cur);
+      } else {
+        assert(sbit == 3);
+        ++cnt_11010; ++z3;
+        Char13 cur = c0;
+        for (int r = 0; r < 5; ++r) {
+          if (is_pair_g5_good(0, cur) && is_pair_g5_good(1, cur) && !is_pair_g5_good(2, cur) &&
+              is_pair_g5_good(3, cur) && !is_pair_g5_good(4, cur)) break;
+          cur = act13(M_conj[0], cur);
+        }
+        assert(is_pair_g5_good(0, cur) && is_pair_g5_good(1, cur) && is_pair_g5_good(3, cur));
+        split3_reps.push_back(cur);
       }
     }
-    int ok_cnt = 0;
-    for (size_t oi = 0; oi < z_orbs.size(); ++oi) {
-      if (z_found[oi]) { good4_reps.push_back(z_chosen[oi]); ++ok_cnt; }
-      else lone_reps.push_back(z_chosen[oi]);
-    }
     cout << "  [Central point " << zi << " (" << int(z[0]) << "," << int(z[1]) << "," << int(z[2]) << "," << int(z[3])
-         << ")] orbits=" << z_orbs.size() << " | 4-pair G5_good=" << ok_cnt << "\n" << flush;
+         << ")] orbits=" << orb_first.size() << " | 4-pair=" << z4 << " | 11010-split3=" << z3 << "\n" << flush;
   }
-  assert(lone_reps.size() == 1);
-  if (deep) assert(good4_reps.size() == 4254);
-  else assert(good4_reps.size() == 99 + 98);
+  if (deep) {
+    assert(cnt_11111 == 2761 && cnt_11110 == 651 && cnt_11010 == 843);
+    assert(good4_reps.size() == 3412 && split3_reps.size() == 843);
+  } else {
+    assert(good4_reps.size() == 99 && split3_reps.size() == 99);
+  }
 
   // [3C] Certify all 4-pair 375x375 product systems across ALL primes ell != 5:
-  int resolved_via_fld = 0;
+  int resolved_via_fld = 0, resolved4_non11 = 0;
+  int min4_hist[7]{};
   #ifdef _OPENMP
-  #pragma omp parallel for schedule(dynamic) reduction(+:resolved_via_fld)
+  #pragma omp parallel for schedule(dynamic) reduction(+:resolved_via_fld,resolved4_non11)
   #endif
   for (size_t oi = 0; oi < good4_reps.size(); ++oi) {
     const Char13& c = good4_reps[oi];
@@ -1731,31 +1767,49 @@ void run(bool deep) {
       }
     }
     UBig g(0);
+    int used = 0;
     for (int att = 0; att < 6; ++att) {
       vector<int> sel = select_pivot_rows(375, rows, att * 521, primes[att % 5]);
       assert((int)sel.size() == 375);
       UBig nm = minor_norm_stripped(375, rows, sel, primes, 23);
       if (nm.is_zero()) continue;
+      ++used;
       g = g.is_zero() ? nm : gcd_ubig(g, nm);
       if (g.is_one()) break;
     }
-    if (!g.is_one()) {
-      for (uint64_t ell : factor_ubig_residual(g))
+    assert(!g.is_zero());
+    if (g.is_one()) {
+      #ifdef _OPENMP
+      #pragma omp atomic
+      #endif
+      ++min4_hist[used];
+    } else {
+      auto fac = factor_ubig_residual(g);
+      if (fac != vector<uint64_t>{11ULL}) ++resolved4_non11;
+      for (uint64_t ell : fac)
         assert(full_rank_all_roots_mod_prime(375, rows, ell));
       ++resolved_via_fld;
     }
   }
-  cout << "  [3C] Certified all " << good4_reps.size() << " / " << good4_reps.size()
-       << " 4-pair 375x375 systems across all primes ell != 5 (split-residual F_{l^d} checks=" << resolved_via_fld << ")!\n" << flush;
-
-  // [3D] Certify the unique 3-pair 750x750 orbit across ALL primes ell != 5:
-  Char13 sw = act13(M_swap, lone_reps[0]);
-  for (int rot_a = 0; rot_a < 5; ++rot_a) {
-    if (is_pair_g5_good(3, sw) && is_pair_g5_good(4, sw) && is_pair_g5_good(0, sw)) break;
-    sw = act13(M_conj[0], sw);
+  if (deep) {
+    assert(resolved_via_fld == 107 && resolved4_non11 == 1);
+    assert(min4_hist[1] == 0 && min4_hist[2] == 2608 && min4_hist[3] == 472 &&
+           min4_hist[4] == 147 && min4_hist[5] == 58 && min4_hist[6] == 20);
   }
-  assert(is_pair_g5_good(3, sw) && is_pair_g5_good(4, sw) && is_pair_g5_good(0, sw));
-  {
+  cout << "  [3C] Certified all " << good4_reps.size() << " / " << good4_reps.size()
+       << " 4-pair 375x375 systems across all primes ell != 5 (split-residual F_{l^d} checks="
+       << resolved_via_fld << ", non11=" << resolved4_non11
+       << ", hist=[1:" << min4_hist[1] << ",2:" << min4_hist[2] << ",3:" << min4_hist[3]
+       << ",4:" << min4_hist[4] << ",5:" << min4_hist[5] << ",6:" << min4_hist[6] << "])!\n" << flush;
+
+  // [3D] Certify all nonconsecutive 3-pair (11010) orbits via 500x125 5-cycle norm + monomial loop:
+  int resolved3_fld = 0;
+  int min3_hist[7]{};
+  #ifdef _OPENMP
+  #pragma omp parallel for schedule(dynamic) reduction(+:resolved3_fld)
+  #endif
+  for (size_t oi = 0; oi < split3_reps.size(); ++oi) {
+    const Char13& c = split3_reps[oi];
     struct Mon625 { array<int, 625> to; array<uint8_t, 625> ph; };
     auto mul_L = [](const Mon625& X, const Mon625& Y) {
       Mon625 Z{};
@@ -1771,69 +1825,117 @@ void run(bool deep) {
       for (int i = 0; i < 625; ++i) {
         L[m].to[i] = B_to[m][i];
         int s = 0;
-        for (int k = 0; k < 13; ++k) s += B_apart[m][i][k] * sw[k];
+        for (int k = 0; k < 13; ++k) s += B_apart[m][i][k] * c[k];
         L[m].ph[i] = uint8_t(s % 5);
         Ls[m][0].to[i] = i; Ls[m][0].ph[i] = 0;
       }
       for (int s = 1; s < 5; ++s) Ls[m][s] = mul_L(Ls[m][s - 1], L[m]);
     }
-    array<int, 625> cyc0, ph0, cyc4, ph4, u2_col;
-    cyc0.fill(-1); cyc4.fill(-1); u2_col.fill(-1);
-    int n0 = 0, n4 = 0, nu2 = 0;
-    for (int i = 0; i < 625; ++i) {
-      if (cyc0[i] == -1) {
-        int cur = i, p = 0;
-        for (int st = 0; st < 5; ++st) { cyc0[cur] = n0; ph0[cur] = p; p = (p + L[0].ph[cur]) % 5; cur = L[0].to[cur]; }
-        assert(cur == i && p == 0); ++n0;
-      }
-      if (cyc4[i] == -1) {
-        int cur = i, p = 0;
-        for (int st = 0; st < 5; ++st) { cyc4[cur] = 125 + n4; ph4[cur] = p; p = (p + L[4].ph[cur]) % 5; cur = L[4].to[cur]; }
-        assert(cur == i && p == 0); ++n4;
-      }
-    }
-    vector<bool> vis2(625, false);
-    for (int i = 0; i < 625; ++i) if (!vis2[i]) {
-      int cur = i;
-      for (int st = 0; st < 5; ++st) { vis2[cur] = true; if (st > 0) u2_col[cur] = 250 + (nu2++); cur = L[2].to[cur]; }
-      assert(cur == i);
-    }
-    assert(n0 == 125 && n4 == 125 && nu2 == 500);
-
-    vector<SpRow> rows750(2500);
-    for (int s = 1; s <= 4; ++s) {
-      Mon625 M43  = mul_L(Ls[4][s], Ls[3][s]);
-      Mon625 M432 = mul_L(M43, Ls[2][s]);
-      int base_r = (s - 1) * 625;
-      for (int i = 0; i < 625; ++i) {
-        rows750[base_r + i].t[rows750[base_r + i].len++] = {uint16_t(cyc0[i]), -1, uint8_t(ph0[i])};
-        rows750[base_r + M432.to[i]].t[rows750[base_r + M432.to[i]].len++] = {uint16_t(cyc0[i]), +1, uint8_t((ph0[i] + M432.ph[i]) % 5)};
-        rows750[base_r + i].t[rows750[base_r + i].len++] = {uint16_t(cyc4[i]), -1, uint8_t(ph4[i])};
-        rows750[base_r + M43.to[i]].t[rows750[base_r + M43.to[i]].len++] = {uint16_t(cyc4[i]), +1, uint8_t((ph4[i] + M43.ph[i]) % 5)};
-        if (u2_col[i] >= 0) {
-          rows750[base_r + M43.to[i]].t[rows750[base_r + M43.to[i]].len++] = {uint16_t(u2_col[i]), +1, M43.ph[i]};
-          rows750[base_r + M432.to[i]].t[rows750[base_r + M432.to[i]].len++] = {uint16_t(u2_col[i]), -1, M432.ph[i]};
+    // 1) Pure-monomial Fix(P_1..P_4) == {0} across every characteristic ell != 5:
+    Mon625 Ps[5];
+    for (int s = 1; s <= 4; ++s) Ps[s] = mul_L(Ls[4][s], Ls[3][s]);
+    int comp_ph[625];
+    fill(comp_ph, comp_ph + 625, -1);
+    for (int st = 0; st < 625; ++st) if (comp_ph[st] == -1) {
+      comp_ph[st] = 0;
+      vector<int> q = {st};
+      bool conflict = false;
+      for (size_t qi = 0; qi < q.size(); ++qi) {
+        int u = q[qi];
+        for (int s = 1; s <= 4; ++s) {
+          int v = Ps[s].to[u];
+          int np = (comp_ph[u] + Ps[s].ph[u]) % 5;
+          if (comp_ph[v] == -1) { comp_ph[v] = np; q.push_back(v); }
+          else if (comp_ph[v] != np) conflict = true;
         }
       }
+      assert(conflict);
     }
+    // 2) Parameterize v_1 in Fix(L_1) (125 cols) and build the 500x125 cycle-norm system
+    // N_s (I - L_4^s L_3^s L_2^s) v_1 = 0 (Hadamard |c_m| <= 1.6 * 10^125 < 2^417, 16 primes > 2^478):
+    int cyc1[625], ph1[625];
+    fill(cyc1, cyc1 + 625, -1);
+    int nc1 = 0;
+    for (int i = 0; i < 625; ++i) if (cyc1[i] == -1) {
+      int cur = i, p = 0;
+      for (int st = 0; st < 5; ++st) {
+        cyc1[cur] = nc1;
+        ph1[cur] = p;
+        p = (p + L[1].ph[cur]) % 5;
+        cur = L[1].to[cur];
+      }
+      assert(cur == i && p == 0);
+      ++nc1;
+    }
+    assert(nc1 == 125);
+    vector<SpRow> rows125;
+    rows125.reserve(500);
+    for (int s = 1; s <= 4; ++s) {
+      Mon625 Qs = mul_L(Ps[s], Ls[2][s]);
+      Mon625 Pt[5], PtQ[5];
+      for (int i = 0; i < 625; ++i) { Pt[0].to[i] = i; Pt[0].ph[i] = 0; }
+      for (int t = 1; t < 5; ++t) Pt[t] = mul_L(Pt[t - 1], Ps[s]);
+      Mon625 P5 = mul_L(Pt[4], Ps[s]);
+      for (int i = 0; i < 625; ++i) assert(P5.to[i] == i && P5.ph[i] == 0);
+      for (int t = 0; t < 5; ++t) PtQ[t] = mul_L(Pt[t], Qs);
+      vector<SpRow> srows(625);
+      for (int t = 0; t < 5; ++t) {
+        for (int i = 0; i < 625; ++i) {
+          uint16_t col = uint16_t(cyc1[i]);
+          uint8_t ph = uint8_t(ph1[i]);
+          SpRow& r1 = srows[Pt[t].to[i]];
+          r1.t[r1.len++] = {col, +1, uint8_t((ph + Pt[t].ph[i]) % 5)};
+          SpRow& r2 = srows[PtQ[t].to[i]];
+          r2.t[r2.len++] = {col, -1, uint8_t((ph + PtQ[t].ph[i]) % 5)};
+        }
+      }
+      vector<uint8_t> seen_p(625, 0);
+      int ncyc = 0;
+      for (int i = 0; i < 625; ++i) if (!seen_p[i]) {
+        int cur = i;
+        for (int st = 0; st < 5; ++st) { seen_p[cur] = 1; cur = Ps[s].to[cur]; }
+        rows125.push_back(srows[i]);
+        ++ncyc;
+      }
+      assert(ncyc == 125);
+    }
+    assert(rows125.size() == 500);
     UBig g(0);
-    int used750 = 0;
+    int used = 0;
     for (int att = 0; att < 6; ++att) {
-      vector<int> sel = select_pivot_rows(750, rows750, att * 521, primes[att % 5]);
-      assert((int)sel.size() == 750);
-      UBig nm = minor_norm_stripped(750, rows750, sel, primes, 45);
+      vector<int> sel = select_pivot_rows(125, rows125, att * 131, primes[att % 5]);
+      assert((int)sel.size() == 125);
+      UBig nm = minor_norm_stripped(125, rows125, sel, primes, 16);
       if (nm.is_zero()) continue;
-      ++used750;
+      ++used;
       g = g.is_zero() ? nm : gcd_ubig(g, nm);
       if (g.is_one()) break;
     }
-    if (!g.is_one()) {
-      for (uint64_t ell : factor_ubig_residual(g))
-        assert(full_rank_all_roots_mod_prime(750, rows750, ell));
+    assert(!g.is_zero());
+    if (g.is_one()) {
+      #ifdef _OPENMP
+      #pragma omp atomic
+      #endif
+      ++min3_hist[used];
+    } else {
+      auto fac = factor_ubig_residual(g);
+      assert((fac == vector<uint64_t>{11ULL}));
+      for (uint64_t ell : fac)
+        assert(full_rank_all_roots_mod_prime(125, rows125, ell));
+      ++resolved3_fld;
     }
-    double sec = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
-    cout << "  [3D] Certified lone 3-pair 750x750 orbit across all primes ell != 5 (minors=" << used750 << ", " << sec << "s)!\n" << flush;
   }
+  if (deep) {
+    assert(resolved3_fld == 6);
+    assert(min3_hist[1] == 126 && min3_hist[2] == 522 && min3_hist[3] == 114 &&
+           min3_hist[4] == 51 && min3_hist[5] == 15 && min3_hist[6] == 9);
+  }
+  double sec = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
+  cout << "  [3D] Certified all " << split3_reps.size() << " / " << split3_reps.size()
+       << " nonconsecutive 3-pair (11010) 500x125 systems across all primes ell != 5 (split-11 F_11 full-rank checks="
+       << resolved3_fld << ", hist=[1:" << min3_hist[1] << ",2:" << min3_hist[2]
+       << ",3:" << min3_hist[3] << ",4:" << min3_hist[4] << ",5:" << min3_hist[5]
+       << ",6:" << min3_hist[6] << "], " << sec << "s)!\n" << flush;
 }
 
 } // namespace Part3
