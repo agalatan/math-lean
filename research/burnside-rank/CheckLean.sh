@@ -18,3 +18,5 @@ lean -j1 -DwarningAsError=true Pentagon.lean
 lean -j1 -DwarningAsError=true Sharpness.lean
 lean -j1 -DwarningAsError=true Matching.lean
 lean -j1 -DwarningAsError=true Mixed/MixedLifts.lean
+lean -j1 -DwarningAsError=true Deck/FiveRows.lean
+lean -j1 -DwarningAsError=true Deck/Axis.lean
