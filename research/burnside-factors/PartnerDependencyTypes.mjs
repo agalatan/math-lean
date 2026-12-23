@@ -164,14 +164,16 @@ for(const [rows,minLength] of [[recent,22],[mixed,22],[old,0]]){
   }
 }
 assert(remaining.size===0 && pivots.size===422 && [...pivots].filter(w=>w.length===22).length===270);
+if(process.argv[5])fs.writeFileSync(process.argv[5],[...pivots].join('\n')+'\n');
 console.log('triangular root-coordinate pivots: old=152 new=270; old-only=152 mixed=265 new-only=5');
 const counts={};
 const inc=k=>counts[k]=(counts[k]??0)+1;
-const queries=new Map();
+const queries=new Map(), primitiveQueries=new Map();
 const radius=Number(process.argv[4]??11);
 assert(lines.length===422 && (radius===10 || radius===11));
-const query=(label,w)=>{
+const query=(label,w,primitive=false)=>{
   assert(yexp(w)===0 && exponent(w,0)===0);
+  if(primitive && w.length && !primitiveQueries.has(show(w)))primitiveQueries.set(show(w),label);
   if(!w.length || shortFifth(w,radius)){inc('short fifth membership');return;}
   if(!queries.has(show(w)))queries.set(show(w),label);
 };
@@ -190,7 +192,7 @@ for(const [id,line] of lines.entries()){
   const label='r'+id;
   if(terms.length===2){
     const t=torsionPair(terms);
-    if(t){assert(!recent.includes(supports[id]));inc('pair torsion norm');for(const w of t.X)query(label,w);continue;}
+    if(t){assert(cyclic(t.root).core.length===2);assert(!recent.includes(supports[id]));inc('pair torsion norm');for(const w of t.X)query(label,w,true);continue;}
     const cs=conjugators(terms[0],inv(terms[1]));
     if(cs.length){
       assert(recent.includes(supports[id]));
@@ -205,12 +207,12 @@ for(const [id,line] of lines.entries()){
       const g=candidates.sort((a,b)=>a.length-b.length)[0];
       assert(eq(conj(g,terms[0]),inv(terms[1])));
       console.log('conjugate',label,show(g),terms.map(show).join(' '));
-      inc('pair conjugate roots');query(label,g);continue;
+      inc('pair conjugate roots');query(label,g,true);continue;
     }
   }
   if(terms.length===3){
     const t=triangle(terms);
-    if(t){inc('norm triangle');query(label,t.A);for(const w of t.X)query(label,w);continue;}
+    if(t){assert(cyclic(t.root).core.length===2);inc('norm triangle');query(label,t.A);for(const w of t.X)query(label,w,true);continue;}
   }
   throw Error('unclassified '+line);
 }
@@ -220,3 +222,11 @@ assert(queries.size===(radius===11?1054:1336));
 console.log('dependency types',counts);
 console.log('membership queries',queries.size);
 if(process.argv[3])fs.writeFileSync(process.argv[3],[...queries].map(([w,k])=>k+' '+w).join('\n')+'\n');
+
+if(process.argv[6])fs.writeFileSync(process.argv[6],[...primitiveQueries].map(([w,k])=>k+" "+w).join("\n")+"\n");
+assert(primitiveQueries.size===1592);
+const example=parse('x4y1x1y1x3y4x4y4x4y4x4y4x4y4x1y4x4y4x1');
+const h=fifthRoot(example);
+assert(eq(h,parse('x4y1x1y1x3y4x1y4x4y4x1')) && cyclic(h).core.length===2);
+assert(primitiveQueries.has(show(example)));
+console.log("primitive auxiliary queries",primitiveQueries.size);

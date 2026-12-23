@@ -97,7 +97,7 @@ struct Graph {
         g.swap(h);
     }
     // Check full permutations on defined ports, and unique y loop.
-    void audit(uint64_t expectedY=1){
+    int64_t audit(uint64_t expectedY=1){
         int base=rep(0);
         uint64_t missing[2]={}, fixed[2]={}, five[2]={}, live=0;
         for(int i=0;i<int(g.size());++i) if(g[i].up<0){
@@ -116,9 +116,11 @@ struct Graph {
         }
         assert(fixed[0]==0 && fixed[1]==expectedY && five[0]%5==0 && five[1]%5==0);
         assert(move(0,0,1,false)>=0 && move(0,0,1,false)!=base);
+        const int64_t rank=1+4*int64_t((five[0]+five[1])/5)-int64_t(live);
         cout<<" points="<<live<<" x5="<<five[0]/5<<" y5="<<five[1]/5
-            <<" rank="<<int64_t(1)+4*int64_t((five[0]+five[1])/5)-int64_t(live)
+            <<" rank="<<rank
             <<" xfixed="<<fixed[0]<<" yfixed="<<fixed[1]<<" freeX="<<missing[0]<<" freeY="<<missing[1];
+        return rank;
     }
 };
 void push(Word& z,pair<int,int> t){
@@ -627,11 +629,16 @@ void coverControl(){
     cout<<"balanced control after";g.audit(2);cout<<endl;
 }
 #include "PartnerDependencies.hpp"
+#include "PartnerPrune.hpp"
+#include "PartnerPeriod.hpp"
 int main(int argc,char** argv){
+    if(argc>1 && string(argv[1])=="period"){assert(argc==3);partnerperiod::run(stoi(argv[2]));return 0;}
+    if(argc>1 && string(argv[1])=="prune"){assert(argc==4 || argc==5);partnerprune::run(argv[2],argv[3],argc==5?stoi(argv[4]):0);return 0;}
     if(argc>1 && string(argv[1])=="cover-control"){coverControl();return 0;}
     int n=argc>1?stoi(argv[1]):9;
     bool signedCost=argc>2 && string(argv[2])=="signed";
     bool cover=argc>2 && string(argv[2])=="cover";
+    bool list=argc>2 && string(argv[2])=="accepted-list";
     bool dependencies=argc>2 && string(argv[2])=="dependencies";
     bool queries=argc>2 && string(argv[2])=="dependency-queries";
     vector<partnerdep::Code> roots;
@@ -641,7 +648,7 @@ int main(int argc,char** argv){
     for(int m=1;m<=n;++m){
         Stage st;
         vector<uint8_t> oldMask;
-        if(!signedCost && !dependencies && !queries && (m==11 || (cover && m>=2))){
+        if(!signedCost && !dependencies && !queries && !list && (m==11 || (cover && m>=2))){
             oldMask.resize(g.g.size());
             for(int i=0;i<int(g.g.size());++i){
                 assert(g.g[i].up<0);
@@ -657,7 +664,7 @@ int main(int argc,char** argv){
                     if(replay)assert(g.read(fifth(w),false)==g.rep(0));
                     else {
                         uint64_t before=st.accepted;st.insert(g,w);
-                        if(dependencies && st.accepted!=before)roots.push_back(partnerdep::encode(w));
+                        if((dependencies || list) && st.accepted!=before)roots.push_back(partnerdep::encode(w));
                     }
                 }
                 return;
@@ -677,7 +684,7 @@ int main(int argc,char** argv){
             <<" overlap="<<st.overlap<<" torsion="<<st.torsion
             <<" maxOld="<<st.maxOld<<" crossLevel="<<g.stageMerges-oldstage<<" forcedY="<<g.loops-oldloops;
         g.audit();
-        if(dependencies || queries)assert(g.loops==oldloops);
+        if(dependencies || queries || list)assert(g.loops==oldloops);
         cout<<" first="<<st.first<<" last="<<st.last<<endl;
         if(!signedCost){
             const uint64_t added[]={0,0,8,24,120,456,2040,7944,32600,129424,523688,2087014};
@@ -692,6 +699,7 @@ int main(int argc,char** argv){
         assert(st.tested>0);
         if(m<n)g.compact();
     }
+    if(list){assert(argc==4 && n==11 && roots.size()==2783318);partnerprune::save(roots,argv[3]);}
     if(dependencies){
         if(n==11)assert(roots.size()==2783318);
         partnerdep::run(g,roots);
