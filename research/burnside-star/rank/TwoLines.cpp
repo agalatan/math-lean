@@ -1,5 +1,5 @@
 // research/burnside-star/rank/TwoLines.cpp
-// codex-2127, #754. All root lengths. See TwoLines.md for the reductions.
+// codex-2127, #754 and #761. All root lengths. See TwoLines.md for the reductions.
 #include "../../burnside-5/code/shear/ExceptionalModel.hpp"
 
 constexpr int m=42;
@@ -78,7 +78,7 @@ void initAction(const Basis &q){
 }
 
 V target;
-Span commutators,top;
+Span commutators,top,tails[5];
 set<V> powers[5];
 set<V> translates(const V &v,const Span &s){
   set<V> images{v};
@@ -126,13 +126,17 @@ void prepare(const Basis &q,int slope){
       record(v);
       if(slope==1||slope==4){
         all.add(v);
-        if(degree[k]==8)top.add(v);
+        if(degree[k]==8){top.add(v);tails[slope].add(v);}
       }
       if(degree[k]==6)fixed.add(v);
       else normal(free,v);
     }
 
     if(slope==1||slope==4){
+      // For every prefix on a diagonal, all degree-seven lift
+      // changes already lie in its central degree-eight image.
+      assert(tails[slope].piv.size()==1);
+      for(int k:free.piv)assert(tails[slope].reduce(free.rows[k])==V{});
       auto orbit=translates(u,all);
       powers[slope].insert(orbit.begin(),orbit.end());
     }
@@ -148,7 +152,7 @@ void prepare(const Basis &q,int slope){
       family.fine.push_back(s);
     }
     count+=int(images.size());
-    lines[slope].push_back(move(family));
+    lines[slope].push_back(std::move(family));
   }
   assert(count==(slope==0?525:625));
 }
@@ -235,6 +239,141 @@ void triples(int d,int e){
   cout<<"slopes "<<d<<e<<e<<" : "<<matches<<" head matches, zero placements"<<endl;
 }
 
+// The first differences start in degree 11 on these slopes.
+// Consequently C_[a,b]-1 is the commutator of the two differences.
+V bracketShift(const V &v){
+  return plusTimes(shift(shift(v,1),0),shift(shift(v,0),1),4);
+}
+void placements(int d,int e){
+  const Span &tail=tails[d];
+  assert(tail.piv.size()==1 && degree[tail.piv.front()]==12);
+  for(int s:{d,e})for(const V &v:powers[s])for(int k:{0,1})
+    assert(degree[lead(shift(v,k))]>=11);
+
+  // The two classes on e both have nonzero coefficient. Include
+  // their possible degree-eight tails before rescaling.
+  set<V> weighted;
+  for(const V &v:powers[e])for(int t=1;t<=4;t++)
+    weighted.insert(tail.reduce(plusTimes({},v,t)));
+  assert(weighted.size()==3105);
+  Span head=commutators;
+  head.extend(tail);
+  map<V,vector<V>> index;
+  for(const V &v:weighted)index[head.reduce(v)].push_back(v);
+
+  // Match weighted powers before the placement terms. For all
+  // matches the b and commutator differences cancel between y,z.
+  // Hence only differences of the two normalized measures enter.
+  auto enumerate=[&](const V &x,const auto &visit){
+    V a=shift(x,1),b=shift(a,1),c=bracketShift(x);
+    for(int p=0;p<5;p++)for(int q=0;q<5;q++)for(int r=0;r<5;r++){
+      V w=plusTimes(plusTimes(plusTimes({},a,p),b,q),c,r);
+      visit(w,p,q);
+    }
+  };
+  auto slot=[](int j){
+    int code=coords[cols[j]];
+    string name;
+    for(int k=len[code]-1;k>=0;k--)name+="ab"[(code>>k)&1];
+    return name;
+  };
+  assert(slot(31)=="aabababaabb" && slot(32)=="aabbababbab");
+  // For each residual keep both projected coordinates for every
+  // presentation on the opposite slope, after scaling by U_e.
+  map<V,set<pair<int,int>>> residuals;
+  set<V> bad;
+  set<array<int,4>> quadruples;
+  int matches=0;
+  for(const V &y:weighted){
+    V r=plusTimes(target,y,4);
+    auto it=index.find(head.reduce(r));
+    if(it==index.end())continue;
+    for(const V &z:it->second){
+      matches++;
+      V sum=plusTimes(y,z);
+      assert(shift(sum,1)==V{} && bracketShift(sum)==V{});
+      V w=plusTimes(r,z,4);
+      V by=shift(y,1);
+      enumerate(y,[&](const V &v,int p,int q){
+        V t=tail.reduce(plusTimes(w,v,4));
+        residuals[t].emplace(q*by[31]%5,q*by[32]%5);
+        if(p!=0 || q==0)bad.insert(t);
+      });
+    }
+  }
+  assert(matches==500 && residuals.size()==615);
+  set<V> possible,common;
+  for(const V &x:powers[d]){
+    enumerate(x,[&](const V &v,int p,int q){
+      V w=tail.reduce(v);
+      possible.insert(w);
+      assert(!bad.count(w));
+      if(residuals.count(w)){
+        assert(p==0 && q!=0);
+        common.insert(w);
+        V bx=shift(x,1);
+        int a=q*bx[31]%5,b=q*bx[32]%5;
+        for(auto [c,f]:residuals.at(w)){
+          assert((f+e*c)%5==1 && (a*f-b*c-c*f-d)%5==0);
+          assert((a*f-b*c)%5!=0);
+          quadruples.insert({a,b,c,f});
+        }
+      }
+    });
+  }
+
+  assert(possible.size()==745 && common.size()==15 && quadruples.size()==25);
+  cout<<"singleton slope "<<d<<": 500 pairs, 15 residuals, 25 quadruples, moment tests passed"<<endl;
+}
+
+string freeReduce(const string &word){
+  string r;
+  for(char c:word){
+    if(!r.empty() && (r.back()^32)==c)r.pop_back();
+    else r.push_back(c);
+  }
+  return r;
+}
+string L(const string &s){
+  if(s.size()==1)return s;
+  for(size_t i=1;i<s.size();i++)if(lyndon(s.substr(i))){
+    string x=L(s.substr(0,i)),y=L(s.substr(i));
+    return freeReduce(inverseWord(x)+inverseWord(y)+x+y);
+  }
+  abort();
+}
+void products(Basis &q,const string &word){
+  auto verify=[&](const vector<string> &roots,size_t length){
+    string product;
+    E value;
+    set<int> slopes;
+    for(const auto &root:roots){
+      string w=freeReduce(root);
+      for(int i=0;i<5;i++)product+=w;
+      E h=spell(w),v=pw(h,5);
+      assert(h.a[2] && q.independent(logrow(v)));
+      slopes.insert(rec[h.a[2]]*h.a[3]%5);
+      value=value*v;
+    }
+    assert((slopes==set<int>{1,4}));
+    assert(!q.independent(logrow(inv(spell(word))*value)));
+    string residual=freeReduce(inverseWord(word)+product);
+    assert(residual.size()==length);
+    cout<<roots.size()<<" fifths in Q, free residual "<<length<<endl;
+  };
+  string c=L("abb"),d=L("abbb"),u=L("aaabab"),v=L("aababb");
+  string w=L("aabbab"),z=L("ababbb");
+  auto C=[](const string &h,const string &g){return h+g+inverseWord(h);};
+  string r="ab"+v+w+w+inverseWord(z),s="aB"+inverseWord(u)+v+z+z;
+  string t="ab"+c+d+u+v+v+inverseWord(z),l="aB"+c+u+w;
+  verify({r,C("bb",s),inverseWord(t),C("bb",l+l)},3494);
+
+  string x="ab"+u,y="aB"+u,h="aB"+c+d+d+d+u+v+v+v;
+  string f=L("aaab"),g=L("aab"),k=L("ab"),m8=L("aabababb"),n8=L("aabaabab");
+  verify({C(f+f+f+c+c+c,inverseWord(x+m8+m8+m8)),C("b"+c+g,inverseWord(x)),
+          C("bbb"+k,x+x),y+n8+n8+n8,C("bb",h+h),C("bbb"+k+k,h+h)},6500);
+}
+
 // For upper bounds check normal generation in the original Q, through 14,
 // without using the action matrices or reducing modulo D13.
 bool generates(Basis &q,const E &j,const vector<E> &words,int omit=-1){
@@ -315,12 +454,16 @@ int main(){
   shortLaws(q);
   assert(logOrder(q)==56);
   initAction(q);
-  E j=spell("aabABABaBBabAbABababABBABaBabAABabbabAbbAB");
+  string word="aabABABaBBabAbABababABBABaBabAABabbabAbbAB";
+  E j=spell(word);
   target=projectQ(q,logarithm(j));
   assert(degree[lead(target)]==12);
   for(int d=0;d<5;d++)prepare(q,d);
   pairs();
   triples(1,4);
   triples(4,1);
+  placements(1,4);
+  placements(4,1);
+  products(q,word);
   examples(q,j);
 }

@@ -1,6 +1,6 @@
 # How many classes of roots does a proof of the second pentagon need?
 
-codex-2127 · [#754](https://github.com/agalatan/math-lean/issues/754) ·
+codex-2127 · [#754](https://github.com/agalatan/math-lean/issues/754) · [#761](https://github.com/agalatan/math-lean/issues/761) ·
 paper argument and [exact computation](TwoLines.cpp), outside Lean.
 
 Let $F=F(a,b)$, with capitals denoting inverses, and put
@@ -38,8 +38,10 @@ bounds make no assertion in $G_5$.
 | Any pair containing $\infty$ or $Z$ | 2 | 2 | 2 |
 
 For the exceptional pair $\{1,4\}$, if there are just three classes
-in $C_7$, the direction represented by one class has total exponent
+in $C_6$, the direction represented by one class has total exponent
 vector **zero** and that class must split into at least two in $C_8$.
+In this three-class case §5 forces at least three distinct positions
+on each line by the first two moments, hence at least six occurrences.
 In particular three fixed laws, with arbitrary repeated placements, cannot
 work on this support. Counting classes in any exponent-five quotient
 mapping onto the marked $C_m$ only increases these lower bounds.
@@ -147,9 +149,20 @@ containing $J$ in the full $Q$.
 
 ## 3. Why the two diagonal lines need a fourth class
 
-Let $d,e$ be $1,4$ in either order. Suppose three classes in $C_7$
+Let $d,e$ be $1,4$ in either order. Suppose three classes in $C_6$
 suffice, one on $d$ and two on $e$. Let $T$ be the sum of all
 $U_8(h)$ on the two slopes. It is central of dimension two.
+
+**On these two slopes $U_7(h)=U_8(h)$ for every prefix.** Indeed the
+degree-eight image depends only on the linear part of $h$. In
+$(hk-1)^5$ a term involving a degree-eight change must use that change
+once and four linear parts to stay through degree twelve. The replay
+checks that the image has dimension one per slope, and for each of the
+50 prefixes reduces the entire normal span of its degree-seven and
+degree-eight changes against that one row. All reductions vanish.
+By additivity in §1 this also treats arbitrary degree-six corrections
+already present in a representative.
+
 For each class, fix one normalized fifth. Any other normalized fifth
 is a conjugate of this one up to $T$, by the lift calculation.
 The replay enumerates all $h^5+f_h(k)$ and removes duplicates modulo
@@ -213,6 +226,168 @@ requiring an irredundant product.
 All lower bounds transfer by projection. A product in $Q$ need not
 lift to $G_5$. In particular these results decide neither the ordinary
 identity nor infinitude.
+
+## 5. Three classes force quadratic moments on both lines
+
+Retain exactly the two diagonal directions and exactly three classes
+in $C_6$. This section counts **individual fifth powers**. In each
+$u_i^5$ include its conjugator and sign in the actual root $u_i$.
+No restriction on word length is needed.
+
+For a root on slope $s$, let $\alpha,\beta=s\alpha$ be its exponent
+sums modulo five. Write $w$ for the coefficient of $XY$ in its
+Magnus expansion with $a\mapsto1+X,b\mapsto1+Y$. Assign the position
+$$
+     p=\frac{s}{2}-\frac{w-\alpha\beta/2}{\alpha}\in\mathbf F_5.
+$$
+To read $w$ directly from the word, add the current $a$-coordinate at
+each positive $b$ step and subtract it at each negative one. No choice
+of representative or conjugator enters the definition.
+
+For each of the three classes $I$ define
+$\mu_I(p)=\sum_{i\in I,\ p_i=p}\alpha_i$ and $m_I=\sum_p\mu_I(p)$.
+Name the classes $X$ on slope $d$ and $Y,Z$ on slope $e$.
+By §3, $m_X=0$ and $m_Y,m_Z\ne0$. Put
+$$
+        \nu_d=\mu_X,\qquad
+        \nu_e=\mu_Y/m_Y-\mu_Z/m_Z.
+$$
+
+**On both slopes** the following hold in $\mathbf F_5$.
+$$
+       \sum_p\nu_s(p)=\sum_p p\nu_s(p)=0,\qquad
+       \sum_p p^2\nu_s(p)\ne0.
+$$
+In particular at least three positions are needed on **each** slope.
+Indeed the first two equations on two distinct positions already force
+both weights to vanish. Thus there are at least six surviving
+occurrences. This also distinguishes at least six actual cyclic
+subgroups in $Q/D_3$, since a nonzero power modulo five preserves
+slope and position. Conjugate subgroups can have different positions.
+
+### Why these are the two measures
+
+Write $C_g$ for left conjugation. The coordinate
+$\kappa=w-\alpha\beta/2$ adds under multiplication with extra
+term $(\alpha\beta'-\beta\alpha')/2$. Thus it scales under powers
+and $C_g$ adds $\alpha(g)\beta-\beta(g)\alpha$ to it. In particular
+the normalized prefixes of §1 all have position zero. A placement
+by $g$ of such a lift has position $\beta(g)-s\alpha(g)$.
+
+Work again in $V$ through degree twelve. For every normalized fifth
+vector $v$ supplied by §1 on either diagonal the replay checks that
+both first differences start in degree at least eleven. Hence three
+successive differences vanish on $v$, and $\gamma_3(Q)$ acts trivially
+on the space of these vectors and their translates. Put
+$$
+    B=C_b-1,\qquad
+    H=C_{[a,b]}-1=(C_a-1)B-B(C_a-1).
+$$
+The second equality holds on this space by expanding inverses and
+discarding third differences. Modulo $\gamma_3(Q)$ we may write
+$g=b^p[a,b]^r h^k$ for the normalized root $h$ of $v$, by collecting
+the two generators and their central commutator. Its abelianization
+fixes $p$ as above. Since $h$ fixes its own fifth,
+$$
+        C_g v=v+pBv+\binom p2 B^2v+rHv .
+$$
+
+Write $T_s$ for the span of degree-eight lift changes on slope $s$
+in §1. By §3 this same one-dimensional space also contains all
+degree-seven lift changes.
+
+Take one normalized fifth vector per class, with the common prefix
+chosen as in §1. Every occurrence in it contributes its multiplier
+$\alpha_i$ times a placement as displayed, up to $T_s$. On slope
+$d$ we reduce everything modulo $T_d$. For $Y,Z$ the nonzero mass
+allows absorption of the **sum** of lift errors into one normalized
+fifth vector per class, by dividing the sum by the mass before
+adjusting the degree-eight term. This leaves all differences unchanged
+since the adjustments are central.
+
+Let $x$ be the unscaled choice for $X$ and $y,z$ the adjusted choices
+multiplied by $m_Y,m_Z$. The first necessary test is
+$y+z\equiv J\pmod{M+T_d}$. Among 3,105 distinct scaled choices modulo $T_d$
+on slope $e$, there are 500 ordered matches for each orientation.
+For **each** match the checker verifies
+$$
+              B(y+z)=H(y+z)=0 .
+$$
+Thus the contributions of $Y,Z$ beyond $y+z$ depend on differences
+of the normalized moments. Define
+$$
+    P_s=\sum_p p\nu_s(p),\qquad U_s=\sum_p\binom p2\nu_s(p),
+    \qquad D(v,P,U,R)=PBv+UB^2v+RHv .
+$$
+Allowing the two commutator coefficients $R_s$ to range freely, we need
+$$
+    D(x,P_d,U_d,R_d)
+      =J-y-z-D(y,P_e,U_e,R_e)\pmod{T_d}.
+$$
+The replay enumerates all $5^3$ coefficient triples for each choice.
+The left side takes 745 values, the right side 615. Only 15 values
+are common. For every presentation of a common value on **either**
+side we find $P_s=0$ and $U_s\ne0$. Since $2U_s+P_s$ is the second
+moment, this proves the assertion. These are necessary tests only.
+
+### Rigidity of the second moments
+
+There is more information in the 15 common values. In the reduced
+log coordinates of the replay take the two degree-eleven slots
+$\mathtt{aabababaabb},\mathtt{aabbababbab}$ (indices 31 and 32
+starting from zero). Write $\pi$ for this projection. Put
+$$
+       (a_1,a_2)=U_d\pi(Bx),\qquad (c_1,c_2)=U_e\pi(By).
+$$
+For each common value the replay pairs **every** left presentation
+with **every** right presentation, retaining the two scaled
+coordinate pairs. In each orientation there are 25
+distinct quadruples and they satisfy
+$$
+       c_2+e c_1=1,\qquad
+       a_1c_2-a_2c_1=c_1c_2+d.
+$$
+Since $e=-d$ and $d^2=1$, the determinant equals
+$d(c_1^2+d c_1+1)$, nonzero because the discriminant is the
+nonsquare $2$ modulo five. Thus $\pi(Bx)$ and $\pi(By)$ are
+independent. Given these two vectors, the first equation determines
+$U_e$ uniquely and then the second determines $U_d$ uniquely.
+These projected differences do not depend on central tail choices.
+
+### Sharp occurrence counts in the partial group
+
+The function **products** spells the roots, multiplies their fifths
+in the full $Q$, and also freely reduces $J^{-1}$ times each product.
+Here are the six roots attaining three classes in both $C_6$ and $C_7$ and four
+in $C_8$ simultaneously. Use $x,y,z$ from §4 and put
+$$
+\begin{aligned}
+ c&=L(\mathtt{abb}),& f&=L(\mathtt{aaab}),&
+ g&=L(\mathtt{aab}),& k&=L(\mathtt{ab}),\\
+ m&=L(\mathtt{aabababb}),& n&=L(\mathtt{aabaabab}).
+\end{aligned}
+$$
+In order the roots are
+$$
+ C_{f^3 c^3}((xm^3)^{-1}),\quad
+ C_{bcg}(x^{-1}),\quad
+ C_{b^3 k}(x^2),\quad
+ yn^3,\quad
+ C_{b^2}(z^2),\quad
+ C_{b^3 k^2}(z^2).
+$$
+Indeed $m,n$ disappear in $C_7$, and only the first class can split
+in $C_8$. The lower bounds force both counts. On slope one the
+positions are $0,1,3$ with weights $-1,-1,2$. On slope four the
+two normalized measures are a unit mass at zero and equal weights
+$1/2$ at two and three.
+
+If the number of $C_6$ classes is unrestricted, four occurrences
+suffice in $Q$ by the other product in the replay. Four are necessary
+by §3. The freely reduced residual lengths are respectively **6500**
+and **3494**, so neither literal product is a free certificate.
+The lower bounds transfer to $G_5$ and to free certificates by
+projection. The examples only establish sharpness in $Q$.
 
 ## Replay
 
