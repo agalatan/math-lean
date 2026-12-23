@@ -9,3 +9,7 @@ export LEAN_PATH="${libs%:}"
 lean -j1 -DwarningAsError=true Binary.lean
 lean -j1 -DwarningAsError=true Supports.lean
 lean -j1 -DwarningAsError=true Symmetry.lean
+lean -j1 -DwarningAsError=true AffineLift.lean
+lean -j1 -DwarningAsError=true Extension.lean
+lean -j1 -DwarningAsError=true KernelLift.lean
+lean -j1 -DwarningAsError=true Beacon.lean
