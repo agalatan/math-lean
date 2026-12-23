@@ -29,8 +29,30 @@ $u\in C$ of signed length at most $n$ in $x,y$ grows faster than
 every polynomial in $n$. Thus a polynomial bound through unbounded
 radii at **one** position suffices for shear stability.
 
-More generally, at each of these radii a polynomial cover of the
-$Q_j(u)$ by any mixture of the following right cosets suffices.
+**Pointwise alternative.** At each input put $c=[x,ux^j]$ and
+$q=Q_j(u)$. We may discard every input for which
+$
+                 \langle q,c\rangle\text{ is finite}.                 \tag{*}
+$
+This means exactly that $q$ and **one** of its four nonzero cyclic
+rotations generate a finite subgroup. In particular $(*)$ for every
+$u\in C$ would suffice for shear stability with no range estimate.
+
+To see the equivalence, $q$ commutes with $cs$, so
+$q^{s^{-1}}=q^c$. By adjacency $q$ partners this first rotation iff
+it partners $c$. Here and below partners generate a finite subgroup.
+All rotations are conjugates in $B$ by iteration of this formula,
+since $s$ acts by an automorphism. Two conjugates are partners iff
+they have equal partner subgroups. Indeed if $q^v$ partners $q$,
+adjacency puts $v$ in the [subgroup of partners](../../burnside-factors/PartnerSubgroup.md)
+of $q$, so conjugating by it preserves that subgroup. The converse
+holds since $q^v$ belongs to its own partner subgroup. Equality with
+one nonzero rotation propagates to all five because the shear
+permutes the subgroups and has order five.
+
+More generally, at each of the given radii a polynomial cover of the
+**remaining** outputs by any mixture of the following right cosets
+suffices.
 
 * $H v$.
 * $F_B(xy^\ell)v$ for any $\ell\bmod5$, where $F_B(q)$ consists of
@@ -237,12 +259,18 @@ $$
 $$
 By §1 choose a fixed finite set of rows $t$ with $A(t)$ generating
 $S$, using normality of $S$ in $P$. For every column $z\in L_2$,
-record a covering label at each such row. We show that these labels
+record at each such row one covering label or a single extra label
+for $(*)$. We show that these labels
 determine $X(z)$.
 
 Indeed if two columns $z,z'$ have identical labels, write
 $\Delta=X(z)X(z')^{-1}$. In any of these rows the common slot-0 and
 slot-1 projection of the right difference is $A(t)\Delta A(t)^{-1}$.
+If both inputs have label $(*)$, project the two finite pairs using
+slot 1. This puts **both** $A(t)X(z)B(t)$ and $A(t)X(z')B(t)$ in
+$F_P(A(t))$, since $c_1=A(t)$ for both. By partner closure the
+difference belongs to that subgroup, hence so does $\Delta$ itself.
+
 For a partner coset label the projection partners both $xy^\ell$
 and $xy^{\ell-1}$, hence is trivial by the
 [two-pair theorem](../../burnside-factors/FinitePartners.md)
@@ -252,8 +280,12 @@ Since $\tau$ fixes each commutator before applying the shear and
 inverts $s$, the reverse difference at slot 1 is the conjugate by
 $A(t)$ on the left of the reverse difference at 0. Both are equal
 to the forward difference because the right difference lies in $H$.
-It follows that $A(t)\Delta A(t)^{-1}=\Delta$. In both cases $\Delta$
-commutes with $A(t)$, so $\Delta=1$ by the choice of rows.
+It follows that $A(t)\Delta A(t)^{-1}=\Delta$.
+
+Thus in all three cases $\Delta$ partners $A(t)$. These elements
+$A(t)$ generate $S$, so partner closure gives $S\le F_P(\Delta)$.
+The external two-pair theorem puts $\Delta$ in $C_P(R(S))=C_P(S)=1$,
+using $R(S)=S$ as in §1.
 
 Apply this to each of the finitely many columns $r z t'$ in §3 at
 $i=2$. The full record determines $z$. Its size in labels is a
@@ -271,12 +303,13 @@ $$
             L_\iota(w)=(w\iota(w)^{-1})^2 w,\qquad w\in M.
 $$
 This has linear length cost and gives every element of $C$ by
-taking $w=u$. Bounding the single output $D_0$ here would suffice
-for stability. Combined with the separate
+taking $w=u$. Proving $(*)$ for this family at $j=0$ would suffice for stability.
+One can also bound the number of $D_0$ values just where $(*)$ fails. Combined with the separate
 [first-edge hypothesis](EDGEPARTNERS.md) this would give finiteness.
 Conversely if $B$ is finite, $C=1$ and the outputs are trivial.
 Any nonidentity output in $B$ witnesses infinitude since it lies
-in $M$. The bound, survival of an output and first edge are open.
+in $M$. Neither $(*)$ for all inputs nor the exceptional-set bound is known.
+Survival of an output and the first edge also remain open.
 
 After linking packages, from the repository root run
 
