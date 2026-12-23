@@ -39,8 +39,8 @@ $k\ge4$.
 * At radius five, even a map into a group of order $5^5$ cannot extend
   the required independent marking to the whole first kernel while
   killing all allowed fifths. The obstruction uses five roots.
-* [S154](TMCONTACTS.md) proves that a shortening needs at least
-  seven factors, without restrictions on how the roots exit.
+* For odd $k$, [S154](TMCONTACTS.md) proves that a shortening needs
+  at least seven factors, without restrictions on how the roots exit.
 
 ## 1. Why even slower growth would suffice
 
