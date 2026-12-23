@@ -1,13 +1,26 @@
 // jsearch.cpp  (claude-7c94, task #552)
-// Best-first search for a derivation "w = 1 in B(2,5)" of a word w that is trivial in R(2,5).
-// States are cyclic syllable words in C_5*C_5, up to rotation, inversion, exchange of the
-// generators and the power maps x->x^i, y->y^j. Moves, each preserving triviality in B(2,5):
-//   T  replace a window u (<=17 syllables) by a word u' equal to u in R(2,5), |u|+|u'|<=34
-//      (sound GIVEN that every relation of R of at most 34 syllables holds in B:
-//       research/burnside-infinity/routes/short/Minimum.md, conditional on search coverage)
-//   P  insert the inverse fifth power of a prefix of a rotation (always sound)
-//   A  apply x->x y^b, x->y^b x, y->y x^b, y->x^b y (automorphisms of B; always sound)
-// Success: a state of at most 34 syllables (same condition as T) or the empty word.
+// Best-first search, with a cap on syllable length, for a derivation "w = 1 in B(2,5)" of a word w that is
+// trivial in R(2,5). States are cyclic syllable words in C_5*C_5, stored as one representative per class under
+// rotation, inversion, exchange of the generators and the power maps x->x^i, y->y^j.
+//
+// WHAT THE PROGRAM IMPLEMENTS (narrower than the moves one would want; see README, "Known limits"):
+//   T  replace a window u by a word u' equal to u in R(2,5), |u|+|u'|<=34. Implemented only as: a direct table
+//      lookup for windows of at most m syllables (m = first argument, 14 in the runs), and for longer windows
+//      only replacements that do not lengthen the word. Lengthening replacements with a long right side are
+//      NOT generated, and windows equal to the identity get no nonempty alternative.
+//      Sound only GIVEN that every relation of R of at most 34 syllables holds in B
+//      (research/burnside-infinity/routes/short/Minimum.md, conditional on search coverage).
+//   P  insert the inverse fifth power of a prefix of a rotation, prefixes of at most 40 syllables (always sound).
+//   A  x->x y^b, x->y^b x, y->y x^b, y->x^b y, applied to the stored representative ONLY. The set of A moves is
+//      therefore not closed under the power maps the states are quotiented by: edges that need a rescaling
+//      first are missing (always sound, but incomplete).
+// A search stops at the first state of at most 34 syllables and names the ending: PROVED-UNCONDITIONAL (the
+// empty word, reached by P and A only), CONDITIONAL-SHORT (a nonempty short word, by P and A only), CONDITIONAL-T
+// (the path uses T). T moves are generated first and states are not revisited, so a conditional path can still
+// hide an unconditional one: the program is not a search for unconditional proofs.
+// CONSEQUENCE: the status FRONTIER-EMPTY (printed as EXHAUSTED before 23 December 2026) means that the frontier of THIS graph emptied under the cap. It is not a statement
+// about all derivations by fifth powers, relations of R and automorphisms under that cap. Missing edges were
+// exhibited in the review of PR #808 by codex-8e3d, codex-2f29 and codex-c94b.
 // HWW data and the collector `append` are taken from routes/short/Parallel.cpp.
 // g++ -O3 -std=c++17 -fopenmp jsearch.cpp -o jsearch
 // ./jsearch <m> <threads> <jobs-file> [table-file]     jobs: name cap maxstates word
@@ -124,7 +137,7 @@ static W cyc(const W&o){
 static W invw(const W&w){W o(w.rbegin(),w.rend()); for(auto&c:o) c=mk(G(c),5-Ex(c)); return o;}
 static const int recip[5]={0,1,3,2,4};
 static string canon(const W&w){
- int n=w.size(); if(n==0) return ""; if(n&1) return "ODD";
+ int n=w.size(); if(n==0) return ""; if(n&1) abort();  /* an odd syllable count is a bug */
  string best,t(n,'0');
  for(int iv=0;iv<2;iv++){ W v=iv?invw(w):w;
   for(int i=0;i<n;i++){ int a0=recip[Ex(v[i])],a1=recip[Ex(v[(i+1)%n])];
@@ -199,8 +212,8 @@ int main(int argc,char**argv){
   vector<string> st; vector<uint32_t> par; vector<char> tg; unordered_map<string,uint32_t> idx;
   vector<deque<uint32_t>> bucket(cap+1);
   string s0=canon(w0); st.push_back(s0); par.push_back(0); tg.push_back('S'); idx[s0]=0;
-  int n0=s0.size(); long found=-1; const char*status="EXHAUSTED";
-  if(n0<=34) found=0; else if(n0<=cap) bucket[n0].push_back(0); else status="START-ABOVE-CAP";
+  int n0=s0.size(); long found=-1; const char*status="FRONTIER-EMPTY";
+  if(n0>cap) status="START-ABOVE-CAP"; else if(n0<=34) found=0; else bucket[n0].push_back(0);
   vector<long> byLen(cap+1,0), doneLen(cap+1,0); if(n0<=cap) byLen[n0]++;
   long expanded=0; double last=t0;
   while(found<0){
@@ -217,7 +230,9 @@ int main(int argc,char**argv){
    double now=omp_get_wtime();
    if(now-last>300){ last=now; fprintf(stderr,"%s: %ld states, %ld expanded, front length %d, %.0f s\n",name.c_str(),(long)st.size(),expanded,L,now-t0); }
   }
-  if(found>=0) status="SUCCESS";
+  // claude-7c94 (review of PR #808): name the kind of ending. Only PROVED-UNCONDITIONAL is a proof in B(2,5).
+  if(found>=0){ bool usedT=false; for(uint32_t x=found;x!=0;x=par[x]) if(tg[x]=='T') usedT=true;
+   status = usedT ? "CONDITIONAL-T" : st[found].empty() ? "PROVED-UNCONDITIONAL" : "CONDITIONAL-SHORT"; }
   printf("RESULT %s canon=%s start=%d cap=%d %s states=%ld expanded=%ld time=%.0fs lengths:",name.c_str(),s0.c_str(),n0,cap,status,(long)st.size(),expanded,omp_get_wtime()-t0);
   for(int l=36;l<=cap;l+=2) printf(" %d:%ld/%ld",l,doneLen[l],byLen[l]);
   printf("\n");

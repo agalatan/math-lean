@@ -14,6 +14,7 @@
 //
 // Build:  c++ -O3 -std=c++17 -fopenmp beam.cpp -o beam      (without -fopenmp it runs on one thread)
 // Run:    ./beam --word <w> --beam 300000 --steps 120 --maxlen <n> --alpha 0.6 [--class 3|4]
+//         add --repeat 0.4 to reward adjacent equal blocks (see README, Open suggestions)
 //         ./beam --mode j2 | rplus | rminus      (J2 with the mirror test; its two residual words)
 #include <algorithm>
 #include <array>
@@ -428,6 +429,19 @@ static vector<string> enumerate_primitive_cyc_roots(int max_p) {
   return prims;
 }
 
+// Number of pairs (cut, period) with 1 <= period <= min(16, n/2) at which the cyclic word has two adjacent
+// equal blocks. Ranking option --repeat (by codex-c94b, from the review of PR #808; a heuristic only).
+int score_repeats(const string &w) {
+  int n = int(w.size()), ans = 0;
+  for (int p = 1; p <= 16 && 2 * p <= n; p++)
+    for (int i = 0; i < n; i++) {
+      int j = 0;
+      while (j < p && w[(i + j) % n] == w[(i + p + j) % n]) ++j;
+      ans += j == p;
+    }
+  return ans;
+}
+
 int main(int argc, char **argv) {
   int nilp_c = 4;
   int beam_width = 16384;
@@ -435,6 +449,7 @@ int main(int argc, char **argv) {
   int max_len = 110;
   string mode = "j2";
   string custom_word = "";
+  double repeat_bonus = 0.0; // --repeat: subtracted per pair of adjacent equal blocks (0 = off)
   double alpha = 0.8; // string-length penalty weight alongside Fox L1 norm
 
   for (int i = 1; i < argc; ++i) {
@@ -446,6 +461,7 @@ int main(int argc, char **argv) {
     else if (arg == "--mode" && i + 1 < argc) mode = argv[++i];
     else if (arg == "--word" && i + 1 < argc) custom_word = argv[++i];
     else if (arg == "--alpha" && i + 1 < argc) alpha = stod(argv[++i]);
+    else if (arg == "--repeat" && i + 1 < argc) repeat_bonus = stod(argv[++i]);
   }
 
   auto t0 = chrono::steady_clock::now();
@@ -633,7 +649,41 @@ int main(int argc, char **argv) {
        << ", steps=" << max_steps << ", maxlen=" << max_len
        << ", alpha=" << alpha << "\n";
 
+  // claude-7c94: a start word that reduces to the empty word is a certificate with no turns
+  if (start_w.empty()) {
+    cout << "Start (len 0): \nVERIFIED IN F_2! Steps = 0, Cyclic Peak = 0\n";
+    return 0;
+  }
+  int steps_done = 0;
+  int mirror_hist = -1;
+  auto path_len = [&](int idx) { int n = 0; for (int cur = history[idx].parent_idx; cur != -1; cur = history[cur].parent_idx) ++n; return n; };
+  // Prints "Start" and the "Turn" lines of the path to history[idx], replaying every turn in the free group.
+  // Returns the last word; exits with status 2 if the replay disagrees with the stored words.
+  auto print_path = [&](int idx, int &peak_len) -> string {
+    vector<int> path;
+    for (int cur = idx; cur != -1; cur = history[cur].parent_idx) path.push_back(cur);
+    reverse(path.begin(), path.end());
+    string cur_w = history[path[0]].canon_word;
+    cout << "Start (len " << cur_w.size() << "): " << decode_str(cur_w) << "\n";
+    peak_len = max(peak_len, int(cur_w.size()));
+    for (size_t pi = 1; pi < path.size(); ++pi) {
+      const auto &nd = history[path[pi]];
+      int off = nd.rot_offset;
+      string w_rot = cur_w.substr(off) + cur_w.substr(0, off);
+      string s_inv = inv_word(nd.s_root);
+      string s5_inv;
+      for (int k = 0; k < 5; ++k) s5_inv += s_inv;
+      cur_w = canon_rot(cyc_reduce(s5_inv + w_rot));
+      if (cur_w != nd.canon_word) { cout << "REPLAY FAILED at turn " << pi << "\n" << flush; exit(2); }
+      peak_len = max(peak_len, int(cur_w.size()));
+      cout << "  Turn " << pi << ": rot=" << off
+           << ", mult by (" << decode_str(nd.s_root) << ")^-5"
+           << " -> len " << cur_w.size() << " (Fox=" << nd.fox_norm << ")\n";
+    }
+    return cur_w;
+  };
   for (int step = 1; step <= max_steps && !current_beam.empty(); ++step) {
+    steps_done = step;
     auto ts = chrono::steady_clock::now();
 
     struct Cand {
@@ -654,6 +704,7 @@ int main(int argc, char **argv) {
     n_threads = omp_get_max_threads();
 #endif
     vector<vector<Cand>> thread_cands(n_threads);
+    vector<vector<Cand>> thread_recs(n_threads);
 
 #pragma omp parallel
     {
@@ -662,6 +713,7 @@ int main(int argc, char **argv) {
       tid = omp_get_thread_num();
 #endif
       auto &local_out = thread_cands[tid];
+      auto &local_rec = thread_recs[tid];
       // Keep a bounded local min-heap (max-heap of size <= 2 * beam_width / n_threads + 512)
       const size_t local_cap = size_t(beam_width * 3 / max(1, n_threads)) + 1024;
 
@@ -670,14 +722,17 @@ int main(int argc, char **argv) {
       auto push_cand = [&](Cand &&c) {
         if (visited.count(c.next_canon) || !local_seen.insert(c.next_canon).second) return;
         if (local_seen.size() > 1500000) local_seen.clear();  // bound memory; duplicates are removed again at the merge
+        if (repeat_bonus != 0.0) c.score -= repeat_bonus * score_repeats(c.next_canon);
+        // claude-7c94: new length records are kept apart from the bounded heap, so that the heap invariant
+        // always holds (found in review by codex-8e3d and codex-2f29); the heap uses the full ordering of Cand.
         if (c.next_canon.empty() || int(c.next_canon.size()) < global_min_len) {
-          local_out.push_back(std::move(c));
+          local_rec.push_back(std::move(c));
           return;
         }
         if (local_out.size() < local_cap) {
           local_out.push_back(std::move(c));
-          if (local_out.size() == local_cap) make_heap(local_out.begin(), local_out.end());
-        } else if (c.score < local_out.front().score) {
+          push_heap(local_out.begin(), local_out.end());
+        } else if (c < local_out.front()) {
           pop_heap(local_out.begin(), local_out.end());
           local_out.back() = std::move(c);
           push_heap(local_out.begin(), local_out.end());
@@ -786,6 +841,8 @@ int main(int argc, char **argv) {
     size_t total_sz = 0;
     for (const auto &v : thread_cands) total_sz += v.size();
     merged.reserve(total_sz);
+    for (auto &v : thread_recs)
+      for (auto &c : v) merged.push_back(std::move(c));
     for (auto &v : thread_cands)
       for (auto &c : v) merged.push_back(std::move(c));
 
@@ -824,6 +881,8 @@ int main(int argc, char **argv) {
                << "By odd exponent 5 (x ~ x^-1 => x = 1), THIS PROVES J_2 = 1 IN B(2,5)!\n"
                << "============================================================\n" << flush;
           solved_hist = new_idx;
+          for (int hi = 0; hi < int(history.size()); ++hi)
+            if (history[hi].canon_word == mirror) { mirror_hist = hi; break; }
           break;
         }
       }
@@ -853,41 +912,27 @@ int main(int argc, char **argv) {
       cout << "\n============================================================\n"
            << "!!! EXACT FREE-GROUP COLLAPSE CERTIFICATE FOUND !!!\n"
            << "============================================================\n";
-      vector<int> path;
-      for (int cur = solved_hist; cur != -1; cur = history[cur].parent_idx)
-        path.push_back(cur);
-      reverse(path.begin(), path.end());
-
-      // Independent step-by-step free-group replay verification
-      string cur_w = history[path[0]].canon_word;
-      cout << "Start (len " << cur_w.size() << "): " << decode_str(cur_w) << "\n";
-      int peak_len = int(cur_w.size());
-      for (size_t pi = 1; pi < path.size(); ++pi) {
-        const auto &nd = history[path[pi]];
-        int off = nd.rot_offset;
-        string w_rot = cur_w.substr(off) + cur_w.substr(0, off);
-        string s_inv = inv_word(nd.s_root);
-        string s5_inv;
-        for (int k = 0; k < 5; ++k) s5_inv += s_inv;
-        cur_w = canon_rot(cyc_reduce(s5_inv + w_rot));
-        assert(cur_w == nd.canon_word && "Certificate replay mismatch!");
-        peak_len = max(peak_len, int(cur_w.size()));
-        cout << "  Turn " << pi << ": rot=" << off
-             << ", mult by (" << decode_str(nd.s_root) << ")^-5"
-             << " -> len " << cur_w.size() << " (Fox=" << nd.fox_norm << ")\n";
-      }
-      assert(cur_w.empty() && "Final word must be empty!");
-      cout << "VERIFIED IN F_2! Steps = " << (path.size() - 1)
+      int peak_len = 0;
+      string end_w = print_path(solved_hist, peak_len);
+      if (!end_w.empty()) { cout << "REPLAY FAILED: the last word is not empty\n"; return 2; }
+      cout << "VERIFIED IN F_2! Steps = " << path_len(solved_hist)
            << ", Cyclic Peak = " << peak_len << "\n";
       return 0;
     } else if (solved_hist != -1) {
-      return 0; // Mirror hit exit
+      // claude-7c94: a mirror hit prints both paths from J_2, so that census/verify_certificate.py --mirror
+      // can replay them and compare the two end words (asked for in the review of PR #808).
+      int pk = 0;
+      cout << "MIRROR PATH 1\n"; print_path(solved_hist, pk);
+      cout << "MIRROR PATH 2\n"; print_path(mirror_hist, pk);
+      cout << "MIRROR HIT (not a free-group certificate; check with verify_certificate.py --mirror)\n";
+      return 0;
     }
 
     current_beam = std::move(next_beam);
   }
 
-  cout << "\nSearch completed " << max_steps << " steps without collapse. "
+  cout << "\nSearch ended after " << steps_done << " of " << max_steps << " steps without collapse"
+       << (current_beam.empty() ? " (no word left to expand). " : ". ")
        << "Global min cyclic length = " << global_min_len
        << ", global min ||Fox||_1 = " << global_min_fox << ".\n";
   return 0;
