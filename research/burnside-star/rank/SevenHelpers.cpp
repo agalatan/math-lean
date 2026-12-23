@@ -173,13 +173,14 @@ void upperBound(){
     {2,"bbb",-2,"000000000000000"},
   };
   set<int> used;
-  for(const auto &[i,g,k,digits]:heavyWords){
+  for(const auto &row:heavyWords){
+    const auto &[i,g,k,digits]=row;
     used.insert(i);
     string h=prefixWords.at(i);
     assert(digits.size()==15&&0<abs(k)&&abs(k)<=2);
     int t=0;
     auto digit=[&](){
-      int v=digits[t++]-'0';
+      int v=row.digits[t++]-'0';
       assert(0<=v&&v<=4);
       return v<=2?v:v-5;
     };

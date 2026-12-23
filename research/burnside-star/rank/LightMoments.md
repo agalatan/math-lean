@@ -26,9 +26,9 @@ Section 5 attains seven in the degree-fourteen quotient and shows
 that the same 23 heavy factors require at least 164 such helpers
 in an actual free certificate.
 For the three classes $x,y,z$ in [TwoLines §4](TwoLines.md#4-checking-the-boundaries)
-at least **thirteen** are necessary. Both results allow arbitrary
-lifts in the indicated classes, arbitrary signs, multiplicities and
-conjugators, and unlimited shorter fifths.
+at least **thirteen** are necessary. The seven- and thirteen-helper lower
+bounds allow arbitrary lifts in the indicated classes, arbitrary signs,
+multiplicities and conjugators, and unlimited shorter fifths.
 
 Count **every** heavy root here. Discarding an arbitrary heavy fifth
 that vanishes in the partial group $Q$ would invalidate this method.
