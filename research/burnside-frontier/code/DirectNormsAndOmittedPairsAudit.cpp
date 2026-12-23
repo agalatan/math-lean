@@ -7,10 +7,13 @@
 //           - [1A] Verifies q_{0, 1}(a, b) = aaBaBBabbab has leading generator g_5^2 in gamma_3(R(2,5))
 //             and normal-closure dimension 29 / 34 in R(2,5) (sharp index 5^5 = 3,125);
 //           - [1B] Constructs the exact shear automorphism alpha : g_1 -> g_1 g_2, g_2 -> g_2
-//             (alpha^5 = id) on R(2,5) (order 5^34) and on its HWW-free class-4 metabelian quotient
-//             Q_4 = R(2,5) / gamma_5 (order 5^8), and proves via Schreier generators that ALL 20 / 20
-//             stride pairs (l, i) (l != 1) — including (0, 1), (0, 3), (4, 1) — generate 100% of
-//             R(2,5) \rtimes_alpha C_5 (order 5^35) and 100% of Q_4 \rtimes_alpha C_5 (order 5^9);
+//             (alpha^5 = id) on R(2,5) (order 5^34) and on the HWW-free class-4 base
+//             Q_4 = <1 + X, 1 + Y> <= (1 + I)^x \subset F_5<X, Y> / I^5 (order 5^8), forming the
+//             semidirect extension Q_4 \rtimes_{\tilde\alpha} C_5 (order 5^9, exact nilpotency class 7)
+//             via pairs (shear_deg \in Z/5Z, base \in (1 + I)^x), and proves via Schreier generators
+//             that ALL 20 / 20 stride pairs (l, i) (l != 1) — including (0, 1), (0, 3), (4, 1) —
+//             generate 100% of R(2,5) \rtimes_alpha C_5 (order 5^35) and 100% of
+//             Q_4 \rtimes_{\tilde\alpha} C_5 (order 5^9, class 7);
 //           - [1C] Runs Todd-Coxeter on the 209-law finite presentation (149 S149 base-fifth +
 //             y-norm + extension laws + all 60 primitive two-syllable 4-turn 20-gon axes including
 //             [x, y]^5 = 1): all 17 covered pairs collapse to 1 coset, while (0, 1), (0, 3), (4, 1)
@@ -1093,8 +1096,9 @@ static void run_part1(const HWWAndQ4Syl& hq, bool deep) {
       ++full_r25_count;
     }
   }
-  // Independent 100% HWW-free verification on Q_4 \rtimes_alpha C_5 (5^9, universal class-4
-  // exponent-5 quotient) inside (1 + I)^x \subset F_5<X, Y> / I^5 (31 monomials of deg 0..4):
+  // Independent 100% HWW-free verification on Q_4 \rtimes_{\tilde\alpha} C_5 (order 5^9, exact
+  // nilpotency class 7) formed from a separate Z/5Z shear coordinate and the class-4 base
+  // Q_4 = <1 + X, 1 + Y> (order 5^8) inside (1 + I)^x \subset F_5<X, Y> / I^5 (31 monomials of deg 0..4):
   using Mag4 = array<uint8_t, 31>;
   static constexpr int mag_off[5] = {0, 1, 3, 7, 15};
   auto mag_mul = [](const Mag4& a, const Mag4& b) -> Mag4 {
@@ -1206,6 +1210,19 @@ static void run_part1(const HWWAndQ4Syl& hq, bool deep) {
     assert((mext_mul(a, ia) == MagExt{0, mId}));
     return ia;
   };
+  auto mext_comm = [&](const MagExt& a, const MagExt& b) -> MagExt {
+    return mext_mul(mext_mul(mext_inv(a), mext_inv(b)), mext_mul(a, b));
+  };
+  {
+    // Verify Q_4 \rtimes_{\tilde\alpha} C_5 has nilpotency class 7: with y = [x, s],
+    // [[[y, x], y], y] != 1 (nonzero Y^3 X term at idx = mag_off[4] + 0b1110 = 29) and is central.
+    MagExt mx = {0, mX}, ms = {1, mId};
+    MagExt my = mext_comm(mx, ms);
+    assert((my == MagExt{0, mY}));
+    MagExt c7 = mext_comm(mext_comm(mext_comm(my, mx), my), my);
+    assert((c7 != MagExt{0, mId}) && c7.second[mag_off[4] + 14] != 0);
+    assert((mext_comm(c7, mx) == MagExt{0, mId}) && (mext_comm(c7, ms) == MagExt{0, mId}));
+  }
   MagExt msx = {1, mX};
   for (int l : {0, 2, 3, 4}) {
     for (int i = 0; i < 5; ++i) {
@@ -1243,7 +1260,7 @@ static void run_part1(const HWWAndQ4Syl& hq, bool deep) {
   assert(full_r25_count == 20 && full_q4_count == 20);
   cout << "  [1B] Verified 20 / 20 stride pairs (l, i) (l != 1) — including omitted (0,1), (0,3),\n"
        << "       (4,1) — generate 100% of R(2,5) \\rtimes_alpha C_5 (5^35) AND 100% of HWW-free\n"
-       << "       class-4 Q_4 \\rtimes_alpha C_5 (5^9, verified directly in F_5<X,Y>/I^5).\n";
+       << "       class-7 Q_4 \\rtimes_{\\tilde\\alpha} C_5 (5^9, Z/5Z shear over class-4 Q_4 in F_5<X,Y>/I^5).\n";
 
   // [1C] 209-law finite-presentation Todd-Coxeter separation (17 covered vs 3 omitted):
   TCWord tx = {0}, ty = {2}, ts = {4};
