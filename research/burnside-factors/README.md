@@ -21,6 +21,7 @@ with their original trust assumptions. See [research labels](../../docs/RESEARCH
 | What happens to the first cycle losses in the five-sheeted cover? | [Partner cover](PartnerCover.md) diagonalizes the exact lifted boundary over the integer cyclic group ring: 152 regular kernel blocks, split image, no old orbit collapse through eleven. The full relation module detects remote fixed points by trivial Jordan blocks; an explicit balanced-generator control shows the old split alone is insufficient. |
 | What are the actual first accepted-list dependencies? | [Partner dependencies](PartnerDependencies.md) extracts a basis of 422 relations on the accepted list at eleven: 417 affine norms and five inner conjugations, with all auxiliary memberships checked. A six-term norm obstructs extending the accepted-list cyclic grading to the complete list. Uniform control remains open. |
 | Can the first private pivots actually be deleted? | [Partner pruning](PartnerPrune.md) rebuilds the exact unsaturated core from the 2,782,896 retained powers; every omitted one is already a loop, giving a free-product basis. Short-period retained generators alone do not account for the affine auxiliaries. But processing the whole ball cyclic-length-first gives a greedy free-product basis with no deletions at every radius through eleven, including stage prefixes. Uniform control of complete overlaps remains open. |
+| What exactly is the obstruction to a norm of a two-chain being the norm of a two-cycle? | [Norm syzygies](NormSyzygies.md) identifies the quotient of these two norm spaces canonically with the reduced module on the fixed graph vertices, over the integers and modulo five. Exact controls recover all four remote markers, including nonzero fixed-polygon boundaries. This refines the free/trivial kernel count and is natural under complete-list transitions. Uniform vanishing is open. |
 | Is the S114 cyclic root cutoff sharp? | [Two cuts of one prefix](SharpCuts.md) attain it at unbounded lengths on pairs normally generating the finite residual. The proof controls only the initial peak. |
 | What changes if each step can increase length? | [Repeated cyclic steps](CutRise.md) give a finite set at rise one and infinitely many spellings at rise two, with a sharp first drop at cut 9. |
 | Can a longer turn use an unfinished insertion? | [Intermediate spellings](Sites.md) classify the linear site exactly. From independent sites, any single rise-two move stays above or at the starting length. |
@@ -261,6 +262,7 @@ python3 -B Corners.py
 node ../burnside-infinity/shlepkin/hww/Rows.mjs
 node RusRank.mjs
 node Gaps.mjs
+node NormSyzygies.mjs
 node Incidence.mjs
 python3 -B Paired.py
 node ExactEight.mjs
