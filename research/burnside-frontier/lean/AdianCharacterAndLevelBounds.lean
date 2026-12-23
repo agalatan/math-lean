@@ -52,18 +52,19 @@ Pure-Mathlib Lean 4 formalization for `research/burnside-frontier` (#617, Refs #
    - Constructs the class-`3` exponent-`5` group `N23` over `ZMod 5` and the labelled shift group
      `WreathN23 = (Fin 5 → N23) ⋊ Fin 5` directly in pure Mathlib (`0` HWW table), proves the
      3-equation cyclic invariant `InvWreath` forcing `w ^ 5` to be diagonal central in `WreathN23`
-     for every `w ∈ ⟨X, Y⟩`, and constructs the `5^7`-element subgroup `SubEWreath ≤ WreathN23`
-     with explicit degree-`3` polynomial homomorphism `thetaWreathHom : ↥SubEWreath →*
-     Multiplicative (ZMod 5)`.
+     for every `w ∈ ⟨X, Y⟩`, and constructs the `5^16`-element subgroup `SubEWreath ≤ WreathN23`
+     (projecting to `5^7` in `Q_16`) with explicit degree-`3` polynomial homomorphism
+     `thetaWreathHom : ↥SubEWreath →* Multiplicative (ZMod 5)`.
    - Proves `λ|_{H ∩ K} = χ|_{H ∩ K}` with **zero HWW input**, proves unconditionally that `χ`
      descends to a surjective character on the image of `H` inside `G_4 / ⟨⟨H^5⟩⟩` (killing all
      `341` words of length `≤ 4` to the fifth power and all `h ^ 5` for `h ∈ H`), and certifies
      nonzero charges `(1, 1, 1, 4)` on `(x² y x y⁻¹)⁵` (length `5`), `S124`'s `Z = (x y² x² y)⁵`,
      and `S128`'s `U⁵ = (x y⁻¹ x² y⁻²)⁵`, `V⁵ = (x y⁻² x² y⁻¹)⁵`.
    - Proves unconditionally that `finiteResidual G ≤ ⁅M, M⁆` for every finite-index subgroup `M` of
-     a finitely generated exponent-`5` group `G` with `[(finiteResidual G).FiniteIndex]`, showing
-     that `S123`'s `χ` cannot extend to **any** finite-index overgroup `M ≥ H_B` in `Burnside25`
-     and that descent of `χ` to `H_B` forces `¬ H_B.FiniteIndex` and `Burnside25Infinite`.
+     a finitely generated exponent-`5` group `G` with `[(finiteResidual G).FiniteIndex]`, and
+     deduces (under explicit hypotheses `hfiB` and `hwChi_R`) that `S123`'s `χ` cannot extend to
+     **any** finite-index overgroup `M ≥ H_B` in `Burnside25`, so descent of `χ` to `H_B` forces
+     `¬ H_B.FiniteIndex` and `Burnside25Infinite`.
 -/
 
 namespace BurnsideFrontier
@@ -4227,7 +4228,8 @@ def s124RowInv : Fin 5 → N23
   | 3 => ⟨1, 0, 0, 0, 0⟩
   | 4 => ⟨0, 0, 0, 0, 0⟩
 
-/-- Generators `X = (1, +1)` and `Y = (s124Row, 0)` of `WreathN23` (`S124` §1). -/
+/-- Marked elements `X = (1, +1)` and `Y = (s124Row, 0)` generating the `S124` image
+`⟨X, Y⟩ ≤ WreathN23` (`S124` §1). -/
 def wreathGenX : WreathN23 := ⟨fun _ ↦ 1, 1⟩
 def wreathGenY : WreathN23 := ⟨s124Row, 0⟩
 
@@ -4437,8 +4439,9 @@ private lemma inSubEBase_mul_and_theta (p q : Fin 5 → N23)
     simp only [n23_mul_def, n23Mul, c2Mod5]
     grind
 
-/-- Subgroup `SubEWreath ≤ WreathN23` (`s = 0 ∧ InSubEBase p`) containing both the image of the
-level-`2` Adian subgroup `H` and all fifth powers `⟨X, Y⟩^5`. -/
+/-- `5^16`-element subgroup `SubEWreath ≤ WreathN23` (`s = 0 ∧ InSubEBase p`, projecting to `5^7`
+in `Q_16`) containing both the image of the level-`2` Adian subgroup `H` and all fifth powers
+`⟨X, Y⟩^5`. -/
 def SubEWreath : Subgroup WreathN23 where
   carrier := {A : WreathN23 | A.s = 0 ∧ InSubEBase A.p}
   one_mem' := ⟨rfl, by unfold InSubEBase; decide⟩

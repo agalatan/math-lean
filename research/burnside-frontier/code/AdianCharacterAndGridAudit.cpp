@@ -859,82 +859,107 @@ int main(int argc, char** argv) {
 
   // =========================================================================
   // PART 2: Exact 125-coset Reidemeister-Schreier homology of \widetilde{H}
+  //         (built HWW-free in 1 + I subset F_5<X,Y>/I^5, cross-checked vs 8-coord HWW)
   // =========================================================================
   {
-    auto eval8 = [&](const string& w) {
-      auto e = q4.eval36(w);
-      array<uint8_t, 8> out{};
-      for (int i = 0; i < 8; ++i) out[i] = e[i + 1];
-      return out;
+    using Mag4 = array<uint8_t, 32>;
+    auto mulM = [](const Mag4& A, const Mag4& B) {
+      Mag4 C{};
+      for (int L1 = 0; L1 <= 4; ++L1)
+        for (int m1 = 0; m1 < (1 << L1); ++m1) {
+          uint8_t a = A[(1 << L1) + m1];
+          if (!a) continue;
+          for (int L2 = 0; L1 + L2 <= 4; ++L2)
+            for (int m2 = 0; m2 < (1 << L2); ++m2) {
+              uint8_t b = B[(1 << L2) + m2];
+              if (!b) continue;
+              int idx = (1 << (L1 + L2)) + ((m1 << L2) | m2);
+              C[idx] = uint8_t((C[idx] + int(a) * int(b)) % 5);
+            }
+        }
+      return C;
     };
-    auto mul8 = [&](const array<uint8_t, 8>& A, const array<uint8_t, 8>& B) {
-      HWWAndQ4Syl::El36 a36{}, b36{};
-      for (int i = 0; i < 8; ++i) {
-        a36[i + 1] = A[i];
-        b36[i + 1] = B[i];
-      }
-      auto c36 = q4.mul36(a36, b36);
-      array<uint8_t, 8> out{};
-      for (int i = 0; i < 8; ++i) out[i] = c36[i + 1];
-      return out;
-    };
-    auto pow8 = [&](const array<uint8_t, 8>& A, int k) {
-      array<uint8_t, 8> cur{};
+    auto powM = [&](const Mag4& A, int k) {
+      Mag4 cur{};
+      cur[1] = 1;
       k = mod5(k);
-      for (int r = 0; r < k; ++r) cur = mul8(cur, A);
+      for (int r = 0; r < k; ++r) cur = mulM(cur, A);
       return cur;
     };
-    array<array<uint8_t, 8>, 8> h4_bas{};
-    array<bool, 8> h4_has{};
-    h4_has.fill(false);
-    auto sift8 = [&](array<uint8_t, 8> g) {
-      for (int i = 0; i < 8; ++i) {
+    Mag4 m_a{}, m_b{};
+    m_a[1] = 1;
+    m_a[2] = 1;  // 1 + X
+    m_b[1] = 1;
+    m_b[3] = 1;  // 1 + Y
+    Mag4 m_A = powM(m_a, 4), m_B = powM(m_b, 4);
+    auto evalM = [&](const string& w) {
+      Mag4 cur{};
+      cur[1] = 1;
+      for (char c : w) {
+        if (c == 'a') cur = mulM(cur, m_a);
+        else if (c == 'b') cur = mulM(cur, m_b);
+        else if (c == 'A') cur = mulM(cur, m_A);
+        else if (c == 'B') cur = mulM(cur, m_B);
+        else assert(false);
+      }
+      return cur;
+    };
+    array<Mag4, 32> hm_bas{};
+    array<bool, 32> hm_has{};
+    hm_has.fill(false);
+    auto siftM = [&](Mag4 g) {
+      for (int i = 2; i < 32; ++i) {
         if (!g[i]) continue;
-        if (!h4_has[i]) {
+        if (!hm_has[i]) {
           static const int inv5[5] = {0, 1, 3, 2, 4};
-          h4_bas[i] = pow8(g, inv5[g[i]]);
-          h4_has[i] = true;
+          hm_bas[i] = powM(g, inv5[g[i]]);
+          hm_has[i] = true;
           return true;
         }
-        g = mul8(pow8(h4_bas[i], -int(g[i])), g);
+        g = mulM(powM(hm_bas[i], -int(g[i])), g);
       }
       return false;
     };
-    for (const string& bw : basis) sift8(eval8(bw));
-    bool ch = true;
-    while (ch) {
-      ch = false;
-      for (int i = 0; i < 8; ++i)
-        if (h4_has[i])
-          for (int j = 0; j < 8; ++j)
-            if (h4_has[j])
-              if (sift8(mul8(pow8(h4_bas[i], 4), mul8(pow8(h4_bas[j], 4), mul8(h4_bas[i], h4_bas[j])))))
-                ch = true;
+    for (const string& bw : basis) siftM(evalM(bw));
+    bool ch_m = true;
+    while (ch_m) {
+      ch_m = false;
+      for (int i = 2; i < 32; ++i)
+        if (hm_has[i])
+          for (int j = 2; j < 32; ++j)
+            if (hm_has[j])
+              if (siftM(mulM(powM(hm_bas[i], 4), mulM(powM(hm_bas[j], 4), mulM(hm_bas[i], hm_bas[j])))))
+                ch_m = true;
     }
-    auto right_coset_key = [&](array<uint8_t, 8> g) {
-      for (int i = 0; i < 8; ++i)
-        if (g[i] && h4_has[i]) g = mul8(pow8(h4_bas[i], -int(g[i])), g);
+    int hm_pivs = 0;
+    for (int i = 2; i < 32; ++i)
+      if (hm_has[i]) hm_pivs++;
+    assert(hm_pivs == 5);  // |H_{M(2,5)}| = 5^5 inside |M(2,5)| = 5^8 (HWW-free)
+    auto right_coset_keyM = [&](Mag4 g) {
+      for (int i = 2; i < 32; ++i)
+        if (g[i] && hm_has[i]) g = mulM(powM(hm_bas[i], -int(g[i])), g);
       return g;
     };
 
-    map<array<uint8_t, 8>, int> coset_id;
-    vector<array<uint8_t, 8>> coset_rep;
+    map<Mag4, int> coset_id;
+    vector<Mag4> coset_rep;
     vector<array<int, 4>> ctab;
     vector<pair<int, int>> tree_par;
-    array<uint8_t, 8> id8{};
-    coset_id[right_coset_key(id8)] = 0;
-    coset_rep.push_back(id8);
+    Mag4 idM{};
+    idM[1] = 1;
+    coset_id[right_coset_keyM(idM)] = 0;
+    coset_rep.push_back(idM);
     ctab.push_back({-1, -1, -1, -1});
     tree_par.push_back({-1, -1});
-    array<array<uint8_t, 8>, 4> gens8 = {eval8("a"), eval8("b"), eval8("A"), eval8("B")};
+    array<Mag4, 4> gensM = {m_a, m_b, m_A, m_B};
     queue<int> bfs;
     bfs.push(0);
     while (!bfs.empty()) {
       int u = bfs.front();
       bfs.pop();
       for (int c = 0; c < 4; ++c) {
-        auto nxt = mul8(coset_rep[u], gens8[c]);
-        auto key = right_coset_key(nxt);
+        auto nxt = mulM(coset_rep[u], gensM[c]);
+        auto key = right_coset_keyM(nxt);
         if (!coset_id.count(key)) {
           int v = (int)coset_rep.size();
           coset_id[key] = v;
@@ -947,6 +972,92 @@ int main(int argc, char** argv) {
       }
     }
     assert(coset_rep.size() == 125);
+
+    // Cross-check 1-to-1 agreement with the 8-coordinate class-4 slice of HWW.hpp:
+    {
+      auto eval8 = [&](const string& w) {
+        auto e = q4.eval36(w);
+        array<uint8_t, 8> out{};
+        for (int i = 0; i < 8; ++i) out[i] = e[i + 1];
+        return out;
+      };
+      auto mul8 = [&](const array<uint8_t, 8>& A, const array<uint8_t, 8>& B) {
+        HWWAndQ4Syl::El36 a36{}, b36{};
+        for (int i = 0; i < 8; ++i) {
+          a36[i + 1] = A[i];
+          b36[i + 1] = B[i];
+        }
+        auto c36 = q4.mul36(a36, b36);
+        array<uint8_t, 8> out{};
+        for (int i = 0; i < 8; ++i) out[i] = c36[i + 1];
+        return out;
+      };
+      auto pow8 = [&](const array<uint8_t, 8>& A, int k) {
+        array<uint8_t, 8> cur{};
+        k = mod5(k);
+        for (int r = 0; r < k; ++r) cur = mul8(cur, A);
+        return cur;
+      };
+      array<array<uint8_t, 8>, 8> h4_bas{};
+      array<bool, 8> h4_has{};
+      h4_has.fill(false);
+      auto sift8 = [&](array<uint8_t, 8> g) {
+        for (int i = 0; i < 8; ++i) {
+          if (!g[i]) continue;
+          if (!h4_has[i]) {
+            static const int inv5[5] = {0, 1, 3, 2, 4};
+            h4_bas[i] = pow8(g, inv5[g[i]]);
+            h4_has[i] = true;
+            return true;
+          }
+          g = mul8(pow8(h4_bas[i], -int(g[i])), g);
+        }
+        return false;
+      };
+      for (const string& bw : basis) sift8(eval8(bw));
+      bool ch = true;
+      while (ch) {
+        ch = false;
+        for (int i = 0; i < 8; ++i)
+          if (h4_has[i])
+            for (int j = 0; j < 8; ++j)
+              if (h4_has[j])
+                if (sift8(mul8(pow8(h4_bas[i], 4), mul8(pow8(h4_bas[j], 4), mul8(h4_bas[i], h4_bas[j])))))
+                  ch = true;
+      }
+      auto right_coset_key8 = [&](array<uint8_t, 8> g) {
+        for (int i = 0; i < 8; ++i)
+          if (g[i] && h4_has[i]) g = mul8(pow8(h4_bas[i], -int(g[i])), g);
+        return g;
+      };
+      map<array<uint8_t, 8>, int> cid8;
+      vector<array<uint8_t, 8>> crep8;
+      vector<array<int, 4>> ctab8;
+      array<uint8_t, 8> id8{};
+      cid8[right_coset_key8(id8)] = 0;
+      crep8.push_back(id8);
+      ctab8.push_back({-1, -1, -1, -1});
+      array<array<uint8_t, 8>, 4> gens8 = {eval8("a"), eval8("b"), eval8("A"), eval8("B")};
+      queue<int> q8;
+      q8.push(0);
+      while (!q8.empty()) {
+        int u = q8.front();
+        q8.pop();
+        for (int c = 0; c < 4; ++c) {
+          auto nxt = mul8(crep8[u], gens8[c]);
+          auto key = right_coset_key8(nxt);
+          if (!cid8.count(key)) {
+            int v = (int)crep8.size();
+            cid8[key] = v;
+            crep8.push_back(nxt);
+            ctab8.push_back({-1, -1, -1, -1});
+            q8.push(v);
+          }
+          ctab8[u][c] = cid8[key];
+        }
+      }
+      assert(ctab8 == ctab);
+    }
 
     vector<array<int, 2>> edge_var(125, {-1, -1}), is_tree(125, {0, 0});
     for (int v = 1; v < 125; ++v) {
@@ -1006,31 +1117,53 @@ int main(int argc, char** argv) {
     r_g4_plus_q5 = r_g4;
     r_g4_plus_q5.push_back("aabaB");
 
+    auto is_prim_f2 = [](const string& r) {
+      if (r.size() < 2) return false;
+      for (size_t d = 1; d < r.size(); ++d)
+        if (r.size() % d == 0 && r.substr(d) + r.substr(0, d) == r) return false;
+      return true;
+    };
+    auto is_prim_c5c5 = [&](const string& r) {
+      if (!is_prim_f2(r)) return false;
+      string rr = r + r;
+      for (size_t i = 0; i < r.size(); ++i)
+        if (rr[i] == rr[i + 1] && rr[i + 1] == rr[i + 2]) return false;
+      return true;
+    };
+
     struct PresExpect {
       string name;
       const vector<string>* rlist;
       size_t exp_rsize;
+      int exp_prim_f2;
+      int exp_prim_c5c5;
       int exp_f5;
       int exp_imH;
       bool exp_killed;
       int exp_q;
     };
     vector<PresExpect> specs = {
-        {"C_5*C_5", &r_c5c5, 2, 77, 5, false, 72},
-        {"G_2", &r_g2, 6, 29, 5, false, 24},
-        {"G_{2-syl}", &r_g2syl, 72, 5, 5, false, 0},
-        {"G_3", &r_g3, 12, 5, 5, false, 0},
-        {"G_4", &r_g4, 25, 5, 5, false, 0},
-        {"G_4+(a^2baB)^5", &r_g4_plus_q5, 26, 4, 4, true, 0},
-        {"G_5", &r_g5, 51, 4, 4, true, 0},
-        {"G_{4-syl}", &r_g4syl, 358, 4, 4, true, 0},
-        {"G_6", &r_g6, 117, 4, 4, true, 0},
-        {"G_7", &r_g7, 275, 4, 4, true, 0},
-        {"G_8", &r_g8, 693, 4, 4, true, 0},
+        {"C_5*C_5", &r_c5c5, 2, 0, 0, 77, 5, false, 72},
+        {"G_2", &r_g2, 6, 2, 2, 29, 5, false, 24},
+        {"G_{2-syl}", &r_g2syl, 72, 56, 8, 5, 5, false, 0},
+        {"G_3", &r_g3, 12, 6, 6, 5, 5, false, 0},
+        {"G_4", &r_g4, 25, 15, 11, 5, 5, false, 0},
+        {"G_4+(a^2baB)^5", &r_g4_plus_q5, 26, 16, 12, 4, 4, true, 0},
+        {"G_5", &r_g5, 51, 39, 27, 4, 4, true, 0},
+        {"G_{4-syl}", &r_g4syl, 358, 330, 68, 4, 4, true, 0},
+        {"G_6", &r_g6, 117, 97, 59, 4, 4, true, 0},
+        {"G_7", &r_g7, 275, 253, 139, 4, 4, true, 0},
+        {"G_8", &r_g8, 693, 658, 332, 4, 4, true, 0},
     };
     vector<vector<int64_t>> g4_rel_rows;
     for (const auto& sp : specs) {
       assert(sp.rlist->size() == sp.exp_rsize);
+      int pf2 = 0, pc5 = 0;
+      for (const string& r : *sp.rlist) {
+        if (is_prim_f2(r)) pf2++;
+        if (is_prim_c5c5(r)) pc5++;
+      }
+      assert(pf2 == sp.exp_prim_f2 && pc5 == sp.exp_prim_c5c5);
       vector<vector<int64_t>> rel_rows;
       for (const string& r : *sp.rlist) {
         string r5 = r + r + r + r + r;
@@ -1265,7 +1398,8 @@ int main(int argc, char** argv) {
         assert(kdim == exp_ker);
       }
 
-      // 3b. Normal closures N_{G_4}, N_{G_5}, N_{G_{4-syl}}, N_{G_6} in M_c^5
+      // 3b. Normal closures N_{G_4}, N_{G_5}, N_{G_{4-syl}}, N_{G_6} in the marked wreath image
+      //     W_{wr,c} = <rho_{wr,c}(a), rho_{wr,c}(b)> <= M_c^5 \rtimes C_5 (all contained in M_c^5)
       auto conj_a = [&](const BaseEl& N) {
         BaseEl C;
         for (int h = 0; h < 5; ++h) C.p[h] = N.p[(h + 4) % 5];
@@ -1391,7 +1525,56 @@ int main(int argc, char** argv) {
             for (size_t b = 0; b < a; ++b)
               if (siftH(commB(hbas[idxs[a]], hbas[idxs[b]]))) ch = true;
         }
+        // Build [H_{wr,c}, H_{wr,c}] * N_{G_*} in M_c^5 and sift W_chi against it explicitly:
+        vector<BaseEl> dnbas(5 * mc + 1);
+        vector<bool> dnhas(5 * mc + 1, false);
+        auto siftDN = [&](BaseEl g) {
+          g.chi = 0;
+          for (int i = 1; i <= 5 * mc; ++i) {
+            int v = get_c(g, i);
+            if (!v) continue;
+            if (!dnhas[i]) {
+              static const int inv5[5] = {0, 1, 3, 2, 4};
+              dnbas[i] = powB(g, inv5[v]);
+              dnhas[i] = true;
+              return true;
+            }
+            g = mulB(powB(dnbas[i], 5 - v), g);
+          }
+          return false;
+        };
+        auto in_DN = [&](BaseEl g) {
+          g.chi = 0;
+          for (int i = 1; i <= 5 * mc; ++i) {
+            int v = get_c(g, i);
+            if (!v) continue;
+            if (!dnhas[i]) return false;
+            g = mulB(powB(dnbas[i], 5 - v), g);
+          }
+          return true;
+        };
+        array<BaseEl, 5> bgens5{};
+        for (int idx = 0; idx < 5; ++idx) bgens5[idx].p = eval_wr(basis[idx]).first;
+        for (int i = 1; i <= 5 * mc; ++i)
+          if (nhas[i]) siftDN(nbas[i]);
+        for (int a = 0; a < 5; ++a)
+          for (int b = 0; b < a; ++b)
+            siftDN(commB(bgens5[a], bgens5[b]));
+        ch = true;
+        while (ch) {
+          ch = false;
+          vector<int> idxs;
+          for (int i = 1; i <= 5 * mc; ++i)
+            if (dnhas[i]) idxs.push_back(i);
+          for (int i : idxs) {
+            for (int r = 0; r < 5; ++r)
+              if (siftDN(commB(dnbas[i], bgens5[r]))) ch = true;
+            for (int j : idxs)
+              if (j < i && siftDN(commB(dnbas[i], dnbas[j]))) ch = true;
+          }
+        }
         assert((!hhas[D_base]) == exp_chi_descends);
+        assert(in_DN(wchi_wr) == (!exp_chi_descends));
       };
 
       check_norm(r_g4, 0, true, false);
@@ -1412,10 +1595,11 @@ int main(int argc, char** argv) {
   // PART 4: S120 25-cell Adian 18-block shear grid W_{k,i} across (U,V), (D,E), (A_*,B_*)
   // =========================================================================
   auto audit_s120_grid = [&](const string& label, const string& uw, const string& vw,
-                             size_t exp_min_len, size_t exp_max_len, int exp_q4_nz, int exp_g41_nz,
+                             size_t exp_min_lit, size_t exp_max_lit, size_t exp_min_short,
+                             size_t exp_max_short, int exp_q4_nz, int exp_g41_nz,
                              bool check_row_law) {
     auto conj_str = [&](const string& w, const string& g) { return reduce_w(inv_w(g) + w + g); };
-    auto pow_str = [&](const string& w, int k) {
+    auto pow_str_short = [&](const string& w, int k) {
       k = mod5(k);
       if (k == 0) return string("");
       string base = (k <= 2) ? w : inv_w(w);
@@ -1424,22 +1608,45 @@ int main(int argc, char** argv) {
       for (int r = 0; r < rep; ++r) out += base;
       return reduce_w(out);
     };
+    auto pow_str_lit = [&](const string& w, int k) {
+      if (k == 0) return string("");
+      string base = (k > 0) ? w : inv_w(w);
+      int rep = (k > 0) ? k : -k;
+      string out;
+      for (int r = 0; r < rep; ++r) out += base;
+      return reduce_w(out);
+    };
     string D_s = reduce_w(vw + uw + uw + vw);
-    string a_s = pow_str(D_s, 2), s_s = pow_str(vw, 3);
-    string b_s = conj_str(a_s, s_s), c_s = conj_str(b_s, s_s);
-    size_t min_len = 1000000000ULL, max_len = 0;
+    string a_sh = pow_str_short(D_s, 2), s_sh = pow_str_short(vw, 3);
+    string b_sh = conj_str(a_sh, s_sh), c_sh = conj_str(b_sh, s_sh);
+    string a_lt = pow_str_lit(D_s, 2), s_lt = pow_str_lit(vw, 3);
+    string b_lt = conj_str(a_lt, s_lt), c_lt = conj_str(b_lt, s_lt);
+    size_t min_short = 1000000000ULL, max_short = 0;
+    size_t min_lit = 1000000000ULL, max_lit = 0;
+    array<array<string, 5>, 5> lit_words;
     for (int k = 0; k < 5; ++k) {
-      string sk_s = reduce_w(pow_str(a_s, k) + s_s);
-      string mk_s = reduce_w(conj_str(c_s, pow_str(b_s, k)) + pow_str(b_s, -2) + a_s);
+      string sk_sh = reduce_w(pow_str_short(a_sh, k) + s_sh);
+      string mk_sh = reduce_w(conj_str(c_sh, pow_str_short(b_sh, k)) + pow_str_short(b_sh, -2) + a_sh);
+      string sk_lt = reduce_w(pow_str_lit(a_lt, k) + s_lt);
+      string mk_lt = reduce_w(conj_str(c_lt, pow_str_lit(b_lt, k)) + pow_str_lit(b_lt, -2) + a_lt);
       for (int i = 0; i < 5; ++i) {
-        string xki_s = conj_str(a_s, pow_str(sk_s, i));
-        string mc_s = conj_str(mk_s, xki_s);
-        string Wki = cyclic_w(inv_w(mk_s) + inv_w(mc_s) + mk_s + mc_s);
-        min_len = min(min_len, Wki.size());
-        max_len = max(max_len, Wki.size());
+        string xki_sh = conj_str(a_sh, pow_str_short(sk_sh, i));
+        string mc_sh = conj_str(mk_sh, xki_sh);
+        string Wki_sh = cyclic_w(inv_w(mk_sh) + inv_w(mc_sh) + mk_sh + mc_sh);
+        min_short = min(min_short, Wki_sh.size());
+        max_short = max(max_short, Wki_sh.size());
+
+        string xki_lt = conj_str(a_lt, pow_str_lit(sk_lt, i));
+        string mc_lt = conj_str(mk_lt, xki_lt);
+        string Wki_lt_lin = reduce_w(inv_w(mk_lt) + inv_w(mc_lt) + mk_lt + mc_lt);
+        lit_words[k][i] = Wki_lt_lin;
+        string Wki_lt = cyclic_w(Wki_lt_lin);
+        min_lit = min(min_lit, Wki_lt.size());
+        max_lit = max(max_lit, Wki_lt.size());
       }
     }
-    assert(min_len == exp_min_len && max_len == exp_max_len);
+    assert(min_lit == exp_min_lit && max_lit == exp_max_lit);
+    assert(min_short == exp_min_short && max_short == exp_max_short);
 
     auto u36 = q4.eval36(uw), v36 = q4.eval36(vw);
     auto conj36 = [&](const auto& X, const auto& G) { return q4.mul36(q4.inv36(G), q4.mul36(X, G)); };
@@ -1462,6 +1669,7 @@ int main(int argc, char** argv) {
       for (int i = 0; i < 5; ++i) {
         auto xki36 = conj36(a36, q4.pow36(sk36, i));
         auto W36 = q4.comm36(mk36, conj36(mk36, xki36));
+        assert(q4.eval36(lit_words[k][i]) == W36);
         int leadR = 0;
         for (int idx = 1; idx <= 34; ++idx)
           if (W36[idx]) {
@@ -1477,6 +1685,7 @@ int main(int argc, char** argv) {
 
         auto xki41 = conj41(a41, g41.pow_k(sk41, i));
         auto W41 = g41.comm(mk41, conj41(mk41, xki41));
+        assert(g41.eval(lit_words[k][i]) == W41);
         int leadG = Grid41Group::lead_idx(W41);
         if (exp_g41_nz == 20) assert((leadG != 0) == (k != 1));
         if (leadG) {
@@ -1487,13 +1696,14 @@ int main(int argc, char** argv) {
     }
     assert(nz_r == 0 && nz_q4 == exp_q4_nz && nz_q6 == 0 && nz_g41 == exp_g41_nz);
     cout << "[Part 4] S120 25-cell grid [m_k, m_k^{x_{k,i}}] on " << label
-         << " (|u|+|v|=" << (uw.size() + vw.size())
-         << "): cyc_len=[" << min_len << ".." << max_len << "], nz_R=0/25, nz_Q4=" << nz_q4
-         << "/25, nz_Q6=0/25, nz_Grid41=" << nz_g41 << "/25." << endl;
+         << " (|u|+|v|=" << (uw.size() + vw.size()) << "): cyc_len_lit=[" << min_lit << ".."
+         << max_lit << "] (mod5-shortened=[" << min_short << ".." << max_short
+         << "]), nz_R=0/25, nz_Q4=" << nz_q4 << "/25, nz_Q6=0/25, nz_Grid41=" << nz_g41 << "/25."
+         << endl;
   };
-  audit_s120_grid("(U,V)", "ababbaaba", "bbaabaabab", 1104, 5040, 0, 0, false);
-  audit_s120_grid("(D,E)", "BAbAA", "abbABAbAABABA", 876, 4032, 0, 20, false);
-  audit_s120_grid("(A_*,B_*)", "aBAAbb", "BaBAAbba", 774, 3512, 20, 20, true);
+  audit_s120_grid("(U,V)", "ababbaaba", "bbaabaabab", 1336, 8400, 1104, 5040, 0, 0, false);
+  audit_s120_grid("(D,E)", "BAbAA", "abbABAbAABABA", 1068, 6720, 876, 4032, 0, 20, false);
+  audit_s120_grid("(A_*,B_*)", "aBAAbb", "BaBAAbba", 946, 5848, 774, 3512, 20, 20, true);
 
   cout << "All AdianCharacterAndGridAudit checks passed (" << (deep ? "--deep" : "default") << ")."
        << endl;
