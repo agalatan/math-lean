@@ -7,12 +7,14 @@
 //                joint (rk(omega), 5x8 inner-shift min-rank) census ((0,3)=4, (2,2)=24, (2,3)=596),
 //                and 9 GL_2 x F_5^* / 16 pure-G_up x F_5^* (r == 0 Borel) central orbits.
 //           [1B] Microsecond ideal-level selected-slice split-prime filter resolving 4/4 split-11
-//                16-slot Class-7 arrays purely from selected 15x15 slices (reporting both initial
-//                row-selection passes and 0 post-GCD rectangular M x N eliminations, under BF57 and
-//                pure 30-bit-prime selection).
-//           [1C] Deterministic replay of all 107 (4-pair 375x375) + 6 (11010 500x125) = 113 Class-7
-//                split-residual orbits (embedded table + selected-slice verification with 0 post-GCD
-//                rectangular eliminations default; full 4,255-orbit partition match + 23/16-prime CRT
+//                16-slot Class-7 arrays purely from selected 15x15 slices (using 5-stripped
+//                cyclotomic norms for unit-ideal certification in Z[zeta_5, 1/5], and reporting
+//                both initial row-selection passes and 0 post-GCD rectangular M x N eliminations,
+//                under BF57 and pure 30-bit-prime selection).
+//           [1C] Deterministic replay on the 107 (4-pair 375x375) + 6 (11010 500x125) = 113
+//                supplied distinct BF57 Class-7 split-residual input systems (kRes4_107, kRes3_6:
+//                pairwise-distinctness + admissibility + selected-slice verification with 0
+//                post-GCD rectangular eliminations default; full 23/16-prime 5-stripped CRT
 //                norm-GCD replay under both BF57 and pure F_{p_0} shuffled selection under --deep).
 //   Part 2: [2A] Exact F_2 replay of J_1's 23-factor (522 raw -> 330 cyclic), 25-factor S114
 //                linear_proof (634 raw -> 330 cyclic, giving Pi_total(J_1) <= 330), and 27-factor
@@ -33,8 +35,9 @@
 //           invariance (0 / 21,440 removals), Stallings fold non-membership, verified Round-1
 //           single-free-column RREF F_5-character witness (|supp(f_1)| = 10: S=5, E1=1, E2=3, E3=1)
 //           with exact meet-in-the-middle syllable geodesic distance minGeodesic = 18, and (--deep)
-//           deterministic portable Table(23, 12) Round-2 percolation replay (11,388 new roots ->
-//           32,679 total, rk 4,179, hRed = 3,197, single-free-column RREF witness support 119).
+//           deterministic portable Table(23, 12) Round-2 percolation replay (11,388 new root
+//           spellings encountered -> 32,679 total, rk 4,179, hRed = 3,197, single-free-column
+//           RREF witness support 119).
 
 #ifdef NDEBUG
 #error Enable assertions for this verifier.
@@ -937,11 +940,11 @@ void run_selected_slice_filter() {
   assert(strict_gcd1 == 15296 && split_11_slice_resolved == 4 && wreath_bad == 324);
   assert(p0_gcd1 == 15280 && p0_slice_resolved == 20 && p0_sel_passes == 31956);
   double sec = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
-  cout << "  [1B] Ideal-level selected-slice filter verified on 15,625 16-slot arrays:\n"
-       << "       BF57 schedule: " << strict_gcd1 << " Norm-GCD=1 + " << split_11_slice_resolved << "/"
+  cout << "  [1B] Ideal-level selected-slice filter verified on 15,625 16-slot arrays (Z[zeta_5, 1/5]):\n"
+       << "       BF57 schedule: " << strict_gcd1 << " 5-stripped Norm-GCD=1 + " << split_11_slice_resolved << "/"
        << split_11_slice_resolved << " split-11 via 15x15 slices ("
        << bf_sel_passes << " selection passes, 0 post-GCD rectangular eliminations)\n"
-       << "       Pure >10^9 prime shuffled selection: " << p0_gcd1 << " Norm-GCD=1 + "
+       << "       Pure >10^9 prime shuffled selection: " << p0_gcd1 << " 5-stripped Norm-GCD=1 + "
        << p0_slice_resolved << "/" << p0_slice_resolved << " via 15x15 slices ("
        << p0_sel_passes << " F_{p_0} selection passes, 0 post-GCD rectangular eliminations; " << sec << "s)\n" << flush;
 }
@@ -1369,6 +1372,21 @@ void run_class7_113_residuals(bool deep) {
     return rows125;
   };
 
+  // Verify pairwise distinctness of the 107 and 6 supplied BF57 residual input tuples:
+  {
+    set<array<uint8_t, 13>> seen4, seen3;
+    for (size_t i = 0; i < 107; ++i) {
+      array<uint8_t, 13> t{};
+      copy(begin(kRes4_107[i]), end(kRes4_107[i]), t.begin());
+      assert(seen4.insert(t).second);
+    }
+    for (size_t i = 0; i < 6; ++i) {
+      array<uint8_t, 13> t{};
+      copy(begin(kRes3_6[i]), end(kRes3_6[i]), t.begin());
+      assert(seen3.insert(t).second);
+    }
+  }
+
   atomic<int> bf4_sel{0}, bf4_non11{0}, p0_4_gcd1{0}, p0_4_res{0}, p0_4_sel{0};
   parallel_for(107, [&](size_t oi) {
     vector<SpRow> rows = build_rows_375(kRes4_107[oi]);
@@ -1485,11 +1503,11 @@ void run_class7_113_residuals(bool deep) {
   }
 
   double sec = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
-  cout << "  [1C] Class-7 113 split-residual orbits (107 4-pair 375x375 + 6 11010 500x125) deterministically verified:\n"
+  cout << "  [1C] Class-7 113 supplied BF57 split-residual systems (107 distinct 4-pair 375x375 + 6 distinct 11010 500x125) verified:\n"
        << "       BF57 6-slice schedule: 113/113 certified via selected dxd slices (" << (bf4_sel.load() + bf3_sel.load())
        << " selection passes, 0 post-GCD rectangular eliminations vs 456 in BF57)";
   if (deep) {
-    cout << "\n       Pure F_{p_0} (p_0=1000000021) shuffled CRT: 112/113 Norm-GCD=1 (106/107 + 6/6) + 1/113 via slices ("
+    cout << "\n       Pure F_{p_0} (p_0=1000000021) shuffled CRT: 112/113 5-stripped Norm-GCD=1 (106/107 + 6/6) + 1/113 via slices ("
          << (p0_4_sel.load() + p0_3_sel.load()) << " F_{p_0} selection passes, 0 post-GCD rectangular eliminations; " << sec << "s)\n";
   } else {
     cout << " + pure F_{p_0} slices certified (" << sec << "s)\n";
@@ -2715,6 +2733,7 @@ void run_native_e2_separation(const vector<HeavyHit>& orbit_reps) {
         if (w >= 13 && !words[w].isT) chgSum = (chgSum + c[w] * words[w].chg) % 5;
       }
       int q = (tchg - chgSum + 5) % 5;
+      for (size_t ti = 1; ti < tIndices.size(); ++ti) assert(c[tIndices[ti]] == c[tIndices[0]]);
       if (c[tIndices[0]] == 0 && q != 0) cost += 20;
       int low = cost + (abs(ea) + abs(eb)) / 5;
       int lowEv = ((L + low) % 2 != 0) ? (low + 1) : low;
@@ -2769,6 +2788,7 @@ void run_native_e2_separation(const vector<HeavyHit>& orbit_reps) {
       baseState.fill(-9);
       for (int w = 2; w < 29; ++w)
         if (c[w]) baseState[w] = (wgt5(c[w]) == 1) ? sgn5(c[w]) : 0;
+      for (size_t ti = 1; ti < tIndices.size(); ++ti) assert(c[tIndices[ti]] == c[tIndices[0]]);
       bool hasSpecial = (c[tIndices[0]] == 0);
       vector<int> optList;
       for (int w = 2; w < 29; ++w) {
@@ -3788,7 +3808,7 @@ void run(const string& rank_dir, bool deep) {
     assert(new_roots == 11388 && knownRoots.size() == 32679);
     assert(rrefFull.piv.size() == 4179 && hRed2.size() == 3197);
     assert(best2 == 119 && (int)f2.size() == 119 && s2 == 32 && e1_2 == 28 && e2_2 == 49 && e3_2 == 10);
-    cout << "  [3D] Deterministic Table(23,12) Round-2 percolation replay verified: new_roots=" << new_roots
+    cout << "  [3D] Deterministic Table(23,12) Round-2 percolation replay verified: new_root_spellings=" << new_roots
          << " -> total=" << knownRoots.size() << ", rk=" << rrefFull.piv.size() << ", hRed=" << hRed2.size()
          << ", min-single-free-column RREF witness |supp(f_2)|=" << best2
          << " (S=" << s2 << ", E1=" << e1_2 << ", E2=" << e2_2 << ", E3=" << e3_2 << "; "
