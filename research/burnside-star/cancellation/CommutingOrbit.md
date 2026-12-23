@@ -101,7 +101,7 @@ $E_i(h,k)=[h_i,k_{i+2}]$. These maps are bilinear on $H/H'$.
 They are alternating by the individual commutations in §1. In
 particular $[h_i,k_{i-2}]=E_{i-2}(h,k)$ by swapping arguments and
 using alternation. We have
-$
+$$
  [h_i,k_i]=-E_i(h,k)-E_{i-2}(h,k).
 $$
 Sum over $i$. The left side vanishes by (1) for $[h,k]$, so that
