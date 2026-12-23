@@ -34,6 +34,7 @@ new = [
     here / "PartnerEdgesAndShearIntertwiner.lean",
     here / "DirectNormsAndShearArray.lean",
     here / "DirectNormsAndQueueDefect.lean",
+    here / "MirrorPeakAndClassSeven.lean",
 ]
 modules = [*new]
 
