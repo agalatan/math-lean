@@ -304,9 +304,12 @@ apply adjacency again to get $\langle C,b^2\rangle=B$ finite.
 The first test alone can also be expressed as a law. In $B$ any
 conjugate pair $c,d=c^g$ occurs as the images of $C,D_1$ by sending
 $b$ to $g^3$ and $a$ to $cg$. So if the sixteen merge in $B$,
-$W(cd,dc)=1$ for every such pair. The argument does **not** make
-$(cd)^2,(dc)^2$ the two products of another conjugate pair. The
-transfer between the two simultaneous scales is open.
+$W(cd,dc)=1$ for every such pair. [The single-relation theorem](../burnside-positions/Shift/Centralizer.md)
+shows that **either scale alone suffices** and that the two normal
+closures agree. In particular 4865 distinct images at eleven
+characterize finiteness and 4881 characterize infinitude. This
+transfer does not require the two squares to be the products of
+another conjugate pair.
 
 ## 6. A gap of 32 on a fixed list
 
