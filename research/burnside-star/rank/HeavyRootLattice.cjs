@@ -147,15 +147,17 @@ def v5(x):
 print(json.dumps({'rank':a.rank(),'vals':[v5(x) for x in diag],'diag':diag}))
 `;
 const q=spawnSync('python3',['-c',py],{input:JSON.stringify(rowsRank),encoding:'utf8'});
-assert.equal(q.status,0,q.stderr);
-const smithRank=JSON.parse(q.stdout);
-assert.equal(smithRank.rank,20);
-assert.deepEqual(smithRank.vals,[...Array(8).fill(1),...Array(12).fill(2)]);
+const smithRank=q.status===0?JSON.parse(q.stdout):null;
+if(smithRank){
+  assert.equal(smithRank.rank,20);
+  assert.deepEqual(smithRank.vals,[...Array(8).fill(1),...Array(12).fill(2)]);
+}
 console.log('BF37 exact root-change matrix',rowsRank.length,'x',rowsRank[0].length,
-  'rank_Q',smithRank.rank,'rank_F5',rankMod5(rowsRank),
+  'rank_Q',smithRank?smithRank.rank:'checked by pure-JS saturation','rank_F5',rankMod5(rowsRank),
   'rank_div5_F5',rankMod5(rowsRank.map(r=>r.map(x=>x/5))),
   'gcd entries',rowsRank.flat().reduce((a,b)=>{while(b){[a,b]=[b,a%b]}return Math.abs(a)},0),
-  'Smith v5',smithRank.vals,'Smith diag',smithRank.diag);
+  'Smith v5',smithRank?smithRank.vals:'SymPy unavailable',
+  'Smith diag',smithRank?smithRank.diag:'SymPy unavailable');
 const degRowsRank=Array.from({length:224},(_,j)=>degreeRank.map(c=>c[j]));
 const MRank=rowsRank.map(r=>r.map(x=>x/5));
 function exactCombinationRank(rows,coeff){
@@ -192,6 +194,8 @@ function saturateAtFiveRank(rows){
   }
 }
 const saturationRank=saturateAtFiveRank(MRank);
+assert.equal(rankMod5(MRank),8);
+assert.equal(saturationRank.steps,1);
 assert.equal(rankMod5(saturationRank.basis),20);
 const saturatedRowsRank=saturationRank.basis.map(r=>r.map(x=>(x%5+5)%5));
 const baseExactRank=rankMod5([...degRowsRank,...saturatedRowsRank]);
@@ -341,8 +345,19 @@ if(process.argv.includes('--uniform-tail')){
   const combinedDegreeRowsRank=Array.from({length:224},(_,j)=>[
     ...degreeRank.map(c=>c[j]),...Array(bf12ColumnsRank.length).fill(0)
   ]);
-  const combinedSatRowsRank=combinedSatRank.basis.map(r=>r.map(x=>(x%5+5)%5));
   const combinedScoreRank=[...scoreRank,...score12Rank];
+  // The deep-tail reduction controls BF modulo 25, hence (BF/5) modulo 5.
+  // Check compatibility on that unsaturated matrix directly.  The separate
+  // saturated 123/123 calculation is retained as a stronger audit of the
+  // literal columns, but is not used to transfer the deep-tail basis through
+  // an unproved BF-mod-125 reduction.
+  const combinedUnsatRowsRank=combinedBFRowsRank.map(r=>r.map(x=>(x/5%5+5)%5));
+  const combinedUnsatBaseRank=rankMod5([...combinedDegreeRowsRank,...combinedUnsatRowsRank]);
+  const combinedUnsatScoredRank=rankMod5([
+    ...combinedDegreeRowsRank,...combinedUnsatRowsRank,combinedScoreRank]);
+  assert.equal(combinedUnsatBaseRank,112);
+  assert.equal(combinedUnsatScoredRank,112);
+  const combinedSatRowsRank=combinedSatRank.basis.map(r=>r.map(x=>(x%5+5)%5));
   const combinedBaseRank=rankMod5([...combinedDegreeRowsRank,...combinedSatRowsRank]);
   const combinedScoredRank=rankMod5([...combinedDegreeRowsRank,...combinedSatRowsRank,combinedScoreRank]);
   assert.equal(combinedBaseRank,123);assert.equal(combinedScoredRank,123);
@@ -353,6 +368,8 @@ if(process.argv.includes('--uniform-tail')){
     'with score',bfScore12DimRank,'score forced',bf12DimRank===bfScore12DimRank);
   console.log('uniform tail plus weights 7..'+maxWeightRank,
     'columns',combinedBFColumnsRank.length,
+    'unsaturated BF/5+degree rank',combinedUnsatBaseRank,
+    'with score',combinedUnsatScoredRank,
     '5-saturation steps',combinedSatRank.steps,
     'constraint rank',combinedBaseRank,'with score',combinedScoredRank,
     'score forced',combinedBaseRank===combinedScoredRank);

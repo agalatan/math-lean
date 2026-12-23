@@ -753,7 +753,8 @@ Every translation from weight nine on is divisible by five, and the
 weight-seventeen image is zero modulo 25.  The 335 exact weight-twelve
 Lyndon commutators span the full nine-dimensional divided weight-twelve
 layer.  Thus nine literal tails control every BF37 image of weight at
-least twelve.
+least twelve.  They do not by themselves control the intrinsic path-area
+coordinate; that coordinate is handled separately below.
 
 There is also no missing Magnus coordinate.  If a tail \(T\) starts in
 augmentation degree \(n\), the linear part of
@@ -770,12 +771,35 @@ invisible through degree fifteen.
 For the nine weight-twelve basis tails in all 76 cells, the checker has
 684 columns.  It verifies all \(76\cdot9^2=6156\) deep/deep area
 polarizations and all \(76\cdot129\cdot9=88236\) low/deep
-polarizations.  Finally it appends the 684 columns to the full 29,564
-finite matrix and repeats the **exact** BF row-lattice saturation.  The
-combined constraint rank is still 123, and remains 123 after adjoining
-the score.  This last combined check is essential: checking the deep
-block alone would only produce some BF functional, not prove compatibility
-with the functional forced by the low-weight columns.
+polarizations of the displacement cross terms.
+
+There is an additional intrinsic-area kernel because the alternating form
+(B) is not (H)-invariant.  Retain all twenty translation coordinates
+and the area of a tail in each of the 125 starting frames.  At weight
+twelve all 145 coordinates are divisible by five, so this exact central
+cover is an (mathbb F_5)-module.  Closing the 335 weight-twelve Lyndon
+images under conjugation by (a,b) gives dimension sixteen.  Its
+translation projection has dimension nine and its kernel has dimension
+seven.  For every one of the seven kernel basis vectors, every starting
+frame and all 120 noncentral order-five elements (h\in H), the checker
+verifies
+\[
+       \sum_{r=0}^4 z(fh^r)=0.
+\]
+These are 105,000 exact norm checks.  The lower-central ranks of the full
+frame-area cover at weights twelve through seventeen are
+(16,9,5,2,1,0).  Thus the intrinsic kernel contributes zero to every
+five-frame heavy-root norm and no deeper central coordinate is omitted.
+
+Finally append the 684 translation-basis columns to the full 29,564
+finite matrix.  On the **unsaturated** rows consisting of degree fifteen
+and ((\mathrm{BF}/5)\bmod5), the combined rank is 112 and remains 112
+after adjoining the score.  This is the compatibility check used for the
+deep reduction: it depends only on BF modulo 25, exactly the precision at
+which the nine-dimensional tail basis spans.  As a separate audit on the
+literal columns, exact BF row-lattice saturation gives ranks 123 and 123.
+The saturated equality is not used to transfer the deep basis, since that
+would require an additional BF-mod-125 reduction.
 
 Every column is obtained from the literal changed root, not from a
 linearized formula.  [HeavyRootLattice.cjs](HeavyRootLattice.cjs)
@@ -787,12 +811,16 @@ node research/burnside-star/rank/HeavyRootLattice.cjs --max-weight 11 --uniform-
 node research/burnside-star/rank/UniformTailClosure.cjs
 ~~~
 
-The first command needs Node.js and Python with SymPy; the second is the
-long all-column replay, and the third is a shorter independent replay of
-the translation-module closure and polarization checks.  The long replay
+The first command optionally uses Python with SymPy to cross-check the Smith
+form; its pure-JavaScript saturation asserts the same 5-adic ranks when
+SymPy is unavailable.  The second is the long all-column replay, and the
+third independently replays the full
+translation-plus-125-frame-area module, its seven-dimensional kernel and
+the polarization checks.  The long replay
 also asserts the 42,500 short-law checks, the 1,264,716 low/low checks,
-the 6,156 deep/deep checks, the 88,236 low/deep checks and every stated
-rank rather than merely printing them.
+the 6,156 deep/deep checks, the 88,236 low/deep checks and both the
+unsaturated 112/112 and saturated 123/123 ranks rather than merely printing
+them.
 
 This closes exactly the ordinary lower-central tail freedom in these 76
 fixed heavy cells.  It does **not** control the restricted fifth component

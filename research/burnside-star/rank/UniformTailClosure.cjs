@@ -155,6 +155,149 @@ function uniformTailClosure() {
     }
     return [i, j, k];
   }
+
+  // The translation of a deep tail does not determine its intrinsic path
+  // area in all 125 frames.  Keep the full central cover: 20 translation
+  // coordinates followed by one divided area coordinate for every frame.
+  function rrefMod5(rows) {
+    if (!rows.length) return [];
+    rows = rows.map(r => r.map(x => (x % 5 + 5) % 5));
+    let rank = 0;
+    for (let col = 0; col < rows[0].length && rank < rows.length; ++col) {
+      let p = rank;
+      while (p < rows.length && !rows[p][col]) ++p;
+      if (p === rows.length) continue;
+      [rows[p], rows[rank]] = [rows[rank], rows[p]];
+      const inv = [0, 1, 3, 2, 4][rows[rank][col]];
+      for (let j = col; j < rows[rank].length; ++j) rows[rank][j] = rows[rank][j] * inv % 5;
+      for (let i = 0; i < rows.length; ++i) if (i !== rank && rows[i][col]) {
+        const a = rows[i][col];
+        for (let j = col; j < rows[i].length; ++j)
+          rows[i][j] = (rows[i][j] - a * rows[rank][j] + 25) % 5;
+      }
+      ++rank;
+    }
+    return rows.slice(0, rank);
+  }
+  const stateOf = w => {
+    const at0 = walk(w);
+    assert(at0.p.every(x => x % 5 === 0));
+    const p = at0.p.map(x => x / 5);
+    const z = [];
+    for (let i = 0; i < 5; ++i) for (let j = 0; j < 5; ++j) for (let k = 0; k < 5; ++k) {
+      const q = walk(w, i, j, k).z;
+      assert.equal(q % 5, 0); z.push(q / 5);
+    }
+    return [...p, ...z];
+  };
+  const inflate20 = p => {
+    const full = new Int32Array(25);
+    for (let r = 0; r < 5; ++r) for (let s = 0; s < 4; ++s) full[5 * r + s] = p[4 * r + s];
+    return full;
+  };
+  const frameStep = (f, letter) => {
+    let [i, j, k] = f;
+    if (letter === 'a') { i = (i + 1) % 5; k = (k + j) % 5; }
+    else { assert.equal(letter, 'b'); j = (j + 1) % 5; }
+    return [i, j, k];
+  };
+  const conjugateState = (state, letter) => {
+    const p0 = state.slice(0, 20), full = inflate20(p0);
+    const out = Array(145).fill(0);
+    const hf = letter === 'a' ? [1, 0, 0] : [0, 1, 0];
+    out.splice(0, 20, ...mod25(co(act(full, ...hf))).map(x => x % 5));
+    for (let i = 0; i < 5; ++i) for (let j = 0; j < 5; ++j) for (let k = 0; k < 5; ++k) {
+      const f = [i, j, k], fp = frameStep(f, letter), src = 25 * fp[0] + 5 * fp[1] + fp[2];
+      const pf = mod25(co(act(full, ...fp))).map(x => x % 5);
+      const q = letter === 'a' ? co(act(ea, ...f)) : Array(20).fill(0);
+      out[20 + 25 * i + 5 * j + k] = (state[20 + src] - 2 * pair(pf, q) + 125) % 5;
+    }
+    return out;
+  };
+  const subState = (x, y) => x.map((a, i) => (a - y[i] + 5) % 5);
+
+  const weight12States = roots12.map(t => stateOf(t.ls));
+  let coverBasis = rrefMod5(weight12States);
+  for (;;) {
+    const next = rrefMod5([...coverBasis,
+      ...coverBasis.map(v => conjugateState(v, 'a')),
+      ...coverBasis.map(v => conjugateState(v, 'b'))]);
+    if (next.length === coverBasis.length) { coverBasis = next; break; }
+    coverBasis = next;
+  }
+  assert.equal(coverBasis.length, 16);
+  assert.equal(rankMod5(coverBasis.map(v => v.slice(0, 20))), 9);
+
+  // Check the conjugation formula against literal words before using it to
+  // propagate the lower central series.
+  for (const t of roots12.slice(0, 2)) for (const letter of ['a', 'b']) {
+    const inv = letter === 'a' ? 'A' : 'B';
+    assert.deepEqual(conjugateState(stateOf(t.ls), letter), stateOf(letter + t.ls + inv));
+  }
+
+  const coverRanks = [];
+  let coverLayer = coverBasis;
+  for (let weight = 12; weight <= 17; ++weight) {
+    coverRanks.push(coverLayer.length);
+    if (weight < 17) coverLayer = rrefMod5(coverLayer.flatMap(v => [
+      subState(conjugateState(v, 'a'), v),
+      subState(conjugateState(v, 'b'), v),
+    ]));
+  }
+  assert.equal(coverRanks[0], 16);
+  assert.equal(coverRanks[5], 0);
+
+  // Extract the seven-dimensional kernel of the translation projection by
+  // eliminating only its first twenty columns while tracking full rows.
+  const augmented = coverBasis.map((r, i) => [
+    ...r, ...Array.from({length: coverBasis.length}, (_, j) => i === j ? 1 : 0)]);
+  let projectionRank = 0;
+  for (let col = 0; col < 20; ++col) {
+    let p = projectionRank;
+    while (p < augmented.length && !augmented[p][col]) ++p;
+    if (p === augmented.length) continue;
+    [augmented[p], augmented[projectionRank]] = [augmented[projectionRank], augmented[p]];
+    const inv = [0, 1, 3, 2, 4][augmented[projectionRank][col]];
+    for (let j = col; j < augmented[projectionRank].length; ++j)
+      augmented[projectionRank][j] = augmented[projectionRank][j] * inv % 5;
+    for (let i = 0; i < augmented.length; ++i) if (i !== projectionRank && augmented[i][col]) {
+      const a = augmented[i][col];
+      for (let j = col; j < augmented[i].length; ++j)
+        augmented[i][j] = (augmented[i][j] - a * augmented[projectionRank][j] + 25) % 5;
+    }
+    ++projectionRank;
+  }
+  assert.equal(projectionRank, 9);
+  const areaKernel = augmented.slice(projectionRank).map(r => r.slice(0, 145));
+  assert.equal(areaKernel.length, 7);
+  assert(areaKernel.every(v => v.slice(0, 20).every(x => x === 0)));
+
+  const frameMul = (x, y) => [
+    (x[0] + y[0]) % 5,
+    (x[1] + y[1]) % 5,
+    (x[2] + y[2] + y[0] * x[1]) % 5,
+  ];
+  const framePow = (x, n) => {
+    let r = [0, 0, 0];
+    while (n--) r = frameMul(r, x);
+    return r;
+  };
+  let kernelNormChecks = 0;
+  for (const v of areaKernel) for (let hi = 0; hi < 5; ++hi)
+    for (let hj = 0; hj < 5; ++hj) for (let hk = 0; hk < 5; ++hk) {
+      if (hi === 0 && hj === 0) continue;
+      const h = [hi, hj, hk];
+      for (let fi = 0; fi < 5; ++fi) for (let fj = 0; fj < 5; ++fj)
+        for (let fk = 0; fk < 5; ++fk) {
+          const f = [fi, fj, fk]; let sum = 0;
+          for (let n = 0; n < 5; ++n) {
+            const q = frameMul(f, framePow(h, n));
+            sum += v[20 + 25 * q[0] + 5 * q[1] + q[2]];
+          }
+          assert.equal(sum % 5, 0); ++kernelNormChecks;
+        }
+    }
+  assert.equal(kernelNormChecks, 7 * 120 * 125);
   const cells = [...light, ...heavy];
   const oldBF = cells.map(cell => co(translation(product([cell]))));
   const oldData = cells.map(cell => walk(product([cell])));
@@ -241,6 +384,10 @@ function uniformTailClosure() {
     score_forced_by_bf: bfRank === withScore,
     deep_deep_checks: deepDeepChecks,
     low_deep_checks: lowDeepChecks,
+    frame_area_cover_rank: coverBasis.length,
+    frame_area_translation_kernel: areaKernel.length,
+    frame_area_lower_central_ranks_12_to_17: coverRanks,
+    kernel_norm_checks: kernelNormChecks,
     gamma17_zero_mod25: true,
   }));
   assert.equal(withScore, bfRank);
