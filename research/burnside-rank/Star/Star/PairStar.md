@@ -64,7 +64,12 @@ $$
  \Phi(l,k)=(\mu(v,\rho v),v^{-1}\rho v),\qquad v=lk,
  \qquad \mu(v,w)=(v w^{-1})^2v .
 $$
-The first output is fixed, the second inverted. The generated pair is finite iff $l,k$ is a finite pair. Indeed with $d=v^{-1}\rho v$, the first output is $v d^2$ and $\langle v,d\rangle=\langle v,[l,k]\rangle$ since $\rho v=[l,k]v^{-1}$. Also $[l,k]=[l,v]$, so use adjacency as above. Define
+Put $d=v^{-1}\rho(v)$. Then $\rho(v)=vd$ and $\rho(d)=d^{-1}$. In particular
+$$
+ \mu(v,\rho(v))=(v d^{-1}v^{-1})^2v=v d^{-2}=v d^3,
+ \qquad \rho(vd^{-2})=v d^3.
+$$
+Thus the first output is fixed and the second inverted. The outputs generate $\langle v,d\rangle$ and $\langle v,d\rangle=\langle v,[l,k]\rangle$ since $\rho v=[l,k]v^{-1}$. Also $[l,k]=[l,v]$, so adjacency as above gives finiteness of the output pair precisely when $l,k$ form a finite pair. Define
 $$
  (f_1,d_1)=\Phi(a,m),\qquad i=(f_1^{d_1^{-1}})^{-1} f_1^{d_1},
  \qquad (f_2,d_2)=\Phi(i,d_1).

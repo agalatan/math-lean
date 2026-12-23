@@ -76,3 +76,7 @@ const length = Math.max(...mixed.map(w=>runs(w.replaceAll('x','a').replaceAll('y
 assert.equal(length,6)
 assert.equal(diameter,658)
 console.log('weight',large.length,'syllables',diameter,'mod-five cutoff',2*diameter+length-1)
+const loop = 2*diameter+1
+assert.equal(loop+2*44,1405)
+assert.equal(3*loop,3951)
+console.log('index five, H moves',loop+2*44,'arbitrary',3*loop)

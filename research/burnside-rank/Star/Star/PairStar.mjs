@@ -25,7 +25,12 @@ function pair(u,v){
  return [midpoint(h,r),mul(inv(h),r)]
 }
 const [f1,d1]=pair(a,m),i=mul(inv(conj(f1,inv(d1))),conj(f1,d1))
+const h0=mul(a,m)
+assert.deepEqual(f1,mul(h0,power(d1,3)))
+assert.notDeepEqual(f1,mul(h0,power(d1,2)))
+assert.deepEqual(f1,midpoint(mul(inv(a),inv(m)),h0))
 const [f2,d2]=pair(i,d1)
+assert.deepEqual(f2,mul(mul(i,d1),power(d2,3)))
 assert.deepEqual(i,zero())
 assert.deepEqual(f2,zero())
 assert.deepEqual(d2,power(d1,-2))
