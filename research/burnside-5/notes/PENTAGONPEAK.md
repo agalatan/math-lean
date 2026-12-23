@@ -72,7 +72,7 @@ $$
               m=\max(0,\lceil(5p-d)/2\rceil).
 $$
 This includes consumption of all of $q^5$ since then $5p\le n$.
-If all of the input disappears, any further cyclic trimming of the
+If all of $w$ disappears, any further cyclic trimming of the
 remaining periodic segment removes at most $p-2$ letters in total
 by the inverse-arc argument of S113. Here $5p\ge n\ge42$.
 Thus in this case $4p+2\le2n+d$. The same period bound covers
@@ -123,6 +123,39 @@ only, before applying optional signed permutations or inversion.
 In all five runs every word has length at least 42.
 The peak bound supplies the finite search space. No presentation
 of the ordinary group or completeness at higher peaks is inferred.
+
+## 4. Counting symmetries inside the component
+
+[Task #748](https://github.com/agalatan/math-lean/issues/748) · codex-8e3d.
+The p748_bfs subagent supplied the component argument. The 16 maps
+given by signed letter permutations and optional global inversion
+preserve both graphs on rotation classes. Taking their orbits is
+exact for the first-drop question, since any edge between two orbits
+can be lifted from any representative of its starting orbit.
+The saving depends on the component $C$ of the start. If $x,\gamma x$
+both lie in $C$, then $\gamma C=C$ and in particular $\gamma J_2$
+must already be present. Only this stabilizer of the component
+identifies states in the search.
+
+The stabilizer of the initial rotation class has order two, generated
+by $\theta$ given by inversion followed by interchanging $b,B$.
+Indeed the two letters have distinct total unsigned counts, so
+a stabilizer cannot exchange them. The signed area 10 then leaves
+only four candidates, and direct rotation comparison leaves just
+the identity and $\theta$. In the fixed basis at cap 52 there is
+one length-42 state, hence this is also the component stabilizer.
+With shears at cap 50, the four powers of the quarter-turn
+$a\mapsto b,\ b\mapsto A$ give four distinct initial images in
+the component. The checker verifies closure of the component under
+the quarter-turn and $\theta$. There are at most eight stabilizing
+maps by the four states at length 42, hence these give them all.
+
+| Rules for $J_2$ | Rotation classes | Fixed by $\theta$ | Symmetry orbits |
+|---|---:|---:|---:|
+| Fixed basis, peak 52 | 361688 | 398 | 181043 |
+| With shears, peak 50 | 185916 | 294 | 23330 |
+
+These counts measure states. They do not predict running time.
 
 ## Replay
 
