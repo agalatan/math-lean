@@ -26,7 +26,7 @@ fixed by $s$ and follow them to the ordinary group.
   The difference is one orbit of sixteen pairs. We give the remaining
   equation and a second one whose joint truth characterizes finiteness.
   Together with the cross comparisons these give a fixed list of 48
-  binary classes whose eventual rank is zero or at least 32 (§6).
+  binary classes whose eventual rank is zero or exactly 48 (§6).
 * For every stable subgroup the test below detects actual equality of
   fixed cosets by a binary computation on cycles. There is no bound here
   on when a merger must happen. Infinitude and $J_2$ remain **open**.
@@ -311,26 +311,24 @@ characterize finiteness and 4881 characterize infinitude. This
 transfer does not require the two squares to be the products of
 another conjugate pair.
 
-## 6. A gap of 32 on a fixed list
+## 6. A gap of 48 on a fixed list
 
 The two scales fit into **four** points over the same finite image.
 In fact the following holds for any two elements $X,Y$ of a group
-of exponent dividing five whose generated subgroup admits an
-automorphism interchanging them. Use the displayed two-block
+of exponent dividing five. Use the displayed two-block
 spellings and let reversal fix each block. Put
 $$
  (v_0,v_1,v_2,v_3)=(XY^{-1},\ Y^{-1}X^{-1},\ Y^2X^{-2},\ X^{-2}Y^{-2}),
  \qquad m_i=(v_i\bar v_i)^2v_i .
 $$
-If $\langle X,Y\rangle$ is infinite, **at least three of the four
-$m_i$ are distinct**. Here reversal is applied to the spelling only.
+If $\langle X,Y\rangle$ is infinite, **all four $m_i$ are distinct**. Here reversal is applied to the spelling only.
 For the specific $X,Y$ in §5 this agrees with reversal in $a,b$.
 The last two words are the exchanged second pair of §5.
 
 Here is the proof. In the free product on $X,Y$, cyclically reduce
 $m_i m_j^{-1}$. The checker matches the resulting words under
-rotation and inversion. Both starting colors are available by
-exchange. An asserted equality thus imposes the corresponding
+rotation and inversion. Either starting color is allowed for a single relation
+by changing the order of the generating pair. An asserted equality thus imposes the corresponding
 relation on the pair, with the following consequences.
 
 * Either equality $m_0=m_3$ or $m_1=m_2$ suffices for finiteness.
@@ -340,27 +338,28 @@ relation on the pair, with the following consequences.
   [Ten.mjs](../burnside-5/code/shift/original/Ten.mjs) bounds the
   cyclic subgroup index by 15625 on this one list, using generator
   fifths and fifths of length two and four.
-* The matching $m_0=m_1,\ m_2=m_3$ gives the simultaneous Shift
-  row in §5. No assumption about $C,D_1$ is needed for this scan.
-* The matching $m_0=m_2,\ m_1=m_3$ gives a second simultaneous
-  [Shift row](../burnside-positions/Shift/cert-1.tsv), this time
-  with no scaling. The two words in the row come from $(3,1)$
-  and $(2,0)$ respectively.
-
-~~~text
-111131222213242141431323 N 0 0 61051 3125
-~~~
-
-Any triple equality contains one of the first two forbidden pairs.
-The only remaining partitions into at most two parts are the two
-matchings just excluded. This proves the assertion.
+* Write $P(X,Y)=M(XY)$ with $M(p)=(p\bar p)^2p$. By the
+  [reversal identities](../burnside-positions/Shift/Triple.md#1-a-reflected-relation-without-a-symmetry-hypothesis)
+  the quartet in order equals
+  $$
+    P(X,Y^{-1}),\quad P(X,Y)^{-1},\quad
+    P(X^2,Y^{-2})^{-1},\quad P(X^2,Y^2).
+  $$
+  Thus $m_0=m_1$ gives $W(X,Y)=1$, while $m_2=m_3$ gives
+  $W(X^2,Y^2)=1$. Each suffices by the
+  [single-relation theorem](../burnside-positions/Shift/Centralizer.md).
+* Finally $m_1=m_3$ gives $P(X,Y)P(X^2,Y^2)=1$, while $m_0=m_2$
+  gives the same test on $X,Y^{-1}$. Each forces finiteness by the
+  [consecutive triple theorem](../burnside-positions/Shift/Triple.md).
+  The two pairs generate the same subgroup. No independent inversion
+  of one mark in the ambient group is assumed.
 
 Return to the marks of §5. Under independent unit powers on $a,b$
 and exchange, the checker finds that all four $m_i$ have the same
 image in $R$ within each marking, with **sixteen different** such
 images. Choose one marking for each image. These symmetries
 preserve the number $d$ of distinct ordinary points in a quartet.
-Consequently $d=1$ if $B$ is finite and $d\in\{3,4\}$ if $B$ is
+Consequently $d=1$ if $B$ is finite and $d=4$ if $B$ is
 infinite, by the two adjacency steps in §5.
 
 More explicitly, for each selected marking take the three differences
@@ -368,8 +367,8 @@ from $m_0$ in (1). These are represented by differences of classes
 of fifths with root lengths at most 19. Let $e_n$ be the dimension
 of their **joint** span on $T^- A(Q_n)$ for $n\ge19$. Then
 $$
- \boxed{\quad\lim_n e_n=16(d-1)\in\{0,32,48\},\qquad
- B\text{ infinite}\ \Longleftrightarrow\ e_n\ge32
+ \boxed{\quad\lim_n e_n=16(d-1)\in\{0,48\},\qquad
+ B\text{ infinite}\ \Longleftrightarrow\ e_n=48
  \text{ for every } n\ge19 .\quad}
 $$
 Indeed within each quartet the differences span the augmentation
@@ -377,7 +376,7 @@ kernel on its distinct points and distinct finite images separate
 the sixteen supports. The dimension decreases weakly and stabilizes
 since a finite list has only finitely many possible identifications,
 each ordinary equality already holding at some finite level.
-In particular **one** computation with $e_n<32$ would prove
+In particular **one** computation with $e_n<48$ would prove
 finiteness. No such computation, or uniform lower bound, is claimed.
 
 ## Replay
@@ -385,7 +384,9 @@ finiteness. No such computation, or uniform lower bound, is claimed.
 From this directory use Python 3.10+ and C++17 with assertions enabled.
 The fold through eleven needs about 7 GiB of RAM. Use argument 9 for
 a smaller run through nine only. The remaining commands replay
-the two Shift rows and the ten-syllable check independently of the fold.
+the two simultaneous Shift rows and the ten-syllable check independently of the fold.
+For the individual exclusions in §6 also run the [one-relation](../burnside-positions/Shift/Centralizer.md#replay)
+and [consecutive triple](../burnside-positions/Shift/Triple.md#replay) checks.
 
 ~~~sh
 c++ -O3 -Wall -Wextra -Werror -std=c++17 FixedFolds.cpp -o /tmp/fixed-folds

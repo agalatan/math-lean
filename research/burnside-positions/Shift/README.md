@@ -10,7 +10,7 @@ $$
  J\le 48,\qquad \inf\operatorname{spec}_{\ell^2(V)} L < -5.080865 .
 $$
 
-An ordinary sum of squares for $L+5.080865$ would suffice for finiteness. Completing the square gives a certificate at $16/3$. The interval between these costs remains open.
+An ordinary sum of squares for $L+5.080865$ would suffice for finiteness. Completing the square gives a certificate at $16/3$. The [consecutive triple argument](Triple.md#4-a-stronger-spectral-cutoff) strengthens these bounds to 36 lists and a cutoff of 5.112068. An ordinary certificate at that cutoff remains open.
 
 ## Inputs
 
