@@ -5,7 +5,7 @@ Paper argument and [exact replay](../code/shear/pentagon-perimeter.cpp)
 outside Lean. The question about perimeter comes from a model exchange
 relayed by the user. The one-cell replay and bracket examples are by
 subagent g5two. Subagent g6six developed the integral and singleton
-bounds in §4. The fixed placement there uses §1.
+bounds in §5. The fixed placement there uses §1.
 
 Let $F=F(a,b)$, with capitals denoting inverses. Fix the literal word
 $J=\mathtt{aabABABaBBabAbABababABBABaBabAABabbabAbbAB}$.
@@ -30,7 +30,7 @@ the number of light factors or the directions of the roots.
 
 Thus **every free certificate costs at least 65 in heavy perimeter**.
 At equality the full perimeter, counting light factors as well, is at
-least **550** or **620** according to the signed type (§4).
+least **550** or **620** according to the signed type (§5).
 If every root has length at most eight, **at least four heavy
 occurrences** are necessary. This applies in particular to the
 seven- and eight-letter laws of S166, whose normal closures allow
@@ -178,7 +178,34 @@ basis row and checks its reduction. Each further fifth is checked
 for membership, and both of its matrix images are checked against
 direct differences. The quotient by $M$ has order $5^{44}$.
 
-## 3. What the filtration does and does not imply
+## 3. Exact count for the two laws of S166
+
+Take only $X=(\mathtt{AAbbaBB})^5$ and $Y=(\mathtt{ABaBAbaB})^5$
+for the heavy occurrences, with arbitrary conjugations, signs and
+repeats. At least **six** heavy occurrences are required. Six suffice
+in $Q$. In the additive notation of §2 and with $C_hv=hvh^{-1}$,
+direct evaluation gives
+$
+ J=C_{\mathtt{bba}}X+C_{\mathtt{bb}}X
+       -C_{\mathtt{BB}}X-C_{\mathtt{Babba}}X+2Y .
+$
+
+Indeed $Y$ has a one-element orbit. The signed coefficient of $X$
+must vanish modulo five by the degree-ten term, since $J,Y$ start
+in degree twelve. The checker verifies $J-kY\in M(X)$ precisely for
+$k=2\bmod5$. Thus at least two copies of $Y$ are needed. With five
+or fewer cells there are at most three copies of $X$, so their net
+coefficient is zero over the integers. Zero copies fail since $J$
+has 25 conjugates and $Y$ is central. With one positive and one
+negative copy, conjugate to fix the negative copy. Then
+$t-2Y+X$ must belong to $\mathcal O(X)$ for some $t\in\mathcal O(J)$.
+None of the 25 rows belongs to this 15,625-element orbit.
+
+This lower bound also holds when $Y$ is replaced by the fifth of
+the six-letter word $\mathtt{ABBabb}$, by the equality in §4.
+The two corresponding free equalities need not be equivalent.
+
+## 4. What the filtration does and does not imply
 
 Use $[x,y]=x^{-1}y^{-1}xy$ and left-nested brackets. Already
 $(\mathtt{AABBab})^5$ has degree eight. For a separate example set
@@ -212,7 +239,7 @@ to it. Moving to degrees 15 and 16 cannot remove either signed
 candidate. An ordinary equality would require a lift to $G_5$ or
 a different free certificate.
 
-## 4. Full perimeter at heavy perimeter 65
+## 5. Full perimeter at heavy perimeter 65
 
 At heavy perimeter 65 a free certificate for the literal $J_2$ has one
 signed heavy fifth $Y^{5\epsilon}$ up to conjugacy. The other roots have

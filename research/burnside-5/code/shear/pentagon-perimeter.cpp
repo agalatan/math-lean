@@ -231,6 +231,29 @@ struct Action {
   }
 };
 
+void twoLaws(const Action &action,const Basis &q,const E &j){
+  E x=powerLog("AAbbaBB"),y=powerLog("ABaBAbaB");
+  E check=j;
+  for(string g:{"bba","bb"})plusTimes(check,ad(spell(g),x),4);
+  for(string g:{"BB","Babba"})plusTimes(check,ad(spell(g),x),1);
+  plusTimes(check,y,3);
+  assert(vec(q,check)==V{});
+  V v=vec(q,x),w=vec(q,y),target=vec(q,j);
+  auto xs=action.conjugates(v),js=action.conjugates(target);
+  assert(xs.size()==15625&&js.size()==25&&action.conjugates(w).size()==1);
+  Span dx=action.differences(v);
+  for(int k=0;k<5;k++){
+    V r=target;addScaled(r,w,5-k);
+    Span test=dx;
+    assert(test.insert(r)==(k!=2));
+  }
+  for(V r:js){
+    addScaled(r,w,3);addScaled(r,v,1);
+    assert(!xs.count(r));
+  }
+  cout<<"Two laws require six cells. Direct witness verified."<<endl;
+}
+
 void several(Basis &q,const E &j){
   Action action(q);
   Basis central=q;
@@ -241,6 +264,7 @@ void several(Basis &q,const E &j){
   }
   action.finish();
   assert(action.rep.size()==22&&logOrder(central)==44);
+  twoLaws(action,q,j);
   array<int,12> sizes{};
   map<string,vector<Cell>> by;
   map<Cell,V> values;
