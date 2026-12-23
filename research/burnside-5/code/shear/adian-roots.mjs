@@ -17,6 +17,39 @@
     'dEcecdBcdAAbEbbeeBADbeBBDCbdEEBdecAAeebCEcbdAc'
   ]
   assert.deepEqual(tests.map(w=>w.length),[41,43,44,46])
+  // In each two-mark quotient, reduce one of U,V to at most eight
+  // alternating syllables, after changing the first generator for cd.
+  function pairRow(w,x,y,j){
+    const row=[]
+    for(const c of w){
+      const l=c.toLowerCase()
+      if(l!==x && l!==y) continue
+      const t=l===x?x+y.repeat(j):y
+      for(const a of c===l?t:reverse(t)){
+        const key=a.toLowerCase()
+        let n=a===key?1:4
+        if(row.at(-1)?.[0]===key) n+=row.pop()[1]
+        if(n%5) row.push([key,n%5])
+      }
+    }
+    while(row.length>1 && row[0][0]===row.at(-1)[0]){
+      const [key,n]=row.pop()
+      const m=(n+row.shift()[1])%5
+      if(m) row.push([key,m])
+    }
+    assert(row.length>=2 && row.length<=8 && row.length%2===0)
+    if(row[0][0]!==x) row.push(row.shift())
+    return row.map(([key,n],i)=>{assert.equal(key,i%2?y:x);return n}).join('')
+  }
+  const pairs=['ab','ac','ad','ae','bc','bd','be','cd','ce','de']
+  assert.deepEqual(pairs.map(pair=>pairRow(tests[+(pair==='bc'||pair==='de')],
+    pair[0],pair[1],pair==='cd'?2:0)),[
+    '42','42412442','44','34141143','3433','44144234','134123','12212143','24231441','21'
+  ])
+  const charges=w=>[...'abcde'].map(c=>
+    ([...w].reduce((n,t)=>n+(c===t)-(reverse(c)===t),0)+50)%5)
+  assert.deepEqual(tests.slice(0,2).map(charges),[[4,2,4,4,2],[2,1,2,2,1]])
+
   function expand(s) {
     const stack=[]
     for(const c of s){
@@ -131,6 +164,10 @@
     assert.equal(count,2)
   }
 
+  const mixed=new Set([...g].filter(([,r])=>('x' in r || 'X' in r) &&
+    ('y' in r || 'Y' in r)).map(([i])=>i))
+  assert.equal(mixed.size,100)
+  assert.equal([...mixed].filter(i=>'y' in g.get(i) && 'Y' in g.get(i)).length,4)
   const chainStart=ys.map(k=>{
     let v=k>>1, length=0
     while('Y' in g.get(v)) {
@@ -167,7 +204,10 @@
       addTo(turns,g.get(i).y,apply(v,right[1]),1)
     })
     const t=echelon(size)
-    for(const v of turns.values()) t.insert(v)
+    for(const [i,v] of turns){
+      assert.equal(v.some(Boolean),mixed.has(i))
+      t.insert(v)
+    }
     assert.equal(t.pivots.length,99)
     binaryMasks([...chains.values()],6)
     binaryMasks(arrows,7)

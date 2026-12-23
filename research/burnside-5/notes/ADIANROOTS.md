@@ -81,12 +81,39 @@ Indeed $ed^2=1$ forces the two remaining generators to be powers
 of $d$. In the other direction the four ordinary characters in
 [S130 §3](ADIANSTABILIZER.md#3-four-characters-on-the-ordinary-stabilizer)
 span the hyperplane orthogonal to $(2,1,2,2,1)$, which includes
-$(0,0,0,1,-2)$. This gives a surjection from $H_B/N$ to $C_5$ killing
+$(0,0,0,1,-2)$. Explicitly take coefficients $(4,1,2,4)$ on the first four
+**columns** of the S130 matrix, one row per mark. This gives a surjection from $H_B/N$ to $C_5$ killing
 $ed^2$. If the quotient is cyclic it must be exactly this image.
 
 Consequently $ed^2\notin N$ would prove $V\ne1$ in $B$. Even
 noncommutation of $d,e$ modulo $N$ suffices. This remains open.
 The converse from membership to $V=1$ has not been shown.
+
+**All ten choices.** For any pair of marks $x_0,y_0$, take the
+quotient of $H_B$ by the normal closure of the **other three**.
+If this quotient is noncyclic, the target specified in this table
+survives in it and hence in $B$. Here are the cyclically collected
+rows, starting on the first generator.
+
+| Kept | ab | ac | ad | ae | bc | bd | be | cd | ce | de |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Target | U | U | U | U | V | U | U | U | U | V |
+| Exponents | 42 | 42412442 | 44 | 34141143 | 3433 | 44144234 | 134123 | 12212143 | 24231441 | 21 |
+
+For the cd column use the generating pair $X=cd^{-2},Y=d$, so the
+old letter $c$ is replaced by $XY^2$. No automorphism is required.
+If the target dies in the quotient, the displayed row is a nonempty
+relation with at most eight syllables. By the
+[short relation bound C1](../../burnside-collision/STATUS.md) the
+quotient is finite. It is then a finite 5-group. Its abelianization
+is cyclic because the marked vectors of $U,V$ are twice and once
+$(2,1,2,2,1)$, respectively, and their projections to any two
+positions are nonzero. A finite 5-group with cyclic abelianization
+is cyclic by the Frattini argument. Conversely, by S130 the functional
+supported on this pair and orthogonal to that vector gives a
+surjection onto $C_5$ killing both words. In a cyclic quotient of
+this form both must therefore die. This proves an equivalence for
+each column. None of the ten noncyclicity tests has been established.
 
 ## 2. A small exponent-five target for labelling edges
 
@@ -200,7 +227,8 @@ and replaces the $y$-label from $v$ to $w$ by
 $(-s_v,1)(0,y)(s_w,1)$. The column $u$ then contributes $-u$ at
 $v$ and $uy$ at $w$. The vertex matrix has rank **99**.
 It is supported at the 100 vertices incident to both types, since
-contributions at interior vertices of a chain telescope. Its only
+contributions telescope at vertices incident only to $y$. Four
+interior vertices of $y$-chains also meet $x$ and count among the 100. Its only
 dependency on these 100 positions is the constant one.
 
 For example, consider a literal product of the four words and
