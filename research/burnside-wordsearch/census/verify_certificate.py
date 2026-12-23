@@ -104,9 +104,10 @@ def check_mirror(target, text):
     swap = str.maketrans("bB", "Bb")
     if least(cyc(target.translate(swap))) != least(cyc(inv(target))):
         return False, "exchanging b and B does not send the target to a rotation of its inverse"
-    parts = re.split(r"^MIRROR PATH [12]\s*$", text, flags=re.M)
-    if len(parts) != 3:
-        return False, "need exactly the two sections MIRROR PATH 1 and MIRROR PATH 2"
+    labels = re.findall(r"^MIRROR PATH (\S+)\s*$", text, flags=re.M)
+    if labels != ["1", "2"]:
+        return False, "need exactly the two sections MIRROR PATH 1 and MIRROR PATH 2, in that order"
+    parts = re.split(r"^MIRROR PATH \S+\s*$", text, flags=re.M)
     ends = []
     for part in parts[1:]:
         ok, info, end = replay(target, part)

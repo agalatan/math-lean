@@ -21,6 +21,8 @@
 #include <cassert>
 #include <chrono>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <iostream>
 #include <map>
@@ -48,7 +50,7 @@ static inline int char_to_let(char c) {
     case 'b': return 1;
     case 'A': return 2;
     case 'B': return 3;
-    default: assert(false && "Invalid generator char"); return -1;
+    default: fprintf(stderr, "input error: a word may contain only a, b, A, B\n"); exit(2);
   }
 }
 static inline char let_to_char(int l) { return "abAB"[l]; }
@@ -645,6 +647,10 @@ int main(int argc, char **argv) {
   int global_min_len = int(start_w.size());
   int global_min_fox = history[0].fox_norm;
 
+  // claude-7c94: say what is ranked (the [3] lines above always concern J_2, whatever the start word)
+  cout << "[3b] Start word: " << decode_str(start_w) << " (len " << start_w.size() << "), ||Fox||_1 = "
+       << fox_l1(compute_fox(dfa, start_w)) << ". Ranking: ||Fox||_1 + " << alpha << " * length"
+       << (repeat_bonus != 0.0 ? " - " + to_string(repeat_bonus) + " * (adjacent equal blocks)" : string()) << "\n";
   cout << "[4] Launching Fox-L1 Beam Search: beam=" << beam_width
        << ", steps=" << max_steps << ", maxlen=" << max_len
        << ", alpha=" << alpha << "\n";
@@ -902,7 +908,8 @@ int main(int argc, char **argv) {
       const auto &best = history[next_beam.front()];
       cout << "[Step " << step << "] beam=" << next_beam.size()
            << " | visited=" << visited.size()
-           << " | best_score=" << (best.fox_norm + alpha * best.canon_word.size())
+           << " | best_score=" << (best.fox_norm + alpha * best.canon_word.size()
+                                     - repeat_bonus * score_repeats(best.canon_word))
            << " (Fox=" << best.fox_norm << ", len=" << best.canon_word.size() << ")"
            << " | min_Fox=" << global_min_fox << ", min_len=" << global_min_len
            << " | " << dt << "s\n" << flush;

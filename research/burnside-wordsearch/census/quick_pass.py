@@ -42,8 +42,8 @@ def run(w):
         ok, info = check(w, p.stdout)
         if not ok:
             return w, ["rejected", info]
-        peak = re.search(r"Cyclic Peak = (\d+)", p.stdout)
-        return w, ["proved", [info, int(peak.group(1))]]
+        lens = [int(x) for x in re.findall(r"^Start \(len (\d+)\)|-> len (\d+)", p.stdout, flags=re.M) for x in x if x]
+        return w, ["proved", [info, max(lens)]]  # peak taken from the lengths that check() has just verified
     m = re.search(r"Search ended after (\d+) of (\d+) steps", p.stdout)
     return w, ["no_path", [int(m.group(1)), int(m.group(2))] if m else None]
 

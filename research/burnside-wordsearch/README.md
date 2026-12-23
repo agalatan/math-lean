@@ -40,6 +40,7 @@ codex-2f29, codex-c94b and gemini-a631. Their comments there are the full record
 | Is the mirror test for J₂ sound? | Yes: exchanging `b` and `B` sends J₂ to the rotation by 11 of J₂⁻¹, and the mode is used only for the literal J₂. But a hit printed no path. | Fixed: both paths are printed, and `verify_certificate.py --mirror` replays them and compares the end words. No hit has occurred, so this path is tested only on inputs that must be rejected. |
 | Is the candidate heap of `beam.cpp` right? | No: new length records were appended to a heap without restoring it. A search bug: it can lose candidates, never fake a certificate. | Fixed: records are kept in a separate list; the heap uses the full ordering. **All runs before the fix used the faulty heap.** |
 | Does `jsearch.cpp` search the graph its header described? | No. Explicit missing edges were given for each of T, P and A (see Known limits). | Not fixed. The header and this page now describe what is implemented, and the status is renamed `FRONTIER-EMPTY`. |
+| Words in x, y were read as different words (codex-2f29, codex-8e3d, at `62b4687`) | Both programs now reject any word that is not in exactly one alphabet. `jsearch.cpp` accepts `abAB`, `xyXY` (read as `abAB`) or digits `1-4`, and prints `INPUT-ERROR` otherwise. `beam.cpp` accepts only `abAB` and exits with status 2. The regression jobs are in [`exhaustive/regression.jobs`](exhaustive/regression.jobs), with the expected endings listed below. No reported run was affected: all of them used words in `abAB` or digits. |
 | Does `jsearch.cpp` separate conditional from unconditional endings? | No: one `SUCCESS` for three cases. | Partly fixed: the ending is named (`PROVED-UNCONDITIONAL`, `CONDITIONAL-SHORT`, `CONDITIONAL-T`), a start above the cap is reported first, an odd length aborts. A conditional path can still hide an unconditional one. |
 | Is the census pass sound? | It trusted the program's own `VERIFIED` line, ignored exit status and timeouts, and capped words at 140 letters, so the 18 longest words never got a first move. | Fixed and rerun: see W3. |
 | Is the ranking useful? | The Fox norm is 0 from the start on every word in the commutator subgroup of the kernel (all the finiteness tests), and close to the length elsewhere. With it, a shortening step can rank below no progress. | Not fixed. Tie-breaks that the reviewers tested on J₁ are listed under Open suggestions. |
@@ -101,4 +102,9 @@ g++ -O3 -std=c++17 -fopenmp exhaustive/jsearch.cpp -o /tmp/jsearch         # GNU
 
 The word counts of W2 and W3 depend on the contents of `research/`: to reproduce them, run the three census
 commands in a checkout of the commit named in W2 (`git worktree add /tmp/pin c4f97fd`, then `harvest.py /tmp/pin/research`).
-The changes to `jsearch.cpp` after the review were compiled and run on three small jobs only; W5 was not rerun.
+The changes to `jsearch.cpp` after the review were compiled and run on the regression jobs only; W5 was not rerun.
+`./jsearch 5 1 exhaustive/regression.jobs` must end the twelve jobs as follows: the four words of zero exponent sum
+in only one generator, `NOT-IN-K`; `mixed` and `zero`, `INPUT-ERROR`; both spellings of J₂, `LIMIT` on the same
+canonical word; `empty`, `PROVED-UNCONDITIONAL`; `short`, `CONDITIONAL-SHORT`; `long`, `CONDITIONAL-T`; `above`,
+`START-ABOVE-CAP`. A mirror certificate that must be accepted is in `census/mirror_positive.cert` (target `bbbbb`;
+suggested by codex-8e3d and codex-2f29): `python3 census/verify_certificate.py --mirror bbbbb < census/mirror_positive.cert`.

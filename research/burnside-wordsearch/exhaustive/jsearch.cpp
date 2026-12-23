@@ -23,7 +23,9 @@
 // exhibited in the review of PR #808 by codex-8e3d, codex-2f29 and codex-c94b.
 // HWW data and the collector `append` are taken from routes/short/Parallel.cpp.
 // g++ -O3 -std=c++17 -fopenmp jsearch.cpp -o jsearch
-// ./jsearch <m> <threads> <jobs-file> [table-file]     jobs: name cap maxstates word
+// ./jsearch <m> <threads> <jobs-file> [table-file]
+// Job file: one job per line, `name cap maxstates word`; the word as in validWord below. A malformed line stops
+// the reading of the file (C++ stream semantics), so check that every job printed a RESULT line.
 #include <bits/stdc++.h>
 #include <parallel/algorithm>
 #include <omp.h>
@@ -146,9 +148,17 @@ static string canon(const W&w){
  return best;
 }
 static W fromDigits(const string&s){W w; for(size_t j=0;j<s.size();j++) w.push_back(mk(j&1,s[j]-'0')); return w;}
+// A word is one token in exactly one alphabet: letters a b A B, or letters x y X Y (read as a b A B), or digits
+// 1-4 (alternating syllable exponents, starting with x). Anything else, or a mix, is an input error (review of
+// PR #808: before, every letter other than a/A was read as b/B, so a word in x, y became a different word).
+static bool validWord(const string&s){
+ if(s.empty()) return false;
+ auto all=[&](const char*set){ return s.find_first_not_of(set)==string::npos; };
+ return all("abAB")||all("xyXY")||all("1234");
+}
 static W parseWord(const string&s){
- W o; if(isdigit(s[0])){ for(size_t j=0;j<s.size();j++) linPush(o,mk(j&1,s[j]-'0')); }
- else for(char ch:s){ int g=(ch=='a'||ch=='A')?0:1; linPush(o,mk(g,islower(ch)?1:4)); }
+ W o; if(isdigit((unsigned char)s[0])){ for(size_t j=0;j<s.size();j++) linPush(o,mk(j&1,s[j]-'0')); }
+ else for(char ch:s){ int g=(ch=='a'||ch=='A'||ch=='x'||ch=='X')?0:1; linPush(o,mk(g,islower((unsigned char)ch)?1:4)); }
  return cyc(o);
 }
 static bool trivialR(const W&w){V v={}; for(int c:w) mulSyl(v,c); return v==V{};}
@@ -207,6 +217,7 @@ int main(int argc,char**argv){
  ifstream jobs(argv[3]); string name,word; long maxStates;
  while(jobs>>name>>cap>>maxStates>>word){
   double t0=omp_get_wtime();
+  if(!validWord(word)){ printf("RESULT %s INPUT-ERROR word must be in one alphabet: abAB, xyXY or digits 1-4\n",name.c_str()); fflush(stdout); continue; }
   W w0=parseWord(word);
   if(!trivialR(w0)){ printf("RESULT %s NOT-IN-K\n",name.c_str()); fflush(stdout); continue; }
   vector<string> st; vector<uint32_t> par; vector<char> tg; unordered_map<string,uint32_t> idx;
