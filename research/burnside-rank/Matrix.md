@@ -66,11 +66,35 @@ $$
 $$
 In particular the joint rank is $64\cdot5^{15}$ at radii 11 through 17.
 
-To prove this, use the fixed-point cycle theorem
-[Fixed folds §1](https://github.com/agalatan/math-lean/blob/6c3cbe0/research/burnside-factors/FixedFolds.md#1-recovering-a-set-of-cosets-from-integral-cycles)
-on $T_n\le D^5$. Its binary injection sends each difference of
-$s$-fixed points to the sum of their loop classes modulo norms. There is
-no issue with $t$ outside $T_n$. The points $T_n t A_i,T_n t C_i$
+For the binary injection we use the incidence graph argument from
+[Fixed folds §1](../burnside-factors/FixedFolds.md#1-recovering-a-set-of-cosets-from-integral-cycles)
+with $T_n\le W_n\le J$. The image of $T_n$ in $B$ is $U'$ in the
+notation of §3. We make no assumption on that derived subgroup.
+
+Here are the details for this larger domain. The marked projection to
+$R$ is injective on each cyclic factor, so $J$ and hence $T_n$ meet
+all conjugates of the factors trivially. The quotient of the incidence
+tree by $T_n$ therefore has fundamental group $T_n$ and five distinct
+point neighbors at every center. At a fixed point $P$ of $s$ the two
+adjacent centers are fixed, and each has $P$ as its unique fixed
+neighbor. The triples consisting of these three vertices for each
+fixed point are disjoint. At each of the two centers of $P$ choose
+one edge from each of the two exchanged pairs of remaining edges.
+Counting those four edges modulo two gives a functional on cycles.
+Its sum with its reflection is the coboundary of the indicator of the
+triple, so it vanishes on cycles after adding its reflection.
+Consequently the functional descends to $V_n$. On the loop
+$u s(u)^{-1}$ for a fixed point $T_n u$ it gives
+$\mathbf 1_{T_n u=P}+\mathbf 1_{T_n=P}$, by following the path
+for $u$ and returning along its reflection.
+
+The loop class is independent of the representative in $V_n$, since
+changing $u$ to $l u$ for $l\in T_n$ adds $(1+s)[l]$ in binary homology.
+The functionals just constructed recover every coordinate of any
+even sum of fixed points from the corresponding sum of loop classes.
+This proves injectivity on the augmentation kernel directly.
+
+The points $T_n t A_i,T_n t C_i$
 are fixed since $t s(t)^{-1}\in T_n$ and
 $$
  t A_i s(t A_i)^{-1}=(t\alpha_i t^{-1})\, t s(t)^{-1}.
