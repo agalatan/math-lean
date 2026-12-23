@@ -29,6 +29,10 @@ Section 3 gives 7,625 such comparisons on a larger list, and §4
 gives sixteen commutator **equalities** after changing the marks.
 We have no ordinary hit or proof of a miss.
 
+[S174](OMITTEDCOMPARISONS.md) handles all 250 omissions in §3,
+giving all 7,875 tests and a path criterion. Its proof of generation
+uses square and cube roots in the shear extension.
+
 ## 1. Killing one norm
 
 Every $q_{i,k}$ normally generates a subgroup of index at most
