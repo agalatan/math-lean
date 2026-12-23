@@ -79,13 +79,48 @@ struct Table {
         return p;
     }
 };
+// The quotient's tail (digits 6..18) is normal and elementary abelian.
+// For fixed v, q v = (head(q) v) (tail(q)^v). Tabulate the four
+// blocks separately. To get tail(q)^v subtract v from tail(q) v
+// in the tail digits, which is valid since the heads coincide.
+struct Action {
+    array<array<Q,3125>,4> cache;
+    explicit Action(const Str& v){
+        Q a=shortEval({},v);
+        for(int b=0;b<4;b++){
+            int p=b?blocks[b][0]:1,e=blocks[b][1];
+            int z=1;
+            for(int j=p;j<=e;j++)z*=5;
+            for(int key=0;key<z;key++){
+                Q q;
+                int u=key;
+                for(int j=e;j>=p;j--){q.d[j]=u%5;u/=5;}
+                q=shortEval(q,v);
+                if(b){
+                    for(int j=1;j<=5;j++)assert(q.d[j]==a.d[j]);
+                    for(int j=6;j<=18;j++)q.d[j]=(q.d[j]+5-a.d[j])%5;
+                }
+                cache[b][key]=q;
+            }
+        }
+    }
+    Q apply(const Q& v)const{
+        Q a=cache[0][pack(v,1,5)];
+        const Q& b=cache[1][pack(v,6,10)];
+        const Q& c=cache[2][pack(v,11,14)];
+        const Q& d=cache[3][pack(v,15,18)];
+        for(int j=6;j<=18;j++)a.d[j]=(a.d[j]+b.d[j]+c.d[j]+d.d[j])%5;
+        return a;
+    }
+};
 struct Scan {
     const Table& table;
     Str g,neg;
+    Action right,left;
     V target;
     Q aim;
     set<Str> hits;
-    explicit Scan(const Table& table,Str mark):table(table),g(normal(mark)),neg(inv(g)),
+    explicit Scan(const Table& table,Str mark):table(table),g(normal(mark)),neg(inv(g)),right(g),left(neg),
         target(full({},g)),aim(shortEval({},g)){
         assert(target!=V{});
         assert(equal(aim.d.begin(),aim.d.end(),target.begin()));
@@ -117,25 +152,34 @@ struct Scan {
             tail.pop_back();
         }
     }
-    void solve(const Str& t){
-        Q mid=shortEval(shortEval(aim,t),g);
-        Q dest[4]={aim,shortEval(shortEval(mid,t),g),mid,
-                   shortEval(shortEval(shortEval({},inv(t)),neg),inv(t))};
+    void solve(const Str& t,Q q){
+        Q mid=right.apply(q);
+        int rem=table.radius-table.k-int(t.size());
         for(int j=0;j<4;++j){
-            if(j==0&&!t.empty())continue; // p = g handled separately
+            if(j==0&&!t.empty())continue;
+            // At equal lengths inversion swaps j=3 and j=1.
+            // At j=2 it swaps the first color of t.
+            if(2*(int)t.size()==table.radius && (j==3 || (j==2 && t.front()%2)))continue;
+            Q dest=aim;
+            if(j==1)dest=right.apply(shortEval(mid,t));
+            if(j==2)dest=mid;
+            if(j==3){
+                Str negt=inv(t);
+                dest=shortEval(left.apply(shortEval({},negt)),negt);
+            }
             Str tail;
-            lookup(t,tail,j,dest[j]);
-            int rem=table.radius-table.k-int(t.size());
+            lookup(t,tail,j,dest);
             if(!rem)continue;
-            if(t.empty())for(int c=0;c<2;++c)suffix(t,tail,j,rem,c,dest[j]);
-            else suffix(t,tail,j,rem,1-t[0]%2,dest[j]);
+            if(t.empty())for(int c=0;c<2;++c)suffix(t,tail,j,rem,c,dest);
+            else suffix(t,tail,j,rem,1-t[0]%2,dest);
         }
     }
-    void build(Str& t,int c){
+    void build(Str& t,int c,Q q){
         for(int i=0;i<4;++i){
             t.push_back(2*i+c);
-            solve(t);
-            if(int(t.size())<table.radius/2)build(t,c^1);
+            q=step(q,1+c);
+            solve(t,q);
+            if(int(t.size())<table.radius/2)build(t,c^1,q);
             t.pop_back();
         }
     }
@@ -144,7 +188,7 @@ struct Scan {
         // For w=pt a visit after w^j p satisfies
         // (tp)^(j+1) = t g. The j=0 search also excludes j=4,
         // which would imply t^(-1)=g. Inversion lets us insist |p|>=|t|.
-        solve(t);build(t,0);build(t,1);
+        solve(t,aim);build(t,0,aim);build(t,1,aim);
     }
 };
 int weight(const Str& w,V target,int copies){
@@ -165,23 +209,70 @@ int main(int argc,char**argv){
     int radius=atoi(argv[1]);
     Table tbl(radius);
     assert(full({},A)==full({},C));
-    if(argc==2){
+    if(argc==2||string(argv[2])=="--nine"||string(argv[2])=="--seventeen"){
         // The extra four edges repair the first loss of the central edge.
         map<Str,int> sums;
         int total=0;
-        for(string v:{"","a2b3a2","a3b2a3","b1a1b1","b4a4b4"}){
-            Scan search(tbl,cat(A,parse(v)));
-            search.run();
-            int h=weight(H,search.target,1);
+        vector<pair<string,Str>> marks;
+        for(string v:{"","a2b3a2","a3b2a3","b1a1b1","b4a4b4"})
+            marks.push_back({v,cat(A,parse(v))});
+        if(argc>2)for(string v:{"a1b1a1b2a3b2a1b1a1b2a3b2a4b4a4b3a2b3",
+                                "b2a3b2a4b4a4b2a3b2a4b4a4b3a2b3a1b1a1"}){
+            Str w=parse(v);
+            for(int offset:{39,51}){
+                Str p;
+                for(int i=0;i<offset;++i)p.push_back(w[i%w.size()]);
+                marks.push_back({show(w)+":"+to_string(offset),p});
+                reverse(w.begin(),w.end());
+            }
+        }
+        if(argc>2&&string(argv[2])=="--seventeen"){
+            vector<pair<string,int>> cuts={
+                {"a1b1a1b2a1b3a3b3a3b3a3b3a3b2a3b2a1b1a1",46},
+                {"a1b1a1b2a2b3a4b3a4b3a4b3a4b2a3b2a1b1a1",46},
+                {"a1b1a1b2a3b2a1b3a1b3a1b3a1b3a4b2a1b1a1",49},
+                {"b2a3b2a4b3a1b4a1b4a1b4a1b4a4b4a4b2a3b2",46}
+            };
+            for(const auto& cut:cuts){
+                Str w=parse(cut.first);
+                assert(w.size()==19);
+                for(int offset:{cut.second,95-cut.second}){
+                    Str p;
+                    for(int i=0;i<offset;++i)p.push_back(w[i%w.size()]);
+                    marks.push_back({show(w)+":"+to_string(offset),p});
+                    reverse(w.begin(),w.end());
+                }
+            }
+        }
+        // Under s, a marked turn goes to a marked turn of the same
+        // colors. Reuse an exhaustive turn list for its reflected partner.
+        map<V,set<Str>> reflected;
+        for(const auto& item:marks){
+            string v=item.first;
+            V target=full({},item.second);
+            set<Str> hits;
+            auto it=reflected.find(target);
+            if(it!=reflected.end())hits=it->second;
+            else{
+                Scan search(tbl,item.second);
+                search.run();
+                hits=search.hits;
+                Str sg=item.second;
+                for(int& c:sg)c^=6;
+                auto& reflectedHits=reflected[full({},sg)];
+                for(Str w:hits){
+                    for(int& c:w)c^=6;
+                    reflectedHits.insert(min(w,inv(w)));
+                }
+            }
+            int h=weight(H,target,1);
             total+=h;
             cout<<"edge "<<(v.empty()?"base":v)<<" H "<<h
-                <<" hits "<<search.hits.size()<<endl;
-            for(const auto& w:search.hits){
-                int z=weight(w,search.target,5);
-                if(z){
-                    cout<<"  "<<w.size()<<" "<<show(w)<<" "<<z<<endl;
-                    sums[w]+=z;
-                }
+                <<" hits "<<hits.size()<<endl;
+            for(const auto& w:hits){
+                int z=weight(w,target,5);
+                cout<<"  "<<w.size()<<" "<<show(w)<<" "<<z<<endl;
+                sums[w]+=z;
             }
         }
         assert(total==1);
@@ -203,6 +294,18 @@ int main(int argc,char**argv){
                 second+=row.first.size()==17;
             }
             assert(first==4&&second==2);
+        }
+        if(radius==18&&argc>2){
+            assert(!failures&&sums.size()==14);
+            map<int,int> lengths;
+            for(auto& row:sums)++lengths[int(row.first.size())];
+            assert(lengths[15]==4&&lengths[17]==2&&lengths[18]==8);
+        }
+        if(radius==19&&marks.size()==17){
+            assert(!failures&&sums.size()==44);
+            map<int,int> lengths;
+            for(auto& row:sums)++lengths[int(row.first.size())];
+            assert(lengths[15]==4&&lengths[17]==2&&lengths[18]==8&&lengths[19]==30);
         }
         return failures?1:0;
     }

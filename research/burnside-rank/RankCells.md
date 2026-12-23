@@ -156,6 +156,210 @@ the same span modulo $Z$, excluding $H$ with no bound on radius or
 number of factors. The linear condition here only describes when
 this particular test separates the target.
 
+### A matrix invariant explaining both restrictions
+
+The replay supplies an explicit linear projection from the 17-dimensional
+space to symmetric $3\times3$ matrices over $\mathbb F_5$. In the code,
+eliminate the 181 free rows first and apply `matrix` to the remaining
+coefficients. The monomial indices use an initial sentinel bit followed
+by one bit per letter. Set $z=j$ at finite slopes and $z=-j$ at infinity
+because the conjugating mark changes. Write $v=(x,y,z)^t$.
+The five basis vectors from each cell project into the single line
+$\langle vv^t\rangle$ and span that line. The image of $H$ is
+$$
+ T=\begin{pmatrix}1&3&0\\3&4&0\\0&0&4\end{pmatrix}.
+$$
+Hence every certificate gives an identity $T=\sum_v c_v vv^t$, where
+$c_v$ is the sum of the scalars attached to occurrences from that cell.
+
+If at most three coefficients are nonzero, the contributing vectors
+cannot span three dimensions. Otherwise the three independent columns
+times the invertible diagonal of coefficients times their transpose
+would give rank three. Their span must therefore equal the column space
+of $T$, the plane $y=3x$. At least two distinct special cells contribute
+since $T$ has rank two. This explains the triple calculation.
+
+More generally, any quadratic form vanishing on the allowed cells
+annihilates their matrix span by the corresponding linear functional.
+For instance take $(z-f(x,y))(z-g(x,y))$ for two distinct linear forms
+$f,g$. The union of these two projective lines contains 11 cells, and
+its functional takes the value
+$$
+ 4+f(1,3)g(1,3)=4\big(1+f(2,1)g(2,1)\big)
+$$
+on $T$. This excludes the support unless $f(2,1)g(2,1)=-1$.
+Of 300 unordered pairs of distinct forms, 45 give the exceptional
+product (25 with values 1 and 4, and 10 each with equal values 2
+or 3). The other 255 unions cannot support a certificate. In the
+$s$-stable examples $g=-f$, this gives the criterion above.
+Here failure to separate by a quadratic form need not yield an actual
+product of fifth powers.
+
+### A larger set of free factors for the matrix test
+
+For a root of nonzero exponent vector, its scalar in the matrix
+invariant is nonzero **exactly when it is already nonreversible in
+$D/\gamma_5(D)$**. Thus every support obstruction proved using $T$
+allows all roots reversible through class four, at arbitrary lengths.
+The special-line wreath test still uses actual reversibility in $D$.
+
+To see this, work first with a normalized root. Its scalar is the
+$xx$ entry for finite slopes, or $yy$ at infinity. These are degree-eight
+coefficients after ordered elimination, so they depend only on the root
+through degree four. Indeed changing a root by degree at least five
+changes its fifth only in degrees at least nine. Elimination at earlier
+pivots does not use later coefficients. The group through degree four
+is exactly $D/\gamma_5(D)$. The ordinary commutator layers are generated
+by the basic commutators and killed by five by multilinearity. Their
+dimensions are bounded by $2,1,2,3$ from the ordinary free Lie algebra,
+and the Magnus map attains these bounds since $a^5,b^5$ disappear and
+the indicated Lyndon commutators have distinct leading words.
+
+If the class-four image is reversible, its conjugacy class is stable
+under reversal. This class has odd size, so some representative $p$
+is fixed. Taking a square root $v$ in $\langle p\rangle$ gives
+$p=v\bar v$, which lifts to a palindrome. Consequently the scalar is
+zero.
+
+For the converse, fix the root through class three. There is always a
+conjugate of a palindrome realizing these data. First undo the offset
+$j$ in the cell definition. The root is then a palindrome times a
+central third-layer element in the class-three quotient. Reversal fixes
+both factors (on layer three $s$ acts by $-1$), so the same square-root
+construction applies. Restore the offset by conjugation. Among the
+fourth-layer lifts, conjugating this lift by third-layer elements
+supplies an affine plane of reversible lifts. Indeed bracketing the
+two-dimensional third layer with a fixed nonzero linear vector is
+injective, as one sees on the two basic brackets after changing linear
+basis.
+
+The scalar varies affinely in the three fourth-layer coordinates, with
+linear part depending only on the exponent vector. Replacing the root
+by its product with a fourth-layer term adds to the degree-eight part
+of its fifth the five insertions of that term among four copies of the
+linear part. The logarithm correction begins in degree ten and the
+projection is linear. This scalar variation is nonzero, since it is
+the same in every fibre at that fixed vector, every fibre contains a
+zero, and the cell test found a nonzero value. Its zero set is exactly
+the affine plane above. Normalizing the root by a power prime to five
+does not affect reversibility in this finite five-group and rescales
+the matrix by a unit.
+
+### Reading the matrix directly from a word
+
+There is a formula requiring only the path of a root $q$ in the
+25-point abelianization. Use its **actual** nonzero displacement
+$u=(x,y)$, without normalization. Put $h(p)=\det(u,p)$, choose a linear
+coordinate $\ell$ with $\ell(u)=1$, and compute
+$$
+ m_r=\int_q h^r\,d\ell\quad(0\le r\le3),\qquad
+ A_3=m_3-3m_1 m_2+2m_1^3.
+$$
+For each signed letter use the segment $p+t e$ with $0\le t\le1$,
+meaning formally that $t^k$ integrates to $1/(k+1)$ in $\mathbb F_5$.
+All denominators exist. Here $m_0=1$, and changing $\ell$ by a multiple
+of $h$ has no effect, since $h$ starts and ends at zero. Then the
+contribution of $q^5$ is precisely
+$$
+       2 A_3\,w w^t,\qquad w=(x,y,m_1)^t.
+$$
+
+Indeed reversal changes $m_r$ by the sign $(-1)^r$. Conjugating by
+a prefix shifts the height by the height of that prefix, since the
+two copies of the prefix contribute opposite integrals. Thus $A_3$
+is unchanged by conjugation and vanishes on palindromes. For a normalized
+root $m_1$ is the signed offset $z$ above, by inspecting the class-two
+representatives. The moments through $m_r$ depend only on degrees through
+$r+1$ of the Magnus expansion. To verify this, truncate after degree four
+and substitute $\exp(e)-1$ for each Magnus variable, using the corresponding
+basis vector $e$ and the ordinary truncated exponential. Pair the
+degree-$(r+1)$ tensor with $h^{\otimes r}\otimes\ell$ and multiply by
+$r!$. On a segment $e$ appended at $p$ this adds exactly
+$\ell(e)\int_0^1(h(p)+t h(e))^r\,dt$ by the binomial theorem.
+Inverse letters use $\exp(-e)$.
+
+Consequently $A_3$ on each fourth-layer fibre is affine with linear
+part depending only on the exponent vector. Like the matrix scalar
+it vanishes on the affine plane of reversible lifts. Calibrate on
+$d=[[[a,b],b],b]$ with $[r,s]=r^{-1}s^{-1}rs$, interchanging the marks
+at infinity. For finite slopes take $\ell$ to be the first coordinate.
+Appending $d$ changes $m_3$ by $-6$ and the lower moments by zero.
+Each bracket with $b$ takes the difference of the integrals of the
+previous path translated by $-b$ and untranslated, giving the third
+difference of a monic cubic from the initial $a$ segment. At infinity
+use the second coordinate and height $-p_1$, giving $+6$ instead.
+The program finds scalar 3 on the offset-zero palindrome followed by
+$d$ at finite slopes, and 2 at infinity. These are twice the respective
+changes modulo five, proving the formula for normalized roots.
+For $q^k$ with $k$ prime to five, the new height scales by $k$, the
+linear coordinate can scale by $k^{-1}$ and all traversals start at
+height zero. Thus $m_r$ scales by $k^r$ and the displayed matrix scales
+by $k^5=k$, as required.
+
+### Where the linear test loses the target
+
+The roots $p_1=b^2a^2ba^{-1}$ and $p_2=b^{-2}a^2ba$ already match
+the matrix at syllable radius four. They give $3vv^t$ for
+$v=(1,3,2)^t$ and $(1,3,-2)^t$ respectively. Even the entire
+17-dimensional test admits a pair after modifying the first root.
+Write $[w]$ for the standard Lyndon bracketing of a word. Take
+$$
+ p=p_1[aab]^4[abb]^2[aaab]^2[aaaabb][aaabbb].
+$$
+The replay verifies
+$\log(p^5)+\log(p_2^5)=\log H\pmod Z$.
+Both roots still lie on the special line. The reflected row below
+kills both fifths and separates this proposed product from $H$ even
+after all free corrections.
+
+### Largest supports for this test
+
+The final recursion in the checker exhausts all subsets of the 30 cells
+whose combined span in the full 17-dimensional test excludes the target.
+Restriction to the pivot coordinates of the total span is injective
+there, since the echelon basis has triangular pivot submatrix. Starting
+from the empty set, try each next cell in increasing order and discard
+the entire branch as soon as the target enters the span. All supersets
+would still contain it. Each excluding set has a unique path and every
+prefix on that path excludes. Testing the 30 one-cell extensions
+determines maximality. Stability here means invariance under $j\mapsto-j$.
+
+| Size | Excluding sets | Stable excluding sets | Inclusion-maximal excluding sets |
+|---:|---:|---:|---:|
+| 0 | 1 | 1 | 0 |
+| 1 | 30 | 6 | 0 |
+| 2 | 434 | 26 | 0 |
+| 3 | 4025 | 85 | 0 |
+| 4 | 26450 | 220 | 0 |
+| 5 | 117080 | 296 | 500 |
+| 6 | 127915 | 261 | 2000 |
+| 7 | 95035 | 155 | 45 |
+| 8 | 47025 | 85 | 0 |
+| 9 | 15125 | 55 | 0 |
+| 10 | 2915 | 17 | 110 |
+| 11 | 255 | 7 | 255 |
+| 12 and above | 0 | 0 | 0 |
+
+Thus the two-line construction accounts for every largest support.
+Different pairs of lines give different unions, since a third line
+intersects their union in at most two points. The seven stable supports
+of size eleven exhaust that case too. This is a ceiling for allowing
+whole cells by this linear test. It imposes no upper bound on the size
+of a genuine nonmembership witness.
+
+[Supports.lean](Supports.lean) checks the linear functional on a cell and
+the target, closure under products and inverses, and induction on
+successive layers of generators. The inputs are an additive matrix map
+with the indicated target value and the two-line condition on each new
+generator. For the application, work on the subgroup generated by $H$
+and the fifths. The map is well defined there. Indeed the target
+logarithm belongs to the total span modulo $Z$, as checked above. Thus
+its degree-five part too is a sum of degree-five parts of fifths, so
+the same argument killing all bracket corrections applies to products
+involving $H$. Relations used to pass to $D$ are killed modulo $Z$.
+These inputs and the passage to the binary rank are paper arguments.
+Run the Lean check with the command in [the guide](README.md).
+
 ## 2. Why special factors alone cannot work
 
 Use the row from [AdjacentNorms](../burnside-factors/AdjacentNorms.md)

@@ -6,9 +6,9 @@
 
 ## Start with the rank question
 
-Does the exceptional pair in [#723](https://github.com/agalatan/math-lean/pull/723) eventually merge? By [#727](https://github.com/agalatan/math-lean/pull/727) a merger decides finiteness of the ordinary Burnside group $B(2,5)$. [Four](Four.md) converts this into a question about five translates of one vector. Their rank can only be zero or four. It is four at every syllable radius from 11 through **17** by [the incidence test](Midpoint.md). [Matrix](Matrix.md) gives simultaneous separation for all sixteen pairs. The [ledger](STATUS.md) distinguishes the inputs, bounded results and open induction.
+Does the exceptional pair in [#723](https://github.com/agalatan/math-lean/pull/723) eventually merge? By [#727](https://github.com/agalatan/math-lean/pull/727) a merger decides finiteness of the ordinary Burnside group $B(2,5)$. [Four](Four.md) converts this into a question about five translates of one vector. Their rank can only be zero or four. It is four at every syllable radius from 11 through **19** by [the free retraction](Retraction.md). Start with [the incidence test](Midpoint.md) and [the joint rank formula](Matrix.md). The [ledger](STATUS.md) distinguishes the inputs, bounded results and open induction.
 
-The [root restrictions](RankCells.md) give an all-radius result for some restricted families and explain why the same argument permits all 64 known mergers at radius nine.
+The [affine extension test](Affine.md) reduces the unrestricted induction to preserving one coordinate in a sequence of linear systems. A method using homomorphisms on the whole restricted kernel faces [two finite cutoffs](Diameter.md). The [root restrictions](RankCells.md) give an all-radius result for some restricted families and explain why the same argument permits all 64 known mergers at radius nine.
 
 Read [Connections](Connections.md) for the other approaches. Each collection below has its own notation. In particular there are two different pairs called $U,V$.
 
@@ -17,12 +17,13 @@ Read [Connections](Connections.md) for the other approaches. Each collection bel
 
 ## Quick replay
 
-Run at repository root with Python 3.11+, Node 20+, a C++17 compiler and assertions enabled. Use a matching checkout with Mathlib available under template for the local Lean check. [Midpoint](Midpoint.md) and [Matrix](Matrix.md) give the C++ commands.
+Run at repository root with Python 3.11+, Node 20+, a C++17 compiler and assertions enabled. Use a matching checkout with Mathlib available under template for the local Lean check. [Midpoint](Midpoint.md), [Matrix](Matrix.md) and [Retraction](Retraction.md) give the C++ commands.
 
 ~~~sh
 REPO="$PWD"
 DIR="$REPO/research/burnside-rank"
 python3 -B "$DIR/check_words.py"
+node "$DIR/Diameter.mjs"
 bash "$DIR/CheckLean.sh" "$REPO"
 (cd "$DIR/Adian" && bash Replay.sh "$REPO" && bash Extra.sh "$REPO" && bash AreaReplay.sh "$REPO")
 bash "$DIR/Star/Replay.sh" "$REPO"

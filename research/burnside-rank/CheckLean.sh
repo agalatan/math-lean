@@ -7,3 +7,4 @@ export ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0
 libs=$(printf '%s:' "$repo"/template/.lake/packages/*/.lake/build/lib/lean)
 export LEAN_PATH="${libs%:}"
 lean -j1 -DwarningAsError=true Binary.lean
+lean -j1 -DwarningAsError=true Supports.lean

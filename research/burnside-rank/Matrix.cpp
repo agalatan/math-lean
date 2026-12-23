@@ -34,6 +34,24 @@ int mainTest() {
     }
     const V g=eval(M);
     assert(g==eval(K)&&eval(H)==V{});
+    // The paths for A and C meet the two centers at g only on
+    // their last syllables. Their ingress points are g b^3, g a.
+    assert(g!=V{});
+    for (const string& v:{M,K}) {
+        int visits=0;
+        for(int i=0;i<int(v.size());){
+            int j=i+1;
+            while(j<int(v.size())&&tolower(v[j])==tolower(v[i]))++j;
+            for(int k=0;k<5;++k){
+                if(eval(v.substr(0,i)+string(k,tolower(v[i])))!=g)continue;
+                assert(j==int(v.size()));
+                assert(v==M ? (v[i]=='b'&&k==2) : (v[i]=='A'&&k==4));
+                ++visits;
+            }
+            i=j;
+        }
+        assert(visits==1);
+    }
     set<V> points;
     for (const string& u:vector<string>{"","aabbbaa","AAbbAA","bab","BAB"})
         points.insert(eval(M+u));
