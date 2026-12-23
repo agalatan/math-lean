@@ -724,7 +724,10 @@ int main(int argc, char **argv) {
 
   for (int i = 1; i < argc; ++i) {
     string arg = argv[i];
-    if (arg == "--class" && i + 1 < argc) nilp_c = stoi(argv[++i]);
+    if (arg == "--version") {
+      printf("bbeam-v4\n");
+      return 0;
+    } else if (arg == "--class" && i + 1 < argc) nilp_c = stoi(argv[++i]);
     else if (arg == "--beam" && i + 1 < argc) beam_width = stoi(argv[++i]);
     else if (arg == "--steps" && i + 1 < argc) max_steps = stoi(argv[++i]);
     else if (arg == "--maxlen" && i + 1 < argc) max_len = stoi(argv[++i]);

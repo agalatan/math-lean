@@ -16,9 +16,14 @@ Supported CLI statement shapes:
        reconstructing and independently multiplying out all conjugated fifth-power factors in F_2).
 """
 import argparse
+import errno
 import json
+import os
+import pathlib
 import re
+import stat
 import sys
+import tempfile
 
 ORDER = {c: i for i, c in enumerate("abAB")}
 VALID_CHARS = set("abAB")
@@ -414,6 +419,44 @@ def main():
             "(--target W), (--target W_A --target-b W_B), (--lhs U --rhs V), or (--c5-target W)"
         )
 
+    if args.emit_factors:
+        ef_p = pathlib.Path(args.emit_factors)
+        ef_parent = ef_p.parent if str(ef_p.parent) != "" else pathlib.Path(".")
+        if not ef_parent.is_dir():
+            reject(f"--emit-factors parent directory does not exist: {ef_parent}")
+        try:
+            st_ef = os.lstat(args.emit_factors)
+            ef_exists = True
+        except OSError as exc:
+            if exc.errno != errno.ENOENT:
+                reject(f"cannot inspect --emit-factors path {args.emit_factors}: {exc}")
+            st_ef = None
+            ef_exists = False
+        if ef_exists and not stat.S_ISREG(st_ef.st_mode):
+            reject(f"--emit-factors destination must be a regular file (not directory/symlink/special): {args.emit_factors}")
+        if args.cert_file:
+            if os.path.realpath(args.emit_factors) == os.path.realpath(args.cert_file) or (
+                os.path.abspath(args.emit_factors) == os.path.abspath(args.cert_file)
+            ):
+                reject("--emit-factors destination must not alias the input certificate file")
+            try:
+                st_cf_s = os.stat(args.cert_file)
+                st_cf_l = os.lstat(args.cert_file)
+            except OSError as exc:
+                reject(f"cannot open certificate file {args.cert_file}: {exc}")
+            if ef_exists and (
+                (st_ef.st_dev == st_cf_s.st_dev and st_ef.st_ino == st_cf_s.st_ino)
+                or (st_ef.st_dev == st_cf_l.st_dev and st_ef.st_ino == st_cf_l.st_ino)
+            ):
+                reject("--emit-factors destination refers to the same inode as the input certificate file")
+        elif ef_exists:
+            try:
+                st_in = os.fstat(sys.stdin.fileno())
+                if st_ef.st_dev == st_in.st_dev and st_ef.st_ino == st_in.st_ino:
+                    reject("--emit-factors destination refers to the same inode as stdin certificate")
+            except OSError:
+                pass
+
     stream = open(args.cert_file, "r", encoding="utf-8") if args.cert_file else sys.stdin
     mode, mirror_aut, aut_seen, sections = parse_stream(stream)
     if args.cert_file:
@@ -520,8 +563,28 @@ def main():
         if acc != expected_diff:
             reject("internal free-group product reconstruction failed to match lhs * rhs^-1")
         if args.emit_factors:
-            with open(args.emit_factors, "w", encoding="utf-8") as out_f:
-                json.dump({"lhs": args.lhs, "rhs": args.rhs, "num_fifth_powers": len(roots), "roots": roots}, out_f, indent=2)
+            ef_p = pathlib.Path(args.emit_factors)
+            ef_dir = ef_p.parent if str(ef_p.parent) != "" else pathlib.Path(".")
+            fd, tmp_ef = tempfile.mkstemp(prefix=f".{ef_p.name}.tmp.", dir=str(ef_dir))
+            try:
+                os.fchmod(fd, 0o644)
+                payload_bytes = (
+                    json.dumps(
+                        {"lhs": args.lhs, "rhs": args.rhs, "num_fifth_powers": len(roots), "roots": roots},
+                        indent=2,
+                    )
+                    + "\n"
+                ).encode("utf-8")
+                with os.fdopen(fd, "wb") as out_f:
+                    out_f.write(payload_bytes)
+                    out_f.flush()
+                os.replace(tmp_ef, args.emit_factors)
+            except Exception as exc:
+                try:
+                    os.unlink(tmp_ef)
+                except OSError:
+                    pass
+                reject(f"failed writing --emit-factors file {args.emit_factors}: {exc}")
         print(f"ACCEPTED [BIDIR_EQ{rl_tag}]: lhs * rhs^-1 is an exact product of {len(roots)} fifth powers in F_2 "
               f"(steps {len(fac_l)}+{len(fac_r)}, linear peak {max(pkl, pkr)}, meet len {len(mid_l)})")
         return

@@ -377,6 +377,59 @@ class TestVerifyCert(unittest.TestCase):
         )
         self.assertNotEqual(self.run_verifier(eq_stray, ["--lhs", "", "--rhs", ""]).returncode, 0)
 
+    def test_19_regression_emit_factors_rejects_input_alias_and_nonregular_dest(self):
+        # Exact codex-8e3d PR#57 #2 reproduction: --emit-factors ./same.cert same.cert MUST reject
+        # without clobbering same.cert, and subsequent replay of same.cert MUST still pass!
+        import os
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        ver_py = Path(__file__).resolve().parent.parent / "verifier" / "verify_cert.py"
+        cert_bytes = b"MODE: BIDIR_EQ\n[PATH LHS]\nStart (len 1): a\n[PATH RHS]\nStart (len 1): a\n"
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            same_p = td_p / "same.cert"
+            same_p.write_bytes(cert_bytes)
+
+            r_alias = subprocess.run(
+                [sys.executable, "-O", str(ver_py), "--lhs", "a", "--rhs", "a",
+                 "--emit-factors", str(td_p / "." / "same.cert"), str(same_p)],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(r_alias.returncode, 0)
+            self.assertEqual(same_p.read_bytes(), cert_bytes)
+
+            sym_p = td_p / "sym_factors.json"
+            os.symlink(same_p, sym_p)
+            r_sym = subprocess.run(
+                [sys.executable, "-O", str(ver_py), "--lhs", "a", "--rhs", "a",
+                 "--emit-factors", str(sym_p), str(same_p)],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(r_sym.returncode, 0)
+            self.assertEqual(same_p.read_bytes(), cert_bytes)
+
+            dir_p = td_p / "dir_dest"
+            dir_p.mkdir()
+            r_dir = subprocess.run(
+                [sys.executable, "-O", str(ver_py), "--lhs", "a", "--rhs", "a",
+                 "--emit-factors", str(dir_p), str(same_p)],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(r_dir.returncode, 0)
+
+            out_json = td_p / "factors.json"
+            r_ok = subprocess.run(
+                [sys.executable, "-O", str(ver_py), "--lhs", "a", "--rhs", "a",
+                 "--emit-factors", str(out_json), str(same_p)],
+                capture_output=True, text=True, check=True,
+            )
+            self.assertIn("ACCEPTED [BIDIR_EQ]", r_ok.stdout)
+            self.assertTrue(out_json.is_file())
+            self.assertEqual(same_p.read_bytes(), cert_bytes)
+
 
 if __name__ == "__main__":
     unittest.main()

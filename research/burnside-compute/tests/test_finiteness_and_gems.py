@@ -486,6 +486,82 @@ class TestFinitenessAndGems(unittest.TestCase):
             self.assertEqual(r_dir_dest.returncode, 2)
             self.assertTrue(empty_dir.is_dir(), "c5bfs deleted an empty directory passed to --emit-cert!")
 
+            # (e) Pairwise role-aliasing across --jobs / --table / --telemetry EVEN WITHOUT --emit-cert,
+            #     plus exact states<=maxStates terminal reporting (codex-2f29 PR#51 #1 & nonblocking #1):
+            jobsb = td_p / "jobsb"
+            jobsb_bytes = b"probe 10 5 b\n"
+            jobsb.write_bytes(jobsb_bytes)
+            r_tab_alias = subprocess.run(
+                [str(self.c5bfs_bin), "--threads", "1", "--jobs", str(jobsb),
+                 "--table", str(td_p / "." / "jobsb"), "--mode", "conditional", "--m", "5"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r_tab_alias.returncode, 2)
+            self.assertEqual(jobsb.read_bytes(), jobsb_bytes, "c5bfs overwrote --jobs file via --table alias!")
+
+            jobsc = td_p / "jobsc"
+            jobsc_bytes = ("p 42 2 " + ("ab" * 20) + "\n").encode("utf-8")
+            jobsc.write_bytes(jobsc_bytes)
+            proof_c = td_p / "proof_c.cert"
+            r_tel_jobs_alias = subprocess.run(
+                [str(self.c5bfs_bin), "--threads", "1", "--jobs", str(jobsc),
+                 "--telemetry", str(td_p / "." / "jobsc"), "--emit-cert", str(proof_c)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r_tel_jobs_alias.returncode, 2)
+            self.assertEqual(jobsc.read_bytes(), jobsc_bytes, "c5bfs appended telemetry JSON into --jobs file!")
+            self.assertFalse(proof_c.exists())
+
+            # Terminal collapse on maxStates=2 must report states=2 (never states=3 > maxStates)!
+            r_ms2 = subprocess.run(
+                [str(self.c5bfs_bin), "--mode", "unconditional", "--threads", "1",
+                 "--jobs", str(jobsc), "--emit-cert", str(proof_c)],
+                capture_output=True, text=True, check=True,
+            )
+            self.assertIn("SUCCESS-UNCONDITIONAL states=2 ", r_ms2.stdout)
+            self.assertTrue(proof_c.is_file())
+
+            # Trailing incomplete option (e.g. `--emit-cert` with no path) MUST exit 2 (codex-8e3d PR#57 #2)!
+            r_inc = subprocess.run(
+                [str(self.c5bfs_bin), "--mode", "unconditional", "--threads", "1",
+                 "--jobs", str(jobsc), "--emit-cert"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r_inc.returncode, 2)
+
+            # (f) Damaged --table cache integrity & HWW-recollection check (codex-8e3d PR#57 #1):
+            lit_jf = td_p / "lit_j2.jobs"
+            lit_jf.write_text("j 36 10000 aabABABaBBabAbABababABBABaBabAABabbabAbbAB\n", encoding="utf-8")
+            tiny_tab = td_p / "tiny.bin"
+            r_t1 = subprocess.run(
+                [str(self.c5bfs_bin), "--threads", "1", "--mode", "conditional", "--m", "5",
+                 "--table", str(tiny_tab), "--jobs", str(lit_jf)],
+                capture_output=True, text=True, check=True,
+            )
+            self.assertIn("EXHAUSTED-CONDITIONAL-GRAPH states=13 expanded=13", r_t1.stdout)
+            # Clean cached reload must produce identical exhausted result
+            r_t2 = subprocess.run(
+                [str(self.c5bfs_bin), "--threads", "1", "--mode", "conditional", "--m", "5",
+                 "--table", str(tiny_tab), "--jobs", str(lit_jf)],
+                capture_output=True, text=True, check=True,
+            )
+            self.assertIn("EXHAUSTED-CONDITIONAL-GRAPH states=13 expanded=13", r_t2.stdout)
+
+            # Flip 1 bit in cached payload (offset 34888 + 16 header bytes = 34904, or offset 34888 directly) -> MUST exit 2!
+            orig_tab_bytes = tiny_tab.read_bytes()
+            for flip_off in (34888, 34904):
+                if flip_off < len(orig_tab_bytes):
+                    corrupted = bytearray(orig_tab_bytes)
+                    corrupted[flip_off] ^= 2
+                    tiny_tab.write_bytes(bytes(corrupted))
+                    r_cor = subprocess.run(
+                        [str(self.c5bfs_bin), "--threads", "1", "--mode", "conditional", "--m", "5",
+                         "--table", str(tiny_tab), "--jobs", str(lit_jf)],
+                        capture_output=True, text=True,
+                    )
+                    self.assertEqual(r_cor.returncode, 2, f"corrupted table at {flip_off} was not rejected!")
+                    self.assertNotIn("SUCCESS-CONDITIONAL-T", r_cor.stdout)
+
     def test_11_single_alphabet_boundary_normalization_regressions(self):
         # Regression (codex-8e3d §2): HWWCollector.is_trivial('xY') must be False (not True!),
         # and aut_compress_orbit on j2xy must match j2ab (36 syllables, non-empty)!
@@ -607,9 +683,8 @@ class TestFinitenessAndGems(unittest.TestCase):
             {"id": "j_test", "claim": {"mode": "collapse", "max_root_len": 0, "target": "aaaaa"}},
         )
         self.assertIn("jobs/j_test.j_test-123-0.spec.json", lcmd)
-        self.assertIn(".host_launch.lock", lcmd)
-        self.assertIn("check_locked_launch_eligibility", lcmd)
-        self.assertIn('m.get("run_id") == rid', lcmd)
+        self.assertIn("locked_reserve_and_spawn", lcmd)
+        self.assertIn("--require-reservation", lcmd)
         # Spec write must happen INSIDE the host-locked Python block, NEVER before acquiring the lock!
         self.assertNotIn("cat > ", lcmd)
 
@@ -680,6 +755,116 @@ class TestFinitenessAndGems(unittest.TestCase):
         }
         ok_rsat, _, _ = fleet.compute_host_slot_budget(h_ram_sat, max_share=0.5)
         self.assertFalse(ok_rsat)
+
+        # (e) Idle reservation CPU accounting regression (codex-2f29 PR#51 #3):
+        # 24 busy foreign cores (`free_cores_est=24`), plus 8 idle reserved cores (`40-47`, `processes=[]`):
+        # must credit 0 measured CPU to our idle reservation -> half of 24 = 12 minus 8 reserved = 4 cores (NEVER 8)!
+        h_idle_res = {
+            "reachable": True, "bins_ready": True, "nproc": 48, "load1": 24, "total_cpu_pct": 2400,
+            "free_cores_est": 24, "mem_avail_gb": 80, "mem_total_gb": 96, "disk_avail_gb": 50,
+            "ci_runner_active": False, "processes": [], "all_pinned_cores": list(range(40, 48)),
+            "job_metas": {"a": {"live": True, "state": "RUNNING", "core_range": "40-47", "mem_gb": 6}},
+        }
+        ok_ir, _, cap_ir = fleet.compute_host_unsplit_capacity(h_idle_res, max_share=0.5)
+        self.assertTrue(ok_ir)
+        self.assertEqual(cap_ir["budget_cores"], 4)
+        ok_irs, _, slots_ir = fleet.compute_host_slot_budget(h_idle_res, max_share=0.5)
+        self.assertTrue(ok_irs)
+        self.assertEqual(sum(s["cores"] for s in slots_ir), 4)
+        self.assertFalse(
+            fleet.check_locked_launch_eligibility(
+                h_idle_res, sp_second, {"cores": 8, "core_range": "32-39", "mem_gb": 10}, max_share=0.5
+            )[0]
+        )
+        self.assertTrue(
+            fleet.check_locked_launch_eligibility(
+                h_idle_res, sp_second, {"cores": 4, "core_range": "36-39", "mem_gb": 10}, max_share=0.5
+            )[0]
+        )
+
+        # (f) Detached-worker ack-timeout race regression (codex-2f29 PR#51 #2):
+        # First attempt times out before acknowledging (`0.35s > 0.15s`), retry starts (`0.01s`) and acknowledges,
+        # then slow first worker wakes up -> slow first worker MUST see revoked reservation and exit 3 without
+        # clobbering `meta.json` or `accepted.json`!
+        import threading
+        import time
+        with tempfile.TemporaryDirectory() as td_race:
+            race_base = pathlib.Path(td_race)
+            for sub in ("jobs", "certs", "telemetry", "verifier", "bin"):
+                (race_base / sub).mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / "verifier" / "verify_cert.py", race_base / "verifier" / "verify_cert.py")
+            fast_py_solver = race_base / "bin" / "fast_solver.py"
+            fast_py_solver.write_text(
+                'import time; time.sleep(0.05); '
+                'print("MODE: COLLAPSE\\nStart (len 5): aaaaa\\n  Turn 1: rot=0, mult by (a)^-5 -> len 0\\n")\n',
+                encoding="utf-8",
+            )
+            race_spec = {
+                "id": "j_race",
+                "mode": "collapse",
+                "solver_argv_base": [sys.executable, str(fast_py_solver)],
+                "verifier_argv": ["--target", "aaaaa"],
+                "claim": {"mode": "collapse", "max_root_len": 0, "target": "aaaaa"},
+            }
+            req_race_slot = {"cores": 2, "core_range": "40-41", "mem_gb": 4}
+
+            def _mock_probe_local(_host):
+                jm = {}
+                mp = race_base / "jobs" / "j_race.meta.json"
+                if mp.exists():
+                    m = json.loads(mp.read_text(encoding="utf-8"))
+                    m["live"] = m.get("state") in ("RUNNING", "STARTING")
+                    jm["j_race"] = m
+                return {
+                    "reachable": True, "bins_ready": True, "disk_avail_gb": 50.0,
+                    "nproc": 48, "free_cores_est": 40, "mem_total_gb": 96.0, "mem_avail_gb": 80.0,
+                    "ci_runner_active": False, "processes": [], "job_metas": jm,
+                }
+
+            slow_rc_holder = []
+            fast_rc_holder = []
+            workers = []
+
+            def _spawn_delayed(delay_s, rid, holder):
+                def _sp(_spec_rel):
+                    def _bg():
+                        time.sleep(delay_s)
+                        rc_w = fleet.run_verified_job_lifecycle(
+                            race_base, race_spec, rid, threads=2, unit_name=f"u-{rid}",
+                            core_range="40-41", mem_gb=4, require_reservation=True,
+                        )
+                        holder.append(rc_w)
+                    th = threading.Thread(target=_bg)
+                    th.start()
+                    workers.append(th)
+                    return 0
+                return _sp
+
+            rc_first, _ = fleet.locked_reserve_and_spawn(
+                race_base, race_spec, "run-slow-1", "u-1", req_race_slot,
+                _spawn_delayed(0.35, "run-slow-1", slow_rc_holder),
+                probe_fn=_mock_probe_local, stop_unit_fn=lambda _u: None,
+                ack_timeout_s=0.15, poll_interval_s=0.02,
+            )
+            self.assertEqual(rc_first, 1)
+
+            rc_second, _ = fleet.locked_reserve_and_spawn(
+                race_base, race_spec, "run-fast-2", "u-2", req_race_slot,
+                _spawn_delayed(0.01, "run-fast-2", fast_rc_holder),
+                probe_fn=_mock_probe_local, stop_unit_fn=lambda _u: None,
+                ack_timeout_s=1.0, poll_interval_s=0.02,
+            )
+            self.assertEqual(rc_second, 0)
+
+            for th in workers:
+                th.join(timeout=5.0)
+            self.assertEqual(slow_rc_holder, [3])
+            self.assertEqual(fast_rc_holder, [0])
+            final_m = json.loads((race_base / "jobs" / "j_race.meta.json").read_text(encoding="utf-8"))
+            final_acc = json.loads((race_base / "certs" / "j_race.accepted.json").read_text(encoding="utf-8"))
+            self.assertEqual(final_m["run_id"], "run-fast-2")
+            self.assertEqual(final_m["state"], "VERIFIED")
+            self.assertEqual(final_acc["run_id"], "run-fast-2")
 
         # 6) Strict `is_process_ours` & `verify_meta_ownership` refusal on foreign/reused PID & file readers!
         base = "/home/user/gemini-a631-burnside-compute"
@@ -802,6 +987,10 @@ class TestFinitenessAndGems(unittest.TestCase):
 
         # Regression (codex-8e3d PR#41 #3 & codex-2f29 PR#44 #1):
         # Old FINISHED_NO_HIT metadata missing `search_sig` (e.g. pre-tau_a W54 from 55d4779) MUST re-queue!
+        raw_manifest = target_net.build_manifest(self.hww, tc_scan=False)
+        w54_raw = [r for r in raw_manifest["split_finiteness_jobs"] if r["id"] == "fin_W54_mirror_tauA"][0]
+        self.assertEqual(w54_raw["mirror_aut"], "AbaB")
+        self.assertIn("tau_a", w54_raw["mirror_desc"])
         w54_sp = by_id["fin_W54_mirror_tauA"]
         old_w54_state = {
             "hosts": [{
@@ -820,6 +1009,83 @@ class TestFinitenessAndGems(unittest.TestCase):
             }]
         }
         self.assertEqual(fleet.select_jobs_for_launch([w54_sp], old_w54_state, 1), [w54_sp])
+
+        # Regression (codex-8e3d PR#57 #3 & nonblocking scheduling fairness):
+        # 1) Two hosts for fin_Eplus_split21: big has VERIFIED (run-1), mega has REJECTED_CERT (run-2, raw SOLVED).
+        #    Terminal renderer MUST print VERIFIED only on big and UNVERIFIED on mega in BOTH host orders!
+        ep_sp = by_id["fin_Eplus_split21"]
+        h_big_v = {
+            "host": "big", "display_name": "big", "size_spec": "48 vCPU", "reachable": True, "bins_ready": True,
+            "hourly_usd": 1.68, "monthly_usd": 1128, "uptime_human": "1 h", "up_since": "now", "cost_so_far_usd": 1.68,
+            "load1": 0.0, "nproc": 48, "free_cores_est": 48, "mem_total_gb": 96.0, "mem_avail_gb": 90.0,
+            "processes": [],
+            "job_metas": {ep_sp["id"]: {"job": ep_sp["id"], "run_id": "run-1", "state": "VERIFIED", "claim": ep_sp["claim"], "live": False}},
+            "verified_certs": [{"job": ep_sp["id"], "run_id": "run-1", "claim": ep_sp["claim"], "file": "ep.accepted.json", "summary": "ACCEPTED [BIDIR_EQ]"}],
+            "telemetry": [{"job": ep_sp["id"], "status": "SOLVED", "step": 5, "max_steps": 60, "start_len": 42, "min_len": 0, "cur_len": 0, "min_fox": 0, "visited": 100}],
+        }
+        h_mega_rej = {
+            "host": "mega", "display_name": "mega", "size_spec": "32 vCPU", "reachable": True, "bins_ready": True,
+            "hourly_usd": 2.00, "monthly_usd": 1344, "uptime_human": "1 h", "up_since": "now", "cost_so_far_usd": 2.00,
+            "load1": 0.0, "nproc": 32, "free_cores_est": 32, "mem_total_gb": 256.0, "mem_avail_gb": 250.0,
+            "processes": [],
+            "job_metas": {ep_sp["id"]: {"job": ep_sp["id"], "run_id": "run-2", "state": "REJECTED_CERT", "claim": ep_sp["claim"], "live": False}},
+            "verified_certs": [],
+            "telemetry": [{"job": ep_sp["id"], "status": "SOLVED", "step": 23, "max_steps": 60, "start_len": 42, "min_len": 42, "cur_len": 42, "min_fox": 42, "visited": 900}],
+        }
+        for host_order in ([h_big_v, h_mega_rej], [h_mega_rej, h_big_v]):
+            fl_two = {"timestamp": "now", "total_hourly_usd": 3.68, "total_monthly_usd": 2472, "total_cost_so_far_usd": 3.68, "hosts": host_order}
+            ev_two = {ep_sp["id"]: fleet.evaluate_job_fleet_status(ep_sp, fl_two)}
+            hj_two = {h["host"]: {ep_sp["id"]: fleet.evaluate_host_job_status(ep_sp, h)} for h in host_order}
+            snap = dashboard.render_terminal_snapshot({
+                "fleet": fl_two,
+                "job_eval": ev_two,
+                "host_job_eval": hj_two,
+                "manifest_claims": {ep_sp["id"]: ep_sp["claim"]},
+                "math": {
+                    "sos": {"current_certified_rho": 16 / 3, "baseline_lambda_exact": "16/3", "target_threshold_twelve": 5.061238, "remaining_gap": 0.272095},
+                    "tnet": {"s1_count": 1, "split_count": 8, "j2_count": 3},
+                    "dag": {"num_pc_actor_memberships": 33},
+                },
+            })
+            search_lines = [ln for ln in snap.splitlines() if f"[SEARCH {ep_sp['id']}" in ln]
+            self.assertEqual(len(search_lines), 2)
+            step5_ln = [ln for ln in search_lines if "step  5/60" in ln][0]
+            step23_ln = [ln for ln in search_lines if "step 23/60" in ln][0]
+            self.assertIn("VERIFIED", step5_ln)
+            self.assertIn("UNVERIFIED", step23_ln)
+
+        # 2) Current-signature FINISHED_NO_HIT on one host + REJECTED_CERT on another: consistent precedence
+        #    (`finished_no_hit=True, failed_or_rejected=False`, 0 queued jobs)!
+        h_big_nohit = dict(
+            h_big_v,
+            verified_certs=[],
+            job_metas={ep_sp["id"]: {"job": ep_sp["id"], "run_id": "run-3", "state": "FINISHED_NO_HIT",
+                                     "claim": ep_sp["claim"], "search_sig": ep_sp["search_sig"], "live": False}},
+        )
+        for host_order in ([h_big_nohit, h_mega_rej], [h_mega_rej, h_big_nohit]):
+            fl_nh = {"hosts": host_order}
+            ev_nh = fleet.evaluate_job_fleet_status(ep_sp, fl_nh)
+            self.assertTrue(ev_nh["finished_no_hit"])
+            self.assertFalse(ev_nh["failed_or_rejected"])
+            self.assertEqual(fleet.select_jobs_for_launch([ep_sp], fl_nh, 1), [])
+
+        # 3) Fair queue rotation: unattempted jobs take precedence over retryable failed jobs!
+        s0, s1, s2, s3 = specs[0], specs[1], specs[2], specs[3]
+        fair_state = {
+            "hosts": [{
+                "processes": [],
+                "job_metas": {
+                    s0["id"]: {"job": s0["id"], "state": "FAILED_SOLVER", "claim": s0["claim"], "live": False},
+                    s1["id"]: {"job": s1["id"], "state": "REJECTED_CERT", "claim": s1["claim"], "live": False},
+                },
+                "verified_certs": [],
+                "telemetry": [],
+            }]
+        }
+        picked_2 = fleet.select_jobs_for_launch([s0, s1, s2, s3], fair_state, max_count=2)
+        self.assertEqual([x["id"] for x in picked_2], [s2["id"], s3["id"]])
+        picked_4 = fleet.select_jobs_for_launch([s0, s1, s2, s3], fair_state, max_count=4)
+        self.assertEqual([x["id"] for x in picked_4], [s2["id"], s3["id"], s0["id"], s1["id"]])
 
     def test_14_atomic_cert_lifecycle_and_fail_closed_dashboard_gating(self):
         with tempfile.TemporaryDirectory() as td:
@@ -982,6 +1248,72 @@ class TestFinitenessAndGems(unittest.TestCase):
                 self.assertEqual(st_loc["hosts"][0]["verified_certs"], [])
                 self.assertFalse(fleet.evaluate_job_fleet_status(eplus_sp, st_loc)["verified"])
                 self.assertEqual(fleet.select_jobs_for_launch([eplus_sp], st_loc, 1), [eplus_sp])
+
+            # Case G (codex-2f29 PR#51 #4 stale executable / interrupted staging reproduction):
+            # 1) Old pre-v3 `bin/bbeam` (exiting 2 on `--version` and 1 on search) under current Python lifecycle
+            #    MUST make `bins_ready=False`, MUST fail closed (`FAILED_SOLVER`, rc=2, NOT `FINISHED_NO_HIT / bbeam-v3`),
+            #    and MUST keep J_2 retryable in `select_jobs_for_launch`!
+            stale_bbeam = rem_root / "bin" / "bbeam"
+            stale_c5bfs = rem_root / "bin" / "c5bfs"
+            stale_bbeam.write_text(
+                "#!/usr/bin/env python3\nimport sys\n"
+                "sys.exit(2 if '--version' in sys.argv else 1)\n",
+                encoding="utf-8",
+            )
+            stale_c5bfs.write_text(
+                f"#!/usr/bin/env python3\nimport sys\n"
+                f"if '--version' in sys.argv: print({fleet.C5BFS_ENGINE_VERSION!r}); sys.exit(0)\n"
+                "sys.exit(0)\n",
+                encoding="utf-8",
+            )
+            stale_bbeam.chmod(0o755)
+            stale_c5bfs.chmod(0o755)
+            self.assertFalse(fleet.verify_staged_build_manifest(rem_root))
+
+            j2_sp = [s for s in fleet.build_scheduled_job_specs(hww=self.hww) if s["id"].startswith("j2_")][0]
+            j2_quick = dict(
+                j2_sp,
+                solver_argv_base=["./bin/bbeam", "--mode", "collapse", "--beam", "25", "--steps", "1", "--maxlen", "84"],
+            )
+            rc_stale = fleet.run_verified_job_lifecycle(rem_root, j2_quick, "run-stale-bin", threads=2)
+            self.assertEqual(rc_stale, 2)
+            stale_j2_meta = json.loads((rem_root / "jobs" / f"{j2_quick['id']}.meta.json").read_text(encoding="utf-8"))
+            self.assertEqual(stale_j2_meta["state"], "FAILED_SOLVER")
+
+            old_home = os.environ.get("HOME")
+            try:
+                os.environ["HOME"] = str(fake_home)
+                st_stale = fleet.probe_fleet(["local"], manifest_claims={j2_quick["id"]: j2_quick["claim"]})
+            finally:
+                if old_home is not None:
+                    os.environ["HOME"] = old_home
+            self.assertFalse(st_stale["hosts"][0]["bins_ready"])
+            self.assertEqual(fleet.select_jobs_for_launch([j2_quick], st_stale, 1), [j2_quick])
+
+            # 2) Isolated staging activation publishes verified `bin/build_manifest.json` last under `.host_launch.lock`!
+            stg_dir = rem_root / ".staging.unit"
+            for sub in ("bin", "fleet", "verifier", "jobs", "telemetry"):
+                (stg_dir / sub).mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / "fleet" / "fleet.py", stg_dir / "fleet" / "fleet.py")
+            shutil.copy2(ROOT / "verifier" / "verify_cert.py", stg_dir / "verifier" / "verify_cert.py")
+            (stg_dir / "bin" / "bbeam").write_text(
+                f"#!/usr/bin/env python3\nimport sys\n"
+                f"if '--version' in sys.argv: print({fleet.ENGINE_SEARCH_VERSION!r}); sys.exit(0)\n"
+                "sys.exit(1)\n",
+                encoding="utf-8",
+            )
+            (stg_dir / "bin" / "c5bfs").write_text(
+                f"#!/usr/bin/env python3\nimport sys\n"
+                f"if '--version' in sys.argv: print({fleet.C5BFS_ENGINE_VERSION!r}); sys.exit(0)\n"
+                "sys.exit(0)\n",
+                encoding="utf-8",
+            )
+            (stg_dir / "bin" / "bbeam").chmod(0o755)
+            (stg_dir / "bin" / "c5bfs").chmod(0o755)
+            fleet.write_build_manifest(stg_dir)
+            fleet.activate_staged_release_under_lock(rem_root, stg_dir)
+            self.assertFalse(stg_dir.exists())
+            self.assertTrue(fleet.verify_staged_build_manifest(rem_root))
 
 
 if __name__ == "__main__":

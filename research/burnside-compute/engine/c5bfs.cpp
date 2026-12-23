@@ -191,6 +191,7 @@ struct HWWLookupTable {
   }
 
   static inline U packWord(const uint8_t *s, int len) {
+    if (len <= 0) return 0ULL;
     U p = U(len) | (U(G(s[0])) << 4);
     for (int j = 0; j < len; ++j) p |= U(s[j] & 3) << (5 + 2 * j);
     return p;
@@ -251,24 +252,106 @@ struct HWWLookupTable {
     for (auto &th : pool) th.join();
   }
 
-  void build(const hww34::Collector &col, int m_in, int n_threads, const char *cache_file) {
+  static V recollect_packed(const hww34::Collector &col, U packed, int max_m, bool &well_formed) {
+    W w;
+    unpack(packed, w);
+    int len = int(w.size());
+    if (len > max_m || packWord(len ? w.data() : nullptr, len) != packed) {
+      well_formed = false;
+      return V{};
+    }
+    V v = {};
+    for (int j = 0; j < len; ++j) {
+      mulSyl(col, v, w[j]);
+    }
+    well_formed = true;
+    return v;
+  }
+
+  static uint64_t compute_table_checksum(int m_val, U n_val, const TableEntry *arr) {
+    uint64_t acc = mix64(0x9E3779B97F4A7C15ULL ^ uint64_t(m_val) ^ (n_val << 8));
+    for (U i = 0; i < n_val; ++i) {
+      acc = mix64(acc ^ arr[i].h);
+      acc = mix64(acc ^ arr[i].hw ^ (i + 1));
+    }
+    return acc;
+  }
+
+  bool build(const hww34::Collector &col, int m_in, int n_threads, const char *cache_file) {
     m = m_in;
     N = 1; // include empty word (len 0) so trivial windows also find non-empty table alternatives!
     for (int n = 1; n <= m; ++n) N += 8ULL << (2 * (n - 1));
     T = (TableEntry *)malloc(N * sizeof(TableEntry));
     if (!T) std::abort();
 
-    FILE *f = (cache_file && cache_file[0]) ? fopen(cache_file, "rb") : nullptr;
-    uint64_t magic_hdr[2] = {0x4335424653544231ULL, uint64_t(m)};
-    bool loaded = false;
-    if (f) {
-      uint64_t hdr[2] = {0, 0};
-      if (fread(hdr, sizeof(uint64_t), 2, f) == 2 && hdr[0] == magic_hdr[0] && hdr[1] == magic_hdr[1]) {
-        if (fread(T, sizeof(TableEntry), N, f) == N) loaded = true;
-      }
-      fclose(f);
+    constexpr uint64_t kMagicV2 = 0x4335424653544232ULL; // "C5BFSTB2"
+    bool has_cache_arg = (cache_file && cache_file[0]);
+    struct stat st_cf {};
+    bool cache_exists = has_cache_arg && (::lstat(cache_file, &st_cf) == 0);
+    if (has_cache_arg && !cache_exists && errno != ENOENT) {
+      cerr << "table cache error: cannot inspect --table path " << cache_file << "\n";
+      return false;
     }
-    if (!loaded) {
+
+    if (cache_exists) {
+      const off_t expected_bytes = off_t(4 * sizeof(uint64_t) + N * sizeof(TableEntry));
+      if (!S_ISREG(st_cf.st_mode) || st_cf.st_size != expected_bytes) {
+        cerr << "table cache error: invalid or wrong-size --table file " << cache_file << "\n";
+        return false;
+      }
+      FILE *f = fopen(cache_file, "rb");
+      if (!f) {
+        cerr << "table cache error: cannot open --table file " << cache_file << "\n";
+        return false;
+      }
+      uint64_t hdr[4] = {0, 0, 0, 0};
+      bool ok_read = (fread(hdr, sizeof(uint64_t), 4, f) == 4) &&
+                     (hdr[0] == kMagicV2) && (hdr[1] == uint64_t(m)) && (hdr[2] == N) &&
+                     (fread(T, sizeof(TableEntry), N, f) == N);
+      fclose(f);
+      if (!ok_read || hdr[3] != compute_table_checksum(m, N, T)) {
+        cerr << "table cache error: header or checksum mismatch in --table file " << cache_file << "\n";
+        return false;
+      }
+      // Verify sort order AND exact HWW recollection of every cached entry so 1-bit payload corruption cannot spoof T-moves!
+      atomic<bool> rows_valid{true};
+      atomic<U> next_chunk{0};
+      constexpr U kChunk = 4096;
+      vector<thread> vpool;
+      for (int tid = 0; tid < max(1, n_threads); ++tid) {
+        vpool.emplace_back([&]() {
+          while (rows_valid.load(memory_order_relaxed)) {
+            U lo_i = next_chunk.fetch_add(kChunk, memory_order_relaxed);
+            if (lo_i >= N) break;
+            U hi_i = min(N, lo_i + kChunk);
+            for (U i = lo_i; i < hi_i; ++i) {
+              if (i > 0 && (T[i].h < T[i - 1].h || (T[i].h == T[i - 1].h && T[i].hw < T[i - 1].hw))) {
+                rows_valid.store(false, memory_order_relaxed);
+                break;
+              }
+              U packed = T[i].hw & ((1ULL << 48) - 1);
+              bool wf = false;
+              V vr = recollect_packed(col, packed, m, wf);
+              if (!wf) {
+                rows_valid.store(false, memory_order_relaxed);
+                break;
+              }
+              U klo, khi;
+              keyOf(vr, klo, khi);
+              if (T[i].h != mix64(klo) || (T[i].hw >> 48) != khi) {
+                rows_valid.store(false, memory_order_relaxed);
+                break;
+              }
+            }
+          }
+        });
+      }
+      for (auto &th : vpool) th.join();
+      if (!rows_valid.load()) {
+        cerr << "table cache error: HWW key/payload integrity check failed in --table file " << cache_file << "\n";
+        return false;
+      }
+    } else {
       TableEntry *out = T;
       {
         V v0 = {};
@@ -310,12 +393,36 @@ struct HWWLookupTable {
         for (auto &th : pool) th.join();
       }
       parallel_sort_entries(T, N, n_threads);
-      if (cache_file && cache_file[0]) {
-        FILE *of = fopen(cache_file, "wb");
-        if (of) {
-          fwrite(magic_hdr, sizeof(uint64_t), 2, of);
-          fwrite(T, sizeof(TableEntry), N, of);
-          fclose(of);
+      if (has_cache_arg) {
+        uint64_t hdr_out[4] = {kMagicV2, uint64_t(m), N, compute_table_checksum(m, N, T)};
+        string tmp_tmpl = string(cache_file) + ".tmp.XXXXXX";
+        vector<char> tbuf(tmp_tmpl.begin(), tmp_tmpl.end());
+        tbuf.push_back('\0');
+        int fd = ::mkstemp(tbuf.data());
+        if (fd < 0) {
+          cerr << "table cache error: cannot create temp file for --table " << cache_file << "\n";
+          return false;
+        }
+        ::fchmod(fd, 0644);
+        auto write_all = [&](const void *ptr, size_t nbytes) -> bool {
+          const char *p = static_cast<const char *>(ptr);
+          size_t off = 0;
+          while (off < nbytes) {
+            ssize_t wr = ::write(fd, p + off, nbytes - off);
+            if (wr <= 0) {
+              if (wr < 0 && errno == EINTR) continue;
+              return false;
+            }
+            off += size_t(wr);
+          }
+          return true;
+        };
+        bool ok_w = write_all(hdr_out, sizeof(hdr_out)) && write_all(T, N * sizeof(TableEntry));
+        if (::close(fd) != 0) ok_w = false;
+        if (!ok_w || std::rename(tbuf.data(), cache_file) != 0) {
+          ::unlink(tbuf.data());
+          cerr << "table cache error: failed writing --table file " << cache_file << "\n";
+          return false;
         }
       }
     }
@@ -323,10 +430,11 @@ struct HWWLookupTable {
     IDX = (uint32_t *)calloc((1ULL << IB) + 1, sizeof(uint32_t));
     for (U i = 0; i < N; ++i) IDX[(T[i].h >> (64 - IB)) + 1]++;
     for (U i = 0; i < (1ULL << IB); ++i) IDX[i + 1] += IDX[i];
+    return true;
   }
 
   template <class F>
-  inline void lookup_maxlen(const V &v, int maxlen, F f) const {
+  inline void lookup_maxlen(const hww34::Collector &col, const V &v, int maxlen, F f) const {
     if (maxlen < 0) return;
     U lo, hi;
     keyOf(v, lo, hi);
@@ -335,7 +443,10 @@ struct HWWLookupTable {
     for (uint32_t i = a; i < b; ++i) {
       if (T[i].h == h && (T[i].hw >> 48) == hi) {
         U packed = T[i].hw & ((1ULL << 48) - 1);
-        if (int(packed & 15) <= maxlen) f(packed);
+        if (int(packed & 15) <= maxlen) {
+          bool wf = false;
+          if (recollect_packed(col, packed, m, wf) == v && wf) f(packed);
+        }
       }
     }
   }
@@ -392,7 +503,7 @@ static void mitm_T(const ExpandConfig &cfg, const V &v, W &A, int max_depth, int
     int rem_cap = max_up_len - int(A.size());
     if (rem_cap >= 0) {
       W C;
-      cfg.tab->lookup_maxlen(v, min(rem_cap, cfg.tab->m), [&](U p) {
+      cfg.tab->lookup_maxlen(*cfg.col, v, min(rem_cap, cfg.tab->m), [&](U p) {
         HWWLookupTable::unpack(p, C);
         W up;
         up.reserve(A.size() + C.size());
@@ -568,7 +679,7 @@ static void expand_state(const string &st, const ExpandConfig &cfg, vector<Succ>
         for (int j = L; j < n; ++j) rest.push_back(w[(i + j) % n]);
 
         W up;
-        cfg.tab->lookup_maxlen(v, min(max_up, cfg.tab->m), [&](U p) {
+        cfg.tab->lookup_maxlen(*cfg.col, v, min(max_up, cfg.tab->m), [&](U p) {
           HWWLookupTable::unpack(p, up);
           if (up == u) return;
           W s = up;
@@ -603,7 +714,10 @@ int main(int argc, char **argv) {
 
   for (int i = 1; i < argc; ++i) {
     string arg = argv[i];
-    if (arg == "--mode" && i + 1 < argc) mode = argv[++i];
+    if (arg == "--version") {
+      printf("c5bfs-v2\n");
+      return 0;
+    } else if (arg == "--mode" && i + 1 < argc) mode = argv[++i];
     else if (arg == "--m" && i + 1 < argc) m = stoi(argv[++i]);
     else if (arg == "--threads" && i + 1 < argc) threads = max(1, stoi(argv[++i]));
     else if (arg == "--jobs" && i + 1 < argc) jobs_path = argv[++i];
@@ -611,6 +725,10 @@ int main(int argc, char **argv) {
     else if (arg == "--telemetry" && i + 1 < argc) telemetry_path = argv[++i];
     else if (arg == "--emit-cert" && i + 1 < argc) emit_cert_path = argv[++i];
     else if (arg == "--exact-p") exact_p = true;
+    else {
+      cerr << "input error: unknown or incomplete CLI argument: " << arg << "\n";
+      return 2;
+    }
   }
 
   if (jobs_path.empty() || (mode != "unconditional" && mode != "conditional")) {
@@ -621,6 +739,79 @@ int main(int argc, char **argv) {
   if (allow_T && (m < 5 || m > 14)) {
     cerr << "Invalid --m (expected 5..14)\n";
     return 2;
+  }
+
+  // Validate ALL active file roles (--jobs, --table, --telemetry, --emit-cert) BEFORE reading or opening any output!
+  {
+    namespace fs = std::filesystem;
+    auto norm_path = [](const string &p) -> fs::path {
+      std::error_code ec;
+      fs::path np = fs::weakly_canonical(fs::path(p), ec);
+      if (ec) np = fs::absolute(fs::path(p), ec).lexically_normal();
+      return np;
+    };
+
+    // 1. Validate every requested output destination's parent directory and existing file type via lstat
+    const pair<const char *, string> out_roles[] = {
+        {"--table", table_path},
+        {"--telemetry", telemetry_path},
+        {"--emit-cert", emit_cert_path},
+    };
+    for (const auto &kv : out_roles) {
+      const char *flag = kv.first;
+      const string &p = kv.second;
+      if (p.empty()) continue;
+      fs::path fp(p);
+      fs::path parent = fp.has_parent_path() ? fp.parent_path() : fs::path(".");
+      if (parent.empty()) parent = fs::path(".");
+      std::error_code ec_p;
+      if (!fs::is_directory(parent, ec_p) || ec_p) {
+        cerr << "output error: missing parent directory for " << flag << " (" << p << ")\n";
+        return 2;
+      }
+      struct stat st_d {};
+      bool exists = (::lstat(p.c_str(), &st_d) == 0);
+      if (!exists && errno != ENOENT) {
+        cerr << "output error: cannot inspect " << flag << " destination " << p << "\n";
+        return 2;
+      }
+      if (exists && !S_ISREG(st_d.st_mode)) {
+        cerr << "output error: " << flag << " destination must be a regular file (not directory/symlink/special): "
+             << p << "\n";
+        return 2;
+      }
+    }
+
+    // 2. Reject any pairwise path or inode alias across all active file roles (even when --emit-cert is omitted!)
+    vector<pair<const char *, string>> active_roles;
+    active_roles.emplace_back("--jobs", jobs_path);
+    if (!table_path.empty()) active_roles.emplace_back("--table", table_path);
+    if (!telemetry_path.empty()) active_roles.emplace_back("--telemetry", telemetry_path);
+    if (!emit_cert_path.empty()) active_roles.emplace_back("--emit-cert", emit_cert_path);
+
+    for (size_t i = 0; i < active_roles.size(); ++i) {
+      fs::path ni = norm_path(active_roles[i].second);
+      struct stat sti_s {}, sti_l {};
+      bool ok_si = (::stat(active_roles[i].second.c_str(), &sti_s) == 0);
+      bool ok_li = (::lstat(active_roles[i].second.c_str(), &sti_l) == 0);
+      for (size_t j = i + 1; j < active_roles.size(); ++j) {
+        fs::path nj = norm_path(active_roles[j].second);
+        if (ni == nj) {
+          cerr << "input error: " << active_roles[i].first << " aliases " << active_roles[j].first
+               << " (" << active_roles[j].second << ")\n";
+          return 2;
+        }
+        struct stat stj_s {}, stj_l {};
+        bool ok_sj = (::stat(active_roles[j].second.c_str(), &stj_s) == 0);
+        bool ok_lj = (::lstat(active_roles[j].second.c_str(), &stj_l) == 0);
+        if ((ok_si && ok_sj && sti_s.st_dev == stj_s.st_dev && sti_s.st_ino == stj_s.st_ino) ||
+            (ok_li && ok_lj && sti_l.st_dev == stj_l.st_dev && sti_l.st_ino == stj_l.st_ino)) {
+          cerr << "input error: " << active_roles[i].first << " and " << active_roles[j].first
+               << " refer to the same inode\n";
+          return 2;
+        }
+      }
+    }
   }
 
   // Validate the ENTIRE job file before doing expensive collector/table initialization!
@@ -743,7 +934,9 @@ int main(int argc, char **argv) {
 
   HWWLookupTable tab;
   if (allow_T) {
-    tab.build(col, m, threads, table_path.empty() ? nullptr : table_path.c_str());
+    if (!tab.build(col, m, threads, table_path.empty() ? nullptr : table_path.c_str())) {
+      return 2;
+    }
   }
 
   for (const auto &job : jobList) {
@@ -786,6 +979,8 @@ int main(int argc, char **argv) {
     idx[s0] = 0;
 
     long found = -1;
+    bool found_external_term = false;
+    NodeMeta external_term{};
     string status = allow_T ? "EXHAUSTED-CONDITIONAL-GRAPH" : "EXHAUSTED-UNCONDITIONAL-GRAPH";
 
     if (n0 == 0) {
@@ -863,7 +1058,14 @@ int main(int argc, char **argv) {
           }
 
           int l = int(x.s.size());
-          if (l > 0 && long(nodes.size()) >= maxStates) {
+          if (l == 0 && long(nodes.size()) >= maxStates) {
+            found_external_term = true;
+            external_term = {x.s, pid, x.tag, step_clean, x.witness};
+            found = pid;
+            status = step_clean ? "SUCCESS-UNCONDITIONAL" : "SUCCESS-CONDITIONAL-T";
+            break;
+          }
+          if (long(nodes.size()) >= maxStates) {
             hit_state_limit = true;
             continue;
           }
@@ -911,16 +1113,17 @@ int main(int argc, char **argv) {
            name.c_str(), mode.c_str(), s0.c_str(), n0, cap, status.c_str(),
            long(nodes.size()), expanded, elapsed);
     if (found >= 0) {
-      vector<uint32_t> path;
+      vector<NodeMeta> path_nodes;
+      if (found_external_term) path_nodes.push_back(external_term);
       for (uint32_t x = uint32_t(found);; x = nodes[x].par) {
-        path.push_back(x);
+        path_nodes.push_back(nodes[x]);
         if (x == 0) break;
       }
-      reverse(path.begin(), path.end());
-      printf("  S [clean=%d len=%zu] %s\n", nodes[path[0]].clean_uncond ? 1 : 0, nodes[path[0]].s.size(),
-             nodes[path[0]].s.c_str());
-      for (size_t pi = 1; pi < path.size(); ++pi) {
-        const auto &nd = nodes[path[pi]];
+      reverse(path_nodes.begin(), path_nodes.end());
+      printf("  S [clean=%d len=%zu] %s\n", path_nodes[0].clean_uncond ? 1 : 0, path_nodes[0].s.size(),
+             path_nodes[0].s.c_str());
+      for (size_t pi = 1; pi < path_nodes.size(); ++pi) {
+        const auto &nd = path_nodes[pi];
         printf("  %c [clean=%d len=%zu] %s | %s\n", nd.tag, nd.clean_uncond ? 1 : 0,
                nd.s.size(), nd.witness.c_str(), nd.s.c_str());
       }
@@ -936,9 +1139,9 @@ int main(int argc, char **argv) {
         ::fchmod(fd, 0644);
         ostringstream cert_ss;
         cert_ss << "MODE: C5BFS\n";
-        cert_ss << "C5Start (len " << nodes[path[0]].s.size() << "): " << nodes[path[0]].s << "\n";
-        for (size_t pi = 1; pi < path.size(); ++pi) {
-          const auto &nd = nodes[path[pi]];
+        cert_ss << "C5Start (len " << path_nodes[0].s.size() << "): " << path_nodes[0].s << "\n";
+        for (size_t pi = 1; pi < path_nodes.size(); ++pi) {
+          const auto &nd = path_nodes[pi];
           cert_ss << "  C5Turn " << pi << ": " << nd.tag << " " << nd.witness
                   << " -> len " << nd.s.size() << " canon=" << nd.s << "\n";
         }

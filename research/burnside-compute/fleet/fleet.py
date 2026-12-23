@@ -32,6 +32,7 @@ import math
 import os
 import pathlib
 import shlex
+import shutil
 import subprocess
 import sys
 import time
@@ -43,8 +44,11 @@ sys.path.insert(0, str(ROOT_DIR / "finiteness"))
 import target_net  # noqa: E402
 
 REMOTE_DIR = "gemini-a631-burnside-compute"
-ENGINE_SEARCH_VERSION = "bbeam-v3"
+ENGINE_SEARCH_VERSION = "bbeam-v4"
+C5BFS_ENGINE_VERSION = "c5bfs-v2"
+BUILD_MANIFEST_SCHEMA = "build-v1"
 CERT_SCHEMA_VERSION = "cert-v2"
+STARTING_RESERVATION_TTL_SEC = 60.0
 MIN_FREE_DISK_GB = 3.0
 MIN_SLOT_CORES = 2
 MIN_SLOT_MEM_GB = 3
@@ -386,7 +390,7 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
                 our_unpinned_cores += max(1, int(math.ceil(float(p.get("cpu_pct", 0.0)) / 100.0)))
 
     for m in (hinfo.get("job_metas") or {}).values():
-        if isinstance(m, dict) and m.get("live") and m.get("state") == "RUNNING":
+        if isinstance(m, dict) and m.get("live") and m.get("state") in ("RUNNING", "STARTING"):
             m_cores = parse_core_list(str(m.get("core_range", "")), nproc)
             if m_cores and len(m_cores) < nproc:
                 pinned_busy |= m_cores
@@ -394,7 +398,10 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
             our_meta_mem_gb += float(m.get("mem_gb", 0) or 0)
 
     existing_our_cores = len(our_pinned_cores) + our_unpinned_cores
-    non_our_free = min(float(nproc), float(free_c) + max(our_busy_cpu_cores, float(existing_our_cores)))
+    # Credit ONLY measured CPU usage attributable to our active processes (capped at existing_our_cores),
+    # never unmeasured/idle reservations, before deducting all reservations from the half-free ceiling!
+    credited_our_cpu = min(our_busy_cpu_cores, float(existing_our_cores))
+    non_our_free = min(float(nproc), float(free_c) + credited_our_cpu)
     cum_core_allowance = max(0, int(math.floor(non_our_free * max_share)) - existing_our_cores)
 
     existing_our_mem_gb = max(our_proc_mem_gb, our_meta_mem_gb)
@@ -554,57 +561,95 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
     return specs
 
 
-def evaluate_job_fleet_status(sp: dict, fleet_state: dict) -> dict:
-    """Evaluate a manifest job spec against probed fleet state using ONLY validated lifecycle artifacts
-    matching the current manifest `claim` and `search_sig`. Raw telemetry NEVER marks a job completed.
-    """
+def evaluate_host_job_status(sp: dict, h: dict) -> dict:
+    """Bind a single `(host, job)` record strictly to its own `run_id`, `claim`, and `search_sig`."""
     jid = sp["id"]
     exp_claim = sp.get("claim")
     exp_sig = sp.get("search_sig")
+    hname = h.get("host", "")
+    metas = h.get("job_metas") or {}
+    m = metas.get(jid)
+
+    host_live = False
+    for p in h.get("processes", []):
+        if p.get("ours") and f" {jid} " in f" {p.get('cmd', '')} ":
+            host_live = True
+    if isinstance(m, dict) and m.get("live"):
+        host_live = True
+
+    host_cert = None
+    for vc in h.get("verified_certs", []):
+        if vc.get("job") != jid:
+            continue
+        if exp_claim is not None and vc.get("claim") != exp_claim:
+            continue
+        if isinstance(m, dict) and m.get("state") == "VERIFIED" and m.get("run_id") == vc.get("run_id"):
+            if exp_claim is None or m.get("claim") == exp_claim:
+                host_cert = {"host": hname, **vc}
+                break
+
+    host_no_hit = False
+    host_failed = False
+    if isinstance(m, dict) and not host_live:
+        st = m.get("state", "")
+        claim_ok = (exp_claim is None) or (m.get("claim") == exp_claim)
+        if st == "FINISHED_NO_HIT":
+            sig_ok = (m.get("search_sig") == exp_sig) if (exp_sig is not None) else claim_ok
+            exp_ev = (exp_sig or {}).get("engine_version") if isinstance(exp_sig, dict) else None
+            rec_bv = m.get("solver_binary_version")
+            ver_ok = (rec_bv is None) or (exp_ev is None) or (rec_bv == exp_ev)
+            # If this host came from a real disk probe (`staged` present) with invalid/untested binaries,
+            # only trust FINISHED_NO_HIT when the run explicitly recorded `build_manifest_verified=True`!
+            manifest_ok = True
+            if "staged" in h and not h.get("bins_ready"):
+                manifest_ok = bool(m.get("build_manifest_verified")) and (rec_bv == exp_ev if exp_ev else True)
+            if claim_ok and sig_ok and ver_ok and manifest_ok:
+                host_no_hit = True
+        elif st in ("REJECTED_CERT", "FAILED_SOLVER", "LAUNCH_TIMEOUT_REVOKED", "LAUNCH_SPAWN_FAILED"):
+            m_sig = m.get("search_sig")
+            sig_compat = (exp_sig is None) or (m_sig is None) or (m_sig == exp_sig)
+            if claim_ok and sig_compat:
+                host_failed = True
+
+    return {
+        "host": hname,
+        "run_id": m.get("run_id") if isinstance(m, dict) else None,
+        "live": host_live,
+        "verified": host_cert is not None,
+        "verified_cert": host_cert,
+        "finished_no_hit": host_no_hit and host_cert is None,
+        "failed_or_rejected": host_failed and (not host_live) and (host_cert is None) and (not host_no_hit),
+    }
+
+
+def evaluate_job_fleet_status(sp: dict, fleet_state: dict) -> dict:
+    """Evaluate a manifest job spec across all hosts using per-host `(host, run_id, claim, search_sig)` bindings
+    with order-independent precedence: VERIFIED > LIVE > FINISHED_NO_HIT (current sig) > FAILED_OR_REJECTED > QUEUED.
+    """
     is_live = False
     matched_cert = None
     finished_no_hit = False
     failed_or_rejected = False
 
     for h in fleet_state.get("hosts", []):
-        hname = h.get("host", "")
-        metas = h.get("job_metas") or {}
-        m = metas.get(jid)
-        for p in h.get("processes", []):
-            if p.get("ours") and f" {jid} " in f" {p.get('cmd', '')} ":
-                is_live = True
-        if isinstance(m, dict) and m.get("live"):
+        hj = evaluate_host_job_status(sp, h)
+        if hj["live"]:
             is_live = True
-
-        # Check verified certificates ONLY when their claim matches current manifest claim!
-        for vc in h.get("verified_certs", []):
-            if vc.get("job") != jid:
-                continue
-            vc_claim = vc.get("claim")
-            if exp_claim is not None and vc_claim != exp_claim:
-                continue
-            if isinstance(m, dict) and m.get("state") == "VERIFIED" and m.get("run_id") == vc.get("run_id"):
-                if exp_claim is None or m.get("claim") == exp_claim:
-                    matched_cert = {"host": hname, **vc}
-
-        if isinstance(m, dict) and not m.get("live"):
-            st = m.get("state", "")
-            if st == "FINISHED_NO_HIT":
-                claim_ok = (exp_claim is None) or (m.get("claim") == exp_claim)
-                # When a search_sig is specified on the current spec, require exact search_sig equality
-                # (so older metadata missing search_sig or using an older mirror/engine version is NOT reused!).
-                sig_ok = (m.get("search_sig") == exp_sig) if (exp_sig is not None) else claim_ok
-                if claim_ok and sig_ok:
-                    finished_no_hit = True
-            elif st in ("REJECTED_CERT", "FAILED_SOLVER"):
-                failed_or_rejected = True
+        if hj["verified"] and (
+            matched_cert is None or (hj["host"], str(hj["run_id"])) < (matched_cert["host"], str(matched_cert.get("run_id")))
+        ):
+            matched_cert = hj["verified_cert"]
+        if hj["finished_no_hit"]:
+            finished_no_hit = True
+        if hj["failed_or_rejected"]:
+            failed_or_rejected = True
 
     return {
         "live": is_live,
         "verified": matched_cert is not None,
         "verified_cert": matched_cert,
         "finished_no_hit": finished_no_hit and matched_cert is None,
-        "failed_or_rejected": failed_or_rejected and not is_live and matched_cert is None,
+        "failed_or_rejected": failed_or_rejected and (not is_live) and (matched_cert is None) and (not finished_no_hit),
     }
 
 
@@ -650,20 +695,25 @@ def check_locked_launch_eligibility(
 
 
 def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun_finished: bool = False) -> list:
-    """Pick up to max_count queued jobs, refusing duplicate live jobs, retrying REJECTED_CERT / FAILED_SOLVER
-    runs (even if raw solver telemetry says SOLVED), and ignoring obsolete runs whose claim/config changed.
+    """Pick up to max_count queued jobs, refusing duplicate live jobs, giving unattempted jobs a turn before
+    retrying REJECTED_CERT / FAILED_SOLVER runs (so repeated failures on early entries never starve later J_2 jobs),
+    and ignoring obsolete runs whose claim/config changed.
     """
-    chosen = []
+    if max_count <= 0:
+        return []
+    unattempted = []
+    retryable_failed = []
     for sp in specs:
-        if len(chosen) >= max_count:
-            break
         ev = evaluate_job_fleet_status(sp, fleet_state)
         if ev["live"]:
             continue
         if not rerun_finished and (ev["verified"] or ev["finished_no_hit"]):
             continue
-        chosen.append(sp)
-    return chosen
+        if ev["failed_or_rejected"] and not rerun_finished:
+            retryable_failed.append(sp)
+        else:
+            unattempted.append(sp)
+    return (unattempted + retryable_failed)[: int(max_count)]
 
 
 def read_linux_start_ticks(pid: int) -> int:
@@ -680,6 +730,142 @@ def read_linux_start_ticks(pid: int) -> int:
         return 0
 
 
+def query_binary_version(bin_path: pathlib.Path, cwd: pathlib.Path = None) -> str:
+    """Query `<binary> --version` and return stripped version token, or '' on any failure."""
+    if not bin_path.is_file():
+        return ""
+    try:
+        r = subprocess.run(
+            [str(bin_path), "--version"],
+            cwd=str(cwd or bin_path.parent),
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except Exception:
+        return ""
+
+
+def write_build_manifest(base_dir: pathlib.Path) -> dict:
+    """Verify compiled `bin/bbeam` and `bin/c5bfs` version banners and write `bin/build_manifest.json` atomically."""
+    base_dir = pathlib.Path(base_dir).resolve()
+    bbeam_p = base_dir / "bin" / "bbeam"
+    c5bfs_p = base_dir / "bin" / "c5bfs"
+    bv = query_binary_version(bbeam_p, cwd=base_dir)
+    cv = query_binary_version(c5bfs_p, cwd=base_dir)
+    if bv != ENGINE_SEARCH_VERSION:
+        raise RuntimeError(f"bbeam version mismatch: expected {ENGINE_SEARCH_VERSION!r}, got {bv!r}")
+    if cv != C5BFS_ENGINE_VERSION:
+        raise RuntimeError(f"c5bfs version mismatch: expected {C5BFS_ENGINE_VERSION!r}, got {cv!r}")
+    payload = {
+        "schema": BUILD_MANIFEST_SCHEMA,
+        "bbeam_version": bv,
+        "c5bfs_version": cv,
+        "bbeam_sha256": hashlib.sha256(bbeam_p.read_bytes()).hexdigest(),
+        "c5bfs_sha256": hashlib.sha256(c5bfs_p.read_bytes()).hexdigest(),
+        "built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    bm_path = base_dir / "bin" / "build_manifest.json"
+    tmp_bm = base_dir / "bin" / f".build_manifest.{os.getpid()}.tmp"
+    tmp_bm.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    os.replace(tmp_bm, bm_path)
+    return payload
+
+
+def verify_staged_build_manifest(base_dir: pathlib.Path) -> bool:
+    """Return True iff `bin/build_manifest.json` exists and matches both current engine versions and binary SHA-256s."""
+    try:
+        base_dir = pathlib.Path(base_dir).resolve()
+        bbeam_p = base_dir / "bin" / "bbeam"
+        c5bfs_p = base_dir / "bin" / "c5bfs"
+        bm_p = base_dir / "bin" / "build_manifest.json"
+        if not (bbeam_p.is_file() and c5bfs_p.is_file() and bm_p.is_file()):
+            return False
+        bm = json.loads(bm_p.read_text(encoding="utf-8"))
+        if not isinstance(bm, dict) or bm.get("schema") != BUILD_MANIFEST_SCHEMA:
+            return False
+        if bm.get("bbeam_version") != ENGINE_SEARCH_VERSION or bm.get("c5bfs_version") != C5BFS_ENGINE_VERSION:
+            return False
+        if hashlib.sha256(bbeam_p.read_bytes()).hexdigest() != bm.get("bbeam_sha256"):
+            return False
+        if hashlib.sha256(c5bfs_p.read_bytes()).hexdigest() != bm.get("c5bfs_sha256"):
+            return False
+        return True
+    except Exception:
+        return False
+
+
+def activate_staged_release_under_lock(base_dir: pathlib.Path, stage_dir: pathlib.Path) -> None:
+    """Publish a fully compiled and self-tested staging release under `jobs/.host_launch.lock`.
+    Invalidates active `bin/build_manifest.json` before replacing files and publishes the verified manifest last,
+    so interrupted staging never leaves `bins_ready=True` with mixed or stale binaries.
+    """
+    base_dir = pathlib.Path(base_dir).resolve()
+    stage_dir = pathlib.Path(stage_dir).resolve()
+    if not verify_staged_build_manifest(stage_dir):
+        raise RuntimeError(f"Refusing to activate unverified staging release at {stage_dir}")
+
+    for sub in ("engine", "verifier", "finiteness", "fleet", "dashboard", "bin", "telemetry", "certs", "jobs"):
+        (base_dir / sub).mkdir(parents=True, exist_ok=True)
+
+    lock_p = base_dir / "jobs" / ".host_launch.lock"
+    with open(lock_p, "w", encoding="utf-8") as lf:
+        fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+        active_bm = base_dir / "bin" / "build_manifest.json"
+        if active_bm.exists():
+            active_bm.unlink()
+
+        if (stage_dir / "README.md").is_file():
+            tmp_rm = base_dir / ".README.md.tmp"
+            shutil.copy2(stage_dir / "README.md", tmp_rm)
+            os.replace(tmp_rm, base_dir / "README.md")
+
+        for sub in ("engine", "verifier", "finiteness", "fleet", "dashboard"):
+            src_sub = stage_dir / sub
+            dst_sub = base_dir / sub
+            if src_sub.is_dir():
+                for root_s, dirs_s, files_s in os.walk(src_sub):
+                    rel_r = pathlib.Path(root_s).relative_to(src_sub)
+                    (dst_sub / rel_r).mkdir(parents=True, exist_ok=True)
+                    for d_n in list(dirs_s):
+                        if d_n == "__pycache__":
+                            dirs_s.remove(d_n)
+                    for fn in files_s:
+                        if fn.endswith(".pyc"):
+                            continue
+                        sp_f = pathlib.Path(root_s) / fn
+                        dp_f = dst_sub / rel_r / fn
+                        tmp_f = dst_sub / rel_r / f".{fn}.stg.tmp"
+                        shutil.copy2(sp_f, tmp_f)
+                        os.replace(tmp_f, dp_f)
+
+        stg_tm = stage_dir / "jobs" / "targets_manifest.json"
+        if stg_tm.is_file():
+            tmp_tm = base_dir / "jobs" / ".targets_manifest.json.tmp"
+            shutil.copy2(stg_tm, tmp_tm)
+            os.replace(tmp_tm, base_dir / "jobs" / "targets_manifest.json")
+
+        for t_fn in ("sos_pincer.jsonl", "hww_dag.jsonl"):
+            stg_tf = stage_dir / "telemetry" / t_fn
+            if stg_tf.is_file():
+                tmp_tf = base_dir / "telemetry" / f".{t_fn}.tmp"
+                shutil.copy2(stg_tf, tmp_tf)
+                os.replace(tmp_tf, base_dir / "telemetry" / t_fn)
+
+        for b_fn in ("bbeam", "c5bfs"):
+            tmp_bf = base_dir / "bin" / f".{b_fn}.act.tmp"
+            shutil.copy2(stage_dir / "bin" / b_fn, tmp_bf)
+            os.chmod(tmp_bf, 0o755)
+            os.replace(tmp_bf, base_dir / "bin" / b_fn)
+
+        tmp_bm = base_dir / "bin" / ".build_manifest.json.act.tmp"
+        shutil.copy2(stage_dir / "bin" / "build_manifest.json", tmp_bm)
+        os.replace(tmp_bm, active_bm)
+
+    shutil.rmtree(stage_dir, ignore_errors=True)
+
+
 def run_verified_job_lifecycle(
     base_dir: pathlib.Path,
     spec: dict,
@@ -688,8 +874,13 @@ def run_verified_job_lifecycle(
     unit_name: str = "",
     core_range: str = "",
     mem_gb: int = 0,
+    require_reservation: bool = False,
 ) -> int:
-    """Execute solver -> independent verifier atomically, deriving verifier_argv strictly from spec['claim']."""
+    """Execute solver -> independent verifier atomically, deriving verifier_argv strictly from spec['claim'].
+    When `require_reservation=True` (used by detached fleet workers), atomically claims a matching `STARTING`
+    reservation for `run_id` under `jobs/.host_launch.lock` before clearing old artifacts or running the solver,
+    aborting immediately if a launch timeout already revoked `run_id`.
+    """
     base_dir = base_dir.resolve()
     jobs_dir = base_dir / "jobs"
     certs_dir = base_dir / "certs"
@@ -699,21 +890,17 @@ def run_verified_job_lifecycle(
 
     jid = spec["id"]
     meta_path = jobs_dir / f"{jid}.meta.json"
+    lock_path = jobs_dir / ".host_launch.lock"
     acc_json_path = certs_dir / f"{jid}.accepted.json"
     acc_legacy_txt = certs_dir / f"{jid}.accepted.txt"
     tel_path = tel_dir / f"{jid}.jsonl"
     err_path = jobs_dir / f"{jid}.err"
 
-    # Purge any prior accepted certificates or stale telemetry BEFORE starting the solver!
-    for stale in (acc_json_path, acc_legacy_txt, tel_path):
-        if stale.exists():
-            stale.unlink()
-
     pid = os.getpid()
     pgid = os.getpgid(0)
     start_ticks = read_linux_start_ticks(pid)
 
-    def write_meta(state_str: str, extra: dict = None):
+    def _write_meta_unlocked(state_str: str, extra: dict = None):
         payload = {
             "job": jid,
             "run_id": run_id,
@@ -735,24 +922,84 @@ def run_verified_job_lifecycle(
         tmp_m.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         os.replace(tmp_m, meta_path)
 
-    # Derive verifier CLI arguments strictly from spec["claim"] and fail closed on any spec mismatch!
-    try:
-        claim = spec["claim"]
-        derived_ver_argv = verifier_argv_from_claim(claim)
-    except Exception as exc:
-        write_meta("FAILED_SOLVER", {"error": f"invalid claim in spec: {exc}"})
-        return 2
+    def write_meta_if_owned(state_str: str, extra: dict = None, cert_tmp: pathlib.Path = None) -> bool:
+        with open(lock_path, "w", encoding="utf-8") as lf:
+            fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+            if require_reservation:
+                try:
+                    cur_m = json.loads(meta_path.read_text(encoding="utf-8"))
+                except Exception:
+                    cur_m = {}
+                if cur_m.get("run_id") != run_id:
+                    if cert_tmp is not None and cert_tmp.exists():
+                        cert_tmp.unlink()
+                    return False
+            _write_meta_unlocked(state_str, extra)
+            if cert_tmp is not None:
+                os.replace(cert_tmp, acc_json_path)
+            return True
 
-    if "verifier_argv" in spec and list(spec["verifier_argv"]) != derived_ver_argv:
-        write_meta(
-            "FAILED_SOLVER",
-            {"error": f"claim/verifier_argv mismatch: derived {derived_ver_argv!r} != spec {spec['verifier_argv']!r}"},
-        )
-        return 2
+    # Phase 1: Under `.host_launch.lock`, claim `STARTING` reservation (when required) BEFORE touching any artifact!
+    with open(lock_path, "w", encoding="utf-8") as lf:
+        fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+        if require_reservation:
+            try:
+                cur_m = json.loads(meta_path.read_text(encoding="utf-8"))
+            except Exception:
+                cur_m = {}
+            if cur_m.get("run_id") != run_id or cur_m.get("state") != "STARTING":
+                return 3
 
-    write_meta("RUNNING")
+        # Purge any prior accepted certificates or stale telemetry ONLY after claiming ownership!
+        for stale in (acc_json_path, acc_legacy_txt, tel_path):
+            if stale.exists():
+                stale.unlink()
+
+        try:
+            claim = spec["claim"]
+            derived_ver_argv = verifier_argv_from_claim(claim)
+        except Exception as exc:
+            _write_meta_unlocked("FAILED_SOLVER", {"error": f"invalid claim in spec: {exc}"})
+            return 2
+
+        if "verifier_argv" in spec and list(spec["verifier_argv"]) != derived_ver_argv:
+            _write_meta_unlocked(
+                "FAILED_SOLVER",
+                {"error": f"claim/verifier_argv mismatch: derived {derived_ver_argv!r} != spec {spec['verifier_argv']!r}"},
+            )
+            return 2
+
+        # Verify actual solver executable build version AND staged build_manifest.json before stamping current search_sig!
+        solver_base = list(spec["solver_argv_base"])
+        prog_raw = solver_base[0] if solver_base else ""
+        prog_p = (pathlib.Path(prog_raw) if os.path.isabs(prog_raw) else (base_dir / prog_raw)).resolve()
+        req_eng_ver = (spec.get("search_sig") or {}).get("engine_version")
+        py_names = {"python", "python3", pathlib.Path(sys.executable).name}
+        verified_bin_meta = {}
+        if prog_p.name in ("bbeam", "c5bfs") or (req_eng_ver and prog_p.name not in py_names):
+            exp_ver = req_eng_ver or (ENGINE_SEARCH_VERSION if prog_p.name == "bbeam" else C5BFS_ENGINE_VERSION)
+            act_ver = query_binary_version(prog_p, cwd=base_dir)
+            if act_ver != exp_ver:
+                _write_meta_unlocked(
+                    "FAILED_SOLVER",
+                    {"error": f"stale or mismatched solver binary {prog_p.name}: expected {exp_ver!r}, got {act_ver!r}"},
+                )
+                return 2
+            in_base_bin = (prog_p.parent == (base_dir / "bin").resolve())
+            if in_base_bin and not verify_staged_build_manifest(base_dir):
+                _write_meta_unlocked(
+                    "FAILED_SOLVER",
+                    {"error": f"unverified or interrupted staging release in {base_dir / 'bin'} (missing/mismatched build_manifest.json)"},
+                )
+                return 2
+            verified_bin_meta = {
+                "solver_binary_version": act_ver,
+                "build_manifest_verified": bool(in_base_bin),
+            }
+
+        _write_meta_unlocked("RUNNING", verified_bin_meta)
+
     tmp_raw = certs_dir / f".tmp.{jid}.{run_id}.raw"
-
     solver_argv = list(spec["solver_argv_base"]) + ["--threads", str(max(1, int(threads)))]
     try:
         with open(tmp_raw, "w", encoding="utf-8") as out_f, open(err_path, "w", encoding="utf-8") as err_f:
@@ -760,15 +1007,17 @@ def run_verified_job_lifecycle(
     except Exception as exc:
         if tmp_raw.exists():
             tmp_raw.unlink()
-        write_meta("FAILED_SOLVER", {"error": str(exc)})
+        write_meta_if_owned("FAILED_SOLVER", {"error": str(exc)})
         return 2
 
     if s_proc.returncode != 0:
         if tmp_raw.exists():
             tmp_raw.unlink()
         # Distinguish normal beam exhaustion (exit 1) from crash/error (exit >= 2)
-        write_meta("FINISHED_NO_HIT" if s_proc.returncode == 1 else "FAILED_SOLVER",
-                   {"solver_rc": s_proc.returncode})
+        write_meta_if_owned(
+            "FINISHED_NO_HIT" if s_proc.returncode == 1 else "FAILED_SOLVER",
+            {"solver_rc": s_proc.returncode, **verified_bin_meta},
+        )
         return s_proc.returncode
 
     # Solver exited 0: run independent verify_cert.py under python3 -O using ONLY claim-derived flags!
@@ -779,7 +1028,7 @@ def run_verified_job_lifecycle(
     if v_proc.returncode != 0 or not acc_line.startswith("ACCEPTED ["):
         if tmp_raw.exists():
             tmp_raw.unlink()
-        write_meta("REJECTED_CERT", {
+        write_meta_if_owned("REJECTED_CERT", {
             "verifier_rc": v_proc.returncode,
             "verifier_stderr": (v_proc.stderr or "").strip()[:400],
         })
@@ -805,8 +1054,7 @@ def run_verified_job_lifecycle(
     }
     tmp_acc = certs_dir / f".tmp.{jid}.{run_id}.accepted.json"
     tmp_acc.write_text(json.dumps(cert_record, indent=2), encoding="utf-8")
-    # Update meta to VERIFIED first, then atomically publish accepted.json so readers never see a mismatch
-    write_meta(
+    if not write_meta_if_owned(
         "VERIFIED",
         {
             "cert_schema": CERT_SCHEMA_VERSION,
@@ -814,8 +1062,11 @@ def run_verified_job_lifecycle(
             "cert_sha256": cert_sha256,
             "verifier_sha256": verifier_sha256,
         },
-    )
-    os.replace(tmp_acc, acc_json_path)
+        cert_tmp=tmp_acc,
+    ):
+        if final_raw.exists():
+            final_raw.unlink()
+        return 3
     return 0
 
 
@@ -966,7 +1217,7 @@ def diagnose_foreign_cmd(cmd: str) -> str:
 def probe_host(host: str) -> dict:
     probe_script = r"""
 python3 - << 'PY'
-import glob, json, os, subprocess
+import glob, json, os, subprocess, time
 
 def sh(c):
     return subprocess.run(c, shell=True, capture_output=True, text=True).stdout.strip()
@@ -1111,7 +1362,20 @@ telemetry = []
 certs = []
 job_metas = {}
 staged = os.path.isdir(base)
-bins_ready = os.path.isfile(os.path.join(base, "bin", "bbeam")) and os.path.isfile(os.path.join(base, "bin", "c5bfs"))
+
+fleet_mod = None
+if os.path.isfile(os.path.join(base, "fleet", "fleet.py")):
+    import sys as _sys
+    _sys.path.insert(0, os.path.join(base, "fleet"))
+    try:
+        import fleet as fleet_mod
+    except Exception:
+        fleet_mod = None
+
+bins_ready = bool(
+    fleet_mod is not None
+    and fleet_mod.verify_staged_build_manifest(fleet_mod.pathlib.Path(base))
+)
 
 for mf in sorted(glob.glob(os.path.join(base, "jobs", "*.meta.json"))):
     try:
@@ -1121,7 +1385,8 @@ for mf in sorted(glob.glob(os.path.join(base, "jobs", "*.meta.json"))):
             mpid = int(m.get("pid", 0) or 0)
             mticks = int(m.get("start_ticks", 0) or 0)
             is_live = False
-            if m.get("state") == "RUNNING" and mpid > 1 and mticks > 0 and os.path.exists(f"/proc/{mpid}/stat"):
+            st_m = m.get("state")
+            if st_m == "RUNNING" and mpid > 1 and mticks > 0 and os.path.exists(f"/proc/{mpid}/stat"):
                 try:
                     sraw = open(f"/proc/{mpid}/stat", encoding="utf-8").read()
                     pticks = int(sraw[sraw.rfind(")") + 2 :].split()[19])
@@ -1129,6 +1394,9 @@ for mf in sorted(glob.glob(os.path.join(base, "jobs", "*.meta.json"))):
                     is_live = (pticks == mticks and proc_is_ours(mpid, pcmd))
                 except Exception:
                     is_live = False
+            elif st_m == "STARTING":
+                cts = float(m.get("created_ts", 0.0) or 0.0)
+                is_live = (cts > 0.0 and (time.time() - cts) < 60.0)
             m["live"] = is_live
             job_metas[jid] = m
     except Exception:
@@ -1143,14 +1411,6 @@ for tf in sorted(glob.glob(os.path.join(base, "telemetry", "*.jsonl"))):
         pass
 
 # Fail-closed certificate reader: quarantines unversioned/inherited records and re-verifies .cert bytes against claim!
-fleet_mod = None
-if os.path.isfile(os.path.join(base, "fleet", "fleet.py")):
-    import sys as _sys
-    _sys.path.insert(0, os.path.join(base, "fleet"))
-    try:
-        import fleet as fleet_mod
-    except Exception:
-        fleet_mod = None
 
 for cf_path in sorted(glob.glob(os.path.join(base, "certs", "*.accepted.json"))):
     try:
@@ -1267,18 +1527,19 @@ def probe_fleet(hosts: list, manifest_claims: dict = None) -> dict:
 
 
 def stage_hosts(hosts: list) -> None:
-    """Sync burnside-compute sources, enforce §5a disk + 25% CPU/RAM guards, compile atomically, and self-test."""
+    """Stage burnside-compute into an isolated `.staging.<pid>` directory, enforce §5a disk + 25% CPU/RAM guards,
+    compile & self-test inside `.staging.<pid>`, write `bin/build_manifest.json`, and atomically swap the verified
+    release into place under `jobs/.host_launch.lock`.
+    """
     hosts = dedupe_hosts(hosts)
     pre = probe_fleet(hosts)
     remote_hosts = [h for h in hosts if h != "local"]
-    stage_caps = {}
     for hinfo in pre["hosts"]:
         if hinfo["host"] == "local":
             continue
-        ok, reason, caps = check_stage_host_guard(hinfo)
+        ok, reason, _ = check_stage_host_guard(hinfo)
         if not ok:
             raise RuntimeError(f"Refusing to stage on {hinfo['host']}: {reason}")
-        stage_caps[hinfo["host"]] = caps
 
     manifest_local = f"/tmp/gemini-a631-targets_manifest.{os.getpid()}.json"
     subprocess.run(
@@ -1286,19 +1547,25 @@ def stage_hosts(hosts: list) -> None:
         check=True,
     )
 
+    stage_rel = f".staging.{os.getpid()}.{int(time.time())}"
+    q_stage_rel = shlex.quote(stage_rel)
+
     for h in remote_hosts:
-        print(f"[stage] Creating ~/{REMOTE_DIR}/ directory tree on {h} ...")
-        rc, _, err = run_ssh(h, f"mkdir -p ~/{REMOTE_DIR}/{{engine,verifier,finiteness,fleet,dashboard,bin,telemetry,certs,jobs}}")
+        print(f"[stage] Uploading isolated staging tree ~/{REMOTE_DIR}/{stage_rel}/ on {h} ...")
+        rc, _, err = run_ssh(
+            h,
+            f"mkdir -p ~/{REMOTE_DIR}/jobs ~/{REMOTE_DIR}/{q_stage_rel}/{{engine,verifier,finiteness,fleet,dashboard,bin,telemetry,jobs}}",
+        )
         if rc != 0:
             raise RuntimeError(f"Failed mkdir on {h}: {err}")
         tar_cmd = (
             f"COPYFILE_DISABLE=1 tar --no-xattrs --exclude='__pycache__' --exclude='*.pyc' -C {shlex.quote(str(ROOT_DIR))} "
             f"-cf - README.md engine verifier finiteness fleet dashboard | "
-            f"ssh -o BatchMode=yes {shlex.quote(h)} 'tar --warning=no-unknown-keyword -C ~/{REMOTE_DIR} -xf -'"
+            f"ssh -o BatchMode=yes {shlex.quote(h)} 'tar --warning=no-unknown-keyword -C ~/{REMOTE_DIR}/{q_stage_rel} -xf -'"
         )
         subprocess.run(["bash", "-lc", tar_cmd], check=True)
         subprocess.run(
-            ["scp", "-q", manifest_local, f"{h}:~/{REMOTE_DIR}/jobs/targets_manifest.json"],
+            ["scp", "-q", manifest_local, f"{h}:~/{REMOTE_DIR}/{stage_rel}/jobs/targets_manifest.json"],
             check=True,
         )
 
@@ -1314,41 +1581,49 @@ def stage_hosts(hosts: list) -> None:
     if not build_host and remote_hosts:
         raise RuntimeError(f"None of {remote_hosts} has g++ installed to compile binaries")
 
-    def _locked_stage_run(unit_s: str, inner_sh: str) -> str:
+    def _locked_stage_build_and_activate(unit_s: str, inner_stage_sh: str) -> str:
         py_guard = (
-            "import fcntl, os, subprocess, sys\n"
+            "import fcntl, os, pathlib, subprocess, sys\n"
             f'base = os.path.expanduser("~/{REMOTE_DIR}")\n'
-            'sys.path.insert(0, os.path.join(base, "fleet"))\n'
+            f"stg = os.path.join(base, {json.dumps(stage_rel)})\n"
+            'sys.path.insert(0, os.path.join(stg, "fleet"))\n'
             "import fleet\n"
             'os.makedirs(os.path.join(base, "jobs"), exist_ok=True)\n'
             'lf = open(os.path.join(base, "jobs", ".host_launch.lock"), "w")\n'
             "fcntl.flock(lf.fileno(), fcntl.LOCK_EX)\n"
             'ok, reason, caps = fleet.check_stage_host_guard(fleet.probe_host("local"))\n'
+            "fcntl.flock(lf.fileno(), fcntl.LOCK_UN)\n"
             "if not ok:\n"
             "    sys.stderr.write(f'stage host-lock guard refused: {reason}\\n')\n"
             "    sys.exit(3)\n"
             f"cmd = ['systemd-run', '--user', '--scope', '--quiet', '--unit=' + {json.dumps(unit_s)}, "
             "f'-p', f'MemoryMax={caps[\"mem_gb\"]}G', '--', 'taskset', '-c', caps['core_range'], "
-            f"'bash', '-c', {json.dumps(inner_sh)}]\n"
-            "sys.exit(subprocess.run(cmd, cwd=base).returncode)\n"
+            f"'bash', '-c', {json.dumps(inner_stage_sh)}]\n"
+            "rc = subprocess.run(cmd, cwd=stg).returncode\n"
+            "if rc != 0:\n"
+            "    sys.exit(rc)\n"
+            "fleet.write_build_manifest(pathlib.Path(stg))\n"
+            "fleet.activate_staged_release_under_lock(pathlib.Path(base), pathlib.Path(stg))\n"
         )
-        return f"cd ~/{REMOTE_DIR} && python3 -c {shlex.quote(py_guard)}"
+        return f"cd ~/{REMOTE_DIR}/{q_stage_rel} && python3 -c {shlex.quote(py_guard)}"
 
     if build_host:
         bunit = f"gemini-a631-stage-{int(time.time())}-{os.getpid()}"
-        print(f"[stage] Compiling zero-dependency x86_64 C++17 binaries on {build_host} (-Wall -Wextra -Werror) ...")
-        compile_cmd = _locked_stage_run(
+        print(f"[stage] Compiling & testing isolated release on {build_host} (-Wall -Wextra -Werror) ...")
+        compile_cmd = _locked_stage_build_and_activate(
             bunit,
             "g++ -O3 -std=c++17 -Wall -Wextra -Werror -pthread -static-libstdc++ -static-libgcc "
-            "engine/bbeam.cpp -o bin/.bbeam.new && mv -f bin/.bbeam.new bin/bbeam && "
+            "engine/bbeam.cpp -o bin/bbeam && "
             "g++ -O3 -std=c++17 -Wall -Wextra -Werror -pthread -static-libstdc++ -static-libgcc "
-            "engine/c5bfs.cpp -o bin/.c5bfs.new && mv -f bin/.c5bfs.new bin/c5bfs && "
-            "./bin/bbeam --word aA --threads 1 | python3 -O verifier/verify_cert.py --target aA",
+            "engine/c5bfs.cpp -o bin/c5bfs && "
+            "./bin/bbeam --word aA --threads 1 | python3 -O verifier/verify_cert.py --target aA && "
+            "python3 finiteness/sos_pincer.py --telemetry telemetry/sos_pincer.jsonl && "
+            "python3 finiteness/hww_dag.py --telemetry telemetry/hww_dag.jsonl",
         )
-        rc, out, err = run_ssh(build_host, compile_cmd, timeout=90)
+        rc, out, err = run_ssh(build_host, compile_cmd, timeout=120)
         if rc != 0:
-            raise RuntimeError(f"Compile failed on {build_host}: {err}\n{out}")
-        print(f"[stage] {build_host} build & self-check: {out.strip()}")
+            raise RuntimeError(f"Compile/stage failed on {build_host}: {err}\n{out}")
+        print(f"[stage] {build_host} isolated build, self-test & atomic activation: {out.strip()}")
 
         other_remotes = [h for h in remote_hosts if h != build_host]
         if other_remotes:
@@ -1358,39 +1633,144 @@ def stage_hosts(hosts: list) -> None:
                             f"{build_host}:~/{REMOTE_DIR}/bin/c5bfs", str(tmp_bin_dir)], check=True)
             for oh in other_remotes:
                 ounit = f"gemini-a631-stest-{int(time.time())}-{os.getpid()}"
-                print(f"[stage] Syncing compiled x86_64 binaries atomically to {oh} and running remote self-test ...")
-                subprocess.run(["scp", "-q", str(tmp_bin_dir / "bbeam"), f"{oh}:~/{REMOTE_DIR}/bin/.bbeam.new"], check=True)
-                subprocess.run(["scp", "-q", str(tmp_bin_dir / "c5bfs"), f"{oh}:~/{REMOTE_DIR}/bin/.c5bfs.new"], check=True)
+                print(f"[stage] Syncing compiled x86_64 binaries to {oh}:{stage_rel}, testing, and activating under lock ...")
+                subprocess.run(["scp", "-q", str(tmp_bin_dir / "bbeam"), f"{oh}:~/{REMOTE_DIR}/{stage_rel}/bin/bbeam"], check=True)
+                subprocess.run(["scp", "-q", str(tmp_bin_dir / "c5bfs"), f"{oh}:~/{REMOTE_DIR}/{stage_rel}/bin/c5bfs"], check=True)
                 rc, out, err = run_ssh(
                     oh,
-                    f"cd ~/{REMOTE_DIR} && chmod +x bin/.bbeam.new bin/.c5bfs.new && "
-                    f"mv -f bin/.bbeam.new bin/bbeam && mv -f bin/.c5bfs.new bin/c5bfs && "
-                    + _locked_stage_run(
+                    f"chmod +x ~/{REMOTE_DIR}/{q_stage_rel}/bin/bbeam ~/{REMOTE_DIR}/{q_stage_rel}/bin/c5bfs && "
+                    + _locked_stage_build_and_activate(
                         ounit,
                         "./bin/bbeam --word aA --threads 1 | python3 -O verifier/verify_cert.py --target aA && "
                         "python3 finiteness/sos_pincer.py --telemetry telemetry/sos_pincer.jsonl && "
                         "python3 finiteness/hww_dag.py --telemetry telemetry/hww_dag.jsonl",
                     ),
-                    timeout=60,
+                    timeout=90,
                 )
                 if rc != 0:
-                    raise RuntimeError(f"Remote self-test failed on {oh}: {err}\n{out}")
-                print(f"[stage] {oh} self-test passed:\n  " + "\n  ".join(out.strip().splitlines()))
+                    raise RuntimeError(f"Remote self-test/activation failed on {oh}: {err}\n{out}")
+                print(f"[stage] {oh} self-test & atomic activation passed:\n  " + "\n  ".join(out.strip().splitlines()))
             for f in tmp_bin_dir.glob("*"):
                 f.unlink()
             tmp_bin_dir.rmdir()
 
-        rc_diag, out_diag, err_diag = run_ssh(
-            build_host,
-            _locked_stage_run(
-                f"{bunit}-diag",
-                "python3 finiteness/sos_pincer.py --telemetry telemetry/sos_pincer.jsonl && "
-                "python3 finiteness/hww_dag.py --telemetry telemetry/hww_dag.jsonl",
-            ),
-            timeout=45,
+
+def locked_reserve_and_spawn(
+    base_dir: pathlib.Path,
+    spec: dict,
+    run_id: str,
+    unit_name: str,
+    req_slot: dict,
+    spawn_fn,
+    max_share: float = 0.5,
+    rerun_finished: bool = False,
+    probe_fn=None,
+    stop_unit_fn=None,
+    ack_timeout_s: float = 4.0,
+    poll_interval_s: float = 0.05,
+) -> tuple:
+    """Two-phase locked launch reservation eliminating detached-worker ack-timeout races:
+      1. Under `jobs/.host_launch.lock`, checks `check_locked_launch_eligibility`, writes immutable per-run
+         `jobs/<jid>.<run_id>.spec.json`, writes `jobs/<jid>.meta.json` in state `STARTING` (reserving ID, cores, RAM),
+         and invokes `spawn_fn(spec_rel)`.
+      2. Releases `jobs/.host_launch.lock` so `_run-job --require-reservation` can atomically transition
+         `STARTING (run_id)` -> `RUNNING (run_id)` under the same lock, while polling up to `ack_timeout_s`.
+      3. On timeout, re-acquires `jobs/.host_launch.lock`: if `meta.json` is still `STARTING (run_id)`, revokes it
+         (`LAUNCH_TIMEOUT_REVOKED`) under lock before returning `(1, ...)` so a late detached worker exits `3`
+         without clobbering any retry.
+    """
+    base_dir = pathlib.Path(base_dir).resolve()
+    jobs_dir = base_dir / "jobs"
+    jobs_dir.mkdir(parents=True, exist_ok=True)
+    lock_p = jobs_dir / ".host_launch.lock"
+    jid = spec["id"]
+    spec_rel = f"jobs/{jid}.{run_id}.spec.json"
+    spec_p = base_dir / spec_rel
+    meta_p = jobs_dir / f"{jid}.meta.json"
+
+    with open(lock_p, "w", encoding="utf-8") as lf:
+        fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+        hinfo = (probe_fn or probe_host)("local")
+        ok, reason = check_locked_launch_eligibility(
+            hinfo, spec, req_slot, max_share=max_share, rerun_finished=rerun_finished
         )
-        if rc_diag != 0:
-            raise RuntimeError(f"Diagnostic self-test failed on {build_host}: {err_diag}\n{out_diag}")
+        if not ok:
+            return 3, f"host-lock guard refused launch: {reason}"
+
+        tmp_sp = jobs_dir / f".tmp.{jid}.{run_id}.spec.json"
+        tmp_sp.write_text(json.dumps(spec), encoding="utf-8")
+        os.replace(tmp_sp, spec_p)
+
+        now_ts = time.time()
+        start_meta = {
+            "job": jid,
+            "run_id": run_id,
+            "unit": unit_name,
+            "core_range": str(req_slot["core_range"]),
+            "mem_gb": int(req_slot["mem_gb"]),
+            "pid": 0,
+            "pgid": 0,
+            "start_ticks": 0,
+            "base_dir": str(base_dir),
+            "claim": spec.get("claim"),
+            "search_sig": spec.get("search_sig"),
+            "state": "STARTING",
+            "created_ts": now_ts,
+            "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now_ts)),
+        }
+        tmp_m = jobs_dir / f".tmp.{jid}.{run_id}.meta.json"
+        tmp_m.write_text(json.dumps(start_meta, indent=2), encoding="utf-8")
+        os.replace(tmp_m, meta_p)
+
+        spawn_rc = spawn_fn(spec_rel)
+        if spawn_rc != 0:
+            fail_meta = dict(start_meta, state="LAUNCH_SPAWN_FAILED")
+            tmp_m.write_text(json.dumps(fail_meta, indent=2), encoding="utf-8")
+            os.replace(tmp_m, meta_p)
+            return int(spawn_rc), f"setsid spawn failed with rc={spawn_rc}"
+
+    deadline = time.monotonic() + max(0.01, float(ack_timeout_s))
+    while time.monotonic() < deadline:
+        if meta_p.exists():
+            try:
+                m = json.loads(meta_p.read_text(encoding="utf-8"))
+                if m.get("run_id") == run_id and m.get("state") != "STARTING":
+                    if m.get("state") in ("RUNNING", "VERIFIED", "FINISHED_NO_HIT"):
+                        return 0, "acknowledged"
+                    return 1, f"worker startup ended in {m.get('state')!r}"
+            except Exception:
+                pass
+        time.sleep(poll_interval_s)
+
+    # Timeout: re-acquire `.host_launch.lock` and atomically revoke `STARTING` if still unclaimed!
+    with open(lock_p, "w", encoding="utf-8") as lf:
+        fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+        try:
+            m = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.exists() else {}
+        except Exception:
+            m = {}
+        if m.get("run_id") == run_id:
+            if m.get("state") in ("RUNNING", "VERIFIED", "FINISHED_NO_HIT"):
+                return 0, "acknowledged under lock"
+            if m.get("state") == "STARTING":
+                rev_meta = dict(
+                    m,
+                    state="LAUNCH_TIMEOUT_REVOKED",
+                    updated_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                )
+                tmp_m = jobs_dir / f".tmp.{jid}.{run_id}.revoke.json"
+                tmp_m.write_text(json.dumps(rev_meta, indent=2), encoding="utf-8")
+                os.replace(tmp_m, meta_p)
+                if stop_unit_fn is not None:
+                    stop_unit_fn(unit_name)
+                elif unit_name:
+                    subprocess.run(
+                        ["systemctl", "--user", "stop", f"{unit_name}.scope"],
+                        stdin=subprocess.DEVNULL,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                    )
+    return 1, "worker did not acknowledge startup within timeout; reservation revoked"
 
 
 def build_remote_launch_command(
@@ -1402,10 +1782,7 @@ def build_remote_launch_command(
     max_share: float = 0.5,
     rerun_finished: bool = False,
 ) -> str:
-    """Build atomic remote launch command holding a host-side `fcntl.flock` on `jobs/.host_launch.lock`
-    across `check_locked_launch_eligibility` (checking live duplicate job IDs, unsplit remaining capacity,
-    and eligible core subset), immutable per-run spec write, systemd-run scope launch, and worker `meta.json` ack.
-    """
+    """Build atomic remote launch command delegating to `fleet.locked_reserve_and_spawn`."""
     spec_payload = json.dumps(spec)
     spec_rel = f"jobs/{jname}.{run_id}.spec.json"
     q_spec = shlex.quote(spec_rel)
@@ -1418,50 +1795,28 @@ def build_remote_launch_command(
         f"exec systemd-run --user --scope --quiet --unit={q_unit} "
         f"-p MemoryMax={int(sl['mem_gb'])}G -- "
         f"taskset -c {q_cores} "
-        f"python3 fleet/fleet.py _run-job --base-dir ~/{REMOTE_DIR} "
+        f"python3 fleet/fleet.py _run-job --require-reservation --base-dir ~/{REMOTE_DIR} "
         f"--spec-file {q_spec} "
         f"--run-id {q_run} --threads {int(sl['cores'])} --unit {q_unit} "
         f"--core-range {q_cores} --mem-gb {int(sl['mem_gb'])}"
     )
 
+    req_sl_dict = {"cores": int(sl["cores"]), "core_range": str(sl["core_range"]), "mem_gb": int(sl["mem_gb"])}
     locked_launch_py = (
-        "import fcntl, json, os, subprocess, sys, time\n"
+        "import json, os, pathlib, subprocess, sys\n"
         f'base = os.path.expanduser("~/{REMOTE_DIR}")\n'
         'sys.path.insert(0, os.path.join(base, "fleet"))\n'
         "import fleet\n"
-        'os.makedirs(os.path.join(base, "jobs"), exist_ok=True)\n'
-        'lf = open(os.path.join(base, "jobs", ".host_launch.lock"), "w")\n'
-        "fcntl.flock(lf.fileno(), fcntl.LOCK_EX)\n"
         f"sp = json.loads({json.dumps(spec_payload)})\n"
-        f"req_sl = {json.dumps({'cores': int(sl['cores']), 'core_range': str(sl['core_range']), 'mem_gb': int(sl['mem_gb'])})}\n"
-        'hinfo = fleet.probe_host("local")\n'
-        f"ok, reason = fleet.check_locked_launch_eligibility(hinfo, sp, req_sl, max_share={float(max_share)}, rerun_finished={bool(rerun_finished)})\n"
-        "if not ok:\n"
-        "    sys.stderr.write(f'host-lock guard refused launch: {reason}\\n')\n"
-        "    sys.exit(3)\n"
-        f"spec_p = os.path.join(base, {json.dumps(spec_rel)})\n"
-        "tmp_sp = spec_p + '.tmp'\n"
-        "with open(tmp_sp, 'w', encoding='utf-8') as sf:\n"
-        "    sf.write(json.dumps(sp))\n"
-        "    sf.flush()\n"
-        "os.replace(tmp_sp, spec_p)\n"
-        f"r = subprocess.run(['setsid', '-f', 'bash', '-c', {json.dumps(inner_worker)}], "
-        "stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)\n"
-        "if r.returncode != 0: sys.exit(r.returncode)\n"
-        f'mp = os.path.join(base, "jobs", {json.dumps(jname)} + ".meta.json")\n'
-        f"rid = {json.dumps(run_id)}\n"
-        "ok_ack = False\n"
-        "for _ in range(40):\n"
-        "    if os.path.exists(mp):\n"
-        "        try:\n"
-        '            m = json.loads(open(mp, encoding="utf-8").read())\n'
-        '            if m.get("run_id") == rid:\n'
-        '                ok_ack = m.get("state") in ("RUNNING", "VERIFIED", "FINISHED_NO_HIT")\n'
-        "                break\n"
-        "        except Exception:\n"
-        "            pass\n"
-        "    time.sleep(0.1)\n"
-        "sys.exit(0 if ok_ack else 1)\n"
+        f"req_sl = {json.dumps(req_sl_dict)}\n"
+        "def _spawn(_spec_rel):\n"
+        f"    return subprocess.run(['setsid', '-f', 'bash', '-c', {json.dumps(inner_worker)}], "
+        "stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode\n"
+        f"rc, msg = fleet.locked_reserve_and_spawn(pathlib.Path(base), sp, {json.dumps(run_id)}, "
+        f"{json.dumps(unit_name)}, req_sl, _spawn, max_share={float(max_share)}, rerun_finished={bool(rerun_finished)})\n"
+        "if rc != 0:\n"
+        "    sys.stderr.write(msg + '\\n')\n"
+        "sys.exit(rc)\n"
     )
 
     return (
@@ -1623,6 +1978,7 @@ def main():
         ap.add_argument("--unit", default="")
         ap.add_argument("--core-range", default="")
         ap.add_argument("--mem-gb", type=int, default=0)
+        ap.add_argument("--require-reservation", action="store_true")
         args = ap.parse_args()
         spec = json.loads(pathlib.Path(args.spec_file).expanduser().read_text(encoding="utf-8"))
         rc = run_verified_job_lifecycle(
@@ -1633,6 +1989,7 @@ def main():
             args.unit,
             args.core_range,
             args.mem_gb,
+            require_reservation=args.require_reservation,
         )
         sys.exit(rc)
 

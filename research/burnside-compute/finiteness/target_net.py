@@ -645,6 +645,7 @@ def build_manifest(hww: HWWCollector, open80_path=None, tc_scan: bool = True) ->
             **annotate_rel(W54_WORD),
             "req_mirror_aut": "AbaB",
             "mirror_aut": "AbaB",
+            "mirror_desc": "tau_a: (a->A, b->b)",
         },
         {
             "id": "fin_OneShift_uz_eq_w",

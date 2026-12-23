@@ -273,13 +273,23 @@ int main() {
         assert(loc_tight[idx].next_canon == loc_full[idx].next_canon);
         assert(loc_tight[idx].score == loc_full[idx].score);
       }
+      return loc_tight;
     };
 
     verify_prod_heap("abababababababababab", 40, 8);
-    // codex-2f29 PR#33 #1 exact J_2 step-4 parent (retains ABABA at cut 66 with score 48.01 inside top-12!)
-    verify_prod_heap(
+    // codex-2f29 PR#33 #1 exact J_2 step-4 parent (explicitly assert ABABA at cut 66 with score 48.01 inside top-12!)
+    auto j2_top12 = verify_prod_heap(
         "aabABABaBBabAbbabbababbababbababbababbababbababbababbababbababababABBABaBabAABabbabAbbAB",
         110, 12);
+    string want_ababa = encode_str("ABABA");
+    bool saw_cut66_ababa = false;
+    for (const auto &c : j2_top12) {
+      if (c.rot_off == 66 && c.s_root == want_ababa) {
+        assert(std::abs(c.score - 48.01) < 1e-6);
+        saw_cut66_ababa = true;
+      }
+    }
+    assert(saw_cut66_ababa);
   }
 
   // Unit-test emit_unfolded_cyclic_chain across a <theta>-flipped intermediate node!

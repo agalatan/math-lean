@@ -406,6 +406,7 @@ async function refresh() {
 
     // Collect verified certificates ONLY when Python pre-validated claim == current manifest claim!
     const jobEval = st.job_eval || {};
+    const hostJobEval = st.host_job_eval || {};
     const certs = [];
     const verifiedByJob = {};
     const telByJob = {};
@@ -420,20 +421,52 @@ async function refresh() {
       }
     }
 
+    const telPriority = {};
+    const liveRunRows = [];
     for (const h of fl.hosts) {
+      const hMetas = h.job_metas || {};
+      const hEval = hostJobEval[h.host] || {};
+      const hCerts = {};
+      for (const c of (h.verified_certs || [])) {
+        const mh = hMetas[c.job];
+        const hj = hEval[c.job];
+        const okCert = hj ? hj.verified : !!(mh && mh.state === 'VERIFIED' && mh.run_id === c.run_id && jobEval[c.job] && jobEval[c.job].verified);
+        if (okCert) {
+          hCerts[c.job] = c;
+        }
+      }
+      const hProcs = {};
       for (const p of (h.processes || [])) {
         if (!p.ours) continue;
         for (const jid of Object.keys(catalog)) {
           if ((p.cmd || '').includes(` ${jid} `)) {
-            procByJob[jid] = { host: h.host, ...p };
+            hProcs[jid] = { host: h.host, ...p };
+            if (!procByJob[jid]) procByJob[jid] = hProcs[jid];
           }
         }
       }
       for (const t of (h.telemetry || [])) {
         if (t.job && catalog[t.job]) {
-          const isProcAlive = !!(procByJob[t.job] || (jobEval[t.job] && jobEval[t.job].live));
-          telByJob[t.job] = { host: h.host, alive: isProcAlive, ...t };
-          if (isProcAlive) runningCount += 1;
+          const jid = t.job;
+          const mh = hMetas[jid];
+          const hj = hEval[jid];
+          const isHostAlive = hj ? !!hj.live : !!((mh && mh.live) || hProcs[jid]);
+          const isHostVerified = !!hCerts[jid];
+          const isHostNoHit = hj ? !!hj.finished_no_hit : !!(mh && mh.state === 'FINISHED_NO_HIT');
+          const isHostFailed = hj ? !!hj.failed_or_rejected : !!(mh && (mh.state === 'REJECTED_CERT' || mh.state === 'FAILED_SOLVER'));
+          const row = { host: h.host, alive: isHostAlive, proc: hProcs[jid] || null, ...t };
+          if (isHostAlive) {
+            runningCount += 1;
+            liveRunRows.push(row);
+          }
+          // Order-independent aggregation across hosts: verified (5) > live (4) > current finished_no_hit (3) > current failed (2) > stale (1)
+          const prio = isHostVerified ? 5 : (isHostAlive ? 4 : (isHostNoHit ? 3 : (isHostFailed ? 2 : 1)));
+          const prevRow = telByJob[jid];
+          const prevPrio = telPriority[jid] || 0;
+          if (!prevRow || prio > prevPrio || (prio === prevPrio && String(h.host) < String(prevRow.host))) {
+            telByJob[jid] = row;
+            telPriority[jid] = prio;
+          }
         }
       }
     }
@@ -453,12 +486,12 @@ async function refresh() {
       <p class="dim">Spectral SOS finiteness gap on V (&vert;V<sub>R</sub>&vert; = 125): certified &rho; = 16/3 (5.333333) vs TWELVE.md cutoff 5.061238 (remaining gap 0.272095). Control pentagon J&#8321; = 1 verified in both 21+21 zero-drop &tau;<sub>b</sub>-mirror and direct collapse modes.</p>
     `;
 
-    // Running now table (ONLY live running processes — never unverified raw SOLVED telemetry!)
+    // Running now table (ONLY live per-host running processes — never unverified raw SOLVED telemetry!)
     const runRows = [];
-    for (const [jid, t] of Object.entries(telByJob)) {
-      if (!t.alive) continue;
+    for (const t of liveRunRows) {
+      const jid = t.job;
       const meta = catalog[jid];
-      const pinfo = procByJob[jid];
+      const pinfo = t.proc || procByJob[jid];
       const step = t.step || 0;
       const maxS = t.max_steps || 60;
       const pct = Math.min(100, Math.max(3, Math.round((step / Math.max(1, maxS)) * 100)));
@@ -597,11 +630,6 @@ async function refresh() {
         const cLen = (t && t.cur_len) ?? mLen;
         const capL = (t && t.max_len) ?? meta.default_cap;
         wordHtml = `started at ${sLen} letters; shortest reached <strong>${mLen}</strong>; best now ${cLen} (up to ${capL} allowed)${invLine}`;
-      } else if (ev.failed_or_rejected || (t && t.status === 'SOLVED')) {
-        // Failed/rejected verification or raw solver SOLVED without claim-matched verified_cert -> retryable warning!
-        stateHtml = `<span style="color:var(--amber);font-weight:600">unverified / retryable</span>`;
-        progHtml = t ? `<div>step ${t.step} of ${t.max_steps}</div>` : `<div>failed / rejected</div>`;
-        wordHtml = `not verified for current manifest claim (kept retryable in launch queue)${invLine}`;
       } else if (ev.finished_no_hit) {
         const pct = t ? Math.min(100, Math.round(((t.step||0) / Math.max(1, t.max_steps||60)) * 100)) : 100;
         stateHtml = `<span class="st-noproof">finished, no proof</span>`;
@@ -609,6 +637,11 @@ async function refresh() {
         wordHtml = t
           ? `started at ${t.start_len ?? meta.default_start_len} letters; shortest reached ${t.min_len} (${(t.visited||0).toLocaleString()} visited)${invLine}`
           : `completed current search configuration without proof${invLine}`;
+      } else if (ev.failed_or_rejected || (t && t.status === 'SOLVED')) {
+        // Failed/rejected verification or raw solver SOLVED without claim-matched verified_cert -> retryable warning!
+        stateHtml = `<span style="color:var(--amber);font-weight:600">unverified / retryable</span>`;
+        progHtml = t ? `<div>step ${t.step} of ${t.max_steps}</div>` : `<div>failed / rejected</div>`;
+        wordHtml = `not verified for current manifest claim (kept retryable in launch queue)${invLine}`;
       } else {
         wordHtml = `starts at ${meta.default_start_len} letters (words up to ${meta.default_cap} allowed)${invLine}`;
       }
@@ -724,12 +757,21 @@ class DashboardStateCache:
                 sp["id"]: fleet.evaluate_job_fleet_status(sp, self._cached_fleet)
                 for sp in self.scheduled_specs
             }
+            host_job_eval = {
+                h.get("host", ""): {
+                    sp["id"]: fleet.evaluate_host_job_status(sp, h)
+                    for sp in self.scheduled_specs
+                }
+                for h in self._cached_fleet.get("hosts", [])
+            }
             return {
                 "fleet": self._cached_fleet,
                 "math": self.math_summary,
                 "catalog": JOB_CATALOG,
                 "manifest_jobs": self.manifest_jobs,
+                "manifest_claims": self.manifest_claims,
                 "job_eval": job_eval,
+                "host_job_eval": host_job_eval,
             }
 
 
@@ -771,23 +813,44 @@ def render_terminal_snapshot(st: dict) -> str:
             f"RAM used {max(0.0, h['mem_total_gb'] - h['mem_avail_gb']):.1f}/{h['mem_total_gb']:.1f} GB | "
             f"bins_ready={h['bins_ready']}"
         )
-        for c in h.get("verified_certs", []):
-            sp = (st.get("job_eval") or {}).get(c.get("job", ""))
-            if sp and sp.get("verified") and sp.get("verified_cert", {}).get("run_id") == c.get("run_id"):
-                lines.append(f"   *** VERIFIED CERTIFICATE: {c['file']} -> {c['summary']} ***")
         jmetas = h.get("job_metas") or {}
+        h_eval = (st.get("host_job_eval") or {}).get(h.get("host", "")) or {}
+        m_claims = st.get("manifest_claims") or {}
+        host_verified_jobs = set()
+        for c in h.get("verified_certs", []):
+            cj = c.get("job", "")
+            hj = h_eval.get(cj)
+            mh = jmetas.get(cj)
+            exp_cl = m_claims.get(cj)
+            claim_ok = (exp_cl is None) or (c.get("claim") == exp_cl and (isinstance(mh, dict) and mh.get("claim") == exp_cl))
+            sp = (st.get("job_eval") or {}).get(cj)
+            is_hv = (
+                bool(hj["verified"])
+                if hj is not None
+                else bool(
+                    isinstance(mh, dict)
+                    and mh.get("state") == "VERIFIED"
+                    and mh.get("run_id") == c.get("run_id")
+                    and claim_ok
+                    and sp
+                    and sp.get("verified")
+                )
+            )
+            if is_hv:
+                host_verified_jobs.add(cj)
+                lines.append(f"   *** VERIFIED CERTIFICATE: {c['file']} -> {c['summary']} ***")
         live_our_cmds = [p.get("cmd", "") for p in h.get("processes", []) if p.get("ours")]
         for t in h.get("telemetry", []):
             if "step" in t:
                 jid = t.get("job", "?")
-                ev_j = (st.get("job_eval") or {}).get(jid) or {}
-                is_live = bool((jmetas.get(jid) or {}).get("live")) or any(f" {jid} " in cmd for cmd in live_our_cmds)
+                mh = jmetas.get(jid) if isinstance(jmetas.get(jid), dict) else {}
+                is_live = bool(mh.get("live")) or any(f" {jid} " in cmd for cmd in live_our_cmds)
                 raw_st = t.get("status", "?")
-                if ev_j.get("verified"):
+                if jid in host_verified_jobs:
                     disp_st = "VERIFIED"
                 elif is_live:
                     disp_st = "RUNNING"
-                elif raw_st == "SOLVED":
+                elif mh.get("state") in ("REJECTED_CERT", "FAILED_SOLVER") or raw_st == "SOLVED":
                     disp_st = "UNVERIFIED"
                 elif raw_st == "RUNNING":
                     disp_st = "STOPPED"
