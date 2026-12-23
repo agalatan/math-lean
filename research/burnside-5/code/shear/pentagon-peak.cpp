@@ -144,6 +144,35 @@ void search(const string &w, int cap, bool shears, size_t expected, int bottom) 
         neighbors(v, cap-int(v.size()), visit);
     }
     check(queue.size() == expected && sizes[42] == bottom);
+    if (w == J2 && (shears || cap == 52)) {
+        size_t fixed = 0, orbits = 0;
+        for (const string *p : queue) {
+            // theta is inversion followed by b -> B. The quarter-turn
+            // a -> b, b -> A below is used only in the shear component.
+            string t = inv(*p);
+            for (char &c : t) if (c == 'b' || c == 'B') c = inverse(c);
+            t = canonical(t);
+            check(seen.count(t) == 1);
+            fixed += t == *p;
+            string v = *p, least = std::min(v,t);
+            if (shears) {
+                for (int j = 0; j < 3; ++j) {
+                    for (string *u : {&v, &t}) {
+                        for (char &c : *u)
+                            c = string("bABa")[alphabet.find(c)];
+                        *u = canonical(*u);
+                        check(seen.count(*u) == 1);
+                        least = std::min(least,*u);
+                    }
+                }
+            }
+            orbits += *p == least;
+        }
+        check(fixed == (shears ? 294 : 398));
+        check(orbits == (shears ? 23330 : 181043));
+        std::cout << "theta fixes " << fixed
+                  << ", symmetry orbits " << orbits << "\n";
+    }
     std::cout << (w == J1 ? "J1 " : "J2 ") << cap
               << (shears ? " with shears " : " fixed ") << queue.size()
               << " classes, " << sizes[42] << " at length 42\n";
@@ -198,6 +227,22 @@ void shear_proof() {
 }
 
 int main() {
+    std::unordered_set<string> images;
+    for (char x : alphabet) for (char y : alphabet) {
+        if (x == y || x == inverse(y)) continue;
+        string u = J2, table{x, y, inverse(x), inverse(y)};
+        for (char &c : u) c = table[alphabet.find(c)];
+        images.insert(canonical(u));
+        images.insert(canonical(inv(u)));
+    }
+    check(images.size() == 8);
+    string v = J2;
+    images.clear();
+    for (int j = 0; j < 4; ++j) {
+        images.insert(canonical(v));
+        for (char &c : v) c = string("bABa")[alphabet.find(c)];
+    }
+    check(v == J2 && images.size() == 4);
     linear_proof();
     shear_proof();
     search(J1,49,false,17739,1);
