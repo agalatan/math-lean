@@ -1,0 +1,177 @@
+// Unit tests for hww34.hpp, central33.hpp, and bbeam.cpp internals (gemini-a631, task #810).
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+
+#define BBEAM_LIBRARY_ONLY
+#include "../engine/bbeam.cpp"
+
+#include <cassert>
+#include <iostream>
+#include <random>
+
+static string brute_least_rot(const string &w) {
+  if (w.empty()) return "";
+  string best = w;
+  for (size_t i = 1; i < w.size(); ++i) {
+    string r = w.substr(i) + w.substr(0, i);
+    if (r < best) best = r;
+  }
+  return best;
+}
+
+static int scratch_fox_l1(const BurnsideQuotientDFA &dfa, const string &w) {
+  IncrementalFoxWorkspace ws(dfa.num_states);
+  vector<uint32_t> pref;
+  return ws.seed_parent(dfa, w, pref);
+}
+
+int main() {
+  cout << "[test_bbeam_core] 1. Testing hww34::Collector fast vs slow multiplication & kernel benchmarks ...\n";
+  hww34::Collector hww;
+  hww.init(4);
+
+  mt19937 rng(20261223);
+  for (int it = 0; it < 200; ++it) {
+    hww34::Vec a = {}, b = {};
+    for (int step = 0; step < 30; ++step) {
+      int g = 1 + (rng() & 1);
+      hww.append_slow(a, g);
+      hww.mul_gen(b, g);
+      if (a != b) std::abort();
+    }
+  }
+
+  const string J1 = encode_str("aabAABaBBabAbbABababABABaBabAbABabbabABBAB");
+  const string J2 = encode_str("aabABABaBBabAbABababABBABaBabAABabbabAbbAB");
+  const string Eplus = encode_str("aabAABaabABAbaBabABAbaaBAAbaaBAbABabaBAbAB");
+  const string Eminus = encode_str("aabaBAbABabaBAbAABAAbAABAbaBabABAbaBaabaaB");
+  const string W54 = encode_str("abaaBabaBaabaaBaabaBabaaBabABAAbABAbAABAAbAABAbABAAbAB");
+  const string S76 = encode_str("ABabABabaBAbaBAbABabaBAAbaBAbaBabABabAABaabABAbaBabABabABAbaBAbaaBAbABabaBAb");
+
+  assert(hww.is_trivial_encoded(J1));
+  assert(hww.is_trivial_encoded(J2));
+  assert(hww.is_trivial_encoded(Eplus));
+  assert(hww.is_trivial_encoded(Eminus));
+  assert(hww.is_trivial_encoded(W54));
+  assert(hww.is_trivial_encoded(S76));
+  assert(!hww.is_trivial_encoded(encode_str("abAB")));
+
+  cout << "[test_bbeam_core] 2. Testing central33::CentralCollector (5^67 cover, O(33) step, and <theta> matrix) ...\n";
+  central33::CentralCollector c33;
+  c33.init(hww); // internally verifies all 33 basis fifth powers r_q^5 -> e_q!
+
+  // Verify Q_6 scalar obstruction vanishes on J1, J2, Eplus, Eminus, W54, S76
+  for (const string &kw : {J1, J2, Eplus, Eminus, W54, S76}) {
+    auto z = c33.coords_encoded(hww, kw);
+    assert(central33::CentralCollector::scalar_q6(z) == 0);
+  }
+  // Verify [[E_+, b], E_+] lies in [N, N] <= [N, F_2] (ZERO central defect across all 33 coords),
+  // whereas PR #807's S_76 = [U_46, w_12] has U_46, w_12 outside N and NONZERO Central33 gradient!
+  {
+    string eb = free_reduce(inv_word(Eplus) + encode_str("B") + Eplus + encode_str("b"));
+    string comm_eplus = cyc_reduce(inv_word(eb) + inv_word(Eplus) + eb + Eplus);
+    auto z_ce = c33.coords_encoded(hww, comm_eplus);
+    assert(central33::CentralCollector::lee_cost(z_ce) == 0);
+    auto z76 = c33.coords_encoded(hww, S76);
+    assert(central33::CentralCollector::lee_cost(z76) > 0);
+  }
+
+  // Verify conjugation invariance, O(33) step_z exactness, and 33x33 theta_mat exactness on kernel words!
+  vector<string> light_prims = enumerate_primitive_cyc_roots(5);
+  assert(light_prims.size() == 41);
+  vector<string> p6_prims = enumerate_primitive_cyc_roots(6);
+  assert(p6_prims.size() == 99); // 41 (p<=5) + 58 (p=6: (732 - 4 - 8 - 24)/12 = 58)
+
+  for (int trial = 0; trial < 40; ++trial) {
+    string kw = (trial % 2 == 0) ? J2 : Eplus;
+    // Conjugate kw by random 12-letter stem g: g * kw * g^-1
+    string g;
+    for (int j = 0; j < 12; ++j) g.push_back(char(rng() & 3));
+    string conj_kw = cyc_reduce(g + kw + inv_word(g));
+    assert(c33.coords_encoded(hww, kw) == c33.coords_encoded(hww, conj_kw));
+
+    // Apply random brick s^-5 at random cut off, check step_z(..., false) and step_z(..., true)
+    const string &s = p6_prims[rng() % p6_prims.size()];
+    string s_inv = inv_word(s), s5_inv;
+    for (int k = 0; k < 5; ++k) s5_inv += s_inv;
+    int off = int(rng() % kw.size());
+    string child = cyc_reduce(s5_inv + kw.substr(off) + kw.substr(0, off));
+
+    auto z_kw = c33.coords_encoded(hww, kw);
+    auto z_delta = c33.coords_encoded(hww, s5_inv);
+    assert(c33.step_z(z_kw, z_delta, false) == c33.coords_encoded(hww, child));
+    assert(c33.step_z(z_kw, z_delta, true) == c33.coords_encoded(hww, theta_word(child)));
+  }
+
+  cout << "[test_bbeam_core] 3. Testing Duval canon_rot & W(B_2) mirror automorphisms (J_2 tau_b, W_54 tau_a) ...\n";
+  for (int it = 0; it < 300; ++it) {
+    int len = 1 + int(rng() % 55);
+    string w;
+    for (int j = 0; j < len; ++j) w.push_back(char(rng() & 3));
+    w = cyc_reduce(w);
+    assert(canon_rot(w) == brute_least_rot(w));
+  }
+  assert(canon_rot(tau_b_word(J1)) == canon_rot(inv_word(J1)));
+  assert(canon_rot(tau_b_word(J2)) == canon_rot(inv_word(J2)));
+  // W_54 has tau_a (a <-> A = {2, 1, 0, 3}) mirror symmetry!
+  const array<uint8_t, 4> tau_a_enc = {2, 1, 0, 3};
+  assert(canon_rot(apply_wb2_enc(tau_a_enc, W54)) == canon_rot(inv_word(W54)));
+
+  cout << "[test_bbeam_core] 4. Testing IncrementalFoxWorkspace O(5p) eval_delta + undo exactness ...\n";
+  BurnsideQuotientDFA dfa3;
+  dfa3.build(3);
+  assert(dfa3.num_states == 3125U);
+
+  IncrementalFoxWorkspace fws(dfa3.num_states);
+  vector<uint32_t> pref;
+  int base_j2 = fws.seed_parent(dfa3, J2, pref);
+  assert(base_j2 == 42);
+
+  for (int trial = 0; trial < 150; ++trial) {
+    int i = int(rng() % J2.size());
+    const string &s = light_prims[rng() % light_prims.size()];
+    string s_inv = inv_word(s), s5_inv;
+    for (int k = 0; k < 5; ++k) s5_inv += s_inv;
+    int inc_l1 = fws.eval_delta(dfa3, pref[i], s5_inv);
+    string child = cyc_reduce(s5_inv + J2.substr(i) + J2.substr(0, i));
+    int full_l1 = scratch_fox_l1(dfa3, child);
+    assert(inc_l1 == full_l1);
+  }
+
+  cout << "[test_bbeam_core] 5. Testing c5_syllable_count, periodic_bonus, lag3_and_repeat_bonus & <theta> chain unfolding ...\n";
+  assert(c5_syllable_count(J1, true) == 36);
+  assert(c5_syllable_count(J2, true) == 36);
+  assert(c5_syllable_count(encode_str("aaaaa"), false) == 0);
+  assert(periodic_bonus(encode_str("abababab"), true) > 0);
+  assert(lag3_and_repeat_bonus(encode_str("abaabaab")) > lag3_and_repeat_bonus(encode_str("abABaBab")));
+
+  // Unit-test emit_unfolded_cyclic_chain across a <theta>-flipped intermediate node!
+  {
+    string root_c = canon_rot(J2);
+    string s_a = encode_str("a");
+    string s5_inv = encode_str("AAAAA");
+    // Step 1 on root_c at rot=3, then store theta-flipped canonical child in history[1]
+    string raw1 = cyc_reduce(s5_inv + root_c.substr(3) + root_c.substr(0, 3));
+    string th1 = canon_rot(theta_word(raw1));
+    // Step 2 on th1 at rot=2 with root 'b'
+    string s_b = encode_str("b");
+    string sb5_inv = encode_str("BBBBB");
+    string raw2 = cyc_reduce(sb5_inv + th1.substr(2) + th1.substr(0, 2));
+    string c2 = canon_rot(raw2);
+
+    vector<HistoryNode> hist;
+    hist.push_back({-1, 0, "", root_c, 42, 36, {}, 0, 0});
+    hist.push_back({0, 3, s_a, th1, 43, 36, {}, 0, 1});
+    hist.push_back({1, 2, s_b, c2, 44, 36, {}, 0, 0});
+
+    ostringstream oss;
+    string unfolded_end;
+    emit_unfolded_cyclic_chain(oss, hist, 2, root_c, &unfolded_end);
+    // unfolded_end must equal either c2 or canon_rot(theta_word(c2)) (specifically theta(c2) since 1 flip occurred!)
+    assert(unfolded_end == canon_rot(theta_word(c2)));
+  }
+
+  cout << "[test_bbeam_core] ALL C++ BBEAM/HWW/CENTRAL33 UNIT TESTS PASSED!\n";
+  return 0;
+}
