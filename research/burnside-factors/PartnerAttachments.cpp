@@ -26,7 +26,9 @@ struct Graph {
     deque<Point> g;
     uint64_t oldmerges=0, stageMerges=0, merges=0, loops=0, extensions=0;
     int cutoff=0, stageCutoff=0;
-    bool saturate=true;
+    bool saturate=true, measure=false;
+    array<int64_t,2> fixedCount{{0,1}};
+    int64_t lastDefect=0,lastRemoved=0,lastRedundant=0,lastMerge=0,lastTorsionDelta=0;
     explicit Graph(bool forceUnique=true):saturate(forceUnique){ int a=add(); g[a].edge[1]=a; }
     int add() {
         assert(g.size()<400000000);
@@ -56,9 +58,17 @@ struct Graph {
     }
     void fold(int i,int j) {
         vector<pair<int,int>> q{{i,j}};
+        int64_t paired=0, redundant=0, joined=0;
+        const int64_t before=fixedCount[0]+fixedCount[1];
+        if(measure)assert(!saturate && rep(i)!=rep(j));
+        auto isFixed=[&](int a,int c){return g[a].edge[c]>=0 && rep(g[a].edge[c])==a;};
         while(!q.empty()) {
             auto [a,b]=q.back(); q.pop_back(); a=rep(a); b=rep(b);
-            if(a==b)continue;
+            if(a==b){if(measure)++redundant;continue;}
+            if(measure){
+                ++joined;
+                for(int c=0;c<2;++c)fixedCount[c]-=int(isFixed(a,c))+int(isFixed(b,c));
+            }
             ++merges;
             if(g[a].lo<cutoff && g[b].lo<cutoff)++oldmerges;
             if(g[a].lo<stageCutoff && g[b].lo<stageCutoff)++stageMerges;
@@ -68,13 +78,23 @@ struct Graph {
             for(int c=0;c<2;++c) {
                 int u=g[a].edge[c], v=g[b].edge[c];
                 if(u<0)g[a].edge[c]=v;
-                else if(v>=0)q.emplace_back(u,v);
+                else if(v>=0){q.emplace_back(u,v);if(measure)++paired;}
+                if(measure)fixedCount[c]+=int(isFixed(a,c));
             }
             if(saturate && g[a].edge[1]>=0 && rep(g[a].edge[1])==a && a!=rep(0)) {
                 ++loops; q.emplace_back(a,0);
             }
         }
         assert(move(0,0,1,true)!=rep(0)); // x moves the distinguished point.
+        if(measure){
+            assert(joined+redundant==1+paired);
+            lastMerge=joined;lastRedundant=redundant;
+            lastTorsionDelta=fixedCount[0]+fixedCount[1]-before;
+            assert((paired+lastTorsionDelta)%5==0);
+            lastRemoved=(paired+lastTorsionDelta)/5;
+            lastDefect=redundant-lastRemoved;
+            assert(lastRemoved>=0 && lastDefect>=0);
+        }
     }
     // Compress only at the end of a whole radius. No arbitrary identifications.
     void compact(){
@@ -115,6 +135,7 @@ struct Graph {
             }
         }
         assert(fixed[0]==0 && fixed[1]==expectedY && five[0]%5==0 && five[1]%5==0);
+        if(measure)assert(int64_t(fixed[0])==fixedCount[0] && int64_t(fixed[1])==fixedCount[1]);
         assert(move(0,0,1,false)>=0 && move(0,0,1,false)!=base);
         const int64_t rank=1+4*int64_t((five[0]+five[1])/5)-int64_t(live);
         cout<<" points="<<live<<" x5="<<five[0]/5<<" y5="<<five[1]/5
@@ -631,7 +652,17 @@ void coverControl(){
 #include "PartnerDependencies.hpp"
 #include "PartnerPrune.hpp"
 #include "PartnerPeriod.hpp"
+#include "PartnerOverlap.hpp"
+#include "PartnerLayers.hpp"
 int main(int argc,char** argv){
+    if(argc>1 && string(argv[1])=="layers"){assert(argc==4);partnerlayers::run(stoi(argv[2]),stoi(argv[3]));return 0;}
+    if(argc>1 && string(argv[1])=="overlap"){
+        assert(argc==4);
+        const string mode=argv[3];
+        assert(mode=="length" || mode=="cyclic" || mode=="short-query");
+        partneroverlap::run(stoi(argv[2]),mode!="length",mode=="short-query");
+        return 0;
+    }
     if(argc>1 && string(argv[1])=="period"){assert(argc==3);partnerperiod::run(stoi(argv[2]));return 0;}
     if(argc>1 && string(argv[1])=="prune"){assert(argc==4 || argc==5);partnerprune::run(argv[2],argv[3],argc==5?stoi(argv[4]):0);return 0;}
     if(argc>1 && string(argv[1])=="cover-control"){coverControl();return 0;}
