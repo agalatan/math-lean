@@ -131,6 +131,7 @@ struct Scan {
         return count;
     }
 };
+#ifndef BURNSIDE_SCAN_ONLY
 int main(int argc, char **argv) {
     assert(argc>=2);
     int limit=stoi(argv[1]);
@@ -151,3 +152,4 @@ int main(int argc, char **argv) {
         cout<<w<<' '<<n<<' '<<s.nodes.size()-1<<'\n';
     }
 }
+#endif
