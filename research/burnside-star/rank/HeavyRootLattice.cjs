@@ -29,6 +29,27 @@ function walkRank(w,i=0,j=0,k=0){
   assert.equal(25*i+5*j+k,start);return {z:(z%25+25)%25,p:p.map(x=>(x%25+25)%25)};
 }
 const catRank=(x,y)=>({z:(x.z+y.z-pairRank(y.p,x.p))%25,p:x.p.map((a,i)=>(a+y.p[i])%25)});
+function frameRank(w){
+  let i=0,j=0,k=0;
+  for(const a of w){
+    if(a==='b')j=(j+1)%5;
+    else if(a==='B')j=(j+4)%5;
+    else if(a==='a'){i=(i+1)%5;k=(k+j)%5}
+    else {i=(i+4)%5;k=(k+5-j)%5}
+  }
+  return [i,j,k];
+}
+// The new alternating area is an invariant modulo the short fifth powers.
+// Check every word of length at most four in every one of the 125 frames.
+let shortAreaChecksRank=0;
+function shortAreaRank(w){
+  if(w)for(let i=0;i<5;i++)for(let j=0;j<5;j++)for(let k=0;k<5;k++){
+    const d=walkRank(w.repeat(5),i,j,k);
+    assert.equal(d.z,0);assert(d.p.every(x=>x===0));shortAreaChecksRank++;
+  }
+  if(w.length<4)for(const a of 'abAB')shortAreaRank(w+a);
+}
+shortAreaRank('');assert.equal(shortAreaChecksRank,42500);
 const m14Rank=magnus(14,4),m15Rank=magnus(15,4);
 function mag14Rank(cell){const [g,w,k]=cell,z=m14Rank.project(m14Rank.log(m14Rank.fifth(g+power(w,k)+inverse(g))));return(z[127]+z[128])%5}
 function datumRank(cell){const d=walkRank(product([cell]));d.m=mag14Rank(cell);return d}
@@ -36,6 +57,11 @@ const target14Rank=m14Rank.project(m14Rank.log(m14Rank.expand(inverse(J))));
 const targetDatumRank={...walkRank(inverse(J)),m:(target14Rank[127]+target14Rank[128])%5};
 function totalRank(data){let d={z:targetDatumRank.z,p:targetDatumRank.p.slice()},m=targetDatumRank.m;for(const e of data){d=catRank(d,e);m=(m+e.m)%5}return(d.z+5*m+25)%25}
 const dataRank=cellsRank.map(datumRank);assert.equal(totalRank(dataRank),5);
+let originalAreaRank={z:targetDatumRank.z,p:targetDatumRank.p.slice()};
+for(const d of dataRank)originalAreaRank=catRank(originalAreaRank,d);
+assert(originalAreaRank.p.every(x=>x===0));
+assert.equal((originalAreaRank.z+25)%25,5);
+assert.equal((targetDatumRank.m+dataRank.reduce((s,d)=>s+d.m,0)+25)%5,0);
 const old15Rank=cellsRank.map(([g,w,k])=>m15Rank.project(m15Rank.log(m15Rank.fifth(g+power(w,k)+inverse(g)))));
 const columnsRank=[];
 const degreeRank=[],scoreRank=[];
@@ -46,6 +72,36 @@ for(let i=7;i<cellsRank.length;i++)for(const s of rootsRank){
   degreeRank.push(z.map((x,j)=>(x-old15Rank[i][j]+5)%5));
   const next=dataRank.slice();next[i]=datumRank(cell);const q=(totalRank(next)-5+25)%25;assert.equal(q%5,0);scoreRank.push(q/5);
 }
+assert(columnsRank.every(c=>c.every(x=>x%5===0)));
+// Additivity inside one changed root is the only quadratic point not
+// implied immediately by the preceding divisibility.  For all ordered
+// pairs of weight-seven/eight tails, check the exact mixed area in the
+// five copies.  The signed outer exponent merely scales this value.
+const tailWordsRank=[
+  ...rootsRank.map(L),
+  ...Array.from({length:256},(_,i)=>(256+i).toString(2).slice(1)
+    .replaceAll('0','a').replaceAll('1','b')).filter(lyndon).map(L)
+];
+assert.equal(tailWordsRank.length,48);
+let mixedAreaChecksRank=0;
+for(let c=7;c<cellsRank.length;c++){
+  const [g,w]=cellsRank[c];
+  const images=tailWordsRank.map(t=>Array.from({length:5},(_,r)=>{
+    const [i,j,k]=frameRank(g+power(w,r+1));
+    return coRank(act(translation(t),i,j,k));
+  }));
+  for(const X of images)for(const Y of images){
+    let mixed=0;
+    for(let r=0;r<5;r++){
+      mixed+=pairRank(X[r],Y[r]);
+      for(let s=r+1;s<5;s++)mixed+=pairRank(X[r],Y[s])+pairRank(Y[r],X[s]);
+    }
+    assert.equal((mixed%25+25)%25,0);mixedAreaChecksRank++;
+  }
+}
+assert.equal(mixedAreaChecksRank,76*48*48);
+console.log('new-area relation checks',shortAreaChecksRank,
+  'mixed-tail checks',mixedAreaChecksRank);
 function rankMod5(rows){
   rows=rows.map(r=>r.map(x=>(x%5+5)%5));let rank=0;
   for(let col=0;col<rows[0].length&&rank<rows.length;col++){
@@ -77,6 +133,8 @@ print(json.dumps({'rank':a.rank(),'vals':[v5(x) for x in diag],'diag':diag}))
 const q=spawnSync('python3',['-c',py],{input:JSON.stringify(rowsRank),encoding:'utf8'});
 assert.equal(q.status,0,q.stderr);
 const smithRank=JSON.parse(q.stdout);
+assert.equal(smithRank.rank,20);
+assert.deepEqual(smithRank.vals,[...Array(8).fill(1),...Array(12).fill(2)]);
 console.log('BF37 exact root-change matrix',rowsRank.length,'x',rowsRank[0].length,
   'rank_Q',smithRank.rank,'rank_F5',rankMod5(rowsRank),
   'rank_div5_F5',rankMod5(rowsRank.map(r=>r.map(x=>x/5))),
@@ -122,6 +180,7 @@ assert.equal(rankMod5(saturationRank.basis),20);
 const saturatedRowsRank=saturationRank.basis.map(r=>r.map(x=>(x%5+5)%5));
 const baseExactRank=rankMod5([...degRowsRank,...saturatedRowsRank]);
 const withScoreExactRank=rankMod5([...degRowsRank,...saturatedRowsRank,scoreRank]);
+assert.equal(baseExactRank,123);assert.equal(withScoreExactRank,123);
 console.log('5-saturation steps',saturationRank.steps,
   'degree15 plus saturated BF rank',baseExactRank,
   'with score',withScoreExactRank,
@@ -152,6 +211,7 @@ for(let weight=8;weight<=maxWeightRank;weight++){
   const brows=sat.basis.map(r=>r.map(x=>(x%5+5)%5));
   const base=rankMod5([...drows,...brows]);
   const scored=rankMod5([...drows,...brows,scoreRank]);
+  assert.equal(base,123);assert.equal(scored,123);
   console.log('through weight',weight,'new roots',roots.length,'new columns',tested,
     'total columns',columnsRank.length,'gcd BF',common,'5-saturation steps',sat.steps,
     'constraint rank',base,'with score',scored,'score forced',base===scored);

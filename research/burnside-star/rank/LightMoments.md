@@ -639,6 +639,24 @@ weights seven and eight the area-plus-degree-fourteen score still
 cannot be cleared while preserving both the degree-fifteen quotient
 and the **exact integral** BF37 translation.
 
+Here is the second area used in this test.  Write the BF37 translation
+lattice in the twenty-coordinate basis obtained by subtracting the
+fifth entry of each row.  The integer alternating form \(B\) on this
+lattice is the upper-triangular coefficient string `w6Rank` in
+**HeavyRootLattice.cjs** (base 25, in lexicographic pair order).  For a
+path with successive BF steps \(v_s\), put
+\[
+ \mathcal A_B=-\sum_s B(v_s,v_1+\cdots+v_{s-1})\pmod {25}.
+\]
+Thus concatenation has the usual bilinear cross term.  The checker
+tests every word of length at most four in every one of the 125 BF
+frames: all 42,500 fifth-power loops have zero displacement and zero
+\(\mathcal A_B\).  A conjugate has the same value, because the middle
+loop has zero displacement and the return path retraces the outgoing
+path.  Hence this area kills every inserted relation from \(S_4\).
+On the original residual its value is 5 modulo 25, while the separate
+degree-fourteen summand is zero.
+
 At weight seven there are \(18\cdot76=1368\) change columns.  Their
 twenty BF37 coordinates form an integer matrix \(A\) of rational rank
 twenty with
@@ -654,8 +672,10 @@ common factor five.  Row-reduce modulo five while carrying the exact
 integer row operations.  Every zero row gives an exact combination
 divisible by five; divide it by five and repeat.  One such enlargement
 already gives a twenty-row basis of full rank modulo five.  This is the
-five-saturation of the rational row space, so its reduction is exactly
-the annihilator of the reductions of \(\ker_{\mathbb Z}A\).
+five-saturation of the rational row space.  The integral kernel of
+\(A\) is a direct summand, because its quotient is the free image of
+\(A\).  Its reduced annihilator therefore has dimension twenty and is
+exactly the reduction of this saturated row space.
 
 Adjoin these saturated rows to the 224 degree-fifteen rows.  Their
 rank over \(\mathbb F_5\) is 123, and adjoining the score row still
@@ -664,6 +684,25 @@ changes which preserves BF37 exactly and preserves degree fifteen
 also preserves the nonzero score.  Adjoining all
 \(30\cdot76=2280\) weight-eight columns, saturating the combined
 matrix again, gives the same ranks 123 and 123.
+
+There is a quadratic point in passing from individual columns to
+simultaneous root changes.  Displacement changes for every column are
+divisible by five, so the \(B\)-cross term between changes in distinct
+cells vanishes modulo 25.  For two tails inserted into the same root,
+let \(X_r,Y_r\) be their BF translations acted on by the linear part
+of \(gw^r\), for \(1\le r\le5\).  The remaining mixed term is
+\[
+ \sum_r B(X_r,Y_r)+
+ \sum_{r<s}\bigl(B(X_r,Y_s)+B(Y_r,X_s)\bigr).
+\]
+The checker verifies that it is zero modulo 25 for all
+\(76\cdot48^2=175104\) ordered cell/tail-pair cases.  Bilinearity then
+handles arbitrary integral combinations, and the signed outer power
+only scales the result.  In the Magnus calculation two tails first
+interact in degree at least \(7+7+3=17\); a single change starts in
+degree eleven, so interaction with another fifth starts in degree
+sixteen.  Neither affects the degree-fifteen rows.  These checks prove
+that the single-change columns really add for simultaneous changes.
 
 Every column is obtained from the literal changed root, not from a
 linearized formula.  [HeavyRootLattice.cjs](HeavyRootLattice.cjs)
@@ -675,7 +714,9 @@ node research/burnside-star/rank/HeavyRootLattice.cjs --max-weight 8
 ~~~
 
 The first command needs Node.js and Python with SymPy; the second is a
-longer all-column replay.  We have not yet adjoined ordinary weights
+longer all-column replay.  It also asserts the 42,500 short-law checks,
+the 175,104 mixed-tail checks and every stated rank rather than merely
+printing them.  We have not yet adjoined ordinary weights
 nine through eleven, nor proved that the restricted fifth component
 and the deeper exact-BF tail add no new columns.  Consequently this is
 an obstruction for the stated lift layers, not a proof about arbitrary
