@@ -215,7 +215,7 @@ int main(){
     for(const auto &[other,v]:tests)
       assert(orbit.independent(logrow(v.word))==(v.offset!=t.offset));
 
-    auto e=[&](int i){return int(t.digits.at(i)-'0');};
+    auto e=[&digits=t.digits](int i){return int(digits.at(i)-'0');};
     E r=A*pw(x,e(0))*pw(y,e(1))*pw(z,e(2));
     E s=spell("Bab")*pw(u,e(3));
     E defect=pw(r,5)*pw(s,5)*inv(t.word);
