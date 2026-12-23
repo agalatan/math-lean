@@ -1,0 +1,96 @@
+J1 length=42 Fox=42 width=4096 steps=32 cap=50 overlap=200% alpha=6/10
+1 selected=10 seen=11 min_length=42 min_Fox=42 front=43
+2 selected=58 seen=69 min_length=42 min_Fox=42 front=44
+5 selected=2512 seen=3754 min_length=42 min_Fox=42 front=46
+10 selected=1901 seen=17882 min_length=42 min_Fox=42 front=45
+15 selected=2856 seen=28118 min_length=39 min_Fox=39 front=39
+20 selected=4096 seen=48440 min_length=21 min_Fox=21 front=21
+MIRROR J1 depth=21
+39 a AAAbAABaBBabAbbABababABABaBabAbABabbabABBAB 43
+28 bA AAAbAABaBBabAbbABababABABaBaaBaBaBBabbabABBAB 45
+33 B AAAbAABaBBabAbbABababABABaBaaBaBabbbabbabABBAB 46
+34 bba AAAbAABaBBabAbbABababABABaBaaBaBabABBABBABABBAB 47
+36 BABBA AABaBBabAbbABababABABaBaaBaBabABabbababbababbAAb 48
+34 ba AABaBBabAbbABababABABaBaaBaBabABabABABAbababbAAb 48
+27 BabA AABAbababbAAbAABaBBabAbbABababABABaBaaBaaBAbaBAbaB 50
+34 aBa AAAbaBAbaBAABAbababbAAbAABaBBabAbbABababABABAbAAb 49
+0 A AABAbababbAAbAABaBBabAbbABababABABAbAAbaabaBAbaB 48
+4 ba AABAABABAbAAbAABaBBabAbbABababABABAbAAbaabaBAbaB 48
+36 A AABAABABAbAAbAABaBBabAbbABababABABAbaaabaabaBAbaB 49
+37 aab AABAABABAbAAbAABaBBabAbbABababABABAbaBAABAABABAbaB 50
+30 ABABAbaBAABA AAAbAABaBBabAbbABabababaabABababaabaabABababaabaab 50
+17 ab AAAbAABaBBabAbbABBABabABababaabaabABababaabaab 46
+26 aba AAABababaabaabAAAbAABaBBabAbbABBABabABabABAAB 45
+32 ABab AAABAAABababaabaabAAAbAABaBBabAbbABBBAbaBAbaB 45
+34 B AAABAAABababaabaabAAAbAABaBBabAbbAbbAbaBAbaB 44
+29 bAb AAABAAABababaabaabAAAbAABaBBaBaBBaBaBAbaB 41
+24 BaBBa AAABAAABababaabaabAAAbAAAbbAbAbbAbAbAbaB 40
+31 bA AAABAAABababaabaabAAAbAAAbbAbAbaBaaB 36
+26 bA AAABAAABababaabaabAAAbAAAbaBaBaaBaaB 34
+Second path
+39 a AAAbAABaBBabAbbABababABABaBabAbABabbabABBAB 43
+28 bA AAAbAABaBBabAbbABababABABaBaaBaBaBBabbabABBAB 45
+33 B AAAbAABaBBabAbbABababABABaBaaBaBabbbabbabABBAB 46
+34 bba AAAbAABaBBabAbbABababABABaBaaBaBabABBABBABABBAB 47
+36 BABBA AABaBBabAbbABababABABaBaaBaBabABabbababbababbAAb 48
+34 ba AABaBBabAbbABababABABaBaaBaBabABabABABAbababbAAb 48
+27 BabA AABAbababbAAbAABaBBabAbbABababABABaBaaBaaBAbaBAbaB 50
+34 aBa AAAbaBAbaBAABAbababbAAbAABaBBabAbbABababABABAbAAb 49
+0 A AABAbababbAAbAABaBBabAbbABababABABAbAAbaabaBAbaB 48
+4 ba AABAABABAbAAbAABaBBabAbbABababABABAbAAbaabaBAbaB 48
+36 A AABAABABAbAAbAABaBBabAbbABababABABAbaaabaabaBAbaB 49
+37 aab AABAABABAbAAbAABaBBabAbbABababABABAbaBAABAABABAbaB 50
+30 ABABAbaBAABA AAAbAABaBBabAbbABabababaabABababaabaabABababaabaab 50
+17 ab AAAbAABaBBabAbbABBABabABababaabaabABababaabaab 46
+26 aba AAABababaabaabAAAbAABaBBabAbbABBABabABabABAAB 45
+32 ABab AAABAAABababaabaabAAAbAABaBBabAbbABBBAbaBAbaB 45
+34 B AAABAAABababaabaabAAAbAABaBBabAbbAbbAbaBAbaB 44
+29 bAb AAABAAABababaabaabAAAbAABaBBaBaBBaBaBAbaB 41
+24 BaBBa AAABAAABababaabaabAAAbAAAbbAbAbbAbAbAbaB 40
+31 bA AAABAAABababaabaabAAAbAAAbbAbAbaBaaB 36
+26 bA AAABAAABababaabaabAAAbAAAbaBaBaaBaaB 34
+J2 length=42 Fox=42 width=4096 steps=55 cap=96 overlap=200% alpha=6/10
+1 selected=10 seen=11 min_length=42 min_Fox=42 front=43
+2 selected=53 seen=64 min_length=42 min_Fox=42 front=44
+5 selected=1734 seen=2642 min_length=42 min_Fox=42 front=47
+10 selected=4096 seen=23122 min_length=42 min_Fox=42 front=52
+15 selected=4096 seen=43602 min_length=42 min_Fox=42 front=51
+20 selected=4096 seen=64082 min_length=42 min_Fox=42 front=52
+25 selected=4096 seen=84562 min_length=42 min_Fox=42 front=52
+30 selected=4096 seen=105042 min_length=42 min_Fox=42 front=48
+35 selected=4096 seen=125522 min_length=42 min_Fox=42 front=49
+40 selected=4096 seen=146002 min_length=42 min_Fox=42 front=54
+45 selected=4096 seen=166482 min_length=42 min_Fox=42 front=54
+50 selected=4096 seen=186962 min_length=42 min_Fox=42 front=54
+55 selected=4096 seen=207442 min_length=42 min_Fox=42 front=53
+NO HIT J2 selected=207442 min_length=42 min_Fox=42
+R+ length=113 Fox=107 width=4096 steps=55 cap=130 overlap=200% alpha=5/10
+1 selected=37 seen=38 min_length=111 min_Fox=107 front=108
+2 selected=686 seen=724 min_length=108 min_Fox=107 front=108
+5 selected=4096 seen=13012 min_length=104 min_Fox=104 front=104
+10 selected=4096 seen=33492 min_length=104 min_Fox=104 front=109
+15 selected=4096 seen=53972 min_length=104 min_Fox=104 front=108
+20 selected=4096 seen=74452 min_length=104 min_Fox=104 front=108
+25 selected=4096 seen=94932 min_length=104 min_Fox=104 front=108
+30 selected=4096 seen=115412 min_length=104 min_Fox=104 front=109
+35 selected=4096 seen=135892 min_length=104 min_Fox=104 front=108
+40 selected=4096 seen=156372 min_length=104 min_Fox=104 front=109
+45 selected=4096 seen=176852 min_length=104 min_Fox=104 front=108
+50 selected=4096 seen=197332 min_length=104 min_Fox=104 front=109
+55 selected=4096 seen=217812 min_length=104 min_Fox=104 front=108
+NO HIT R+ selected=217812 min_length=104 min_Fox=104
+R- length=109 Fox=107 width=4096 steps=55 cap=130 overlap=200% alpha=5/10
+1 selected=37 seen=38 min_length=108 min_Fox=107 front=108
+2 selected=687 seen=725 min_length=108 min_Fox=107 front=108
+5 selected=4096 seen=13013 min_length=107 min_Fox=107 front=107
+10 selected=4096 seen=33493 min_length=107 min_Fox=107 front=110
+15 selected=4096 seen=53973 min_length=107 min_Fox=107 front=111
+20 selected=4096 seen=74453 min_length=107 min_Fox=107 front=111
+25 selected=4096 seen=94933 min_length=107 min_Fox=107 front=111
+30 selected=4096 seen=115413 min_length=107 min_Fox=107 front=111
+35 selected=4096 seen=135893 min_length=107 min_Fox=107 front=111
+40 selected=4096 seen=156373 min_length=107 min_Fox=107 front=111
+45 selected=4096 seen=176853 min_length=107 min_Fox=107 front=110
+50 selected=4096 seen=197333 min_length=107 min_Fox=107 front=111
+55 selected=4096 seen=217813 min_length=107 min_Fox=107 front=111
+NO HIT R- selected=217813 min_length=107 min_Fox=107

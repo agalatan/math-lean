@@ -1,0 +1,1 @@
+'PC34.natural_test' depends on axioms: [propext, Classical.choice, Quot.sound]

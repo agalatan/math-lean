@@ -1,0 +1,7 @@
+all / primitive counts Counter({5: 26, 4: 13, 3: 6, 2: 4, 1: 2}) Counter({5: 24, 4: 9, 3: 4, 1: 2, 2: 2})
+0010041132 lower bounds (11, 13, 18, 18, 21)
+0020032141 lower bounds (11, 14, 20, 22, 22)
+primitive only True AABAAbaaBaabb cap 25 excluded profiles 100 required moves >= 26
+primitive only True AABAAbbaaBaab cap 26 excluded profiles 94 required moves >= 27
+primitive only False AABAAbaaBaabb cap 24 excluded profiles 120 required moves >= 25
+primitive only False AABAAbbaaBaab cap 25 excluded profiles 85 required moves >= 26

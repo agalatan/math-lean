@@ -1,0 +1,2 @@
+'Wheel125.JoinGrowth.no_delay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wheel125.JoinGrowth.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]

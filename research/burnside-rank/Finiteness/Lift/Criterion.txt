@@ -1,0 +1,2 @@
+'PC34.test_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PC34.tail_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
