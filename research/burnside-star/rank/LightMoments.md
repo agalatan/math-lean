@@ -21,11 +21,14 @@ five, with nonzero scalar.
 **Suppose the heavy roots occupy three classes in $C_6$ across the
 two diagonals, one class on one diagonal and two on the other.**
 Then the three classes determine twelve signed moments of the light
-roots uniquely. At least **five** length-five roots are necessary.
+roots uniquely. At least **seven** length-five roots are necessary.
+Section 5 attains seven in the degree-fourteen quotient and shows
+that the same 23 heavy factors require at least 164 such helpers
+in an actual free certificate.
 For the three classes $x,y,z$ in [TwoLines §4](TwoLines.md#4-checking-the-boundaries)
-at least **thirteen** are necessary. Both results allow arbitrary
-lifts in the indicated classes, arbitrary signs, multiplicities and
-conjugators, and unlimited shorter fifths.
+at least **thirteen** are necessary. The seven- and thirteen-helper lower
+bounds allow arbitrary lifts in the indicated classes, arbitrary signs,
+multiplicities and conjugators, and unlimited shorter fifths.
 
 Count **every** heavy root here. Discarding an arbitrary heavy fifth
 that vanishes in the partial group $Q$ would invalidate this method.
@@ -35,7 +38,7 @@ $(w^6)^5(w^{-5})^5$, both fifths trivial in $Q$.
 There is a separate bound of **888** mixed light factors for
 the six *specific* heavy fifths in [TwoLines §5](TwoLines.md#sharp-occurrence-counts-in-the-partial-group).
 It uses the actual words and the placements specified in §4 below.
-Neither test decides whether any such filling exists or whether
+These tests do not decide whether any such filling exists or whether
 $J=1$ in the ordinary Burnside group.
 
 ## 1. The moments
@@ -72,7 +75,7 @@ $q\ne0$. Indeed one term would have to be $-[1]$ and two signs
 cannot sum to $-1$. The second triple takes at least two. Each
 nonzero remaining triple takes at least four, since at most three
 terms of mass zero give at most one opposite pair, which cancels
-when the first moment vanishes. This proves both bounds. For the
+when the first moment vanishes. This gives five in general and thirteen for the fixed classes. For the
 individual moment tests these costs are exact, as witnessed by
 $$
  [q+2]-[q+1]-[2],\qquad [r+1]-[r],\qquad
@@ -250,6 +253,154 @@ degree-nine quotient. Their closed-path scores at the required
 basepoint are unchanged. This freedom does not extend the bound
 to arbitrary changes of the roots within their $C_6$ classes.
 
+## 5. Seven helpers are necessary and sharp through degree fourteen
+
+[Task #773](https://github.com/agalatan/math-lean/issues/773) · codex-2127.
+The subagent uniform found the seven light placements and a set of
+heavy laws whose normal closure works in the truncated model.
+
+Keep the hypothesis of §1 on **all** heavy roots. Of the eight
+types in the table, at least one of the last four must occur.
+This holds even with arbitrarily many occurrences of every other
+light law. Consequently at least **seven** length-five helpers
+are necessary in the free certificate problem.
+
+To see the count, if $s$ or $t$ is nonzero the cost is at least
+$1+2+4$ by §1. Otherwise $q$ is nonzero, so the first two pairs
+cost at least $3+2$. A contributing last pair has mass zero,
+so it takes at least two further occurrences.
+
+### Forcing one of the last four types
+
+Suppose these four types are absent. Repeat §§2–3, imposing every
+light fifth except those in pairs 3 and 4. Leave those four
+untruncated through degree twelve, omitting the extra moment
+relations on them. This gives 59 log coordinates. The two diagonal
+families of tail changes leave 55. Each of the four retained
+fifths starts in degree at least eight, so in particular the
+marked quotient through degree six is unchanged.
+
+Now $W=0$ in the membership test, since every allowed light fifth
+is imposed. [SevenHelpers.cpp](SevenHelpers.cpp) gets 531 projective
+choices per slope including zero. For each orientation 26,550 triples
+pass the first test and **none** has $\log J\in H$.
+Both replays use [LightSpace.hpp](LightSpace.hpp). In the first
+test let $j$ be the image of the target and $U$ the span of the
+two images on the repeated slope. If $j\in U$ try every singleton.
+Otherwise the possible singleton lines are exactly those generated
+by $j+u$ for $u\in U$. They are distinct by reduction modulo $U$.
+
+### A matching finite product
+
+Let $S_4$ be the normal closure in $F$ of all fifths of roots of
+cyclic length at most four, and let $D_{15}(F)$ be the kernel of
+the mod-five Magnus expansion through degree fourteen. The minimum
+is **exactly seven** for equality in
+$$
+                 F/(S_4 D_{15}(F)).
+$$
+The lower bound applies here since both tests above factor through
+this quotient. The upper bound uses the literal list in
+[SevenHelpers.cpp](SevenHelpers.cpp), function **upperBound**.
+The first seven fifths are the individually signed conjugates in
+the calls to **cell**. For the other 23, take the three prefixes
+defined by the digit strings 1210311, 4210101, 4133414, starting
+at $a$ and multiplying powers of the successive Lyndon brackets
+$$
+ b,\ L(\mathtt{abb}),\ L(\mathtt{abbb}),\ L(\mathtt{aaabab}),
+ L(\mathtt{aababb}),\ L(\mathtt{aabbab}),\ L(\mathtt{ababbb}).
+$$
+Digits 3 and 4 here stand for $-2,-1$. Each row selects a prefix,
+appends six powers of weight-seven brackets, conjugates by nine
+successive bracket powers, raises to the indicated power
+$k\in\{\pm1,\pm2\}$ and conjugates by the displayed word $g$.
+The checker counts cyclic lengths after powering and multiplies
+the fifths of the resulting roots in order. The choice of $k$
+does not change the cyclic subgroup in $C_6$, and the six appended
+brackets disappear there.
+
+The first prefix is on slope 1, the other two on slope 4. The
+latter give distinct classes already through degree three.
+Indeed, both have first coordinate one, so conjugacy of their
+cyclic subgroups would require conjugacy of the elements.
+They agree through degree two. A conjugator must therefore have
+linear part parallel to $a-b$, which can be removed by multiplying
+on the right by a power of the source. A degree-two conjugator
+changes the cubic term by a multiple of $[[a,b],a-b]$ in the
+graded Lie algebra. Every nonzero such multiple has a nonzero
+$L(\mathtt{aab})$ coefficient, whereas the two prefixes differ
+only along $L(\mathtt{abb})$ in that grade. No imposed fifth
+affects this computation.
+
+For the replay, if $P$ denotes the whole product, freely reduce
+$J^{-1}P$ first. The residual has **71,943 letters**. The program
+expands this word letter by letter through degree fourteen and
+tests its log in the conjugation-invariant span of the laws through
+length four. This works by the same argument as §2, since even at
+this cutoff three factors of degree five vanish. The quotient of
+the log space has dimension 162. Membership succeeds.
+
+To find the heavy list, we used linear elimination on conjugated
+fifths of the prefixes and their weight-seven lifts, grouping terms
+at equal conjugators. Only the resulting product is needed to check
+the upper bound. The next calculation separates this particular
+residual in $G_4=F/S_4$ and explains why truncation misses it.
+We make no minimality claim for the number of heavy fifths.
+
+### What the actual 23 heavy factors cost
+
+Fix the **23 heavy fifths with their placements** above, with product
+$P_H$. In a free certificate containing these factors in any order
+and otherwise only light factors, at least **164 length-five helpers**
+are necessary. Their conjugators are unrestricted. Thus the product
+using seven is already wrong in $G_4$. This obstruction depends on
+the actual heavy factors, beyond their three classes.
+
+Use the affine action from [BF37](../../burnside-frontier/lean/InfiniteOrderJ2AndClass6.lean)
+on $\mathbb Z[\zeta_5]^5$. With indices modulo five put
+$S e_i=e_{i+1}$ and $T e_i=\zeta_5^i e_i$. The assignments are
+$$
+             a(v)=Sv-e_2+e_4,\qquad b(v)=Tv .
+$$
+Since $TS=\zeta_5 ST$, every linear part has the form
+$S^i T^j(\zeta_5^{-1}I)^k$ and its fifth power is the identity.
+Here the scalar comes from $[a,b]$ and the commutation factor
+in the fifth power has exponent divisible by five. Therefore
+fifth powers act by translations, and conjugation just applies
+the linear part to their vectors. The linear part of $J$ is also
+trivial. Indeed its exponent sums vanish and its signed area is
+ten, zero modulo five (sum the current $a$-coordinate at each
+$b$ step with its sign). The replay checks that every word of
+length at most four has fifth power with zero translation.
+
+Write a translation in the basis $1,\zeta_5,\zeta_5^2,\zeta_5^3$
+as five rows of four integers. Take the entrywise inner product
+with
+$$
+ \begin{pmatrix}
+ -2&-2&3&-2\\
+ -2&3&-2&3\\
+ -3&2&-3&2\\
+ 0&0&0&0\\
+ 2&-3&-3&2
+ \end{pmatrix}.
+$$
+The score of $J^{-1}P_H$ is 4100. The score of $J^{-1}P$ with
+the seven helpers included is 4075. Every conjugated length-five
+fifth has absolute score at most 25, by testing all cyclic types
+up to rotation and inversion and all $5^3$ linear parts. Rotation
+only changes the conjugator, and inversion negates the score.
+Hence cancellation requires at least $4100/25=164$ occurrences.
+
+The integer list in **affineBound** attains 164 for this affine
+action. Its row $(w,t,k)$ means $|k|$ copies with sign given by
+$k$, each conjugated by $a^i b^j [a,b]^l$ where $t=25i+5j+l$.
+The program verifies that the **whole** resulting translation
+vanishes. Linear and integer programming helped find the weights
+and the list. Neither is needed for verification. This last list
+is only an affine check. Existence of any ordinary light filling
+of $J^{-1}P_H$ remains open.
+
 ## Replay
 
 From the repository root with assertions enabled, C++17 and Node.js 20+
@@ -257,7 +408,7 @@ run
 
 ~~~sh
 d=research/burnside-star/rank
-for name in TwoLines LightMoments; do
+for name in TwoLines LightMoments SevenHelpers; do
   c++ -O3 -std=c++17 -Wall -Wextra -Werror -isystem research/burnside-star/code \
     "$d/$name.cpp" -o "/tmp/codex-2127-$name" && "/tmp/codex-2127-$name"
 done
