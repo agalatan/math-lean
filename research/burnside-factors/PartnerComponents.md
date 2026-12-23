@@ -10,7 +10,7 @@ Let $B=B(2,5)$. The following three existence questions are equivalent.
 
 There is no finiteness assumption on the stabilizer. In particular we need no theorem on the existence of a Frobenius kernel. The proof of the forward direction uses a graph in an infinite quotient. In that quotient even a path of arbitrary length through nonidentity elements generating finite pairs cannot connect the generators. This gives a separate test for finite conjugacy of the literal $J_2$.
 
-With the additional hypothesis of **one** opposite partner law from [OppositeStep](OppositeStep.md), a second commutator iterate suffices for a finiteness test, and both doubling twist quotients are finite. Neither that hypothesis, infinitude nor the identity of $J_2$ is settled here.
+[OppositeNorms](OppositeNorms.md) proves that the single partner law in §5 and vanishing of the second commutator iterate each suffice separately for finiteness. Thus the infinite quotients under that additional hypothesis in §§5–6 cannot occur. Sections 1–4 and 7 need no such hypothesis. Neither that hypothesis, infinitude nor the identity of $J_2$ is settled here.
 
 ## 1. Compressing a walk to one edge
 

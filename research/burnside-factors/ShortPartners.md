@@ -14,9 +14,9 @@ We use [closure under products](PartnerSubgroup.md) and [two finite pairs](Finit
 |---|---:|---|
 | $a_1^r a_3^r a_2^r a_4^r$ | 4 | Every pair on $a,z$ is infinite |
 | $w_{r,s}=a_2^r a_3^s a_2^{-r} a_3^{-s}$ with $r=s$ | 4 | Every pair on $a,z$ is infinite |
-| $w_{r,-r}$ | 4 | For at least one sign $r$, both choices of $\epsilon$ give infinite pairs |
+| $w_{r,-r}$ | 4 | Every pair on $a,z$ is infinite by [two norms](OppositeNorms.md) |
 
-Consequently in each of the first **eight** cases even one commutation $[a,a^z]=1$ in $B$ or $Q$ implies finiteness. In the last row the argument uses both signs. Conversely, if $B$ is finite then it equals $R$ and all twelve commutations hold by the finite check. We have no proof of an actual commutation in $B$. Section 4 gives a separate **one-letter** test for the literal pentagon.
+Consequently in **each of the twelve** cases even one commutation $[a,a^z]=1$ in $B$ or $Q$ implies finiteness. Section 2 gives the joint argument for general exponents. For the last row [the identity with two ordered norms](OppositeNorms.md#1-two-orders-of-the-same-five-factors) removes the second sign. Conversely, if $B$ is finite then it equals $R$ and all twelve commutations hold by the finite check. We have no proof of an actual commutation in $B$. Section 4 gives a separate **one-letter** test for the literal pentagon.
 
 ## 1. A two-letter transfer
 
@@ -62,7 +62,7 @@ Use the chain in $Q$. For each term $D$ write $K_D$ for its finite residual. At 
 
 At the last pair the two memberships give $[a,K_D]=1$ by the two-pair theorem. Therefore $a=1$ in $Q$, making $Q$ cyclic and hence trivial. A finitely generated FC-group of bounded exponent is finite. The converse is immediate.
 
-Finally $y\mapsto y^{-1}$ sends $(u,v)$ to $(v^{-1},u^{-1})$. For equal exponents it sends $w$ to $(w')^{-1}$ and supplies the second membership. For opposite exponents it sends $w$ to $w^{-1}$ and leaves the second membership open.
+Finally $y\mapsto y^{-1}$ sends $(u,v)$ to $(v^{-1},u^{-1})$. For equal exponents it sends $w$ to $(w')^{-1}$ and supplies the second membership. For opposite exponents it sends $w$ to $w^{-1}$ and does not by itself supply the second membership.
 
 ## 3. A change of conjugator for the two remaining signs
 
@@ -78,7 +78,7 @@ $$
 $$
 Indeed send $x$ to $xd$ while fixing $y$. This replaces $b$ by $b^d$. Thus $W_r(a,b^d)\in F(a)$ by substitution and the two hypotheses give $W_{-r}(a,b)\in F(a)$ by subgroup closure. Apply §2. The converse is immediate.
 
-**The new step is residual.** The [HWW calculation](../burnside-5/notes/HWW.md) gives $\Delta_r=1$ in $R$ at $a=g_1$, $b=g_1^{g_2}$ for both signs. With independent $a=g_1,b=g_2$ it has first nonzero coordinate 17 for each sign. Thus an argument proving equality needs the marking. If $B$ is infinite and one sign gives a finite pair with $a$, then for that sign $\Delta_r$ generates an infinite pair with $a$ even modulo FC. Neither membership in the criterion is known.
+**The new step is residual.** The [HWW calculation](../burnside-5/notes/HWW.md) gives $\Delta_r=1$ in $R$ at $a=g_1$, $b=g_1^{g_2}$ for both signs. With independent $a=g_1,b=g_2$ it has first nonzero coordinate 17 for each sign. Thus an argument proving equality needs the marking. The discrepancy remains a separate residual word to test. By [the individual criterion](OppositeNorms.md), the first membership alone already suffices. Neither membership is known.
 
 **An exact symmetry.** The substitution is invertible. Let $p=(ac)^2$, $c'=c^d$, $e=(a(c')^{-1})^2 a^{-2}$. Then
 $$
