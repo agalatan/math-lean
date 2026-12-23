@@ -24,8 +24,9 @@
 // HWW data and the collector `append` are taken from routes/short/Parallel.cpp.
 // g++ -O3 -std=c++17 -fopenmp jsearch.cpp -o jsearch
 // ./jsearch <m> <threads> <jobs-file> [table-file]
-// Job file: one job per line, `name cap maxstates word`; the word as in validWord below. A malformed line stops
-// the reading of the file (C++ stream semantics), so check that every job printed a RESULT line.
+// Job file: one job per line, `name cap maxstates word`; the word as in validWord below. The whole file is checked
+// first; a malformed line stops the program (exit 2) before any job runs. maxstates is a soft limit: it is
+// tested before each batch of expansions, so a run can end with somewhat more states (it then says LIMIT).
 #include <bits/stdc++.h>
 #include <parallel/algorithm>
 #include <omp.h>
@@ -204,7 +205,25 @@ static void expand(const string&st,vector<Succ>&out){
   emit(s,out,seen,'A'); }
 }
 int main(int argc,char**argv){
- if(argc<4){fprintf(stderr,"usage\n");return 2;}
+ if(argc<4){fprintf(stderr,"usage: jsearch <m> <threads> <jobs-file> [table-file]\n");return 2;}
+ // claude-7c94 (review of PR #808): read and check the whole job file before the table is built. Each nonblank
+ // line must be exactly four tokens: name, cap, maxstates, word; both numbers fully decimal and in range; the word
+ // as in validWord. Any bad line stops the program with its line number, so no job runs on a misread word.
+ struct Job{string name; int cap; long maxStates; string word;};
+ vector<Job> jobList;
+ { ifstream in(argv[3]); if(!in){fprintf(stderr,"input error: cannot open %s\n",argv[3]);return 2;}
+   string line; int ln=0;
+   auto num=[](const string&t,long lo,long hi,long&out){ if(t.empty()||t.size()>12) return false;
+     for(char c:t) if(!isdigit((unsigned char)c)) return false; out=stol(t); return lo<=out&&out<=hi; };
+   while(getline(in,line)){ ln++;
+     istringstream ss(line); vector<string> tok; string t; while(ss>>t) tok.push_back(t);
+     if(tok.empty()) continue;
+     long c=0,ms=0;
+     if(tok.size()!=4||!num(tok[1],2,10000,c)||!num(tok[2],1,4000000000L,ms)||!validWord(tok[3])){
+       fprintf(stderr,"input error in %s line %d: need `name cap maxstates word`, cap 2..10000, maxstates >= 1, word in one alphabet (abAB, xyXY or digits 1-4)\n",argv[3],ln);
+       return 2; }
+     jobList.push_back({tok[0],int(c),ms,tok[3]}); }
+   if(jobList.empty()){fprintf(stderr,"input error: no job in %s\n",argv[3]);return 2;} }
  m=atoi(argv[1]); int threads=atoi(argv[2]); omp_set_num_threads(threads);
  if(m<5||m>14) return 2;
  readTable(); initFast();
@@ -214,8 +233,7 @@ int main(int argc,char**argv){
    // every table word is found under its own key
    mt19937 rng(1); for(int it=0;it<1000;it++){ int len=1+rng()%m; W u; int g=rng()&1; for(int j=0;j<len;j++){u.push_back(mk(g,1+rng()%4)); g^=1;}
     V v={}; for(int c:u) mulSyl(v,c); bool ok=false; W x; lookup(v,[&](U p){unpack(p,x); if(x==u) ok=true;}); if(!ok) abort(); } }
- ifstream jobs(argv[3]); string name,word; long maxStates;
- while(jobs>>name>>cap>>maxStates>>word){
+ for(const Job&job:jobList){ const string&name=job.name,&word=job.word; long maxStates=job.maxStates; cap=job.cap;
   double t0=omp_get_wtime();
   if(!validWord(word)){ printf("RESULT %s INPUT-ERROR word must be in one alphabet: abAB, xyXY or digits 1-4\n",name.c_str()); fflush(stdout); continue; }
   W w0=parseWord(word);
