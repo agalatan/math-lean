@@ -26,8 +26,8 @@ $$
 Five syllables is the minimum for $P$ to pass the finite test
 when the reduced word contains $Y$. More precisely, §4 excludes every
 nonempty reduced alternating $P$ of fewer than five syllables that
-starts and ends on $Y$. We prove the equivalence for 32 five-syllable
-choices. We do not decide (1) or either ordinary commutation of #728.
+starts and ends on $Y$. All 48 passing choices give criteria, using the additional
+inputs in [OppositePair](OppositePair.md) for the last family. We do not decide (1) or either ordinary commutation of #728.
 
 ## 1. Normalizing the two marks
 
@@ -218,10 +218,10 @@ and hence of the original pair by (A). The converse for $B$ follows
 from the table, proving (1) at $p=r=1$ in family I.
 
 For **family III** the word is $f^{g^{-1}}(f^g)^{-1}$ for
-$f=X^r$, $g=Y^p$. We give only the finite comparison for these 16
-choices. The argument for (2) requires the midpoint as well as a
-difference of opposite conjugates. Replacing that midpoint by $f$
-would require a separate justification.
+$f=X^r$, $g=Y^p$. Here (2) alone would require the midpoint as well as a difference.
+[OppositePair](OppositePair.md) gives the ordinary implication for
+these 16 choices by inverting $a$ and applying the external finite
+partner theorem to the difference and its conjugate.
 
 For comparison, taking independent $X=a,Y=b$ at length five gives
 832, 144, 48 words with first nonzero coordinate 6, 11, 16 respectively,
