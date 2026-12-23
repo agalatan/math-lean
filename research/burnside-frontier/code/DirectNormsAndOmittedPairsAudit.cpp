@@ -2493,7 +2493,7 @@ static void run_part4(bool deep) {
   cout << "  [4A] W_{70, S149} + W_{70, S149} tight-cutoff (floor(11p/4)+1) violations: 0.\n";
 
   // [4B] S113 closed finite languages at rise d = 0, 1 (including cyclic LL checks), plus
-  //      explicit verification of the d = 2 9 -> 11 (AbaB)^5 activation at W_{70, S149}[3..11]:
+  //      explicit verification of the d = 2 4 -> 6 (AA)^5 escape move on the 73-letter d = 1 source:
   for (int d : {0, 1}) {
     SuffixLang L;
     int r = L.chain(kW70_S149);
