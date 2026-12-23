@@ -23,6 +23,10 @@ There is no obstruction here to a homomorphism defined only on $J_n$.
 For comparison [Depth §1](../burnside-factors/Depth.md) gives integral
 surjectivity by $3\delta+1$, which becomes 1975 with this diameter.
 
+The follow-up [shared suffix argument](Private.md) improves both
+the integral and finite five-group thresholds to 1317. The
+[inner pair](Inner.md) gives 26 for locally indicable targets.
+
 ## 1. Syllables from the associated graded algebra
 
 Use $I$ for the augmentation ideal of $\mathbb F_5[R]$ and $A,B$ for
