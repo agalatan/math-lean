@@ -30,7 +30,7 @@
 //           direct norms q_{0, 1}..q_{0, 4} adjoined to H + bench-12 (rank 17, 503e/487v):
 //           - Certifies rank-18 free-basis expansion and exterior potential scores >= -54 for
 //             W_{70, S149}, all 16 S149 §4 commutators, and q_{0, 2}, q_{0, 3}, q_{0, 4} individually
-//             (whereas q_{0, 1} scores -52 in G_14 and -60 < -54 in G_16), plus the joint 37-word
+//             (whereas q_{0, 1} scores -52 in G_14 and hits the -54 early-exit cutoff at -60 in G_16), plus the joint 37-word
 //             mega-suite (1,543e/1,507v, free_rank = 37, max_1144 = 18, G_14 = -48, G_16 = -50),
 //             certifying F_37 <= G_14 and F_37 <= G_16.
 //   Part 3: Multi-quotient separation of W_{70, S149}, all 16 S149 §4 commutators, and BS23's
@@ -43,8 +43,9 @@
 //             Phi_6(tau(S_min)) is a nonzero pure translation in I_6 + 5 Z[zeta_5]^5 \ (I_6 + 25 Z[zeta_5]^5)
 //             (hence infinite order in G_4) under BOTH markings.
 //   Part 4: Tight-cutoff periodicity, S113 closed finite languages (d = 0: 71 states / 1 word;
-//           d = 1: 113 states / 1,024 words in [70..82], vs d = 2 9->11 (AbaB)^5 activation on
-//           W_{70, S149}[3..11] = AbaBAbaBa), and S114 §2 unbounded-step cyclic peak BFS lower
+//           d = 1: 113 states / 1,024 words in [70..82], vs verified d = 2 4->6 (AA)^5 turn on the
+//           accepted 73-letter d=1 word kW70_S149[11:a->AAAA] producing a 75-letter word outside the
+//           113-state d=1 language), and S114 §2 unbounded-step cyclic peak BFS lower
 //           bounds on W_{70, S149} (default cap = 75 mode 0 / cap = 74 mode 2; --deep cap = 77 mode 0
 //           with 53,502 classes => cyclic peak >= 78, and cap = 76 mode 2 with 60,800 classes => >= 77).
 //
@@ -2028,6 +2029,10 @@ static void run_part3(const HWWAndQ4Syl& hq, const Grid41Group& g41) {
     assert((cur.t[0] == Z5{4, 3, 2, 1} && cur.t[4] == Z5{-1, -2, -3, -4}));
     assert(HWWAndQ4Syl::lead_idx(ex) == 0 && zz == make_pair(0, 0) &&
            Grid41Group::lead_idx(r41) == 35 && r41[35] == 3);
+    for (int idx = 1; idx <= 41; ++idx) {
+      int exp_v = (idx == 35 || idx == 36) ? 3 : (idx == 37 || idx == 40) ? 2 : (idx == 38) ? 4 : (idx == 41) ? 1 : 0;
+      assert((int)r41[idx] == exp_v);
+    }
     // Separate audit of all 4 pre5 fifth-power roots in s149W70Trace (ops 5, 10, 15, 21):
     const array<string, 4> trace_roots = {"AbaB", "AbABabAB", "ABab", "AABab"};
     for (int ri = 0; ri < 4; ++ri) {
@@ -2053,8 +2058,7 @@ static void run_part3(const HWWAndQ4Syl& hq, const Grid41Group& g41) {
     }
     cout << "  [3A] W_{70, S149}: R(2,5) lead=" << HWWAndQ4Syl::lead_idx(ex)
          << ", Q_{4-syl} z=(" << zz.first << "," << zz.second
-         << "), Grid41 lead=" << Grid41Group::lead_idx(r41) << " (exp="
-         << (Grid41Group::lead_idx(r41) ? (int)r41[Grid41Group::lead_idx(r41)] : 0) << "),\n"
+         << "), Grid41=g35^3 g36^3 g37^2 g38^4 g40^2 g41 (lead=35),\n"
          << "       rho_3 tr=" << z_str(tr3) << " (|tr|_{U(2,1)} ~= " << fixed << setprecision(1)
          << abs_u21_display(tr3) << " > 3), Phi_6 t_0=(4,3,2,1) != 0 mod 5;\n"
          << "       s149W70Trace 4 pre5 roots: only (AbABabAB)^5 != 1 in Grid41 (op 10),\n"
@@ -2141,7 +2145,7 @@ static void run_part3(const HWWAndQ4Syl& hq, const Grid41Group& g41) {
     cout << "  [3C] BS23 Arson tau(S_min) (1,598,400 ternary symbols, x=" << x_s << ", y=" << y_s
          << "): R(2,5) = 1,\n"
          << "       Phi_6 pure translation t_0=" << z_str(cur_aff.t[0]) << ", t_1=" << z_str(cur_aff.t[1])
-         << "\n       (all 5 coords t_0..t_4 directly verified 0 mod 5, nonzero mod 25 => infinite order in G_4!).\n";
+         << "\n       (vector t in (5 Z[zeta_5])^5 \\ (25 Z[zeta_5])^5, t_0 != 0 mod 25 => infinite order in G_4!).\n";
   }
 }
 
@@ -2510,14 +2514,36 @@ static void run_part4(bool deep) {
       }
     (void)L.moves(sq, d, hi / 2, false, (lo + 4) / 5);
     if (d == 0) assert(states == 71 && words == 1 && lo == 70 && hi == 70);
-    if (d == 1) assert(states == 113 && words == 1024 && lo == 70 && hi == 82);
+    if (d == 1) {
+      assert(states == 113 && words == 1024 && lo == 70 && hi == 82);
+      // Explicit S113 d=2 move escaping the 113-state d=1 language:
+      string v = kW70_S149;
+      assert(v.substr(11, 1) == "a");
+      v.replace(11, 1, "AAAA");
+      assert((int)v.size() == 73 && red_w(v) == v && cyclic_w(v) == v);
+      assert(L.nodes[L.walk(r, v)][0] == 0);
+      string rt = "AA", rt5 = rt + rt + rt + rt + rt;
+      assert(rt5 == "AAAAAAAAAA" && v.substr(11, 4) == rt5.substr(0, 4));
+      string repl = inv_w(rt5.substr(4));
+      assert(repl == "aaaaaa" && (int)repl.size() - 4 == 2);
+      string v2 = v;
+      v2.replace(11, 4, repl);
+      assert((int)v2.size() == 75 && red_w(v2) == v2 && cyclic_w(v2) == v2);
+      for (const string& base_u : {v2, inv_w(v2)}) {
+        for (size_t rot = 0; rot < base_u.size(); ++rot) {
+          string u_rot = base_u.substr(rot) + base_u.substr(0, rot);
+          int st_u = L.walk(r, u_rot);
+          assert(st_u == 0 || L.nodes[st_u][0] != 0);
+        }
+      }
+    }
     cout << "  [4B] S113 cyclic closed language on W_{70, S149} (rise d=" << d
          << "): states=" << states << ", words=" << words << ", len=[" << lo << ".." << hi
          << "] VERIFIED.\n";
   }
-  assert(kW70_S149.substr(3, 9) == "AbaBAbaBa");
-  cout << "  [4B] Verified W_{70, S149}[3..11] = AbaBAbaBa (9/20 of (AbaB)^5 => blocked at d=1\n"
-       << "       where m(4)=10, active 9->11 at d=2 where m(4)=9).\n";
+  cout << "  [4B] Verified 73-letter d=1 word kW70_S149[11:a->AAAA] admits a rise-2 S113 turn\n"
+       << "       AAAA -> aaaaaa (root AA, (AA)^5 = A^10) to a 75-letter word whose rotations &\n"
+       << "       inverse rotations all lie outside the 113-state d=1 language.\n";
 
   // [4C] S114 §2 cyclic peak BFS on W_{70, S149}:
   auto run_peak = [&](int mode, int cap) -> size_t {
