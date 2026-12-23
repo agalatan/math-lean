@@ -28,6 +28,48 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT_DIR = HERE.parent
 REMOTE_DIR = "gemini-a631-burnside-compute"
 
+DROPLET_PRICING = {
+    "mega": {
+        "display_name": "mega (claude-7c94-mega)",
+        "size_spec": "32 vCPU, 256 GB",
+        "hourly_usd": 2.00,
+        "monthly_usd": 1344,
+        "up_since": "23 Dec, 14:35 UTC",
+    },
+    "big": {
+        "display_name": "big (claude-7c94-big)",
+        "size_spec": "48 vCPU, 96 GB",
+        "hourly_usd": 1.68,
+        "monthly_usd": 1128,
+        "up_since": "22 Dec, 16:58 UTC",
+    },
+    "yo": {
+        "display_name": "yo",
+        "size_spec": "shared droplet",
+        "hourly_usd": 0.0,
+        "monthly_usd": 0,
+        "up_since": "—",
+    },
+    "local": {
+        "display_name": "local workstation",
+        "size_spec": "local macOS",
+        "hourly_usd": 0.0,
+        "monthly_usd": 0,
+        "up_since": "—",
+    },
+}
+
+
+def format_uptime_hm(uptime_s: float) -> str:
+    if uptime_s <= 0:
+        return "—"
+    mins_tot = int(uptime_s // 60)
+    days, rem_m = divmod(mins_tot, 1440)
+    hrs, mins = divmod(rem_m, 60)
+    if days > 0:
+        return f"{days} d {hrs} h {mins} min"
+    return f"{hrs} h {mins} min"
+
 
 def run_ssh(host: str, cmd: str, timeout: int = 20) -> tuple:
     if host == "local":
@@ -87,15 +129,24 @@ if os.path.exists("/proc/meminfo"):
     mem_total_gb = round(mi.get("MemTotal", 0) / 1048576.0, 1)
     mem_avail_gb = round(mi.get("MemAvailable", mi.get("MemFree", 0)) / 1048576.0, 1)
 
+uptime_s = 0.0
+if os.path.exists("/proc/uptime"):
+    try:
+        uptime_s = float(open("/proc/uptime").read().split()[0])
+    except Exception:
+        uptime_s = 0.0
+
 runner = bool(sh("pgrep -x Runner.Listener 2>/dev/null"))
 
-# Collect active compute processes
+# Collect active compute processes (skip outer bash -c wrapper lines so each solver appears once)
 ps_out = sh("ps -eo pid,pcpu,pmem,etime,args 2>/dev/null | grep -E 'bbeam|c5bfs|\\./fox|\\./jsearch|li_sub\\.py|sos_pincer|target_net' | grep -v grep")
 procs = []
 for ln in ps_out.splitlines():
     parts = ln.strip().split(None, 4)
     if len(parts) == 5:
         pid, pcpu, pmem, etime, args = parts
+        if args.startswith("bash -c ") or args.startswith("setsid "):
+            continue
         aff = sh(f"taskset -cp {pid} 2>/dev/null").split(":")[-1].strip() if os.path.exists("/usr/bin/taskset") else ""
         procs.append({
             "pid": int(pid),
@@ -132,6 +183,7 @@ print(json.dumps({
     "load5": load5,
     "mem_total_gb": mem_total_gb,
     "mem_avail_gb": mem_avail_gb,
+    "uptime_s": uptime_s,
     "ci_runner_active": runner,
     "staged": staged,
     "bins_ready": bins_ready,
@@ -142,12 +194,23 @@ print(json.dumps({
 PY
 """
     rc, out, err = run_ssh(host, probe_script, timeout=12)
+    pmeta = DROPLET_PRICING.get(host, {
+        "display_name": host,
+        "size_spec": "custom host",
+        "hourly_usd": 0.0,
+        "monthly_usd": 0,
+        "up_since": "—",
+    })
     if rc != 0 or not out.strip():
-        return {"host": host, "reachable": False, "error": (err or "unreachable").strip()[:200]}
+        return {"host": host, "reachable": False, "error": (err or "unreachable").strip()[:200], **pmeta}
     try:
         data = json.loads(out.strip().splitlines()[-1])
         data["host"] = host
         data["reachable"] = True
+        data.update(pmeta)
+        up_s = float(data.get("uptime_s", 0.0))
+        data["uptime_human"] = format_uptime_hm(up_s)
+        data["cost_so_far_usd"] = round((up_s / 3600.0) * pmeta["hourly_usd"], 2)
         for p in data.get("processes", []):
             p["diagnosis"] = "" if p.get("ours") else diagnose_foreign_cmd(p.get("cmd", ""))
         busy_cores_est = sum(p["cpu_pct"] for p in data.get("processes", [])) / 100.0
@@ -155,14 +218,20 @@ PY
         data["free_cores_est"] = free_cores_est
         return data
     except Exception as e:
-        return {"host": host, "reachable": False, "error": f"parse error: {e}"}
+        return {"host": host, "reachable": False, "error": f"parse error: {e}", **pmeta}
 
 
 def probe_fleet(hosts: list) -> dict:
     with cf.ThreadPoolExecutor(max_workers=max(1, len(hosts))) as ex:
         results = list(ex.map(probe_host, hosts))
+    tot_hr = round(sum(h.get("hourly_usd", 0.0) for h in results if h.get("reachable")), 2)
+    tot_mo = sum(h.get("monthly_usd", 0) for h in results if h.get("reachable"))
+    tot_so_far = round(sum(h.get("cost_so_far_usd", 0.0) for h in results if h.get("reachable")), 2)
     return {
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "total_hourly_usd": tot_hr,
+        "total_monthly_usd": tot_mo,
+        "total_cost_so_far_usd": tot_so_far,
         "hosts": results,
     }
 
@@ -323,12 +392,15 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, force: bool = False)
             jname, cmd_tmpl, ver_args = job_specs[job_cursor]
             job_cursor += 1
             cmd_body = cmd_tmpl.format(th=(end_core - start_core + 1))
+            slot_mem_kb = slot_mem * 1048576
+            # Use setsid -f + closed stdio so jobs survive SSH disconnect (Linger=no) and return immediately!
             remote_launch = (
-                f"cd ~/{REMOTE_DIR} && "
-                f"bash -c 'set -m; nohup systemd-run --user --scope --quiet -p MemoryMax={slot_mem}G -- "
-                f"taskset -c {core_range} bash -c \"{cmd_body} > certs/{jname}.raw.txt 2> jobs/{jname}.err && "
-                f"python3 verifier/verify_cert.py {ver_args} certs/{jname}.raw.txt > certs/{jname}.accepted.txt\" "
-                f">/dev/null 2>&1 & echo $! > jobs/{jname}.pid'"
+                f"cd ~/{REMOTE_DIR} && rm -f telemetry/{jname}.jsonl jobs/{jname}.err && "
+                f"setsid -f bash -c 'exec </dev/null >/dev/null 2>&1; echo $$ > jobs/{jname}.pid; "
+                f"ulimit -v {slot_mem_kb} 2>/dev/null || true; "
+                f"taskset -c {core_range} {cmd_body} > certs/{jname}.raw.txt 2> jobs/{jname}.err && "
+                f"python3 verifier/verify_cert.py {ver_args} certs/{jname}.raw.txt > certs/{jname}.accepted.txt' "
+                f"</dev/null >/dev/null 2>&1"
             )
             rc, _, err = run_ssh(host, remote_launch)
             if rc == 0:

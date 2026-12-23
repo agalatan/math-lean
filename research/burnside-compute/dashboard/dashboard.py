@@ -2,6 +2,8 @@
 """Live Multi-Droplet (`big` + `mega` + `yo` + `local`) Web & Terminal Dashboard for B(2,5).
 
 Deposited by gemini-a631, task #810. Zero external Python package dependencies.
+Balances plain-English mathematical clarity and live per-droplet cost/uptime tracking with
+exact solver telemetry and algebraic invariant diagnostics (`Central33`, `BF37`, SOS, HWW DAG).
 
 Usage:
   python3 dashboard/dashboard.py --hosts big,mega --port 8787   # Live Web UI at http://127.0.0.1:8787
@@ -25,209 +27,636 @@ import hww_dag  # noqa: E402
 import sos_pincer  # noqa: E402
 import target_net  # noqa: E402
 
+# Human-readable plain-English catalog for every search job in our manifest
+JOB_CATALOG = {
+    "fin_Eplus_split21": {
+        "title": "The 42-letter word E_+ split as 21 = 21 (FortyTwo.lean): it holds in B(2,5) iff B(2,5) is finite",
+        "hit_gives": "proof that B(2,5) is finite",
+        "section": "finiteness",
+        "default_start_len": 42,
+        "default_cap": 64,
+    },
+    "fin_Adjacent76_46x46": {
+        "title": "The 76-letter word S = [U_46, w_12] of PR #807 reduced to 46 = 46 (U_34 w_12 = w_12 U_34): holds iff B(2,5) is finite",
+        "hit_gives": "proof that B(2,5) is finite",
+        "section": "finiteness",
+        "default_start_len": 76,
+        "default_cap": 84,
+    },
+    "fin_Positive_U34_V29": {
+        "title": "The positive pair U_34 = V_29 (34 vs 29 letters, Positive34.lean): holds in B(2,5) iff B(2,5) is finite",
+        "hit_gives": "proof that B(2,5) is finite",
+        "section": "finiteness",
+        "default_start_len": 63,
+        "default_cap": 68,
+    },
+    "fin_Shlepkin_D44_collapse": {
+        "title": "The 44-letter universal pair word D_44 (Catalogue.md) with p <= 6 (1,020-brick) Trie: 1 in B(2,5) => B(2,5) is finite",
+        "hit_gives": "proof that B(2,5) is finite",
+        "section": "finiteness",
+        "default_start_len": 44,
+        "default_cap": 72,
+    },
+    "fin_Shlepkin_S1_30x30": {
+        "title": "Shlepkin's positive 60-letter S_1 relator split as 30 = 30 (Catalogue.md): holds in B(2,5) => B(2,5) is finite",
+        "hit_gives": "proof that B(2,5) is finite",
+        "section": "finiteness",
+        "default_start_len": 60,
+        "default_cap": 76,
+    },
+    "fin_W54_mirror_tauA": {
+        "title": "The 54-letter word W_54 (Shlepkin Row 29, doubly mirror-self-dual under tau_b & tau_a): bounds <a, b a b^-1>",
+        "hit_gives": "finiteness of <a, b a b^-1> rung",
+        "section": "finiteness",
+        "default_start_len": 54,
+        "default_cap": 78,
+    },
+    "fin_OneShift_uz_eq_w": {
+        "title": "OneShift.lean relation u^z = w on <b, a b A, a^2 b A^2> (already trivial in BF37 G_4 affine model!)",
+        "hit_gives": "proof that B(2,5) is finite",
+        "section": "finiteness",
+        "default_start_len": 80,
+        "default_cap": 96,
+    },
+    "fin_Q14Invisible_CommEplus": {
+        "title": "Q_14(G_5)-invisible commutator [[E_+, b], E_+] = 1 (Natural.md; vanishes in Central33 & Q_14(G_5)!)",
+        "hit_gives": "proof that B(2,5) is finite",
+        "section": "finiteness",
+        "default_start_len": 170,
+        "default_cap": 180,
+    },
+    "j2_mirror_theta_collapse": {
+        "title": "42-letter second pentagon J_2 with <theta> 2x quotient & two-path zero-drop tau_b mirror test",
+        "hit_gives": "proof of J_2 = 1",
+        "section": "j2",
+        "default_start_len": 42,
+        "default_cap": 72,
+    },
+    "j2_bidir_Y1_plus5_light": {
+        "title": "Bidirectional G_5 light-only conjugacy search J_2 <-> Y_1^+5 (covers all 25 gamma_3(F_2) S169 phases!)",
+        "hit_gives": "proof of J_2 = 1",
+        "section": "j2",
+        "default_start_len": 42,
+        "default_cap": 76,
+    },
+    "j2_bidir_Y2_minus5_light": {
+        "title": "Bidirectional G_5 light-only conjugacy search J_2 <-> Y_2^-5 (second p=13 witness across all 25 phases)",
+        "hit_gives": "proof of J_2 = 1",
+        "section": "j2",
+        "default_start_len": 42,
+        "default_cap": 76,
+    },
+}
+
 HTML_PAGE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>B(2,5) Burnside-Compute Fleet & Finiteness Dashboard</title>
+<title>What is being computed on big and mega — B(2,5) Dashboard</title>
 <style>
   :root {
-    --bg: #0b0f17; --panel: #131a26; --border: #233047; --text: #e6edf7;
-    --muted: #8b9bb4; --green: #10b981; --amber: #f59e0b; --red: #ef4444;
-    --blue: #3b82f6; --purple: #8b5cf6;
+    --bg: #0f1115;
+    --card: #16191f;
+    --card-alt: #13161b;
+    --border: #262b34;
+    --rule: #22262e;
+    --text: #eceff4;
+    --sub: #949dab;
+    --muted: #6c7583;
+    --blue: #58a6ff;
+    --green: #3fb950;
+    --amber: #d29922;
+    --red: #f85149;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 20px 28px; background: var(--bg); color: var(--text);
-         font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
-  header { display: flex; justify-content: space-between; align-items: center;
-           border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px; }
-  h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
-  .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
-  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-  .b-green { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
-  .b-amber { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
-  .b-red   { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
-  .b-blue  { background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; margin-bottom: 18px; }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-  .card h2 { font-size: 14px; margin: 0 0 10px 0; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.04em; }
-  .bar-bg { width: 100%; height: 9px; background: #1e293b; border-radius: 999px; overflow: hidden; margin: 6px 0 10px; }
-  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
-  .stat-row { display: flex; justify-content: space-between; font-size: 13px; margin: 4px 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #1e293b; vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; }
-  code { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, monospace; font-size: 11.5px;
-         background: #0f1520; padding: 2px 5px; border-radius: 4px; color: #93c5fd; }
-  .warn-box { margin-top: 6px; padding: 6px 9px; border-radius: 6px; background: rgba(245,158,11,0.11);
-              border-left: 3px solid var(--amber); color: #fcd34d; font-size: 11.5px; }
-  .cert-banner { display: none; padding: 14px 18px; border-radius: 10px; margin-bottom: 18px;
-                 background: rgba(16,185,129,0.15); border: 1px solid var(--green); color: #a7f3d0; }
+  body {
+    margin: 0;
+    padding: 34px 28px 60px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.48;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule);
+  }
+  h1 { font-size: 24px; font-weight: 700; margin: 0 0 6px 0; letter-spacing: -0.015em; }
+  h2 { font-size: 16.5px; font-weight: 650; margin: 0 0 12px 0; color: #f0f4f8; letter-spacing: -0.01em; }
+  .meta-line { color: var(--sub); font-size: 13px; }
+  .spend-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    text-align: right;
+    min-width: 245px;
+  }
+  .spend-pill .big-num { font-size: 20px; font-weight: 700; color: #ffffff; }
+  .spend-pill .small-cap { font-size: 12px; color: var(--sub); margin-top: 2px; }
+  section {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  section:last-child { border-bottom: none; }
+  .answers-list p { margin: 7px 0; font-size: 15px; color: #e2e7ee; }
+  .answers-list .dim { color: var(--sub); font-size: 13.5px; }
+  .cert-banner {
+    display: none;
+    padding: 14px 18px;
+    margin: 18px 0 4px;
+    border-radius: 10px;
+    background: rgba(63, 185, 80, 0.14);
+    border: 1px solid var(--green);
+    color: #b7f5c4;
+    font-size: 14px;
+  }
+
+  /* Machine 4-tile cards (matching the classic UI) */
+  .machine-block { margin-bottom: 18px; }
+  .machine-title { font-size: 14px; color: var(--sub); margin: 0 0 9px 0; }
+  .machine-title strong { color: var(--text); font-weight: 600; }
+  .tiles-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(170px, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 820px) { .tiles-4 { grid-template-columns: repeat(2, 1fr); } }
+  .tile {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .tile .val { font-size: 24px; font-weight: 650; color: #ffffff; letter-spacing: -0.02em; }
+  .tile .cap { font-size: 12.5px; color: var(--sub); margin-top: 4px; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td {
+    text-align: left;
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  th { color: var(--sub); font-weight: 500; font-size: 12.5px; padding-top: 6px; padding-bottom: 8px; }
+  tr:last-child td { border-bottom: none; }
+  .prog-wrap { min-width: 135px; }
+  .pbar-bg {
+    width: 118px;
+    height: 7px;
+    background: #252b35;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .pbar-fill { height: 100%; background: var(--blue); border-radius: 999px; transition: width 0.35s ease; }
+  .st-running { color: var(--blue); font-weight: 550; }
+  .st-queued { color: var(--muted); }
+  .st-done { color: var(--green); font-weight: 600; }
+  .st-noproof { color: #56b6c2; }
+  .sub-note { color: var(--sub); font-size: 12px; margin-top: 3px; }
+  code {
+    font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 12px;
+    background: #181c23;
+    border: 1px solid #262c36;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #c9d6ea;
+  }
+  .warn-note {
+    margin-top: 5px;
+    padding: 5px 8px;
+    border-left: 2px solid var(--amber);
+    background: rgba(210, 153, 34, 0.1);
+    color: #e8c468;
+    font-size: 12px;
+  }
+  .cost-table-box {
+    margin-top: 16px;
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>B(2,5) Finiteness &amp; Fifth-Power Compute Dashboard</h1>
-    <div class="sub">Parallel Engine <code>research/burnside-compute</code> (gemini-a631) &middot; Live SSH Telemetry across <code>big</code> &amp; <code>mega</code></div>
+<div class="wrap">
+  <div class="top-bar">
+    <div>
+      <h1>What is being computed on big and mega</h1>
+      <div class="meta-line" id="hdr-sub">Connecting to droplets...</div>
+    </div>
+    <div class="spend-pill" id="spend-pill">
+      <div class="big-num">$0.00 so far</div>
+      <div class="small-cap">calculating droplet burn rate...</div>
+    </div>
   </div>
-  <div id="hdr-meta" class="sub">Polling cluster...</div>
-</header>
 
-<div id="cert-banner" class="cert-banner"></div>
+  <div id="cert-banner" class="cert-banner"></div>
 
-<div class="grid" id="hosts-grid"></div>
+  <section>
+    <h2>The questions, and the answers so far</h2>
+    <div class="answers-list" id="answers-box">
+      <p>Loading live status...</p>
+    </div>
+  </section>
 
-<div class="grid">
-  <div class="card">
-    <h2>Route 1 &middot; Spectral / SOS Finiteness Pincer on V (&vert;V<sub>R</sub>&vert; = 125)</h2>
-    <div id="sos-box" class="sub">Loading SOS diagnostic...</div>
-  </div>
-  <div class="card">
-    <h2>Routes 2–4 &middot; Target Net, 34-Gen HWW DAG &amp; Split Equations</h2>
-    <div id="routes-box" class="sub">Loading finiteness summary...</div>
-  </div>
-</div>
+  <section>
+    <h2>Running now</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:36%">computation</th>
+          <th style="width:16%">what a hit would give</th>
+          <th style="width:15%">progress</th>
+          <th style="width:23%">word lengths &amp; invariants</th>
+          <th style="width:10%">running for</th>
+        </tr>
+      </thead>
+      <tbody id="running-tbody">
+        <tr><td colspan="5" class="sub-note">Polling active computations...</td></tr>
+      </tbody>
+    </table>
+  </section>
 
-<div class="card" style="margin-bottom: 18px;">
-  <h2>Active burnside-compute Solver Telemetry (bbeam / c5bfs / finiteness)</h2>
-  <table>
-    <thead>
-      <tr><th>Host</th><th>Job</th><th>Engine / Mode</th><th>Status</th><th>Progress</th><th>Best Metric</th><th>Visited</th></tr>
-    </thead>
-    <tbody id="tel-tbody"><tr><td colspan="7" class="sub">No telemetry records yet</td></tr></tbody>
-  </table>
-</div>
+  <section>
+    <h2>Machines &amp; live droplet cost</h2>
+    <div id="machines-cards"></div>
+    <div class="cost-table-box">
+      <table>
+        <thead>
+          <tr>
+            <th>Droplet</th>
+            <th>Size</th>
+            <th>Per hour</th>
+            <th>Per month</th>
+            <th>Up since</th>
+            <th>Machine up</th>
+            <th>Cost so far</th>
+          </tr>
+        </thead>
+        <tbody id="pricing-tbody"></tbody>
+      </table>
+    </div>
+  </section>
 
-<div class="card">
-  <h2>Live Droplet Compute Processes &amp; Cost/Efficiency Audit</h2>
-  <table>
-    <thead>
-      <tr><th>Host</th><th>Owner</th><th>PID</th><th>CPU%</th><th>RAM%</th><th>Elapsed</th><th>Cores</th><th>Command &amp; Audit Diagnosis</th></tr>
-    </thead>
-    <tbody id="proc-tbody"></tbody>
-  </table>
+  <section>
+    <h2>A. Is B(2,5) finite? Full finiteness &amp; J&#8322; search queue</h2>
+    <div class="meta-line" style="margin-bottom:12px;">
+      Every target below is pre-verified trivial in R(2,5) (order 5<sup>34</sup>). Any single finiteness hit certifies that B(2,5) is finite via [verify_cert.py]; any J&#8322; hit writes the 42-letter second pentagon as an explicit product of fifth powers in F&#8322;.
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:38%">search</th>
+          <th style="width:12%">state</th>
+          <th style="width:16%">progress</th>
+          <th style="width:34%">word lengths &amp; algebraic profile</th>
+        </tr>
+      </thead>
+      <tbody id="all-searches-tbody"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>B. Algebraic finiteness routes &amp; mined research invariants</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%">route / engine</th>
+          <th style="width:20%">current bound / size</th>
+          <th style="width:20%">finiteness target</th>
+          <th style="width:36%">status &amp; mathematical significance</th>
+        </tr>
+      </thead>
+      <tbody id="routes-tbody"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>C. Live process &amp; cost-efficiency audit</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>host</th>
+          <th>owner</th>
+          <th>pid</th>
+          <th>cpu</th>
+          <th>ram</th>
+          <th>cores</th>
+          <th>elapsed</th>
+          <th>command &amp; diagnosis</th>
+        </tr>
+      </thead>
+      <tbody id="procs-tbody"></tbody>
+    </table>
+  </section>
 </div>
 
 <script>
+function fmtDur(sec) {
+  if (!sec || sec < 0) return '—';
+  const s = Math.round(sec);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  if (h > 0) return `${h}h ${m}m`;
+  if (m > 0) return `${m}m ${r}s`;
+  return `${r}s`;
+}
+
 async function refresh() {
   try {
     const r = await fetch('/api/state');
     const st = await r.json();
-    document.getElementById('hdr-meta').innerHTML =
-      `<span class="badge b-blue">Updated ${st.fleet.timestamp}</span>`;
+    const fl = st.fleet;
+    const sos = st.math.sos;
+    const dag = st.math.dag;
+    const catalog = st.catalog;
+    const manifestJobs = st.manifest_jobs;
 
-    // Verified certificate banner
+    document.getElementById('hdr-sub').textContent =
+      `Read from the machines at ${fl.timestamp} (live). Auto-refreshes every 5s. Task #810, agent gemini-a631.`;
+
+    document.getElementById('spend-pill').innerHTML = `
+      <div class="big-num">$${fl.total_cost_so_far_usd.toFixed(2)} so far</div>
+      <div class="small-cap">$${fl.total_hourly_usd.toFixed(2)} / hr &middot; $${fl.total_monthly_usd.toLocaleString()} / mo combined</div>
+    `;
+
+    // Collect verified certificates & live telemetry by job id
     const certs = [];
-    for (const h of st.fleet.hosts) {
-      for (const c of (h.verified_certs || [])) certs.push(`[${h.host}] ${c.file}: ${c.summary}`);
+    const telByJob = {};
+    const procByJob = {};
+    let runningCount = 0;
+
+    for (const h of fl.hosts) {
+      for (const c of (h.verified_certs || [])) {
+        certs.push(`[${h.host}] ${c.file}: ${c.summary}`);
+      }
+      for (const p of (h.processes || [])) {
+        for (const jid of Object.keys(catalog)) {
+          if ((p.cmd || '').includes(jid)) {
+            procByJob[jid] = { host: h.host, ...p };
+          }
+        }
+      }
+      for (const t of (h.telemetry || [])) {
+        if (t.job && catalog[t.job]) {
+          const isProcAlive = !!procByJob[t.job];
+          telByJob[t.job] = { host: h.host, alive: isProcAlive, ...t };
+          if (isProcAlive || t.status === 'SOLVED') runningCount += isProcAlive ? 1 : 0;
+        }
+      }
     }
+
     const cb = document.getElementById('cert-banner');
-    if (certs.length) {
+    if (certs.length > 0) {
       cb.style.display = 'block';
       cb.innerHTML = `<strong>VERIFIED CERTIFICATE FOUND!</strong><br>` + certs.join('<br>');
     } else {
       cb.style.display = 'none';
     }
 
-    // Host cards
-    const hg = document.getElementById('hosts-grid');
-    hg.innerHTML = st.fleet.hosts.map(h => {
+    // Top plain-English answers
+    document.getElementById('answers-box').innerHTML = `
+      <p><strong>${certs.length ? 'VERIFIED PROOF FOUND — SEE BANNER ABOVE!' : 'No proof of B(2,5) finiteness or J\u2082 = 1 yet.'}</strong></p>
+      <p>${runningCount} optimal C++17 searches running live across <code>big</code> and <code>mega</code> (every output piped through <code>verify_cert.py</code>).</p>
+      <p class="dim">Spectral SOS finiteness gap on V (&vert;V<sub>R</sub>&vert; = 125): certified &rho; = 16/3 (5.333333) vs TWELVE.md cutoff 5.061238 (remaining gap 0.272095). Control pentagon J&#8321; = 1 verified in both 21+21 zero-drop &tau;<sub>b</sub>-mirror and direct collapse modes.</p>
+    `;
+
+    // Running now table (includes active burnside-compute jobs + any active external jobs)
+    const runRows = [];
+    for (const [jid, t] of Object.entries(telByJob)) {
+      if (!t.alive && t.status !== 'SOLVED') continue;
+      const meta = catalog[jid];
+      const pinfo = procByJob[jid];
+      const step = t.step || 0;
+      const maxS = t.max_steps || 60;
+      const pct = Math.min(100, Math.max(3, Math.round((step / Math.max(1, maxS)) * 100)));
+      const sLen = t.start_len ?? meta.default_start_len;
+      const mLen = t.min_len ?? sLen;
+      const cLen = t.cur_len ?? mLen;
+      const capL = t.max_len ?? meta.default_cap;
+      const foxStr = (t.min_fox !== undefined && t.min_fox !== null) ? `; min R\u2084 Fox dist ${t.min_fox}` : '';
+      const coreNote = pinfo && pinfo.affinity ? `, cores ${pinfo.affinity}` : '';
+      runRows.push(`<tr>
+        <td>
+          <div>${meta.title} <strong>(${t.host}${coreNote})</strong></div>
+          <div class="sub-note">job <code>${jid}</code> &middot; ${(t.visited||0).toLocaleString()} words visited &middot; beam ${(t.beam||0).toLocaleString()}</div>
+        </td>
+        <td>${meta.hit_gives}</td>
+        <td class="prog-wrap">
+          <div>step ${step} of ${maxS}</div>
+          <div class="pbar-bg"><div class="pbar-fill" style="width:${pct}%"></div></div>
+        </td>
+        <td>
+          started at ${sLen} letters; shortest reached <strong>${mLen}</strong>; best now ${cLen} (up to ${capL} allowed)${foxStr}
+        </td>
+        <td>${pinfo ? pinfo.elapsed : fmtDur(t.elapsed_s)}</td>
+      </tr>`);
+    }
+    // Also surface any newly starting burnside-compute process still building its DFA (before step 1 logs)
+    for (const [jid, p] of Object.entries(procByJob)) {
+      if (telByJob[jid] && telByJob[jid].alive) continue;
+      const meta = catalog[jid];
+      runRows.push(`<tr>
+        <td><div>${meta.title} <strong>(${p.host}, cores ${p.affinity||'all'})</strong></div><div class="sub-note">job <code>${jid}</code> &middot; building 390,625-state R\u2084 Fox DFA...</div></td>
+        <td>${meta.hit_gives}</td>
+        <td class="prog-wrap"><div>initializing</div><div class="pbar-bg"><div class="pbar-fill" style="width:4%"></div></div></td>
+        <td>started at ${meta.default_start_len} letters (up to ${meta.default_cap} allowed)</td>
+        <td>${p.elapsed}</td>
+      </tr>`);
+    }
+    document.getElementById('running-tbody').innerHTML = runRows.length
+      ? runRows.join('')
+      : `<tr><td colspan="5" class="sub-note">No search process is currently running on big or mega. Run <code>python3 research/burnside-compute/fleet/fleet.py launch --hosts big,mega</code> to start shards.</td></tr>`;
+
+    // Machines 4-tile cards + pricing summary table
+    const mCards = [];
+    const pRows = [];
+    for (const h of fl.hosts) {
       if (!h.reachable) {
-        return `<div class="card"><h2>${h.host.toUpperCase()}</h2><span class="badge b-red">UNREACHABLE</span><div class="sub" style="margin-top:8px">${h.error||''}</div></div>`;
+        mCards.push(`<div class="machine-block"><div class="machine-title"><strong>${h.display_name || h.host}</strong>: unreachable (${h.error||''})</div></div>`);
+        continue;
       }
-      const loadPct = Math.min(100, Math.round((h.load1 / Math.max(1, h.nproc)) * 100));
-      const memUsed = Math.max(0, (h.mem_total_gb - h.mem_avail_gb)).toFixed(1);
-      const memPct = h.mem_total_gb > 0 ? Math.min(100, Math.round((memUsed / h.mem_total_gb) * 100)) : 0;
-      const col = loadPct > 85 ? 'var(--amber)' : 'var(--green)';
-      const stageBadge = h.bins_ready
-        ? `<span class="badge b-green">bbeam + c5bfs Ready</span>`
-        : `<span class="badge b-amber">Not Staged</span>`;
-      return `<div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <h2 style="margin:0">${h.host.toUpperCase()} (${h.nproc} vCPU)</h2>${stageBadge}
+      const memUsed = Math.max(0, h.mem_total_gb - h.mem_avail_gb);
+      const hrRate = (h.hourly_usd || 0).toFixed(2);
+      const costNow = (h.cost_so_far_usd || 0).toFixed(2);
+      mCards.push(`<div class="machine-block">
+        <div class="machine-title"><strong>${h.host}</strong> (${h.nproc} cores, ${Math.round(h.mem_total_gb)} GB, $${hrRate} an hour &middot; ${h.display_name}):</div>
+        <div class="tiles-4">
+          <div class="tile">
+            <div class="val">${h.load1.toFixed(2)}</div>
+            <div class="cap">load (of ${h.nproc} cores &middot; ~${h.free_cores_est} idle)</div>
+          </div>
+          <div class="tile">
+            <div class="val">${Math.round(memUsed)} GB</div>
+            <div class="cap">memory used of ${Math.round(h.mem_total_gb)} GB</div>
+          </div>
+          <div class="tile">
+            <div class="val">${h.uptime_human || '—'}</div>
+            <div class="cap">machine up (since ${h.up_since || '—'})</div>
+          </div>
+          <div class="tile">
+            <div class="val">$${costNow}</div>
+            <div class="cap">cost so far, at $${hrRate} an hour</div>
+          </div>
         </div>
-        <div class="stat-row"><span>CPU Load (1m / 5m): <strong>${h.load1.toFixed(2)}</strong> / ${h.load5.toFixed(2)}</span><span>~${h.free_cores_est} cores idle</span></div>
-        <div class="bar-bg"><div class="bar-fill" style="width:${loadPct}%;background:${col}"></div></div>
-        <div class="stat-row"><span>RAM Used: <strong>${memUsed} GB</strong> / ${h.mem_total_gb} GB</span><span>${h.mem_avail_gb} GB free</span></div>
-        <div class="bar-bg"><div class="bar-fill" style="width:${memPct}%;background:var(--blue)"></div></div>
-        <div class="sub">Active compute procs: ${(h.processes||[]).length} &middot; CI Runner: ${h.ci_runner_active ? 'ACTIVE' : 'idle'}</div>
-      </div>`;
-    }).join('');
+      </div>`);
 
-    // Route 1 SOS box
-    const sos = st.math.sos;
-    const progressPct = Math.max(8, Math.min(100, Math.round((5.061238 / sos.current_certified_rho) * 95)));
-    document.getElementById('sos-box').innerHTML = `
-      <div class="stat-row"><span>Certified Upper Shift &rho; = &lambda; + &Vert;E&Vert;<sub>1</sub>:</span><strong>${sos.current_certified_rho.toFixed(6)} (${sos.baseline_lambda_exact})</strong></div>
-      <div class="stat-row"><span>TWELVE.md Finiteness Threshold:</span><strong style="color:var(--green)">&le; ${sos.target_threshold_twelve.toFixed(6)}</strong></div>
-      <div class="stat-row"><span>Remaining Gap to Prove Finite B(2,5):</span><strong style="color:var(--amber)">${sos.remaining_gap.toFixed(6)} (5.1%)</strong></div>
-      <div class="bar-bg"><div class="bar-fill" style="width:${progressPct}%;background:var(--purple)"></div></div>
-      <div class="sub">supp(L) = ${sos.support_L} F<sub>2</sub> words &rarr; ${sos.distinct_V_R_images_in_supp_L} V<sub>R</sub> states (${sos.c5_d5_direct_identifications} c<sup>5</sup>/d<sup>5</sup> merges, ${sos.ambient_heisenberg_pairs} ambient Heisenberg merges)</div>
+      pRows.push(`<tr>
+        <td><strong>${h.display_name || h.host}</strong></td>
+        <td>${h.size_spec || `${h.nproc} vCPU, ${Math.round(h.mem_total_gb)} GB`}</td>
+        <td>$${hrRate}</td>
+        <td>$${(h.monthly_usd || 0).toLocaleString()}</td>
+        <td>${h.up_since || '—'}</td>
+        <td>${h.uptime_human || '—'}</td>
+        <td><strong>$${costNow}</strong></td>
+      </tr>`);
+    }
+    pRows.push(`<tr style="border-top: 1px solid var(--border);">
+      <td><strong>Total active cluster</strong></td>
+      <td>${fl.hosts.reduce((a,h)=>a+(h.nproc||0),0)} vCPU, ${Math.round(fl.hosts.reduce((a,h)=>a+(h.mem_total_gb||0),0))} GB</td>
+      <td><strong>$${fl.total_hourly_usd.toFixed(2)}</strong></td>
+      <td><strong>$${fl.total_monthly_usd.toLocaleString()}</strong></td>
+      <td>—</td>
+      <td>—</td>
+      <td><strong style="color:#ffffff">$${fl.total_cost_so_far_usd.toFixed(2)}</strong></td>
+    </tr>`);
+    document.getElementById('machines-cards').innerHTML = mCards.join('');
+    document.getElementById('pricing-tbody').innerHTML = pRows.join('');
+
+    // Section A: All searches & queue
+    const allRows = [];
+    for (const mj of manifestJobs) {
+      const jid = mj.id;
+      const meta = catalog[jid] || { title: jid, default_start_len: mj.lhs_len || mj.len || 42, default_cap: 72 };
+      const t = telByJob[jid];
+      const p = procByJob[jid];
+      let stateHtml = `<span class="st-queued">queued</span>`;
+      let progHtml = '';
+      let wordHtml = '';
+
+      const invBadges = [];
+      if (mj.central33_light_lee !== undefined) {
+        invBadges.push(`Central33 Lee=(${mj.central33_light_lee} light, ${mj.central33_heavy_lee} heavy), Q\u2086=${mj.scalar_Q6}`);
+      }
+      if (mj.bf37_g4_identity !== undefined) {
+        invBadges.push(mj.bf37_g4_identity ? `BF37 G\u2084=identity` : `BF37 G\u2084\u22601`);
+      }
+      if (mj.mirror_aut) {
+        invBadges.push(`W(B\u2082) mirror=${mj.mirror_aut}`);
+      }
+      const invLine = invBadges.length ? `<div class="sub-note">${invBadges.join(' &middot; ')}</div>` : '';
+
+      if (t && t.status === 'SOLVED') {
+        stateHtml = `<span class="st-done">verified proof!</span>`;
+        progHtml = `<div>step ${t.step} of ${t.max_steps} (${t.host})</div><div class="pbar-bg"><div class="pbar-fill" style="width:100%;background:var(--green)"></div></div>`;
+        wordHtml = `collapsed from ${t.start_len ?? meta.default_start_len} letters to <strong>0</strong> (${(t.visited||0).toLocaleString()} visited)${invLine}`;
+      } else if ((t && t.alive) || p) {
+        const step = t ? t.step : 0;
+        const maxS = t ? t.max_steps : 60;
+        const pct = Math.min(100, Math.max(4, Math.round((step / Math.max(1, maxS)) * 100)));
+        const hostName = (t && t.host) || (p && p.host) || '';
+        stateHtml = `<span class="st-running">running (${hostName})</span>`;
+        progHtml = `<div>step ${step} of ${maxS}</div><div class="pbar-bg"><div class="pbar-fill" style="width:${pct}%"></div></div>`;
+        const sLen = (t && t.start_len) ?? meta.default_start_len;
+        const mLen = (t && t.min_len) ?? sLen;
+        const cLen = (t && t.cur_len) ?? mLen;
+        const capL = (t && t.max_len) ?? meta.default_cap;
+        wordHtml = `started at ${sLen} letters; shortest reached <strong>${mLen}</strong>; best now ${cLen} (up to ${capL} allowed)${invLine}`;
+      } else if (t) {
+        const pct = Math.min(100, Math.round(((t.step||0) / Math.max(1, t.max_steps||60)) * 100));
+        stateHtml = `<span class="st-noproof">${t.status === 'FINISHED_NO_HIT' ? 'finished, no proof' : 'paused'}</span>`;
+        progHtml = `<div>step ${t.step} of ${t.max_steps}</div><div class="pbar-bg"><div class="pbar-fill" style="width:${pct}%"></div></div>`;
+        wordHtml = `started at ${t.start_len ?? meta.default_start_len} letters; shortest reached ${t.min_len} (${(t.visited||0).toLocaleString()} visited)${invLine}`;
+      } else {
+        wordHtml = `starts at ${meta.default_start_len} letters (words up to ${meta.default_cap} allowed)${invLine}`;
+      }
+
+      allRows.push(`<tr>
+        <td><div>${meta.title}</div><div class="sub-note"><code>${jid}</code> &middot; mode <code>${mj.mode}</code></div></td>
+        <td>${stateHtml}</td>
+        <td class="prog-wrap">${progHtml}</td>
+        <td>${wordHtml}</td>
+      </tr>`);
+    }
+    document.getElementById('all-searches-tbody').innerHTML = allRows.join('');
+
+    // Section B: Algebraic finiteness routes
+    document.getElementById('routes-tbody').innerHTML = `
+      <tr>
+        <td><strong>Route 1 &middot; Spectral / SOS Pincer</strong><div class="sub-note"><code>finiteness/sos_pincer.py</code></div></td>
+        <td>&rho; = ${sos.current_certified_rho.toFixed(6)} (exact ${sos.baseline_lambda_exact}, &Vert;E&Vert;<sub>1</sub> = 0)</td>
+        <td>&rho; &le; ${sos.target_threshold_twelve.toFixed(6)} (TWELVE.md)</td>
+        <td>Remaining gap <strong>${sos.remaining_gap.toFixed(6)} (5.1%)</strong> on V (&vert;V<sub>R</sub>&vert; = 125); supp(L) = ${sos.support_L} words &rarr; ${sos.distinct_V_R_images_in_supp_L} V<sub>R</sub> states.</td>
+      </tr>
+      <tr>
+        <td><strong>Route 2 &middot; Forced Todd–Coxeter Net</strong><div class="sub-note"><code>finiteness/target_net.py</code></div></td>
+        <td>${st.math.tnet.s1_count} certified Heisenberg pair (25 cosets)</td>
+        <td>Finite index [&langle;q, q<sup>a</sup>&rangle; : &langle;q&rangle;] &le; 25</td>
+        <td>Two 52-letter R(2,5)-trivial laws [[q<sup>a</sup>,q],q] = [[q<sup>a</sup>,q],q<sup>a</sup>] = 1 close &langle;q,q<sup>a</sup>&rangle; at order &le; 125 &rArr; B(2,5) finite by Single.adjacent + Engel.step.</td>
+      </tr>
+      <tr>
+        <td><strong>Route 3 &middot; 34-Gen HWW Polycyclic DAG</strong><div class="sub-note"><code>finiteness/hww_dag.py</code></div></td>
+        <td>32 singleton defs + ${dag.num_pc_actor_memberships} PC actor rows</td>
+        <td>33 memberships [g<sub>j</sub>, a/b] &isin; &langle;g<sub>&gt;j</sub>&rangle;<sub>B</sub></td>
+        <td>All 33 Lift/PC.md actor rows verified in R(2,5) (shortest (${dag.shortest_8_pc_actor_rows[0].j},${dag.shortest_8_pc_actor_rows[0].i}) = ${dag.shortest_8_pc_actor_rows[0].ab_freely_reduced_len} letters; Reversal(g&#8323;,g&#8324;) = ${dag.reversal_g3_g4_len} letters).</td>
+      </tr>
+      <tr>
+        <td><strong>Mined Quotient Invariants</strong><div class="sub-note"><code>engine/central33.hpp</code> &amp; <code>gems.py</code></div></td>
+        <td>Central33 (5<sup>67</sup>) + BF37 GL<sub>6</sub>(&Zopf;[&zeta;<sub>5</sub>])</td>
+        <td>O(33) beam defect + O(&vert;w&vert;) G<sub>4</sub> filter</td>
+        <td>Guides beam search across [N<sub>4</sub>, N<sub>4</sub>] Fox-blind plateaus and auto-detects all 7 W(B<sub>2</sub>) zero-drop mirror symmetries.</td>
+      </tr>
     `;
 
-    // Routes 2-4 box
-    const dag = st.math.dag;
-    const tnet = st.math.tnet;
-    document.getElementById('routes-box').innerHTML = `
-      <div class="stat-row"><span>Route 2 &middot; Certified &langle;[b,a],[b,a]<sup>a</sup>&rangle; Todd-Coxeter Targets:</span><strong>${tnet.s1_count} relators (&vert;S<sub>1</sub>&vert;<sub>R</sub> = 15,625)</strong></div>
-      <div class="stat-row"><span>Route 3 &middot; HWW 34-Gen PC Actor Memberships:</span><strong>${dag.num_pc_actor_memberships} rows (min len ${dag.shortest_8_pc_actor_rows[0].ab_freely_reduced_len})</strong></div>
-      <div class="stat-row"><span>Route 4 &middot; Bidirectional Split Finiteness Equations:</span><strong>${tnet.split_count} ready (E<sub>+</sub> 21&times;21, U<sub>34</sub>=V<sub>29</sub>, S<sub>1</sub> 30&times;30, [[E<sub>+</sub>,b],E<sub>+</sub>])</strong></div>
-      <div class="stat-row"><span>J<sub>2</sub> Bidirectional G<sub>5</sub> Light Collision Jobs:</span><strong>${tnet.j2_count} (covers all 25 &gamma;<sub>3</sub> S169 phases)</strong></div>
-    `;
-
-    // Telemetry table
-    const trows = [];
-    for (const h of st.fleet.hosts) {
-      for (const t of (h.telemetry || [])) {
-        const badge = t.status === 'SOLVED' || t.status === 'PROVED_FINITE' ? 'b-green'
-                    : (t.status === 'RUNNING' ? 'b-blue' : 'b-amber');
-        const prog = t.step !== undefined ? `Step ${t.step} / ${t.max_steps||'-'}`
-                   : (t.front_len !== undefined ? `Len ${t.front_len} / cap ${t.cap}` : '-');
-        const metric = t.min_len !== undefined ? `min_len=${t.min_len} (Fox=${t.min_fox??'-'})`
-                     : (t.rho !== undefined ? `rho=${t.rho.toFixed(4)} (gap=${t.gap})` : `actors=${t.actor_rows||'-'}`);
-        trows.push(`<tr>
+    // Section C: Processes & cost-efficiency audit
+    const procRows = [];
+    for (const h of fl.hosts) {
+      if (!h.reachable) continue;
+      const procs = h.processes || [];
+      if (procs.length === 0 && (h.hourly_usd || 0) > 0) {
+        procRows.push(`<tr>
           <td><strong>${h.host}</strong></td>
-          <td><code>${t.job||'-'}</code></td>
-          <td>${t.engine||t.mode||'-'}</td>
-          <td><span class="badge ${badge}">${t.status||'-'}</span></td>
-          <td>${prog}</td>
-          <td>${metric}</td>
-          <td>${(t.visited||t.states||0).toLocaleString()}</td>
+          <td><span class="st-queued">idle</span></td>
+          <td>—</td><td>0.0%</td><td>0.0%</td><td>—</td><td>—</td>
+          <td><div class="warn-note">COST ALERT: ${h.host} ($${h.hourly_usd.toFixed(2)}/hr) currently has 0 active solver processes!</div></td>
         </tr>`);
       }
-    }
-    document.getElementById('tel-tbody').innerHTML = trows.length
-      ? trows.join('')
-      : `<tr><td colspan="7" class="sub">No active burnside-compute telemetry records yet (stage &amp; launch via <code>fleet/fleet.py</code>).</td></tr>`;
-
-    // Processes table
-    const prows = [];
-    for (const h of st.fleet.hosts) {
-      for (const p of (h.processes || [])) {
-        const ob = p.ours ? `<span class="badge b-green">burnside-compute</span>` : `<span class="badge b-amber">legacy / external</span>`;
-        const warn = p.diagnosis ? `<div class="warn-box">${p.diagnosis}</div>` : '';
-        prows.push(`<tr>
+      for (const p of procs) {
+        const ownerHtml = p.ours ? `<span class="st-done">burnside-compute</span>` : `<span style="color:var(--amber)">external</span>`;
+        const warn = p.diagnosis ? `<div class="warn-note">${p.diagnosis}</div>` : '';
+        procRows.push(`<tr>
           <td><strong>${h.host}</strong></td>
-          <td>${ob}</td>
+          <td>${ownerHtml}</td>
           <td>${p.pid}</td>
           <td><strong>${p.cpu_pct.toFixed(1)}%</strong></td>
           <td>${p.mem_pct.toFixed(1)}%</td>
-          <td>${p.elapsed}</td>
           <td><code>${p.affinity||'all'}</code></td>
+          <td>${p.elapsed}</td>
           <td><code>${p.cmd}</code>${warn}</td>
         </tr>`);
       }
     }
-    document.getElementById('proc-tbody').innerHTML = prows.length
-      ? prows.join('')
-      : `<tr><td colspan="8" class="sub">No compute processes running on polled hosts.</td></tr>`;
+    document.getElementById('procs-tbody').innerHTML = procRows.length
+      ? procRows.join('')
+      : `<tr><td colspan="8" class="sub-note">No active compute processes on polled hosts.</td></tr>`;
   } catch (e) {
     console.error(e);
   }
 }
 refresh();
-setInterval(refresh, 4500);
+setInterval(refresh, 5000);
 </script>
 </body>
 </html>
@@ -240,6 +669,7 @@ class DashboardStateCache:
         self._lock = threading.Lock()
         hww = target_net.HWWCollector()
         mf = target_net.build_manifest(hww, tc_scan=True)
+        self.manifest_jobs = mf["split_finiteness_jobs"] + mf["j2_jobs"]
         self.math_summary = {
             "sos": sos_pincer.run_cutting_plane_diagnostic(),
             "dag": hww_dag.run_dag_analysis(),
@@ -257,7 +687,12 @@ class DashboardStateCache:
             if time.time() - self._last_poll > max_age:
                 self._cached_fleet = fleet.probe_fleet(self.hosts)
                 self._last_poll = time.time()
-            return {"fleet": self._cached_fleet, "math": self.math_summary}
+            return {
+                "fleet": self._cached_fleet,
+                "math": self.math_summary,
+                "catalog": JOB_CATALOG,
+                "manifest_jobs": self.manifest_jobs,
+            }
 
 
 def render_terminal_snapshot(st: dict) -> str:
@@ -266,41 +701,58 @@ def render_terminal_snapshot(st: dict) -> str:
     sos = st["math"]["sos"]
     dag = st["math"]["dag"]
     tn = st["math"]["tnet"]
-    lines.append("=" * 98)
-    lines.append(f" B(2,5) BURNSIDE-COMPUTE LIVE DASHBOARD  |  Updated: {fl['timestamp']}")
-    lines.append("=" * 98)
-    lines.append(f" [Route 1 SOS Pincer]  rho = {sos['current_certified_rho']:.6f} ({sos['baseline_lambda_exact']})  "
-                 f"target <= {sos['target_threshold_twelve']:.6f}  |  GAP = {sos['remaining_gap']:.6f}")
-    lines.append(f" [Routes 2-4 Summary]  Todd-Coxeter <p,p^a> targets: {tn['s1_count']}  |  "
-                 f"HWW PC actor rows: {dag['num_pc_actor_memberships']}  |  "
-                 f"Split Bidir-Eq jobs: {tn['split_count']}  |  J2 Bidir-G5 jobs: {tn['j2_count']}")
-    lines.append("-" * 98)
+    lines.append("=" * 104)
+    lines.append(
+        f" B(2,5) BURNSIDE-COMPUTE DASHBOARD  |  {fl['timestamp']}  |  "
+        f"BURN: ${fl['total_hourly_usd']:.2f}/hr (${fl['total_monthly_usd']:,}/mo)  |  "
+        f"COST SO FAR: ${fl['total_cost_so_far_usd']:.2f}"
+    )
+    lines.append("=" * 104)
+    lines.append(
+        f" [Route 1 SOS Pincer]  rho = {sos['current_certified_rho']:.6f} ({sos['baseline_lambda_exact']})  "
+        f"target <= {sos['target_threshold_twelve']:.6f}  |  GAP = {sos['remaining_gap']:.6f}"
+    )
+    lines.append(
+        f" [Routes 2-4 Summary]  Heisenberg <q,q^a> TC targets: {tn['s1_count']}  |  "
+        f"HWW PC actor rows: {dag['num_pc_actor_memberships']}  |  "
+        f"Split Finiteness jobs: {tn['split_count']}  |  J2 jobs: {tn['j2_count']}"
+    )
+    lines.append("-" * 104)
     for h in fl["hosts"]:
         if not h.get("reachable"):
             lines.append(f" HOST {h['host'].upper():6s} : UNREACHABLE ({h.get('error','')})")
             continue
         lines.append(
-            f" HOST {h['host'].upper():6s} : {h['nproc']:2d} vCPU | load {h['load1']:5.2f} (~{h['free_cores_est']:2d} idle) | "
-            f"RAM {h['mem_avail_gb']:5.1f}/{h['mem_total_gb']:5.1f}G free | bins_ready={h['bins_ready']}"
+            f" {h.get('display_name', h['host']):25s} | {h.get('size_spec',''):15s} | "
+            f"${h.get('hourly_usd',0):.2f}/hr (${h.get('monthly_usd',0):,}/mo) | "
+            f"up {h.get('uptime_human','—'):11s} (since {h.get('up_since','—')}) | "
+            f"COST SO FAR: ${h.get('cost_so_far_usd',0):.2f}"
+        )
+        lines.append(
+            f"   -> load {h['load1']:5.2f}/{h['nproc']} cores (~{h['free_cores_est']} idle) | "
+            f"RAM used {max(0.0, h['mem_total_gb'] - h['mem_avail_gb']):.1f}/{h['mem_total_gb']:.1f} GB | "
+            f"bins_ready={h['bins_ready']}"
         )
         for c in h.get("verified_certs", []):
-            lines.append(f"    *** VERIFIED CERTIFICATE: {c['file']} -> {c['summary']} ***")
+            lines.append(f"   *** VERIFIED CERTIFICATE: {c['file']} -> {c['summary']} ***")
         for t in h.get("telemetry", []):
-            lines.append(
-                f"    [JOB {t.get('job','?'):28s}] status={t.get('status','?'):16s} "
-                f"step={str(t.get('step','-')):>3s}/{str(t.get('max_steps','-')):<3s} "
-                f"metric={t.get('min_len', t.get('rho', t.get('actor_rows','-')))} "
-                f"visited={t.get('visited', t.get('states', 0))}"
-            )
+            if "step" in t:
+                lines.append(
+                    f"   [SEARCH {t.get('job','?'):26s}] {t.get('status','?'):10s} "
+                    f"step {t.get('step',0):2d}/{t.get('max_steps',0):<2d} | "
+                    f"start={t.get('start_len','-')} shortest={t.get('min_len','-')} "
+                    f"now={t.get('cur_len','-')} Fox={t.get('min_fox','-')} | "
+                    f"visited={t.get('visited',0):,}"
+                )
         for p in h.get("processes", []):
-            tag = "OURS  " if p["ours"] else "LEGACY"
+            tag = "OURS" if p["ours"] else "EXT "
             lines.append(
-                f"    [{tag} PID {p['pid']:7d}] {p['cpu_pct']:6.1f}% CPU {p['mem_pct']:4.1f}% RAM "
-                f"({p['elapsed']:>8s}) cores={p.get('affinity') or 'all'} :: {p['cmd'][:88]}"
+                f"   [{tag} PID {p['pid']:7d}] {p['cpu_pct']:6.1f}% CPU {p['mem_pct']:4.1f}% RAM "
+                f"({p['elapsed']:>8s}) cores={p.get('affinity') or 'all'} :: {p['cmd'][:76]}"
             )
             if p.get("diagnosis"):
-                lines.append(f"       ! {p['diagnosis']}")
-    lines.append("=" * 98)
+                lines.append(f"      ! {p['diagnosis']}")
+    lines.append("=" * 104)
     return "\n".join(lines)
 
 

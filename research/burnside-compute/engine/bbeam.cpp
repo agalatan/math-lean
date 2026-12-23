@@ -326,7 +326,8 @@ struct IncrementalFoxWorkspace {
     log.push_back(key);
   }
 
-  int seed_parent(const BurnsideQuotientDFA &dfa, const string &w, vector<uint32_t> &pref_st) {
+  int seed_parent(const BurnsideQuotientDFA &dfa, const string &w, vector<uint32_t> &pref_st,
+                  const string *opp_w = nullptr) {
     for (uint32_t k : parent_touched) cnt[k] = 0;
     parent_touched.clear();
     base_l1 = 0;
@@ -344,6 +345,18 @@ struct IncrementalFoxWorkspace {
       }
     }
     pref_st[w.size()] = s;
+    if (opp_w) {
+      uint32_t so = 0;
+      for (unsigned char c : *opp_w) {
+        if (c < 2) {
+          add_edge((so << 1) | uint32_t(c), -1, base_l1, parent_touched);
+          so = dfa.step[so][c];
+        } else {
+          so = dfa.step[so][c];
+          add_edge((so << 1) | uint32_t(c & 1), +1, base_l1, parent_touched);
+        }
+      }
+    }
     return base_l1;
   }
 
@@ -597,14 +610,15 @@ int main(int argc, char **argv) {
     trie[cur].brick_ids.push_back(bid);
   }
 
-  auto log_telemetry = [&](int step, const string &status, int min_len, int min_fox,
-                           size_t visited_sz, double dt_s) {
+  auto log_telemetry = [&](int step, const string &status, int start_len, int min_len, int cur_len,
+                           int min_fox, size_t visited_sz, double dt_s) {
     if (telemetry_path.empty()) return;
     ofstream tf(telemetry_path, ios::app);
     double elapsed = chrono::duration<double>(chrono::steady_clock::now() - t_boot).count();
     tf << "{\"job\":\"" << job_name << "\",\"mode\":\"" << mode << "\",\"step\":" << step
        << ",\"max_steps\":" << max_steps << ",\"beam\":" << beam_width << ",\"threads\":" << n_threads
-       << ",\"status\":\"" << status << "\",\"min_len\":" << min_len << ",\"min_fox\":" << min_fox
+       << ",\"status\":\"" << status << "\",\"start_len\":" << start_len << ",\"min_len\":" << min_len
+       << ",\"cur_len\":" << cur_len << ",\"max_len\":" << max_len << ",\"min_fox\":" << min_fox
        << ",\"visited\":" << visited_sz << ",\"step_s\":" << dt_s << ",\"elapsed_s\":" << elapsed << "}\n";
   };
 
@@ -625,11 +639,11 @@ int main(int argc, char **argv) {
     IncrementalFoxWorkspace ws0(dfa.num_states);
     vector<uint32_t> tmp_pref;
 
-    int fn_L = ws0.seed_parent(dfa, start_L, tmp_pref);
+    int fn_L = ws0.seed_parent(dfa, start_L, tmp_pref, &start_R);
     history.push_back({-1, 0, "", start_L, fn_L, c5_syllable_count(start_L, false), {}, 0, 0});
     reached_L[start_L] = 0;
 
-    int fn_R = ws0.seed_parent(dfa, start_R, tmp_pref);
+    int fn_R = ws0.seed_parent(dfa, start_R, tmp_pref, &start_L);
     history.push_back({-1, 0, "", start_R, fn_R, c5_syllable_count(start_R, false), {}, 1, 0});
     reached_R[start_R] = 1;
 
@@ -640,7 +654,9 @@ int main(int argc, char **argv) {
     }
 
     vector<int> beam_L = {0}, beam_R = {1};
-    int min_gap = int(free_reduce(start_L + inv_word(start_R)).size());
+    const int start_gap = int(free_reduce(start_L + inv_word(start_R)).size());
+    int min_gap = start_gap;
+    int min_fox_eq = fn_L;
 
     for (int step = 1; step <= max_steps && (!beam_L.empty() || !beam_R.empty()); ++step) {
       auto ts = chrono::steady_clock::now();
@@ -703,7 +719,8 @@ int main(int argc, char **argv) {
               int h_idx = cur_beam[bi];
               const string &w = history[h_idx].word;
               const int n = int(w.size());
-              fws.seed_parent(dfa, w, pref);
+              const string &opp_ref = (side == 0) ? start_R : start_L;
+              fws.seed_parent(dfa, w, pref, &opp_ref);
 
               for (int pos = 0; pos <= n; ++pos) {
                 uint32_t hi = pref[pos];
@@ -762,11 +779,14 @@ int main(int argc, char **argv) {
       }
 
       double dt = chrono::duration<double>(chrono::steady_clock::now() - ts).count();
+      int cur_gap = min_gap;
       if (!beam_L.empty() && !beam_R.empty()) {
-        int g = int(free_reduce(history[beam_L[0]].word + inv_word(history[beam_R[0]].word)).size());
-        if (g < min_gap) min_gap = g;
+        cur_gap = int(free_reduce(history[beam_L[0]].word + inv_word(history[beam_R[0]].word)).size());
+        if (cur_gap < min_gap) min_gap = cur_gap;
+        min_fox_eq = min({min_fox_eq, history[beam_L[0]].fox_norm, history[beam_R[0]].fox_norm});
       }
-      log_telemetry(step, hit_L >= 0 ? "SOLVED" : "RUNNING", min_gap, 0,
+      log_telemetry(step, hit_L >= 0 ? "SOLVED" : "RUNNING", start_gap, hit_L >= 0 ? 0 : min_gap,
+                    hit_L >= 0 ? 0 : cur_gap, hit_L >= 0 ? 0 : min_fox_eq,
                     reached_L.size() + reached_R.size(), dt);
 
       if (hit_L >= 0) {
@@ -788,7 +808,8 @@ int main(int argc, char **argv) {
         return 0;
       }
     }
-    log_telemetry(max_steps, "FINISHED_NO_HIT", min_gap, 0, reached_L.size() + reached_R.size(), 0.0);
+    log_telemetry(max_steps, "FINISHED_NO_HIT", start_gap, min_gap, min_gap, min_fox_eq,
+                  reached_L.size() + reached_R.size(), 0.0);
     cerr << "BIDIR_EQ finished without collision (visited=" << (reached_L.size() + reached_R.size()) << ")\n";
     return 1;
   }
@@ -1148,7 +1169,11 @@ int main(int argc, char **argv) {
 
     double dt = chrono::duration<double>(chrono::steady_clock::now() - ts).count();
     size_t vis_tot = reached_A.size() + reached_B.size();
-    log_telemetry(step, solved_A >= 0 ? "SOLVED" : "RUNNING", global_min_len, global_min_fox, vis_tot, dt);
+    int cur_best_len = beam_A.empty() ? global_min_len : int(history[beam_A[0]].word.size());
+    for (int id : beam_A) cur_best_len = min(cur_best_len, int(history[id].word.size()));
+    log_telemetry(step, solved_A >= 0 ? "SOLVED" : "RUNNING", int(true_start_A.size()),
+                  solved_A >= 0 ? 0 : global_min_len, solved_A >= 0 ? 0 : cur_best_len,
+                  solved_A >= 0 ? 0 : global_min_fox, vis_tot, dt);
 
     if (solved_A >= 0) {
       if (!bidir_conj && !is_mirror_solve) {
@@ -1249,8 +1274,8 @@ int main(int argc, char **argv) {
          << " | min_Fox=" << global_min_fox << " | " << dt << "s\n";
   }
 
-  log_telemetry(steps_completed, "FINISHED_NO_HIT", global_min_len, global_min_fox,
-                reached_A.size() + reached_B.size(), 0.0);
+  log_telemetry(steps_completed, "FINISHED_NO_HIT", int(true_start_A.size()), global_min_len,
+                global_min_len, global_min_fox, reached_A.size() + reached_B.size(), 0.0);
   cerr << "Search finished after " << steps_completed << " step(s) without collapse "
        << "(min_len=" << global_min_len << ", min_Fox=" << global_min_fox << ").\n";
   return 1;
