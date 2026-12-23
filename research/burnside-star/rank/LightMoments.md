@@ -630,6 +630,58 @@ one of the $\binom{83}{2}=3403$ pairs, checked in
 **rejectReorderings**. This proves the claim for all permutations.
 The test does not rule out changing the roots or their placements.
 
+### Exact lattice obstruction for the first two lift layers
+
+[Task #781](https://github.com/agalatan/math-lean/issues/781) ·
+codex-2127.  Change each of the 76 heavy roots on the right by an
+ordinary Lyndon commutator, keeping its placement and exponent.  For
+weights seven and eight the area-plus-degree-fourteen score still
+cannot be cleared while preserving both the degree-fifteen quotient
+and the **exact integral** BF37 translation.
+
+At weight seven there are \(18\cdot76=1368\) change columns.  Their
+twenty BF37 coordinates form an integer matrix \(A\) of rational rank
+twenty with
+\[
+ {\rm SNF}(A)=\operatorname{diag}(5^8,25^{12}).
+\]
+In particular reduction of \(A\) modulo five loses all twenty
+equations.  It is not enough to split \(A/5\) into two base-five
+digits: the second digit contains carries.
+
+The checker instead saturates the row lattice itself.  Divide the
+common factor five.  Row-reduce modulo five while carrying the exact
+integer row operations.  Every zero row gives an exact combination
+divisible by five; divide it by five and repeat.  One such enlargement
+already gives a twenty-row basis of full rank modulo five.  This is the
+five-saturation of the rational row space, so its reduction is exactly
+the annihilator of the reductions of \(\ker_{\mathbb Z}A\).
+
+Adjoin these saturated rows to the 224 degree-fifteen rows.  Their
+rank over \(\mathbb F_5\) is 123, and adjoining the score row still
+gives 123.  Thus every integral combination of the weight-seven
+changes which preserves BF37 exactly and preserves degree fifteen
+also preserves the nonzero score.  Adjoining all
+\(30\cdot76=2280\) weight-eight columns, saturating the combined
+matrix again, gives the same ranks 123 and 123.
+
+Every column is obtained from the literal changed root, not from a
+linearized formula.  [HeavyRootLattice.cjs](HeavyRootLattice.cjs)
+replays the Smith form and the exact saturation:
+
+~~~sh
+node research/burnside-star/rank/HeavyRootLattice.cjs
+node research/burnside-star/rank/HeavyRootLattice.cjs --max-weight 8
+~~~
+
+The first command needs Node.js and Python with SymPy; the second is a
+longer all-column replay.  We have not yet adjoined ordinary weights
+nine through eleven, nor proved that the restricted fifth component
+and the deeper exact-BF tail add no new columns.  Consequently this is
+an obstruction for the stated lift layers, not a proof about arbitrary
+representatives of the three \(C_6\)-classes and not a decision in the
+ordinary Burnside group.
+
 ## Replay
 
 From the repository root with assertions enabled, C++17 and Node.js 20+
