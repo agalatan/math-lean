@@ -10,6 +10,8 @@
 
 [How many classes of roots does a proof of the second pentagon need?](rank/TwoLines.md) treats arbitrary lengths after discarding fifths trivial in the partial group of S150. On the two lines of $ab$ and $ab^{-1}$ the minimum in that model rises from three classes of cyclic subgroups in $C_7$ to four in $C_8$. With exactly three classes in $C_6$, two moment tests force at least three positions per diagonal. Only the lower bounds transfer to free certificates.
 
+[What a diagonal product still needs](rank/LightMoments.md) proves that three heavy classes across the diagonals fix twelve moments of the light roots. The classes in the six-factor example force at least thirteen length-five helpers. Its literal product needs at least 888 mixed helpers of length at most five.
+
 [Which five-letter roots force the two pentagons?](rank/SingleFifth.md) gives exact tests modulo the third derived subgroup after imposing all powers through four. The order of $J_2$ is determined for every set of five-letter laws. For vanishing, each pentagon needs all four pairs of root types represented. Given $J_1$, any three pairs force $J_2$. The converse needs a particular pair among the three.
 
 [Doubling the period](cancellation/DoublePeriod.md) classifies the primitive $2m$-turn roots after imposing the period $m$ laws. All have infinite order and their cyclic subgroups form a malnormal family after explicit pairings. For $m=2$ this reduces the next step from 60 types to 52, preserving the quadratic total. The effect of imposing all 52 laws remains open. See [task #296](https://github.com/agalatan/math-lean/issues/296).
