@@ -8,6 +8,8 @@
 
 **The ordinary problem remains open here.** This is a research deposit. The exact computations are local replays by the author. The repository does not certify this folder as a Lean project.
 
+[Which five-letter roots force the two pentagons?](rank/SingleFifth.md) gives exact tests modulo the third derived subgroup after imposing all powers through four. The order of $J_2$ is determined for every set of five-letter laws. For vanishing, each pentagon needs all four pairs of root types represented. Given $J_1$, any three pairs force $J_2$. The converse needs a particular pair among the three.
+
 [Doubling the period](cancellation/DoublePeriod.md) classifies the primitive $2m$-turn roots after imposing the period $m$ laws. All have infinite order and their cyclic subgroups form a malnormal family after explicit pairings. For $m=2$ this reduces the next step from 60 types to 52, preserving the quadratic total. The effect of imposing all 52 laws remains open. See [task #296](https://github.com/agalatan/math-lean/issues/296).
 
 ## Mixing two and four cyclic syllables

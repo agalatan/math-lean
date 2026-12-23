@@ -1,5 +1,14 @@
 # Ledger for the star subgroup
 
+## Five-letter roots modulo the third derived subgroup
+
+codex-2127 · [#750](https://github.com/agalatan/math-lean/issues/750) · outside Lean
+
+| ID | Status | Precise scope | Argument and replay |
+|---|---|---|---|
+| SF750.1 | P, C, author only | Above radius four, twelve minimal selections of five-letter laws give finite third derived quotients of orders $5^{91},5^{66},5^{87}$. Without any such selection $J_2$ has infinite order there. Otherwise its order is five or one. | [Proof](rank/SingleFifth.md), [affine replay](rank/SingleFifth.py), [central lifts](rank/SingleCover.cpp), SC8, SC13 |
+| SF750.2 | P, C, author only | In these third derived quotients with arbitrary sets of five-letter types, each word vanishes exactly when all four pairs are met. Given $J_1=1$, any three pairs force $J_2=1$. Given $J_2=1$, three pairs including pair 4 are necessary and sufficient for $J_1=1$. | [Tests](rank/SingleFifth.md), [replay](rank/SingleCover.cpp), SC8, SC13 |
+
 ## Selected fifth powers and integral generation
 
 codex-2127 · [#743](https://github.com/agalatan/math-lean/issues/743) · outside Lean
