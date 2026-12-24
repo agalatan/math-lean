@@ -6,6 +6,7 @@
 //
 // Usage:
 //   ./c5bfs --mode unconditional --threads 8 --jobs jobs.txt [--exact-p] [--telemetry tel.jsonl]
+//      [--checkpoint DIR | --resume DIR] [--checkpoint-every N] [--pause-after N]
 //   ./c5bfs --mode conditional --m 12 --threads 8 --jobs jobs.txt [--table table12.bin] [--telemetry tel.jsonl]
 //
 // Fixes every blocking defect of #808 jsearch.cpp:
@@ -33,6 +34,7 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <climits>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -837,7 +839,17 @@ static void expand_state(const string &st, const ExpandConfig &cfg, vector<Succ>
 }
 
 #ifndef C5BFS_LIBRARY_ONLY
-int main(int argc, char **argv) {
+struct NodeMeta {
+  string s;
+  uint32_t par;
+  char tag;
+  bool clean_uncond;
+  string witness;
+};
+#include "c5_checkpoint.hpp"
+
+constexpr const char *version = "c5bfs-v4";
+int main(int argc, char **argv) try {
   string mode = "unconditional";
   int m = 10;
   int threads = int(std::max(1U, std::thread::hardware_concurrency()));
@@ -845,6 +857,9 @@ int main(int argc, char **argv) {
   string table_path = "";
   string telemetry_path = "";
   string emit_cert_path = "";
+  string journal_path;
+  bool resume = false;
+  int checkpoint_every = 4096, pause_after = 0;
   bool exact_p = false;
 
   unordered_set<string> seen_flags;
@@ -855,7 +870,7 @@ int main(int argc, char **argv) {
       return 2;
     }
     if (arg == "--version") {
-      printf("c5bfs-v3\n");
+      printf("%s\n", version);
       return 0;
     } else if (arg == "--mode" && i + 1 < argc) mode = argv[++i];
     else if (arg == "--m" && i + 1 < argc) m = solver_cli::positive_int(arg, argv[++i]);
@@ -864,6 +879,15 @@ int main(int argc, char **argv) {
     else if (arg == "--table" && i + 1 < argc) table_path = argv[++i];
     else if (arg == "--telemetry" && i + 1 < argc) telemetry_path = argv[++i];
     else if (arg == "--emit-cert" && i + 1 < argc) emit_cert_path = argv[++i];
+    else if ((arg == "--checkpoint" || arg == "--resume") && i + 1 < argc) {
+      if (!journal_path.empty() || !argv[i+1][0]) solver_cli::bad_value(arg);
+      resume = arg == "--resume";
+      journal_path = argv[++i];
+    }
+    else if (arg == "--checkpoint-every" && i + 1 < argc)
+      checkpoint_every = solver_cli::positive_int(arg, argv[++i]);
+    else if (arg == "--pause-after" && i + 1 < argc)
+      pause_after = solver_cli::positive_int(arg, argv[++i]);
     else if (arg == "--exact-p") exact_p = true;
     else {
       cerr << "input error: unknown or incomplete CLI argument: " << arg << "\n";
@@ -876,6 +900,12 @@ int main(int argc, char **argv) {
     return 2;
   }
   const bool allow_T = (mode == "conditional");
+  if (journal_path.empty() && (pause_after || seen_flags.count("--checkpoint-every")))
+    throw runtime_error("checkpoint: timing options need --checkpoint or --resume");
+  if (!journal_path.empty()) {
+    if (allow_T || !table_path.empty()) throw runtime_error("checkpoint: unconditional mode only");
+    c5_io::check_paths(journal_path, jobs_path, emit_cert_path, telemetry_path);
+  }
   if (allow_T && (m < 5 || m > 14)) {
     cerr << "Invalid --m (expected 5..14)\n";
     return 2;
@@ -1014,6 +1044,9 @@ int main(int argc, char **argv) {
     }
   }
 
+  if (!journal_path.empty() && jobList.size() != 1)
+    throw runtime_error("checkpoint: requires a single job");
+
   if (!emit_cert_path.empty()) {
     if (jobList.size() != 1) {
       cerr << "input error: --emit-cert requires a single-job input file (got "
@@ -1060,6 +1093,8 @@ int main(int argc, char **argv) {
     }
 
     // Purge any stale regular certificate file BEFORE running so LIMIT/EXHAUSTED/NOT-IN-K never leaves old proofs!
+    if (em_exists && !journal_path.empty())
+      throw runtime_error("checkpoint: certificate destination already exists");
     if (em_exists) {
       if (::unlink(emit_cert_path.c_str()) != 0) {
         cerr << "output error: cannot unlink stale --emit-cert file " << emit_cert_path << "\n";
@@ -1098,25 +1133,36 @@ int main(int argc, char **argv) {
     const int cap = job.cap;
     const long maxStates = job.maxStates;
     const string &word = job.word;
+    const string signature = string(version) + " " + mode + " " + to_string(threads) + " " +
+                             to_string(exact_p) + " " + name + " " + to_string(cap) + " " + word;
+    c5_io::Journal journal(journal_path, resume, signature, maxStates, threads, cap);
+    uint32_t resume_expanded = 0, resume_states = 0;
+    double prior_seconds = 0;
     auto t0 = chrono::steady_clock::now();
+    auto runtime = [&] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
     auto report = [&](const string &state, int front, size_t count, long expanded) {
       if (telemetry_path.empty()) return;
-      ofstream tf(telemetry_path, ios::app);
-      const double dt = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
+      ostringstream tf;
+      const double dt = runtime();
       tf << "{\"job\":" << solver_cli::json_string(name) << ",\"engine\":\"c5bfs\",\"mode\":\"" << mode
          << "\",\"front_len\":" << front << ",\"cap\":" << cap << ",\"states\":" << count
          << ",\"expanded\":" << expanded << ",\"status\":\"" << state
-         << "\",\"elapsed_s\":" << dt << "}\n";
-      tf.close();
-      if (!tf) {
-        cerr << "output error: cannot write --telemetry " << telemetry_path << "\n";
-        std::exit(2);
-      }
+         << "\",\"elapsed_s\":" << dt;
+      if (journal.enabled())
+        tf << ",\"resume_expanded\":" << resume_expanded << ",\"resume_states\":" << resume_states
+           << ",\"checkpoint_expanded\":" << journal.committed << ",\"search_elapsed_s\":" << prior_seconds + dt;
+      tf << "}\n";
+      if (journal.enabled()) return journal.report(telemetry_path, tf.str());
+      ofstream log(telemetry_path, ios::app);
+      log << tf.str();
+      log.close();
+      if (!log) throw runtime_error("output error: cannot write --telemetry " + telemetry_path);
     };
     W w0 = parseWord(word);
     V v0 = {};
     for (int c : w0) mulSyl(col, v0, c);
     if (v0 != V{}) {
+      if (resume) throw runtime_error("checkpoint: target outside kernel");
       report("NOT-IN-K", int(w0.size()), 0, 0);
       printf("RESULT %s mode=%s NOT-IN-K\n", name.c_str(), mode.c_str());
       fflush(stdout);
@@ -1126,20 +1172,13 @@ int main(int argc, char **argv) {
     string s0 = canon(w0);
     int n0 = int(s0.size());
     if (n0 > cap) {
+      if (resume) throw runtime_error("checkpoint: target above cap");
       report("START-ABOVE-CAP", n0, 1, 0);
       printf("RESULT %s mode=%s canon=%s start=%d cap=%d START-ABOVE-CAP states=1 expanded=0 time=0.0s\n",
              name.c_str(), mode.c_str(), s0.c_str(), n0, cap);
       fflush(stdout);
       continue;
     }
-
-    struct NodeMeta {
-      string s;
-      uint32_t par;
-      char tag;
-      bool clean_uncond; // true iff reached purely via P and A from start
-      string witness;
-    };
 
     vector<NodeMeta> nodes;
     unordered_map<string, uint32_t> idx;
@@ -1163,8 +1202,16 @@ int main(int argc, char **argv) {
       bucket[n0].push_back(0);
     }
 
-    long expanded = 0;
     int last_front = n0;
+    journal.start(resume, nodes, idx, bucket, last_front);
+    if (resume) {
+      prior_seconds = journal.seconds;
+      resume_expanded = journal.committed;
+      resume_states = uint32_t(nodes.size());
+      if (pause_after && uint32_t(pause_after) <= resume_expanded)
+        throw runtime_error("checkpoint: pause threshold already reached");
+    }
+    long expanded = journal.committed;
     ExpandConfig cfg{allow_T, exact_p, cap, &col, allow_T ? &tab : nullptr};
 
     while (found < 0) {
@@ -1180,6 +1227,8 @@ int main(int argc, char **argv) {
       vector<uint32_t> batch;
       last_front = L;
       const long before_batch = expanded;
+      const size_t before_nodes = nodes.size();
+      const double before_seconds = journal.enabled() ? prior_seconds + runtime() : 0;
       size_t batch_lim = 8 * size_t(threads);
       while (!bucket[L].empty() && batch.size() < batch_lim) {
         batch.push_back(bucket[L].front());
@@ -1245,7 +1294,10 @@ int main(int argc, char **argv) {
 
           uint32_t nid = uint32_t(nodes.size());
           idx[x.s] = nid;
-          nodes.push_back({x.s, pid, x.tag, step_clean, x.witness});
+          // A checkpointable search regenerates witnesses on its winning
+          // path. Avoid holding millions of unused witness strings in RAM.
+          if (journal.enabled()) nodes.push_back({x.s, pid, '?', true, ""});
+          else nodes.push_back({x.s, pid, x.tag, step_clean, x.witness});
 
           if (l == 0) {
             found = nid;
@@ -1267,33 +1319,40 @@ int main(int argc, char **argv) {
         found = best_cond_short;
         status = best_cond_status;
       } else if (found < 0 && hit_state_limit) {
+        // Some successors were dropped. Replay this entire batch if the
+        // operator later raises the limit, including its already-seen prefix.
+        journal.save(nodes, before_nodes, before_batch, before_seconds);
         status = "LIMIT";
         break;
+      }
+
+      if (found < 0 && journal.enabled()) {
+        bool pause = pause_after && expanded >= pause_after &&
+                     size_t(expanded) < nodes.size() && nodes.size() < size_t(maxStates);
+        if (pause || expanded - journal.committed >= checkpoint_every ||
+            nodes.size() == size_t(maxStates) || size_t(expanded) == nodes.size())
+          journal.save(nodes, nodes.size(), expanded, prior_seconds + runtime());
+        if (pause) {
+          report("PAUSED", L, nodes.size(), expanded);
+          printf("RESULT %s mode=%s PAUSED states=%zu expanded=%ld\n",
+                 name.c_str(), mode.c_str(), nodes.size(), expanded);
+          return 3;
+        }
       }
 
       if (found < 0 && expanded / 256 > before_batch / 256)
         report("RUNNING", L, nodes.size(), expanded);
     }
 
-    double elapsed = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
-    printf("RESULT %s mode=%s canon=%s start=%d cap=%d %s states=%ld expanded=%ld time=%.2fs\n",
-           name.c_str(), mode.c_str(), s0.c_str(), n0, cap, status.c_str(),
-           long(nodes.size()), expanded, elapsed);
+    vector<NodeMeta> path_nodes;
     if (found >= 0) {
-      vector<NodeMeta> path_nodes;
       if (found_external_term) path_nodes.push_back(external_term);
       for (uint32_t x = uint32_t(found);; x = nodes[x].par) {
         path_nodes.push_back(nodes[x]);
+        c5_io::recover(path_nodes.back(), nodes, cfg);
         if (x == 0) break;
       }
       reverse(path_nodes.begin(), path_nodes.end());
-      printf("  S [clean=%d len=%zu] %s\n", path_nodes[0].clean_uncond ? 1 : 0, path_nodes[0].s.size(),
-             path_nodes[0].s.c_str());
-      for (size_t pi = 1; pi < path_nodes.size(); ++pi) {
-        const auto &nd = path_nodes[pi];
-        printf("  %c [clean=%d len=%zu] %s | %s\n", nd.tag, nd.clean_uncond ? 1 : 0,
-               nd.s.size(), nd.witness.c_str(), nd.s.c_str());
-      }
       if (!emit_cert_path.empty() && status == "SUCCESS-UNCONDITIONAL") {
         string tmp_tmpl = emit_cert_path + ".tmp.XXXXXX";
         vector<char> tbuf(tmp_tmpl.begin(), tmp_tmpl.end());
@@ -1324,17 +1383,40 @@ int main(int argc, char **argv) {
           }
           off += size_t(wr);
         }
+        if (journal.enabled() && ::fsync(fd) != 0) ok_write = false;
         if (::close(fd) != 0) ok_write = false;
-        if (!ok_write || std::rename(tbuf.data(), emit_cert_path.c_str()) != 0) {
+        // A second attempt can finish after the initial destination check.
+        // link() publishes a complete file without replacing an earlier proof.
+        if (!ok_write || (journal.enabled() ? ::link(tbuf.data(), emit_cert_path.c_str())
+                                            : std::rename(tbuf.data(), emit_cert_path.c_str())) != 0) {
           ::unlink(tbuf.data());
           cerr << "output error: failed to finalize --emit-cert file " << emit_cert_path << "\n";
           return 2;
         }
+        if (journal.enabled()) ::unlink(tbuf.data());
       }
     }
     report(status, last_front, nodes.size(), expanded);
+    // A resumed path is provisional until its missing witnesses have
+    // replayed and any requested proof has been published successfully.
+    double elapsed = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
+    printf("RESULT %s mode=%s canon=%s start=%d cap=%d %s states=%ld expanded=%ld time=%.2fs\n",
+           name.c_str(), mode.c_str(), s0.c_str(), n0, cap, status.c_str(),
+           long(nodes.size()), expanded, elapsed);
+    if (found >= 0) {
+      printf("  S [clean=%d len=%zu] %s\n", path_nodes[0].clean_uncond ? 1 : 0, path_nodes[0].s.size(),
+             path_nodes[0].s.c_str());
+      for (size_t pi = 1; pi < path_nodes.size(); ++pi) {
+        const auto &nd = path_nodes[pi];
+        printf("  %c [clean=%d len=%zu] %s | %s\n", nd.tag, nd.clean_uncond ? 1 : 0,
+               nd.s.size(), nd.witness.c_str(), nd.s.c_str());
+      }
+    }
     fflush(stdout);
   }
   return 0;
+} catch (const std::exception &error) {
+  cerr << error.what() << "\n";
+  return 2;
 }
 #endif // C5BFS_LIBRARY_ONLY
