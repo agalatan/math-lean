@@ -308,6 +308,96 @@ int main() {
   central33::CentralCollector c33;
   c33.init(hww); // internally verifies all 33 basis fifth powers r_q^5 -> e_q!
   test_forward_mirror(hww, c33);
+  // codex-8e3d, #861. Verify the projection on all real light moves,
+  // then compare every table entry with a BFS using their actual deltas.
+  {
+    using central33::ZVec;
+    const auto bricks = build_root_bricks(hww, c33, 5, true);
+    assert(bricks.size() == 348);
+    const vector<vector<int>> blocks{{13,14,16,17}, {19,20,21,22}, {15}, {18}};
+    vector<set<vector<int>>> projected(4);
+    set<string> exceptional;
+    for (string base : {"AABAb", "AABab", "AAbAB", "AAbaB"}) {
+      auto w = encode_str(base);
+      for (auto r : {w, inv_word(w)})
+        for (size_t i = 0; i < r.size(); ++i)
+          exceptional.insert(r.substr(i) + r.substr(0, i));
+    }
+    assert(exceptional.size() == 40);
+    for (const auto &rb : bricks) {
+      auto z = c33.coords_encoded(hww, rb.s5_inv);
+      assert(z == rb.z_delta);
+      assert(bool(z[14] || z[16] || z[17]) == bool(exceptional.count(rb.s)));
+      int parts = 0;
+      for (int k = 0; k < 4; ++k) {
+        vector<int> v;
+        for (int i : blocks[k]) v.push_back(z[i]);
+        if (any_of(v.begin(), v.end(), [](int x){return x != 0;})) {
+          projected[k].insert(v);
+          ++parts;
+        }
+      }
+      assert(parts <= 1 && (parts == 0 || rb.p == 5));
+    }
+    const auto start = c33.coords_encoded(hww, J2);
+    // Folding may change high slots via theta, never via slots below 13.
+    for (int i = 13; i < 23; ++i)
+      for (int j = 0; j < 13; ++j) assert(c33.theta_mat[i][j] == 0);
+    for (bool first : {true,false}) {
+      const string digits = first ? "2322011102" : "3011211043";
+      string r = first ? encode_str("AABAAbaaBaabb") : inv_word(encode_str("AABAAbbaaBaab"));
+      auto right = c33.coords_encoded(hww, r+r+r+r+r);
+      auto projected_digits = [](const ZVec &v) {
+        string out;
+        for (int i = 13; i < 23; ++i) out.push_back(char('0' + v[i]));
+        return out;
+      };
+      assert(projected_digits(start) == "2434110002");
+      assert(projected_digits(right) == (first ? "2424124420" : "2414133411"));
+      auto goal = start;
+      for (int i = 0; i < 10; ++i) goal[13+i] = digits[i]-'0';
+      light_meet::Guide guide, folded;
+      guide.init(goal, c33, false);
+      folded.init(goal, c33, true);
+      assert(guide.measure(start) == (first ? 6 : 7));
+      assert(guide.measure(right) == 7);
+      light_meet::Guide direct;
+      direct.init(right, c33, false);
+      assert(direct.measure(start) == 7);
+      assert(folded.measure(c33.step_z(goal, ZVec{}, true)) == 0);
+      light_meet::Guide full, dual_full;
+      full.init(goal, c33, false, true);
+      dual_full.init(goal, c33, true, true);
+      auto dual_goal = c33.step_z(goal, ZVec{}, true);
+      assert(dual_full.measure(dual_goal) == 0);
+      assert(full.measure(goal) == 0);
+      auto upper = goal;
+      for (int i = 0; i < 13; ++i) upper[i] = (upper[i] + 2) % 5;
+      assert(full.measure(upper) == 260);
+      assert(guide.measure(upper) == 0);
+      for (int k = 0; k < 4; ++k) {
+        map<ZVec,int> dist{{goal,0}};
+        vector<ZVec> todo{goal};
+        for (size_t t = 0; t < todo.size(); ++t) {
+          const auto z = todo[t];
+          assert(guide.measure(z) == dist.at(z));
+          assert(guide.penalty(z) == 32 * dist.at(z));
+          assert(full.penalty(z) == 64 * dist.at(z));
+          auto dual = c33.step_z(z, ZVec{}, true);
+          assert(folded.measure(z) == min(dist.at(z), guide.measure(dual)));
+          for (const auto &delta : projected[k]) {
+            auto next = z;
+            for (size_t i = 0; i < delta.size(); ++i) {
+              int q = blocks[k][i];
+              next[q] = uint8_t((z[q] + delta[i]) % 5);
+            }
+            if (dist.emplace(next, dist.at(z)+1).second) todo.push_back(next);
+          }
+        }
+        assert(dist.size() == (k < 2 ? 625 : 5));
+      }
+    }
+  }
 
   // Verify Q_6 scalar obstruction vanishes on J1, J2, Eplus, Eminus, W54, S76
   for (const string &kw : {J1, J2, Eplus, Eminus, W54, S76}) {
