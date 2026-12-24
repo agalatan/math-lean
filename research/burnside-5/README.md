@@ -115,12 +115,12 @@ in $A$ between factors. A polynomial upper bound on the maximal
 pointed orbit balls along an unbounded sequence would prove finiteness.
 The bound remains open.
 
-The [twelve-turn test](notes/TWELVE.md)
-gives an inclusive sufficient cost of **5.061238** for
-$L=3\Delta^2-8\Delta$, subject to adjacency, the marked finite input
-and the short scans. The explicit square still costs $16/3$.
+The [geodesic tests](../burnside-positions/Shift/Geodesic.md)
+give inclusive sufficient costs of **5.116284** for $L=3\Delta^2-8\Delta$
+and **69.278** for [the alternative target](notes/SPECTRAL.md)
+$W=(X-5)(12X-157)$, subject to the Shift inputs and triple count.
+The explicit squares still cost $16/3$ and $9409/48$ respectively.
 The [integral walk tests](notes/INTEGRAL.md) need fewer scans.
-The [alternative target](notes/SPECTRAL.md) is $W=(X-5)(12X-157)$.
 
 [The replayed Shift archive](code/shift/README.md) and
 [placed models](notes/PLACEMENTS.md) explain why even 341,675
