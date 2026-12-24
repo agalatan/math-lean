@@ -241,6 +241,6 @@ node "$rank/PlacementQuadratic.cjs" --replay-frames "$scratch/witness.json"
 The fifth-correction index is $250(c-7)+125s+25i+5j+k$, where $c$ is
 the cell, $s=0,1$ selects the weight-three bracket and $(i,j,k)$
 uses the representative $a^i b^j[a,b]^k$. The listed exponent is
-multiplied by five for the literal replay. The full exterior-square
-area modulo the normal closure of the short-law areas is a remaining
-test for the new residual.
+multiplied by five for the literal replay. The [full exterior-square
+area](PlacementExterior.md) still detects this residual in the
+short-law quotient.
