@@ -36,6 +36,7 @@ new = [
     here / "DirectNormsAndQueueDefect.lean",
     here / "MirrorPeakAndClassSeven.lean",
     here / "GlobalPerimeterAndCoverObstructions.lean",
+    here / "Z0EquivarianceAndClass3Obstructions.lean",
 ]
 modules = [*new]
 
