@@ -22,6 +22,10 @@ two signed J₂ trials and a test for when short moves cannot join their endpoin
 
 ## What is here
 
+[From a search run to a word identity](docs/ProofAudit.md) explains what
+to archive, how to check the original target, how mirror proofs yield
+literal products, and how to count work after a beam restart.
+
 | Path | What it is |
 |---|---|
 | [`verifier/verify_cert.py`](verifier/verify_cert.py) | Independent free-group and $C_5*C_5$ proof checker (zero shared code with C++, zero `assert` statements so `python3 -O` cannot strip checks, strict CLI statement-to-mode binding, optional `--max-root-len` ceiling). Replays five exact proof formats: `COLLAPSE` ($w \leadsto \varepsilon$), two-path `MIRROR` across all 7 inversion-verified $W(B_2)$ signed generator automorphisms ($w \sim w^{-1} \implies w = 1$ in exponent 5), `BIDIR_CONJ` ($w_A \sim w_B \bmod F_2^5$), linear `BIDIR_EQ` ($U \equiv V \bmod F_2^5$, reconstructing and verifying the explicit product of fifth powers), and `C5BFS` (`P + A` chains in $C_5*C_5$, where each `A`-move applies $(x,y)\mapsto((x y^b)^c, y)$ or $(x, (y x^b)^c)$ with $c\in\{1..4\}$, an automorphism of relatively free $B(2,5)$ preserving triviality). |
