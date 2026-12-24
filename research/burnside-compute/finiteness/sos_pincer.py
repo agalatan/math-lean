@@ -36,8 +36,9 @@ import time
 from gems import normalize_ab_word
 from target_net import HWWCollector, conj_w, comm_w, free_red, inv_w
 
-THRESHOLD_TWELVE = Fraction(5061238, 1000000)   # 5.061238 (TWELVE.md)
-THRESHOLD_INTEGRAL = Fraction(984989, 200000)   # 4.924945 (INTEGRAL.md)
+THRESHOLD_TWELVE = Fraction(5061238, 1000000)   # 5.061238 inclusive (TWELVE.md, L)
+THRESHOLD_INTEGRAL = Fraction(984989, 200000)   # 4.924945 inclusive (INTEGRAL.md, L)
+THRESHOLD_W = Fraction(251251, 5345)            # 47.006735... strict (SPECTRAL.md, W)
 
 # Exact non-backtracking walk moments tau(X^k) for k=0..5 from TWELVE.md / INTEGRAL.md
 TWELVE_BASE_MOMENTS = (1, 5, 45, 485, 5725, 71525)
@@ -127,12 +128,15 @@ def verify_exact_sos_certificate(
     factors: list,
     equalities: list,
     oracle_r25_diagnostic: bool = False,
+    target: str = "L",
 ) -> dict:
-    """100% exact `fractions.Fraction` verifier of an SOS certificate `L + lambda*1 = sum w_r xi_r^* xi_r + E`
-    modulo verified fifth-power equalities in F_2 (ZERO floating-point arithmetic, ZERO assert statements!).
+    """100% exact `fractions.Fraction` verifier of an SOS certificate `Y + lambda*1 = sum w_r xi_r^* xi_r + E`
+    for target Y in {'L', 'W'} modulo verified fifth-power equalities in F_2 (ZERO floating-point trust!).
     """
     if oracle_r25_diagnostic is not False:
         raise ValueError("Refusing to certify an oracle_r25_diagnostic run as an unconditional B(2,5) proof")
+    if target not in ("L", "W"):
+        raise ValueError(f"target must be 'L' or 'W', got {target!r}")
 
     # 1. Verify every fifth-power equality u * v^-1 == prod_j r_j^5 in exact F_2 and build Union-Find
     parent = {}
@@ -171,12 +175,19 @@ def verify_exact_sos_certificate(
             raise ValueError(f"equality proof failed exact F_2 verification: {u_raw!r} != {v_raw!r}")
         uf_union(u, v)
 
-    # 2. Build exact L in Q[F_2] and accumulate S(G) = sum w_r * xi_r^* * xi_r modulo verified equalities
-    _, _, _, _, _, L_exact = build_operator_L_exact(use_short_p5=True)
-    # Aggregate L and S over verified equivalence classes
-    L_cls = defaultdict(Fraction)
-    for w, coeff in L_exact.items():
-        L_cls[uf_find(w)] += coeff
+    # 2. Build exact target Y in Q[F_2] and accumulate S(G) = sum w_r * xi_r^* * xi_r modulo verified equalities
+    if target == "L":
+        _, _, _, _, _, Y_exact = build_operator_L_exact(use_short_p5=True)
+        cutoff = THRESHOLD_TWELVE
+        meets = lambda r: r <= cutoff
+    else:
+        _, _, _, _, _, _, Y_exact = build_operator_W_exact(use_short_p5=True)
+        cutoff = THRESHOLD_W
+        meets = lambda r: r < cutoff
+
+    Y_cls = defaultdict(Fraction)
+    for w, coeff in Y_exact.items():
+        Y_cls[uf_find(w)] += coeff
 
     S_cls = defaultdict(Fraction)
     for w_r, terms in factors:
@@ -192,26 +203,31 @@ def verify_exact_sos_certificate(
                 prod_w = free_red(b1_inv + b2)
                 S_cls[uf_find(prod_w)] += w_f * c1 * c2
 
-    # 3. Choose optimal exact shift lambda = S_cls[id0] - L_cls[id0] so identity residual is 0,
+    # 3. Choose optimal exact shift lambda = S_cls[id0] - Y_cls[id0] so identity residual is 0,
     #    and compute exact L1 norm of all non-identity residuals!
     id0 = uf_find("")
-    shift_exact = S_cls.get(id0, Fraction(0)) - L_cls.get(id0, Fraction(0))
+    shift_exact = S_cls.get(id0, Fraction(0)) - Y_cls.get(id0, Fraction(0))
     l1_err = Fraction(0)
-    all_keys = set(L_cls.keys()) | set(S_cls.keys())
+    all_keys = set(Y_cls.keys()) | set(S_cls.keys())
     for k in all_keys:
         if k == id0:
             continue
-        l1_err += abs(S_cls.get(k, Fraction(0)) - L_cls.get(k, Fraction(0)))
+        l1_err += abs(S_cls.get(k, Fraction(0)) - Y_cls.get(k, Fraction(0)))
     rho_exact = shift_exact + l1_err
+    hit_cutoff = meets(rho_exact)
     return {
+        "target": target,
         "verified_equalities": len(equalities),
         "num_factors": len(factors),
         "shift_exact": str(shift_exact),
         "l1_err_exact": str(l1_err),
         "rho_exact": str(rho_exact),
         "rho_float": float(rho_exact),
+        "cutoff_exact": f"{cutoff.numerator}/{cutoff.denominator}",
         "threshold_twelve": float(THRESHOLD_TWELVE),
-        "proves_finite": rho_exact <= THRESHOLD_TWELVE,
+        "meets_cutoff": hit_cutoff,
+        "meets_twelve_cutoff": hit_cutoff if target == "L" else False,
+        "proves_finite": hit_cutoff,
     }
 
 
@@ -221,6 +237,9 @@ def certify_sos_sdp_json(sdp_data: dict) -> dict:
         raise ValueError("sdp_data must be a JSON object")
     if sdp_data.get("oracle_r25_diagnostic") is not False:
         raise ValueError("Cannot certify oracle_r25_diagnostic (or missing flag) SDP output as an unconditional proof")
+    target = sdp_data.get("target", "L")
+    if target not in ("L", "W"):
+        raise ValueError(f"SDP JSON target must be 'L' or 'W', got {target!r}")
     basis = sdp_data["basis"]
     gram_int = sdp_data["gram_int"]
     denom = sdp_data["denom"]
@@ -228,18 +247,21 @@ def certify_sos_sdp_json(sdp_data: dict) -> dict:
         raise ValueError(f"SDP JSON denom must be a positive integer, got {denom!r}")
     equalities = sdp_data.get("equalities", [])
     ldl = exact_rational_ldl_factors(gram_int, denom, basis)
-    cert_res = verify_exact_sos_certificate(basis, ldl["factors"], equalities, oracle_r25_diagnostic=False)
+    cert_res = verify_exact_sos_certificate(
+        basis, ldl["factors"], equalities, oracle_r25_diagnostic=False, target=target
+    )
     cert_res["diag_shift_exact"] = str(ldl["diag_shift"])
     return cert_res
 
 
 def optimize_twelve_lower_pincer(J_bound: int, precision_bits: int = 24) -> dict:
-    """Exact rational lower-pincer optimizer for TWELVE.md's spectral inequality:
+    """Exact rational lower-pincer verifier for TWELVE.md's spectral inequality:
         H_rho(X) = 9 X^2 + (6*rho - 274) X + (35 + rho)^2,
         tau(X^k) = [1, 5, 45, 485, 5725, 71525, 929805 + 5*J].
-    Computes the sharp largest rational rho where the exact 3x3 Hankel matrix M_J(rho)_{a,b} = tau(H_rho X^{a+b})
-    has a negative quadratic form, extracts an exact integer witness polynomial f(X) = c2 X^2 + c1 X + c0,
-    and certifies tau(H_rho(X) * f(X)^2) < 0 in 100% exact `fractions.Fraction` arithmetic!
+    Searches for a rational rho where the exact 3x3 Hankel matrix M_J(rho)_{a,b} = tau(H_rho X^{a+b})
+    fails positive definiteness (binary search is heuristic; optimality is not formally proved),
+    extracts an exact integer witness polynomial f(X) = c2 X^2 + c1 X + c0, and certifies
+    tau(H_rho(X) * f(X)^2) < 0 in 100% exact `fractions.Fraction` arithmetic!
     """
     if type(J_bound) is not int or J_bound < 0:
         raise ValueError(f"J_bound must be a non-negative integer, got {J_bound!r}")
@@ -394,6 +416,197 @@ def build_operator_L_exact(use_short_p5: bool = True):
     return c, d, Nc, Nd, Delta, L
 
 
+def build_operator_W_exact(use_short_p5: bool = True):
+    """Build exact A = 5 - Delta, X = A^2, and W = (X - 5)(12*X - 157) = 12*X^2 - 217*X + 785 in Q[F_2]."""
+    c, d, Nc, Nd, Delta, _ = build_operator_L_exact(use_short_p5=use_short_p5)
+    A = qelem_add({"": Fraction(5, 1)}, Delta, Fraction(-1, 1))
+    X = qelem_mul(A, A)
+    X2 = qelem_mul(X, X)
+    W = qelem_add(
+        qelem_add(qelem_mul({"": Fraction(12, 1)}, X2), X, Fraction(-217, 1)),
+        {"": Fraction(785, 1)},
+    )
+    return c, d, Nc, Nd, Delta, X, W
+
+
+def verify_baseline_W_exact() -> dict:
+    """Verify W + (9409/48)*1 == (1/48)*(24*X - 217)^*(24*X - 217) in exact rational Q[F_2] arithmetic!"""
+    c, d, _, _, _, X, W = build_operator_W_exact(use_short_p5=True)
+    if X != qelem_star(X):
+        raise RuntimeError("Balanced X must be self-adjoint in F_2!")
+    xi = qelem_add(qelem_mul({"": Fraction(24, 1)}, X), {"": Fraction(-217, 1)})
+    sq = qelem_mul(qelem_star(xi), xi)
+    lhs = qelem_add(W, {"": Fraction(9409, 48)})
+    diff = qelem_add(lhs, sq, Fraction(-1, 48))
+    l1_err = sum(abs(v) for v in diff.values())
+    if l1_err != 0:
+        raise RuntimeError(f"Exact W baseline SOS identity failed with L1 error {l1_err}")
+    lam = Fraction(9409, 48)
+    return {
+        "c_len": len(c),
+        "d_len": len(d),
+        "support_W": len(W),
+        "baseline_lambda_exact": f"{lam.numerator}/{lam.denominator}",
+        "baseline_lambda_float": float(lam),
+        "baseline_l1_error": 0.0,
+        "target_threshold_W_exact": f"{THRESHOLD_W.numerator}/{THRESHOLD_W.denominator}",
+        "target_threshold_W_float": float(THRESHOLD_W),
+        "remaining_gap": round(float(lam - THRESHOLD_W), 6),
+    }
+
+
+def verify_v3125_spectral_obstructions() -> dict:
+    """100% exact Z[zeta_5] verification (ZERO floating-point trust!) of the two 5-dimensional unitary
+    representations of V_3125 = free nilpotent class-3 exponent-5 group on (c, d) (which embeds in Q_14(G_5)):
+      1. V_3125 / <Tc*Td^-1> (cubic-phase shift): exact 2*L*(u+v) = (5 - 7*sqrt(5))*(u+v) => cost(L) >= (7*sqrt(5)-5)/2.
+      2. V_3125 / <Td> (quadratic-phase diagonal D e_j = zeta^{j^2-1} e_j): exact integer eigenvector u=(1,1,1,1,1)
+         with X*u = 10*u and W*u = -185*u => cost(W) >= 185 > 251251/5345.
+    """
+    def c_int(k: int):
+        return (k, 0, 0, 0)
+
+    def c_zpow(e: int):
+        e %= 5
+        if e < 4:
+            t = [0, 0, 0, 0]
+            t[e] = 1
+            return tuple(t)
+        return (-1, -1, -1, -1)
+
+    def c_add(a, b):
+        return (a[0] + b[0], a[1] + b[1], a[2] + b[2], a[3] + b[3])
+
+    def c_sub(a, b):
+        return (a[0] - b[0], a[1] - b[1], a[2] - b[2], a[3] - b[3])
+
+    def c_mul(a, b):
+        t = [0, 0, 0, 0, 0]
+        for i in range(4):
+            for j in range(4):
+                t[(i + j) % 5] += a[i] * b[j]
+        return (t[0] - t[4], t[1] - t[4], t[2] - t[4], t[3] - t[4])
+
+    def c_conj(a):
+        r = list(c_int(a[0]))
+        for k in range(1, 4):
+            zk = c_zpow(5 - k)
+            for i in range(4):
+                r[i] += a[k] * zk[i]
+        return tuple(r)
+
+    I5 = [[c_int(1 if i == j else 0) for j in range(5)] for i in range(5)]
+
+    def m_add(A, B):
+        return [[c_add(A[i][j], B[i][j]) for j in range(5)] for i in range(5)]
+
+    def m_sub(A, B):
+        return [[c_sub(A[i][j], B[i][j]) for j in range(5)] for i in range(5)]
+
+    def m_scale(A, s: int):
+        cs = c_int(s)
+        return [[c_mul(A[i][j], cs) for j in range(5)] for i in range(5)]
+
+    def m_mul(A, B):
+        R = [[c_int(0)] * 5 for _ in range(5)]
+        for i in range(5):
+            for k in range(5):
+                for j in range(5):
+                    R[i][j] = c_add(R[i][j], c_mul(A[i][k], B[k][j]))
+        return R
+
+    def m_dag(A):
+        return [[c_conj(A[j][i]) for j in range(5)] for i in range(5)]
+
+    def m_pow(A, k: int):
+        R = I5
+        for _ in range(k):
+            R = m_mul(R, A)
+        return R
+
+    def m_comm(A, B):
+        return m_mul(m_mul(m_dag(A), m_dag(B)), m_mul(A, B))
+
+    def m_vec(A, v):
+        out = [c_int(0)] * 5
+        for i in range(5):
+            for j in range(5):
+                out[i] = c_add(out[i], c_mul(A[i][j], v[j]))
+        return out
+
+    def m_scalar(z):
+        return [[z if i == j else c_int(0) for j in range(5)] for i in range(5)]
+
+    C = [[c_int(1 if i == (j + 1) % 5 else 0) for j in range(5)] for i in range(5)]
+    if m_mul(C, m_dag(C)) != I5 or m_pow(C, 5) != I5:
+        raise RuntimeError("C unitary/order-5 check failed")
+    Nc = [[c_int(0)] * 5 for _ in range(5)]
+    for k in range(5):
+        Nc = m_add(Nc, m_pow(C, k))
+    u_vec = [c_int(1)] * 5
+
+    # Rep 1: cubic-phase shift f(j) = j^3 - j => Tc = Td = zeta^4 * I5, 2*L*(u+v) = (5 - 7*sqrt(5))*(u+v)
+    f1 = [(j**3 - j) % 5 for j in range(5)]
+    D1 = [[c_zpow(f1[(j + 1) % 5] - f1[j]) if i == (j + 1) % 5 else c_int(0) for j in range(5)] for i in range(5)]
+    if m_mul(D1, m_dag(D1)) != I5 or m_pow(D1, 5) != I5:
+        raise RuntimeError("Rep 1 D1 unitary/order-5 check failed")
+    K1 = m_comm(C, D1)
+    Tc1, Td1 = m_comm(K1, C), m_comm(K1, D1)
+    if Tc1 != m_scalar(c_zpow(4)) or Td1 != m_scalar(c_zpow(4)):
+        raise RuntimeError("Rep 1 class-3 relation Tc = Td = zeta^4 failed")
+    Nd1 = [[c_int(0)] * 5 for _ in range(5)]
+    for k in range(5):
+        Nd1 = m_add(Nd1, m_pow(D1, k))
+    Delta1 = m_sub(m_sub(m_scale(I5, 10), Nc), Nd1)
+    L1 = m_sub(m_scale(m_mul(Delta1, Delta1), 3), m_scale(Delta1, 8))
+    uv1 = [c_add(u_vec[j], c_zpow(f1[j])) for j in range(5)]
+    s5 = c_add(c_int(1), c_mul(c_int(2), c_add(c_zpow(1), c_zpow(4))))
+    if c_mul(s5, s5) != c_int(5):
+        raise RuntimeError("sqrt(5) identity in Z[zeta_5] failed")
+    eig_2L = c_sub(c_int(5), c_mul(c_int(7), s5))
+    if m_vec(m_scale(L1, 2), uv1) != [c_mul(eig_2L, x) for x in uv1]:
+        raise RuntimeError("Rep 1 exact L eigenvector check failed")
+    pL, qL = THRESHOLD_TWELVE.numerator, THRESHOLD_TWELVE.denominator
+    l_exceeds_twelve = (245 * qL * qL) > ((5 * qL + 2 * pL) ** 2)
+    if not l_exceeds_twelve:
+        raise RuntimeError("Rep 1 integer cutoff inequality failed")
+
+    # Rep 2: quadratic-phase diagonal D2 e_j = zeta^{j^2 - 1} e_j => Td = I5, Tc = zeta^3 * I5, X*u = 10*u, W*u = -185*u
+    D2 = [[c_zpow(j * j - 1) if i == j else c_int(0) for j in range(5)] for i in range(5)]
+    if m_mul(D2, m_dag(D2)) != I5 or m_pow(D2, 5) != I5:
+        raise RuntimeError("Rep 2 D2 unitary/order-5 check failed")
+    K2 = m_comm(C, D2)
+    Tc2, Td2 = m_comm(K2, C), m_comm(K2, D2)
+    if Td2 != I5 or Tc2 != m_scalar(c_zpow(3)):
+        raise RuntimeError("Rep 2 class-3 relation Td=1, Tc=zeta^3 failed")
+    Nd2 = [[c_int(0)] * 5 for _ in range(5)]
+    for k in range(5):
+        Nd2 = m_add(Nd2, m_pow(D2, k))
+    Delta2 = m_sub(m_sub(m_scale(I5, 10), Nc), Nd2)
+    A2 = m_sub(m_scale(I5, 5), Delta2)
+    X2 = m_mul(A2, A2)
+    W2 = m_mul(m_sub(X2, m_scale(I5, 5)), m_sub(m_scale(X2, 12), m_scale(I5, 157)))
+    if m_vec(X2, u_vec) != [c_int(10)] * 5:
+        raise RuntimeError("Rep 2 exact X*u = 10*u check failed")
+    if m_vec(W2, u_vec) != [c_int(-185)] * 5:
+        raise RuntimeError("Rep 2 exact W*u = -185*u check failed")
+    w_exceeds_cutoff = Fraction(185, 1) > THRESHOLD_W
+    if not w_exceeds_cutoff:
+        raise RuntimeError("Rep 2 rational cutoff inequality failed")
+
+    return {
+        "exact_ring": "Z[zeta_5]",
+        "rep1_L_quotient": "V_3125/<Tc*Td^-1>",
+        "rep1_L_lower_bound": "(7*sqrt(5)-5)/2",
+        "rep1_L_lower_bound_float": (7.0 * math.sqrt(5.0) - 5.0) / 2.0,
+        "rep1_exceeds_twelve_cutoff": l_exceeds_twelve,
+        "rep2_W_quotient": "V_3125/<Td>",
+        "rep2_X_eigenvalue": 10,
+        "rep2_W_lower_bound_exact": "185",
+        "rep2_W_cutoff_exact": f"{THRESHOLD_W.numerator}/{THRESHOLD_W.denominator}",
+        "rep2_exceeds_W_cutoff": w_exceeds_cutoff,
+    }
+
+
 def verify_baseline_exact() -> dict:
     """Verify L + (16/3)*1 == (1/3)*(3*Delta - 4)^*(3*Delta - 4) in exact rational Q[F_2] arithmetic!"""
     c, d, _, _, Delta, L = build_operator_L_exact(use_short_p5=True)
@@ -511,18 +724,34 @@ def main():
     ap.add_argument("--out", default="", help="Write JSON report")
     ap.add_argument("--certify-sdp", default="", help="Certify an engine/sos_sdp JSON output via exact Fraction LDL^T")
     ap.add_argument("--optimize-lower-J", type=int, default=None, help="Compute exact TWELVE.md lower-pincer shift for given J >= 0")
+    ap.add_argument("--verify-v3125", action="store_true", help="Verify exact Z[zeta_5] V_3125 spectral obstructions for L and W")
     args = ap.parse_args()
     in_paths = [("--certify-sdp", args.certify_sdp)] if args.certify_sdp else []
     validate_cli_io_paths(in_paths, [("--telemetry", args.telemetry), ("--out", args.out)])
+
+    if args.verify_v3125:
+        rep = {
+            "baseline_L": verify_baseline_exact(),
+            "baseline_W": verify_baseline_W_exact(),
+            "v3125_obstructions": verify_v3125_spectral_obstructions(),
+        }
+        if args.out:
+            write_json_atomic(args.out, rep)
+        obs = rep["v3125_obstructions"]
+        print(f"Exact Z[zeta_5] V_3125 Obstructions verified: "
+              f"L >= {obs['rep1_L_lower_bound']} ({obs['rep1_L_lower_bound_float']:.6f} > {float(THRESHOLD_TWELVE):.6f}), "
+              f"X*u = {obs['rep2_X_eigenvalue']}*u => W >= {obs['rep2_W_lower_bound_exact']} "
+              f"(> {obs['rep2_W_cutoff_exact']} = {float(THRESHOLD_W):.6f})")
+        return
 
     if args.certify_sdp:
         sdp_raw = json.loads(pathlib.Path(args.certify_sdp).read_text(encoding="utf-8"))
         rep = certify_sos_sdp_json(sdp_raw)
         if args.out:
             write_json_atomic(args.out, rep)
-        print(f"Exact Rational SOS Certificate: rho = {rep['rho_float']:.6f} ({rep['rho_exact']}), "
+        print(f"Exact Rational SOS Certificate ({rep['target']}): rho = {rep['rho_float']:.6f} ({rep['rho_exact']}), "
               f"shift={rep['shift_exact']}, L1={rep['l1_err_exact']}, "
-              f"equalities={rep['verified_equalities']}, proves_finite={rep['proves_finite']}")
+              f"equalities={rep['verified_equalities']}, meets_cutoff={rep['meets_cutoff']}")
         return
 
     if args.optimize_lower_J is not None:

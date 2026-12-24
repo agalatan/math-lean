@@ -309,6 +309,7 @@ struct DualCut {
 };
 
 struct SdpResult {
+  string target_mode = "L";
   int m = 0;
   int num_classes = 0;
   int num_equalities = 0;
@@ -343,14 +344,88 @@ struct UnionFind {
   }
 };
 
+using SylWord = vector<pair<int, int>>; // (0 for c / 1 for d, nonzero integer exponent)
+
+static SylWord syl_concat(const SylWord &a, const SylWord &b) {
+  SylWord out = a;
+  for (const auto &[g, e] : b) {
+    if (e == 0) continue;
+    if (!out.empty() && out.back().first == g) {
+      out.back().second += e;
+      if (out.back().second == 0) out.pop_back();
+    } else {
+      out.push_back({g, e});
+    }
+  }
+  return out;
+}
+
+static SylWord syl_inv(const SylWord &a) {
+  SylWord out;
+  out.reserve(a.size());
+  for (auto it = a.rbegin(); it != a.rend(); ++it) out.push_back({it->first, -it->second});
+  return out;
+}
+
+static string syl_to_f2(const SylWord &sw, const string &c, const string &d) {
+  string out;
+  for (const auto &[g, e] : sw) out += pow_w(g == 0 ? c : d, e);
+  return free_reduce(out);
+}
+
+// Reduce any {c,d} syllable word to balanced exponents in {-2,-1,1,2} modulo c^5 = d^5 = 1,
+// returning an exact verified F_2 fifth-power proof: w_raw * w_bal^-1 == prod_j r_j^5.
+static VerifiedEquality prove_syl_balance(const SylWord &raw_sw, const string &c, const string &d) {
+  SylWord cur = raw_sw;
+  string u_raw = syl_to_f2(cur, c, d);
+  vector<string> roots;
+  bool changed = true;
+  while (changed) {
+    changed = false;
+    for (size_t idx = 0; idx < cur.size(); ++idx) {
+      int g = cur[idx].first;
+      int e = cur[idx].second;
+      if (e >= 3 || e <= -3) {
+        int step = (e >= 3) ? -5 : 5;
+        SylWord pref(cur.begin(), cur.begin() + idx);
+        string h = syl_to_f2(pref, c, d);
+        string gen_w = (g == 0) ? c : d;
+        // Replacing g^e by g^{e+step} multiplies on the left by h * g^{-step} * h^-1 = (h * g^{+-1} * h^-1)^5
+        string signed_gen = (step < 0) ? gen_w : inv_word(gen_w);
+        roots.push_back(conj_w(signed_gen, inv_word(h)));
+        cur[idx].second += step;
+        if (cur[idx].second == 0) {
+          SylWord next;
+          for (size_t j = 0; j < cur.size(); ++j) {
+            if (j == idx) continue;
+            next = syl_concat(next, {cur[j]});
+          }
+          cur.swap(next);
+        }
+        changed = true;
+        break;
+      }
+    }
+  }
+  // Because each step replaces w_k by w_{k+1} = r_k^{-5} * w_k => w_k = r_k^5 * w_{k+1},
+  // w_0 * w_T^-1 = r_0^5 * r_1^5 * ... * r_{T-1}^5!
+  string v_bal = syl_to_f2(cur, c, d);
+  return VerifiedEquality{u_raw, v_bal, std::move(roots)};
+}
+
 static SdpResult solve_sos_sdp(
     const string &basis_mode,
+    const string &target_mode,
     const vector<VerifiedEquality> &extra_eqs,
     bool auto_c5_d5,
     bool auto_cd_fifths,
     bool oracle_r25_diagnostic,
     int max_iters,
     double admm_rho) {
+  if (target_mode != "L" && target_mode != "W") {
+    cerr << "ERROR: unknown --target mode '" << target_mode << "' (expected L or W)\n";
+    std::exit(2);
+  }
   // Build c = q^{a^2}, d = q^{a^3}
   const string a = encode_word("a");
   const string b = encode_word("b");
@@ -359,52 +434,90 @@ static SdpResult solve_sos_sdp(
   const string c = conj_w(q, pow_w(a, 2));
   const string d = conj_w(q, pow_w(a, 3));
 
+  const array<int, 5> bal_exp = {0, 1, 2, -2, -1};
   array<string, 5> c_pows = {"", c, pow_w(c, 2), pow_w(c, -2), pow_w(c, -1)};
   array<string, 5> d_pows = {"", d, pow_w(d, 2), pow_w(d, -2), pow_w(d, -1)};
 
-  // Build basis B
+  // Build basis B (tracking syllable form for pure {c,d} basis words)
   vector<string> basis;
-  auto add_basis = [&](const string &w) {
+  vector<SylWord> basis_syl;
+  vector<bool> basis_is_cd;
+  auto add_basis = [&](const string &w, bool is_cd, const SylWord &sw) {
     string r = free_reduce(w);
-    if (find(basis.begin(), basis.end(), r) == basis.end()) basis.push_back(r);
+    if (find(basis.begin(), basis.end(), r) == basis.end()) {
+      basis.push_back(r);
+      basis_is_cd.push_back(is_cd);
+      basis_syl.push_back(sw);
+    }
   };
-  add_basis("");
-  for (int i = 1; i < 5; ++i) add_basis(c_pows[i]);
-  for (int i = 1; i < 5; ++i) add_basis(d_pows[i]);
+  add_basis("", true, {});
+  for (int i = 1; i < 5; ++i) add_basis(c_pows[i], true, {{0, bal_exp[i]}});
+  for (int i = 1; i < 5; ++i) add_basis(d_pows[i], true, {{1, bal_exp[i]}});
   if (basis_mode == "v2") {
     for (int i = 1; i < 5; ++i)
       for (int j = 1; j < 5; ++j)
-        add_basis(c_pows[i] + d_pows[j]);
+        add_basis(c_pows[i] + d_pows[j], true, {{0, bal_exp[i]}, {1, bal_exp[j]}});
     for (int j = 1; j < 5; ++j)
       for (int i = 1; i < 5; ++i)
-        add_basis(d_pows[j] + c_pows[i]);
+        add_basis(d_pows[j] + c_pows[i], true, {{1, bal_exp[j]}, {0, bal_exp[i]}});
   } else if (basis_mode == "v1a") {
-    add_basis(a);
-    add_basis(inv_word(a));
-    add_basis(b);
-    add_basis(inv_word(b));
+    add_basis(a, false, {});
+    add_basis(inv_word(a), false, {});
+    add_basis(b, false, {});
+    add_basis(inv_word(b), false, {});
   } else if (basis_mode != "v1") {
     cerr << "ERROR: unknown --basis mode '" << basis_mode << "' (expected v1, v1a, or v2)\n";
     std::exit(2);
   }
   const int m = int(basis.size());
 
-  // Build L = 3 * Delta^2 - 8 * Delta in Q[F_2]
-  unordered_map<string, double> Delta;
-  Delta[""] = 8.0;
-  for (int i = 1; i < 5; ++i) {
-    Delta[c_pows[i]] -= 1.0;
-    Delta[d_pows[i]] -= 1.0;
-  }
-  unordered_map<string, double> L_raw;
-  for (const auto &[w1, v1] : Delta) {
-    L_raw[w1] -= 8.0 * v1;
-    for (const auto &[w2, v2] : Delta) {
-      L_raw[free_reduce(w1 + w2)] += 3.0 * v1 * v2;
+  // Build target operator (L = 3*Delta^2 - 8*Delta or W = 12*X^2 - 217*X + 785) in Q[F_2],
+  // tracking syllable forms so auto_c5_d5 generates exact verified F_2 proofs for every c^5/d^5 merge.
+  using SylPoly = map<SylWord, double>;
+  auto syl_mul = [](const SylPoly &P, const SylPoly &Q) -> SylPoly {
+    SylPoly R;
+    for (const auto &[w1, v1] : P) {
+      if (std::abs(v1) <= 1e-15) continue;
+      for (const auto &[w2, v2] : Q) {
+        if (std::abs(v2) <= 1e-15) continue;
+        R[syl_concat(w1, w2)] += v1 * v2;
+      }
     }
+    return R;
+  };
+  SylPoly Delta_s;
+  Delta_s[{}] = 8.0;
+  for (int i = 1; i < 5; ++i) {
+    Delta_s[{{0, bal_exp[i]}}] -= 1.0;
+    Delta_s[{{1, bal_exp[i]}}] -= 1.0;
+  }
+  SylPoly X_s;
+  SylPoly target_s;
+  if (target_mode == "L") {
+    SylPoly D2 = syl_mul(Delta_s, Delta_s);
+    for (const auto &[sw, v] : D2) target_s[sw] += 3.0 * v;
+    for (const auto &[sw, v] : Delta_s) target_s[sw] -= 8.0 * v;
+  } else {
+    SylPoly A_s;
+    A_s[{}] = 5.0;
+    for (const auto &[sw, v] : Delta_s) A_s[sw] -= v;
+    X_s = syl_mul(A_s, A_s);
+    SylPoly X2 = syl_mul(X_s, X_s);
+    for (const auto &[sw, v] : X2) target_s[sw] += 12.0 * v;
+    for (const auto &[sw, v] : X_s) target_s[sw] -= 217.0 * v;
+    target_s[{}] += 785.0;
   }
 
-  // Collect all words appearing in supp(L) and B^-1 * B
+  unordered_map<string, double> L_raw;
+  map<string, SylWord> cd_word_syl;
+  for (const auto &[sw, val] : target_s) {
+    if (std::abs(val) <= 1e-12) continue;
+    string fw = syl_to_f2(sw, c, d);
+    L_raw[fw] += val;
+    cd_word_syl.emplace(fw, sw);
+  }
+
+  // Collect all words appearing in supp(target) and B^-1 * B
   unordered_map<string, int> word_to_id;
   vector<string> id_to_word;
   auto get_wid = [&](const string &w) -> int {
@@ -422,8 +535,25 @@ static SdpResult solve_sos_sdp(
   vector<int> prod_wid(size_t(m) * m);
   for (int i = 0; i < m; ++i) {
     string bi_inv = inv_word(basis[i]);
+    SylWord bi_syl_inv = basis_is_cd[i] ? syl_inv(basis_syl[i]) : SylWord{};
     for (int j = 0; j < m; ++j) {
-      prod_wid[size_t(i) * m + j] = get_wid(free_reduce(bi_inv + basis[j]));
+      string pw_s = free_reduce(bi_inv + basis[j]);
+      prod_wid[size_t(i) * m + j] = get_wid(pw_s);
+      if (basis_is_cd[i] && basis_is_cd[j]) {
+        cd_word_syl.emplace(pw_s, syl_concat(bi_syl_inv, basis_syl[j]));
+      }
+    }
+  }
+  // Ensure balanced targets of every tracked {c,d} word exist in the universe when auto_c5_d5 is on
+  vector<VerifiedEquality> syl_balance_eqs;
+  if (auto_c5_d5) {
+    for (const auto &[fw, sw] : cd_word_syl) {
+      auto eq = prove_syl_balance(sw, c, d);
+      if (!eq.roots.empty()) {
+        get_wid(eq.u);
+        get_wid(eq.v);
+        syl_balance_eqs.push_back(std::move(eq));
+      }
     }
   }
 
@@ -473,6 +603,10 @@ static SdpResult solve_sos_sdp(
     if (it1 != word_to_id.end() && it2 != word_to_id.end()) {
       uf.unite(it1->second, it2->second);
     }
+  }
+  // Apply exact verified syllable-balancing c^5 = d^5 = 1 equalities across supp(target) U B^-1*B
+  for (const auto &eq : syl_balance_eqs) {
+    register_eq(eq);
   }
 
   // Automatic verified fifth-power equalities on c^5, d^5, and (c^i d^j)^5 inside the universe:
@@ -558,12 +692,26 @@ static SdpResult solve_sos_sdp(
   vector<int> cls_deg(K, 0);
   for (int cid : prod_cls) cls_deg[cid] += 1;
 
-  // Initialize X at the exact 16/3 baseline Gram matrix on basis B:
-  // xi = (3*Delta - 4) / sqrt(3) -> coeff on 1 is 20/sqrt(3), coeff on c^i, d^j is -3/sqrt(3)!
+  // Initialize X at the exact baseline Gram matrix on basis B:
+  //   target L: xi = (3*Delta - 4) / sqrt(3)  (cost 16/3 = 5.333333, L1 = 0)
+  //   target W: xi = (24*X_bal - 217) / sqrt(48) on v2 (cost 9409/48 = 196.020833, L1 = 0 when auto_c5_d5)
   vector<double> xi0(m, 0.0);
-  const double inv_s3 = 1.0 / std::sqrt(3.0);
-  xi0[0] = 20.0 * inv_s3;
-  for (int i = 1; i < min(m, 9); ++i) xi0[i] = -3.0 * inv_s3;
+  if (target_mode == "L") {
+    const double inv_s3 = 1.0 / std::sqrt(3.0);
+    xi0[0] = 20.0 * inv_s3;
+    for (int i = 1; i < min(m, 9); ++i) xi0[i] = -3.0 * inv_s3;
+  } else {
+    unordered_map<string, int> basis_idx;
+    for (int i = 0; i < m; ++i) basis_idx[basis[i]] = i;
+    const double inv_s48 = 1.0 / std::sqrt(48.0);
+    xi0[0] += -217.0 * inv_s48;
+    for (const auto &[sw, val] : X_s) {
+      if (std::abs(val) <= 1e-12) continue;
+      string rep = auto_c5_d5 ? prove_syl_balance(sw, c, d).v : syl_to_f2(sw, c, d);
+      auto it = basis_idx.find(rep);
+      if (it != basis_idx.end()) xi0[it->second] += 24.0 * val * inv_s48;
+    }
+  }
   vector<double> X(size_t(m) * m, 0.0);
   for (int i = 0; i < m; ++i)
     for (int j = 0; j < m; ++j)
@@ -702,6 +850,7 @@ static SdpResult solve_sos_sdp(
   if (cuts.size() > 16) cuts.resize(16);
 
   SdpResult res;
+  res.target_mode = target_mode;
   res.m = m;
   res.num_classes = K;
   res.num_equalities = int(all_eqs.size());
@@ -722,6 +871,7 @@ static SdpResult solve_sos_sdp(
 #ifndef SOS_SDP_LIBRARY_ONLY
 int main(int argc, char **argv) {
   string basis_mode = "v1";
+  string target_mode = "L";
   string eq_path = "";
   string out_json = "";
   int max_iters = 400;
@@ -764,9 +914,10 @@ int main(int argc, char **argv) {
       return 2;
     }
     if (arg == "--version") {
-      cout << "sos_sdp-v1\n";
+      cout << "sos_sdp-v2\n";
       return 0;
     } else if (arg == "--basis" && i + 1 < argc) basis_mode = argv[++i];
+    else if (arg == "--target" && i + 1 < argc) target_mode = argv[++i];
     else if (arg == "--equalities" && i + 1 < argc) eq_path = argv[++i];
     else if (arg == "--out" && i + 1 < argc) out_json = argv[++i];
     else if (arg == "--iters" && i + 1 < argc) {
@@ -843,13 +994,14 @@ int main(int argc, char **argv) {
   }
 
   auto res = sos_sdp::solve_sos_sdp(
-      basis_mode, extra_eqs, auto_c5_d5, auto_cd_fifths, oracle_r25_diagnostic, max_iters, admm_rho);
+      basis_mode, target_mode, extra_eqs, auto_c5_d5, auto_cd_fifths, oracle_r25_diagnostic, max_iters, admm_rho);
 
   // Emit JSON (to --out or stdout) containing the rounded integer Gram matrix for exact Fraction LDL^T certification!
   ostringstream js;
   js << fixed << setprecision(9);
   js << "{\n";
-  js << "  \"engine\": \"sos_sdp-v1\",\n";
+  js << "  \"engine\": \"sos_sdp-v2\",\n";
+  js << "  \"target\": \"" << res.target_mode << "\",\n";
   js << "  \"oracle_r25_diagnostic\": " << (oracle_r25_diagnostic ? "true" : "false") << ",\n";
   js << "  \"basis_mode\": \"" << basis_mode << "\",\n";
   js << "  \"m\": " << res.m << ",\n";
@@ -914,7 +1066,8 @@ int main(int argc, char **argv) {
   } else {
     cout << js.str();
   }
-  cerr << "[sos_sdp] basis=" << basis_mode << " (m=" << res.m << ", classes=" << res.num_classes
+  cerr << "[sos_sdp] target=" << res.target_mode << " basis=" << basis_mode
+       << " (m=" << res.m << ", classes=" << res.num_classes
        << ", eqs=" << res.num_equalities << ") iters=" << res.iters
        << " float_rho=" << fixed << setprecision(6) << res.rho
        << " (lambda=" << res.lambda << ", l1=" << res.l1_err << ", min_eig=" << res.min_eig << ")\n";
