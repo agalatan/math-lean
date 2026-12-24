@@ -17,6 +17,7 @@
 [Varying 37 heavy conjugators](rank/PlacementQuadratic.md#all-integer-frame-constraints-at-fixed-roots) clears all 125 integer BF37 areas, exact translation, restricted Magnus degree fifteen and the specific modulo-25 area form simultaneously. The freely reduced residual has length 990,085.
 [The full exterior-square area](rank/PlacementExterior.md) still detects the residual in the short-law quotient $G_4$. Its integer character takes value 453,800 on the residual. The baseline lies in the joint lattice of short-law areas and placement changes.
 [The BF37 cubic replay](rank/PlacementCubic.md) detects an exact exterior lift in characteristic seven. Further placement changes can clear any fixed tensor degree over prime fields of characteristic greater than both that degree and five.
+[The characteristic-five placement test](rank/PlacementFive.md) separates the fixed product under all exact exterior-preserving placements with fixed short-law coefficients. Varying the short-law coefficients puts the target in the joint cubic relaxation.
 
 [Which five-letter roots force the two pentagons?](rank/SingleFifth.md) gives exact tests modulo the third derived subgroup after imposing all powers through four. The order of $J_2$ is determined for every set of five-letter laws. For vanishing, each pentagon needs all four pairs of root types represented. Given $J_1$, any three pairs force $J_2$. The converse needs a particular pair among the three.
 
