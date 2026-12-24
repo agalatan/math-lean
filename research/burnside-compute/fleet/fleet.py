@@ -609,6 +609,13 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
     cum_core_allowance = max(0, int(math.floor(non_our_free * max_share)) - existing_our_cores)
 
     existing_our_mem_gb = max(our_proc_mem_gb, our_meta_mem_gb)
+    if max_share > MAX_SHARED_SHARE:
+        # On a host rented for the campaign the limits of the running searches are counted
+        # at OWNER_MEM_COMMIT of their sum, and never below twice what they use now: measured
+        # use is 25 to 70% of the limits and the peaks do not coincide. Each search keeps its
+        # own cgroup limit; if the host fills all the same the kernel ends one search, which
+        # is reported FAILED_SOLVER with its journal kept.
+        existing_our_mem_gb = max(2.0 * our_proc_mem_gb, OWNER_MEM_COMMIT * our_meta_mem_gb)
     non_our_avail_mem = min(total_mem, avail_mem + our_proc_mem_gb)
     cum_mem_allowance = max(
         0, int(math.floor(non_our_avail_mem * max_share)) - int(math.ceil(existing_our_mem_gb))
@@ -868,6 +875,7 @@ VISITED_PER_BEAM_STEP = 1.9
 MEM_BYTES_PER_BEAM_ENTRY = 10000
 MEM_FIXED_GB = 0.3
 BIDIR_EQ_MEM_FACTOR = 0.65
+OWNER_MEM_COMMIT = 0.7
 FOREIGN_CPU_NOISE_CORES = 2.0  # the probe's own `ps` and ssh show up as up to about 1.5 cores
 SMALL_SLOT_CORES = 4
 HEAVY_MEM_GB = 16  # from here on a search is placed where most memory is left

@@ -292,6 +292,19 @@ class Memory(unittest.TestCase):
         b = fleet.compute_host_unsplit_capacity(noisy, max_share=0.9)[2]["budget_cores"]
         self.assertEqual(a, b)
 
+    def test_owner_mode_counts_limits_at_a_fraction_but_twice_the_use(self):
+        metas = {f"j{i}": dict(job=f"j{i}", state="RUNNING", live=True, run_id="r",
+                               core_range=f"{7 * i}-{7 * i + 6}", mem_gb=17) for i in range(4)}
+        def cap(mem_pct, share):
+            procs = [dict(ours=True, affinity=f"{7 * i}-{7 * i + 6}", cpu_pct=690.0, mem_pct=mem_pct) for i in range(4)]
+            got = fleet.compute_host_unsplit_capacity(host(free=20, mem_gb=94, processes=procs, job_metas=metas),
+                                                      max_share=share)[2]
+            return (got or {}).get("mem_cap_gb", 0)  # a refusal carries no budget
+        light, heavy, shared = cap(2.0, 0.9), cap(12.0, 0.9), cap(2.0, 0.5)
+        self.assertGreater(light, heavy)          # high real use shrinks the allowance
+        self.assertGreaterEqual(light, int(94 * 0.9) - 48 - 1)   # 0.7 * 68 = 47.6 counted, not 68
+        self.assertEqual(shared, 0)               # the shared mode keeps the full limits: 68G of 47G
+
     def test_linear_equality_searches_reserve_half(self):
         self.assertLess(fleet.estimate_mem_gb(240000, 80, "bidir-eq"), 0.7 * fleet.estimate_mem_gb(240000, 80, "collapse"))
         self.assertGreaterEqual(fleet.estimate_mem_gb(240000, 80, "bidir-eq"), 12 * 1.3)  # projected peaks up to 12G
@@ -349,7 +362,7 @@ class Capacity(unittest.TestCase):
                                   cmd=f"bbeam --name j{i} ") for i in range(4)]
         ok2, why, more = fleet.compute_host_slot_budget(busy, max_share=0.9, slot_cores=8)
         self.assertTrue(ok2, why)
-        self.assertEqual([(s["cores"], s["host_mem_gb"]) for s in more], [(8, int(96 * 0.9) - 64), (3, int(96 * 0.9) - 64)])
+        self.assertEqual([(s["cores"], s["host_mem_gb"]) for s in more], [(8, int(96 * 0.9) - 45), (3, int(96 * 0.9) - 45)])  # 64G of limits count as 0.7 * 64
         # Below one whole slot the budget is still offered, as one smaller slot.
         self.assertEqual([sl["cores"] for sl in fleet.compute_host_slot_budget(host(nproc=8, free=8), slot_cores=8)[2]], [4])
         self.assertFalse(fleet.compute_host_slot_budget(host(nproc=2, free=2), slot_cores=8)[0])
