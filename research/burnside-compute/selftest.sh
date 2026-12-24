@@ -26,7 +26,7 @@ echo "[2/5] Running Python verifier unit & regression tests (under python3 -O) .
 python3 -O -m unittest discover -s "$HERE/tests" -p "test_verifier.py" -v
 
 echo "[3/5] Running Python finiteness, research-gems & §5a fleet lifecycle tests ..."
-for suite in test_dashboard_binding.py test_launch_recovery.py test_probe_history.py test_math_oracles.py test_products.py test_finiteness_and_gems.py \
+for suite in test_dashboard_binding.py test_launch_recovery.py test_probe_history.py test_math_oracles.py test_products.py test_lean_replay.py test_finiteness_and_gems.py \
              test_finiteness_routes.py test_sos_review.py test_macro_review.py; do
     test -f "$HERE/tests/$suite"
     python3 -m unittest discover -s "$HERE/tests" -p "$suite" -v

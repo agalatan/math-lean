@@ -176,6 +176,66 @@ python3 -O verifier/verify_cert.py --target "$j1" "$d/proof"
   through the last restored layer and excludes downtime and lost partial work.
   The engine options are independent of fleet dispatch and do not apply to C5 BFS.
 
+## Lean replay of a word certificate
+
+[codex-1e9f · #853](https://github.com/agalatan/math-lean/issues/853).
+Use [lean_replay.py](verifier/lean_replay.py) in a full local checkout.
+Take the intended words and any search bound from the original job, independently
+of the certificate. Keep the original file. With the shared packages linked as
+in [AGENTS.md](../../AGENTS.md), run from this directory, for example
+
+~~~sh
+set -e
+work=$(mktemp -d)
+j1=aabAABaBBabAbbABababABABaBabAbABabbabABBAB
+c++ -O2 -std=c++17 -pthread engine/bbeam.cpp -o "$work/bbeam"
+"$work/bbeam" --class 3 --word "$j1" --beam 1500 --steps 32 --maxlen 56 --threads 1 > "$work/j1.cert"
+python3 -B -O verifier/lean_replay.py --target "$j1" "$work/j1.cert" > "$work/Proof.lean"
+(cd ../../template && lake env lean -DwarningAsError=true "$work/Proof.lean")
+~~~
+
+Require success of **both** the exporter and Lean. An empty redirected file
+can compile after a failed export. Check the three spelling statements and
+the axiom reports for `CampaignReplay.literal` and `CampaignReplay.exponentFive`.
+The original [J₁ module](../burnside-5/Burnside5/Tools/J1Ten.lean) is included
+unchanged as a prelude. Its example is separate from the new proof.
+The generator supports these statement flags plus the same optional
+`--max-root-len` as the standard verifier where applicable.
+
+| Mode | Flags | Conclusion in an exponent-five group |
+|---|---|---|
+| COLLAPSE or MIRROR | `--target X` | $X=1$ |
+| C5BFS | `--c5-target X` | $X=1$ |
+| BIDIR_EQ | `--lhs X --rhs Y` | $X=Y$ |
+| BIDIR_CONJ | `--target X --target-b Y` | $X=tYt^{-1}$ for the printed witness $t$ |
+
+Letters retain unreduced spelling after renaming $x,y$ to $a,b$.
+A digit string alternates powers of $a,b$ starting at $a$, written with
+exponents $1,2,-2,-1$ for digits $1,2,3,4$.
+
+For a cyclic meeting at $E$ the two paths give $X=R u E u^{-1}$ and
+$Y=S v E v^{-1}$, with $R,S$ products of fifth powers. Taking $t=uv^{-1}$
+gives $X=(R t S^{-1}t^{-1})tYt^{-1}$. This only proves conjugacy.
+Linear equality takes $t=1$. Single-target proofs also take $Y=1$.
+After the ordinary verifier accepts, the exporter checks the literal
+product for $X(tYt^{-1})^{-1}$ by free reduction.
+
+Writing each root as $h_i r_i h_i^{-1}$ lets us store only the gaps
+$h_{i-1}^{-1}h_i$ between powers, with initial and final basepoints
+equal to the identity. Lean checks the resulting product times
+$tYt^{-1}$ against $X$. It also checks that erasing every fifth power
+leaves the identity. Both checks are essential. Leaving the letter $a$
+as a gap with no powers could pass the first check for the false claim
+$a=1$. Lean checks the algebraic conclusion. Search history, root-length
+limits on individual moves and correspondence to the chosen job still
+require separate verification. Very large exports may exhaust local
+resources and then remain unverified.
+
+[Tests](tests/test_lean_replay.py) exercise all five modes.
+Run `BURNSIDE_LEAN_REPLAY=1 python3 -B tests/test_lean_replay.py` to include
+the Lean positive control and a deliberately false gap. The default engine tests
+do not need Lean.
+
 ## Operating the fleet
 
 Use one controller and one local account for a fleet. Supply the same full host list
