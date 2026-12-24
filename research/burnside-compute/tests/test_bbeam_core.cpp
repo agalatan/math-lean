@@ -193,6 +193,23 @@ int main() {
     assert(inc_l1 == full_l1);
   }
 
+  // Both representatives move. Seed-relative scores can exceed the current pair gap.
+  {
+    const string lhs0 = encode_str(string(15, 'a'));
+    const string rhs0 = encode_str(string(20, 'b'));
+    const string lhs = lhs0.substr(5);
+    const string rhs = rhs0.substr(5);
+    const string gap = free_reduce(lhs + inv_word(rhs));
+    assert(fws.seed_parent(dfa3, lhs, pref, &rhs0) == 30);
+    assert(fws.seed_parent(dfa3, rhs, pref, &lhs0) == 30);
+    assert(gap.size() == 25 && fws.seed_parent(dfa3, gap, pref) == 25);
+    // The representatives can also have equal edge counts and a nonempty gap.
+    const string u = encode_str("aaaaabbbbbab"), v = encode_str("bbbbbaaaaaab");
+    const string comm = free_reduce(u + inv_word(v));
+    assert(comm.size() == 20 && fws.seed_parent(dfa3, comm, pref) == 0);
+    assert(fws.seed_parent(dfa3, u, pref, &v) == 0);
+  }
+
   cout << "[test_bbeam_core] 5. Testing c5_syllable_count, periodic_bonus, lag3_and_repeat_bonus & <theta> chain unfolding ...\n";
   assert(c5_syllable_count(J1, true) == 36);
   assert(c5_syllable_count(J2, true) == 36);

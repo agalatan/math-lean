@@ -2049,6 +2049,45 @@ class TestFinitenessAndGems(unittest.TestCase):
             last_m = json.loads(meet_p.read_text(encoding="utf-8").splitlines()[-1])
             self.assertEqual((last_m["status"], last_m["meet_len"], last_m["cur_len"], last_m["min_fox"]), ("SOLVED", 1, 1, 1))
 
+    def test_17_bbeam_trie_depth_and_telemetry(self):
+        bb = [str(self.bbeam_bin), "--class", "3", "--threads", "1", "--beam", "4"]
+        for invalid in ("2", "7", "3a"):
+            r = subprocess.run(bb + ["--max-trie-p", invalid], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("--max-trie-p", r.stderr)
+
+        def telemetry(rc, *args):
+            with tempfile.TemporaryDirectory() as td:
+                path = pathlib.Path(td) / "rows.jsonl"
+                r = subprocess.run(bb + ["--telemetry", str(path), *args], capture_output=True, text=True)
+                self.assertEqual(r.returncode, rc, r.stderr)
+                return [json.loads(s) for s in path.read_text(encoding="utf-8").splitlines()]
+
+        # Both endpoints advance. The two seed-relative search scores are 30, the actual norm is 25.
+        light = ["--light-only", "--max-trie-p", "3"]
+        rows = telemetry(1, *light, "--mode", "bidir-eq", "--lhs", "a" * 15, "--rhs", "b" * 20, "--steps", "1")
+        self.assertEqual([row["status"] for row in rows], ["RUNNING", "FINISHED_NO_HIT"])
+        for row in rows:
+            self.assertEqual((row["start_len"], row["cur_len"], row["min_fox"]), (35, 25, 25))
+
+        # A peak-climbing frontier must not jump back to its historical minimum on the last row.
+        rows = telemetry(1, "--word", target_net.J1_WORD, "--no-mirror", "--steps", "3", "--maxlen", "72")
+        prev, last = rows[-2:]
+        self.assertEqual((prev["status"], last["status"]), ("RUNNING", "FINISHED_NO_HIT"))
+        self.assertGreater(prev["cur_len"], prev["min_len"])
+        for key in ("step", "visited", "min_len", "cur_len", "min_fox"):
+            self.assertEqual(last[key], prev[key], key)
+
+        # Even immediate success must emit terminal telemetry. Equality measures a gap, conjugacy a word.
+        for args, length, meet in (
+            (["--word", "aA"], 0, 0),
+            (["--mode", "bidir-eq", "--lhs", "ab", "--rhs", "ab"], 0, 2),
+            (["--mode", "bidir-conj", "--word", "ab", "--word-b", "ba"], 2, 2),
+        ):
+            row, = telemetry(0, *light, *args)
+            self.assertEqual((row["step"], row["status"], row["meet_len"]), (0, "SOLVED", meet))
+            self.assertEqual((row["cur_len"], row["min_len"], row["min_fox"]), (length, length, length))
+
 
 if __name__ == "__main__":
     unittest.main()

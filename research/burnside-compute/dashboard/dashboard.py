@@ -383,7 +383,11 @@ function fmtDur(sec) {
   return `${r}s`;
 }
 
+// A slow probe can outlast the refresh interval. Avoid queued, out-of-order snapshots.
+let refreshing = false;
 async function refresh() {
+  if (refreshing) return;
+  refreshing = true;
   try {
     const r = await fetch('/api/state');
     const st = await r.json();
@@ -404,110 +408,18 @@ async function refresh() {
       <div class="small-cap">$${fl.total_hourly_usd.toFixed(2)} / hr &middot; $${fl.total_monthly_usd.toLocaleString()} / mo combined</div>
     `;
 
-    // Collect verified certificates ONLY when Python pre-validated claim == current manifest claim!
-    const jobEval = st.job_eval || {};
-    const hostJobEval = st.host_job_eval || {};
-    const certs = [];
-    const verifiedByJob = {};
-    const telByJob = {};
-    const procByJob = {};
-    let runningCount = 0;
-
-    for (const [jid, ev] of Object.entries(jobEval)) {
-      if (ev.verified && ev.verified_cert) {
-        const c = ev.verified_cert;
-        certs.push(`[${esc(c.host)}] ${esc(c.file)} (${esc(c.run_id || 'verified')}): ${esc(c.summary)}`);
-        verifiedByJob[jid] = c;
-      }
-    }
-
-    const telPriority = {};
-    const liveRunRows = [];
-    const liveHostByJob = {};
-    for (const h of fl.hosts) {
-      const hMetas = h.job_metas || {};
-      const hEval = hostJobEval[h.host] || {};
-      const hCerts = {};
-      for (const c of (h.verified_certs || [])) {
-        const mh = hMetas[c.job];
-        const hj = hEval[c.job];
-        const okCert = hj ? hj.verified : !!(mh && mh.state === 'VERIFIED' && mh.run_id === c.run_id && jobEval[c.job] && jobEval[c.job].verified);
-        if (okCert) {
-          hCerts[c.job] = c;
-        }
-      }
-      const hProcs = {};
-      for (const p of (h.processes || [])) {
-        if (!p.ours) continue;
-        for (const jid of Object.keys(catalog)) {
-          if ((p.cmd || '').includes(` ${jid} `)) {
-            hProcs[jid] = { host: h.host, ...p };
-            if (!procByJob[jid]) procByJob[jid] = hProcs[jid];
-          }
-        }
-      }
-      const hTel = {};
-      for (const t of (h.telemetry || [])) {
-        if (t.job && catalog[t.job]) {
-          hTel[t.job] = t;
-        }
-      }
-
-      // Evaluate EVERY catalog job on host h from lifecycle state FIRST (including initializing/STARTING jobs
-      // before their first telemetry record, and suppressing pre-purge telemetry while state === 'STARTING')!
-      const hostJobIds = new Set([...Object.keys(hEval), ...Object.keys(hMetas), ...Object.keys(hProcs), ...Object.keys(hTel)]);
-      for (const jid of hostJobIds) {
-        if (!catalog[jid]) continue;
-        const mh = hMetas[jid];
-        const hj = hEval[jid];
-        const p = hProcs[jid] || null;
-        const isStarting = !!(mh && mh.state === 'STARTING');
-        const isHostAlive = hj ? !!hj.live : !!((mh && mh.live) || p);
-        const isHostVerified = !!hCerts[jid];
-        const isHostNoHit = hj ? !!hj.finished_no_hit : !!(!isHostAlive && mh && mh.state === 'FINISHED_NO_HIT');
-        const isHostFailed = hj ? !!hj.failed_or_rejected : !!(!isHostAlive && mh && (mh.state === 'REJECTED_CERT' || mh.state === 'FAILED_SOLVER'));
-        // Never attach leftover pre-purge telemetry during STARTING!
-        const t = (!isStarting && hTel[jid]) ? hTel[jid] : null;
-
-        if (isHostAlive) {
-          runningCount += 1;
-          const liveEntry = {
-            job: jid,
-            host: h.host,
-            alive: true,
-            initializing: !t,
-            proc: p,
-            core_range: (p && p.affinity) || (mh && mh.core_range) || '',
-            ...(t || {}),
-          };
-          liveRunRows.push(liveEntry);
-          if (!liveHostByJob[jid] || String(h.host) < String(liveHostByJob[jid].host)) {
-            liveHostByJob[jid] = liveEntry;
-          }
-        }
-
-        // Order-independent aggregation across hosts: verified (5) > live (4) > current finished_no_hit (3) > current failed (2) > stale (1)
-        // The winning host is ranked even when it has no telemetry (metrics then fall back to lifecycle-only text),
-        // so an obsolete record on another host can never supply the displayed progress.
-        const prio = isHostVerified ? 5 : (isHostAlive ? 4 : (isHostNoHit ? 3 : (isHostFailed ? 2 : 1)));
-        if (t || isHostAlive || prio >= 2) {
-          const candRow = {
-            job: jid,
-            host: h.host,
-            alive: isHostAlive,
-            initializing: isHostAlive && !t,
-            proc: p,
-            ...(t || {}),
-          };
-          const prevRow = telByJob[jid];
-          const prevPrio = telPriority[jid] || 0;
-          if (!prevRow || prio > prevPrio || (prio === prevPrio && String(h.host) < String(prevRow.host))) {
-            telByJob[jid] = candRow;
-            telPriority[jid] = prio;
-          }
-        }
-      }
-    }
+    // The terminal and browser share the same run-bound projection. A retained
+    // proof has its own identity, independent of the current attempt's metrics.
+    const view = st.search_view;
+    const certs = Object.values(view.proofs).map(c =>
+      `[${esc(c.host)}] ${esc(c.file)} (${esc(c.run_id)}): ${esc(c.summary)}`);
+    const hostRows = Object.values(view.by_host).flat();
+    const liveRunRows = hostRows.filter(row => row.status === 'RUNNING' || row.status === 'STARTING');
+    const otherWriters = hostRows.filter(row => row.busy);
+    const incomplete = fl.hosts.filter(h => !h.reachable || h.proof_scan_complete === false);
+    const coverage = incomplete.length
+      ? `<p class="warn-note">Incomplete proof coverage on ${incomplete.map(h => esc(h.host)).join(', ')}.</p>`
+      : '';
 
     const cb = document.getElementById('cert-banner');
     if (certs.length > 0) {
@@ -519,27 +431,30 @@ async function refresh() {
 
     // Top plain-English answers
     document.getElementById('answers-box').innerHTML = `
-      <p><strong>${certs.length ? 'VERIFIED PROOF FOUND — SEE BANNER ABOVE!' : 'No proof of B(2,5) finiteness or J\u2082 = 1 yet.'}</strong></p>
-      <p>${runningCount} optimal C++17 searches running live across <code>big</code> and <code>mega</code> (every output piped through <code>verify_cert.py</code>).</p>
+      <p><strong>${certs.length ? 'Verified proof found. See the certificate above.' : 'No verified proof found on the checked hosts.'}</strong></p>
+      ${coverage}
+      <p>${liveRunRows.length} current search workers running or starting on ${esc(hostLabel)}.</p>
+      ${otherWriters.length ? `<p class="warn-note">Other or unidentified writers: ${otherWriters.map(row => esc(row.job) + ' on ' + esc(row.host)).join(', ')}.</p>` : ''}
       <p class="dim">Spectral SOS finiteness gap on V (&vert;V<sub>R</sub>&vert; = 125): certified &rho; = 16/3 (5.333333) vs TWELVE.md cutoff 5.061238 (remaining gap 0.272095). Control pentagon J&#8321; = 1 verified in both 23+23 zero-drop &tau;<sub>b</sub>-mirror and direct collapse modes.</p>
     `;
 
     // Running now table (ONLY live per-host running/initializing workers — never unverified raw SOLVED telemetry!)
     const runRows = [];
-    for (const t of liveRunRows) {
-      const jid = t.job;
-      const meta = catalog[jid];
-      const pinfo = t.proc;
-      const coreNote = t.core_range ? `, cores ${esc(t.core_range)}` : '';
-      const isPairGapRun = (t.mode === 'bidir-eq' || t.metric === 'pair_gap');
-      if (t.initializing) {
+    for (const row of liveRunRows) {
+      const jid = row.job;
+      const meta = catalog[jid] || { title: jid, hit_gives: '', default_cap: '—', default_start_len: '—' };
+      const pinfo = row.proc;
+      const coreNote = row.core_range ? `, cores ${esc(row.core_range)}` : '';
+      const isPairGapRun = row.mode === 'bidir-eq';
+      const t = row.progress;
+      if (!t) {
         const initDesc = isPairGapRun
           ? `pair-gap search (per-word cap ${meta.default_cap})`
           : `started at ${meta.default_start_len} letters (up to ${meta.default_cap} allowed)`;
         runRows.push(`<tr>
-          <td><div>${esc(meta.title)} <strong>(${esc(t.host)}${coreNote})</strong></div><div class="sub-note">job <code>${esc(jid)}</code> &middot; initializing worker / building 390,625-state R\u2084 Fox DFA...</div></td>
+          <td><div>${esc(meta.title)} <strong>(${esc(row.host)}${coreNote}, run ${esc(row.run_id)})</strong></div><div class="sub-note">job <code>${esc(jid)}</code> &middot; waiting for matching telemetry</div></td>
           <td>${esc(meta.hit_gives)}</td>
-          <td class="prog-wrap"><div>initializing</div><div class="pbar-bg"><div class="pbar-fill" style="width:4%"></div></div></td>
+          <td class="prog-wrap"><div>${esc(row.status.toLowerCase())}</div><div class="pbar-bg"><div class="pbar-fill" style="width:4%"></div></div></td>
           <td>${initDesc}</td>
           <td>${pinfo ? esc(pinfo.elapsed) : 'starting'}</td>
         </tr>`);
@@ -558,7 +473,7 @@ async function refresh() {
         : `started at ${sLen} letters; shortest reached <strong>${mLen}</strong>; best now ${cLen} (up to ${capL} allowed)${foxStr}`;
       runRows.push(`<tr>
         <td>
-          <div>${esc(meta.title)} <strong>(${esc(t.host)}${coreNote})</strong></div>
+          <div>${esc(meta.title)} <strong>(${esc(row.host)}${coreNote}, run ${esc(row.run_id)})</strong></div>
           <div class="sub-note">job <code>${esc(jid)}</code> &middot; ${(t.visited||0).toLocaleString()} words visited &middot; beam ${(t.beam||0).toLocaleString()}</div>
         </td>
         <td>${esc(meta.hit_gives)}</td>
@@ -574,7 +489,7 @@ async function refresh() {
     }
     document.getElementById('running-tbody').innerHTML = runRows.length
       ? runRows.join('')
-      : `<tr><td colspan="5" class="sub-note">No search process is currently running on big or mega. Run <code>python3 research/burnside-compute/fleet/fleet.py launch --hosts big,mega</code> to start shards.</td></tr>`;
+      : `<tr><td colspan="5" class="sub-note">No current search worker observed on the checked hosts.</td></tr>`;
 
     // Machines 4-tile cards + pricing summary table
     const mCards = [];
@@ -589,6 +504,7 @@ async function refresh() {
       const costNow = (h.cost_so_far_usd || 0).toFixed(2);
       mCards.push(`<div class="machine-block">
         <div class="machine-title"><strong>${esc(h.host)}</strong> (${h.nproc} cores, ${Math.round(h.mem_total_gb)} GB, $${hrRate} an hour &middot; ${esc(h.display_name)}):</div>
+        ${h.proof_scan_complete === false ? `<div class="warn-note">Incomplete proof scan: ${esc(h.proof_scan_error || 'retry pending')}</div>` : ''}
         <div class="tiles-4">
           <div class="tile">
             <div class="val">${h.load1.toFixed(2)}</div>
@@ -599,8 +515,8 @@ async function refresh() {
             <div class="cap">memory used of ${Math.round(h.mem_total_gb)} GB</div>
           </div>
           <div class="tile">
-            <div class="val">${h.uptime_human || '—'}</div>
-            <div class="cap">machine up (since ${h.up_since || '—'})</div>
+            <div class="val">${esc(h.uptime_human || '—')}</div>
+            <div class="cap">machine up (since ${esc(h.up_since || '—')})</div>
           </div>
           <div class="tile">
             <div class="val">$${costNow}</div>
@@ -636,10 +552,11 @@ async function refresh() {
     for (const mj of manifestJobs) {
       const jid = mj.id;
       const meta = catalog[jid] || { title: jid, default_start_len: mj.lhs_len || mj.len || 42, default_cap: 72 };
-      const tRow = telByJob[jid];
-      // Only use metrics that belong to the winning host's row (a metrics-less winner falls back to lifecycle text).
-      const t = (tRow && tRow.step !== undefined) ? tRow : null;
-      const p = procByJob[jid];
+      const row = view.by_job[jid];
+      const t = row && row.progress;
+      const status = row && row.status;
+      const vc = view.proofs[jid];
+      const occupied = otherWriters.some(r => r.job === jid);
       let stateHtml = `<span class="st-queued">queued</span>`;
       let progHtml = '';
       let wordHtml = '';
@@ -657,36 +574,37 @@ async function refresh() {
       }
       const invLine = invBadges.length ? `<div class="sub-note">${invBadges.join(' &middot; ')}</div>` : '';
 
-      const isGapJob = (mj.mode === 'bidir-eq' || (t && (t.mode === 'bidir-eq' || t.metric === 'pair_gap')));
-      const ev = jobEval[jid] || {};
-      if (verifiedByJob[jid]) {
-        const vc = verifiedByJob[jid];
-        stateHtml = `<span class="st-done">verified proof!</span>`;
-        progHtml = `<div>verified (${esc(vc.host)})</div><div class="pbar-bg"><div class="pbar-fill" style="width:100%;background:var(--green)"></div></div>`;
+      const isGapJob = mj.mode === 'bidir-eq';
+      if (vc) {
+        const retained = status !== 'VERIFIED';
+        stateHtml = `<span class="st-done">${retained ? 'retained proof' : 'verified proof!'}</span>`;
+        progHtml = `<div>verified (${esc(vc.host)}, run ${esc(vc.run_id)})</div><div class="pbar-bg"><div class="pbar-fill" style="width:100%;background:var(--green)"></div></div>`;
+        if (retained && row) {
+          progHtml += `<div class="sub-note">Separate attempt on ${esc(row.host)}, run ${esc(row.run_id)}: ${esc(status)}</div>`;
+        }
         wordHtml = `<div><code>${esc(vc.summary)}</code></div>${invLine}`;
-      } else if (ev.live || liveHostByJob[jid]) {
-        const lv = liveHostByJob[jid] || t;
-        const hostName = (lv && lv.host) || '';
-        stateHtml = `<span class="st-running">running (${esc(hostName)})</span>`;
-        if (!lv || lv.initializing) {
-          progHtml = `<div>initializing</div><div class="pbar-bg"><div class="pbar-fill" style="width:4%"></div></div>`;
+      } else if (status === 'RUNNING' || status === 'STARTING') {
+        const hostName = row.host;
+        stateHtml = `<span class="st-running">${status.toLowerCase()} (${esc(hostName)})</span>`;
+        if (!t) {
+          progHtml = `<div>awaiting matching telemetry</div><div class="pbar-bg"><div class="pbar-fill" style="width:4%"></div></div>`;
           wordHtml = isGapJob
             ? `pair-gap search (per-word cap ${meta.default_cap})${invLine}`
             : `started at ${meta.default_start_len} letters (up to ${meta.default_cap} allowed)${invLine}`;
         } else {
-          const step = lv.step || 0;
-          const maxS = lv.max_steps || 60;
+          const step = t.step || 0;
+          const maxS = t.max_steps || 60;
           const pct = Math.min(100, Math.max(4, Math.round((step / Math.max(1, maxS)) * 100)));
           progHtml = `<div>step ${step} of ${maxS}</div><div class="pbar-bg"><div class="pbar-fill" style="width:${pct}%"></div></div>`;
-          const sLen = lv.start_len ?? meta.default_start_len;
-          const mLen = lv.min_len ?? sLen;
-          const cLen = lv.cur_len ?? mLen;
-          const capL = lv.max_len ?? meta.default_cap;
+          const sLen = t.start_len ?? meta.default_start_len;
+          const mLen = t.min_len ?? sLen;
+          const cLen = t.cur_len ?? mLen;
+          const capL = t.max_len ?? meta.default_cap;
           wordHtml = isGapJob
             ? `started at pair gap ${sLen}; smallest pair gap <strong>${mLen}</strong>; pair gap now ${cLen} (per-word cap ${capL})${invLine}`
             : `started at ${sLen} letters; shortest reached <strong>${mLen}</strong>; best now ${cLen} (up to ${capL} allowed)${invLine}`;
         }
-      } else if (ev.finished_no_hit) {
+      } else if (status === 'NO_HIT') {
         const pct = t ? Math.min(100, Math.round(((t.step||0) / Math.max(1, t.max_steps||60)) * 100)) : 100;
         stateHtml = `<span class="st-noproof">finished, no proof</span>`;
         progHtml = t ? `<div>step ${t.step} of ${t.max_steps}</div><div class="pbar-bg"><div class="pbar-fill" style="width:${pct}%"></div></div>` : `<div>completed</div>`;
@@ -695,7 +613,7 @@ async function refresh() {
               ? `started at pair gap ${t.start_len ?? meta.default_start_len}; smallest pair gap ${t.min_len} (${(t.visited||0).toLocaleString()} visited)${invLine}`
               : `started at ${t.start_len ?? meta.default_start_len} letters; shortest reached ${t.min_len} (${(t.visited||0).toLocaleString()} visited)${invLine}`)
           : `completed current search configuration without proof${invLine}`;
-      } else if (ev.failed_or_rejected || (t && t.status === 'SOLVED')) {
+      } else if (status === 'FAILED' || status === 'UNVERIFIED') {
         // Failed/rejected verification or raw solver SOLVED without claim-matched verified_cert -> retryable warning!
         stateHtml = `<span style="color:var(--amber);font-weight:600">unverified / retryable</span>`;
         progHtml = t ? `<div>step ${t.step} of ${t.max_steps}</div>` : `<div>failed / rejected</div>`;
@@ -706,6 +624,12 @@ async function refresh() {
           : `starts at ${meta.default_start_len} letters (words up to ${meta.default_cap} allowed)${invLine}`;
       }
 
+      if (occupied) {
+        if (!row && !vc) stateHtml = '';
+        stateHtml += '<div class="warn-note">another writer active</div>';
+      } else if (!row && !vc && incomplete.length) {
+        stateHtml = '<span class="st-queued">status incomplete</span>';
+      }
       allRows.push(`<tr>
         <td><div>${esc(meta.title)}</div><div class="sub-note"><code>${esc(jid)}</code> &middot; mode <code>${esc(mj.mode)}</code></div></td>
         <td>${stateHtml}</td>
@@ -750,10 +674,10 @@ async function refresh() {
       const procs = h.processes || [];
       if (procs.length === 0 && (h.hourly_usd || 0) > 0) {
         procRows.push(`<tr>
-          <td><strong>${h.host}</strong></td>
+          <td><strong>${esc(h.host)}</strong></td>
           <td><span class="st-queued">idle</span></td>
           <td>—</td><td>0.0%</td><td>0.0%</td><td>—</td><td>—</td>
-          <td><div class="warn-note">COST ALERT: ${h.host} ($${h.hourly_usd.toFixed(2)}/hr) currently has 0 active solver processes!</div></td>
+          <td><div class="warn-note">COST ALERT: ${esc(h.host)} ($${h.hourly_usd.toFixed(2)}/hr) currently has 0 active solver processes!</div></td>
         </tr>`);
       }
       for (const p of procs) {
@@ -775,7 +699,10 @@ async function refresh() {
       ? procRows.join('')
       : `<tr><td colspan="8" class="sub-note">No active compute processes on polled hosts.</td></tr>`;
   } catch (e) {
+    document.getElementById('hdr-sub').textContent = 'Refresh failed. Displayed results may be stale.';
     console.error(e);
+  } finally {
+    refreshing = false;
   }
 }
 refresh();
@@ -784,6 +711,114 @@ setInterval(refresh, 5000);
 </body>
 </html>
 """
+
+
+def _search_row(h, jid, claim, sig, assessed):
+    """Separate an accepted claim, a current search attempt and a busy writer.
+
+    A retained certificate still proves the claim after a retry or a settings
+    change. It never authenticates that retry's progress.
+    """
+    m = (h.get("job_metas") or {}).get(jid)
+    if not isinstance(m, dict):
+        m = {}
+    run_id = m.get("run_id")
+    phase = m.get("state")
+    expected_version = (sig or {}).get("engine_version")
+    current = bool(
+        run_id and m.get("job", jid) == jid and m.get("claim") == claim
+        and (sig is None or sig == m.get("search_sig"))
+        and (not expected_version or m.get("solver_binary_version") in (None, expected_version))
+    )
+    live = bool(assessed.get("live"))
+    worker = live and current and phase in ("STARTING", "RUNNING") and bool(m.get("live"))
+    # The scheduler can pick an earlier proof first. Test the actual run against
+    # every replayed record, on this host alone, before attributing VERIFIED.
+    active = None
+    if current and phase == "VERIFIED":
+        active = next((c for c in h.get("verified_certs", []) if c.get("job") == jid
+                       and c.get("run_id") == run_id and c.get("claim") == claim), None)
+    proof = assessed.get("verified_cert") if assessed.get("verified") else None
+    if not (proof and proof.get("run_id") and proof.get("job") == jid and proof.get("claim") == claim):
+        proof = None
+    if active:
+        proof = dict(active, host=h["host"])
+    elif proof:
+        # The fleet scheduler retires a proven claim. Keep the retry's own
+        # outcome visible even though that claim is no longer queued.
+        assessed = fleet.evaluate_host_job_status(
+            {"id": jid, "claim": claim, "search_sig": sig}, dict(h, verified_certs=[])
+        )
+    if not (m or live or proof):
+        return None
+
+    # Legacy snapshots omit the telemetry run ID. The probe checks the run
+    # across its read and new snapshots also carry the ID explicitly.
+    t = None
+    if current and phase != "STARTING":
+        mode = claim.get("mode")
+        metric = "pair_gap" if mode == "bidir-eq" else "word_len"
+        fields = ("step", "max_steps", "min_len", "cur_len", "start_len", "max_len", "visited", "min_fox", "beam")
+        for v in h.get("telemetry", []):
+            if not isinstance(v, dict) or v.get("job") != jid or v.get("run_id", run_id) != run_id:
+                continue
+            if v.get("mode", mode) != mode or v.get("metric", metric) != metric:
+                continue
+            if "step" in v and all(type(v[k]) is int for k in fields if k in v):
+                t = v
+                break
+
+    if worker:
+        status = phase
+    elif active:
+        status = "VERIFIED"
+    elif not current:
+        status = "OTHER"
+    elif assessed.get("finished_no_hit"):
+        status = "NO_HIT"
+    elif phase in ("REJECTED_CERT", "VERIFIED") or (t and t.get("status") == "SOLVED"):
+        status = "UNVERIFIED"
+    elif assessed.get("failed_or_rejected"):
+        status = "FAILED"
+    else:
+        status = "STOPPED"
+
+    proc = next((p for p in h.get("processes", [])
+                 if p.get("ours") and f" {jid} " in f" {p.get('cmd', '')} "), None)
+    return {
+        "job": jid, "host": h["host"], "run_id": run_id, "status": status, "proof": proof,
+        "mode": claim.get("mode"), "progress": t, "busy": live and not worker, "proc": proc,
+        "core_range": (proc or {}).get("affinity") or m.get("core_range", ""),
+        "mem_gb": m.get("mem_gb", "-"),
+    }
+
+
+def search_view(st):
+    """One projection for the API, web UI and terminal. Never borrow another host's metrics."""
+    by_host, by_job, proofs = {}, {}, {}
+    rank = {"VERIFIED": 5, "RUNNING": 4, "STARTING": 4, "NO_HIT": 3, "UNVERIFIED": 2, "FAILED": 2}
+    for h in sorted(st["fleet"]["hosts"], key=lambda h: h["host"]):
+        if not h.get("reachable"):
+            continue
+        name = h["host"]
+        by_host[name] = []
+        checked = (st.get("host_job_eval") or {}).get(name, {})
+        for jid, claim in (st.get("manifest_claims") or {}).items():
+            sig = (st.get("manifest_sigs") or {}).get(jid)
+            assessed = checked.get(jid)
+            if assessed is None:
+                assessed = fleet.evaluate_host_job_status({"id": jid, "claim": claim, "search_sig": sig}, h)
+            row = _search_row(h, jid, claim, sig, assessed)
+            if row is None:
+                continue
+            by_host[name].append(row)
+            if row["proof"]:
+                proofs.setdefault(jid, row["proof"])
+            if rank.get(row["status"], 0) > rank.get(by_job.get(jid, {}).get("status"), 0):
+                by_job[jid] = row
+                if row["status"] == "VERIFIED":
+                    proofs[jid] = row["proof"]
+    return {"by_host": by_host, "by_job": by_job, "proofs": proofs}
 
 
 class DashboardStateCache:
@@ -824,20 +859,24 @@ class DashboardStateCache:
                 }
                 for h in self._cached_fleet.get("hosts", [])
             }
-            return {
+            state = {
                 "fleet": self._cached_fleet,
                 "math": self.math_summary,
                 "catalog": JOB_CATALOG,
                 "manifest_jobs": self.manifest_jobs,
                 "manifest_claims": self.manifest_claims,
+                "manifest_sigs": {sp["id"]: sp.get("search_sig") for sp in self.scheduled_specs},
                 "job_eval": job_eval,
                 "host_job_eval": host_job_eval,
             }
+            state["search_view"] = search_view(state)
+            return state
 
 
 def render_terminal_snapshot(st: dict) -> str:
     lines = []
     fl = st["fleet"]
+    view = st.get("search_view") or search_view(st)
     sos = st["math"]["sos"]
     dag = st["math"]["dag"]
     tn = st["math"]["tnet"]
@@ -873,83 +912,35 @@ def render_terminal_snapshot(st: dict) -> str:
             f"RAM used {max(0.0, h['mem_total_gb'] - h['mem_avail_gb']):.1f}/{h['mem_total_gb']:.1f} GB | "
             f"bins_ready={h['bins_ready']}"
         )
-        jmetas = h.get("job_metas") or {}
-        h_eval = (st.get("host_job_eval") or {}).get(h.get("host", "")) or {}
-        m_claims = st.get("manifest_claims") or {}
-        host_verified_jobs = set()
-        for c in h.get("verified_certs", []):
-            cj = c.get("job", "")
-            hj = h_eval.get(cj)
-            mh = jmetas.get(cj)
-            exp_cl = m_claims.get(cj)
-            claim_ok = (exp_cl is None) or (c.get("claim") == exp_cl and (isinstance(mh, dict) and mh.get("claim") == exp_cl))
-            sp = (st.get("job_eval") or {}).get(cj)
-            is_hv = (
-                bool(hj["verified"])
-                if hj is not None
-                else bool(
-                    isinstance(mh, dict)
-                    and mh.get("state") == "VERIFIED"
-                    and mh.get("run_id") == c.get("run_id")
-                    and claim_ok
-                    and sp
-                    and sp.get("verified")
-                )
-            )
-            if is_hv:
-                host_verified_jobs.add(cj)
-                lines.append(f"   *** VERIFIED CERTIFICATE: {c['file']} -> {c['summary']} ***")
-        live_our_cmds = [p.get("cmd", "") for p in h.get("processes", []) if p.get("ours")]
-        starting_live_jobs = set()
-        for jid_m, mh_m in sorted(jmetas.items()):
-            if jid_m.startswith("__") or not isinstance(mh_m, dict):
+        if h.get("proof_scan_complete") is False:
+            lines.append(f"   ! INCOMPLETE PROOF SCAN ({h.get('proof_scan_error') or 'retry pending'})")
+        for row in view["by_host"].get(h["host"], []):
+            jid = row["job"]
+            proof = row["proof"]
+            status = row["status"]
+            if proof:
+                lines.append(f"   *** VERIFIED CERTIFICATE: {proof['file']} ({proof['run_id']}) -> {proof['summary']} ***")
+            if status == "OTHER" and not row["run_id"] and not row["busy"]:
                 continue
-            if mh_m.get("state") == "STARTING" and mh_m.get("live"):
-                starting_live_jobs.add(jid_m)
-                lines.append(
-                    f"   [SEARCH {jid_m:26s}] {'STARTING':10s} "
-                    f"initializing (cores={mh_m.get('core_range','-')}, MemoryMax={mh_m.get('mem_gb','-')}G)"
-                )
-        for t in h.get("telemetry", []):
-            if "step" in t:
-                jid = t.get("job", "?")
-                if jid in starting_live_jobs:
-                    # Suppress leftover pre-purge telemetry while a new STARTING reservation is initializing!
-                    continue
-                mh = jmetas.get(jid) if isinstance(jmetas.get(jid), dict) else {}
-                is_live = bool(mh.get("live")) or any(f" {jid} " in cmd for cmd in live_our_cmds)
-                raw_st = t.get("status", "?")
-                act_st = mh.get("state")
-                # Bind the telemetry label to the ACTIVE run; an older verified proof is reported separately.
-                if is_live:
-                    disp_st = "RUNNING"
-                elif act_st == "VERIFIED" and jid in host_verified_jobs:
-                    disp_st = "VERIFIED"
-                elif act_st in ("REJECTED_CERT", "FAILED_SOLVER") or raw_st == "SOLVED":
-                    disp_st = "UNVERIFIED"
-                elif act_st == "FINISHED_NO_HIT":
-                    disp_st = "NO_HIT"
-                elif raw_st == "RUNNING":
-                    disp_st = "STOPPED"
-                elif jid in host_verified_jobs and not act_st:
-                    disp_st = "VERIFIED"
-                else:
-                    disp_st = raw_st
-                prior_note = (
-                    " [prior verified proof kept]" if (jid in host_verified_jobs and disp_st != "VERIFIED") else ""
-                )
-                is_gap = (t.get("mode") == "bidir-eq" or t.get("metric") == "pair_gap")
-                len_lbl = (
+            prefix = f"   [SEARCH {jid:26s}] {status:10s} "
+            note = " [prior verified proof kept]" if proof and status != "VERIFIED" else ""
+            t = row["progress"]
+            if status == "OTHER":
+                metrics = "different or unknown search configuration"
+            elif status == "STARTING":
+                metrics = f"initializing (cores={row['core_range'] or '-'}, MemoryMax={row['mem_gb']}G)"
+            elif t is None:
+                metrics = "no matching telemetry"
+            else:
+                length = (
                     f"start_gap={t.get('start_len','-')} min_gap={t.get('min_len','-')} gap_now={t.get('cur_len','-')}"
-                    if is_gap
+                    if row["mode"] == "bidir-eq"
                     else f"start={t.get('start_len','-')} shortest={t.get('min_len','-')} now={t.get('cur_len','-')}"
                 )
-                lines.append(
-                    f"   [SEARCH {jid:26s}] {disp_st:10s} "
-                    f"step {t.get('step',0):2d}/{t.get('max_steps',0):<2d} | "
-                    f"{len_lbl} Fox={t.get('min_fox','-')} | "
-                    f"visited={t.get('visited',0):,}{prior_note}"
-                )
+                metrics = (f"step {t['step']:2d}/{t.get('max_steps',0):<2d} | {length} "
+                           f"Fox={t.get('min_fox','-')} | visited={t.get('visited',0):,}")
+            busy = " [other writer active]" if row["busy"] else ""
+            lines.append(f"{prefix}{metrics} | run={row['run_id'] or '-'}{busy}{note}")
         for p in h.get("processes", []):
             tag = "OURS" if p["ours"] else "EXT "
             lines.append(
@@ -967,10 +958,15 @@ def classify_job_display_state(
 ) -> str:
     """Fail-closed state classifier (exposed for deterministic unit tests):
     returns 'VERIFIED' ONLY when verified_cert_entry is present AND its claim matches expected_claim
-    (when provided), NEVER from raw telemetry SOLVED alone or from an obsolete claim with the same ID.
+    (when provided). Explicit telemetry job and run ID must also match.
     """
     if verified_cert_entry is not None:
-        if expected_claim is None or verified_cert_entry.get("claim") == expected_claim:
+        same_claim = expected_claim is None or verified_cert_entry.get("claim") == expected_claim
+        same_run = not tel_entry or all(
+            field not in tel_entry or tel_entry[field] == verified_cert_entry.get(field)
+            for field in ("job", "run_id")
+        )
+        if same_claim and same_run:
             return "VERIFIED"
     if (tel_entry and tel_entry.get("alive")) or proc_entry is not None:
         return "RUNNING"

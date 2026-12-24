@@ -1,0 +1,254 @@
+"""[codex-8e3d] Local failures at fleet boundaries. Never contacts a host or signals a process."""
+import fcntl
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "fleet"))
+import fleet
+
+SPEC = dict(id="light", mode="collapse", claim=dict(mode="collapse", target="aaaaa", max_root_len=0))
+SLOT = dict(cores=2, core_range="6-7", mem_gb=3)
+
+
+def host(name):
+    return dict(host=name, reachable=True, nproc=8, free_cores_est=8, bins_ready=True,
+                mem_total_kib=16 << 20, mem_avail_kib=16 << 20, disk_avail_kib=50 << 20,
+                processes=[], job_metas={}, verified_certs=[])
+
+
+class LaunchRecovery(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        home = patch.dict(os.environ, HOME=tmp.name)
+        home.start()
+        self.addCleanup(home.stop)
+        self.base = Path(tmp.name) / fleet.REMOTE_DIR
+        self.jobs = self.base / "jobs"
+        self.jobs.mkdir(parents=True)
+        self.meta = self.jobs / "light.meta.json"
+
+    def test_deadlines(self):
+        now = [0.]
+        spawned = []
+        with (self.jobs / ".host_launch.lock").open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+
+            def delayed(dt):
+                self.assertLessEqual(dt, .05)
+                now[0] += 26
+                fcntl.flock(lock, fcntl.LOCK_UN)
+
+            def reserve(probe):
+                return fleet.locked_reserve_and_spawn(
+                    self.base, SPEC, "r1", "u", SLOT, lambda _: spawned.append(now[0]) or 2,
+                    clock_fn=lambda: now[0], sleep_fn=delayed, probe_fn=probe,
+                )[0]
+
+            self.assertEqual(reserve(host), 4)
+            self.assertEqual(reserve(lambda h: delayed(.05) or host(h)), 4)
+            self.assertFalse(self.meta.exists())
+            self.assertEqual(spawned, [])
+
+            # A pause *after* reservation must revoke the record before the detached worker can claim it.
+            replace = os.replace
+
+            def pause(src, dst):
+                replace(src, dst)
+                if dst == self.meta.resolve():
+                    now[0] += 26
+
+            with patch.object(fleet.os, "replace", pause):
+                self.assertEqual(reserve(host), 1)
+            self.assertEqual(json.loads(self.meta.read_text())["state"], "LAUNCH_TIMEOUT_REVOKED")
+            self.assertEqual(spawned, [])
+
+    def test_outcome_needs_evidence(self):
+        h = host("h1")
+        m = dict(job="light", run_id="r", claim=SPEC["claim"])
+        h["job_metas"]["light"] = m
+
+        def outcome():
+            return fleet.reconcile_launch_outcome("h1", "light", "r", lambda _: h, claim=SPEC["claim"])
+
+        for st in ("STARTING", "RUNNING"):
+            m.update(state=st, live=False)
+            self.assertEqual(outcome(), "FAILED")
+            m["live"] = True
+            self.assertEqual(outcome(), "PENDING" if st == "STARTING" else "RUNNING")
+        m.update(state="VERIFIED", live=False)
+        h["verified_certs"] = [dict(m, run_id="other"), dict(m, claim={})]
+        self.assertEqual(outcome(), "FAILED")
+        h["proof_scan_complete"] = False
+        self.assertEqual(outcome(), "UNKNOWN")
+        h["verified_certs"].append(dict(m))
+        self.assertEqual(outcome(), "VERIFIED")
+
+    def test_disconnect_and_retry_even_if_original_host_omitted(self):
+        h1, h2 = host("h1"), host("h2")
+        calls = []
+
+        def send(name, rid, timeout):
+            calls.append((name, rid))
+            if name == "h1":
+                h1["reachable"] = False
+                return 255, "", "disconnect"
+            return 0, "", ""
+
+        def snapshot(hosts, **kw):
+            return {"hosts": [h for h in (h1, h2) if h["host"] in hosts]}
+
+        with patch.object(fleet, "probe_host", lambda h: h1), \
+                patch.object(fleet, "probe_fleet", snapshot), \
+                patch.object(fleet, "build_scheduled_job_specs", lambda: [SPEC]), \
+                patch.object(fleet, "build_remote_launch_command", lambda jid, rid, *a, **k: rid), \
+                patch.object(fleet, "run_ssh", send), patch.object(fleet.time, "time", lambda: 10.0):
+            launch = fleet.launch_safe_shards
+            self.assertFalse(launch(["h1", "h2"]))
+            self.assertFalse(launch(["h2"], rerun_finished=True))
+            self.assertFalse(launch(["h1", "h2"]))
+            h1["reachable"] = True
+            m = dict(run_id=calls[0][1], claim=SPEC["claim"], live=True, state="STARTING")
+            h1["job_metas"]["light"] = m
+            self.assertFalse(launch(["h1", "h2"]))
+            m["state"] = "RUNNING"
+            self.assertTrue(launch(["h1", "h2"]))
+            self.assertEqual(len(calls), 1)
+            m.update(state="STOPPED", live=False)
+            h1["bins_ready"] = False
+            h2["proof_scan_complete"] = False
+            self.assertFalse(launch(["h1", "h2"]))
+            self.assertEqual(len(calls), 1)
+            h2["proof_scan_complete"] = True
+            self.assertTrue(launch(["h1", "h2"]))
+            self.assertEqual([x[0] for x in calls], ["h1", "h2"])
+            self.assertNotEqual(calls[0][1], calls[1][1])
+
+    def test_partial_install_stop(self):
+        self.meta.write_text(json.dumps(dict(job="light", state="RUNNING")))
+        pending = self.jobs / "queued.meta.json"
+        pending.write_text(json.dumps(dict(job="queued", state="STARTING")))
+
+        def local(h, cmd):
+            r = subprocess.run(["bash", "-c", cmd], cwd=self.base, capture_output=True, text=True, timeout=5)
+            self.assertIn("INDETERMINATE", r.stdout, r.stderr)
+            return r.returncode, r.stdout, r.stderr
+
+        with patch.object(fleet, "run_ssh", local):
+            self.assertFalse(fleet.stop_our_jobs(["mock"]))
+        self.assertEqual(json.loads(self.meta.read_text())["state"], "RUNNING")
+        self.assertEqual(json.loads(pending.read_text())["state"], "STOPPED")
+
+    def test_no_overwrite_on_id_reuse(self):
+        shutil.copytree(ROOT / "verifier", self.base / "verifier")
+        proof = "MODE: COLLAPSE\nStart (len 5): aaaaa\n  Turn 1: rot=0, mult by (a)^-5 -> len 0\n"
+        sp = dict(SPEC, solver_argv_base=[sys.executable, "-c", f"print({proof!r})"])
+        run = fleet.run_verified_job_lifecycle
+        self.assertEqual(run(self.base, sp, "r", 1), 0)
+        files = [self.meta, *sorted((self.base / "certs").iterdir())]
+        before = [f.read_bytes() for f in files]
+        self.assertEqual(run(self.base, dict(sp, claim=dict(sp["claim"], target="bbbbb")), "r", 1), 3)
+        rc, _ = fleet.locked_reserve_and_spawn(self.base, sp, "r", "u", SLOT, self.fail,
+                                              rerun_finished=True, probe_fn=host)
+        self.assertEqual(rc, 3)
+        self.assertEqual([f.read_bytes() for f in files], before)
+
+    def test_trie_bounds(self):
+        for p in (0, 2, 7, 3.5, True):
+            raw = dict(id="p", mode="bidir-eq", lhs="aab" * 5, rhs="", light_only=True,
+                       max_root_len=2, max_trie_p=p)
+            with self.assertRaisesRegex(ValueError, "max_trie_p"):
+                fleet.build_scheduled_job_specs(dict(split_finiteness_jobs=[raw], j2_jobs=[]), hww=object())
+
+    def test_lost_stage_coordinator(self):
+        unit = "gemini-a631-stage-123"
+        for state, busy in (("active", True), ("activating", True), ("inactive", False)):
+            with patch.object(fleet.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, state)):
+                self.assertEqual(fleet._stage_may_be_active(unit), busy)
+        with patch.object(fleet.subprocess, "run", side_effect=OSError):
+            self.assertTrue(fleet._stage_may_be_active(unit))
+        h = host("h1")
+        h.update(ci_runner_active=True, nproc=48, free_cores_est=42, all_pinned_cores=[46, 47])
+        h["job_metas"]["__stage__"] = dict(unit=unit, state="STARTING", live=True,
+                                           core_range="46-47", mem_gb=4)
+        self.assertEqual(fleet.compute_host_unsplit_capacity(h)[2]["budget_cores"], 6)
+        self.assertFalse(fleet.check_stage_host_guard(h)[0])
+        marker = self.jobs / ".stage_active.meta.json"
+        marker.write_text("untouched")
+        self.assertEqual(fleet.run_locked_stage_session(
+            self.base, self.base / "new", "u", "", probe_fn=lambda _: h, runner_fn=self.fail), 3)
+        self.assertEqual(marker.read_text(), "untouched")
+
+
+    def test_disconnect_before_remote_reservation(self):
+        def local(h, cmd, timeout):
+            result = subprocess.run(["bash", "-c", cmd], cwd=self.base, capture_output=True,
+                                    text=True, timeout=timeout)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return result.returncode, result.stdout, result.stderr
+
+        # The snapshot missed a new reservation. The lock holder sees it and refuses to fence it.
+        self.meta.write_text(json.dumps(dict(job="light", state="STARTING", created_ts=time.time(), run_id="new")))
+        with patch.object(fleet, "run_ssh", local):
+            self.assertFalse(fleet._confirm_missing_run("h1", "light", "new"))
+            self.assertTrue(fleet._confirm_missing_run("h1", "light", "missing"))
+            self.assertTrue(fleet._confirm_missing_run("h1", "light", "missing"))
+        rc, _ = fleet.locked_reserve_and_spawn(self.base, SPEC, "missing", "u", SLOT, self.fail, probe_fn=host)
+        self.assertEqual(rc, 3)
+        self.assertEqual(json.loads(self.meta.read_text())["run_id"], "new")
+        # A stale snapshot of STARTING must never win over a worker that claimed the lock first.
+        h = host("h1")
+        h["job_metas"]["light"] = dict(run_id="new", state="STARTING", live=False, claim=SPEC["claim"])
+        records = {"light": dict(host="h1", run_id="new", claim=SPEC["claim"])}
+        with patch.object(fleet, "run_ssh", local):
+            self.meta.write_text(json.dumps(dict(run_id="new", state="RUNNING")))
+            self.assertTrue(fleet._pending_jobs(records, {"hosts": [h]}))
+            self.assertIn("light", records)
+            self.meta.write_text(json.dumps(dict(run_id="new", state="STARTING", created_ts=1.0)))
+            self.assertFalse(fleet._pending_jobs(records, {"hosts": [h]}))
+            self.assertFalse(records)
+        self.assertEqual(json.loads(self.meta.read_text())["state"], "LAUNCH_EXPIRED_REVOKED")
+
+    def test_interrupted_dispatch_is_durable(self):
+        def snapshot(hosts, **kw):
+            return {"hosts": [host(name) for name in hosts]}
+
+        with patch.object(fleet, "probe_fleet", snapshot), \
+                patch.object(fleet, "build_scheduled_job_specs", lambda: [SPEC]), \
+                patch.object(fleet, "run_ssh", side_effect=KeyboardInterrupt) as send:
+            with self.assertRaises(KeyboardInterrupt):
+                fleet.launch_safe_shards(["h1"])
+            self.assertFalse(fleet.launch_safe_shards(["h2"]))
+            self.assertEqual(send.call_count, 1)
+
+    def test_remote_wrapper_distinguishes_refusal_from_interruption(self):
+        # Exercise the actual quoted shell command, with the system tools and worker replaced locally.
+        stage = self.base / "fleet"
+        stage.mkdir()
+        for name in ("systemd-run", "loginctl", "setsid"):
+            tool = self.base / name
+            tool.write_text("#!/bin/sh\nexit 0\n")
+            tool.chmod(0o700)
+        env = dict(os.environ, PATH=str(self.base) + os.pathsep + os.environ["PATH"])
+        cmd = fleet.build_remote_launch_command("light", "r", "u", SLOT, SPEC)
+        for action, expected in (("return 3, 'refused'", 43), ("raise OSError('lost')", 1)):
+            (stage / "fleet.py").write_text(
+                "def locked_reserve_and_spawn(*args, **kwargs):\n"
+                "    assert 0 < kwargs['launch_timeout_s'] <= 20\n"
+                f"    {action}\n"
+            )
+            p = subprocess.run(["bash", "-c", cmd], env=env, text=True, capture_output=True, timeout=5)
+            self.assertEqual(p.returncode, expected, p.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

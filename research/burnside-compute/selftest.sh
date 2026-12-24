@@ -4,10 +4,11 @@
 # and runs:
 #   1. C++ core & regression unit tests for bbeam/hww34/central33 (tests/test_bbeam_core.cpp)
 #   2. C++ core & regression unit tests for c5bfs equivariance/P-cascades/T-edges (tests/test_c5bfs_core.cpp)
-#   3. Python verifier unit & regression test suite under `python3 -O` (tests/test_verifier.py, 19 suites)
-#   4. Python finiteness, gems, batch-parser & §5a fleet/lifecycle tests (tests/test_finiteness_and_gems.py, 14 suites)
+#   3. Python verifier unit & regression test suite under `python3 -O` (tests/test_verifier.py)
+#   4. Python finiteness, gems, batch-parser & §5a fleet/lifecycle tests (tests/test_finiteness_and_gems.py)
 #   5. Deterministic `--threads 1` CLI integration proofs (MIRROR, COLLAPSE, verified C5BFS_UNCOND, dashboard)
 set -euo pipefail
+export PYTHONDONTWRITEBYTECODE=1
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TMP="$(mktemp -d /tmp/burnside-compute-selftest.XXXXXX)"
@@ -21,11 +22,14 @@ echo "[1/5] Compiling & running C++ unit tests (test_bbeam_core & test_c5bfs_cor
 "$CXX" -O2 -std=c++17 -Wall -Wextra -Werror -pthread "$HERE/tests/test_c5bfs_core.cpp" -o "$TMP/test_c5bfs_core"
 "$TMP/test_c5bfs_core"
 
-echo "[2/5] Running Python verifier unit & regression tests (19 tests under python3 -O) ..."
+echo "[2/5] Running Python verifier unit & regression tests (under python3 -O) ..."
 python3 -O -m unittest discover -s "$HERE/tests" -p "test_verifier.py" -v
 
-echo "[3/5] Running Python finiteness, research-gems & §5a fleet lifecycle tests (14 suites) ..."
-python3 -m unittest discover -s "$HERE/tests" -p "test_finiteness_and_gems.py" -v
+echo "[3/5] Running Python finiteness, research-gems & §5a fleet lifecycle tests ..."
+for suite in test_dashboard_binding.py test_launch_recovery.py test_probe_history.py test_finiteness_and_gems.py; do
+    test -f "$HERE/tests/$suite"
+    python3 -m unittest discover -s "$HERE/tests" -p "$suite" -v
+done
 
 echo "[4/5] Compiling production bbeam & c5bfs (-O3 -Wall -Wextra -Werror) and running deterministic (--threads 1) proofs ..."
 "$CXX" -O3 -std=c++17 -Wall -Wextra -Werror -pthread "$HERE/engine/bbeam.cpp" -o "$TMP/bbeam"

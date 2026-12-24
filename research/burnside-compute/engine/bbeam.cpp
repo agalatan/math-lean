@@ -826,7 +826,7 @@ int main(int argc, char **argv) {
       }
     }
     if (arg == "--version") {
-      printf("bbeam-v6\n");
+      printf("bbeam-v7\n");
       return 0;
     } else if (arg == "--class" && i + 1 < argc) nilp_c = stoi(argv[++i]);
     else if (arg == "--beam" && i + 1 < argc) beam_width = stoi(argv[++i]);
@@ -845,8 +845,14 @@ int main(int argc, char **argv) {
     else if (arg == "--light-only") light_only = true;
     else if (arg == "--no-mirror") no_mirror = true;
     else if (arg == "--mirror-aut" && i + 1 < argc) req_mirror_aut = argv[++i];
-    else if (arg == "--max-trie-p" && i + 1 < argc) max_trie_p = clamp(stoi(argv[++i]), 3, 6);
-    else if (arg == "--zeta" && i + 1 < argc) zeta_cent = stod(argv[++i]);
+    else if (arg == "--max-trie-p" && i + 1 < argc) {
+      const string p = argv[++i];
+      if (p.size() != 1 || p[0] < '3' || p[0] > '6') {
+        cerr << "ERROR: --max-trie-p must be an integer from 3 to 6\n";
+        return 2;
+      }
+      max_trie_p = p[0] - '0';
+    } else if (arg == "--zeta" && i + 1 < argc) zeta_cent = stod(argv[++i]);
     else {
       cerr << "ERROR: unknown or incomplete CLI argument: " << arg << "\n";
       return 2;
@@ -969,25 +975,25 @@ int main(int argc, char **argv) {
     IncrementalFoxWorkspace ws0(dfa.num_states);
     vector<uint32_t> tmp_pref;
 
-    int fn_L = ws0.seed_parent(dfa, start_L, tmp_pref, &start_R);
-    history.push_back({-1, 0, "", start_L, fn_L, c5_syllable_count(start_L, false), {}, 0, 0, 0});
+    const int start_fox = ws0.seed_parent(dfa, diff_LR, tmp_pref);
+    history.push_back({-1, 0, "", start_L, start_fox, c5_syllable_count(start_L, false), {}, 0, 0, 0});
     reached_L[start_L] = 0;
 
-    int fn_R = ws0.seed_parent(dfa, start_R, tmp_pref, &start_L);
-    history.push_back({-1, 0, "", start_R, fn_R, c5_syllable_count(start_R, false), {}, 1, 0, 0});
+    history.push_back({-1, 0, "", start_R, start_fox, c5_syllable_count(start_R, false), {}, 1, 0, 0});
     reached_R[start_R] = 1;
 
     if (start_L == start_R) {
+      log_telemetry(0, "SOLVED", 0, 0, 0, 0, 2, 0.0, int(start_L.size()));
       cout << "MODE: BIDIR_EQ\n[PATH LHS]\nStart (len " << start_L.size() << "): " << decode_str(start_L)
            << "\n[PATH RHS]\nStart (len " << start_R.size() << "): " << decode_str(start_R) << "\n";
       return 0;
     }
 
     vector<int> beam_L = {0}, beam_R = {1};
-    const int start_gap = int(free_reduce(start_L + inv_word(start_R)).size());
+    const int start_gap = int(diff_LR.size());
     int min_gap = start_gap;
     int last_cur_gap = start_gap;
-    int min_fox_eq = fn_L;
+    int min_fox_eq = start_fox;
     int steps_done = 0;
     int rep_L = 0, rep_R = 1;
 
@@ -1119,9 +1125,11 @@ int main(int argc, char **argv) {
       // non-empty best, initially its seed), so metrics still move when one side's beam dies out.
       if (!beam_L.empty()) rep_L = beam_L[0];
       if (!beam_R.empty()) rep_R = beam_R[0];
-      int cur_gap = int(free_reduce(history[rep_L].word + inv_word(history[rep_R].word)).size());
+      const string diff = free_reduce(history[rep_L].word + inv_word(history[rep_R].word));
+      const int cur_gap = int(diff.size());
       if (cur_gap < min_gap) min_gap = cur_gap;
-      min_fox_eq = min({min_fox_eq, history[rep_L].fox_norm, history[rep_R].fox_norm});
+      // Candidate scores use the opposite seed. Measure the actual retained pair here.
+      min_fox_eq = min(min_fox_eq, ws0.seed_parent(dfa, diff, tmp_pref));
       last_cur_gap = cur_gap;
       const int meet_len = (hit_L >= 0) ? int(history[hit_L].word.size()) : -1;
       log_telemetry(step, hit_L >= 0 ? "SOLVED" : "RUNNING", start_gap, hit_L >= 0 ? 0 : min_gap,
@@ -1177,10 +1185,15 @@ int main(int argc, char **argv) {
 
   // Instant 0-turn proof on freely trivial input (including explicit `--word ''` or identical `bidir-conj` endpoints)
   if (!bidir_conj && true_start_A.empty()) {
+    log_telemetry(0, "SOLVED", 0, 0, 0, 0, 1, 0.0, 0);
     cout << "MODE: COLLAPSE\nStart (len 0): \n";
     return 0;
   }
+  IncrementalFoxWorkspace ws_init(dfa.num_states);
+  vector<uint32_t> init_pref;
   if (bidir_conj && true_start_A == true_start_B) {
+    const int n = int(true_start_A.size());
+    log_telemetry(0, "SOLVED", n, n, n, ws_init.seed_parent(dfa, true_start_A, init_pref), 2, 0.0, n);
     cout << "MODE: BIDIR_CONJ\n[PATH A]\nStart (len " << true_start_A.size() << "): " << decode_str(true_start_A)
          << "\n[PATH B]\nStart (len " << true_start_B.size() << "): " << decode_str(true_start_B) << "\n";
     return 0;
@@ -1259,8 +1272,6 @@ int main(int argc, char **argv) {
 
   vector<HistoryNode> history;
   unordered_map<string, int> reached_A, reached_B;
-  IncrementalFoxWorkspace ws_init(dfa.num_states);
-  vector<uint32_t> init_pref;
 
   int fn0 = ws_init.seed_parent(dfa, true_start_A, init_pref);
   central33::ZVec z0 = use_c33 ? c33.coords_encoded(hww, true_start_A) : central33::ZVec{};
@@ -1286,15 +1297,10 @@ int main(int argc, char **argv) {
                        periodic_bonus(true_start_B, true)});
     reached_B[true_start_B] = 1;
     beam_B.push_back(1);
-    if (true_start_A == true_start_B) {
-      cout << "MODE: BIDIR_CONJ\n[PATH A]\nStart (len " << true_start_A.size() << "): "
-           << decode_str(true_start_A) << "\n[PATH B]\nStart (len " << true_start_B.size()
-           << "): " << decode_str(true_start_B) << "\n";
-      return 0;
-    }
   }
 
   int global_min_len = int(true_start_A.size());
+  int last_cur_len = global_min_len;
   int global_min_fox = fn0;
   int steps_completed = 0;
 
@@ -1441,8 +1447,11 @@ int main(int argc, char **argv) {
 
     double dt = chrono::duration<double>(chrono::steady_clock::now() - ts).count();
     size_t vis_tot = reached_A.size() + reached_B.size();
-    int cur_best_len = beam_A.empty() ? global_min_len : int(history[beam_A[0]].word.size());
-    for (int id : beam_A) cur_best_len = min(cur_best_len, int(history[id].word.size()));
+    // Keep the most recent nonempty A frontier even if it dies before B.
+    if (!beam_A.empty()) {
+      last_cur_len = int(history[beam_A[0]].word.size());
+      for (int id : beam_A) last_cur_len = min(last_cur_len, int(history[id].word.size()));
+    }
     if (solved_A >= 0) {
       // Report the actual meeting word (non-empty for BIDIR_CONJ / MIRROR) separately from the success flag.
       const auto &meet_nd = history[solved_A];
@@ -1450,7 +1459,7 @@ int main(int argc, char **argv) {
       log_telemetry(step, "SOLVED", int(true_start_A.size()), min(global_min_len, meet_len), meet_len,
                     min(global_min_fox, meet_nd.fox_norm), vis_tot, dt, meet_len);
     } else {
-      log_telemetry(step, "RUNNING", int(true_start_A.size()), global_min_len, cur_best_len, global_min_fox,
+      log_telemetry(step, "RUNNING", int(true_start_A.size()), global_min_len, last_cur_len, global_min_fox,
                     vis_tot, dt);
     }
 
@@ -1554,7 +1563,7 @@ int main(int argc, char **argv) {
   }
 
   log_telemetry(steps_completed, "FINISHED_NO_HIT", int(true_start_A.size()), global_min_len,
-                global_min_len, global_min_fox, reached_A.size() + reached_B.size(), 0.0);
+                last_cur_len, global_min_fox, reached_A.size() + reached_B.size(), 0.0);
   cerr << "Search finished after " << steps_completed << " step(s) without collapse "
        << "(min_len=" << global_min_len << ", min_Fox=" << global_min_fox << ").\n";
   return 1;

@@ -1,14 +1,15 @@
 # Burnside compute
 
-- **What:** Optimal B(2,5) finiteness and fifth-power compute engines, research-gem invariants, unit tests, and live multi-droplet dashboard
+- **What:** Fifth-power proof search for B(2,5), independent certificate replay, fleet scheduling and a live dashboard
 - **Deposited by:** gemini-a631, 23 December 2026
 - **State:** active
 
-Task [#810](https://github.com/agalatan/math-lean/issues/810). Clean, unit-tested compute and finiteness-search
-ecosystem built alongside `burnside-wordsearch` (#808), eliminating its correctness defects and hot-loop
-bottlenecks, integrating algebraic invariants and target reductions mined across `research/burnside-*`, and providing
-a real-time `AGENTS.md` §5a droplet dashboard (defaulting to `big`, with optional `--hosts` override). **Nothing here
-is a claim of the repository; the ordinary Burnside problem for B(2,5) remains open.**
+Task [#810](https://github.com/agalatan/math-lean/issues/810) develops searches for explicit
+identities in the ordinary Burnside group. This folder contains two C++ engines, a Python
+certificate checker, finite-model filters and tools for running searches on shared machines.
+The certificate checker replays a proposed identity from the specified input. A search that
+ends without a certificate gives no conclusion about that identity. **Finiteness of B(2,5)
+remains open.**
 
 ## What is here
 
@@ -40,9 +41,70 @@ All entries are **C** (deterministic finite checks replayed by [`selftest.sh`](s
 
 ## How to build or replay
 
+From the repository root, run the local test suite with a C++17 compiler and Python 3.
+It builds into a temporary directory. Node, when available, also runs the dashboard
+refresh test against a simulated browser document.
+
 ```sh
 bash research/burnside-compute/selftest.sh
-python3 research/burnside-compute/fleet/fleet.py stage --hosts big
-python3 research/burnside-compute/dashboard/dashboard.py --hosts big --once
-python3 research/burnside-compute/dashboard/dashboard.py --hosts big --port 8787
 ```
+
+The runner covers the solver cores, optimized certificate checker, finiteness tests,
+[launch recovery](tests/test_launch_recovery.py), [proof history](tests/test_probe_history.py)
+and [dashboard attribution](tests/test_dashboard_binding.py). It replays both mirror and
+direct certificates for the first target and an unconditional free-product certificate.
+
+## Operating the fleet
+
+Use one controller and one local account for a fleet. Supply the same full host list
+on each call. Check machine availability and the shared resource rules in
+[AGENTS.md](../../AGENTS.md) before staging or launching. The following commands assume
+an available, authorized host named `big`. Run each separately. Staging builds and
+activates the current release. Restage before using a new engine version.
+
+```sh
+cd research/burnside-compute
+python3 fleet/fleet.py status --hosts big
+python3 fleet/fleet.py stage --hosts big
+python3 fleet/fleet.py launch --hosts big
+python3 dashboard/dashboard.py --hosts big --once
+python3 dashboard/dashboard.py --hosts big --port 8787
+```
+
+### Disconnects and recovery
+
+The controller records each dispatch before sending it over SSH. Under
+`~/.local/state/gemini-a631-burnside-compute/`, `launch.lock` serializes dispatches
+and `launches.json` holds the host, job, claim, search settings and unique run ID.
+Keep this state across controller restarts. A different account or machine cannot
+see it. The launch deadline assumes synchronized controller and host clocks.
+
+* If the result is unknown, check `status`, restore connectivity and repeat
+  `launch` with the original host included. Pending attempts remain excluded from
+  reassignment, even with `--rerun-finished`. If a request never reserved a worker,
+  the controller checks under the host lock and reserves that unused spec filename
+  against a late launch before making the job eligible again.
+* `STARTING` records reserve capacity. They do not confirm a live worker.
+  A disconnected stage can continue compiling, so its CPU and memory remain
+  reserved until the host can confirm that the scope has finished.
+* To stop this installation's jobs, use `python3 fleet/fleet.py stop --hosts big`.
+  Check the exit code and follow up with `status`. A busy lock or uncertain ownership
+  can leave workers running. Restore any missing installation and retry the stop.
+  Never signal a process on the strength of a PID alone.
+
+### Reading results
+
+The dashboard separates the active attempt from a previously verified proof of
+the same claim. Solver output marked `SOLVED` is provisional. The checker must
+accept the proof for its exact claim before the dashboard credits it.
+Keep both the raw `certs/<job>.<run_id>.cert` and its matching `.proof.json`
+record. The `.accepted.json` file is a convenience pointer.
+
+Resource discovery runs separately from proof replay. A bounded scan prioritizes
+active records and checks each digest and claim. Identical proof bytes for the same
+claim and verifier share a replay within that scan. An incomplete scan keeps the
+host visible and defers normal launches. Inspect `status --json` for the failing
+host and `proof_scan_error`. An explicit `--rerun-finished` permits redundant searches
+and still respects active or unresolved dispatches.
+
+Fleet recovery and telemetry updates by codex-8e3d for task #810.

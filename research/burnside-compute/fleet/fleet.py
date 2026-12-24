@@ -28,6 +28,9 @@ import argparse
 import concurrent.futures as cf
 import fcntl
 import hashlib
+import inspect
+import secrets
+import re
 import json
 import math
 import os
@@ -45,7 +48,7 @@ sys.path.insert(0, str(ROOT_DIR / "finiteness"))
 import target_net  # noqa: E402
 
 REMOTE_DIR = "gemini-a631-burnside-compute"
-ENGINE_SEARCH_VERSION = "bbeam-v6"
+ENGINE_SEARCH_VERSION = "bbeam-v7"
 C5BFS_ENGINE_VERSION = "c5bfs-v2"
 BUILD_MANIFEST_SCHEMA = "build-v1"
 CERT_SCHEMA_VERSION = "cert-v2"
@@ -356,7 +359,7 @@ def migrate_legacy_proof_records(base_dir: pathlib.Path, jid: str) -> bool:
             continue
         tmp_p = certs_d / f".tmp.{jid}.{run_id}.proof.migrate.json"
         tmp_p.write_text(json.dumps(dict(acc, meta=meta, migrated_from_legacy=True), indent=2), encoding="utf-8")
-        os.replace(tmp_p, proof_p)
+        _publish_once(tmp_p, proof_p)
         return True
     return False
 
@@ -366,14 +369,29 @@ def acquire_lock_with_deadline(lock_file, timeout_s: float, poll_s: float = 0.05
     clock = clock or time.monotonic
     sleep = sleep or time.sleep
     deadline = clock() + max(0.0, float(timeout_s))
-    while True:
+    while clock() < deadline:
         try:
             fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            sleep(max(0.0, min(poll_s, deadline - clock())))
+            continue
+        if clock() < deadline:
             return True
-        except (BlockingIOError, OSError):
-            if clock() >= deadline:
-                return False
-            sleep(poll_s)
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+        return False
+    return False
+
+
+def _has_run_artifact(base: pathlib.Path, jid: str, run_id: str) -> bool:
+    return any((base / "certs" / f"{jid}.{run_id}.{ext}").exists() for ext in ("cert", "proof.json"))
+
+
+def _publish_once(tmp: pathlib.Path, dest: pathlib.Path) -> None:
+    """Atomic no-clobber publication in the same directory, including across interrupted retries."""
+    try:
+        os.link(tmp, dest)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def parse_core_list(spec: str, nproc: int) -> set:
@@ -528,6 +546,8 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
 
 def check_stage_host_guard(hinfo: dict, max_share: float = 0.5) -> tuple:
     """Enforce full cumulative §5a disk, 25% free floor, CI 8-core ceiling, and half-free >= (2c, 3G) before staging."""
+    if ((hinfo.get("job_metas") or {}).get("__stage__") or {}).get("live"):
+        return False, "another staging scope may still be active", {}
     ok, reason, cap = compute_host_unsplit_capacity(hinfo, max_share=max_share, require_bins=False)
     if not ok:
         return False, reason, {}
@@ -684,6 +704,8 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
     seen_ids = set()
     for raw in manifest["split_finiteness_jobs"] + manifest["j2_jobs"]:
         jid = raw["id"]
+        if not isinstance(jid, str) or not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", jid):
+            raise ValueError(f"Invalid manifest job ID {jid!r}")
         if jid in seen_ids:
             raise RuntimeError(f"Duplicate job id in manifest: {jid}")
         seen_ids.add(jid)
@@ -693,7 +715,11 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
         beam = int(raw.get("beam", 60000))
         steps = int(raw.get("steps", 60))
         max_root_len = int(raw.get("max_root_len", 0))
-        cfg_trie_p = int(raw.get("max_trie_p", 5) or 5)
+        cfg_trie_p = raw.get("max_trie_p", 5)
+        if type(cfg_trie_p) is not int or not 3 <= cfg_trie_p <= 6:
+            raise ValueError(f"Preflight failed for {jid}: max_trie_p must be an integer in [3, 6]")
+        if max_root_len < 0:
+            raise ValueError(f"Preflight failed for {jid}: max_root_len must be nonnegative")
         cfg_light_only = bool(raw.get("light_only", False))
 
         solver_cmd = [
@@ -778,7 +804,7 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             "beam": beam,
             "steps": steps,
             "max_len": max_len,
-            "max_trie_p": int(raw.get("max_trie_p", 5) or 5),
+            "max_trie_p": cfg_trie_p,
             "light_only": bool(raw.get("light_only", False)),
             "req_mirror_aut": str(raw.get("req_mirror_aut", "")),
         }
@@ -908,6 +934,8 @@ def check_locked_launch_eligibility(
     ev = evaluate_job_fleet_status(spec, {"hosts": [hinfo]})
     if ev["live"]:
         return False, f"job {spec.get('id')} is already running live on this host"
+    if not rerun_finished and hinfo.get("proof_scan_complete") is False:
+        return False, "proof scan incomplete"
     if (not rerun_finished) and (ev["verified"] or ev["finished_no_hit"]):
         return False, f"job {spec.get('id')} already completed for current signature"
 
@@ -942,6 +970,9 @@ def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun
     and ignoring obsolete runs whose claim/config changed.
     """
     if max_count <= 0:
+        return []
+    # Absence of a proof in an incomplete scan does not authorize an automatic rerun elsewhere.
+    if not rerun_finished and any(h.get("proof_scan_complete") is False for h in fleet_state.get("hosts", [])):
         return []
     unattempted = []
     retryable_failed = []
@@ -1133,10 +1164,11 @@ def run_locked_stage_session(
 
     lock_p = base_dir / "jobs" / ".host_launch.lock"
     stage_meta_p = base_dir / "jobs" / ".stage_active.meta.json"
+    stage_finished = False
     with open(lock_p, "w", encoding="utf-8") as lf:
         fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
         try:
-            hinfo = (probe_fn or probe_host)("local")
+            hinfo = probe_fn("local") if probe_fn else probe_host("local", resources_only=True)
             ok, reason, caps = check_stage_host_guard(hinfo, max_share=max_share)
             if not ok:
                 sys.stderr.write(f"stage host-lock guard refused: {reason}\n")
@@ -1167,6 +1199,8 @@ def run_locked_stage_session(
                     "bash", "-c", inner_stage_sh,
                 ]
                 rc = subprocess.run(cmd, cwd=str(stage_dir)).returncode
+            # Keep the reservation on interruption. A surviving scope may still own its CPUs and RAM.
+            stage_finished = rc >= 0
             if rc != 0:
                 return rc
 
@@ -1176,7 +1210,7 @@ def run_locked_stage_session(
             _activate_staged_release_locked(base_dir, stage_dir)
             return 0
         finally:
-            if stage_meta_p.exists():
+            if stage_finished and stage_meta_p.exists():
                 try:
                     stage_meta_p.unlink()
                 except OSError:
@@ -1284,7 +1318,7 @@ def run_verified_job_lifecycle(
                 proof_rec = dict(cert_record, meta=payload)
                 tmp_pr = certs_dir / f".tmp.{jid}.{run_id}.proof.json"
                 tmp_pr.write_text(json.dumps(proof_rec, indent=2), encoding="utf-8")
-                os.replace(tmp_pr, certs_dir / f"{jid}.{run_id}.proof.json")
+                _publish_once(tmp_pr, certs_dir / f"{jid}.{run_id}.proof.json")
             tmp_m = jobs_dir / f".tmp.{jid}.{run_id}.meta.json"
             tmp_m.write_text(json.dumps(payload, indent=2), encoding="utf-8")
             os.replace(tmp_m, meta_path)
@@ -1302,6 +1336,8 @@ def run_verified_job_lifecycle(
             # Migrate any legacy (cert-v2 / verified_meta) proof of this job into an immutable proof record BEFORE
             # any active metadata can be replaced by this attempt.
             migrate_legacy_proof_records(base_dir, jid)
+            if _has_run_artifact(base_dir, jid, run_id):
+                return 3
             if require_reservation:
                 try:
                     cur_m = json.loads(meta_path.read_text(encoding="utf-8"))
@@ -1424,7 +1460,11 @@ def run_verified_job_lifecycle(
             return 1
 
         final_raw = certs_dir / f"{jid}.{run_id}.cert"
-        os.replace(tmp_raw, final_raw)
+        try:
+            _publish_once(tmp_raw, final_raw)
+        except FileExistsError:
+            write_meta_if_owned("FAILED_SOLVER", {"error": "run ID already has a certificate"})
+            return 3
         cert_sha256 = hashlib.sha256(final_raw.read_bytes()).hexdigest()
 
         cert_record = {
@@ -1602,10 +1642,193 @@ def diagnose_foreign_cmd(cmd: str) -> str:
     return ""
 
 
-def probe_host(host: str) -> dict:
+def _scan_proof_history(base: pathlib.Path, manifest_claims: dict, timeout_s: float) -> dict:
+    """Self-contained history pass, also sent to older installations by _probe_proofs.
+
+    Cache only within this pass. Every record must independently match its metadata, claim,
+    filename, bytes and verifier output. Identical proof bytes need only one verifier invocation
+    per current verifier and exact claim. A partial scan still returns the proofs it did check.
+    """
+    deadline = time.monotonic() + timeout_s
+    certs = base / "certs"
+    verifier = base / "verifier" / "verify_cert.py"
+    verifier_digest = None
+    replayed = {}
+    verified = {}
+    error = ""
+
+    def remaining():
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError
+        return left
+
+    def read_record(path):
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+            return record if isinstance(record, dict) else {}
+        except (FileNotFoundError, ValueError):
+            return {}
+
+    def candidates():
+        # Prefer current runs and convenience pointers even in a very large archive.
+        first = set()
+        requested = manifest_claims if manifest_claims is not None else sorted(
+            path.name[:-len(".meta.json")] for path in (base / "jobs").glob("*.meta.json")
+        )
+        for jid in requested:
+            remaining()
+            meta = read_record(base / "jobs" / f"{jid}.meta.json")
+            rid = meta.get("run_id")
+            if isinstance(rid, str) and rid and "/" not in rid:
+                first.add(f"{jid}.{rid}.proof.json")
+                yield f"{jid}.{rid}.proof.json"
+            first.add(f"{jid}.accepted.json")
+            yield f"{jid}.accepted.json"
+        prefixes = tuple(jid + "." for jid in manifest_claims) if manifest_claims is not None else None
+        try:
+            entries = os.scandir(certs)
+        except FileNotFoundError:
+            return
+        with entries:
+            for entry in entries:
+                remaining()
+                name = entry.name
+                if name.startswith(".") or name in first or not name.endswith((".proof.json", ".accepted.json")):
+                    continue
+                if prefixes is None or name.startswith(prefixes):
+                    yield name
+
+    def replay(c):
+        nonlocal verifier_digest
+        raw = (certs / c["cert_file"]).read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != c["cert_sha256"]:
+            return False
+        if verifier_digest is None:
+            verifier_digest = hashlib.sha256(verifier.read_bytes()).hexdigest()
+        key = (verifier_digest, digest, json.dumps(c["claim"], sort_keys=True))
+        if key not in replayed:
+            # Feed the exact bytes that were hashed. No filename is reopened by the verifier.
+            result = subprocess.run(
+                [sys.executable, "-O", str(verifier)] + c["verifier_argv"],
+                cwd=base, input=raw, capture_output=True, timeout=remaining(),
+            )
+            if result.returncode and not (result.returncode == 1 and result.stderr.startswith(b"REJECTED:")):
+                raise RuntimeError(f"verifier failed (exit {result.returncode})")
+            replayed[key] = result.stdout.decode("utf-8").strip() if result.returncode == 0 else None
+        return replayed[key] == c["accepted_line"]
+
+    try:
+        for name in candidates():
+            remaining()
+            c = read_record(certs / name)
+            jid, rid = c.get("job"), c.get("run_id")
+            if not all(isinstance(s, str) and s and "/" not in s for s in (jid, rid)):
+                continue
+            if (jid, rid) in verified or c.get("cert_file") != f"{jid}.{rid}.cert":
+                continue
+            if manifest_claims is not None and (jid not in manifest_claims or c.get("claim") != manifest_claims[jid]):
+                continue
+            if name == f"{jid}.{rid}.proof.json":
+                metas = [(c.get("meta"), True)]
+            elif name == f"{jid}.accepted.json":
+                # Fall back to cert-v2 pointers published before immutable proof records.
+                metas = [
+                    (read_record(certs / f"{jid}.verified_meta.json"), True),
+                    (read_record(base / "jobs" / f"{jid}.meta.json"), False),
+                ]
+            else:
+                continue
+            for meta, bound in metas:
+                if not validate_accepted_cert_record(c, meta, jid):
+                    continue
+                if not (certs / c["cert_file"]).is_file() or not replay(c):
+                    break
+                verified[jid, rid] = {
+                    "cert_schema": c["cert_schema"], "job": jid, "run_id": rid, "claim": c["claim"],
+                    "cert_sha256": c["cert_sha256"], "cert_file": c["cert_file"], "file": name,
+                    "summary": c["accepted_line"][:400], "proof_meta_bound": bound,
+                }
+                break
+    except (TimeoutError, subprocess.TimeoutExpired):
+        error = "proof replay budget exhausted"
+    except (OSError, RuntimeError, ValueError) as exc:
+        error = f"proof scan failed: {exc}"[:200]
+    # The active release may have changed during an unlocked read. Never mix verifier versions.
+    if verifier_digest is not None:
+        try:
+            unchanged = hashlib.sha256(verifier.read_bytes()).hexdigest() == verifier_digest
+        except OSError:
+            unchanged = False
+        if not unchanged:
+            verified.clear()
+            error = "verifier changed during replay"
+    return {"verified_certs": list(verified.values()), "proof_scan_complete": not error, "proof_scan_error": error}
+
+
+def _probe_proofs(host: str, manifest_claims: dict, deadline: float) -> dict:
+    """Use a separate command so a slow verifier or broken connection cannot erase host telemetry."""
+    # Ship the same validation functions as the caller, independent of the installed fleet module.
+    try:
+        helpers = (verifier_argv_from_claim, validate_accepted_cert_record, _scan_proof_history)
+        source = "\n".join(inspect.getsource(fn) for fn in helpers)
+        claims = json.dumps(manifest_claims or None, separators=(",", ":"))
+        # Leave time for SSH setup and returning the partial results on the wire.
+        budget_s = 0.75 * (deadline - time.monotonic())
+        script = (
+            "python3 - <<'PY'\n"
+            "import hashlib, json, os, pathlib, subprocess, sys, time\n"
+            f"CERT_SCHEMA_VERSION = {CERT_SCHEMA_VERSION!r}\n{source}\n"
+            f"base = pathlib.Path.home() / {REMOTE_DIR!r}\n"
+            f"print(json.dumps(_scan_proof_history(base, json.loads({claims!r}), {budget_s!r})))\nPY\n"
+        )
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("no time left for proof replay")
+        rc, out, err = run_ssh(host, script, timeout=left)
+        if rc != 0:
+            raise RuntimeError(err.strip() or f"proof command exited {rc}")
+        result = json.loads(out.strip().splitlines()[-1])
+        if not (isinstance(result.get("verified_certs"), list) and isinstance(result.get("proof_scan_complete"), bool)):
+            raise ValueError("invalid proof scan response")
+        return {
+            "verified_certs": result["verified_certs"],
+            "proof_scan_complete": result["proof_scan_complete"],
+            "proof_scan_error": result.get("proof_scan_error", ""),
+        }
+    except Exception as exc:
+        return {"verified_certs": [], "proof_scan_complete": False, "proof_scan_error": str(exc)[:200]}
+
+
+def _stage_may_be_active(unit: str) -> bool:
+    """A disconnected coordinator can leave its systemd scope compiling beyond the reservation TTL."""
+    if not isinstance(unit, str) or not unit.startswith(("gemini-a631-stage-", "gemini-a631-stest-")):
+        return True
+    try:
+        result = subprocess.run(
+            ["systemctl", "--user", "show", "--property=ActiveState", "--value", unit + ".scope"],
+            capture_output=True, text=True, timeout=1.5,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return True
+    return result.returncode != 0 or result.stdout.strip() not in ("inactive", "failed")
+
+
+def probe_host(host: str, *, manifest_claims: dict = None, timeout_s: float = 15.0, resources_only: bool = False) -> dict:
+    """Probe liveness first. A proof timeout is an incomplete scan, never a lost host.
+
+    A nonempty manifest restricts replay to those jobs and exact claims. Pass no manifest
+    to inspect the full archive, or resources_only=True to skip all verifier work.
+    """
+    if timeout_s <= 0:
+        return {"host": host, "reachable": False, "error": "probe deadline expired"}
+    deadline = time.monotonic() + timeout_s
     probe_script = r"""
 python3 - << 'PY'
 import glob, hashlib, json, os, subprocess, sys, time
+
+# STAGE_SCOPE_HELPER
 
 def sh(c):
     return subprocess.run(c, shell=True, capture_output=True, text=True).stdout.strip()
@@ -1747,7 +1970,6 @@ for pcpu_ln in sh("ps -eo pcpu= 2>/dev/null").splitlines():
         pass
 
 telemetry = []
-certs = []
 job_metas = {}
 staged = os.path.isdir(base)
 
@@ -1756,7 +1978,6 @@ staged = os.path.isdir(base)
 EXP_BM_SCHEMA = """ + json.dumps(BUILD_MANIFEST_SCHEMA) + r"""
 EXP_BBEAM_VER = """ + json.dumps(ENGINE_SEARCH_VERSION) + r"""
 EXP_C5BFS_VER = """ + json.dumps(C5BFS_ENGINE_VERSION) + r"""
-EXP_CERT_SCHEMA = """ + json.dumps(CERT_SCHEMA_VERSION) + r"""
 STARTING_TTL_S = """ + repr(float(STARTING_RESERVATION_TTL_SEC)) + r"""
 
 def _sha256_file(p):
@@ -1778,34 +1999,6 @@ def _check_bins_ready():
                 and _sha256_file(c5_p) == bm.get("c5bfs_sha256"))
     except Exception:
         return False
-
-def _verifier_argv_from_claim(cl):
-    if not isinstance(cl, dict):
-        return None
-    mode = cl.get("mode")
-    mrl = cl.get("max_root_len", 0)
-    if not isinstance(mrl, int) or isinstance(mrl, bool) or mrl < 0:
-        return None
-    if mode == "collapse":
-        t = cl.get("target")
-        if not isinstance(t, str):
-            return None
-        av = ["--target", t]
-    elif mode == "bidir-conj":
-        t, tb = cl.get("target"), cl.get("target_b")
-        if not isinstance(t, str) or not isinstance(tb, str):
-            return None
-        av = ["--target", t, "--target-b", tb]
-    elif mode == "bidir-eq":
-        l, r = cl.get("lhs"), cl.get("rhs")
-        if not isinstance(l, str) or not isinstance(r, str):
-            return None
-        av = ["--lhs", l, "--rhs", r]
-    else:
-        return None
-    if mrl > 0:
-        av += ["--max-root-len", str(mrl)]
-    return av
 
 bins_ready = _check_bins_ready()
 now_probe = time.time()
@@ -1834,6 +2027,8 @@ for mf in meta_files:
             elif st_m == "STARTING":
                 cts = float(m.get("created_ts", 0.0) or 0.0)
                 is_live = (cts > 0.0 and -5.0 <= (now_probe - cts) < STARTING_TTL_S)
+                if jid == "__stage__" and not is_live:
+                    is_live = _stage_may_be_active(m.get("unit"))
             m["live"] = is_live
             job_metas[jid] = m
     except Exception:
@@ -1841,87 +2036,23 @@ for mf in meta_files:
 
 for tf in sorted(glob.glob(os.path.join(base, "telemetry", "*.jsonl"))):
     try:
-        lines = [l.strip() for l in open(tf, encoding="utf-8") if l.strip()]
-        if lines:
-            telemetry.append(json.loads(lines[-1]))
-    except Exception:
-        pass
-
-# Fail-closed certificate reader: quarantines unversioned/inherited records and re-verifies .cert bytes against claim!
-ver_py_p = os.path.join(base, "verifier", "verify_cert.py")
-ver_py_sha = _sha256_file(ver_py_p) if os.path.isfile(ver_py_p) else ""
-
-def _probe_validate_cert(c, m, jid, raw_cf, file_name, proof_meta_bound):
-    if not (isinstance(c, dict) and isinstance(m, dict) and jid and raw_cf):
-        return None
-    if c.get("cert_schema") != EXP_CERT_SCHEMA or m.get("cert_schema") != EXP_CERT_SCHEMA:
-        return None
-    if c.get("job") != jid or m.get("job") != jid or m.get("state") != "VERIFIED" or not c.get("run_id") or m.get("run_id") != c.get("run_id"):
-        return None
-    cl = c.get("claim")
-    dav = _verifier_argv_from_claim(cl)
-    if dav is None or cl != m.get("claim") or c.get("verifier_argv") != dav:
-        return None
-    c_sha = c.get("cert_sha256", "")
-    v_sha = c.get("verifier_sha256", "")
-    acc_ln = c.get("accepted_line", "")
-    cert_fp = os.path.join(base, "certs", raw_cf)
-    if not (isinstance(c_sha, str) and len(c_sha) == 64 and c_sha == m.get("cert_sha256")):
-        return None
-    if not (isinstance(v_sha, str) and len(v_sha) == 64 and v_sha == m.get("verifier_sha256") and os.path.isfile(ver_py_p)):
-        return None
-    if not (isinstance(acc_ln, str) and acc_ln.startswith("ACCEPTED [") and os.path.isfile(cert_fp)):
-        return None
-    if _sha256_file(cert_fp) != c_sha:
-        return None
-    vr = subprocess.run([sys.executable, "-O", ver_py_p] + dav + [cert_fp], cwd=base, capture_output=True, text=True, timeout=30)
-    if vr.returncode != 0 or vr.stdout.strip() != acc_ln.strip():
-        return None
-    return {
-        "cert_schema": c["cert_schema"],
-        "job": jid,
-        "run_id": c["run_id"],
-        "claim": cl,
-        "cert_sha256": c_sha,
-        "cert_file": raw_cf,
-        "file": file_name,
-        "summary": acc_ln[:400],
-        "proof_meta_bound": proof_meta_bound,
-    }
-
-seen_proofs = set()
-# 1) Immutable per-run proof records `certs/<jid>.<run_id>.proof.json` (self-contained: cert digest + own meta)
-for pf_path in sorted(glob.glob(os.path.join(base, "certs", "*.proof.json"))):
-    try:
-        c = json.loads(open(pf_path, encoding="utf-8").read())
-        if not isinstance(c, dict):
+        # Keep the resource probe independent of the number of steps already logged.
+        with open(tf, "rb") as stream:
+            stream.seek(max(0, os.fstat(stream.fileno()).st_size - 65536))
+            row = json.loads(stream.read(65536).rstrip().splitlines()[-1])
+        jid = row.get("job")
+        if jid and os.path.basename(tf) != f"{jid}.jsonl":
             continue
-        jid = c.get("job", "")
-        raw_cf = os.path.basename(str(c.get("cert_file", "") or ""))
-        rec = _probe_validate_cert(c, c.get("meta"), jid, raw_cf, os.path.basename(pf_path), True)
-        if rec is not None and (jid, rec["run_id"]) not in seen_proofs:
-            seen_proofs.add((jid, rec["run_id"]))
-            certs.append(rec)
-    except Exception:
-        pass
-
-# 2) Legacy pointers `certs/<jid>.accepted.json` bound to `verified_meta.json` or the active job metadata
-for cf_path in sorted(glob.glob(os.path.join(base, "certs", "*.accepted.json"))):
-    try:
-        c = json.loads(open(cf_path, encoding="utf-8").read())
-        if not isinstance(c, dict):
-            continue
-        jid = c.get("job", "")
-        if (jid, c.get("run_id")) in seen_proofs:
-            continue
-        vm_path = os.path.join(base, "certs", f"{jid}.verified_meta.json")
-        proof_meta_bound = bool(jid and os.path.isfile(vm_path))
-        m = json.loads(open(vm_path, encoding="utf-8").read()) if proof_meta_bound else job_metas.get(jid)
-        raw_cf = os.path.basename(str(c.get("cert_file", "") or ""))
-        rec = _probe_validate_cert(c, m, jid, raw_cf, os.path.basename(cf_path), proof_meta_bound)
-        if rec is not None:
-            seen_proofs.add((jid, rec["run_id"]))
-            certs.append(rec)
+        if jid:
+            # A rerun may have replaced this file between the metadata and telemetry reads.
+            before = job_metas.get(jid, {}).get("run_id")
+            path = os.path.join(base, "jobs", f"{jid}.meta.json")
+            after = json.loads(open(path, encoding="utf-8").read()).get("run_id") if os.path.isfile(path) else None
+            if before != after or row.get("run_id", before) != before:
+                continue
+            if before:
+                row["run_id"] = before
+        telemetry.append(row)
     except Exception:
         pass
 
@@ -1944,11 +2075,12 @@ print(json.dumps({
     "processes": procs,
     "telemetry": telemetry,
     "job_metas": job_metas,
-    "verified_certs": certs,
+    "verified_certs": [],
 }))
 PY
 """
-    rc, out, err = run_ssh(host, probe_script, timeout=15)
+    probe_script = probe_script.replace("# STAGE_SCOPE_HELPER", inspect.getsource(_stage_may_be_active))
+    rc, out, err = run_ssh(host, probe_script, timeout=max(0.0, deadline - time.monotonic()))
     pmeta = DROPLET_PRICING.get(host, {
         "display_name": host,
         "size_spec": "custom host",
@@ -1976,6 +2108,12 @@ PY
         )
         free_cores_est = max(0, int(data["nproc"] - max(data["load1"], busy_cores_est)))
         data["free_cores_est"] = free_cores_est
+        if resources_only:
+            data.update(proof_scan_complete=False, proof_scan_error="resource-only probe")
+        elif data.get("staged"):
+            data.update(_probe_proofs(host, manifest_claims, deadline))
+        else:
+            data.update(proof_scan_complete=True, proof_scan_error="")
         return data
     except Exception as e:
         return {"host": host, "reachable": False, "error": f"parse error: {e}", **pmeta}
@@ -1990,22 +2128,17 @@ def get_cached_manifest_claims() -> dict:
 
 def probe_fleet(hosts: list, manifest_claims: dict = None) -> dict:
     hosts = dedupe_hosts(hosts)
+    if manifest_claims is None:
+        manifest_claims = get_cached_manifest_claims()
     with cf.ThreadPoolExecutor(max_workers=max(1, len(hosts))) as ex:
-        results = list(ex.map(probe_host, hosts))
-    # Bind verified_certs for scheduled manifest jobs strictly to the current manifest claim!
-    if results:
-        if manifest_claims is None:
-            manifest_claims = get_cached_manifest_claims()
-        for h in results:
-            if not h.get("reachable"):
-                continue
-            filtered = []
-            for c in h.get("verified_certs", []):
-                jid = c.get("job", "")
-                if jid in manifest_claims and c.get("claim") != manifest_claims[jid]:
-                    continue
-                filtered.append(c)
-            h["verified_certs"] = filtered
+        results = list(ex.map(lambda h: probe_host(h, manifest_claims=manifest_claims), hosts))
+    # Verify the response against the caller's exact claims even if the remote is an older install.
+    for h in results:
+        if manifest_claims and h.get("reachable"):
+            h["verified_certs"] = [
+                c for c in h.get("verified_certs", [])
+                if c.get("job") in manifest_claims and c.get("claim") == manifest_claims[c["job"]]
+            ]
     tot_hr = round(sum(h.get("hourly_usd", 0.0) for h in results if h.get("reachable")), 2)
     tot_mo = sum(h.get("monthly_usd", 0) for h in results if h.get("reachable"))
     tot_so_far = round(sum(h.get("cost_so_far_usd", 0.0) for h in results if h.get("reachable")), 2)
@@ -2148,6 +2281,7 @@ def locked_reserve_and_spawn(
     lock_timeout_s: float = 8.0,
     clock_fn=None,
     sleep_fn=None,
+    launch_timeout_s: float = 20.0,
 ) -> tuple:
     """Two-phase locked launch reservation eliminating detached-worker ack-timeout races:
       1. Under `jobs/.host_launch.lock`, checks `check_locked_launch_eligibility`, writes immutable per-run
@@ -2166,15 +2300,30 @@ def locked_reserve_and_spawn(
     jid = spec["id"]
     spec_rel = f"jobs/{jid}.{run_id}.spec.json"
     spec_p = base_dir / spec_rel
+    clock = clock_fn or time.monotonic
+    sleep = sleep_fn or time.sleep
+    end = clock() + launch_timeout_s
+
+    def remaining():
+        return max(0.0, end - clock())
+
     meta_p = jobs_dir / f"{jid}.meta.json"
 
     with open(lock_p, "w", encoding="utf-8") as lf:
-        if not acquire_lock_with_deadline(lf, lock_timeout_s, clock=clock_fn, sleep=sleep_fn):
+        if not acquire_lock_with_deadline(lf, min(lock_timeout_s, remaining()), clock=clock, sleep=sleep):
             # No reservation was created and no worker was spawned, so this outcome is definite.
             return 4, f"host launch lock busy for > {lock_timeout_s:.1f}s (staging or another launch); nothing reserved"
         # Preserve any legacy proof of this job in an immutable record BEFORE writing STARTING metadata.
         migrate_legacy_proof_records(base_dir, jid)
-        hinfo = (probe_fn or probe_host)("local")
+        if spec_p.exists() or _has_run_artifact(base_dir, jid, run_id):
+            return 3, "refusing to reuse a run ID"
+        if not remaining():
+            return 4, "launch deadline elapsed before probe"
+        hinfo = probe_fn("local") if probe_fn else probe_host(
+            "local", manifest_claims={jid: spec["claim"]}, timeout_s=min(remaining(), 10.0)
+        )
+        if not remaining():
+            return 4, "launch deadline elapsed during probe"
         ok, reason = check_locked_launch_eligibility(
             hinfo, spec, req_slot, max_share=max_share, rerun_finished=rerun_finished
         )
@@ -2183,7 +2332,10 @@ def locked_reserve_and_spawn(
 
         tmp_sp = jobs_dir / f".tmp.{jid}.{run_id}.spec.json"
         tmp_sp.write_text(json.dumps(spec), encoding="utf-8")
-        os.replace(tmp_sp, spec_p)
+        if not remaining():
+            tmp_sp.unlink(missing_ok=True)
+            return 4, "launch deadline elapsed before reservation"
+        _publish_once(tmp_sp, spec_p)
 
         # Once eligibility confirmed jid is not already live, purge stale telemetry under lock so STARTING never displays old progress
         stale_tel = base_dir / "telemetry" / f"{jid}.jsonl"
@@ -2214,6 +2366,11 @@ def locked_reserve_and_spawn(
         tmp_m.write_text(json.dumps(start_meta, indent=2), encoding="utf-8")
         os.replace(tmp_m, meta_p)
 
+        if not remaining():
+            start_meta["state"] = "LAUNCH_TIMEOUT_REVOKED"
+            tmp_m.write_text(json.dumps(start_meta, indent=2), encoding="utf-8")
+            os.replace(tmp_m, meta_p)
+            return 1, "launch deadline elapsed before spawn, reservation revoked"
         spawn_rc = spawn_fn(spec_rel)
         if spawn_rc != 0:
             fail_meta = dict(start_meta, state="LAUNCH_SPAWN_FAILED")
@@ -2221,8 +2378,8 @@ def locked_reserve_and_spawn(
             os.replace(tmp_m, meta_p)
             return int(spawn_rc), f"setsid spawn failed with rc={spawn_rc}"
 
-    deadline = time.monotonic() + max(0.01, float(ack_timeout_s))
-    while time.monotonic() < deadline:
+    deadline = min(end, clock() + max(0.01, float(ack_timeout_s)))
+    while clock() < deadline:
         if meta_p.exists():
             try:
                 m = json.loads(meta_p.read_text(encoding="utf-8"))
@@ -2232,11 +2389,11 @@ def locked_reserve_and_spawn(
                     return 1, f"worker startup ended in {m.get('state')!r}"
             except Exception:
                 pass
-        time.sleep(poll_interval_s)
+        sleep(min(poll_interval_s, max(0.0, deadline - clock())))
 
     # Timeout: re-acquire `.host_launch.lock` (bounded) and atomically revoke `STARTING` if still unclaimed!
     with open(lock_p, "w", encoding="utf-8") as lf:
-        if not acquire_lock_with_deadline(lf, lock_timeout_s, clock=clock_fn, sleep=sleep_fn):
+        if not acquire_lock_with_deadline(lf, min(lock_timeout_s, remaining()), clock=clock, sleep=sleep):
             return 5, (
                 f"UNKNOWN outcome for run_id={run_id}: could not re-acquire launch lock to revoke; "
                 "the unclaimed STARTING reservation expires after its TTL — reconcile by run_id before retrying"
@@ -2266,7 +2423,8 @@ def locked_reserve_and_spawn(
                         stdout=subprocess.DEVNULL,
                         stderr=subprocess.DEVNULL,
                     )
-    return 1, "worker did not acknowledge startup within timeout; reservation revoked"
+                return 1, "worker did not acknowledge startup within timeout; reservation revoked"
+    return 5, "UNKNOWN outcome: reservation changed before revocation"
 
 
 def build_remote_launch_command(
@@ -2299,7 +2457,8 @@ def build_remote_launch_command(
 
     req_sl_dict = {"cores": int(sl["cores"]), "core_range": str(sl["core_range"]), "mem_gb": int(sl["mem_gb"])}
     locked_launch_py = (
-        "import json, os, pathlib, subprocess, sys\n"
+        "import json, os, pathlib, subprocess, sys, time\n"
+        f"expires = {time.time() + 20.0!r}\n"
         f'base = os.path.expanduser("~/{REMOTE_DIR}")\n'
         'sys.path.insert(0, os.path.join(base, "fleet"))\n'
         "import fleet\n"
@@ -2309,10 +2468,11 @@ def build_remote_launch_command(
         f"    return subprocess.run(['setsid', '-f', 'bash', '-c', {json.dumps(inner_worker)}], "
         "stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode\n"
         f"rc, msg = fleet.locked_reserve_and_spawn(pathlib.Path(base), sp, {json.dumps(run_id)}, "
-        f"{json.dumps(unit_name)}, req_sl, _spawn, max_share={float(max_share)}, rerun_finished={bool(rerun_finished)})\n"
+        f"{json.dumps(unit_name)}, req_sl, _spawn, max_share={float(max_share)}, rerun_finished={bool(rerun_finished)}, "
+        "launch_timeout_s=min(20.0, expires - time.time()))\n"
         "if rc != 0:\n"
         "    sys.stderr.write(msg + '\\n')\n"
-        "sys.exit(rc)\n"
+        "sys.exit(40 + rc if rc in (1, 3, 4) else rc)\n"
     )
 
     return (
@@ -2323,6 +2483,87 @@ def build_remote_launch_command(
     )
 
 
+def _save_dispatches(path: pathlib.Path, records: dict) -> None:
+    """Write ahead of SSH. Restarting the controller must preserve unacknowledged launches."""
+    tmp = path.with_suffix(".tmp")
+    with tmp.open("w", encoding="utf-8") as out:
+        json.dump(records, out, sort_keys=True)
+        out.flush()
+        os.fsync(out.fileno())
+    os.replace(tmp, path)
+
+
+def _fence_missing_run(base: pathlib.Path, jid: str, rid: str) -> bool:
+    """Resolve disconnect-before-reservation without racing a delayed SSH command.
+
+    The same lock gates reservation, and launch refuses to reuse a spec filename. Never touch
+    a matching attempt or overwrite any real spec. A superseded worker cannot claim another ID.
+    """
+    jobs = base / "jobs"
+    with (jobs / ".host_launch.lock").open("a") as lf:
+        if not acquire_lock_with_deadline(lf, 3.0):
+            return False
+        meta = jobs / f"{jid}.meta.json"
+        m = json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else {}
+        if m.get("run_id") == rid:
+            # The worker may have acquired the lock just before expiry and then been
+            # delayed while pinning its binaries. Do not retry on a stale snapshot.
+            if m.get("state") != "STARTING" or is_starting_reservation_active(m):
+                return False
+            m["state"] = "LAUNCH_EXPIRED_REVOKED"
+            tmp = jobs / f".tmp.{jid}.{rid}.revoke.json"
+            tmp.write_text(json.dumps(m), encoding="utf-8")
+            os.replace(tmp, meta)
+            return True
+        try:
+            with (jobs / f"{jid}.{rid}.spec.json").open("x", encoding="utf-8") as out:
+                json.dump({"cancelled": True, "run_id": rid}, out)
+        except FileExistsError:
+            pass  # A previous reservation or cancellation already excludes this ID.
+        return True
+
+
+def _confirm_missing_run(host: str, jid: str, rid: str) -> bool:
+    script = f"""python3 - <<'PY'
+import fcntl, json, os, pathlib, time
+STARTING_RESERVATION_TTL_SEC = {STARTING_RESERVATION_TTL_SEC!r}
+{inspect.getsource(is_starting_reservation_active)}
+{inspect.getsource(acquire_lock_with_deadline)}
+{inspect.getsource(_fence_missing_run)}
+if _fence_missing_run(pathlib.Path.home() / {REMOTE_DIR!r}, {jid!r}, {rid!r}):
+    print("CANCELLED", {rid!r})
+PY
+"""
+    rc, out, _ = run_ssh(host, script, timeout=10)
+    return rc == 0 and out.strip() == f"CANCELLED {rid}"
+
+
+def _pending_jobs(records: dict, state: dict) -> bool:
+    """Retain unresolved and still-active jobs even when the next call requests a different host list."""
+    hosts = {h["host"]: h for h in state["hosts"]}
+    unresolved = False
+    for jid, record in list(records.items()):
+        host = record["host"]
+        outcome = reconcile_launch_outcome(
+            host, jid, record["run_id"], lambda h: hosts.get(h, {}),
+            claim=record["claim"], search_sig=record.get("search_sig"),
+        )
+        h = hosts.get(host, {})
+        meta = (h.get("job_metas") or {}).get(jid) or {}
+        expired = outcome == "FAILED" and meta.get("state") == "STARTING"
+        missing = outcome == "UNKNOWN" and meta.get("run_id") != record["run_id"]
+        if expired or missing:
+            fenced = h.get("reachable") and h.get("bins_ready") and _confirm_missing_run(host, jid, record["run_id"])
+            outcome = "FAILED" if fenced else "UNKNOWN"
+        if outcome in ("FAILED", "VERIFIED", "FINISHED_NO_HIT"):
+            del records[jid]
+        elif outcome != "RUNNING":
+            print(f"[launch] {outcome} {jid} on {host} (run_id={record['run_id']}). "
+                  f"Deferring this job until resolved. Include {host} in --hosts.")
+            unresolved = True
+    return unresolved
+
+
 def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool = False) -> bool:
     """Launch preflighted finiteness & J_2 shards strictly within cumulative AGENTS.md §5a budgets.
     Returns False (causing CLI exit 1) if any planned launch fails closed under the remote host lock.
@@ -2331,12 +2572,23 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
         raise SystemExit(f"ERROR: --max-share must be in (0.0, 0.5] per AGENTS.md §5a (got {max_share})")
 
     hosts = dedupe_hosts(hosts)
-    lock_path = "/tmp/gemini-a631-burnside-fleet-launch.lock"
+    state_dir = pathlib.Path.home() / ".local" / "state" / REMOTE_DIR
+    state_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    journal = state_dir / "launches.json"
+    lock_path = state_dir / "launch.lock"
     with open(lock_path, "w", encoding="utf-8") as lock_f:
         fcntl.flock(lock_f.fileno(), fcntl.LOCK_EX)
         specs = build_scheduled_job_specs()
         claims_map = {sp["id"]: sp["claim"] for sp in specs}
         state = probe_fleet(hosts, manifest_claims=claims_map)
+
+        records = json.loads(journal.read_text(encoding="utf-8")) if journal.exists() else {}
+        any_failed = _pending_jobs(records, state)
+        _save_dispatches(journal, records)
+        specs = [sp for sp in specs if sp["id"] not in records]
+        if not rerun_finished and any(h.get("proof_scan_complete") is False for h in state["hosts"]):
+            print("[launch] Proof replay incomplete. Deferring automatic launches until a complete scan.")
+            return False
 
         # Compute available cumulative §5a slots across deduplicated hosts
         host_slots = []
@@ -2353,16 +2605,14 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
             total_slots += len(slots)
 
         if total_slots == 0:
-            return True
+            return not any_failed
 
         queued_jobs = select_jobs_for_launch(specs, state, max_count=total_slots, rerun_finished=rerun_finished)
         if not queued_jobs:
-            print("[launch] All manifest jobs are either currently running or already completed (pass --rerun-finished to replay).")
-            return True
+            print("[launch] No eligible jobs on the current hosts.")
+            return not any_failed
 
         q_idx = 0
-        ts_now = int(time.time())
-        any_failed = False
         for host, slots in host_slots:
             for s_i, sl in enumerate(slots):
                 if q_idx >= len(queued_jobs):
@@ -2370,28 +2620,38 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
                 sp = queued_jobs[q_idx]
                 q_idx += 1
                 jname = sp["id"]
-                run_id = f"{jname}-{ts_now}-{os.getpid()}-{s_i}"
-                unit_name = f"gemini-a631-bc-{jname}-{ts_now}-{s_i}"
+                run_id = f"{jname}-{int(time.time())}-{s_i}-{secrets.token_hex(12)}"
+                unit_name = f"gemini-a631-bc-{run_id}"
 
                 remote_cmd = build_remote_launch_command(
                     jname, run_id, unit_name, sl, sp, max_share=max_share, rerun_finished=rerun_finished
                 )
+                records[jname] = dict(host=host, run_id=run_id, claim=sp["claim"], search_sig=sp.get("search_sig"))
+                _save_dispatches(journal, records)
                 rc, _, err = run_ssh(host, remote_cmd, timeout=25)
                 if rc == 0:
                     print(
                         f"[launch] Started & acknowledged {jname} (run_id={run_id}) on {host} "
                         f"(cores {sl['core_range']}, systemd MemoryMax={sl['mem_gb']}G)"
                     )
-                elif rc in (1, 3, 4):
-                    # Definite refusals: guard refused (3), lock busy before any reservation (4), or the worker never
-                    # acknowledged and its reservation was revoked under the lock (1).
+                elif rc in (41, 43, 44):
+                    del records[jname]
+                    _save_dispatches(journal, records)
+                    # Only explicit wrapper exits are definite. A Python exception (rc 1) can follow detach.
                     any_failed = True
                     print(f"[launch] FAILED closed on {host} for {jname}: {err.strip() or 'worker did not acknowledge startup'}")
                 else:
                     # Indeterminate (ssh timeout / disconnect / unknown revoke outcome): reconcile by run_id before
                     # any retry so a late-starting worker is never duplicated or reported as failed.
-                    st_r = reconcile_launch_outcome(host, jname, run_id)
-                    if st_r in ("STARTING", "RUNNING", "VERIFIED", "FINISHED_NO_HIT"):
+                    st_r = reconcile_launch_outcome(
+                        host, jname, run_id, claim=sp["claim"], search_sig=sp.get("search_sig")
+                    )
+                    if st_r == "FAILED":
+                        # Retain this dispatch until the next fresh scan. Expired reservations must
+                        # also be revoked under the host lock before the job can change hosts.
+                        any_failed = True
+                        print(f"[launch] FAILED {jname} (run_id={run_id}) on {host}")
+                    elif st_r in ("RUNNING", "VERIFIED", "FINISHED_NO_HIT"):
                         print(f"[launch] Reconciled {jname} (run_id={run_id}) on {host}: remote state {st_r}")
                     else:
                         any_failed = True
@@ -2402,18 +2662,43 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
         return not any_failed
 
 
-def reconcile_launch_outcome(host: str, jname: str, run_id: str, probe_fn=None) -> str:
-    """Return the remote state of `jname` if its metadata belongs to `run_id`, else '' (not started / superseded)."""
+def reconcile_launch_outcome(host: str, jname: str, run_id: str, probe_fn=None, *, claim=None, search_sig=None) -> str:
+    """Distinguish positive evidence, confirmed failure and an unresolved transport outcome."""
     try:
-        hinfo = (probe_fn or probe_host)(host)
+        h = (probe_fn or probe_host)(host)
     except Exception:
-        return ""
-    if not hinfo.get("reachable"):
+        return "UNKNOWN"
+    if not h.get("reachable"):
         return "UNREACHABLE"
-    m = (hinfo.get("job_metas") or {}).get(jname)
-    if isinstance(m, dict) and m.get("run_id") == run_id:
-        return str(m.get("state", ""))
-    return ""
+    m = (h.get("job_metas") or {}).get(jname)
+    if not isinstance(m, dict) or m.get("run_id") != run_id or m.get("job", jname) != jname:
+        return "UNKNOWN"
+    if claim is not None and m.get("claim") != claim:
+        return "UNKNOWN"
+    state = m.get("state")
+    if state == "VERIFIED":
+        if any(c.get("job") == jname and c.get("run_id") == run_id and c.get("claim") == m.get("claim")
+               for c in h.get("verified_certs", [])):
+            return "VERIFIED"
+        return "UNKNOWN" if h.get("proof_scan_complete") is False else "FAILED"
+    if search_sig is not None and m.get("search_sig") != search_sig:
+        return "UNKNOWN"
+    if state in ("STARTING", "RUNNING"):
+        if m.get("live") is False:
+            return "FAILED"
+        if state == "RUNNING" and m.get("live") is True:
+            return "RUNNING"
+        return "PENDING"
+    if state == "FINISHED_NO_HIT":
+        sp = {"id": jname, "claim": claim, "search_sig": search_sig}
+        # A retained proof for a different run takes precedence in the dashboard, but cannot
+        # change this exact attempt's outcome.
+        ev = evaluate_host_job_status(sp, dict(h, verified_certs=[]))
+        return state if ev["finished_no_hit"] else "UNKNOWN"
+    if state in ("STOPPED", "LAUNCH_TIMEOUT_REVOKED", "LAUNCH_EXPIRED_REVOKED", "LAUNCH_SPAWN_FAILED",
+                 "REJECTED_CERT", "FAILED_SOLVER"):
+        return "FAILED"
+    return "UNKNOWN"
 
 
 def stop_host_jobs_local(
@@ -2451,7 +2736,10 @@ def stop_host_jobs_local(
             except Exception as exc:
                 messages.append(f"REFUSED malformed {os.path.basename(mf)}: {exc}")
                 continue
-            jid = m.get("job", os.path.basename(mf))
+            if not isinstance(m, dict) or f"{m.get('job')}.meta.json" != os.path.basename(mf):
+                messages.append(f"REFUSED inconsistent job metadata {os.path.basename(mf)}")
+                continue
+            jid = m["job"]
             st_m = m.get("state")
             if st_m == "STARTING":
                 m["state"] = "STOPPED"
@@ -2462,7 +2750,7 @@ def stop_host_jobs_local(
                 unit_n = str(m.get("unit", "") or "")
                 if stop_unit_fn is not None:
                     stop_unit_fn(unit_n)
-                elif unit_n:
+                elif unit_n.startswith(f"gemini-a631-bc-{jid}-"):
                     subprocess.run(
                         ["systemctl", "--user", "stop", f"{unit_n}.scope"],
                         stdin=subprocess.DEVNULL,
@@ -2473,6 +2761,9 @@ def stop_host_jobs_local(
                 continue
             if st_m != "RUNNING":
                 messages.append(f"{jid}: skipped terminal state {st_m!r}")
+                continue
+            if verify_meta_ownership is None:
+                messages.append(f"INDETERMINATE: {jid} RUNNING, ownership checker unavailable")
                 continue
             status, pgid = verify_meta_ownership(m, str(base_p), proc_table=proc_table)
             if status == "ALREADY_EXITED":
@@ -2487,6 +2778,8 @@ def stop_host_jobs_local(
                 tmp_m.write_text(json.dumps(m, indent=2), encoding="utf-8")
                 os.replace(tmp_m, mf)
                 messages.append(f"{jid}: verified & stopped PGID {pgid}")
+            else:
+                messages.append(f"INDETERMINATE: {jid} could not confirm process group ownership")
     return messages
 
 
@@ -2500,59 +2793,24 @@ def stop_our_jobs(hosts: list) -> bool:
     Returns False (CLI exit 1) on any unreachable host, indeterminate stop, or refused live group.
     """
     hosts = dedupe_hosts(hosts)
-    stop_script = r"""
-python3 - << 'PY'
-import fcntl, glob, json, os, pathlib, signal, subprocess, sys, time
+    # Send the bounded lock, atomic revocation and exit rules with this client, including to a
+    # partially staged host. Without an installed ownership verifier, never signal a RUNNING group.
+    helpers = "\n".join(inspect.getsource(fn) for fn in
+                        (acquire_lock_with_deadline, stop_host_jobs_local, stop_failed))
+    stop_script = f"""python3 - << 'PY'
+import fcntl, json, os, pathlib, subprocess, sys, time
+base = pathlib.Path.home() / {REMOTE_DIR!r}
+sys.path.insert(0, str(base / "fleet"))
+try:
+    from fleet import verify_meta_ownership
+except Exception:
+    verify_meta_ownership = None
 
-base = os.path.realpath(os.path.expanduser("~/gemini-a631-burnside-compute"))
-fleet_mod = None
-if os.path.isfile(os.path.join(base, "fleet", "fleet.py")):
-    sys.path.insert(0, os.path.join(base, "fleet"))
-    try:
-        import fleet as fleet_mod
-    except Exception:
-        fleet_mod = None
-
-if fleet_mod is not None and hasattr(fleet_mod, "stop_host_jobs_local"):
-    msgs = fleet_mod.stop_host_jobs_local(pathlib.Path(base))
-    for ln in msgs:
-        print(ln)
-    bad = fleet_mod.stop_failed(msgs) if hasattr(fleet_mod, "stop_failed") else any("REFUSED" in str(x) for x in msgs)
-    sys.exit(1 if bad else 0)
-
-jobs_dir = os.path.join(base, "jobs")
-if not os.path.isdir(jobs_dir):
-    print("no job metadata files")
-    sys.exit(0)
-lf = open(os.path.join(jobs_dir, ".host_launch.lock"), "w")
-fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
-metas = sorted(glob.glob(os.path.join(jobs_dir, "*.meta.json")))
-if not metas:
-    print("no job metadata files")
-    sys.exit(0)
-for mf in metas:
-    try:
-        m = json.loads(open(mf, encoding="utf-8").read())
-    except Exception as e:
-        print(f"REFUSED malformed {os.path.basename(mf)}: {e}")
-        continue
-    jid = m.get("job", os.path.basename(mf))
-    if m.get("state") == "STARTING":
-        m["state"] = "STOPPED"
-        open(mf, "w", encoding="utf-8").write(json.dumps(m, indent=2))
-        print(f"{jid}: revoked pending STARTING reservation")
-        continue
-    if m.get("state") != "RUNNING" or fleet_mod is None:
-        print(f"{jid}: skipped state {m.get('state')!r}")
-        continue
-    status, pgid = fleet_mod.verify_meta_ownership(m, base)
-    if status == "VERIFIED_OURS" and pgid > 1:
-        os.killpg(pgid, signal.SIGTERM)
-        m["state"] = "STOPPED"
-        open(mf, "w", encoding="utf-8").write(json.dumps(m, indent=2))
-        print(f"{jid}: verified & stopped PGID {pgid}")
-    else:
-        print(f"{jid}: {status}")
+{helpers}
+messages = stop_host_jobs_local(base)
+for message in messages:
+    print(message)
+sys.exit(int(stop_failed(messages)))
 PY
 """
     all_ok = True
@@ -2578,6 +2836,8 @@ def print_status_report(state: dict) -> None:
             f"RAM {h['mem_avail_gb']:.1f}/{h['mem_total_gb']:.1f} GB free | disk {h.get('disk_avail_gb', 0):.1f} GB free | "
             f"staged={h['staged']} bins={h['bins_ready']} CI_runner={h['ci_runner_active']}"
         )
+        if h.get("proof_scan_complete") is False:
+            print(f"    WARNING: proof scan incomplete ({h.get('proof_scan_error')})")
         for c in h.get("verified_certs", []):
             print(f"    *** VERIFIED CERTIFICATE ({c['file']} [{c['run_id']}]): {c['summary']} ***")
         for t in h.get("telemetry", []):
