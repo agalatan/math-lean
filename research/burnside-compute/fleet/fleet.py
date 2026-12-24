@@ -655,15 +655,13 @@ def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5, slot_cores: in
     if slot_cores:
         if slot_cores < MIN_SLOT_CORES:
             raise ValueError(f"--slot-cores must be at least {MIN_SLOT_CORES} (got {slot_cores})")
-        # Memory in proportion to cores: a slot that took an equal split of what is free
-        # would leave later slots, on cores that are still idle, with no memory to reserve.
-        slot_m = max(MIN_SLOT_MEM_GB,
-                     int(cap["mem_total_gb"] * max_share) * slot_cores // max(1, int(cap["nproc"] * max_share)))
-        n_slots = min(budget_cores // slot_cores, mem_cap_gb // slot_m)
+        # Core slots only. Memory is not split here: the launch gives each search what its
+        # limits need (`estimate_mem_gb`) out of `host_mem_gb`, the host's remaining allowance.
+        n_slots = min(budget_cores // slot_cores, mem_cap_gb // MIN_SLOT_MEM_GB)
         if n_slots < 1:
-            return False, (f"budget ({budget_cores} cores, {mem_cap_gb}G) is below one slot of "
-                           f"{slot_cores} cores and {slot_m}G"), []
+            return False, f"budget ({budget_cores} cores, {mem_cap_gb}G) is below one slot of {slot_cores} cores", []
         slot_c = slot_cores
+        slot_m = MIN_SLOT_MEM_GB
         chosen_cores = chosen_cores[-n_slots * slot_c:]
     else:
         n_slots = 2 if (budget_cores >= 2 * MIN_SLOT_CORES and mem_cap_gb >= 2 * MIN_SLOT_MEM_GB) else 1
@@ -674,6 +672,8 @@ def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5, slot_cores: in
         sc = chosen_cores[s * slot_c : (s + 1) * slot_c]
         core_spec = f"{sc[0]}-{sc[-1]}" if sc == list(range(sc[0], sc[-1] + 1)) else ",".join(str(x) for x in sc)
         slots.append({"cores": len(sc), "core_range": core_spec, "mem_gb": slot_m})
+        if slot_cores:
+            slots[-1]["host_mem_gb"] = mem_cap_gb
     return True, "ok", slots
 
 
@@ -821,6 +821,45 @@ def _in_static_brick_central33_span(
     _, target_z = c33.collect(target_net.free_red(diff_word))
     basis = _get_static_brick_f5_basis(hww, max_trie_p, light_only, brick_profile=brick_profile, mirrors=mirrors)
     return not any(_reduce_f5_vec(basis, tuple(target_z)))
+
+
+# Measured on big and mega, 24 December 2026 (bbeam-v10): a search holds about 350 to 520
+# bytes per visited word and visits 1.2 to 1.5 words per beam entry and step. A rung with a
+# 4x beam was killed at a limit of 8G after 16.4 million words.
+MEM_BYTES_PER_VISITED = 520
+VISITED_PER_BEAM_STEP = 1.55
+MAX_FAILED_TRIES = 3
+
+
+def estimate_mem_gb(beam: int, steps: int) -> int:
+    """Memory limit for a beam search with these limits: an upper estimate, never a promise."""
+    need = MEM_BYTES_PER_VISITED * VISITED_PER_BEAM_STEP * int(beam) * int(steps) / 1e9
+    return max(MIN_SLOT_MEM_GB, int(math.ceil(need)) + 1)
+
+
+def assign_slots(queued: list, host_slots: list) -> tuple:
+    """Give each queued job, in order, a core slot on a host whose remaining memory allowance
+    covers the job's estimate. Hosts are tried from the one with least memory left that still
+    fits, so that the large-memory host is kept for the searches that need it.
+    Returns (assignments as (host, slot index, slot with its memory, spec), jobs that fit nowhere).
+    """
+    free = {h: list(enumerate(slots)) for h, slots in host_slots}
+    mem = {h: int(slots[0].get("host_mem_gb", sum(s["mem_gb"] for s in slots))) for h, slots in host_slots if slots}
+    fixed = {h: "host_mem_gb" not in slots[0] for h, slots in host_slots if slots}
+    out, unplaced = [], []
+    for sp in queued:
+        need = int(sp.get("mem_gb_need", MIN_SLOT_MEM_GB))
+        fits = [h for h in free if free[h] and (fixed[h] or mem[h] >= need)]
+        if not fits:
+            unplaced.append(sp)
+            continue
+        h = min(fits, key=lambda x: (mem[x], x))
+        idx, sl = free[h].pop(0)
+        if not fixed[h]:
+            sl = dict(cores=sl["cores"], core_range=sl["core_range"], mem_gb=need)
+            mem[h] -= need
+        out.append((h, idx, sl, sp))
+    return out, unplaced
 
 
 CAMPAIGN_FILE = pathlib.Path(__file__).resolve().parent / "campaign.json"
@@ -1035,6 +1074,7 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict = 
         })
         if raw.get("engine", "bbeam") == "bbeam":
             specs[-1]["journal"] = True  # resume a killed attempt from its last finished layer
+            specs[-1]["mem_gb_need"] = estimate_mem_gb(beam, steps)
         after = raw.get("after")
         if after is not None:
             if after not in seen_ids or after == jid:
@@ -2963,20 +3003,40 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
             return not any_failed
 
         queued_jobs = select_jobs_for_launch(
-            specs, state, max_count=total_slots, rerun_finished=rerun_finished, held=held, only=only,
+            specs, state, max_count=len(specs), rerun_finished=rerun_finished, held=held, only=only,
             pending=pending)
         if not queued_jobs:
             print("[launch] No eligible jobs on the current hosts.")
             return not any_failed
 
-        q_idx = 0
-        for host, slots in host_slots:
-            for s_i, sl in enumerate(slots):
-                if q_idx >= len(queued_jobs):
-                    break
-                sp = queued_jobs[q_idx]
-                q_idx += 1
+        # A search that keeps failing (an out-of-memory kill, a damaged input) must not take a
+        # slot for ever: after MAX_FAILED_TRIES relaunches of a failed attempt it is held.
+        tries_p = _held_path().with_name("tries.json")
+        tries = json.loads(tries_p.read_text(encoding="utf-8")) if tries_p.exists() else {}
+        evs = {sp["id"]: evaluate_job_fleet_status(sp, state) for sp in queued_jobs}
+        kept = []
+        for sp in queued_jobs:
+            if not evs[sp["id"]]["failed_or_rejected"] or (only is not None and sp["id"] in only):
+                if only is not None:
+                    tries.pop(sp["id"], None)
+                kept.append(sp)
+            elif tries.get(sp["id"], 0) >= MAX_FAILED_TRIES:
+                held.append(sp["id"])
+                _write_held(held)
+                print(f"[launch] HELD {sp['id']}: {MAX_FAILED_TRIES} relaunches of a failed attempt. "
+                      f"Look at its jobs/{sp['id']}.err, then `launch --jobs {sp['id']}`.")
+            else:
+                kept.append(sp)
+        assignments, unplaced = assign_slots(kept, host_slots)
+        for sp in unplaced[:5]:
+            print(f"[launch] waiting {sp['id']}: needs {sp.get('mem_gb_need')}G, no free slot with that much now")
+
+        if True:
+            for host, s_i, sl, sp in assignments:
                 jname = sp["id"]
+                if evs[jname]["failed_or_rejected"]:
+                    tries[jname] = tries.get(jname, 0) + 1
+                    tries_p.write_text(json.dumps(tries), encoding="utf-8")
                 run_id = f"{jname}-{int(time.time())}-{s_i}-{secrets.token_hex(12)}"
                 unit_name = f"gemini-a631-bc-{run_id}"
 

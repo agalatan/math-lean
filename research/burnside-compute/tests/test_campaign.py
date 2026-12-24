@@ -146,6 +146,34 @@ class Journals(unittest.TestCase):
         self.assertTrue(all(sp.get("journal") for sp in fleet.build_scheduled_job_specs(campaign={})))
 
 
+class Memory(unittest.TestCase):
+    def test_estimate_covers_what_was_measured(self):
+        # Killed by the OOM killer at 8G: beam 320000, 16.4 million words at step 34 of 80.
+        self.assertGreaterEqual(fleet.estimate_mem_gb(320000, 80), 20)
+        # Measured: 2.9G at step 31 of 80 with beam 240000; 6.0G at step 8 of 100 with beam 960000.
+        self.assertGreaterEqual(fleet.estimate_mem_gb(240000, 31), 4)
+        self.assertGreaterEqual(fleet.estimate_mem_gb(960000, 8), 7)
+        self.assertEqual(fleet.estimate_mem_gb(16, 4), fleet.MIN_SLOT_MEM_GB)
+        specs = {sp["id"]: sp for sp in fleet.build_scheduled_job_specs()}
+        self.assertLess(specs["j2_mirror_theta_collapse"]["mem_gb_need"],
+                        specs["j2_mirror_theta_collapse__r2"]["mem_gb_need"])
+        self.assertNotIn("mem_gb_need", specs["j2_mirror_theta_collapse"]["search_sig"])
+
+    def test_assign_by_memory(self):
+        def slots(n, mem):
+            return [dict(cores=7, core_range=f"{7 * i}-{7 * i + 6}", mem_gb=3, host_mem_gb=mem) for i in range(n)]
+        small, large, huge = (dict(id=n, mem_gb_need=g) for n, g in (("small", 5), ("large", 60), ("huge", 500)))
+        got, waiting = fleet.assign_slots([large, small, huge, dict(small, id="s2"), dict(large, id="l2")],
+                                          [("big", slots(3, 80)), ("mega", slots(2, 200))])
+        self.assertEqual([(h, sp["id"], sl["mem_gb"]) for h, _, sl, sp in got],
+                         [("big", "large", 60), ("big", "small", 5), ("big", "s2", 5), ("mega", "l2", 60)])
+        self.assertEqual([sp["id"] for sp in waiting], ["huge"])
+        self.assertEqual(len({(h, sl["core_range"]) for h, _, sl, _ in got}), 4)
+        # Without --slot-cores the two equal slots keep their own memory.
+        got, _ = fleet.assign_slots([huge], [("h", [dict(cores=12, core_range="0-11", mem_gb=24)])])
+        self.assertEqual(got[0][2]["mem_gb"], 24)
+
+
 class Capacity(unittest.TestCase):
     def test_default_share_is_one_half_and_two_slots(self):
         ok, _, slots = fleet.compute_host_slot_budget(host())
@@ -159,7 +187,7 @@ class Capacity(unittest.TestCase):
         cores = [c for s in slots for c in fleet.parse_core_list(s["core_range"], 48)]
         self.assertEqual(len(set(cores)), 40)
         self.assertLessEqual(sum(s["mem_gb"] for s in slots), int(96 * 0.9))
-        self.assertEqual({s["mem_gb"] for s in slots}, {16})  # 86G * 8 cores / 43 cores
+        self.assertEqual({s["host_mem_gb"] for s in slots}, {int(96 * 0.9)})
         # A second round on the cores still idle finds memory left for them.
         busy = host(free=48 - 32, mem_gb=96)
         busy["job_metas"] = {f"j{i}": dict(job=f"j{i}", run_id="r", state="RUNNING", live=True, cores=8,
@@ -168,7 +196,7 @@ class Capacity(unittest.TestCase):
                                   cmd=f"bbeam --name j{i} ") for i in range(4)]
         ok2, why, more = fleet.compute_host_slot_budget(busy, max_share=0.9, slot_cores=8)
         self.assertTrue(ok2, why)
-        self.assertEqual([(s["cores"], s["mem_gb"]) for s in more], [(8, 16)])
+        self.assertEqual([(s["cores"], s["host_mem_gb"]) for s in more], [(8, int(96 * 0.9) - 64)])
         self.assertFalse(fleet.compute_host_slot_budget(host(nproc=8, free=8), slot_cores=8)[0])
         with self.assertRaises(ValueError):
             fleet.compute_host_slot_budget(host(), slot_cores=1)
@@ -286,6 +314,36 @@ class StopByName(unittest.TestCase):
                 dispatches={}, observed={"light": "an-older-run"}, only=["light"])
         self.assertEqual(killed, [])
         self.assertTrue(fleet.stop_failed(msgs))
+
+    def test_search_that_keeps_failing_is_held(self):
+        h = host("h1")
+        h["job_metas"]["light"] = dict(job="light", run_id="r0", state="FAILED_SOLVER", live=False,
+                                       claim=CLAIM, search_sig=BASE["search_sig"])
+        sent = []
+
+        def fail_again(hh, c, timeout=25):
+            sent.append(c)
+            return 0, "", ""
+
+        def launch(**kw):
+            lock, journal = fleet._controller_paths()
+            if journal.exists():
+                journal.unlink()  # the previous attempt was seen to fail
+            with patch.object(fleet, "probe_fleet", return_value={"hosts": [h]}), \
+                    patch.object(fleet, "build_scheduled_job_specs", return_value=[BASE]), \
+                    patch.object(fleet, "run_ssh", side_effect=fail_again):
+                return fleet.launch_safe_shards(["h1"], **kw)
+
+        for _ in range(fleet.MAX_FAILED_TRIES):
+            launch()
+        self.assertEqual(len(sent), fleet.MAX_FAILED_TRIES)
+        self.assertEqual(fleet.read_held(), [])
+        launch()
+        self.assertEqual(len(sent), fleet.MAX_FAILED_TRIES)
+        self.assertEqual(fleet.read_held(), ["light"])
+        launch(only={"light"})  # the operator looked at it and names it again
+        self.assertEqual(len(sent), fleet.MAX_FAILED_TRIES + 1)
+        self.assertEqual(fleet.read_held(), [])
 
     def test_stop_by_name_holds_the_job_until_it_is_named_again(self):
         self.meta("light", state="FINISHED_NO_HIT")
