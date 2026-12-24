@@ -239,7 +239,7 @@ trivial in $R(2, 5)$ and open in $B(2, 5)$.
   stronger decomposition in $G_5 = F / S_{\le 5}$ (enforced by
   `verify_cert.py --max-root-len 5`) and $J_2 = 1$ in $B(2, 5)$ because
   $Y_1^5 = Y_2^{-5} = 1$ in $B$. Because $\theta(w) = \tau_b(w^{-1})$ fixes
-  $J_2$, $Y_1^5$, and $Y_2^{-5}$ separately up to cyclic rotation, `bbeam-v11`
+  $J_2$, $Y_1^5$, and $Y_2^{-5}$ separately up to cyclic rotation, `bbeam-v12`
   supports optional `--fold-conj` (`fold_conj: true`, see
   [`README.md`](../README.md#two-sided-light-searches-on-j₂)) to quotient both
   arms by $\langle\theta\rangle$ while emitting an ordinary untwisted

@@ -118,8 +118,8 @@ def main():
     parser.add_argument("--trace", type=Path, help="write matched-coordinate paths to a fresh JSONL file")
     args = parser.parse_args()
     binary = args.binary.resolve()
-    check(subprocess.check_output([binary, "--version"], text=True).strip() == "bbeam-v11",
-          "expected bbeam-v11")
+    check(subprocess.check_output([binary, "--version"], text=True).strip() == "bbeam-v12",
+          "expected bbeam-v12")
     check({theta(x) for x in T} == T, "exceptional types")
     traces = []
     for number, (rhs, right, target) in enumerate(CASES, 1):
