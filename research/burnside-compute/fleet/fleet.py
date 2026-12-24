@@ -850,7 +850,8 @@ def assign_slots(queued: list, host_slots: list) -> tuple:
     out, unplaced = [], []
     for sp in queued:
         need = int(sp.get("mem_gb_need", MIN_SLOT_MEM_GB))
-        fits = [h for h in free if free[h] and (fixed[h] or mem[h] >= need)]
+        fits = [h for h in free if free[h]
+                and (free[h][0][1]["mem_gb"] if fixed[h] else mem[h]) >= need]
         if not fits:
             unplaced.append(sp)
             continue
@@ -1271,6 +1272,14 @@ def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun
     proved = [sp.get("claim") for sp in specs if evs[sp["id"]]["verified"] and sp.get("claim") is not None]
     chosen = set()
     by_id = {sp["id"]: sp for sp in specs}
+    root_of, chains = {}, {}
+    for sp in specs:
+        at, seen = sp, set()
+        while "after" in at and at["after"] in by_id and at["id"] not in seen:
+            seen.add(at["id"])
+            at = by_id[at["after"]]
+        root_of[sp["id"]] = at["id"]
+        chains.setdefault(at["id"], []).append(sp["id"])
     for sp in specs:
         ev = evs[sp["id"]]
         if only is not None and sp["id"] not in only:
@@ -1279,17 +1288,14 @@ def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun
             continue
         if sp["id"] in pending:
             continue  # a dispatch of this job is not resolved yet
+        if any(c != sp["id"] and (evs[c]["live"] or c in pending or c in chosen) for c in chains[root_of[sp["id"]]]):
+            continue  # one search of a chain at a time: base and rungs never run side by side
         if "after" in sp:
             # A rung waits for the search before it to end with no hit (never skipped by
             # --rerun-finished), and never runs beside it: not while a retry of that search is
             # live on any host, has an unresolved dispatch, or is launched in this same batch.
             before = evs.get(sp["after"])
-            chain, at = [], sp
-            while "after" in at and at["after"] in by_id and len(chain) <= len(specs):
-                at = by_id[at["after"]]
-                chain.append(at["id"])
-            if (before is None or not before["finished_no_hit"] or sp.get("claim") in proved
-                    or any(evs[c]["live"] or c in pending or c in chosen for c in chain)):
+            if before is None or not before["finished_no_hit"] or sp.get("claim") in proved:
                 continue
         if ev["live"]:
             continue
@@ -1803,7 +1809,13 @@ def run_verified_job_lifecycle(
         v_proc = subprocess.run(ver_cmd, cwd=str(base_dir), capture_output=True, text=True)
         acc_line = (v_proc.stdout or "").strip()
 
-        if v_proc.returncode != 1 and not (v_proc.returncode == 0 and acc_line.startswith("ACCEPTED [")):
+        v_accepted = v_proc.returncode == 0 and acc_line.startswith("ACCEPTED [")
+        # A rejection is the verifier's own diagnostic (`reject` in verify_cert.py) with exit 1.
+        # An uncaught exception also exits 1, with a traceback: that is a crash, not a verdict.
+        v_err_lines = [ln for ln in (v_proc.stderr or "").splitlines() if ln.strip()]
+        v_rejected = (v_proc.returncode == 1 and len(v_err_lines) == 1
+                      and v_err_lines[0].startswith("REJECTED: "))
+        if not v_accepted and not v_rejected:
             # The verifier was interrupted or crashed: this is no verdict on the certificate.
             # The journal stays, so the next attempt resumes and finds the hit again.
             if tmp_raw.exists():
@@ -1813,7 +1825,7 @@ def run_verified_job_lifecycle(
                 "verifier_stderr": (v_proc.stderr or "").strip()[:400],
             })
             return 2
-        if v_proc.returncode != 0 or not acc_line.startswith("ACCEPTED ["):
+        if v_rejected:
             if tmp_raw.exists():
                 tmp_raw.unlink()
             write_meta_if_owned("REJECTED_CERT", {
@@ -2774,7 +2786,8 @@ def locked_reserve_and_spawn(
                 if m.get("run_id") == run_id and m.get("state") != "STARTING":
                     if m.get("state") in ("RUNNING", "VERIFIED", "FINISHED_NO_HIT"):
                         return 0, "acknowledged"
-                    return 1, f"worker startup ended in {m.get('state')!r}"
+                    # The worker ran and failed at once: an attempt, unlike a refusal (1).
+                    return 5, f"worker startup ended in {m.get('state')!r}"
             except Exception:
                 pass
         sleep(min(poll_interval_s, max(0.0, deadline - clock())))
@@ -2860,7 +2873,7 @@ def build_remote_launch_command(
         "launch_timeout_s=min(20.0, expires - time.time()))\n"
         "if rc != 0:\n"
         "    sys.stderr.write(msg + '\\n')\n"
-        "sys.exit(40 + rc if rc in (1, 3, 4) else rc)\n"
+        "sys.exit(40 + rc if rc in (1, 3, 4, 5) else rc)\n"
     )
 
     return (
@@ -3098,7 +3111,7 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
                         f"[launch] Started & acknowledged {jname} (run_id={run_id}) on {host} "
                         f"(cores {sl['core_range']}, systemd MemoryMax={sl['mem_gb']}G)"
                     )
-                elif rc in (41, 43, 44):
+                elif rc in (41, 43, 44, 45):  # 45: spawned, and its own record says it failed
                     del records[jname]
                     _save_dispatches(journal, records)
                     # Only explicit wrapper exits are definite. A Python exception (rc 1) can follow detach.

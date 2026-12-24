@@ -122,6 +122,18 @@ class Rungs(unittest.TestCase):
         b["job_metas"]["light"] = dict(no_hit(BASE), state="RUNNING", live=True)
         self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [OTHER])
 
+    def test_one_search_of_a_chain_at_a_time(self):
+        specs = [BASE, R2, R3, OTHER]
+        for busy in ("light__r2", "light__r3"):
+            a, b = host("a"), host("b")
+            st = {"hosts": [a, b]}
+            a["job_metas"]["light"] = no_hit(BASE)
+            self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, rerun_finished=True, pending={busy}),
+                             [OTHER])
+            spec = R2 if busy == "light__r2" else R3
+            b["job_metas"][busy] = dict(no_hit(spec), state="RUNNING", live=True)
+            self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, rerun_finished=True), [OTHER])
+
     def test_proved_claim_needs_no_rung(self):
         h = host()
         h["job_metas"]["light"] = no_hit(BASE)
@@ -185,8 +197,12 @@ class Memory(unittest.TestCase):
         self.assertEqual([sp["id"] for sp in waiting], ["huge"])
         self.assertEqual(len({(h, sl["core_range"]) for h, _, sl, _ in got}), 4)
         # Without --slot-cores the two equal slots keep their own memory.
-        got, _ = fleet.assign_slots([huge], [("h", [dict(cores=12, core_range="0-11", mem_gb=24)])])
-        self.assertEqual(got[0][2]["mem_gb"], 24)
+        # Slots of fixed size (no --slot-cores): a job is placed only where its need fits.
+        fixed = [("h", [dict(cores=12, core_range="0-11", mem_gb=24)])]
+        got, waiting = fleet.assign_slots([huge], fixed)
+        self.assertEqual((got, waiting), ([], [huge]))
+        got, waiting = fleet.assign_slots([dict(id="s", mem_gb_need=24)], fixed)
+        self.assertEqual((got[0][2]["mem_gb"], waiting), (24, []))
 
 
 class Capacity(unittest.TestCase):
@@ -382,6 +398,13 @@ class StopByName(unittest.TestCase):
             self.assertEqual(self.launch_failed(rc=44), 1)
         self.assertEqual(self.tries(), {})
         self.assertEqual(fleet.read_held(), [])
+
+    def test_worker_that_fails_at_once_uses_a_retry(self):
+        # 45: the worker was spawned and its record already says it failed.
+        for _ in range(fleet.MAX_FAILED_TRIES):
+            self.assertEqual(self.launch_failed(rc=45), 1)
+        self.assertEqual(self.launch_failed(rc=45), 0)
+        self.assertEqual(fleet.read_held(), ["light"])
 
     def test_release_resets_the_budget_even_when_the_job_must_wait(self):
         for _ in range(fleet.MAX_FAILED_TRIES + 1):

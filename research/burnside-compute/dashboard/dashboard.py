@@ -473,7 +473,8 @@ async function refresh() {
     const controls = Object.keys(view.proofs).filter(isControl);
     const hostRows = Object.values(view.by_host).flat();
     const liveRunRows = hostRows.filter(row => row.status === 'RUNNING' || row.status === 'STARTING');
-    const otherWriters = hostRows.filter(row => row.busy);
+    const earlierRuns = hostRows.filter(row => row.busy && row.earlier);
+    const otherWriters = hostRows.filter(row => row.busy && !row.earlier);
     const incomplete = fl.hosts.filter(h => !h.reachable || h.proof_scan_complete === false);
     const coverage = incomplete.length
       ? `<p class="warn-note">Incomplete proof coverage on ${incomplete.map(h => esc(h.host)).join(', ')}: a proof there could be missing from this page.</p>`
@@ -570,14 +571,19 @@ async function refresh() {
           : `starts at ${meta.default_start_len} letters (words up to ${meta.default_cap} allowed)${invLine}`;
       }
 
-      if (occupied) {
+      const earlierRun = earlierRuns.find(r => r.job === jid);
+      if (earlierRun && !vc) {
+        state = 'running';
+        stateHtml = `<span class="chip st-running">running on ${esc(earlierRun.engine || 'an earlier release')} (${esc(earlierRun.host)})</span>`;
+        progHtml = `<div class="sub-note">Started before the current release; it ends on its own binary, then the search starts again under the current one.</div>`;
+      } else if (occupied) {
         if (!row && !vc) { stateHtml = ''; state = 'attention'; }
         stateHtml += '<div class="warn-note">another writer active</div>';
       } else if (!row && !vc && incomplete.length) {
         state = 'attention';
         stateHtml = '<span class="chip st-warn">status incomplete</span>';
       }
-      const live = liveJobs.has(jid);
+      const live = liveJobs.has(jid) || !!earlierRun;
       if (state !== 'running' && !isControl(jid)) counts[state] += 1;
       if (live) counts.running += 1;
       const [name, meaning] = splitTitle(meta.title);
@@ -616,7 +622,7 @@ async function refresh() {
         ${Object.keys(counts).map(k => stat(counts[k], labels[k])).join('')}
       </div>
       ${controls.length ? `<p class="meta-line">Pipeline control passed: the known collapse ${controls.map(esc).join(', ')} was found and its certificate verified. This is a check of the machinery, not a new result.</p>` : ''}
-      <p class="sub-note">${liveRunRows.length} current search workers running or starting on ${esc(hostLabel)}.</p>
+      <p class="sub-note">${liveRunRows.length} current search workers running or starting on ${esc(hostLabel)}.${earlierRuns.length ? ` ${earlierRuns.length} more still running from the release before: ${earlierRuns.map(row => esc(row.job) + ' on ' + esc(row.host)).join(', ')}.` : ''}</p>
       ${coverage}
       ${otherWriters.length ? `<p class="warn-note">Other or unidentified writers: ${otherWriters.map(row => esc(row.job) + ' on ' + esc(row.host)).join(', ')}.</p>` : ''}
     `;
@@ -831,6 +837,11 @@ def _search_row(h, jid, claim, sig, assessed):
     return {
         "job": jid, "host": h["host"], "run_id": run_id, "status": status, "proof": proof,
         "mode": claim.get("mode"), "progress": t, "busy": live and not worker, "proc": proc,
+        # A live fleet run of this job under other settings than the current ones: after a
+        # release the searches of the release before it end on their own pinned binary.
+        "earlier": bool(live and not worker and m.get("state") == "RUNNING" and m.get("run_id")
+                        and isinstance(m.get("search_sig"), dict)),
+        "engine": (m.get("search_sig") or {}).get("engine_version", "") if isinstance(m.get("search_sig"), dict) else "",
         "core_range": (proc or {}).get("affinity") or m.get("core_range", ""),
         "mem_gb": m.get("mem_gb", "-"),
     }
