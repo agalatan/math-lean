@@ -465,8 +465,12 @@ async function refresh() {
     // The terminal and browser share the same run-bound projection. A retained
     // proof has its own identity, independent of the current attempt's metrics.
     const view = st.search_view;
-    const certs = Object.values(view.proofs).map(c =>
-      `[${esc(c.host)}] ${esc(c.file)} (${esc(c.run_id)}): ${esc(c.summary)}`);
+    // A control job proves a word that is already known to collapse. Its certificate shows
+    // that the pipeline works and is never announced as a result.
+    const isControl = jid => ((st.catalog || {})[jid] || {}).section === 'control';
+    const certLine = c => `[${esc(c.host)}] ${esc(c.file)} (${esc(c.run_id)}): ${esc(c.summary)}`;
+    const certs = Object.keys(view.proofs).filter(j => !isControl(j)).map(j => certLine(view.proofs[j]));
+    const controls = Object.keys(view.proofs).filter(isControl);
     const hostRows = Object.values(view.by_host).flat();
     const liveRunRows = hostRows.filter(row => row.status === 'RUNNING' || row.status === 'STARTING');
     const otherWriters = hostRows.filter(row => row.busy);
@@ -574,7 +578,7 @@ async function refresh() {
         stateHtml = '<span class="chip st-warn">status incomplete</span>';
       }
       const live = liveJobs.has(jid);
-      if (state !== 'running') counts[state] += 1;
+      if (state !== 'running' && !isControl(jid)) counts[state] += 1;
       if (live) counts.running += 1;
       const [name, meaning] = splitTitle(meta.title);
       const gives = meta.hit_gives || 'other searches';
@@ -611,6 +615,7 @@ async function refresh() {
       <div class="stats">
         ${Object.keys(counts).map(k => stat(counts[k], labels[k])).join('')}
       </div>
+      ${controls.length ? `<p class="meta-line">Pipeline control passed: the known collapse ${controls.map(esc).join(', ')} was found and its certificate verified. This is a check of the machinery, not a new result.</p>` : ''}
       <p class="sub-note">${liveRunRows.length} current search workers running or starting on ${esc(hostLabel)}.</p>
       ${coverage}
       ${otherWriters.length ? `<p class="warn-note">Other or unidentified writers: ${otherWriters.map(row => esc(row.job) + ' on ' + esc(row.host)).join(', ')}.</p>` : ''}
@@ -871,7 +876,7 @@ def campaign_catalog(campaign_jobs: list) -> dict:
             "title": (f"Rung {rung[1:]} ({limits}) of: {base.get('title', base_id)}" if rung
                       else str(j.get("title") or j.get("would_prove") or j["id"])),
             "hit_gives": base.get("hit_gives") or str(j.get("hit_gives") or j.get("would_prove") or ""),
-            "section": base.get("section", "finiteness"),
+            "section": "control" if j["id"].startswith("ctl_") else base.get("section", "finiteness"),
             "default_start_len": base.get("default_start_len", j.get("lhs_len") or j.get("len") or 0),
             "default_cap": j.get("max_len", base.get("default_cap", 0)),
         }
