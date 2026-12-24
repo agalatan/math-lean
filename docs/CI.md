@@ -23,21 +23,27 @@ Node and replays certificates. No remote compute machines are needed.
 The [request workflow](../.github/workflows/land.yml) checks the source
 SHA, the independent review and the current [PR results](../scripts/pr_gate.py).
 Branches with an old Check workflow must first incorporate master. The landing
-run repeats the tests on the candidate. A successful dispatch alone cannot
-supply the PR's required result.
+run repeats the tests on the candidate. Only the latest Check run for that PR
+and head commit can supply the required gate. An older cancelled check, a topic
+push or a landing dispatch cannot supply or override it. If the latest PR run
+was cancelled, rerun it in Actions. A rerun on the same commit keeps its review.
 
 Before pushing, [the landing script](../scripts/land_ready.sh) rechecks
 the source, approval and checks. It fetches GitHub's test merge and compares
 both parents in order and the full tree ID with the landing run. Only this
 tested merge object receives a successful `PR gate` commit status. A moved
 master requires another landing run. A stale, missing or different merge
-object cannot advance master.
+object cannot advance master. If GitHub has yet to refresh the test merge,
+wait for it to update and request `/land` again. The merge commit has GitHub's
+subject. The PR comment and verification status link it to the landing run.
 
 The workflow explicitly dispatches the master check because a push made by
 the workflow token usually does not trigger a push workflow. The dispatch
 pins the old and new master commits. A later landing cannot change the tree
 under test. A failed master test is reported after the merge and does not
-undo it.
+undo it. If dispatch fails after three attempts, the workflow reports the
+landing, runs the conflict sweep and posts the command to retry that revision.
+Only branch and PR checks are cancelled on branch deletion or merge.
 
 ## Rollout
 

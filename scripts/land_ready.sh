@@ -100,10 +100,23 @@ if [ "$push_rc" = 0 ]; then
   done
   # the workflow-token push starts no run on master: dispatch master's check of exactly what this landing changed
   # (it saves the build caches of the changed projects) and the conflict sweep
-  gh workflow run check.yml --ref master -f before="$base" -f after="$merged"
+  dispatched=0
+  for delay in 0 5 15; do
+    sleep "$delay"
+    if gh workflow run check.yml --ref master -f before="$base" -f after="$merged"; then
+      dispatched=1
+      break
+    fi
+  done
   gh workflow run ready-sweep.yml --ref master || true
   gh pr comment "$PR" --body "[math-lean-ci] Landed as \`${merged:0:12}\` (reviewed by ${reviewer}): ${check_url}" || true
   echo "landed ${BRANCH} (PR #${PR}) as ${merged:0:12} (reviewed by ${reviewer})"
+  if [ "$dispatched" != 1 ]; then
+    retry="gh workflow run check.yml --ref master -f before=$base -f after=$merged"
+    echo "::error::Already landed PR #${PR}. Master test dispatch failed. Retry with: $retry"
+    gh pr comment "$PR" --body "[math-lean-ci] Master tests did not start after landing. Retry with \`$retry\`." || true
+    exit 1
+  fi
 else
   redispatch_if_moved
   case "$(bash scripts/land_push_refusal.sh "$base" merge-candidate "$push_err")" in

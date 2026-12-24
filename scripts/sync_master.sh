@@ -56,9 +56,10 @@ runs = gh("run", "list", "--workflow", "check.yml", "--limit", "200", "--json",
           "headBranch,headSha,status,conclusion,event,databaseId") or []
 
 
-def check_of(branch, sha):
+def check_of(branch, sha, pr):
+    event = "pull_request" if pr else "push"
     for run in runs:   # newest first
-        if run["headBranch"] == branch and run["headSha"] == sha and run["event"] == "push":
+        if run["headBranch"] == branch and run["headSha"] == sha and run["event"] == event:
             return run["conclusion"] or run["status"]
     return "none"
 
@@ -92,13 +93,15 @@ for branch in sorted(branches):
     behind = git("rev-list", "--count", f"{ref}..origin/master").stdout.strip()
     merges = git("-c", "merge.ours.driver=true", "merge-tree", "--write-tree", "--name-only", "origin/master", ref,
                  check=False).returncode == 0
-    check = check_of(branch, sha)
+    check = check_of(branch, sha, pr)
     line = f"{branch} ({sha[:9]}): check {check}; {behind} commit(s) behind master"
     if not merges:
         line += "; CONFLICTS with master"
         todo.append("merge origin/master into the branch and resolve the conflicts (AGENTS.md, \"Before every push\")")
     if check == "failure":
         todo.append("the check is red: read its log, fix, push")
+    if pr and check in ("none", "cancelled", "timed_out"):
+        todo.append("check the PR run and rerun it if needed. Incorporate master if PR gate is missing")
     if pr:
         labels = [label["name"] for label in pr["labels"]]
         state, description = review_of(sha)
@@ -107,7 +110,7 @@ for branch in sorted(branches):
         blocked = pr["isDraft"] or any(l in ("RFC", "WIP") or l.startswith("HOLD") for l in labels)
         if state == "failure":
             todo.append(f"answer the blocking review of PR #{pr['number']} (a change, or a reasoned reply), then push")
-        elif state == "success" and check == "success" and merges and not blocked:
+        elif state == "success" and check == "success" and merges and not blocked and pr["headRefOid"] == sha:
             todo.append(f"approved and green: comment `/land {m.group(1)}` on PR #{pr['number']}")
         elif state is None and not blocked:
             todo.append(f"PR #{pr['number']} has no review of its head commit: ask for one in the PR")
