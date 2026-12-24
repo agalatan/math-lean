@@ -1,0 +1,49 @@
+{
+  "split_finiteness_jobs": [
+    {
+      "id": "fin_W42_P60_light",
+      "mode": "bidir-conj",
+      "word": "BAbABaabAABaabABAbaBabABAbaaBAAbaaBAbABaba",
+      "word_b": "AABBabAABBabAABBabAABBabAABBabbaBBAAbaBBAAbaBBAAbaBBAAbaBBAA",
+      "light_only": true,
+      "max_root_len": 5,
+      "max_len": 96,
+      "beam": 50000,
+      "steps": 80
+    },
+    {
+      "id": "fin_V52_P78_light",
+      "mode": "bidir-conj",
+      "word": "BabABAbaaBabABAbABabaaBAbABabaBAbAABabaBAbaBabAABAba",
+      "word_b": "BAbabaBBAbabaBBAbabaBBAbabaBBAbabaBAbABBabbABABabbABABabbABABabbABABabbABAbaBa",
+      "light_only": true,
+      "max_root_len": 5,
+      "max_len": 112,
+      "beam": 50000,
+      "steps": 80
+    },
+    {
+      "id": "fin_V58_P82_light",
+      "mode": "bidir-conj",
+      "word": "aBAbABabABAbaaBabABAbABabaBAbABabaBAbaBabAABAbaBabaBAbABab",
+      "word_b": "AAbbABBAAbbABBAAbbABBAAbbABBAAbbABBBABabbabbaBBaabbaBBaabbaBBaabbaBBaabbaBBaBBAbab",
+      "light_only": true,
+      "max_root_len": 5,
+      "max_len": 116,
+      "beam": 50000,
+      "steps": 80
+    },
+    {
+      "id": "fin_Adj76_L9_light",
+      "mode": "bidir-conj",
+      "word": "ABabABabaBAbaBAbABabaBAAbaBAbaBabABabAABaabABAbaBabABabABAbaBAbaaBAbABabaBAb",
+      "word_b": "AAbaBAbABAAbaBAbABAAbaBAbABAAbaBAbABAAbaBAbAB",
+      "light_only": true,
+      "max_root_len": 5,
+      "max_len": 112,
+      "beam": 50000,
+      "steps": 80
+    }
+  ],
+  "j2_jobs": []
+}
