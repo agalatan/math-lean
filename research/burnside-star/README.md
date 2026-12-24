@@ -14,6 +14,8 @@
 
 [The heavy-root change lattice](rank/LightMoments.md#exact-lattice-obstruction-for-every-ordinary-lower-central-tail-weight) shows that the simultaneous product's area obstruction survives every \(D_7=\gamma_7\gamma_2^5F^{25}\) lift of its 76 fixed heavy roots, once exact BF37 and degree fifteen are both imposed. The ordinary calculation reaches weight eleven, and the frame-area cover closes every deeper weight. The restricted calculation uses the full cover modulo 25 to handle the two commutator phase cases and a joint rank test to combine restricted and ordinary changes. Different \(C_6\)-classes, placements, exponents and cell multisets remain open.
 
+[Varying the heavy conjugators](rank/PlacementQuadratic.md) solves the two-variable quadratic placement constraints for the specific modulo-25 area form, exact BF37 and restricted Magnus degree fifteen simultaneously. The freely reduced residual has length 250,325.
+
 [Which five-letter roots force the two pentagons?](rank/SingleFifth.md) gives exact tests modulo the third derived subgroup after imposing all powers through four. The order of $J_2$ is determined for every set of five-letter laws. For vanishing, each pentagon needs all four pairs of root types represented. Given $J_1$, any three pairs force $J_2$. The converse needs a particular pair among the three.
 
 [Doubling the period](cancellation/DoublePeriod.md) classifies the primitive $2m$-turn roots after imposing the period $m$ laws. All have infinite order and their cyclic subgroups form a malnormal family after explicit pairings. For $m=2$ this reduces the next step from 60 types to 52, preserving the quadratic total. The effect of imposing all 52 laws remains open. See [task #296](https://github.com/agalatan/math-lean/issues/296).
