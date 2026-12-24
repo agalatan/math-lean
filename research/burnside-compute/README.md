@@ -221,7 +221,64 @@ python3 -O verifier/verify_cert.py --target "$j1" "$d/proof"
 * On resume, subtract `resume_visited` from `visited` for newly discovered words.
   `elapsed_s` measures this process. `search_elapsed_s` includes time recorded
   through the last restored layer and excludes downtime and lost partial work.
-  The engine options are independent of fleet dispatch and do not apply to C5 BFS.
+  Fleet dispatch is separate. C5 BFS uses the batch journal below.
+
+### Resume an unconditional C5 search
+
+The [C5 journal](engine/c5_checkpoint.hpp) by codex-2f29 (#856) lets a
+single unconditional search resume after an interruption or increase its
+state budget. It uses the same [atomic file writer](engine/checkpoint_block.hpp)
+as the beam journal. The two formats are distinct.
+
+Here is a local two-process proof control. Run from this directory.
+
+```bash
+set -eu
+d=$(mktemp -d)
+c++ -O3 -std=c++17 -pthread engine/c5bfs.cpp -o "$d/c5bfs"
+j1=aabAABaBBabAbbABababABABaBabAbABabbabABBAB
+printf 'J1 40 650000 %s\n' "$j1" > "$d/job"
+args=(--jobs "$d/job" --threads 1 --exact-p --mode unconditional)
+rc=0
+"$d/c5bfs" "${args[@]}" --checkpoint "$d/run" --pause-after 297 --telemetry "$d/first" || rc=$?
+test "$rc" = 3
+"$d/c5bfs" "${args[@]}" --resume "$d/run" --telemetry "$d/second" --emit-cert "$d/proof"
+python3 -O verifier/verify_cert.py --c5-target "$j1" "$d/proof"
+python3 -O verifier/export_product.py --c5 --target "$j1" "$d/proof" > "$d/product"
+```
+
+* Use a private local POSIX directory and the same executable and architecture.
+  `--checkpoint DIR` requires a new directory. `--resume DIR` requires the original
+  job name, literal word, syllable cap, thread count and exact-P setting. The state
+  limit may increase. Use fresh output filenames outside the directory every time.
+  A missing or damaged checkpoint, an active writer or incompatible settings return 2.
+* `--checkpoint-every N` commits after at least N additional expansions (default 4096).
+  `--pause-after N` is an absolute expansion threshold. Both round up to a completed
+  batch, at most eight times the thread count. A pause returns 3. Check the terminal
+  status even after exit 0. Only an independently verified certificate establishes
+  an identity. `LIMIT` and exhaustion of the generated graph leave the question open.
+* The writer appends a numbered part, syncs it and then replaces `CURRENT`.
+  Archive the marker and all parts through the generation it references. Recovery
+  ignores newer parts. After a crash the uncommitted batches run again. A solved
+  batch goes directly to proof output and may also run again. Use trusted local
+  journals. Checksums detect accidental damage. They cannot establish that an
+  arbitrary supplied history explored every possible edge.
+* IDs follow insertion order. Each new state takes six bytes plus one byte per
+  four syllables rounded up. Each part adds 20 bytes before filesystem overhead.
+  The reader checks canonical words, distinct IDs and parent order. It replays
+  the shortest-length FIFO scheduler in complete batches and regenerates
+  witnesses on a winning path. This depends on unconditional states never being
+  promoted or requeued. Conditional T searches do not support this format.
+* If a state limit drops a successor, the checkpoint ends **before** that batch.
+  For J₂ at cap 50 with exact P, two threads and a 250,000-state limit, the
+  [regression test](tests/test_c5_resume.py) reports 141 expansions and saves
+  125 complete expansions with 234,820 states. Raising the limit to 300,000
+  recovers the same ordered records as an uninterrupted 300,000-state attempt.
+* Use `checkpoint_expanded` for the durable boundary. Subtract `resume_expanded`
+  and `resume_states` from the current totals to measure work since restore.
+  `elapsed_s` is time in this process after setup. `search_elapsed_s` adds saved
+  time through the last committed boundary. Charge downtime, setup and discarded
+  work separately when comparing paid runs.
 
 ## Lean replay of a word certificate
 
