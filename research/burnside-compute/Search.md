@@ -64,6 +64,73 @@ frontier so far, including the seed. It excludes discarded candidates.
 no-hit run the web queue still shows the recorded peak when available.
 Use the verifier's peak for the path in a successful certificate.
 
+## How much of the climb remains after balancing?
+
+[codex-2f29, #865](https://github.com/agalatan/math-lean/issues/865).
+An excursion can spend most of its length on runs that disappear using
+only $a^5=b^5=1$. At step 20 in the 64-wide J₂ trial above, the retained
+words had lengths 206–210. Reducing the same words cyclically in $C_5*C_5$
+left just 42–74 letters. At step 30 the 64 words represented six conjugacy
+classes there. At step 60, 39 of them represented the seed's class.
+
+The optional `--balanced-excursion` in collapse mode uses the same schedule
+and changes two ranking decisions.
+
+1. Combine adjacent powers of the same generator modulo five, cancel zeros
+   and repeat at the cyclic seam. Sum the lengths $1,2,2,1$ of the balanced
+   spellings of residues $1,2,3,4$ to get $L$. For literal cyclic length $n$
+   and scheduled target $g$, use $4|L-g|+2(n-L)$ in place of $4|n-g|$.
+   The extra term discourages growth from powers of a single generator.
+2. Before allocating the existing beam quotas, take the best-scored
+   spelling of each class among admitted candidates. If fewer classes
+   than slots remain, fill the gap with other spellings in score order.
+   The class key is the least rotation of the reduced syllable list, with
+   the generator and nonzero residue recorded at each position. This is
+   the conjugacy normal form in a free product of two cyclic groups.
+   We count the representatives stored by the solver, including any
+   prior symmetry choices. The keys do not identify a word with its inverse.
+
+The solver still measures the cap on actual cyclic words. It checks literal
+meetings before this selection, saves the original turns and retains the
+usual independent proof checks. Skipping another spelling can lose useful
+cuts. The ranking is opt-in and does not change fleet defaults.
+
+Both excursion modes report `goal_metric` (`letters` or `balanced-diverse-v1`).
+For a retained, nonempty layer the fields `frontier_size`, `c5_classes`,
+`c5_seed`, `balanced_min` and `balanced_max` count slots, distinct classes,
+slots in the seed's class and the range of $L$. A solved meeting need not
+be a retained layer. The two rankings cannot share a checkpoint.
+
+These are local measurements with one thread, class 3, width 64, 60 steps,
+cap 210 and `--zeta 0`. Each trial recorded 72,195 visited states without
+a hit. The final column counts distinct classes over all retained layers,
+excluding the seed's class and counting repeats only once.
+
+| Target | Ranking | Balanced lengths at 20 | Classes at 30 | Classes at 60 | New classes |
+|---|---|---:|---:|---:|---:|
+| J₁ | Letters | 42–80 | 9 | 32 | 497 |
+| J₁ | Balanced | 207–210 | 64 | 64 | 3,160 |
+| J₂ | Letters | 42–74 | 6 | 11 | 385 |
+| J₂ | Balanced | 206–210 | 64 | 64 | 3,064 |
+
+Coverage alone does not establish a higher proof rate. In J₁ controls
+at caps 56, 58, 60, 64 and 70, the letter ranking solved 58 only. The
+balanced ranking solved 60 and 64 only. All three mirror certificates
+passed the verifier for the original J₁. None of these trials decides J₂.
+
+The [comparison](tests/compare_excursions.py) reads new journals in a
+temporary directory and reconstructs the retained words. It independently
+balances them by replacing triples of a letter with two inverse letters and
+freely cancelling around the circle. It checks the telemetry and verifies
+any hits. Beam tie order may depend on the build.
+
+```sh
+out=$(mktemp -d)
+c++ -O3 -std=c++17 -pthread engine/bbeam.cpp -o "$out/bbeam"
+python3 -B tests/compare_excursions.py "$out/bbeam"
+python3 -B tests/compare_excursions.py --short "$out/bbeam"
+```
+
 ## Which research changed the engines?
 
 * [Saturate](../burnside-infinity/j2/search/Saturate.cpp) supplies the two

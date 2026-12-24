@@ -1,0 +1,47 @@
+{
+  "split_finiteness_jobs": [
+    {
+      "id": "fin_V52_mirror_stock",
+      "mode": "collapse",
+      "word": "BabABAbaaBabABAbABabaaBAbABabaBAbAABabaBAbaBabAABAba",
+      "req_mirror_aut": "AbaB",
+      "brick_profile": "stock",
+      "max_trie_p": 6,
+      "max_len": 96,
+      "beam": 50000,
+      "steps": 80
+    },
+    {
+      "id": "fin_V52_mirror_c33",
+      "mode": "collapse",
+      "word": "BabABAbaaBabABAbABabaaBAbABabaBAbAABabaBAbaBabAABAba",
+      "req_mirror_aut": "AbaB",
+      "brick_profile": "compact33",
+      "max_trie_p": 5,
+      "max_len": 96,
+      "beam": 50000,
+      "steps": 80
+    },
+    {
+      "id": "fin_V58_zero_stock",
+      "mode": "collapse",
+      "word": "aBAbABabABAbaaBabABAbABabaBAbABabaBAbaBabAABAbaBabaBAbABab",
+      "brick_profile": "stock",
+      "max_trie_p": 6,
+      "max_len": 104,
+      "beam": 50000,
+      "steps": 80
+    },
+    {
+      "id": "fin_V58_zero_c33",
+      "mode": "collapse",
+      "word": "aBAbABabABAbaaBabABAbABabaBAbABabaBAbaBabAABAbaBabaBAbABab",
+      "brick_profile": "compact33",
+      "max_trie_p": 5,
+      "max_len": 104,
+      "beam": 50000,
+      "steps": 80
+    }
+  ],
+  "j2_jobs": []
+}

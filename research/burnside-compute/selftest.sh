@@ -22,6 +22,10 @@ echo "[1/5] Compiling & running C++ unit tests (test_bbeam_core & test_c5bfs_cor
 "$CXX" -O2 -std=c++17 -Wall -Wextra -Werror -pthread "$HERE/tests/test_c5bfs_core.cpp" -o "$TMP/test_c5bfs_core"
 "$TMP/test_c5bfs_core"
 
+# Standalone cyclic search, guided traces and independent signed replay.
+"$CXX" -O3 -std=c++17 -Wall -Wextra -Werror "$HERE/engine/balanced.cpp" -o "$TMP/balanced"
+BURNSIDE_TEST_BIN="$TMP" python3 -O "$HERE/tests/test_balanced.py" -v
+
 echo "[2/5] Running Python verifier unit & regression tests (under python3 -O) ..."
 python3 -O -m unittest discover -s "$HERE/tests" -p "test_verifier.py" -v
 

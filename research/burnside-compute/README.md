@@ -5,14 +5,20 @@
 - **State:** active
 
 Task [#810](https://github.com/agalatan/math-lean/issues/810) develops searches for explicit
-identities in the ordinary Burnside group. This folder contains two C++ engines, a Python
+identities in the ordinary Burnside group. This folder contains two fleet engines, a standalone cyclic search, a Python
 certificate checker, finite-model filters and tools for running searches on shared machines.
 The certificate checker replays a proposed identity from the specified input. A search that
 ends without a certificate gives no conclusion about that identity. **Finiteness of B(2,5)
 remains open.**
 
+Read [How the beam search works](docs/Beam.md) for what each mode proves,
+which moves it tries, how it ranks them and which paths it can discard.
+[C5 search](docs/C5.md) explains the syllable moves, conditional results
+and recovery of a proof in the original generators.
 For the J₂ length budgets, the 210-letter search and local comparisons of
-both engines, see [How to choose a search cap](Search.md).
+both fleet engines, see [How to choose a search cap](Search.md).
+[Balanced cyclic search](Balanced.md) adds a standalone search with literal replay,
+two signed J₂ trials and a test for when short moves cannot join their endpoints.
 
 ## What is here
 
@@ -101,6 +107,13 @@ It makes no minimality claim. Linear `BIDIR_EQ` already exports via
 `verify_cert.py --lhs U --rhs V --emit-factors roots.json`.
 
 ### Search diagnostics and experimental ranking
+
+In collapse mode, choose either `--excursion` or `--balanced-excursion`.
+The latter measures progress in $C_5*C_5$ and favors different conjugacy
+classes when choosing which words to expand. It still applies the cap
+and checks meetings on literal words. Both flags report the balanced
+length range and class counts of retained layers. See the [matched
+trials and verifier commands](Search.md#how-much-of-the-climb-remains-after-balancing).
 
 The [182-letter commutator](../burnside-rank/Finiteness/Lift/Natural.md)
 has zero projected Fox flow at the start. In `--mode bidir-eq`, the optional

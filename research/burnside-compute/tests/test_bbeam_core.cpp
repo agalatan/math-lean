@@ -358,6 +358,61 @@ int main() {
   assert(c5_syllable_count(J1, true) == 36);
   assert(c5_syllable_count(J2, true) == 36);
   assert(c5_syllable_count(encode_str("aaaaa"), false) == 0);
+  // Independent circular rewriting for #865. Delete inverse pairs or
+  // replace a triple ccc by two inverse letters, across any seam. The
+  // output stops when every run has one or two letters.
+  {
+    auto circle = [](string s) {
+      for (;;) {
+        size_t k = 0;
+        const size_t n = s.size();
+        for (; k < n; ++k) {
+          if (n >= 2 && s[0] == inv_let(s[1])) {
+            s.erase(0, 2);
+            break;
+          }
+          if (n >= 3 && s[0] == s[1] && s[0] == s[2]) {
+            s.replace(0, 3, 2, char(inv_let(s[0])));
+            break;
+          }
+          rotate(s.begin(), s.begin() + 1, s.end());
+        }
+        if (k == n) return canon_rot(s);
+      }
+    };
+    auto check = [&](const string &w) {
+      int length = -1;
+      string key = "stale";
+      int syllables = c5_syllable_count(w, true, &length, &key);
+      assert(syllables == int(key.size()));
+      string text;
+      for (unsigned char c : key) {
+        int e = c & 7;
+        assert((c >> 3) <= 1 && e >= 1 && e <= 4);
+        text.append(min(e, 5 - e), char((c >> 3) + (e >= 3 ? 2 : 0)));
+      }
+      assert(int(text.size()) == length && canon_rot(text) == circle(w));
+      for (size_t j = 1; j < key.size(); ++j)
+        assert(key <= key.substr(j) + key.substr(0, j));
+      return key;
+    };
+    // Include unreduced words, empty input, and cyclic seams that join
+    // nonempty residues or cancel an arbitrary number of whole syllables.
+    for (int n = 0; n <= 8; ++n)
+      for (unsigned code = 0; code < (1u << (2 * n)); ++code) {
+        string w;
+        for (int i = 0; i < n; ++i) w.push_back(char((code >> (2 * i)) & 3));
+        check(w);
+      }
+    for (const string &seed : {J1, J2}) {
+      const string key = check(seed);
+      for (size_t j = 0; j < seed.size(); ++j) {
+        const string w = seed.substr(j) + seed.substr(0, j);
+        assert(check(w) == key);
+        assert(check(encode_str("ababa") + w + encode_str("ABABAaaaaa")) == key);
+      }
+    }
+  }
   // Rotation invariance of periodic_bonus (codex-2f29 PR#33 #3: a^40 b^5 vs a^39 b^5 a -> both 68!)
   {
     string w45_a = encode_str(string(40, 'a') + "bbbbb");
