@@ -867,7 +867,7 @@ MEM_BYTES_PER_VISITED = 625
 VISITED_PER_BEAM_STEP = 1.9
 MEM_BYTES_PER_BEAM_ENTRY = 10000
 MEM_FIXED_GB = 0.3
-BIDIR_EQ_MEM_FACTOR = 0.5
+BIDIR_EQ_MEM_FACTOR = 0.65
 FOREIGN_CPU_NOISE_CORES = 2.0  # the probe's own `ps` and ssh show up as up to about 1.5 cores
 SMALL_SLOT_CORES = 4
 HEAVY_MEM_GB = 16  # from here on a search is placed where most memory is left
@@ -879,8 +879,9 @@ def estimate_mem_gb(beam: int, steps: int, mode: str = "") -> int:
     need = ((MEM_BYTES_PER_VISITED * VISITED_PER_BEAM_STEP * int(steps) + MEM_BYTES_PER_BEAM_ENTRY)
             * int(beam) / 1e9 + MEM_FIXED_GB)
     if mode == "bidir-eq":
-        # Linear equality searches visit less and store shorter words: 5.7 GB at the end of a
-        # 240,000-wide rung of 80 steps, 2.3 GB for a base search. Collapse and conjugacy
+        # Linear equality searches visit less and store shorter words. A 240,000-wide rung of
+        # 80 steps ended at 5.7 GB (Eplus_split21); three others at steps 12 to 27 project
+        # linearly to 9 to 12 GB, hence 17 GB and not less. Collapse and conjugacy
         # searches keep the full estimate (three of them were OOM-killed under smaller limits).
         need *= BIDIR_EQ_MEM_FACTOR
     return max(MIN_SLOT_MEM_GB, int(math.ceil(need)))
