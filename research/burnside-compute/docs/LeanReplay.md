@@ -83,11 +83,22 @@ for this example list `propext` for `CampaignReplay.literal` and
 | BIDIR_EQ | `--lhs X --rhs Y` | $X=Y$ |
 | BIDIR_CONJ | `--target X --target-b Y` | $X=tYt^{-1}$ for the printed $t$ |
 
-A positive `--max-root-len` checks the roots of the recorded turns.
-The verifier rejects it for C5BFS. The roots in an exported product can
-be longer, for example after conjugation or the MIRROR elimination.
-The Lean statement concerns the identity. It makes no claim about a
-search cap, the number of visited states, or minimality of the proof.
+A positive `--max-root-len` bounds the **cyclically reduced length** of
+each recorded turn root. In the example, inserting `(abA)^-5` at position
+zero gives the same left result and still passes the bound of one, since
+`abA` cyclically reduces to `b`. The verifier rejects this option for
+C5BFS. The roots in an exported product can have longer spellings,
+for example after conjugation or the MIRROR elimination. The Lean
+statement concerns the identity. It makes no claim about a search cap,
+the number of visited states, or minimality of the proof.
+
+For a two-input certificate with right word exactly five copies of a
+nonempty base $r$, `--fifth-base` takes the base in the `abAB` alphabet.
+The exporter appends the single root $trt^{-1}$ and freely rechecks the
+whole product. The output now uses empty right and witness words, so
+`CampaignReplay.powered` proves $X=1$ directly. Check the original
+two-input statement separately if you need the actual conjugacy.
+See [the 31-factor J₁ example](../Balanced.md#reproduce).
 
 ## From paths to a product
 
