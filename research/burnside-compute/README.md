@@ -5,7 +5,7 @@
 - **State:** active
 
 Task [#810](https://github.com/agalatan/math-lean/issues/810) develops searches for explicit
-identities in the ordinary Burnside group. This folder contains two fleet engines, a standalone cyclic search, a Python
+identities in the ordinary Burnside group. This folder contains two fleet engines, standalone searches, a Python
 certificate checker, finite-model filters and tools for running searches on shared machines.
 The certificate checker replays a proposed identity from the specified input. A search that
 ends without a certificate gives no conclusion about that identity. **Finiteness of B(2,5)
@@ -13,6 +13,8 @@ remains open.**
 
 Read [How the beam search works](docs/Beam.md) for what each mode proves,
 which moves it tries, how it ranks them and which paths it can discard.
+[All fifth-power reductions](docs/AllTurns.md) follows every allowed move,
+including exact halves, in a bounded graph of cyclic or fixed-end words.
 [C5 search](docs/C5.md) explains the syllable moves, conditional results
 and recovery of a proof in the original generators.
 For the J₂ length budgets, the 210-letter search and local comparisons of
@@ -36,6 +38,7 @@ literal products, and how to count work after a beam restart.
 | [`verifier/verify_cert.py`](verifier/verify_cert.py) | Independent free-group and $C_5*C_5$ proof checker (zero shared code with C++, zero `assert` statements so `python3 -O` cannot strip checks, strict CLI statement-to-mode binding, optional `--max-root-len` ceiling). Replays five exact proof formats: `COLLAPSE` ($w \leadsto \varepsilon$), two-path `MIRROR` across all 7 inversion-verified $W(B_2)$ signed generator automorphisms ($w \sim w^{-1} \implies w = 1$ in exponent 5), `BIDIR_CONJ` ($w_A \sim w_B \bmod F_2^5$), linear `BIDIR_EQ` ($U \equiv V \bmod F_2^5$, reconstructing and verifying the explicit product of fifth powers), and `C5BFS` (`P + A` chains in $C_5*C_5$, where each `A`-move applies $(x,y)\mapsto((x y^b)^c, y)$ or $(x, (y x^b)^c)$ with $c\in\{1..4\}$, an automorphism of relatively free $B(2,5)$ preserving triviality). |
 | [`engine/hww34.hpp`](engine/hww34.hpp) | Portable `std::thread` C++17 34-coordinate Havas–Wall–Wamsley $R(2,5)$ collector ($5^{34}$ elements, 151 commutator rows matching [`hww.json`](../burnside-pentagon/hww.json)). |
 | [`engine/central33.hpp`](engine/central33.hpp) | Portable C++17 port of [`Central.mjs`](../burnside-5/code/membership/original/Central.mjs) + `tails.json`: exact 33-coordinate central fifth-power cover $F_2 / ([N, F_2] N^5)$ of order $5^{67}$ (23 light fifths, 9 length-6 fifths, 1 length-7 fifth), $Q_6$ ($5^{35}$) scalar character, $33 \times 33$ $\mathbb{F}_5$ $\theta$-involution matrix, and `< 3 ns` $O(33)$ incremental step update in the beam hot loop. |
+| [`engine/all_turns.cpp`](engine/all_turns.cpp) | Exact letter search with configurable overlap and growth. Traces every admissible cut and reports incomplete searches. |
 | [`engine/bbeam.cpp`](engine/bbeam.cpp) | Portable `std::thread` (zero OpenMP / `libgomp` lock-in) beam and bidirectional meet-in-the-middle prover (`bbeam-v11`). Fixes #808's max-heap UB (`priority_out` separated from bounded heap), walks all $p \le 5$ (`348`), `--brick-profile compact33` ($\theta$-closed rank-33 compact static brick set spanning all of `Central33`), or $p \le 6$ (`1,044`, `--max-trie-p 6`) roots in one 4-way static Trie pass, skips left-extendible cuts, updates a flat Fox array in $O(5p)$ DFA hops + `Central33` Lee defect in $O(33)$ byte ops in both cyclic and `bidir-eq` modes (with optional sound admissible `--tail-prune` BFS lower-bound pruning in $\mathbb{F}_5^{10}$), quotients by $\langle\theta\rangle$ (`2x` dedup unfolded back into untwisted $F_2$ turns), auto-detects all 7 $W(B_2)$ mirror symmetries (e.g. $\tau_b$ on $J_1, J_2$; $\tau_a$ on $W_{54}$), uses packed repeat scores, signed reversals and balanced joins in linear equality. Dynamic cyclic contacts require at least $7p/4$ letters for periods 6–18 and $2p+1$ for longer periods. |
 | [`engine/sos_sdp.cpp`](engine/sos_sdp.cpp) | C++17 ADMM search (`sos_sdp-v2`) with floating-point cyclic Jacobi sweeps for $Y + \lambda \cdot 1 = \sum w_r \xi_r^* \xi_r + E$ on $V = \langle q^{a^2}, q^{a^3} \rangle$ (`--target L|W`, `--basis v1|v1a|v2`, automatic exact verified $c^5=d^5=1$ syllable-balancing proofs, and verified fifth-power `--equalities`). Final dual multipliers rank candidate cuts heuristically. **N** Under `--basis v2 --oracle-r25-diagnostic`, the 125-class finite Heisenberg quotient gives `float_rho < 1` for $L$ (`--iters 500 --rho 5`) and `float_rho < 47` for $W$ (`--iters 400 --rho 0.2`); `--certify-sdp` rejects this diagnostic mode fail-closed. |
 | [`engine/c5bfs.cpp`](engine/c5bfs.cpp) | Portable `std::thread` $C_5 * C_5$ syllable graph search. Validates all active file roles pairwise and normalizes single-alphabet inputs (`abAB`, `xyXY`, `1234`) before setup, caps open states at `nodes.size() <= maxStates` (storing an immediate collapse to the empty sink `""` on the final allowed expansion separately), separates `--mode unconditional` (`P + A` only, terminal length $0$) from `--mode conditional` (`T + P + A`, terminal $\le 34$ syllables under [`Minimum.md`](../burnside-infinity/routes/short/Minimum.md), prioritizing length-$0$ hits in the same batch), verifies `C5BFSTB2` checksummed, strictly ordered, prefix-DFS HWW-recollected `--table` caches, implements all 64 (`positive + balanced`, 4 pre-scales) equivariant `A`-shears closed under `canon`'s 16 diagonal power maps, evaluates all $p = 1\dots n$ literal prefix `P`-moves without length-cutoff truncation (plus 1-syllable partial boundary merges and 2-/3-syllable stemmed powers under `--exact-p`), generates length-increasing $|u|+|u'|\le 34$ `T`-moves up to table+MITM depth $m+3$, and scopes frontier exhaustion strictly to the generated move graph. |
@@ -198,6 +201,14 @@ where $R,S$ are ordered products of fifth powers. Then for $t=uv^{-1}$,
 $X=R t S^{-1} z^5 t^{-1}$. The final free reduction checks the original
 target. The last root can exceed the five-letter move limit.
 These tests leave both J₂ comparisons open. By codex-8e3d (#855).
+
+### Guiding light searches by a common projection
+
+[Projected meetings on J₂](docs/LightGuide.md) describes the optional
+`--light-meet` guide, the trial settings, and the independent path checks.
+The first signed comparison reached 37 shared Central33 vectors. Each of
+the 13 saved pairs beyond the depth cutoff needs at least 15 more short
+fifth powers to join. Neither comparison is solved.
 
 ### Resume a beam search
 

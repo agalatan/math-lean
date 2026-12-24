@@ -118,6 +118,43 @@ class DashboardBindingTest(unittest.TestCase):
         self.assertIn("min_sampled_gap=7", text)
 
     @unittest.skipUnless(shutil.which("node"), "optional browser-script smoke test needs Node")
+    def test_projected_distance_needs_the_current_guide(self):
+        from unittest.mock import patch
+        claim = {"mode": "bidir-conj", "target": "bbbbb", "target_b": ""}
+        sig = dict(SIG, claim=claim, light_meet="0123401234")
+        with patch.dict(globals(), JOB="test_guide", CLAIM=claim, SIG=sig):
+            h = host(phase="RUNNING")
+            t = h["telemetry"][0]
+            t.update(mode="bidir-conj", light_meet="0123401234", meet_front_a=0, meet_front_b=2)
+            st = snapshot(h)
+            self.assertIn("projected=0123401234 left/right=0/2", dashboard.render_terminal_snapshot(st))
+            nodes = self.refresh_nodes(st)
+            for section in ("running-tbody", "all-searches-tbody"):
+                self.assertIn("projected distance to 0123401234 (left/right) 0/2",
+                              nodes[section]["innerHTML"])
+            with patch.dict(t, meet_front_b=16):
+                self.assertIsNotNone(snapshot(h)["search_view"]["by_job"][JOB]["progress"])
+            for k, bad in (("fold_conj", True), ("fold_conj", 0), ("meet_front_b", 17),
+                           ("light_meet", "0123401233"), ("meet_front_a", True),
+                           ("meet_front_b", -1)):
+                with patch.dict(t, {k: bad}):
+                    self.assertIsNone(snapshot(h)["search_view"]["by_job"][JOB]["progress"])
+            t["fold_conj"] = sig["fold_conj"] = True
+            folded = snapshot(h)
+            self.assertIn("0123401234 or its θ image", dashboard.render_terminal_snapshot(folded))
+            self.assertIn("0123401234 or its θ image",
+                          self.refresh_nodes(folded)["running-tbody"]["innerHTML"])
+            sig["light_meet"] = "10221411301002322011102"
+            self.assertIsNone(snapshot(h)["search_view"]["by_job"][JOB]["progress"])
+            t.update(light_meet=sig["light_meet"], meet_front_a=1284)
+            full = snapshot(h)
+            self.assertIn("penalty for 10221411301002322011102", dashboard.render_terminal_snapshot(full))
+            self.assertIn("guide penalty for 10221411301002322011102",
+                          self.refresh_nodes(full)["running-tbody"]["innerHTML"])
+            t.update(meet_front_a=1285)
+            self.assertIsNone(snapshot(h)["search_view"]["by_job"][JOB]["progress"])
+
+    @unittest.skipUnless(shutil.which("node"), "optional browser-script smoke test needs Node")
     def test_excursion_progress(self):
         from unittest.mock import patch
         claim = {"mode": "collapse", "target": "aaaaa"}
