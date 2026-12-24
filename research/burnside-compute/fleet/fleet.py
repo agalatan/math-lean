@@ -917,6 +917,11 @@ def assign_slots(queued: list, host_slots: list, prefer=None) -> tuple:
                 ids = ids[:want]
             sl = dict(cores=len(ids), core_range=_core_spec(ids), mem_gb=need)
             mem[h] -= need
+        elif want:
+            # A slot of fixed size (no --slot-cores): the search still gets exactly the cores it
+            # asks for; the slot keeps its memory and the other cores are not offered again.
+            ids = sorted(parse_core_list(sl["core_range"], 1 << 16))[:want]
+            sl = dict(sl, cores=len(ids), core_range=_core_spec(ids))
         out.append((h, idx, sl, sp))
     return out, unplaced
 
