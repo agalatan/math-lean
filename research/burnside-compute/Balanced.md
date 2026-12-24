@@ -49,6 +49,10 @@ copies of that nonempty base. For a checked free-group decomposition
 $x=(\prod_i q_i^5)t r^5 t^{-1}$ the exporter appends $(trt^{-1})^5$,
 checks the new product, and proves $x=1$ under the exponent-five law.
 The final conjugator cancels against earlier gaps during compression.
+If the exact base spelling freely reduces to the identity (for instance
+`aA`), its fifth contributes nothing. The exporter omits that empty
+factor and still checks the entire product. An empty base argument or
+a different spelling of the same element fails the literal input check.
 Omit the flag for the original two-sided statement.
 
 **Lean, author replay.** The 31-factor control and the distinct controls

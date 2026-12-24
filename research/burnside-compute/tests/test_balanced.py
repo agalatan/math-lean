@@ -174,6 +174,7 @@ class TestBalanced(unittest.TestCase):
                 seen.add(side)
             self.assertEqual(seen, {0, 1})
 
+    @unittest.skipUnless((HERE.parent / "burnside-5").is_dir(), "standalone engine copy")
     def test_powered(self):
         cmd = [sys.executable, "-BO", HERE / "verifier/lean_replay.py",
                "--target", J1, "--target-b", RHO, "--max-root-len", "5"]
