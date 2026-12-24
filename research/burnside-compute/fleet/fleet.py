@@ -617,6 +617,7 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
     budget_cores = min(budget_cores, len(candidate_cores))
     return True, "ok", {
         "nproc": nproc,
+        "mem_total_gb": total_mem,
         "budget_cores": budget_cores,
         "mem_cap_gb": mem_cap_gb,
         "candidate_cores": candidate_cores,
@@ -650,15 +651,20 @@ def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5, slot_cores: in
     if slot_cores:
         if slot_cores < MIN_SLOT_CORES:
             raise ValueError(f"--slot-cores must be at least {MIN_SLOT_CORES} (got {slot_cores})")
-        n_slots = min(budget_cores // slot_cores, mem_cap_gb // MIN_SLOT_MEM_GB)
+        # Memory in proportion to cores: a slot that took an equal split of what is free
+        # would leave later slots, on cores that are still idle, with no memory to reserve.
+        slot_m = max(MIN_SLOT_MEM_GB,
+                     int(cap["mem_total_gb"] * max_share) * slot_cores // max(1, int(cap["nproc"] * max_share)))
+        n_slots = min(budget_cores // slot_cores, mem_cap_gb // slot_m)
         if n_slots < 1:
-            return False, f"budget ({budget_cores} cores) is below one slot of {slot_cores} cores", []
+            return False, (f"budget ({budget_cores} cores, {mem_cap_gb}G) is below one slot of "
+                           f"{slot_cores} cores and {slot_m}G"), []
         slot_c = slot_cores
         chosen_cores = chosen_cores[-n_slots * slot_c:]
     else:
         n_slots = 2 if (budget_cores >= 2 * MIN_SLOT_CORES and mem_cap_gb >= 2 * MIN_SLOT_MEM_GB) else 1
         slot_c = budget_cores // n_slots
-    slot_m = mem_cap_gb // n_slots
+        slot_m = mem_cap_gb // n_slots
     slots = []
     for s in range(n_slots):
         sc = chosen_cores[s * slot_c : (s + 1) * slot_c]
@@ -3161,6 +3167,8 @@ def stop_host_jobs_local(
                 messages.append(f"{jid}: sent SIGTERM to verified PGID {pgid}, check status for exit")
             else:
                 messages.append(f"INDETERMINATE: {jid} could not confirm process group ownership")
+    if only is not None and not messages:
+        messages.append("none of the named jobs is on this host")
     return messages
 
 

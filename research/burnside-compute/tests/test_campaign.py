@@ -141,6 +141,16 @@ class Capacity(unittest.TestCase):
         cores = [c for s in slots for c in fleet.parse_core_list(s["core_range"], 48)]
         self.assertEqual(len(set(cores)), 40)
         self.assertLessEqual(sum(s["mem_gb"] for s in slots), int(96 * 0.9))
+        self.assertEqual({s["mem_gb"] for s in slots}, {16})  # 86G * 8 cores / 43 cores
+        # A second round on the cores still idle finds memory left for them.
+        busy = host(free=48 - 32, mem_gb=96)
+        busy["job_metas"] = {f"j{i}": dict(job=f"j{i}", run_id="r", state="RUNNING", live=True, cores=8,
+                                           core_range=f"{16 + 8 * i}-{23 + 8 * i}", mem_gb=16) for i in range(4)}
+        busy["processes"] = [dict(ours=True, affinity=f"{16 + 8 * i}-{23 + 8 * i}", cpu_pct=800.0, mem_pct=1.0,
+                                  cmd=f"bbeam --name j{i} ") for i in range(4)]
+        ok2, why, more = fleet.compute_host_slot_budget(busy, max_share=0.9, slot_cores=8)
+        self.assertTrue(ok2, why)
+        self.assertEqual([(s["cores"], s["mem_gb"]) for s in more], [(8, 16)])
         self.assertFalse(fleet.compute_host_slot_budget(host(nproc=8, free=8), slot_cores=8)[0])
         with self.assertRaises(ValueError):
             fleet.compute_host_slot_budget(host(), slot_cores=1)
@@ -215,6 +225,13 @@ class StopByName(unittest.TestCase):
         self.assertFalse(fleet.stop_failed(msgs), msgs)
         self.assertEqual([self.state(j) for j in ("light", "other", "queued")], ["STOPPED", "RUNNING", "STARTING"])
         self.assertFalse(any("other" in m or "queued" in m for m in msgs), msgs)
+
+    def test_host_without_the_named_job_answers_and_is_not_a_failure(self):
+        self.meta("other")
+        msgs = fleet.stop_host_jobs_local(self.base, dispatches={}, observed={}, only=["light"])
+        self.assertEqual(msgs, ["none of the named jobs is on this host"])
+        self.assertFalse(fleet.stop_failed(msgs))
+        self.assertEqual(self.state("other"), "RUNNING")
 
     def test_named_job_that_changed_runs_is_left_alone(self):
         self.meta("light")
