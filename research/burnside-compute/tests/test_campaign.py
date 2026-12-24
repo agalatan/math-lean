@@ -218,6 +218,31 @@ class Memory(unittest.TestCase):
                                                   dict(cores=7, core_range="6-12", mem_gb=3, host_mem_gb=50)])])
         self.assertEqual(got[0][2]["core_range"], "6-12")
 
+    def test_explicit_cores_never_vary_with_the_leftover(self):
+        # A 5-core leftover and a request for 4: exactly 4, whatever the slot (a journal
+        # resumes only under the same thread count); the single core left is not re-offered.
+        for cores in (5, 6, 7, 4):
+            slot = [("h", [dict(cores=cores, core_range=f"0-{cores - 1}", mem_gb=3, host_mem_gb=50)])]
+            got, _ = fleet.assign_slots([dict(id="s", cores=4, mem_gb_need=5), dict(id="t", cores=2, mem_gb_need=5)],
+                                        slot)
+            self.assertEqual(got[0][2]["cores"], 4, cores)
+            self.assertEqual(len(got), 2 if cores - 4 >= 2 else 1, cores)
+
+    def test_removed_rung_still_excludes_its_chain(self):
+        specs = [BASE, OTHER]  # the campaign no longer lists light__r2
+        a, b = host("a"), host("b")
+        st = {"hosts": [a, b]}
+        a["job_metas"]["light__r2"] = dict(no_hit(R2), state="RUNNING", live=True)
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [OTHER])
+        a["job_metas"]["light__r2"] = no_hit(R2)
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [BASE, OTHER])
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, pending={"light__r2"}), [OTHER])
+
+    def test_verifier_crash_record_keeps_the_journal(self):
+        src = open(fleet.__file__).read()
+        crash = src.split('"error": f"verifier gave no verdict', 1)[1].split("return 2", 1)[0]
+        self.assertIn("**verified_bin_meta", crash)
+
     def test_no_rung_jobs(self):
         got = fleet.expand_campaign([dict(id="a"), dict(id="hww_1")],
                                     dict(rungs=[dict(name="r2", beam_mul=2)], no_rung_jobs=["hww_*"]))

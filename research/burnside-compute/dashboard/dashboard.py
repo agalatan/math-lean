@@ -844,6 +844,8 @@ def _search_row(h, jid, claim, sig, assessed):
         "earlier": bool(live and not worker and m.get("live") and not m.get("writer_uncertain")
                         and m.get("state") == "RUNNING" and m.get("run_id") and m.get("claim") == claim
                         and isinstance(m.get("search_sig"), dict) and isinstance(sig, dict)
+                        and m["search_sig"].get("engine_version") and sig.get("engine_version")
+                        and m.get("solver_binary_version") in (None, m["search_sig"]["engine_version"])
                         and m["search_sig"].get("engine_version") != sig.get("engine_version")
                         and dict(m["search_sig"], engine_version=None) == dict(sig, engine_version=None)),
         "engine": (m.get("search_sig") or {}).get("engine_version", "") if isinstance(m.get("search_sig"), dict) else "",

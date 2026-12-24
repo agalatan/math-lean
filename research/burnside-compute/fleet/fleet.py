@@ -907,10 +907,13 @@ def assign_slots(queued: list, host_slots: list, prefer=None) -> tuple:
         idx, sl = free[h].pop(0)
         if not fixed[h]:
             ids = sorted(parse_core_list(sl["core_range"], 1 << 16))
-            if want and len(ids) - want >= MIN_SLOT_CORES:
-                # Split: the search gets its cores, the rest stays free as a smaller slot.
-                free[h].append((idx + 1000 * (1 + len(out)), dict(sl, cores=len(ids) - want,
-                                                                  core_range=_core_spec(ids[want:]))))
+            if want:
+                # The search gets exactly the cores it asks for, always the same number: the
+                # thread count is part of what a journal resumes under. What is left of the
+                # slot stays free as a smaller slot when it is worth offering.
+                if len(ids) - want >= MIN_SLOT_CORES:
+                    free[h].append((idx + 1000 * (1 + len(out)), dict(sl, cores=len(ids) - want,
+                                                                      core_range=_core_spec(ids[want:]))))
                 ids = ids[:want]
             sl = dict(cores=len(ids), core_range=_core_spec(ids), mem_gb=need)
             mem[h] -= need
@@ -1344,6 +1347,14 @@ def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun
             at = by_id[at["after"]]
         root_of[sp["id"]] = at["id"]
         chains.setdefault(at["id"], []).append(sp["id"])
+    # Live or unresolved runs of ids that are no longer in the campaign (a rung removed while
+    # it ran) still exclude the other searches of their chain until they end.
+    former_busy = {x for x in pending if x not in by_id}
+    for h_st in fleet_state.get("hosts", []):
+        for j_id, j_m in (h_st.get("job_metas") or {}).items():
+            if (j_id not in by_id and isinstance(j_m, dict)
+                    and (j_m.get("live") or j_m.get("writer_uncertain") or j_m.get("state") == "STARTING")):
+                former_busy.add(j_id)
     for sp in specs:
         ev = evs[sp["id"]]
         if only is not None and sp["id"] not in only:
@@ -1354,6 +1365,8 @@ def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun
             continue  # a dispatch of this job is not resolved yet
         if any(c != sp["id"] and (evs[c]["live"] or c in pending or c in chosen) for c in chains[root_of[sp["id"]]]):
             continue  # one search of a chain at a time: base and rungs never run side by side
+        if any(x != sp["id"] and x.startswith(root_of[sp["id"]] + "__") for x in former_busy):
+            continue  # a rung that the campaign no longer lists is still live or unresolved
         if "after" in sp:
             # A rung waits for the search before it to end with no hit (never skipped by
             # --rerun-finished), and never runs beside it: not while a retry of that search is
@@ -1887,6 +1900,7 @@ def run_verified_job_lifecycle(
             write_meta_if_owned("FAILED_SOLVER", {
                 "error": f"verifier gave no verdict (exit {v_proc.returncode})",
                 "verifier_stderr": (v_proc.stderr or "").strip()[:400],
+                **verified_bin_meta,  # keeps `journal`: the retry must find this host again
             })
             return 2
         if v_rejected:
