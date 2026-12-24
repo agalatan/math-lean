@@ -465,11 +465,16 @@ async function refresh() {
     // The terminal and browser share the same run-bound projection. A retained
     // proof has its own identity, independent of the current attempt's metrics.
     const view = st.search_view;
-    const certs = Object.values(view.proofs).map(c =>
-      `[${esc(c.host)}] ${esc(c.file)} (${esc(c.run_id)}): ${esc(c.summary)}`);
+    // A control job proves a word that is already known to collapse. Its certificate shows
+    // that the pipeline works and is never announced as a result.
+    const isControl = jid => ((st.catalog || {})[jid] || {}).section === 'control';
+    const certLine = c => `[${esc(c.host)}] ${esc(c.file)} (${esc(c.run_id)}): ${esc(c.summary)}`;
+    const certs = Object.keys(view.proofs).filter(j => !isControl(j)).map(j => certLine(view.proofs[j]));
+    const controls = Object.keys(view.proofs).filter(isControl);
     const hostRows = Object.values(view.by_host).flat();
     const liveRunRows = hostRows.filter(row => row.status === 'RUNNING' || row.status === 'STARTING');
-    const otherWriters = hostRows.filter(row => row.busy);
+    const earlierRuns = hostRows.filter(row => row.busy && row.earlier);
+    const otherWriters = hostRows.filter(row => row.busy && !row.earlier);
     const incomplete = fl.hosts.filter(h => !h.reachable || h.proof_scan_complete === false);
     const coverage = incomplete.length
       ? `<p class="warn-note">Incomplete proof coverage on ${incomplete.map(h => esc(h.host)).join(', ')}: a proof there could be missing from this page.</p>`
@@ -566,15 +571,20 @@ async function refresh() {
           : `starts at ${meta.default_start_len} letters (words up to ${meta.default_cap} allowed)${invLine}`;
       }
 
-      if (occupied) {
+      const earlierRun = earlierRuns.find(r => r.job === jid);
+      if (earlierRun && !vc) {
+        state = 'running';
+        stateHtml = `<span class="chip st-running">running on ${esc(earlierRun.engine || 'an earlier release')} (${esc(earlierRun.host)})</span>`;
+        progHtml = `<div class="sub-note">Started before the current release; it runs on its own binary.</div>`;
+      } else if (occupied) {
         if (!row && !vc) { stateHtml = ''; state = 'attention'; }
         stateHtml += '<div class="warn-note">another writer active</div>';
       } else if (!row && !vc && incomplete.length) {
         state = 'attention';
         stateHtml = '<span class="chip st-warn">status incomplete</span>';
       }
-      const live = liveJobs.has(jid);
-      if (state !== 'running') counts[state] += 1;
+      const live = liveJobs.has(jid) || !!earlierRun;
+      if (state !== 'running' && !isControl(jid)) counts[state] += 1;
       if (live) counts.running += 1;
       const [name, meaning] = splitTitle(meta.title);
       const gives = meta.hit_gives || 'other searches';
@@ -611,7 +621,8 @@ async function refresh() {
       <div class="stats">
         ${Object.keys(counts).map(k => stat(counts[k], labels[k])).join('')}
       </div>
-      <p class="sub-note">${liveRunRows.length} current search workers running or starting on ${esc(hostLabel)}.</p>
+      ${controls.length ? `<p class="meta-line">Pipeline control passed: the known collapse ${controls.map(esc).join(', ')} was found and its certificate verified. This is a check of the machinery, not a new result.</p>` : ''}
+      <p class="sub-note">${liveRunRows.length} current search workers running or starting on ${esc(hostLabel)}.${earlierRuns.length ? ` ${earlierRuns.length} more still running from the release before: ${earlierRuns.map(row => esc(row.job) + ' on ' + esc(row.host)).join(', ')}.` : ''}</p>
       ${coverage}
       ${otherWriters.length ? `<p class="warn-note">Other or unidentified writers: ${otherWriters.map(row => esc(row.job) + ' on ' + esc(row.host)).join(', ')}.</p>` : ''}
     `;
@@ -826,6 +837,18 @@ def _search_row(h, jid, claim, sig, assessed):
     return {
         "job": jid, "host": h["host"], "run_id": run_id, "status": status, "proof": proof,
         "mode": claim.get("mode"), "progress": t, "busy": live and not worker, "proc": proc,
+        # A live fleet run of this job under other settings than the current ones: after a
+        # release the searches of the release before it end on their own pinned binary.
+        # Only on evidence: a live process, an identified writer, the same claim, and settings
+        # that differ from the current ones in the engine version alone.
+        "earlier": bool(live and not worker and m.get("live") and not m.get("writer_uncertain")
+                        and m.get("state") == "RUNNING" and m.get("run_id") and m.get("claim") == claim
+                        and isinstance(m.get("search_sig"), dict) and isinstance(sig, dict)
+                        and m["search_sig"].get("engine_version") and sig.get("engine_version")
+                        and m.get("solver_binary_version") in (None, m["search_sig"]["engine_version"])
+                        and m["search_sig"].get("engine_version") != sig.get("engine_version")
+                        and dict(m["search_sig"], engine_version=None) == dict(sig, engine_version=None)),
+        "engine": (m.get("search_sig") or {}).get("engine_version", "") if isinstance(m.get("search_sig"), dict) else "",
         "core_range": (proc or {}).get("affinity") or m.get("core_range", ""),
         "mem_gb": m.get("mem_gb", "-"),
     }
@@ -859,14 +882,36 @@ def search_view(st):
     return {"by_host": by_host, "by_job": by_job, "proofs": proofs}
 
 
+def campaign_catalog(campaign_jobs: list) -> dict:
+    """Catalogue rows for the campaign's rungs and extra jobs (fleet/campaign.json).
+    A rung keeps the wording of its base job and names its own limits."""
+    cat = dict(JOB_CATALOG)
+    for j in campaign_jobs:
+        base_id, _, rung = j["id"].partition("__")
+        base = cat.get(base_id, {})
+        limits = f"beam {j.get('beam')}, {j.get('steps')} steps, growth cap {j.get('max_len')}"
+        cat[j["id"]] = {
+            "title": (f"Rung {rung[1:]} ({limits}) of: {base.get('title', base_id)}" if rung
+                      else str(j.get("title") or j.get("would_prove") or j["id"])),
+            "hit_gives": base.get("hit_gives") or str(j.get("hit_gives") or j.get("would_prove") or ""),
+            "section": "control" if j["id"].startswith("ctl_") else base.get("section", "finiteness"),
+            "default_start_len": base.get("default_start_len", j.get("lhs_len") or j.get("len") or 0),
+            "default_cap": j.get("max_len", base.get("default_cap", 0)),
+        }
+    return cat
+
+
 class DashboardStateCache:
     def __init__(self, hosts: list):
         self.hosts = fleet.dedupe_hosts(hosts)
         self._lock = threading.Lock()
         hww = target_net.HWWCollector()
         mf = target_net.build_manifest(hww, tc_scan=True)
-        self.manifest_jobs = mf["split_finiteness_jobs"] + mf["j2_jobs"]
-        self.scheduled_specs = fleet.build_scheduled_job_specs(manifest=mf, hww=hww)
+        base_jobs = mf["split_finiteness_jobs"] + mf["j2_jobs"]
+        campaign_jobs = fleet.expand_campaign(base_jobs, fleet.load_campaign())
+        self.manifest_jobs = base_jobs + campaign_jobs
+        self.catalog = campaign_catalog(campaign_jobs)
+        self.scheduled_specs = fleet.build_scheduled_job_specs(manifest=mf, hww=hww, campaign=fleet.load_campaign())
         self.spec_by_id = {sp["id"]: sp for sp in self.scheduled_specs}
         self.manifest_claims = {sp["id"]: sp["claim"] for sp in self.scheduled_specs}
         self.math_summary = {
@@ -900,7 +945,7 @@ class DashboardStateCache:
             state = {
                 "fleet": self._cached_fleet,
                 "math": self.math_summary,
-                "catalog": JOB_CATALOG,
+                "catalog": getattr(self, "catalog", JOB_CATALOG),
                 "manifest_jobs": self.manifest_jobs,
                 "manifest_claims": self.manifest_claims,
                 "manifest_sigs": {sp["id"]: sp.get("search_sig") for sp in self.scheduled_specs},
