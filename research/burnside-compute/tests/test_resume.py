@@ -214,6 +214,24 @@ class TestResume(unittest.TestCase):
         self.invoke([*run, "--forward-mirror", "--no-mirror"], 2)
         self.invoke(["--word", J2, "--forward-mirror"], 2)
 
+    def test_forward_mirror_mixed_endpoints(self):
+        # Delete (ba)^5. The same leaf supplies literal AAA and balanced aa.
+        # The forward map exchanges these, so only one path needs a second turn.
+        ends = ["--lhs", "AAAbababababa", "--rhs", "aabAbAbAbAbA"]
+        run = ["--threads", "1", "--class", "3", "--mode", "bidir-eq", *ends,
+               "--beam", "16", "--maxlen", "20", "--forward-mirror"]
+        for flags in ([], ["--tail-prune"]):
+            with self.subTest(flags=flags):
+                self.invoke([*run, *flags, "--steps", "1"], 1)
+                cert = self.invoke([*run, *flags, "--steps", "2"], 0).stdout
+                paths = cert.split(b"[PATH RHS]")
+                self.assertEqual(sorted(p.count(b"LinearTurn ") for p in paths), [1, 2])
+                replay = subprocess.run(
+                    [sys.executable, "-BO", ROOT / "verifier/verify_cert.py", *ends],
+                    input=cert, capture_output=True, timeout=30)
+                self.assertEqual(replay.returncode, 0, replay.stderr)
+                self.assertIn(b"ACCEPTED", replay.stdout)
+
     def test_forward_mirror_unanchored(self):
         ends = ["--lhs", "B" + "AAbbab" * 5, "--rhs", "B" + "aabbAb" * 5]
         run = ["--threads", "1", "--class", "3", "--mode", "bidir-eq", *ends,

@@ -182,6 +182,27 @@ static void test_forward_mirror(const hww34::Collector &hww,
   assert(!LinearTrace(history, 2, false).transform(f, 5));
   assert(LinearTrace(history, 2, false).transform(f, 7));
 
+  // F(w) = A phi(w) exchanges a^7 and A^8. A new literal A^3 at
+  // depth two meets the old balanced aa, with no turn left to balance A^3.
+  {
+    vector<HistoryNode> h(4);
+    h[0].word = encode_str("aaaaaaa");
+    h[1].word = encode_str("AAAAAAAA");
+    h[0].parent_idx = h[1].parent_idx = -1;
+    h[2].word = encode_str("aa");
+    h[3].word = encode_str("AAA");
+    h[2].parent_idx = 0;
+    h[3].parent_idx = 2;
+    h[2].s_root = h[3].s_root = encode_str("a");
+    LinearJoins mixed(h[0].word, h[1].word, true);
+    LinearJoins::Index own{{h[0].word, 0}, {h[3].word, 3}};
+    // Isolate the older balanced index entry from any literal aa hit.
+    mixed.extra[0].emplace(h[2].word, 0);
+    assert(mixed.offer(h[3].word, 3, 0, 0, 8, own, {}, h));
+    assert(mixed.proof[0]->end == mixed.proof[1]->end);
+    assert(mixed.proof[0]->path.size() == 2 && mixed.proof[1]->path.size() == 1);
+  }
+
   // Compare the offset used in tail pruning with direct recollection.
   auto tail = [&](const string &w) {
     return pack_heavy_tail(c33.coords_encoded(hww, w + inv_word(right)));

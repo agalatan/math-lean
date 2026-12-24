@@ -1081,35 +1081,41 @@ struct LinearJoins {
 
   bool offer(const string &w, int id, int side, int remaining, int cap,
              const Index &own, const Index &opposite, const vector<HistoryNode> &history) {
+    // A forward anchor can send a balanced endpoint to an unbalanced
+    // literal (or conversely). Even one leaf can supply both paths.
+    struct Endpoint { int leaf; bool balance; };
     auto match = [&](const string &key, bool normalized) {
-      const auto find = [&](int which, const string &needle) {
+      const Endpoint current{id, normalized};
+      const auto find = [&](int which, const string &needle, bool allow_extra) -> optional<Endpoint> {
         const Index &literal = which == side ? own : opposite;
         auto it = literal.find(needle);
-        if (it != literal.end()) return it->second;
-        if (normalized) {
+        if (it != literal.end()) return Endpoint{it->second, false};
+        if (allow_extra) {
           auto alt = extra[which].find(needle);
-          if (alt != extra[which].end()) return alt->second;
+          if (alt != extra[which].end()) return Endpoint{alt->second, true};
         }
-        return -1;
+        return nullopt;
       };
-      int other = find(1 - side, key);
-      if (other >= 0) {
+      if (auto other = find(1 - side, key, normalized)) {
         proof[side].emplace(history, id, normalized);
-        proof[1 - side].emplace(history, other, normalized);
+        proof[1 - side].emplace(history, other->leaf, other->balance);
         return true;
       }
       for (const auto &m : mirrors) {
-        other = find(side, m(key));
-        if (other < 0) continue;
+        // An older path may already have paid for balancing, even when
+        // the new leaf has no remaining turns and must stay literal.
+        auto other = find(side, m(key), normalized || !m.left.empty() || !m.right.empty());
+        if (!other) continue;
         // Either path can be transported. Only one may fit the cap.
-        for (int from : {other, id}) {
-          proof[1 - side].emplace(history, from, normalized);
-          if (proof[1 - side]->transform(m, cap)) {
-            proof[side].emplace(history, from == other ? id : other, normalized);
-            return true;
-          }
-          if (other == id) break;
-        }
+        auto attempt = [&](Endpoint from, Endpoint keep) {
+          proof[1 - side].emplace(history, from.leaf, from.balance);
+          if (!proof[1 - side]->transform(m, cap)) return false;
+          proof[side].emplace(history, keep.leaf, keep.balance);
+          return true;
+        };
+        if (attempt(*other, current)) return true;
+        if ((other->leaf != id || other->balance != normalized) &&
+            attempt(current, *other)) return true;
       }
       return false;
     };

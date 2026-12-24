@@ -31,7 +31,11 @@ frontiers and adds a lookup on each side.
 Suppose two paths from $L$ reach $w$ and $F(w)$. Transporting the latter
 path by $F$ gives an ordinary path from $R$ to $w$. One of the two paths
 can be empty. This also works for paths found from $R$ and for endpoints
-after explicit generator fifths have balanced their runs.
+after explicit generator fifths have balanced their runs. The two paths
+may use different numbers of balancing turns, each charged to its own
+step limit. For example, with $p=A$, $q$ empty and $\varphi(a)=A$,
+the map exchanges literal `AAA` and balanced `aa`. One leaf can supply
+both endpoints, with one extra turn on just one side.
 
 For a turn from $XY$ to $\operatorname{red}(Xr^{-5}Y)$, write
 $$
