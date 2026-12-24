@@ -95,6 +95,38 @@ four tie orders for the greedy choice, using the order in the chain
 and stable key order, each forward and backward. At each key take the
 largest of the four bounds and zero, then minimize over all $5^8$ keys.
 
+## Free reductions by generator fifths
+
+There is a second test for $D=C_5*C_5$. Keep the signed letter limit of
+five per cyclic root, including proper powers. Now allow arbitrary
+conjugates of $a^5$ and $b^5$ at no cost. Take the boundary of the
+$a$-part of the chain, assigning mass $-n$ at $u$ and $+n$ at $u(1+X_a)$
+for an edge $(u,a)$ of multiplicity $n$. This counts signed corners at
+vertices, the net switches from the $a$ generator to the $b$ generator
+along the cyclic walk. The operation is linear and commutes with left
+translation. The $a$-part of a generator fifth is a loop or empty, so
+this boundary kills both free laws at every placement.
+
+An equality in $D$ lifts to one in the free group with a product of
+conjugates of those laws as the discrepancy. Consequently the same
+packing argument applies to the signed corner counts alone. Use a single
+label with two signs. The catalogue now has 2,186 records. Each root
+must admit a cyclic representative of at most five **letters** after
+using the free laws. Five syllables could cost more.
+
+| Endpoints | [Earlier bound in D](LightGuide.md#bridge-costs-for-the-earlier-balanced-search) | Signed corners |
+|---|---:|---:|
+| 13 aligned pairs | — | 25–27 |
+| 35 balanced pairs from `full1` | 11–13 | 23–26 |
+| 36 balanced pairs from `full2` | 13–16 | 23–29 |
+
+Both original starts give 14 by this method. After 14 turns per arm
+the corner bound alone exceeds the remaining budget for one saved
+history. After 15 turns all 13 need at least 23 factors with 22 remaining.
+Here we charge the prefixes as recorded and allow all future generator
+fifths for free. A different accounting of turns already spent changes
+the remaining budget.
+
 ## Replay
 
 From `research/burnside-compute`, use Python 3.10+ and NumPy. The last
@@ -106,13 +138,13 @@ python3 -B tests/j2_alignment.py
 python3 -B tests/j2_bridge_cost.py
 ~~~
 
-There are 4,948 signed displacement records. The replay checks every
+There are 4,948 signed edge displacement records. The replay checks every
 one of the 372 cyclically reduced spellings, including 24 proper powers.
 It tests cancellation, conjugation, rotations, known one- and two-factor
-products and the [J₁ control](../Balanced.md) (lower bound 16, verified
-upper bound 30). It replays both balanced trace files and the 13 saved
-histories. At 13 turns per arm only one of those histories is excluded
-by this test, at 14 all are. Repeated prefixes count once per history.
+products and the [J₁ control](../Balanced.md) (lower bounds 16 and 11,
+verified upper bound 30). It replays both balanced trace files and the
+13 saved histories. At 13 turns per arm the edge test excludes one
+history. At 14 it excludes all 13. Repeated prefixes count once per history.
 The trial allowed 26 turns per arm. The full saved pairs used 42–50
 turns in total, so the prefix check detects the failure 14–22 turns
 earlier along those paths. No live search uses this test for pruning.

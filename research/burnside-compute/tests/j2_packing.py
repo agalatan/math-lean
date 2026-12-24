@@ -43,23 +43,37 @@ def code(x):
     return sum(x[k] * 5**i for i, k in enumerate(KEEP))
 
 
-def catalogue():
+@lru_cache(None)
+def corners(word):
+    # Signed boundary of the a-edges. Free reductions by a^5 and b^5
+    # disappear. Use the same label for every vertex, keeping the sign.
+    a = tuple(int(s in ("", "a")) for s in m.BASIS)
+    net = Counter()
+    for u, c, n in m.chain(word):
+        if c == "a":
+            net[u] -= n
+            net[m.mul(u, a)] += n
+    return [(u, "a", n) for u, n in net.items() if n]
+
+
+LABEL = "abAB".index
+
+
+@lru_cache(None)
+def catalogue(chain):
     # Include the diagonal. Coincident edges across arms cost only once.
     data = {(c, d): set() for c, d in product("abAB", repeat=2)}
     for r in sorted(set(map(key, ROOTS))):
-        walk = m.chain(r*5)
+        walk = chain(r*5)
         assert all(abs(n) == 1 for _, _, n in walk)
         edges = [(u, c if n > 0 else c.upper()) for u, c, n in walk]
         for (u, c), (v, d) in product(edges, repeat=2):
             data[c, d].add(chart(m.mul(m.inverse(u), v)))
-    return {k: array(sorted(v)) for k, v in data.items()}
-
-
-OFFSETS = catalogue()
-LABEL = "abAB".index
-CONFLICT = np.zeros(16*SIZE, dtype=bool)
-for (c, d), z in OFFSETS.items():
-    CONFLICT[(4*LABEL(c)+LABEL(d))*SIZE + code(z)] = True
+    offsets = {k: array(sorted(v)) for k, v in data.items()}
+    conflict = np.zeros(16*SIZE, dtype=bool)
+    for (c, d), z in offsets.items():
+        conflict[(4*LABEL(c)+LABEL(d))*SIZE + code(z)] = True
+    return offsets, conflict
 
 
 def greedy(graph):
@@ -75,13 +89,14 @@ def greedy(graph):
 
 
 @lru_cache(None)
-def arm(word, sign):
-    edges = m.chain(word)
+def arm(word, sign, chain):
+    _, conflict = catalogue(chain)
+    edges = chain(word)
     x = array([chart(u) for u, _, _ in edges])
     xi = array([chart(m.inverse(u)) for u, _, _ in edges])
     t = np.array([LABEL(c if n*sign > 0 else c.upper()) for _, c, n in edges], dtype=np.int32)
     pairs = code(mul(xi[:, :, None], x[:, None, :]))
-    graph = CONFLICT[(4*t[:, None]+t[None, :])*SIZE + pairs]
+    graph = conflict[(4*t[:, None]+t[None, :])*SIZE + pairs]
     assert graph.diagonal().all() and np.array_equal(graph, graph.T)
     choices = []
     for order in (np.arange(len(t)), np.argsort(code(x), kind="stable")):
@@ -92,16 +107,17 @@ def arm(word, sign):
 
 
 @lru_cache(None)
-def bound(a, b):
+def bound(a, b, chain=m.chain):
     # For each shift debit one per selected edge at risk of cancellation,
     # and one per possible cross-arm conflict. Take the best packing at
     # each shift *before* taking the worst shift.
-    u, _, left, packs = arm(a, 1)
-    _, vi, right, other = arm(b, -1)
+    offsets, _ = catalogue(chain)
+    u, _, left, packs = arm(a, 1, chain)
+    _, vi, right, other = arm(b, -1, chain)
     best = np.zeros(SIZE, dtype=np.int64)
     for sel, opp in zip(packs, other):
         loss = np.zeros_like(best)
-        for (c, d), z in OFFSETS.items():
+        for (c, d), z in offsets.items():
             i, j = LABEL(c), LABEL(d)
             x, yi = u[:, sel[i]], vi[:, opp[j]]
             if c == d.swapcase():
@@ -117,32 +133,35 @@ def bound(a, b):
     return int(best.min())
 
 
-def controls():
-    assert sum(v.shape[1] for v in OFFSETS.values()) == 4948
+def controls(chain, expected):
+    offsets, _ = catalogue(chain)
+    assert sum(v.shape[1] for v in offsets.values()) == expected
     # Recheck the conflict table on all spellings, including proper powers.
     words = ["".join(w) for k in range(1, 6) for w in product("abAB", repeat=k)]
     roots = {w for w in words if cyclic_reduce(w) == w}
-    assert ROOTS <= roots and len(roots) == 372
+    assert ROOTS <= roots and len(ROOTS) == 348 and len(roots) == 372
     for r in sorted(roots):
-        x, xi, _, choices = arm(r*5, 1)
-        assert all(sum(map(len, pick)) == 1 for pick in choices)
+        x, xi, _, choices = arm(r*5, 1, chain)
+        size = 0 if chain is corners and len(set(r.lower())) == 1 else 1
+        assert all(sum(map(len, pick)) == size for pick in choices)
         # Compare our truncated product with the independent full 31 coefficients.
-        edges = m.chain(r*5)
+        edges = chain(r*5)
         for i, (u, _, _) in enumerate(edges):
             assert tuple(mul(xi[:, i], x[:, 0])) == chart(m.mul(m.inverse(u), edges[0][0]))
-    assert bound("", "") == 0
-    assert bound("aa"*5, "") == 1
-    assert bound(J, J) == bound(J, J[9:]+J[:9]) == 0
+    assert bound("", "", chain) == 0
+    assert bound("aa"*5, "", chain) == (0 if chain is corners else 1)
+    assert bound(J, J, chain) == bound(J, J[9:]+J[:9], chain) == 0
     # Arbitrary conjugation plus a repeated root or two different cells.
     v = "abAABab"
     w = v + Q + inv(v)
-    assert bound(w, Q) == 0
-    assert bound(w + "abab"*5, Q) <= 1
-    assert bound("aaB"*5 + w + "abAbb"*5, Q) <= 2
+    assert bound(w, Q, chain) == 0
+    assert bound(w + "abab"*5, Q, chain) <= 1
+    assert bound("aaB"*5 + w + "abAbb"*5, Q, chain) <= 2
     # Balanced.md gives a verified upper bound of 18 + 12 turns.
-    assert bound(J1, RHO) == 16
-    assert bound(J, P) == bound(J, Q) == 18
-    print("372 roots, 4948 signed offsets, J1 control 16, signed J2 starts 18 and 18")
+    control, seed = (11, 14) if chain is corners else (16, 18)
+    assert bound(J1, RHO, chain) == control
+    assert bound(J, P, chain) == bound(J, Q, chain) == seed
+    print("372 roots, offsets", expected, "J1 control", control, "signed J2 starts", seed)
 
 
 def aligned(depth):
@@ -151,7 +170,7 @@ def aligned(depth):
     for line in rows:
         p = json.loads(line)
         assert p["Y"] == 1 and p["layers"] == 26 and p["cap"] == 234
-        assert len(p["paths"]) == 2 and all(14 <= len(path) <= 26 for path in p["paths"])
+        assert len(p["paths"]) == 2 and all(15 <= len(path) <= 26 for path in p["paths"])
         assert 42 <= sum(map(len, p["paths"])) <= 50
         yield tuple(m.replay(w, path[:depth], p["cap"]) for w, path in zip((J, P), p["paths"]))
 
@@ -170,26 +189,35 @@ def balanced(name, right):
 
 
 def main():
-    controls()
+    controls(m.chain, 4948)
+    controls(corners, 2186)
+    assert bound("aaaaa" + J + "bbbbb", J, corners) == 0
     final = list(aligned(26))
     assert len(set(final)) == 13
     end = [bound(*pair) for pair in final]
+    free = [bound(*pair, corners) for pair in final]
     assert end == [29, 29, 30, 29, 29, 28, 30, 28, 30, 30, 30, 29, 30]
-    print("aligned end", end)
+    assert free == [25, 27, 25, 27, 26, 25, 25, 25, 25, 27, 25, 25, 25]
+    print("aligned end", end, free)
 
-    for depth, distinct, excluded in ((13, 4, 1), (14, 7, 13)):
+    for chain, depth, excluded in ((m.chain, 13, 1), (m.chain, 14, 13),
+                                   (corners, 14, 1), (corners, 15, 13)):
         pairs = list(aligned(depth))
-        assert len(set(pairs)) == distinct
-        costs = [bound(*pair) for pair in pairs]
+        assert len(set(pairs)) == (4 if depth == 13 else 7)
+        costs = [bound(*pair, chain) for pair in pairs]
         remaining = 52 - 2*depth
         assert sum(c > remaining for c in costs) == excluded
-        print("prefix per arm", depth, "remaining", remaining, "bounds", costs)
+        print(chain.__name__, "prefix per arm", depth, "remaining", remaining, "bounds", costs)
 
-    for name, right, expected in (("full1", P, {27: 5, 28: 16, 29: 14}),
-                                  ("full2", Q, {30: 5, 31: 12, 32: 11, 33: 7, 34: 1})):
-        counts = Counter(bound(*pair) for pair in balanced(name, right))
-        assert counts == expected
-        print(name, "lower bound frequencies", sorted(counts.items()))
+    for name, right, edge_counts, corner_counts in (
+            ("full1", P, {27: 5, 28: 16, 29: 14}, {23: 5, 24: 16, 25: 13, 26: 1}),
+            ("full2", Q, {30: 5, 31: 12, 32: 11, 33: 7, 34: 1},
+             {23: 2, 24: 10, 25: 9, 26: 7, 27: 5, 28: 2, 29: 1})):
+        pairs = list(balanced(name, right))
+        for chain, expected in ((m.chain, edge_counts), (corners, corner_counts)):
+            counts = Counter(bound(*pair, chain) for pair in pairs)
+            assert counts == expected
+            print(name, chain.__name__, "lower bound frequencies", sorted(counts.items()))
 
 
 if __name__ == "__main__":
