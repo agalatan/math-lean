@@ -10,6 +10,8 @@ import tempfile
 import time
 import unittest
 
+from compare_excursions import measure
+
 ROOT = Path(__file__).resolve().parents[1]
 J2 = "aabABABaBBabAbABababABBABaBabAABabbabAbbAB"
 
@@ -18,7 +20,8 @@ def metrics(rows):
     # Exclude process-specific names, wall time and checkpoint diagnostics.
     keys = ("mode", "metric", "step", "status", "max_steps", "beam", "threads",
             "start_len", "min_len", "cur_len", "max_len", "min_fox", "visited",
-            "meet_len", "beam_peak", "goal_len")
+            "meet_len", "beam_peak", "goal_len", "goal_metric", "frontier_size",
+            "c5_classes", "c5_seed", "balanced_min", "balanced_max")
     return [tuple(row.get(k) for k in keys) for row in rows]
 
 
@@ -120,6 +123,35 @@ class TestResume(unittest.TestCase):
         # Pause at the end of the climb. A miss at these limits is inconclusive.
         self.compare(["--word", J2, "--excursion", "--beam", "16", "--steps", "6",
                       "--maxlen", "70"], 2)
+        self.assertEqual(self.trace("ref")[-1]["goal_metric"], "letters")
+
+    def test_j2_balanced_excursion(self):
+        opts = ["--word", J2, "--beam", "16", "--steps", "6", "--maxlen", "70"]
+        self.compare([*opts, "--balanced-excursion"], 2)
+        # Replay the resumed frontiers with a separate triple-rewrite algorithm.
+        self.assertGreater(measure(self.work / "save", J2, self.trace("ref")), 0)
+        for row in self.trace("ref"):
+            self.assertEqual(row["goal_metric"], "balanced-diverse-v1")
+            self.assertLessEqual(1, row["c5_classes"])
+            self.assertLessEqual(row["c5_classes"], row["frontier_size"])
+            self.assertLessEqual(row["frontier_size"], 16)
+            self.assertLessEqual(row["c5_seed"], row["frontier_size"])
+            self.assertLessEqual(row["balanced_min"], row["cur_len"])
+            self.assertLessEqual(row["balanced_min"], row["balanced_max"])
+            self.assertLessEqual(row["balanced_max"], row["beam_peak"])
+        args = ["--class", "3", "--threads", "1", *opts]
+        self.invoke([*args, "--excursion", "--resume", "save"], 2)
+        self.invoke([*args, "--excursion", "--balanced-excursion"], 2)
+        self.invoke([*args, "--balanced-excursion", "--mode", "bidir-conj"], 2)
+
+    def test_balanced_replays_original_word(self):
+        opts = ["--class", "3", "--threads", "1", "--word", "ab" * 5,
+                "--balanced-excursion", "--beam", "16", "--steps", "4", "--maxlen", "40"]
+        proof = self.invoke(opts, 0).stdout
+        for word, valid in (("ab" * 5, True), (J2, False)):
+            replay = subprocess.run([sys.executable, "-BO", ROOT / "verifier/verify_cert.py",
+                                     "--target", word], input=proof, capture_output=True, timeout=30)
+            self.assertEqual(replay.returncode == 0, valid, replay.stderr)
 
     def test_partial_writes_damage_and_contention(self):
         opts = ["--word", J2, "--beam", "8", "--steps", "4", "--maxlen", "68",
