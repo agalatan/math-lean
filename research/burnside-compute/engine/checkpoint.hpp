@@ -191,6 +191,9 @@ public:
     dir = open(path.c_str(), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
     require(dir >= 0 && flock(dir, LOCK_EX | LOCK_NB) == 0, "missing or busy directory");
     if (!telemetry.empty()) {
+      // A dangling destination symlink can resolve to a future layer
+      // or CURRENT only after the next commit. Reject it before writing.
+      require(!fs::is_symlink(fs::symlink_status(telemetry)), "telemetry cannot be a symlink");
       auto p = fs::weakly_canonical(fs::absolute(telemetry));
       require(p != fs::canonical(path) && p.parent_path() != fs::canonical(path),
               "telemetry must be outside the directory");

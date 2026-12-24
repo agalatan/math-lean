@@ -135,6 +135,13 @@ class TestResume(unittest.TestCase):
             os.close(lock)
         self.invoke([*restart, "--checkpoint", "another"], 2)
         self.invoke([*restart, "--telemetry", "saved/layer-1"], 2)
+        # A dangling symlink evades a canonical-path check before commit.
+        (self.work / "log-link").symlink_to("future/CURRENT")
+        self.invoke([*opts, "--checkpoint", "future", "--telemetry", "log-link"], 2)
+        self.assertFalse((self.work / "future" / "CURRENT").exists())
+        (self.work / "next-link").symlink_to("saved/layer-3")
+        self.invoke([*restart, "--telemetry", "next-link"], 2)
+        self.assertFalse((path / "layer-3").exists())
         self.invoke([*opts, "--pause-after", "2"], 2)
         self.invoke([*restart, "--pause-after", "2"], 2)
         for name in ("CURRENT", "layer-1", "layer-2"):

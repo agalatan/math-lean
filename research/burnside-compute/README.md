@@ -155,7 +155,8 @@ python3 -O verifier/verify_cert.py --target "$j1" "$d/proof"
 
 * `--checkpoint DIR` creates a new directory. `--resume DIR` locks an existing
   journal and continues writing it. Keep telemetry and command output outside
-  that directory. Use the same build, architecture, search flags, input spellings
+  that directory and use a direct telemetry path without a final symlink.
+  Use the same build, architecture, search flags, input spellings
   and thread count. The job name, telemetry file and optional absolute pause step
   may change. The step budget affects pruning and the excursion schedule.
 * Each completed unsolved layer adds its parent links, turns, central coordinates,
