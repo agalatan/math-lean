@@ -18,7 +18,8 @@ The table is generated from each project's `project.toml` (`python3 scripts/inde
 
 Work in progress that is not a project (explorations, unfinished developments) is kept in
 [`research/`](research/README.md), and so is the ledger of each project (`research/<project>/STATUS.md`: proved,
-certified, numerical, open, refuted). Nothing there is checked, and nothing there is claimed.
+certified, numerical, open, refuted). CI tests the compute software there. Mathematical claims
+in the research notes remain outside the checked project results.
 
 ## How a project is organised
 
