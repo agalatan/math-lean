@@ -896,6 +896,9 @@ def expand_campaign(base_jobs: list, campaign: dict) -> list:
                 raise ValueError(f"campaign: invalid rung {r!r}")
             beam, steps, max_len = beam * mul, steps + s_add, max_len + l_add
             e = dict(raw, id=f"{raw['id']}__{r['name']}", beam=beam, steps=steps, max_len=max_len, after=prev)
+            if "mem_gb" in raw:
+                e["mem_gb"] = int(math.ceil(raw["mem_gb"] * beam * steps
+                                            / (int(raw.get("beam", 60000)) * int(raw.get("steps", 60)))))
             out.append(e)
             prev = e["id"]
     return out
@@ -1074,7 +1077,12 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict = 
         })
         if raw.get("engine", "bbeam") == "bbeam":
             specs[-1]["journal"] = True  # resume a killed attempt from its last finished layer
-            specs[-1]["mem_gb_need"] = estimate_mem_gb(beam, steps)
+            # The estimate is for words of some tens of letters. A job on a long word states
+            # its own need (`mem_gb`); a rung scales it with beam and steps.
+            mem_own = raw.get("mem_gb")
+            if mem_own is not None and (type(mem_own) is not int or mem_own < MIN_SLOT_MEM_GB):
+                raise ValueError(f"Preflight failed for {jid}: mem_gb must be an integer >= {MIN_SLOT_MEM_GB}")
+            specs[-1]["mem_gb_need"] = mem_own or estimate_mem_gb(beam, steps)
         after = raw.get("after")
         if after is not None:
             if after not in seen_ids or after == jid:
