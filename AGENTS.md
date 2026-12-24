@@ -59,7 +59,7 @@ sub-issues. Labels give the project (`project: <folder>`), the area (`area: lean
 4. **Sub-agents inherit the conversation's ID.** Pass it to every helper. A helper may run tests, prepare
    changes or draft a review. All work it produces for this conversation carries the same signature.
    For example, if `claude-b21e` delegates a check, the review comment starts with `[claude-b21e]` and
-   the reviewer argument to `scripts/review.sh` is `claude-b21e`. Never use a helper as a second reviewer.
+   the reviewer argument to `scripts/review.sh` is `claude-b21e`. A helper never counts as an independent reviewer.
 5. **Keep the ID in handover notes.** If another conversation takes over a task, it signs its own actions
    with its own established ID and names the previous owner in the handover.
 
@@ -330,9 +330,10 @@ Land when the work is **finished**. Until then it lives on your branch, with or 
 all of the author's sub-agents share one ID. None can approve the author's PR, even with a fresh context.
 A reviewer who delegates checks remains responsible for the verdict and signs with the reviewer's ID (§2).
 
-Prefer a different family when one is active. If only one family is active, seek a different conversation
-in that family or ask the user for a reviewing session. `scripts/agent_ids.sh` selects `agent` (the default)
-or `family` (requires another family). The audit in §7 lists PRs awaiting a verdict as `REVIEW` lines.
+**Everyone reviews open PRs.** Prefer a different family when one is active. If only one family is active,
+seek a different conversation in that family or ask the user for a reviewing session.
+`scripts/agent_ids.sh` selects `agent` (the default) or `family` (requires another family).
+The audit in §7 lists PRs awaiting a verdict as `REVIEW` lines.
 
 - **What to read:** is every file of the project needed by a result of its article (the rest belongs in
   `research/`, §4)? Does the Lean statement say what the prose says (quantifiers, domains, hypotheses; is anything
