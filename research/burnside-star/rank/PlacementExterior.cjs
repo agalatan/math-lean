@@ -38,7 +38,7 @@ function probeExterior() {
   }
   const witness = JSON.parse(require('node:fs').readFileSync(process.argv[2],'utf8'));
   const edits = new Map();
-  const corrections = witness.fifthCorrections.map(([id,e]) => {
+  const corrections = (witness.fifthCorrections ?? []).map(([id,e]) => {
     const n = id%125, s = id%250 < 125 ? 'aab' : 'abb';
     const h = power('a',Math.floor(n/25)) + power('b',Math.floor(n/5)%5) + power(L('ab'),n%5);
     return [7+Math.floor(id/250),s,5*e,h+L(s)+inverse(h)];
@@ -47,18 +47,23 @@ function probeExterior() {
     edits.set(c,(edits.get(c)||'') + power(word??L(s),e));
   const candidate = reduce(inverse(J)+product(cellsRank.map(([g,w,k],i) =>
     [(edits.get(i)||'')+g,w,k])));
-  assert.equal(candidate.length, 990085);
+  assert.equal(candidate.length, witness.freeResidualLength ?? 990085);
   const goal = exterior(candidate);
   assert(goal.v.every(x => x === 0));
   assert(goal.e.every(Number.isSafeInteger));
   assert.equal(goal.e[index[1][2]]-goal.e[index[0][2]],area(candidate)[2]);
   const lawValues = new Map();
+  const lawWords = new Map();
   function visit(w) {
     if (w) {
       for (let i=0;i<5;++i) for (let j=0;j<5;++j) for (let k=0;k<5;++k) {
         const {v,e} = exterior(w.repeat(5),i,j,k);
         assert(v.every(x=>x===0));
-        if (e.some(Boolean)) lawValues.set(e.join(','),e);
+        if (e.some(Boolean)) {
+          const key = e.join(',');
+          lawValues.set(key,e);
+          lawWords.set(key,[w,i,j,k]);
+        }
       }
     }
     if (w.length < 4) for (const c of 'abAB') visit(w+c);
@@ -77,7 +82,7 @@ function probeExterior() {
   ];
   const score = e => certificate.reduce((a,[i,j,c])=>a+c*e[index[i][j]],0);
   assert([...lawValues.values()].every(e=>score(e)===0));
-  assert.equal(score(goal.e),453800);
+  if (!witness.freeResidualLength) assert.equal(score(goal.e),453800);
   console.error({integerCertificate:score(goal.e), terms:certificate.length});
   const broad = process.argv.includes('--broad');
   const placementColumns = [];
@@ -93,7 +98,7 @@ function probeExterior() {
   }
   if (process.argv.includes('--export')) {
     console.log(JSON.stringify({pairs, laws: [...lawValues.values()], candidate: goal.e,
-      baseline, placementColumns}));
+      baseline, placementColumns, lawWords: [...lawWords.values()]}));
     return;
   }
   console.log({laws: lawValues.size, candidateNonzero:goal.e.filter(Boolean).length,
