@@ -1021,6 +1021,8 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict = 
             "claim": claim,
             "search_sig": search_sig,
         })
+        if raw.get("engine", "bbeam") == "bbeam":
+            specs[-1]["journal"] = True  # resume a killed attempt from its last finished layer
         after = raw.get("after")
         if after is not None:
             if after not in seen_ids or after == jid:
@@ -1230,6 +1232,26 @@ def read_linux_start_ticks(pid: int) -> int:
         return int(fields[19])
     except Exception:
         return 0
+
+
+def journal_args(base_dir: pathlib.Path, jid: str, search_sig, threads: int, binary_sha256: str) -> tuple:
+    """Where a beam search keeps its layer journal, and whether this attempt resumes it.
+
+    The directory name binds the search settings, the thread count and the executable, which
+    is what the engine asks of a resume (`engine/checkpoint.hpp`): another build or another
+    slot size starts a fresh journal. A directory without its `CURRENT` marker is an attempt
+    that died before the first commit; it holds nothing and is removed.
+    Returns (directory, argv to append, resumed).
+    """
+    key = hashlib.sha256(
+        json.dumps([search_sig, int(threads), binary_sha256], sort_keys=True).encode()).hexdigest()[:16]
+    jdir = pathlib.Path(base_dir) / "journals" / f"{jid}.{key}"
+    jdir.parent.mkdir(mode=0o700, exist_ok=True)
+    if (jdir / "CURRENT").is_file():
+        return jdir, ["--resume", str(jdir)], True
+    if jdir.exists():
+        shutil.rmtree(jdir)
+    return jdir, ["--checkpoint", str(jdir)], False
 
 
 def query_binary_version(bin_path: pathlib.Path, cwd: pathlib.Path = None) -> str:
@@ -1619,6 +1641,7 @@ def run_verified_job_lifecycle(
             req_eng_ver = (spec.get("search_sig") or {}).get("engine_version")
             py_names = {"python", "python3", pathlib.Path(sys.executable).name}
             verified_bin_meta = {}
+            journal_dir = None
             exec_solver_argv = list(solver_base) + ["--threads", str(max(1, int(threads)))]
 
             if prog_p.name in ("bbeam", "c5bfs") or (req_eng_ver and prog_p.name not in py_names):
@@ -1649,6 +1672,12 @@ def run_verified_job_lifecycle(
                     "solver_binary_sha256": hashlib.sha256(pinned_prog.read_bytes()).hexdigest(),
                     "build_manifest_verified": bool(in_base_bin),
                 }
+                if prog_p.name == "bbeam" and spec.get("journal"):
+                    journal_dir, j_argv, j_resumed = journal_args(
+                        base_dir, jid, spec.get("search_sig"), max(1, int(threads)),
+                        verified_bin_meta["solver_binary_sha256"])
+                    exec_solver_argv += j_argv
+                    verified_bin_meta.update(journal=journal_dir.name, resumed=j_resumed)
 
             _write_meta_unlocked("RUNNING", verified_bin_meta)
 
@@ -1664,6 +1693,12 @@ def run_verified_job_lifecycle(
                 tmp_raw.unlink()
             write_meta_if_owned("FAILED_SOLVER", {"error": str(exc)})
             return 2
+
+        # A journal outlives only an attempt that was killed (negative status): that attempt is
+        # resumed. A finished search, a hit and an engine error (a damaged journal among them)
+        # all retire it, so that the next attempt cannot fail on it again.
+        if journal_dir is not None and s_proc.returncode >= 0:
+            shutil.rmtree(journal_dir, ignore_errors=True)
 
         if s_proc.returncode != 0:
             if tmp_raw.exists():

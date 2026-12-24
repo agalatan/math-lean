@@ -859,13 +859,35 @@ def search_view(st):
     return {"by_host": by_host, "by_job": by_job, "proofs": proofs}
 
 
+def campaign_catalog(campaign_jobs: list) -> dict:
+    """Catalogue rows for the campaign's rungs and extra jobs (fleet/campaign.json).
+    A rung keeps the wording of its base job and names its own limits."""
+    cat = dict(JOB_CATALOG)
+    for j in campaign_jobs:
+        base_id, _, rung = j["id"].partition("__")
+        base = cat.get(base_id, {})
+        limits = f"beam {j.get('beam')}, {j.get('steps')} steps, growth cap {j.get('max_len')}"
+        cat[j["id"]] = {
+            "title": (f"Rung {rung[1:]} ({limits}) of: {base.get('title', base_id)}" if rung
+                      else str(j.get("title") or j.get("would_prove") or j["id"])),
+            "hit_gives": base.get("hit_gives") or str(j.get("hit_gives") or j.get("would_prove") or ""),
+            "section": base.get("section", "finiteness"),
+            "default_start_len": base.get("default_start_len", j.get("lhs_len") or j.get("len") or 0),
+            "default_cap": j.get("max_len", base.get("default_cap", 0)),
+        }
+    return cat
+
+
 class DashboardStateCache:
     def __init__(self, hosts: list):
         self.hosts = fleet.dedupe_hosts(hosts)
         self._lock = threading.Lock()
         hww = target_net.HWWCollector()
         mf = target_net.build_manifest(hww, tc_scan=True)
-        self.manifest_jobs = mf["split_finiteness_jobs"] + mf["j2_jobs"]
+        base_jobs = mf["split_finiteness_jobs"] + mf["j2_jobs"]
+        campaign_jobs = fleet.expand_campaign(base_jobs, fleet.load_campaign())
+        self.manifest_jobs = base_jobs + campaign_jobs
+        self.catalog = campaign_catalog(campaign_jobs)
         self.scheduled_specs = fleet.build_scheduled_job_specs(manifest=mf, hww=hww)
         self.spec_by_id = {sp["id"]: sp for sp in self.scheduled_specs}
         self.manifest_claims = {sp["id"]: sp["claim"] for sp in self.scheduled_specs}
@@ -900,7 +922,7 @@ class DashboardStateCache:
             state = {
                 "fleet": self._cached_fleet,
                 "math": self.math_summary,
-                "catalog": JOB_CATALOG,
+                "catalog": getattr(self, "catalog", JOB_CATALOG),
                 "manifest_jobs": self.manifest_jobs,
                 "manifest_claims": self.manifest_claims,
                 "manifest_sigs": {sp["id"]: sp.get("search_sig") for sp in self.scheduled_specs},

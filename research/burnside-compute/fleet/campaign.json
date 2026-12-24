@@ -1,7 +1,31 @@
 {
   "rungs": [
-    {"name": "r2", "beam_mul": 4, "steps_add": 20, "max_len_add": 12},
-    {"name": "r3", "beam_mul": 4, "steps_add": 20, "max_len_add": 12}
+    {
+      "name": "r2",
+      "beam_mul": 4,
+      "steps_add": 20,
+      "max_len_add": 12
+    },
+    {
+      "name": "r3",
+      "beam_mul": 4,
+      "steps_add": 20,
+      "max_len_add": 12
+    }
   ],
-  "extra_jobs": []
+  "extra_jobs": [
+    {
+      "id": "ctl_J1_mirror_collapse",
+      "route": "Control",
+      "title": "Control: the 42-letter word J_1, a known collapse (must end with a verified proof)",
+      "would_prove": "nothing new (pipeline control)",
+      "engine": "bbeam",
+      "mode": "collapse",
+      "word": "aabAABaBBabAbbABababABABaBabAbABabbabABBAB",
+      "len": 42,
+      "max_len": 56,
+      "beam": 4096,
+      "steps": 40
+    }
+  ]
 }

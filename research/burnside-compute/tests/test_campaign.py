@@ -70,7 +70,7 @@ class Rungs(unittest.TestCase):
             self.assertGreaterEqual(sp["search_sig"]["beam"], before["search_sig"]["beam"])
             self.assertNotEqual(sp["search_sig"], before["search_sig"])
         self.assertEqual(fleet.build_scheduled_job_specs(campaign={}),
-                         [sp for sp in specs if "after" not in sp])
+                         [sp for sp in specs if "after" not in sp and not sp["id"].startswith("ctl_")])
 
     def test_rung_waits_for_a_finished_search_with_no_hit(self):
         specs = [BASE, R2, R3, OTHER]
@@ -102,6 +102,30 @@ class Rungs(unittest.TestCase):
         self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, held=["light"]), [OTHER])
         self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, held=["light"], only={"light"}), [BASE])
         self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, only={"other"}), [OTHER])
+
+
+class Journals(unittest.TestCase):
+    def test_fresh_resume_and_debris(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            d, argv, resumed = fleet.journal_args(base, "j", dict(beam=4), 8, "abc")
+            self.assertEqual((argv, resumed), (["--checkpoint", str(d)], False))
+            self.assertFalse(d.exists())  # the engine creates it
+            d.mkdir()
+            (d / ".part-1-0-CURRENT").write_text("debris of a killed first commit")
+            self.assertEqual(fleet.journal_args(base, "j", dict(beam=4), 8, "abc")[1:], (["--checkpoint", str(d)], False))
+            self.assertFalse(d.exists())
+            d.mkdir()
+            (d / "CURRENT").write_text("marker")
+            self.assertEqual(fleet.journal_args(base, "j", dict(beam=4), 8, "abc"), (d, ["--resume", str(d)], True))
+            # Other settings, slot size or executable: another journal, never a resume of this one.
+            for sig, threads, sha in ((dict(beam=5), 8, "abc"), (dict(beam=4), 7, "abc"), (dict(beam=4), 8, "abd")):
+                d2, argv2, resumed2 = fleet.journal_args(base, "j", sig, threads, sha)
+                self.assertNotEqual(d2, d)
+                self.assertFalse(resumed2)
+
+    def test_every_beam_job_asks_for_a_journal(self):
+        self.assertTrue(all(sp.get("journal") for sp in fleet.build_scheduled_job_specs(campaign={})))
 
 
 class Capacity(unittest.TestCase):
