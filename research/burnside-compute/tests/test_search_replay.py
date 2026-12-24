@@ -100,7 +100,7 @@ class TestSolverReplay(unittest.TestCase):
         endpoints = ["--lhs", word[:cut], "--rhs", word[cut:][::-1].swapcase()]
         proof = self.invoke(self.beam, "--mode", "bidir-eq", *endpoints, "--pair-guide",
                             "--class", "3", "--threads", "1", "--beam", "16",
-                            "--steps", "6", "--maxlen", "48").stdout
+                            "--steps", "6", "--maxlen", "48", "--zeta", "0").stdout
         self.assertIn("LinearTurn 2:", proof)
         dest = self.work / "roots.json"
         self.replay(proof, *endpoints, "--emit-factors", dest)

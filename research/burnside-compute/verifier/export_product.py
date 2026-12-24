@@ -79,6 +79,8 @@ def shorten(target, roots):
     Each change strictly decreases total spelling length.
     """
     roots = list(roots)
+    check_product(target, roots)
+    roots = [r for r in map(red, roots) if r]
     while len(roots) > 1:
         before = sum(map(len, roots))
         i = 0

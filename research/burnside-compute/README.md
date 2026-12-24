@@ -100,15 +100,19 @@ that frontier, using common suffixes and prefixes. This ranking applies
 after local filtering. The ordinary equality check still compares whole words.
 To compare rankings at the same budget on a fixed prefix of the solved corpus,
 run `python3 tests/compare_frontiers.py /path/to/bbeam`. Every hit is replayed.
-When the initial Central33 check excludes depth five, both rankings use
+Both rankings use `--zeta 0` to isolate the overlap change from the linear
+Central33 score. When the initial Central33 check excludes depth five, both rankings use
 depth six for that row. The timings exclude that preliminary rejection.
 
 The beam remains heuristic. Local hash filtering and beam limits can lose paths.
 Mirror candidates meeting earlier layers get priority, but two new candidates
 in the same layer can still be pruned before their meeting is detected.
 Conditional `T` moves now allow input windows longer than 17 when both sides
-together use at most 34 syllables. Their validity still depends on the short-law
-hypothesis. Exhaustion refers only to the generated graph with its selected bounds.
+together use at most 34 syllables. By the conditional coverage statement in
+[Minimum.md](../burnside-infinity/routes/short/Minimum.md), a relation in
+$R$ of at most 34 syllables holds in $B$. Apply it to $u(u')^{-1}$, whose
+syllable count is at most $|u|+|u'|$, including when $u'$ is empty.
+Exhaustion refers only to the generated graph with its selected bounds.
 
 The [product tests](tests/test_products.py) replay both stored product corpora
 in a full checkout. [Search regressions](tests/test_search_replay.py) exercise

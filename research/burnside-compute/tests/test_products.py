@@ -78,6 +78,8 @@ class TestProducts(unittest.TestCase):
             x = vc.free_red("".join(w*5 for w in roots))
             self.assertEqual(ep.shorten(x, roots), ["a","b"] if x else [])
         self.assertEqual(compact("aaaaabbbbb b BBBBBabbbbb"), "aaaaabbbbb a b")
+        self.assertEqual(compact("aaaaa a aA"), "aaaaa a")
+        self.assertEqual(compact("aaaaa abBA abB bB"), "aaaaa a")
         for line in ("", "b", "aaaaabbbbb a B", "aaaaa a X x"):
             with self.subTest(line=line), self.assertRaises(ValueError):
                 compact(line)

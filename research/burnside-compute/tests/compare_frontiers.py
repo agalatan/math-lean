@@ -31,7 +31,7 @@ def main():
         endpoints = ["--lhs", w[:k], "--rhs", w[k:][::-1].swapcase()]
         cmd = [args.bbeam.resolve(), "--mode", "bidir-eq", "--threads", "1",
                "--class", "3", "--beam", str(args.beam), "--steps", str(args.steps),
-               "--maxlen", "48", *endpoints]
+               "--maxlen", "48", "--zeta", "0", *endpoints]
         # A known identity can require a central coordinate outside the
         # length-five span. Retry both rankings at six in that case.
         depth = None
