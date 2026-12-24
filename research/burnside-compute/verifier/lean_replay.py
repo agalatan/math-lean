@@ -162,17 +162,40 @@ end CampaignReplay
 """
 
 
+def powered_source(x, y, t, roots, base):
+    """Prove x = 1 directly when the verified right endpoint is literally base^5."""
+    if not base or any(c not in "abAB" for c in base) or y != base * 5:
+        raise ValueError("--fifth-base requires an exact nonempty fifth power on the right")
+    # Absorb t y t^-1 as one more fifth. The final conjugator gap now
+    # telescopes with the preceding one during compression.
+    factors = roots + [ep.conjugate(t, base)]
+    ep.check_product(red(x), factors)
+    return source(x, "", "", factors) + """
+namespace CampaignReplay
+open Burnside5.J1TenCertificate
+theorem powered (G : Type*) [Group G] (x y : G) (law : ∀ g : G, g ^ 5 = 1) :
+    eval x y lhsWord = 1 := by
+  simpa only [rhsWord, witnessWord, eval_nil, inv_one, mul_one] using exponentFive x y law
+#print axioms powered
+end CampaignReplay
+"""
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     for name in ("target", "target-b", "lhs", "rhs", "c5-target"):
         parser.add_argument("--"+name, action=vc._UniqueOptionAction)
     parser.add_argument("--max-root-len", type=int, default=0, action=vc._UniqueOptionAction)
+    parser.add_argument("--fifth-base", action=vc._UniqueOptionAction,
+                        help="prove the left word is one when the right word is this base repeated five times")
     parser.add_argument("certificate", type=Path)
     args = vars(parser.parse_args())
     path = args.pop("certificate")
+    base = args.pop("fifth_base", None)
     args.pop("_seen_opts", None)
     try:
-        print(source(*extract(path.read_text(encoding="utf-8"), **args)))
+        proof = extract(path.read_text(encoding="utf-8"), **args)
+        print(source(*proof) if base is None else powered_source(*proof, base))
     except (OSError, ValueError) as error:
         parser.error(str(error))
 
