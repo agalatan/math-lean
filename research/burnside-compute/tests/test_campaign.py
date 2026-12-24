@@ -356,6 +356,38 @@ class Memory(unittest.TestCase):
         self.assertEqual(fleet.estimate_mem_gb(50000, 60, "bidir-eq"), fleet.estimate_mem_gb(50000, 60, "collapse"))
         self.assertGreaterEqual(fleet.estimate_mem_gb(50000, 60, "bidir-eq"), 2.82 * 1.5)
 
+    def test_slot_width_per_host(self):
+        self.assertEqual(fleet.parse_slot_cores("7"), 7)
+        self.assertEqual(fleet.parse_slot_cores("big=8,mega=6,*=7"), {"big": 8, "mega": 6, "*": 7})
+        for bad in ("big", "big=8,big=7", "big=x", "8,mega=6", ""):
+            with self.assertRaises(Exception):
+                fleet.parse_slot_cores(bad)
+        # 43 budget cores in slots of 8: five searches and a piece of 3; in slots of 7: six and one core.
+        self.assertEqual([sl["cores"] for sl in fleet.compute_host_slot_budget(host(), max_share=0.9, slot_cores=8)[2]],
+                         [8, 8, 8, 8, 8, 3])
+
+    def test_a_rung_above_its_memory_cap_is_tracked_but_not_launched(self):
+        base = dict(id="b", engine="bbeam", mode="collapse", beam=60000, steps=60, max_len=84)
+        rungs = [dict(name="r2", beam_mul=4, steps_add=20, max_len_add=12),
+                 dict(name="r3", beam_mul=4, steps_add=20, max_len_add=12, max_mem_gb=34),
+                 dict(name="r4", beam_mul=1, steps_add=0, max_len_add=0)]
+        got = {e["id"]: e.get("no_launch") for e in fleet.expand_campaign([base], dict(rungs=rungs))}
+        self.assertEqual(list(got), ["b__r2", "b__r3", "b__r4"])     # all stay in the manifest
+        self.assertIsNone(got["b__r2"])
+        self.assertIn("above the cap of 34G", got["b__r3"])
+        self.assertTrue(got["b__r4"])                                  # and so does every later rung
+        light = dict(base, id="l", beam=2000)
+        self.assertEqual([e.get("no_launch") for e in fleet.expand_campaign([light], dict(rungs=rungs[:2]))], [None, None])
+        with self.assertRaises(ValueError):
+            fleet.expand_campaign([base], dict(rungs=[dict(rungs[1], max_mem_gb=1)]))
+        # The queue never starts it, a live run of it is still evaluated, and --jobs can name it.
+        specs = [dict(id="b", claim="c"), dict(id="b__r2", claim="c", after="b", no_launch="needs 124G")]
+        done = dict(hosts=[dict(host="h", reachable=True, proof_scan_complete=True, job_metas={
+            "b": dict(job="b", state="FINISHED_NO_HIT", claim="c")})])
+        pick = lambda **kw: [sp["id"] for sp in fleet.select_jobs_for_launch(specs, done, 5, **kw)]
+        self.assertEqual(pick(), [])
+        self.assertEqual(pick(only={"b__r2"}), ["b__r2"])
+
     def test_no_rung_jobs(self):
         got = fleet.expand_campaign([dict(id="a"), dict(id="hww_1")],
                                     dict(rungs=[dict(name="r2", beam_mul=2)], no_rung_jobs=["hww_*"]))
