@@ -14,7 +14,7 @@
 
 [The heavy-root change lattice](rank/LightMoments.md#exact-lattice-obstruction-for-every-ordinary-lower-central-tail-weight) shows that the simultaneous product's area obstruction survives every \(D_7=\gamma_7\gamma_2^5F^{25}\) lift of its 76 fixed heavy roots, once exact BF37 and degree fifteen are both imposed. The ordinary calculation reaches weight eleven, and the frame-area cover closes every deeper weight. The restricted calculation uses the full cover modulo 25 to handle the two commutator phase cases and a joint rank test to combine restricted and ordinary changes. Different \(C_6\)-classes, placements, exponents and cell multisets remain open.
 
-[Varying the heavy conjugators](rank/PlacementQuadratic.md) clears the specific modulo-25 area form, exact BF37, restricted Magnus degree fifteen and the five scalar-frame integer areas simultaneously. The freely reduced residual has length 259,955 and has nonzero integer area at 100 of the 125 starting frames.
+[Varying 37 heavy conjugators](rank/PlacementQuadratic.md#all-integer-frame-constraints-at-fixed-roots) clears all 125 integer BF37 areas, exact translation, restricted Magnus degree fifteen and the specific modulo-25 area form simultaneously. The freely reduced residual has length 990,085.
 
 [Which five-letter roots force the two pentagons?](rank/SingleFifth.md) gives exact tests modulo the third derived subgroup after imposing all powers through four. The order of $J_2$ is determined for every set of five-letter laws. For vanishing, each pentagon needs all four pairs of root types represented. Given $J_1$, any three pairs force $J_2$. The converse needs a particular pair among the three.
 
