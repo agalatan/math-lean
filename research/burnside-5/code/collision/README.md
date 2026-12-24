@@ -39,11 +39,14 @@ in the free group on `xy`, with roots in `xyXY`. Only the exact words
 identified and transitive consequences are merged. Extra coincidences
 can lower the true residual mass. The reported total is the shift plus
 the remaining absolute coefficient sum, divided by the denominator.
-`short` only uses the short obstruction, `sufficient` also allows the
-[twelve-turn bound](../../notes/TWELVE.md) of $5.061238$ inclusive
-for L. This assumes the [separate replays](../shift/README.md), including
-the stronger ten-turn result. For W the two tests agree and need only the
-short lemma and the forced powers. Both require the stated upstream results.
+`short` retains the [short tests](../../notes/SPECTRAL.md), including the
+strict inequality for W. The `sufficient` field uses the
+[geodesic bounds](../../../burnside-positions/Shift/Geodesic.md). They accept
+total costs at most 5.116284 for L and 69.278 for W, both inclusive.
+These are conditional on the Shift group inputs and short scans, including
+the [triple count](../../../burnside-positions/Shift/Triple.md).
+The checker verifies the submitted free-group equalities and exact residual.
+Run the walk and group replays separately to check the bound's inputs.
 
 ## Original inputs and optional replays
 
