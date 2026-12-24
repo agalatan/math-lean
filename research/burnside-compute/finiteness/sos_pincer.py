@@ -39,14 +39,14 @@ from target_net import HWWCollector, conj_w, comm_w, free_red, inv_w
 THRESHOLD_TWELVE = Fraction(5061238, 1000000)   # 5.061238 (TWELVE.md)
 THRESHOLD_INTEGRAL = Fraction(984989, 200000)   # 4.924945 (INTEGRAL.md)
 
-# Exact non-backtracking walk moments tau(X^k) for k=0..5 from TWELVE.md / INTEGRAL.md
+# Exact walk moments tau(X^k) for k=0..5 from TWELVE.md / INTEGRAL.md
 TWELVE_BASE_MOMENTS = (1, 5, 45, 485, 5725, 71525)
 
 
 def exact_rational_ldl_factors(gram_int: list, denom: int, basis: list) -> dict:
     """Convert a symmetric integer Gram matrix `M = gram_int` (representing G = M / denom) into a
     100% EXACT arbitrary-precision rational sum of squares `sum_t w_t * (xi_t^* * xi_t)` with every
-    rational weight `w_t > 0`, adding the minimal exact diagonal shift `delta / denom * I` if needed
+    rational weight `w_t > 0`, adding a rational diagonal shift if needed
     so every pivot of exact `Fraction` LDL^T is strictly positive (zero floating-point trust!).
     """
     if type(denom) is not int or denom <= 0:
@@ -80,9 +80,7 @@ def exact_rational_ldl_factors(gram_int: list, denom: int, basis: list) -> dict:
             D[i] = di
         return L, D
 
-    # Find minimal exact rational diagonal shift >= 0 making M0 + shift * I strictly PD!
-    # Notice: if G is exact rank-r PSD (like the 16/3 baseline), adding tiny shift `1 / (1000 * denom)`
-    # makes it strictly PD at negligible cost <= m / (1000 * denom) in L1!
+    # Approximate the infimum from above. Each accepted shift has an exact PD factorization.
     eps_step = Fraction(1, max(1000, denom))
     shift_used = Fraction(0)
     res = try_ldl(shift_used)
@@ -237,9 +235,9 @@ def optimize_twelve_lower_pincer(J_bound: int, precision_bits: int = 24) -> dict
     """Exact rational lower-pincer optimizer for TWELVE.md's spectral inequality:
         H_rho(X) = 9 X^2 + (6*rho - 274) X + (35 + rho)^2,
         tau(X^k) = [1, 5, 45, 485, 5725, 71525, 929805 + 5*J].
-    Computes the sharp largest rational rho where the exact 3x3 Hankel matrix M_J(rho)_{a,b} = tau(H_rho X^{a+b})
-    has a negative quadratic form, extracts an exact integer witness polynomial f(X) = c2 X^2 + c1 X + c0,
-    and certifies tau(H_rho(X) * f(X)^2) < 0 in 100% exact `fractions.Fraction` arithmetic!
+    Search a six-decimal grid for a lower bound, conditional on J <= J_bound.
+    Certify tau(H_rho(X) * f(X)^2) < 0 with an integer polynomial of degree at most two.
+    Only the X^6 term sees J, with nonnegative coefficient 9*c2^2.
     """
     if type(J_bound) is not int or J_bound < 0:
         raise ValueError(f"J_bound must be a non-negative integer, got {J_bound!r}")
@@ -271,20 +269,24 @@ def optimize_twelve_lower_pincer(J_bound: int, precision_bits: int = 24) -> dict
         )
         return d3 > 0
 
-    # Binary search largest rational rho with NOT is_pd_3x3(hankel_matrix(rho))
-    lo = Fraction(0, 1)
-    hi = Fraction(16, 3)
-    if is_pd_3x3(hankel_matrix(lo)):
+    # Search on the output grid itself to avoid rounding down twice.
+    # M(rho) increases for rho >= 0 since dH/drho = 6X + 2(35 + rho) and X >= 0.
+    grid = 1_000_000
+    lo, hi = 0, (16 * grid + 2) // 3
+    if is_pd_3x3(hankel_matrix(Fraction(0))):
         raise RuntimeError(f"Expected lower pincer >= 0 at J={J_bound}")
     for _ in range(precision_bits):
-        mid = (lo + hi) / 2
-        if not is_pd_3x3(hankel_matrix(mid)):
+        if hi - lo <= 1:
+            break
+        mid = (lo + hi) // 2
+        if not is_pd_3x3(hankel_matrix(Fraction(mid, grid))):
             lo = mid
         else:
             hi = mid
 
     # Extract exact rational witness vector v = (c0, c1, c2) with v^T M(lo) v < 0 using Schur complement of top 2x2
-    M = hankel_matrix(lo)
+    rho_cert = Fraction(lo, grid)
+    M = hankel_matrix(rho_cert)
     # For M[0..1, 0..1] PD and det(M) <= 0, the Schur complement vector v = (-M_22^-1 * b, 1) attains det(M)/d2 <= 0!
     d2 = M[0][0] * M[1][1] - M[0][1] * M[1][0]
     if d2 <= 0:
@@ -313,11 +315,12 @@ def optimize_twelve_lower_pincer(J_bound: int, precision_bits: int = 24) -> dict
                 tot += Fraction(cv[a] * cv[b]) * Mk[a][b]
         return tot
 
-    rho_cert = Fraction(int(lo * 1000000), 1000000)
     val_cert = eval_quad(rho_cert, coeffs)
-    while val_cert >= 0 and rho_cert > 0:
-        rho_cert -= Fraction(1, 1000000)
+    if val_cert == 0 and rho_cert > 0:
+        rho_cert -= Fraction(1, grid)
         val_cert = eval_quad(rho_cert, coeffs)
+    if val_cert >= 0:
+        raise RuntimeError("Hankel search failed to produce a strictly negative witness")
 
     return {
         "J_bound": J_bound,
@@ -325,6 +328,7 @@ def optimize_twelve_lower_pincer(J_bound: int, precision_bits: int = 24) -> dict
         "certified_shift_float": float(rho_cert),
         "witness_poly_c0_c1_c2": coeffs,
         "certified_expectation_negative": val_cert < 0,
+        "expectation_exact": str(val_cert),
         "expectation_float": float(val_cert),
         "remaining_gap_to_16_3": round(float(Fraction(16, 3) - rho_cert), 6),
     }
@@ -428,7 +432,7 @@ def run_cutting_plane_diagnostic(max_root_len: int = 3, telemetry_path: str = ""
     hww = HWWCollector()
     c, d, _, _, Delta, L = build_operator_L_exact(use_short_p5=True)
 
-    # Group all words in supp(L) (61..85 words in F_2) by their exact R(2,5) HWW image (must lie in V_R of size <= 125!)
+    # Group supp(L) by its R(2,5) image.
     by_hww = defaultdict(list)
     for w, coeff in L.items():
         by_hww[hww.eval_word(w)].append((w, coeff))
@@ -531,7 +535,7 @@ def main():
         rep = optimize_twelve_lower_pincer(args.optimize_lower_J)
         if args.out:
             write_json_atomic(args.out, rep)
-        print(f"Exact TWELVE Lower Pincer (J={rep['J_bound']}): certified rho > {rep['certified_shift_float']:.6f}, "
+        print(f"Exact TWELVE Lower Pincer (assuming J <= {rep['J_bound']}): certified rho > {rep['certified_shift_float']:.6f}, "
               f"gap to 16/3 = {rep['remaining_gap_to_16_3']:.6f}, negative={rep['certified_expectation_negative']}")
         return
 

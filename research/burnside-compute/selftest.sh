@@ -26,7 +26,8 @@ echo "[2/5] Running Python verifier unit & regression tests (under python3 -O) .
 python3 -O -m unittest discover -s "$HERE/tests" -p "test_verifier.py" -v
 
 echo "[3/5] Running Python finiteness, research-gems & §5a fleet lifecycle tests ..."
-for suite in test_dashboard_binding.py test_launch_recovery.py test_campaign.py test_probe_history.py test_finiteness_and_gems.py test_finiteness_routes.py; do
+for suite in test_dashboard_binding.py test_launch_recovery.py test_campaign.py test_probe_history.py test_math_oracles.py test_products.py \
+             test_finiteness_and_gems.py test_finiteness_routes.py test_sos_review.py test_macro_review.py; do
     test -f "$HERE/tests/$suite"
     python3 -m unittest discover -s "$HERE/tests" -p "$suite" -v
 done
@@ -38,6 +39,8 @@ echo "[4/5] Compiling production bbeam, c5bfs & sos_sdp (-O3 -Wall -Wextra -Werr
 "$TMP/sos_sdp" --basis v1 --iters 50 --denom 10000 --out "$TMP/sos_v1.json" >/dev/null
 python3 -O "$HERE/finiteness/sos_pincer.py" --certify-sdp "$TMP/sos_v1.json" >/dev/null
 
+BURNSIDE_TEST_BIN="$TMP" python3 "$HERE/tests/test_search_replay.py" -v
+
 J1="aabAABaBBabAbbABababABABaBabAbABabbabABBAB"
 # Deterministic 1-thread 2-path zero-drop MIRROR proof and direct COLLAPSE proof on J_1
 "$TMP/bbeam" --class 3 --word "$J1" --beam 1500 --steps 32 --maxlen 56 --threads 1 > "$TMP/j1_mir.cert"
@@ -45,6 +48,20 @@ python3 -O "$HERE/verifier/verify_cert.py" --target "$J1" "$TMP/j1_mir.cert"
 
 "$TMP/bbeam" --class 3 --no-mirror --word "$J1" --beam 2000 --steps 32 --maxlen 58 --threads 1 > "$TMP/j1_col.cert"
 python3 -O "$HERE/verifier/verify_cert.py" --target "$J1" "$TMP/j1_col.cert"
+J2="aabABABaBBabAbABababABBABaBabAABabbabAbbAB"
+for proof in j1_mir j1_col; do
+    python3 -O "$HERE/verifier/export_product.py" --target "$J1" "$TMP/$proof.cert" > "$TMP/$proof.product"
+    awk -v mode="$proof" '{print mode, NF-1, "literal fifth powers"}' "$TMP/$proof.product"
+    # J2 has all of J1's cyclic substring counts through length four.
+    # Even a valid proof for J1 must not be accepted under this target.
+    if python3 -O "$HERE/verifier/export_product.py" --target "$J2" "$TMP/$proof.cert" \
+            > "$TMP/wrong.product" 2> "$TMP/wrong.log"; then
+        echo "J1 proof accepted for J2" >&2
+        exit 1
+    fi
+    test ! -s "$TMP/wrong.product"
+    grep -q "REJECTED:" "$TMP/wrong.log"
+done
 
 # Verify c5bfs unconditional proof emission AND independent replay by verify_cert.py --c5-target!
 TRIV40="abababababababababababababababababababab"

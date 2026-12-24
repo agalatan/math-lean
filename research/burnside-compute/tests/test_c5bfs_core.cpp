@@ -266,6 +266,19 @@ int main() {
   }
   assert(t_cnt >= 1);
 
+  // A 30 -> 0 window is allowed by |u|+|u'| <= 34. This is a T edge
+  // even though our independent construction uses three ordinary fifths.
+  {
+    const string part = "ababababab";
+    const string start = canon(parseWord(part + "aBaBaBaBaB" + part +
+                                         "aabABABaBBabAbABababABBABaBabAABabbabAbbAB"));
+    assert(start.size() == 66);
+    vector<Succ> next;
+    expand_state(start, {true, false, 66, &col, &tab}, next);
+    const string goal = canon(j2);
+    assert(any_of(next.begin(), next.end(), [&](const Succ &x) { return x.tag == 'T' && x.s == goal; }));
+  }
+
   cout << "[test_c5bfs_core] ALL C++ C5BFS UNIT TESTS PASSED! (emitted " << t_cnt << " verified T-edges)\n";
   return 0;
 }

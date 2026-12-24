@@ -8,7 +8,67 @@
 
 #include <cassert>
 #include <iostream>
+#include <map>
 #include <random>
+
+// Separate truncated-polynomial walk. Compute the inverse via division
+// by (1+X) or (1+Y) in increasing degree. Keep actual coefficients as edge
+// keys so this check shares neither state IDs nor undo code with the solver.
+static int reference_fox(int degree, const string &word) {
+  using State = array<int, 32>;
+  State v{};
+  v[1] = 1;
+  map<pair<State, int>, int> edges;
+  for (unsigned char c : word) {
+    const int g = c & 1;
+    if (c < 2) ++edges[{v, g}];
+    State before = v;
+    for (int j = 2 + g; j < (2 << degree); j += 2)
+      v[j] = (5 + before[j] + (c < 2 ? before[j/2] : -v[j/2])) % 5;
+    if (c >= 2) --edges[{v, g}];
+  }
+  int norm = 0;
+  for (const auto &edge : edges) norm += abs(edge.second);
+  return norm;
+}
+
+static void check_fox(int degree, const BurnsideQuotientDFA &dfa) {
+  IncrementalFoxWorkspace ws(dfa.num_states);
+  vector<uint32_t> prefix;
+  mt19937 gen(837);
+  // burnside-rank/Finiteness/Lift/Natural.md. This 182-letter test
+  // already has zero Fox flow before a single fifth-power move.
+  const string u = encode_str("BAbABabABaabABAbaBabABabABAbaBAbaaBAbABabaBAba");
+  const string v = encode_str("B") + u + encode_str("b");
+  const string left = free_reduce(u + v), right = free_reduce(v + u);
+  const string gap = free_reduce(left + inv_word(right));
+  assert(cyc_reduce(gap).size() == 182 && reference_fox(degree, gap) == 0);
+  assert(ws.seed_parent(dfa, left, prefix, &right) == 0);
+  assert(FrontierDistance(true, right).distance(left) == gap.size());
+  assert(FrontierDistance(false, right).distance(left) == free_reduce(inv_word(left) + right).size());
+  for (int trial = 0; trial < 60; ++trial) {
+    string w, root;
+    for (int i = 0; i < 50; ++i) w += char(gen() % 4);
+    for (int i = 0; i < 1 + trial % 18; ++i) root += char(gen() % 4);
+    const string fifth = root + root + root + root + root;
+    const auto cut = gen() % (w.size() + 1);
+    const string other = w.substr(0, cut) + fifth + w.substr(cut);
+    const int norm = reference_fox(degree, w);
+    assert(ws.seed_parent(dfa, w, prefix) == norm);
+    assert(ws.eval_delta(dfa, prefix[cut], fifth) == reference_fox(degree, other));
+    assert(ws.eval_word_fresh(dfa, other) == reference_fox(degree, other));
+    assert(ws.seed_parent(dfa, w, prefix, &other) == reference_fox(degree, w + inv_word(other)));
+    for (int repeat = 0; repeat < 3; ++repeat) assert(ws.eval_delta(dfa, prefix[cut], fifth) == 0);
+  }
+  // Net flow on each of five edges just exceeds signed 16-bit range.
+  for (char g : {char(0), char(2)}) {
+    const string u(5*16384, g), v(5*16385, char(g ^ 2));
+    assert(ws.seed_parent(dfa, u, prefix, &v) == 163845);
+    assert(ws.eval_word_fresh(dfa, u + inv_word(v)) == 163845);
+    assert(ws.eval_delta(dfa, 0, string(5, g)) == 163850);
+    assert(ws.eval_delta(dfa, 0, string(5, char(g ^ 2))) == 163840);
+  }
+}
 
 static string brute_least_rot(const string &w) {
   if (w.empty()) return "";
@@ -69,6 +129,33 @@ static void test_scores_and_turns() {
 }
 
 int main() {
+  // Compare both overlap indexes against literal free reduction. Include
+  // interior edge splits, duplicated words, empty words and shared stems.
+  {
+    mt19937 gen(837);
+    vector<string> words;
+    for (int i = 0; i < 180; ++i) {
+      string w;
+      const int len = int(gen() % 30);
+      for (int j = 0; j < len; ++j) w += char(gen() % 4);
+      string p = i % 2 ? encode_str("abbAbaBab") : "";
+      words.push_back(free_reduce(p + w + inv_word(p)));
+    }
+    FrontierDistance prefix(false, words[0]), suffix(true, words[0]);
+    for (int n = 0; n < 90; ++n) {
+      prefix.insert(words[n]);
+      suffix.insert(words[n]);
+      for (const string &w : words) {
+        size_t a = 1000, b = 1000;
+        for (int j = 0; j <= n; ++j) {
+          a = min(a, free_reduce(inv_word(w) + words[j]).size());
+          b = min(b, free_reduce(w + inv_word(words[j])).size());
+        }
+        assert(prefix.distance(w) == a);
+        assert(suffix.distance(w) == b);
+      }
+    }
+  }
   test_scores_and_turns();
   cout << "[test_bbeam_core] 1. Testing hww34::Collector fast vs slow multiplication & kernel benchmarks ...\n";
   hww34::Collector hww;
@@ -227,6 +314,12 @@ int main() {
   BurnsideQuotientDFA dfa3;
   dfa3.build(3);
   assert(dfa3.num_states == 3125U);
+  check_fox(3, dfa3);
+  {
+    BurnsideQuotientDFA dfa4;
+    dfa4.build(4);
+    check_fox(4, dfa4);
+  }
 
   IncrementalFoxWorkspace fws(dfa3.num_states);
   vector<uint32_t> pref;
@@ -395,6 +488,7 @@ int main() {
   {
     auto build_stock_bricks = [&](int max_p, bool l_only) {
       vector<RootBrick> bks;
+      DeltaCache deltas;
       set<string> seen_roots;
       auto add_fam = [&](const string &prim, int min_m) {
         set<string> rots;
@@ -408,7 +502,9 @@ int main() {
           if (!seen_roots.insert(s).second) continue;
           string si = inv_word(s), s5_inv;
           for (int k = 0; k < 5; ++k) s5_inv += si;
-          bks.push_back(RootBrick{s, s5_inv, int(s.size()), min_m, c33.coords_encoded(hww, s5_inv)});
+          auto delta = c33.coords_encoded(hww, s5_inv);
+          assert(fifth_delta(deltas, hww, c33, s, s5_inv, true) == delta);
+          bks.push_back(RootBrick{s, s5_inv, int(s.size()), min_m, delta});
         }
       };
       int eff_p = l_only ? min(max_p, 5) : max_p;
@@ -592,6 +688,28 @@ int main() {
     }
   }
 
+  // Isolate dynamic contacts. A^25 wins on score, but A^15 is already
+  // the tau_a mirror of the seed. Protect it even in a one-slot heap.
+  {
+    const string seed(15, char(0));
+    MirrorIndex mirrors;
+    mirrors.add_map(tau_a_enc);
+    mirrors.remember(seed, false);
+    FlatSeenFilter seen(512);
+    unordered_map<string, central33::ZVec> cache;
+    vector<CyclicCand> heap, priority;
+    expand_cyclic_parent_production(0, seed, {}, dfa3, hww, c33, {}, vector<BrickTrieNode>(1),
+        false, false, false, false, 40, 15, 1, {}, {{seed, 0}}, {}, seen, fws, pref, cache, heap,
+        priority, &mirrors);
+    assert(heap.size() == 1 && heap.front().next_canon == string(25, char(2)));
+    assert(priority.size() == 1 && priority.front().next_canon == string(15, char(2)));
+    for (const auto &aut : get_wb2_auts()) {
+      MirrorIndex idx;
+      idx.add_map(aut.second);
+      idx.remember(apply_wb2_enc(aut.second, J2), false);
+      assert(idx.keys.count(wyhash_str(canon_rot(J2))) == 1);
+    }
+  }
   cout << "[test_bbeam_core] ALL C++ BBEAM/HWW/CENTRAL33 UNIT TESTS PASSED!\n";
   return 0;
 }

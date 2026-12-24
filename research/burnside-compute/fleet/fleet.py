@@ -50,8 +50,8 @@ import target_net  # noqa: E402
 from gems import SIGNED_PERMS_WB2, detect_all_mirror_auts  # noqa: E402
 
 REMOTE_DIR = "gemini-a631-burnside-compute"
-ENGINE_SEARCH_VERSION = "bbeam-v9"
-C5BFS_ENGINE_VERSION = "c5bfs-v2"
+ENGINE_SEARCH_VERSION = "bbeam-v10"
+C5BFS_ENGINE_VERSION = "c5bfs-v3"
 BUILD_MANIFEST_SCHEMA = "build-v1"
 CERT_SCHEMA_VERSION = "cert-v2"
 STARTING_RESERVATION_TTL_SEC = 60.0
@@ -1223,7 +1223,7 @@ def read_linux_start_ticks(pid: int) -> int:
     if not os.path.exists(stat_p):
         return 0
     try:
-        raw = open(stat_p, "r", encoding="utf-8").read()
+        raw = pathlib.Path(stat_p).read_text(encoding="utf-8")
         rparen = raw.rfind(")")
         fields = raw[rparen + 2 :].split()
         # Field 22 in 1-based /proc/pid/stat is index 19 after "(comm) "

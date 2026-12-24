@@ -190,8 +190,8 @@ The Nielsen property (T) search has a different group and target.
    [The extraction test](notes/EXTRACTION.md) gives 2,713 pure probes
    after the sixteen forced identifications. A further merge suffices.
    For a length-twelve output keep its marking and entire orbit.
-   One excluded list, an excluded pair, or more than 168 distinct
-   ordered lists [suffice](notes/TWELVE.md). A timeout says nothing.
+   One excluded list, an excluded pair, or more than 36 distinct
+   ordered lists [suffice](../burnside-positions/Shift/Triple.md#4-a-stronger-spectral-cutoff). A timeout says nothing.
    Direct targets include the five hard types on
    [page 5 of Shift](sources/Burnside-Shift.tex). The other nine types
    alone leave both spectral optima unchanged.
@@ -201,8 +201,8 @@ The Nielsen property (T) search has a different group and target.
    cannot improve either baseline. Failure to extend one model is
    inconclusive. [Replay](code/collision/README.md) a candidate using
    exact rational arithmetic and explicit free-group fifth-power
-   products. With the stated inputs, total cost **at most 5.061238**
-   for $L$ or **strictly below $251251/5345$** for $W$ suffices.
+   products. With the [geodesic inputs](../burnside-positions/Shift/Geodesic.md),
+   total cost **at most 5.116284** for $L$ or **at most 69.278** for $W$ suffices.
    Neither certificate is in hand.
 
 ## 1. Separate a moving shear from a stable one · [#48](https://github.com/agalatan/math-lean/issues/48)
