@@ -163,6 +163,90 @@ class LaunchRecovery(unittest.TestCase):
             self.assertEqual(send.call_count, 1)
             self.assertEqual(json.loads(journal.read_text())["light"]["host"], "h2")
 
+    def test_stop_excludes_delayed_ssh_before_any_metadata(self):
+        lock, journal = fleet._controller_paths()
+        record = dict(host="h1", run_id="r", claim=SPEC["claim"])
+        fleet._save_dispatches(journal, {"light": record})
+
+        def local(h, cmd):
+            self.assertEqual(h, "h1")
+            p = subprocess.run(["bash", "-c", cmd], cwd=self.base, capture_output=True, text=True, timeout=5)
+            return p.returncode, p.stdout, p.stderr
+
+        with patch.object(fleet, "run_ssh", side_effect=local) as send:
+            with lock.open("a") as lf:
+                fcntl.flock(lf, fcntl.LOCK_EX)
+                self.assertFalse(fleet.stop_our_jobs(["h1"], lock_timeout_s=.02))
+                send.assert_not_called()
+            self.assertTrue(fleet.stop_our_jobs(["h1"]))
+            self.assertTrue(fleet.stop_our_jobs(["h1"]))  # repeatable
+        self.assertEqual(json.loads(journal.read_text()), {"light": record})
+        rc, _ = fleet.locked_reserve_and_spawn(self.base, SPEC, "r", "unit", SLOT, self.fail, probe_fn=host)
+        self.assertEqual(rc, 3)
+        self.assertFalse(self.meta.exists())
+
+    def test_surviving_solver_retains_full_reservation(self):
+        h = host("h1")
+        proc = dict(ours=True, affinity="6-7", cpu_pct=200., mem_pct=1.6,
+                    cmd="jobs/.pin.light.r.1/bbeam --mode collapse --name light --beam 100")
+        h.update(free_cores_est=6, processes=[proc], all_pinned_cores=[6, 7], mem_avail_kib=int(13.75 * (1 << 20)))
+        m = dict(job="light", run_id="r", state="RUNNING", claim=SPEC["claim"], **SLOT)
+        h["job_metas"]["light"] = m
+        for live in (True, False):
+            m["live"] = live
+            self.assertEqual(fleet.compute_host_slot_budget(h)[2], [dict(cores=2, core_range="4-5", mem_gb=4)])
+            allowed, reason = fleet.check_locked_launch_eligibility(
+                h, dict(SPEC, id="other"), dict(cores=2, core_range="4-5", mem_gb=6))
+            self.assertFalse(allowed)
+            self.assertIn("4G", reason)
+
+    def test_wrapper_exits_during_probe_and_leaves_solver(self):
+        _, journal = fleet._controller_paths()
+        fleet._save_dispatches(journal, {"light": dict(host="h1", run_id="r", claim=SPEC["claim"])})
+        m = dict(job="light", state="STARTING", claim=SPEC["claim"], run_id="r", created_ts=time.time())
+        self.meta.write_text(json.dumps(m))
+        (self.base / "next").write_text(json.dumps(dict(m, state="RUNNING", pid=9999999, start_ticks=1)))
+        ps = self.base / "ps"
+        ps.write_text("""#!/bin/sh
+case "$*" in *etime,args*)
+    if test -f next; then
+        mv next jobs/light.meta.json
+        echo "765 50 0 00:01 $PWD/jobs/.pin.light.r.9999999/bbeam --mode collapse --name light --beam 100" > current
+    else
+        cat current
+    fi
+esac
+""")
+        ps.chmod(0o700)
+
+        def local(h, cmd, timeout):
+            p = subprocess.run(["bash", "-c", cmd], cwd=self.base, capture_output=True, text=True,
+                               timeout=timeout, env={**os.environ, "PATH": str(self.base) + ":" + os.environ["PATH"]})
+            return p.returncode, p.stdout, p.stderr
+
+        with patch.object(fleet, "run_ssh", local):
+            first = fleet.probe_host("h1", resources_only=True)
+            after = fleet.probe_host("h1", resources_only=True)
+            ps.write_text("#!/bin/sh\nexit 1\n")
+            failed = fleet.probe_host("h1", resources_only=True)
+        self.assertTrue(first["job_metas"]["light"]["live"])
+        self.assertFalse(after["job_metas"]["light"]["live"])
+        self.assertTrue(fleet._has_job_writer(after, "light"))
+        self.assertTrue(failed["job_metas"]["light"]["writer_uncertain"])
+        for h in (first, after, failed):
+            state = {"hosts": [host("h2"), dict(h, proof_scan_complete=True)]}
+            with patch.object(fleet, "probe_fleet", return_value=state), \
+                    patch.object(fleet, "build_scheduled_job_specs", return_value=[SPEC]), \
+                    patch.object(fleet, "run_ssh") as send:
+                self.assertFalse(fleet.launch_safe_shards(["h2", "h1"]))
+                send.assert_not_called()
+                self.assertEqual(json.loads(journal.read_text())["light"]["run_id"], "r")
+
+    def test_unavailable_host_means_incomplete_proof_scan(self):
+        state = {"hosts": [host("h2"), dict(host="h1", reachable=False)]}
+        self.assertEqual(fleet.select_jobs_for_launch([SPEC], state, 1), [])
+        self.assertEqual(fleet.select_jobs_for_launch([SPEC], state, 1, rerun_finished=True), [SPEC])
+
     def test_partial_install_stop(self):
         self.meta.write_text(json.dumps(dict(job="light", state="RUNNING")))
         pending = self.jobs / "queued.meta.json"
@@ -203,9 +287,9 @@ class LaunchRecovery(unittest.TestCase):
         unit = "gemini-a631-stage-123"
         for state, busy in (("active", True), ("activating", True), ("inactive", False)):
             with patch.object(fleet.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, state)):
-                self.assertEqual(fleet._stage_may_be_active(unit), busy)
+                self.assertEqual(fleet._scope_may_be_active(unit), busy)
         with patch.object(fleet.subprocess, "run", side_effect=OSError):
-            self.assertTrue(fleet._stage_may_be_active(unit))
+            self.assertTrue(fleet._scope_may_be_active(unit))
         h = host("h1")
         h.update(ci_runner_active=True, nproc=48, free_cores_est=42, all_pinned_cores=[46, 47])
         h["job_metas"]["__stage__"] = dict(unit=unit, state="STARTING", live=True,

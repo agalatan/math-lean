@@ -82,13 +82,16 @@ see it. The launch deadline assumes synchronized controller and host clocks.
 * If the result is unknown, check `status`, restore connectivity and repeat
   `launch` with the original host included. Pending attempts remain excluded from
   reassignment, even with `--rerun-finished`. This includes a solver that is still
-  writing after its Python worker exited. If a request never reserved a worker,
+  writing after its Python worker exited. The solver keeps its CPU and full memory
+  reservation until the process and its scope have exited. If a request never reserved a worker,
   the controller checks under the host lock and reserves that unused spec filename
   against a late launch before making the job eligible again.
 * `STARTING` records reserve capacity. They do not confirm a live worker.
   A disconnected stage can continue compiling, so its CPU and memory remain
   reserved until the host can confirm that the scope has finished.
 * To stop this installation's jobs, use `python3 fleet/fleet.py stop --hosts big`.
+  Run this from the same controller account. Stop locks the dispatch journal and
+  cancels outstanding IDs on each selected host before looking for running jobs.
   Check the exit code and follow up with `status`. A busy lock or uncertain ownership
   can leave workers running. Restore any missing installation and retry the stop.
   Never signal a process on the strength of a PID alone.
@@ -98,6 +101,8 @@ see it. The launch deadline assumes synchronized controller and host clocks.
 The dashboard separates the active attempt from a previously verified proof of
 the same claim. Solver output marked `SOLVED` is provisional. The checker must
 accept the proof for its exact claim before the dashboard credits it.
+For a bidirectional search, the reported minimum gap compares one pair of
+leaders per step. A closer pair can exist elsewhere in the beams.
 Keep both the raw `certs/<job>.<run_id>.cert` and its matching `.proof.json`
 record. The `.accepted.json` file is a convenience pointer. If the per-run record
 is damaged but the pointer still matches verified metadata and the raw bytes, a
@@ -107,7 +112,7 @@ too. The probe checks its certificate with the same verifier.
 Resource discovery runs separately from proof replay. A bounded scan prioritizes
 active records and checks each digest and claim. Identical proof bytes for the same
 claim and verifier share a replay within that scan. An incomplete scan keeps the
-host visible and defers normal launches. Inspect `status --json` for the failing
+host visible and defers normal launches. An unreachable host also defers them. Inspect `status --json` for the failing
 host and `proof_scan_error`. An explicit `--rerun-finished` permits redundant searches
 and still respects active or unresolved dispatches.
 

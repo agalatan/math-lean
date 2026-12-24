@@ -115,6 +115,7 @@ class DashboardBindingTest(unittest.TestCase):
         text = dashboard.render_terminal_snapshot(snapshot(h))
         self.assertIn("INCOMPLETE PROOF SCAN (deadline)", text)
         self.assertIn("step 29/60", text)
+        self.assertIn("min_sampled_gap=7", text)
 
     @unittest.skipUnless(shutil.which("node"), "optional browser-script smoke test needs Node")
     def test_real_refresh_function_uses_bound_status_and_counts(self):
@@ -143,7 +144,7 @@ refresh().then(() => console.log(JSON.stringify(nodes)));
         self.assertIn("retained proof", queue)
         self.assertIn("run r1", queue)
         self.assertIn("run r2: UNVERIFIED", queue)
-        self.assertNotIn("smallest pair gap", queue)
+        self.assertNotIn("smallest sampled leader gap", queue)
 
 
 if __name__ == "__main__":

@@ -469,7 +469,7 @@ async function refresh() {
       const capL = t.max_len ?? meta.default_cap;
       const foxStr = (t.min_fox !== undefined && t.min_fox !== null) ? `; min R\u2084 Fox dist ${t.min_fox}` : '';
       const runLenHtml = isPairGapRun
-        ? `started at pair gap ${sLen}; smallest pair gap <strong>${mLen}</strong>; pair gap now ${cLen} (per-word cap ${capL})${foxStr}`
+        ? `started at pair gap ${sLen}; smallest sampled leader gap <strong>${mLen}</strong>; pair gap now ${cLen} (per-word cap ${capL})${foxStr}`
         : `started at ${sLen} letters; shortest reached <strong>${mLen}</strong>; best now ${cLen} (up to ${capL} allowed)${foxStr}`;
       runRows.push(`<tr>
         <td>
@@ -601,7 +601,7 @@ async function refresh() {
           const cLen = t.cur_len ?? mLen;
           const capL = t.max_len ?? meta.default_cap;
           wordHtml = isGapJob
-            ? `started at pair gap ${sLen}; smallest pair gap <strong>${mLen}</strong>; pair gap now ${cLen} (per-word cap ${capL})${invLine}`
+            ? `started at pair gap ${sLen}; smallest sampled leader gap <strong>${mLen}</strong>; pair gap now ${cLen} (per-word cap ${capL})${invLine}`
             : `started at ${sLen} letters; shortest reached <strong>${mLen}</strong>; best now ${cLen} (up to ${capL} allowed)${invLine}`;
         }
       } else if (status === 'NO_HIT') {
@@ -610,7 +610,7 @@ async function refresh() {
         progHtml = t ? `<div>step ${t.step} of ${t.max_steps}</div><div class="pbar-bg"><div class="pbar-fill" style="width:${pct}%"></div></div>` : `<div>completed</div>`;
         wordHtml = t
           ? (isGapJob
-              ? `started at pair gap ${t.start_len ?? meta.default_start_len}; smallest pair gap ${t.min_len} (${(t.visited||0).toLocaleString()} visited)${invLine}`
+              ? `started at pair gap ${t.start_len ?? meta.default_start_len}; smallest sampled leader gap ${t.min_len} (${(t.visited||0).toLocaleString()} visited)${invLine}`
               : `started at ${t.start_len ?? meta.default_start_len} letters; shortest reached ${t.min_len} (${(t.visited||0).toLocaleString()} visited)${invLine}`)
           : `completed current search configuration without proof${invLine}`;
       } else if (status === 'FAILED' || status === 'UNVERIFIED') {
@@ -933,7 +933,7 @@ def render_terminal_snapshot(st: dict) -> str:
                 metrics = "no matching telemetry"
             else:
                 length = (
-                    f"start_gap={t.get('start_len','-')} min_gap={t.get('min_len','-')} gap_now={t.get('cur_len','-')}"
+                    f"start_gap={t.get('start_len','-')} min_sampled_gap={t.get('min_len','-')} gap_now={t.get('cur_len','-')}"
                     if row["mode"] == "bidir-eq"
                     else f"start={t.get('start_len','-')} shortest={t.get('min_len','-')} now={t.get('cur_len','-')}"
                 )

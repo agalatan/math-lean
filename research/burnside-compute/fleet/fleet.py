@@ -504,8 +504,12 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
             else:
                 our_unpinned_cores += max(1, int(math.ceil(float(p.get("cpu_pct", 0.0)) / 100.0)))
 
-    for m in (hinfo.get("job_metas") or {}).values():
-        if isinstance(m, dict) and m.get("live") and m.get("state") in ("RUNNING", "STARTING"):
+    for jid, m in (hinfo.get("job_metas") or {}).items():
+        if not isinstance(m, dict):
+            continue
+        # The solver can still grow up to MemoryMax even if its Python wrapper has died.
+        # Affinities are unioned and RAM is charged once, independent of measured RSS.
+        if (m.get("live") and m.get("state") in ("RUNNING", "STARTING")) or _has_job_writer(hinfo, jid):
             m_cores = parse_core_list(str(m.get("core_range", "")), nproc)
             if m_cores and len(m_cores) < nproc:
                 pinned_busy |= m_cores
@@ -834,6 +838,9 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
 
 def _has_job_writer(h: dict, jid: str) -> bool:
     """A pinned solver can outlive the Python process recorded in the job metadata."""
+    meta = (h.get("job_metas") or {}).get(jid)
+    if isinstance(meta, dict) and meta.get("writer_uncertain"):
+        return True
     return any(p.get("ours") and f" {jid} " in f" {p.get('cmd', '')} " for p in h.get("processes", []))
 
 
@@ -976,6 +983,10 @@ def check_locked_launch_eligibility(
     return True, "ok"
 
 
+def _missing_proof_scan(h: dict) -> bool:
+    return h.get("reachable") is False or h.get("proof_scan_complete") is False
+
+
 def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun_finished: bool = False) -> list:
     """Pick up to max_count queued jobs, refusing duplicate live jobs, giving unattempted jobs a turn before
     retrying REJECTED_CERT / FAILED_SOLVER runs (so repeated failures on early entries never starve later J_2 jobs),
@@ -984,7 +995,7 @@ def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun
     if max_count <= 0:
         return []
     # Absence of a proof in an incomplete scan does not authorize an automatic rerun elsewhere.
-    if not rerun_finished and any(h.get("proof_scan_complete") is False for h in fleet_state.get("hosts", [])):
+    if not rerun_finished and any(_missing_proof_scan(h) for h in fleet_state.get("hosts", [])):
         return []
     unattempted = []
     retryable_failed = []
@@ -1813,9 +1824,9 @@ def _probe_proofs(host: str, manifest_claims: dict, deadline: float) -> dict:
         return {"verified_certs": [], "proof_scan_complete": False, "proof_scan_error": str(exc)[:200]}
 
 
-def _stage_may_be_active(unit: str) -> bool:
-    """A disconnected coordinator can leave its systemd scope compiling beyond the reservation TTL."""
-    if not isinstance(unit, str) or not unit.startswith(("gemini-a631-stage-", "gemini-a631-stest-")):
+def _scope_may_be_active(unit: str) -> bool:
+    """A disconnected coordinator can leave its compiler or solver alive in a systemd scope."""
+    if not isinstance(unit, str) or not unit.startswith(("gemini-a631-stage-", "gemini-a631-stest-", "gemini-a631-bc-")):
         return True
     try:
         result = subprocess.run(
@@ -1926,26 +1937,6 @@ def proc_is_ours(pid_i, cmd_s):
                 return True
     return False
 
-ps_out = sh("ps -eo pid,pcpu,pmem,etime,args 2>/dev/null | grep -E 'bbeam|c5bfs|_run-job|\\./fox|\\./jsearch|li_sub\\.py|sos_pincer|target_net' | grep -v grep")
-procs = []
-for ln in ps_out.splitlines():
-    parts = ln.strip().split(None, 4)
-    if len(parts) == 5:
-        pid, pcpu, pmem, etime, args = parts
-        if args.startswith("bash -c ") or args.startswith("setsid ") or "_run-job" in args:
-            continue
-        pid_i = int(pid)
-        aff = sh(f"taskset -cp {pid_i} 2>/dev/null").split(":")[-1].strip() if os.path.exists("/usr/bin/taskset") else ""
-        procs.append({
-            "pid": pid_i,
-            "cpu_pct": float(pcpu),
-            "mem_pct": float(pmem),
-            "elapsed": etime,
-            "affinity": aff,
-            "cmd": args,
-            "ours": proc_is_ours(pid_i, args),
-        })
-
 # Inspect ALL userland CPU affinities & total host CPU% without collecting foreign command lines!
 all_pinned_cores = set()
 if os.path.isdir("/proc"):
@@ -2040,11 +2031,46 @@ for mf in meta_files:
                 cts = float(m.get("created_ts", 0.0) or 0.0)
                 is_live = (cts > 0.0 and -5.0 <= (now_probe - cts) < STARTING_TTL_S)
                 if jid == "__stage__" and not is_live:
-                    is_live = _stage_may_be_active(m.get("unit"))
+                    is_live = _scope_may_be_active(m.get("unit"))
             m["live"] = is_live
             job_metas[jid] = m
     except Exception:
         pass
+
+# Check writers after recording wrapper liveness. A dead wrapper cannot start a child
+# after this snapshot. If it was alive when checked, its reservation already protects it.
+procs = []
+try:
+    ps = subprocess.run(["ps", "-ww", "-eo", "pid,pcpu,pmem,etime,args"], capture_output=True,
+                        text=True, errors="replace")
+    process_lines = ps.stdout.splitlines()
+    ps_ok = ps.returncode == 0 and any(line.lstrip()[:1].isdigit() for line in process_lines)
+except OSError:
+    process_lines, ps_ok = [], False
+for ln in process_lines:
+    parts = ln.strip().split(None, 4)
+    if len(parts) != 5 or not parts[0].isdigit():
+        continue
+    pid, pcpu, pmem, etime, args = parts
+    if not any(x in args for x in ("bbeam", "c5bfs", "./fox", "./jsearch", "li_sub.py", "sos_pincer", "target_net")):
+        continue
+    if args.startswith(("bash -c ", "setsid ")) or "_run-job" in args or "grep " in args:
+        continue
+    pid_i = int(pid)
+    aff = sh(f"taskset -cp {pid_i} 2>/dev/null").split(":")[-1].strip() if os.path.exists("/usr/bin/taskset") else ""
+    procs.append({
+        "pid": pid_i,
+        "cpu_pct": float(pcpu),
+        "mem_pct": float(pmem),
+        "elapsed": etime,
+        "affinity": aff,
+        "cmd": args,
+        "ours": proc_is_ours(pid_i, args),
+    })
+for m in job_metas.values():
+    if m.get("state") in ("RUNNING", "STOPPED") and not m.get("live"):
+        unit = m.get("unit")
+        m["writer_uncertain"] = not ps_ok or bool(unit and _scope_may_be_active(unit))
 
 for tf in sorted(glob.glob(os.path.join(base, "telemetry", "*.jsonl"))):
     try:
@@ -2091,7 +2117,7 @@ print(json.dumps({
 }))
 PY
 """
-    probe_script = probe_script.replace("# STAGE_SCOPE_HELPER", inspect.getsource(_stage_may_be_active))
+    probe_script = probe_script.replace("# STAGE_SCOPE_HELPER", inspect.getsource(_scope_may_be_active))
     rc, out, err = run_ssh(host, probe_script, timeout=max(0.0, deadline - time.monotonic()))
     pmeta = DROPLET_PRICING.get(host, {
         "display_name": host,
@@ -2505,6 +2531,15 @@ def _save_dispatches(path: pathlib.Path, records: dict) -> None:
     os.replace(tmp, path)
 
 
+def _exclude_late_dispatch(jobs: pathlib.Path, jid: str, rid: str) -> None:
+    """With the host lock held, prevent delayed commands from reserving this specific ID."""
+    try:
+        with (jobs / f"{jid}.{rid}.spec.json").open("x", encoding="utf-8") as out:
+            json.dump({"cancelled": True, "run_id": rid}, out)
+    except FileExistsError:
+        pass  # The host refuses to reserve an ID twice, including previously cancelled IDs.
+
+
 def _fence_missing_run(base: pathlib.Path, jid: str, rid: str) -> bool:
     """Resolve disconnect-before-reservation without racing a delayed SSH command.
 
@@ -2527,11 +2562,7 @@ def _fence_missing_run(base: pathlib.Path, jid: str, rid: str) -> bool:
             tmp.write_text(json.dumps(m), encoding="utf-8")
             os.replace(tmp, meta)
             return True
-        try:
-            with (jobs / f"{jid}.{rid}.spec.json").open("x", encoding="utf-8") as out:
-                json.dump({"cancelled": True, "run_id": rid}, out)
-        except FileExistsError:
-            pass  # A previous reservation or cancellation already excludes this ID.
+        _exclude_late_dispatch(jobs, jid, rid)
         return True
 
 
@@ -2541,6 +2572,7 @@ import fcntl, json, os, pathlib, time
 STARTING_RESERVATION_TTL_SEC = {STARTING_RESERVATION_TTL_SEC!r}
 {inspect.getsource(is_starting_reservation_active)}
 {inspect.getsource(acquire_lock_with_deadline)}
+{inspect.getsource(_exclude_late_dispatch)}
 {inspect.getsource(_fence_missing_run)}
 if _fence_missing_run(pathlib.Path.home() / {REMOTE_DIR!r}, {jid!r}, {rid!r}):
     print("CANCELLED", {rid!r})
@@ -2576,6 +2608,12 @@ def _pending_jobs(records: dict, state: dict) -> bool:
     return unresolved
 
 
+def _controller_paths() -> tuple:
+    state_dir = pathlib.Path.home() / ".local" / "state" / REMOTE_DIR
+    state_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    return state_dir / "launch.lock", state_dir / "launches.json"
+
+
 def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool = False) -> bool:
     """Launch preflighted finiteness & J_2 shards strictly within cumulative AGENTS.md §5a budgets.
     Returns False (causing CLI exit 1) if any planned launch fails closed under the remote host lock.
@@ -2584,10 +2622,7 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
         raise SystemExit(f"ERROR: --max-share must be in (0.0, 0.5] per AGENTS.md §5a (got {max_share})")
 
     hosts = dedupe_hosts(hosts)
-    state_dir = pathlib.Path.home() / ".local" / "state" / REMOTE_DIR
-    state_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
-    journal = state_dir / "launches.json"
-    lock_path = state_dir / "launch.lock"
+    lock_path, journal = _controller_paths()
     with open(lock_path, "w", encoding="utf-8") as lock_f:
         fcntl.flock(lock_f.fileno(), fcntl.LOCK_EX)
         specs = build_scheduled_job_specs()
@@ -2598,7 +2633,7 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
         any_failed = _pending_jobs(records, state)
         _save_dispatches(journal, records)
         specs = [sp for sp in specs if sp["id"] not in records]
-        if not rerun_finished and any(h.get("proof_scan_complete") is False for h in state["hosts"]):
+        if not rerun_finished and any(_missing_proof_scan(h) for h in state["hosts"]):
             print("[launch] Proof replay incomplete. Deferring automatic launches until a complete scan.")
             return False
 
@@ -2725,6 +2760,7 @@ def stop_host_jobs_local(
     killpg_fn=None,
     stop_unit_fn=None,
     lock_timeout_s: float = 15.0,
+    dispatches: dict = None,
 ) -> list:
     """Stop live `RUNNING` PGIDs (verified via `/proc`) AND revoke pending `STARTING` reservations
     atomically under `jobs/.host_launch.lock` so queued workers abort on startup instead of running post-stop.
@@ -2738,6 +2774,8 @@ def stop_host_jobs_local(
     base_p = pathlib.Path(base_dir).resolve()
     jobs_dir = base_p / "jobs"
     if not jobs_dir.is_dir():
+        if dispatches:
+            return ["INDETERMINATE: missing job directory for outstanding dispatches"]
         return ["no job metadata files"]
 
     lock_p = jobs_dir / ".host_launch.lock"
@@ -2745,9 +2783,17 @@ def stop_host_jobs_local(
     with open(lock_p, "w", encoding="utf-8") as lf:
         if not acquire_lock_with_deadline(lf, lock_timeout_s):
             return [f"INDETERMINATE: host launch lock busy for > {lock_timeout_s:.1f}s (staging/launch); nothing stopped"]
+        # A timed-out SSH request may still be in transit. Fence its immutable spec path
+        # under the reservation lock even if there are no metadata files yet.
+        for jid, rid in (dispatches or {}).items():
+            try:
+                _exclude_late_dispatch(jobs_dir, jid, rid)
+                messages.append(f"{jid}: fenced dispatch {rid}")
+            except OSError as exc:
+                messages.append(f"INDETERMINATE: cannot fence {jid} run {rid}: {exc}")
         metas = sorted(_glob.glob(str(jobs_dir / "*.meta.json")))
         if not metas:
-            return ["no job metadata files"]
+            return messages or ["no job metadata files"]
         for mf in metas:
             try:
                 m = json.loads(pathlib.Path(mf).read_text(encoding="utf-8"))
@@ -2806,16 +2852,36 @@ def stop_failed(messages: list) -> bool:
     return any(str(m).startswith("INDETERMINATE") or "REFUSED" in str(m) for m in messages)
 
 
-def stop_our_jobs(hosts: list) -> bool:
+def stop_our_jobs(hosts: list, lock_timeout_s: float = 15.0) -> bool:
     """Stop ONLY live RUNNING process groups verified via /proc AND revoke pending STARTING reservations.
     Returns False (CLI exit 1) on any unreachable host, indeterminate stop, or refused live group.
     """
-    hosts = dedupe_hosts(hosts)
+    lock_path, journal = _controller_paths()
+    with lock_path.open("a", encoding="utf-8") as lf:
+        if not acquire_lock_with_deadline(lf, lock_timeout_s):
+            print("[stop] INDETERMINATE: controller is busy dispatching jobs")
+            return False
+        records = json.loads(journal.read_text(encoding="utf-8")) if journal.exists() else {}
+        all_ok = True
+        for h in dedupe_hosts(hosts):
+            if h == "local":
+                continue
+            dispatches = {jid: r["run_id"] for jid, r in records.items() if r["host"] == h}
+            rc, out, err = run_ssh(h, _build_stop_script(dispatches))
+            msg = out.strip() or err.strip() or "missing stop acknowledgement"
+            print(f"[stop:{h}] (rc={rc}) {msg}")
+            if rc != 0 or not out.strip() or stop_failed(out.splitlines()):
+                all_ok = False
+        # Keep the journal until a fresh scan confirms that every writer has exited.
+        return all_ok
+
+
+def _build_stop_script(dispatches: dict) -> str:
     # Send the bounded lock, atomic revocation and exit rules with this client, including to a
     # partially staged host. Without an installed ownership verifier, never signal a RUNNING group.
     helpers = "\n".join(inspect.getsource(fn) for fn in
-                        (acquire_lock_with_deadline, stop_host_jobs_local, stop_failed))
-    stop_script = f"""python3 - << 'PY'
+                        (acquire_lock_with_deadline, _exclude_late_dispatch, stop_host_jobs_local, stop_failed))
+    return f"""python3 - << 'PY'
 import fcntl, json, os, pathlib, subprocess, sys, time
 base = pathlib.Path.home() / {REMOTE_DIR!r}
 sys.path.insert(0, str(base / "fleet"))
@@ -2825,22 +2891,12 @@ except Exception:
     verify_meta_ownership = None
 
 {helpers}
-messages = stop_host_jobs_local(base)
+messages = stop_host_jobs_local(base, dispatches={dispatches!r})
 for message in messages:
     print(message)
 sys.exit(int(stop_failed(messages)))
 PY
 """
-    all_ok = True
-    for h in hosts:
-        if h == "local":
-            continue
-        rc, out, err = run_ssh(h, stop_script)
-        msg = out.strip() or err.strip() or "no active gemini-a631 jobs"
-        print(f"[stop:{h}] (rc={rc}) {msg}")
-        if rc != 0 or stop_failed(out.splitlines()):
-            all_ok = False
-    return all_ok
 
 
 def print_status_report(state: dict) -> None:
