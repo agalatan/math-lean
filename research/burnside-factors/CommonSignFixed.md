@@ -156,7 +156,7 @@ The proofs in §§2–4 work in an arbitrary exponent-five quotient
 $Q$ of $B$ **provided** the two signs and the shear descend.
 In particular they descend to $Q=B/F$, because $F$ is characteristic.
 The ordinary finite-pair and adjacent-ascent inputs apply to the
-images of the marks. If the explicit pair is finite then its image
+images of the marks. If the explicit pair is finite then the image of $H$
 has finite conjugacy class in $Q$; the proof in §3 uses this fact,
 not an assumption that $\operatorname{FC}(Q)=1$.
 
