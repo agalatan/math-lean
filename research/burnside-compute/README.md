@@ -12,7 +12,11 @@ ends without a certificate gives no conclusion about that identity. **Finiteness
 remains open.**
 
 For the J₂ length budgets, the 210-letter search and local comparisons of
-both engines, see [How to choose a search cap](Search.md).
+both engines, see [How to choose a search cap](Search.md). For the SOS spectral
+pincer, Todd–Coxeter target synthesis, 34-generator HWW DAG, universal macro
+laws, and quotient invariants, see [Auxiliary routes and quotient invariants](docs/AuxiliaryRoutes.md).
+For every manifest and Heisenberg job's exact invariants and what a verified hit
+proves, see [Manifest target words and what a hit proves](docs/ManifestTargets.md).
 
 ## What is here
 
