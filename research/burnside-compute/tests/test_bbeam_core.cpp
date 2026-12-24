@@ -516,6 +516,54 @@ int main() {
       assert(full_d2 == quot_d2);
     }
 
+    // Route 4 (Task #835): compact33 brick profile (full F_5^33 rank in far fewer bricks than max_trie_p=6)
+    // and sound admissible HeavyTailReachTable lower bounds!
+    {
+      auto bks_c33 = build_root_bricks(hww, c33, 5, false, "compact33");
+      assert(bks_c33.size() < bks6.size());
+      vector<central33::ZVec> del_c33;
+      del_c33.reserve(bks_c33.size());
+      for (const auto &rb : bks_c33) del_c33.push_back(rb.z_delta);
+      // Must span ALL 33 standard unit basis vectors e_0..e_32 in F_5^33!
+      for (int q = 0; q < 33; ++q) {
+        central33::ZVec eq{};
+        eq[q] = 1;
+        assert(in_central33_brick_span(del_c33, eq));
+      }
+      assert(in_central33_brick_span(del_c33, z_pos34));
+      assert(in_central33_brick_span(del_c33, z_s1));
+
+      HeavyTailReachTable tbl;
+      tbl.build(del_c33, 3, 250000);
+      assert(tbl.complete_radius >= 2);
+      assert(tbl.lb_dist(0U) == 0);
+      // Every single heavy brick's nonzero tail has exact distance 1, and add/sub round-trips cleanly.
+      uint32_t sample_t = 0U;
+      for (const auto &rb : bks_c33) {
+        uint32_t t = pack_heavy_tail(rb.z_delta);
+        if (t != 0U) {
+          assert(tbl.lb_dist(t) == 1);
+          assert(sub_heavy_tail(add_heavy_tail(t, t), t) == t);
+          sample_t = t;
+        }
+      }
+      assert(sample_t != 0U);
+      // Positive34 requires >= 3 heavy turns under compact33 (actually 4!), so cannot bridge in <= 2 turns.
+      uint32_t pos_tail = pack_heavy_tail(z_pos34);
+      assert(tbl.lb_dist(pos_tail) >= 3);
+      assert(!tbl.can_bridge_in(pos_tail, {0U}, 2));
+
+      // Regression: empty heavy delta set (light_only) with complete_radius=1000000 must not truncate in uint8_t!
+      auto bks_lo = build_root_bricks(hww, c33, 5, true, "stock");
+      HeavyTailReachTable tbl_lo;
+      vector<central33::ZVec> del_lo;
+      for (const auto &rb : bks_lo) del_lo.push_back(rb.z_delta);
+      tbl_lo.build(del_lo, 3, 250000);
+      assert(tbl_lo.lb_dist(0U) == 0);
+      assert(tbl_lo.lb_dist(pos_tail) > 1000000);
+      assert(!tbl_lo.can_bridge_in(pos_tail, {0U}, 100));
+    }
+
     // Nonclosed DFA walk Fox L1 score: `abAbbbbb` (canon_rot = `abAbbbbb`) -> remove b^5 -> `b` with Fox=1!
     {
       auto pr_l = build_stock_bricks(5, true);

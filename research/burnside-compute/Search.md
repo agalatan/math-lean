@@ -99,6 +99,26 @@ Use the verifier's peak for the path in a successful certificate.
   afford every such turn on their side are indexed. These additional
   entries cost memory. Reflections and balancing both print ordinary
   `BIDIR_EQ` turns with literal positions, roots and lengths.
+* In `bbeam-v9`, the linear `--tail-prune` table uses the same fifth-power
+  moves as the span check, including the reflected special families for
+  the chosen seeds and brick profile. Let $t(w)$ be the last ten central
+  coordinates of $wR^{-1}$ for right seed $R$. For a signed reversal $T$
+  exchanging $L,R$, applying $T$ to $wR^{-1}$ gives $L^{-1}T(w)$, which
+  is central in the cover. Thus $t(T(w))=t(L)+T_*t(w)$. The solver builds
+  $T_*$ on the ten heavy basis vectors and checks that the other 23 have
+  zero heavy image. Balancing uses only single-letter fifths, also with
+  zero heavy image.
+
+  The distance test compares a new endpoint at depth $j$ with every
+  opposite tail and the reflected tails already reached on its own side.
+  A reflected mate in the current layer can still move once from its
+  parent. For a depth limit $d$ the two continuations therefore have at
+  most $2(d-j)+1$ turns together, even on the right. With no reflection,
+  the opposite frontier has already moved when processing the right, so
+  the last term drops to zero there. Beyond the complete table radius or
+  the comparison budget the solver keeps the candidate. The one- and
+  two-layer regression cases use $(ababABB)^{5j}$ and $(AABabab)^{5j}$,
+  with the ordinary left frontier empty.
 * [BF9](../burnside-frontier/notes/BRIDGE_GROWTH_AND_DECAGON_FRONTIER.md)
   and its [two-seam audit](../burnside-frontier/code/SyllableBridgeAndDecagonAudit.cpp)
   suggest testing length before building a prefix fifth in

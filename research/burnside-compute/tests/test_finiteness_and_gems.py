@@ -247,7 +247,7 @@ class TestFinitenessAndGems(unittest.TestCase):
         rep = hww_dag.run_dag_analysis()
         self.assertEqual(rep["num_hww_generators"], 34)
         self.assertEqual(rep["num_pc_actor_memberships"], 33)
-        self.assertEqual(len(rep["verified_macro_instantiations_on_g3_g4"]), 2)
+        self.assertGreaterEqual(len(rep["verified_macro_instantiations_on_g3_g4"]), 5)
 
     def test_09_bbeam_aaaaab5_full_match_regression_and_deterministic_j1(self):
         # Regression (codex-2f29): default --max-trie-p 5 dynamic periodic detector MUST collapse (aaaaab)^5 in 1 step!
@@ -2163,6 +2163,40 @@ class TestFinitenessAndGems(unittest.TestCase):
             with tempfile.TemporaryDirectory() as td:
                 subprocess.run([*verify, *pair, "--emit-factors", str(pathlib.Path(td) / "factors.json")],
                                input=result.stdout, capture_output=True, text=True, check=True)
+
+    def test_20_reflected_tail_pruning(self):
+        # The right seed can delete each AABabab fifth, the left seed
+        # needs the reflected move. The second layer must still see the
+        # reflection of a previously reached right endpoint.
+        rhs = "AABabab" * 5
+        lhs = "ababABB" * 5
+        for steps in (1, 2):
+            pair = ["--lhs", lhs * steps, "--rhs", rhs * steps]
+            cmd = [str(self.bbeam_bin), "--mode", "bidir-eq", "--class", "3", "--threads", "1",
+                   "--beam", "4", "--maxlen", str(len(lhs) * steps), "--steps", str(steps),
+                   "--tail-prune", *pair]
+            hit = subprocess.run(cmd, capture_output=True, text=True)
+            self.assertEqual(hit.returncode, 0, hit.stderr)
+            subprocess.run([sys.executable, "-O", str(ROOT / "verifier" / "verify_cert.py"), *pair],
+                           input=hit.stdout, capture_output=True, text=True, check=True)
+            blocked = subprocess.run([*cmd, "--no-mirror"], capture_output=True, text=True)
+            self.assertEqual(blocked.returncode, 2)
+            self.assertIn("Central33 span obstruction", blocked.stderr)
+
+        def schedule(**options):
+            job = dict(id="tail", mode="bidir-eq", lhs=lhs, tail_prune=True, max_len=36, **options)
+            spec, = fleet.build_scheduled_job_specs({"split_finiteness_jobs": [job], "j2_jobs": []}, self.hww)
+            self.assertIn("--tail-prune", spec["solver_argv_base"])
+
+        # A cyclic rotation preserves central coordinates but breaks the
+        # linear reflection. Neither cache entry may leak into stock.
+        rotated = rhs[1:] + rhs[:1]
+        schedule(rhs=rhs)
+        with self.assertRaisesRegex(ValueError, "Central33 span obstruction"):
+            schedule(rhs=rotated)
+        schedule(rhs=rotated, brick_profile="compact33")
+        with self.assertRaisesRegex(ValueError, "Central33 span obstruction"):
+            schedule(rhs=rotated)
 
     def test_19_explicit_mirror_preflight(self):
         # The unrestricted equality succeeds via baBA (test 18). An explicit

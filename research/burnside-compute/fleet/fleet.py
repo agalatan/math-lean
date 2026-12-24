@@ -49,7 +49,7 @@ import target_net  # noqa: E402
 from gems import SIGNED_PERMS_WB2, detect_all_mirror_auts  # noqa: E402
 
 REMOTE_DIR = "gemini-a631-burnside-compute"
-ENGINE_SEARCH_VERSION = "bbeam-v8"
+ENGINE_SEARCH_VERSION = "bbeam-v9"
 C5BFS_ENGINE_VERSION = "c5bfs-v2"
 BUILD_MANIFEST_SCHEMA = "build-v1"
 CERT_SCHEMA_VERSION = "cert-v2"
@@ -654,6 +654,15 @@ _SPECIAL_HEAVY_ROOTS_ASCII = (
     "ABaBBaBBBab",
 )
 
+_COMPACT33_EXTRA_HEAVY_ROOTS_ASCII = (
+    "AABabb",
+    "ABABab",
+    "AABBab",
+    "AAbbab",
+    "ABAbaBB",
+    "AABabAB",
+)
+
 
 def _normalize_f2_single_raw(w: str, jid: str, field_name: str) -> str:
     if not isinstance(w, str):
@@ -707,9 +716,12 @@ def _linear_reflections(lhs: str, rhs: str) -> tuple:
     return tuple(matches)
 
 
-def _get_static_brick_f5_basis(hww, max_trie_p: int, light_only: bool, mirrors: tuple = ()) -> dict:
+def _get_static_brick_f5_basis(hww, max_trie_p: int, light_only: bool, brick_profile: str = "stock",
+                               mirrors: tuple = ()) -> dict:
+    if brick_profile not in ("stock", "compact33"):
+        raise ValueError(f"Unsupported brick_profile: {brick_profile!r}")
     eff_p = min(max(3, min(6, int(max_trie_p))), 5) if light_only else max(3, min(6, int(max_trie_p)))
-    key = (eff_p, bool(light_only), mirrors)
+    key = (eff_p, bool(light_only), brick_profile, mirrors)
     if key in _STATIC_BRICK_BASIS_CACHE:
         return _STATIC_BRICK_BASIS_CACHE[key]
 
@@ -738,8 +750,11 @@ def _get_static_brick_f5_basis(hww, max_trie_p: int, light_only: bool, mirrors: 
                     extra_reps.add(w)
 
     if not light_only:
+        heavy_list = list(_SPECIAL_HEAVY_ROOTS_ASCII)
+        if brick_profile == "compact33":
+            heavy_list.extend(_COMPACT33_EXTRA_HEAVY_ROOTS_ASCII)
         seen_heavy_fams = set()
-        for hr in _SPECIAL_HEAVY_ROOTS_ASCII:
+        for hr in heavy_list:
             roots = (hr, target_net.inv_w(hr).translate(theta_tr))
             reflected = [r[::-1].translate(str.maketrans("abAB", m)) for r in roots for m in mirrors]
             for cand in (*roots, *reflected):
@@ -763,11 +778,12 @@ def _get_static_brick_f5_basis(hww, max_trie_p: int, light_only: bool, mirrors: 
     return basis
 
 
-def _in_static_brick_central33_span(hww, max_trie_p: int, light_only: bool, diff_word: str,
-                                    mirrors: tuple = ()) -> bool:
+def _in_static_brick_central33_span(
+    hww, max_trie_p: int, light_only: bool, diff_word: str, brick_profile: str = "stock", mirrors: tuple = ()
+) -> bool:
     c33 = target_net.Central33Collector(hww.rel)
     _, target_z = c33.collect(target_net.free_red(diff_word))
-    basis = _get_static_brick_f5_basis(hww, max_trie_p, light_only, mirrors)
+    basis = _get_static_brick_f5_basis(hww, max_trie_p, light_only, brick_profile=brick_profile, mirrors=mirrors)
     return not any(_reduce_f5_vec(basis, tuple(target_z)))
 
 
@@ -799,6 +815,18 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
         if max_root_len < 0:
             raise ValueError(f"Preflight failed for {jid}: max_root_len must be nonnegative")
         cfg_light_only = bool(raw.get("light_only", False))
+        cfg_brick_profile = raw.get("brick_profile", "stock")
+        cfg_tail_prune = raw.get("tail_prune", False)
+        if type(cfg_brick_profile) is not str or cfg_brick_profile not in ("stock", "compact33"):
+            raise ValueError(f"Preflight failed for {jid}: unsupported brick_profile={cfg_brick_profile!r}")
+        if type(cfg_tail_prune) is not bool:
+            raise ValueError(f"Preflight failed for {jid}: tail_prune must be a bool, got {cfg_tail_prune!r}")
+        if cfg_tail_prune and mode != "bidir-eq":
+            raise ValueError(f"Preflight failed for {jid}: tail_prune is only valid in bidir-eq mode")
+        if cfg_brick_profile == "compact33" and (cfg_light_only or cfg_trie_p != 5):
+            raise ValueError(
+                f"Preflight failed for {jid}: brick_profile='compact33' requires max_trie_p=5 and light_only=False"
+            )
 
         solver_cmd = [
             "./bin/bbeam",
@@ -818,6 +846,10 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             solver_cmd += ["--excursion", "--zeta", "0"]
         if raw.get("max_trie_p"):
             solver_cmd += ["--max-trie-p", str(cfg_trie_p)]
+        if cfg_brick_profile != "stock":
+            solver_cmd += ["--brick-profile", cfg_brick_profile]
+        if cfg_tail_prune:
+            solver_cmd.append("--tail-prune")
         if cfg_light_only:
             solver_cmd.append("--light-only")
         req_mirror = raw.get("req_mirror_aut", "")
@@ -845,10 +877,11 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             if max(len(lhs), len(rhs)) >= max_len:
                 raise ValueError(f"Preflight failed for {jid}: operand length >= max_len ({max_len})!")
             mirrors = () if cfg_light_only else _linear_reflections(lhs, rhs)
-            if not _in_static_brick_central33_span(hww, cfg_trie_p, cfg_light_only, diff_lr, mirrors):
+            if not _in_static_brick_central33_span(hww, cfg_trie_p, cfg_light_only, diff_lr,
+                                                  brick_profile=cfg_brick_profile, mirrors=mirrors):
                 raise ValueError(
                     f"Preflight failed for {jid}: Central33 span obstruction for linear move set "
-                    f"(max_trie_p={cfg_trie_p}, light_only={cfg_light_only})!"
+                    f"(max_trie_p={cfg_trie_p}, light_only={cfg_light_only}, brick_profile={cfg_brick_profile})!"
                 )
             solver_cmd += ["--lhs", lhs, "--rhs", rhs]
             claim.update({"lhs": lhs, "rhs": rhs})
@@ -896,6 +929,8 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             "steps": steps,
             "max_len": max_len,
             "max_trie_p": cfg_trie_p,
+            "brick_profile": cfg_brick_profile,
+            "tail_prune": cfg_tail_prune,
             "light_only": bool(raw.get("light_only", False)),
             "req_mirror_aut": req_mirror,
         }
