@@ -114,7 +114,7 @@ without requiring an exact word collapse to $\varepsilon$:
   and $S_6^{\ne 8}$ be the 46 cyclically reduced length-6 classes whose fifth
   powers vanish modulo $D_9$ in $Q_{14}(G_5)$. In both the order-$5^{56}$ finite
   5-group $Q_{14}(G_5)$ (which equals $Q_{15}(G_5)$ by
-  `research/burnside-5/code/collision/q15_stabilization.cpp`, [#868](https://github.com/agalatan/math-lean/pull/868))
+  [`q15_stabilization.cpp`](../../burnside-5/code/collision/q15_stabilization.cpp))
   and its order-$5^{54}$ quotient $Q_{14}(G_5 + S_6^{\ne 8})$, all pure $V^5$
   and $\gamma_3(F)^5$ vanish identically, yet $V \cong V_{3125}$ is the full
   order-$3{,}125$ free nilpotent class-3 exponent-5 group on $(c, d)$, with
@@ -134,12 +134,17 @@ without requiring an exact word collapse to $\varepsilon$:
      $$\lambda + \|E\|_1 \;\ge\; 185 > \frac{251251}{5345} \approx 47.006735$$
      for **every** such SOS identity for $W$.
 - **Consequence for next steps:** Adjoining **any single one** of the remaining
-  20 degree-8 length-6 fifth powers (including `AABBab` in `compact33`) drops
-  $|Q_{15}(G_5 + r^5)| = |Q_{14}(G_5 + r^5)|$ from $5^{56}$ to $5^{46}$ and
-  collapses $V$ to order $125$ ($T_c = T_d = 1$) across all finite 5-group
-  quotients of arbitrary class. Any successful cutting-plane equality fed to
-  `sos_sdp-v2 --equalities` must therefore incorporate at least one degree-8
-  length-6 (or length-$\ge 7$) ambient fifth power.
+  20 degree-8 length-6 fifth powers $r^5$ (including `AABBab` in `compact33`)
+  drops the **universal** finite 5-group quotient
+  $Q_{15}(G_5 + r^5) = Q_{14}(G_5 + r^5)$ from order $5^{56}$ to $5^{46}$,
+  where the marked subgroup $V$ has order $125$ ($T_c = T_d = 1$ while
+  $[c, d] \ne 1$); in every finite 5-group quotient of
+  $G_5 / \langle\!\langle r^5 \rangle\!\rangle$, the image of $V$ therefore has
+  order **at most $125$** (and $T_c = T_d = 1$). Any SOS + fifth-power
+  certificate beating either finiteness cutoff must incorporate **at least one**
+  ambient fifth power outside $S_{\le 5} \cup S_6^{\ne 8}$ (such as a degree-8
+  length-6 or length-$\ge 7$ fifth power) somewhere in the certificate supplied
+  via `--equalities` (individual helper equalities need not each contain one).
 
 ---
 
@@ -190,7 +195,8 @@ before launching paid searches to:
   Certifies the 25-coset Heisenberg class-2 pair $([[q^a, q], q],\, [[q^a, q], q^a])$
   and single-relator closing targets on $V_0$ (e.g. `V_Heisenberg_comm_u`
   closing at $625$ cosets over $\langle q \rangle$, bounding $|V_0| \le 3{,}125$),
-  alongside the 66-letter $S_1$ reversal relator certified by
+  alongside the $S_1$ reversal relator ($42$ cyclically reduced letters, $46$
+  freely reduced letters) certified by
   [`Reversal.lean`](../../burnside-5/Burnside5/Core/Reversal.lean) (`finite_of_rev`).
 - **`synthesize_zero_cover_target(w, hww, c33)` (`--synthesize-zero-cover`, `C`):**
   Given $w \in N$, greedily cancels the 10 heavy `Central33` coordinates
@@ -213,12 +219,17 @@ before launching paid searches to:
 In flat $\{a, b\}$ letters, the 34 HWW basis commutators grow to $|g_{34}| = 4{,}764$
 freely reduced letters, and the 33 non-defining generator-action relators
 $[g_j, g_i] = \text{tail}$ ($i \in \{1, 2\}$) range from $1{,}104$ to $41{,}886$
-cyclically reduced letters. By `PC34.tail_finite` in
-[`Lift/PC.md`](../../burnside-rank/Finiteness/Lift/PC.md) /
-[`Criterion.lean`](../../burnside-rank/Finiteness/Lift/Criterion.lean) (`**Lean**, local`),
-proving just those 33 generator-action memberships $[g_j, a], [g_j, b] \in \langle g_{j+1}, \dots, g_{34} \rangle_B$
-bounds $|B(2, 5)| \le 5^{34}$ directly by downward induction without coset
-enumeration.
+cyclically reduced letters. In
+[`Criterion.lean`](../../burnside-rank/Finiteness/Lift/Criterion.lean),
+`PC34.tail_finite` (`**Lean**, local`) proves `Finite G` for an arbitrary
+subgroup tower formed by adjoining one cyclic subgroup of exponent dividing $5$
+at a time, assuming the two generator-action memberships at each stage. As a
+paper and exact-script deduction in
+[`Lift/PC.md`](../../burnside-rank/Finiteness/Lift/PC.md) (`**P and C, author only**`),
+indexing $g_1, \dots, g_{34}$ by the 32 singleton commutator rows reduces those
+hypotheses to the **33 non-defining generator-action memberships**
+$[g_j, a], [g_j, b] \in \langle g_{j+1}, \dots, g_{34} \rangle_B$ and gives the
+explicit bound $|B(2, 5)| \le 5^{34}$ without coset enumeration.
 
 This route applies when working on high-weight HWW generators or subgroup towers
 (such as $S_1 = \langle g_3, g_4 \rangle$) where a single universal 2-variable
@@ -252,9 +263,11 @@ peaks in one compressed DAG step.
     collection on signed tuples in $\{\pm 1, \dots, \pm 34\}$, counting every
     defining swap, non-defining swap, `PC.md` actor row ($i \in \{1, 2\}$), and
     generator fifth power needed to collect the word in $R$. For instance,
-    collecting the 66-letter [`Reversal.lean`](../../burnside-5/Burnside5/Core/Reversal.lean)
-    relator $(3, 4, 3, 3, 4, 4, -3, -4, -3, -3, -4, -4)$ records its exact
-    non-defining commutator footprint inside $S_1$.
+    collecting the [`Reversal.lean`](../../burnside-5/Burnside5/Core/Reversal.lean)
+    relator tuple $(3, 4, 3, 3, 4, 4, -3, -4, -3, -3, -4, -4)$ ($84$ letters
+    before cancellation in reduced $g_3, g_4$; $46$ freely reduced; $42$
+    cyclically reduced) records its exact non-defining commutator footprint
+    inside $S_1$.
   - `dag_macro_search(...)` (`--macro-demo --emit-cert FILE`) runs a
     bidirectional beam over compressed signed generator tuples using short DAG
     fifth powers and pre-instantiated universal macro templates, then unfolds
@@ -276,10 +289,10 @@ homomorphic coordinate for beam scoring and admissible pruning).
 
 | Invariant / filter | Implementation | Mathematical object & scope | How it is used |
 |---|---|---|---|
-| **`Central33`** ($5^{67}$ cover) | [`engine/central33.hpp`](../engine/central33.hpp) (`CentralCollector`), [`finiteness/gems.py`](../finiteness/gems.py) (`Central33Collector`), label **C** | Central fifth-power extension $F / ([N, F] N^5)$ of order $5^{34 + 33} = 5^{67}$ with 199 sparse commutator tail rows dual to `BASIS_ROOTS_33`: indices `0..22` span all light fifth powers ($|r|_{\mathrm{cyc}} \le 5$); `23..31` span 9 length-6 classes; `32` (`scalar_Q6`) is the length-7 class `ABaBabb` (vanishing on **all** $|r|_{\mathrm{cyc}} \le 6$ fifth powers). | Preflight rejects `--light-only` jobs when `heavy_lee` ($\sum_{q=23}^{32} \min(z_q, 5 - z_q)$) $> 0$. In `bbeam.cpp`, each candidate updates `z[0..32]` incrementally in $O(33)$ byte operations (`step_coords` / `apply_theta`, `< 3 ns`) and adds `--zeta` $\times$ Lee defect to the beam score (heuristic ranking). |
-| **`--brick-profile compact33`** | [`engine/bbeam.cpp`](../engine/bbeam.cpp) (`build_static_bricks`), label **C** | Adjoins six $\theta$-closed length-6/7 root families (`AABabb`, `ABABab`, `AABBab`, `AAbbab`, `ABAbaBB`, `AABabAB`) to the `--max-trie-p 5` (`348`-root) static Trie. | Gives a compact static brick set of full rank $33$ over $\mathbb{F}_5$ on `Central33` (including `AABBab`, which kills the $Q_{15}(G_5)$ $V_{3125}$ obstruction) without expanding the static Trie to all $1{,}044$ length-6 roots. |
-| **`--tail-prune`** | [`engine/bbeam.cpp`](../engine/bbeam.cpp) (`HeavyTailReachTable`, `TailReflection`), label **C** | Exact BFS lower-bound table `dist` in $\mathbb{F}_5^{10}$ (`5^10 = 9,765,625` states, complete out to `complete_radius`, default depth $\le 3$ within `250,000` states) over the heavy tail deltas `z[23..32]` of all allowed static moves, accounting for `TailReflection` when linear reversal is active. | Sound admissible pruning in `--mode bidir-eq`: `can_bridge_in` drops a candidate only when $d_{\mathrm{BFS}}(t_{\mathrm{next}} - t_{\mathrm{opp}}) > \mathrm{rem\_steps}$ for **every** opposite-frontier tail (active only when `rem_steps <= complete_radius` and `opp_tails.size() <= 4096`, and disabled if dynamic heavy periods can fire). |
-| **`BF37AffineG4` ($\Phi_6$ and $A_U$)** | [`finiteness/gems.py`](../finiteness/gems.py) (`BF37AffineG4`), label **C** | Characteristic-0 cyclotomic affine action $\Phi_6 : G_4 \to \mathrm{Aff}(\mathbb{Z}[\zeta_5]^5)$ ($a(v) = S v - e_2 + e_4$, $b(v) = T v$ with $(T v)_j = \zeta^j v_j$, linear frame in $(\mathbb{Z}/5\mathbb{Z})^3$ and translation in $\mathbb{Z}^{20}$) killing all 160 roots of length $\le 4$, plus the projected signed double-area homomorphism $A_U : \ker(\Phi_6) \to \mathbb{Z}$ vanishing on all conjugated $|r| \le 4$ fifth powers across all 125 frames. | $O(|w|)$ exact integer invariant certifying $G_4 = F / S_{\le 4}$ nontriviality (`is_identity(w) == False` on $J_2$, $E_+$, $W_{54}$, etc., and `A_U != 0` on the 50-letter word of [`Short.lean`](../../burnside-5/Burnside5/Core/Short.lean)), proving any fifth-power certificate must use roots of cyclic length $\ge 5$. |
+| **`Central33`** ($5^{67}$ cover) | [`engine/central33.hpp`](../engine/central33.hpp) (`CentralCollector`), [`finiteness/gems.py`](../finiteness/gems.py) (`Central33Collector`), label **C** | Central fifth-power extension $F / ([N, F] N^5)$ of order $5^{34 + 33} = 5^{67}$ with 199 sparse commutator tail rows dual to `BASIS_ROOTS_33`: indices `0..22` span all light fifth powers ($\lvert r \rvert_{\mathrm{cyc}} \le 5$); `23..31` span 9 length-6 classes; `32` (`scalar_Q6`) is the length-7 class `ABaBabb` (vanishing on **all** $\lvert r \rvert_{\mathrm{cyc}} \le 6$ fifth powers). | Preflight rejects `--light-only` jobs when `heavy_lee` ($\sum_{q=23}^{32} \min(z_q, 5 - z_q)$) $> 0$. In `bbeam.cpp`, `CentralCollector::step_z` adds 33 digits modulo $5$, and when `apply_theta` is true additionally performs a dense $33 \times 33$ $\mathbb{F}_5$ matrix-vector product; `--zeta` $\times$ Lee defect enters the heuristic beam score. |
+| **`--brick-profile compact33`** | [`engine/bbeam.cpp`](../engine/bbeam.cpp) (`build_root_bricks`), label **C** | Adjoins six $\theta$-closed length-6/7 root families (`AABabb`, `ABABab`, `AABBab`, `AAbbab`, `ABAbaBB`, `AABabAB`) to the `--max-trie-p 5` (`348`-root) static Trie and the 8 default heavy families. | Gives a compact static brick set of full rank $33$ over $\mathbb{F}_5$ on `Central33` (including `AABBab`, which kills the $Q_{15}(G_5)$ $V_{3125}$ obstruction) without adding all `696` primitive length-6 spellings (`1,044` static Trie spellings through length $6$ before the 8 special heavy families). |
+| **`--tail-prune`** | [`engine/bbeam.cpp`](../engine/bbeam.cpp) (`HeavyTailReachTable`, `TailReflection`), label **C** | Exact BFS lower-bound table `dist` in $\mathbb{F}_5^{10}$ (`5^10 = 9,765,625` states, complete out to `complete_radius`, default depth $\le 3$ within `250,000` states) over the heavy tail deltas `z[23..32]` of all allowed static moves, accounting for `TailReflection` when linear reversal is active. | Sound admissible pruning in `--mode bidir-eq`: `can_bridge_in` drops a candidate only when $d_{\mathrm{BFS}}(t_{\mathrm{next}} - t_{\mathrm{opp}}) > \mathrm{rem\_steps}$ for **every** opposite-frontier tail (active only when `rem_steps <= complete_radius` and `opp_tails.size() <= 4096`). |
+| **`BF37AffineG4` ($\Phi_6$ and $A_U$)** | [`finiteness/gems.py`](../finiteness/gems.py) (`BF37AffineG4`), label **C** | Characteristic-0 cyclotomic affine action $\Phi_6 : G_4 \to \mathrm{Aff}(\mathbb{Z}[\zeta_5]^5)$ ($a(v) = S v - e_2 + e_4$, $b(v) = T v$ with $(T v)_j = \zeta^j v_j$, linear frame in $(\mathbb{Z}/5\mathbb{Z})^3$ and translation in $\mathbb{Z}^{20}$) killing the **fifth powers** $r^5$ of all 160 reduced words of length $\le 4$, plus the projected signed double-area homomorphism $A_U : \ker(\Phi_6) \to \mathbb{Z}$ vanishing on all conjugated $\lvert r \rvert \le 4$ fifth powers across all 125 frames. | $O(\lvert w \rvert)$ exact integer invariant certifying $G_4 = F / S_{\le 4}$ nontriviality (`is_identity(w) == False` on $J_2$, $E_+$, $W_{54}$, etc., and `A_U != 0` on the 50-letter word of [`Short.lean`](../../burnside-5/Burnside5/Core/Short.lean)), proving any fifth-power certificate must use roots of cyclic length $\ge 5$. |
 | **`SyllableCascade` & $W(B_2)$ mirrors** | [`finiteness/gems.py`](../finiteness/gems.py) (`SyllableCascade`, `detect_all_mirror_auts`), [`engine/bbeam.cpp`](../engine/bbeam.cpp), label **C** | `SyllableCascade` runs zero-cost neutral-step BFS ($k = 5m/2 - 1$ syllable contacts) in $C_5 * C_5$. `detect_all_mirror_auts` tests all 7 nontrivial inversion-preserving signed generator maps $\phi \in W(B_2)$ for $\phi(w) \sim_{\mathrm{rot}} w^{-1}$. | Whenever $\phi(w) \sim w^{-1}$ holds (e.g. $\tau_b = \mathtt{aBAb}$ on $J_1, J_2$; $\tau_a = \mathtt{AbaB}$ on $E_+, D_{44}, W_{54}, \mathtt{W52\_mirror}$; $\mathtt{BAba}$ on $S_1$), `bbeam` enables two-path `MIRROR` detection ($w \sim w^{-1} \implies w^2 = w^5 = 1 \implies w = 1$), halving the required depth to a midpoint collision. |
 
 ### Quick replay of all auxiliary checks
