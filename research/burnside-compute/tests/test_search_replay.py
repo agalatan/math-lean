@@ -107,6 +107,21 @@ class TestSolverReplay(unittest.TestCase):
         roots = json.loads(dest.read_text())["roots"]
         self.assertEqual(matrices("".join(w*5 for w in roots)), matrices(word))
 
+    def test_guided_reflection_with_compact_tails(self):
+        # Exercise #839's reflected join with #840's compact roots and
+        # tail pruning while #841 selects a very narrow guided frontier.
+        u, v = "ababABB" * 10, "AABabab" * 10
+        endpoints = ["--lhs", u, "--rhs", v]
+        proof = self.invoke(self.beam, "--mode", "bidir-eq", *endpoints,
+                            "--class", "3", "--threads", "1", "--steps", "2",
+                            "--beam", "4", "--maxlen", "70", "--pair-guide",
+                            "--tail-prune", "--brick-profile", "compact33").stdout
+        dest = self.work / "roots.json"
+        self.replay(proof, *endpoints, "--emit-factors", dest)
+        roots = json.loads(dest.read_text())["roots"]
+        self.assertEqual(len(roots), 4)
+        self.assertEqual(matrices("".join(w*5 for w in roots)), matrices(u + v[::-1].swapcase()))
+
     def test_modes_reject_ignored_endpoints_before_any_success(self):
         for flag, weight in (("--alpha", "nan"), ("--beta", "inf"), ("--zeta", "-0.1"),
                              ("--alpha", "3e307")):
