@@ -2519,10 +2519,20 @@ if os.path.isdir("/proc"):
         except Exception:
             pass
 
+# Everything on the host except this probe itself: `ps` gives a process born a moment ago
+# about 100% (CPU time over a fraction of a second), so the probe's own python, sh and ps
+# would read as up to three foreign cores and cost the host a slot. They share this
+# process's session; every other process, whoever owns it, is counted in full.
 total_cpu_pct = 0.0
-for pcpu_ln in sh("ps -eo pcpu= 2>/dev/null").splitlines():
+try:
+    own_sid = str(os.getsid(0))
+except Exception:
+    own_sid = ""
+for pcpu_ln in sh("ps -eo sid=,pcpu= 2>/dev/null").splitlines():
     try:
-        total_cpu_pct += float(pcpu_ln.strip())
+        sid_s, pcpu_s = pcpu_ln.split()
+        if sid_s != own_sid:
+            total_cpu_pct += float(pcpu_s)
     except Exception:
         pass
 

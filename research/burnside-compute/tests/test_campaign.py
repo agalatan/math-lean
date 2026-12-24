@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from unittest.mock import patch
 
@@ -314,6 +315,16 @@ class Memory(unittest.TestCase):
         # count); one that declares its cores takes the piece.
         self.assertEqual(fleet.assign_slots([dict(id="w", mem_gb_need=5)], [("h", slots)])[0], [])
         self.assertEqual(fleet.assign_slots([dict(id="c", cores=4, mem_gb_need=5)], [("h", slots)])[0][0][2]["cores"], 4)
+
+    def test_probe_does_not_count_itself_as_load(self):
+        # The probe's own newborn python, sh and ps read as about 100% each; other sessions count in full.
+        src = open(fleet.__file__, encoding="utf-8").read()
+        a = src.index("total_cpu_pct = 0.0\ntry:\n    own_sid")
+        snippet = src[a:src.index("\ntelemetry = []", a)]
+        rows = "  77  100.0\n  77   98.0\n  12  700.0\n   5    0.5\nbad line here\n"
+        env = dict(os=types.SimpleNamespace(getsid=lambda _p: 77), sh=lambda _c: rows)
+        exec(snippet, env)
+        self.assertAlmostEqual(env["total_cpu_pct"], 700.5)
 
     def test_foreign_load_always_counts(self):
         # A named process of someone else always counts, however small (review of #900):
