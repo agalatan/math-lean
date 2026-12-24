@@ -29,13 +29,21 @@ push or a landing dispatch cannot supply or override it. If the latest PR run
 was cancelled, rerun it in Actions. A rerun on the same commit keeps its review.
 
 Before pushing, [the landing script](../scripts/land_ready.sh) rechecks
-the source, approval and checks. It fetches GitHub's test merge and compares
-both parents in order and the full tree ID with the landing run. Only this
-tested merge object receives a successful `PR gate` commit status. A moved
-master requires another landing run. A stale, missing or different merge
-object cannot advance master. If GitHub has yet to refresh the test merge,
-wait for it to update and request `/land` again. The merge commit has GitHub's
-subject. The PR comment and verification status link it to the landing run.
+the source, approval and checks. Master's ruleset requires a successful
+`PR gate` status on the pushed commit, and a status can be set only on a
+commit that GitHub holds. The script therefore takes one of two merge objects.
+If GitHub's test merge (`refs/pull/N/merge`) already has both checked parents
+in order and the checked tree, it uses that one. GitHub refreshes that ref
+lazily after master moves, sometimes many minutes late, so otherwise the
+script recreates the merge itself: it recomputes the tree without a work
+tree, requires the tree ID that the landing run tested, commits it on the
+pinned master and the requested head, and publishes it as
+`refs/landing/pr-N`. That ref is neither a branch nor a tag: it starts no
+workflow, and the script deletes it when it ends. Either object passes the
+same comparison of parents and tree before it receives the `PR gate` status.
+A moved master requires another landing run. A different merge object cannot
+advance master. The PR comment and verification status link the merge commit
+to the landing run.
 
 The workflow explicitly dispatches the master check because a push made by
 the workflow token usually does not trigger a push workflow. The dispatch
