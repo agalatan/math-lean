@@ -457,6 +457,8 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
         raise ValueError(f"--max-share must be in (0.0, 0.5] per AGENTS.md §5a (got {max_share})")
     if not hinfo.get("reachable"):
         return False, f"host unreachable: {hinfo.get('error', 'unknown')}", {}
+    if hinfo.get("unreadable_reservations"):
+        return False, "cannot establish resource limits from unreadable job metadata", {}
     if require_bins and not hinfo.get("bins_ready"):
         return False, "host unreachable or binaries not staged", {}
 
@@ -1223,7 +1225,7 @@ def run_locked_stage_session(
                 ]
                 rc = subprocess.run(cmd, cwd=str(stage_dir)).returncode
             # Keep the reservation on interruption. A surviving scope may still own its CPUs and RAM.
-            stage_finished = rc >= 0
+            stage_finished = rc == 0 or not _scope_may_be_active(unit_name)
             if rc != 0:
                 return rc
 
@@ -1974,6 +1976,7 @@ for pcpu_ln in sh("ps -eo pcpu= 2>/dev/null").splitlines():
 
 telemetry = []
 job_metas = {}
+unreadable_reservations = []
 staged = os.path.isdir(base)
 
 # Self-contained probe (zero `import fleet` dependency on the remote installation so upgrades from any prior
@@ -2014,7 +2017,8 @@ for mf in meta_files:
     try:
         m = json.loads(open(mf, encoding="utf-8").read())
         jid = m.get("job", "")
-        if jid:
+        expected = ".stage_active.meta.json" if jid == "__stage__" else f"{jid}.meta.json"
+        if isinstance(jid, str) and jid and os.path.basename(mf) == expected:
             mpid = int(m.get("pid", 0) or 0)
             mticks = int(m.get("start_ticks", 0) or 0)
             is_live = False
@@ -2034,8 +2038,12 @@ for mf in meta_files:
                     is_live = _scope_may_be_active(m.get("unit"))
             m["live"] = is_live
             job_metas[jid] = m
+        else:
+            unreadable_reservations.append(os.path.basename(mf))
     except Exception:
-        pass
+        # A visible orphan may still grow to the missing MemoryMax. Preserve status
+        # and proof replay, but decline further allocations until the record is readable.
+        unreadable_reservations.append(os.path.basename(mf))
 
 # Check writers after recording wrapper liveness. A dead wrapper cannot start a child
 # after this snapshot. If it was alive when checked, its reservation already protects it.
@@ -2113,6 +2121,7 @@ print(json.dumps({
     "processes": procs,
     "telemetry": telemetry,
     "job_metas": job_metas,
+    "unreadable_reservations": unreadable_reservations,
     "verified_certs": [],
 }))
 PY
@@ -2761,6 +2770,7 @@ def stop_host_jobs_local(
     stop_unit_fn=None,
     lock_timeout_s: float = 15.0,
     dispatches: dict = None,
+    observed: dict = None,
 ) -> list:
     """Stop live `RUNNING` PGIDs (verified via `/proc`) AND revoke pending `STARTING` reservations
     atomically under `jobs/.host_launch.lock` so queued workers abort on startup instead of running post-stop.
@@ -2773,9 +2783,11 @@ def stop_host_jobs_local(
         killpg_fn = os.killpg
     base_p = pathlib.Path(base_dir).resolve()
     jobs_dir = base_p / "jobs"
+    if dispatches is not None and observed is None:
+        observed = {}
     if not jobs_dir.is_dir():
-        if dispatches:
-            return ["INDETERMINATE: missing job directory for outstanding dispatches"]
+        if dispatches or observed:
+            return ["INDETERMINATE: missing job directory for outstanding runs"]
         return ["no job metadata files"]
 
     lock_p = jobs_dir / ".host_launch.lock"
@@ -2800,11 +2812,27 @@ def stop_host_jobs_local(
             except Exception as exc:
                 messages.append(f"REFUSED malformed {os.path.basename(mf)}: {exc}")
                 continue
-            if not isinstance(m, dict) or f"{m.get('job')}.meta.json" != os.path.basename(mf):
+            if (not isinstance(m, dict) or not isinstance(m.get("job"), str)
+                    or f"{m['job']}.meta.json" != os.path.basename(mf)):
                 messages.append(f"REFUSED inconsistent job metadata {os.path.basename(mf)}")
                 continue
             jid = m["job"]
             st_m = m.get("state")
+            # SSH can deliver an old stop even after its retry succeeded. Only the
+            # IDs observed by the controller or already dispatched then are in scope.
+            if observed is not None and st_m in ("STARTING", "RUNNING", "STOPPED"):
+                rid = m.get("run_id")
+                if not ((jid in observed and observed[jid] == rid)
+                        or (jid in (dispatches or {}) and dispatches[jid] == rid)):
+                    messages.append(f"INDETERMINATE: {jid} changed runs since stop began, left untouched")
+                    continue
+            if st_m == "STOPPED" and m.get("pgid"):
+                # SIGTERM delivery does not prove that the entire group exited.
+                # A retry checks for survivors but must never signal a stale PGID.
+                if (verify_meta_ownership is None or
+                        verify_meta_ownership(m, str(base_p), proc_table=proc_table)[0] != "ALREADY_EXITED"):
+                    messages.append(f"INDETERMINATE: {jid} stop requested, process group exit unconfirmed")
+                    continue
             if st_m == "STARTING":
                 m["state"] = "STOPPED"
                 m["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
@@ -2841,7 +2869,7 @@ def stop_host_jobs_local(
                 tmp_m = jobs_dir / f".tmp.stop.{jid}.{os.getpid()}.json"
                 tmp_m.write_text(json.dumps(m, indent=2), encoding="utf-8")
                 os.replace(tmp_m, mf)
-                messages.append(f"{jid}: verified & stopped PGID {pgid}")
+                messages.append(f"{jid}: sent SIGTERM to verified PGID {pgid}, check status for exit")
             else:
                 messages.append(f"INDETERMINATE: {jid} could not confirm process group ownership")
     return messages
@@ -2854,7 +2882,8 @@ def stop_failed(messages: list) -> bool:
 
 def stop_our_jobs(hosts: list, lock_timeout_s: float = 15.0) -> bool:
     """Stop ONLY live RUNNING process groups verified via /proc AND revoke pending STARTING reservations.
-    Returns False (CLI exit 1) on any unreachable host, indeterminate stop, or refused live group.
+    Acknowledges signal delivery, not process exit. Returns False (CLI exit 1) on any
+    unreachable host, indeterminate stop, or refused live group.
     """
     lock_path, journal = _controller_paths()
     with lock_path.open("a", encoding="utf-8") as lf:
@@ -2867,7 +2896,19 @@ def stop_our_jobs(hosts: list, lock_timeout_s: float = 15.0) -> bool:
             if h == "local":
                 continue
             dispatches = {jid: r["run_id"] for jid, r in records.items() if r["host"] == h}
-            rc, out, err = run_ssh(h, _build_stop_script(dispatches))
+            # A separate read-only round trip captures pre-existing jobs (including
+            # legacy installations without a journal). The local lock excludes new
+            # dispatches throughout. A delayed *read* cannot cancel anything.
+            rc, snapshot, err = run_ssh(h, _stop_snapshot_script())
+            try:
+                observed = json.loads(snapshot) if rc == 0 else None
+            except ValueError:
+                observed = None
+            if not isinstance(observed, dict):
+                print(f"[stop:{h}] INDETERMINATE: cannot read job IDs before stop ({err.strip()})")
+                all_ok = False
+                continue
+            rc, out, err = run_ssh(h, _build_stop_script(dispatches, observed))
             msg = out.strip() or err.strip() or "missing stop acknowledgement"
             print(f"[stop:{h}] (rc={rc}) {msg}")
             if rc != 0 or not out.strip() or stop_failed(out.splitlines()):
@@ -2876,7 +2917,25 @@ def stop_our_jobs(hosts: list, lock_timeout_s: float = 15.0) -> bool:
         return all_ok
 
 
-def _build_stop_script(dispatches: dict) -> str:
+def _stop_snapshot_script() -> str:
+    return f"""python3 - <<'PY'
+import glob, json, pathlib
+jobs = pathlib.Path.home() / {REMOTE_DIR!r} / "jobs"
+seen = {{}}
+for path in glob.glob(str(jobs / "*.meta.json")):
+    try:
+        m = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        if (isinstance(m, dict) and isinstance(m.get("job"), str)
+                and pathlib.Path(path).name == m["job"] + ".meta.json"):
+            seen[m["job"]] = m.get("run_id")
+    except (OSError, ValueError):
+        pass  # The locked stop will refuse unreadable or unobserved attempts.
+print(json.dumps(seen))
+PY
+"""
+
+
+def _build_stop_script(dispatches: dict, observed: dict = None) -> str:
     # Send the bounded lock, atomic revocation and exit rules with this client, including to a
     # partially staged host. Without an installed ownership verifier, never signal a RUNNING group.
     helpers = "\n".join(inspect.getsource(fn) for fn in
@@ -2891,7 +2950,7 @@ except Exception:
     verify_meta_ownership = None
 
 {helpers}
-messages = stop_host_jobs_local(base, dispatches={dispatches!r})
+messages = stop_host_jobs_local(base, dispatches={dispatches!r}, observed={observed!r})
 for message in messages:
     print(message)
 sys.exit(int(stop_failed(messages)))

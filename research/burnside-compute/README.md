@@ -91,10 +91,14 @@ see it. The launch deadline assumes synchronized controller and host clocks.
   reserved until the host can confirm that the scope has finished.
 * To stop this installation's jobs, use `python3 fleet/fleet.py stop --hosts big`.
   Run this from the same controller account. Stop locks the dispatch journal and
-  cancels outstanding IDs on each selected host before looking for running jobs.
+  reads the existing run IDs on each selected host. It then cancels outstanding
+  dispatches and acts only on those IDs or the ones it just read. A delayed stop
+  cannot cancel a later run. A successful signal request still needs an exit check.
   Check the exit code and follow up with `status`. A busy lock or uncertain ownership
   can leave workers running. Restore any missing installation and retry the stop.
   Never signal a process on the strength of a PID alone.
+* If the probe reports unreadable reservation files, the host cannot accept new
+  allocations. Inspect the files and running scopes before repairing the records.
 
 ### Reading results
 

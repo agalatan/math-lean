@@ -1940,7 +1940,7 @@ class TestFinitenessAndGems(unittest.TestCase):
         with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home):
             with patch.object(fleet, "run_ssh", lambda h, cmd, timeout=25: (255, "", "ssh: timeout")):
                 self.assertFalse(fleet.stop_our_jobs(["big"]))
-            with patch.object(fleet, "run_ssh", lambda h, cmd, timeout=25: (0, "x: already exited\n", "")):
+            with patch.object(fleet, "run_ssh", side_effect=[(0, "{}", ""), (0, "x: already exited\n", "")]):
                 self.assertTrue(fleet.stop_our_jobs(["big"]))
 
         # 4) stage honors --max-share in both guards (8 free cores, 16 GiB: 0.1 must refuse, 0.5 must pass)

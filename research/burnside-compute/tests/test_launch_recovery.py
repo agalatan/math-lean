@@ -247,6 +247,79 @@ esac
         self.assertEqual(fleet.select_jobs_for_launch([SPEC], state, 1), [])
         self.assertEqual(fleet.select_jobs_for_launch([SPEC], state, 1, rerun_finished=True), [SPEC])
 
+    def test_delayed_stop_cannot_cancel_replacement_after_successful_retry(self):
+        _, journal = fleet._controller_paths()
+        fleet._save_dispatches(journal, {"light": dict(host="h1", run_id="old", claim=SPEC["claim"])})
+        self.meta.write_text(json.dumps(dict(job="light", state="STARTING", run_id="old")))
+        delayed = []
+
+        def deliver(h, cmd):
+            p = subprocess.run(["bash", "-c", cmd], cwd=self.base, capture_output=True, text=True, timeout=5)
+            return p.returncode, p.stdout, p.stderr
+
+        def disconnect(h, cmd):
+            if cmd == fleet._stop_snapshot_script():
+                return deliver(h, cmd)
+            delayed.append(cmd)
+            return 255, "", "disconnect"
+
+        with patch.object(fleet, "run_ssh", disconnect):
+            self.assertFalse(fleet.stop_our_jobs(["h1"]))
+        with patch.object(fleet, "run_ssh", deliver):
+            self.assertTrue(fleet.stop_our_jobs(["h1"]))
+        self.assertEqual(json.loads(self.meta.read_text())["state"], "STOPPED")
+        for state in ("STARTING", "RUNNING"):
+            new = dict(job="light", state=state, run_id="fresh")
+            self.meta.write_text(json.dumps(new))
+            rc, out, err = deliver("h1", delayed[0])
+            self.assertNotEqual(rc, 0)
+            self.assertIn("changed runs", out, err)
+            self.assertEqual(json.loads(self.meta.read_text()), new)
+
+    def test_repeat_stop_after_wrapper_exits_does_not_signal_survivors(self):
+        base = self.base.resolve()
+        self.meta.write_text(json.dumps(dict(job="light", run_id="r", state="RUNNING",
+                                             pid=100, pgid=100, start_ticks=77, base_dir=str(base))))
+        exe = str(base / "bin/bbeam")
+        procs = {pid: dict(pgid=100, start_ticks=77, cwd=str(base), cmd=exe + " --name light", exe=exe)
+                 for pid in (100, 101)}
+        sent = []
+
+        def stop():
+            return fleet.stop_host_jobs_local(base, proc_table=procs, killpg_fn=lambda group, _: sent.append(group))
+
+        self.assertIn("sent SIGTERM", stop()[0])
+        del procs[100]
+        self.assertTrue(fleet.stop_failed(stop()))
+        del procs[101]
+        self.assertFalse(fleet.stop_failed(stop()))
+        self.assertEqual(sent, [100])
+
+    def test_damaged_reservation_refuses_new_work(self):
+        self.meta.write_text("{truncated")
+
+        def local(h, cmd, timeout):
+            p = subprocess.run(["bash", "-c", cmd], cwd=self.base, capture_output=True, text=True, timeout=timeout)
+            return p.returncode, p.stdout, p.stderr
+
+        with patch.object(fleet, "run_ssh", local):
+            h = fleet.probe_host("h1", resources_only=True)
+        self.assertEqual(h["unreadable_reservations"], ["light.meta.json"])
+        h.update(host("h1"), proof_scan_complete=True)
+        h["processes"] = [dict(ours=True, affinity="6-7", mem_pct=1.6, cpu_pct=200.,
+                               cmd="jobs/.pin.light.r.1/bbeam --mode collapse --name light --beam 100")]
+        self.assertFalse(fleet.compute_host_slot_budget(h)[0])
+        self.assertFalse(fleet.check_stage_host_guard(h)[0])
+        self.assertFalse(fleet.check_locked_launch_eligibility(
+            h, dict(SPEC, id="other"), dict(core_range="4-5", cores=2, mem_gb=6))[0])
+
+    def test_failed_stage_with_surviving_scope_keeps_reservation(self):
+        marker = self.jobs / ".stage_active.meta.json"
+        with patch.object(fleet, "_scope_may_be_active", return_value=True):
+            self.assertEqual(fleet.run_locked_stage_session(
+                self.base, self.base / "new", "gemini-a631-stage-1", "", probe_fn=host, runner_fn=lambda _: 137), 137)
+        self.assertEqual(json.loads(marker.read_text())["unit"], "gemini-a631-stage-1")
+
     def test_partial_install_stop(self):
         self.meta.write_text(json.dumps(dict(job="light", state="RUNNING")))
         pending = self.jobs / "queued.meta.json"
@@ -254,7 +327,8 @@ esac
 
         def local(h, cmd):
             r = subprocess.run(["bash", "-c", cmd], cwd=self.base, capture_output=True, text=True, timeout=5)
-            self.assertIn("INDETERMINATE", r.stdout, r.stderr)
+            if cmd != fleet._stop_snapshot_script():
+                self.assertIn("INDETERMINATE", r.stdout, r.stderr)
             return r.returncode, r.stdout, r.stderr
 
         with patch.object(fleet, "run_ssh", local):
