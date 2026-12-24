@@ -1089,7 +1089,7 @@ class TestFinitenessAndGems(unittest.TestCase):
 
     def test_13_fleet_manifest_preflight_and_complete_queue_consumption(self):
         # Every single job in build_scheduled_job_specs() must pass R(2,5) HWW preflight & length-cap check!
-        specs = fleet.build_scheduled_job_specs(hww=self.hww)
+        specs = fleet.build_scheduled_job_specs(hww=self.hww, campaign={})
         self.assertEqual(len(specs), 12)
         by_id = {s["id"]: s for s in specs}
         short = by_id["j2_mirror_theta_collapse"]

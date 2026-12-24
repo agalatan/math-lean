@@ -893,7 +893,7 @@ class DashboardStateCache:
         campaign_jobs = fleet.expand_campaign(base_jobs, fleet.load_campaign())
         self.manifest_jobs = base_jobs + campaign_jobs
         self.catalog = campaign_catalog(campaign_jobs)
-        self.scheduled_specs = fleet.build_scheduled_job_specs(manifest=mf, hww=hww)
+        self.scheduled_specs = fleet.build_scheduled_job_specs(manifest=mf, hww=hww, campaign=fleet.load_campaign())
         self.spec_by_id = {sp["id"]: sp for sp in self.scheduled_specs}
         self.manifest_claims = {sp["id"]: sp["claim"] for sp in self.scheduled_specs}
         self.math_summary = {

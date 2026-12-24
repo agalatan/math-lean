@@ -89,6 +89,24 @@ class Rungs(unittest.TestCase):
         h["job_metas"]["light"] = dict(no_hit(BASE), search_sig=dict(beam=9))
         self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [BASE, R3, OTHER])
 
+    def test_rung_never_runs_beside_the_search_before_it(self):
+        specs = [BASE, R2, OTHER]
+        a, b = host("a"), host("b")
+        st = {"hosts": [a, b]}
+        a["job_metas"]["light"] = no_hit(BASE)
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [R2, OTHER])
+        # A retry of the base search is live or starting on another host.
+        for state in ("RUNNING", "STARTING"):
+            b["job_metas"]["light"] = dict(no_hit(BASE), state=state, live=True)
+            self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [OTHER])
+        del b["job_metas"]["light"]
+        # A dispatch of the base search is not resolved yet.
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, pending={"light"}), [OTHER])
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, pending={"light__r2"}), [OTHER])
+        # --rerun-finished relaunches the base search: its rung is not in the same batch.
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, rerun_finished=True), [BASE, OTHER])
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, rerun_finished=True, only={"light__r2"}), [R2])
+
     def test_proved_claim_needs_no_rung(self):
         h = host()
         h["job_metas"]["light"] = no_hit(BASE)
@@ -166,6 +184,15 @@ class Capacity(unittest.TestCase):
         self.assertTrue(fleet.compute_host_slot_budget(busy, max_share=0.9, slot_cores=8)[0])
         self.assertFalse(fleet.compute_host_slot_budget(host(free=4), max_share=0.9, slot_cores=2)[0])
 
+    def test_ci_runner_restores_the_shared_limits(self):
+        # 10 of 48 cores free with a runner online: under the 25% floor of a shared host.
+        self.assertFalse(fleet.compute_host_slot_budget(
+            host(free=10, ci_runner_active=True), max_share=0.9, slot_cores=2)[0])
+        ok, _, cap = fleet.compute_host_unsplit_capacity(host(ci_runner_active=True), max_share=0.9)
+        self.assertTrue(ok)
+        self.assertLessEqual(cap["mem_cap_gb"], 48)
+        self.assertEqual(cap["budget_cores"], 8)
+
     def test_ci_runner_limit_does_not_depend_on_the_share(self):
         ok, _, slots = fleet.compute_host_slot_budget(host(ci_runner_active=True), max_share=0.9, slot_cores=4)
         self.assertTrue(ok)
@@ -191,6 +218,18 @@ class Capacity(unittest.TestCase):
                 patch.object(fleet.time, "sleep"):
             fleet.main()
         go.assert_called_once_with(["big"], max_share=0.9, rerun_finished=False, slot_cores=8, only={"a", "b"})
+        for empty in ("", ",", "a,", " "):
+            for action in ("stop", "launch"):
+                with patch.object(sys, "argv", ["fleet.py", action, "--jobs", empty]), \
+                        patch.object(fleet, "stop_our_jobs") as stop, patch.object(fleet, "launch_safe_shards") as go:
+                    with self.assertRaises(SystemExit) as e:
+                        fleet.main()
+                    self.assertIn("--jobs", str(e.exception.code))
+                    stop.assert_not_called()
+                    go.assert_not_called()
+        with patch.object(sys, "argv", ["fleet.py", "stop"]), patch.object(fleet, "stop_our_jobs", return_value=True) as stop:
+            fleet.main()
+        stop.assert_called_once_with(["big"], only=None)
 
 
 class StopByName(unittest.TestCase):
@@ -232,6 +271,11 @@ class StopByName(unittest.TestCase):
         self.assertEqual(msgs, ["none of the named jobs is on this host"])
         self.assertFalse(fleet.stop_failed(msgs))
         self.assertEqual(self.state("other"), "RUNNING")
+
+    def test_named_stop_fences_only_the_named_dispatch(self):
+        msgs = fleet.stop_host_jobs_local(
+            self.base, dispatches={"light": "run-light", "other": "run-other"}, observed={}, only=["light"])
+        self.assertEqual(msgs, ["light: fenced dispatch run-light"])
 
     def test_named_job_that_changed_runs_is_left_alone(self):
         self.meta("light")

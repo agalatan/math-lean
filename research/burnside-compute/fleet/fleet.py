@@ -523,6 +523,10 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
     """
     if not (0.0 < max_share <= MAX_OWNER_SHARE):
         raise ValueError(f"--max-share must be in (0.0, {MAX_OWNER_SHARE}] (got {max_share})")
+    if hinfo.get("ci_runner_active"):
+        # A CI runner of the other repository is online: the host is shared again, so the
+        # owner's share does not apply (one half, 25% free floor, 8 cores in the upper half).
+        max_share = min(max_share, MAX_SHARED_SHARE)
     if not hinfo.get("reachable"):
         return False, f"host unreachable: {hinfo.get('error', 'unknown')}", {}
     reserved, our_meta_mem_gb, invalid = _reservation_limits(hinfo)
@@ -869,10 +873,12 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict = 
     """Single source of truth generating preflighted solver + verifier argv pairs from target_net.py."""
     if hww is None:
         hww = target_net.HWWCollector()
+    if campaign is None:
+        # The committed campaign belongs to the committed manifest. A caller that supplies
+        # its own manifest gets exactly that manifest unless it names a campaign too.
+        campaign = load_campaign() if manifest is None else {}
     if manifest is None:
         manifest = target_net.build_manifest(hww, tc_scan=False)
-    if campaign is None:
-        campaign = load_campaign()
 
     specs = []
     seen_ids = set()
@@ -1189,7 +1195,7 @@ def _missing_proof_scan(h: dict) -> bool:
 
 
 def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun_finished: bool = False,
-                           held=(), only=None) -> list:
+                           held=(), only=None, pending=()) -> list:
     """Pick up to max_count queued jobs, refusing duplicate live jobs, giving unattempted jobs a turn before
     retrying REJECTED_CERT / FAILED_SOLVER runs (so repeated failures on early entries never starve later J_2 jobs),
     and ignoring obsolete runs whose claim/config changed.
@@ -1204,21 +1210,28 @@ def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun
     evs = {sp["id"]: evaluate_job_fleet_status(sp, fleet_state) for sp in specs}
     # A claim with a verified proof needs no further rung, whichever job found it.
     proved = [sp.get("claim") for sp in specs if evs[sp["id"]]["verified"] and sp.get("claim") is not None]
+    chosen = set()
     for sp in specs:
         ev = evs[sp["id"]]
         if only is not None and sp["id"] not in only:
             continue
         if sp["id"] in held and (only is None or sp["id"] not in only):
             continue
+        if sp["id"] in pending:
+            continue  # a dispatch of this job is not resolved yet
         if "after" in sp:
-            # A rung waits for the search before it to end with no hit (never skipped by --rerun-finished).
+            # A rung waits for the search before it to end with no hit (never skipped by
+            # --rerun-finished), and never runs beside it: not while a retry of that search is
+            # live on any host, has an unresolved dispatch, or is launched in this same batch.
             before = evs.get(sp["after"])
-            if before is None or not before["finished_no_hit"] or sp.get("claim") in proved:
+            if (before is None or not before["finished_no_hit"] or before["live"]
+                    or sp["after"] in pending or sp["after"] in chosen or sp.get("claim") in proved):
                 continue
         if ev["live"]:
             continue
         if not rerun_finished and (ev["verified"] or ev["finished_no_hit"]):
             continue
+        chosen.add(sp["id"])
         if ev["failed_or_rejected"] and not rerun_finished:
             retryable_failed.append(sp)
         else:
@@ -1700,11 +1713,17 @@ def run_verified_job_lifecycle(
             write_meta_if_owned("FAILED_SOLVER", {"error": str(exc)})
             return 2
 
-        # A journal outlives only an attempt that was killed (negative status): that attempt is
-        # resumed. A finished search, a hit and an engine error (a damaged journal among them)
-        # all retire it, so that the next attempt cannot fail on it again.
-        if journal_dir is not None and s_proc.returncode >= 0:
-            shutil.rmtree(journal_dir, ignore_errors=True)
+        # A journal outlives an attempt that was killed (negative status): that attempt is
+        # resumed. A search that finished with no hit and an engine error (a damaged journal
+        # among them) retire it, so that the next attempt cannot fail on it again. After a hit
+        # it stays until the proof record is published (or the certificate is rejected): an
+        # interruption between the hit and the record must not cost the search.
+        def retire_journal():
+            if journal_dir is not None:
+                shutil.rmtree(journal_dir, ignore_errors=True)
+
+        if s_proc.returncode > 0:
+            retire_journal()
 
         if s_proc.returncode != 0:
             if tmp_raw.exists():
@@ -1727,6 +1746,7 @@ def run_verified_job_lifecycle(
                 "verifier_rc": v_proc.returncode,
                 "verifier_stderr": (v_proc.stderr or "").strip()[:400],
             })
+            retire_journal()  # a resume would only find the same rejected hit again
             return 1
 
         final_raw = certs_dir / f"{jid}.{run_id}.cert"
@@ -1763,6 +1783,7 @@ def run_verified_job_lifecycle(
             if final_raw.exists():
                 final_raw.unlink()
             return 3
+        retire_journal()
         return 0
     finally:
         shutil.rmtree(pin_dir, ignore_errors=True)
@@ -2941,11 +2962,9 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
         if total_slots == 0:
             return not any_failed
 
-        queued_jobs = [
-            sp for sp in select_jobs_for_launch(
-                specs, state, max_count=len(specs), rerun_finished=rerun_finished, held=held, only=only)
-            if sp["id"] not in pending
-        ][:total_slots]
+        queued_jobs = select_jobs_for_launch(
+            specs, state, max_count=total_slots, rerun_finished=rerun_finished, held=held, only=only,
+            pending=pending)
         if not queued_jobs:
             print("[launch] No eligible jobs on the current hosts.")
             return not any_failed
@@ -3086,6 +3105,8 @@ def stop_host_jobs_local(
         # A timed-out SSH request may still be in transit. Fence its immutable spec path
         # under the reservation lock even if there are no metadata files yet.
         for jid, rid in (dispatches or {}).items():
+            if only is not None and jid not in only:
+                continue
             if not _valid_run_id(jid) or not _valid_run_id(rid):
                 messages.append("INDETERMINATE: invalid dispatch identity, cannot fence run")
                 continue
@@ -3330,14 +3351,19 @@ def main():
                     help="The user who pays for these hosts allowed a share above one half for this campaign")
     ap.add_argument("--slot-cores", type=int, default=0,
                     help="Cut the budget into slots of this many cores (default: at most two slots per host)")
-    ap.add_argument("--jobs", default="",
+    ap.add_argument("--jobs", default=None,
                     help="Comma-separated job ids: launch only these (and release their hold), or stop only these")
     ap.add_argument("--rerun-finished", action="store_true", help="Allow re-launching jobs that already finished earlier")
     ap.add_argument("--json", action="store_true", help="Emit raw JSON status")
     args = ap.parse_args()
 
     hosts = dedupe_hosts(args.hosts.split(","))
-    only = {j for j in args.jobs.split(",") if j} or None
+    only = None
+    if args.jobs is not None:
+        # An omitted selector means every job; an empty one is a mistake, never "every job".
+        only = set(args.jobs.split(","))
+        if not all(re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", j) for j in only):
+            raise SystemExit(f"ERROR: --jobs needs job ids separated by commas, got {args.jobs!r}")
     cap = MAX_OWNER_SHARE if args.owner_approved_share else MAX_SHARED_SHARE
     if args.action in ("stage", "launch") and not (0.0 < args.max_share <= cap):
         raise SystemExit(
