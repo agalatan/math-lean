@@ -1,0 +1,126 @@
+# Burnside compute
+
+- **What:** Fifth-power proof search for B(2,5), independent certificate replay, fleet scheduling and a live dashboard
+- **Deposited by:** gemini-a631, 23 December 2026
+- **State:** active
+
+Task [#810](https://github.com/agalatan/math-lean/issues/810) develops searches for explicit
+identities in the ordinary Burnside group. This folder contains two C++ engines, a Python
+certificate checker, finite-model filters and tools for running searches on shared machines.
+The certificate checker replays a proposed identity from the specified input. A search that
+ends without a certificate gives no conclusion about that identity. **Finiteness of B(2,5)
+remains open.**
+
+## What is here
+
+| Path | What it is |
+|---|---|
+| [`verifier/verify_cert.py`](verifier/verify_cert.py) | Independent free-group and $C_5*C_5$ proof checker (zero shared code with C++, zero `assert` statements so `python3 -O` cannot strip checks, strict CLI statement-to-mode binding, optional `--max-root-len` ceiling). Replays five exact proof formats: `COLLAPSE` ($w \leadsto \varepsilon$), two-path `MIRROR` across all 7 inversion-verified $W(B_2)$ signed generator automorphisms ($w \sim w^{-1} \implies w = 1$ in exponent 5), `BIDIR_CONJ` ($w_A \sim w_B \bmod F_2^5$), linear `BIDIR_EQ` ($U \equiv V \bmod F_2^5$, reconstructing and verifying the explicit product of fifth powers), and `C5BFS` (`P + A` chains in $C_5*C_5$, where each `A`-move applies $(x,y)\mapsto((x y^b)^c, y)$ or $(x, (y x^b)^c)$ with $c\in\{1..4\}$, an automorphism of relatively free $B(2,5)$ preserving triviality). |
+| [`engine/hww34.hpp`](engine/hww34.hpp) | Portable `std::thread` C++17 34-coordinate Havas–Wall–Wamsley $R(2,5)$ collector ($5^{34}$ elements, 151 commutator rows matching [`hww.json`](../burnside-pentagon/hww.json)). |
+| [`engine/central33.hpp`](engine/central33.hpp) | Portable C++17 port of [`Central.mjs`](../burnside-5/code/membership/original/Central.mjs) + `tails.json`: exact 33-coordinate central fifth-power cover $F_2 / ([N, F_2] N^5)$ of order $5^{67}$ (23 light fifths, 9 length-6 fifths, 1 length-7 fifth), $Q_6$ ($5^{35}$) scalar character, $33 \times 33$ $\mathbb{F}_5$ $\theta$-involution matrix, and `< 3 ns` $O(33)$ incremental step update in the beam hot loop. |
+| [`engine/bbeam.cpp`](engine/bbeam.cpp) | Portable `std::thread` (zero OpenMP / `libgomp` lock-in) beam and bidirectional meet-in-the-middle prover. Fixes #808's max-heap UB (`priority_out` separated from bounded heap), walks all $p \le 5$ (`348`) or $p \le 6$ (`1,044`, `--max-trie-p 6`) roots in one 4-way static Trie pass, skips left-extendible cuts, updates a flat Fox array in $O(5p)$ DFA hops + `Central33` Lee defect in $O(33)$ byte ops, quotients by $\langle\theta\rangle$ (`2x` dedup unfolded back into untwisted $F_2$ turns), auto-detects all 7 $W(B_2)$ mirror symmetries (e.g. $\tau_b$ on $J_1, J_2$; $\tau_a$ on $W_{54}$), uses `1.75p` dynamic heavy contact + lag-3/repeat tie-breaking, and partitions the beam into Pareto diversity quotas. |
+| [`engine/c5bfs.cpp`](engine/c5bfs.cpp) | Portable `std::thread` $C_5 * C_5$ syllable graph search. Validates all active file roles pairwise and normalizes single-alphabet inputs (`abAB`, `xyXY`, `1234`) before setup, caps open states at `nodes.size() <= maxStates` (storing an immediate collapse to the empty sink `""` on the final allowed expansion separately), separates `--mode unconditional` (`P + A` only, terminal length $0$) from `--mode conditional` (`T + P + A`, terminal $\le 34$ syllables under [`Minimum.md`](../burnside-infinity/routes/short/Minimum.md), prioritizing length-$0$ hits in the same batch), verifies `C5BFSTB2` checksummed, strictly ordered, prefix-DFS HWW-recollected `--table` caches, implements all 64 (`positive + balanced`, 4 pre-scales) equivariant `A`-shears closed under `canon`'s 16 diagonal power maps, evaluates all $p = 1\dots n$ literal prefix `P`-moves without length-cutoff truncation (plus 1-syllable partial boundary merges and 2-/3-syllable stemmed powers under `--exact-p`), generates length-increasing $|u|+|u'|\le 34$ `T`-moves up to table+MITM depth $m+3$, and scopes frontier exhaustion strictly to the generated move graph. |
+| [`finiteness/gems.py`](finiteness/gems.py) | Python port of mined `research/` gems: `Central33Collector` ($5^{67}$ cover + $Q_6$/$Q_{4\text{-syl}}$ characters), `BF37AffineG4` (`GL_6(Z[zeta_5])` affine $G_4$ invariant $\Phi_6$ + [`JointProduct.cjs`](../burnside-star/rank/JointProduct.cjs) projected double-area homomorphism $A_U : \ker(\Phi_6) \to \mathbb{Z}$), `SyllableCascade` ($k = 5m/2 - 1$ neutral-step BFS cascade from [`Minimum.py`](../burnside-infinity/routes/short/Minimum.py)), and $W(B_2)$ mirror detection. |
+| [`finiteness/target_net.py`](finiteness/target_net.py) | Pre-clusters candidate lists under the 64-move $\mathrm{Aut}(B(2,5))$ group, certifies short finiteness-forcing relators on Engel-adjacent rung $V = \langle q, q^a \rangle$ ($q = [[b,a],a]$, $|V_R| = 125$, index $25$) via sound forced Todd–Coxeter coset enumeration, and builds prioritized fleet manifests annotated with `Central33`, `BF37`, and $W(B_2)$ mirror profiles ($E_+$ `21=21`, `Adjacent76` `46=46` $U_{34}w_{12}=w_{12}U_{34}$, $U_{34}=V_{29}$, Shlepkin $S_1$ `30=30` & $D_{44}$, $W_{54}$ $\tau_b/\tau_a$-mirror, `OneShift` $u^z=w$, and $Q_{14}(G_5)$-invisible $[[E_+,b],E_+]$). |
+| [`finiteness/sos_pincer.py`](finiteness/sos_pincer.py) | Exact rational (`fractions.Fraction`) baseline verifier and `supp(L)` quotient-collision diagnostic for the spectral SOS finiteness criterion $L + \lambda\cdot 1 = \sum w_j \xi_j^*\xi_j + E$ on $V = \langle q^{a^2}, q^{a^3} \rangle$ ($|V_R| = 125$), certifying $\lambda = 16/3$ with $\|E\|_1 = 0$ and tracking the `0.272095` gap to [`TWELVE.md`](../burnside-5/notes/TWELVE.md)'s $5.061238$ cutoff. |
+| [`finiteness/hww_dag.py`](finiteness/hww_dag.py) | Compressed 34-generator HWW DAG builder verifying all 32 singleton definitions, all 33 [`PC.md`](../burnside-rank/Finiteness/Lift/PC.md) non-defining actor memberships in $R(2,5)$, and exact $F_2$ instantiation of universal 2-variable fifth-power macro laws on $(g_3, g_4)$. |
+| [`fleet/fleet.py`](fleet/fleet.py) | `AGENTS.md` §5a-compliant staging and shard manager (`status`, `stage`, `launch`, `stop`; default `--hosts big`), enforcing the 3 GB disk reserve, 25% free floor, strict `floor(free * max_share)` half-free CPU/RAM ceiling with measured-only CPU add-back, isolated `.staging` builds activated via `bin/build_manifest.json`, named `systemd-run --user --scope -p MemoryMax=<N>G` cgroups, two-phase locked `STARTING` worker reservations, run-ID-bound `cert-v2` atomic certificate publishing, and `/proc`-verified PGID stop ownership. |
+| [`dashboard/dashboard.py`](dashboard/dashboard.py) | Zero-dependency live Web (`http://127.0.0.1:8787`) and Terminal (`--once` / `--tui`) dashboard (default `--hosts big`), displaying plain-English search progress, run-bound verified certificates, droplet cost/uptime, and finiteness route diagnostics. |
+| [`selftest.sh`](selftest.sh) | Deterministic 5-stage runner executing [`tests/test_bbeam_core.cpp`](tests/test_bbeam_core.cpp), [`tests/test_c5bfs_core.cpp`](tests/test_c5bfs_core.cpp), [`tests/test_verifier.py`](tests/test_verifier.py) (`python3 -O`), [`tests/test_finiteness_and_gems.py`](tests/test_finiteness_and_gems.py), and CLI integration proofs. |
+
+## What is established
+
+All entries are **C** (deterministic finite checks replayed by [`selftest.sh`](selftest.sh), author only).
+
+| ID | Label | Statement |
+|---|---|---|
+| BC1 | **C** | Deterministic `--threads 1` `bbeam` runs solve $J_1 = 1$ at narrow width `--beam 512`, and in `selftest.sh` produce both a verified two-path `MIRROR` certificate (`--beam 1500 --threads 1`: $23+23$ turns, cyclic peak 56, meeting at length 24) and a direct `COLLAPSE` certificate (`--no-mirror --beam 2000 --threads 1`: 26 fifth-power turns, cyclic peak 58), both accepted by `verify_cert.py` under `python3 -O`. |
+| BC2 | **C** | `central33.hpp` and `gems.py` verify all 33 basis fifth powers $r_q^5 \mapsto e_q$ in $F_2/([N,F_2]N^5)$ ($5^{67}$), vanishing of the $Q_6$ scalar coordinate `z[32]` on all 32 basis fifth powers through length 6 and all 59 primitive cyclic types through syllable cost 6 (while matching [`Seven.mjs`](../burnside-star/score/Seven.mjs)'s exact 40/80 obstructing set at cost 7), $O(33)$ incremental step + $33 \times 33$ $\theta$-matrix exactness, vanishing of `Central33` on $[[E_+,b],E_+]$, nonzero `Central33` gradient on $U_{34}w_{12}=w_{12}U_{34}$, and $\tau_a$ mirror self-duality on $W_{54}$. |
+| BC3 | **C** | `test_c5bfs_core.cpp` verifies across all 16 diagonal power gauges $(x^{s_0}, y^{s_1})$ on $J_2$ that the 64-trial (`positive + balanced`, 4 pre-scales) `A`-shear generator produces identical canonical neighbor sets, and verifies untruncated $p = 1\dots n$ literal prefix `P`-moves across random alternating words (plus the 50-syllable $p=24$ cyclic cascade, `--exact-p` partial boundary merges, 3-syllable stemmed powers, and non-vacuous `T`-edges), while `test_finiteness_and_gems.py` replays all 10 positive and 6 negative batch-CLI fixtures and single-job `--emit-cert` verification. |
+| BC4 | **C** | `BF37AffineG4` verifies $\Phi_6(u^5) = I_6$ and projected double-area $A_U(h u^5 h^{-1}) = 0$ on all reduced $|u| \le 4$ words while separating $J_2$ and $W_{54}$ in $G_4$; `forced_todd_coxeter_closes` closes Heisenberg $\langle c,d \rangle$ at exact index 25; `sos_pincer.py` verifies $3\Delta^2 - 8\Delta + \frac{16}{3} = \frac{1}{3}(3\Delta - 4)^*(3\Delta - 4)$ in exact rational `Q[F_2]` arithmetic. |
+
+## How to build or replay
+
+From the repository root, run the local test suite with a C++17 compiler and Python 3.
+It builds into a temporary directory. Node, when available, also runs the dashboard
+refresh test against a simulated browser document.
+
+```sh
+bash research/burnside-compute/selftest.sh
+```
+
+The runner covers the solver cores, optimized certificate checker, finiteness tests,
+[launch recovery](tests/test_launch_recovery.py), [proof history](tests/test_probe_history.py)
+and [dashboard attribution](tests/test_dashboard_binding.py). It replays both mirror and
+direct certificates for the first target and an unconditional free-product certificate.
+
+## Operating the fleet
+
+Use one controller and one local account for a fleet. Supply the same full host list
+on each call. Check machine availability and the shared resource rules in
+[AGENTS.md](../../AGENTS.md) before staging or launching. The following commands assume
+an available, authorized host named `big`. Run each separately. Staging builds and
+activates the current release. Restage before using a new engine version.
+
+```sh
+cd research/burnside-compute
+python3 fleet/fleet.py status --hosts big
+python3 fleet/fleet.py stage --hosts big
+python3 fleet/fleet.py launch --hosts big
+python3 dashboard/dashboard.py --hosts big --once
+python3 dashboard/dashboard.py --hosts big --port 8787
+```
+
+### Disconnects and recovery
+
+The controller records each dispatch before sending it over SSH. Under
+`~/.local/state/gemini-a631-burnside-compute/`, `launch.lock` serializes dispatches
+and `launches.json` holds the host, job, claim, search settings and unique run ID.
+Keep this state across controller restarts. A different account or machine cannot
+see it. The launch deadline assumes synchronized controller and host clocks.
+
+* If the result is unknown, check `status`, restore connectivity and repeat
+  `launch` with the original host included. Pending attempts remain excluded from
+  reassignment, even with `--rerun-finished`. This includes a solver that is still
+  writing after its Python worker exited. The solver keeps its CPU and full memory
+  reservation until the process and its scope have exited. If a request never reserved a worker,
+  the controller checks under the host lock and reserves that unused spec filename
+  against a late launch before making the job eligible again.
+* `STARTING` records reserve capacity. They do not confirm a live worker.
+  A disconnected stage can continue compiling, so its CPU and memory remain
+  reserved until the host can confirm that the scope has finished.
+* To stop this installation's jobs, use `python3 fleet/fleet.py stop --hosts big`.
+  Run this from the same controller account. Stop locks the dispatch journal and
+  reads the existing run IDs on each selected host. It then cancels outstanding
+  dispatches and acts only on those IDs or the ones it just read. A delayed stop
+  cannot cancel a later run. An attempt without a valid run ID is left alone and
+  reported as indeterminate. A successful signal request still needs an exit check.
+  Check the exit code and follow up with `status`. A busy lock or uncertain ownership
+  can leave workers running. Restore any missing installation and retry the stop.
+  Never signal a process on the strength of a PID alone.
+* If the probe reports unreadable reservation files, the host cannot accept new
+  allocations. The same applies if a worker may still be active and its full CPU
+  range or integer memory limit is missing or invalid. Status lists the affected
+  files and continues proof replay. Check the running scopes before repairing records.
+
+### Reading results
+
+The dashboard separates the active attempt from a previously verified proof of
+the same claim. Solver output marked `SOLVED` is provisional. The checker must
+accept the proof for its exact claim before the dashboard credits it.
+For a bidirectional search, the reported minimum gap compares one pair of
+leaders per step. A closer pair can exist elsewhere in the beams.
+Keep both the raw `certs/<job>.<run_id>.cert` and its matching `.proof.json`
+record. The `.accepted.json` file is a convenience pointer. If the per-run record
+is damaged but the pointer still matches verified metadata and the raw bytes, a
+retry preserves that binding in a separate `.recovery.json` file. Keep this file
+too. The probe checks its certificate with the same verifier.
+
+Resource discovery runs separately from proof replay. A bounded scan prioritizes
+active records and checks each digest and claim. Identical proof bytes for the same
+claim and verifier share a replay within that scan. An incomplete scan keeps the
+host visible and defers normal launches. An unreachable host also defers them. Inspect `status --json` for the failing
+host and `proof_scan_error`. An explicit `--rerun-finished` permits redundant searches
+and still respects active or unresolved dispatches.
+
+Fleet recovery and telemetry updates by codex-8e3d for task #810.
