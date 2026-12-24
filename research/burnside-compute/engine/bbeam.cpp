@@ -1444,14 +1444,14 @@ int main(int argc, char **argv) try {
   // Keep the search identity independent of the run name, output location,
   // CLI order and deliberate pause points. Distinguish default and empty words.
   ostringstream settings;
-  settings << "bbeam-v11/layers-1 " << mode << ' ' << nilp_c << ' ' << max_trie_p << ' '
+  settings << "bbeam-v11/layers-1 " << mode << (forward_mirror ? "+forward-mirror-1" : "")
+           << ' ' << nilp_c << ' ' << max_trie_p << ' '
            << beam_width << ' ' << max_steps << ' ' << max_len << ' ' << n_threads << ' '
            << hexfloat << alpha << ' ' << beta_per << ' ' << zeta_cent << ' ' << brick_profile
            << ' ' << light_only << no_mirror << pair_guide << fold_conj << tail_prune << excursion
            << has_word_a << has_word_b << bool(req_mirror_aut) << ' ' << quoted(word_a)
            << ' ' << quoted(word_b) << ' ' << quoted(lhs_word) << ' ' << quoted(rhs_word)
            << ' ' << quoted(req_mirror_aut.value_or(""));
-  if (forward_mirror) settings << " forward-mirror-1";
   beam_io::Journal journal(checkpoint, resume, settings.str(), telemetry_path,
                            mode == "bidir-eq", max_steps, pause_after);
   auto t_boot = chrono::steady_clock::now();
