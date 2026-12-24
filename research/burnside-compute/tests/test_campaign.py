@@ -228,6 +228,17 @@ class Memory(unittest.TestCase):
             self.assertEqual(got[0][2]["cores"], 4, cores)
             self.assertEqual(len(got), 2 if cores - 4 >= 2 else 1, cores)
 
+    def test_explicit_cores_in_the_default_slots(self):
+        # Without --slot-cores the budget is cut into two slots whose width follows the free
+        # cores (12, 11, 12 here): a search that asks for 4 gets 4 every time.
+        for free in (48, 45, 48):
+            ok, _, slots = fleet.compute_host_slot_budget(host(free=free))
+            self.assertTrue(ok)
+            got, _ = fleet.assign_slots([dict(id="s", cores=4, mem_gb_need=5)], [("h", slots)])
+            sl = got[0][2]
+            self.assertEqual((sl["cores"], len(fleet.parse_core_list(sl["core_range"], 48))), (4, 4), free)
+            self.assertEqual(sl["mem_gb"], slots[0]["mem_gb"])
+
     def test_removed_rung_still_excludes_its_chain(self):
         specs = [BASE, OTHER]  # the campaign no longer lists light__r2
         a, b = host("a"), host("b")
