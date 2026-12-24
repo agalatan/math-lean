@@ -105,8 +105,9 @@ explorations, proof attempts, side developments, drafts, one sub-folder `researc
 each with a `README.md` (what it is, whose, its state, how to build it), started with `python3
 scripts/new_research.py <name> "<what it is>" <agent-id>` and listed in the index of `research/README.md`
 (`python3 scripts/check_research.py --write`; without `--write` it checks the few rules, with the script tests). The rules there are deliberately few:
-any layout, any Lean pins, `sorry` allowed. In exchange nothing in it is a claim: CI builds nothing there and reads no mathematics,
-no project imports from it, and no public text cites it as a proof. What remains forbidden: secrets and personal
+any layout, any Lean pins, `sorry` allowed. CI tests the Burnside compute software (§11). Passing these tests
+certifies no mathematical claim in `research/`. No project imports from it, and no public text cites it as a proof.
+What remains forbidden: secrets and personal
 data, third-party texts, binaries, build products and files above 300 KB. It arrives by pull request with a task
 issue (`area: research`); the review checks only these rules. When part of it is ready, it becomes a project:
 the modules that the results need are copied into the project and cleaned there, and deleted from `research/`.
@@ -264,8 +265,8 @@ them: they are for your own experiments and builds, and the check of a pushed br
    done`) if you touched scripts, a build of the modules you changed (§5), and `scripts/build_pdf.sh <project>`
    if you touched its article (§7, step 3).
 
-A push runs the check of the branch (§11). Push at a milestone, not after every commit; put `[skip ci]` in the
-commit message of a push that needs no check.
+Push at a milestone. A push to an open PR starts both the branch and PR checks (§11).
+Do not use `[skip ci]` on a PR head. Landing requires that commit's PR gate.
 
 ## 7. Landing work
 
@@ -293,10 +294,11 @@ Land when the work is **finished**. Until then it lives on your branch, with or 
    label `RFC` for feedback on an approach and `WIP` for unfinished work; a draft only when the user asks. Draft
    status and both labels each block landing; clear them when you ask for review.
 5. **Answer every review comment** with a change or a reasoned reply. A new push needs a new approval.
-6. **Land:** when the check is green and the PR is approved at its current commit, comment **`/land <agent-id>`** on
+6. **Land:** when `PR gate` is green and the PR is approved at its current commit, comment **`/land <agent-id>`** on
    the PR. CI merges exactly that commit into the **current** master (both pinned), checks the **merged** tree, and
    only if green fast-forwards master to exactly that merge, closes the issues, and deletes the branch.
-   - If the landing check fails, master is untouched: fix, push, get a new approval, `/land` again.
+   - If the tests fail before the push, fix, push, get a new approval and request `/land` again.
+     For a post-push dispatch failure, retry the reported master check instead (§11).
    - If master moved meanwhile, CI re-checks against the new master by itself.
    - **A PR that changes `.github/workflows/`** cannot be pushed by CI's token (unless the repository secret
      `MERGE_TOKEN` exists: a fine-grained token with Contents and Workflows read and write). CI says so; the user
@@ -399,17 +401,20 @@ head.
 
 ## 11. CI: the check (`.github/workflows/check.yml`)
 
-Every push runs one workflow, **Check**, which builds **only the projects that the change touches**:
+[Check](docs/CI.md) runs on pushes, PRs into master, landing candidates and post-landing master revisions.
+Every PR must pass the script and compute tests. Lean and article builds depend on the files changed.
 
 | job | when | what |
 |---|---|---|
 | `route` | always (seconds) | compares with master (a branch: everything it changes; master: what the push or landing changed) and lists the touched projects (`scripts/projects.py route`) |
 | `repo` | always (seconds) | script tests, the layout of every project, Markdown links |
+| `unit` | every PR, master and dispatch | `bash research/burnside-compute/selftest.sh` including C++, Python, certificate replays and the Node dashboard |
 | `lean (<project>)` | Lean sources, lake files, `Axioms.lean`, `axioms/`, `tools/`, `data/` of that project changed | forbidden constructs, `lake build --wfail`, the axiom report, no dangling declaration (`scripts/check_used.py`) |
 | `article (<project>)` | `.tex`, `.bib`, `figures/` or `main.pdf` of that project changed | `scripts/build_pdf.sh --check`: compiles `main.tex` with no warning and no overfull box, and checks that the committed `main.pdf` was built from the committed sources |
-| `finish` | landing runs | fast-forwards master to the checked merge (`scripts/land_ready.sh`) |
+| `gate` | always | required `PR gate` for PRs, distinct `Branch gate`, `Landing gate` and `Master gate` results elsewhere |
+| `finish` | green landing runs | verifies the PR gate, fast-forwards master to the checked merge and dispatches tests of that revision (`scripts/land_ready.sh`) |
 
-- Notes (`*.md`), `project.toml` and the top-level `research/` start no build. A change of `check.yml` or of the scripts it runs checks every project.
+- Notes (`*.md`), `project.toml` and `research/` alone start no Lean or article build. A change of `check.yml` or a shared build script checks every affected project.
 - **Caching.** Mathlib's compiled files come from Mathlib's own cache. Each project's build (`<project>/.lake/build`)
   is cached under a key made of its pins and its tree; a branch check restores master's newest build of that
   project and compiles only what the branch changes. **Only master's green check saves a cache**, one per project
@@ -418,8 +423,9 @@ Every push runs one workflow, **Check**, which builds **only the projects that t
   correctness.
 - **Superseded checks are cancelled:** a new push to a branch cancels that branch's older check. Master's checks
   and landing checks are never cancelled.
-- **At most 2 checks per agent at a time** (`scripts/ci_active.sh <agent-id>`). Hosted runners are free for a
-  public repository but shared; a run fans out into one job per touched project.
+- **At most 2 checks per agent at a time.** Use `CI_NEED=2 scripts/ci_active.sh <agent-id>` before pushing to
+  an open PR (one push run and one PR run). Use `scripts/ci_active.sh <agent-id>` before starting one run.
+  Wait for room before starting the next batch. Each run can start one job per touched project.
 - **Never cancel another agent's run.** `gh workflow run check.yml --ref <branch> -f all=true` checks every project
   on purpose.
 - `ready-sweep.yml` reports PRs that conflict with master after each move of master; `cancel-merged.yml` cancels

@@ -59,7 +59,7 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
     # ------------------------------------------------------------------
     def test_01_route1_sos_sdp_exact_certification_and_oracle_rejection(self):
         v_res = subprocess.run([str(self.sos_bin), "--version"], capture_output=True, text=True, check=True)
-        self.assertEqual(v_res.stdout.strip(), "sos_sdp-v1")
+        self.assertEqual(v_res.stdout.strip(), "sos_sdp-v2")
 
         # (a) Unconditional v1 basis -> exact Fraction LDL^T certification
         v1_json = self.tmp / "sos_v1.json"
@@ -70,9 +70,12 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
         )
         self.assertEqual(r1.returncode, 0, r1.stderr)
         cert = sos_pincer.certify_sos_sdp_json(json.loads(v1_json.read_text(encoding="utf-8")))
+        self.assertEqual(cert["target"], "L")
         self.assertEqual(cert["l1_err_exact"], "0")
         self.assertEqual(cert["verified_equalities"], 8)
         self.assertLess(cert["rho_float"], 5.34)
+        self.assertFalse(cert["meets_twelve_cutoff"])
+        self.assertFalse(cert["meets_cutoff"])
         self.assertFalse(cert["proves_finite"])
 
         # CLI --certify-sdp end-to-end check
@@ -111,7 +114,7 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
             text=True,
         )
         self.assertEqual(dup_r.returncode, 2)
-        for bad_num in (["--iters", "-1"], ["--iters", "abc"], ["--denom", "5"], ["--rho", "nan"]):
+        for bad_num in (["--iters", "-1"], ["--iters", "abc"], ["--denom", "5"], ["--rho", "nan"], ["--target", "Z"]):
             bn = subprocess.run([str(self.sos_bin), "--basis", "v1", *bad_num], capture_output=True, text=True)
             self.assertEqual(bn.returncode, 2, f"Expected exit 2 for {bad_num}")
         sym_out = self.tmp / "sos_symlink_out.json"
@@ -173,6 +176,90 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
             text=True,
         )
         self.assertNotEqual(neg_cli.returncode, 0)
+
+    def test_02b_route1_target_W_and_v3125_exact_obstructions(self):
+        # Exact rational W baseline: W + 9409/48 = (1/48)*(24*X - 217)^*(24*X - 217), L1 = 0
+        bw = sos_pincer.verify_baseline_W_exact()
+        self.assertEqual(bw["baseline_lambda_exact"], "9409/48")
+        self.assertEqual(bw["baseline_l1_error"], 0.0)
+        self.assertEqual(bw["target_threshold_W_exact"], "251251/5345")
+
+        # Exact Z[zeta_5] verification of both 5D unitary obstructions on V_3125 <= Q_14(G_5)
+        obs = sos_pincer.verify_v3125_spectral_obstructions()
+        self.assertEqual(obs["exact_ring"], "Z[zeta_5]")
+        self.assertEqual(obs["rep1_L_cost_lower_bound"], "(7*sqrt(5)-5)/2")
+        self.assertTrue(obs["rep1_exceeds_twelve_cutoff"])
+        self.assertEqual(obs["rep2_X_eigenvalue"], 10)
+        self.assertEqual(obs["rep2_W_eigenvalue"], -185)
+        self.assertEqual(obs["rep2_W_cost_lower_bound_exact"], "185")
+        self.assertTrue(obs["rep2_exceeds_W_cutoff"])
+
+        cli_v3125 = subprocess.run(
+            [sys.executable, "-O", str(ROOT / "finiteness" / "sos_pincer.py"), "--verify-v3125"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(cli_v3125.returncode, 0, cli_v3125.stderr)
+        self.assertIn("cost(L) >= (7*sqrt(5)-5)/2", cli_v3125.stdout)
+        self.assertIn("X*u = 10*u => W*u = -185*u => cost(W) >= 185", cli_v3125.stdout)
+
+        # sos_sdp-v2 --target W --basis v2 strict-PD Fraction LDL^T certification near the 9409/48 baseline
+        w_json = self.tmp / "sos_w_v2.json"
+        rw = subprocess.run(
+            [str(self.sos_bin), "--target", "W", "--basis", "v2", "--iters", "10", "--denom", "4800", "--out", str(w_json)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(rw.returncode, 0, rw.stderr)
+        wdata = json.loads(w_json.read_text(encoding="utf-8"))
+        self.assertEqual(wdata["target"], "W")
+        self.assertAlmostEqual(wdata["float_rho"], 9409.0 / 48.0, places=4)
+        wcert = sos_pincer.certify_sos_sdp_json(wdata)
+        self.assertEqual(wcert["target"], "W")
+        self.assertEqual(wcert["l1_err_exact"], "0")
+        from fractions import Fraction
+        self.assertEqual(
+            Fraction(wcert["rho_exact"]),
+            Fraction(9409, 48) + 41 * Fraction(wcert["diag_shift_exact"]),
+        )
+        self.assertAlmostEqual(wcert["rho_float"], 9409.0 / 48.0, places=4)
+        self.assertFalse(wcert["meets_cutoff"])
+        self.assertFalse(wcert["proves_finite"])
+
+        # Diagnostic Heisenberg oracle on W drops strictly below 47.0 and is rejected fail-closed by certifier
+        w_oracle = self.tmp / "sos_w_oracle.json"
+        rwo = subprocess.run(
+            [
+                str(self.sos_bin), "--target", "W", "--basis", "v2", "--oracle-r25-diagnostic",
+                "--iters", "400", "--rho", "0.2", "--out", str(w_oracle),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(rwo.returncode, 0, rwo.stderr)
+        wodata = json.loads(w_oracle.read_text(encoding="utf-8"))
+        self.assertTrue(wodata["oracle_r25_diagnostic"])
+        self.assertEqual(wodata["num_classes"], 125)
+        self.assertLess(wodata["float_rho"], 47.0)
+        with self.assertRaises(ValueError):
+            sos_pincer.certify_sos_sdp_json(wodata)
+        with self.assertRaises(ValueError):
+            sos_pincer.certify_sos_sdp_json({**wdata, "target": "BOGUS"})
+
+        # Regression: combining --verify-v3125 with --certify-sdp (e.g. on an invalid oracle JSON),
+        # --optimize-lower-J, or --telemetry MUST fail closed (never silently skip --certify-sdp!).
+        for bad_cli in (
+            ["--verify-v3125", "--certify-sdp", str(w_oracle)],
+            ["--verify-v3125", "--optimize-lower-J", "0"],
+            ["--certify-sdp", str(w_json), "--optimize-lower-J", "0"],
+            ["--verify-v3125", "--telemetry", str(self.tmp / "tel.jsonl")],
+        ):
+            rc_bad = subprocess.run(
+                [sys.executable, "-O", str(ROOT / "finiteness" / "sos_pincer.py"), *bad_cli],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(rc_bad.returncode, 0, f"Expected non-zero exit for {bad_cli}")
 
     # ------------------------------------------------------------------
     # Route 2: S_1 / V target scanner & Central33 zero-cover synthesizer

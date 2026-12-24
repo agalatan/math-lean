@@ -48,12 +48,29 @@ if ! reviewer=$(approved_reviewer "$author" "$review"); then
   echo "::notice::PR #${PR} is checked green but not landed: no approving review of ${source:0:12} by another agent (${review:-none})"; exit 0
 fi
 
-# 3. recreate exactly the checked merge
-git config user.name "math-lean-ci"; git config user.email "math-lean-ci@users.noreply.github.com"
-git fetch -q origin master "$source"
-git checkout -q -B merge-candidate "$base"
-git merge -q --no-ff --no-edit "$source" -m "Merge ${BRANCH} (PR #${PR}, landed by CI)"
-[ "$(git rev-parse 'HEAD^{tree}')" = "$tree" ] || { echo "::error::the recreated merge differs from the checked tree"; exit 1; }
+# 3. Use GitHub's existing merge object so the tested result is visible
+# before the protected push. A matching tree alone is not enough.
+redispatch_if_moved() {
+  git fetch -q origin master
+  if [ "$(git rev-parse origin/master)" != "$base" ]; then
+    echo "::notice::master moved since the check: re-dispatched PR #${PR} against the new master"
+    gh workflow run check.yml --ref "${BRANCH}" -f land=true -f pr="${PR}" -f sha="${source}"
+    exit 0
+  fi
+}
+redispatch_if_moved
+if ! git fetch -q origin "refs/pull/$PR/merge:refs/heads/merge-candidate" ||
+   ! python3 scripts/pr_gate.py --candidate "$base" "$source" "$tree"; then
+  redispatch_if_moved
+  echo "::error::GitHub has no matching test merge for the checked parents and tree"
+  exit 1
+fi
+merged=$(git rev-parse merge-candidate)
+python3 scripts/pr_gate.py "$PR" "$source"
+# The landing job ran the same gate on exactly this merge. Never set a
+# PR gate on the source commit or turn a failing PR check green.
+gh api -X POST "repos/${GITHUB_REPOSITORY}/statuses/${merged}" -f state=success -f context="PR gate" \
+  -f description="Landing tests passed on the pinned merge of PR #${PR}" -f target_url="$check_url" >/dev/null
 
 # the branch is deleted only if its tip is still the landed commit (a lease): a push meanwhile keeps it
 delete_branch() { git push origin --delete "${BRANCH}" --force-with-lease="refs/heads/${BRANCH}:${source}" \
@@ -70,7 +87,6 @@ push_err=$(mktemp)
 push_rc=0; git push origin merge-candidate:master 2>"$push_err" || push_rc=$?
 cat "$push_err" >&2   # the push's own messages stay in the log
 if [ "$push_rc" = 0 ]; then
-  merged=$(git rev-parse merge-candidate)
   bash scripts/hold_notice.sh "$PR" "$merged" || true   # a hold placed after the final read lost the race: say so
   delete_branch
   gh api -X POST "repos/${GITHUB_REPOSITORY}/statuses/${merged}" -f state=success -f context="Check (verified before merge)" \
@@ -84,18 +100,25 @@ if [ "$push_rc" = 0 ]; then
   done
   # the workflow-token push starts no run on master: dispatch master's check of exactly what this landing changed
   # (it saves the build caches of the changed projects) and the conflict sweep
-  gh workflow run check.yml --ref master -f before="$base" || true
+  dispatched=0
+  for delay in 0 5 15; do
+    sleep "$delay"
+    if gh workflow run check.yml --ref master -f before="$base" -f after="$merged"; then
+      dispatched=1
+      break
+    fi
+  done
   gh workflow run ready-sweep.yml --ref master || true
   gh pr comment "$PR" --body "[math-lean-ci] Landed as \`${merged:0:12}\` (reviewed by ${reviewer}): ${check_url}" || true
   echo "landed ${BRANCH} (PR #${PR}) as ${merged:0:12} (reviewed by ${reviewer})"
-else
-  git fetch -q origin master
-  if [ "$(git rev-parse origin/master)" != "$base" ]; then
-    # not a failure: the delivery has to be checked against the new master (the approval stays valid: it is bound
-    # to the source commit, which did not change)
-    echo "::notice::master moved since the check: re-dispatched PR #${PR} against the new master"
-    gh workflow run check.yml --ref "${BRANCH}" -f land=true -f pr="${PR}" -f sha="${source}"; exit 0
+  if [ "$dispatched" != 1 ]; then
+    retry="gh workflow run check.yml --ref master -f before=$base -f after=$merged"
+    echo "::error::Already landed PR #${PR}. Master test dispatch failed. Retry with: $retry"
+    gh pr comment "$PR" --body "[math-lean-ci] Master tests did not start after landing. Retry with \`$retry\`." || true
+    exit 1
   fi
+else
+  redispatch_if_moved
   case "$(bash scripts/land_push_refusal.sh "$base" merge-candidate "$push_err")" in
     workflow-permission)
       echo "::error::PERMISSION, NOT A FAILED CHECK: the merged tree $(git rev-parse 'merge-candidate^{tree}') is"

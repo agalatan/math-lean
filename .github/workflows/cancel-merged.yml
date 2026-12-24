@@ -27,7 +27,7 @@ jobs:
         run: |
           if [ -z "$BRANCH" ] || [ "$BRANCH" = master ]; then echo "nothing to do"; exit 0; fi
           ids=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/check.yml/runs?branch=${BRANCH}&per_page=50" \
-            --jq '.workflow_runs[] | select(.status != "completed") | .id')
+            --jq '.workflow_runs[] | select(.event == "push" or .event == "pull_request") | select(.status != "completed") | .id')
           for id in $ids; do
             gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/runs/${id}/cancel" >/dev/null 2>&1 \
               && echo "cancelled run $id of $BRANCH" || echo "run $id: could not cancel (already finished?)"
@@ -41,5 +41,7 @@ jobs:
           if [ -z "$BRANCH" ] || [ "$BRANCH" = master ]; then exit 0; fi
           gh api "repos/${GITHUB_REPOSITORY}/actions/caches?ref=refs/heads/${BRANCH}&per_page=100" --jq '.actions_caches[].id' |
             while read -r id; do
-              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}" >/dev/null && echo "deleted cache ${id} of ${BRANCH}" || true
+              if gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}" >/dev/null; then
+                echo "deleted cache ${id} of ${BRANCH}"
+              fi
             done
