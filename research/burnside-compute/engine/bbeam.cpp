@@ -5,7 +5,7 @@
 //   c++ -O3 -std=c++17 -pthread engine/bbeam.cpp -o bbeam
 //
 // Modes:
-//   1. --mode collapse   --word <W>
+//   1. --mode collapse   --word <W> [--excursion | --balanced-excursion]
 //        Cyclic 5th-power collapse search (auto-enables <theta> 2x symmetry dedup when theta(W)=W,
 //        and verified two-path mirror certificate when tau_b(W) ~_cyc W^-1).
 //   2. --mode bidir-conj --word <W_A> --word-b <W_B> [--light-only] [--fold-conj]
@@ -274,8 +274,8 @@ struct FlatSeenFilter {
 };
 
 // C_5 * C_5 syllable length & periodic-run potential for non-Fox guidance
-static int c5_syllable_count(const string &w, bool cyclic = true) {
-  if (w.empty()) return 0;
+static int c5_syllable_count(const string &w, bool cyclic = true, int *balanced = nullptr,
+                             string *key = nullptr) {
   // stack of (gen in {0,1}, exp in {1..4})
   vector<uint8_t> st;
   st.reserve(w.size());
@@ -301,6 +301,16 @@ static int c5_syllable_count(const string &w, bool cyclic = true) {
       }
     }
   }
+  // The exponent costs for residues 1,2,3,4 are 1,2,2,1. A cyclically
+  // reduced alternating string is unique up to rotating whole syllables.
+  if (balanced) {
+    *balanced = 0;
+    for (size_t j = a; j < b; ++j) {
+      int e = st[j] & 7;
+      *balanced += min(e, 5 - e);
+    }
+  }
+  if (key) *key = canon_rot(string(st.begin() + a, st.begin() + b));
   return int(b - a);
 }
 
@@ -750,13 +760,16 @@ struct CyclicScoreWeights {
   double zeta_cent = 0.60;
   double eta_rep = 0.18;
   int goal = -1;
+  bool balance = false;
 
-  double score(int fn, int len, int syl, int zcost, int period, int repeats) const {
+  double score(int fn, int len, int syl, int zcost, int period, int repeats, int balanced) const {
     // When climbing and descending, keep a long run of one letter from
     // earning an unbounded reward (the raw repeat count can reach 41*len).
     double cost = fn + alpha * len + gamma_syl * syl + zeta_cent * zcost;
     if (goal >= 0) {
-      cost += 4.0 * abs(len - goal);
+      // Ranking only. Keep the original word, literal cap and certificate.
+      cost += balance ? 4.0 * abs(balanced - goal) + 2.0 * (len - balanced)
+                      : 4.0 * abs(len - goal);
       period = min(period, 26);  // two copies of the largest scored period
       repeats = min(repeats, 2 * len);
     }
@@ -868,11 +881,12 @@ static void expand_cyclic_parent_production(
         const uint64_t hash = wyhash_str(ck);
         if (!local_seen.insert(hash) || own_map.count(ck)) continue;
         int fn = (pref_st[n] == 0) ? fws.eval_delta(dfa, hi, rb.s5_inv) : fws.eval_word_fresh(dfa, ck);
-        int syl = c5_syllable_count(cyc, true);
+        int balanced = 0;
+        int syl = c5_syllable_count(cyc, true, wt.balance ? &balanced : nullptr);
         auto [pbon, rbon] = repeat_scores<true>(cyc);
         central33::ZVec zn = use_c33 ? c33.step_z(parent_z, rb.z_delta, tfl != 0) : central33::ZVec{};
         int zcost = use_c33 ? central33::CentralCollector::lee_cost(zn, 3) : 0;
-        double sc = wt.score(fn, clen, syl, zcost, pbon, rbon);
+        double sc = wt.score(fn, clen, syl, zcost, pbon, rbon, balanced);
         push_cand(hash, CyclicCand{sc, fn, syl, pbon, h_idx, i, tfl, zn, rb.s, std::move(ck)});
       }
     }
@@ -911,7 +925,8 @@ static void expand_cyclic_parent_production(
         const uint64_t hash = wyhash_str(ck);
         if (!local_seen.insert(hash) || own_map.count(ck)) continue;
         int fn = (pref_st[n] == 0) ? fws.eval_delta(dfa, hi, s5_inv) : fws.eval_word_fresh(dfa, ck);
-        int syl = c5_syllable_count(cyc, true);
+        int balanced = 0;
+        int syl = c5_syllable_count(cyc, true, wt.balance ? &balanced : nullptr);
         auto [pbon, rbon] = repeat_scores<true>(cyc);
         central33::ZVec zn{};
         int zcost = 0;
@@ -920,7 +935,7 @@ static void expand_cyclic_parent_production(
           zn = c33.step_z(parent_z, dz, tfl != 0);
           zcost = central33::CentralCollector::lee_cost(zn, 3);
         }
-        double sc = wt.score(fn, int(cyc.size()), syl, zcost, pbon, rbon);
+        double sc = wt.score(fn, int(cyc.size()), syl, zcost, pbon, rbon, balanced);
         push_cand(hash, CyclicCand{sc, fn, syl, pbon, h_idx, i, tfl, zn, std::move(s), std::move(ck)});
       }
     }
@@ -1336,6 +1351,7 @@ int main(int argc, char **argv) try {
   bool fold_conj = false;
   bool tail_prune = false;
   bool excursion = false;
+  bool balanced_excursion = false;
   optional<string> req_mirror_aut;
   string brick_profile = "stock";
 
@@ -1374,6 +1390,7 @@ int main(int argc, char **argv) try {
     else if (arg == "--name" && i + 1 < argc) job_name = argv[++i];
     else if (arg == "--light-only") light_only = true;
     else if (arg == "--excursion") excursion = true;
+    else if (arg == "--balanced-excursion") balanced_excursion = true;
     else if (arg == "--no-mirror") no_mirror = true;
     else if (arg == "--forward-mirror") forward_mirror = true;
     else if (arg == "--pair-guide") pair_guide = true;
@@ -1424,8 +1441,10 @@ int main(int argc, char **argv) try {
     cerr << "ERROR: invalid CLI numeric/mode arguments (weights must be finite and >= 0)\n";
     return 2;
   }
+  if (excursion && balanced_excursion) solver_cli::bad_value("--balanced-excursion");
+  excursion = excursion || balanced_excursion;
   if (excursion && (mode != "collapse" || max_steps < 2)) {
-    cerr << "ERROR: --excursion requires collapse mode and at least two steps\n";
+    cerr << "ERROR: --excursion or --balanced-excursion requires collapse mode and at least two steps\n";
     return 2;
   }
   if (req_mirror_aut && (mode != "collapse" || no_mirror)) {
@@ -1438,6 +1457,7 @@ int main(int argc, char **argv) try {
     return 2;
   }
   CyclicScoreWeights cyc_weights{alpha, beta_per, gamma_syl, zeta_cent, eta_rep};
+  cyc_weights.balance = balanced_excursion;
 
   if (pause_after && (checkpoint.empty() || pause_after >= max_steps))
     solver_cli::bad_value("--pause-after");
@@ -1452,6 +1472,7 @@ int main(int argc, char **argv) try {
            << has_word_a << has_word_b << bool(req_mirror_aut) << ' ' << quoted(word_a)
            << ' ' << quoted(word_b) << ' ' << quoted(lhs_word) << ' ' << quoted(rhs_word)
            << ' ' << quoted(req_mirror_aut.value_or(""));
+  if (balanced_excursion) settings << " balanced-diverse-v1";
   beam_io::Journal journal(checkpoint, resume, settings.str(), telemetry_path,
                            mode == "bidir-eq", max_steps, pause_after);
   auto t_boot = chrono::steady_clock::now();
@@ -1485,6 +1506,8 @@ int main(int argc, char **argv) try {
   }
 
   int beam_peak = 0;
+  size_t profile_size = 0, distinct = 0, at_seed = 0;
+  int shortest = 0, longest = 0;
   auto log_telemetry = [&](int step, const string &status, int start_len, int min_len, int cur_len,
                            int min_fox, size_t visited_sz, double dt_s, int meet_len = -1) {
     if (telemetry_path.empty()) return;
@@ -1499,7 +1522,14 @@ int main(int argc, char **argv) try {
        << ",\"elapsed_s\":" << elapsed;
     if (mode == "collapse") {
       tf << ",\"beam_peak\":" << beam_peak;
-      if (excursion) tf << ",\"goal_len\":" << max(0, cyc_weights.goal);
+      if (excursion) {
+        tf << ",\"goal_len\":" << max(0, cyc_weights.goal)
+           << ",\"goal_metric\":\"" << (balanced_excursion ? "balanced-diverse-v1" : "letters") << "\"";
+        if (profile_size && status != "SOLVED")
+          tf << ",\"frontier_size\":" << profile_size << ",\"c5_classes\":" << distinct
+             << ",\"c5_seed\":" << at_seed << ",\"balanced_min\":" << shortest
+             << ",\"balanced_max\":" << longest;
+      }
     }
     if (fold_conj) tf << ",\"fold_conj\":true";
     if (forward_mirror) tf << ",\"forward_mirror\":true";
@@ -1977,7 +2007,33 @@ int main(int argc, char **argv) try {
         ? start + int(int64_t(max_len - start) * step / peak_step)
         : int(int64_t(max_len) * (max_steps - step) / (max_steps - peak_step));
   };
-  if (excursion && steps_completed) cyc_weights.goal = excursion_goal(steps_completed);
+  // Measure retained representatives only. Different spellings of a
+  // class can have different next cuts, so none are removed by this key.
+  string seed_key;
+  if (excursion && !telemetry_path.empty())
+    c5_syllable_count(true_start_A, true, nullptr, &seed_key);
+  auto measure_frontier = [&] {
+    if (!excursion || telemetry_path.empty()) return;
+    profile_size = beam_A.size();
+    shortest = max_len;
+    longest = 0;
+    at_seed = 0;
+    unordered_set<string> keys;
+    for (int id : beam_A) {
+      string key;
+      int length;
+      c5_syllable_count(history[id].word, true, &length, &key);
+      shortest = min(shortest, length);
+      longest = max(longest, length);
+      if (key == seed_key) ++at_seed;
+      keys.insert(std::move(key));
+    }
+    distinct = keys.size();
+  };
+  if (excursion && steps_completed) {
+    cyc_weights.goal = excursion_goal(steps_completed);
+    measure_frontier();
+  }
   for (int step = steps_completed + 1; step <= max_steps && (!beam_A.empty() || !beam_B.empty()); ++step) {
     auto ts = chrono::steady_clock::now();
     steps_completed = step;
@@ -2083,6 +2139,22 @@ int main(int argc, char **argv) try {
 
       if (solved_A >= 0) break;
 
+      if (balanced_excursion && unique_ids.size() > size_t(side_width)) {
+        // All literal meetings have already been checked and remembered.
+        // Prefer one score leader per C5*C5 class for expansion, filling
+        // spare slots with the remaining literal spellings in score order.
+        unordered_set<string> classes;
+        vector<int> first, more;
+        for (int id : unique_ids) {
+          string key;
+          c5_syllable_count(history[id].word, true, nullptr, &key);
+          (classes.insert(std::move(key)).second ? first : more).push_back(id);
+        }
+        if (first.size() < size_t(side_width))
+          first.insert(first.end(), more.begin(), more.begin() + (size_t(side_width) - first.size()));
+        unique_ids.swap(first);
+      }
+
       vector<int> next_beam;
       next_beam.reserve(side_width);
       vector<uint8_t> chosen(unique_ids.size(), 0);
@@ -2139,6 +2211,7 @@ int main(int argc, char **argv) try {
       log_telemetry(step, "SOLVED", int(true_start_A.size()), min(global_min_len, meet_len), meet_len,
                     min(global_min_fox, meet_nd.fox_norm), vis_tot, dt, meet_len);
     } else {
+      measure_frontier();
       journal.commit(step, history, beam_A, beam_B,
                      {global_min_len, last_cur_len, global_min_fox, beam_peak, elapsed_search()});
       log_telemetry(step, step == pause_after ? "PAUSED" : "RUNNING", int(true_start_A.size()),
