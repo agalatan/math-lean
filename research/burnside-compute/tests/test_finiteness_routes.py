@@ -5,7 +5,7 @@
   - Route 2: S_1 / V subgroup finiteness target scanner & Central33 zero-cover synthesizer (`finiteness/target_net.py`).
   - Route 3: Universal 2-variable macro-law library (`finiteness/macro_laws.py`), exact HWW actor-tail collector,
              and compressed 34-generator DAG macro-prover (`finiteness/hww_dag.py`) + `verify_cert.py` replay.
-  - Route 4: `bbeam-v9` (`--brick-profile compact33`, O(33) `bidir-eq` Central33 guidance, sound `--tail-prune`)
+  - Route 4: `bbeam-v10` (`--brick-profile compact33`, O(33) `bidir-eq` Central33 guidance, sound `--tail-prune`)
              and `fleet.py` scheduling/preflight support.
 """
 import json
@@ -152,7 +152,7 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
             sos_pincer.certify_sos_sdp_json(dict(v1_obj, denom=True))
 
     def test_02_route1_twelve_lower_pincer_hankel_optimizer(self):
-        # J = 168 reproduces TWELVE.md's exact 5.061238 threshold; J = 0 proves exact 6-moment ceiling > 5.08899
+        # Six-moment lower bounds for J = 168 (TWELVE.md) and J = 0.
         r168 = sos_pincer.optimize_twelve_lower_pincer(168)
         self.assertTrue(r168["certified_expectation_negative"])
         self.assertGreater(r168["certified_shift_float"], 5.061237)
@@ -266,12 +266,12 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
         self.assertNotEqual(bad_dag_cli.returncode, 0)
 
     # ------------------------------------------------------------------
-    # Route 4: bbeam-v9 compact33, bidir-eq Central33, sound --tail-prune
+    # Route 4: bbeam-v10 compact33, bidir-eq Central33, sound --tail-prune
     # ------------------------------------------------------------------
-    def test_05_route4_bbeam_v9_compact33_tail_prune_and_fleet(self):
+    def test_05_route4_bbeam_v10_compact33_tail_prune_and_fleet(self):
         bv = subprocess.run([str(self.bbeam_bin), "--version"], capture_output=True, text=True, check=True)
-        self.assertEqual(bv.stdout.strip(), "bbeam-v9")
-        self.assertEqual(fleet.ENGINE_SEARCH_VERSION, "bbeam-v9")
+        self.assertEqual(bv.stdout.strip(), "bbeam-v10")
+        self.assertEqual(fleet.ENGINE_SEARCH_VERSION, "bbeam-v10")
 
         # Invalid flag combinations with --brick-profile compact33 and --tail-prune must exit 2
         for bad_args in (

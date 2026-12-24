@@ -562,33 +562,52 @@ class TestFinitenessAndGems(unittest.TestCase):
                     self.assertEqual(r_cor.returncode, 2, f"corrupted table at {flip_off} was not rejected!")
                     self.assertNotIn("SUCCESS-CONDITIONAL-T", r_cor.stdout)
 
-            # (g) Self-consistent duplicate-row table with recomputed valid C5BFSTB2 checksum MUST ALSO exit 2
-            #     (codex-8e3d PR#64 nonblocking #2 & codex-2f29 PR#66 cache completeness)!
-            import struct as _struct
-            m_hdr, m_val, n_rows, _old_cs = _struct.unpack_from("<4Q", orig_tab_bytes, 0)
-            dup_buf = bytearray(orig_tab_bytes)
-            row_off_a = 32 + 2178 * 16
-            row_off_b = 32 + 2179 * 16
-            dup_buf[row_off_b : row_off_b + 16] = dup_buf[row_off_a : row_off_a + 16]
+            # (g) Exercise semantic validation past the checksum gate. Match
+            # C5BFSTB2 on a pristine file before generating any test mutation.
+            import struct
+            _, depth, count, checksum = struct.unpack_from("=4Q", orig_tab_bytes)
+            rows = list(struct.iter_unpack("=2Q", orig_tab_bytes[32:]))
+            self.assertEqual(len(rows), count)
 
-            def _mix64(x: int) -> int:
-                x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9 & 0xFFFFFFFFFFFFFFFF
-                x = (x ^ (x >> 27)) * 0x94D049BB133111EB & 0xFFFFFFFFFFFFFFFF
-                return (x ^ (x >> 31)) & 0xFFFFFFFFFFFFFFFF
+            def mix64(x):
+                x = (x ^ (x >> 32)) * 0x9E3779B97F4A7C15 & 0xFFFFFFFFFFFFFFFF
+                x = (x ^ (x >> 29)) * 0xBF58476D1CE4E5B9 & 0xFFFFFFFFFFFFFFFF
+                return x ^ (x >> 32)
 
-            acc_cs = _mix64(0x9E3779B97F4A7C15 ^ m_val ^ ((n_rows << 8) & 0xFFFFFFFFFFFFFFFF))
-            for ri in range(n_rows):
-                rh, rhw = _struct.unpack_from("<2Q", dup_buf, 32 + ri * 16)
-                acc_cs = _mix64(acc_cs ^ rh)
-                acc_cs = _mix64(acc_cs ^ rhw ^ (ri + 1))
-            _struct.pack_into("<Q", dup_buf, 24, acc_cs)
-            tiny_tab.write_bytes(bytes(dup_buf))
-            r_dup = subprocess.run(
-                [str(self.c5bfs_bin), "--threads", "1", "--mode", "conditional", "--m", "5",
-                 "--table", str(tiny_tab), "--jobs", str(lit_jf)],
-                capture_output=True, text=True,
-            )
-            self.assertEqual(r_dup.returncode, 2, "duplicate-row table with recomputed checksum was not rejected!")
+            def digest(entries):
+                acc = mix64(0x9E3779B97F4A7C15 ^ depth ^ (count << 8))
+                for i, (h, hw) in enumerate(entries, 1):
+                    acc = mix64(mix64(acc ^ h) ^ hw ^ i)
+                return acc
+
+            self.assertEqual(digest(rows), checksum)
+
+            def semantic_rejection(entries):
+                data = bytearray(orig_tab_bytes[:32])
+                struct.pack_into("=Q", data, 24, digest(entries))
+                for row in entries:
+                    data.extend(struct.pack("=2Q", *row))
+                tiny_tab.write_bytes(data)
+                result = subprocess.run(r_t2.args, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2, result.stdout)
+                self.assertIn("HWW key/payload/completeness", result.stderr)
+
+            dup = rows.copy()
+            dup[1] = dup[0]
+            semantic_rejection(dup)
+
+            # Preserve strict ordering, every HWW key and the full set of
+            # payloads. Only recomputing the association catches this swap.
+            mask = (1 << 48) - 1
+            swap = rows.copy()
+            i = next(i for i in range(1, count - 2)
+                     if rows[i-1][0] < rows[i][0] < rows[i+1][0] < rows[i+2][0]
+                     and all((rows[k][1] & 15) >= 3 for k in (i, i+1)))
+            for a, b in ((i, i+1), (i+1, i)):
+                swap[a] = (rows[a][0], (rows[a][1] & ~mask) | (rows[b][1] & mask))
+            self.assertNotEqual(swap, rows)
+            self.assertEqual(swap, sorted(swap))
+            semantic_rejection(swap)
 
             # (h) Case-insensitive non-existing output collision `--table test3 --telemetry TEST3` (codex-2f29 PR#66):
             ci_t_lo = td_p / "test3_ci"
