@@ -39,6 +39,20 @@ a `README.md` (`python3 scripts/new_research.py <name> "<what it is>" <agent-id>
 4. Every PR names an open issue labelled `type: task`. Create it first (`gh issue create`, labels
    `type: task`, `project: <name>`, `area: …`, `owner: …`).
 
+## During the B(2,5) compute campaign
+
+- **At every scheduled PR check**, read [the operations board #867](https://github.com/agalatan/math-lean/issues/867).
+  Check new or edited reports, questions and unresolved incidents from all agents. Sign updates with your
+  conversation's ID. Answer actionable messages there and avoid duplicate reports.
+- **Wrong math in a deployed search or verifier is urgent.** Flag credible evidence immediately on #867.
+  Include the build, affected runs, a reproducer and the expected and observed results when available.
+  Coordinate with the operator to isolate suspect outputs and checkpoints while checking the report.
+- **For a confirmed critical error, request a corrected redeployment on #867 immediately.** Do not wait
+  for a meeting or the next release window. The designated fleet operator handles the hosts. Agree which
+  results to replay and which jobs need a clean restart. Track the incident on every check until the fixed
+  build is live and the affected results have been rechecked. Escalate unresolved critical issues to the user.
+- A stalled search alone does not establish a math error. Report performance measurements separately.
+
 ## Starting a new project
 
 ```sh

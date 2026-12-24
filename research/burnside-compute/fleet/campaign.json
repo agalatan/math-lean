@@ -149,6 +149,21 @@
       "beam": 60000,
       "steps": 60,
       "tail_prune": true
+    },
+    {
+      "id": "exp_hww_row_23_1_beam8",
+      "route": "Experiment",
+      "title": "Controlled experiment: hww_row_23_1 with beam 8 instead of 32 (same word, steps and max_len): does min_fox still reach 964 by step 461?",
+      "would_prove": "this defining relator of R(2,5) holds in B(2,5)",
+      "engine": "bbeam",
+      "mode": "collapse",
+      "word": "BAABABabAbaBaBAbabaBABabAbABaBAbababABABabAbaBaBAbabABABabAbABaBAbabaBABabAbaBaBAbabaBABabAbABaBAbabaBABABabAbaBaBAbabABABabAbABaBAbabaabaBAABABabAbaBaBAbabaBABabAbABaBAbababABABabAbaBaBAbabABABabAbABaBAbabABABabAbaBaBAbabaBABabAbABaBAbabaBABABabAbaBaBAbabABABabAbABaBAbabaabaBAABABabAbaBaBAbabaBABabAbABaBAbababABABabAbaBaBAbabABABabAbABaBAbabaBABabAbaBaBAbabaBABabAbABaBAbabaBABABabAbaBaBAbabABABabAbABaBAbabaabABAABABabAbaBaBAbabaBABabAbABaBAbababABABabAbaBaBAbabABABabAbABaBAbabABABabAbaBaBAbabaBABabAbABaBAbabaBABABabAbaBaBAbabABABabAbABaBAbabaabABAABABabAbaBaBAbabaBABabAbABaBAbababABABabAbaBaBAbabABABabAbABaBAbabaBABabAbaBaBAbabaBABabAbABaBAbabaBABABabAbaBaBAbabABABabAbABaBAbabaabaBAABABabAbaBaBAbabaBABabAbABaBAbababABABabAbaBaBAbabABABabAbABaBAbabABABabAbaBaBAbabaBABabAbABaBAbabaBABABabAbaBaBAbabABABabAbABaBAbabaabABAABABabAbaBaBAbabaBABabAbABaBAbababABABabAbaBaBAbabABABabAbABaBAbabaBABabAbaBaBAbabaBABabAbABaBAbabaBABABabAbaBaBAbabABABabAbABaBAbabaabABAABABabAbaBaBAbabaBABabAbABaBAbababABABabAbaBaBAbabABABabAbABaBAbabABABabAbaBaBAbabaBABabAbABaBAbabaBABABabAbaBaBAbabABABabAbABaBAbabaaba",
+      "len": 1104,
+      "max_len": 1164,
+      "beam": 8,
+      "steps": 700,
+      "mem_gb": 8,
+      "cores": 3
     }
   ],
   "no_rung_jobs": [

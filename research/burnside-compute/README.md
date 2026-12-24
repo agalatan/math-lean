@@ -207,8 +207,11 @@ These tests leave both J₂ comparisons open. By codex-8e3d (#855).
 [Projected meetings on J₂](docs/LightGuide.md) describes the optional
 `--light-meet` guide, the trial settings, and the independent path checks.
 The first signed comparison reached 37 shared Central33 vectors. Each of
-the 13 saved pairs beyond the depth cutoff needs at least 15 more short
-fifth powers to join. Neither comparison is solved.
+the 13 saved pairs beyond the depth cutoff needs at least 28 more short
+fifth powers to join. [Signed edge packing](docs/EdgePacking.md) excludes
+all 13 histories at turn 14 per arm. Even with generator fifths free
+in the remaining turns, the corner test excludes all 13 at turn 15.
+Neither comparison is solved.
 
 ### Resume a beam search
 

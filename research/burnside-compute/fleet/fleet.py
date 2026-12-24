@@ -675,7 +675,7 @@ def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5, slot_cores: in
         # Core slots only. Memory is not split here: the launch gives each search what its
         # limits need (`estimate_mem_gb`) out of `host_mem_gb`, the host's remaining allowance.
         n_slots = min(budget_cores // slot_cores, mem_cap_gb // MIN_SLOT_MEM_GB)
-        if n_slots < 1:
+        if n_slots < 1 and (budget_cores < MIN_SLOT_CORES or mem_cap_gb < MIN_SLOT_MEM_GB):
             return False, f"budget ({budget_cores} cores, {mem_cap_gb}G) is below one slot of {slot_cores} cores", []
         slot_c = slot_cores
         slot_m = MIN_SLOT_MEM_GB
@@ -683,6 +683,8 @@ def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5, slot_cores: in
         # for few cores (`cores` in its manifest entry): nothing of the budget stays idle.
         rest = budget_cores - n_slots * slot_c
         rest_cores = chosen_cores[: rest] if rest >= MIN_SLOT_CORES and mem_cap_gb // MIN_SLOT_MEM_GB > n_slots else []
+        if n_slots < 1 and not rest_cores:
+            return False, f"budget ({budget_cores} cores, {mem_cap_gb}G) is below one slot of {slot_cores} cores", []
         chosen_cores = chosen_cores[rest:]
     else:
         n_slots = 2 if (budget_cores >= 2 * MIN_SLOT_CORES and mem_cap_gb >= 2 * MIN_SLOT_MEM_GB) else 1
@@ -695,9 +697,10 @@ def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5, slot_cores: in
         slots.append({"cores": len(sc), "core_range": core_spec, "mem_gb": slot_m})
         if slot_cores:
             slots[-1]["host_mem_gb"] = mem_cap_gb
+            slots[-1]["slot_cores"] = slot_cores
     if slot_cores and rest_cores:
         slots.append({"cores": len(rest_cores), "core_range": _core_spec(rest_cores), "mem_gb": slot_m,
-                      "host_mem_gb": mem_cap_gb})
+                      "host_mem_gb": mem_cap_gb, "slot_cores": slot_cores})
     return True, "ok", slots
 
 
@@ -862,13 +865,23 @@ MEM_BYTES_PER_VISITED = 625
 VISITED_PER_BEAM_STEP = 1.9
 MEM_BYTES_PER_BEAM_ENTRY = 10000
 MEM_FIXED_GB = 0.3
+BIDIR_EQ_MEM_FACTOR = 0.65
+HEAVY_MEM_GB = 16  # from here on a search is placed where most memory is left
 MAX_FAILED_TRIES = 3
 
 
-def estimate_mem_gb(beam: int, steps: int) -> int:
+def estimate_mem_gb(beam: int, steps: int, mode: str = "") -> int:
     """Memory limit for a beam search with these limits: an upper estimate, never a promise."""
     need = ((MEM_BYTES_PER_VISITED * VISITED_PER_BEAM_STEP * int(steps) + MEM_BYTES_PER_BEAM_ENTRY)
             * int(beam) / 1e9 + MEM_FIXED_GB)
+    if mode == "bidir-eq" and need >= HEAVY_MEM_GB:
+        # Only wide rungs: a base search measured 2.8 GB against a full estimate of 5 GB, too
+        # close to cut.
+        # Linear equality searches visit less and store shorter words. A 240,000-wide rung of
+        # 80 steps ended at 5.7 GB (Eplus_split21); three others at steps 12 to 27 project
+        # linearly to 9 to 12 GB, hence 17 GB and not less. Collapse and conjugacy
+        # searches keep the full estimate (three of them were OOM-killed under smaller limits).
+        need *= BIDIR_EQ_MEM_FACTOR
     return max(MIN_SLOT_MEM_GB, int(math.ceil(need)))
 
 
@@ -881,7 +894,10 @@ def assign_slots(queued: list, host_slots: list, prefer=None) -> tuple:
     free = {h: list(enumerate(slots)) for h, slots in host_slots}
     mem = {h: int(slots[0].get("host_mem_gb", sum(s["mem_gb"] for s in slots))) for h, slots in host_slots if slots}
     fixed = {h: "host_mem_gb" not in slots[0] for h, slots in host_slots if slots}
-    full = {h: max(s["cores"] for s in slots) for h, slots in host_slots if slots}
+    # A whole slot is `slot_cores` wide, also on a host that now offers only a leftover piece:
+    # a search without `cores` waits for a whole slot, so that a retry finds the thread count
+    # its journal was written under.
+    full = {h: max(s.get("slot_cores", s["cores"]) for s in slots) for h, slots in host_slots if slots}
     out, unplaced = [], []
     for sp in queued:
         need = int(sp.get("mem_gb_need", MIN_SLOT_MEM_GB))
@@ -903,7 +919,11 @@ def assign_slots(queued: list, host_slots: list, prefer=None) -> tuple:
             continue
         # A search whose last attempt failed goes back to the host that holds its journal
         # (`prefer`), when it fits there: elsewhere it would start again from its first step.
-        h = min(fits, key=lambda x: (x != (prefer or {}).get(sp.get("id")), mem[x], x))
+        # A memory-heavy search goes to the host with most memory left, a light one to the host
+        # with least: otherwise the small host fills its memory with a few wide searches and its
+        # cores stay idle (big, 24 December: 13 cores free, 0G left, 103G unused on mega).
+        heavy = need >= HEAVY_MEM_GB and not fixed[fits[0]]
+        h = min(fits, key=lambda x: (x != (prefer or {}).get(sp.get("id")), -mem[x] if heavy else mem[x], x))
         idx, sl = free[h].pop(0)
         if not fixed[h]:
             ids = sorted(parse_core_list(sl["core_range"], 1 << 16))
@@ -980,7 +1000,58 @@ def load_campaign(path=None) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+def _spec_input_files() -> list:
+    """Every file the preflight can read: the code and data of fleet/ and finiteness/, the
+    engine's tables (the fallbacks of the HWW collector and Central33), and the HWW table
+    candidates wherever they are. A missing candidate is part of the key too."""
+    root = pathlib.Path(__file__).resolve().parent.parent
+    files = set()
+    for d in ("fleet", "finiteness", "engine"):
+        files.update(f for f in (root / d).rglob("*") if f.is_file() and "__pycache__" not in f.parts)
+    files.update(pathlib.Path(c).resolve() for c in getattr(target_net, "HWW_JSON_CANDIDATES", ()))
+    return sorted(files)
+
+
+def _spec_inputs_digest() -> str:
+    h = hashlib.sha256()
+    for f in _spec_input_files():
+        try:
+            data = f.read_bytes()
+            h.update(b"F" + str(f).encode() + b"\0" + str(len(data)).encode() + b"\0" + data)
+        except OSError:
+            h.update(b"M" + str(f).encode() + b"\0")
+    return h.hexdigest()
+
+
 def build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict = None) -> list:
+    """The preflighted queue. For the committed manifest and campaign the result is kept on the
+    controller, keyed by a hash of every input file: the preflight (an exact collection of each
+    word in R(2,5), 45 to 60 s with the long words) then runs once per change, not once per
+    launch round. Only a result that survives a JSON round trip unchanged is kept."""
+    if manifest is not None or hww is not None or campaign is not None:
+        return _build_scheduled_job_specs(manifest, hww, campaign)
+    try:
+        cache = _held_path().with_name(f"specs.{_spec_inputs_digest()[:32]}.json")
+        if cache.exists():
+            got = json.loads(cache.read_text(encoding="utf-8"))
+            if isinstance(got, list) and got:
+                return got
+    except Exception:
+        cache = None
+    specs = _build_scheduled_job_specs(None, None, None)
+    try:
+        if cache is not None and json.loads(json.dumps(specs)) == specs:
+            for old in cache.parent.glob("specs.*.json"):
+                old.unlink()
+            tmp = cache.with_name(f".{cache.name}.{os.getpid()}.tmp")
+            tmp.write_text(json.dumps(specs), encoding="utf-8")
+            os.replace(tmp, cache)
+    except Exception:
+        pass
+    return specs
+
+
+def _build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict = None) -> list:
     """Single source of truth generating preflighted solver + verifier argv pairs from target_net.py."""
     if hww is None:
         hww = target_net.HWWCollector()
@@ -1178,7 +1249,7 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict = 
             mem_own = raw.get("mem_gb")
             if mem_own is not None and (type(mem_own) is not int or mem_own < MIN_SLOT_MEM_GB):
                 raise ValueError(f"Preflight failed for {jid}: mem_gb must be an integer >= {MIN_SLOT_MEM_GB}")
-            specs[-1]["mem_gb_need"] = mem_own or estimate_mem_gb(beam, steps)
+            specs[-1]["mem_gb_need"] = mem_own or estimate_mem_gb(beam, steps, mode)
         after = raw.get("after")
         if after is not None:
             if after not in seen_ids or after == jid:

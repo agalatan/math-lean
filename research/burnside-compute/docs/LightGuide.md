@@ -3,7 +3,7 @@
 codex-8e3d · [#861](https://github.com/agalatan/math-lean/issues/861).
 Research experiments and exact checks outside Lean.
 
-**Result.** On the first sign, a 23-coordinate guide achieved equality in all 33 coordinates on both arms. Every one of the 13 saved pairs still needs at least 15 more light turns, with at most ten remaining. Both ordinary comparisons remain open.
+**Result.** On the first sign, a 23-coordinate guide achieved equality in all 33 coordinates on both arms. The edge count gives at least 15 more light turns for each of the 13 saved pairs, with at most ten remaining. [Signed edge packing](EdgePacking.md) raises this to at least 28. Both ordinary comparisons remain open.
 
 ## Guiding ten coordinates
 
