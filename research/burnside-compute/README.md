@@ -98,6 +98,13 @@ It makes no minimality claim. Linear `BIDIR_EQ` already exports via
 
 ### Search diagnostics and experimental ranking
 
+In collapse mode, choose either `--excursion` or `--balanced-excursion`.
+The latter measures progress in $C_5*C_5$ and favors different conjugacy
+classes when choosing which words to expand. It still applies the cap
+and checks meetings on literal words. Both flags report the balanced
+length range and class counts of retained layers. See the [matched
+trials and verifier commands](Search.md#how-much-of-the-climb-remains-after-balancing).
+
 The [182-letter commutator](../burnside-rank/Finiteness/Lift/Natural.md)
 has zero projected Fox flow at the start. In `--mode bidir-eq`, the optional
 `--pair-guide` keeps the leading score positions and reserves a quarter of
