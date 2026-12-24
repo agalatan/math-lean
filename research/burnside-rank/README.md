@@ -6,7 +6,7 @@
 
 ## Testing finiteness
 
-[Central lifts and fifth-power bounds](Finiteness/README.md) collects the results for [#804](https://github.com/agalatan/math-lean/issues/804). Start with [the 182-letter relation](Finiteness/Lift/Natural.md). Its validity in the ordinary group would imply finiteness. The [exact price certificates](Finiteness/Fox/README.md) apply to different words. The 182-letter test has zero projected flow in the same calculation.
+[Central lifts and fifth-power bounds](Finiteness/README.md) collects the results for [#804](https://github.com/agalatan/math-lean/issues/804). Start with [the 182-letter relation](Finiteness/Lift/Natural.md). Its validity in the ordinary group would imply finiteness. The [shorter test and cyclic covers](Finiteness/Adjacent/README.md) reduce the question to a 76-letter commutator and give lower bounds for the number of fifth powers crossing index-five subgroups. The [exact price certificates](Finiteness/Fox/README.md) apply to different words. The 182-letter test has zero projected flow in the same calculation.
 
 ## Start with the rank question
 

@@ -17,13 +17,13 @@ Previously, [COUNTERMODEL.md](COUNTERMODEL.md) built a degree-4 truncated algebr
 
 Here we extend the obstruction from the 65 seed equations to the **entire length-$\le 5$ ambient fifth-power group** together with all pure $(c,d)$ fifth powers and all $\gamma_3(F_2)^5$ (and even all 46 non-degree-8 length-6 fifth powers):
 
-**Result.** Let $\Gamma_5 := F_2 / \langle\!\langle S_{\le 5} \cup S_6^{\ne 8} \cup V^5 \cup \gamma_3(F_2)^5 \rangle\!\rangle$, where $S_{\le 5}$ imposes $r^5=1$ on all 41 ambient roots of cyclic length $\le 5$ in $F_2$ and $S_6^{\ne 8}$ imposes $r^5=1$ on all 46 length-6 roots whose fifth power vanishes modulo $D_9$ in $Q_{14}(G_5)$.
+**Result.** Let $\Gamma_5^{(0)} := F_2 / \langle\!\langle S_{\le 5} \cup V^5 \cup \gamma_3(F_2)^5 \rangle\!\rangle$ and $\Gamma_5 := F_2 / \langle\!\langle S_{\le 5} \cup S_6^{\ne 8} \cup V^5 \cup \gamma_3(F_2)^5 \rangle\!\rangle$, where $S_{\le 5}$ imposes $r^5=1$ on all ambient roots of cyclic length $\le 5$ in $F_2$ (41 primitive classes up to rotation and inversion, or 51 including proper powers) and $S_6^{\ne 8}$ imposes $r^5=1$ on all 46 length-6 cyclically reduced representatives whose fifth power vanishes modulo $D_9$ in $Q_{14}(G_5)$.
 
-1. In the finite 5-group quotient $Q_{14}(G_5)$ of order $5^{56}$ (and still in its order-$5^{54}$ quotient $Q_{14}(G_5 + S_6^{\ne 8})$), the marked subgroup $V=\langle c,d\rangle$ is isomorphic to the **full free nilpotent class-3 group $V_{3125}$ of exponent $5$ on two generators** (exact order $5^5=3{,}125$). Specifically, $T_c,T_d\in D_{13}\setminus D_{14}$ and $T_c T_d^{-1}\in D_{14}\setminus D_{15}$, while all four class-4 commutators $[T_c,c],[T_c,d],[T_d,c],[T_d,d]$ vanish.
-2. Any sum-of-squares identity $Y+\lambda\cdot 1=\sum_j \xi_j^*\xi_j+E$ in $\mathbf C[\Gamma_5]$ (with arbitrary finite support in $F_2$ and arbitrary complex coefficients) must satisfy:
+1. In the finite 5-group quotient $Q_{14}(G_5)$ of order $5^{56}$ (an image of $\Gamma_5^{(0)}$) and still in its order-$5^{54}$ quotient $Q_{14}(G_5 + S_6^{\ne 8})$ (an image of $\Gamma_5$), the marked subgroup $V=\langle c,d\rangle$ is isomorphic to the **full free nilpotent class-3 group $V_{3125}$ of exponent $5$ on two generators** (exact order $5^5=3{,}125$). Specifically, $T_c,T_d\in D_{13}\setminus D_{14}$ and $T_c T_d^{-1}\in D_{14}\setminus D_{15}$, while all four class-4 commutators $[T_c,c],[T_c,d],[T_d,c],[T_d,d]$ vanish.
+2. Any sum-of-squares identity $Y+\lambda\cdot 1=\sum_j \xi_j^*\xi_j+E$ in $\mathbf C[\Gamma_5]$ (and in particular in $\mathbf C[\Gamma_5^{(0)}]$, with arbitrary finite support in $F_2$ and arbitrary complex coefficients) must satisfy:
    - for $Y=L$: $\lambda+\|E\|_1 \ge \dfrac{7\sqrt{5}-5}{2} \approx 5.326238 > 5.061238$ ([TWELVE.md](TWELVE.md) cutoff; baseline $16/3$);
    - for $Y=W$: $\lambda+\|E\|_1 \ge 185 > \dfrac{251251}{5345} \approx 47.006735$ ([SPECTRAL.md](SPECTRAL.md) cutoff; baseline $9409/48$).
-3. **Sharpness at length 6:** Among the 66 cyclically reduced length-6 roots in $F_2$ (up to rotation and inversion), 44 vanish in $Q_{14}(G_5)$, 2 act at degree 12 only (jointly preserving $V\cong V_{3125}$), and **exactly 20** act on the unique degree-8 class. Adding **any single one** of those 20 degree-8 length-6 roots drops the order of $Q_{14}(G_5)$ from $5^{56}$ to $5^{46}$ and kills both $T_c$ and $T_d$ (collapsing $V$ to the order-125 Heisenberg group in $Q_{14}$, while still leaving $J_2\ne 1$).
+3. **Sharpness at length 6:** Among the 66 cyclically reduced length-6 words in $F_2$ up to rotation and inversion (58 primitive roots plus 8 proper powers), 44 vanish in $Q_{14}(G_5)$, 2 (`AABaab`, `ABBabb`) act at degree 12 only (jointly preserving $V\cong V_{3125}$ in the order-$5^{54}$ quotient $Q_{14}(G_5 + S_6^{\ne 8})$), and **exactly 20** act on the unique degree-8 class. Adding **any single one** of those 20 degree-8 length-6 roots drops the order of $Q_{14}(G_5)$ from $5^{56}$ to $5^{46}$ and kills both $T_c$ and $T_d$ while retaining $[c,d]\ne 1$ (collapsing $V$ to the order-125 Heisenberg group in $Q_{14}$, while still leaving $J_2\ne 1$).
 
 In particular, every spectral SOS proof of finiteness of $B(2,5)$ using either $L$ or $W$ — and every fifth-power proof of the 52-letter finiteness words $[[q,q^a],q]=1$ or $[[q,q^a],q^a]=1$ — **must** use at least one ambient fifth power of cyclic length $\ge 6$ in $F_2$ (and if restricted to length $\le 6$, must use one of the 20 degree-8 length-6 roots).
 
@@ -40,8 +40,8 @@ and the Baker–Campbell–Hausdorff formula modulo $J^{15}$ gives
 $$
  \log(\exp(l_1)\exp(l_2)) = l_1 + l_2 + 3[l_1,l_2] \in \mathcal L.
 $$
-Hence $\exp(\mathcal L)$ is an exact normal subgroup of $U_{14}$ and $Q_{14}(G_5) := U_{14}/\exp(\mathcal L)$ is a genuine finite 5-group (isomorphic to $G_5/\gamma_{15}(G_5)$ of order $5^{56}$ by [S173](G5KERNEL.md)).
-Moreover, because $c,d\in\gamma_3(F_2)$, every element $g\in V\cup\gamma_3(F_2)$ maps into $1+J^3$, where $(1+z)^5 = 1+z^5 \equiv 1 \pmod{J^{15}}$ in characteristic $5$. Thus every pure $(c,d)$ fifth power and every fifth power in $\gamma_3(F_2)$ holds identically in $Q_{14}(G_5)$.
+Hence $\exp(\mathcal L)$ is an exact normal subgroup of $U_{14}$ and $U_{14}/\exp(\mathcal L)$ is a genuine finite 5-group. Specializing $\mathcal L$ to $\mathcal L_5$, the $\delta$-closure of $\{\log(r^5) : 1 \le |r|_{\mathrm{cyc}} \le 5\}$, defines $Q_{14}(G_5) := U_{14}/\exp(\mathcal L_5)$ (isomorphic to $G_5/\gamma_{15}(G_5)$ of order $5^{56}$ by [S173](G5KERNEL.md)); adjoining $\{\log(r^5) : r \in S_6^{\ne 8}\}$ before closing under $\delta$ similarly defines the order-$5^{54}$ quotient $Q_{14}(G_5 + S_6^{\ne 8}) := U_{14}/\exp(\mathcal L_{5,6^{\ne 8}})$.
+Moreover, because $c,d\in\gamma_3(F_2)$, every element $g\in V\cup\gamma_3(F_2)$ maps into $1+J^3$, where $(1+z)^5 = 1+z^5 \equiv 1 \pmod{J^{15}}$ in characteristic $5$. Thus every pure $(c,d)$ fifth power and every fifth power in $\gamma_3(F_2)$ holds identically in both $Q_{14}(G_5)$ and $Q_{14}(G_5 + S_6^{\ne 8})$.
 
 ## The new $X = 10$, $W = -185$ representation on $V_{3125}/\langle T_d\rangle$
 
@@ -66,7 +66,7 @@ $$
 $$
 
 For $L$, the quotient $V_{3125}/\langle T_c T_d^{-1}\rangle$ carries the cubic-phase shift $C e_j = e_{j+1}$, $D e_j = \zeta^{f(j+1)-f(j)} e_{j+1}$ ($f(j)=j^3-j$) of [COUNTERMODEL.md](COUNTERMODEL.md), giving $2L(u+v) = (5-7\sqrt{5})(u+v)$ in exact $\mathbf Z[\zeta_5]$ arithmetic.
-Pushing any SOS identity $Y+\lambda\cdot 1 = \sum_j \xi_j^*\xi_j + E$ in $\mathbf C[\Gamma_5]$ to $Q_{14}(G_5)$ (or $Q_{14}(G_5+S_6^{\ne 8})$), restricting coefficients to $V\cong V_{3125}$ via left coset decomposition (which preserves sums of squares and cannot increase $\|E\|_1$), and evaluating on the normalized eigenvector gives the stated lower bounds for both $L$ and $W$.
+Pushing any SOS identity $Y+\lambda\cdot 1 = \sum_j \xi_j^*\xi_j + E$ in $\mathbf C[\Gamma_5]$ forward to the order-$5^{54}$ quotient $Q_{14}(G_5+S_6^{\ne 8})$ (or from $\mathbf C[\Gamma_5^{(0)}]$ to $Q_{14}(G_5)$), restricting coefficients to $V\cong V_{3125}$ via left coset decomposition (which preserves sums of squares and cannot increase $\|E\|_1$), and evaluating on the normalized eigenvector gives the stated cost lower bounds for both $L$ and $W$.
 
 ## Independent replay
 

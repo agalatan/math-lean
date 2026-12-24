@@ -8,8 +8,8 @@
 //       rho(G, lambda) = lambda + || A(G) - lambda * e_1 - L ||_1    (aggregated modulo verified F_2^5 equalities)
 //   Because the Gram map (i, j) -> class(b_i^-1 * b_j) partitions the m x m entries into disjoint classes,
 //   A * A^T = diag(d_k) is diagonal! Each ADMM iteration therefore runs in closed form:
-//     - (G, lambda, e)-update: O(m^2 + K) exact L1 soft-thresholding + exact affine projection
-//     - X-update:              O(m^3) exact Jacobi cyclic symmetric eigendecomposition -> PSD cone
+//     - (G, lambda, e)-update: O(m^2 + K) L1 soft-thresholding + affine projection
+//     - X-update:              O(m^3) floating-point cyclic Jacobi sweeps -> approximate PSD projection
 //     - Dual separator:        ranks R(2,5)-equivalent unmerged pairs by dual multiplier gap |y_k1 - y_k2|
 //
 // Output JSON is rounded to an integer Gram matrix and verified / factored via exact arbitrary-precision
@@ -211,7 +211,7 @@ static bool load_equalities_json(const string &path, vector<VerifiedEquality> &o
   return cur.pos == content.size();
 }
 
-// Exact Jacobi cyclic eigendecomposition for symmetric m x m matrix A (stored row-major).
+// Numerical cyclic Jacobi eigendecomposition for symmetric m x m matrix A (stored row-major).
 // Returns eigenvalues in `evals` and orthogonal eigenvectors (columns of `V`, row-major V[r*m + c]).
 static void jacobi_symmetric_eigen(int m, vector<double> A, vector<double> &evals, vector<double> &V) {
   V.assign(size_t(m) * m, 0.0);
@@ -596,7 +596,7 @@ static SdpResult solve_sos_sdp(
     all_eqs.push_back(eq);
   };
 
-  // First apply user-supplied equalities (and their left/right translates if both endpoints exist in universe)
+  // Use directly supplied pairs whose endpoints are both in the universe.
   for (const auto &eq : extra_eqs) {
     auto it1 = word_to_id.find(eq.u);
     auto it2 = word_to_id.find(eq.v);
@@ -611,7 +611,7 @@ static SdpResult solve_sos_sdp(
 
   // Automatic verified fifth-power equalities on c^5, d^5, and (c^i d^j)^5 inside the universe:
   // If w' = free_reduce(u + inv(v)) equals h * r^{+-5} * h^-1, we prove u * v^-1 = (h r^{+-1} h^-1)^5!
-  // Even faster: for each word v in universe and each root r (and its cyclic rotations in {c,d} products),
+  // For each word v in the universe and each selected root r,
   // test u = free_reduce(r^{+-5} * v) and u = free_reduce(v * r^{+-5}) (since v * r^5 * v^-1 = (v r v^-1)^5)
   // AND interior splits v = h * t -> h * r^{+-5} * t (where u * v^-1 = (h r^{+-1} h^-1)^5)!
   vector<pair<string, string>> signed_roots; // (root, root^5)
@@ -634,23 +634,22 @@ static SdpResult solve_sos_sdp(
       if (word_to_id.count(u_r)) {
         register_eq(VerifiedEquality{u_r, v, {conj_w(rt, inv_word(v))}});
       }
-      // Middle insertion at c/d-word boundaries for basis v2: v = c^i * d^j * ... (test prefix h in basis)
+      // Probe insertions after one c/d syllable in v2. Free reduction can
+      // erase part of h at a boundary, so split v = h * (h^-1 v) in F_2.
       if (basis_mode == "v2" && auto_c5_d5 && (rt == c || rt == inv_word(c) || rt == d || rt == inv_word(d))) {
         for (int bi = 1; bi < min(m, 9); ++bi) {
           const string &h = basis[bi];
-          if (v.size() >= h.size() && v.compare(0, h.size(), h) == 0) {
-            string u_m = free_reduce(h + rt5 + v.substr(h.size()));
-            if (word_to_id.count(u_m)) {
-              register_eq(VerifiedEquality{u_m, v, {conj_w(rt, inv_word(h))}});
-            }
+          string u_m = free_reduce(h + rt5 + inv_word(h) + v);
+          if (word_to_id.count(u_m)) {
+            register_eq(VerifiedEquality{u_m, v, {conj_w(rt, inv_word(h))}});
           }
         }
       }
     }
   }
 
-  // Optional diagnostic-only oracle mode: merge all R(2,5)-equivalent classes to measure the exact
-  // theoretical floor achievable on this basis B (NEVER an unconditional B(2,5) proof!).
+  // The diagnostic oracle merges all R(2,5)-equivalent classes for a numerical search.
+  // It gives no unconditional B(2,5) certificate.
   hww34::Collector hww;
   hww.init(1);
   if (oracle_r25_diagnostic) {
@@ -735,7 +734,6 @@ static SdpResult solve_sos_sdp(
   double best_lam = 0.0, best_l1 = 0.0;
   double best_rho = eval_psd_bound(X, best_lam, best_l1);
   vector<double> best_X = X;
-  vector<double> best_dual(K, 0.0);
 
   double rho_pen = admm_rho;
   int it_done = 0;
@@ -754,18 +752,13 @@ static SdpResult solve_sos_sdp(
         continue;
       }
       if (k == cls_id0) {
-        double lam_k = sum_cls[k] - ell[k] - double(dk) / rho_pen;
-        delta_cls[k] = (ell[k] + lam_k - sum_cls[k]) / double(dk);
         dual_y[k] = 1.0;
       } else {
         double sk = sum_cls[k] - ell[k];
         double thr = double(dk) / rho_pen;
-        double ek = 0.0;
-        if (sk > thr) ek = sk - thr;
-        else if (sk < -thr) ek = sk + thr;
-        delta_cls[k] = (ell[k] + ek - sum_cls[k]) / double(dk);
-        dual_y[k] = -rho_pen * delta_cls[k];
+        dual_y[k] = std::clamp(sk / thr, -1.0, 1.0);
       }
+      delta_cls[k] = -dual_y[k] / rho_pen;
     }
 
     for (size_t idx = 0; idx < prod_cls.size(); ++idx) {
@@ -795,7 +788,6 @@ static SdpResult solve_sos_sdp(
         best_lam = c_lam;
         best_l1 = c_l1;
         best_X = X;
-        best_dual = dual_y;
       }
     }
     if (std::sqrt(r_primal2) < 1e-8 && std::sqrt(r_dual2) * rho_pen < 1e-8 && it >= 50) {
@@ -806,7 +798,6 @@ static SdpResult solve_sos_sdp(
         best_lam = c_lam;
         best_l1 = c_l1;
         best_X = X;
-        best_dual = dual_y;
       }
       break;
     }
@@ -817,7 +808,8 @@ static SdpResult solve_sos_sdp(
   jacobi_symmetric_eigen(m, best_X, evals_f, V_f);
   double min_ev = *min_element(evals_f.begin(), evals_f.end());
 
-  // Dual cutting-plane separation: group classes by exact HWW R(2,5) image and rank by |dual_y[k1] - dual_y[k2]|!
+  // Rank cuts using the last ADMM multipliers even when the baseline
+  // remains the best primal iterate. These are heuristic scores.
   map<hww34::Vec, vector<int>> hww_buckets;
   for (int k = 0; k < K; ++k) {
     hww34::Vec v = {};
@@ -836,15 +828,15 @@ static SdpResult solve_sos_sdp(
         string w1 = cls_rep[k1], w2 = cls_rep[k2];
         if (w1.size() > w2.size()) swap(w1, w2);
         string diff = free_reduce(w2 + inv_word(w1));
-        double dgap = std::abs(best_dual[k1] - best_dual[k2]);
+        double dgap = std::abs(dual_y[k1] - dual_y[k2]);
         double rsum = std::abs(best_ag[k1] - ell[k1]) + std::abs(best_ag[k2] - ell[k2]);
         cuts.push_back(DualCut{decode_word(w2), decode_word(w1), int(diff.size()), dgap, rsum});
       }
     }
   }
   sort(cuts.begin(), cuts.end(), [](const DualCut &x, const DualCut &y) {
-    if (std::abs(x.dual_gap - y.dual_gap) > 1e-6) return x.dual_gap > y.dual_gap;
-    if (std::abs(x.residual_sum - y.residual_sum) > 1e-6) return x.residual_sum > y.residual_sum;
+    if (x.dual_gap != y.dual_gap) return x.dual_gap > y.dual_gap;
+    if (x.residual_sum != y.residual_sum) return x.residual_sum > y.residual_sum;
     return x.diff_len < y.diff_len;
   });
   if (cuts.size() > 16) cuts.resize(16);

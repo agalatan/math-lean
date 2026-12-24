@@ -40,14 +40,14 @@ THRESHOLD_TWELVE = Fraction(5061238, 1000000)   # 5.061238 inclusive (TWELVE.md,
 THRESHOLD_INTEGRAL = Fraction(984989, 200000)   # 4.924945 inclusive (INTEGRAL.md, L)
 THRESHOLD_W = Fraction(251251, 5345)            # 47.006735... strict (SPECTRAL.md, W)
 
-# Exact non-backtracking walk moments tau(X^k) for k=0..5 from TWELVE.md / INTEGRAL.md
+# Exact walk moments tau(X^k) for k=0..5 from TWELVE.md / INTEGRAL.md
 TWELVE_BASE_MOMENTS = (1, 5, 45, 485, 5725, 71525)
 
 
 def exact_rational_ldl_factors(gram_int: list, denom: int, basis: list) -> dict:
     """Convert a symmetric integer Gram matrix `M = gram_int` (representing G = M / denom) into a
     100% EXACT arbitrary-precision rational sum of squares `sum_t w_t * (xi_t^* * xi_t)` with every
-    rational weight `w_t > 0`, adding the minimal exact diagonal shift `delta / denom * I` if needed
+    rational weight `w_t > 0`, adding a rational diagonal shift if needed
     so every pivot of exact `Fraction` LDL^T is strictly positive (zero floating-point trust!).
     """
     if type(denom) is not int or denom <= 0:
@@ -81,9 +81,7 @@ def exact_rational_ldl_factors(gram_int: list, denom: int, basis: list) -> dict:
             D[i] = di
         return L, D
 
-    # Find minimal exact rational diagonal shift >= 0 making M0 + shift * I strictly PD!
-    # Notice: if G is exact rank-r PSD (like the 16/3 baseline), adding tiny shift `1 / (1000 * denom)`
-    # makes it strictly PD at negligible cost <= m / (1000 * denom) in L1!
+    # Approximate the infimum from above. Each accepted shift has an exact PD factorization.
     eps_step = Fraction(1, max(1000, denom))
     shift_used = Fraction(0)
     res = try_ldl(shift_used)
@@ -258,10 +256,9 @@ def optimize_twelve_lower_pincer(J_bound: int, precision_bits: int = 24) -> dict
     """Exact rational lower-pincer verifier for TWELVE.md's spectral inequality:
         H_rho(X) = 9 X^2 + (6*rho - 274) X + (35 + rho)^2,
         tau(X^k) = [1, 5, 45, 485, 5725, 71525, 929805 + 5*J].
-    Searches for a rational rho where the exact 3x3 Hankel matrix M_J(rho)_{a,b} = tau(H_rho X^{a+b})
-    fails positive definiteness (binary search is heuristic; optimality is not formally proved),
-    extracts an exact integer witness polynomial f(X) = c2 X^2 + c1 X + c0, and certifies
-    tau(H_rho(X) * f(X)^2) < 0 in 100% exact `fractions.Fraction` arithmetic!
+    Search a six-decimal grid for a lower bound, conditional on J <= J_bound.
+    Certify tau(H_rho(X) * f(X)^2) < 0 with an integer polynomial of degree at most two.
+    Only the X^6 term sees J, with nonnegative coefficient 9*c2^2.
     """
     if type(J_bound) is not int or J_bound < 0:
         raise ValueError(f"J_bound must be a non-negative integer, got {J_bound!r}")
@@ -293,20 +290,24 @@ def optimize_twelve_lower_pincer(J_bound: int, precision_bits: int = 24) -> dict
         )
         return d3 > 0
 
-    # Binary search largest rational rho with NOT is_pd_3x3(hankel_matrix(rho))
-    lo = Fraction(0, 1)
-    hi = Fraction(16, 3)
-    if is_pd_3x3(hankel_matrix(lo)):
+    # Search on the output grid itself to avoid rounding down twice.
+    # M(rho) increases for rho >= 0 since dH/drho = 6X + 2(35 + rho) and X >= 0.
+    grid = 1_000_000
+    lo, hi = 0, (16 * grid + 2) // 3
+    if is_pd_3x3(hankel_matrix(Fraction(0))):
         raise RuntimeError(f"Expected lower pincer >= 0 at J={J_bound}")
     for _ in range(precision_bits):
-        mid = (lo + hi) / 2
-        if not is_pd_3x3(hankel_matrix(mid)):
+        if hi - lo <= 1:
+            break
+        mid = (lo + hi) // 2
+        if not is_pd_3x3(hankel_matrix(Fraction(mid, grid))):
             lo = mid
         else:
             hi = mid
 
     # Extract exact rational witness vector v = (c0, c1, c2) with v^T M(lo) v < 0 using Schur complement of top 2x2
-    M = hankel_matrix(lo)
+    rho_cert = Fraction(lo, grid)
+    M = hankel_matrix(rho_cert)
     # For M[0..1, 0..1] PD and det(M) <= 0, the Schur complement vector v = (-M_22^-1 * b, 1) attains det(M)/d2 <= 0!
     d2 = M[0][0] * M[1][1] - M[0][1] * M[1][0]
     if d2 <= 0:
@@ -335,11 +336,12 @@ def optimize_twelve_lower_pincer(J_bound: int, precision_bits: int = 24) -> dict
                 tot += Fraction(cv[a] * cv[b]) * Mk[a][b]
         return tot
 
-    rho_cert = Fraction(int(lo * 1000000), 1000000)
     val_cert = eval_quad(rho_cert, coeffs)
-    while val_cert >= 0 and rho_cert > 0:
-        rho_cert -= Fraction(1, 1000000)
+    if val_cert == 0 and rho_cert > 0:
+        rho_cert -= Fraction(1, grid)
         val_cert = eval_quad(rho_cert, coeffs)
+    if val_cert >= 0:
+        raise RuntimeError("Hankel search failed to produce a strictly negative witness")
 
     return {
         "J_bound": J_bound,
@@ -347,6 +349,7 @@ def optimize_twelve_lower_pincer(J_bound: int, precision_bits: int = 24) -> dict
         "certified_shift_float": float(rho_cert),
         "witness_poly_c0_c1_c2": coeffs,
         "certified_expectation_negative": val_cert < 0,
+        "expectation_exact": str(val_cert),
         "expectation_float": float(val_cert),
         "remaining_gap_to_16_3": round(float(Fraction(16, 3) - rho_cert), 6),
     }
@@ -596,12 +599,14 @@ def verify_v3125_spectral_obstructions() -> dict:
     return {
         "exact_ring": "Z[zeta_5]",
         "rep1_L_quotient": "V_3125/<Tc*Td^-1>",
-        "rep1_L_lower_bound": "(7*sqrt(5)-5)/2",
-        "rep1_L_lower_bound_float": (7.0 * math.sqrt(5.0) - 5.0) / 2.0,
+        "rep1_L_eigenvalue_exact": "(5-7*sqrt(5))/2",
+        "rep1_L_cost_lower_bound": "(7*sqrt(5)-5)/2",
+        "rep1_L_cost_lower_bound_float": (7.0 * math.sqrt(5.0) - 5.0) / 2.0,
         "rep1_exceeds_twelve_cutoff": l_exceeds_twelve,
         "rep2_W_quotient": "V_3125/<Td>",
         "rep2_X_eigenvalue": 10,
-        "rep2_W_lower_bound_exact": "185",
+        "rep2_W_eigenvalue": -185,
+        "rep2_W_cost_lower_bound_exact": "185",
         "rep2_W_cutoff_exact": f"{THRESHOLD_W.numerator}/{THRESHOLD_W.denominator}",
         "rep2_exceeds_W_cutoff": w_exceeds_cutoff,
     }
@@ -641,7 +646,7 @@ def run_cutting_plane_diagnostic(max_root_len: int = 3, telemetry_path: str = ""
     hww = HWWCollector()
     c, d, _, _, Delta, L = build_operator_L_exact(use_short_p5=True)
 
-    # Group all words in supp(L) (61..85 words in F_2) by their exact R(2,5) HWW image (must lie in V_R of size <= 125!)
+    # Group supp(L) by its R(2,5) image.
     by_hww = defaultdict(list)
     for w, coeff in L.items():
         by_hww[hww.eval_word(w)].append((w, coeff))
@@ -720,12 +725,15 @@ def main():
     from target_net import validate_cli_io_paths, write_json_atomic
 
     ap = argparse.ArgumentParser(description="Route 1 SOS Pincer verifier, exact LDL^T certifier & lower-pincer optimizer")
-    ap.add_argument("--telemetry", default="", help="Append JSONL status line")
+    ap.add_argument("--telemetry", default="", help="Append JSONL status line (default diagnostic mode only)")
     ap.add_argument("--out", default="", help="Write JSON report")
-    ap.add_argument("--certify-sdp", default="", help="Certify an engine/sos_sdp JSON output via exact Fraction LDL^T")
-    ap.add_argument("--optimize-lower-J", type=int, default=None, help="Compute exact TWELVE.md lower-pincer shift for given J >= 0")
-    ap.add_argument("--verify-v3125", action="store_true", help="Verify exact Z[zeta_5] V_3125 spectral obstructions for L and W")
+    mode_grp = ap.add_mutually_exclusive_group()
+    mode_grp.add_argument("--certify-sdp", default="", help="Certify an engine/sos_sdp JSON output via exact Fraction LDL^T")
+    mode_grp.add_argument("--optimize-lower-J", type=int, default=None, help="Compute exact TWELVE.md lower-pincer shift for given J >= 0")
+    mode_grp.add_argument("--verify-v3125", action="store_true", help="Verify exact Z[zeta_5] V_3125 spectral cost obstructions for L and W")
     args = ap.parse_args()
+    if args.telemetry and (args.certify_sdp or args.optimize_lower_J is not None or args.verify_v3125):
+        ap.error("--telemetry is only supported in the default diagnostic mode")
     in_paths = [("--certify-sdp", args.certify_sdp)] if args.certify_sdp else []
     validate_cli_io_paths(in_paths, [("--telemetry", args.telemetry), ("--out", args.out)])
 
@@ -738,10 +746,13 @@ def main():
         if args.out:
             write_json_atomic(args.out, rep)
         obs = rep["v3125_obstructions"]
-        print(f"Exact Z[zeta_5] V_3125 Obstructions verified: "
-              f"L >= {obs['rep1_L_lower_bound']} ({obs['rep1_L_lower_bound_float']:.6f} > {float(THRESHOLD_TWELVE):.6f}), "
-              f"X*u = {obs['rep2_X_eigenvalue']}*u => W >= {obs['rep2_W_lower_bound_exact']} "
-              f"(> {obs['rep2_W_cutoff_exact']} = {float(THRESHOLD_W):.6f})")
+        print(
+            f"Exact Z[zeta_5] V_3125 Obstructions verified: "
+            f"cost(L) >= {obs['rep1_L_cost_lower_bound']} ({obs['rep1_L_cost_lower_bound_float']:.6f} > {float(THRESHOLD_TWELVE):.6f}), "
+            f"X*u = {obs['rep2_X_eigenvalue']}*u => W*u = {obs['rep2_W_eigenvalue']}*u => "
+            f"cost(W) >= {obs['rep2_W_cost_lower_bound_exact']} "
+            f"(> {obs['rep2_W_cutoff_exact']} = {float(THRESHOLD_W):.6f})"
+        )
         return
 
     if args.certify_sdp:
@@ -760,7 +771,7 @@ def main():
         rep = optimize_twelve_lower_pincer(args.optimize_lower_J)
         if args.out:
             write_json_atomic(args.out, rep)
-        print(f"Exact TWELVE Lower Pincer (J={rep['J_bound']}): certified rho > {rep['certified_shift_float']:.6f}, "
+        print(f"Exact TWELVE Lower Pincer (assuming J <= {rep['J_bound']}): certified rho > {rep['certified_shift_float']:.6f}, "
               f"gap to 16/3 = {rep['remaining_gap_to_16_3']:.6f}, negative={rep['certified_expectation_negative']}")
         return
 

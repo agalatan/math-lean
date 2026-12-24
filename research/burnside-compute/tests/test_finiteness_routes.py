@@ -5,7 +5,7 @@
   - Route 2: S_1 / V subgroup finiteness target scanner & Central33 zero-cover synthesizer (`finiteness/target_net.py`).
   - Route 3: Universal 2-variable macro-law library (`finiteness/macro_laws.py`), exact HWW actor-tail collector,
              and compressed 34-generator DAG macro-prover (`finiteness/hww_dag.py`) + `verify_cert.py` replay.
-  - Route 4: `bbeam-v9` (`--brick-profile compact33`, O(33) `bidir-eq` Central33 guidance, sound `--tail-prune`)
+  - Route 4: `bbeam-v10` (`--brick-profile compact33`, O(33) `bidir-eq` Central33 guidance, sound `--tail-prune`)
              and `fleet.py` scheduling/preflight support.
 """
 import json
@@ -155,7 +155,7 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
             sos_pincer.certify_sos_sdp_json(dict(v1_obj, denom=True))
 
     def test_02_route1_twelve_lower_pincer_hankel_optimizer(self):
-        # J = 168 reproduces TWELVE.md's exact 5.061238 threshold; J = 0 proves exact 6-moment ceiling > 5.08899
+        # Six-moment lower bounds for J = 168 (TWELVE.md) and J = 0.
         r168 = sos_pincer.optimize_twelve_lower_pincer(168)
         self.assertTrue(r168["certified_expectation_negative"])
         self.assertGreater(r168["certified_shift_float"], 5.061237)
@@ -187,9 +187,11 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
         # Exact Z[zeta_5] verification of both 5D unitary obstructions on V_3125 <= Q_14(G_5)
         obs = sos_pincer.verify_v3125_spectral_obstructions()
         self.assertEqual(obs["exact_ring"], "Z[zeta_5]")
+        self.assertEqual(obs["rep1_L_cost_lower_bound"], "(7*sqrt(5)-5)/2")
         self.assertTrue(obs["rep1_exceeds_twelve_cutoff"])
         self.assertEqual(obs["rep2_X_eigenvalue"], 10)
-        self.assertEqual(obs["rep2_W_lower_bound_exact"], "185")
+        self.assertEqual(obs["rep2_W_eigenvalue"], -185)
+        self.assertEqual(obs["rep2_W_cost_lower_bound_exact"], "185")
         self.assertTrue(obs["rep2_exceeds_W_cutoff"])
 
         cli_v3125 = subprocess.run(
@@ -198,9 +200,10 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
             text=True,
         )
         self.assertEqual(cli_v3125.returncode, 0, cli_v3125.stderr)
-        self.assertIn("X*u = 10*u => W >= 185", cli_v3125.stdout)
+        self.assertIn("cost(L) >= (7*sqrt(5)-5)/2", cli_v3125.stdout)
+        self.assertIn("X*u = 10*u => W*u = -185*u => cost(W) >= 185", cli_v3125.stdout)
 
-        # sos_sdp-v2 --target W --basis v2 exact Fraction certification of the 9409/48 baseline
+        # sos_sdp-v2 --target W --basis v2 strict-PD Fraction LDL^T certification near the 9409/48 baseline
         w_json = self.tmp / "sos_w_v2.json"
         rw = subprocess.run(
             [str(self.sos_bin), "--target", "W", "--basis", "v2", "--iters", "10", "--denom", "4800", "--out", str(w_json)],
@@ -214,6 +217,11 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
         wcert = sos_pincer.certify_sos_sdp_json(wdata)
         self.assertEqual(wcert["target"], "W")
         self.assertEqual(wcert["l1_err_exact"], "0")
+        from fractions import Fraction
+        self.assertEqual(
+            Fraction(wcert["rho_exact"]),
+            Fraction(9409, 48) + 41 * Fraction(wcert["diag_shift_exact"]),
+        )
         self.assertAlmostEqual(wcert["rho_float"], 9409.0 / 48.0, places=4)
         self.assertFalse(wcert["meets_cutoff"])
         self.assertFalse(wcert["proves_finite"])
@@ -237,6 +245,21 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
             sos_pincer.certify_sos_sdp_json(wodata)
         with self.assertRaises(ValueError):
             sos_pincer.certify_sos_sdp_json({**wdata, "target": "BOGUS"})
+
+        # Regression: combining --verify-v3125 with --certify-sdp (e.g. on an invalid oracle JSON),
+        # --optimize-lower-J, or --telemetry MUST fail closed (never silently skip --certify-sdp!).
+        for bad_cli in (
+            ["--verify-v3125", "--certify-sdp", str(w_oracle)],
+            ["--verify-v3125", "--optimize-lower-J", "0"],
+            ["--certify-sdp", str(w_json), "--optimize-lower-J", "0"],
+            ["--verify-v3125", "--telemetry", str(self.tmp / "tel.jsonl")],
+        ):
+            rc_bad = subprocess.run(
+                [sys.executable, "-O", str(ROOT / "finiteness" / "sos_pincer.py"), *bad_cli],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(rc_bad.returncode, 0, f"Expected non-zero exit for {bad_cli}")
 
     # ------------------------------------------------------------------
     # Route 2: S_1 / V target scanner & Central33 zero-cover synthesizer
@@ -330,12 +353,12 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
         self.assertNotEqual(bad_dag_cli.returncode, 0)
 
     # ------------------------------------------------------------------
-    # Route 4: bbeam-v9 compact33, bidir-eq Central33, sound --tail-prune
+    # Route 4: bbeam-v10 compact33, bidir-eq Central33, sound --tail-prune
     # ------------------------------------------------------------------
-    def test_05_route4_bbeam_v9_compact33_tail_prune_and_fleet(self):
+    def test_05_route4_bbeam_v10_compact33_tail_prune_and_fleet(self):
         bv = subprocess.run([str(self.bbeam_bin), "--version"], capture_output=True, text=True, check=True)
-        self.assertEqual(bv.stdout.strip(), "bbeam-v9")
-        self.assertEqual(fleet.ENGINE_SEARCH_VERSION, "bbeam-v9")
+        self.assertEqual(bv.stdout.strip(), "bbeam-v10")
+        self.assertEqual(fleet.ENGINE_SEARCH_VERSION, "bbeam-v10")
 
         # Invalid flag combinations with --brick-profile compact33 and --tail-prune must exit 2
         for bad_args in (

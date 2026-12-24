@@ -7,11 +7,13 @@
 //      with Tc=[[c,d],c], Td=[[c,d],d] in D_13 \ D_14 and Tc*Td^-1 in D_14 \ D_15,
 //      while D_3(Q)^5 <= D_15(Q) = 1 automatically enforces all pure (c,d) fifth powers
 //      and all gamma_3(F_2)^5 in Q_14(G_5).
-//   2. Over all 66 cyclically reduced length-6 roots in F_2:
-//      - 44 vanish in Q_14(G_5), 2 act at degree 12 only, and all 46 non-degree-8 roots
+//   2. Over all 66 cyclically reduced length-6 words in F_2 up to rotation & inversion
+//      (58 primitive roots plus 8 proper powers):
+//      - 44 vanish in Q_14(G_5), 2 act at degree 12 only, and all 46 non-degree-8 words
 //        together leave logOrder = 54 and V ~= V_3125 intact (rank(<Tc, Td>) = 2);
 //      - exactly 20 roots act at degree 8, and any single one individually drops logOrder
-//        from 56 to 46 and kills both Tc and Td (collapsing V to Heisenberg of order 125).
+//        from 56 to 46 and kills both Tc and Td while retaining [c,d] != 1 (collapsing V
+//        to Heisenberg of order 125).
 //   3. Exact Z[zeta_5] matrix arithmetic (zero floating-point trust) verifies both 5D unitary
 //      representations of V_3125:
 //      - V_3125 / <Tc*Td^-1> (cubic shift): L has eigenvalue (5 - 7*sqrt(5))/2 < -5.061238;
@@ -236,7 +238,7 @@ void verify_exact_unitary_obstructions() {
   assert(185LL * 5345LL > 251251LL);
 }
 
-void collect_primitive_roots(int target_len, vector<string> &out, const string &s = "") {
+void collect_cyc_reduced_reps(int target_len, vector<string> &out, const string &s = "") {
   if (int(s.size()) == target_len) {
     if ((s.front() ^ 32) == s.back()) return;
     for (const string &u : {s, inverseWord(s)})
@@ -246,7 +248,7 @@ void collect_primitive_roots(int target_len, vector<string> &out, const string &
     return;
   }
   for (char c : string("abAB"))
-    if (s.empty() || (s.back() ^ 32) != c) collect_primitive_roots(target_len, out, s + c);
+    if (s.empty() || (s.back() ^ 32) != c) collect_cyc_reduced_reps(target_len, out, s + c);
 }
 
 } // namespace
@@ -306,9 +308,9 @@ int main() {
   assert(!q5.independent(project(logarithm(comm(eTd, ec))), false));
   assert(!q5.independent(project(logarithm(comm(eTd, ed))), false));
 
-  // Exhaustive classification of all 66 cyclically reduced length-6 roots in Q_14(G_5)
+  // Exhaustive classification of all 66 cyclically reduced length-6 words (up to rotation & inversion)
   vector<string> len6;
-  collect_primitive_roots(6, len6);
+  collect_cyc_reduced_reps(6, len6);
   assert(len6.size() == 66);
 
   int n_vanish = 0, n_deg8 = 0, n_deg12 = 0, n_kill_both = 0;
@@ -335,6 +337,7 @@ int main() {
     bool t2 = single.independent(project(logarithm(eTd)), false);
     if (first_deg == 8) {
       assert(!t1 && !t2);
+      assert(single.independent(project(logarithm(eK)), false));
       assert(logOrder(single) == 46);
       assert(single.independent(project(logarithm(eJ2)), false));
       n_kill_both++;
