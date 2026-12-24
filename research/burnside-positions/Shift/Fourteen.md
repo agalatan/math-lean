@@ -8,11 +8,12 @@ Use the [Shift inputs](README.md#inputs), the
 and the [geodesic bound](Geodesic.md). With this marking, infinitude gives
 $$
  J_{12}=36\ \Longrightarrow\ J_{14}\le 4446+J_{16}/3,
- \qquad \inf\operatorname{spec} L < -5.116336 .
+ \qquad \inf\operatorname{spec} L < -5.116336 ,
+ \qquad \inf\operatorname{spec} W < -70.88 .
 $$
-The spectral assertion includes the other possible case $J_{12}\le24$.
+The spectral assertions include the other possible case $J_{12}\le24$.
 An ordinary sum of squares plus error with total cost at most 5.116336
-would suffice for finiteness. Finding such a certificate remains open.
+for L or 70.88 for W would suffice for finiteness. Both searches remain open.
 
 ## A six-edge path and its alternatives
 
@@ -169,6 +170,68 @@ degree-six coefficient in Z in both cases.
   The left side increases with K, and the triple calculation gives
   $K\ge912$. This contradicts the preceding bound on M.
 
+## The quartic target
+
+Use the same argument with
+$$
+ U_m(x)=6[x>0]+(10-6/m+[m=3]\cdot4/3)x-4(x-2)_+ .
+$$
+The two rotation inequalities for $z_s,e_s$ give a total reward of at
+least $10M$. On a diagonal subtract $3\sum_{i\ne j}y_i y_j/m$ from
+the sum of rewards. The three maxima are $14,34,54$. Hence the matrix
+bounds after subtracting $g_s/m$ are $56,136,216$. If a row or column
+is empty, every diagonal has a zero. The same check then gives bounds
+of 124 and 200 for $m=2,3$ respectively.
+
+Here we also need the smaller cases. Take all cliques of weight at
+most 24 in the same graph with the same single-class exclusions as
+[TripleWalk](TripleWalk.py). No further exclusions on those cliques
+are needed. Including the 20 cases of weight 36 gives 143 sets up
+to common scaling. For all of them the replay checks $m_s\le3$,
+multiplicity one on all 16 periodic prefixes and at most six starts
+with equal outer turns. The sum of the matrix bounds is
+$56\cdot1024+80(96+J_{12})\le67904$ since 96 prefixes have the
+extra alternative from a decagon.
+
+* For the periodic prefixes $U_1(x)\le10x$. The earlier argument
+  gives $\sum_{\mathrm{periodic}} n_s\le6$. Thus replace
+  $16\cdot56$ by at most 60.
+* There are 96 nonperiodic neighbors of periodic prefixes, all
+  of multiplicity two or three. For example $ababc$ with $c\ne a$
+  follows $babab$. Its b-row total equals the c-column total of
+  $babab$. Each such transition uses a different column of a
+  specified periodic prefix. At most six of those columns can be
+  nonempty in total. Similarly at most six transitions coming
+  **into** periodic prefixes have nonempty corresponding rows.
+  These two families of nonperiodic neighbors are disjoint, since
+  alternating both the first four and the last four digits gives
+  a periodic prefix. Thus at least 84 neighbors have an empty row
+  or column, saving at least 12 each.
+
+Consequently
+$$
+ 10M-K\le67904-16\cdot56+60-84\cdot12=66060 .
+$$
+
+Suppose $W+70.88\ge0$. By the [incidence and geodesic bounds](Geodesic.md),
+on vertices $H=12X^2-217X+785+70.88$ is positive semidefinite.
+Put $d_7=24.1666$, $d_6=23.95$ and
+$$
+ \begin{aligned}
+ g_7 &= X^2-17.52X+12.63, &g_6 &= X^2-17.50X+12.60,\\
+ t &= -64+d_7+217/12+35.04-10=49349/15000 .
+ \end{aligned}
+$$
+Apply the bounds to $XH g_7^2$ and $H g_6^2$ of degrees seven and six.
+Then
+$$
+ Z=C_{16}-10C_{14}+(d_7-X)XH g_7^2/12+t(d_6-X)H g_6^2/12
+$$
+satisfies $\tau(Z)\ge5(K-10M)\ge-5\cdot66060$. The terms of degrees
+eight and seven cancel. The coefficient of degree six is positive,
+yet $\tau(Z)+5\cdot66060<-243$ even at $J_{12}=36$. This contradicts
+the lower bound.
+
 Run `python3 -B research/burnside-positions/Shift/Fourteen.py` from
 the repository root. This reuses the archived exclusions and runs the
-two scalar replays. It does not repeat the underlying coset scans.
+scalar replays. It does not repeat the underlying coset scans.

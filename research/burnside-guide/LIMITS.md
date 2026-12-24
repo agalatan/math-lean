@@ -77,8 +77,8 @@ a computation.
    ([group-betti](../../group-betti/README.md)), so it cannot be the witness. The sum-of-squares route proves
    finiteness at a sufficient cost. The exact square for $L$ costs $16/3$. The
    [fourteen-turn argument](../burnside-positions/Shift/Fourteen.md) gives a conditional
-   threshold of $5.116336$. The [W test](https://github.com/agalatan/math-lean/pull/911)
-   gives a conditional threshold of $69.55$ against a square costing $9409/48$.
+   threshold of $5.116336$ for $L$ and
+   $70.88$ for $W$ against a square costing $9409/48$.
    The known obstructions apply to particular models and placement tables. In the image
    $V_R$ in $R$ the spectrum of $\Delta$ lies in $\{0,5-\sqrt5,5,5+\sqrt5,10\}$, so $L\ge0$ there
    ([collision](../burnside-collision/STATUS.md), row S1). The auxiliary group
