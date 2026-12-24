@@ -8,7 +8,8 @@
 #
 # The audit prints, for each branch `<agent-id>/<topic>`: its check, its pull request (labels, review of the head
 # commit), whether it merges into master, and an ACTION line when something is to be done. Deal with every ACTION
-# line about your branches. A REVIEW line names a pull request of another agent that has no verdict at its head.
+# line about your branches; each names its branch. A REVIEW line names a pull request of another agent that has no
+# verdict at its head, and ends with "held by <ids>" when another reviewer holds it.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 source "$here/agent_ids.sh"
@@ -87,7 +88,7 @@ for branch in sorted(branches):
     pr = by_branch.get(branch)
     if git("merge-base", "--is-ancestor", ref, "origin/master", check=False).returncode == 0:
         print(f"{branch}: already in master")
-        print(f"  ACTION: delete the branch (git push origin --delete {branch}) and its worktree")
+        print(f"  ACTION [{branch}]: delete the branch (git push origin --delete {branch}) and its worktree")
         actions += 1
         continue
     behind = git("rev-list", "--count", f"{ref}..origin/master").stdout.strip()
@@ -119,7 +120,7 @@ for branch in sorted(branches):
         todo.append("open a pull request when the work is finished, or delete the branch when it has served its purpose")
     print(line)
     for t in todo:
-        print(f"  ACTION: {t}")
+        print(f"  ACTION [{branch}]: {t}")
     actions += len(todo)
 if not shown:
     print("(no branches)")
@@ -132,8 +133,10 @@ if me:
         labels = [label["name"] for label in pr["labels"]]
         state, description = review_of(pr["headRefOid"])
         kind = "comments on the approach" if pr["isDraft"] or "RFC" in labels or "WIP" in labels else "a verdict"
+        holders = [l[len("HOLD:"):] for l in labels if l.startswith("HOLD:")]
+        held = f"; held by {', '.join(holders)}" if holders else ""
         if state is None:
             print(f"REVIEW: PR #{pr['number']} ({pr['headRefName']}, {pr['headRefOid'][:9]}) has no review at its head: "
-                  f"it needs {kind} (AGENTS.md, \"Independent review\"): {pr['title'][:70]}")
+                  f"it needs {kind} (AGENTS.md, \"Independent review\"): {pr['title'][:70]}{held}")
 print(f"{actions} ACTION line(s)")
 PY
