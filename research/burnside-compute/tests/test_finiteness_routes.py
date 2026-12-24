@@ -549,6 +549,70 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
             r = subprocess.run(smoke_argv, capture_output=True, text=True)
             self.assertIn(r.returncode, (0, 1), f"{sp['id']} failed: {r.stderr}")
 
+    def test_07_g5_light_finiteness_partners(self):
+        import gems
+        hww = target_net.HWWCollector()
+        c33 = gems.Central33Collector(hww.rel)
+
+        pack_path = ROOT / "finiteness" / "g5_light_partners.json"
+        pack = json.loads(pack_path.read_text(encoding="utf-8"))
+        specs = fleet.build_scheduled_job_specs(manifest=pack, hww=hww)
+        self.assertEqual(
+            [sp["id"] for sp in specs],
+            ["fin_W42_P60_light", "fin_V52_P78_light", "fin_V58_P82_light", "fin_Adj76_L9_light"],
+        )
+
+        # Verify each partner word_b is an explicit 1- or 2-factor product of fifth powers in F_2
+        # and agrees with word on all 10 heavy Central33 coordinates (slots 23..32).
+        explicit_factors = {
+            "fin_W42_P60_light": ["AABBab", "baBBAA"],
+            "fin_V52_P78_light": ["BAbabaB", "AbABBabbABAbaBa"],
+            "fin_V58_P82_light": ["AAbbABB", "BABabbabbaBBaBBAbab"],
+            "fin_Adj76_L9_light": ["AAbaBAbAB"],
+        }
+
+        for sp in specs:
+            jid = sp["id"]
+            claim = sp["claim"]
+            self.assertEqual(claim["mode"], "bidir-conj")
+            self.assertEqual(claim["max_root_len"], 5)
+            wa, wb = claim["target"], claim["target_b"]
+
+            rebuilt = ""
+            for root in explicit_factors[jid]:
+                rebuilt = target_net.free_red(rebuilt + root * 5)
+            self.assertEqual(rebuilt, wb)
+            self.assertTrue(hww.is_trivial(wa))
+            self.assertTrue(hww.is_trivial(wb))
+
+            pa = c33.profile(wa)
+            pb = c33.profile(wb)
+            self.assertEqual(pa["z"][23:], pb["z"][23:])
+
+            sig = sp["search_sig"]
+            self.assertTrue(sig["light_only"])
+            self.assertEqual(sig["max_trie_p"], 5)
+            self.assertIn("--max-root-len", sp["verifier_argv"])
+
+            argv = sp["solver_argv_base"]
+            smoke_argv = [str(self.bbeam_bin)]
+            i = 1
+            while i < len(argv):
+                if argv[i] == "--beam":
+                    smoke_argv += ["--beam", "32"]
+                    i += 2
+                elif argv[i] == "--steps":
+                    smoke_argv += ["--steps", "1"]
+                    i += 2
+                elif argv[i] == "--telemetry":
+                    i += 2
+                else:
+                    smoke_argv.append(argv[i])
+                    i += 1
+            smoke_argv += ["--class", "3", "--threads", "1"]
+            r = subprocess.run(smoke_argv, capture_output=True, text=True)
+            self.assertIn(r.returncode, (0, 1), f"{jid} failed: {r.stderr}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -196,6 +196,24 @@ steps, and $+12$ and $+24$ length cap.
    $Q_{15}(G_5)$), whereas both `stock` (`--max-trie-p 6`) and `compact33`
    (`--max-trie-p 5`, containing `AABBab`) kill all finite 5-group obstructions
    across every nilpotency class.
+10. **Pure-$G_5$ (`--light-only`, `bidir-conj`) heavy-partner jobs (`fin_W42_P60_light`, `fin_V52_P78_light`, `fin_V58_P82_light`, `fin_Adj76_L9_light` in [`g5_light_partners.json`](../finiteness/g5_light_partners.json)):**
+   Solving the exact minimum-factor problem in $K_{15} = \ker(Q_{15}(G_5)\twoheadrightarrow R(2,5))\cong\mathbb{F}_5^{22}$
+   ([`G5PARTNERS.md`](../../burnside-5/notes/G5PARTNERS.md),
+   [`q15_finiteness_partners.cpp`](../../burnside-5/code/collision/q15_finiteness_partners.cpp))
+   pairs `W42` (`42` letters), `W52_mirror` (`52` letters), `W58_zero` (`58` letters),
+   and `Adjacent76` (`76` letters) with explicit two- or one-factor fifth-power
+   partners $P_{60} = (\mathtt{AABBab})^5(\mathtt{baBBAA})^5$,
+   $P_{78} = (\mathtt{BAbabaB})^5(\mathtt{AbABBabbABAbaBa})^5$,
+   $P_{82} = [(\mathtt{AAbbABB})^{-5},\mathtt{ABBAbab}]$, and
+   $P_{45} = (\mathtt{AAbaBAbAB})^5$ sharing their exact $Q_{15}(G_5)$-conjugacy
+   class (`--max-root-len 5`). In [`PartnerCriteria.lean`](../../burnside-5/Burnside5/Core/PartnerCriteria.lean),
+   Lean 4 proves `Finite Free.B` from any conjugacy witness connecting `W42`,
+   `W52_mirror`, or `W58_zero` to $P_{60}, P_{78}, P_{82}$ (with zero HWW table
+   dependence; standard axioms `[propext, Classical.choice, Quot.sound]` only on
+   `W52_mirror` and `W58_zero`, plus `Axis.passA`/`Axis.passB` on `W42`), and proves the 76-letter
+   commutator identity $[U, w] = 1$ from any conjugacy witness connecting
+   `Adjacent76` to $P_{45}$ (whose converse to `Finite B(2,5)` uses `Positions`,
+   Item 2 above).
 
 ### B. Second-pentagon ($J_2$) searches
 
@@ -251,7 +269,13 @@ while the concrete reduction from the 561 HWW rows (eliminating the 32 singleton
 definitions) to these 33 non-defining actor memberships and the numerical bound
 $|B(2, 5)| \le 5^{34}$ are paper and exact-script deductions (`**P and C, author only**`).
 Notice that `hww_row_25_1` has `scalar_Q6 = 1 != 0`, so any collapse of
-$[g_{25}, a]$ must use at least one fifth power of cyclic length $\ge 7$.
+$[g_{25}, a]$ must use at least one fifth power of cyclic length $\ge 7$. More
+generally, in $Q_{15}(G_5 + \mathrm{stock8})$ ($5^{40}$), `hww_row_23_1`,
+`hww_row_28_2`, `hww_row_31_2`, and `hww_row_29_1` evaluate to $1$, whereas
+`hww_row_25_1`, `hww_row_26_1`, and `hww_row_11_1` are nonzero in the static
+`stock` span (though dynamic $\ge 7p/4$ cyclic contacts remain enabled when
+`light_only = false`); setting `--brick-profile compact33` kills all seven in
+the static brick span ($|Q_{15}(G_5 + \mathrm{compact33})| = 5^{34}$).
 
 ### D. Pipeline control (`ctl_J1_mirror_collapse`)
 
