@@ -59,7 +59,19 @@ redispatch_if_moved() {
   fi
 }
 redispatch_if_moved
-if ! git fetch -q origin "refs/pull/$PR/merge:refs/heads/merge-candidate" ||
+# GitHub recreates refs/pull/N/merge lazily after master moves: for a while it still
+# joins the PR to an older master. Reading the PR asks for the new one; wait for it
+# (about a minute at most) before concluding that there is no matching merge.
+candidate_ok() {
+  git fetch -q -f origin "refs/pull/$PR/merge:refs/heads/merge-candidate" &&
+    python3 scripts/pr_gate.py --candidate "$base" "$source" "$tree" 2>/dev/null
+}
+for _try in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  candidate_ok && break
+  gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}" --jq .mergeable >/dev/null 2>&1 || true
+  sleep "${MERGE_REF_WAIT:-5}"
+done
+if ! git fetch -q -f origin "refs/pull/$PR/merge:refs/heads/merge-candidate" ||
    ! python3 scripts/pr_gate.py --candidate "$base" "$source" "$tree"; then
   redispatch_if_moved
   echo "::error::GitHub has no matching test merge for the checked parents and tree"
