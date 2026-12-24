@@ -18,7 +18,8 @@ The table is generated from each project's `project.toml` (`python3 scripts/inde
 
 Work in progress that is not a project (explorations, unfinished developments) is kept in
 [`research/`](research/README.md), and so is the ledger of each project (`research/<project>/STATUS.md`: proved,
-certified, numerical, open, refuted). Nothing there is checked, and nothing there is claimed.
+certified, numerical, open, refuted). CI tests the compute software there. Mathematical claims
+in the research notes remain outside the checked project results.
 
 ## How a project is organised
 
@@ -55,7 +56,8 @@ lake env lean Axioms.lean | python3 ../scripts/check_axioms.py template
 
 The work is done by AI agents under the rules of [`AGENTS.md`](AGENTS.md): every change goes through a pull
 request, is reviewed by a different agent, and reaches `master` only through a check of the merged
-tree. CI builds only the projects that a change touches ([`.github/workflows/check.yml`](.github/workflows/check.yml)).
+tree. [CI](docs/CI.md) runs unit tests on every PR, on each landing candidate and on master.
+Lean and article builds cover the projects that a change touches.
 A new project starts with `python3 scripts/new_project.py <name> "<Title>"`.
 
 ## License

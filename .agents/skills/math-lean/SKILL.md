@@ -18,7 +18,7 @@ example. The top-level `README.md` is the index.
 A project folder holds only what its article and statement need (think: the arXiv upload). Everything else worth
 keeping (explorations, side developments, drafts, Lean with `sorry`) goes to the top-level `research/<name>/` with
 a `README.md` (`python3 scripts/new_research.py <name> "<what it is>" <agent-id>` writes it; then `git add` and
-`python3 scripts/check_research.py --write` for the index). CI builds nothing there and nothing there is a claim
+`python3 scripts/check_research.py --write` for the index). CI tests the compute software. Nothing there is a claim
 (`research/README.md`).
 `python3 scripts/make_arxiv.py --check <project>` says whether the folder could be uploaded as it is; without
 `--check` it writes `<project>/arxiv.zip` (article at the top, the rest under `anc/`). Uploading is the user's.
@@ -93,16 +93,18 @@ python3 scripts/check_md_links.py                      # relative links of the M
 scripts/build_pdf.sh <project>                         # if the article changed: clean build, then commit main.pdf
 (cd <project> && lake build --wfail && lake env lean Axioms.lean | python3 ../scripts/check_axioms.py <project>)
 for t in scripts/test_*.py; do python3 "$t"; done      # only if you touched scripts
-scripts/ci_active.sh <id>                              # at most 2 checks per agent at a time
+scripts/ci_active.sh <id>                              # room for one run
+CI_NEED=2 scripts/ci_active.sh <id>                    # before pushing to an open PR
 ```
 
-Push at a milestone; `[skip ci]` in the commit message for pushes that need no check.
+Push at a milestone. A PR head needs its own successful PR gate. Do not skip CI on it.
 
 ## CI in one paragraph
 
 One workflow, `check.yml`. It lists the projects that the change touches and runs, per project, a Lean job
 (forbidden constructs, `lake build --wfail`, axiom report) and, if `.tex` changed, an article job. Notes and
-Markdown start nothing; a change of `check.yml` or the scripts it runs checks every project. A branch restores
+Markdown alone start no project build. PRs, landing candidates and master run the compute suite.
+Wait for `PR gate` on the current head before requesting `/land`. A branch restores
 master's cached build of the project; only master saves caches. `gh run list --workflow check.yml --branch <b>`,
 `gh run view <id> --log-failed`.
 
