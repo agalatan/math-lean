@@ -2,6 +2,10 @@
 
 **The finiteness question remains open.** These notes record reductions, exact obstructions to short proofs and searches. They follow [#798](https://github.com/agalatan/math-lean/pull/798) for [task #804](https://github.com/agalatan/math-lean/issues/804).
 
+## Shorter test
+
+[The 76-letter commutator](Adjacent/README.md) is equivalent to the 182-letter test under the mixed-position theorem. Lean checks the finite case of both identities. [Cyclic covers](Adjacent/Transverse.md) force at least four transverse fifth powers in five directions for the 182-letter word and in all six for the shorter one.
+
 ## Start here
 
 1. [A direct central lift](Lift/Natural.md) links the 46-letter neighbor $U$ to a lift $Z=[U,b^2,b]$ of the HWW central coordinate $g_{34}$. A single commutation $[Z,b]=1$ would prove finiteness. Equivalently one can try $[[U,b],U]=1$, a 182-letter cyclic word with zero starting class-four Fox vector. The equivalence uses the two finite pairs theorem and other explicit inputs. The last section gives analogous targets whose Fox vectors vanish even over the full restricted marking.
