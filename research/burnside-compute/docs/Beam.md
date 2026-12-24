@@ -118,6 +118,59 @@ Preflight tests remain. In collapse mode `--excursion` and
 `--balanced-excursion` aim at the cap after the first third of the steps,
 then aim towards zero. See [the formulas and trials](../Search.md).
 
+## Scoring long HWW relators
+
+The [long-word scorer](../engine/bbeam.cpp) for [#887](https://github.com/agalatan/math-lean/issues/887)
+computes the same $P$ and $R$ above 256 letters. Encode each 64-letter
+window in two bit planes. For each lag $p$, a set bit at $i$ means the
+letters at $i$ and $i+p$ agree. Advance by 51 letters so even lag 13 has
+all the positions it needs. Discard excess bits at the end of the word.
+In linear mode the last $p$ starts are also excluded.
+
+The longest run crossing a cut is the sum of the suffix and prefix runs.
+Carry a full window into the next and join the two ends only in cyclic
+mode. There the longest match is capped at $n-p$, including for constant
+words. Intersecting the mask with its one-bit shift $p-1$ times counts
+all adjacent equal blocks within a chunk. Across a cut with suffix and
+prefix lengths $u,v$, a block match uses $j$ ones on the left and $p-j$
+on the right. The number of choices is
+$$
+\max(0,\min(u,p-1)+\min(v,p-1)-p+1).
+$$
+At the cyclic cut this also restores exactly the $p-1$ missing starts
+when every bit is one. The [core tests](../tests/test_bbeam_core.cpp)
+compare with the scalar loops at every final chunk width, including
+matches broken on either side of a cut.
+
+### Measuring an expansion
+
+From `research/burnside-compute`, compile the two executables with the
+same flags. The [comparison](../tests/compare_long.py) rebuilds the seven
+rows from the HWW table. Each input is the cyclic reduction of the
+commutator times its inverse table tail. It compares all non-timing
+telemetry, solver output and each saved layer except the trailing clock
+and its chained checksum. A proof must also pass the verifier.
+
+```sh
+d=$(mktemp -d)
+git show 317cb98:research/burnside-compute/engine/bbeam.cpp > "$d/old.cpp"
+c++ -O3 -std=c++17 -pthread -Iengine "$d/old.cpp" -o "$d/old"
+c++ -O3 -std=c++17 -pthread engine/bbeam.cpp -o "$d/new"
+python3 -BO tests/compare_long.py "$d/old" "$d/new" \
+  --rows 23_1 25_1 28_2 31_2 29_1 26_1 11_1
+python3 -BO tests/compare_long.py "$d/old" "$d/new" \
+  --rows 23_1 --beam 2 --steps 3 --trials 3
+```
+
+In one local run with one thread and beam 32 the seven first layers
+together took 32.51 s before and 9.12 s after. Whole-process CPU time,
+including initialization, fell from 47.39 s to 25.43 s. On row $(23,1)$
+at beam 2 the median over three alternating trials of three layers was
+4.65 s and 1.38 s respectively, with 3,091 visited states in each run.
+All compared layers matched. These are local timings. Thread scheduling
+can change which candidates survive separate worker heaps. No run here
+establishes any of the seven identities in the ordinary group.
+
 ## What survives a layer
 
 The initial HWW tests require the collapse target or the linear difference

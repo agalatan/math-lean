@@ -126,6 +126,37 @@ static void test_scores_and_turns() {
       check_word(w);
     }
   }
+  // Long scorer (#887). Sweep all final chunk widths, including
+  // repeated blocks spanning a 51-bit boundary and the cyclic seam.
+  auto compare = [](const string &w) {
+    auto c = repeat_scores<true>(w), l = repeat_scores<false>(w);
+    assert(c.periodic == periodic_bonus(w, true));
+    assert(c.repeats == lag3_and_repeat_bonus(w));
+    assert(l.periodic == periodic_bonus(w, false) && l.repeats == 0);
+  };
+  for (int n = 257; n <= 307; ++n) {
+    string random(n, 0);
+    for (char &c : random) c = char(gen() & 3);
+    compare(random);
+    for (int p = 1; p <= 13; ++p) {
+      string w = random;
+      for (int i = p; i < n; ++i) w[i] = w[i - p];
+      compare(w);
+      for (int j : {0, 50, 51, n - 1}) {
+        w[j] ^= 2;
+        compare(w);
+        w[j] ^= 2;
+      }
+    }
+  }
+  for (int n : {1104, 1184, 2378, 2512, 3576, 3752, 9520}) {
+    string w(n, 0);
+    compare(w);
+    w[n / 2] = 1;
+    compare(w);
+    for (char &c : w) c = char(gen() & 3);
+    compare(w);
+  }
 }
 
 // Compare the transported cut with an independent literal insertion,

@@ -175,7 +175,7 @@ static const vector<pair<string, array<uint8_t, 4>>> &get_wb2_auts() {
 }
 
 // Lag-3 equal-letter count + adjacent equal-block repeat bonus (J_1-calibrated tie-breaker from research)
-static int lag3_and_repeat_bonus(const string &w) {
+[[maybe_unused]] static int lag3_and_repeat_bonus(const string &w) {
   const int n = int(w.size());
   if (n < 4) return 0;
   int lag3 = 0;
@@ -395,6 +395,71 @@ static RepeatScores packed_scores(const string &w) {
   return result;
 }
 
+// Long HWW rows (#887). A 64-letter window covers 51 comparison starts
+// at every lag p through 13. Keep the two end runs of each lag mask so
+// an arbitrarily long match survives both chunk boundaries and the cut.
+template<bool Cyclic>
+static RepeatScores long_scores(const string &w) {
+  const int n = int(w.size());  // n > 256
+  constexpr int stride = 64 - 13;
+  struct Runs { int first = 0, last = 0, best = 0; };
+  array<Runs, 14> runs{};
+  RepeatScores result;
+  // Count p consecutive ones straddling a seam, using both sides.
+  auto crossing = [](int a, int b, int p) {
+    return max(0, min(a, p - 1) + min(b, p - 1) - p + 1);
+  };
+  for (int i = 0; i < n; i += stride) {
+    uint64_t lo = 0, hi = 0;
+    for (int j = 63; j >= 0; --j) {
+      unsigned char c = w[i + j < n ? i + j : i + j - n];
+      lo = (lo << 1) | (c & 1);
+      hi = (hi << 1) | (c >> 1);
+    }
+    for (int p = 1; p <= 13; ++p) {
+      const int len = min(stride, n - i - (Cyclic ? 0 : p));
+      if (len <= 0) break;
+      const uint64_t valid = (uint64_t(1) << len) - 1;
+      uint64_t bits = valid & ~((lo ^ (lo >> p)) | (hi ^ (hi >> p)));
+      Runs &r = runs[p];
+      int prefix = 0, suffix = 0;
+      if (bits == valid) {
+        prefix = suffix = len;
+      } else {
+        while ((bits >> prefix) & 1) ++prefix;
+        while ((bits >> (len - 1 - suffix)) & 1) ++suffix;
+      }
+      if (r.first == i) r.first += prefix;
+      r.best = max(r.best, r.last + prefix);
+      if (Cyclic && p == 3) result.repeats += int(bitset<64>(bits).count());
+      const bool count_blocks = Cyclic && p >= 2 && p <= 6;
+      if (count_blocks) result.repeats += 2 * p * crossing(r.last, prefix, p);
+      r.last = suffix == len ? r.last + len : suffix;
+      if (bits == valid) {
+        if (count_blocks) result.repeats += 2 * p * max(0, len - p + 1);
+        continue;
+      }
+      // After k-1 intersections, each bit starts a run of at least k ones.
+      int k = 0;
+      while (bits) {
+        ++k;
+        if (count_blocks && k == p) result.repeats += 2 * p * int(bitset<64>(bits).count());
+        bits &= bits >> 1;
+      }
+      r.best = max(r.best, k);
+    }
+  }
+  for (int p = 1; p <= 13; ++p) {
+    Runs &r = runs[p];
+    if (Cyclic) {
+      r.best = min(n - p, max(r.best, r.last + r.first));
+      if (p >= 2 && p <= 6) result.repeats += 2 * p * crossing(r.last, r.first, p);
+    }
+    if (r.best >= p) result.periodic = max(result.periodic, r.best * (p >= 6 ? 2 : 1));
+  }
+  return result;
+}
+
 template<bool Cyclic>
 static RepeatScores repeat_scores(const string &w) {
   if (w.size() < 4) return {};
@@ -403,7 +468,7 @@ static RepeatScores repeat_scores(const string &w) {
   if (w.size() <= 128) return packed_scores<unsigned __int128, Cyclic>(w);
 #endif
   if (w.size() <= 256) return packed_scores<bitset<256>, Cyclic, 256>(w);
-  return {periodic_bonus(w, Cyclic), Cyclic ? lag3_and_repeat_bonus(w) : 0};
+  return long_scores<Cyclic>(w);
 }
 
 // Faithful Magnus DFA for R_c = F_2 / (F_2^5 * gamma_{c+1}(F_2)), c in {3, 4}
