@@ -428,8 +428,9 @@ def parse_core_list(spec: str, nproc: int) -> set:
     return used
 
 
-def _exact_disk_mem_guards(hinfo: dict) -> tuple:
-    """Evaluate 3 GiB disk reserve and 25% free RAM floor using exact unrounded KiB when available."""
+def _exact_disk_mem_guards(hinfo: dict, floor: float = 0.25) -> tuple:
+    """Evaluate 3 GiB disk reserve and the free RAM floor (25% unless an owner share lowers it,
+    `free_floor`) using exact unrounded KiB when available."""
     if "disk_avail_kib" in hinfo:
         disk_kib = int(hinfo.get("disk_avail_kib", 0))
         if disk_kib < int(MIN_FREE_DISK_GB * 1048576):
@@ -444,8 +445,8 @@ def _exact_disk_mem_guards(hinfo: dict) -> tuple:
         ma_kib = int(hinfo.get("mem_avail_kib", 0))
         if mt_kib <= 0:
             return False, "invalid host RAM probe"
-        if 4 * ma_kib < mt_kib:
-            return False, f"below 25% free RAM floor ({ma_kib} KiB / {mt_kib} KiB)"
+        if ma_kib < floor * mt_kib:
+            return False, f"below {floor:.0%} free RAM floor ({ma_kib} KiB / {mt_kib} KiB)"
     return True, "ok"
 
 
@@ -535,7 +536,7 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
     if require_bins and not hinfo.get("bins_ready"):
         return False, "host unreachable or binaries not staged", {}
 
-    ok_dm, msg_dm = _exact_disk_mem_guards(hinfo)
+    ok_dm, msg_dm = _exact_disk_mem_guards(hinfo, free_floor(max_share))
     if not ok_dm:
         return False, msg_dm, {}
 
@@ -1259,6 +1260,7 @@ def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun
     # A claim with a verified proof needs no further rung, whichever job found it.
     proved = [sp.get("claim") for sp in specs if evs[sp["id"]]["verified"] and sp.get("claim") is not None]
     chosen = set()
+    by_id = {sp["id"]: sp for sp in specs}
     for sp in specs:
         ev = evs[sp["id"]]
         if only is not None and sp["id"] not in only:
@@ -1272,8 +1274,12 @@ def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun
             # --rerun-finished), and never runs beside it: not while a retry of that search is
             # live on any host, has an unresolved dispatch, or is launched in this same batch.
             before = evs.get(sp["after"])
-            if (before is None or not before["finished_no_hit"] or before["live"]
-                    or sp["after"] in pending or sp["after"] in chosen or sp.get("claim") in proved):
+            chain, at = [], sp
+            while "after" in at and at["after"] in by_id and len(chain) <= len(specs):
+                at = by_id[at["after"]]
+                chain.append(at["id"])
+            if (before is None or not before["finished_no_hit"] or sp.get("claim") in proved
+                    or any(evs[c]["live"] or c in pending or c in chosen for c in chain)):
                 continue
         if ev["live"]:
             continue
@@ -1787,6 +1793,16 @@ def run_verified_job_lifecycle(
         v_proc = subprocess.run(ver_cmd, cwd=str(base_dir), capture_output=True, text=True)
         acc_line = (v_proc.stdout or "").strip()
 
+        if v_proc.returncode != 1 and not (v_proc.returncode == 0 and acc_line.startswith("ACCEPTED [")):
+            # The verifier was interrupted or crashed: this is no verdict on the certificate.
+            # The journal stays, so the next attempt resumes and finds the hit again.
+            if tmp_raw.exists():
+                tmp_raw.unlink()
+            write_meta_if_owned("FAILED_SOLVER", {
+                "error": f"verifier gave no verdict (exit {v_proc.returncode})",
+                "verifier_stderr": (v_proc.stderr or "").strip()[:400],
+            })
+            return 2
         if v_proc.returncode != 0 or not acc_line.startswith("ACCEPTED ["):
             if tmp_raw.exists():
                 tmp_raw.unlink()
@@ -2983,9 +2999,24 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
             if unknown:
                 raise SystemExit(f"ERROR: --jobs names no such job: {', '.join(unknown)}")
         held = read_held()
-        if only is not None and set(held) & set(only):
-            held = [j for j in held if j not in only]
-            _write_held(held)
+        tries_p = _held_path().with_name("tries.json")
+        tries = json.loads(tries_p.read_text(encoding="utf-8")) if tries_p.exists() else {}
+
+        def save_tries():
+            tmp_t = tries_p.with_name(f".tries.{os.getpid()}.tmp")
+            tmp_t.write_text(json.dumps(tries), encoding="utf-8")
+            os.replace(tmp_t, tries_p)
+
+        if only is not None:
+            # Naming a job releases its hold and gives it a fresh retry budget, at once: the
+            # job may have to wait for a slot before it is launched.
+            if set(held) & set(only):
+                held = [j for j in held if j not in only]
+                _write_held(held)
+            if set(tries) & set(only):
+                for j in only:
+                    tries.pop(j, None)
+                save_tries()
         # Every spec stays visible to the selection (a rung reads the state of the job before it);
         # a pending dispatch is only never launched twice.
         pending = set(records)
@@ -3019,14 +3050,10 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
 
         # A search that keeps failing (an out-of-memory kill, a damaged input) must not take a
         # slot for ever: after MAX_FAILED_TRIES relaunches of a failed attempt it is held.
-        tries_p = _held_path().with_name("tries.json")
-        tries = json.loads(tries_p.read_text(encoding="utf-8")) if tries_p.exists() else {}
         evs = {sp["id"]: evaluate_job_fleet_status(sp, state) for sp in queued_jobs}
         kept = []
         for sp in queued_jobs:
-            if not evs[sp["id"]]["failed_or_rejected"] or (only is not None and sp["id"] in only):
-                if only is not None:
-                    tries.pop(sp["id"], None)
+            if not evs[sp["id"]]["failed_or_rejected"]:
                 kept.append(sp)
             elif tries.get(sp["id"], 0) >= MAX_FAILED_TRIES:
                 held.append(sp["id"])
@@ -3042,9 +3069,6 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
         if True:
             for host, s_i, sl, sp in assignments:
                 jname = sp["id"]
-                if evs[jname]["failed_or_rejected"]:
-                    tries[jname] = tries.get(jname, 0) + 1
-                    tries_p.write_text(json.dumps(tries), encoding="utf-8")
                 run_id = f"{jname}-{int(time.time())}-{s_i}-{secrets.token_hex(12)}"
                 unit_name = f"gemini-a631-bc-{run_id}"
 
@@ -3054,6 +3078,11 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
                 records[jname] = dict(host=host, run_id=run_id, claim=sp["claim"], search_sig=sp.get("search_sig"))
                 _save_dispatches(journal, records)
                 rc, _, err = run_ssh(host, remote_cmd, timeout=25)
+                if rc not in (41, 43, 44) and evs[jname]["failed_or_rejected"]:
+                    # A relaunch of a failed attempt that started, or may have: it counts.
+                    # A refusal before any reservation or spawn (41, 43, 44) does not.
+                    tries[jname] = tries.get(jname, 0) + 1
+                    save_tries()
                 if rc == 0:
                     print(
                         f"[launch] Started & acknowledged {jname} (run_id={run_id}) on {host} "
@@ -3187,6 +3216,8 @@ def stop_host_jobs_local(
         if not metas:
             return messages or ["no job metadata files"]
         for mf in metas:
+            if only is not None and os.path.basename(mf)[:-len(".meta.json")] not in only:
+                continue  # a stop by name reads no other job's record
             try:
                 m = json.loads(pathlib.Path(mf).read_text(encoding="utf-8"))
             except Exception as exc:

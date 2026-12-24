@@ -86,9 +86,10 @@ class Rungs(unittest.TestCase):
         self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [R2, OTHER])
         h["job_metas"]["light__r2"] = no_hit(R2)
         self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [R3, OTHER])
-        # A no-hit record of another search signature (an older engine) does not open the rung.
+        # A no-hit record of another search signature (an older engine) does not count.
         h["job_metas"]["light"] = dict(no_hit(BASE), search_sig=dict(beam=9))
-        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [BASE, R3, OTHER])
+        # The base search runs again first; no rung of its chain goes with it.
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [BASE, OTHER])
 
     def test_rung_never_runs_beside_the_search_before_it(self):
         specs = [BASE, R2, OTHER]
@@ -107,6 +108,19 @@ class Rungs(unittest.TestCase):
         # --rerun-finished relaunches the base search: its rung is not in the same batch.
         self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, rerun_finished=True), [BASE, OTHER])
         self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, rerun_finished=True, only={"light__r2"}), [R2])
+
+    def test_rung_waits_for_the_whole_chain(self):
+        specs = [BASE, R2, R3, OTHER]
+        a, b = host("a"), host("b")
+        st = {"hosts": [a, b]}
+        a["job_metas"]["light"] = no_hit(BASE)
+        a["job_metas"]["light__r2"] = no_hit(R2)
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [R3, OTHER])
+        # Two recorded misses: --rerun-finished relaunches the base search alone.
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, rerun_finished=True), [BASE, OTHER])
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, pending={"light"}), [OTHER])
+        b["job_metas"]["light"] = dict(no_hit(BASE), state="RUNNING", live=True)
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [OTHER])
 
     def test_proved_claim_needs_no_rung(self):
         h = host()
@@ -203,6 +217,18 @@ class Capacity(unittest.TestCase):
             fleet.compute_host_slot_budget(host(), slot_cores=1)
         with self.assertRaises(ValueError):
             fleet.compute_host_slot_budget(host(), max_share=0.91)
+
+    def test_kib_and_gib_probes_share_one_floor(self):
+        # 20 of 96 GiB free: under 25%, above 10%.
+        gib = host(mem_gb=96)
+        del gib["mem_total_kib"], gib["mem_avail_kib"]
+        gib.update(mem_total_gb=96.0, mem_avail_gb=20.0)
+        kib = host(mem_gb=96, mem_avail_kib=20 << 20)
+        for h in (gib, kib):
+            self.assertFalse(fleet.compute_host_unsplit_capacity(h)[0])
+            self.assertTrue(fleet.compute_host_unsplit_capacity(h, max_share=0.9)[0])
+            h2 = dict(h, **({"mem_avail_kib": 9 << 20} if "mem_avail_kib" in h else {"mem_avail_gb": 9.0}))
+            self.assertFalse(fleet.compute_host_unsplit_capacity(h2, max_share=0.9)[0])
 
     def test_free_floor(self):
         self.assertEqual(fleet.free_floor(0.5), 0.25)
@@ -301,6 +327,13 @@ class StopByName(unittest.TestCase):
         self.assertFalse(fleet.stop_failed(msgs))
         self.assertEqual(self.state("other"), "RUNNING")
 
+    def test_named_stop_reads_no_other_record(self):
+        self.meta("light", state="FINISHED_NO_HIT")
+        (self.jobs / "other.meta.json").write_text("{ not json")
+        msgs = fleet.stop_host_jobs_local(self.base, dispatches={}, observed={}, only=["light"])
+        self.assertFalse(fleet.stop_failed(msgs), msgs)
+        self.assertTrue(fleet.stop_failed(fleet.stop_host_jobs_local(self.base, dispatches={}, observed={})))
+
     def test_named_stop_fences_only_the_named_dispatch(self):
         msgs = fleet.stop_host_jobs_local(
             self.base, dispatches={"light": "run-light", "other": "run-other"}, observed={}, only=["light"])
@@ -316,34 +349,49 @@ class StopByName(unittest.TestCase):
         self.assertEqual(killed, [])
         self.assertTrue(fleet.stop_failed(msgs))
 
-    def test_search_that_keeps_failing_is_held(self):
-        h = host("h1")
+    def launch_failed(self, rc=0, mem_avail_gb=96, **kw):
+        h = host("h1", mem_gb=96, mem_avail_kib=mem_avail_gb << 20)
         h["job_metas"]["light"] = dict(job="light", run_id="r0", state="FAILED_SOLVER", live=False,
                                        claim=CLAIM, search_sig=BASE["search_sig"])
+        journal = fleet._controller_paths()[1]
+        if journal.exists():
+            journal.unlink()  # the previous attempt was seen to fail
         sent = []
+        with patch.object(fleet, "probe_fleet", return_value={"hosts": [h]}), \
+                patch.object(fleet, "build_scheduled_job_specs", return_value=[dict(BASE, mem_gb_need=12)]), \
+                patch.object(fleet, "run_ssh", side_effect=lambda hh, c, timeout=25: sent.append(c) or (rc, "", "")):
+            fleet.launch_safe_shards(["h1"], max_share=0.9, slot_cores=8, **kw)
+        return len(sent)
 
-        def fail_again(hh, c, timeout=25):
-            sent.append(c)
-            return 0, "", ""
+    def tries(self):
+        p = fleet._held_path().with_name("tries.json")
+        return json.loads(p.read_text()) if p.exists() else {}
 
-        def launch(**kw):
-            lock, journal = fleet._controller_paths()
-            if journal.exists():
-                journal.unlink()  # the previous attempt was seen to fail
-            with patch.object(fleet, "probe_fleet", return_value={"hosts": [h]}), \
-                    patch.object(fleet, "build_scheduled_job_specs", return_value=[BASE]), \
-                    patch.object(fleet, "run_ssh", side_effect=fail_again):
-                return fleet.launch_safe_shards(["h1"], **kw)
-
+    def test_search_that_keeps_failing_is_held(self):
         for _ in range(fleet.MAX_FAILED_TRIES):
-            launch()
-        self.assertEqual(len(sent), fleet.MAX_FAILED_TRIES)
+            self.assertEqual(self.launch_failed(), 1)
         self.assertEqual(fleet.read_held(), [])
-        launch()
-        self.assertEqual(len(sent), fleet.MAX_FAILED_TRIES)
+        self.assertEqual(self.launch_failed(), 0)
         self.assertEqual(fleet.read_held(), ["light"])
-        launch(only={"light"})  # the operator looked at it and names it again
-        self.assertEqual(len(sent), fleet.MAX_FAILED_TRIES + 1)
+        self.assertEqual(self.launch_failed(only={"light"}), 1)  # the operator names it again
+        self.assertEqual(fleet.read_held(), [])
+        self.assertEqual(self.tries(), {"light": 1})
+
+    def test_refusal_before_any_spawn_uses_no_retry(self):
+        for _ in range(fleet.MAX_FAILED_TRIES + 2):
+            self.assertEqual(self.launch_failed(rc=44), 1)
+        self.assertEqual(self.tries(), {})
+        self.assertEqual(fleet.read_held(), [])
+
+    def test_release_resets_the_budget_even_when_the_job_must_wait(self):
+        for _ in range(fleet.MAX_FAILED_TRIES + 1):
+            self.launch_failed()
+        self.assertEqual(fleet.read_held(), ["light"])
+        # Named again while only 10G can be allocated for a 12G search: it waits, released.
+        self.assertEqual(self.launch_failed(mem_avail_gb=11, only={"light"}), 0)
+        self.assertEqual(fleet.read_held(), [])
+        self.assertEqual(self.tries(), {})
+        self.assertEqual(self.launch_failed(), 1)  # capacity is back: launched, not held again
         self.assertEqual(fleet.read_held(), [])
 
     def test_stop_by_name_holds_the_job_until_it_is_named_again(self):
