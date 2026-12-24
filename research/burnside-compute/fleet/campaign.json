@@ -11,7 +11,7 @@
       "beam_mul": 4,
       "steps_add": 20,
       "max_len_add": 12,
-      "max_mem_gb": 34
+      "max_mem_gb": 81
     }
   ],
   "extra_jobs": [
