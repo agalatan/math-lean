@@ -1,0 +1,28 @@
+Literal norm, shear, reflection, five central offsets, wedges and HWW layers checked
+linear T [ 25, 9, 5 ]
+linear A [ 125, 9, 5 ]
+linear B [ 25, 9, 5 ]
+linear 1 [ 25, 9, 5 ]
+linear -1 [ 25, 9, 5 ]
+linear 2 [ 45, 9, 5 ]
+linear -2 [ 45, 9, 5 ]
+target T 1001022324 rank 4 [ '432211', '110021', '221142', '424112', '423124' ]
+target A 1001022324 rank 2 [ '13', '40', '32', '24', '01' ]
+target B 1001022324 rank 3 [ '3244', '3431', '2122', '2313', '0000' ]
+target 2 1001022324 rank 3 [ '2311', '0430', '3431', '2124', '3314' ]
+target -2 1001022324 rank 3 [ '3431', '2241', '3244', '0120', '2124' ]
+target 1 1001001034 rank 3 [ '4122', '1312', '0000', '3313', '2313' ]
+target 1 1001202300 rank 3 [ '1313', '3123', '0240', '4430', '2004' ]
+target -1 1001001034 rank 3 [ '3242', '1433', '4243', '0000', '2242' ]
+target -1 1001202300 rank 3 [ '3001', '4242', '2432', '0310', '1120' ]
+degree 5 leading 3 upper 1 requiring lift 0
+degree 8 leading 3 upper 3 requiring lift 0
+degree 8 leading 4 upper 3 requiring lift 6
+degree 8 leading 5 upper 2 requiring lift 0
+degree 8 leading 6 upper 1 requiring lift 0
+degree 9 leading 3 upper 4 requiring lift 0
+degree 9 leading 4 upper 3 requiring lift 0
+degree 9 leading 5 upper 3 requiring lift 0
+degree 9 leading 6 upper 2 requiring lift 0
+degree 9 leading 7 upper 1 requiring lift 0
+all 150 exceptional fifth-layer lifts excluded
