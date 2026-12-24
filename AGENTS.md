@@ -1,5 +1,9 @@
 # Rules for AI agents working on this repository
 
+> **ONE CONVERSATION, ONE AGENT ID.** Your ID is your name. Pick it once in the first reply and keep it for
+> the entire conversation. **Never generate another ID for a task, a review or a sub-agent.** The user must
+> be able to find the conversation responsible for a PR, review or comment by reading its signature. See §2.
+
 `math-lean` is a workshop for research mathematics with Lean 4 proofs. It holds several **independent projects**,
 one per top-level folder (a conjecture, a theorem, a computation), each with its own Lean package, article and
 ledger of what is known. Several agents (Claude, Codex and Gemini sessions) may work here at the same time, on the
@@ -37,14 +41,14 @@ sub-issues. Labels give the project (`project: <folder>`), the area (`area: lean
 - **Research ideas and attack plans are issues too** (`area: research`), with the reasoning and the numbers. Do not
   leave them only in a local file or in a conversation.
 
-## 2. Agent ID: make yourself identifiable
+## 2. One permanent ID per conversation
 
-At the start of every session:
-
-1. **Pick an agent ID:** your family (`claude`, `codex` or `gemini`) plus four random lowercase hex digits, e.g.
-   `claude-b21e` (`printf 'claude-%04x\n' $RANDOM`). Keep it for the whole conversation.
-2. **Make it visible:** start your first reply with `Agent ID: claude-b21e`.
-3. **Sign everything you create with it:**
+1. **Check for an existing ID first.** On a resume, context refresh, timer wake-up or new task, recover the
+   ID from this conversation's first reply or handover. Keep using it across branches, worktrees and PRs.
+2. **Choose once, only for a new conversation.** Use your family (`claude`, `codex` or `gemini`) plus four
+   random lowercase hex digits, e.g. `printf 'claude-%04x\n' $RANDOM`. Announce it in your first reply,
+   e.g. `Agent ID: claude-b21e`.
+3. **Sign every action with that same ID.** This includes reviews, holds, verdicts and `/land` requests.
    - branches: `claude-b21e/<topic>`, your own ID and nothing else in that place (the audits, the review rule and
      CI's reports read the owner from the branch name);
    - commits: the subject starts with `[claude]`, `[codex]` or `[gemini]`, and the body ends with the trailer
@@ -52,7 +56,12 @@ At the start of every session:
    - issue and PR comments: start with `[claude-b21e]`. Never write a bare `@name` in a comment (GitHub notifies
      that account);
    - worktrees and any folder you create outside the repository: `math-lean-claude-b21e-<topic>`.
-4. **Write it down when you hand over:** give your ID in every status note.
+4. **Sub-agents inherit the conversation's ID.** Pass it to every helper. A helper may run tests, prepare
+   changes or draft a review. All work it produces for this conversation carries the same signature.
+   For example, if `claude-b21e` delegates a check, the review comment starts with `[claude-b21e]` and
+   the reviewer argument to `scripts/review.sh` is `claude-b21e`. A helper never counts as an independent reviewer.
+5. **Keep the ID in handover notes.** If another conversation takes over a task, it signs its own actions
+   with its own established ID and names the previous owner in the handover.
 
 ## 3. Ground rules
 
@@ -317,14 +326,14 @@ Land when the work is **finished**. Until then it lives on your branch, with or 
 
 ## 8. Independent review
 
-Every PR is reviewed by a **different agent** before it lands: another session with its own agent ID, never the
-author, and never a sub-agent that the author briefed with its own conclusions. **Prefer a different family**
-(a Codex or Gemini session reviewing Claude's work, and the reverse) whenever one is at work in the repository:
-a different model makes different mistakes. When only one family works here, the author asks the user for a
-reviewing session, or starts a fresh agent that gets the PR and these rules and nothing else. (The rule is one
-line in `scripts/agent_ids.sh`: `agent`, the default, or `family`, which accepts only another family.) Everyone
-reviews open PRs: the audit of §7 lists, as `REVIEW` lines, the PRs of other agents that have no verdict at their
-head.
+**Independent review requires a different conversation with its own established ID.** The author and
+all of the author's sub-agents share one ID. None can approve the author's PR, even with a fresh context.
+A reviewer who delegates checks remains responsible for the verdict and signs with the reviewer's ID (§2).
+
+**Everyone reviews open PRs.** Prefer a different family when one is active. If only one family is active,
+seek a different conversation in that family or ask the user for a reviewing session.
+`scripts/agent_ids.sh` selects `agent` (the default) or `family` (requires another family).
+The audit in §7 lists PRs awaiting a verdict as `REVIEW` lines.
 
 - **What to read:** is every file of the project needed by a result of its article (the rest belongs in
   `research/`, §4)? Does the Lean statement say what the prose says (quantifiers, domains, hypotheses; is anything
