@@ -447,6 +447,59 @@ def _exact_disk_mem_guards(hinfo: dict) -> tuple:
     return True, "ok"
 
 
+def _reservation_cores(spec, nproc: int) -> set:
+    """Parse the whole recorded affinity. Never silently clip or skip a damaged range."""
+    if not isinstance(spec, str):
+        return set()
+    cores = set()
+    for part in spec.split(","):
+        match = re.fullmatch(r"([0-9]{1,9})(?:-([0-9]{1,9}))?", part)
+        if not match:
+            return set()
+        lo = int(match[1])
+        hi = int(match[2] or match[1])
+        if not lo <= hi < nproc:
+            return set()
+        for cpu in range(lo, hi + 1):
+            if cpu in cores:
+                return set()
+            cores.add(cpu)
+    return cores
+
+
+def _reservation_limits(hinfo: dict) -> tuple:
+    """Share one check between status, planning, staging and the locked admission guard."""
+    nproc = int(hinfo.get("nproc", 0))
+    metas = hinfo.get("job_metas") or {}
+    invalid = set(hinfo.get("unreadable_reservations") or [])
+    cores, memory = set(), 0
+    for jid, m in metas.items():
+        name = ".stage_active.meta.json" if jid == "__stage__" else f"{jid}.meta.json"
+        if not isinstance(m, dict):
+            invalid.add(name)
+            continue
+        if not (m.get("live") or _has_job_writer(hinfo, jid)):
+            continue
+        cpus = _reservation_cores(m.get("core_range"), nproc)
+        limit = m.get("mem_gb")
+        # Launch writes integral GiB. Reject booleans, NaN, infinities and
+        # partial ranges before any conversion or credit for observed RSS.
+        if (type(limit) is not int or not MIN_SLOT_MEM_GB <= limit <= (2**63 - 1) // (1 << 30)
+                or len(cpus) < MIN_SLOT_CORES or cores.intersection(cpus)):
+            invalid.add(name)
+            continue
+        cores.update(cpus)
+        memory += limit
+    # A missing file leaves no entry to check above. The solver names its job.
+    for p in hinfo.get("processes", []):
+        cmd = p.get("cmd", "")
+        if p.get("ours") and "jobs/.pin." in cmd:
+            job = re.search(r"(?:^|\s)--name\s+(\S+)", cmd)
+            if job and job[1] not in metas:
+                invalid.add(f"{job[1]}.meta.json")
+    return cores, memory, sorted(invalid)
+
+
 def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_bins: bool = True) -> tuple:
     """Compute unsplit remaining cumulative §5a CPU, RAM, and allowed core set on a host.
     Shared by `check_stage_host_guard`, `compute_host_slot_budget`, and `check_locked_launch_eligibility`
@@ -457,8 +510,9 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
         raise ValueError(f"--max-share must be in (0.0, 0.5] per AGENTS.md §5a (got {max_share})")
     if not hinfo.get("reachable"):
         return False, f"host unreachable: {hinfo.get('error', 'unknown')}", {}
-    if hinfo.get("unreadable_reservations"):
-        return False, "cannot establish resource limits from unreadable job metadata", {}
+    reserved, our_meta_mem_gb, invalid = _reservation_limits(hinfo)
+    if invalid:
+        return False, "unknown reservation limits in " + ", ".join(invalid), {}
     if require_bins and not hinfo.get("bins_ready"):
         return False, "host unreachable or binaries not staged", {}
 
@@ -490,7 +544,6 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
     our_unpinned_cores = 0
     our_busy_cpu_cores = 0.0
     our_proc_mem_gb = 0.0
-    our_meta_mem_gb = 0.0
 
     for p in hinfo.get("processes", []):
         aff = p.get("affinity", "")
@@ -506,17 +559,10 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
             else:
                 our_unpinned_cores += max(1, int(math.ceil(float(p.get("cpu_pct", 0.0)) / 100.0)))
 
-    for jid, m in (hinfo.get("job_metas") or {}).items():
-        if not isinstance(m, dict):
-            continue
-        # The solver can still grow up to MemoryMax even if its Python wrapper has died.
-        # Affinities are unioned and RAM is charged once, independent of measured RSS.
-        if (m.get("live") and m.get("state") in ("RUNNING", "STARTING")) or _has_job_writer(hinfo, jid):
-            m_cores = parse_core_list(str(m.get("core_range", "")), nproc)
-            if m_cores and len(m_cores) < nproc:
-                pinned_busy |= m_cores
-                our_pinned_cores |= m_cores
-            our_meta_mem_gb += float(m.get("mem_gb", 0) or 0)
+    # A surviving solver can still grow up to MemoryMax. Union affinities so
+    # the process and its reservation are charged only once.
+    pinned_busy |= reserved
+    our_pinned_cores |= reserved
 
     existing_our_cores = len(our_pinned_cores) + our_unpinned_cores
     # Credit ONLY measured CPU usage attributable to our active processes (capped at existing_our_cores),
@@ -2138,7 +2184,8 @@ PY
     if rc != 0 or not out.strip():
         return {"host": host, "reachable": False, "error": (err or "unreachable").strip()[:200], **pmeta}
     try:
-        data = json.loads(out.strip().splitlines()[-1])
+        data = json.loads(out.strip().splitlines()[-1], parse_constant=lambda _: None)
+        data["unreadable_reservations"] = _reservation_limits(data)[2]
         data["host"] = host
         data["reachable"] = True
         data.update(pmeta)
@@ -2763,6 +2810,11 @@ def reconcile_launch_outcome(host: str, jname: str, run_id: str, probe_fn=None, 
     return "UNKNOWN"
 
 
+def _valid_run_id(value) -> bool:
+    """Same safe alphabet as dispatch and manifest names. Missing IDs never match."""
+    return isinstance(value, str) and re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", value) is not None
+
+
 def stop_host_jobs_local(
     base_dir: pathlib.Path,
     proc_table: dict = None,
@@ -2798,6 +2850,9 @@ def stop_host_jobs_local(
         # A timed-out SSH request may still be in transit. Fence its immutable spec path
         # under the reservation lock even if there are no metadata files yet.
         for jid, rid in (dispatches or {}).items():
+            if not _valid_run_id(jid) or not _valid_run_id(rid):
+                messages.append("INDETERMINATE: invalid dispatch identity, cannot fence run")
+                continue
             try:
                 _exclude_late_dispatch(jobs_dir, jid, rid)
                 messages.append(f"{jid}: fenced dispatch {rid}")
@@ -2820,10 +2875,12 @@ def stop_host_jobs_local(
             st_m = m.get("state")
             # SSH can deliver an old stop even after its retry succeeded. Only the
             # IDs observed by the controller or already dispatched then are in scope.
-            if observed is not None and st_m in ("STARTING", "RUNNING", "STOPPED"):
+            if st_m in ("STARTING", "RUNNING") or (st_m == "STOPPED" and m.get("pgid")):
                 rid = m.get("run_id")
-                if not ((jid in observed and observed[jid] == rid)
-                        or (jid in (dispatches or {}) and dispatches[jid] == rid)):
+                if not _valid_run_id(rid):
+                    messages.append(f"INDETERMINATE: {jid} has no valid run ID, left untouched")
+                    continue
+                if observed is not None and rid not in (observed.get(jid), (dispatches or {}).get(jid)):
                     messages.append(f"INDETERMINATE: {jid} changed runs since stop began, left untouched")
                     continue
             if st_m == "STOPPED" and m.get("pgid"):
@@ -2895,7 +2952,7 @@ def stop_our_jobs(hosts: list, lock_timeout_s: float = 15.0) -> bool:
         for h in dedupe_hosts(hosts):
             if h == "local":
                 continue
-            dispatches = {jid: r["run_id"] for jid, r in records.items() if r["host"] == h}
+            dispatches = {jid: r.get("run_id") for jid, r in records.items() if r["host"] == h}
             # A separate read-only round trip captures pre-existing jobs (including
             # legacy installations without a journal). The local lock excludes new
             # dispatches throughout. A delayed *read* cannot cancel anything.
@@ -2919,15 +2976,16 @@ def stop_our_jobs(hosts: list, lock_timeout_s: float = 15.0) -> bool:
 
 def _stop_snapshot_script() -> str:
     return f"""python3 - <<'PY'
-import glob, json, pathlib
+import glob, json, pathlib, re
+{inspect.getsource(_valid_run_id)}
 jobs = pathlib.Path.home() / {REMOTE_DIR!r} / "jobs"
 seen = {{}}
 for path in glob.glob(str(jobs / "*.meta.json")):
     try:
         m = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
         if (isinstance(m, dict) and isinstance(m.get("job"), str)
-                and pathlib.Path(path).name == m["job"] + ".meta.json"):
-            seen[m["job"]] = m.get("run_id")
+                and pathlib.Path(path).name == m["job"] + ".meta.json" and _valid_run_id(m.get("run_id"))):
+            seen[m["job"]] = m["run_id"]
     except (OSError, ValueError):
         pass  # The locked stop will refuse unreadable or unobserved attempts.
 print(json.dumps(seen))
@@ -2939,9 +2997,9 @@ def _build_stop_script(dispatches: dict, observed: dict = None) -> str:
     # Send the bounded lock, atomic revocation and exit rules with this client, including to a
     # partially staged host. Without an installed ownership verifier, never signal a RUNNING group.
     helpers = "\n".join(inspect.getsource(fn) for fn in
-                        (acquire_lock_with_deadline, _exclude_late_dispatch, stop_host_jobs_local, stop_failed))
+                        (acquire_lock_with_deadline, _exclude_late_dispatch, _valid_run_id, stop_host_jobs_local, stop_failed))
     return f"""python3 - << 'PY'
-import fcntl, json, os, pathlib, subprocess, sys, time
+import fcntl, json, os, pathlib, re, subprocess, sys, time
 base = pathlib.Path.home() / {REMOTE_DIR!r}
 sys.path.insert(0, str(base / "fleet"))
 try:
@@ -2969,6 +3027,8 @@ def print_status_report(state: dict) -> None:
             f"RAM {h['mem_avail_gb']:.1f}/{h['mem_total_gb']:.1f} GB free | disk {h.get('disk_avail_gb', 0):.1f} GB free | "
             f"staged={h['staged']} bins={h['bins_ready']} CI_runner={h['ci_runner_active']}"
         )
+        if h.get("unreadable_reservations"):
+            print("    WARNING: unknown reservation limits in " + ", ".join(h["unreadable_reservations"]))
         if h.get("proof_scan_complete") is False:
             print(f"    WARNING: proof scan incomplete ({h.get('proof_scan_error')})")
         for c in h.get("verified_certs", []):

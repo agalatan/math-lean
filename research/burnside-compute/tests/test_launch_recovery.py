@@ -320,10 +320,84 @@ esac
                 self.base, self.base / "new", "gemini-a631-stage-1", "", probe_fn=host, runner_fn=lambda _: 137), 137)
         self.assertEqual(json.loads(marker.read_text())["unit"], "gemini-a631-stage-1")
 
+    def test_absent_or_invalid_run_ids_never_select_a_replacement(self):
+        base = self.base.resolve()
+        exe = str(base / "bin/bbeam")
+        procs = {102: dict(pgid=102, start_ticks=45, cwd=str(base), cmd=exe + " --name light", exe=exe)}
+        signals = []
+        for rid in (None, "", " ", 0, False, [], "../bad"):
+            old = dict(job="light", state="RUNNING", pid=101, pgid=101, start_ticks=44, base_dir=str(base))
+            if rid is not None:
+                old["run_id"] = rid
+            self.meta.write_text(json.dumps(old))
+            seen = json.loads(subprocess.check_output(["bash", "-c", fleet._stop_snapshot_script()], timeout=5))
+            self.assertNotIn("light", seen)
+            for phase in ("STARTING", "RUNNING"):
+                new = dict(old, state=phase, pid=102, pgid=102, start_ticks=45)
+                self.meta.write_text(json.dumps(new))
+                # Even a stale client that sent the malformed ID cannot make it a match.
+                for observed, journal in ((seen, {}), ({"light": rid}, {"light": rid})):
+                    msgs = fleet.stop_host_jobs_local(
+                        base, observed=observed, dispatches=journal, proc_table=procs,
+                        killpg_fn=lambda group, _: signals.append(group), stop_unit_fn=self.fail)
+                    self.assertTrue(fleet.stop_failed(msgs))
+                    self.assertEqual(json.loads(self.meta.read_text()), new)
+        self.assertEqual(signals, [])
+        self.assertFalse(list(self.jobs.glob("*.spec.json")))
+
+    def test_active_reservations_require_full_limits(self):
+        h = host("h1")
+        slot = dict(core_range="4-5", cores=2, mem_gb=6)
+        for jid, extra in (("light", dict(state="RUNNING", live=True)),
+                           ("light", dict(state="STOPPED", live=False, writer_uncertain=True)),
+                           ("__stage__", dict(state="STARTING", live=True))):
+            m = dict(job=jid, run_id="r", **extra, **SLOT)
+            h["job_metas"] = {jid: m}
+            self.assertEqual(fleet.compute_host_unsplit_capacity(h)[2]["mem_cap_gb"], 5)
+            for field, invalid in (
+                ("mem_gb", (None, 0, 1, -3, "3", "bad", True, 3.5, float("nan"), float("inf"), 10**80)),
+                ("core_range", (None, "", 7, "6", "6-8", "6-7,8", "6-7,6", "7-6", "6-7,", "6-7,no")),
+            ):
+                for value in invalid:
+                    with self.subTest(jid=jid, state=m["state"], field=field, value=value):
+                        if value is None:
+                            m.pop(field, None)
+                        else:
+                            m[field] = value
+                        ok, reason, _ = fleet.compute_host_slot_budget(h)
+                        self.assertFalse(ok)
+                        self.assertIn(".stage_active.meta.json" if jid == "__stage__" else "light.meta.json", reason)
+                        self.assertFalse(fleet.check_stage_host_guard(h)[0])
+                        self.assertFalse(fleet.check_locked_launch_eligibility(h, dict(SPEC, id="other"), slot)[0])
+                m[field] = SLOT[field]
+
+    def test_missing_limit_in_valid_json_keeps_status_but_refuses_allocation(self):
+        h = host("h1")
+        h["processes"] = [dict(ours=True, affinity="6-7", mem_pct=1.6, cpu_pct=200.,
+                               cmd="jobs/.pin.light.r.1/bbeam --mode collapse --name light --beam 100")]
+        m = dict(job="light", state="RUNNING", run_id="r", core_range="6-7", live=False)
+        h["job_metas"] = {"light": m}
+        for records in ({}, {"light": m}, {"light": dict(m, mem_gb=float("nan"))}):
+            output = json.dumps(dict(h, job_metas=records, staged=True, load1=0))
+            with patch.object(fleet, "run_ssh", return_value=(0, output, "")), \
+                    patch.object(fleet, "_probe_proofs", return_value=dict(verified_certs=[{"job": "other"}],
+                                                                         proof_scan_complete=True)):
+                snapshot = fleet.probe_host("h1")
+            self.assertTrue(snapshot["reachable"])
+            self.assertEqual(snapshot["verified_certs"], [{"job": "other"}])
+            self.assertEqual(snapshot["unreadable_reservations"], ["light.meta.json"])
+            json.dumps(snapshot, allow_nan=False)
+            self.assertFalse(fleet.compute_host_slot_budget(snapshot)[0])
+            self.assertFalse(fleet.check_stage_host_guard(snapshot)[0])
+            self.assertFalse(fleet.check_locked_launch_eligibility(
+                snapshot, dict(SPEC, id="other"), dict(core_range="4-5", cores=2, mem_gb=6))[0])
+        m["mem_gb"] = 3
+        self.assertEqual(fleet.compute_host_unsplit_capacity(h)[2]["mem_cap_gb"], 5)
+
     def test_partial_install_stop(self):
-        self.meta.write_text(json.dumps(dict(job="light", state="RUNNING")))
+        self.meta.write_text(json.dumps(dict(job="light", state="RUNNING", run_id="live")))
         pending = self.jobs / "queued.meta.json"
-        pending.write_text(json.dumps(dict(job="queued", state="STARTING")))
+        pending.write_text(json.dumps(dict(job="queued", state="STARTING", run_id="queued1")))
 
         def local(h, cmd):
             r = subprocess.run(["bash", "-c", cmd], cwd=self.base, capture_output=True, text=True, timeout=5)

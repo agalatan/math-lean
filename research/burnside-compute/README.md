@@ -93,12 +93,15 @@ see it. The launch deadline assumes synchronized controller and host clocks.
   Run this from the same controller account. Stop locks the dispatch journal and
   reads the existing run IDs on each selected host. It then cancels outstanding
   dispatches and acts only on those IDs or the ones it just read. A delayed stop
-  cannot cancel a later run. A successful signal request still needs an exit check.
+  cannot cancel a later run. An attempt without a valid run ID is left alone and
+  reported as indeterminate. A successful signal request still needs an exit check.
   Check the exit code and follow up with `status`. A busy lock or uncertain ownership
   can leave workers running. Restore any missing installation and retry the stop.
   Never signal a process on the strength of a PID alone.
 * If the probe reports unreadable reservation files, the host cannot accept new
-  allocations. Inspect the files and running scopes before repairing the records.
+  allocations. The same applies if a worker may still be active and its full CPU
+  range or integer memory limit is missing or invalid. Status lists the affected
+  files and continues proof replay. Check the running scopes before repairing records.
 
 ### Reading results
 
