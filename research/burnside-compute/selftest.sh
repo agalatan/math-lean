@@ -26,12 +26,16 @@ echo "[1/5] Compiling & running C++ unit tests (test_bbeam_core & test_c5bfs_cor
 "$CXX" -O3 -std=c++17 -Wall -Wextra -Werror "$HERE/engine/balanced.cpp" -o "$TMP/balanced"
 BURNSIDE_TEST_BIN="$TMP" python3 -O "$HERE/tests/test_balanced.py" -v
 
+# Exact letter reductions and literal insertion oracle, including equal-length cycles.
+"$CXX" -O3 -std=c++17 -Wall -Wextra -Werror "$HERE/engine/all_turns.cpp" -o "$TMP/all_turns"
+BURNSIDE_TEST_BIN="$TMP" python3 -BO "$HERE/tests/test_all_turns.py" -v
+
 echo "[2/5] Running Python verifier unit & regression tests (under python3 -O) ..."
 python3 -O -m unittest discover -s "$HERE/tests" -p "test_verifier.py" -v
 
 echo "[3/5] Running Python finiteness, research-gems & §5a fleet lifecycle tests ..."
-for suite in test_dashboard_binding.py test_launch_recovery.py test_probe_history.py test_math_oracles.py test_products.py test_lean_replay.py test_finiteness_and_gems.py \
-             test_finiteness_routes.py test_sos_review.py test_macro_review.py; do
+for suite in test_dashboard_binding.py test_launch_recovery.py test_campaign.py test_probe_history.py test_math_oracles.py test_products.py \
+             test_lean_replay.py test_finiteness_and_gems.py test_finiteness_routes.py test_sos_review.py test_macro_review.py; do
     test -f "$HERE/tests/$suite"
     python3 -m unittest discover -s "$HERE/tests" -p "$suite" -v
 done

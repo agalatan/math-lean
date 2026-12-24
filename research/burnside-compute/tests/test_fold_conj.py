@@ -91,6 +91,110 @@ class FoldedConjugacy(unittest.TestCase):
             resumed = subprocess.run([*opts, "--resume", path, "--fold-conj"], capture_output=True)
             self.assertEqual(resumed.returncode, 1, resumed.stderr)
 
+    def test_projected_ranking_and_resume(self):
+        args = [self.bin, "--mode", "bidir-conj", "--threads", "1", "--class", "3",
+                "--beam", "128", "--maxlen", "86", "--steps", "2", "--light-only",
+                "--word", contact.J, "--word-b", contact.P, "--zeta", "0"]
+        guide = ["--light-meet", "1323110034"]
+        with tempfile.TemporaryDirectory() as d:
+            path, log = Path(d)/"save", Path(d)/"log"
+            run = subprocess.run([*args, *guide, "--checkpoint", path, "--telemetry", log,
+                                  "--pause-after", "1"], capture_output=True)
+            self.assertEqual(run.returncode, 3, run.stderr)
+            row = json.loads(log.read_text().splitlines()[0])
+            self.assertEqual(row["light_meet"], guide[1])
+            self.assertEqual(row["visited"], 1140)
+            self.assertEqual((row["meet_front_a"], row["meet_front_b"]), (6, 5))
+            for bad in ([], ["--light-meet", "1323110033"], ["--light-meet", "0"*13 + guide[1]]):
+                wrong = subprocess.run([*args, *bad, "--resume", path], capture_output=True)
+                self.assertEqual(wrong.returncode, 2)
+                self.assertIn(b"checkpoint", wrong.stderr)
+            for attempt in (1, 2):
+                resumed = subprocess.run([*args, *guide, "--resume", path, "--telemetry", log],
+                                         capture_output=True)
+                self.assertEqual(resumed.returncode, 1, resumed.stderr)
+                end = json.loads(log.read_text().splitlines()[-1])
+                self.assertEqual(end["status"], "FINISHED_NO_HIT")
+                self.assertEqual(end["resume_step"], attempt)
+                distances = (end["meet_front_a"], end["meet_front_b"])
+                if attempt == 1:
+                    expected = distances
+                else:
+                    self.assertEqual(expected, distances)
+
+    def test_full_penalty_against_journal(self):
+        import j2_guide
+        rhs, right, goal = j2_guide.CASES[0]
+        with tempfile.TemporaryDirectory() as d:
+            path, log = Path(d)/"save", Path(d)/"log"
+            args = [self.bin, "--mode", "bidir-conj", "--threads", "1", "--class", "3",
+                    "--beam", "128", "--maxlen", "86", "--steps", "2", "--light-only",
+                    "--word", contact.J, "--word-b", rhs, "--zeta", "0", "--light-meet", goal,
+                    "--checkpoint", path, "--telemetry", log]
+            run = subprocess.run(args, capture_output=True)
+            self.assertEqual(run.returncode, 1, run.stderr)
+            rows = [json.loads(row) for row in log.read_text().splitlines()]
+            self.assertEqual(rows[-1]["status"], "FINISHED_NO_HIT")
+            self.assertTrue(all(row["light_meet"] == goal for row in rows))
+            self.assertEqual(len(rows), 3)
+            # The first layer fits both candidate heaps in full. At the
+            # second, compare telemetry against the actual retained records.
+            self.assertEqual((rows[0]["meet_front_a"], rows[0]["meet_front_b"]), (360, 494))
+            result = j2_guide.read_layers(path, rows[:-1], right, goal, True, None)
+            self.assertEqual(result["common_33"], 0)
+
+    def test_guide_never_substitutes_for_word_equality(self):
+        # The zero vector matches the projection of both endpoints already.
+        args = [self.bin, "--mode", "bidir-conj", "--threads", "1", "--class", "3",
+                "--beam", "16", "--steps", "1", "--light-only", "--fold-conj"]
+        words = ["--word", "bbbbb", "--word-b", ""]
+        flags = ["--light-meet", "0000000000"]
+        run = subprocess.run([*args, *flags, *words], text=True, capture_output=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("Turn 1:", run.stdout)
+        subprocess.run([sys.executable, "-BO", ROOT / "verifier/verify_cert.py", "--target",
+                        "bbbbb", "--target-b", "", "--max-root-len", "5"], input=run.stdout,
+                       text=True, capture_output=True, check=True)
+        for opts in ([*flags, "--max-trie-p", "4"], ["--light-meet", "0000000005"],
+                     ["--light-meet", ""], ["--light-meet", "000000000"]):
+            bad = subprocess.run([*args, *opts, *words], capture_output=True)
+            self.assertEqual(bad.returncode, 2, bad.stderr)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "save"
+            for left, right in (("b", "b"), ("bbbbb", "b")):
+                noncentral = subprocess.run([*args, *flags, "--word", left, "--word-b", right,
+                                             "--checkpoint", path], capture_output=True)
+                self.assertEqual(noncentral.returncode, 2)
+                self.assertIn(b"trivial in R", noncentral.stderr)
+                self.assertFalse(path.exists())
+            retry = subprocess.run([*args, *flags, *words, "--checkpoint", path], capture_output=True)
+            self.assertEqual(retry.returncode, 0, retry.stderr)
+
+    def test_meeting_signature(self):
+        def spec(**more):
+            raw = dict(id="test_meet", mode="bidir-conj", word=contact.J, word_b=contact.P,
+                       light_only=True)
+            raw.update(more)
+            return fleet.build_scheduled_job_specs(dict(split_finiteness_jobs=[], j2_jobs=[raw]))[0]
+
+        digits = "1323110034"
+        stock, guided = spec(), spec(light_meet=digits)
+        self.assertNotIn("--light-meet", stock["solver_argv_base"])
+        self.assertIn("--light-meet", guided["solver_argv_base"])
+        self.assertEqual(stock["verifier_argv"], guided["verifier_argv"])
+        self.assertEqual(stock["claim"], guided["claim"])
+        self.assertEqual(guided["search_sig"]["light_meet"], digits)
+        long = "1022141130100" + digits
+        self.assertIn(long, spec(light_meet=long)["solver_argv_base"])
+        self.assertEqual(spec(light_meet=long)["search_sig"]["light_meet"], long)
+        for bad in (None, 1323110034, True, "0123456789", "01234", "0"*11, "0"*22, "0"*24):
+            with self.assertRaisesRegex(ValueError, "light_meet"):
+                spec(light_meet=bad)
+        for extra in (dict(mode="collapse"), dict(light_only=False), dict(max_trie_p=4),
+                      dict(word_b="ab")):
+            with self.assertRaisesRegex(ValueError, "light_meet"):
+                spec(light_meet=digits, **extra)
+
     def test_explicit_fleet_setting(self):
         def spec(mode="bidir-conj", **more):
             raw = dict(id="test_fold", mode=mode, word=contact.J, word_b=contact.P, **more)

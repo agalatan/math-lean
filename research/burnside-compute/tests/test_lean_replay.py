@@ -67,6 +67,27 @@ class TestLeanReplay(unittest.TestCase):
         with self.assertRaises(ValueError):
             extract(proof, lhs="abbbbbb", rhs="baaaaaa")
 
+    @unittest.skipUnless((ROOT / "research" / "burnside-5").is_dir(), "standalone engine copy")
+    def test_freely_trivial_base(self):
+        from lean_replay import powered_source
+        right = "aA" * 5
+        for left, start in ((right, "Start (len 0): "),
+                            ("bbbbb", "Start (len 5): bbbbb\n"
+                             "LinearTurn 1: pos=0, insert (b)^-5 -> len 0")):
+            with self.subTest(left=left):
+                proof = ("MODE: BIDIR_EQ\n[PATH LHS]\n" + start +
+                         "\n[PATH RHS]\nStart (len 0): \n")
+                x, y, t, roots = extract(proof, lhs=left, rhs=right, max_root_len=1)
+                result = powered_source(x, y, t, roots, "aA")
+                self.assertIn("theorem powered", result)
+                self.assertIn(f'lhsWord.map encode = "{left}".toList', result)
+                for bad in ("", "bB", "a", "Aa"):
+                    with self.assertRaises(ValueError):
+                        powered_source(x, y, t, roots, bad)
+        # Omitting the last root must never bypass the free reduction check.
+        with self.assertRaisesRegex(ValueError, "literal product mismatch"):
+            powered_source("b", right, "ab", [], "aA")
+
     def test_collapse(self):
         proof = ("MODE: COLLAPSE\nStart (len 5): aaaaa\n"
                  "Turn 1: rot=0, mult by (a)^-5 -> len 0\n")

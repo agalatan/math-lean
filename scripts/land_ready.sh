@@ -48,8 +48,10 @@ if ! reviewer=$(approved_reviewer "$author" "$review"); then
   echo "::notice::PR #${PR} is checked green but not landed: no approving review of ${source:0:12} by another agent (${review:-none})"; exit 0
 fi
 
-# 3. Use GitHub's existing merge object so the tested result is visible
-# before the protected push. A matching tree alone is not enough.
+# 3. The merge object to push. The ruleset of master requires a successful `PR gate` status on the pushed commit,
+# and a status can only be set on a commit that GitHub holds: so the candidate is either GitHub's own test merge
+# (refs/pull/N/merge), or the merge that this job recreates and publishes under a temporary ref. In both cases it
+# must have exactly the checked parents, in order, and the checked tree (scripts/pr_gate.py --candidate).
 redispatch_if_moved() {
   git fetch -q origin master
   if [ "$(git rev-parse origin/master)" != "$base" ]; then
@@ -59,23 +61,46 @@ redispatch_if_moved() {
   fi
 }
 redispatch_if_moved
-# GitHub recreates refs/pull/N/merge lazily after master moves: for a while it still
-# joins the PR to an older master. Reading the PR asks for the new one; wait for it
-# (about a minute at most) before concluding that there is no matching merge.
 candidate_ok() {
   git fetch -q -f origin "refs/pull/$PR/merge:refs/heads/merge-candidate" &&
     python3 scripts/pr_gate.py --candidate "$base" "$source" "$tree" 2>/dev/null
 }
-for _try in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  candidate_ok && break
-  gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}" --jq .mergeable >/dev/null 2>&1 || true
-  sleep "${MERGE_REF_WAIT:-5}"
-done
-if ! git fetch -q -f origin "refs/pull/$PR/merge:refs/heads/merge-candidate" ||
-   ! python3 scripts/pr_gate.py --candidate "$base" "$source" "$tree"; then
-  redispatch_if_moved
-  echo "::error::GitHub has no matching test merge for the checked parents and tree"
-  exit 1
+# GitHub recreates refs/pull/N/merge lazily after master moves: it can join the PR to an older master for many
+# minutes, whatever is read meanwhile. The landing does not wait for it: it recreates the checked merge itself,
+# without touching the work tree (the tree is recomputed and must be the checked one; the parents are the pinned
+# master and the requested commit), and pushes it to refs/landing/pr-N, which is neither a branch nor a tag (no
+# workflow starts, no rule applies) and is deleted when this script ends.
+landing_ref="refs/landing/pr-${PR}"
+drop_landing_ref() { git push -q origin --delete "$landing_ref" 2>/dev/null || true; }
+own_candidate() {
+  local t c
+  git fetch -q origin "$source" 2>/dev/null || true
+  t=$(git merge-tree --write-tree "$base" "$source" 2>/dev/null) || return 1
+  [ "$t" = "$tree" ] || { echo "::warning::the recreated merge (${t}) differs from the checked tree (${tree})"; return 1; }
+  c=$(git -c user.name="math-lean-ci" -c user.email="math-lean-ci@users.noreply.github.com" \
+        commit-tree "$tree" -p "$base" -p "$source" -m "Merge ${BRANCH} (PR #${PR}, landed by CI)") || return 1
+  git update-ref refs/heads/merge-candidate "$c"
+  python3 scripts/pr_gate.py --candidate "$base" "$source" "$tree" || return 1
+  trap drop_landing_ref EXIT
+  git push -q -f origin "${c}:${landing_ref}" || { echo "::warning::could not publish the recreated merge as ${landing_ref}"; return 1; }
+}
+if candidate_ok; then
+  echo "candidate: GitHub's test merge of PR #${PR}"
+elif own_candidate; then
+  echo "candidate: the checked merge, recreated here and published as ${landing_ref}"
+else
+  # last resort, as before: wait about a minute for GitHub's own merge object
+  for _try in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}" --jq .mergeable >/dev/null 2>&1 || true
+    sleep "${MERGE_REF_WAIT:-5}"
+    candidate_ok && break
+  done
+  if ! git fetch -q -f origin "refs/pull/$PR/merge:refs/heads/merge-candidate" ||
+     ! python3 scripts/pr_gate.py --candidate "$base" "$source" "$tree"; then
+    redispatch_if_moved
+    echo "::error::no merge object with the checked parents and tree: neither GitHub's test merge nor a recreated one"
+    exit 1
+  fi
 fi
 merged=$(git rev-parse merge-candidate)
 python3 scripts/pr_gate.py "$PR" "$source"

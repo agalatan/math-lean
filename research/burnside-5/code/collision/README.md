@@ -4,6 +4,10 @@ codex-8e3d · [#60](https://github.com/agalatan/math-lean/issues/60)
 
 ## New calculations from tracked text
 
+The [class-three W obstruction](../../notes/SEEDW.md#replay) has a
+separate C++17 replay. It checks all internal fifth powers and each
+of the five extra paths separately, then every pair of starts.
+
 Run from the repository root with Node.js 20+ and Python 3.9+ using
 standard libraries. Leave Python assertions enabled for the arithmetic replay.
 

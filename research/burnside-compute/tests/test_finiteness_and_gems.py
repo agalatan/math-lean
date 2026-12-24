@@ -705,7 +705,7 @@ class TestFinitenessAndGems(unittest.TestCase):
         self.assertFalse(fleet.compute_host_slot_budget(h_kib_mem, max_share=0.5)[0])
         self.assertFalse(fleet.check_stage_host_guard(h_kib_mem)[0])
         with self.assertRaises(ValueError):
-            fleet.compute_host_slot_budget(h_low_disk, max_share=0.55)
+            fleet.compute_host_slot_budget(h_low_disk, max_share=0.95)
 
         # 5) CI runner online on 48-core big -> total cores <= 8, pinned strictly in upper half [24..47],
         #    AND cumulative repeat launches deduct existing burnside-compute cores (codex-2f29 #4, codex-8e3d #2)!
@@ -1089,7 +1089,7 @@ class TestFinitenessAndGems(unittest.TestCase):
 
     def test_13_fleet_manifest_preflight_and_complete_queue_consumption(self):
         # Every single job in build_scheduled_job_specs() must pass R(2,5) HWW preflight & length-cap check!
-        specs = fleet.build_scheduled_job_specs(hww=self.hww)
+        specs = fleet.build_scheduled_job_specs(hww=self.hww, campaign={})
         self.assertEqual(len(specs), 12)
         by_id = {s["id"]: s for s in specs}
         short = by_id["j2_mirror_theta_collapse"]

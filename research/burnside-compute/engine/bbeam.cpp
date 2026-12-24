@@ -28,6 +28,7 @@
 #include "cli.hpp"
 #include "frontier.hpp"
 #include "central33.hpp"
+#include "light_meet.hpp"
 #include "hww34.hpp"
 
 #include <algorithm>
@@ -41,6 +42,7 @@
 #include <cstring>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <mutex>
 #include <optional>
 #include <set>
@@ -175,7 +177,7 @@ static const vector<pair<string, array<uint8_t, 4>>> &get_wb2_auts() {
 }
 
 // Lag-3 equal-letter count + adjacent equal-block repeat bonus (J_1-calibrated tie-breaker from research)
-static int lag3_and_repeat_bonus(const string &w) {
+[[maybe_unused]] static int lag3_and_repeat_bonus(const string &w) {
   const int n = int(w.size());
   if (n < 4) return 0;
   int lag3 = 0;
@@ -395,6 +397,71 @@ static RepeatScores packed_scores(const string &w) {
   return result;
 }
 
+// Long HWW rows (#887). A 64-letter window covers 51 comparison starts
+// at every lag p through 13. Keep the two end runs of each lag mask so
+// an arbitrarily long match survives both chunk boundaries and the cut.
+template<bool Cyclic>
+static RepeatScores long_scores(const string &w) {
+  const int n = int(w.size());  // n > 256
+  constexpr int stride = 64 - 13;
+  struct Runs { int first = 0, last = 0, best = 0; };
+  array<Runs, 14> runs{};
+  RepeatScores result;
+  // Count p consecutive ones straddling a seam, using both sides.
+  auto crossing = [](int a, int b, int p) {
+    return max(0, min(a, p - 1) + min(b, p - 1) - p + 1);
+  };
+  for (int i = 0; i < n; i += stride) {
+    uint64_t lo = 0, hi = 0;
+    for (int j = 63; j >= 0; --j) {
+      unsigned char c = w[i + j < n ? i + j : i + j - n];
+      lo = (lo << 1) | (c & 1);
+      hi = (hi << 1) | (c >> 1);
+    }
+    for (int p = 1; p <= 13; ++p) {
+      const int len = min(stride, n - i - (Cyclic ? 0 : p));
+      if (len <= 0) break;
+      const uint64_t valid = (uint64_t(1) << len) - 1;
+      uint64_t bits = valid & ~((lo ^ (lo >> p)) | (hi ^ (hi >> p)));
+      Runs &r = runs[p];
+      int prefix = 0, suffix = 0;
+      if (bits == valid) {
+        prefix = suffix = len;
+      } else {
+        while ((bits >> prefix) & 1) ++prefix;
+        while ((bits >> (len - 1 - suffix)) & 1) ++suffix;
+      }
+      if (r.first == i) r.first += prefix;
+      r.best = max(r.best, r.last + prefix);
+      if (Cyclic && p == 3) result.repeats += int(bitset<64>(bits).count());
+      const bool count_blocks = Cyclic && p >= 2 && p <= 6;
+      if (count_blocks) result.repeats += 2 * p * crossing(r.last, prefix, p);
+      r.last = suffix == len ? r.last + len : suffix;
+      if (bits == valid) {
+        if (count_blocks) result.repeats += 2 * p * max(0, len - p + 1);
+        continue;
+      }
+      // After k-1 intersections, each bit starts a run of at least k ones.
+      int k = 0;
+      while (bits) {
+        ++k;
+        if (count_blocks && k == p) result.repeats += 2 * p * int(bitset<64>(bits).count());
+        bits &= bits >> 1;
+      }
+      r.best = max(r.best, k);
+    }
+  }
+  for (int p = 1; p <= 13; ++p) {
+    Runs &r = runs[p];
+    if (Cyclic) {
+      r.best = min(n - p, max(r.best, r.last + r.first));
+      if (p >= 2 && p <= 6) result.repeats += 2 * p * crossing(r.last, r.first, p);
+    }
+    if (r.best >= p) result.periodic = max(result.periodic, r.best * (p >= 6 ? 2 : 1));
+  }
+  return result;
+}
+
 template<bool Cyclic>
 static RepeatScores repeat_scores(const string &w) {
   if (w.size() < 4) return {};
@@ -403,7 +470,7 @@ static RepeatScores repeat_scores(const string &w) {
   if (w.size() <= 128) return packed_scores<unsigned __int128, Cyclic>(w);
 #endif
   if (w.size() <= 256) return packed_scores<bitset<256>, Cyclic, 256>(w);
-  return {periodic_bonus(w, Cyclic), Cyclic ? lag3_and_repeat_bonus(w) : 0};
+  return long_scores<Cyclic>(w);
 }
 
 // Faithful Magnus DFA for R_c = F_2 / (F_2^5 * gamma_{c+1}(F_2)), c in {3, 4}
@@ -761,6 +828,7 @@ struct CyclicScoreWeights {
   double eta_rep = 0.18;
   int goal = -1;
   bool balance = false;
+  const light_meet::Guide *meet = nullptr;
 
   double score(int fn, int len, int syl, int zcost, int period, int repeats, int balanced) const {
     // When climbing and descending, keep a long run of one letter from
@@ -887,6 +955,7 @@ static void expand_cyclic_parent_production(
         central33::ZVec zn = use_c33 ? c33.step_z(parent_z, rb.z_delta, tfl != 0) : central33::ZVec{};
         int zcost = use_c33 ? central33::CentralCollector::lee_cost(zn, 3) : 0;
         double sc = wt.score(fn, clen, syl, zcost, pbon, rbon, balanced);
+        if (wt.meet) sc += wt.meet->penalty(zn);
         push_cand(hash, CyclicCand{sc, fn, syl, pbon, h_idx, i, tfl, zn, rb.s, std::move(ck)});
       }
     }
@@ -1355,6 +1424,8 @@ int main(int argc, char **argv) try {
   bool forward_mirror = false;
   bool pair_guide = false;
   bool fold_conj = false;
+  string meet_digits;
+  light_meet::Guide guide;
   bool tail_prune = false;
   bool excursion = false;
   bool balanced_excursion = false;
@@ -1401,6 +1472,12 @@ int main(int argc, char **argv) try {
     else if (arg == "--forward-mirror") forward_mirror = true;
     else if (arg == "--pair-guide") pair_guide = true;
     else if (arg == "--fold-conj") fold_conj = true;
+    else if (arg == "--light-meet" && i + 1 < argc) {
+      meet_digits = argv[++i];
+      if ((meet_digits.size() != 10 && meet_digits.size() != 23) ||
+          meet_digits.find_first_not_of("01234") != string::npos)
+        solver_cli::bad_value(arg);
+    }
     else if (arg == "--tail-prune") tail_prune = true;
     else if (arg == "--brick-profile" && i + 1 < argc) brick_profile = argv[++i];
     else if (arg == "--mirror-aut" && i + 1 < argc) req_mirror_aut = argv[++i];
@@ -1432,6 +1509,10 @@ int main(int argc, char **argv) try {
   }
   if (fold_conj && mode != "bidir-conj") {
     cerr << "ERROR: --fold-conj needs --mode bidir-conj\n";
+    return 2;
+  }
+  if (!meet_digits.empty() && (mode != "bidir-conj" || !light_only || max_trie_p != 5)) {
+    cerr << "ERROR: --light-meet requires bidir-conj, --light-only and --max-trie-p 5\n";
     return 2;
   }
   if (forward_mirror && (mode != "bidir-eq" || no_mirror)) {
@@ -1478,18 +1559,31 @@ int main(int argc, char **argv) try {
            << has_word_a << has_word_b << bool(req_mirror_aut) << ' ' << quoted(word_a)
            << ' ' << quoted(word_b) << ' ' << quoted(lhs_word) << ' ' << quoted(rhs_word)
            << ' ' << quoted(req_mirror_aut.value_or(""));
+  if (!meet_digits.empty()) settings << " light-meet " << quoted(meet_digits);
   if (balanced_excursion) settings << " balanced-diverse-v1";
+  // Charge the same initialization work to both stock and guided runs.
+  auto t_boot = chrono::steady_clock::now();
+  // Check the guide before reserving a fresh journal path. Conjugation
+  // preserves triviality in R, and the default right word is a fifth.
+  hww34::Collector hww;
+  hww.init(min(n_threads, 8));
+  if (!meet_digits.empty()) {
+    if (has_word_a && has_word_b) check_same_single_alphabet(word_a, word_b);
+    if (!hww.is_trivial_encoded(encode_str(has_word_a ? word_a : J2_ascii)) ||
+        (has_word_b && !hww.is_trivial_encoded(encode_str(word_b)))) {
+      cerr << "ERROR: --light-meet requires two words trivial in R(2,5)\n";
+      return 2;
+    }
+  }
+
   beam_io::Journal journal(checkpoint, resume, settings.str(), telemetry_path,
                            mode == "bidir-eq", max_steps, pause_after);
-  auto t_boot = chrono::steady_clock::now();
   auto elapsed_search = [&] {
     return journal.previous_seconds + chrono::duration<double>(chrono::steady_clock::now() - t_boot).count();
   };
   BurnsideQuotientDFA dfa;
   dfa.build(nilp_c);
 
-  hww34::Collector hww;
-  hww.init(min(n_threads, 8));
   central33::CentralCollector c33;
   c33.init(hww);
 
@@ -1512,6 +1606,7 @@ int main(int argc, char **argv) try {
   }
 
   int beam_peak = 0;
+  int front_distance[2] = {-1, -1};
   size_t profile_size = 0, distinct = 0, at_seed = 0;
   int shortest = 0, longest = 0;
   auto log_telemetry = [&](int step, const string &status, int start_len, int min_len, int cur_len,
@@ -1538,6 +1633,11 @@ int main(int argc, char **argv) try {
       }
     }
     if (fold_conj) tf << ",\"fold_conj\":true";
+    if (!meet_digits.empty()) {
+      tf << ",\"light_meet\":\"" << meet_digits << "\"";
+      if (front_distance[0] >= 0) tf << ",\"meet_front_a\":" << front_distance[0];
+      if (front_distance[1] >= 0) tf << ",\"meet_front_b\":" << front_distance[1];
+    }
     if (forward_mirror) tf << ",\"forward_mirror\":true";
     if (journal.enabled()) {
       tf << ",\"resume_step\":" << journal.resumed << ",\"resume_visited\":" << journal.resumed_visits
@@ -1953,6 +2053,13 @@ int main(int argc, char **argv) try {
 
   int fn0 = ws_init.seed_parent(dfa, true_start_A, init_pref);
   central33::ZVec z0 = use_c33 ? c33.coords_encoded(hww, true_start_A) : central33::ZVec{};
+  if (!meet_digits.empty()) {
+    auto goal = z0;  // preserve the shared heavy coordinates under theta
+    const size_t start = 23 - meet_digits.size();
+    for (size_t i = 0; i < meet_digits.size(); ++i) goal[start+i] = uint8_t(meet_digits[i] - '0');
+    guide.init(goal, c33, use_theta, start == 0);
+    cyc_weights.meet = &guide;
+  }
   history.push_back({-1, 0, "", true_start_A, fn0, c5_syllable_count(true_start_A, true), z0, 0, 0,
                      periodic_bonus(true_start_A, true)});
   reached_A[true_start_A] = 0;
@@ -1987,7 +2094,7 @@ int main(int argc, char **argv) try {
   int steps_completed = 0;
   // Central coordinates affect the ranking only. Retain all preflights
   // above even when their weight is zero. Each worker owns its cache.
-  const bool rank_c33 = use_c33 && zeta_cent > 0;
+  const bool rank_c33 = use_c33 && (zeta_cent > 0 || cyc_weights.meet);
   vector<DeltaCache> worker_deltas(n_threads);
 
   beam_io::Progress stats{global_min_len, last_cur_len, global_min_fox, beam_peak, 0};
@@ -2004,6 +2111,19 @@ int main(int argc, char **argv) try {
   global_min_fox = stats.fox;
   beam_peak = stats.peak;
   steps_completed = journal.resumed;
+  auto record_distances = [&] {
+    if (!cyc_weights.meet || telemetry_path.empty()) return;
+    auto distance = [&](const vector<int> &ids) {
+      int best = numeric_limits<int>::max();
+      for (int id : ids) best = min(best, guide.measure(history[id].z_cent));
+      return ids.empty() ? -1 : best;
+    };
+    front_distance[0] = distance(beam_A);
+    front_distance[1] = distance(beam_B);
+  };
+  // A crash after the last journal commit can leave only the final
+  // telemetry line to write. There is then no new expansion on resume.
+  if (steps_completed == max_steps) record_distances();
   auto excursion_goal = [&](int step) {
     // Spend the first third climbing, then give the descent twice as
     // many steps. Only the ranking changes, never the admissible moves.
@@ -2201,6 +2321,8 @@ int main(int argc, char **argv) try {
 
     double dt = chrono::duration<double>(chrono::steady_clock::now() - ts).count();
     size_t vis_tot = reached_A.size() + reached_B.size();
+    if (solved_A < 0) record_distances();
+    else front_distance[0] = front_distance[1] = -1;
     // Keep the most recent nonempty A frontier even if it dies before B.
     if (!beam_A.empty()) {
       last_cur_len = int(history[beam_A[0]].word.size());

@@ -10,7 +10,8 @@ Enforces `AGENTS.md` §5a & §6 fail-closed:
     before staging or launching:
       * refuses if free disk on `~` is below 3.0 GB;
       * refuses unless at least 25% of cores and 25% of RAM are free;
-      * caps `--max-share` to `(0.0, 0.5]`, takes `floor(free * max_share)` with zero rounding up
+      * caps `--max-share` to `(0.0, 0.5]` (up to 0.9 only with `--owner-approved-share`, on hosts
+        the user rents for the campaign; the free floor is then what that share leaves over), takes `floor(free * max_share)` with zero rounding up
         above half of free resources, and refuses if half of free resources is below the job minimum
         (2 cores, 3 GB RAM);
       * when `Runner.Listener` is online, caps total cores to at most 8 pinned strictly in the upper
@@ -427,8 +428,9 @@ def parse_core_list(spec: str, nproc: int) -> set:
     return used
 
 
-def _exact_disk_mem_guards(hinfo: dict) -> tuple:
-    """Evaluate 3 GiB disk reserve and 25% free RAM floor using exact unrounded KiB when available."""
+def _exact_disk_mem_guards(hinfo: dict, floor: float = 0.25) -> tuple:
+    """Evaluate 3 GiB disk reserve and the free RAM floor (25% unless an owner share lowers it,
+    `free_floor`) using exact unrounded KiB when available."""
     if "disk_avail_kib" in hinfo:
         disk_kib = int(hinfo.get("disk_avail_kib", 0))
         if disk_kib < int(MIN_FREE_DISK_GB * 1048576):
@@ -443,8 +445,8 @@ def _exact_disk_mem_guards(hinfo: dict) -> tuple:
         ma_kib = int(hinfo.get("mem_avail_kib", 0))
         if mt_kib <= 0:
             return False, "invalid host RAM probe"
-        if 4 * ma_kib < mt_kib:
-            return False, f"below 25% free RAM floor ({ma_kib} KiB / {mt_kib} KiB)"
+        if ma_kib < floor * mt_kib:
+            return False, f"below {floor:.0%} free RAM floor ({ma_kib} KiB / {mt_kib} KiB)"
     return True, "ok"
 
 
@@ -501,14 +503,31 @@ def _reservation_limits(hinfo: dict) -> tuple:
     return cores, memory, sorted(invalid)
 
 
+# AGENTS.md §5a allows half of what is free. On droplets that the user rents for a campaign
+# and says so, the controller may take up to MAX_OWNER_SHARE (the CLI then requires
+# `--owner-approved-share`). The CI limits (8 cores, upper half) do not depend on the share.
+MAX_SHARED_SHARE = 0.5
+MAX_OWNER_SHARE = 0.9
+
+
+def free_floor(max_share: float) -> float:
+    """Fraction of cores and RAM that must be free before anything starts: 25% by §5a,
+    lowered to what an owner-approved share leaves over."""
+    return min(0.25, 1.0 - float(max_share))
+
+
 def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_bins: bool = True) -> tuple:
     """Compute unsplit remaining cumulative §5a CPU, RAM, and allowed core set on a host.
     Shared by `check_stage_host_guard`, `compute_host_slot_budget`, and `check_locked_launch_eligibility`
     so staging, planning, and locked single-slot launch checks enforce identical cumulative invariants
     without double-splitting integer capacities across two slots.
     """
-    if not (0.0 < max_share <= 0.5):
-        raise ValueError(f"--max-share must be in (0.0, 0.5] per AGENTS.md §5a (got {max_share})")
+    if not (0.0 < max_share <= MAX_OWNER_SHARE):
+        raise ValueError(f"--max-share must be in (0.0, {MAX_OWNER_SHARE}] (got {max_share})")
+    if hinfo.get("ci_runner_active"):
+        # A CI runner of the other repository is online: the host is shared again, so the
+        # owner's share does not apply (one half, 25% free floor, 8 cores in the upper half).
+        max_share = min(max_share, MAX_SHARED_SHARE)
     if not hinfo.get("reachable"):
         return False, f"host unreachable: {hinfo.get('error', 'unknown')}", {}
     reserved, our_meta_mem_gb, invalid = _reservation_limits(hinfo)
@@ -517,7 +536,7 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
     if require_bins and not hinfo.get("bins_ready"):
         return False, "host unreachable or binaries not staged", {}
 
-    ok_dm, msg_dm = _exact_disk_mem_guards(hinfo)
+    ok_dm, msg_dm = _exact_disk_mem_guards(hinfo, free_floor(max_share))
     if not ok_dm:
         return False, msg_dm, {}
 
@@ -528,10 +547,11 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
     if nproc <= 0 or total_mem <= 0.0:
         return False, "invalid host CPU/RAM probe", {}
 
-    if free_c < math.ceil(nproc * 0.25) or avail_mem < total_mem * 0.25:
+    floor = free_floor(max_share)
+    if free_c < math.ceil(nproc * floor) or avail_mem < total_mem * floor:
         return (
             False,
-            f"below 25% free floor (free_cores={free_c}/{nproc}, avail_mem={avail_mem:.2f}G/{total_mem:.2f}G)",
+            f"below {floor:.0%} free floor (free_cores={free_c}/{nproc}, avail_mem={avail_mem:.2f}G/{total_mem:.2f}G)",
             {},
         )
 
@@ -569,7 +589,21 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
     # Credit ONLY measured CPU usage attributable to our active processes (capped at existing_our_cores),
     # never unmeasured/idle reservations, before deducting all reservations from the half-free ceiling!
     credited_our_cpu = min(our_busy_cpu_cores, float(existing_our_cores))
+    if max_share > MAX_SHARED_SHARE:
+        # The owner's share (no CI runner here): our reservations are credited in full. A
+        # search uses its cores unevenly, and crediting only the measured load left the last
+        # slot of a host unreachable (mega: 21 cores reserved, 19.6 measured, 6 of 7 offered).
+        credited_our_cpu = float(existing_our_cores)
     non_our_free = min(float(nproc), float(free_c) + credited_our_cpu)
+    # Never more than the host minus what others are measured to use: the free-core probe
+    # already counts idle reserved cores as free, so a full credit could otherwise hide
+    # unrelated load (48 cores, 24 used by someone else: at most 24 are ours to share).
+    foreign_cpu = max(
+        sum(float(p.get("cpu_pct", 0.0)) for p in hinfo.get("processes", []) if not p.get("ours")) / 100.0,
+        float(hinfo.get("total_cpu_pct", 0.0)) / 100.0 - our_busy_cpu_cores,
+        0.0,
+    )
+    non_our_free = min(non_our_free, max(0.0, float(nproc) - foreign_cpu))
     cum_core_allowance = max(0, int(math.floor(non_our_free * max_share)) - existing_our_cores)
 
     existing_our_mem_gb = max(our_proc_mem_gb, our_meta_mem_gb)
@@ -579,6 +613,8 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
     )
 
     budget_cores = min(int(math.floor(free_c * max_share)), cum_core_allowance)
+    if max_share > MAX_SHARED_SHARE:
+        budget_cores = cum_core_allowance
     mem_cap_gb = min(int(math.floor(avail_mem * max_share)), cum_mem_allowance)
     ci_active = bool(hinfo.get("ci_runner_active"))
     if ci_active:
@@ -602,6 +638,7 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
     budget_cores = min(budget_cores, len(candidate_cores))
     return True, "ok", {
         "nproc": nproc,
+        "mem_total_gb": total_mem,
         "budget_cores": budget_cores,
         "mem_cap_gb": mem_cap_gb,
         "candidate_cores": candidate_cores,
@@ -621,8 +658,10 @@ def check_stage_host_guard(hinfo: dict, max_share: float = 0.5) -> tuple:
     return True, "ok", {"mem_gb": min(4, cap["mem_cap_gb"]), "core_range": core_range}
 
 
-def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5) -> tuple:
-    """Pure §5a cumulative resource guard & slot allocator."""
+def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5, slot_cores: int = 0) -> tuple:
+    """Pure §5a cumulative resource guard & slot allocator.
+    With `slot_cores` > 0 the budget is cut into as many slots of that many cores as fit
+    (several searches side by side); otherwise into at most two."""
     ok, reason, cap = compute_host_unsplit_capacity(hinfo, max_share=max_share, require_bins=True)
     if not ok:
         return False, reason, []
@@ -630,15 +669,41 @@ def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5) -> tuple:
     mem_cap_gb = cap["mem_cap_gb"]
     chosen_cores = cap["candidate_cores"][-budget_cores:]
 
-    n_slots = 2 if (budget_cores >= 2 * MIN_SLOT_CORES and mem_cap_gb >= 2 * MIN_SLOT_MEM_GB) else 1
-    slot_c = budget_cores // n_slots
-    slot_m = mem_cap_gb // n_slots
+    if slot_cores:
+        if slot_cores < MIN_SLOT_CORES:
+            raise ValueError(f"--slot-cores must be at least {MIN_SLOT_CORES} (got {slot_cores})")
+        # Core slots only. Memory is not split here: the launch gives each search what its
+        # limits need (`estimate_mem_gb`) out of `host_mem_gb`, the host's remaining allowance.
+        n_slots = min(budget_cores // slot_cores, mem_cap_gb // MIN_SLOT_MEM_GB)
+        if n_slots < 1:
+            return False, f"budget ({budget_cores} cores, {mem_cap_gb}G) is below one slot of {slot_cores} cores", []
+        slot_c = slot_cores
+        slot_m = MIN_SLOT_MEM_GB
+        # Cores left over after the whole slots make one smaller slot, for a search that asks
+        # for few cores (`cores` in its manifest entry): nothing of the budget stays idle.
+        rest = budget_cores - n_slots * slot_c
+        rest_cores = chosen_cores[: rest] if rest >= MIN_SLOT_CORES and mem_cap_gb // MIN_SLOT_MEM_GB > n_slots else []
+        chosen_cores = chosen_cores[rest:]
+    else:
+        n_slots = 2 if (budget_cores >= 2 * MIN_SLOT_CORES and mem_cap_gb >= 2 * MIN_SLOT_MEM_GB) else 1
+        slot_c = budget_cores // n_slots
+        slot_m = mem_cap_gb // n_slots
     slots = []
     for s in range(n_slots):
         sc = chosen_cores[s * slot_c : (s + 1) * slot_c]
         core_spec = f"{sc[0]}-{sc[-1]}" if sc == list(range(sc[0], sc[-1] + 1)) else ",".join(str(x) for x in sc)
         slots.append({"cores": len(sc), "core_range": core_spec, "mem_gb": slot_m})
+        if slot_cores:
+            slots[-1]["host_mem_gb"] = mem_cap_gb
+    if slot_cores and rest_cores:
+        slots.append({"cores": len(rest_cores), "core_range": _core_spec(rest_cores), "mem_gb": slot_m,
+                      "host_mem_gb": mem_cap_gb})
     return True, "ok", slots
+
+
+def _core_spec(sc: list) -> str:
+    sc = sorted(sc)
+    return f"{sc[0]}-{sc[-1]}" if sc == list(range(sc[0], sc[-1] + 1)) else ",".join(str(x) for x in sc)
 
 
 _STATIC_BRICK_BASIS_CACHE = {}
@@ -787,16 +852,149 @@ def _in_static_brick_central33_span(
     return not any(_reduce_f5_vec(basis, tuple(target_z)))
 
 
-def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
+# Measured on big and mega, 24 December 2026 (bbeam-v10): a search holds about 350 to 520
+# bytes per visited word and visits 1.2 to 1.5 words per beam entry and step. A rung with a
+# 4x beam was killed at a limit of 8G after 16.4 million words.
+# Measured on big and mega, 24 December 2026, bbeam v10 and v11, beams of 60,000 to 960,000:
+# 345 to 600 bytes of peak memory per visited word, 1.2 to 1.9 visited words per beam entry
+# and step, and a peak 4.5 to 8 KB per beam entry above the resident size.
+MEM_BYTES_PER_VISITED = 625
+VISITED_PER_BEAM_STEP = 1.9
+MEM_BYTES_PER_BEAM_ENTRY = 10000
+MEM_FIXED_GB = 0.3
+MAX_FAILED_TRIES = 3
+
+
+def estimate_mem_gb(beam: int, steps: int) -> int:
+    """Memory limit for a beam search with these limits: an upper estimate, never a promise."""
+    need = ((MEM_BYTES_PER_VISITED * VISITED_PER_BEAM_STEP * int(steps) + MEM_BYTES_PER_BEAM_ENTRY)
+            * int(beam) / 1e9 + MEM_FIXED_GB)
+    return max(MIN_SLOT_MEM_GB, int(math.ceil(need)))
+
+
+def assign_slots(queued: list, host_slots: list, prefer=None) -> tuple:
+    """Give each queued job, in order, a core slot on a host whose remaining memory allowance
+    covers the job's estimate. Hosts are tried from the one with least memory left that still
+    fits, so that the large-memory host is kept for the searches that need it.
+    Returns (assignments as (host, slot index, slot with its memory, spec), jobs that fit nowhere).
+    """
+    free = {h: list(enumerate(slots)) for h, slots in host_slots}
+    mem = {h: int(slots[0].get("host_mem_gb", sum(s["mem_gb"] for s in slots))) for h, slots in host_slots if slots}
+    fixed = {h: "host_mem_gb" not in slots[0] for h, slots in host_slots if slots}
+    full = {h: max(s["cores"] for s in slots) for h, slots in host_slots if slots}
+    out, unplaced = [], []
+    for sp in queued:
+        need = int(sp.get("mem_gb_need", MIN_SLOT_MEM_GB))
+        want = int(sp.get("cores") or 0)
+        if want:
+            # A search that asks for few cores takes the smallest free slot that holds them.
+            for h in free:
+                free[h].sort(key=lambda e: (e[1]["cores"] < want, e[1]["cores"], e[0]))
+        else:
+            # Any other search takes a whole slot: the largest free one.
+            for h in free:
+                free[h].sort(key=lambda e: (-e[1]["cores"], e[0]))
+        fits = [h for h in free if free[h]
+                and (free[h][0][1]["mem_gb"] if fixed[h] else mem[h]) >= need
+                and free[h][0][1]["cores"] >= max(want, 1)
+                and (want or fixed[h] or free[h][0][1]["cores"] >= full[h])]
+        if not fits:
+            unplaced.append(sp)
+            continue
+        # A search whose last attempt failed goes back to the host that holds its journal
+        # (`prefer`), when it fits there: elsewhere it would start again from its first step.
+        h = min(fits, key=lambda x: (x != (prefer or {}).get(sp.get("id")), mem[x], x))
+        idx, sl = free[h].pop(0)
+        if not fixed[h]:
+            ids = sorted(parse_core_list(sl["core_range"], 1 << 16))
+            if want:
+                # The search gets exactly the cores it asks for, always the same number: the
+                # thread count is part of what a journal resumes under. What is left of the
+                # slot stays free as a smaller slot when it is worth offering.
+                if len(ids) - want >= MIN_SLOT_CORES:
+                    free[h].append((idx + 1000 * (1 + len(out)), dict(sl, cores=len(ids) - want,
+                                                                      core_range=_core_spec(ids[want:]))))
+                ids = ids[:want]
+            sl = dict(cores=len(ids), core_range=_core_spec(ids), mem_gb=need)
+            mem[h] -= need
+        elif want:
+            # A slot of fixed size (no --slot-cores): the search still gets exactly the cores it
+            # asks for; the slot keeps its memory and the other cores are not offered again.
+            ids = sorted(parse_core_list(sl["core_range"], 1 << 16))[:want]
+            sl = dict(sl, cores=len(ids), core_range=_core_spec(ids))
+        out.append((h, idx, sl, sp))
+    return out, unplaced
+
+
+CAMPAIGN_FILE = pathlib.Path(__file__).resolve().parent / "campaign.json"
+_RUNG_KEYS = {"name", "beam_mul", "steps_add", "max_len_add"}
+
+
+def expand_campaign(base_jobs: list, campaign: dict) -> list:
+    """Manifest entries of a campaign: `extra_jobs` (complete entries, checked by the same
+    preflight as every job) and, for each base job, one entry per rung of `rungs`.
+
+    A rung repeats the claim of its base job with a wider beam, more steps and more room for
+    the word to grow. Its id is `<base>__<name>` and it carries `after`: the id whose search
+    must have ended with no hit before the rung is launched. A rung that ends with no hit says
+    nothing about the word, exactly like its base.
+    """
+    if not isinstance(campaign, dict) or set(campaign) - {"rungs", "extra_jobs", "rung_jobs", "no_rung_jobs"}:
+        raise ValueError("campaign: expected an object with keys rungs, rung_jobs, no_rung_jobs, extra_jobs")
+    extra = campaign.get("extra_jobs", [])
+    rungs = campaign.get("rungs", [])
+    if not isinstance(extra, list) or not isinstance(rungs, list):
+        raise ValueError("campaign: rungs and extra_jobs must be lists")
+    out = [dict(j) for j in extra]
+    only = campaign.get("rung_jobs")
+    skip = campaign.get("no_rung_jobs", [])  # ids, or prefixes ending in *
+    if not isinstance(skip, list) or not all(isinstance(x, str) and x for x in skip):
+        raise ValueError("campaign: no_rung_jobs must be a list of ids")
+    for raw in list(base_jobs) + list(extra):
+        if only is not None and raw["id"] not in only:
+            continue
+        if any(raw["id"] == x or (x.endswith("*") and raw["id"].startswith(x[:-1])) for x in skip):
+            continue
+        prev = raw["id"]
+        beam, steps, max_len = int(raw.get("beam", 60000)), int(raw.get("steps", 60)), int(raw.get("max_len", 84))
+        for r in rungs:
+            if not isinstance(r, dict) or set(r) - _RUNG_KEYS or not re.fullmatch(r"r[0-9]+", str(r.get("name"))):
+                raise ValueError(f"campaign: invalid rung {r!r}")
+            mul, s_add, l_add = r.get("beam_mul", 1), r.get("steps_add", 0), r.get("max_len_add", 0)
+            if any(type(x) is not int for x in (mul, s_add, l_add)) or mul < 1 or s_add < 0 or l_add < 0:
+                raise ValueError(f"campaign: invalid rung {r!r}")
+            beam, steps, max_len = beam * mul, steps + s_add, max_len + l_add
+            e = dict(raw, id=f"{raw['id']}__{r['name']}", beam=beam, steps=steps, max_len=max_len, after=prev)
+            if "mem_gb" in raw:
+                e["mem_gb"] = int(math.ceil(raw["mem_gb"] * beam * steps
+                                            / (int(raw.get("beam", 60000)) * int(raw.get("steps", 60)))))
+            out.append(e)
+            prev = e["id"]
+    return out
+
+
+def load_campaign(path=None) -> dict:
+    p = pathlib.Path(path) if path else CAMPAIGN_FILE
+    if not p.exists():
+        return {}
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict = None) -> list:
     """Single source of truth generating preflighted solver + verifier argv pairs from target_net.py."""
     if hww is None:
         hww = target_net.HWWCollector()
+    if campaign is None:
+        # The committed campaign belongs to the committed manifest. A caller that supplies
+        # its own manifest gets exactly that manifest unless it names a campaign too.
+        campaign = load_campaign() if manifest is None else {}
     if manifest is None:
         manifest = target_net.build_manifest(hww, tc_scan=False)
 
     specs = []
     seen_ids = set()
-    for raw in manifest["split_finiteness_jobs"] + manifest["j2_jobs"]:
+    base_jobs = manifest["split_finiteness_jobs"] + manifest["j2_jobs"]
+    for raw in base_jobs + expand_campaign(base_jobs, campaign):
         jid = raw["id"]
         if not isinstance(jid, str) or not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", jid):
             raise ValueError(f"Invalid manifest job ID {jid!r}")
@@ -818,6 +1016,12 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
         if max_root_len < 0:
             raise ValueError(f"Preflight failed for {jid}: max_root_len must be nonnegative")
         cfg_light_only = bool(raw.get("light_only", False))
+        light_meet = raw.get("light_meet")
+        if "light_meet" in raw and not (
+                mode == "bidir-conj" and raw.get("light_only") is True and cfg_trie_p == 5
+                and isinstance(light_meet, str) and len(light_meet) in (10, 23)
+                and re.fullmatch(r"[0-4]+", light_meet)):
+            raise ValueError(f"Preflight failed for {jid}: invalid light_meet setting")
         cfg_brick_profile = raw.get("brick_profile", "stock")
         cfg_tail_prune = raw.get("tail_prune", False)
         if type(cfg_brick_profile) is not str or cfg_brick_profile not in ("stock", "compact33"):
@@ -913,6 +1117,10 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             wa, wb = _normalize_f2_pair_raw(raw["word"], "word", raw["word_b"], "word_b", jid)
             cwa = target_net.cyc_red(wa)
             cwb = target_net.cyc_red(wb)
+            if light_meet is not None:
+                if not (hww.is_trivial(cwa) and hww.is_trivial(cwb)):
+                    raise ValueError(f"Preflight failed for {jid}: light_meet requires both words trivial in R")
+                solver_cmd += ["--light-meet", light_meet]
             if fold_conj:
                 flip_a = str.maketrans("aA", "Aa")
                 if any(w[::-1].translate(flip_a) not in w + w for w in (cwa, cwb)):
@@ -947,6 +1155,8 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             search_sig.update(excursion=True, zeta=0)
         if fold_conj:
             search_sig.update(fold_conj=True)
+        if light_meet is not None:
+            search_sig.update(light_meet=light_meet)
 
         specs.append({
             "id": jid,
@@ -956,6 +1166,24 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             "claim": claim,
             "search_sig": search_sig,
         })
+        if raw.get("engine", "bbeam") == "bbeam":
+            specs[-1]["journal"] = True  # resume a killed attempt from its last finished layer
+            # The estimate is for words of some tens of letters. A job on a long word states
+            # its own need (`mem_gb`); a rung scales it with beam and steps.
+            cores_own = raw.get("cores")
+            if cores_own is not None:
+                if type(cores_own) is not int or cores_own < MIN_SLOT_CORES:
+                    raise ValueError(f"Preflight failed for {jid}: cores must be an integer >= {MIN_SLOT_CORES}")
+                specs[-1]["cores"] = cores_own
+            mem_own = raw.get("mem_gb")
+            if mem_own is not None and (type(mem_own) is not int or mem_own < MIN_SLOT_MEM_GB):
+                raise ValueError(f"Preflight failed for {jid}: mem_gb must be an integer >= {MIN_SLOT_MEM_GB}")
+            specs[-1]["mem_gb_need"] = mem_own or estimate_mem_gb(beam, steps)
+        after = raw.get("after")
+        if after is not None:
+            if after not in seen_ids or after == jid:
+                raise ValueError(f"Preflight failed for {jid}: 'after' must name an earlier job, got {after!r}")
+            specs[-1]["after"] = after
     return specs
 
 
@@ -1110,7 +1338,8 @@ def _missing_proof_scan(h: dict) -> bool:
     return h.get("reachable") is False or h.get("proof_scan_complete") is False
 
 
-def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun_finished: bool = False) -> list:
+def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun_finished: bool = False,
+                           held=(), only=None, pending=()) -> list:
     """Pick up to max_count queued jobs, refusing duplicate live jobs, giving unattempted jobs a turn before
     retrying REJECTED_CERT / FAILED_SOLVER runs (so repeated failures on early entries never starve later J_2 jobs),
     and ignoring obsolete runs whose claim/config changed.
@@ -1122,12 +1351,51 @@ def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun
         return []
     unattempted = []
     retryable_failed = []
+    evs = {sp["id"]: evaluate_job_fleet_status(sp, fleet_state) for sp in specs}
+    # A claim with a verified proof needs no further rung, whichever job found it.
+    proved = [sp.get("claim") for sp in specs if evs[sp["id"]]["verified"] and sp.get("claim") is not None]
+    chosen = set()
+    by_id = {sp["id"]: sp for sp in specs}
+    root_of, chains = {}, {}
     for sp in specs:
-        ev = evaluate_job_fleet_status(sp, fleet_state)
+        at, seen = sp, set()
+        while "after" in at and at["after"] in by_id and at["id"] not in seen:
+            seen.add(at["id"])
+            at = by_id[at["after"]]
+        root_of[sp["id"]] = at["id"]
+        chains.setdefault(at["id"], []).append(sp["id"])
+    # Live or unresolved runs of ids that are no longer in the campaign (a rung removed while
+    # it ran) still exclude the other searches of their chain until they end.
+    former_busy = {x for x in pending if x not in by_id}
+    for h_st in fleet_state.get("hosts", []):
+        for j_id, j_m in (h_st.get("job_metas") or {}).items():
+            if (j_id not in by_id and isinstance(j_m, dict)
+                    and (j_m.get("live") or j_m.get("writer_uncertain") or j_m.get("state") == "STARTING")):
+                former_busy.add(j_id)
+    for sp in specs:
+        ev = evs[sp["id"]]
+        if only is not None and sp["id"] not in only:
+            continue
+        if sp["id"] in held and (only is None or sp["id"] not in only):
+            continue
+        if sp["id"] in pending:
+            continue  # a dispatch of this job is not resolved yet
+        if any(c != sp["id"] and (evs[c]["live"] or c in pending or c in chosen) for c in chains[root_of[sp["id"]]]):
+            continue  # one search of a chain at a time: base and rungs never run side by side
+        if any(x != sp["id"] and x.startswith(root_of[sp["id"]] + "__") for x in former_busy):
+            continue  # a rung that the campaign no longer lists is still live or unresolved
+        if "after" in sp:
+            # A rung waits for the search before it to end with no hit (never skipped by
+            # --rerun-finished), and never runs beside it: not while a retry of that search is
+            # live on any host, has an unresolved dispatch, or is launched in this same batch.
+            before = evs.get(sp["after"])
+            if before is None or not before["finished_no_hit"] or sp.get("claim") in proved:
+                continue
         if ev["live"]:
             continue
         if not rerun_finished and (ev["verified"] or ev["finished_no_hit"]):
             continue
+        chosen.add(sp["id"])
         if ev["failed_or_rejected"] and not rerun_finished:
             retryable_failed.append(sp)
         else:
@@ -1147,6 +1415,26 @@ def read_linux_start_ticks(pid: int) -> int:
         return int(fields[19])
     except Exception:
         return 0
+
+
+def journal_args(base_dir: pathlib.Path, jid: str, search_sig, threads: int, binary_sha256: str) -> tuple:
+    """Where a beam search keeps its layer journal, and whether this attempt resumes it.
+
+    The directory name binds the search settings, the thread count and the executable, which
+    is what the engine asks of a resume (`engine/checkpoint.hpp`): another build or another
+    slot size starts a fresh journal. A directory without its `CURRENT` marker is an attempt
+    that died before the first commit; it holds nothing and is removed.
+    Returns (directory, argv to append, resumed).
+    """
+    key = hashlib.sha256(
+        json.dumps([search_sig, int(threads), binary_sha256], sort_keys=True).encode()).hexdigest()[:16]
+    jdir = pathlib.Path(base_dir) / "journals" / f"{jid}.{key}"
+    jdir.parent.mkdir(mode=0o700, exist_ok=True)
+    if (jdir / "CURRENT").is_file():
+        return jdir, ["--resume", str(jdir)], True
+    if jdir.exists():
+        shutil.rmtree(jdir)
+    return jdir, ["--checkpoint", str(jdir)], False
 
 
 def query_binary_version(bin_path: pathlib.Path, cwd: pathlib.Path = None) -> str:
@@ -1536,6 +1824,7 @@ def run_verified_job_lifecycle(
             req_eng_ver = (spec.get("search_sig") or {}).get("engine_version")
             py_names = {"python", "python3", pathlib.Path(sys.executable).name}
             verified_bin_meta = {}
+            journal_dir = None
             exec_solver_argv = list(solver_base) + ["--threads", str(max(1, int(threads)))]
 
             if prog_p.name in ("bbeam", "c5bfs") or (req_eng_ver and prog_p.name not in py_names):
@@ -1566,6 +1855,12 @@ def run_verified_job_lifecycle(
                     "solver_binary_sha256": hashlib.sha256(pinned_prog.read_bytes()).hexdigest(),
                     "build_manifest_verified": bool(in_base_bin),
                 }
+                if prog_p.name == "bbeam" and spec.get("journal"):
+                    journal_dir, j_argv, j_resumed = journal_args(
+                        base_dir, jid, spec.get("search_sig"), max(1, int(threads)),
+                        verified_bin_meta["solver_binary_sha256"])
+                    exec_solver_argv += j_argv
+                    verified_bin_meta.update(journal=journal_dir.name, resumed=j_resumed)
 
             _write_meta_unlocked("RUNNING", verified_bin_meta)
 
@@ -1582,6 +1877,18 @@ def run_verified_job_lifecycle(
             write_meta_if_owned("FAILED_SOLVER", {"error": str(exc)})
             return 2
 
+        # A journal outlives an attempt that was killed (negative status): that attempt is
+        # resumed. A search that finished with no hit and an engine error (a damaged journal
+        # among them) retire it, so that the next attempt cannot fail on it again. After a hit
+        # it stays until the proof record is published (or the certificate is rejected): an
+        # interruption between the hit and the record must not cost the search.
+        def retire_journal():
+            if journal_dir is not None:
+                shutil.rmtree(journal_dir, ignore_errors=True)
+
+        if s_proc.returncode > 0:
+            retire_journal()
+
         if s_proc.returncode != 0:
             if tmp_raw.exists():
                 tmp_raw.unlink()
@@ -1596,13 +1903,31 @@ def run_verified_job_lifecycle(
         v_proc = subprocess.run(ver_cmd, cwd=str(base_dir), capture_output=True, text=True)
         acc_line = (v_proc.stdout or "").strip()
 
-        if v_proc.returncode != 0 or not acc_line.startswith("ACCEPTED ["):
+        v_accepted = v_proc.returncode == 0 and acc_line.startswith("ACCEPTED [")
+        # A rejection is the verifier's own diagnostic (`reject` in verify_cert.py) with exit 1.
+        # An uncaught exception also exits 1, with a traceback: that is a crash, not a verdict.
+        v_err_lines = [ln for ln in (v_proc.stderr or "").splitlines() if ln.strip()]
+        v_rejected = (v_proc.returncode == 1 and len(v_err_lines) == 1
+                      and v_err_lines[0].startswith("REJECTED: "))
+        if not v_accepted and not v_rejected:
+            # The verifier was interrupted or crashed: this is no verdict on the certificate.
+            # The journal stays, so the next attempt resumes and finds the hit again.
+            if tmp_raw.exists():
+                tmp_raw.unlink()
+            write_meta_if_owned("FAILED_SOLVER", {
+                "error": f"verifier gave no verdict (exit {v_proc.returncode})",
+                "verifier_stderr": (v_proc.stderr or "").strip()[:400],
+                **verified_bin_meta,  # keeps `journal`: the retry must find this host again
+            })
+            return 2
+        if v_rejected:
             if tmp_raw.exists():
                 tmp_raw.unlink()
             write_meta_if_owned("REJECTED_CERT", {
                 "verifier_rc": v_proc.returncode,
                 "verifier_stderr": (v_proc.stderr or "").strip()[:400],
             })
+            retire_journal()  # a resume would only find the same rejected hit again
             return 1
 
         final_raw = certs_dir / f"{jid}.{run_id}.cert"
@@ -1639,6 +1964,7 @@ def run_verified_job_lifecycle(
             if final_raw.exists():
                 final_raw.unlink()
             return 3
+        retire_journal()
         return 0
     finally:
         shutil.rmtree(pin_dir, ignore_errors=True)
@@ -2555,7 +2881,9 @@ def locked_reserve_and_spawn(
                 if m.get("run_id") == run_id and m.get("state") != "STARTING":
                     if m.get("state") in ("RUNNING", "VERIFIED", "FINISHED_NO_HIT"):
                         return 0, "acknowledged"
-                    return 1, f"worker startup ended in {m.get('state')!r}"
+                    # The worker ran and failed at once: an attempt, unlike a refusal (1); known,
+                    # unlike the indeterminate outcomes (5), which keep their dispatch for reconciliation.
+                    return 6, f"worker startup ended in {m.get('state')!r}"
             except Exception:
                 pass
         sleep(min(poll_interval_s, max(0.0, deadline - clock())))
@@ -2641,7 +2969,7 @@ def build_remote_launch_command(
         "launch_timeout_s=min(20.0, expires - time.time()))\n"
         "if rc != 0:\n"
         "    sys.stderr.write(msg + '\\n')\n"
-        "sys.exit(40 + rc if rc in (1, 3, 4) else rc)\n"
+        "sys.exit(40 + rc if rc in (1, 3, 4, 6) else rc)\n"
     )
 
     return (
@@ -2745,12 +3073,34 @@ def _controller_paths() -> tuple:
     return state_dir / "launch.lock", state_dir / "launches.json"
 
 
-def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool = False) -> bool:
+def _held_path() -> pathlib.Path:
+    return _controller_paths()[1].with_name("held.json")
+
+
+def read_held() -> list:
+    """Jobs the operator stopped by name. `launch` leaves them alone until `--jobs` names them.
+    Read and written under the controller's launch lock."""
+    p = _held_path()
+    held = json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+    if not isinstance(held, list) or not all(isinstance(j, str) for j in held):
+        raise RuntimeError(f"unreadable hold list {p}")
+    return held
+
+
+def _write_held(held: list) -> None:
+    p = _held_path()
+    tmp = p.with_name(f".held.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(sorted(set(held))), encoding="utf-8")
+    os.replace(tmp, p)
+
+
+def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool = False,
+                       slot_cores: int = 0, only=None) -> bool:
     """Launch preflighted finiteness & J_2 shards strictly within cumulative AGENTS.md §5a budgets.
     Returns False (causing CLI exit 1) if any planned launch fails closed under the remote host lock.
     """
-    if not (0.0 < max_share <= 0.5):
-        raise SystemExit(f"ERROR: --max-share must be in (0.0, 0.5] per AGENTS.md §5a (got {max_share})")
+    if not (0.0 < max_share <= MAX_OWNER_SHARE):
+        raise SystemExit(f"ERROR: --max-share must be in (0.0, {MAX_OWNER_SHARE}] (got {max_share})")
 
     hosts = dedupe_hosts(hosts)
     lock_path, journal = _controller_paths()
@@ -2763,7 +3113,32 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
         records = json.loads(journal.read_text(encoding="utf-8")) if journal.exists() else {}
         any_failed = _pending_jobs(records, state)
         _save_dispatches(journal, records)
-        specs = [sp for sp in specs if sp["id"] not in records]
+        if only is not None:
+            unknown = sorted(set(only) - {sp["id"] for sp in specs})
+            if unknown:
+                raise SystemExit(f"ERROR: --jobs names no such job: {', '.join(unknown)}")
+        held = read_held()
+        tries_p = _held_path().with_name("tries.json")
+        tries = json.loads(tries_p.read_text(encoding="utf-8")) if tries_p.exists() else {}
+
+        def save_tries():
+            tmp_t = tries_p.with_name(f".tries.{os.getpid()}.tmp")
+            tmp_t.write_text(json.dumps(tries), encoding="utf-8")
+            os.replace(tmp_t, tries_p)
+
+        if only is not None:
+            # Naming a job releases its hold and gives it a fresh retry budget, at once: the
+            # job may have to wait for a slot before it is launched.
+            if set(held) & set(only):
+                held = [j for j in held if j not in only]
+                _write_held(held)
+            if set(tries) & set(only):
+                for j in only:
+                    tries.pop(j, None)
+                save_tries()
+        # Every spec stays visible to the selection (a rung reads the state of the job before it);
+        # a pending dispatch is only never launched twice.
+        pending = set(records)
         if not rerun_finished and any(_missing_proof_scan(h) for h in state["hosts"]):
             print("[launch] Proof replay incomplete. Deferring automatic launches until a complete scan.")
             return False
@@ -2775,7 +3150,7 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
             host = hinfo["host"]
             if host == "local":
                 continue
-            ok, reason, slots = compute_host_slot_budget(hinfo, max_share=max_share)
+            ok, reason, slots = compute_host_slot_budget(hinfo, max_share=max_share, slot_cores=slot_cores)
             if not ok:
                 print(f"[launch] GUARD ({host}): refusing launch — {reason}")
                 continue
@@ -2785,18 +3160,48 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
         if total_slots == 0:
             return not any_failed
 
-        queued_jobs = select_jobs_for_launch(specs, state, max_count=total_slots, rerun_finished=rerun_finished)
+        queued_jobs = select_jobs_for_launch(
+            specs, state, max_count=len(specs), rerun_finished=rerun_finished, held=held, only=only,
+            pending=pending)
         if not queued_jobs:
             print("[launch] No eligible jobs on the current hosts.")
             return not any_failed
 
-        q_idx = 0
-        for host, slots in host_slots:
-            for s_i, sl in enumerate(slots):
-                if q_idx >= len(queued_jobs):
-                    break
-                sp = queued_jobs[q_idx]
-                q_idx += 1
+        # A search that keeps failing (an out-of-memory kill, a damaged input) must not take a
+        # slot for ever: after MAX_FAILED_TRIES relaunches of a failed attempt it is held.
+        evs = {sp["id"]: evaluate_job_fleet_status(sp, state) for sp in queued_jobs}
+        kept = []
+        for sp in queued_jobs:
+            if not evs[sp["id"]]["failed_or_rejected"]:
+                kept.append(sp)
+            elif tries.get(sp["id"], 0) >= MAX_FAILED_TRIES:
+                held.append(sp["id"])
+                _write_held(held)
+                print(f"[launch] HELD {sp['id']}: {MAX_FAILED_TRIES} relaunches of a failed attempt. "
+                      f"Look at its jobs/{sp['id']}.err, then `launch --jobs {sp['id']}`.")
+            else:
+                kept.append(sp)
+        prefer = {}
+        for h_st in state.get("hosts", []):
+            for j_id, j_m in (h_st.get("job_metas") or {}).items():
+                if isinstance(j_m, dict) and j_m.get("state") == "FAILED_SOLVER" and j_m.get("journal"):
+                    prefer[j_id] = h_st.get("host")
+        assignments, unplaced = assign_slots(kept, host_slots, prefer=prefer)
+        largest = max([int(float(h_st.get("mem_total_gb") or int(h_st.get("mem_total_kib", 0)) / 1048576.0)
+                           * min(max_share, 1.0)) for h_st in state.get("hosts", []) if h_st.get("reachable")] or [0])
+        no_slot = not any(sl_list for _, sl_list in host_slots)
+        for sp in unplaced[:8]:
+            need = int(sp.get("mem_gb_need") or 0)
+            if need > largest:
+                print(f"[launch] TOO LARGE {sp['id']}: needs {need}G, the largest host allows {largest}G; "
+                      f"it will not run with these limits")
+            elif no_slot:
+                print(f"[launch] waiting {sp['id']}: no free core slot now")
+            else:
+                print(f"[launch] waiting {sp['id']}: needs {need}G, no free slot with that much now")
+
+        if True:
+            for host, s_i, sl, sp in assignments:
                 jname = sp["id"]
                 run_id = f"{jname}-{int(time.time())}-{s_i}-{secrets.token_hex(12)}"
                 unit_name = f"gemini-a631-bc-{run_id}"
@@ -2807,12 +3212,17 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
                 records[jname] = dict(host=host, run_id=run_id, claim=sp["claim"], search_sig=sp.get("search_sig"))
                 _save_dispatches(journal, records)
                 rc, _, err = run_ssh(host, remote_cmd, timeout=25)
+                if rc not in (41, 43, 44) and evs[jname]["failed_or_rejected"]:
+                    # A relaunch of a failed attempt that started, or may have: it counts.
+                    # A refusal before any reservation or spawn (41, 43, 44) does not.
+                    tries[jname] = tries.get(jname, 0) + 1
+                    save_tries()
                 if rc == 0:
                     print(
                         f"[launch] Started & acknowledged {jname} (run_id={run_id}) on {host} "
                         f"(cores {sl['core_range']}, systemd MemoryMax={sl['mem_gb']}G)"
                     )
-                elif rc in (41, 43, 44):
+                elif rc in (41, 43, 44, 46):  # 46: spawned, and its own record says it failed
                     del records[jname]
                     _save_dispatches(journal, records)
                     # Only explicit wrapper exits are definite. A Python exception (rc 1) can follow detach.
@@ -2898,6 +3308,7 @@ def stop_host_jobs_local(
     lock_timeout_s: float = 15.0,
     dispatches: dict = None,
     observed: dict = None,
+    only=None,
 ) -> list:
     """Stop live `RUNNING` PGIDs (verified via `/proc`) AND revoke pending `STARTING` reservations
     atomically under `jobs/.host_launch.lock` so queued workers abort on startup instead of running post-stop.
@@ -2925,6 +3336,8 @@ def stop_host_jobs_local(
         # A timed-out SSH request may still be in transit. Fence its immutable spec path
         # under the reservation lock even if there are no metadata files yet.
         for jid, rid in (dispatches or {}).items():
+            if only is not None and jid not in only:
+                continue
             if not _valid_run_id(jid) or not _valid_run_id(rid):
                 messages.append("INDETERMINATE: invalid dispatch identity, cannot fence run")
                 continue
@@ -2937,6 +3350,8 @@ def stop_host_jobs_local(
         if not metas:
             return messages or ["no job metadata files"]
         for mf in metas:
+            if only is not None and os.path.basename(mf)[:-len(".meta.json")] not in only:
+                continue  # a stop by name reads no other job's record
             try:
                 m = json.loads(pathlib.Path(mf).read_text(encoding="utf-8"))
             except Exception as exc:
@@ -2948,6 +3363,8 @@ def stop_host_jobs_local(
                 continue
             jid = m["job"]
             st_m = m.get("state")
+            if only is not None and jid not in only:
+                continue  # a stop by name leaves every other job alone
             # SSH can deliver an old stop even after its retry succeeded. Only the
             # IDs observed by the controller or already dispatched then are in scope.
             if st_m in ("STARTING", "RUNNING") or (st_m == "STOPPED" and m.get("pgid")):
@@ -3004,6 +3421,8 @@ def stop_host_jobs_local(
                 messages.append(f"{jid}: sent SIGTERM to verified PGID {pgid}, check status for exit")
             else:
                 messages.append(f"INDETERMINATE: {jid} could not confirm process group ownership")
+    if only is not None and not messages:
+        messages.append("none of the named jobs is on this host")
     return messages
 
 
@@ -3012,7 +3431,7 @@ def stop_failed(messages: list) -> bool:
     return any(str(m).startswith("INDETERMINATE") or "REFUSED" in str(m) for m in messages)
 
 
-def stop_our_jobs(hosts: list, lock_timeout_s: float = 15.0) -> bool:
+def stop_our_jobs(hosts: list, lock_timeout_s: float = 15.0, only=None) -> bool:
     """Stop ONLY live RUNNING process groups verified via /proc AND revoke pending STARTING reservations.
     Acknowledges signal delivery, not process exit. Returns False (CLI exit 1) on any
     unreachable host, indeterminate stop, or refused live group.
@@ -3024,10 +3443,14 @@ def stop_our_jobs(hosts: list, lock_timeout_s: float = 15.0) -> bool:
             return False
         records = json.loads(journal.read_text(encoding="utf-8")) if journal.exists() else {}
         all_ok = True
+        if only is not None:
+            # Hold first: even an indeterminate stop must not be followed by an automatic relaunch.
+            _write_held(read_held() + list(only))
         for h in dedupe_hosts(hosts):
             if h == "local":
                 continue
-            dispatches = {jid: r.get("run_id") for jid, r in records.items() if r["host"] == h}
+            dispatches = {jid: r.get("run_id") for jid, r in records.items()
+                          if r["host"] == h and (only is None or jid in only)}
             # A separate read-only round trip captures pre-existing jobs (including
             # legacy installations without a journal). The local lock excludes new
             # dispatches throughout. A delayed *read* cannot cancel anything.
@@ -3040,7 +3463,7 @@ def stop_our_jobs(hosts: list, lock_timeout_s: float = 15.0) -> bool:
                 print(f"[stop:{h}] INDETERMINATE: cannot read job IDs before stop ({err.strip()})")
                 all_ok = False
                 continue
-            rc, out, err = run_ssh(h, _build_stop_script(dispatches, observed))
+            rc, out, err = run_ssh(h, _build_stop_script(dispatches, observed, only))
             msg = out.strip() or err.strip() or "missing stop acknowledgement"
             print(f"[stop:{h}] (rc={rc}) {msg}")
             if rc != 0 or not out.strip() or stop_failed(out.splitlines()):
@@ -3068,7 +3491,7 @@ PY
 """
 
 
-def _build_stop_script(dispatches: dict, observed: dict = None) -> str:
+def _build_stop_script(dispatches: dict, observed: dict = None, only=None) -> str:
     # Send the bounded lock, atomic revocation and exit rules with this client, including to a
     # partially staged host. Without an installed ownership verifier, never signal a RUNNING group.
     helpers = "\n".join(inspect.getsource(fn) for fn in
@@ -3083,7 +3506,8 @@ except Exception:
     verify_meta_ownership = None
 
 {helpers}
-messages = stop_host_jobs_local(base, dispatches={dispatches!r}, observed={observed!r})
+messages = stop_host_jobs_local(base, dispatches={dispatches!r}, observed={observed!r},
+                                only={(sorted(only) if only is not None else None)!r})
 for message in messages:
     print(message)
 sys.exit(int(stop_failed(messages)))
@@ -3154,12 +3578,30 @@ def main():
     ap = argparse.ArgumentParser(description="AGENTS.md §5a multi-droplet burnside-compute fleet manager")
     ap.add_argument("action", choices=["status", "stage", "launch", "stop"])
     ap.add_argument("--hosts", default="big", help="Comma-separated hosts (default: big per AGENTS.md §5a)")
-    ap.add_argument("--max-share", type=float, default=0.5, help="Max fraction of free cores/RAM to claim (0 < share <= 0.5)")
+    ap.add_argument("--max-share", type=float, default=0.5,
+                    help="Max fraction of free cores/RAM to claim (0 < share <= 0.5; up to 0.9 with --owner-approved-share)")
+    ap.add_argument("--owner-approved-share", action="store_true",
+                    help="The user who pays for these hosts allowed a share above one half for this campaign")
+    ap.add_argument("--slot-cores", type=int, default=0,
+                    help="Cut the budget into slots of this many cores (default: at most two slots per host)")
+    ap.add_argument("--jobs", default=None,
+                    help="Comma-separated job ids: launch only these (and release their hold), or stop only these")
     ap.add_argument("--rerun-finished", action="store_true", help="Allow re-launching jobs that already finished earlier")
     ap.add_argument("--json", action="store_true", help="Emit raw JSON status")
     args = ap.parse_args()
 
     hosts = dedupe_hosts(args.hosts.split(","))
+    only = None
+    if args.jobs is not None:
+        # An omitted selector means every job; an empty one is a mistake, never "every job".
+        only = set(args.jobs.split(","))
+        if not all(re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", j) for j in only):
+            raise SystemExit(f"ERROR: --jobs needs job ids separated by commas, got {args.jobs!r}")
+    cap = MAX_OWNER_SHARE if args.owner_approved_share else MAX_SHARED_SHARE
+    if args.action in ("stage", "launch") and not (0.0 < args.max_share <= cap):
+        raise SystemExit(
+            f"ERROR: --max-share must be in (0.0, {cap}] (got {args.max_share}); AGENTS.md §5a allows one half, "
+            f"more only with --owner-approved-share")
     if args.action == "status":
         st = probe_fleet(hosts)
         if args.json:
@@ -3167,18 +3609,17 @@ def main():
         else:
             print_status_report(st)
     elif args.action == "stage":
-        if not (0.0 < args.max_share <= 0.5):
-            raise SystemExit(f"ERROR: --max-share must be in (0.0, 0.5] per AGENTS.md §5a (got {args.max_share})")
         stage_hosts(hosts, max_share=args.max_share)
         print_status_report(probe_fleet(hosts))
     elif args.action == "launch":
-        ok_launch = launch_safe_shards(hosts, max_share=args.max_share, rerun_finished=args.rerun_finished)
+        ok_launch = launch_safe_shards(hosts, max_share=args.max_share, rerun_finished=args.rerun_finished,
+                                       slot_cores=args.slot_cores, only=only)
         time.sleep(1)
         print_status_report(probe_fleet(hosts))
         if not ok_launch:
             sys.exit(1)
     elif args.action == "stop":
-        if not stop_our_jobs(hosts):
+        if not stop_our_jobs(hosts, only=only):
             sys.exit(1)
 
 

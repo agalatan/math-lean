@@ -1,0 +1,159 @@
+{
+  "rungs": [
+    {
+      "name": "r2",
+      "beam_mul": 4,
+      "steps_add": 20,
+      "max_len_add": 12
+    },
+    {
+      "name": "r3",
+      "beam_mul": 4,
+      "steps_add": 20,
+      "max_len_add": 12
+    }
+  ],
+  "extra_jobs": [
+    {
+      "id": "ctl_J1_mirror_collapse",
+      "route": "Control",
+      "title": "Control: the 42-letter word J_1, a known collapse (must end with a verified proof)",
+      "would_prove": "nothing new (pipeline control)",
+      "engine": "bbeam",
+      "mode": "collapse",
+      "word": "aabAABaBBabAbbABababABABaBabAbABabbabABBAB",
+      "len": 42,
+      "max_len": 56,
+      "beam": 4096,
+      "steps": 40,
+      "cores": 3
+    },
+    {
+      "id": "hww_row_23_1",
+      "route": "HWW-Relator",
+      "title": "HWW relator of R(2,5): actor row [g_23, a] as a word of 1104 letters in a, b",
+      "would_prove": "this defining relator of R(2,5) holds in B(2,5)",
+      "engine": "bbeam",
+      "mode": "collapse",
+      "word": "BAABABabAbaBaBAbabaBABabAbABaBAbababABABabAbaBaBAbabABABabAbABaBAbabaBABabAbaBaBAbabaBABabAbABaBAbabaBABABabAbaBaBAbabABABabAbABaBAbabaabaBAABABabAbaBaBAbabaBABabAbABaBAbababABABabAbaBaBAbabABABabAbABaBAbabABABabAbaBaBAbabaBABabAbABaBAbabaBABABabAbaBaBAbabABABabAbABaBAbabaabaBAABABabAbaBaBAbabaBABabAbABaBAbababABABabAbaBaBAbabABABabAbABaBAbabaBABabAbaBaBAbabaBABabAbABaBAbabaBABABabAbaBaBAbabABABabAbABaBAbabaabABAABABabAbaBaBAbabaBABabAbABaBAbababABABabAbaBaBAbabABABabAbABaBAbabABABabAbaBaBAbabaBABabAbABaBAbabaBABABabAbaBaBAbabABABabAbABaBAbabaabABAABABabAbaBaBAbabaBABabAbABaBAbababABABabAbaBaBAbabABABabAbABaBAbabaBABabAbaBaBAbabaBABabAbABaBAbabaBABABabAbaBaBAbabABABabAbABaBAbabaabaBAABABabAbaBaBAbabaBABabAbABaBAbababABABabAbaBaBAbabABABabAbABaBAbabABABabAbaBaBAbabaBABabAbABaBAbabaBABABabAbaBaBAbabABABabAbABaBAbabaabABAABABabAbaBaBAbabaBABabAbABaBAbababABABabAbaBaBAbabABABabAbABaBAbabaBABabAbaBaBAbabaBABabAbABaBAbabaBABABabAbaBaBAbabABABabAbABaBAbabaabABAABABabAbaBaBAbabaBABabAbABaBAbababABABabAbaBaBAbabABABabAbABaBAbabABABabAbaBaBAbabaBABabAbABaBAbabaBABABabAbaBaBAbabABABabAbABaBAbabaaba",
+      "len": 1104,
+      "max_len": 1164,
+      "beam": 32,
+      "steps": 700,
+      "mem_gb": 12,
+      "cores": 4
+    },
+    {
+      "id": "hww_row_25_1",
+      "route": "HWW-Relator",
+      "title": "HWW relator of R(2,5): actor row [g_25, a] as a word of 1184 letters in a, b",
+      "would_prove": "this defining relator of R(2,5) holds in B(2,5)",
+      "engine": "bbeam",
+      "mode": "collapse",
+      "word": "BABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbaba",
+      "len": 1184,
+      "max_len": 1244,
+      "beam": 32,
+      "steps": 700,
+      "mem_gb": 13,
+      "cores": 4
+    },
+    {
+      "id": "hww_row_28_2",
+      "route": "HWW-Relator",
+      "title": "HWW relator of R(2,5): actor row [g_28, b] as a word of 1184 letters in a, b",
+      "would_prove": "this defining relator of R(2,5) holds in B(2,5)",
+      "engine": "bbeam",
+      "mode": "collapse",
+      "word": "ABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabaBABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabaBABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabab",
+      "len": 1184,
+      "max_len": 1244,
+      "beam": 32,
+      "steps": 700,
+      "mem_gb": 13,
+      "cores": 4
+    },
+    {
+      "id": "hww_row_31_2",
+      "route": "HWW-Relator",
+      "title": "HWW relator of R(2,5): actor row [g_31, b] as a word of 2378 letters in a, b",
+      "would_prove": "this defining relator of R(2,5) holds in B(2,5)",
+      "engine": "bbeam",
+      "mode": "collapse",
+      "word": "ABBABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababaBABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabaBABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabaBABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababABABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabaBABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababbab",
+      "len": 2378,
+      "max_len": 2438,
+      "beam": 32,
+      "steps": 700,
+      "mem_gb": 23,
+      "cores": 4
+    },
+    {
+      "id": "hww_row_29_1",
+      "route": "HWW-Relator",
+      "title": "HWW relator of R(2,5): actor row [g_29, a] as a word of 2512 letters in a, b",
+      "would_prove": "this defining relator of R(2,5) holds in B(2,5)",
+      "engine": "bbeam",
+      "mode": "collapse",
+      "word": "BAABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaabaBAABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaabaBAABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaabABAABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaabABAABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaabaBAABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaabABAABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaabABAABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaaba",
+      "len": 2512,
+      "max_len": 2572,
+      "beam": 32,
+      "steps": 700,
+      "mem_gb": 25,
+      "cores": 4
+    },
+    {
+      "id": "hww_row_26_1",
+      "route": "HWW-Relator",
+      "title": "HWW relator of R(2,5): actor row [g_26, a] as a word of 3576 letters in a, b",
+      "would_prove": "this defining relator of R(2,5) holds in B(2,5)",
+      "engine": "bbeam",
+      "mode": "collapse",
+      "word": "BAABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabaBABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabaabAABBABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababaBABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabaBABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababbaaBBABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababABABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabaBABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababba",
+      "len": 3576,
+      "max_len": 3636,
+      "beam": 32,
+      "steps": 700,
+      "mem_gb": 34,
+      "cores": 4
+    },
+    {
+      "id": "hww_row_11_1",
+      "route": "HWW-Relator",
+      "title": "HWW relator of R(2,5): actor row [g_11, a] as a word of 3752 letters in a, b",
+      "would_prove": "this defining relator of R(2,5) holds in B(2,5)",
+      "engine": "bbeam",
+      "mode": "collapse",
+      "word": "ABABabAbaBaBAbabaBABabAbABaBAbabaBABabAbaBaBAbabABABabAbABaBAbabABABabAbaBaBAbabaBABabAbABaBAbabABABabAbaBaBAbabABABabAbABaBAbabaBABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababaBABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababaBABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababABABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbabABABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbaBABabAbabABaBAbabABABabAbaBABaBAbabbababABAABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaabaBAABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaabaBAABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaBBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaabABAABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbabABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbABBABabAbabABaBAbabaBABabAbaBABaBAbabbaBBABabAbabABaBAbabABABabAbaBABaBAbabbaBABBABabAbabABaBAbabaBABabAbaBABaBAbabbABBABabAbabABaBAbabABABabAbaBABaBAbabbaab",
+      "len": 3752,
+      "max_len": 3812,
+      "beam": 32,
+      "steps": 700,
+      "mem_gb": 35,
+      "cores": 4
+    },
+    {
+      "id": "exp_Positive_U34_V29_tailprune",
+      "route": "Experiment",
+      "title": "Controlled experiment: fin_Positive_U34_V29 with the linear tail-prune table and nothing else changed",
+      "would_prove": "the same identity as fin_Positive_U34_V29 (Positive34.lean)",
+      "engine": "bbeam",
+      "mode": "bidir-eq",
+      "max_trie_p": 6,
+      "lhs": "bbbaabbbababbbaabbbababbaaabbababb",
+      "rhs": "ababbaaabbababbbaabbbababbbaa",
+      "lhs_len": 34,
+      "rhs_len": 29,
+      "max_len": 68,
+      "beam": 60000,
+      "steps": 60,
+      "tail_prune": true
+    }
+  ],
+  "no_rung_jobs": [
+    "hww_row_*",
+    "exp_*",
+    "ctl_*"
+  ]
+}
