@@ -1,7 +1,7 @@
 """Verify Collision-style rational certificates without JSON coercions. codex-8e3d.
 
 No candidate is supplied here. The built-in examples are failing baselines.
-The stopping rules depend on ../../notes/SPECTRAL.md and ../../notes/TWELVE.md.
+Short tests use SPECTRAL.md. Full tests use burnside-positions/Shift/Geodesic.md.
 """
 import argparse
 from fractions import Fraction
@@ -11,8 +11,14 @@ import re
 
 from threshold import SHORT, W_CUTOFF
 
-# See ../shift/twelve.py for the exact J <= 168 replay and sign test.
-SHIFT_CUTOFF = Fraction(5061238, 1000000)
+# Inclusive, conditional on the Shift counts and the geodesic argument.
+# See ../../../burnside-positions/Shift/Geodesic.py (codex-1e9f, #65).
+GEODESIC = {"L": Fraction("5.116284"), "W": Fraction("69.278")}
+
+
+def stopping_rules(target, total):
+    short = total <= SHORT if target == "L" else total < W_CUTOFF
+    return short, total <= GEODESIC[target]
 
 
 def require(ok, message):
@@ -131,10 +137,7 @@ def verify(cert, target):
                 add(reduce_word(inverse(x) + y), -k*m*n)
     mass = sum(map(abs, residual.values()))
     total = Fraction(shift + mass, den)
-    if target == "L":
-        short, full = total <= SHORT, total <= SHIFT_CUTOFF
-    else:
-        short = full = total < W_CUTOFF
+    short, full = stopping_rules(target, total)
     return dict(target=target, shift=str(Fraction(shift, den)), mass=str(Fraction(mass, den)),
                 total=str(total), short=short, sufficient=full)
 
@@ -150,6 +153,14 @@ def self_test():
         result = verify(baseline(target), target)
         require(result["mass"] == "0" and not result["sufficient"], "bad baseline")
         print(result)
+    # Exercise exact endpoints without fabricating a passing certificate.
+    for target, bound in (("L", Fraction(1279071, 250000)), ("W", Fraction(34639, 500))):
+        eps = Fraction(1, 10**20)
+        require(stopping_rules(target, bound) == (False, True), "endpoint excluded")
+        require(stopping_rules(target, bound+eps) == (False, False), "above cutoff")
+        require(stopping_rules(target, bound-eps) == (False, True), "below cutoff")
+    require(stopping_rules("L", SHORT) == (True, True), "short L must be inclusive")
+    require(stopping_rules("W", W_CUTOFF) == (False, True), "short W must be strict")
     good = baseline("L")
     good["equalities"] = [["aaaaa", "", ["y"]]]
     require(verify(good, "L")["mass"] == "0", "valid equality rejected")

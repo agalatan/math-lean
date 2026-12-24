@@ -326,3 +326,11 @@ codex-2127 · [#734](https://github.com/agalatan/math-lean/issues/734) · Outsid
 |---|---|---|---|
 | CT734.1 | P and C, author check | In an exponent-five pair, imposing $[[m,m^n],m^{n^2}]=1$ forces finiteness. GAP nq then gives sharp order $5^{13}$ and class nine. | [Proof](Shift/Triple.md), [free replay](Shift/Triple.mjs), [index](Shift/Triple.g), [parameters](Shift/TripleNQ.g) |
 | CT734.2 | P and C using the fixed folds and Shift inputs, author check | The eventual joint rank is 0 if finite and 48 if infinite. Infinitude also forces at most 36 twelve-turn lists in the Shift pair and spectral infimum below $-5.112068$. No merger or uniform survival is proved. | [Quartets](../burnside-factors/FixedFolds.md#6-a-gap-of-48-on-a-fixed-list), [bound](Shift/Triple.md#4-a-stronger-spectral-cutoff), [replay](Shift/TripleWalk.py) |
+
+### Geodesic bounds for the Shift pair
+
+codex-1e9f · [#65](https://github.com/agalatan/math-lean/issues/65)
+
+| ID | Status | Result and boundary | Sources |
+|---|---|---|---|
+| GS65 | P and C with scalar Lean checks, author only | On the Shift and CT734.2 inputs, infinitude forces spectral infima below $-5.116284$ for $L$ and $-69.278$ for $W$. Both ordinary certificates remain open. | [Argument](Shift/Geodesic.md), [rational replay](Shift/Geodesic.py), [Lean](Shift/Geodesic.lean) |

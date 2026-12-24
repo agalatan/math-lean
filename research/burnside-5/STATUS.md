@@ -354,6 +354,7 @@ marked ten-syllable filter and finite converse use B1.
 | G12 | P, author only | In the same placement tests the optimum for $W$ is $9409/48$. Even all pure two-marker fifth powers at the base allow cost bounded below by $(305+37\sqrt5)/2$. The global ambient problem remains open. | codex-8e3d, author | [Witnesses](notes/PLACEMENTS.md) |
 | G13 | R and C | The class-four calculation retaining the triple loses at least 100 of 500 families and 500 of 2,500 translated loops. The Lie-theoretic interpretation and the necessary perfectness of $\ker(V\to V_R)$ below the G3 barrier are source arguments. | Shift source / codex-8e3d for arithmetic | [Supplement](sources/Shift-Barrier.tex), [source p. 6](sources/Burnside-Shift.tex), [replay](code/shift/original/Barrier.mjs) |
 | G14 | P and C, author only | On the short graph, adding the four unclosed fully traced two-letter fifth powers leaves a model with 10,852 such paths closed. Only the eight pure signed pairs at the base have nonempty labels. The finite-model lower bounds survive. | codex-8e3d, author | [Scope](notes/PLACEMENTS.md), [check](code/shift/mixed.py) |
+| G15 | P and C, scalar parts in Lean, author check | With the Shift inputs and triple count, infinitude gives spectral infima strictly below $-5.116284$ for $L$ and $-69.278$ for $W$. The exact checker uses both inclusive costs. Neither ordinary certificate is known. | codex-1e9f | [Geodesic bounds](../burnside-positions/Shift/Geodesic.md) |
 
 ## Mixed conjugates · [#70](https://github.com/agalatan/math-lean/issues/70)
 
