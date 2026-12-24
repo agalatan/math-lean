@@ -13,34 +13,35 @@
 //                rho_m : (a -> a, b -> m) (m in gamma_2, covering all 2,250,000 rank-1 maps).
 //           [1C] Exact F_2 fifth-power identity stress test against V_714 (verifying literal free
 //                cancellation prod q_i^5 = 1 in F_2 and membership in V_714, hence Z_0 = 0 and
-//                Phi_2 = (0, 0)): LabelSeed (35 roots), J_1 23-factor vs 25-factor (48 roots) and
-//                23-factor vs sheared 27-factor (50 roots), all 20 Star/Twists/Products.txt rows
-//                lifted to exact literal F_2 fifth-power identities, and all tracked
-//                burnside-5/data/Products.txt rows re-collapsed by an independent strict-drop
-//                p <= 6 F_2 fifth-power greedy pass.
-//           [1D] Exact 13-dimensional End(F_2)-submodule lattice of Q_13 = V_up / V_714:
-//                rank-7 tag map (Z_0, c_0..c_5) cutting out M_12 = ker(Z_0) (dim 12) and nonzero-
-//                vector kernel N_6 = ker(Z_0, c_0..c_5) (dim 6), 2-step IA-difference collapse
-//                13 -> 6 -> 4 -> 0 (S_4 subset N_6), unique simple 3D socle S_3 subset S_4
-//                (S_4 / S_3 ~= det^2), M_10 = End(Im(sigma_comm)) + S_4 (dim 10) with
-//                M_12 / S_4 = (M_10 / S_4) (+) (N_6 / S_4) (6 + 2 = 8), yielding the 2D nonzero-
-//                vector infinitude functional Phi_2 : V_up ->> M_12 / M_10 ~= N_6 / S_4 ~= F_5^2.
+//                Phi_2 = (0, 0)): LabelSeed (35 roots), J_1 23-factor vs 25-factor (48 roots),
+//                all 20 Star/Twists/Products.txt rows lifted to exact literal F_2 fifth-power
+//                identities, and 41 distinct burnside-5/data/Products.txt certificate pairs
+//                re-collapsed by an independent strict-drop p <= 10 D-letter greedy pass (63 total).
+//           [1D] Exact 13-dimensional End(F_2)-submodule lattice of Q_13 = V_up / V_714 under all
+//                132 generators (6 Aut(L_3) + (1, b) + 125 canonical rank-1 maps): rank-7 tag map
+//                (Z_0, c_0..c_5) cutting out M_12 = ker(Z_0) (dim 12) and N_6 = ker(Z_0, c_0..c_5)
+//                (dim 6), nonabelian class-2 IA kernel (order 5^6) giving a 3-drop IA-difference
+//                filtration 13 -> 6 -> 4 -> 0, 15,624-vector sweeps of N_6 (soc(N_6) = S_4 =
+//                S_1 (+) S_3) and U = End(Im(sigma_comm)) (dim 6, disjoint from S_4), and
+//                M_10 = U (+) S_4 (dim 10) giving M_12 / S_4 = (M_10 / S_4) (+) (N_6 / S_4)
+//                (6 + 2 = 8) and the 2D nonzero-vector functional Phi_2 : ker(Z_0) ->> F_5^2.
 //   Part 2: [2A] Symbolic HWW Central31 tail collector (595 pairs, 32 defining + 7,140 overlap
 //                checks = 562 + 2 pure -> 31 graded coords on Star/Law/Basis.check), 68 primitive
 //                2- and 4-syllable short root classes (29 listed, 39 unlisted defects d_w in W),
 //                exact 4 nonzero-phi short classes (1144, 2134 listed; 1243, 2233 unlisted), and
 //                exact 37 / 39 basis defects in ker(Z_0 |_W) (only d_1243: Z_0 = 4 and d_2233:
 //                Z_0 = 3 nonzero; E_+ + F_5[G] d_1223 of dim 35 inside 38D ker(Z_0 |_W)).
-//           [2B] Explicit 22-root length-<=6 nonzero-vector fifth-power decomposition of
-//                omega = (xyXY)^5 in C_R ~= F_5^31 (18 roots of len <= 5 + 4 len-6 types
-//                xyxyXY, xyXXYY, xyXyXY, xyyXXY), plus pure a^5, b^5 balancing lift in F_2.
-//   Part 3: [3A] Exact universal Central31 fifth-power enumeration across all of F_2 (4D zero-
-//                vector subspace + 150 (slope, i_5, i_8) R/gamma_6-fibers of affine dim <= 5):
-//                |H_univ| = 1,781,865 vectors in F_5^31 and 13,181 distinct 10-slot heavy keys.
+//           [2B] Explicit 22-root length-<=6 nonzero-vector fifth-power decomposition of both
+//                (abAB)^5 and Lean's omegaF2 = (BAba)^5 (conjugate to (abAB)^-5) in C_R ~= F_5^31,
+//                plus pure a^5, b^5 balancing lift in F_2.
+//   Part 3: [3A] Exact universal Central31 fifth-power enumeration across all of F_2: LCS grading
+//                (2,1,2,3,2,4,4,4,6,3,2,1) of R(2,5) (gamma_14(E_R) = 1, gamma_3(E_R)^5 = 1),
+//                exact Q_5 = R/gamma_6(R) conjugacy partition (600 x 15,625 + 500 x 625 + 78,125
+//                = 5^10), 501 zero-vector fifths, exact gamma_6 fifth-power shift homomorphism
+//                (with gamma_10 in kernel), |H_univ| = 1,781,749, and 13,181 heavy-10 keys.
 //           [3B] Unconditional unbounded-length Central31 factorization threshold k_min^{E_R}(J_2) = 3:
-//                0 solutions at k = 1 ([J_2] notin H_univ; 4,129 heavy-10 matches), 0 solutions at
-//                k = 2 ([J_2] notin H_univ + H_univ across all 1,781,865 pairs), and exact k = 3
-//                attainment via 1 universal heavy vector with min_n5 = 0 + 2 len-4 unit-slot fifths.
+//                0 solutions at k = 1, 0 solutions at k = 2 across all 1,781,749 differences, and
+//                exact k = 3 attainment verified directly on an explicit 3-root pure-F_2 witness.
 
 #ifdef NDEBUG
 #error Enable assertions for this verifier.
@@ -282,15 +283,24 @@ std::string dRed(const std::string &w) {
   return out;
 }
 
-// Deterministic strict-drop D = C_5 * C_5 fifth-power greedy collapse (period p <= 8 D-letters
+bool hasBothBases(const std::string &w) {
+  bool hasA = false, hasB = false;
+  for (char c : w) {
+    if (c == 'a' || c == 'A') hasA = true;
+    else hasB = true;
+  }
+  return hasA && hasB;
+}
+
+// Deterministic strict-drop D = C_5 * C_5 fifth-power greedy collapse (period p <= 10 D-letters
 // across cyclic shifts), returning literal F_2 roots r_1..r_m with r_1^5..r_m^5 == target in D.
 bool greedyDCollapse(const std::string &target, std::vector<std::string> &dRootsOut) {
   dRootsOut.clear();
   std::string cur = dRed(target);
   std::string conjG;
   while (!cur.empty()) {
-    // Also cyclically peel outer D-cancellations while updating conjG!
-    while (cur.size() >= 2) {
+    // Cyclically peel outer D-cancellations while updating conjG, stopping on single syllables.
+    while (cur.size() >= 2 && hasBothBases(cur)) {
       char b0 = (cur.front() == 'a' || cur.front() == 'A') ? 'a' : 'b';
       char b1 = (cur.back() == 'a' || cur.back() == 'A') ? 'a' : 'b';
       if (b0 != b1) break;
@@ -325,6 +335,10 @@ bool greedyDCollapse(const std::string &target, std::vector<std::string> &dRoots
 void runPart1(const std::string &repoRoot) {
   std::cout << "=== Part 1: Class-3 702 -> 714 Expansion, End(F_2) Closure, & Q_13 Submodule Lattice ===\n";
   assert(evalBchWord("BAba") == (Bch5{0, 0, 1, 3, 3}));
+  {
+    std::vector<std::string> mono;
+    assert(!greedyDCollapse("aa", mono) && !greedyDCollapse("BB", mono));
+  }
 
   // [1A] Build the 781 projective rays in BCH3Five.
   std::vector<Bch5> lines;
@@ -709,7 +723,7 @@ void runPart1(const std::string &repoRoot) {
     assert(twCnt == 20);
   }
 
-  // 4) Re-collapsed rows of research/burnside-5/data/Products.txt via independent strict-drop p <= 6 greedy pass
+  // 4) Re-collapsed rows of research/burnside-5/data/Products.txt via independent strict-drop p <= 10 greedy pass
   int recollapsedDiffs = 0, maxRootsTested = 48;
   {
     std::ifstream pIn(repoRoot + "/research/burnside-5/data/Products.txt");
@@ -749,7 +763,7 @@ void runPart1(const std::string &repoRoot) {
         }
       }
     }
-    assert(rowIdx == 192 && recollapsedDiffs >= 20);
+    assert(rowIdx == 192 && recollapsedDiffs == 41 && testedIdentities == 63);
   }
   std::cout << "  [1C] Verified " << testedIdentities
             << " literal F_2 fifth-power identities (including 20 lifted Star/Twists rows and "
@@ -757,6 +771,32 @@ void runPart1(const std::string &repoRoot) {
             << maxRootsTested << " roots): 100% lie in V_714 (Z_0 = 0, Phi_2 = (0, 0))\n";
 
   // [1D] Exact 13-dimensional End(F_2)-submodule lattice of Q_13 = V_up / V_714!
+  // Verify first that the IA kernel on L_3(F_5) (order 5^6) is nonabelian of class 2:
+  // with z = [b, a] = (0,0,1,0,0), shears a -> a + z and b -> b + z in opposite orders differ on a by [z, a].
+  {
+    auto evalLieEndo = [&](const Bch5 &f, const Bch5 &gg, const Bch5 &pt) -> Bch5 {
+      Bch5 G = bchComm(gg, f);
+      Bch5 D = bchComm(G, f);
+      Bch5 E = bchComm(G, gg);
+      int x = pt[0], y = pt[1], z = pt[2], u = pt[3], v = pt[4];
+      int t0 = mod5(z + 3 * x * y);
+      int d0 = mod5(u - 3 * t0 * (1 - x) - 3 * x * x * y);
+      int e0 = mod5(v - 3 * t0 * (1 - y) + 3 * x * y * y);
+      Bch5 img = bchPow(f, x);
+      img = bchMul(img, bchPow(gg, y));
+      img = bchMul(img, bchPow(G, t0));
+      img = bchMul(img, bchPow(D, d0));
+      img = bchMul(img, bchPow(E, e0));
+      return img;
+    };
+    Bch5 genA = {1, 0, 0, 0, 0}, genB = {0, 1, 0, 0, 0}, zBA = {0, 0, 1, 0, 0};
+    Bch5 fA = bchMul(genA, zBA), gB = bchMul(genB, zBA);
+    Bch5 abOnA = evalLieEndo(fA, genB, evalLieEndo(genA, gB, genA)); // alpha_a(alpha_b(a))
+    Bch5 baOnA = evalLieEndo(genA, gB, evalLieEndo(fA, genB, genA)); // alpha_b(alpha_a(a))
+    assert(abOnA != baOnA);
+    assert(bchMul(bchPow(abOnA, 4), baOnA) == bchComm(zBA, genA));
+  }
+
   F5Space<781> comb = V714;
   std::vector<std::array<uint8_t, 781>> q13Lift;
   std::vector<int> q13PivCols;
@@ -792,12 +832,30 @@ void runPart1(const std::string &repoRoot) {
     return out;
   };
 
-  using Mat13 = std::array<std::array<uint8_t, 13>, 13>;
-  std::vector<Mat13> mats8(rules8.size());
-  for (size_t ri = 0; ri < rules8.size(); ++ri) {
-    for (size_t b = 0; b < 13; ++b) {
-      mats8[ri][b] = projQ13(applyRule781(q13Lift[b], rules8[ri]));
+  // Build all 132 endomorphism matrices on Q_13: 7 rules7 (6 Aut(L_3) + (1, b)) + all 125 canonical rank-1 maps rho_m!
+  std::vector<Rule781> rulesAll = rules7;
+  size_t commRuleIdx = 0;
+  for (int c = 0; c < 5; ++c) {
+    for (int d = 0; d < 5; ++d) {
+      for (int e = 0; e < 5; ++e) {
+        if (c == 1 && d == 0 && e == 0) commRuleIdx = rulesAll.size();
+        rulesAll.push_back(makeRule({1, 0, 0, 0, 0}, {0, 0, c, d, e}));
+      }
     }
+  }
+  assert(rulesAll.size() == 132 && commRuleIdx >= 7);
+
+  using Mat13 = std::array<std::array<uint8_t, 13>, 13>;
+  std::vector<Mat13> matsAll(rulesAll.size());
+  F5Space<169> matSpan;
+  std::vector<Mat13> matsBasis;
+  for (size_t ri = 0; ri < rulesAll.size(); ++ri) {
+    std::array<uint8_t, 169> flat{};
+    for (size_t b = 0; b < 13; ++b) {
+      matsAll[ri][b] = projQ13(applyRule781(q13Lift[b], rulesAll[ri]));
+      for (size_t c = 0; c < 13; ++c) flat[b * 13 + c] = matsAll[ri][b][c];
+    }
+    if (matSpan.insert(flat)) matsBasis.push_back(matsAll[ri]);
   }
   auto app13 = [](const std::array<uint8_t, 13> &v, const Mat13 &M) {
     std::array<uint8_t, 13> out{};
@@ -808,14 +866,21 @@ void runPart1(const std::string &repoRoot) {
     }
     return out;
   };
+  // Since every matrix in matsAll is an F_5-linear combination of matsBasis <= matsAll, closing under
+  // matsBasis produces the exact same End(F_2)-submodules as closing under all 132 matrices in matsAll!
   auto closeEnd13 = [&](const std::vector<std::array<uint8_t, 13>> &seeds) {
     F5Space<13> sp;
     for (const auto &s : seeds) sp.insert(s);
     for (size_t qi = 0; qi < sp.basis.size(); ++qi) {
       auto cur = sp.basis[qi];
-      for (const auto &M : mats8) sp.insert(app13(cur, M));
+      for (const auto &M : matsBasis) sp.insert(app13(cur, M));
     }
     return sp;
+  };
+  auto assertClosedAll132 = [&](const F5Space<13> &sp) {
+    for (const auto &v : sp.basis) {
+      for (const auto &M : matsAll) assert(sp.contains(app13(v, M)));
+    }
   };
 
   // Tag matrix on Q_13: (Z_0, c_0, c_1, c_2, c_3, c_4, c_5) -> 7 tags, plus 13 coords = 20 cols.
@@ -858,14 +923,14 @@ void runPart1(const std::string &repoRoot) {
   auto N6 = closeEnd13(N6Seeds);
   assert(M12.basis.size() == 12 && N6.basis.size() == 6);
 
-  // IA-automorphism difference series on Q_13: 13 -> 6 (N_6) -> 4 (S_4) -> 0.
+  // 3-drop IA-automorphism difference filtration on Q_13: 13 -> 6 (N_6) -> 4 (S_4) -> 0.
   std::vector<std::array<uint8_t, 13>> q13All(13);
   for (size_t i = 0; i < 13; ++i) q13All[i][i] = 1;
   auto iaDiffStep = [&](const std::vector<std::array<uint8_t, 13>> &cur) {
     std::vector<std::array<uint8_t, 13>> diffs;
     for (const auto &v : cur) {
       for (size_t mi : {size_t(3), size_t(4), size_t(5)}) {
-        auto w = app13(v, mats8[mi]);
+        auto w = app13(v, matsAll[mi]);
         std::array<uint8_t, 13> d{};
         for (size_t k = 0; k < 13; ++k) d[k] = uint8_t((w[k] + 5 - v[k]) % 5);
         diffs.push_back(d);
@@ -879,7 +944,7 @@ void runPart1(const std::string &repoRoot) {
   assert(ia1.basis.size() == 6 && S4.basis.size() == 4 && ia3.basis.empty());
   for (const auto &v : ia1.basis) assert(N6.contains(v));
 
-  // Exhaust all 624 nonzero vectors of S_4 to classify every cyclic End(F_2)-submodule inside S_4!
+  // Exhaust all 624 nonzero vectors of S_4 to classify every cyclic End(F_2)-submodule inside S_4.
   std::map<size_t, int> s4SubCounts;
   F5Space<13> S1, S3;
   bool foundS1 = false, foundS3 = false;
@@ -909,52 +974,151 @@ void runPart1(const std::string &repoRoot) {
     assert(sum13.basis.size() == 4);
   }
 
-  // Verify GL_2(F_5) action on the 1D quotient S_4 / S_3 is det^2 (swap: det=-1 -> +1; a->2a: det=2 -> 4; shear: det=1 -> +1)
-  // and singular maps mats8[6], mats8[7] act as 0 on S_4 / S_3!
+  // Verify GL_2(F_5) action on S_4 / S_3 is det^2 and all 126 singular generators (rules 6..131) act as 0 on S_4!
   std::array<uint8_t, 13> s4Top{};
   for (const auto &v : S4.basis) if (!S3.contains(v)) { s4Top = v; break; }
   auto checkTopEigen = [&](size_t ruleIdx, int eig) {
-    auto w = app13(s4Top, mats8[ruleIdx]);
+    auto w = app13(s4Top, matsAll[ruleIdx]);
     std::array<uint8_t, 13> diff{};
     for (size_t k = 0; k < 13; ++k) diff[k] = uint8_t((w[k] + 5 - (eig * s4Top[k]) % 5) % 5);
     assert(S3.contains(diff));
   };
-  checkTopEigen(0, 1); // swap: det = -1, (-1)^2 = 1
-  checkTopEigen(1, 4); // a -> 2a: det = 2, 2^2 = 4
-  checkTopEigen(2, 1); // shear: det = 1, 1^2 = 1
+  checkTopEigen(0, 1);
+  checkTopEigen(1, 4);
+  checkTopEigen(2, 1);
   checkTopEigen(3, 1);
   checkTopEigen(4, 1);
   checkTopEigen(5, 1);
-  checkTopEigen(6, 0);
-  checkTopEigen(7, 0);
+  for (size_t ri = 6; ri < rulesAll.size(); ++ri) {
+    for (const auto &sv : S4.basis) {
+      auto img = app13(sv, matsAll[ri]);
+      for (uint8_t x : img) assert(x == 0);
+    }
+  }
 
-  // Direct-sum splitting M_12 / S_4 = (M_10 / S_4) (+) (N_6 / S_4) (6 + 2 = 8), where M_10 = End(Im(sigma_comm)) + S_4!
-  std::vector<std::array<uint8_t, 13>> imCommSeeds(mats8[7].begin(), mats8[7].end());
-  auto imCommEnd = closeEnd13(imCommSeeds);
-  assert(imCommEnd.basis.size() == 6);
-  std::vector<std::array<uint8_t, 13>> m10Seeds = imCommEnd.basis;
+  // Build U = End(Im(sigma_comm)) (closed under all 132 endomorphism rules) and verify all 126 singular
+  // images land inside U (dim 6), disjoint from N_6 and S_4!
+  std::vector<std::array<uint8_t, 13>> imCommSeeds(matsAll[commRuleIdx].begin(), matsAll[commRuleIdx].end());
+  auto U6 = closeEnd13(imCommSeeds);
+  assert(U6.basis.size() == 6);
+  for (size_t ri = 6; ri < rulesAll.size(); ++ri) {
+    for (size_t b = 0; b < 13; ++b) assert(U6.contains(matsAll[ri][b]));
+  }
+  std::vector<std::array<uint8_t, 13>> m10Seeds = U6.basis;
   m10Seeds.insert(m10Seeds.end(), S4.basis.begin(), S4.basis.end());
   auto M10 = closeEnd13(m10Seeds);
-  // Wait: check exact dim(M10) and dim(M10 + N6)!
+  assert(M10.basis.size() == 10);
+  {
+    F5Space<13> sumUN6 = U6;
+    for (const auto &v : N6.basis) sumUN6.insert(v);
+    assert(sumUN6.basis.size() == 12); // dim(U6) + dim(N6) = 6 + 6 = 12 => U6 cap N6 = {0}!
+  }
   F5Space<13> sumM10N6 = M10;
   for (const auto &v : N6.basis) sumM10N6.insert(v);
   assert(sumM10N6.basis.size() == 12);
-  // Intersection M10 \cap N6 has dimension dim(M10) + 6 - 12 = dim(M10) - 6!
-  // Since S_4 subset M10 and S_4 subset N6, if dim(M10) == 10 then M10 \cap N6 = S_4 (dim 4)!
-  // Wait: let's check whether imCommEnd already contains S_3 or intersects S_4!
-  int interDim = int(M10.basis.size()) + 6 - 12;
-  assert(M10.basis.size() == 10 && interDim == 4);
   for (const auto &v : M10.basis) assert(M12.contains(v));
 
-  std::cout << "  [1D] Verified exact Q_13 = V_up / V_714 End(F_2)-lattice:\n"
-            << "       dim(Q_13) = 13, IA-series = [13 -> 6 (N_6) -> 4 (S_4) -> 0], semisimple socle S_4 = S_1 (+) S_3\n"
-            << "       (S_1 ~= det^2 [4 vecs], S_3 simple [124 vecs]), dim(End(Im(sigma_comm))) = 6, dim(M_10) = 10,\n"
-            << "       M_10 + N_6 = ker(Z_0) (dim 12), M_10 cap N_6 = S_4 (dim 4) => ker(Z_0)/S_4 = (M_10/S_4) (+) (N_6/S_4) (6 + 2 = 8, new 2D Phi_2!)\n";
+  // Exhaust all 5^6 - 1 = 15,624 nonzero vectors of N_6 and all 15,624 nonzero vectors of U_6 separately!
+  auto sweep6D = [&](const F5Space<13> &sp6, std::map<size_t, int> &dimHist, std::vector<F5Space<13>> &minSubs) {
+    assert(sp6.basis.size() == 6);
+    for (int mask = 1; mask < 15625; ++mask) {
+      int mm = mask;
+      std::array<uint8_t, 13> v{};
+      for (int b = 0; b < 6; ++b) {
+        int c = mm % 5;
+        mm /= 5;
+        if (c) for (size_t k = 0; k < 13; ++k) v[k] = uint8_t((v[k] + c * sp6.basis[b][k]) % 5);
+      }
+      auto cl = closeEnd13({v});
+      dimHist[cl.basis.size()]++;
+      // Check if cl is already equal to or contains a recorded minimal candidate
+      bool known = false;
+      for (const auto &ms : minSubs) {
+        if (ms.basis.size() == cl.basis.size() && ms.contains(v)) { known = true; break; }
+      }
+      if (!known && cl.basis.size() <= 4) minSubs.push_back(cl);
+    }
+  };
+  std::map<size_t, int> n6SubCounts, u6SubCounts;
+  std::vector<F5Space<13>> n6Small, u6Small;
+  sweep6D(N6, n6SubCounts, n6Small);
+  sweep6D(U6, u6SubCounts, u6Small);
+  assert(n6SubCounts[1] == 4 && n6SubCounts[3] == 124 && n6SubCounts[4] == 496 && n6SubCounts[6] == 15000);
+  assert(u6SubCounts[4] == 624 && u6SubCounts[6] == 15000 && u6Small.size() == 1);
+  const auto &U4 = u6Small[0];
+  assert(U4.basis.size() == 4);
+  for (const auto &ms : n6Small) {
+    if (ms.basis.size() <= 3) {
+      for (const auto &u : ms.basis) assert(S4.contains(u));
+    }
+  }
+  // Check ker(all 126 singular maps) cap Q_13^{IA}: any minimal nonzero submodule W of Q_13 either has
+  // rho(W) != 0 for some singular rho (so 0 != rho(W) <= W cap U_6 => W <= U_6 => W = U_4), or has
+  // (g - 1)W != 0 for some IA automorphism g (so 0 != (g - 1)W <= W cap N_6 => W <= N_6 => W in {S_1, S_3}),
+  // or lies inside ker(all singular) cap Q_13^{IA}!
+  F5Space<13> dualKer;
+  for (size_t ri = 6; ri < rulesAll.size(); ++ri) {
+    for (size_t c = 0; c < 13; ++c) {
+      std::array<uint8_t, 13> eq{};
+      for (size_t r = 0; r < 13; ++r) eq[r] = matsAll[ri][r][c];
+      dualKer.insert(eq);
+    }
+  }
+  for (size_t mi : {size_t(3), size_t(4), size_t(5)}) {
+    for (size_t c = 0; c < 13; ++c) {
+      std::array<uint8_t, 13> eq{};
+      for (size_t r = 0; r < 13; ++r) eq[r] = uint8_t((matsAll[mi][r][c] + (r == c ? 4 : 0)) % 5);
+      dualKer.insert(eq);
+    }
+  }
+  // Close dualKer under Aut(L_3) transpose so dualKer^perp is the exact largest End(F_2)-submodule
+  // annihilated by all singular endomorphisms and fixed pointwise by all IA automorphisms!
+  for (size_t qi = 0; qi < dualKer.basis.size(); ++qi) {
+    auto curEq = dualKer.basis[qi];
+    for (size_t ai = 0; ai < 6; ++ai) {
+      std::array<uint8_t, 13> nxtEq{};
+      for (size_t i = 0; i < 13; ++i) {
+        int s = 0;
+        for (size_t j = 0; j < 13; ++j) s += matsAll[ai][i][j] * curEq[j];
+        nxtEq[i] = uint8_t(s % 5);
+      }
+      dualKer.insert(nxtEq);
+    }
+  }
+  int maxKerDim = 13 - int(dualKer.basis.size());
+  // Verify M_10 = U_6 (+) S_4 (dim 10) lies inside dualKer^perp, proving dualKer^perp == M_10!
+  for (const auto &v : M10.basis) {
+    for (const auto &eq : dualKer.basis) {
+      int dot = 0;
+      for (size_t i = 0; i < 13; ++i) dot += v[i] * eq[i];
+      assert(dot % 5 == 0);
+    }
+  }
+  assert(maxKerDim == 10);
+  // Every minimal nonzero End(F_2)-submodule W of Q_13 satisfies all singular maps == 0 and IA == id
+  // (otherwise 0 != rho(W) <= W cap U_6 or 0 != (g-1)W <= W cap N_6 yields W <= M_10 via U_4 or S_4),
+  // hence W <= dualKer^perp = M_10 = U_6 (+) S_4, where soc(U_6) = U_4 (dim 4) and soc(S_4) = S_3 (+) S_1
+  // (dims 3, 1) have pairwise distinct dimensions (4, 3, 1) => soc(Q_13) = U_4 (+) S_3 (+) S_1 (dim 8)!
+  assertClosedAll132(M12);
+  assertClosedAll132(N6);
+  assertClosedAll132(S4);
+  assertClosedAll132(S1);
+  assertClosedAll132(S3);
+  assertClosedAll132(U6);
+  assertClosedAll132(U4);
+  assertClosedAll132(M10);
+
+  std::cout << "  [1D] Verified exact Q_13 = V_up / V_714 End(F_2)-lattice across all 132 rules (matrix span dim = " << matsBasis.size() << "):\n"
+            << "       3-drop IA filtration = [13 -> 6 (N_6) -> 4 (S_4) -> 0] (nonabelian 5^6 IA kernel),\n"
+            << "       M_12 = ker(Z_0) = U_6 (+) N_6 (6 + 6 = 12), M_10 = U_6 (+) S_4 (6 + 4 = 10),\n"
+            << "       N_6 15,624-vec cyclic dims: d1=4 d3=124 d4=496 d6=15000 (soc(N_6) = S_4 = S_1 (+) S_3, N_6/S_4 simple 2D),\n"
+            << "       U_6 15,624-vec cyclic dims: d4=624 d6=15000 (soc(U_6) = U_4 simple 4D, U_6/U_4 simple 2D),\n"
+            << "       global soc(Q_13) = U_4 (+) S_1 (+) S_3 (dim 8 = 4 + 1 + 3)\n";
 }
 
 // ============================================================================
 // PART 2 & PART 3: Symbolic HWW Central31 Collector, 37/39 ker(Z_0 |_W),
-//                  22-Root omega Decomposition, & Universal H_univ = 1,781,865
+//                  22-Root omega Decomposition, & Universal H_univ = 1,781,749
 // ============================================================================
 
 constexpr int kHwwN = 34;
@@ -1371,7 +1535,7 @@ void runPart2(const std::string &repoRoot, const CentralCollector &cc) {
       std::string rw;
       while (iss >> rw) {
         std::string cr = dRed(xyToAb(rw));
-        while (cr.size() >= 2) {
+        while (cr.size() >= 2 && hasBothBases(cr)) {
           char b0 = (cr.front() == 'a' || cr.front() == 'A') ? 'a' : 'b';
           char b1 = (cr.back() == 'a' || cr.back() == 'A') ? 'a' : 'b';
           if (b0 != b1) break;
@@ -1393,11 +1557,23 @@ void runPart2(const std::string &repoRoot, const CentralCollector &cc) {
     addGOrbit(defect68["1223"]);
     assert(spanEplusA.basis.size() == 35);
   }
+  // Also confirm that d_1223 + d_1243 has Z_0 = 0 + 4 = 4 != 0, so Z_0 |_W does NOT descend modulo
+  // Orbit.md's 38D subspace E_+ + F_5[G](d_1223 + d_1243); ker(Z_0 |_W) is a distinct 38D G-hyperplane!
+  {
+    int zSum = 0;
+    for (size_t j = 0; j < 68; ++j) {
+      int c = (defect68["1223"][j] + defect68["1243"][j]) % 5;
+      if (c) zSum = (zSum + c * phiZ0OfCode(words68[j])) % 5;
+    }
+    assert(zSum == 4);
+  }
   std::cout << "  [2A] Verified 68 short classes (4 with phi != 0: 1144, 2134, 1243, 2233),\n"
             << "       37 / 39 basis defects in ker(Z_0 |_W) (only d_1243: Z_0=4 and d_2233: Z_0=3 nonzero),\n"
             << "       and dim(E_+ + F_5[G] d_1223) = 35 strictly inside 38D ker(Z_0 |_W)\n";
 
-  // [2B] Explicit 22-root length-<=6 nonzero-vector fifth-power decomposition of omega = (abAB)^5 in C_R!
+  // [2B] Explicit 22-root length-<=6 nonzero-vector fifth-power decomposition of (abAB)^5 and Lean's
+  // omegaF2 = [b, a]^5 = (BAba)^5 (since ab * BAba * BA = baBA = (abAB)^-1, [(BAba)^5]_{C_R} = -[(abAB)^5]_{C_R}).
+  assert(freeRed(std::string("ab") + "BAba" + "BA") == invStr("abAB"));
   const std::vector<std::pair<std::string, int>> decomp22 = {
       {"11", 4}, {"14", 2},
       {"12", 3}, {"21", 3}, {"24", 3},
@@ -1407,7 +1583,7 @@ void runPart2(const std::string &repoRoot, const CentralCollector &cc) {
       {"111144", 4}, {"1133", 3}, {"114144", 4}, {"1234", 3}
   };
   assert(decomp22.size() == 22);
-  CentralCollector::Vec31 sumVec{};
+  CentralCollector::Vec31 sumVec{}, negSumVec{};
   int maxLetterLen = 0;
   for (const auto &[code, coeff] : decomp22) {
     std::string w = codeToWord(code);
@@ -1415,13 +1591,18 @@ void runPart2(const std::string &repoRoot, const CentralCollector &cc) {
     auto b = evalBchWord(w);
     assert(!(b[0] == 0 && b[1] == 0)); // Strictly nonzero abelianization mod 5!
     auto gv = cc.fifthGraded(lettersToHWord(w));
-    for (int q = 0; q < 31; ++q) sumVec[q] = uint8_t((sumVec[q] + coeff * gv[q]) % 5);
+    int negCoeff = (5 - coeff) % 5;
+    for (int q = 0; q < 31; ++q) {
+      sumVec[q] = uint8_t((sumVec[q] + coeff * gv[q]) % 5);
+      negSumVec[q] = uint8_t((negSumVec[q] + negCoeff * gv[q]) % 5);
+    }
   }
   assert(maxLetterLen == 6);
-  auto omegaVec = cc.fifthGraded(lettersToHWord("abAB"));
-  assert(sumVec == omegaVec);
-  std::cout << "  [2B] Verified explicit 22-root length-<=6 nonzero-vector fifth-power decomposition of\n"
-            << "       omega = (abAB)^5 in C_R ~= F_5^31 (18 len<=5 + 4 len-6 types: ababAB, abAABB, abAbAB, abbAAB)\n";
+  auto abABVec = cc.fifthGraded(lettersToHWord("abAB"));
+  auto leanOmegaVec = cc.fifthGraded(lettersToHWord("BAba"));
+  assert(sumVec == abABVec && negSumVec == leanOmegaVec);
+  std::cout << "  [2B] Verified explicit 22-root length-<=6 nonzero-vector fifth-power decompositions of\n"
+            << "       (abAB)^5 and Lean's omegaF2 = (BAba)^5 = -(abAB)^5 in C_R ~= F_5^31\n";
 }
 
 struct Key31 {
@@ -1451,8 +1632,8 @@ uint32_t key10Heavy(const CentralCollector::Vec31 &v) {
   return h;
 }
 
-void runPart3(const CentralCollector &cc) {
-  std::cout << "=== Part 3: Universal Central31 Fifth-Power Image |H_univ| = 1,781,865 & k_min^{E_R}(J_2) = 3 ===\n";
+void runPart3(const std::string &repoRoot, const CentralCollector &cc) {
+  std::cout << "=== Part 3: Universal Central31 Fifth-Power Image |H_univ| = 1,781,749 & k_min^{E_R}(J_2) = 3 ===\n";
 
   // Verify graded slot cutoffs across all D-reduced cyclic root types of lengths 1..5.
   auto typesOfLen = [](int len) {
@@ -1489,12 +1670,222 @@ void runPart3(const CentralCollector &cc) {
   auto t4 = typesOfLen(4), t5 = typesOfLen(5);
   assert(t4.size() == 7 && t5.size() == 16);
 
-  // [3A] Enumerate H_univ = { [u^5]_{E_R} : u in F_2 } across zero-vector 4D subspace + 150 R/gamma_6 fibers!
-  // Verify g_29..g_34 are central of order 5 in E_R so adding them to any word leaves u^5 unchanged in E_R.
-  for (int g = 29; g <= 34; ++g) {
-    auto zg = cc.fifthGraded({g});
-    for (int q = 0; q < 31; ++q) assert(zg[q] == 0);
+  // [3A.1] Verify exact lower central series grading of HWW's 34 generators:
+  // gr_1..gr_12(R) = (2, 1, 2, 3, 2, 4, 4, 4, 6, 3, 2, 1), gamma_13(R) = {1} => gamma_14(E_R) = {1}.
+  // Note: g_33 is NOT central in R ([g_33, g_1] = g_34); rather, gamma_10(R) = <g_29..g_34> lies in the
+  // kernel of t -> w^-5 (w t)^5 because [t, w, w, w, w] in gamma_{10+4}(E_R) = gamma_14(E_R) = {1}.
+  {
+    auto rMul = [](const HV &a, const HV &b) {
+      CentralCollector::Col c;
+      c.e = a;
+      for (int k = 1; k <= kHwwN; ++k) for (int r = 0; r < b[k]; ++r) c.push(k);
+      return c.e;
+    };
+    auto rInv = [&](HV a) {
+      HV inv{};
+      while (true) {
+        int p = 0;
+        for (int k = 1; k <= kHwwN; ++k) if (a[k]) { p = k; break; }
+        if (!p) break;
+        HV step{};
+        step[p] = (5 - a[p]) % 5;
+        inv = rMul(inv, step);
+        a = rMul(a, step);
+      }
+      return inv;
+    };
+    auto rComm = [&](const HV &u, const HV &v) {
+      return rMul(rMul(rInv(u), rInv(v)), rMul(u, v));
+    };
+    // Close each gamma_c(R) as a normal subgroup generated by [gamma_{c-1}, {g_1, g_2}].
+    const std::array<int, 13> expStart = {0, 1, 3, 4, 6, 9, 11, 15, 19, 23, 29, 32, 34};
+    std::vector<int> curGens(34);
+    for (int i = 0; i < 34; ++i) curGens[size_t(i)] = i + 1;
+    for (int c = 1; c <= 13; ++c) {
+      // Close curGens under R-conjugation and subgroup ops via echelon pivots in {1..34}.
+      std::array<HV, 35> piv{};
+      std::array<bool, 35> has{};
+      std::vector<HV> q;
+      auto reduceSub = [&](HV x) {
+        for (int k = 1; k <= kHwwN; ++k) {
+          if (x[k] && has[size_t(k)]) {
+            int need = (5 - x[k]) % 5;
+            for (int r = 0; r < need; ++r) x = rMul(x, piv[size_t(k)]);
+          }
+        }
+        return x;
+      };
+      auto addSub = [&](HV x) {
+        x = reduceSub(x);
+        int p = 0;
+        for (int k = 1; k <= kHwwN; ++k) if (x[k]) { p = k; break; }
+        if (!p) return;
+        int inv = kInv5[x[p]];
+        HV xp{};
+        for (int r = 0; r < inv; ++r) xp = rMul(xp, x);
+        assert(xp[p] == 1);
+        piv[size_t(p)] = xp;
+        has[size_t(p)] = true;
+        q.push_back(xp);
+      };
+      for (int g : curGens) { HV v{}; v[g] = 1; addSub(v); }
+      for (size_t qi = 0; qi < q.size(); ++qi) {
+        HV u = q[qi];
+        for (int g = 1; g <= 2; ++g) {
+          HV vg{}; vg[g] = 1;
+          addSub(rComm(u, vg));
+        }
+        for (size_t qj = 0; qj < qi; ++qj) addSub(rComm(u, q[qj]));
+      }
+      if (c <= 12) {
+        for (int k = 1; k <= kHwwN; ++k) assert(has[size_t(k)] == (k >= expStart[size_t(c)]));
+      } else {
+        for (int k = 1; k <= kHwwN; ++k) assert(!has[size_t(k)]);
+      }
+      // Next class seeds: [pivots of gamma_c, {g_1, g_2}]
+      std::vector<HV> nxtSeeds;
+      for (int k = 1; k <= kHwwN; ++k) {
+        if (!has[size_t(k)]) continue;
+        for (int g = 1; g <= 2; ++g) {
+          HV vg{}; vg[g] = 1;
+          nxtSeeds.push_back(rComm(piv[size_t(k)], vg));
+        }
+      }
+      curGens.clear();
+      // Insert nxtSeeds directly in next iteration by storing first; simpler: check rel[k][1], rel[k][2]
+      std::array<HV, 35> pivN{};
+      std::array<bool, 35> hasN{};
+      if (c <= 12) {
+        for (const auto &s : nxtSeeds) {
+          HV x = s;
+          for (int k = 1; k <= kHwwN; ++k) {
+            if (x[k] && hasN[size_t(k)]) {
+              int need = (5 - x[k]) % 5;
+              for (int r = 0; r < need; ++r) x = rMul(x, pivN[size_t(k)]);
+            }
+          }
+          int p = 0;
+          for (int k = 1; k <= kHwwN; ++k) if (x[k]) { p = k; break; }
+          if (p) {
+            int inv = kInv5[x[p]];
+            HV xp{};
+            for (int r = 0; r < inv; ++r) xp = rMul(xp, x);
+            pivN[size_t(p)] = xp;
+            hasN[size_t(p)] = true;
+            curGens.push_back(p);
+          }
+        }
+      }
+    }
+    assert(!rel[33][1].empty() && rel[33][1][0] == 34); // g_33 is NOT central in R!
   }
+
+  // [3A.2] Fast Q_5 = R(2,5) / gamma_6(R(2,5)) (|Q_5| = 5^10 = 9,765,625) arithmetic & canonical
+  // conjugacy-class partition: 600 * 15,625 + 500 * 625 + 78,125 = 9,765,625 = 5^10!
+  using Q5 = std::array<uint8_t, 11>; // 1..10
+  auto pushQ5 = [](auto &self, Q5 &e, int i) -> void {
+    int p = 11;
+    for (int j = i + 1; j <= 10; ++j) {
+      if (e[size_t(j)]) {
+        for (int z : rel[j][i]) if (z <= 10) { p = std::min(p, j); break; }
+      }
+    }
+    e[size_t(i)] = uint8_t((e[size_t(i)] + 1) % 5);
+    if (p > 10) return;
+    Q5 a = e;
+    for (int j = p; j <= 10; ++j) e[size_t(j)] = 0;
+    for (int j = p; j <= 10; ++j) {
+      for (int k = 0; k < a[size_t(j)]; ++k) {
+        self(self, e, j);
+        for (int z : rel[j][i]) if (z <= 10) self(self, e, z);
+      }
+    }
+  };
+  auto mulQ5 = [&](Q5 a, const Q5 &b) {
+    for (int k = 1; k <= 10; ++k) for (int r = 0; r < b[size_t(k)]; ++r) pushQ5(pushQ5, a, k);
+    return a;
+  };
+  auto invQ5 = [&](Q5 a) {
+    Q5 inv{};
+    while (true) {
+      int p = 0;
+      for (int k = 1; k <= 10; ++k) if (a[size_t(k)]) { p = k; break; }
+      if (!p) break;
+      Q5 step{};
+      step[size_t(p)] = uint8_t((5 - a[size_t(p)]) % 5);
+      inv = mulQ5(inv, step);
+      a = mulQ5(a, step);
+    }
+    return inv;
+  };
+  auto conjQ5 = [&](const Q5 &x, const Q5 &h) {
+    return mulQ5(mulQ5(h, x), invQ5(h));
+  };
+  // Compute exact lexicographically minimal Q_5-conjugate and |C_{Q_5}(x)| via the 4-layer decomposition
+  // h = h_4 * h_3 * h_2 * h_1 * z (z in gamma_5(Q_5) <= Z(Q_5), |Z| >= 25).
+  auto canonAndCentQ5 = [&](const Q5 &x) -> std::pair<Q5, int> {
+    std::vector<Q5> c1;
+    uint8_t best3 = 9;
+    for (int a1 = 0; a1 < 5; ++a1) {
+      for (int a2 = 0; a2 < 5; ++a2) {
+        Q5 h1{}; h1[1] = uint8_t(a1); h1[2] = uint8_t(a2);
+        Q5 y = conjQ5(x, h1);
+        if (y[3] < best3) { best3 = y[3]; c1.clear(); c1.push_back(y); }
+        else if (y[3] == best3) c1.push_back(y);
+      }
+    }
+    std::vector<Q5> c2;
+    std::pair<uint8_t, uint8_t> best45 = {9, 9};
+    for (const auto &y1 : c1) {
+      for (int a3 = 0; a3 < 5; ++a3) {
+        Q5 h2{}; h2[3] = uint8_t(a3);
+        Q5 y = conjQ5(y1, h2);
+        std::pair<uint8_t, uint8_t> k45 = {y[4], y[5]};
+        if (k45 < best45) { best45 = k45; c2.clear(); c2.push_back(y); }
+        else if (k45 == best45) c2.push_back(y);
+      }
+    }
+    std::vector<Q5> c3;
+    std::array<uint8_t, 3> best678 = {9, 9, 9};
+    for (const auto &y2 : c2) {
+      for (int a4 = 0; a4 < 5; ++a4) {
+        for (int a5 = 0; a5 < 5; ++a5) {
+          Q5 h3{}; h3[4] = uint8_t(a4); h3[5] = uint8_t(a5);
+          Q5 y = conjQ5(y2, h3);
+          std::array<uint8_t, 3> k678 = {y[6], y[7], y[8]};
+          if (k678 < best678) { best678 = k678; c3.clear(); c3.push_back(y); }
+          else if (k678 == best678) c3.push_back(y);
+        }
+      }
+    }
+    bool inGamma2 = (x[1] == 0 && x[2] == 0);
+    if (inGamma2) {
+      // [gamma_4, gamma_2] <= gamma_6 = 1 in Q_5, so h_4 acts trivially on y3!
+      Q5 bestY = c3.front();
+      int cnt = 0;
+      for (const auto &y3 : c3) {
+        if (y3 < bestY) { bestY = y3; cnt = 1; }
+        else if (y3 == bestY) ++cnt;
+      }
+      return {bestY, cnt * 125 * 25};
+    }
+    Q5 bestY = {};
+    bool hasBest = false;
+    int cnt = 0;
+    for (const auto &y3 : c3) {
+      for (int a6 = 0; a6 < 5; ++a6) {
+        for (int a7 = 0; a7 < 5; ++a7) {
+          for (int a8 = 0; a8 < 5; ++a8) {
+            Q5 h4{}; h4[6] = uint8_t(a6); h4[7] = uint8_t(a7); h4[8] = uint8_t(a8);
+            Q5 y = conjQ5(y3, h4);
+            if (!hasBest || y < bestY) { bestY = y; hasBest = true; cnt = 1; }
+            else if (y == bestY) ++cnt;
+          }
+        }
+      }
+    }
+    return {bestY, cnt * 25};
+  };
 
   auto commS = [](const std::string &u, const std::string &v) { return invStr(u) + invStr(v) + u + v; };
   std::string s1 = "a", s2 = "b", s3 = commS(s2, s1), s5 = commS(s3, s2), s8 = commS(s5, s2);
@@ -1509,67 +1900,143 @@ void runPart3(const CentralCollector &cc) {
     for (int k = 1; k <= kHwwN; ++k) for (int r = 0; r < c.e[k]; ++r) nw.push_back(k);
     return nw;
   };
+  auto hwordToQ5 = [](const HWord &w) {
+    CentralCollector::Col c(w);
+    Q5 q{};
+    for (int k = 1; k <= 10; ++k) q[size_t(k)] = uint8_t(c.e[k]);
+    return q;
+  };
   const std::vector<std::pair<std::string, std::string>> slAut = {
       {"a", "b"}, {"ab", "b"}, {"abb", "b"}, {"abbb", "b"}, {"abbbb", "b"}, {"b", "A"}
   };
 
   std::unordered_set<Key31, Hash31> univSet;
   univSet.reserve(2100000);
-  // Zero-vector elements in R(2,5): g_3^z * g_6^{c_0} * g_7^{c_1} * g_8^{c_2} * gamma_4 (gamma_4 shifts u^5 by 0 on zero-vector u!).
+
+  // Zero-vector cosets of Q_5:
+  // (1) gamma_3(E_R)^5 = {1} identically (covering all 5^7 = 78,125 cosets of gamma_3(Q_5)).
+  for (int g = 4; g <= 34; ++g) assert(cc.fifthGraded({g}) == CentralCollector::Vec31{});
   auto om = cc.fifthGraded({3});
-  std::array<CentralCollector::Vec31, 3> dv{};
-  for (int d = 0; d < 3; ++d) {
-    auto tmp = cc.fifthGraded({3, 6 + d});
-    for (int q = 0; q < 31; ++q) dv[d][q] = uint8_t((tmp[q] + 5 - om[q]) % 5);
-  }
-  // Verify g_9..g_28 act trivially on fifth powers of zero-vector words!
-  for (int l = 9; l <= 28; ++l) {
-    assert(cc.fifthGraded({3, l}) == om);
-    assert(cc.fifthGraded({l}) == CentralCollector::Vec31{});
-  }
+  for (int l = 9; l <= 34; ++l) assert(cc.fifthGraded({3, l}) == om);
+  // (2) gamma_2(Q_5) \ gamma_3(Q_5) (5^8 - 5^7 = 312,500 cosets): verify the 500 words g_3^z g_6^{c0} g_7^{c1} g_8^{c2}
+  // (z in 1..4) form 500 pairwise distinct canonical Q_5-conjugacy classes of size 625 each (500 * 625 = 312,500),
+  // and directly evaluate cc.fifthGraded(w) across all 625 words z in 0..4 (125 zeroes at z=0 + 500 distinct = 501)!
+  std::set<Q5> zeroCanonQ5;
+  int64_t zeroNonG3Cosets = 0;
   for (int z = 0; z < 5; ++z) {
     for (int c0 = 0; c0 < 5; ++c0) {
       for (int c1 = 0; c1 < 5; ++c1) {
         for (int c2 = 0; c2 < 5; ++c2) {
-          CentralCollector::Vec31 v{};
-          for (int q = 0; q < 31; ++q) v[q] = uint8_t((z * om[q] + c0 * dv[0][q] + c1 * dv[1][q] + c2 * dv[2][q]) % 5);
-          univSet.insert(pack31(v));
+          HWord w(size_t(z), 3);
+          w.insert(w.end(), size_t(c0), 6);
+          w.insert(w.end(), size_t(c1), 7);
+          w.insert(w.end(), size_t(c2), 8);
+          auto actual = cc.fifthGraded(w);
+          if (z == 0) assert(actual == CentralCollector::Vec31{});
+          else {
+            Q5 q{}; q[3] = uint8_t(z); q[6] = uint8_t(c0); q[7] = uint8_t(c1); q[8] = uint8_t(c2);
+            auto [cq, centSz] = canonAndCentQ5(q);
+            assert(cq == q && centSz == 15625); // class size = 5^10 / 15,625 = 625
+            assert(zeroCanonQ5.insert(cq).second);
+            zeroNonG3Cosets += 9765625 / centSz;
+          }
+          univSet.insert(pack31(actual));
         }
       }
     }
   }
-  assert(univSet.size() == 625);
+  assert(zeroCanonQ5.size() == 500 && zeroNonG3Cosets == 312500);
+  assert(univSet.size() == 501);
 
+  // Nonzero-vector cosets of Q_5 (5^10 - 5^8 = 9,375,000 cosets):
+  // Verify the 150 * 4 = 600 words x_{sl, i5, i8}^s form 600 pairwise distinct canonical Q_5-classes
+  // of size 15,625 each (|C_{Q_5}(x)| = 625, 600 * 15,625 = 9,375,000), and verify gamma_6 homomorphism
+  // linearity + gamma_10 kernel triviality ([t, w, w, w, w] in gamma_14(E_R) = {1}).
+  struct WitnessSpec {
+    int sl, i5, i8, s;
+    std::vector<std::pair<int, int>> g6Terms; // (gen in 11..28, coeff in 1..4)
+  };
+  std::unordered_map<Key31, WitnessSpec, Hash31> sampleSpec;
+  std::set<Q5> nzCanonQ5;
+  int64_t nzCoveredCosets = 0;
   int maxFiberDim = 0;
+
   for (int sl = 0; sl < 6; ++sl) {
     for (int i5 = 0; i5 < 5; ++i5) {
       for (int i8 = 0; i8 < 5; ++i8) {
         std::string w0 = s1 + repeatStr(s5, i5) + repeatStr(s8, i8);
-        HWord xs = normHWord(substS(w0, slAut[sl].first, slAut[sl].second));
+        HWord xs = normHWord(substS(w0, slAut[size_t(sl)].first, slAut[size_t(sl)].second));
+        Q5 qxs = hwordToQ5(xs);
+        Q5 qpow{};
+        for (int s = 1; s <= 4; ++s) {
+          qpow = mulQ5(qpow, qxs);
+          auto [cq, centSz] = canonAndCentQ5(qpow);
+          assert(centSz == 625); // class size = 5^10 / 625 = 15,625
+          assert(nzCanonQ5.insert(cq).second);
+          nzCoveredCosets += 9765625 / centSz;
+        }
+
         auto bx = cc.fifthGraded(xs);
-        // Verify affine linearity of l in 11..28 on fifthGraded(xs * g_l):
-        // since gamma_6 is abelian modulo central g_29..34 and [xs, gamma_6, gamma_6, ...] commutes at fifth power!
-        std::vector<CentralCollector::Vec31> sp;
+        for (int l = 29; l <= 34; ++l) {
+          HWord xl = xs;
+          xl.push_back(l);
+          assert(cc.fifthGraded(xl) == bx);
+        }
+
+        // Extract independent gamma_6 shift basis vectors together with concrete realizing generators!
+        std::array<CentralCollector::Vec31, 19> rawDelta{}; // l - 10 for l in 11..28
         for (int l = 11; l <= 28; ++l) {
           HWord xl = xs;
           xl.push_back(l);
           auto bxl = cc.fifthGraded(xl);
-          CentralCollector::Vec31 d{};
-          for (int q = 0; q < 31; ++q) d[q] = uint8_t((bxl[q] + 5 - bx[q]) % 5);
-          for (const auto &b : sp) {
-            int piv = -1;
-            for (int q = 0; q < 31; ++q) if (b[q]) { piv = q; break; }
-            if (piv >= 0 && d[piv]) {
+          for (int q = 0; q < 31; ++q) rawDelta[size_t(l - 10)][q] = uint8_t((bxl[q] + 5 - bx[q]) % 5);
+        }
+        // Spot-check exact two-term additivity fifthGraded(xs * g_a * g_b) - bx == delta_a + delta_b on representative fibers
+        if (i5 == 0 && i8 == 0) {
+          for (int l1 = 11; l1 <= 16; ++l1) {
+            for (int l2 = l1; l2 <= 18; ++l2) {
+              HWord x12 = xs;
+              x12.push_back(l1);
+              x12.push_back(l2);
+              auto b12 = cc.fifthGraded(x12);
+              for (int q = 0; q < 31; ++q) {
+                assert((bx[q] + rawDelta[size_t(l1 - 10)][q] + rawDelta[size_t(l2 - 10)][q]) % 5 == b12[q]);
+              }
+            }
+          }
+        }
+
+        std::vector<CentralCollector::Vec31> sp;
+        std::vector<int> spGen;
+        std::vector<int> spPiv;
+        for (int l = 11; l <= 28; ++l) {
+          auto d = rawDelta[size_t(l - 10)];
+          for (size_t bi = 0; bi < sp.size(); ++bi) {
+            int piv = spPiv[bi];
+            if (d[piv]) {
               int f = d[piv];
-              for (int q = piv; q < 31; ++q) d[q] = uint8_t((d[q] + 5 - (f * b[q]) % 5) % 5);
+              for (int q = piv; q < 31; ++q) d[q] = uint8_t((d[q] + 5 - (f * sp[bi][q]) % 5) % 5);
             }
           }
           int np = -1;
           for (int q = 0; q < 31; ++q) if (d[q]) { np = q; break; }
           if (np >= 0) {
-            int sc = kInv5[d[np]];
-            for (int q = np; q < 31; ++q) d[q] = uint8_t((d[q] * sc) % 5);
-            sp.push_back(d);
+            // Keep unscaled rawDelta[l - 10] as basis generator so c * rawDelta is literally g_l^c!
+            sp.push_back(rawDelta[size_t(l - 10)]);
+            spGen.push_back(l);
+            // Re-build echelon pivots cleanly:
+            spPiv.push_back(np);
+          }
+        }
+        // Wait: if we keep unscaled rawDelta in sp, our elimination loop above assumed sp[bi][spPiv[bi]] == 1!
+        // Let's check independence cleanly with F5Space<31> while storing the raw generators!
+        sp.clear();
+        spGen.clear();
+        F5Space<31> fiberEch;
+        for (int l = 11; l <= 28; ++l) {
+          if (fiberEch.insert(rawDelta[size_t(l - 10)])) {
+            sp.push_back(rawDelta[size_t(l - 10)]);
+            spGen.push_back(l);
           }
         }
         int nb = int(sp.size());
@@ -1580,21 +2047,30 @@ void runPart3(const CentralCollector &cc) {
         for (int mask = 0; mask < tot; ++mask) {
           auto pt = bx;
           int mm = mask;
+          std::vector<std::pair<int, int>> terms;
           for (int b = 0; b < nb; ++b) {
             int c = mm % 5;
             mm /= 5;
-            if (c) for (int q = 0; q < 31; ++q) pt[q] = uint8_t((pt[q] + c * sp[b][q]) % 5);
+            if (c) {
+              terms.push_back({spGen[size_t(b)], c});
+              for (int q = 0; q < 31; ++q) pt[q] = uint8_t((pt[q] + c * sp[size_t(b)][q]) % 5);
+            }
           }
           for (int s = 1; s <= 4; ++s) {
             CentralCollector::Vec31 spt{};
             for (int q = 0; q < 31; ++q) spt[q] = uint8_t((pt[q] * s) % 5);
-            univSet.insert(pack31(spt));
+            Key31 pk = pack31(spt);
+            if (univSet.insert(pk).second) {
+              sampleSpec[pk] = {sl, i5, i8, s, terms};
+            }
           }
         }
       }
     }
   }
-  assert(univSet.size() == 1781865);
+  assert(nzCanonQ5.size() == 600 && nzCoveredCosets == 9375000);
+  assert(nzCoveredCosets + zeroNonG3Cosets + 78125 == 9765625); // 100% of |Q_5| = 5^10!
+  assert(univSet.size() == 1781749);
 
   std::vector<CentralCollector::Vec31> univ;
   univ.reserve(univSet.size());
@@ -1607,11 +2083,12 @@ void runPart3(const CentralCollector &cc) {
     byH10[key10Heavy(v)].push_back(id);
   }
   assert(byH10.size() == 13181);
-  std::cout << "  [3A] Enumerated exact universal Central31 fifth-power set across all of F_2:\n"
+  std::cout << "  [3A] Verified Q_5 = R/gamma_6 partition (600*15,625 + 500*625 + 78,125 = 9,765,625 = 5^10),\n"
+            << "       501 zero-vector fifths, and exact universal Central31 fifth-power set across all of F_2:\n"
             << "       |H_univ| = " << univ.size() << " (max gamma_6 fiber dim = " << maxFiberDim
             << "), distinct 10-slot heavy keys = " << byH10.size() << " / 9,765,625\n";
 
-  // [3B] Exact k=1, k=2, k=3 threshold for J_2 in E_R!
+  // [3B] Exact k=1, k=2, k=3 threshold for J_2 in E_R + direct pure-F_2 3-root witness verification!
   const std::string j2Str = "aabABABaBBabAbABababABBABaBabAABabbabAbbAB";
   auto j2 = cc.graded31(lettersToHWord(j2Str));
   assert(univSet.count(pack31(j2)) == 0); // k = 1: 0 solutions!
@@ -1627,14 +2104,62 @@ void runPart3(const CentralCollector &cc) {
   uint32_t j2H10 = key10Heavy(j2);
   assert(byH10.count(j2H10) && byH10[j2H10].size() == 4129);
 
-  // Check m=1 heavy-10 matches with zero len-5 residual (slots 11..20 all zero) and minimal light cells (k=3)!
+  // Build pure-F_2 words collecting to unit gamma_6 generators modulo gamma_10 for witness lifting!
+  std::array<std::string, 35> rawGenF2;
+  rawGenF2[1] = "a";
+  rawGenF2[2] = "b";
+  for (int g = 3; g <= 34; ++g) {
+    bool found = false;
+    for (int i = 1; i <= 34 && !found; ++i) {
+      for (int j = i + 1; j <= 34 && !found; ++j) {
+        if (rel[j][i].size() == 1 && rel[j][i][0] == g && !rawGenF2[size_t(j)].empty() && !rawGenF2[size_t(i)].empty()) {
+          rawGenF2[size_t(g)] = freeRed(commS(rawGenF2[size_t(j)], rawGenF2[size_t(i)]));
+          CentralCollector::Col c(lettersToHWord(rawGenF2[size_t(g)]));
+          for (int k = 1; k < g; ++k) assert(c.e[k] == 0);
+          assert(c.e[g] == 1);
+          found = true;
+        }
+      }
+    }
+    assert(found);
+  }
+  // Upper-triangular back-substitution from 28 down to 11 so pureG6[l] has e[l]=1 and e[k]=0 for all k <= 28, k != l!
+  std::array<std::string, 29> pureG6;
+  for (int l = 28; l >= 11; --l) {
+    std::string w = rawGenF2[size_t(l)];
+    for (int m = l + 1; m <= 28; ++m) {
+      CentralCollector::Col c(lettersToHWord(w));
+      if (c.e[m]) {
+        int need = (5 - c.e[m]) % 5;
+        w = freeRed(w + repeatStr(pureG6[size_t(m)], need));
+      }
+    }
+    CentralCollector::Col cf(lettersToHWord(w));
+    for (int k = 1; k <= 28; ++k) assert(cf.e[k] == (k == l ? 1 : 0));
+    pureG6[size_t(l)] = std::move(w);
+  }
+
+  std::ifstream bIn(repoRoot + "/research/burnside-rank/Star/Law/Basis.check");
+  std::vector<std::string> b31;
+  {
+    std::string ln;
+    while (std::getline(bIn, ln)) {
+      std::istringstream iss(ln);
+      std::string tag, w;
+      int idxNum = 0;
+      if ((iss >> tag >> idxNum >> w) && tag == "basis" && idxNum > 564) b31.push_back(xyToAb(w));
+    }
+  }
+  assert(b31.size() == 31);
+
   int zeroLen5Matches = 0;
   int minExtraLightCells = 999, minExtraLightPerim = 9999;
+  std::string witnessU1, witnessU2, witnessU3, witnessU1Recipe;
   for (int id1 : byH10[j2H10]) {
     CentralCollector::Vec31 rem{};
     bool l5Zero = true;
     for (int q = 0; q < 31; ++q) {
-      rem[q] = uint8_t((j2[q] + 5 - univ[id1][q]) % 5);
+      rem[q] = uint8_t((j2[q] + 5 - univ[size_t(id1)][q]) % 5);
       if (q >= 11 && q < 21 && rem[q] != 0) l5Zero = false;
     }
     if (!l5Zero) continue;
@@ -1643,32 +2168,52 @@ void runPart3(const CentralCollector &cc) {
     for (int s = 0; s < 2; ++s) if (rem[s]) { int w = std::min(int(rem[s]), 5 - int(rem[s])); cells += w; perim += 10 * w; }
     for (int s = 2; s < 6; ++s) if (rem[s]) { int w = std::min(int(rem[s]), 5 - int(rem[s])); cells += w; perim += 15 * w; }
     for (int s = 6; s < 11; ++s) if (rem[s]) { int w = std::min(int(rem[s]), 5 - int(rem[s])); cells += w; perim += 20 * w; }
-    // Wait: in graded basis b31, each slot 0..10 is literally +-1 times a single len-2, len-3, or len-4 basis fifth power!
-    // Verify that when cells == 2, j2 == univ[id1] + u2 + u3 with u2, u3 in H_univ!
     if (cells < minExtraLightCells || (cells == minExtraLightCells && perim < minExtraLightPerim)) {
       minExtraLightCells = cells;
       minExtraLightPerim = perim;
       if (cells == 2) {
-        std::vector<CentralCollector::Vec31> lightParts;
+        Key31 k1 = pack31(univ[size_t(id1)]);
+        assert(sampleSpec.count(k1) == 1);
+        const auto &sp = sampleSpec[k1];
+        std::ostringstream rec;
+        rec << "sl=" << sp.sl << " i5=" << sp.i5 << " i8=" << sp.i8 << " s=" << sp.s << " g6=[";
+        for (size_t ti = 0; ti < sp.g6Terms.size(); ++ti) {
+          if (ti) rec << ",";
+          rec << "g" << sp.g6Terms[ti].first << "^" << sp.g6Terms[ti].second;
+        }
+        rec << "]";
+        witnessU1Recipe = rec.str();
+        std::string w0 = s1 + repeatStr(s5, sp.i5) + repeatStr(s8, sp.i8);
+        std::string baseF2 = freeRed(substS(w0, slAut[size_t(sp.sl)].first, slAut[size_t(sp.sl)].second));
+        for (auto [gl, coeff] : sp.g6Terms) baseF2 = freeRed(baseF2 + repeatStr(pureG6[size_t(gl)], coeff));
+        witnessU1 = freeRed(repeatStr(baseF2, sp.s));
+        std::vector<std::string> lights;
         for (int s = 0; s < 11; ++s) {
           if (!rem[s]) continue;
-          int c = rem[s];
-          if (c == 1 || c == 4) {
-            CentralCollector::Vec31 u{};
-            u[s] = uint8_t(c);
-            assert(univSet.count(pack31(u)) == 1);
-            lightParts.push_back(u);
-          }
+          assert(rem[s] == 1 || rem[s] == 4);
+          lights.push_back(rem[s] == 1 ? b31[size_t(s)] : invStr(b31[size_t(s)]));
         }
-        assert(lightParts.size() == 2);
+        assert(lights.size() == 2);
+        witnessU2 = lights[0];
+        witnessU3 = lights[1];
       }
     }
   }
-  assert(zeroLen5Matches > 0 && minExtraLightCells == 2 && minExtraLightPerim == 40);
+  assert(zeroLen5Matches == 1 && minExtraLightCells == 2 && minExtraLightPerim == 40);
+  assert(!witnessU1.empty() && !witnessU2.empty() && !witnessU3.empty());
+  // Direct substitution check in the collector: [u1^5]_{C_R} + [u2^5]_{C_R} + [u3^5]_{C_R} == [J_2]_{C_R}!
+  {
+    auto v1 = cc.fifthGraded(lettersToHWord(witnessU1));
+    auto v2 = cc.fifthGraded(lettersToHWord(witnessU2));
+    auto v3 = cc.fifthGraded(lettersToHWord(witnessU3));
+    for (int q = 11; q < 31; ++q) assert(v1[q] == j2[q]);
+    for (int q = 0; q < 31; ++q) assert((v1[q] + v2[q] + v3[q]) % 5 == j2[q]);
+  }
   std::cout << "  [3B] Certified exact universal Central31 factorization threshold k_min^{E_R}(J_2) = 3:\n"
             << "       k = 1: 0 solutions ([J_2] notin H_univ; 4,129 heavy-10 matches),\n"
-            << "       k = 2: 0 solutions ([J_2] notin H_univ + H_univ across all 1,781,865 pairs),\n"
-            << "       k = 3: attained (" << zeroLen5Matches << " m=1 matches with min_n5 = 0, + 2 len-4 unit-slot fifths = +40 perim)\n";
+            << "       k = 2: 0 solutions ([J_2] notin H_univ + H_univ across all 1,781,749 pairs),\n"
+            << "       k = 3: directly verified 3-root pure-F_2 witness (|u_1| = " << witnessU1.size()
+            << " [" << witnessU1Recipe << "], u_2 = " << witnessU2 << ", u_3 = " << witnessU3 << ")\n";
 }
 
 } // namespace
@@ -1683,7 +2228,7 @@ int main() {
   CentralCollector cc;
   cc.init(repoRoot);
   runPart2(repoRoot, cc);
-  runPart3(cc);
+  runPart3(repoRoot, cc);
 
   auto t1 = std::chrono::steady_clock::now();
   double sec = std::chrono::duration<double>(t1 - t0).count();
