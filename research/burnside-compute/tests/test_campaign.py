@@ -366,16 +366,27 @@ class Memory(unittest.TestCase):
         self.assertEqual([sl["cores"] for sl in fleet.compute_host_slot_budget(host(), max_share=0.9, slot_cores=8)[2]],
                          [8, 8, 8, 8, 8, 3])
 
-    def test_a_rung_can_stop_at_a_memory_cap(self):
+    def test_a_rung_above_its_memory_cap_is_tracked_but_not_launched(self):
         base = dict(id="b", engine="bbeam", mode="collapse", beam=60000, steps=60, max_len=84)
         rungs = [dict(name="r2", beam_mul=4, steps_add=20, max_len_add=12),
-                 dict(name="r3", beam_mul=4, steps_add=20, max_len_add=12, max_mem_gb=34)]
-        got = [e["id"] for e in fleet.expand_campaign([base], dict(rungs=rungs))]
-        self.assertEqual(got, ["b__r2"])                         # rung 3 would need 124 GB
+                 dict(name="r3", beam_mul=4, steps_add=20, max_len_add=12, max_mem_gb=34),
+                 dict(name="r4", beam_mul=1, steps_add=0, max_len_add=0)]
+        got = {e["id"]: e.get("no_launch") for e in fleet.expand_campaign([base], dict(rungs=rungs))}
+        self.assertEqual(list(got), ["b__r2", "b__r3", "b__r4"])     # all stay in the manifest
+        self.assertIsNone(got["b__r2"])
+        self.assertIn("above the cap of 34G", got["b__r3"])
+        self.assertTrue(got["b__r4"])                                  # and so does every later rung
         light = dict(base, id="l", beam=2000)
-        self.assertEqual([e["id"] for e in fleet.expand_campaign([light], dict(rungs=rungs))], ["l__r2", "l__r3"])
+        self.assertEqual([e.get("no_launch") for e in fleet.expand_campaign([light], dict(rungs=rungs[:2]))], [None, None])
         with self.assertRaises(ValueError):
             fleet.expand_campaign([base], dict(rungs=[dict(rungs[1], max_mem_gb=1)]))
+        # The queue never starts it, a live run of it is still evaluated, and --jobs can name it.
+        specs = [dict(id="b", claim="c"), dict(id="b__r2", claim="c", after="b", no_launch="needs 124G")]
+        done = dict(hosts=[dict(host="h", reachable=True, proof_scan_complete=True, job_metas={
+            "b": dict(job="b", state="FINISHED_NO_HIT", claim="c")})])
+        pick = lambda **kw: [sp["id"] for sp in fleet.select_jobs_for_launch(specs, done, 5, **kw)]
+        self.assertEqual(pick(), [])
+        self.assertEqual(pick(only={"b__r2"}), ["b__r2"])
 
     def test_no_rung_jobs(self):
         got = fleet.expand_campaign([dict(id="a"), dict(id="hww_1")],

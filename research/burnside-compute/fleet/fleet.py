@@ -975,7 +975,7 @@ def expand_campaign(base_jobs: list, campaign: dict) -> list:
             continue
         if any(raw["id"] == x or (x.endswith("*") and raw["id"].startswith(x[:-1])) for x in skip):
             continue
-        prev = raw["id"]
+        prev, over = raw["id"], ""
         beam, steps, max_len = int(raw.get("beam", 60000)), int(raw.get("steps", 60)), int(raw.get("max_len", 84))
         for r in rungs:
             if not isinstance(r, dict) or set(r) - _RUNG_KEYS or not re.fullmatch(r"r[0-9]+", str(r.get("name"))):
@@ -988,14 +988,19 @@ def expand_campaign(base_jobs: list, campaign: dict) -> list:
             if "mem_gb" in raw:
                 e["mem_gb"] = int(math.ceil(raw["mem_gb"] * beam * steps
                                             / (int(raw.get("beam", 60000)) * int(raw.get("steps", 60)))))
-            # A rung may carry `max_mem_gb`: a chain stops before the rung that would need more
-            # (a 166 GB search holds a host for half a day and leaves its other cores idle).
+            # A rung may carry `max_mem_gb`: a rung that would need more, and every rung after it
+            # in the chain, is not launched (a 166 GB search holds a host for half a day and
+            # leaves its other cores idle). It stays in the manifest: a run of it that is already
+            # live, and any proof it finds, is tracked like every other search.
             cap = r.get("max_mem_gb")
             if cap is not None:
                 if type(cap) is not int or cap < MIN_SLOT_MEM_GB:
                     raise ValueError(f"campaign: invalid rung {r!r}")
-                if e.get("mem_gb", estimate_mem_gb(beam, steps, str(raw.get("mode", "")))) > cap:
-                    break
+                need = e.get("mem_gb", estimate_mem_gb(beam, steps, str(raw.get("mode", ""))))
+                if need > cap:
+                    over = f"needs {need}G, above the cap of {cap}G for rung {r['name']}"
+            if over:
+                e["no_launch"] = over
             out.append(e)
             prev = e["id"]
     return out
@@ -1275,6 +1280,8 @@ def _build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict =
             if mem_own is not None and (type(mem_own) is not int or mem_own < MIN_SLOT_MEM_GB):
                 raise ValueError(f"Preflight failed for {jid}: mem_gb must be an integer >= {MIN_SLOT_MEM_GB}")
             specs[-1]["mem_gb_need"] = mem_own or estimate_mem_gb(beam, steps, mode)
+        if raw.get("no_launch"):
+            specs[-1]["no_launch"] = str(raw["no_launch"])
         after = raw.get("after")
         if after is not None:
             if after not in seen_ids or after == jid:
@@ -1480,6 +1487,8 @@ def select_jobs_for_launch(specs: list, fleet_state: dict, max_count: int, rerun
             continue  # one search of a chain at a time: base and rungs never run side by side
         if any(x != sp["id"] and x.startswith(root_of[sp["id"]] + "__") for x in former_busy):
             continue  # a rung that the campaign no longer lists is still live or unresolved
+        if sp.get("no_launch") and sp["id"] not in (only or ()):
+            continue  # tracked, never started by the queue; naming it with --jobs is a deliberate act
         if "after" in sp:
             # A rung waits for the search before it to end with no hit (never skipped by
             # --rerun-finished), and never runs beside it: not while a retry of that search is
