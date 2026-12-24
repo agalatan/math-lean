@@ -36,8 +36,14 @@ this gives $w=1$.
 The code rejects an ineligible map. `--no-mirror` disables these meetings.
 For a compatible seed the engine may store the lesser of a cyclic word and
 $\theta(u)=\tau_b(u^{-1})$, where $\tau_b$ inverts $b$. It records each flip
-and unfolds the literal paths on output. The signed reversals in linear
-mode serve a different purpose. A reversal exchanging the two seeds can
+and unfolds the literal paths on output. In conjugacy mode this requires
+[`--fold-conj`](../README.md) and both seeds must be
+fixed by $\theta$ up to rotation. If the two paths reach opposite
+orientations, the engine changes the orientation of the second path
+before emission. The verifier still checks equal cyclic endpoints.
+
+The signed reversals in linear mode serve a different purpose.
+A reversal exchanging the two seeds can
 turn a path on one side into a path from the other seed. `--no-mirror`
 also disables these reflections.
 
