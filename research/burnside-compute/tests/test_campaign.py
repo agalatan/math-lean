@@ -1,0 +1,236 @@
+"""[claude-7c94] Campaign controls of the fleet: rungs, extra jobs, slots, share, stop by name.
+Never contacts a host or signals a process."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "fleet"))
+import fleet
+
+CLAIM = dict(mode="collapse", target="aaaaa", max_root_len=0)
+BASE = dict(id="light", mode="collapse", claim=CLAIM, search_sig=dict(beam=10))
+R2 = dict(id="light__r2", mode="collapse", claim=CLAIM, search_sig=dict(beam=40), after="light")
+R3 = dict(id="light__r3", mode="collapse", claim=CLAIM, search_sig=dict(beam=160), after="light__r2")
+OTHER = dict(id="other", mode="collapse", claim=dict(CLAIM, target="bbbbb"), search_sig=dict(beam=10))
+
+
+def host(name="h1", nproc=48, free=48, mem_gb=96, **kw):
+    h = dict(host=name, reachable=True, nproc=nproc, free_cores_est=free, bins_ready=True,
+             mem_total_kib=mem_gb << 20, mem_avail_kib=mem_gb << 20, disk_avail_kib=50 << 20,
+             processes=[], job_metas={}, verified_certs=[], proof_scan_complete=True)
+    h.update(kw)
+    return h
+
+
+def no_hit(sp):
+    return dict(job=sp["id"], run_id="r-" + sp["id"], state="FINISHED_NO_HIT", live=False,
+                claim=sp["claim"], search_sig=sp["search_sig"])
+
+
+class Rungs(unittest.TestCase):
+    def test_expand_accumulates_and_chains(self):
+        base = [dict(id="j", mode="collapse", word="aaaaa", beam=100, steps=60, max_len=70)]
+        camp = dict(rungs=[dict(name="r2", beam_mul=4, steps_add=20, max_len_add=12),
+                           dict(name="r3", beam_mul=4)],
+                    extra_jobs=[dict(id="x", mode="collapse", word="bbbbb")])
+        out = fleet.expand_campaign(base, camp)
+        self.assertEqual([e["id"] for e in out], ["x", "j__r2", "j__r3", "x__r2", "x__r3"])
+        r2, r3 = out[1], out[2]
+        self.assertEqual((r2["beam"], r2["steps"], r2["max_len"], r2["after"]), (400, 80, 82, "j"))
+        self.assertEqual((r3["beam"], r3["steps"], r3["max_len"], r3["after"]), (1600, 80, 82, "j__r2"))
+        self.assertEqual(r3["word"], "aaaaa")  # the claim is the base job's
+        self.assertEqual(fleet.expand_campaign(base, {}), [])
+        only = fleet.expand_campaign(base, dict(camp, rung_jobs=["x"]))
+        self.assertEqual([e["id"] for e in only], ["x", "x__r2", "x__r3"])
+
+    def test_expand_refuses_malformed(self):
+        base = [dict(id="j", mode="collapse", word="aaaaa")]
+        for bad in (dict(rungs=[dict(name="r2", beam_mul=0)]), dict(rungs=[dict(name="2")]),
+                    dict(rungs=[dict(name="r2", beam=5)]), dict(rungs=[dict(name="r2", beam_mul=1.5)]),
+                    dict(jobs=[]), dict(rungs={})):
+            with self.assertRaises(ValueError):
+                fleet.expand_campaign(base, bad)
+
+    def test_committed_campaign_passes_the_preflight(self):
+        specs = fleet.build_scheduled_job_specs()
+        ids = [sp["id"] for sp in specs]
+        self.assertEqual(len(ids), len(set(ids)))
+        by = {sp["id"]: sp for sp in specs}
+        rungs = [sp for sp in specs if "after" in sp]
+        self.assertTrue(rungs)
+        for sp in rungs:
+            before = by[sp["after"]]
+            self.assertEqual(sp["claim"], before["claim"])
+            self.assertGreaterEqual(sp["search_sig"]["beam"], before["search_sig"]["beam"])
+            self.assertNotEqual(sp["search_sig"], before["search_sig"])
+        self.assertEqual(fleet.build_scheduled_job_specs(campaign={}),
+                         [sp for sp in specs if "after" not in sp])
+
+    def test_rung_waits_for_a_finished_search_with_no_hit(self):
+        specs = [BASE, R2, R3, OTHER]
+        h = host()
+        st = {"hosts": [h]}
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [BASE, OTHER])
+        h["job_metas"]["light"] = dict(no_hit(BASE), state="RUNNING", live=True)
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [OTHER])
+        h["job_metas"]["light"] = dict(no_hit(BASE), state="FAILED_SOLVER")
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [OTHER, BASE])
+        h["job_metas"]["light"] = no_hit(BASE)
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [R2, OTHER])
+        h["job_metas"]["light__r2"] = no_hit(R2)
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [R3, OTHER])
+        # A no-hit record of another search signature (an older engine) does not open the rung.
+        h["job_metas"]["light"] = dict(no_hit(BASE), search_sig=dict(beam=9))
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9), [BASE, R3, OTHER])
+
+    def test_proved_claim_needs_no_rung(self):
+        h = host()
+        h["job_metas"]["light"] = no_hit(BASE)
+        h["job_metas"]["light__r2"] = dict(no_hit(R2), state="VERIFIED")
+        h["verified_certs"] = [dict(job="light__r2", claim=CLAIM, run_id="r-light__r2", proof_meta_bound=True)]
+        self.assertEqual(fleet.select_jobs_for_launch([BASE, R2, R3, OTHER], {"hosts": [h]}, 9), [OTHER])
+
+    def test_held_and_only(self):
+        st = {"hosts": [host()]}
+        specs = [BASE, OTHER]
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, held=["light"]), [OTHER])
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, held=["light"], only={"light"}), [BASE])
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 9, only={"other"}), [OTHER])
+
+
+class Capacity(unittest.TestCase):
+    def test_default_share_is_one_half_and_two_slots(self):
+        ok, _, slots = fleet.compute_host_slot_budget(host())
+        self.assertTrue(ok)
+        self.assertEqual([s["cores"] for s in slots], [12, 12])
+
+    def test_owner_share_and_slot_cores(self):
+        ok, _, slots = fleet.compute_host_slot_budget(host(), max_share=0.9, slot_cores=8)
+        self.assertTrue(ok)
+        self.assertEqual([s["cores"] for s in slots], [8] * 5)
+        cores = [c for s in slots for c in fleet.parse_core_list(s["core_range"], 48)]
+        self.assertEqual(len(set(cores)), 40)
+        self.assertLessEqual(sum(s["mem_gb"] for s in slots), int(96 * 0.9))
+        self.assertFalse(fleet.compute_host_slot_budget(host(nproc=8, free=8), slot_cores=8)[0])
+        with self.assertRaises(ValueError):
+            fleet.compute_host_slot_budget(host(), slot_cores=1)
+        with self.assertRaises(ValueError):
+            fleet.compute_host_slot_budget(host(), max_share=0.91)
+
+    def test_free_floor(self):
+        self.assertEqual(fleet.free_floor(0.5), 0.25)
+        self.assertEqual(fleet.free_floor(0.25), 0.25)
+        self.assertAlmostEqual(fleet.free_floor(0.9), 0.1)
+        busy = host(free=10)  # 10 of 48 free: under the 25% floor, above the 10% one
+        self.assertFalse(fleet.compute_host_slot_budget(busy)[0])
+        self.assertTrue(fleet.compute_host_slot_budget(busy, max_share=0.9, slot_cores=8)[0])
+        self.assertFalse(fleet.compute_host_slot_budget(host(free=4), max_share=0.9, slot_cores=2)[0])
+
+    def test_ci_runner_limit_does_not_depend_on_the_share(self):
+        ok, _, slots = fleet.compute_host_slot_budget(host(ci_runner_active=True), max_share=0.9, slot_cores=4)
+        self.assertTrue(ok)
+        self.assertEqual(sum(s["cores"] for s in slots), 8)
+        for s in slots:
+            self.assertTrue(min(fleet.parse_core_list(s["core_range"], 48)) >= 24)
+
+    def test_cli_needs_owner_approval_above_one_half(self):
+        for argv, refused in ((["launch", "--max-share", "0.9"], True),
+                              (["stage", "--max-share", "0.6"], True),
+                              (["launch", "--max-share", "0.95", "--owner-approved-share"], True)):
+            with patch.object(sys, "argv", ["fleet.py", *argv]), \
+                    patch.object(fleet, "launch_safe_shards") as go, patch.object(fleet, "stage_hosts") as st:
+                with self.assertRaises(SystemExit) as e:
+                    fleet.main()
+                self.assertIn("--max-share", str(e.exception.code))
+                go.assert_not_called()
+                st.assert_not_called()
+        with patch.object(sys, "argv", ["fleet.py", "launch", "--max-share", "0.9", "--owner-approved-share",
+                                         "--slot-cores", "8", "--jobs", "a,b"]), \
+                patch.object(fleet, "launch_safe_shards", return_value=True) as go, \
+                patch.object(fleet, "probe_fleet", return_value=dict(timestamp="t", hosts=[])), \
+                patch.object(fleet.time, "sleep"):
+            fleet.main()
+        go.assert_called_once_with(["big"], max_share=0.9, rerun_finished=False, slot_cores=8, only={"a", "b"})
+
+
+class StopByName(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        home = patch.dict(os.environ, HOME=tmp.name)
+        home.start()
+        self.addCleanup(home.stop)
+        self.base = Path(tmp.name) / fleet.REMOTE_DIR
+        self.jobs = self.base / "jobs"
+        self.jobs.mkdir(parents=True)
+
+    def meta(self, jid, **kw):
+        m = {**dict(job=jid, run_id="run-" + jid, state="RUNNING", pid=11, pgid=11), **kw}
+        (self.jobs / f"{jid}.meta.json").write_text(json.dumps(m))
+        return m
+
+    def state(self, jid):
+        return json.loads((self.jobs / f"{jid}.meta.json").read_text())["state"]
+
+    def test_only_the_named_job_is_signalled(self):
+        self.meta("light")
+        self.meta("other")
+        self.meta("queued", state="STARTING", unit="")
+        killed = []
+        with patch.object(fleet, "verify_meta_ownership", return_value=("VERIFIED_OURS", 11)):
+            msgs = fleet.stop_host_jobs_local(
+                self.base, killpg_fn=lambda pg, sig: killed.append(pg), stop_unit_fn=lambda u: None,
+                dispatches={}, observed={"light": "run-light"}, only=["light"])
+        self.assertEqual(killed, [11])
+        self.assertFalse(fleet.stop_failed(msgs), msgs)
+        self.assertEqual([self.state(j) for j in ("light", "other", "queued")], ["STOPPED", "RUNNING", "STARTING"])
+        self.assertFalse(any("other" in m or "queued" in m for m in msgs), msgs)
+
+    def test_named_job_that_changed_runs_is_left_alone(self):
+        self.meta("light")
+        killed = []
+        with patch.object(fleet, "verify_meta_ownership", return_value=("VERIFIED_OURS", 11)):
+            msgs = fleet.stop_host_jobs_local(
+                self.base, killpg_fn=lambda pg, sig: killed.append(pg),
+                dispatches={}, observed={"light": "an-older-run"}, only=["light"])
+        self.assertEqual(killed, [])
+        self.assertTrue(fleet.stop_failed(msgs))
+
+    def test_stop_by_name_holds_the_job_until_it_is_named_again(self):
+        self.meta("light", state="FINISHED_NO_HIT")
+
+        def local(h, cmd):
+            p = subprocess.run(["bash", "-c", cmd], cwd=self.base, capture_output=True, text=True, timeout=10)
+            return p.returncode, p.stdout, p.stderr
+
+        with patch.object(fleet, "run_ssh", side_effect=local):
+            self.assertTrue(fleet.stop_our_jobs(["h1"], only={"light"}))
+        self.assertEqual(fleet.read_held(), ["light"])
+        state = {"hosts": [host("h1")]}
+        sent = []
+        with patch.object(fleet, "probe_fleet", return_value=state), \
+                patch.object(fleet, "build_scheduled_job_specs", return_value=[BASE, OTHER]), \
+                patch.object(fleet, "run_ssh", side_effect=lambda h, c, timeout=25: sent.append(c) or (0, "", "")):
+            self.assertTrue(fleet.launch_safe_shards(["h1"]))
+            journal = json.loads(fleet._controller_paths()[1].read_text())
+            self.assertEqual(sorted(journal), ["other"])
+            self.assertEqual(fleet.read_held(), ["light"])
+            state["hosts"][0]["job_metas"]["other"] = dict(
+                job="other", run_id=journal["other"]["run_id"], state="RUNNING", live=True,
+                claim=OTHER["claim"], search_sig=OTHER["search_sig"], cores=2, core_range="46-47", mem_gb=3)
+            with self.assertRaises(SystemExit):
+                fleet.launch_safe_shards(["h1"], only={"nope"})
+            self.assertTrue(fleet.launch_safe_shards(["h1"], only={"light"}))
+        self.assertEqual(fleet.read_held(), [])
+        self.assertEqual(sorted(json.loads(fleet._controller_paths()[1].read_text())), ["light", "other"])
+        self.assertEqual(len(sent), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
