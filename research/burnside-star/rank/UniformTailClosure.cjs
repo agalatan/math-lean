@@ -282,6 +282,125 @@ function uniformTailClosure() {
     while (n--) r = frameMul(r, x);
     return r;
   };
+
+  if (process.argv.includes('--restricted-cover')) {
+    // Closed walks form a class-two group with alternating cocycle B.
+    // Work modulo 25 throughout: reducing only the inner norm modulo 5
+    // would lose a digit of the final score.
+    const mod = x => (x % 25 + 25) % 25;
+    const frames = Array.from({length: 125}, (_, i) =>
+      [Math.floor(i / 25), Math.floor(i / 5) % 5, i % 5]);
+    const frameIndex = ([i, j, k]) => 25 * i + 5 * j + k;
+    const add = (x, y) => x.map((a, i) => mod(a + y[i]));
+    const subtract = (x, y) => x.map((a, i) => mod(a - y[i]));
+    const zeroState = Array(145).fill(0);
+    const state = w => {
+      assert.deepEqual(frameOf(w), [0, 0, 0]);
+      return [...walk(w).p, ...frames.map(f => walk(w, ...f).z)];
+    };
+    const inFrames = v => {
+      const p = inflate20(v.slice(0, 20));
+      return frames.map(f => co(act(p, ...f)).map(mod));
+    };
+    const areas = (x, y) => x.map((v, i) => mod(pair(v, y[i])));
+    const multiply = (x, y) => add(add(x, y), [
+      ...Array(20).fill(0), ...areas(inFrames(x), inFrames(y)),
+    ]);
+    const transitions = new Map([...('abAB')].map(letter => {
+      const h = frameOf(letter);
+      return [letter, {
+        h,
+        frames: frames.map(f => frameIndex(frameMul(f, h))),
+        displacement: frames.map(f => letter === 'a' ? co(act(ea, ...f)) :
+          letter === 'A' ? co(act(ea, ...frameMul(f, h))).map(x => -x) :
+          Array(20).fill(0)),
+      }];
+    }));
+    const conjugate = (v, letter) => {
+      const t = transitions.get(letter), p = inFrames(v);
+      return [...p[frameIndex(t.h)], ...t.frames.map((j, i) =>
+        mod(v[20 + j] - 2 * pair(p[j], t.displacement[i])))];
+    };
+    const conjugateBy = (v, word) => {
+      for (let i = word.length - 1; i >= 0; --i) v = conjugate(v, word[i]);
+      return v;
+    };
+    const units = Array.from({length: 25}, (_, x) =>
+      Array.from({length: 25}, (_, y) => y).find(y => x * y % 25 === 1));
+    function moduleBasis(input) {
+      const rows = input.map(v => v.slice());
+      let n = 0;
+      const eliminate = (d, col) => {
+        const i = rows.findIndex((v, j) => j >= n &&
+          (d === 1 ? v[col] % 5 !== 0 : v[col] !== 0));
+        if (i < 0) return;
+        [rows[n], rows[i]] = [rows[i], rows[n]];
+        rows[n] = rows[n].map(x => mod(x * units[rows[n][col] / d]));
+        for (let j = n + 1; j < rows.length; ++j) {
+          const c = rows[j][col] / d;
+          if (c) rows[j] = rows[j].map((x, k) => mod(x - c * rows[n][k]));
+        }
+        ++n;
+      };
+      for (let j = 0; j < 145; ++j) eliminate(1, j);
+      const free = n;
+      assert(rows.slice(n).every(v => v.every(x => x % 5 === 0)));
+      for (let j = 0; j < 145; ++j) eliminate(5, j);
+      return {basis: rows.slice(0, n), free, torsion: n - free};
+    }
+
+    const c = L('ab'), w = [L('aab'), L('abb')];
+    for (const rel of ['a', 'b', c]) assert.deepEqual(state(power(rel, 5)), zeroState);
+    for (const v of w) for (const l of 'abAB')
+      assert.deepEqual(conjugate(state(v), l), state(l + v + inverse(l)));
+    assert.deepEqual(multiply(...w.map(state)), state(w.join('')));
+    let m = moduleBasis(w.map(state));
+    for (;;) {
+      const old = m, images = old.basis.map(inFrames), generators = [...old.basis];
+      for (const v of old.basis) for (const l of 'ab') generators.push(conjugate(v, l));
+      for (let i = 0; i < images.length; ++i) for (let j = i + 1; j < images.length; ++j)
+        generators.push([...Array(20).fill(0), ...areas(images[i], images[j]).map(x => mod(2*x))]);
+      m = moduleBasis(generators);
+      if (2*m.free + m.torsion === 2*old.free + old.torsion) break;
+    }
+    const fifth = v => {
+      let out = zeroState;
+      for (let j = 4; j >= 0; --j) out = multiply(out, conjugateBy(v, power(c, -j)));
+      return out;
+    };
+    for (const v of w)
+      assert.deepEqual(fifth(state(v)), state(power(c + v, 5)));
+    const base = m.basis.map(fifth), generators = [...base];
+    for (let i = 0; i < m.basis.length; ++i) for (let j = i; j < m.basis.length; ++j)
+      generators.push(subtract(subtract(fifth(add(m.basis[i], m.basis[j])), base[i]), base[j]));
+    assert(generators.every(v => v.slice(0, 20).every(x => x === 0)));
+    assert.deepEqual([m.free, m.torsion], [12, 42]);
+    assert(generators.every(v => v.every(x => x === 0)));
+    const gamma3Mod5 = rrefMod5(m.basis);
+    const areaOnly = gamma3Mod5.filter(v => v.slice(0, 20).every(x => x === 0));
+    assert.equal(gamma3Mod5.length, 12);
+    assert.equal(areaOnly.length, 1);
+    const w25 = state(power('aabaB', 25));
+    assert.deepEqual(w25.slice(0, 4), [15, 5, 20, 10]);
+    assert.deepEqual(w25, state(power('aabaB', 5)).map(x => mod(5 * x)));
+    let checks = 0;
+    for (const v of areaOnly) for (const h of frames) {
+      if (h[0] === 0 && h[1] === 0) continue;
+      const orbit = Array.from({length: 5}, (_, j) => framePow(h, j));
+      for (const f of frames) {
+        const z = orbit.reduce((sum, hj) => sum + v[20 + frameIndex(frameMul(f, hj))], 0);
+        assert.equal(z % 5, 0);
+        ++checks;
+      }
+    }
+    assert.equal(checks, 120 * 125);
+    console.log(JSON.stringify({gamma3_mod25: [m.free, m.torsion],
+      gamma3_mod5: gamma3Mod5.length, phase_zero_kernel_dimension: areaOnly.length,
+      phase_zero_kernel_norm_checks: checks,
+      nonzero_phase_fifths_and_polarizations_zero_mod25: generators.length}));
+    return;
+  }
+
   let kernelNormChecks = 0;
   for (const v of areaKernel) for (let hi = 0; hi < 5; ++hi)
     for (let hj = 0; hj < 5; ++hj) for (let hk = 0; hk < 5; ++hk) {
