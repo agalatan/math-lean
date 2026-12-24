@@ -14,6 +14,7 @@ import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import pathlib
+import re
 import sys
 import threading
 import time
@@ -413,7 +414,11 @@ function stepPct(t) {
 }
 
 function retainedPeak(t) {
-  return Number.isInteger(t.beam_peak) ? `, longest retained ${t.beam_peak}` : '';
+  const peak = Number.isInteger(t.beam_peak) ? `, longest retained ${t.beam_peak}` : '';
+  if (!t.light_meet) return peak;
+  const target = t.light_meet + (t.fold_conj ? ' or its θ image' : '');
+  const metric = t.light_meet.length === 23 ? 'guide penalty for' : 'projected distance to';
+  return peak + `, ${metric} ${target} (left/right) ${t.meet_front_a ?? '–'}/${t.meet_front_b ?? '–'}`;
 }
 
 function retainedLengths(t) {
@@ -813,6 +818,18 @@ def _search_row(h, jid, claim, sig, assessed):
                 continue
             if v.get("mode", mode) != mode or v.get("metric", metric) != metric:
                 continue
+            guide = (sig or {}).get("light_meet")
+            if (type(v.get("fold_conj", False)) is not bool
+                    or v.get("fold_conj", False) is not (sig or {}).get("fold_conj", False)):
+                continue
+            if guide is not None or any(k in v for k in ("light_meet", "meet_front_a", "meet_front_b")):
+                if (mode != "bidir-conj" or not isinstance(guide, str)
+                        or len(guide) not in (10, 23) or not re.fullmatch("[0-4]+", guide)
+                        or v.get("light_meet") != guide
+                        # High distance <= 6+6+2+2. Low Lee weight <= 26.
+                        or any(type(v[k]) is not int or not 0 <= v[k] <= (16 if len(guide) == 10 else 1284)
+                               for k in ("meet_front_a", "meet_front_b") if k in v)):
+                    continue
             if "step" in v and all(type(v[k]) is int for k in fields if k in v):
                 t = v
                 break
@@ -1025,6 +1042,11 @@ def render_terminal_snapshot(st: dict) -> str:
                         length += f" beam_peak={t['beam_peak']}"
                     if "goal_len" in t:
                         length += f" goal={t['goal_len']}"
+                if "light_meet" in t:
+                    suffix = " or its θ image" if t.get("fold_conj") else ""
+                    metric = "penalty for " if len(t["light_meet"]) == 23 else "projected="
+                    length += (f" {metric}{t['light_meet']}{suffix} "
+                               f"left/right={t.get('meet_front_a','-')}/{t.get('meet_front_b','-')}")
                 metrics = (f"step {t['step']:2d}/{t.get('max_steps',0):<2d} | {length} "
                            f"Fox={t.get('min_fox','-')} | visited={t.get('visited',0):,}")
             busy = " [other writer active]" if row["busy"] else ""

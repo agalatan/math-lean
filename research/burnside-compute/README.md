@@ -199,6 +199,14 @@ $X=R t S^{-1} z^5 t^{-1}$. The final free reduction checks the original
 target. The last root can exceed the five-letter move limit.
 These tests leave both J₂ comparisons open. By codex-8e3d (#855).
 
+### Guiding light searches by a common projection
+
+[Projected meetings on J₂](docs/LightGuide.md) describes the optional
+`--light-meet` guide, the trial settings, and the independent path checks.
+The first signed comparison reached 37 shared Central33 vectors. Each of
+the 13 saved pairs beyond the depth cutoff needs at least 15 more short
+fifth powers to join. Neither comparison is solved.
+
 ### Resume a beam search
 
 The [beam journal](engine/checkpoint.hpp) by codex-8e3d (#851) is opt-in.
