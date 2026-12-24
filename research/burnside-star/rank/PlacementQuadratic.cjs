@@ -10,6 +10,18 @@ function probe() {
   const mod = x => (x % 5 + 5) % 5;
   const q = magnus(15, 4), q14 = magnus(14, 4);
   const project = x => q.project(x);
+  const checkInteger = process.argv.includes('--check-integer-witness');
+  const allPhases = checkInteger || process.argv.includes('--all-phase-relaxation') ||
+    process.argv.includes('--solve-phases');
+  const phaseProjection = w => [0,1,2,3,4].map(k => area(w,0,0,k).slice(0,2));
+  const phaseDisplacements = allPhases ? cellsRank.map(c => phaseProjection(product([c]))) : [];
+  function phaseRows(determinants) {
+    const [base, ...other] = determinants;
+    return [mod(base), ...other.map(x => {
+      assert.equal(Math.abs((x-base)%5), 0);
+      return mod((x-base)/5);
+    })];
+  }
   const witness = [
     [7,'aab',2],[8,'aab',1],[9,'aab',1],[10,'aab',-1],[11,'aab',2],[12,'aab',2],
     [13,'aab',-2],[15,'aab',-1],[16,'aab',-2],[17,'aab',1],[18,'aab',1],[19,'aab',-1],
@@ -19,6 +31,14 @@ function probe() {
     [7,'aaabab',1],[10,'aaaab',1],[10,'aaabb',-2],[10,'ababb',1],[10,'abbbb',1],
     [14,'aaabb',1],[14,'aabbb',2],[25,'aaabb',2],
   ];
+  const residueWitness = witness.flatMap(t => t[0] === 7 && t[1] === 'aaaabb' ?
+    [[7,'aaaaab',-1],t] : t[0] === 7 && t[1] === 'aaabab' ? [t,[8,'aaaab',2]] : [t]);
+  const integerCorrection = [
+    [11,'aab',245],[17,'aab',25],[44,'aab',-55],[54,'aab',5],
+    [56,'aab',5],[58,'aab',-5],[59,'aab',-5],[73,'aaab',5],
+    [7,'aabb',-70],[11,'aabb',-10],[59,'aabb',5],
+  ];
+  assert(integerCorrection.every(([i,s,e]) => i >= 7 && s.length >= 3 && e%5 === 0));
   function replay(plan) {
     const words = new Map();
     for (const [i,s,e] of plan) words.set(i, (words.get(i) || '') + power(L(s), e));
@@ -35,13 +55,17 @@ function probe() {
       total = total.map((v,j) => mod(v + x[j] + correction[j]));
     }
     assert(project(q.log(total)).every(x => x === 0));
-    assert.equal(residual.length, 250325);
+    if (!allPhases) assert.equal(residual.length, 250325);
     const phaseAreas = Array.from({length: 5}, (_, k) => {
       const [x,y,z] = area(residual,0,0,k);
       assert(x === 0 && y === 0);
       return z;
     });
-    assert.deepEqual(phaseAreas, [55730,24670,48580,-33990,-94990]);
+    if (allPhases) {
+      assert(phaseAreas.every(x => x%10 === 0 && (x-phaseAreas[0])%50 === 0));
+    } else {
+      assert.deepEqual(phaseAreas, [55730,24670,48580,-33990,-94990]);
+    }
     // The difference between phases one and zero survives multiplication
     // of any heavy conjugator by any product of fifths from gamma_3.
     const projection = w => [0,1].map(k => area(w,0,0,k).slice(0,2));
@@ -61,9 +85,29 @@ function probe() {
     }
     assert.equal(fifthCorrectionChecks, 19000);
     const phaseDifferenceMod50 = ((phaseAreas[1]-phaseAreas[0])%50+50)%50;
-    assert.equal(phaseDifferenceMod50, 40);
+    if (!allPhases) assert.equal(phaseDifferenceMod50, 40);
+    let remainingIntegerFrames;
+    if (checkInteger) {
+      assert(phaseAreas.every(x => x === 0));
+      assert.equal(residual.length, 259955);
+      assert.equal(words.size, 29);
+      remainingIntegerFrames = [];
+      for (let i=0; i<5; ++i) for (let j=0; j<5; ++j) for (let k=0; k<5; ++k) {
+        const [x,y,z] = area(residual,i,j,k);
+        assert(x === 0 && y === 0);
+        if (z) remainingIntegerFrames.push([i,j,k,z]);
+      }
+      assert.equal(remainingIntegerFrames.length, 100);
+      assert.deepEqual(remainingIntegerFrames[0], [1,0,0,190420]);
+    }
     console.log(JSON.stringify({freeResidualLength: residual.length, changedCells: words.size,
-      phaseAreas, phaseDifferenceMod50, fifthCorrectionChecks, plan}));
+      phaseAreas, phaseDifferenceMod50, fifthCorrectionChecks,
+      nonzeroIntegerFrames: remainingIntegerFrames?.length,
+      firstNonzeroIntegerFrame: remainingIntegerFrames?.[0], plan}));
+  }
+  if (checkInteger) {
+    replay([...residueWitness, ...integerCorrection]);
+    return;
   }
   if (process.argv.includes('--check-witness')) {
     replay(witness);
@@ -87,7 +131,12 @@ function probe() {
     const v = coRank(translation(u));
     const a = (2 * pairRank(v, oldRank[i]) % 25 + 25) % 25;
     assert.equal(a % 5, 0);
-    return {col: [...sub(project(changed), base), mod(a/5 + score14(changed) - baseScore)],
+    const additional = allPhases ? phaseRows(phaseProjection(u).map(([x,y], k) => {
+      const [p,r] = phaseDisplacements[i][k];
+      return x*r - y*p;
+    })) : [];
+    return {col: [...sub(project(changed), base), ...additional,
+      mod(a/5 + score14(changed) - baseScore)],
       changed};
   }
   class Span {
@@ -123,7 +172,7 @@ function probe() {
       .filter(lyndon);
   }).flat();
   const shape = ['aab', 'abb'];
-  const deep = [], linear = [], square = [], mixed = [];
+  const deep = [], linear = [], square = [], mixed = [], mixed34 = [];
   let samples = 0;
   for (let i = 7; i < cellsRank.length; ++i) {
     const [g, w, k] = cellsRank[i], cellRoot = g + power(w, k) + inverse(g);
@@ -141,6 +190,9 @@ function probe() {
     }
     const left = col(L(shape[0])), right = col(L(shape[1]));
     mixed.push({i, col: sub(sub(col(L(shape[0])+L(shape[1])), left), right)});
+    if (allPhases) for (const s of shape) for (const t of ['aaab','aabb','abbb']) {
+      mixed34.push({col: sub(sub(col(L(s)+L(t)), col(L(s))), col(L(t)))});
+    }
     for (let e = 0; e < 5; ++e) for (let f = 0; f < 5; ++f) {
       const expected = [scale(linear.at(-2).col, e), scale(linear.at(-1).col, f),
         scale(square.at(-2).col, e*e), scale(square.at(-1).col, f*f),
@@ -165,6 +217,50 @@ function probe() {
     return s;
   };
   const ranks = entries => [span(entries, false).pivots.size, span(entries, true).pivots.size];
+  function phaseTarget() {
+    const residual = reduce(inverse(J) + product(cellsRank));
+    const baseAreas = [0,1,2,3,4].map(k => area(residual,0,0,k)[2]);
+    assert(baseAreas.every(x => x % 10 === 0));
+    const target = [...Array(q.free.length).fill(0), mod(-baseAreas[0]/2),
+      ...baseAreas.slice(1).map(x => mod((baseAreas[0]-x)/10)), 4];
+    assert.deepEqual(target.slice(-6), [0,4,1,1,4,4]);
+    return target;
+  }
+  if (process.argv.includes('--all-phase-relaxation')) {
+    const expanded = [...deep, ...linear, ...square, ...mixed, ...mixed34];
+    const weightEight = new Span();
+    let checks = 0;
+    for (let m = 0; m < 256; ++m) {
+      const s = (256+m).toString(2).slice(1).replaceAll('0','a').replaceAll('1','b');
+      if (!lyndon(s)) continue;
+      const v = translation(L(s));
+      for (let i=0; i<5; ++i) for (let j=0; j<5; ++j) for (let k=0; k<5; ++k) {
+        const u = act(v,i,j,k);
+        for (let c=7; c<cellsRank.length; ++c) {
+          const a = 2*pairRank(coRank(u),oldRank[c]);
+          assert.equal(Math.abs(a%5), 0);
+          const areas = phaseRows(phaseDisplacements[c].map(([x,y], k) => {
+            const p = coRank(act(u,0,0,k));
+            return (p[1]-p[0])*y-p[2]*x;
+          }));
+          const col = [...areas, mod(a/5)];
+          if (weightEight.insert(col, checks)) expanded.push({col: [...Array(q.free.length).fill(0), ...col]});
+          ++checks;
+        }
+      }
+    }
+    const target = phaseTarget();
+    const relaxation = span(expanded,true), result = relaxation.reduce(target).v;
+    const remainder = result.flatMap((x,i) => x ? [[i,x]] : []);
+    assert.equal(checks, 285000);
+    assert.equal(weightEight.pivots.size, 1);
+    assert.equal(expanded.length, 3573);
+    assert.equal(relaxation.pivots.size, 88);
+    assert.deepEqual(remainder, []);
+    console.log({cols: expanded.length, checks, weightEightRank: weightEight.pivots.size,
+      rank: relaxation.pivots.size, targetInSpan: remainder.length === 0});
+    return;
+  }
   // A weight-five correction composes additively with a weight-three
   // placement through degree fifteen because each cell starts at eight.
   const late = deep.filter(({s}) => s.length >= 5);
@@ -173,11 +269,13 @@ function probe() {
   const statistics = {samples, deep: ranks(deep), late: ranks(late),
     linearPlusLate: ranks([...late, ...linear]),
     quadraticPlusLate: ranks([...late, ...nonlinear]), quadraticOutsideLate: outside.length};
-  assert.deepEqual(statistics, {samples: 1900, deep: [52,52], late: [21,21],
-    linearPlusLate: [66,67], quadraticPlusLate: [25,25], quadraticOutsideLate: 78});
+  if (!allPhases) {
+    assert.deepEqual(statistics, {samples: 1900, deep: [52,52], late: [21,21],
+      linearPlusLate: [66,67], quadraticPlusLate: [25,25], quadraticOutsideLate: 78});
+  }
   console.log(statistics);
   const width = linear[0].col.length;
-  const goal = Array(width).fill(0);
+  const goal = allPhases ? phaseTarget() : Array(width).fill(0);
   goal[width-1] = 4;
   const all = span(late, true), kernel = [];
   for (let j = 0; j < linear.length; ++j) {
@@ -190,41 +288,48 @@ function probe() {
         .map(([i,k]) => [i-late.length,k]));
     }
   }
-  const solve = all.reduce(goal);
-  assert(solve.v.every(x => x === 0));
-  const seed = linear.map((_,j) => mod(-(solve.trace.get(late.length+j) || 0)));
   const nonlinearResiduals = nonlinear.map(({col}) => h.reduce(col).v);
   const coordinates = [...new Set(nonlinearResiduals.flatMap(v =>
     v.flatMap((x,k) => x ? [k] : [])))];
-  function nonlinearVanishes(values) {
-    const v = coordinates.map(() => 0);
-    for (let j = 0; j < mixed.length; ++j) {
-      const e = values[2*j], f = values[2*j+1];
-      for (let k = 0; k < v.length; ++k) {
-        const i = coordinates[k];
-        v[k] += e*e*nonlinearResiduals[2*j][i] + f*f*nonlinearResiduals[2*j+1][i]
-          + e*f*nonlinearResiduals[square.length+j][i];
+  const quadraticBasis = [];
+  if (allPhases) {
+    const qr = new Span();
+    nonlinearResiduals.forEach((v,i) => { if (qr.insert(v,i)) quadraticBasis.push(v); });
+  }
+  let tested = 0, values, eligible = 0;
+  for (let m=0; m<5**quadraticBasis.length && !values; ++m) {
+    const residue = quadraticBasis.reduce((v,p,j) =>
+      add(v,scale(p,Math.floor(m/5**j)%5)),Array(width).fill(0));
+    const solve = all.reduce(sub(goal,residue));
+    if (solve.v.some(Boolean)) continue;
+    ++eligible;
+    const seed = linear.map((_,j) => mod(-(solve.trace.get(late.length+j) || 0)));
+    function tryKernel(terms) {
+      const v = seed.slice();
+      for (const [j,k] of terms) for (const [i,x] of kernel[j]) v[i] = mod(v[i] + k*x);
+      ++tested;
+      for (const i of coordinates) {
+        let t = -residue[i];
+        for (let j=0; j<mixed.length; ++j) {
+          const e=v[2*j], f=v[2*j+1];
+          t += e*e*nonlinearResiduals[2*j][i] + f*f*nonlinearResiduals[2*j+1][i]
+            + e*f*nonlinearResiduals[square.length+j][i];
+        }
+        if (t%5) return;
       }
+      values = v;
     }
-    return v.every(x => x % 5 === 0);
+    tryKernel([]);
+    for (let j=0; j<kernel.length&&!values; ++j)
+      for (let k=1; k<5&&!values; ++k) tryKernel([[j,k]]);
+    for (let j=0; j<kernel.length&&!values; ++j)
+      for (let l=j+1; l<kernel.length&&!values; ++l)
+        for (let k=1; k<5&&!values; ++k)
+          for (let n=1; n<5&&!values; ++n) tryKernel([[j,k],[l,n]]);
   }
-  let tested = 0, values;
-  function tryKernel(terms) {
-    const v = seed.slice();
-    for (const [j, k] of terms) for (const [i, x] of kernel[j]) v[i] = mod(v[i] + k*x);
-    ++tested;
-    if (nonlinearVanishes(v)) values = v;
-  }
-  tryKernel([]);
-  for (let j = 0; j < kernel.length && !values; ++j)
-    for (let k = 1; k < 5 && !values; ++k) tryKernel([[j,k]]);
-  for (let j = 0; j < kernel.length && !values; ++j)
-    for (let l = j+1; l < kernel.length && !values; ++l)
-      for (let k = 1; k < 5 && !values; ++k)
-        for (let m = 1; m < 5 && !values; ++m) tryKernel([[j,k],[l,m]]);
-  console.log({tested, linearKernelDimension: kernel.length, quadraticCancellation: !!values});
+  console.log({tested, eligible, linearKernelDimension: kernel.length, quadraticCancellation: !!values});
   assert(values);
-  assert.equal(tested, 41511);
+  assert.equal(tested,41511);
   const plan = [];
   function append(i, s, e) {
     if (e) plan.push([i,s,e]);
@@ -245,7 +350,7 @@ function probe() {
     const e = mod(-(correction.trace.get(id) || 0)), {i,s} = late[id];
     append(i, s, signed(e));
   }
-  assert.deepEqual(plan, witness);
+  assert.deepEqual(plan, allPhases ? residueWitness : witness);
   replay(plan);
 }
 

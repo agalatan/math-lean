@@ -84,3 +84,74 @@ modulo five, by the 19,000 checks in the replay. Taking the fifth of a
 translation multiplies this determinant by five, and the area change
 from conjugation contributes the other factor of two. This rules out
 correcting the displayed phase difference by these fifth-power changes.
+
+## All integer phase constraints at fixed roots
+
+The five integer areas give a stronger placement test for the fixed
+roots, exponents, helpers and cell order.
+
+Add the five rows $A_0/2$ and $(A_k-A_0)/10$ for $1\le k\le4$, read
+modulo five, before the existing score row. The original residual has
+integer areas $(64540,27200,44680,-33170,-103250)$, so the five targets
+are $(0,4,1,1,4)$. Its score target is four. The differences divided by
+ten are integral on placement changes because the five determinants
+for every frame-generator/cell pair are equal modulo five.
+
+Hall–Lyndon collection modulo $\gamma_8$ gives ordered powers of
+brackets in weights three through seven. Each act of changing a
+conjugator by a weight-$j$ word raises Magnus degree by at least $j$,
+and each original cell begins in degree eight modulo the short laws.
+Thus the two weight-three directions have the quadratic terms already
+described, the three weight-four directions contribute linear terms,
+and the six ordered weight-three/weight-four mixed terms contribute at
+degree fifteen. Higher mixed terms disappear. The area rows remain
+linear since the BF translation of a product of $\gamma_3$ elements is
+the sum of their translations.
+
+A conjugator in $\gamma_8$ contributes only area rows. In the BF
+translation representation modulo 25, the normal closure of the 30
+weight-eight Lyndon words equals the image of $\gamma_8$. Indeed they
+generate this group modulo $\gamma_9$, and the quotient of the finite
+5-group by that normal closure has identical eighth and ninth
+lower-central terms. Nilpotence makes both terms trivial. The
+conjugation action on translations is through the 125 frames, whose
+orbits of these words yield 285,000 cell/translation tests of rank one
+on the area rows.
+
+The resulting linear relaxation allows each monomial coefficient
+independently. Its 3,573 columns have rank 88 and contain the target.
+The witness below also satisfies the quadratic consistency equations,
+using the two weight-three directions and weights five through seven.
+
+```sh
+node research/burnside-star/rank/PlacementQuadratic.cjs --all-phase-relaxation
+```
+
+For the actual quadratic search, enumerate the residues in the
+four-dimensional span of the quadratic columns modulo the weight-five
+through weight-seven columns. Try the linear target shifted by each
+quadratic residue, then check the quadratic value on the resulting
+affine kernel. One residue is eligible before the search finds a hit
+on its 41,511th tested assignment. This plan has phase areas
+$(55770,22570,48920,-34430,-92830)$, which are divisible by ten and
+equal modulo fifty.
+
+Eleven changes by fifth powers of weight-three or weight-four
+brackets then clear those five areas over the integers. Their signed
+powers are stored with the witness. Literal replay checks all five
+integer areas directly.
+
+```sh
+node research/burnside-star/rank/PlacementQuadratic.cjs --solve-phases
+node research/burnside-star/rank/PlacementQuadratic.cjs --check-integer-witness
+```
+
+In the final product 29 heavy conjugators change and the freely
+reduced residual has length 259,955. Its exact BF37 translation,
+restricted Magnus projection through degree fifteen, TL815.1 area
+and five scalar-frame integer areas all vanish. The same replay
+computes the integer areas at the other starting frames. Exactly
+100 of the 125 entries are nonzero, including 190,420 at frame
+$(1,0,0)$. Thus this residual still has infinite order after
+imposing the short laws. A further simultaneous witness would have
+to clear those non-scalar areas as well.
