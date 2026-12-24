@@ -218,7 +218,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .controls .gap { width: 10px; }
 
   /* Running cards */
-  .run-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .run-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
   .run-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .run-card .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
   .empty { color: var(--sub); padding: 14px 16px; background: var(--surface); border: 1px dashed var(--line); border-radius: 10px; }
@@ -243,14 +243,32 @@ HTML_PAGE = r"""<!DOCTYPE html>
   td.prog-wrap { min-width: 150px; }
   .inv { display: none; }
   body:has(#show-inv:checked) .inv { display: block; }
-  body:has(#f-running:checked) #all-searches-tbody tr[data-state]:not([data-state="running"]),
+  /* Filters. A row matches Running by its live attempt, which a retained proof does not hide. */
+  body:has(#f-running:checked) #all-searches-tbody tr[data-state]:not([data-live="1"]),
   body:has(#f-proof:checked) #all-searches-tbody tr[data-state]:not([data-state="proof"]),
   body:has(#f-noproof:checked) #all-searches-tbody tr[data-state]:not([data-state="noproof"]),
   body:has(#f-queued:checked) #all-searches-tbody tr[data-state]:not([data-state="queued"]),
-  body:has(#f-attention:checked) #all-searches-tbody tr[data-state]:not([data-state="attention"]) { display: none; }
+  body:has(#f-attention:checked) #all-searches-tbody tr[data-state]:not([data-state="attention"]),
+  body:has(#f-running:checked) tr.group[data-running="0"],
+  body:has(#f-proof:checked) tr.group[data-proof="0"],
+  body:has(#f-noproof:checked) tr.group[data-noproof="0"],
+  body:has(#f-queued:checked) tr.group[data-queued="0"],
+  body:has(#f-attention:checked) tr.group[data-attention="0"] { display: none; }
+  tr.group .c, tr.nomatch { display: none; }
+  body:has(#f-all:checked) tr.group .c-all,
+  body:has(#f-running:checked) tr.group .c-running,
+  body:has(#f-proof:checked) tr.group .c-proof,
+  body:has(#f-noproof:checked) tr.group .c-noproof,
+  body:has(#f-queued:checked) tr.group .c-queued,
+  body:has(#f-attention:checked) tr.group .c-attention { display: inline; }
+  body:has(#f-running:checked) tr.nm-running,
+  body:has(#f-proof:checked) tr.nm-proof,
+  body:has(#f-noproof:checked) tr.nm-noproof,
+  body:has(#f-queued:checked) tr.nm-queued,
+  body:has(#f-attention:checked) tr.nm-attention { display: table-row; }
 
   /* Machines */
-  .machines { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .machines { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
   .machine { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .machine.down { border-style: dashed; color: var(--sub); }
   .machine .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
@@ -464,6 +482,10 @@ async function refresh() {
     }
 
     // All searches: build the rows first, so that the counts in the summary match the list.
+    // A job is live when a current attempt runs, whether or not an earlier run already proved its claim.
+    const liveJobs = new Set(liveRunRows.map(row => row.job));
+    const labels = { running: 'running', proof: 'with a proof', attention: 'need attention',
+                     noproof: 'finished, no proof', queued: 'queued' };
     const counts = { running: 0, proof: 0, attention: 0, noproof: 0, queued: 0 };
     const order = { proof: 0, running: 1, attention: 2, noproof: 3, queued: 4 };
     const groups = {};
@@ -501,6 +523,7 @@ async function refresh() {
         progHtml = `<div>verified (${esc(vc.host)}, run ${esc(vc.run_id)})</div>${bar(100, 'good')}`;
         if (retained && row) {
           progHtml += `<div class="sub-note">Separate attempt on ${esc(row.host)}, run ${esc(row.run_id)}: ${esc(status)}</div>`;
+          if (liveJobs.has(jid)) stateHtml += ` <span class="chip st-running">new attempt ${esc(status.toLowerCase())} (${esc(row.host)})</span>`;
         }
         wordHtml = `<div><code>${esc(vc.summary)}</code></div>${invLine}`;
       } else if (status === 'RUNNING' || status === 'STARTING') {
@@ -541,10 +564,12 @@ async function refresh() {
         state = 'attention';
         stateHtml = '<span class="chip st-warn">status incomplete</span>';
       }
-      counts[state] += 1;
+      const live = liveJobs.has(jid);
+      if (state !== 'running') counts[state] += 1;
+      if (live) counts.running += 1;
       const [name, meaning] = splitTitle(meta.title);
       const gives = meta.hit_gives || 'other searches';
-      (groups[gives] = groups[gives] || []).push({ state, html: `<tr data-state="${state}">
+      (groups[gives] = groups[gives] || []).push({ state, live, html: `<tr data-state="${state}" data-live="${live ? 1 : 0}">
         <td class="name"><div class="t">${esc(name)}</div>${meaning ? `<div class="sub-note">${esc(meaning)}</div>` : ''}<div class="sub-note inv"><code>${esc(jid)}</code> &middot; mode <code>${esc(mj.mode)}</code></div></td>
         <td>${stateHtml}</td>
         <td class="prog-wrap">${progHtml}</td>
@@ -554,8 +579,15 @@ async function refresh() {
     const allRows = [];
     for (const [gives, rows] of Object.entries(groups)) {
       rows.sort((a, b) => order[a.state] - order[b.state]);
-      allRows.push(`<tr class="group"><td colspan="4">A hit would give: ${esc(gives)} &middot; ${rows.length} ${rows.length === 1 ? 'search' : 'searches'}</td></tr>`);
+      const n = { running: rows.filter(r => r.live).length };
+      for (const k of ['proof', 'attention', 'noproof', 'queued']) n[k] = rows.filter(r => r.state === k).length;
+      const data = Object.keys(n).map(k => `data-${k}="${n[k]}"`).join(' ');
+      const spans = Object.keys(n).map(k => `<span class="c c-${k}">${n[k]} ${labels[k]}, of ${rows.length}</span>`).join('');
+      allRows.push(`<tr class="group" ${data}><td colspan="4">A hit would give: ${esc(gives)} &middot; <span class="c c-all">${rows.length} ${rows.length === 1 ? 'search' : 'searches'}</span>${spans}</td></tr>`);
       for (const row of rows) allRows.push(row.html);
+    }
+    for (const k of Object.keys(counts)) {
+      if (counts[k] === 0) allRows.push(`<tr class="nomatch nm-${k}"><td colspan="4" class="sub-note">No search is in this state.</td></tr>`);
     }
     document.getElementById('all-searches-tbody').innerHTML = allRows.length
       ? allRows.join('')
@@ -568,11 +600,7 @@ async function refresh() {
     answers.innerHTML = `
       <p class="headline">${certs.length ? 'Verified proof found. See the certificate above.' : 'No verified proof found on the checked hosts.'}</p>
       <div class="stats">
-        ${stat(counts.running, 'running')}
-        ${stat(counts.proof, 'with a proof')}
-        ${stat(counts.attention, 'need attention')}
-        ${stat(counts.noproof, 'finished, no proof')}
-        ${stat(counts.queued, 'queued')}
+        ${Object.keys(counts).map(k => stat(counts[k], labels[k])).join('')}
       </div>
       <p class="sub-note">${liveRunRows.length} current search workers running or starting on ${esc(hostLabel)}.</p>
       ${coverage}
