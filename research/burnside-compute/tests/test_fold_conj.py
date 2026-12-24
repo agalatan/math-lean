@@ -50,6 +50,7 @@ class FoldedConjugacy(unittest.TestCase):
                     with self.subTest(word=word, cap=cap, folded=folded):
                         expected = sum(contact.row(v, cap)[int(folded)] for v in (left, right))
                         _, end = self.invoke(contact.J, word, cap, folded, 1)
+                        self.assertEqual(end.get("fold_conj", False), folded)
                         self.assertEqual(end["visited"], expected + 2)
                         self.assertEqual(end["status"], "FINISHED_NO_HIT")
 
@@ -75,6 +76,21 @@ class FoldedConjugacy(unittest.TestCase):
         self.assertEqual(p.returncode, 2)
         self.assertIn(b"--fold-conj", p.stderr)
 
+    def test_journal_keeps_orientation_policy(self):
+        opts = [self.bin, "--mode", "bidir-conj", "--threads", "1", "--class", "3",
+                "--beam", "16", "--maxlen", "80", "--steps", "2", "--light-only",
+                "--word", contact.J, "--word-b", contact.P]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "save"
+            first = subprocess.run([*opts, "--fold-conj", "--checkpoint", path,
+                                    "--pause-after", "1"], capture_output=True)
+            self.assertEqual(first.returncode, 3, first.stderr)
+            wrong = subprocess.run([*opts, "--resume", path], capture_output=True)
+            self.assertEqual(wrong.returncode, 2)
+            self.assertIn(b"checkpoint", wrong.stderr)
+            resumed = subprocess.run([*opts, "--resume", path, "--fold-conj"], capture_output=True)
+            self.assertEqual(resumed.returncode, 1, resumed.stderr)
+
     def test_explicit_fleet_setting(self):
         def spec(mode="bidir-conj", **more):
             raw = dict(id="test_fold", mode=mode, word=contact.J, word_b=contact.P, **more)
@@ -90,6 +106,9 @@ class FoldedConjugacy(unittest.TestCase):
             spec(fold_conj=1)
         with self.assertRaises(ValueError):
             spec("collapse", fold_conj=True)
+        raw = dict(id="bad", mode="bidir-conj", word=contact.J, word_b="a", fold_conj=True)
+        with self.assertRaisesRegex(ValueError, "theta-fixed"):
+            fleet.build_scheduled_job_specs(dict(split_finiteness_jobs=[], j2_jobs=[raw]))
 
 
 if __name__ == "__main__":

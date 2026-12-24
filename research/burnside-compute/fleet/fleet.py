@@ -49,7 +49,7 @@ import target_net  # noqa: E402
 from gems import SIGNED_PERMS_WB2, detect_all_mirror_auts  # noqa: E402
 
 REMOTE_DIR = "gemini-a631-burnside-compute"
-ENGINE_SEARCH_VERSION = "bbeam-v10"
+ENGINE_SEARCH_VERSION = "bbeam-v11"
 C5BFS_ENGINE_VERSION = "c5bfs-v3"
 BUILD_MANIFEST_SCHEMA = "build-v1"
 CERT_SCHEMA_VERSION = "cert-v2"
