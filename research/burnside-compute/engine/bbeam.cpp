@@ -8,7 +8,7 @@
 //   1. --mode collapse   --word <W>
 //        Cyclic 5th-power collapse search (auto-enables <theta> 2x symmetry dedup when theta(W)=W,
 //        and verified two-path mirror certificate when tau_b(W) ~_cyc W^-1).
-//   2. --mode bidir-conj --word <W_A> --word-b <W_B> [--light-only]
+//   2. --mode bidir-conj --word <W_A> --word-b <W_B> [--light-only] [--fold-conj]
 //        Bidirectional cyclic collision between W_A and W_B (cures --mode rplus's 96% S169 blind spot).
 //   3. --mode bidir-eq   --lhs <U> --rhs <V> [--pair-guide]
 //        Bidirectional linear equality search U == V (mod F_2^5) for split finiteness targets
@@ -679,7 +679,8 @@ struct HistoryNode {
 
 // Reconstruct untwisted cyclic proof steps from history chain even when <theta> symmetry dedup was used!
 static void emit_unfolded_cyclic_chain(ostream &os, const vector<HistoryNode> &history, int leaf_idx,
-                                       const string &true_start_canon, string *out_true_end = nullptr) {
+                                       const string &true_start_canon, string *out_true_end = nullptr,
+                                       bool dual = false) {
   vector<int> idxs;
   for (int cur = leaf_idx; cur != -1; cur = history[cur].parent_idx) idxs.push_back(cur);
   reverse(idxs.begin(), idxs.end());
@@ -692,7 +693,10 @@ static void emit_unfolded_cyclic_chain(ostream &os, const vector<HistoryNode> &h
     int off_to_use = nd.rot_or_pos;
     string s_to_use = nd.s_root;
 
-    if (parent_nd.word == cur_true) {
+    // At a theta-fixed parent either orientation is possible. Choosing
+    // the opposite one at every tie lifts the entire theta-dual path.
+    bool flip_tie = dual && canon_rot(theta_word(cur_true)) == cur_true;
+    if (parent_nd.word == cur_true && !flip_tie) {
       // Untwisted branch: apply directly
     } else {
       // parent_nd.word == canon_rot(theta_word(cur_true))
@@ -1275,6 +1279,7 @@ int main(int argc, char **argv) try {
   bool light_only = false;
   bool no_mirror = false;
   bool pair_guide = false;
+  bool fold_conj = false;
   bool tail_prune = false;
   bool excursion = false;
   optional<string> req_mirror_aut;
@@ -1317,6 +1322,7 @@ int main(int argc, char **argv) try {
     else if (arg == "--excursion") excursion = true;
     else if (arg == "--no-mirror") no_mirror = true;
     else if (arg == "--pair-guide") pair_guide = true;
+    else if (arg == "--fold-conj") fold_conj = true;
     else if (arg == "--tail-prune") tail_prune = true;
     else if (arg == "--brick-profile" && i + 1 < argc) brick_profile = argv[++i];
     else if (arg == "--mirror-aut" && i + 1 < argc) req_mirror_aut = argv[++i];
@@ -1344,6 +1350,10 @@ int main(int argc, char **argv) try {
   }
   if (tail_prune && mode != "bidir-eq") {
     cerr << "ERROR: --tail-prune is only valid in --mode bidir-eq\n";
+    return 2;
+  }
+  if (fold_conj && mode != "bidir-conj") {
+    cerr << "ERROR: --fold-conj needs --mode bidir-conj\n";
     return 2;
   }
 
@@ -1378,7 +1388,7 @@ int main(int argc, char **argv) try {
   settings << "bbeam-v10/layers-1 " << mode << ' ' << nilp_c << ' ' << max_trie_p << ' '
            << beam_width << ' ' << max_steps << ' ' << max_len << ' ' << n_threads << ' '
            << hexfloat << alpha << ' ' << beta_per << ' ' << zeta_cent << ' ' << brick_profile
-           << ' ' << light_only << no_mirror << pair_guide << tail_prune << excursion
+           << ' ' << light_only << no_mirror << pair_guide << fold_conj << tail_prune << excursion
            << has_word_a << has_word_b << bool(req_mirror_aut) << ' ' << quoted(word_a)
            << ' ' << quoted(word_b) << ' ' << quoted(lhs_word) << ' ' << quoted(rhs_word)
            << ' ' << quoted(req_mirror_aut.value_or(""));
@@ -1763,6 +1773,13 @@ int main(int argc, char **argv) try {
     }
   }
 
+  // Both source necklaces must be fixed, including in the zero-turn case.
+  if (fold_conj && (canon_rot(theta_word(true_start_A)) != true_start_A ||
+                    canon_rot(theta_word(true_start_B)) != true_start_B)) {
+    cerr << "ERROR: --fold-conj requires two theta-fixed cyclic inputs\n";
+    return 2;
+  }
+
   // Validate an explicit collapse mirror even for a zero-turn proof.
   vector<pair<string, LetterMap>> active_mirrors;
   if (!no_mirror && !bidir_conj) {
@@ -1813,8 +1830,7 @@ int main(int argc, char **argv) try {
     }
   }
 
-  // Automatic <theta> 2x deduplication when theta fixes true_start_A cyclically (and single-target mode)
-  bool use_theta = (!bidir_conj && canon_rot(theta_word(true_start_A)) == true_start_A);
+  bool use_theta = fold_conj || (!bidir_conj && canon_rot(theta_word(true_start_A)) == true_start_A);
   string solved_mirror_ascii = "aBAb";
   array<uint8_t, 4> solved_mirror_enc = {0, 3, 2, 1};
   // <theta> unfolding is specific to tau_b (aBAb).
@@ -2155,12 +2171,16 @@ int main(int argc, char **argv) try {
         std::abort();
       }
       if (bidir_conj) {
-        cout << "MODE: BIDIR_CONJ\n[PATH A]\n";
+        ostringstream first, second;
         string ea, eb;
-        emit_unfolded_cyclic_chain(cout, history, solved_A, true_start_A, &ea);
-        cout << "[PATH B]\n";
-        emit_unfolded_cyclic_chain(cout, history, solved_B, true_start_B, &eb);
+        emit_unfolded_cyclic_chain(first, history, solved_A, true_start_A, &ea);
+        emit_unfolded_cyclic_chain(second, history, solved_B, true_start_B, &eb);
+        if (ea != eb && fold_conj && ea == canon_rot(theta_word(eb))) {
+          second.str("");
+          emit_unfolded_cyclic_chain(second, history, solved_B, true_start_B, &eb, true);
+        }
         if (ea != eb) std::abort();
+        cout << "MODE: BIDIR_CONJ\n[PATH A]\n" << first.str() << "[PATH B]\n" << second.str();
         return 0;
       }
     }

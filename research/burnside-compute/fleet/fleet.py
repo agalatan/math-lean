@@ -805,6 +805,9 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
         seen_ids.add(jid)
 
         mode = raw["mode"]
+        fold_conj = raw.get("fold_conj", False)
+        if type(fold_conj) is not bool or (fold_conj and mode != "bidir-conj"):
+            raise ValueError(f"Preflight failed for {jid}: invalid fold_conj setting")
         max_len = int(raw.get("max_len", 84))
         beam = int(raw.get("beam", 60000))
         steps = int(raw.get("steps", 60))
@@ -910,6 +913,11 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             wa, wb = _normalize_f2_pair_raw(raw["word"], "word", raw["word_b"], "word_b", jid)
             cwa = target_net.cyc_red(wa)
             cwb = target_net.cyc_red(wb)
+            if fold_conj:
+                flip_a = str.maketrans("aA", "Aa")
+                if any(w[::-1].translate(flip_a) not in w + w for w in (cwa, cwb)):
+                    raise ValueError(f"Preflight failed for {jid}: need two theta-fixed cyclic inputs")
+                solver_cmd.append("--fold-conj")
             if max(len(cwa), len(cwb)) >= max_len:
                 raise ValueError(f"Preflight failed for {jid}: endpoint cyclic length >= max_len ({max_len})!")
             if cfg_light_only and hww.is_trivial(cwa) and hww.is_trivial(cwb):
@@ -937,6 +945,8 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
 
         if excursion:
             search_sig.update(excursion=True, zeta=0)
+        if fold_conj:
+            search_sig.update(fold_conj=True)
 
         specs.append({
             "id": jid,
