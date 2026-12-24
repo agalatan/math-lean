@@ -357,8 +357,8 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
     # ------------------------------------------------------------------
     def test_05_route4_bbeam_v11_compact33_tail_prune_and_fleet(self):
         bv = subprocess.run([str(self.bbeam_bin), "--version"], capture_output=True, text=True, check=True)
-        self.assertEqual(bv.stdout.strip(), "bbeam-v11")
-        self.assertEqual(fleet.ENGINE_SEARCH_VERSION, "bbeam-v11")
+        self.assertEqual(bv.stdout.strip(), "bbeam-v12")
+        self.assertEqual(fleet.ENGINE_SEARCH_VERSION, "bbeam-v12")
 
         # Invalid flag combinations with --brick-profile compact33 and --tail-prune must exit 2
         for bad_args in (

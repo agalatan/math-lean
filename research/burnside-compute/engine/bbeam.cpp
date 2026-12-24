@@ -828,17 +828,21 @@ struct CyclicScoreWeights {
   double eta_rep = 0.18;
   int goal = -1;
   bool balance = false;
+  bool clip_bloat = false;
   const light_meet::Guide *meet = nullptr;
 
   double score(int fn, int len, int syl, int zcost, int period, int repeats, int balanced) const {
-    // When climbing and descending, keep a long run of one letter from
-    // earning an unbounded reward (the raw repeat count can reach 41*len).
+    // When climbing and descending (or when normal-mode bloat clipping is active),
+    // keep long periodic runs from earning an unbounded reward (raw repeats reach 41*len).
     double cost = fn + alpha * len + gamma_syl * syl + zeta_cent * zcost;
     if (goal >= 0) {
       // Ranking only. Keep the original word, literal cap and certificate.
       cost += balance ? 4.0 * abs(balanced - goal) + 2.0 * (len - balanced)
                       : 4.0 * abs(len - goal);
       period = min(period, 26);  // two copies of the largest scored period
+      repeats = min(repeats, 2 * len);
+    } else if (clip_bloat) {
+      period = min(period, 40);
       repeats = min(repeats, 2 * len);
     }
     return cost - beta_per * period - eta_rep * repeats;
@@ -1443,7 +1447,7 @@ int main(int argc, char **argv) try {
       return 2;
     }
     if (arg == "--version") {
-      printf("bbeam-v11\n");
+      printf("bbeam-v12\n");
       return 0;
     } else if (arg == "--class" && i + 1 < argc) nilp_c = solver_cli::positive_int(arg, argv[++i]);
     else if (arg == "--beam" && i + 1 < argc) beam_width = solver_cli::positive_int(arg, argv[++i]);
@@ -1545,13 +1549,14 @@ int main(int argc, char **argv) try {
   }
   CyclicScoreWeights cyc_weights{alpha, beta_per, gamma_syl, zeta_cent, eta_rep};
   cyc_weights.balance = balanced_excursion;
+  cyc_weights.clip_bloat = !excursion;
 
   if (pause_after && (checkpoint.empty() || pause_after >= max_steps))
     solver_cli::bad_value("--pause-after");
   // Keep the search identity independent of the run name, output location,
   // CLI order and deliberate pause points. Distinguish default and empty words.
   ostringstream settings;
-  settings << "bbeam-v11/layers-1 " << mode << (forward_mirror ? "+forward-mirror-1" : "")
+  settings << "bbeam-v12/layers-1 " << mode << (forward_mirror ? "+forward-mirror-1" : "")
            << ' ' << nilp_c << ' ' << max_trie_p << ' '
            << beam_width << ' ' << max_steps << ' ' << max_len << ' ' << n_threads << ' '
            << hexfloat << alpha << ' ' << beta_per << ' ' << zeta_cent << ' ' << brick_profile
@@ -1711,6 +1716,7 @@ int main(int argc, char **argv) try {
     tails_R.insert(0U);
 
     const int start_gap = int(diff_LR.size());
+    const bool sym_start_ends = (int(free_reduce(inv_word(start_L) + start_R).size()) == start_gap);
     auto finish = [&](double dt) {
       auto [depth, meet_len] = joins.emit(cout, history);
       log_telemetry(depth, "SOLVED", start_gap, 0, 0, 0, reached_L.size() + reached_R.size(), dt, meet_len);
@@ -1777,6 +1783,7 @@ int main(int argc, char **argv) try {
           double score;
           int fox_n;
           int syl_n;
+          int fgap;
           int parent_idx;
           int pos;
           central33::ZVec z_next;
@@ -1787,6 +1794,21 @@ int main(int argc, char **argv) try {
             return next_w < o.next_w;
           }
         };
+
+        // Build read-only opposite-frontier radix trees BEFORE worker threads so
+        // `--pair-guide` steers per-thread bounded heap retention (`local_cap`).
+        // `history` is not mutated until after `pool` joins.
+        const auto &opposite_beam = (side == 0) ? beam_R : beam_L;
+        const string &opp_seed = (side == 0) ? start_R : start_L;
+        optional<FrontierDistance> pre_dist, suf_dist;
+        if (pair_guide) {
+          pre_dist.emplace(false, opp_seed);
+          suf_dist.emplace(true, opp_seed);
+          for (int id : opposite_beam) {
+            pre_dist->insert(history[id].word);
+            suf_dist->insert(history[id].word);
+          }
+        }
 
         int half_beam = max(1, beam_width / 2);
         const size_t local_cap = size_t(half_beam * 2 / max(1, n_threads)) + 512;
@@ -1803,7 +1825,8 @@ int main(int argc, char **argv) try {
             vector<uint32_t> pref;
 
             auto push_c = [&](LinCand &&c) {
-              if (opp_map.count(c.next_w)) {
+              if (opp_map.count(c.next_w) ||
+                  (pair_guide && c.fgap < min_gap && prio.size() < local_cap)) {
                 prio.push_back(std::move(c));
                 return;
               }
@@ -1856,7 +1879,7 @@ int main(int argc, char **argv) try {
                     if (int(nw.size()) > max_len || !seen.insert(wyhash_str(nw)) || own_map.count(nw)) continue;
                     int fn = fws.eval_delta(dfa, hi, rb.s5_inv);
                     int syl = c5_syllable_count(nw, false);
-                    int pbon = repeat_scores<false>(nw).periodic;
+                    int pbon = min(26, repeat_scores<false>(nw).periodic);
                     central33::ZVec z_gap{};
                     for (int q = 0; q < 33; ++q) {
                       int dq = int(zn[q]) - int(opp_z_ref[q]);
@@ -1864,9 +1887,15 @@ int main(int argc, char **argv) try {
                       z_gap[q] = uint8_t(dq);
                     }
                     int zcost = central33::CentralCollector::lee_cost(z_gap, 3);
-                    double sc = double(fn) + alpha * double(nw.size()) + gamma_syl * double(syl) +
+                    int fgap = int(nw.size());
+                    double len_term = alpha * double(nw.size());
+                    if (pair_guide) {
+                      fgap = int(min(pre_dist->distance(nw), suf_dist->distance(nw)));
+                      len_term = 0.55 * double(fgap) + 0.20 * double(nw.size());
+                    }
+                    double sc = double(fn) + len_term + gamma_syl * double(syl) +
                                 zeta_cent * double(zcost) - beta_per * double(pbon);
-                    push_c(LinCand{sc, fn, syl, h_idx, pos, zn, rb.s, std::move(nw)});
+                    push_c(LinCand{sc, fn, syl, fgap, h_idx, pos, zn, rb.s, std::move(nw)});
                   }
                 }
               }
@@ -1930,7 +1959,21 @@ int main(int argc, char **argv) try {
       if (!beam_L.empty()) rep_L = beam_L[0];
       if (!beam_R.empty()) rep_R = beam_R[0];
       const string diff = free_reduce(history[rep_L].word + inv_word(history[rep_R].word));
-      const int cur_gap = int(diff.size());
+      int cur_gap = int(diff.size());
+      if (pair_guide && !beam_L.empty() && !beam_R.empty()) {
+        FrontierDistance end_suf(true, history[rep_R].word);
+        optional<FrontierDistance> end_pre;
+        if (sym_start_ends) end_pre.emplace(false, history[rep_R].word);
+        for (int id : beam_R) {
+          end_suf.insert(history[id].word);
+          if (end_pre) end_pre->insert(history[id].word);
+        }
+        for (int id : beam_L) {
+          size_t g = end_suf.distance(history[id].word);
+          if (end_pre) g = min(g, end_pre->distance(history[id].word));
+          if (int(g) < cur_gap) cur_gap = int(g);
+        }
+      }
       if (cur_gap < min_gap) min_gap = cur_gap;
       // Candidate scores use the opposite seed. Measure the actual retained pair here.
       min_fox_eq = min(min_fox_eq, ws0.seed_parent(dfa, diff, tmp_pref));
@@ -2088,6 +2131,7 @@ int main(int argc, char **argv) try {
   }
 
   int global_min_len = int(true_start_A.size());
+  int side_min_len[2] = {global_min_len, bidir_conj ? int(true_start_B.size()) : global_min_len};
   int last_cur_len = global_min_len;
   beam_peak = global_min_len;
   int global_min_fox = fn0;
@@ -2103,10 +2147,12 @@ int main(int argc, char **argv) try {
       const auto &h = history[i];
       auto &own = h.side ? reached_B : reached_A;
       beam_io::require(own.emplace(h.word, i).second, "duplicate endpoint");
+      if (h.side) side_min_len[1] = min(side_min_len[1], int(h.word.size()));
       if (!active_mirrors.empty()) mirrors.remember(h.word, use_theta);
     }
   });
   global_min_len = stats.minimum;
+  side_min_len[0] = global_min_len;
   last_cur_len = stats.current;
   global_min_fox = stats.fox;
   beam_peak = stats.peak;
@@ -2195,7 +2241,7 @@ int main(int argc, char **argv) try {
             int h_idx = cur_beam[bi];
             expand_cyclic_parent_production(
                 h_idx, history[h_idx].word, history[h_idx].z_cent, dfa, hww, c33, bricks, trie,
-                rank_c33, use_theta, light_only, bidir_conj, max_len, global_min_len, local_cap,
+                rank_c33, use_theta, light_only, bidir_conj, max_len, side_min_len[side], local_cap,
                 cyc_weights, own_map, opp_map, local_seen, fws, pref_st, dyn_z_cache, loc, prio,
                 active_mirrors.empty() ? nullptr : &mirrors);
           }
@@ -2226,6 +2272,7 @@ int main(int argc, char **argv) try {
         own_map[c.next_canon] = new_idx;
 
         int clen = int(c.next_canon.size());
+        if (clen < side_min_len[side]) side_min_len[side] = clen;
         if (side == 0) {
           if (c.fox_n < global_min_fox) global_min_fox = c.fox_n;
           if (clen < global_min_len) global_min_len = clen;
@@ -2309,7 +2356,10 @@ int main(int argc, char **argv) try {
         for (size_t i = 0; i < unique_ids.size(); ++i)
           if (!chosen[i]) rem.push_back(i);
         sort(rem.begin(), rem.end(), [&](size_t a, size_t b) {
-          return history[unique_ids[a]].pbon > history[unique_ids[b]].pbon;
+          const auto &ha = history[unique_ids[a]], &hb = history[unique_ids[b]];
+          int pa = min(ha.pbon, 40), pb = min(hb.pbon, 40);
+          if (pa != pb) return pa > pb;
+          return ha.word.size() < hb.word.size();
         });
         for (size_t idx : rem) {
           if (int(next_beam.size()) >= side_width) break;

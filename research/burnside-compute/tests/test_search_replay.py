@@ -241,6 +241,37 @@ class TestSolverReplay(unittest.TestCase):
                 self.invoke(self.c5, "--jobs", "jobs", "--emit-cert", proof, *args, code=2)
                 self.assertEqual(proof.read_text(), "original")
 
+    def test_bbeam_v12_regressions_side_min_len_repeat_clip_and_pair_guide(self):
+        # 1. Per-side side_min_len in bidir-conj prevents unbounded Side-B th_prio explosion
+        #    when |word_b| = 45 < |word| = 76 (Adj76 vs (AAbaBAbAB)^5).
+        adj76 = "ABabABabaBAbaBAbABabaBAAbaBAbaBabABabAABaabABAbaBabABabABAbaBAbaaBAbABabaBAb"
+        p45 = "AAbaBAbAB" * 5
+        self.invoke(self.beam, "--mode", "bidir-conj", "--light-only",
+                    "--word", adj76, "--word-b", p45,
+                    "--beam", "128", "--steps", "3", "--maxlen", "112",
+                    "--threads", "2", "--telemetry", "adj.log", code=1)
+        adj_rows = [json.loads(s) for s in (self.work / "adj.log").read_text().splitlines()]
+        self.assertLess(adj_rows[-1]["visited"], 15000)
+
+        # 2. Normal-mode repeat/period clipping prevents fn==0 collapse beams from
+        #    immediately saturating at max_len.
+        bridge60 = "aBAbabABBabAbaBABabAbaBBAbabABabABaBAbbaBABabAbaBABabbABaBAb"
+        self.invoke(self.beam, "--mode", "collapse", "--light-only", "--mirror-aut", "AbaB",
+                    "--word", bridge60, "--beam", "256", "--steps", "6", "--maxlen", "96",
+                    "--threads", "1", "--telemetry", "b60.log", code=1)
+        b60_rows = [json.loads(s) for s in (self.work / "b60.log").read_text().splitlines()
+                    if '"RUNNING"' in s]
+        self.assertTrue(all(r["cur_len"] <= 84 for r in b60_rows), [r["cur_len"] for r in b60_rows])
+
+        # 3. Pre-heap FrontierDistance pair-guide measures and shrinks frontier-wide pair_gap.
+        lhs = "abABaBAbbaBABabAbaBABabbABaBAb"
+        rhs = "baBABabbABaBAbabABaBAbbaBABabA"
+        self.invoke(self.beam, "--mode", "bidir-eq", "--light-only", "--pair-guide",
+                    "--lhs", lhs, "--rhs", rhs, "--beam", "256", "--steps", "4",
+                    "--maxlen", "72", "--threads", "1", "--telemetry", "pg.log", code=1)
+        pg_rows = [json.loads(s) for s in (self.work / "pg.log").read_text().splitlines()]
+        self.assertLessEqual(pg_rows[-1]["min_len"], pg_rows[0]["start_len"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -951,21 +951,25 @@ int main() {
     }
   }
 
-  // Isolate dynamic contacts. A^25 wins on score, but A^15 is already
-  // the tau_a mirror of the seed. Protect it even in a one-slot heap.
+  // Isolate dynamic contacts. A^25 wins on raw score, while with clip_bloat A^20
+  // beats A^25; in both modes A^15 (the tau_a mirror of the seed) is protected in `priority`.
   {
     const string seed(15, char(0));
     MirrorIndex mirrors;
     mirrors.add_map(tau_a_enc);
     mirrors.remember(seed, false);
-    FlatSeenFilter seen(512);
-    unordered_map<string, central33::ZVec> cache;
-    vector<CyclicCand> heap, priority;
-    expand_cyclic_parent_production(0, seed, {}, dfa3, hww, c33, {}, vector<BrickTrieNode>(1),
-        false, false, false, false, 40, 15, 1, {}, {{seed, 0}}, {}, seen, fws, pref, cache, heap,
-        priority, &mirrors);
-    assert(heap.size() == 1 && heap.front().next_canon == string(25, char(2)));
-    assert(priority.size() == 1 && priority.front().next_canon == string(15, char(2)));
+    for (bool clip : {false, true}) {
+      FlatSeenFilter seen(512);
+      unordered_map<string, central33::ZVec> cache;
+      vector<CyclicCand> heap, priority;
+      CyclicScoreWeights wt_dyn;
+      wt_dyn.clip_bloat = clip;
+      expand_cyclic_parent_production(0, seed, {}, dfa3, hww, c33, {}, vector<BrickTrieNode>(1),
+          false, false, false, false, 40, 15, 1, wt_dyn, {{seed, 0}}, {}, seen, fws, pref, cache,
+          heap, priority, &mirrors);
+      assert(heap.size() == 1 && heap.front().next_canon == string(clip ? 20 : 25, char(2)));
+      assert(priority.size() == 1 && priority.front().next_canon == string(15, char(2)));
+    }
     for (const auto &aut : get_wb2_auts()) {
       MirrorIndex idx;
       idx.add_map(aut.second);
