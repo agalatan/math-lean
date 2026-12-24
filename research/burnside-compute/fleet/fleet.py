@@ -589,6 +589,11 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
     # Credit ONLY measured CPU usage attributable to our active processes (capped at existing_our_cores),
     # never unmeasured/idle reservations, before deducting all reservations from the half-free ceiling!
     credited_our_cpu = min(our_busy_cpu_cores, float(existing_our_cores))
+    if max_share > MAX_SHARED_SHARE:
+        # The owner's share (no CI runner here): our reservations are credited in full. A
+        # search uses its cores unevenly, and crediting only the measured load left the last
+        # slot of a host unreachable (mega: 21 cores reserved, 19.6 measured, 6 of 7 offered).
+        credited_our_cpu = float(existing_our_cores)
     non_our_free = min(float(nproc), float(free_c) + credited_our_cpu)
     cum_core_allowance = max(0, int(math.floor(non_our_free * max_share)) - existing_our_cores)
 
@@ -599,6 +604,8 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
     )
 
     budget_cores = min(int(math.floor(free_c * max_share)), cum_core_allowance)
+    if max_share > MAX_SHARED_SHARE:
+        budget_cores = cum_core_allowance
     mem_cap_gb = min(int(math.floor(avail_mem * max_share)), cum_mem_allowance)
     ci_active = bool(hinfo.get("ci_runner_active"))
     if ci_active:
@@ -827,18 +834,24 @@ def _in_static_brick_central33_span(
 # Measured on big and mega, 24 December 2026 (bbeam-v10): a search holds about 350 to 520
 # bytes per visited word and visits 1.2 to 1.5 words per beam entry and step. A rung with a
 # 4x beam was killed at a limit of 8G after 16.4 million words.
-MEM_BYTES_PER_VISITED = 520
-VISITED_PER_BEAM_STEP = 1.55
+# Measured on big and mega, 24 December 2026, bbeam v10 and v11, beams of 60,000 to 960,000:
+# 345 to 600 bytes of peak memory per visited word, 1.2 to 1.9 visited words per beam entry
+# and step, and a peak 4.5 to 8 KB per beam entry above the resident size.
+MEM_BYTES_PER_VISITED = 625
+VISITED_PER_BEAM_STEP = 1.9
+MEM_BYTES_PER_BEAM_ENTRY = 10000
+MEM_FIXED_GB = 0.3
 MAX_FAILED_TRIES = 3
 
 
 def estimate_mem_gb(beam: int, steps: int) -> int:
     """Memory limit for a beam search with these limits: an upper estimate, never a promise."""
-    need = MEM_BYTES_PER_VISITED * VISITED_PER_BEAM_STEP * int(beam) * int(steps) / 1e9
-    return max(MIN_SLOT_MEM_GB, int(math.ceil(need)) + 1)
+    need = ((MEM_BYTES_PER_VISITED * VISITED_PER_BEAM_STEP * int(steps) + MEM_BYTES_PER_BEAM_ENTRY)
+            * int(beam) / 1e9 + MEM_FIXED_GB)
+    return max(MIN_SLOT_MEM_GB, int(math.ceil(need)))
 
 
-def assign_slots(queued: list, host_slots: list) -> tuple:
+def assign_slots(queued: list, host_slots: list, prefer=None) -> tuple:
     """Give each queued job, in order, a core slot on a host whose remaining memory allowance
     covers the job's estimate. Hosts are tried from the one with least memory left that still
     fits, so that the large-memory host is kept for the searches that need it.
@@ -855,7 +868,9 @@ def assign_slots(queued: list, host_slots: list) -> tuple:
         if not fits:
             unplaced.append(sp)
             continue
-        h = min(fits, key=lambda x: (mem[x], x))
+        # A search whose last attempt failed goes back to the host that holds its journal
+        # (`prefer`), when it fits there: elsewhere it would start again from its first step.
+        h = min(fits, key=lambda x: (x != (prefer or {}).get(sp.get("id")), mem[x], x))
         idx, sl = free[h].pop(0)
         if not fixed[h]:
             sl = dict(cores=sl["cores"], core_range=sl["core_range"], mem_gb=need)
@@ -877,16 +892,21 @@ def expand_campaign(base_jobs: list, campaign: dict) -> list:
     must have ended with no hit before the rung is launched. A rung that ends with no hit says
     nothing about the word, exactly like its base.
     """
-    if not isinstance(campaign, dict) or set(campaign) - {"rungs", "extra_jobs", "rung_jobs"}:
-        raise ValueError("campaign: expected an object with keys rungs, rung_jobs, extra_jobs")
+    if not isinstance(campaign, dict) or set(campaign) - {"rungs", "extra_jobs", "rung_jobs", "no_rung_jobs"}:
+        raise ValueError("campaign: expected an object with keys rungs, rung_jobs, no_rung_jobs, extra_jobs")
     extra = campaign.get("extra_jobs", [])
     rungs = campaign.get("rungs", [])
     if not isinstance(extra, list) or not isinstance(rungs, list):
         raise ValueError("campaign: rungs and extra_jobs must be lists")
     out = [dict(j) for j in extra]
     only = campaign.get("rung_jobs")
+    skip = campaign.get("no_rung_jobs", [])  # ids, or prefixes ending in *
+    if not isinstance(skip, list) or not all(isinstance(x, str) and x for x in skip):
+        raise ValueError("campaign: no_rung_jobs must be a list of ids")
     for raw in list(base_jobs) + list(extra):
         if only is not None and raw["id"] not in only:
+            continue
+        if any(raw["id"] == x or (x.endswith("*") and raw["id"].startswith(x[:-1])) for x in skip):
             continue
         prev = raw["id"]
         beam, steps, max_len = int(raw.get("beam", 60000)), int(raw.get("steps", 60)), int(raw.get("max_len", 84))
@@ -2786,8 +2806,9 @@ def locked_reserve_and_spawn(
                 if m.get("run_id") == run_id and m.get("state") != "STARTING":
                     if m.get("state") in ("RUNNING", "VERIFIED", "FINISHED_NO_HIT"):
                         return 0, "acknowledged"
-                    # The worker ran and failed at once: an attempt, unlike a refusal (1).
-                    return 5, f"worker startup ended in {m.get('state')!r}"
+                    # The worker ran and failed at once: an attempt, unlike a refusal (1); known,
+                    # unlike the indeterminate outcomes (5), which keep their dispatch for reconciliation.
+                    return 6, f"worker startup ended in {m.get('state')!r}"
             except Exception:
                 pass
         sleep(min(poll_interval_s, max(0.0, deadline - clock())))
@@ -2873,7 +2894,7 @@ def build_remote_launch_command(
         "launch_timeout_s=min(20.0, expires - time.time()))\n"
         "if rc != 0:\n"
         "    sys.stderr.write(msg + '\\n')\n"
-        "sys.exit(40 + rc if rc in (1, 3, 4, 5) else rc)\n"
+        "sys.exit(40 + rc if rc in (1, 3, 4, 6) else rc)\n"
     )
 
     return (
@@ -3085,9 +3106,24 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
                       f"Look at its jobs/{sp['id']}.err, then `launch --jobs {sp['id']}`.")
             else:
                 kept.append(sp)
-        assignments, unplaced = assign_slots(kept, host_slots)
-        for sp in unplaced[:5]:
-            print(f"[launch] waiting {sp['id']}: needs {sp.get('mem_gb_need')}G, no free slot with that much now")
+        prefer = {}
+        for h_st in state.get("hosts", []):
+            for j_id, j_m in (h_st.get("job_metas") or {}).items():
+                if isinstance(j_m, dict) and j_m.get("state") == "FAILED_SOLVER" and j_m.get("journal"):
+                    prefer[j_id] = h_st.get("host")
+        assignments, unplaced = assign_slots(kept, host_slots, prefer=prefer)
+        largest = max([int(float(h_st.get("mem_total_gb") or int(h_st.get("mem_total_kib", 0)) / 1048576.0)
+                           * min(max_share, 1.0)) for h_st in state.get("hosts", []) if h_st.get("reachable")] or [0])
+        no_slot = not any(sl_list for _, sl_list in host_slots)
+        for sp in unplaced[:8]:
+            need = int(sp.get("mem_gb_need") or 0)
+            if need > largest:
+                print(f"[launch] TOO LARGE {sp['id']}: needs {need}G, the largest host allows {largest}G; "
+                      f"it will not run with these limits")
+            elif no_slot:
+                print(f"[launch] waiting {sp['id']}: no free core slot now")
+            else:
+                print(f"[launch] waiting {sp['id']}: needs {need}G, no free slot with that much now")
 
         if True:
             for host, s_i, sl, sp in assignments:
@@ -3111,7 +3147,7 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
                         f"[launch] Started & acknowledged {jname} (run_id={run_id}) on {host} "
                         f"(cores {sl['core_range']}, systemd MemoryMax={sl['mem_gb']}G)"
                     )
-                elif rc in (41, 43, 44, 45):  # 45: spawned, and its own record says it failed
+                elif rc in (41, 43, 44, 46):  # 46: spawned, and its own record says it failed
                     del records[jname]
                     _save_dispatches(journal, records)
                     # Only explicit wrapper exits are definite. A Python exception (rc 1) can follow detach.

@@ -575,7 +575,7 @@ async function refresh() {
       if (earlierRun && !vc) {
         state = 'running';
         stateHtml = `<span class="chip st-running">running on ${esc(earlierRun.engine || 'an earlier release')} (${esc(earlierRun.host)})</span>`;
-        progHtml = `<div class="sub-note">Started before the current release; it ends on its own binary, then the search starts again under the current one.</div>`;
+        progHtml = `<div class="sub-note">Started before the current release; it runs on its own binary.</div>`;
       } else if (occupied) {
         if (!row && !vc) { stateHtml = ''; state = 'attention'; }
         stateHtml += '<div class="warn-note">another writer active</div>';
@@ -839,8 +839,13 @@ def _search_row(h, jid, claim, sig, assessed):
         "mode": claim.get("mode"), "progress": t, "busy": live and not worker, "proc": proc,
         # A live fleet run of this job under other settings than the current ones: after a
         # release the searches of the release before it end on their own pinned binary.
-        "earlier": bool(live and not worker and m.get("state") == "RUNNING" and m.get("run_id")
-                        and isinstance(m.get("search_sig"), dict)),
+        # Only on evidence: a live process, an identified writer, the same claim, and settings
+        # that differ from the current ones in the engine version alone.
+        "earlier": bool(live and not worker and m.get("live") and not m.get("writer_uncertain")
+                        and m.get("state") == "RUNNING" and m.get("run_id") and m.get("claim") == claim
+                        and isinstance(m.get("search_sig"), dict) and isinstance(sig, dict)
+                        and m["search_sig"].get("engine_version") != sig.get("engine_version")
+                        and dict(m["search_sig"], engine_version=None) == dict(sig, engine_version=None)),
         "engine": (m.get("search_sig") or {}).get("engine_version", "") if isinstance(m.get("search_sig"), dict) else "",
         "core_range": (proc or {}).get("affinity") or m.get("core_range", ""),
         "mem_gb": m.get("mem_gb", "-"),

@@ -181,6 +181,27 @@ class Memory(unittest.TestCase):
         self.assertGreaterEqual(fleet.estimate_mem_gb(240000, 31), 4)
         self.assertGreaterEqual(fleet.estimate_mem_gb(960000, 8), 7)
         self.assertEqual(fleet.estimate_mem_gb(16, 4), fleet.MIN_SLOT_MEM_GB)
+        # Measured peaks: 37.8G at step 42 of 100 with beam 960000 (and rising); 5.1G at step
+        # 57 of 80 with beam 240000.
+        self.assertGreaterEqual(fleet.estimate_mem_gb(960000, 42), 38 * 1.25)
+        self.assertGreaterEqual(fleet.estimate_mem_gb(240000, 57), 5.2 * 1.3)
+
+    def test_failed_search_returns_to_the_host_of_its_journal(self):
+        slots = lambda: [("big", [dict(cores=7, core_range="0-6", mem_gb=3, host_mem_gb=80)]),
+                         ("mega", [dict(cores=7, core_range="0-6", mem_gb=3, host_mem_gb=200)])]
+        job = dict(id="x", mem_gb_need=20)
+        self.assertEqual(fleet.assign_slots([job], slots())[0][0][0], "big")
+        self.assertEqual(fleet.assign_slots([job], slots(), prefer={"x": "mega"})[0][0][0], "mega")
+        # Not at the price of waiting: if it does not fit there it runs elsewhere, from step 0.
+        self.assertEqual(fleet.assign_slots([dict(id="x", mem_gb_need=90)], slots(), prefer={"x": "big"})[0][0][0],
+                         "mega")
+
+    def test_no_rung_jobs(self):
+        got = fleet.expand_campaign([dict(id="a"), dict(id="hww_1")],
+                                    dict(rungs=[dict(name="r2", beam_mul=2)], no_rung_jobs=["hww_*"]))
+        self.assertEqual([j["id"] for j in got], ["a__r2"])
+        with self.assertRaises(ValueError):
+            fleet.expand_campaign([], dict(no_rung_jobs="hww"))
         specs = {sp["id"]: sp for sp in fleet.build_scheduled_job_specs()}
         self.assertLess(specs["j2_mirror_theta_collapse"]["mem_gb_need"],
                         specs["j2_mirror_theta_collapse__r2"]["mem_gb_need"])
@@ -245,6 +266,18 @@ class Capacity(unittest.TestCase):
             self.assertTrue(fleet.compute_host_unsplit_capacity(h, max_share=0.9)[0])
             h2 = dict(h, **({"mem_avail_kib": 9 << 20} if "mem_avail_kib" in h else {"mem_avail_gb": 9.0}))
             self.assertFalse(fleet.compute_host_unsplit_capacity(h2, max_share=0.9)[0])
+
+    def test_owner_share_credits_reservations_in_full(self):
+        # mega at 08:20 UTC: three 7-core searches reserved, 19.6 cores measured, 11 "free".
+        metas = {f"j{i}": dict(job=f"j{i}", state="RUNNING", live=True, run_id="r",
+                               core_range=f"{7 * i}-{7 * i + 6}", mem_gb=20) for i in range(3)}
+        procs = [dict(ours=True, affinity=f"{7 * i}-{7 * i + 6}", cpu_pct=654.0, mem_pct=2.0) for i in range(3)]
+        h = host(nproc=32, free=11, mem_gb=252, processes=procs, job_metas=metas)
+        ok, why, slots = fleet.compute_host_slot_budget(h, max_share=0.9, slot_cores=7)
+        self.assertTrue(ok, why)
+        self.assertEqual(len(slots), 1)
+        # The shared default still credits only the measured load.
+        self.assertEqual(fleet.compute_host_unsplit_capacity(h, max_share=0.5)[0], False)
 
     def test_free_floor(self):
         self.assertEqual(fleet.free_floor(0.5), 0.25)
@@ -400,11 +433,19 @@ class StopByName(unittest.TestCase):
         self.assertEqual(fleet.read_held(), [])
 
     def test_worker_that_fails_at_once_uses_a_retry(self):
-        # 45: the worker was spawned and its record already says it failed.
+        # 46: the worker was spawned and its record already says it failed.
         for _ in range(fleet.MAX_FAILED_TRIES):
-            self.assertEqual(self.launch_failed(rc=45), 1)
-        self.assertEqual(self.launch_failed(rc=45), 0)
+            self.assertEqual(self.launch_failed(rc=46), 1)
+        self.assertEqual(self.launch_failed(rc=46), 0)
         self.assertEqual(fleet.read_held(), ["light"])
+
+    def test_unknown_startup_keeps_its_dispatch(self):
+        # 5 (reservation state unknown after the acknowledgement timeout) is not a known
+        # failure: the dispatch stays recorded until it is reconciled, so no second host gets the job.
+        with patch.object(fleet, "reconcile_launch_outcome", return_value="UNKNOWN"):
+            self.launch_failed(rc=5)
+        self.assertIn("light", json.loads(fleet._controller_paths()[1].read_text()))
+        self.assertIn('"sys.exit(40 + rc if rc in (1, 3, 4, 6) else rc)', open(fleet.__file__).read())
 
     def test_release_resets_the_budget_even_when_the_job_must_wait(self):
         for _ in range(fleet.MAX_FAILED_TRIES + 1):
