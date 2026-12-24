@@ -14,9 +14,13 @@ and journal identity. Different versions can search different sets of words
 under the same job name. The target and any bound on roots come from the job
 specification, independently of whatever the candidate prints.
 
-A solver exit of zero makes a candidate available for replay. A truncated
-file, a dead verifier or a mismatch between the claim and the proof leaves
-the result unverified. Keep the candidate and journal in that case. A proof
+For a `bbeam` search, exit zero signals a candidate for replay. For
+`c5bfs`, exit zero also covers `LIMIT` and an exhausted graph. Require
+`SUCCESS-UNCONDITIONAL` and a fresh certificate from `--emit-cert` for the
+same single job before replaying a C₅ result.
+
+A truncated file, a dead verifier or a mismatch between the claim and the
+proof leaves the result unverified. Keep the candidate and journal in that case. A proof
 from another attempt may still settle the same mathematical claim. Attribute
 its cost and settings to the run that produced it.
 
