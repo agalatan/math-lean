@@ -169,6 +169,37 @@ class TestResume(unittest.TestCase):
                       "--maxlen", "70", "--pair-guide", "--tail-prune",
                       "--brick-profile", "compact33"], 1, ends)
 
+    def test_forward_mirror_across_restart(self):
+        # A phi(w) A, with phi(a)=A. The anchor shifts the cut from 1 to 0.
+        ends = ["--lhs", "A" + "AAbbab" * 10, "--rhs", "aabbAb" * 10 + "A"]
+        opts = ["--mode", "bidir-eq", *ends, "--beam", "16", "--steps", "2",
+                "--maxlen", "61", "--brick-profile", "compact33", "--tail-prune"]
+        self.compare([*opts, "--forward-mirror"], 1, ends)
+        self.assertTrue(all(r["forward_mirror"] for r in self.trace("ref")))
+        run = ["--threads", "1", "--class", "3", *opts]
+        self.invoke(run, 1)
+        self.invoke([*run, "--resume", "save"], 2)
+        self.invoke([*run, "--forward-mirror", "--no-mirror"], 2)
+        self.invoke(["--word", J2, "--forward-mirror"], 2)
+
+    def test_forward_mirror_unanchored(self):
+        ends = ["--lhs", "B" + "AAbbab" * 5, "--rhs", "B" + "aabbAb" * 5]
+        run = ["--threads", "1", "--class", "3", "--mode", "bidir-eq", *ends,
+               "--steps", "1", "--beam", "16", "--maxlen", "31",
+               "--brick-profile", "compact33", "--tail-prune"]
+        self.invoke(run, 1)
+        cert = self.invoke([*run, "--forward-mirror"], 0).stdout
+        verifier = [sys.executable, "-BO", ROOT / "verifier/verify_cert.py", *ends]
+        for bound, allowed in ((6, True), (5, False)):
+            p = subprocess.run([*verifier, "--max-root-len", str(bound)], input=cert,
+                               capture_output=True, timeout=30)
+            self.assertEqual(p.returncode == 0, allowed, p.stderr)
+            self.assertIn(b"ACCEPTED" if allowed else b"REJECTED", p.stdout + p.stderr)
+        wrong = subprocess.run([*verifier[:-1], ends[-1] + "a"], input=cert,
+                               capture_output=True, timeout=30)
+        self.assertNotEqual(wrong.returncode, 0)
+        self.assertIn(b"REJECTED", wrong.stdout + wrong.stderr)
+
     def test_j1_mirror_after_resume(self):
         j1 = "aabAABaBBabAbbABababABABaBabAbABabbabABBAB"
         self.compare(["--word", j1, "--beam", "512", "--steps", "32", "--maxlen", "56"],

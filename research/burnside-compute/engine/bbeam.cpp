@@ -967,38 +967,105 @@ static BalancedWord balance_linear(const string &w, vector<LinearTurn> *proof = 
   return result;
 }
 
-// A signed reversal T exchanging the two seeds sends a path on either side
-// to one on the other side. The cut X|Y becomes T(Y)|T(X). No rotation
-// is permitted for linear equality, and each transformed root keeps its length.
+// In equality mode, an involution exchanging the two seeds transports a
+// path on one side to a path on the other. No cyclic rotation is allowed.
 using LetterMap = array<uint8_t, 4>;
-static string reflect_linear(const LetterMap &map, const string &word) {
-  string result = apply_wb2_enc(map, word);
-  reverse(result.begin(), result.end());
-  return result;
-}
+struct LinearMirror {
+  LetterMap map;
+  bool backwards;
+  string left, right;
+
+  string image(const string &word) const {
+    string result = apply_wb2_enc(map, word);
+    if (backwards) reverse(result.begin(), result.end());
+    return result;
+  }
+
+  string operator()(const string &w) const {
+    if (left.empty() && right.empty()) return image(w);
+    return free_reduce(left + image(w) + right);
+  }
+
+  // Signed reversals have no anchors. For the forward map at X|Y write
+  // red(left phi(X)) = P C, red(phi(Y) right) = C^-1 Q with PQ reduced.
+  // The cut becomes P|Q. Conjugation keeps the *cyclic* root length.
+  LinearTurn transport(const string &w, const LinearTurn &step) const {
+    if (backwards) return {int(w.size()) - step.pos, image(step.root), step.length};
+    string p = free_reduce(left + image(w.substr(0, step.pos)));
+    string q = free_reduce(image(w.substr(step.pos)) + right);
+    size_t i = 0;
+    while (i < min(p.size(), q.size()) && inv_let(p[p.size()-1-i]) == q[i]) ++i;
+    string c = p.substr(p.size() - i);
+    string root = free_reduce(c + image(step.root) + inv_word(c));
+    string block = inv_word(image(step.root));
+    return {int(p.size() - i), root, int(free_reduce(p + block + block + block + block + block + q).size())};
+  }
+};
+
+struct LinearTrace {
+  string start, end;
+  vector<LinearTurn> path;
+
+  LinearTrace(const vector<HistoryNode> &history, int leaf, bool balance) {
+    int seed = leaf;
+    while (history[seed].parent_idx != -1) {
+      const auto &nd = history[seed];
+      path.push_back({nd.rot_or_pos, nd.s_root, int(nd.word.size())});
+      seed = nd.parent_idx;
+    }
+    reverse(path.begin(), path.end());
+    start = history[seed].word;
+    end = history[leaf].word;
+    if (balance) end = balance_linear(end, &path).word;
+  }
+
+  // A pair of anchors can add two letters. Check every transformed
+  // intermediate word, including any turns that balance the endpoint.
+  bool transform(const LinearMirror &m, int cap) {
+    string w = start;
+    for (auto &step : path) {
+      LinearTurn next = m.transport(w, step);
+      if (next.length > cap) return false;
+      string block = inv_word(step.root);
+      w.insert(step.pos, block + block + block + block + block);
+      w = free_reduce(w);
+      step = std::move(next);
+    }
+    if (w != end) std::abort();
+    start = m(start);
+    end = m(end);
+    return true;
+  }
+};
 
 struct LinearJoins {
   using Index = unordered_map<string, int>;
   // Only index extra, nonliteral endpoints. They do not consume beam slots
   // or prune literal words, which may have quite different subsequent moves.
   Index extra[2];
-  vector<LetterMap> mirrors;
-  int leaves[2] = {-1, -1};
-  int reflected = -1;
-  LetterMap mirror{};
-  bool balance = false;
+  vector<LinearMirror> mirrors;
+  optional<LinearTrace> proof[2];
 
-  LinearJoins(const string &left, const string &right) {
+  LinearJoins(const string &left, const string &right, bool forward) {
     auto add = [&](const LetterMap &m) {
       for (int i = 0; i < 4; ++i) if (m[m[i]] != i) return;
-      if (reflect_linear(m, left) == right && reflect_linear(m, right) == left) mirrors.push_back(m);
+      auto check = [&](LinearMirror candidate) {
+        if (candidate(left) == right && candidate(right) == left)
+          mirrors.push_back(std::move(candidate));
+      };
+      check({m, true, {}, {}});
+      if (!forward) return;
+      vector<string> anchors{""};
+      for (int i = 0; i < 4; ++i) if (m[i] == inv_let(i)) anchors.emplace_back(1, char(i));
+      for (const string &p : anchors) for (const string &q : anchors)
+        check({m, false, p, q});
     };
     add({0, 1, 2, 3});
     for (const auto &entry : get_wb2_auts()) add(entry.second);
   }
 
   bool offer(const string &w, int id, int side, int remaining, int cap,
-             const Index &own, const Index &opposite) {
+             const Index &own, const Index &opposite, const vector<HistoryNode> &history) {
     auto match = [&](const string &key, bool normalized) {
       const auto find = [&](int which, const string &needle) {
         const Index &literal = which == side ? own : opposite;
@@ -1011,21 +1078,25 @@ struct LinearJoins {
         return -1;
       };
       int other = find(1 - side, key);
-      if (other < 0) {
-        for (const auto &m : mirrors) {
-          other = find(side, reflect_linear(m, key));
-          if (other >= 0) {
-            reflected = 1 - side;
-            mirror = m;
-            break;
+      if (other >= 0) {
+        proof[side].emplace(history, id, normalized);
+        proof[1 - side].emplace(history, other, normalized);
+        return true;
+      }
+      for (const auto &m : mirrors) {
+        other = find(side, m(key));
+        if (other < 0) continue;
+        // Either path can be transported. Only one may fit the cap.
+        for (int from : {other, id}) {
+          proof[1 - side].emplace(history, from, normalized);
+          if (proof[1 - side]->transform(m, cap)) {
+            proof[side].emplace(history, from == other ? id : other, normalized);
+            return true;
           }
+          if (other == id) break;
         }
       }
-      if (other < 0) return false;
-      leaves[side] = id;
-      leaves[1 - side] = other;
-      balance = normalized;
-      return true;
+      return false;
     };
     if (match(w, false)) return true;
     if (int(w.size()) > cap) return false;
@@ -1041,34 +1112,15 @@ struct LinearJoins {
     string meet;
     out << "MODE: BIDIR_EQ\n";
     for (int side : {0, 1}) {
-      vector<LinearTurn> path;
-      int seed = leaves[side];
-      while (history[seed].parent_idx != -1) {
-        const auto &nd = history[seed];
-        path.push_back({nd.rot_or_pos, nd.s_root, int(nd.word.size())});
-        seed = nd.parent_idx;
-      }
-      reverse(path.begin(), path.end());
-      string endpoint = history[leaves[side]].word;
-      if (balance) endpoint = balance_linear(endpoint, &path).word;
-      string start = history[seed].word;
-      if (side == reflected) {
-        start = reflect_linear(mirror, start);
-        endpoint = reflect_linear(mirror, endpoint);
-      }
+      const auto &[start, endpoint, path] = *proof[side];
       if (start != history[side].word || (side && meet != endpoint)) std::abort();
       meet = endpoint;
       out << (side ? "[PATH RHS]\n" : "[PATH LHS]\n")
           << "Start (len " << start.size() << "): " << decode_str(start) << "\n";
-      int n = int(start.size()), step = 0;
-      for (auto &turn : path) {
-        if (side == reflected) {
-          turn.pos = n - turn.pos;
-          turn.root = reflect_linear(mirror, turn.root);
-        }
+      int step = 0;
+      for (const auto &turn : path) {
         out << "  LinearTurn " << ++step << ": pos=" << turn.pos << ", insert ("
             << decode_str(turn.root) << ")^-5 -> len " << turn.length << "\n";
-        n = turn.length;
       }
       depth = max(depth, step);
     }
@@ -1166,10 +1218,11 @@ struct TailReflection {
   uint32_t offset;
   array<uint32_t, 10> columns{};
 
-  TailReflection(const LetterMap &m, uint32_t t0, const hww34::Collector &hww,
+  TailReflection(const LinearMirror &m, uint32_t t0, const hww34::Collector &hww,
                  const central33::CentralCollector &c33) : offset(t0) {
     for (int q = 0; q < 33; ++q) {
-      string r = reflect_linear(m, encode_str(central33::basis_roots_ascii()[q]));
+      // Anchors cancel in differences up to conjugation, which fixes the central kernel.
+      string r = m.image(encode_str(central33::basis_roots_ascii()[q]));
       uint32_t t = pack_heavy_tail(c33.coords_encoded(hww, r + r + r + r + r));
       if (q >= 23) columns[q - 23] = t;
       else if (t != 0) std::abort();
@@ -1278,6 +1331,7 @@ int main(int argc, char **argv) try {
   double eta_rep = 0.18;
   bool light_only = false;
   bool no_mirror = false;
+  bool forward_mirror = false;
   bool pair_guide = false;
   bool fold_conj = false;
   bool tail_prune = false;
@@ -1321,6 +1375,7 @@ int main(int argc, char **argv) try {
     else if (arg == "--light-only") light_only = true;
     else if (arg == "--excursion") excursion = true;
     else if (arg == "--no-mirror") no_mirror = true;
+    else if (arg == "--forward-mirror") forward_mirror = true;
     else if (arg == "--pair-guide") pair_guide = true;
     else if (arg == "--fold-conj") fold_conj = true;
     else if (arg == "--tail-prune") tail_prune = true;
@@ -1354,6 +1409,10 @@ int main(int argc, char **argv) try {
   }
   if (fold_conj && mode != "bidir-conj") {
     cerr << "ERROR: --fold-conj needs --mode bidir-conj\n";
+    return 2;
+  }
+  if (forward_mirror && (mode != "bidir-eq" || no_mirror)) {
+    cerr << "ERROR: --forward-mirror requires --mode bidir-eq without --no-mirror\n";
     return 2;
   }
 
@@ -1392,6 +1451,7 @@ int main(int argc, char **argv) try {
            << has_word_a << has_word_b << bool(req_mirror_aut) << ' ' << quoted(word_a)
            << ' ' << quoted(word_b) << ' ' << quoted(lhs_word) << ' ' << quoted(rhs_word)
            << ' ' << quoted(req_mirror_aut.value_or(""));
+  if (forward_mirror) settings << " forward-mirror-1";
   beam_io::Journal journal(checkpoint, resume, settings.str(), telemetry_path,
                            mode == "bidir-eq", max_steps, pause_after);
   auto t_boot = chrono::steady_clock::now();
@@ -1442,6 +1502,7 @@ int main(int argc, char **argv) try {
       if (excursion) tf << ",\"goal_len\":" << max(0, cyc_weights.goal);
     }
     if (fold_conj) tf << ",\"fold_conj\":true";
+    if (forward_mirror) tf << ",\"forward_mirror\":true";
     if (journal.enabled()) {
       tf << ",\"resume_step\":" << journal.resumed << ",\"resume_visited\":" << journal.resumed_visits
          << ",\"search_elapsed_s\":" << journal.previous_seconds + elapsed;
@@ -1469,9 +1530,9 @@ int main(int argc, char **argv) try {
     vector<central33::ZVec> brick_deltas;
     brick_deltas.reserve(bricks.size());
     for (const auto &rb : bricks) brick_deltas.push_back(rb.z_delta);
-    LinearJoins joins(start_L, start_R);
+    LinearJoins joins(start_L, start_R, forward_mirror);
     if (no_mirror) joins.mirrors.clear();
-    // Signed reversals preserve the complete light families. A reflected
+    // Signed permutations and reversals preserve the light families. A reflected
     // special root need not itself occur in the static trie.
     DeltaCache reflected_deltas;
     const int eff_trie_p = light_only ? min(max_trie_p, 5) : max_trie_p;
@@ -1479,7 +1540,7 @@ int main(int argc, char **argv) try {
       for (const auto &rb : bricks) {
         if (rb.p <= eff_trie_p) continue;
         brick_deltas.push_back(fifth_delta(reflected_deltas, hww, c33,
-                                           reflect_linear(m, rb.s), reflect_linear(m, rb.s5_inv)));
+                                           m.image(rb.s), m.image(rb.s5_inv)));
       }
     }
     const central33::ZVec z_diff_0 = c33.coords_encoded(hww, diff_LR);
@@ -1519,8 +1580,8 @@ int main(int argc, char **argv) try {
       log_telemetry(depth, "SOLVED", start_gap, 0, 0, 0, reached_L.size() + reached_R.size(), dt, meet_len);
       return 0;
     };
-    if (joins.offer(start_L, 0, 0, max_steps, max_len, reached_L, reached_R) ||
-        joins.offer(start_R, 1, 1, max_steps, max_len, reached_R, reached_L)) return finish(0.0);
+    if (joins.offer(start_L, 0, 0, max_steps, max_len, reached_L, reached_R, history) ||
+        joins.offer(start_R, 1, 1, max_steps, max_len, reached_R, reached_L, history)) return finish(0.0);
 
     vector<int> beam_L = {0}, beam_R = {1};
     int min_gap = start_gap;
@@ -1539,7 +1600,7 @@ int main(int argc, char **argv) try {
         auto &opp = h.side ? reached_L : reached_R;
         (h.side ? tails_R : tails_L).insert(pack_heavy_tail(h.z_cent));
         beam_io::require(own.emplace(h.word, i).second, "duplicate endpoint");
-        beam_io::require(!joins.offer(h.word, i, h.side, max_steps - step, max_len, own, opp),
+        beam_io::require(!joins.offer(h.word, i, h.side, max_steps - step, max_len, own, opp, history),
                          "unexpected solved layer");
       }
       if (!beam_L.empty()) rep_L = beam_L.front();
@@ -1693,7 +1754,7 @@ int main(int argc, char **argv) try {
           history.push_back({c.parent_idx, c.pos, c.s_root, c.next_w, c.fox_n, c.syl_n, c.z_next, uint8_t(side), 0, 0});
           own_map[c.next_w] = nid;
           own_tails.insert(pack_heavy_tail(c.z_next));
-          if (joins.offer(c.next_w, nid, side, max_steps - step, max_len, own_map, opp_map)) {
+          if (joins.offer(c.next_w, nid, side, max_steps - step, max_len, own_map, opp_map, history)) {
             met = true;
             break;
           }
