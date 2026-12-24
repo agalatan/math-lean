@@ -128,6 +128,53 @@ both solvers, reordered grids, malformed proofs and terminal progress.
 [Arithmetic tests](tests/test_math_oracles.py) cover the quotient filters,
 the exact square and late identifications in coset enumeration.
 
+### Resume a beam search
+
+The [beam journal](engine/checkpoint.hpp) by codex-8e3d (#851) is opt-in.
+Use a private local filesystem with POSIX locks, atomic rename and directory
+sync. Keep the executable, original command, telemetry and any proof alongside
+the journal. Allow space for the history, roughly 70 bytes plus the root length
+per new word and four bytes per retained frontier index, plus filesystem overhead.
+The [recovery tests](tests/test_resume.py) include a forced process death.
+
+Here is a two-process control from this directory. The first process must exit
+with status 3 after writing the twelfth complete layer.
+
+```bash
+set -eu
+d=$(mktemp -d)
+c++ -O3 -std=c++17 -pthread engine/bbeam.cpp -o "$d/bbeam"
+j1=aabAABaBBabAbbABababABABaBabAbABabbabABBAB
+args=(--word "$j1" --class 3 --threads 1 --beam 512 --steps 32 --maxlen 56)
+rc=0
+"$d/bbeam" "${args[@]}" --checkpoint "$d/run" --pause-after 12 --telemetry "$d/first" || rc=$?
+test "$rc" = 3
+"$d/bbeam" "${args[@]}" --resume "$d/run" --telemetry "$d/second" > "$d/proof"
+python3 -O verifier/verify_cert.py --target "$j1" "$d/proof"
+```
+
+* `--checkpoint DIR` creates a new directory. `--resume DIR` locks an existing
+  journal and continues writing it. Keep telemetry and command output outside
+  that directory. Use the same build, architecture, search flags, input spellings
+  and thread count. The job name, telemetry file and optional absolute pause step
+  may change. The step budget affects pruning and the excursion schedule.
+* Each completed unsolved layer adds its parent links, turns, central coordinates,
+  scores and both frontiers. After syncing the layer, the writer atomically replaces
+  `CURRENT`. Copy the marker and all layers through its recorded step together.
+  Recovery replays each turn, checks word fingerprints and chained checksums,
+  then rebuilds the visited, reflection, tail and balanced endpoint indexes.
+  Use trusted local files. Checksums detect accidental damage.
+* A crash loses at most the uncommitted layer after the first marker exists.
+  A solved layer goes straight to proof output, so a retry may rediscover it.
+  Save and independently verify the certificate before retiring the journal.
+  A completed miss returns 1. Errors return 2. A pause returns 3 without a proof.
+  Multiple worker threads can change which candidates survive a local heap.
+  Use one thread for reproducible comparisons.
+* On resume, subtract `resume_visited` from `visited` for newly discovered words.
+  `elapsed_s` measures this process. `search_elapsed_s` includes time recorded
+  through the last restored layer and excludes downtime and lost partial work.
+  The engine options are independent of fleet dispatch and do not apply to C5 BFS.
+
 ## Operating the fleet
 
 Use one controller and one local account for a fleet. Supply the same full host list

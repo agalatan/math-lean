@@ -1245,7 +1245,8 @@ struct HeavyTailReachTable {
 };
 
 #ifndef BBEAM_LIBRARY_ONLY
-int main(int argc, char **argv) {
+#include "checkpoint.hpp"
+int main(int argc, char **argv) try {
   int nilp_c = 4;
   int max_trie_p = 5;
   int beam_width = 16384;
@@ -1262,6 +1263,9 @@ int main(int argc, char **argv) {
   bool has_lhs = false;
   bool has_rhs = false;
   string telemetry_path = "";
+  string checkpoint;
+  bool resume = false;
+  int pause_after = 0;
   string job_name = "bbeam";
   double alpha = 0.65;
   double beta_per = 0.35;
@@ -1302,6 +1306,12 @@ int main(int argc, char **argv) {
     else if (arg == "--alpha" && i + 1 < argc) alpha = solver_cli::weight(arg, argv[++i]);
     else if (arg == "--beta" && i + 1 < argc) beta_per = solver_cli::weight(arg, argv[++i]);
     else if (arg == "--telemetry" && i + 1 < argc) telemetry_path = argv[++i];
+    else if ((arg == "--checkpoint" || arg == "--resume") && i + 1 < argc) {
+      if (!checkpoint.empty() || !argv[i+1][0]) solver_cli::bad_value(arg);
+      resume = arg == "--resume";
+      checkpoint = argv[++i];
+    } else if (arg == "--pause-after" && i + 1 < argc)
+      pause_after = solver_cli::positive_int(arg, argv[++i]);
     else if (arg == "--name" && i + 1 < argc) job_name = argv[++i];
     else if (arg == "--light-only") light_only = true;
     else if (arg == "--excursion") excursion = true;
@@ -1360,7 +1370,24 @@ int main(int argc, char **argv) {
   }
   CyclicScoreWeights cyc_weights{alpha, beta_per, gamma_syl, zeta_cent, eta_rep};
 
+  if (pause_after && (checkpoint.empty() || pause_after >= max_steps))
+    solver_cli::bad_value("--pause-after");
+  // Keep the search identity independent of the run name, output location,
+  // CLI order and deliberate pause points. Distinguish default and empty words.
+  ostringstream settings;
+  settings << "bbeam-v10/layers-1 " << mode << ' ' << nilp_c << ' ' << max_trie_p << ' '
+           << beam_width << ' ' << max_steps << ' ' << max_len << ' ' << n_threads << ' '
+           << hexfloat << alpha << ' ' << beta_per << ' ' << zeta_cent << ' ' << brick_profile
+           << ' ' << light_only << no_mirror << pair_guide << tail_prune << excursion
+           << has_word_a << has_word_b << bool(req_mirror_aut) << ' ' << quoted(word_a)
+           << ' ' << quoted(word_b) << ' ' << quoted(lhs_word) << ' ' << quoted(rhs_word)
+           << ' ' << quoted(req_mirror_aut.value_or(""));
+  beam_io::Journal journal(checkpoint, resume, settings.str(), telemetry_path,
+                           mode == "bidir-eq", max_steps, pause_after);
   auto t_boot = chrono::steady_clock::now();
+  auto elapsed_search = [&] {
+    return journal.previous_seconds + chrono::duration<double>(chrono::steady_clock::now() - t_boot).count();
+  };
   BurnsideQuotientDFA dfa;
   dfa.build(nilp_c);
 
@@ -1403,6 +1430,10 @@ int main(int argc, char **argv) {
     if (mode == "collapse") {
       tf << ",\"beam_peak\":" << beam_peak;
       if (excursion) tf << ",\"goal_len\":" << max(0, cyc_weights.goal);
+    }
+    if (journal.enabled()) {
+      tf << ",\"resume_step\":" << journal.resumed << ",\"resume_visited\":" << journal.resumed_visits
+         << ",\"search_elapsed_s\":" << journal.previous_seconds + elapsed;
     }
     if (meet_len >= 0) tf << ",\"meet_len\":" << meet_len;
     tf << "}\n" << flush;
@@ -1487,7 +1518,27 @@ int main(int argc, char **argv) {
     int steps_done = 0;
     int rep_L = 0, rep_R = 1;
 
-    for (int step = 1; step <= max_steps && (!beam_L.empty() || !beam_R.empty()); ++step) {
+    beam_io::Progress stats{min_gap, last_cur_gap, min_fox_eq, 0, 0};
+    journal.restore(history, beam_L, beam_R, stats, [&](int first, int step) {
+      // Rebuild extra balanced endpoints in their original admission order.
+      // A word's balancing budget depends on its original layer.
+      for (int i = first; i < int(history.size()); ++i) {
+        const auto &h = history[i];
+        auto &own = h.side ? reached_R : reached_L;
+        auto &opp = h.side ? reached_L : reached_R;
+        (h.side ? tails_R : tails_L).insert(pack_heavy_tail(h.z_cent));
+        beam_io::require(own.emplace(h.word, i).second, "duplicate endpoint");
+        beam_io::require(!joins.offer(h.word, i, h.side, max_steps - step, max_len, own, opp),
+                         "unexpected solved layer");
+      }
+      if (!beam_L.empty()) rep_L = beam_L.front();
+      if (!beam_R.empty()) rep_R = beam_R.front();
+    });
+    min_gap = stats.minimum;
+    last_cur_gap = stats.current;
+    min_fox_eq = stats.fox;
+    steps_done = journal.resumed;
+    for (int step = steps_done + 1; step <= max_steps && (!beam_L.empty() || !beam_R.empty()); ++step) {
       auto ts = chrono::steady_clock::now();
       steps_done = step;
       bool met = false;
@@ -1676,8 +1727,13 @@ int main(int argc, char **argv) {
       // Candidate scores use the opposite seed. Measure the actual retained pair here.
       min_fox_eq = min(min_fox_eq, ws0.seed_parent(dfa, diff, tmp_pref));
       last_cur_gap = cur_gap;
-      log_telemetry(step, "RUNNING", start_gap, min_gap, cur_gap, min_fox_eq,
+      journal.commit(step, history, beam_L, beam_R, {min_gap, cur_gap, min_fox_eq, 0, elapsed_search()});
+      log_telemetry(step, step == pause_after ? "PAUSED" : "RUNNING", start_gap, min_gap, cur_gap, min_fox_eq,
                     reached_L.size() + reached_R.size(), dt);
+      if (step == pause_after) {
+        cerr << "PAUSED after step " << step << "\n";
+        return 3;
+      }
     }
     log_telemetry(steps_done, "FINISHED_NO_HIT", start_gap, min_gap, last_cur_gap, min_fox_eq,
                   reached_L.size() + reached_R.size(), 0.0);
@@ -1820,18 +1876,34 @@ int main(int argc, char **argv) {
   const bool rank_c33 = use_c33 && zeta_cent > 0;
   vector<DeltaCache> worker_deltas(n_threads);
 
-  for (int step = 1; step <= max_steps && (!beam_A.empty() || !beam_B.empty()); ++step) {
+  beam_io::Progress stats{global_min_len, last_cur_len, global_min_fox, beam_peak, 0};
+  journal.restore(history, beam_A, beam_B, stats, [&](int first, int) {
+    for (int i = first; i < int(history.size()); ++i) {
+      const auto &h = history[i];
+      auto &own = h.side ? reached_B : reached_A;
+      beam_io::require(own.emplace(h.word, i).second, "duplicate endpoint");
+      if (!active_mirrors.empty()) mirrors.remember(h.word, use_theta);
+    }
+  });
+  global_min_len = stats.minimum;
+  last_cur_len = stats.current;
+  global_min_fox = stats.fox;
+  beam_peak = stats.peak;
+  steps_completed = journal.resumed;
+  auto excursion_goal = [&](int step) {
+    // Spend the first third climbing, then give the descent twice as
+    // many steps. Only the ranking changes, never the admissible moves.
+    const int peak_step = max(1, max_steps / 3);
+    const int start = int(true_start_A.size());
+    return step <= peak_step
+        ? start + int(int64_t(max_len - start) * step / peak_step)
+        : int(int64_t(max_len) * (max_steps - step) / (max_steps - peak_step));
+  };
+  if (excursion && steps_completed) cyc_weights.goal = excursion_goal(steps_completed);
+  for (int step = steps_completed + 1; step <= max_steps && (!beam_A.empty() || !beam_B.empty()); ++step) {
     auto ts = chrono::steady_clock::now();
     steps_completed = step;
-    if (excursion) {
-      // Spend the first third climbing, then give the descent twice as
-      // many steps. Only the ranking changes, never the admissible moves.
-      const int peak_step = max(1, max_steps / 3);
-      const int start = int(true_start_A.size());
-      cyc_weights.goal = step <= peak_step
-          ? start + int(int64_t(max_len - start) * step / peak_step)
-          : int(int64_t(max_len) * (max_steps - step) / (max_steps - peak_step));
-    }
+    if (excursion) cyc_weights.goal = excursion_goal(step);
     int solved_A = -1, solved_B = -1;
     bool is_mirror_solve = false;
 
@@ -1989,8 +2061,14 @@ int main(int argc, char **argv) {
       log_telemetry(step, "SOLVED", int(true_start_A.size()), min(global_min_len, meet_len), meet_len,
                     min(global_min_fox, meet_nd.fox_norm), vis_tot, dt, meet_len);
     } else {
-      log_telemetry(step, "RUNNING", int(true_start_A.size()), global_min_len, last_cur_len, global_min_fox,
-                    vis_tot, dt);
+      journal.commit(step, history, beam_A, beam_B,
+                     {global_min_len, last_cur_len, global_min_fox, beam_peak, elapsed_search()});
+      log_telemetry(step, step == pause_after ? "PAUSED" : "RUNNING", int(true_start_A.size()),
+                    global_min_len, last_cur_len, global_min_fox, vis_tot, dt);
+      if (step == pause_after) {
+        cerr << "PAUSED after step " << step << "\n";
+        return 3;
+      }
     }
 
     if (solved_A >= 0) {
@@ -2097,5 +2175,8 @@ int main(int argc, char **argv) {
   cerr << "Search finished after " << steps_completed << " step(s) without collapse "
        << "(min_len=" << global_min_len << ", min_Fox=" << global_min_fox << ").\n";
   return 1;
+} catch (const exception &e) {
+  cerr << "ERROR: " << e.what() << "\n";
+  return 2;
 }
 #endif // BBEAM_LIBRARY_ONLY
