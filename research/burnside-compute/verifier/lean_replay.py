@@ -168,7 +168,10 @@ def powered_source(x, y, t, roots, base):
         raise ValueError("--fifth-base requires an exact nonempty fifth power on the right")
     # Absorb t y t^-1 as one more fifth. The final conjugator gap now
     # telescopes with the preceding one during compression.
-    factors = roots + [ep.conjugate(t, base)]
+    # A nonempty spelling such as aA can represent the identity.
+    # Omit its empty conjugate, keeping check_product strict for every factor.
+    last = ep.conjugate(t, base)
+    factors = roots + [last] if last else roots
     ep.check_product(red(x), factors)
     return source(x, "", "", factors) + """
 namespace CampaignReplay
