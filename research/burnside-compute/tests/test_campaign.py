@@ -316,7 +316,9 @@ class Memory(unittest.TestCase):
     def test_linear_equality_searches_reserve_half(self):
         self.assertLess(fleet.estimate_mem_gb(240000, 80, "bidir-eq"), 0.7 * fleet.estimate_mem_gb(240000, 80, "collapse"))
         self.assertGreaterEqual(fleet.estimate_mem_gb(240000, 80, "bidir-eq"), 12 * 1.3)  # projected peaks up to 12G
-        self.assertGreaterEqual(fleet.estimate_mem_gb(60000, 60, "bidir-eq"), 2.32 * 1.2)
+        # A base search keeps the full estimate (measured 2.8 GB in its cgroup).
+        self.assertEqual(fleet.estimate_mem_gb(50000, 60, "bidir-eq"), fleet.estimate_mem_gb(50000, 60, "collapse"))
+        self.assertGreaterEqual(fleet.estimate_mem_gb(50000, 60, "bidir-eq"), 2.82 * 1.5)
 
     def test_no_rung_jobs(self):
         got = fleet.expand_campaign([dict(id="a"), dict(id="hww_1")],

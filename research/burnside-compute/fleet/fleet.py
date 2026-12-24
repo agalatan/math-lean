@@ -874,7 +874,9 @@ def estimate_mem_gb(beam: int, steps: int, mode: str = "") -> int:
     """Memory limit for a beam search with these limits: an upper estimate, never a promise."""
     need = ((MEM_BYTES_PER_VISITED * VISITED_PER_BEAM_STEP * int(steps) + MEM_BYTES_PER_BEAM_ENTRY)
             * int(beam) / 1e9 + MEM_FIXED_GB)
-    if mode == "bidir-eq":
+    if mode == "bidir-eq" and need >= HEAVY_MEM_GB:
+        # Only wide rungs: a base search measured 2.8 GB against a full estimate of 5 GB, too
+        # close to cut.
         # Linear equality searches visit less and store shorter words. A 240,000-wide rung of
         # 80 steps ended at 5.7 GB (Eplus_split21); three others at steps 12 to 27 project
         # linearly to 9 to 12 GB, hence 17 GB and not less. Collapse and conjugacy
