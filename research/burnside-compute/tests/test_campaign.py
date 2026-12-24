@@ -62,6 +62,26 @@ class Rungs(unittest.TestCase):
         ids = [sp["id"] for sp in specs]
         self.assertEqual(len(ids), len(set(ids)))
         by = {sp["id"]: sp for sp in specs}
+        pilots = ["fin_SOS_L52", "fin_SOS_W60", "fin_SOS_LW62"]
+        self.assertEqual(ids[:3], pilots)
+        linear = specs[3]
+        self.assertEqual(linear["id"], "fin_SOS_XY78")
+        self.assertEqual(linear["verifier_argv"], ["--lhs", linear["claim"]["lhs"],
+                                                   "--rhs", linear["claim"]["rhs"]])
+        for flag in ("forward_mirror", "pair_guide"):
+            self.assertTrue(linear["search_sig"][flag])
+            self.assertIn("--" + flag.replace("_", "-"), linear["solver_argv_base"])
+        self.assertFalse(any(j.startswith("fin_SOS_") and "__" in j for j in ids))
+        st = {"hosts": [host()]}
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 3), specs[:3])
+        st["hosts"][0]["job_metas"][pilots[0]] = no_hit(specs[0])
+        self.assertEqual(fleet.select_jobs_for_launch(specs, st, 1, held={pilots[1]}), [specs[2]])
+        for spec in specs[:3]:
+            claim = spec["claim"]
+            self.assertEqual(spec["verifier_argv"], ["--target", claim["target"]])
+            self.assertEqual(spec["search_sig"]["max_trie_p"], 6)
+            self.assertFalse(spec["search_sig"]["light_only"])
+            self.assertEqual(spec["cores"], 4)
         rungs = [sp for sp in specs if "after" in sp]
         self.assertTrue(rungs)
         for sp in rungs:
@@ -72,6 +92,22 @@ class Rungs(unittest.TestCase):
         extra = {j["id"] for j in fleet.load_campaign()["extra_jobs"]}
         self.assertEqual(fleet.build_scheduled_job_specs(campaign={}),
                          [sp for sp in specs if "after" not in sp and sp["id"] not in extra])
+
+    def test_priority_does_not_promote_rungs_or_change_search_identity(self):
+        j = dict(id="x", mode="collapse", word="aaaaa")
+        mf = dict(split_finiteness_jobs=[j], j2_jobs=[])
+        def preflight(flag):
+            return fleet.build_scheduled_job_specs(mf, campaign=dict(
+                extra_jobs=[dict(j, id="first", priority=flag)], rungs=[{"name": "r2"}]))
+        regular, priority = preflight(False), preflight(True)
+        self.assertEqual(priority, [regular[1], regular[0], *regular[2:]])
+        with self.assertRaisesRegex(ValueError, "priority"):
+            preflight("false")
+        for flag in ("forward_mirror", "pair_guide"):
+            for value in (True, "false"):
+                with self.assertRaisesRegex(ValueError, flag):
+                    fleet.build_scheduled_job_specs(dict(
+                        split_finiteness_jobs=[dict(j, **{flag: value})], j2_jobs=[]))
 
     def test_rung_waits_for_a_finished_search_with_no_hit(self):
         specs = [BASE, R2, R3, OTHER]

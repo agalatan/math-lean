@@ -58,6 +58,11 @@ without requiring an exact word collapse to $\varepsilon$:
   Any exact rational SOS + fifth-power certificate with
   $\rho(W) < \frac{251251}{5345}$ proves $B$ finite.
 
+The [priority cuts and walk bounds](SOSCuts.md) give sharper conditional
+tests and explain when to run the solver. The verifier retains the two
+cutoffs above for its existing verdict. Use `--project-blocks` with
+`--certify-sdp` for a separate exact replay after removing cross terms.
+
 ### What the code does today
 
 1. **Floating-point ADMM search ([`engine/sos_sdp.cpp`](../engine/sos_sdp.cpp), binary `sos_sdp-v2`, label `N`):**

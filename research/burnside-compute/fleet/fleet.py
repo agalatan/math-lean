@@ -994,7 +994,13 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict = 
     specs = []
     seen_ids = set()
     base_jobs = manifest["split_finiteness_jobs"] + manifest["j2_jobs"]
-    for raw in base_jobs + expand_campaign(base_jobs, campaign):
+    # Priority changes the order of eligible first attempts only. Keep the
+    # ordinary chain, proof, hold and host checks in select_jobs_for_launch.
+    jobs = base_jobs + expand_campaign(base_jobs, campaign)
+    if any(type(j.get("priority", False)) is not bool for j in jobs):
+        raise ValueError("priority must be a bool")
+    jobs.sort(key=lambda j: not (j.get("priority") and "after" not in j))
+    for raw in jobs:
         jid = raw["id"]
         if not isinstance(jid, str) or not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", jid):
             raise ValueError(f"Invalid manifest job ID {jid!r}")
@@ -1057,6 +1063,12 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict = 
             solver_cmd += ["--brick-profile", cfg_brick_profile]
         if cfg_tail_prune:
             solver_cmd.append("--tail-prune")
+        for flag in ("forward_mirror", "pair_guide"):
+            enabled = raw.get(flag, False)
+            if type(enabled) is not bool or (enabled and mode != "bidir-eq"):
+                raise ValueError(f"Preflight failed for {jid}: invalid {flag} setting")
+            if enabled:
+                solver_cmd.append("--" + flag.replace("_", "-"))
         if cfg_light_only:
             solver_cmd.append("--light-only")
         req_mirror = raw.get("req_mirror_aut", "")
@@ -1155,6 +1167,9 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict = 
             search_sig.update(excursion=True, zeta=0)
         if fold_conj:
             search_sig.update(fold_conj=True)
+        for flag in ("forward_mirror", "pair_guide"):
+            if raw.get(flag):
+                search_sig[flag] = True
         if light_meet is not None:
             search_sig.update(light_meet=light_meet)
 

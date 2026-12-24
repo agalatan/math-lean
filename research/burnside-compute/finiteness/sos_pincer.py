@@ -34,6 +34,7 @@ import sys
 import time
 
 from gems import normalize_ab_word
+import sos_walk
 from target_net import HWWCollector, conj_w, comm_w, free_red, inv_w
 
 THRESHOLD_TWELVE = Fraction(5061238, 1000000)   # 5.061238 inclusive (TWELVE.md, L)
@@ -44,7 +45,20 @@ THRESHOLD_W = Fraction(251251, 5345)            # 47.006735... strict (SPECTRAL.
 TWELVE_BASE_MOMENTS = (1, 5, 45, 485, 5725, 71525)
 
 
-def exact_rational_ldl_factors(gram_int: list, denom: int, basis: list) -> dict:
+def heisenberg_block(word):
+    """Image in UT_3(F_5) on a,b. Every word on c,d has zero image."""
+    x = y = z = 0
+    for ch in normalize_ab_word(word):
+        step = 1 if ch.islower() else -1
+        if ch.lower() == "a":
+            x += step
+        else:
+            y += step
+            z += x*step
+    return x % 5, y % 5, z % 5
+
+
+def exact_rational_ldl_factors(gram_int: list, denom: int, basis: list, *, project_blocks=False) -> dict:
     """Convert a symmetric integer Gram matrix `M = gram_int` (representing G = M / denom) into a
     100% EXACT arbitrary-precision rational sum of squares `sum_t w_t * (xi_t^* * xi_t)` with every
     rational weight `w_t > 0`, adding a rational diagonal shift if needed
@@ -52,6 +66,10 @@ def exact_rational_ldl_factors(gram_int: list, denom: int, basis: list) -> dict:
     """
     if type(denom) is not int or denom <= 0:
         raise ValueError(f"denom must be a positive integer, got {denom!r}")
+    if not isinstance(basis, list) or not all(isinstance(w, str) for w in basis):
+        raise ValueError("basis must be a list of words")
+    if not isinstance(gram_int, list):
+        raise ValueError("gram_int must be a list of rows")
     m = len(basis)
     if m == 0 or len(gram_int) != m or any(not isinstance(row, list) or len(row) != m for row in gram_int):
         raise ValueError("gram_int dimensions must match non-empty len(basis)")
@@ -59,8 +77,11 @@ def exact_rational_ldl_factors(gram_int: list, denom: int, basis: list) -> dict:
         for v in row:
             if type(v) is not int:
                 raise ValueError(f"gram_int entries must be exact ints, got {v!r}")
-    # Symmetrize exact integer matrix (multiply by 2 if odd off-diagonals differ)
-    M0 = [[Fraction(gram_int[i][j] + gram_int[j][i], 2 * denom) for j in range(m)] for i in range(m)]
+    # Optional principal blocks BEFORE diagonal repair. No two words are
+    # identified by the quotient. The new Gram is verified from scratch.
+    blocks = [heisenberg_block(w) for w in basis] if project_blocks else [None]*m
+    M0 = [[Fraction(gram_int[i][j] + gram_int[j][i], 2 * denom)
+           if blocks[i] == blocks[j] else Fraction(0) for j in range(m)] for i in range(m)]
 
     def try_ldl(shift_f: Fraction):
         A = [row[:] for row in M0]
@@ -213,6 +234,7 @@ def verify_exact_sos_certificate(
         l1_err += abs(S_cls.get(k, Fraction(0)) - Y_cls.get(k, Fraction(0)))
     rho_exact = shift_exact + l1_err
     hit_cutoff = meets(rho_exact)
+    conditional = Fraction(sos_walk.check()[target])
     return {
         "target": target,
         "verified_equalities": len(equalities),
@@ -225,11 +247,13 @@ def verify_exact_sos_certificate(
         "threshold_twelve": float(THRESHOLD_TWELVE),
         "meets_cutoff": hit_cutoff,
         "meets_twelve_cutoff": hit_cutoff if target == "L" else False,
+        "conditional_geodesic_cost_exact": str(conditional),
+        "meets_conditional_geodesic_cost": rho_exact <= conditional,
         "proves_finite": hit_cutoff,
     }
 
 
-def certify_sos_sdp_json(sdp_data: dict) -> dict:
+def certify_sos_sdp_json(sdp_data: dict, *, project_blocks=False) -> dict:
     """Round an `engine/sos_sdp` JSON output via exact `Fraction` LDL^T and independently certify it."""
     if not isinstance(sdp_data, dict):
         raise ValueError("sdp_data must be a JSON object")
@@ -244,11 +268,12 @@ def certify_sos_sdp_json(sdp_data: dict) -> dict:
     if type(denom) is not int or denom <= 0:
         raise ValueError(f"SDP JSON denom must be a positive integer, got {denom!r}")
     equalities = sdp_data.get("equalities", [])
-    ldl = exact_rational_ldl_factors(gram_int, denom, basis)
+    ldl = exact_rational_ldl_factors(gram_int, denom, basis, project_blocks=project_blocks)
     cert_res = verify_exact_sos_certificate(
         basis, ldl["factors"], equalities, oracle_r25_diagnostic=False, target=target
     )
     cert_res["diag_shift_exact"] = str(ldl["diag_shift"])
+    cert_res["projected_blocks"] = project_blocks
     return cert_res
 
 
@@ -627,6 +652,7 @@ def verify_baseline_exact() -> dict:
     if l1_err != 0:
         raise RuntimeError(f"Exact baseline SOS identity failed with L1 error {l1_err}")
     lam = Fraction(16, 3)
+    geodesic = sos_walk.check()
     return {
         "c_len": len(c),
         "d_len": len(d),
@@ -635,6 +661,9 @@ def verify_baseline_exact() -> dict:
         "baseline_lambda_float": float(lam),
         "baseline_l1_error": 0.0,
         "target_threshold_twelve": float(THRESHOLD_TWELVE),
+        "conditional_geodesic_L": float(Fraction(geodesic["L"])),
+        "conditional_geodesic_W": float(Fraction(geodesic["W"])),
+        "conditional_geodesic_gap_L": round(float(lam - Fraction(geodesic["L"])), 6),
         "remaining_gap": round(float(lam - THRESHOLD_TWELVE), 6),
     }
 
@@ -711,7 +740,7 @@ def run_cutting_plane_diagnostic(max_root_len: int = 3, telemetry_path: str = ""
             tf.write(json.dumps({
                 "job": "sos_pincer",
                 "engine": "sos_pincer",
-                "status": "PROVED_FINITE" if lp_rho <= float(THRESHOLD_TWELVE) else "DIAGNOSTIC_READY",
+                "status": "DIAGNOSTIC_READY",
                 "rho": lp_rho,
                 "target_rho": float(THRESHOLD_TWELVE),
                 "gap": res["remaining_gap"],
@@ -727,11 +756,15 @@ def main():
     ap = argparse.ArgumentParser(description="Route 1 SOS Pincer verifier, exact LDL^T certifier & lower-pincer optimizer")
     ap.add_argument("--telemetry", default="", help="Append JSONL status line (default diagnostic mode only)")
     ap.add_argument("--out", default="", help="Write JSON report")
+    ap.add_argument("--project-blocks", action="store_true",
+                    help="Before --certify-sdp, zero Gram cross terms between distinct UT3(F5) images")
     mode_grp = ap.add_mutually_exclusive_group()
     mode_grp.add_argument("--certify-sdp", default="", help="Certify an engine/sos_sdp JSON output via exact Fraction LDL^T")
     mode_grp.add_argument("--optimize-lower-J", type=int, default=None, help="Compute exact TWELVE.md lower-pincer shift for given J >= 0")
     mode_grp.add_argument("--verify-v3125", action="store_true", help="Verify exact Z[zeta_5] V_3125 spectral cost obstructions for L and W")
     args = ap.parse_args()
+    if args.project_blocks and not args.certify_sdp:
+        ap.error("--project-blocks requires --certify-sdp")
     if args.telemetry and (args.certify_sdp or args.optimize_lower_J is not None or args.verify_v3125):
         ap.error("--telemetry is only supported in the default diagnostic mode")
     in_paths = [("--certify-sdp", args.certify_sdp)] if args.certify_sdp else []
@@ -757,12 +790,15 @@ def main():
 
     if args.certify_sdp:
         sdp_raw = json.loads(pathlib.Path(args.certify_sdp).read_text(encoding="utf-8"))
-        rep = certify_sos_sdp_json(sdp_raw)
+        rep = certify_sos_sdp_json(sdp_raw, project_blocks=args.project_blocks)
         if args.out:
             write_json_atomic(args.out, rep)
         print(f"Exact Rational SOS Certificate ({rep['target']}): rho = {rep['rho_float']:.6f} ({rep['rho_exact']}), "
               f"shift={rep['shift_exact']}, L1={rep['l1_err_exact']}, "
-              f"equalities={rep['verified_equalities']}, meets_cutoff={rep['meets_cutoff']}")
+              f"equalities={rep['verified_equalities']}, meets_cutoff={rep['meets_cutoff']}, "
+              f"projected_blocks={rep['projected_blocks']}, "
+              f"conditional_geodesic_cost={rep['conditional_geodesic_cost_exact']}, "
+              f"meets_conditional_geodesic_cost={rep['meets_conditional_geodesic_cost']}")
         return
 
     if args.optimize_lower_J is not None:
