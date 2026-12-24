@@ -247,7 +247,7 @@ class TestFinitenessAndGems(unittest.TestCase):
         rep = hww_dag.run_dag_analysis()
         self.assertEqual(rep["num_hww_generators"], 34)
         self.assertEqual(rep["num_pc_actor_memberships"], 33)
-        self.assertEqual(len(rep["verified_macro_instantiations_on_g3_g4"]), 2)
+        self.assertGreaterEqual(len(rep["verified_macro_instantiations_on_g3_g4"]), 5)
 
     def test_09_bbeam_aaaaab5_full_match_regression_and_deterministic_j1(self):
         # Regression (codex-2f29): default --max-trie-p 5 dynamic periodic detector MUST collapse (aaaaab)^5 in 1 step!

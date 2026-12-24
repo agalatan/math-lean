@@ -42,6 +42,7 @@
 #include <string>
 #include <thread>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 using namespace std;
@@ -782,103 +783,10 @@ static void expand_cyclic_parent_production(
   }
 }
 
-#ifndef BBEAM_LIBRARY_ONLY
-int main(int argc, char **argv) {
-  int nilp_c = 4;
-  int max_trie_p = 5;
-  int beam_width = 16384;
-  int max_steps = 80;
-  int max_len = 110;
-  int n_threads = int(std::max(1U, std::thread::hardware_concurrency()));
-  string mode = "collapse";
-  string word_a = "";
-  string word_b = "";
-  string lhs_word = "";
-  string rhs_word = "";
-  bool has_word_a = false;
-  bool has_word_b = false;
-  bool has_lhs = false;
-  bool has_rhs = false;
-  string telemetry_path = "";
-  string job_name = "bbeam";
-  double alpha = 0.65;
-  double beta_per = 0.35;
-  double gamma_syl = 0.25;
-  double zeta_cent = 0.60;
-  double eta_rep = 0.18;
-  bool light_only = false;
-  bool no_mirror = false;
-  string req_mirror_aut = "";
-
-  const string J2_ascii = "aabABABaBBabAbABababABBABaBabAABabbabAbbAB";
-  const string Y1_ascii = "AABAAbaaBaabb";
-  const string Y2_ascii = "AABAAbbaaBaab";
-
-  for (int i = 1; i < argc; ++i) {
-    string arg = argv[i];
-    static const set<string> kUniqueFlags = {"--word", "--word-b", "--lhs", "--rhs", "--mode", "--mirror-aut",
-                                             "--max-trie-p", "--telemetry", "--name"};
-    static set<string> seen_flags;
-    if (kUniqueFlags.count(arg)) {
-      if (!seen_flags.insert(arg).second) {
-        cerr << "ERROR: duplicate CLI option " << arg << " is not allowed\n";
-        return 2;
-      }
-    }
-    if (arg == "--version") {
-      printf("bbeam-v7\n");
-      return 0;
-    } else if (arg == "--class" && i + 1 < argc) nilp_c = stoi(argv[++i]);
-    else if (arg == "--beam" && i + 1 < argc) beam_width = stoi(argv[++i]);
-    else if (arg == "--steps" && i + 1 < argc) max_steps = stoi(argv[++i]);
-    else if (arg == "--maxlen" && i + 1 < argc) max_len = stoi(argv[++i]);
-    else if (arg == "--threads" && i + 1 < argc) n_threads = max(1, stoi(argv[++i]));
-    else if (arg == "--mode" && i + 1 < argc) mode = argv[++i];
-    else if (arg == "--word" && i + 1 < argc) { word_a = argv[++i]; has_word_a = true; }
-    else if (arg == "--word-b" && i + 1 < argc) { word_b = argv[++i]; has_word_b = true; }
-    else if (arg == "--lhs" && i + 1 < argc) { lhs_word = argv[++i]; has_lhs = true; }
-    else if (arg == "--rhs" && i + 1 < argc) { rhs_word = argv[++i]; has_rhs = true; }
-    else if (arg == "--alpha" && i + 1 < argc) alpha = stod(argv[++i]);
-    else if (arg == "--beta" && i + 1 < argc) beta_per = stod(argv[++i]);
-    else if (arg == "--telemetry" && i + 1 < argc) telemetry_path = argv[++i];
-    else if (arg == "--name" && i + 1 < argc) job_name = argv[++i];
-    else if (arg == "--light-only") light_only = true;
-    else if (arg == "--no-mirror") no_mirror = true;
-    else if (arg == "--mirror-aut" && i + 1 < argc) req_mirror_aut = argv[++i];
-    else if (arg == "--max-trie-p" && i + 1 < argc) {
-      const string p = argv[++i];
-      if (p.size() != 1 || p[0] < '3' || p[0] > '6') {
-        cerr << "ERROR: --max-trie-p must be an integer from 3 to 6\n";
-        return 2;
-      }
-      max_trie_p = p[0] - '0';
-    } else if (arg == "--zeta" && i + 1 < argc) zeta_cent = stod(argv[++i]);
-    else {
-      cerr << "ERROR: unknown or incomplete CLI argument: " << arg << "\n";
-      return 2;
-    }
-  }
-
-  if ((nilp_c != 3 && nilp_c != 4) || beam_width < 1 || max_steps < 1 || max_len < 1 ||
-      (mode != "collapse" && mode != "bidir-conj" && mode != "bidir-eq") ||
-      !std::isfinite(alpha) || !std::isfinite(beta_per) || !std::isfinite(zeta_cent) ||
-      !std::isfinite(gamma_syl) || !std::isfinite(eta_rep) ||
-      alpha < 0.0 || beta_per < 0.0 || zeta_cent < 0.0 || gamma_syl < 0.0 || eta_rep < 0.0) {
-    cerr << "ERROR: invalid CLI numeric/mode arguments (weights must be finite and >= 0)\n";
-    return 2;
-  }
-  const CyclicScoreWeights cyc_weights{alpha, beta_per, gamma_syl, zeta_cent, eta_rep};
-
-  auto t_boot = chrono::steady_clock::now();
-  BurnsideQuotientDFA dfa;
-  dfa.build(nilp_c);
-
-  hww34::Collector hww;
-  hww.init(min(n_threads, 8));
-  central33::CentralCollector c33;
-  c33.init(hww);
-
-  // Build RootBricks and 4-way Trie (automatically closed under <rot, inv, theta> without duplicate bricks!)
+static vector<RootBrick> build_root_bricks(const hww34::Collector &hww,
+                                           const central33::CentralCollector &c33,
+                                           int max_trie_p, bool light_only,
+                                           const string &brick_profile = "stock") {
   vector<RootBrick> bricks;
   set<string> seen_brick_roots;
   auto add_root_family = [&](const string &prim, int min_m) {
@@ -906,13 +814,227 @@ int main(int argc, char **argv) {
     add_root_family(pr, min_m);
   }
   if (!light_only) {
-    for (const string &ha : {Y1_ascii, Y2_ascii, string("AABabab"), string("AAbABAbAbb"),
-                             string("AABaBab"), string("AABAbABABB"), string("AABAbaBaaB"),
-                             string("ABaBBaBBBab")}) {
+    for (const string &ha : {string("AABAAbaaBaabb"), string("AABAAbbaaBaab"),
+                             string("AABabab"), string("AAbABAbAbb"),
+                             string("AABaBab"), string("AABAbABABB"),
+                             string("AABAbaBaaB"), string("ABaBBaBBBab")}) {
       string enc = encode_str(ha);
       add_root_family(enc, max(4, int(enc.size()) - 3));
     }
+    if (brick_profile == "compact33") {
+      // codex-8e3d's 6 rank-completing heavy families (theta-closed -> compact rank-33 static move set)
+      for (const string &ha : {string("AABabb"), string("ABABab"), string("AABBab"),
+                               string("AAbbab"), string("ABAbaBB"), string("AABabAB")}) {
+        string enc = encode_str(ha);
+        add_root_family(enc, max(3, int(enc.size()) - 3));
+      }
+    }
   }
+  return bricks;
+}
+
+// Base-5 packing and sound admissible BFS lower-bound table for the 10-coord heavy tail z[23..32] in F_5^10.
+static inline uint32_t pack_heavy_tail(const central33::ZVec &z) {
+  uint32_t code = 0;
+  for (int q = 32; q >= 23; --q) code = code * 5U + uint32_t(z[q] % 5);
+  return code;
+}
+static inline uint32_t add_heavy_tail(uint32_t a, uint32_t b) {
+  uint32_t out = 0, mult = 1;
+  for (int i = 0; i < 10; ++i) {
+    uint32_t da = a % 5U, db = b % 5U;
+    a /= 5U; b /= 5U;
+    uint32_t s = da + db;
+    if (s >= 5U) s -= 5U;
+    out += s * mult;
+    mult *= 5U;
+  }
+  return out;
+}
+static inline uint32_t sub_heavy_tail(uint32_t a, uint32_t b) {
+  uint32_t out = 0, mult = 1;
+  for (int i = 0; i < 10; ++i) {
+    uint32_t da = a % 5U, db = b % 5U;
+    a /= 5U; b /= 5U;
+    uint32_t d = (da >= db) ? (da - db) : (da + 5U - db);
+    out += d * mult;
+    mult *= 5U;
+  }
+  return out;
+}
+
+struct HeavyTailReachTable {
+  static constexpr uint32_t kNumTails = 9765625U; // 5^10
+  vector<uint8_t> dist;
+  int complete_radius = 0;
+
+  void build(const vector<RootBrick> &bricks, int max_depth = 3, size_t max_states = 250000) {
+    dist.assign(kNumTails, uint8_t(0xFF));
+    complete_radius = 0;
+    vector<uint32_t> deltas;
+    {
+      unordered_set<uint32_t> uniq;
+      for (const auto &rb : bricks) {
+        uint32_t t = pack_heavy_tail(rb.z_delta);
+        if (t != 0U && uniq.insert(t).second) deltas.push_back(t);
+      }
+    }
+    dist[0U] = 0;
+    size_t visited_cnt = 1;
+    if (deltas.empty()) {
+      complete_radius = 1000000;
+      return;
+    }
+    vector<uint32_t> frontier = {0U};
+    for (int d = 1; d <= max_depth && !frontier.empty(); ++d) {
+      vector<uint32_t> nxt;
+      bool overflow = false;
+      for (uint32_t cur : frontier) {
+        for (uint32_t del : deltas) {
+          uint32_t nb = add_heavy_tail(cur, del);
+          if (dist[nb] == 0xFF) {
+            if (visited_cnt >= max_states) {
+              overflow = true;
+              break;
+            }
+            dist[nb] = uint8_t(d);
+            ++visited_cnt;
+            nxt.push_back(nb);
+          }
+        }
+        if (overflow) break;
+      }
+      if (overflow) break;
+      complete_radius = d;
+      frontier = std::move(nxt);
+    }
+  }
+
+  inline int lb_dist(uint32_t diff_code) const {
+    uint8_t v = dist[diff_code];
+    if (v <= uint8_t(complete_radius)) return int(v);
+    return complete_radius + 1;
+  }
+
+  inline bool can_bridge_in(uint32_t t_next, const vector<uint32_t> &opp_tails, int rem_steps) const {
+    if (rem_steps > complete_radius || opp_tails.size() > 4096) return true;
+    for (uint32_t to : opp_tails) {
+      if (lb_dist(sub_heavy_tail(t_next, to)) <= rem_steps) return true;
+    }
+    return false;
+  }
+};
+
+#ifndef BBEAM_LIBRARY_ONLY
+int main(int argc, char **argv) {
+  int nilp_c = 4;
+  int max_trie_p = 5;
+  int beam_width = 16384;
+  int max_steps = 80;
+  int max_len = 110;
+  int n_threads = int(std::max(1U, std::thread::hardware_concurrency()));
+  string mode = "collapse";
+  string word_a = "";
+  string word_b = "";
+  string lhs_word = "";
+  string rhs_word = "";
+  bool has_word_a = false;
+  bool has_word_b = false;
+  bool has_lhs = false;
+  bool has_rhs = false;
+  string telemetry_path = "";
+  string job_name = "bbeam";
+  double alpha = 0.65;
+  double beta_per = 0.35;
+  double gamma_syl = 0.25;
+  double zeta_cent = 0.60;
+  double eta_rep = 0.18;
+  bool light_only = false;
+  bool no_mirror = false;
+  bool tail_prune = false;
+  string req_mirror_aut = "";
+  string brick_profile = "stock";
+
+  const string J2_ascii = "aabABABaBBabAbABababABBABaBabAABabbabAbbAB";
+  const string Y1_ascii = "AABAAbaaBaabb";
+
+  for (int i = 1; i < argc; ++i) {
+    string arg = argv[i];
+    static const set<string> kUniqueFlags = {"--word", "--word-b", "--lhs", "--rhs", "--mode", "--mirror-aut",
+                                             "--max-trie-p", "--brick-profile", "--telemetry", "--name"};
+    static set<string> seen_flags;
+    if (kUniqueFlags.count(arg)) {
+      if (!seen_flags.insert(arg).second) {
+        cerr << "ERROR: duplicate CLI option " << arg << " is not allowed\n";
+        return 2;
+      }
+    }
+    if (arg == "--version") {
+      printf("bbeam-v8\n");
+      return 0;
+    } else if (arg == "--class" && i + 1 < argc) nilp_c = stoi(argv[++i]);
+    else if (arg == "--beam" && i + 1 < argc) beam_width = stoi(argv[++i]);
+    else if (arg == "--steps" && i + 1 < argc) max_steps = stoi(argv[++i]);
+    else if (arg == "--maxlen" && i + 1 < argc) max_len = stoi(argv[++i]);
+    else if (arg == "--threads" && i + 1 < argc) n_threads = max(1, stoi(argv[++i]));
+    else if (arg == "--mode" && i + 1 < argc) mode = argv[++i];
+    else if (arg == "--word" && i + 1 < argc) { word_a = argv[++i]; has_word_a = true; }
+    else if (arg == "--word-b" && i + 1 < argc) { word_b = argv[++i]; has_word_b = true; }
+    else if (arg == "--lhs" && i + 1 < argc) { lhs_word = argv[++i]; has_lhs = true; }
+    else if (arg == "--rhs" && i + 1 < argc) { rhs_word = argv[++i]; has_rhs = true; }
+    else if (arg == "--alpha" && i + 1 < argc) alpha = stod(argv[++i]);
+    else if (arg == "--beta" && i + 1 < argc) beta_per = stod(argv[++i]);
+    else if (arg == "--telemetry" && i + 1 < argc) telemetry_path = argv[++i];
+    else if (arg == "--name" && i + 1 < argc) job_name = argv[++i];
+    else if (arg == "--light-only") light_only = true;
+    else if (arg == "--no-mirror") no_mirror = true;
+    else if (arg == "--tail-prune") tail_prune = true;
+    else if (arg == "--brick-profile" && i + 1 < argc) brick_profile = argv[++i];
+    else if (arg == "--mirror-aut" && i + 1 < argc) req_mirror_aut = argv[++i];
+    else if (arg == "--max-trie-p" && i + 1 < argc) {
+      const string p = argv[++i];
+      if (p.size() != 1 || p[0] < '3' || p[0] > '6') {
+        cerr << "ERROR: --max-trie-p must be an integer from 3 to 6\n";
+        return 2;
+      }
+      max_trie_p = p[0] - '0';
+    } else if (arg == "--zeta" && i + 1 < argc) zeta_cent = stod(argv[++i]);
+    else {
+      cerr << "ERROR: unknown or incomplete CLI argument: " << arg << "\n";
+      return 2;
+    }
+  }
+
+  if (brick_profile != "stock" && brick_profile != "compact33") {
+    cerr << "ERROR: --brick-profile must be 'stock' or 'compact33', got: " << brick_profile << "\n";
+    return 2;
+  }
+  if (brick_profile == "compact33" && (light_only || max_trie_p != 5)) {
+    cerr << "ERROR: --brick-profile compact33 requires default --max-trie-p 5 and cannot combine with --light-only\n";
+    return 2;
+  }
+
+  if ((nilp_c != 3 && nilp_c != 4) || beam_width < 1 || max_steps < 1 || max_len < 1 ||
+      (mode != "collapse" && mode != "bidir-conj" && mode != "bidir-eq") ||
+      !std::isfinite(alpha) || !std::isfinite(beta_per) || !std::isfinite(zeta_cent) ||
+      !std::isfinite(gamma_syl) || !std::isfinite(eta_rep) ||
+      alpha < 0.0 || beta_per < 0.0 || zeta_cent < 0.0 || gamma_syl < 0.0 || eta_rep < 0.0) {
+    cerr << "ERROR: invalid CLI numeric/mode arguments (weights must be finite and >= 0)\n";
+    return 2;
+  }
+  const CyclicScoreWeights cyc_weights{alpha, beta_per, gamma_syl, zeta_cent, eta_rep};
+
+  auto t_boot = chrono::steady_clock::now();
+  BurnsideQuotientDFA dfa;
+  dfa.build(nilp_c);
+
+  hww34::Collector hww;
+  hww.init(min(n_threads, 8));
+  central33::CentralCollector c33;
+  c33.init(hww);
+
+  // Build RootBricks and 4-way Trie (automatically closed under <rot, inv, theta> without duplicate bricks!)
+  vector<RootBrick> bricks = build_root_bricks(hww, c33, max_trie_p, light_only, brick_profile);
 
   vector<BrickTrieNode> trie(1);
   for (int bid = 0; bid < int(bricks.size()); ++bid) {
@@ -964,23 +1086,31 @@ int main(int argc, char **argv) {
     vector<central33::ZVec> brick_deltas;
     brick_deltas.reserve(bricks.size());
     for (const auto &rb : bricks) brick_deltas.push_back(rb.z_delta);
-    if (!in_central33_brick_span(brick_deltas, c33.coords_encoded(hww, diff_LR))) {
+    const central33::ZVec z_diff_0 = c33.coords_encoded(hww, diff_LR);
+    if (!in_central33_brick_span(brick_deltas, z_diff_0)) {
       cerr << "ERROR: Central33 span obstruction: lhs * rhs^-1 lies outside F_5^33 span of static root bricks "
-              "(use --max-trie-p 6)!\n";
+              "(use --brick-profile compact33 or --max-trie-p 6)!\n";
       return 2;
     }
 
+    HeavyTailReachTable tail_tbl;
+    if (tail_prune) tail_tbl.build(bricks, 3, 250000);
+
     vector<HistoryNode> history;
     unordered_map<string, int> reached_L, reached_R;
+    unordered_set<uint32_t> tails_L, tails_R;
     IncrementalFoxWorkspace ws0(dfa.num_states);
     vector<uint32_t> tmp_pref;
 
     const int start_fox = ws0.seed_parent(dfa, diff_LR, tmp_pref);
-    history.push_back({-1, 0, "", start_L, start_fox, c5_syllable_count(start_L, false), {}, 0, 0, 0});
+    const central33::ZVec z_zero{};
+    history.push_back({-1, 0, "", start_L, start_fox, c5_syllable_count(start_L, false), z_diff_0, 0, 0, 0});
     reached_L[start_L] = 0;
+    tails_L.insert(pack_heavy_tail(z_diff_0));
 
-    history.push_back({-1, 0, "", start_R, start_fox, c5_syllable_count(start_R, false), {}, 1, 0, 0});
+    history.push_back({-1, 0, "", start_R, start_fox, c5_syllable_count(start_R, false), z_zero, 1, 0, 0});
     reached_R[start_R] = 1;
+    tails_R.insert(0U);
 
     if (start_L == start_R) {
       log_telemetry(0, "SOLVED", 0, 0, 0, 0, 2, 0.0, int(start_L.size()));
@@ -1006,7 +1136,18 @@ int main(int argc, char **argv) {
         vector<int> &cur_beam = (side == 0) ? beam_L : beam_R;
         auto &own_map = (side == 0) ? reached_L : reached_R;
         auto &opp_map = (side == 0) ? reached_R : reached_L;
+        auto &own_tails = (side == 0) ? tails_L : tails_R;
+        const auto &opp_tails_set = (side == 0) ? tails_R : tails_L;
         if (cur_beam.empty()) continue;
+
+        const central33::ZVec opp_z_ref = history[(side == 0) ? rep_R : rep_L].z_cent;
+        const int rem_steps = 2 * (max_steps - step) + (side == 0 ? 1 : 0);
+        vector<uint32_t> opp_tails_vec;
+        const bool prune_active =
+            tail_prune && (rem_steps <= tail_tbl.complete_radius) && (opp_tails_set.size() <= 4096);
+        if (prune_active) {
+          opp_tails_vec.assign(opp_tails_set.begin(), opp_tails_set.end());
+        }
 
         struct LinCand {
           double score;
@@ -1014,6 +1155,7 @@ int main(int argc, char **argv) {
           int syl_n;
           int parent_idx;
           int pos;
+          central33::ZVec z_next;
           string s_root;
           string next_w;
           bool operator<(const LinCand &o) const {
@@ -1058,6 +1200,7 @@ int main(int argc, char **argv) {
               if (bi >= int(cur_beam.size())) break;
               int h_idx = cur_beam[bi];
               const string &w = history[h_idx].word;
+              const central33::ZVec &parent_z = history[h_idx].z_cent;
               const int n = int(w.size());
               const string &opp_ref = (side == 0) ? start_R : start_L;
               fws.seed_parent(dfa, w, pref, &opp_ref);
@@ -1080,13 +1223,25 @@ int main(int argc, char **argv) {
                     // The length identity is exact only when neither the whole fifth power nor the word suffix
                     // was consumed; otherwise outer cancellation can shrink the result further, so never pre-prune.
                     if (k < 5 * rb.p && pos + k < n && est > max_len + 4) continue;
+                    central33::ZVec zn = c33.step_z(parent_z, rb.z_delta, false);
+                    if (prune_active && !tail_tbl.can_bridge_in(pack_heavy_tail(zn), opp_tails_vec, rem_steps)) {
+                      continue;
+                    }
                     int fn = fws.eval_delta(dfa, hi, rb.s5_inv);
                     string nw = free_reduce(w.substr(0, pos) + rb.s5_inv.substr(0, 5 * rb.p - k) + w.substr(pos + k));
                     if (int(nw.size()) > max_len) continue;
                     int syl = c5_syllable_count(nw, false);
                     int pbon = periodic_bonus(nw, false);
-                    double sc = double(fn) + alpha * double(nw.size()) + gamma_syl * double(syl) - beta_per * double(pbon);
-                    push_c(LinCand{sc, fn, syl, h_idx, pos, rb.s, std::move(nw)});
+                    central33::ZVec z_gap{};
+                    for (int q = 0; q < 33; ++q) {
+                      int dq = int(zn[q]) - int(opp_z_ref[q]);
+                      if (dq < 0) dq += 5;
+                      z_gap[q] = uint8_t(dq);
+                    }
+                    int zcost = central33::CentralCollector::lee_cost(z_gap, 3);
+                    double sc = double(fn) + alpha * double(nw.size()) + gamma_syl * double(syl) +
+                                zeta_cent * double(zcost) - beta_per * double(pbon);
+                    push_c(LinCand{sc, fn, syl, h_idx, pos, zn, rb.s, std::move(nw)});
                   }
                 }
               }
@@ -1107,8 +1262,9 @@ int main(int argc, char **argv) {
         for (auto &c : merged) {
           if (own_map.count(c.next_w)) continue;
           int nid = int(history.size());
-          history.push_back({c.parent_idx, c.pos, c.s_root, c.next_w, c.fox_n, c.syl_n, {}, uint8_t(side), 0, 0});
+          history.push_back({c.parent_idx, c.pos, c.s_root, c.next_w, c.fox_n, c.syl_n, c.z_next, uint8_t(side), 0, 0});
           own_map[c.next_w] = nid;
+          own_tails.insert(pack_heavy_tail(c.z_next));
           auto it = opp_map.find(c.next_w);
           if (it != opp_map.end()) {
             hit_L = (side == 0) ? nid : it->second;
