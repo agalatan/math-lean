@@ -20,7 +20,8 @@ The record of a problem, in `research/<name>/`:
 | `sources/` | verbatim copies of working files and of drafts received from elsewhere, unedited except for one comment line at the top giving the origin and date |
 | `INVENTORY.md` (when needed) | large files kept outside the repository: where, size, SHA-256 |
 
-Nothing under `research/` is built or imported by Lean, and a change there starts no build.
+Changes under `research/` alone start no project build. Projects may not import this work.
+[CI](CI.md) runs the Burnside compute tests on every PR, landing candidate and master revision.
 
 ## Status labels
 

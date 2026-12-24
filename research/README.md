@@ -71,8 +71,8 @@ beside the ledger.
 
 ## The few rules that remain
 
-- **Nothing here counts as proved.** CI builds nothing here and reads no mathematics; its one check
-  (`python3 scripts/check_research.py`) is for the rules of this list and the index above. No README, article or
+- **Nothing here counts as proved.** CI runs the [compute tests](burnside-compute/selftest.sh) and checks
+  these rules and the index with `python3 scripts/check_research.py`. No README, article or
   ledger of a project cites a file here as a proof, and no project imports from here.
 - **No secrets, no personal data, no third-party texts** (books and papers stay in the git-ignored `resources/`).
 - **Text only, no build products:** no `.lake/`, no PDFs, no binaries, no file above 300 KB (large data stays

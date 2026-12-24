@@ -22,6 +22,7 @@ permissions:
   pull-requests: write
   issues: write
   statuses: read
+  checks: read
 
 jobs:
   land:
@@ -42,12 +43,12 @@ jobs:
           BODY: ${{ github.event.comment.body }}
           COMMENTER: ${{ github.event.comment.user.login }}
           ASSOCIATION: ${{ github.event.comment.author_association }}
-          OWNER: ${{ github.repository_owner }}
+          REPO_OWNER: ${{ github.repository_owner }}
         run: |
           source scripts/agent_ids.sh
           refuse() { gh pr comment "$PR" --body "[math-lean-ci] \`/land\` refused: $1"; echo "::error::$1"; exit 1; }
           # every agent acts through the repository's own account; a comment from anyone else does not land
-          [ "$COMMENTER" = "$OWNER" ] || refuse "only the repository's account (\`$OWNER\`) lands pull requests; the comment is by \`$COMMENTER\`."
+          [ "$COMMENTER" = "$REPO_OWNER" ] || refuse "only the repository's account (\`$REPO_OWNER\`) lands pull requests; the comment is by \`$COMMENTER\`."
           case "$ASSOCIATION" in OWNER|MEMBER|COLLABORATOR) ;; *) refuse "the commenter's association is \`$ASSOCIATION\`." ;; esac
           read -r -a words <<< "$(head -1 <<< "$BODY")"
           id=${words[1]:-}
@@ -68,6 +69,12 @@ jobs:
           if ! reviewer=$(approved_reviewer "$id" "$review"); then
             refuse "no approving review of the current commit \`${sha:0:12}\` by another agent (scripts/review.sh). Review: ${review:-none}"
           fi
+          # Do not dispatch a pre-gate workflow from a stale topic branch.
+          git fetch -q origin "$sha"
+          git diff --quiet HEAD "$sha" -- .github/workflows/check.yml ||
+            refuse "the branch must first incorporate the current Check workflow from master."
+          python3 scripts/pr_gate.py "$PR" "$sha" ||
+            refuse "the PR gate is missing, pending or red at \`${sha:0:12}\`. Check the latest PR run."
           # the landing check is bound to this PR and this commit: it refuses to land anything else
           gh workflow run check.yml --ref "$branch" -f land=true -f pr="$PR" -f sha="$sha"
           gh pr comment "$PR" --body "[math-lean-ci] Landing \`$branch\` at \`${sha:0:12}\` (approved by ${reviewer}): checking it merged into the current master. Master moves only if that check is green; follow it under Actions → Check."

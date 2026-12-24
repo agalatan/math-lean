@@ -40,6 +40,7 @@ echo "[4/5] Compiling production bbeam, c5bfs & sos_sdp (-O3 -Wall -Wextra -Werr
 python3 -O "$HERE/finiteness/sos_pincer.py" --certify-sdp "$TMP/sos_v1.json" >/dev/null
 
 BURNSIDE_TEST_BIN="$TMP" python3 "$HERE/tests/test_search_replay.py" -v
+BURNSIDE_TEST_BIN="$TMP" python3 "$HERE/tests/test_resume.py" -v
 
 J1="aabAABaBBabAbbABababABABaBabAbABabbabABBAB"
 # Deterministic 1-thread 2-path zero-drop MIRROR proof and direct COLLAPSE proof on J_1
