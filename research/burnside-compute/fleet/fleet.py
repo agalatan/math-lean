@@ -595,6 +595,15 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
         # slot of a host unreachable (mega: 21 cores reserved, 19.6 measured, 6 of 7 offered).
         credited_our_cpu = float(existing_our_cores)
     non_our_free = min(float(nproc), float(free_c) + credited_our_cpu)
+    # Never more than the host minus what others are measured to use: the free-core probe
+    # already counts idle reserved cores as free, so a full credit could otherwise hide
+    # unrelated load (48 cores, 24 used by someone else: at most 24 are ours to share).
+    foreign_cpu = max(
+        sum(float(p.get("cpu_pct", 0.0)) for p in hinfo.get("processes", []) if not p.get("ours")) / 100.0,
+        float(hinfo.get("total_cpu_pct", 0.0)) / 100.0 - our_busy_cpu_cores,
+        0.0,
+    )
+    non_our_free = min(non_our_free, max(0.0, float(nproc) - foreign_cpu))
     cum_core_allowance = max(0, int(math.floor(non_our_free * max_share)) - existing_our_cores)
 
     existing_our_mem_gb = max(our_proc_mem_gb, our_meta_mem_gb)

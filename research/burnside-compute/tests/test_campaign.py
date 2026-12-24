@@ -301,6 +301,23 @@ class Capacity(unittest.TestCase):
         # The shared default still credits only the measured load.
         self.assertEqual(fleet.compute_host_unsplit_capacity(h, max_share=0.5)[0], False)
 
+    def test_owner_credit_never_hides_foreign_load(self):
+        # 48 cores, 24 used by an unrelated process. Reservations of ours that sit idle are
+        # counted free by the probe; admitting again and again must stop at 0.9 x 24 = 21 cores.
+        foreign = dict(ours=False, cpu_pct=2400.0, affinity="0-47", mem_pct=1.0)
+        metas, procs, reserved = {}, [foreign], 0
+        for i in range(4):
+            h = host(free=24, processes=list(procs), job_metas=dict(metas), total_cpu_pct=2400.0)
+            ok, _, slots = fleet.compute_host_slot_budget(h, max_share=0.9, slot_cores=12)
+            if not ok or slots[0]["cores"] < 12:
+                break
+            rng = slots[0]["core_range"]
+            metas[f"j{i}"] = dict(job=f"j{i}", state="RUNNING", live=True, run_id="r", core_range=rng, mem_gb=4)
+            procs.append(dict(ours=True, affinity=rng, cpu_pct=0.0, mem_pct=0.5))
+            reserved += 12
+        self.assertLessEqual(reserved, 21)
+        self.assertEqual(reserved, 12)
+
     def test_free_floor(self):
         self.assertEqual(fleet.free_floor(0.5), 0.25)
         self.assertEqual(fleet.free_floor(0.25), 0.25)
