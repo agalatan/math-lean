@@ -1,5 +1,9 @@
 # An exact cost certificate for the two proposed residuals
 
+[The variable-placement test](Variable.md) gives a separate bound of
+42 primitive light moves with **any** conjugator for either sign.
+The stronger bounds below use the specified placements.
+
 In the free group on $a,b$ write capitals for inverses, and set
 ~~~text
 J  = aabABABaBBabAbABababABBABaBabAABabbabAbbAB
