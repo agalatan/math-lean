@@ -279,16 +279,7 @@ class Memory(unittest.TestCase):
         self.assertEqual(fleet.assign_slots([dict(id="w", mem_gb_need=5)], [("h", slots)])[0], [])
         self.assertEqual(fleet.assign_slots([dict(id="c", cores=4, mem_gb_need=5)], [("h", slots)])[0][0][2]["cores"], 4)
 
-    def test_noise_is_not_foreign_load(self):
-        # The probe's own ps and ssh add about 1.5 cores to the host total.
-        metas = {f"j{i}": dict(job=f"j{i}", state="RUNNING", live=True, run_id="r",
-                               core_range=f"{7 * i}-{7 * i + 6}", mem_gb=10) for i in range(4)}
-        procs = [dict(ours=True, affinity=f"{7 * i}-{7 * i + 6}", cpu_pct=460.0, mem_pct=1.0) for i in range(4)]
-        quiet = host(free=28, processes=procs, job_metas=metas, total_cpu_pct=1840.0)
-        noisy = dict(quiet, total_cpu_pct=1994.0)
-        a = fleet.compute_host_unsplit_capacity(quiet, max_share=0.9)[2]["budget_cores"]
-        b = fleet.compute_host_unsplit_capacity(noisy, max_share=0.9)[2]["budget_cores"]
-        self.assertEqual(a, b)
+    def test_foreign_load_always_counts(self):
         # A named process of someone else always counts, however small (review of #900):
         # 8 cores, 7 free, an idle reservation of ours on 0-2, a foreign process using one core.
         h = host(nproc=8, free=7, mem_gb=32, total_cpu_pct=100.0,

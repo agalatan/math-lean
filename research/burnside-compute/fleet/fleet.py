@@ -598,13 +598,11 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
     # Never more than the host minus what others are measured to use: the free-core probe
     # already counts idle reserved cores as free, so a full credit could otherwise hide
     # unrelated load (48 cores, 24 used by someone else: at most 24 are ours to share).
-    named_foreign = sum(float(p.get("cpu_pct", 0.0)) for p in hinfo.get("processes", []) if not p.get("ours")) / 100.0
-    unexplained = float(hinfo.get("total_cpu_pct", 0.0)) / 100.0 - our_busy_cpu_cores
-    if unexplained - named_foreign < FOREIGN_CPU_NOISE_CORES:
-        # What no listed process accounts for, below two cores, is the probe itself (its own
-        # `ps` and ssh measured about 1.5 cores). A named foreign process always counts.
-        unexplained = named_foreign
-    foreign_cpu = max(named_foreign, unexplained, 0.0)
+    foreign_cpu = max(
+        sum(float(p.get("cpu_pct", 0.0)) for p in hinfo.get("processes", []) if not p.get("ours")) / 100.0,
+        float(hinfo.get("total_cpu_pct", 0.0)) / 100.0 - our_busy_cpu_cores,
+        0.0,
+    )
     non_our_free = min(non_our_free, max(0.0, float(nproc) - foreign_cpu))
     cum_core_allowance = max(0, int(math.floor(non_our_free * max_share)) - existing_our_cores)
 
@@ -868,7 +866,6 @@ VISITED_PER_BEAM_STEP = 1.9
 MEM_BYTES_PER_BEAM_ENTRY = 10000
 MEM_FIXED_GB = 0.3
 BIDIR_EQ_MEM_FACTOR = 0.65
-FOREIGN_CPU_NOISE_CORES = 2.0  # the probe's own `ps` and ssh show up as up to about 1.5 cores
 HEAVY_MEM_GB = 16  # from here on a search is placed where most memory is left
 MAX_FAILED_TRIES = 3
 
