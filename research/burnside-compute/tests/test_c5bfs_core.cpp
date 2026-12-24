@@ -79,6 +79,57 @@ static set<string> extract_A_neighbors_raw(const W &w_rep, int cap) {
   return res;
 }
 
+// Reference P generator: multiply all five copies literally and check the
+// ordered first witness of each distinct neighbor, including at the cap.
+static void check_ordered_p(const string &st, int cap, bool exact) {
+  vector<Succ> out;
+  expand_state(st, {false, exact, cap, nullptr, nullptr}, out);
+  set<string> seen{st};
+  size_t next = 0;
+  W rot = fromDigits(st);
+  const int n = int(rot.size());
+  for (int i = 0; i < n; ++i) {
+    auto try_root = [&](const W &root) {
+      W s;
+      for (int k = 0; k < 5; ++k)
+        for (int c : root) linPush(s, c);
+      for (int c : rot) linPush(s, c);
+      W reduced = cyc(s);
+      if (int(reduced.size()) > cap) return;
+      string key = canon(reduced);
+      if (!seen.insert(key).second) return;
+      assert(next < out.size());
+      const auto &edge = out[next++];
+      assert(edge.tag == 'P' && edge.s == key);
+      assert(edge.witness == "rot=" + to_string(i) + " mult=(" + sylsToF2(root) + ")^5");
+    };
+    for (int p = 1; p <= n; ++p) {
+      W root(rot.begin(), rot.begin() + p);
+      try_root(invw(root));
+      if (!exact || p == 1) continue;
+      for (int e = 1; e <= 4; ++e) {
+        if (e == Ex(rot[p - 1])) continue;
+        root.back() = uint8_t(mk(G(rot[p - 1]), e));
+        try_root(invw(root));
+      }
+    }
+    if (exact) {
+      for (int len = 2; len <= (cap >= n + 6 ? 3 : 2); ++len)
+        for (int g = 0; g < 2; ++g)
+          for (int a = 1; a <= 4; ++a)
+            for (int b = 1; b <= 4; ++b) {
+              W root{uint8_t(mk(g, a)), uint8_t(mk(1 - g, b))};
+              if (len == 2) try_root(root);
+              else
+                for (int c = 1; c <= 4; ++c)
+                  if ((a + c) % 5) try_root({root[0], root[1], uint8_t(mk(g, c))});
+            }
+    }
+    rotate(rot.begin(), rot.begin() + 1, rot.end());
+  }
+  for (; next < out.size(); ++next) assert(out[next].tag != 'P');
+}
+
 int main() {
   mt19937 rng(20261223);
 
@@ -117,40 +168,34 @@ int main() {
   }
 
   cout << "[test_c5bfs_core] 3. Testing untruncated P-moves + exact-P cascade/partial-merge/stemmed regressions ...\n";
-  // (a) Random comparison against unpruned p=1..n literal prefix fifth powers
+  // (a) Exhaust all prefixes of even words up to six syllables, including
+  // the n=4,k=n-1 folding boundary in SyllableBridgeAndDecagonAudit.cpp.
+  for (int n : {2, 4, 6})
+    for (int bits = 0; bits < (1 << (2 * n)); ++bits) {
+      W rot;
+      for (int j = 0; j < n; ++j) rot.push_back(uint8_t(mk(j & 1, 1 + ((bits >> (2 * j)) & 3))));
+      for (int p = 2; p <= n; ++p)
+        for (int e = 1; e <= 4; ++e) {
+          W root(rot.begin(), rot.begin() + p);
+          root.back() = uint8_t(mk(G(rot[p - 1]), e));
+          W s, inverse = invw(root);
+          for (int k = 0; k < 5; ++k)
+            for (int c : inverse) linPush(s, c);
+          for (int c : rot) linPush(s, c);
+          W reduced = cyc(s);
+          if (reduced != rot) assert(!skip_prefix(rot, p, root.back(), int(reduced.size())));
+        }
+    }
+
   for (int it = 0; it < 25; ++it) {
     int n = 2 * (6 + int(rng() % 14));
     W w;
     for (int j = 0; j < n; ++j) w.push_back(uint8_t(mk(j & 1, 1 + int(rng() % 4))));
-    string st = canon(w);
-    int cap = n + 6;
-    ExpandConfig cfg{false, false, cap, nullptr, nullptr};
-    vector<Succ> out;
-    expand_state(st, cfg, out);
-    set<string> got_P;
-    for (const auto &x : out)
-      if (x.tag == 'P') got_P.insert(x.s);
-
-    W wc = fromDigits(st);
-    set<string> brute_P;
-    for (int i = 0; i < n; ++i) {
-      W rot(n);
-      for (int j = 0; j < n; ++j) rot[j] = wc[(i + j) % n];
-      for (int p = 1; p <= n; ++p) {
-        W ui = invw(W(rot.begin(), rot.begin() + p));
-        W s;
-        for (int r = 0; r < 5; ++r)
-          for (int c : ui) linPush(s, c);
-        for (int c : rot) linPush(s, c);
-        W cs = cyc(s);
-        if (int(cs.size()) <= cap) {
-          string k = canon(cs);
-          if (k != st) brute_P.insert(k);
-        }
-      }
-    }
-    assert(got_P == brute_P);
+    check_ordered_p(canon(w), n + 6, false);
   }
+  for (int slack : {0, 5, 6, 8, 10, 12}) check_ordered_p(canon(j2), 36 + slack, true);
+  check_ordered_p("1111111111", 22, true);
+  check_ordered_p("11441144114411441144", 26, true);
 
   // (b) Regression 1 (codex-2f29 & codex-8e3d): 50-syllable p=24 cyclic cascade at cap 56
   {
@@ -158,6 +203,7 @@ int main() {
     const string want50 = "11111111122244444444412311111111122244444444412423";
     assert(st50.size() == 50);
     for (bool ep : {false, true}) {
+      check_ordered_p(st50, 56, ep);
       ExpandConfig cfg{false, ep, 56, nullptr, nullptr};
       vector<Succ> out;
       expand_state(st50, cfg, out);

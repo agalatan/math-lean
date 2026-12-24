@@ -13,7 +13,7 @@ Covers:
        and `(12 cores, 3 free)`, 3 GB disk guard, `--max-share > 0.5` refusal, CI runner upper-half cap,
        strict `is_process_ours` path check, and `verify_meta_ownership` stale-PID refusal.
   13.  Single-source manifest preflight (including `82 = 84` `E_+^b E_+ = E_+ E_+^b` and `--max-root-len 5`)
-       + sequential queue consumption across all 11 jobs without duplicates or starving tail J_2 jobs.
+       + sequential queue consumption across all 12 jobs without duplicates or starving tail J_2 jobs.
   14.  Atomic run-bound certificate lifecycle (`run_verified_job_lifecycle` + `dashboard.classify_job_display_state`):
        failed solver, rejected certificate, and rerun-after-success purging stale results.
 """
@@ -1071,8 +1071,18 @@ class TestFinitenessAndGems(unittest.TestCase):
     def test_13_fleet_manifest_preflight_and_complete_queue_consumption(self):
         # Every single job in build_scheduled_job_specs() must pass R(2,5) HWW preflight & length-cap check!
         specs = fleet.build_scheduled_job_specs(hww=self.hww)
-        self.assertEqual(len(specs), 11)
+        self.assertEqual(len(specs), 12)
         by_id = {s["id"]: s for s in specs}
+        short = by_id["j2_mirror_theta_collapse"]
+        long = by_id["j2_excursion_210"]
+        self.assertEqual(short["claim"], long["claim"])
+        self.assertEqual(short["verifier_argv"], long["verifier_argv"])
+        self.assertNotIn("--excursion", short["solver_argv_base"])
+        self.assertIn("--excursion", long["solver_argv_base"])
+        self.assertEqual(long["search_sig"]["max_len"], 210)
+        self.assertTrue(long["search_sig"]["excursion"])
+        self.assertEqual(long["search_sig"]["zeta"], 0)
+
         # Confirm 82 = 84 split on fin_Q14Invisible_CommEplus and --max-root-len 5 on G_5 J_2 jobs
         q14_claim = by_id["fin_Q14Invisible_CommEplus"]["claim"]
         self.assertEqual((len(q14_claim["lhs"]), len(q14_claim["rhs"])), (82, 84))
@@ -2064,6 +2074,18 @@ class TestFinitenessAndGems(unittest.TestCase):
                 self.assertEqual(r.returncode, rc, r.stderr)
                 return [json.loads(s) for s in path.read_text(encoding="utf-8").splitlines()]
 
+        rows = telemetry(1, "--word", target_net.J2_WORD, "--maxlen", "66", "--steps", "6",
+                         "--excursion", "--zeta", "0")
+        self.assertEqual([r["goal_len"] for r in rows], [54, 66, 49, 33, 16, 0, 0])
+        peaks = [r["beam_peak"] for r in rows]
+        self.assertEqual(peaks, sorted(peaks))
+        self.assertTrue(all(r["cur_len"] <= r["beam_peak"] <= 66 for r in rows))
+        self.assertGreater(peaks[-1], 42)
+        for flags in (["--steps", "1"], ["--mode", "bidir-eq"]):
+            bad = subprocess.run([*bb, "--excursion", *flags], capture_output=True, text=True)
+            self.assertEqual(bad.returncode, 2)
+            self.assertIn("--excursion", bad.stderr)
+
         # Both endpoints advance. The two seed-relative search scores are 30, the actual norm is 25.
         light = ["--light-only", "--max-trie-p", "3"]
         rows = telemetry(1, *light, "--mode", "bidir-eq", "--lhs", "a" * 15, "--rhs", "b" * 20, "--steps", "1")
@@ -2088,6 +2110,56 @@ class TestFinitenessAndGems(unittest.TestCase):
             row, = telemetry(0, *light, *args)
             self.assertEqual((row["step"], row["status"], row["meet_len"]), (0, "SOLVED", meet))
             self.assertEqual((row["cur_len"], row["min_len"], row["min_fox"]), (length, length, length))
+
+    def test_18_long_periods_and_linear_joins(self):
+        bb = [str(self.bbeam_bin), "--class", "3", "--threads", "1", "--beam", "4"]
+        verify = [sys.executable, "-O", str(ROOT / "verifier" / "verify_cert.py")]
+
+        # A primitive length-19 period is beyond both the trie and short dynamic detector.
+        w = "abaabAbbabaabABaBab" * 5
+        args = ["--word", w, "--maxlen", str(len(w)), "--steps", "1", "--no-mirror"]
+        light = subprocess.run([*bb, "--light-only", *args], capture_output=True, text=True)
+        self.assertEqual(light.returncode, 2, light.stderr)
+        self.assertIn("Central33 span obstruction", light.stderr)
+        hit = subprocess.run([*bb, *args], capture_output=True, text=True, check=True)
+        subprocess.run([*verify, "--target", w], input=hit.stdout, capture_output=True, text=True, check=True)
+
+        # At exactly 2p+1 letters of contact the left frontier can grow
+        # to the inverse of the remaining 56 letters in a single turn.
+        left = w[:39]
+        right = w[39:][::-1].swapcase()
+        hit = subprocess.run([*bb, "--mode", "bidir-conj", "--word", left, "--word-b", right,
+                              "--maxlen", "56", "--steps", "1"], capture_output=True, text=True, check=True)
+        self.assertIn("-> len 56", hit.stdout)
+        subprocess.run([*verify, "--target", left, "--target-b", right],
+                       input=hit.stdout, capture_output=True, text=True, check=True)
+
+        # The signed reversal sends cut 1 to 12 and ab to bA. The second fixture
+        # consumes two explicit turns. The third needs a reflected special root.
+        heavy = "AABabab" * 5
+        swapped = heavy[::-1].translate(str.maketrans("abAB", "baBA"))
+        # Fleet preflight must include exactly the signed reversals of
+        # the special families available for this particular pair.
+        raw = dict(id="reflected", mode="bidir-eq", lhs=heavy, rhs=swapped, max_len=36)
+        manifest = {"split_finiteness_jobs": [raw], "j2_jobs": []}
+        scheduled, = fleet.build_scheduled_job_specs(manifest, self.hww)
+        self.assertEqual(scheduled["claim"]["rhs"], swapped)
+        with self.assertRaisesRegex(ValueError, "excursion"):
+            fleet.build_scheduled_job_specs(dict(manifest, split_finiteness_jobs=[dict(raw, excursion=True)]), self.hww)
+        for lhs, rhs, cap, steps, flags, expected in (
+            ("aabababababbA", "abbAbAbAbAbAA", 3, 1, ["--light-only"], "pos=12, insert (bA)^-5"),
+            ("a" * 12 + "b", "aab", 13, 2, ["--light-only"], "LinearTurn 2: pos=0, insert (a)^-5"),
+            (heavy, swapped, 35, 1, [], "pos=35, insert ("),
+        ):
+            pair = ["--lhs", lhs, "--rhs", rhs]
+            result = subprocess.run(
+                [*bb, "--mode", "bidir-eq", *flags, *pair, "--maxlen", str(cap), "--steps", str(steps)],
+                capture_output=True, text=True, check=True,
+            )
+            self.assertIn(expected, result.stdout)
+            with tempfile.TemporaryDirectory() as td:
+                subprocess.run([*verify, *pair, "--emit-factors", str(pathlib.Path(td) / "factors.json")],
+                               input=result.stdout, capture_output=True, text=True, check=True)
 
 
 if __name__ == "__main__":

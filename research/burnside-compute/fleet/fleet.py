@@ -48,7 +48,7 @@ sys.path.insert(0, str(ROOT_DIR / "finiteness"))
 import target_net  # noqa: E402
 
 REMOTE_DIR = "gemini-a631-burnside-compute"
-ENGINE_SEARCH_VERSION = "bbeam-v7"
+ENGINE_SEARCH_VERSION = "bbeam-v8"
 C5BFS_ENGINE_VERSION = "c5bfs-v2"
 BUILD_MANIFEST_SCHEMA = "build-v1"
 CERT_SCHEMA_VERSION = "cert-v2"
@@ -696,9 +696,20 @@ def _reduce_f5_vec(basis: dict, vec: tuple) -> tuple:
     return tuple(x % 5 for x in v)
 
 
-def _get_static_brick_f5_basis(hww, max_trie_p: int, light_only: bool) -> dict:
+def _linear_reflections(lhs: str, rhs: str) -> tuple:
+    """The same signed involutions exchanging the seeds as bbeam LinearJoins."""
+    from gems import SIGNED_PERMS_WB2
+    matches = []
+    for image in ["abAB", *(m for m, _ in SIGNED_PERMS_WB2)]:
+        tr = str.maketrans("abAB", image)
+        if image.translate(tr) == "abAB" and lhs[::-1].translate(tr) == rhs:
+            matches.append(image)
+    return tuple(matches)
+
+
+def _get_static_brick_f5_basis(hww, max_trie_p: int, light_only: bool, mirrors: tuple = ()) -> dict:
     eff_p = min(max(3, min(6, int(max_trie_p))), 5) if light_only else max(3, min(6, int(max_trie_p)))
-    key = (eff_p, bool(light_only))
+    key = (eff_p, bool(light_only), mirrors)
     if key in _STATIC_BRICK_BASIS_CACHE:
         return _STATIC_BRICK_BASIS_CACHE[key]
 
@@ -729,7 +740,9 @@ def _get_static_brick_f5_basis(hww, max_trie_p: int, light_only: bool) -> dict:
     if not light_only:
         seen_heavy_fams = set()
         for hr in _SPECIAL_HEAVY_ROOTS_ASCII:
-            for cand in (hr, target_net.inv_w(hr).translate(theta_tr)):
+            roots = (hr, target_net.inv_w(hr).translate(theta_tr))
+            reflected = [r[::-1].translate(str.maketrans("abAB", m)) for r in roots for m in mirrors]
+            for cand in (*roots, *reflected):
                 p = len(cand)
                 fam = frozenset(s[i:] + s[:i] for s in (cand, target_net.inv_w(cand)) for i in range(p))
                 if fam not in seen_heavy_fams:
@@ -750,10 +763,11 @@ def _get_static_brick_f5_basis(hww, max_trie_p: int, light_only: bool) -> dict:
     return basis
 
 
-def _in_static_brick_central33_span(hww, max_trie_p: int, light_only: bool, diff_word: str) -> bool:
+def _in_static_brick_central33_span(hww, max_trie_p: int, light_only: bool, diff_word: str,
+                                    mirrors: tuple = ()) -> bool:
     c33 = target_net.Central33Collector(hww.rel)
     _, target_z = c33.collect(target_net.free_red(diff_word))
-    basis = _get_static_brick_f5_basis(hww, max_trie_p=max_trie_p, light_only=light_only)
+    basis = _get_static_brick_f5_basis(hww, max_trie_p, light_only, mirrors)
     return not any(_reduce_f5_vec(basis, tuple(target_z)))
 
 
@@ -795,6 +809,13 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             "--maxlen", str(max_len),
             "--telemetry", f"telemetry/{jid}.jsonl",
         ]
+        excursion = raw.get("excursion", False)
+        if type(excursion) is not bool or (excursion and (mode != "collapse" or steps < 2)):
+            raise ValueError(f"Preflight failed for {jid}: invalid excursion setting")
+        if excursion:
+            # Skip per-child central collection on the long run. The same
+            # mandatory preflight and independent claim verifier still apply.
+            solver_cmd += ["--excursion", "--zeta", "0"]
         if raw.get("max_trie_p"):
             solver_cmd += ["--max-trie-p", str(cfg_trie_p)]
         if cfg_light_only:
@@ -822,7 +843,8 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
                 raise ValueError(f"Preflight failed for {jid}: lhs * rhs^-1 is NOT trivial in R(2,5)!")
             if max(len(lhs), len(rhs)) >= max_len:
                 raise ValueError(f"Preflight failed for {jid}: operand length >= max_len ({max_len})!")
-            if not _in_static_brick_central33_span(hww, cfg_trie_p, cfg_light_only, diff_lr):
+            mirrors = () if cfg_light_only else _linear_reflections(lhs, rhs)
+            if not _in_static_brick_central33_span(hww, cfg_trie_p, cfg_light_only, diff_lr, mirrors):
                 raise ValueError(
                     f"Preflight failed for {jid}: Central33 span obstruction for linear move set "
                     f"(max_trie_p={cfg_trie_p}, light_only={cfg_light_only})!"
@@ -872,6 +894,9 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             "light_only": bool(raw.get("light_only", False)),
             "req_mirror_aut": str(raw.get("req_mirror_aut", "")),
         }
+
+        if excursion:
+            search_sig.update(excursion=True, zeta=0)
 
         specs.append({
             "id": jid,

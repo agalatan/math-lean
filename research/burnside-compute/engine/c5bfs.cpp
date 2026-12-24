@@ -558,15 +558,17 @@ struct ExpandConfig {
   const HWWLookupTable *tab = nullptr;
 };
 
-static void emit_succ(const W &lin, char tag, int cap, vector<Succ> &out,
-                      unordered_map<string, char> &seen, const string &witness = "") {
+// Return the accepted edge so P witnesses need formatting only once per distinct successor.
+static Succ *emit_succ(const W &lin, char tag, int cap, vector<Succ> &out,
+                       unordered_map<string, char> &seen, const string &witness = "") {
   W c = cyc(lin);
-  if (int(c.size()) > cap) return;
+  if (int(c.size()) > cap) return nullptr;
   string s = canon(c);
   auto it = seen.find(s);
   if (it == seen.end()) {
     seen.emplace(s, tag);
     out.push_back({std::move(s), tag, witness});
+    return &out.back();
   } else if (it->second == 'T' && tag != 'T') {
     // Promote conditional 'T' edge to unconditional 'P'/'A' edge within the same expansion!
     it->second = tag;
@@ -574,9 +576,10 @@ static void emit_succ(const W &lin, char tag, int cap, vector<Succ> &out,
       if (x.s == s) {
         x.tag = tag;
         x.witness = witness;
-        break;
+        return &x;
       }
   }
+  return nullptr;
 }
 
 static void mitm_T(const ExpandConfig &cfg, const V &v, W &A, int max_depth, int max_up_len,
@@ -609,6 +612,54 @@ static void mitm_T(const ExpandConfig &cfg, const V &v, W &A, int max_depth, int
       A.pop_back();
     }
   }
+}
+
+// A cheap necessary test before constructing a prefix fifth. Adapt the
+// two-junction overlap argument in burnside-frontier's SyllableBridgeAndDecagonAudit
+// to odd, stemmed roots and partial last syllables (codex-2f29).
+//
+// U = rot[0:p-1] followed by last. Cancel its first inverse copy exactly:
+// U^-5 rot = U^-4 R,  R = (last^-1 rot[p-1]) rot[p:].
+// The first parenthesis vanishes for an ordinary prefix.
+static bool skip_prefix(const W &rot, int p, int last, int cap) {
+  const int n = int(rot.size());
+  auto u = [&](int j) { return j == p - 1 ? last : int(rot[j]); };
+  const bool partial = last != rot[p - 1];
+  const int rem = n - p + int(partial);
+
+  // Strip t inverse outer pairs. An odd core merges its two end
+  // syllables between copies. A one-syllable core has trivial fifth.
+  int t = 0;
+  if (p & 1)
+    while (t < p / 2 && Ex(rot[t]) + Ex(u(p - 1 - t)) == 5) ++t;
+  const int d = p - 2 * t - (p & 1);
+  if (!d) return p > 1; // p=1 already visits the unchanged state.
+
+  // |U^-4| = p + 3d. Its first and last h = t + d syllables agree
+  // with U^-1, stopping just before the first merge for an odd root.
+  // For an odd ordinary prefix both joins alternate.
+  const int total = p + 3 * d + rem;
+  if ((p & 1) && !partial) return total > cap;
+  if (rem == 0) return total > cap; // p=n is even, U^-4 is cyclically reduced.
+  if (total <= cap + 2 || rem < 2) return false;
+
+  // Count whole cancellations at the two joins. If either comparison
+  // exhausts the known part of U^-4, or R could fold down to one syllable,
+  // use the full reducer. In particular there is NO root length cutoff.
+  const int h = t + d;
+  auto r = [&](int j) {
+    if (partial && !j) return mk(G(last), (Ex(rot[p - 1]) + 5 - Ex(last)) % 5);
+    return int(rot[n - rem + j]);
+  };
+  int left = 0, right = 0;
+  while (left < h && left < rem - 1 && u(left) == r(left)) ++left;
+  if (left == h || left == rem - 1) return false;
+  while (right < h && left + right < rem - 1 && u(p - 1 - right) == r(rem - 1 - right)) ++right;
+  if (right == h || left + right == rem - 1) return false;
+
+  // Both pieces retain at least two syllables (p + 3d > 2h).
+  // After these mismatches each join can only merge one pair, once.
+  return total - 2 * (left + right) - 2 > cap;
 }
 
 static void expand_state(const string &st, const ExpandConfig &cfg, vector<Succ> &out) {
@@ -658,50 +709,46 @@ static void expand_state(const string &st, const ExpandConfig &cfg, vector<Succ>
     W rot(n);
     for (int j = 0; j < n; ++j) rot[j] = w[(i + j) % n];
 
-    for (int p = 1; p <= n; ++p) {
-      W ui = invw(W(rot.begin(), rot.begin() + p));
+    auto try_prefix = [&](int p, int last) {
+      if (skip_prefix(rot, p, last, cfg.cap)) return;
+      W u(rot.begin(), rot.begin() + p);
+      u.back() = uint8_t(last);
+      W ui = invw(u);
       W s;
       s.reserve(4 * p + n);
       for (int r = 0; r < 5; ++r)
         for (int c : ui) linPush(s, c);
       for (int c : rot) linPush(s, c);
-      emit_succ(s, 'P', cfg.cap, out, seen, "rot=" + to_string(i) + " mult=(" + sylsToF2(ui) + ")^5");
-
-      // In --exact-p mode, also test 1-syllable partial boundary merges where u agrees with rot[0..p-1)
-      // and merges partially on the p-th syllable (e.g. (a b a b^2)^-5 on J_2, (a b a b^3)^-5 on (ab)^5).
-      if (cfg.exact_P && p >= 2) {
-        int last_g = G(rot[p - 1]);
-        int last_e = Ex(rot[p - 1]);
-        for (int alt_e = 1; alt_e <= 4; ++alt_e) {
-          if (alt_e == last_e) continue;
-          W u_mod(rot.begin(), rot.begin() + p);
-          u_mod[p - 1] = uint8_t(mk(last_g, alt_e));
-          W ui_mod = invw(u_mod);
-          W sm;
-          sm.reserve(4 * p + n);
-          for (int r = 0; r < 5; ++r)
-            for (int c : ui_mod) linPush(sm, c);
-          for (int c : rot) linPush(sm, c);
-          emit_succ(sm, 'P', cfg.cap, out, seen, "rot=" + to_string(i) + " mult=(" + sylsToF2(ui_mod) + ")^5");
-        }
-      }
+      if (auto *edge = emit_succ(s, 'P', cfg.cap, out, seen))
+        edge->witness = "rot=" + to_string(i) + " mult=(" + sylsToF2(ui) + ")^5";
+    };
+    // All p=1 moves give the same canonical parent. Keep the first in
+    // case the incoming digit string was not yet canonical.
+    for (int p = i ? 2 : 1; p <= n; ++p) {
+      const int last = rot[p - 1];
+      try_prefix(p, last);
+      if (cfg.exact_P && p >= 2)
+        for (int e = 1; e <= 4; ++e)
+          if (e != Ex(last)) try_prefix(p, mk(G(last), e));
     }
 
     // In --exact-p mode, also test all 2-syllable and 3-syllable (1-syllable stemmed, e.g. (b^2 a^3 b^2)^5) fifth powers
     if (cfg.exact_P) {
       int slack = cfg.cap - n;
-      for (const auto &pp : kShortPowers2) {
+      auto try_short = [&](const PrePower &pp) {
+        // With no whole cancellation at either join at most two syllables
+        // can be saved. Both pieces have length at least two.
+        auto cancel = [](int a, int b) { return G(a) == G(b) && Ex(a) + Ex(b) == 5; };
+        if (int(pp.p5.size()) - 2 > slack && !cancel(pp.p5.back(), rot.front()) &&
+            !cancel(rot.back(), pp.p5.front())) return;
         W s = pp.p5;
         for (int c : rot) linPush(s, c);
-        emit_succ(s, 'P', cfg.cap, out, seen, "rot=" + to_string(i) + " mult=(" + pp.f2_root + ")^5");
-      }
-      if (slack >= 6) {
-        for (const auto &pp : kShortPowers3) {
-          W s = pp.p5;
-          for (int c : rot) linPush(s, c);
-          emit_succ(s, 'P', cfg.cap, out, seen, "rot=" + to_string(i) + " mult=(" + pp.f2_root + ")^5");
-        }
-      }
+        if (auto *edge = emit_succ(s, 'P', cfg.cap, out, seen))
+          edge->witness = "rot=" + to_string(i) + " mult=(" + pp.f2_root + ")^5";
+      };
+      for (const auto &pp : kShortPowers2) try_short(pp);
+      if (slack >= 6)
+        for (const auto &pp : kShortPowers3) try_short(pp);
     }
   }
 
