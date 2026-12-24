@@ -4,6 +4,7 @@
 codex-8e3d, #837. Print one line compatible with census/check_products.py.
 No small-root bound is claimed for a mirror conversion. The final step uses
 the fifth-power law on the inversion conjugator and its product with the target.
+For BIDIR_CONJ, --target-b must itself be a fifth power in F (codex-8e3d, #855).
 """
 import argparse
 import io
@@ -44,6 +45,24 @@ def path(target, turns):
 
 def inverse_product(roots):
     return [inv(r) for r in reversed(roots)]
+
+
+def join_product(y, left, right):
+    """Eliminate a common cyclic endpoint when the right target y is z^5."""
+    # A reduced fifth is a conjugate of five copies of a cyclically reduced
+    # word. Rotating that core preserves the repetition, including for y = 1.
+    prefix, core = normalize(y)
+    base = core[:len(core) // 5]
+    if base * 5 != core:
+        raise ValueError("--target-b must be a fifth power in the free group")
+    z = conjugate(prefix, base)
+    # x = R u E u^-1 and z^5 = S v E v^-1 imply x = R t S^-1 z^5 t^-1.
+    r, u, e = left
+    s, v, d = right
+    if e != d:
+        raise ValueError("conjugacy paths have different endpoints")
+    t = red(u + inv(v))
+    return r + [conjugate(t, w) for w in inverse_product(s) + [z]]
 
 
 def mirror_product(x, aut, left, right):
@@ -126,10 +145,12 @@ def check_product(target, roots):
         raise ValueError("literal product mismatch")
 
 
-def export(target, text, *, c5=False):
+def export(target, text, *, c5=False, target_b=None):
     # Ask the normal verifier to bind and validate the same bytes first.
-    checked = subprocess.run([sys.executable, "-O", str(Path(vc.__file__)), "--c5-target" if c5 else "--target", target],
-                             input=text, capture_output=True, text=True)
+    command = [sys.executable, "-O", str(Path(vc.__file__)), "--c5-target" if c5 else "--target", target]
+    if target_b is not None:
+        command.extend(["--target-b", target_b])
+    checked = subprocess.run(command, input=text, capture_output=True, text=True)
     if checked.returncode:
         raise ValueError(checked.stderr.strip())
     mode, aut, _, sections = vc.parse_stream(io.StringIO(text, newline=None))
@@ -146,8 +167,11 @@ def export(target, text, *, c5=False):
         roots, _, _ = trace("DEFAULT")
     elif mode == "MIRROR":
         roots = mirror_product(x, aut, trace("PATH 1"), trace("PATH 2"))
+    elif mode == "BIDIR_CONJ":
+        y = red(vc.normalize_cli_word(target_b, "--target-b"))
+        roots = join_product(y, trace("PATH A"), path(y, sections["PATH B"]["cyc_turns"]))
     else:
-        raise ValueError("expected a cyclic single-target certificate")
+        raise ValueError("unsupported certificate mode")
     roots = [r for r in roots if r]
     check_product(x, roots)
     return x, roots
@@ -156,14 +180,18 @@ def export(target, text, *, c5=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--target", required=True, action="append")
+    parser.add_argument("--target-b", action="append", help="right-hand fifth power for BIDIR_CONJ")
     parser.add_argument("--c5", action="store_true", help="use a C5BFS proof (digit targets use balanced powers)")
     parser.add_argument("--shorten", action="store_true", help="try length-decreasing factor slides")
     parser.add_argument("certificate", type=Path)
     args = parser.parse_args()
     if len(args.target) != 1:
         parser.error("supply exactly one --target")
+    if args.target_b and (len(args.target_b) != 1 or args.c5):
+        parser.error("supply --target-b only once and without --c5")
     try:
-        x, roots = export(args.target[0], args.certificate.read_text(encoding="utf-8"), c5=args.c5)
+        x, roots = export(args.target[0], args.certificate.read_text(encoding="utf-8"),
+                          c5=args.c5, target_b=args.target_b[0] if args.target_b else None)
         if not x:
             parser.error("the census text format needs a nonempty freely reduced target")
         print(x, *(shorten(x, roots) if args.shorten else roots))
