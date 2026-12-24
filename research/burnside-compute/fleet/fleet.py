@@ -947,7 +947,7 @@ def assign_slots(queued: list, host_slots: list, prefer=None) -> tuple:
 
 
 CAMPAIGN_FILE = pathlib.Path(__file__).resolve().parent / "campaign.json"
-_RUNG_KEYS = {"name", "beam_mul", "steps_add", "max_len_add"}
+_RUNG_KEYS = {"name", "beam_mul", "steps_add", "max_len_add", "max_mem_gb"}
 
 
 def expand_campaign(base_jobs: list, campaign: dict) -> list:
@@ -988,6 +988,14 @@ def expand_campaign(base_jobs: list, campaign: dict) -> list:
             if "mem_gb" in raw:
                 e["mem_gb"] = int(math.ceil(raw["mem_gb"] * beam * steps
                                             / (int(raw.get("beam", 60000)) * int(raw.get("steps", 60)))))
+            # A rung may carry `max_mem_gb`: a chain stops before the rung that would need more
+            # (a 166 GB search holds a host for half a day and leaves its other cores idle).
+            cap = r.get("max_mem_gb")
+            if cap is not None:
+                if type(cap) is not int or cap < MIN_SLOT_MEM_GB:
+                    raise ValueError(f"campaign: invalid rung {r!r}")
+                if e.get("mem_gb", estimate_mem_gb(beam, steps, str(raw.get("mode", "")))) > cap:
+                    break
             out.append(e)
             prev = e["id"]
     return out
@@ -1041,7 +1049,9 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict = 
     specs = _build_scheduled_job_specs(None, None, None)
     try:
         if cache is not None and json.loads(json.dumps(specs)) == specs:
-            for old in cache.parent.glob("specs.*.json"):
+            # Other checkouts keep their own entries; only the oldest beyond eight are dropped.
+            others = sorted(cache.parent.glob("specs.*.json"), key=lambda f: f.stat().st_mtime, reverse=True)
+            for old in others[8:]:
                 old.unlink()
             tmp = cache.with_name(f".{cache.name}.{os.getpid()}.tmp")
             tmp.write_text(json.dumps(specs), encoding="utf-8")
@@ -3180,8 +3190,22 @@ def _write_held(held: list) -> None:
     os.replace(tmp, p)
 
 
+def parse_slot_cores(text):
+    """`7`, or `big=8,mega=6` with an optional `*=7` for the other hosts (0: the default slots)."""
+    text = str(text).strip()
+    if re.fullmatch(r"[0-9]+", text):
+        return int(text)
+    out = {}
+    for part in text.split(","):
+        m = re.fullmatch(r"([A-Za-z0-9_.*-]+)=([0-9]+)", part.strip())
+        if not m or m[1] in out:
+            raise argparse.ArgumentTypeError(f"--slot-cores: expected N or host=N,host=N (got {text!r})")
+        out[m[1]] = int(m[2])
+    return out
+
+
 def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool = False,
-                       slot_cores: int = 0, only=None) -> bool:
+                       slot_cores=0, only=None) -> bool:
     """Launch preflighted finiteness & J_2 shards strictly within cumulative AGENTS.md §5a budgets.
     Returns False (causing CLI exit 1) if any planned launch fails closed under the remote host lock.
     """
@@ -3236,7 +3260,8 @@ def launch_safe_shards(hosts: list, max_share: float = 0.5, rerun_finished: bool
             host = hinfo["host"]
             if host == "local":
                 continue
-            ok, reason, slots = compute_host_slot_budget(hinfo, max_share=max_share, slot_cores=slot_cores)
+            width = slot_cores.get(host, slot_cores.get("*", 0)) if isinstance(slot_cores, dict) else slot_cores
+            ok, reason, slots = compute_host_slot_budget(hinfo, max_share=max_share, slot_cores=width)
             if not ok:
                 print(f"[launch] GUARD ({host}): refusing launch — {reason}")
                 continue
@@ -3668,8 +3693,9 @@ def main():
                     help="Max fraction of free cores/RAM to claim (0 < share <= 0.5; up to 0.9 with --owner-approved-share)")
     ap.add_argument("--owner-approved-share", action="store_true",
                     help="The user who pays for these hosts allowed a share above one half for this campaign")
-    ap.add_argument("--slot-cores", type=int, default=0,
-                    help="Cut the budget into slots of this many cores (default: at most two slots per host)")
+    ap.add_argument("--slot-cores", type=parse_slot_cores, default=0,
+                    help="Cut the budget into slots of this many cores (default: at most two slots per host); "
+                         "one width for all hosts (7) or one per host (big=8,mega=6; other hosts: *=7)")
     ap.add_argument("--jobs", default=None,
                     help="Comma-separated job ids: launch only these (and release their hold), or stop only these")
     ap.add_argument("--rerun-finished", action="store_true", help="Allow re-launching jobs that already finished earlier")

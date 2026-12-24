@@ -10,7 +10,8 @@
       "name": "r3",
       "beam_mul": 4,
       "steps_add": 20,
-      "max_len_add": 12
+      "max_len_add": 12,
+      "max_mem_gb": 34
     }
   ],
   "extra_jobs": [
@@ -231,7 +232,7 @@
       "beam": 8,
       "steps": 700,
       "mem_gb": 8,
-      "cores": 3
+      "cores": 2
     }
   ],
   "no_rung_jobs": [

@@ -356,6 +356,27 @@ class Memory(unittest.TestCase):
         self.assertEqual(fleet.estimate_mem_gb(50000, 60, "bidir-eq"), fleet.estimate_mem_gb(50000, 60, "collapse"))
         self.assertGreaterEqual(fleet.estimate_mem_gb(50000, 60, "bidir-eq"), 2.82 * 1.5)
 
+    def test_slot_width_per_host(self):
+        self.assertEqual(fleet.parse_slot_cores("7"), 7)
+        self.assertEqual(fleet.parse_slot_cores("big=8,mega=6,*=7"), {"big": 8, "mega": 6, "*": 7})
+        for bad in ("big", "big=8,big=7", "big=x", "8,mega=6", ""):
+            with self.assertRaises(Exception):
+                fleet.parse_slot_cores(bad)
+        # 43 budget cores in slots of 8: five searches and a piece of 3; in slots of 7: six and one core.
+        self.assertEqual([sl["cores"] for sl in fleet.compute_host_slot_budget(host(), max_share=0.9, slot_cores=8)[2]],
+                         [8, 8, 8, 8, 8, 3])
+
+    def test_a_rung_can_stop_at_a_memory_cap(self):
+        base = dict(id="b", engine="bbeam", mode="collapse", beam=60000, steps=60, max_len=84)
+        rungs = [dict(name="r2", beam_mul=4, steps_add=20, max_len_add=12),
+                 dict(name="r3", beam_mul=4, steps_add=20, max_len_add=12, max_mem_gb=34)]
+        got = [e["id"] for e in fleet.expand_campaign([base], dict(rungs=rungs))]
+        self.assertEqual(got, ["b__r2"])                         # rung 3 would need 124 GB
+        light = dict(base, id="l", beam=2000)
+        self.assertEqual([e["id"] for e in fleet.expand_campaign([light], dict(rungs=rungs))], ["l__r2", "l__r3"])
+        with self.assertRaises(ValueError):
+            fleet.expand_campaign([base], dict(rungs=[dict(rungs[1], max_mem_gb=1)]))
+
     def test_no_rung_jobs(self):
         got = fleet.expand_campaign([dict(id="a"), dict(id="hww_1")],
                                     dict(rungs=[dict(name="r2", beam_mul=2)], no_rung_jobs=["hww_*"]))
