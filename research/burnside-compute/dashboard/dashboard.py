@@ -92,6 +92,13 @@ JOB_CATALOG = {
         "default_start_len": 42,
         "default_cap": 72,
     },
+    "j2_excursion_210": {
+        "title": "J_2 with room to grow to 210 letters and a scheduled descent",
+        "hit_gives": "proof of J_2 = 1",
+        "section": "j2",
+        "default_start_len": 42,
+        "default_cap": 210,
+    },
     "j2_bidir_Y1_plus5_light": {
         "title": "Bidirectional G_5 light-only conjugacy search J_2 <-> Y_1^+5 (--max-root-len 5 enforced by verifier)",
         "hit_gives": "proof of J_2 = 1 (via G_5)",
@@ -751,7 +758,8 @@ def _search_row(h, jid, claim, sig, assessed):
     if current and phase != "STARTING":
         mode = claim.get("mode")
         metric = "pair_gap" if mode == "bidir-eq" else "word_len"
-        fields = ("step", "max_steps", "min_len", "cur_len", "start_len", "max_len", "visited", "min_fox", "beam")
+        fields = ("step", "max_steps", "min_len", "cur_len", "start_len", "max_len",
+                  "visited", "min_fox", "beam", "beam_peak", "goal_len")
         for v in h.get("telemetry", []):
             if not isinstance(v, dict) or v.get("job") != jid or v.get("run_id", run_id) != run_id:
                 continue
@@ -930,6 +938,11 @@ def render_terminal_snapshot(st: dict) -> str:
                     if row["mode"] == "bidir-eq"
                     else f"start={t.get('start_len','-')} shortest={t.get('min_len','-')} now={t.get('cur_len','-')}"
                 )
+                if row["mode"] == "collapse":
+                    if "beam_peak" in t:
+                        length += f" beam_peak={t['beam_peak']}"
+                    if "goal_len" in t:
+                        length += f" goal={t['goal_len']}"
                 metrics = (f"step {t['step']:2d}/{t.get('max_steps',0):<2d} | {length} "
                            f"Fox={t.get('min_fox','-')} | visited={t.get('visited',0):,}")
             busy = " [other writer active]" if row["busy"] else ""

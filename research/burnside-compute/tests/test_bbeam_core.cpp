@@ -26,7 +26,50 @@ static int scratch_fox_l1(const BurnsideQuotientDFA &dfa, const string &w) {
   return ws.seed_parent(dfa, w, pref);
 }
 
+// Compare with scalar scores and replay each balancing turn in the free group.
+static void check_word(const string &w) {
+  auto cyclic = repeat_scores<true>(w);
+  assert(cyclic.periodic == periodic_bonus(w, true));
+  assert(cyclic.repeats == lag3_and_repeat_bonus(w));
+  assert(repeat_scores<false>(w).periodic == periodic_bonus(w, false));
+
+  string literal = free_reduce(w);
+  vector<LinearTurn> path;
+  auto balanced = balance_linear(literal, &path);
+  assert(balanced.turns == int(path.size()));
+  for (const auto &turn : path) {
+    assert(turn.root.size() == 1 && turn.pos >= 0 && turn.pos <= int(literal.size()));
+    literal.insert(turn.pos, 5, inv_word(turn.root)[0]);
+    literal = free_reduce(literal);
+    assert(int(literal.size()) == turn.length);
+  }
+  assert(literal == balanced.word);
+  assert(balance_linear(literal).turns == 0);
+  assert(int(literal.size()) <= 2 * c5_syllable_count(literal, false));
+}
+
+static void test_scores_and_turns() {
+  for (int n = 0; n <= 7; ++n) {
+    for (int bits = 0; bits < (1 << (2 * n)); ++bits) {
+      string w;
+      for (int j = 0; j < n; ++j) w.push_back(char((bits >> (2 * j)) & 3));
+      check_word(w);
+    }
+  }
+  mt19937 gen(836);
+  for (int n : {8, 24, 42, 63, 64, 65, 95, 127, 128, 129, 182, 255, 256, 257}) {
+    for (int p = 1; p <= n; ++p) {
+      string w;
+      for (int j = 0; j < n; ++j) w.push_back(j < p ? char(gen() & 3) : w[j - p]);
+      check_word(w);
+      w[gen() % n] ^= 2;  // Break a run, including runs crossing the cyclic cut.
+      check_word(w);
+    }
+  }
+}
+
 int main() {
+  test_scores_and_turns();
   cout << "[test_bbeam_core] 1. Testing hww34::Collector fast vs slow multiplication & kernel benchmarks ...\n";
   hww34::Collector hww;
   hww.init(4);
@@ -118,6 +161,7 @@ int main() {
   vector<string> p6_prims = enumerate_primitive_cyc_roots(6);
   assert(p6_prims.size() == 99); // 41 (p<=5) + 58 (p=6: (732 - 4 - 8 - 24)/12 = 58)
 
+  DeltaCache deltas;
   for (int trial = 0; trial < 40; ++trial) {
     string kw = (trial % 2 == 0) ? J2 : Eplus;
     // Conjugate kw by random 12-letter stem g: g * kw * g^-1
@@ -135,6 +179,13 @@ int main() {
 
     auto z_kw = c33.coords_encoded(hww, kw);
     auto z_delta = c33.coords_encoded(hww, s5_inv);
+    assert(fifth_delta(deltas, hww, c33, s, s5_inv) == z_delta);
+    auto count = deltas.size();
+    string rot = s.substr(1) + s.front(), rot5;
+    for (int i = 0; i < 5; ++i) rot5 += rot;
+    assert(fifth_delta(deltas, hww, c33, rot, inv_word(rot5)) == z_delta);
+    assert(fifth_delta(deltas, hww, c33, inv_word(rot), rot5) == c33.coords_encoded(hww, rot5));
+    assert(deltas.size() == count);
     assert(c33.step_z(z_kw, z_delta, false) == c33.coords_encoded(hww, child));
     assert(c33.step_z(z_kw, z_delta, true) == c33.coords_encoded(hww, theta_word(child)));
   }
@@ -483,7 +534,7 @@ int main() {
       assert(in_central33_brick_span(del_c33, z_s1));
 
       HeavyTailReachTable tbl;
-      tbl.build(bks_c33, 3, 250000);
+      tbl.build(del_c33, 3, 250000);
       assert(tbl.complete_radius >= 2);
       assert(tbl.lb_dist(0U) == 0);
       // Every single heavy brick's nonzero tail has exact distance 1, and add/sub round-trips cleanly.
@@ -505,7 +556,9 @@ int main() {
       // Regression: empty heavy delta set (light_only) with complete_radius=1000000 must not truncate in uint8_t!
       auto bks_lo = build_root_bricks(hww, c33, 5, true, "stock");
       HeavyTailReachTable tbl_lo;
-      tbl_lo.build(bks_lo, 3, 250000);
+      vector<central33::ZVec> del_lo;
+      for (const auto &rb : bks_lo) del_lo.push_back(rb.z_delta);
+      tbl_lo.build(del_lo, 3, 250000);
       assert(tbl_lo.lb_dist(0U) == 0);
       assert(tbl_lo.lb_dist(pos_tail) > 1000000);
       assert(!tbl_lo.can_bridge_in(pos_tail, {0U}, 100));

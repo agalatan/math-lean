@@ -972,6 +972,21 @@ def build_manifest(hww: HWWCollector, open80_path=None, tc_scan: bool = True) ->
             "beam": 80000,
             "steps": 60,
         },
+        # Complement the short, wide search. With much longer words use
+        # a narrower beam and reserve two thirds of the steps for descent.
+        {
+            "id": "j2_excursion_210",
+            "route": "J2-Excursion",
+            "would_prove": "J_2 = 1 in B(2,5)",
+            "engine": "bbeam",
+            "mode": "collapse",
+            "word": J2_WORD,
+            "len": len(J2_WORD),
+            "max_len": 5 * len(J2_WORD),
+            "beam": 2048,
+            "steps": 90,
+            "excursion": True,
+        },
     ]
 
     # 3. Certify Engel-adjacent rung V = <q, q^a> (q = [[b,a],a], |V|_R = 125, 25 cosets over <q>) via Todd-Coxeter
