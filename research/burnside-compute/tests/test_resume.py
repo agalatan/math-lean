@@ -125,6 +125,16 @@ class TestResume(unittest.TestCase):
                       "--maxlen", "70"], 2)
         self.assertEqual(self.trace("ref")[-1]["goal_metric"], "letters")
 
+    def test_long_scores_resume_and_replay(self):
+        # Two long fifths. The seed and both possible intermediates exceed 256.
+        u = "abaababbaabbbababaabbabbbaa" * 2 + "a"
+        v = "bbabbaabaabbbbabaaababaaabab" * 2 + "b"
+        word = u * 5 + v * 5
+        self.assertEqual(len(word), 560)
+        self.compare(["--word", word, "--beam", "4", "--steps", "2",
+                      "--no-mirror", "--zeta", "0", "--maxlen", "560"], 1, ["--target", word])
+        self.assertGreater(self.trace("first")[0]["min_len"], 256)
+
     def test_j2_balanced_excursion(self):
         opts = ["--word", J2, "--beam", "16", "--steps", "6", "--maxlen", "70"]
         self.compare([*opts, "--balanced-excursion"], 2)
