@@ -130,9 +130,10 @@ def collect_with_actor_tails(hww: HWWCollector, gen_word, max_steps: int = 50000
 
     Uses the exact conjugation identity (x_1 ... x_m) * g = g * prod_r (x_r * [x_r, g]) on the
     collected suffix e[g+1..34] so intermediate state stays O(34) and terminates in milliseconds.
-    Tracks exact multiplicities of every HWW commutator row [g_j, g_i] = tail and every
-    g_k^5 = 1 reduction used to collect `gen_word` to normal form in R(2,5), separating
-    the 32 defining rows from non-defining commutator / PC actor rows.
+    Count every swap in the collection of the freely reduced input, including
+    commuting pairs with empty tail. Defining and non-defining rows partition
+    these swaps. PC actor rows are the subset of non-defining rows with i = 1 or 2.
+    Fifth-power counts include replacing g_k^-1 by g_k^4 and removing g_k^5.
     """
     singleton_defs = {}
     for j in range(2, 35):
@@ -167,9 +168,8 @@ def collect_with_actor_tails(hww: HWWCollector, gen_word, max_steps: int = 50000
                 steps += 1
                 if steps > max_steps:
                     raise RuntimeError(f"collect_with_actor_tails exceeded max_steps={max_steps}")
-                if tail:
-                    pair = (k, g)
-                    comm_counts[pair] = comm_counts.get(pair, 0) + 1
+                pair = (k, g)
+                comm_counts[pair] = comm_counts.get(pair, 0) + 1
                 mul_gen(k)
                 for t in tail:
                     mul_gen(t)
@@ -330,7 +330,9 @@ def dag_macro_search(
                     continue
                 u_ab = expand_gen_word(u, ab_words)
                 gap = len(free_red_gens(nxt + inv_gens(target_g)))
-                cands.append((gap, len(nxt), h_idx, cur[:pos], [u_ab], nxt, "dag_fifth"))
+                # A nonempty DAG root can expand to the free identity, e.g. [b,a] g_3^-1.
+                roots = [u_ab] if u_ab else []
+                cands.append((gap, len(nxt), h_idx, cur[:pos], roots, nxt, "dag_fifth"))
         return cands
 
     def unfold_chain(hist, leaf_idx):

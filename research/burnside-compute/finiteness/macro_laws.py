@@ -119,12 +119,14 @@ def load_census_macro_laws(census_path=None, max_laws: int = 32) -> list:
 
 def instantiate_macro(macro: dict, u_word: str, v_word: str) -> dict:
     """Instantiate universal 2-variable macro law M(a, b) = prod r_k(a, b)^5 on (a, b) |-> (u_word, v_word),
-    independently verifying exact F_2 equality prod r_k(U, V)^5 == M(U, V)!
+    independently verifying exact F_2 equality prod r_k(U, V)^5 == M(U, V).
+    Omit identity images from the exported product and its fifth-power count.
     """
     u = free_red(normalize_ab_word(u_word))
     v = free_red(normalize_ab_word(v_word))
     sub = {"a": u, "b": v, "A": inv_w(u), "B": inv_w(v)}
-    inst_roots = [free_red("".join(sub[ch] for ch in r)) for r in macro["roots"]]
+    images = (free_red("".join(sub[ch] for ch in r)) for r in macro["roots"])
+    inst_roots = [r for r in images if r]
     inst_word = free_red("".join(sub[ch] for ch in macro["law_word"]))
     acc = ""
     for r in inst_roots:
