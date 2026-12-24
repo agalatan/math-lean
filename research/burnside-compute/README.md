@@ -25,7 +25,7 @@ literal products, and how to count work after a beam restart.
 | [`verifier/verify_cert.py`](verifier/verify_cert.py) | Independent free-group and $C_5*C_5$ proof checker (zero shared code with C++, zero `assert` statements so `python3 -O` cannot strip checks, strict CLI statement-to-mode binding, optional `--max-root-len` ceiling). Replays five exact proof formats: `COLLAPSE` ($w \leadsto \varepsilon$), two-path `MIRROR` across all 7 inversion-verified $W(B_2)$ signed generator automorphisms ($w \sim w^{-1} \implies w = 1$ in exponent 5), `BIDIR_CONJ` ($w_A \sim w_B \bmod F_2^5$), linear `BIDIR_EQ` ($U \equiv V \bmod F_2^5$, reconstructing and verifying the explicit product of fifth powers), and `C5BFS` (`P + A` chains in $C_5*C_5$, where each `A`-move applies $(x,y)\mapsto((x y^b)^c, y)$ or $(x, (y x^b)^c)$ with $c\in\{1..4\}$, an automorphism of relatively free $B(2,5)$ preserving triviality). |
 | [`engine/hww34.hpp`](engine/hww34.hpp) | Portable `std::thread` C++17 34-coordinate Havas–Wall–Wamsley $R(2,5)$ collector ($5^{34}$ elements, 151 commutator rows matching [`hww.json`](../burnside-pentagon/hww.json)). |
 | [`engine/central33.hpp`](engine/central33.hpp) | Portable C++17 port of [`Central.mjs`](../burnside-5/code/membership/original/Central.mjs) + `tails.json`: exact 33-coordinate central fifth-power cover $F_2 / ([N, F_2] N^5)$ of order $5^{67}$ (23 light fifths, 9 length-6 fifths, 1 length-7 fifth), $Q_6$ ($5^{35}$) scalar character, $33 \times 33$ $\mathbb{F}_5$ $\theta$-involution matrix, and `< 3 ns` $O(33)$ incremental step update in the beam hot loop. |
-| [`engine/bbeam.cpp`](engine/bbeam.cpp) | Portable `std::thread` (zero OpenMP / `libgomp` lock-in) beam and bidirectional meet-in-the-middle prover (`bbeam-v10`). Fixes #808's max-heap UB (`priority_out` separated from bounded heap), walks all $p \le 5$ (`348`), `--brick-profile compact33` ($\theta$-closed rank-33 compact static brick set spanning all of `Central33`), or $p \le 6$ (`1,044`, `--max-trie-p 6`) roots in one 4-way static Trie pass, skips left-extendible cuts, updates a flat Fox array in $O(5p)$ DFA hops + `Central33` Lee defect in $O(33)$ byte ops in both cyclic and `bidir-eq` modes (with optional sound admissible `--tail-prune` BFS lower-bound pruning in $\mathbb{F}_5^{10}$), quotients by $\langle\theta\rangle$ (`2x` dedup unfolded back into untwisted $F_2$ turns), auto-detects all 7 $W(B_2)$ mirror symmetries (e.g. $\tau_b$ on $J_1, J_2$; $\tau_a$ on $W_{54}$), uses packed repeat scores, signed reversals and balanced joins in linear equality. Dynamic cyclic contacts require at least $7p/4$ letters for periods 6–18 and $2p+1$ for longer periods. |
+| [`engine/bbeam.cpp`](engine/bbeam.cpp) | Portable `std::thread` (zero OpenMP / `libgomp` lock-in) beam and bidirectional meet-in-the-middle prover (`bbeam-v11`). Fixes #808's max-heap UB (`priority_out` separated from bounded heap), walks all $p \le 5$ (`348`), `--brick-profile compact33` ($\theta$-closed rank-33 compact static brick set spanning all of `Central33`), or $p \le 6$ (`1,044`, `--max-trie-p 6`) roots in one 4-way static Trie pass, skips left-extendible cuts, updates a flat Fox array in $O(5p)$ DFA hops + `Central33` Lee defect in $O(33)$ byte ops in both cyclic and `bidir-eq` modes (with optional sound admissible `--tail-prune` BFS lower-bound pruning in $\mathbb{F}_5^{10}$), quotients by $\langle\theta\rangle$ (`2x` dedup unfolded back into untwisted $F_2$ turns), auto-detects all 7 $W(B_2)$ mirror symmetries (e.g. $\tau_b$ on $J_1, J_2$; $\tau_a$ on $W_{54}$), uses packed repeat scores, signed reversals and balanced joins in linear equality. Dynamic cyclic contacts require at least $7p/4$ letters for periods 6–18 and $2p+1$ for longer periods. |
 | [`engine/sos_sdp.cpp`](engine/sos_sdp.cpp) | C++17 ADMM search (`sos_sdp-v2`) with floating-point cyclic Jacobi sweeps for $Y + \lambda \cdot 1 = \sum w_r \xi_r^* \xi_r + E$ on $V = \langle q^{a^2}, q^{a^3} \rangle$ (`--target L|W`, `--basis v1|v1a|v2`, automatic exact verified $c^5=d^5=1$ syllable-balancing proofs, and verified fifth-power `--equalities`). Final dual multipliers rank candidate cuts heuristically. **N** Under `--basis v2 --oracle-r25-diagnostic`, the 125-class finite Heisenberg quotient gives `float_rho < 1` for $L$ (`--iters 500 --rho 5`) and `float_rho < 47` for $W$ (`--iters 400 --rho 0.2`); `--certify-sdp` rejects this diagnostic mode fail-closed. |
 | [`engine/c5bfs.cpp`](engine/c5bfs.cpp) | Portable `std::thread` $C_5 * C_5$ syllable graph search. Validates all active file roles pairwise and normalizes single-alphabet inputs (`abAB`, `xyXY`, `1234`) before setup, caps open states at `nodes.size() <= maxStates` (storing an immediate collapse to the empty sink `""` on the final allowed expansion separately), separates `--mode unconditional` (`P + A` only, terminal length $0$) from `--mode conditional` (`T + P + A`, terminal $\le 34$ syllables under [`Minimum.md`](../burnside-infinity/routes/short/Minimum.md), prioritizing length-$0$ hits in the same batch), verifies `C5BFSTB2` checksummed, strictly ordered, prefix-DFS HWW-recollected `--table` caches, implements all 64 (`positive + balanced`, 4 pre-scales) equivariant `A`-shears closed under `canon`'s 16 diagonal power maps, evaluates all $p = 1\dots n$ literal prefix `P`-moves without length-cutoff truncation (plus 1-syllable partial boundary merges and 2-/3-syllable stemmed powers under `--exact-p`), generates length-increasing $|u|+|u'|\le 34$ `T`-moves up to table+MITM depth $m+3$, and scopes frontier exhaustion strictly to the generated move graph. |
 | [`finiteness/gems.py`](finiteness/gems.py) | Python port of mined `research/` gems: `Central33Collector` ($5^{67}$ cover + $Q_6$/$Q_{4\text{-syl}}$ characters), `BF37AffineG4` (`GL_6(Z[zeta_5])` affine $G_4$ invariant $\Phi_6$ + [`JointProduct.cjs`](../burnside-star/rank/JointProduct.cjs) projected double-area homomorphism $A_U : \ker(\Phi_6) \to \mathbb{Z}$), `SyllableCascade` ($k = 5m/2 - 1$ neutral-step BFS cascade from [`Minimum.py`](../burnside-infinity/routes/short/Minimum.py)), and $W(B_2)$ mirror detection. |
@@ -48,7 +48,7 @@ All entries are **C** (deterministic finite checks replayed by [`selftest.sh`](s
 | BC3 | **C** | `test_c5bfs_core.cpp` verifies across all 16 diagonal power gauges $(x^{s_0}, y^{s_1})$ on $J_2$ that the 64-trial (`positive + balanced`, 4 pre-scales) `A`-shear generator produces identical canonical neighbor sets, and verifies untruncated $p = 1\dots n$ literal prefix `P`-moves across random alternating words (plus the 50-syllable $p=24$ cyclic cascade, `--exact-p` partial boundary merges, 3-syllable stemmed powers, and non-vacuous `T`-edges), while `test_finiteness_and_gems.py` replays all 10 positive and 6 negative batch-CLI fixtures and single-job `--emit-cert` verification. |
 | BC4 | **C** | `BF37AffineG4` verifies $\Phi_6(u^5) = I_6$ and projected double-area $A_U(h u^5 h^{-1}) = 0$ on all reduced $|u| \le 4$ words while separating $J_2$ and $W_{54}$ in $G_4$; `forced_todd_coxeter_closes` closes Heisenberg $\langle c,d \rangle$ at exact index 25; `sos_pincer.py` verifies $3\Delta^2 - 8\Delta + \frac{16}{3} = \frac{1}{3}(3\Delta - 4)^*(3\Delta - 4)$ in exact rational `Q[F_2]` arithmetic. |
 | BC5 | **C** | `sos_pincer.py` directly proves the exact square-completion baseline identities $L + \frac{16}{3} = \frac{1}{3}(3\Delta - 4)^*(3\Delta - 4)$ and $W + \frac{9409}{48} = \frac{1}{48}(24X - 217)^*(24X - 217)$ ($\|E\|_1 = 0$); separately, `sos_sdp` (`sos_sdp-v2`) + `--certify-sdp` certify zero-residual strict-PD rational $L D L^\top$ bounds on `v1` for $L$ and `v2` for $W$ (exceeding $16/3$ and $9409/48$ by `m * diag_shift_exact` from rounding + strict-PD shifting). The [SOS tests](tests/test_sos_review.py) replay 200 fifth-power equalities on `v2` (881 words reduced to 681 classes). Exact $\mathbb{Z}[\zeta_5]$ verification (`--verify-v3125`, [`G5SPECTRAL.md`](../burnside-5/notes/G5SPECTRAL.md)) proves the $V_{3125} \le Q_{14}(G_5)$ cost lower bounds $\operatorname{cost}(L) \ge (7\sqrt{5}-5)/2 > 5.061238$ and $\operatorname{cost}(W) \ge 185 > 251251/5345$. Under the moment assumptions of [`TWELVE.md`](../burnside-5/notes/TWELVE.md), exact Hankel witnesses give $\rho > 5.061238$ for $J \le 168$ and $\rho > 5.088993$ if $J = 0$. |
-| BC6 | **C** | `test_finiteness_routes.py` and `test_bbeam_core.cpp` verify Route 2 (`scan_s1_subgroup_targets` on `Reversal_S1_g3_g4` / `V_Heisenberg_comm_u` closing at 625 cosets, and `synthesize_zero_cover_target` projecting `Positive34` to `heavy_z = 0000000000` accepted by `bbeam --light-only`), Route 3 (`macro_laws.py` + `hww_dag.py` solving $g_3^5 J_1(g_3,g_4)=1$ in 2 DAG steps $\to 26$ flat $F_2$ fifth powers accepted by `verify_cert.py` under `python3 -O`), and Route 4 (`bbeam-v10` `--brick-profile compact33` spanning all 33 `Central33` coordinates with sound admissible `--tail-prune`). |
+| BC6 | **C** | `test_finiteness_routes.py` and `test_bbeam_core.cpp` verify Route 2 (`scan_s1_subgroup_targets` on `Reversal_S1_g3_g4` / `V_Heisenberg_comm_u` closing at 625 cosets, and `synthesize_zero_cover_target` projecting `Positive34` to `heavy_z = 0000000000` accepted by `bbeam --light-only`), Route 3 (`macro_laws.py` + `hww_dag.py` solving $g_3^5 J_1(g_3,g_4)=1$ in 2 DAG steps $\to 26$ flat $F_2$ fifth powers accepted by `verify_cert.py` under `python3 -O`), and Route 4 (`bbeam-v11` `--brick-profile compact33` spanning all 33 `Central33` coordinates with sound admissible `--tail-prune`). |
 | BC7 | **C** | The [beam tests](tests/test_bbeam_core.cpp) compare packed scores with scalar scores and replay balanced turns. The [integration tests](tests/test_finiteness_and_gems.py) verify length-19 roots at full and partial contact, reflected cuts, explicit balancing, the 210-letter job and the scoring schedule. [Search notes](Search.md) give the cases and separate local benchmarks. |
 
 ## How to build or replay
@@ -131,6 +131,53 @@ in a full checkout. [Search regressions](tests/test_search_replay.py) exercise
 both solvers, reordered grids, malformed proofs and terminal progress.
 [Arithmetic tests](tests/test_math_oracles.py) cover the quotient filters,
 the exact square and late identifications in coset enumeration.
+
+### Two-sided light searches on J₂
+
+Use `--fold-conj` with `--mode bidir-conj` to identify a cyclic word
+with $\theta(w)=\tau_b(w^{-1})$, where $\tau_b$ inverts $b$ and fixes $a$.
+Both starting words must be fixed up to cyclic rotation. The fleet option
+`fold_conj: true` changes the search signature and leaves the verifier
+claim unchanged. This option is off by default. The binary reports
+`bbeam-v11`. Restage before opting in, and keep earlier executables to
+resume their own checkpoints.
+
+An edge replaces a rotation $u$ by the cyclic reduction of $s^{-5}u$.
+Applying $\theta$ gives $\theta(u)\theta(s)^{-5}$, cyclically equivalent
+to $\theta(s)^{-5}\theta(u)$. Hence the transformed path starts at the same
+necklace and uses roots of the same lengths. When the two unfolded endpoints
+differ by $\theta$, lift the second path in the opposite orientation. At a
+fixed intermediate necklace either orientation works. The verifier still
+requires literally matching canonical cyclic endpoints.
+
+The [independent enumeration](tests/j2_contacts.py) tries all 348 primitive
+cyclic roots of length at most five at every cut. It counts cyclically reduced
+children before ranking, with at least one cancelled letter for periods 1 and
+2 and two for periods 3 to 5. For each of the two 65-letter right inputs of
+[the signed comparisons](../burnside-star/rank/Cut.md), the counts are
+
+| Length cap | All children | θ orbits | Period five | Exceptional T in §2 of Cut.md |
+|---:|---:|---:|---:|---:|
+| 76 | 42 | 22 | 0 | 0 |
+| 80 | 68 | 36 | 8 | 6 |
+| 82 | 114 | 60 | 22 | 8 |
+| 84 | 152 | 80 | 60 | 8 |
+| 86 | 262 | 136 | 170 | 26 |
+
+The period-five contact on either right input cancels at most five pairs.
+Thus the first such child has length $65+25-2\cdot5=80$. On the left J₂ has
+876 children in 443 orbits at all five caps. The [CLI tests](tests/test_fold_conj.py)
+check both sides at caps 76, 80 and 86. Smaller orbit counts alone predict
+neither elapsed time nor success of the bounded heuristic.
+
+For a verified two-sided hit with right input $Y=z^5$ in the free group,
+use `verifier/export_product.py --target "$X" --target-b "$Y" proof.cert`.
+The exporter finds the fifth root after cyclic reduction and restores its
+conjugator. Write the two paths as $X=R u E u^{-1}$ and $Y=S v E v^{-1}$,
+where $R,S$ are ordered products of fifth powers. Then for $t=uv^{-1}$,
+$X=R t S^{-1} z^5 t^{-1}$. The final free reduction checks the original
+target. The last root can exceed the five-letter move limit.
+These tests leave both J₂ comparisons open. By codex-8e3d (#855).
 
 ### Resume a beam search
 

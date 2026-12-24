@@ -1,7 +1,9 @@
 """Reconstruct fifth powers, including known census products (codex-8e3d, #837)."""
 import itertools
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import unittest
 
 HERE = Path(__file__).resolve().parents[1]
@@ -90,6 +92,61 @@ class TestProducts(unittest.TestCase):
         self.assertEqual(ep.export("yxxxxxY", proof), ("baaaaaB", ["baB"]))
         with self.assertRaises(ValueError):
             ep.export("baaaaB", proof)
+
+    def test_conjugacy_to_fifth(self):
+        # y = (bbaB)^5. Both paths rotate and meet away from the identity.
+        x = "baaaaaababaabbbbbaaaababa"
+        y = "b" + "ba"*5 + "B"
+        proof = ("MODE: BIDIR_CONJ\n[PATH A]\nStart (len 25): aaaaaababaabbbbbaaaababab\n"
+                 "Turn 1: rot=4, mult by (a)^-5 -> len 20\n"
+                 "[PATH B]\nStart (len 10): ababababab\n"
+                 "Turn 1: rot=1, mult by (A)^-5 -> len 15\n"
+                 "Turn 2: rot=2, mult by (B)^-5 -> len 20\n")
+        xy = str.maketrans("abAB", "xyXY")
+        target, roots = ep.export(x.translate(xy), proof, target_b=y.translate(xy))
+        self.assertEqual((target, len(roots)), (x, 4))
+        self.split(target, roots, 1)
+        for a, b in ((x, None), (x, "a"*10), ("b"*5, y), (x, y.translate(xy))):
+            with self.subTest(a=a, b=b), self.assertRaisesRegex(ValueError, "REJECTED"):
+                ep.export(a, proof, target_b=b)
+        with self.assertRaisesRegex(ValueError, "REJECTED"):
+            ep.export(x, proof.replace("len 15", "len 13"), target_b=y)
+
+        with tempfile.TemporaryDirectory() as td:
+            cert = Path(td) / "joined.cert"
+            cert.write_text(proof, encoding="utf-8")
+            cmd = [sys.executable, "-BO", ep.__file__, "--target", x, "--target-b", y, cert]
+            row = subprocess.check_output(cmd, text=True).split()
+            self.assertEqual(row, [x, *roots])
+            for extra in (["--c5"], ["--target-b", y]):
+                error = subprocess.run(cmd + extra, capture_output=True)
+                self.assertEqual((error.returncode, error.stdout), (2, b""))
+
+    def test_conjugacy_requires_a_free_fifth(self):
+        # A true conjugacy and a true product of fifths still need not give
+        # a single fifth on the right, even when its length is divisible by 5.
+        w = "aaaaabbbbb"
+        proof = ("MODE: BIDIR_CONJ\n[PATH A]\nStart (len 10): aaaaabbbbb\n"
+                 "[PATH B]\nStart (len 10): aaaaabbbbb\n")
+        with self.assertRaisesRegex(ValueError, "fifth power in the free group"):
+            ep.export(w, proof, target_b=w)
+
+        # The empty word is a fifth. Its trivial root must not reach the output.
+        proof = ("MODE: BIDIR_CONJ\n[PATH A]\nStart (len 5): aaaaa\n"
+                 "Turn 1: rot=0, mult by (a)^-5 -> len 0\n"
+                 "[PATH B]\nStart (len 0): \n")
+        self.assertEqual(ep.export("aaaaa", proof, target_b=""), ("aaaaa", ["a"]))
+
+    def test_signed_y_controls(self):
+        # Both right seeds used in the J2 jobs, with conjugates of the
+        # seeds themselves as positive controls on the left.
+        for root in ("AABAAbaaBaabb", inv("AABAAbbaaBaab")):
+            y = root * 5
+            start = f"Start (len 65): {vc.canon_cyc(y)}\n"
+            proof = f"MODE: BIDIR_CONJ\n[PATH A]\n{start}[PATH B]\n{start}"
+            x = vc.free_red("ab" + y + "BA")
+            self.assertEqual(ep.export(x, proof, target_b=y),
+                             (x, [vc.free_red("ab" + root + "BA")]))
 
     def test_digit_targets_and_repeated_key(self):
         base = "MODE: C5BFS\nC5Start (len 10): 1111111111\n"
