@@ -7,6 +7,7 @@ import unittest
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "verifier"))
 import export_product as ep
+from shorten_products import compact
 import verify_cert as vc
 from c5_product import lift_c5, power, spell
 
@@ -76,6 +77,10 @@ class TestProducts(unittest.TestCase):
                       ["a", "b", "B", "A"]):
             x = vc.free_red("".join(w*5 for w in roots))
             self.assertEqual(ep.shorten(x, roots), ["a","b"] if x else [])
+        self.assertEqual(compact("aaaaabbbbb b BBBBBabbbbb"), "aaaaabbbbb a b")
+        for line in ("", "b", "aaaaabbbbb a B", "aaaaa a X x"):
+            with self.subTest(line=line), self.assertRaises(ValueError):
+                compact(line)
 
     def test_annotation_and_conjugated_start(self):
         proof = ("MODE: COLLAPSE\nStart (len 5): aaaaa\n"

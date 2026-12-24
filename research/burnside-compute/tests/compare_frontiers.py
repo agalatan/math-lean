@@ -23,6 +23,7 @@ def main():
     if not 1 <= args.count <= len(corpus):
         parser.error("count outside the corpus")
     solved = [set(), set()]
+    raised_depth = []
     seconds = [0.0, 0.0]
     for i, line in enumerate(corpus[:args.count], 1):
         w = line.split()[0]
@@ -31,10 +32,21 @@ def main():
         cmd = [args.bbeam.resolve(), "--mode", "bidir-eq", "--threads", "1",
                "--class", "3", "--beam", str(args.beam), "--steps", str(args.steps),
                "--maxlen", "48", *endpoints]
+        # A known identity can require a central coordinate outside the
+        # length-five span. Retry both rankings at six in that case.
+        depth = None
         for j in (i % 2, 1 - i % 2):
-            start = time.monotonic()
-            result = subprocess.run(cmd + (["--pair-guide"] if j else []), capture_output=True)
-            seconds[j] += time.monotonic() - start
+            for p in ([5, 6] if depth is None else [depth]):
+                start = time.monotonic()
+                result = subprocess.run(cmd + ["--max-trie-p", str(p)] + (["--pair-guide"] if j else []),
+                                        capture_output=True)
+                if (depth is None and p == 5 and result.returncode == 2
+                        and b"Central33 span obstruction" in result.stderr):
+                    raised_depth.append(i)
+                    continue
+                depth = p
+                seconds[j] += time.monotonic() - start
+                break
             if result.returncode == 1 and b"finished after" in result.stderr:
                 continue
             if result.returncode:
@@ -42,7 +54,8 @@ def main():
             subprocess.run([sys.executable, "-O", HERE / "verifier/verify_cert.py", *endpoints],
                            input=result.stdout, check=True, stdout=subprocess.DEVNULL)
             solved[j].add(i)
-        print(i, "baseline", i in solved[0], "guided", i in solved[1], flush=True)
+        print(i, "baseline", i in solved[0], "guided", i in solved[1], "depth", depth, flush=True)
+    print("depth-six rows", raised_depth)
     for j, label in enumerate(["baseline", "guided"]):
         print(label, len(solved[j]), "verified,", round(seconds[j], 2), "solver seconds,",
               "unique rows", sorted(solved[j] - solved[1-j]))

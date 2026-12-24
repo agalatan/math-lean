@@ -3,6 +3,7 @@
 #include <charconv>
 #include <cstdlib>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <string>
 
@@ -24,7 +25,11 @@ inline double weight(const std::string &option, const std::string &s) {
   size_t end = 0;
   try {
     double value = std::stod(s, &end);
-    if (end == s.size()) return value;
+    // Multiplying a finite but huge weight by a length could produce
+    // infinity. Opposite signs could then produce NaN in the heap order.
+    constexpr double limit = std::numeric_limits<double>::max() /
+                             (8.0 * std::numeric_limits<int>::max());
+    if (end == s.size() && value >= 0 && value <= limit) return value;
   } catch (const std::invalid_argument &) {
   } catch (const std::out_of_range &) {
   }

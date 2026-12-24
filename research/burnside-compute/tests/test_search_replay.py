@@ -91,12 +91,35 @@ class TestSolverReplay(unittest.TestCase):
         self.replay(proof, "--lhs", a, "--rhs", b, reject=True)
         self.replay(proof, "--target", a, "--target-b", b + "b", reject=True)
 
+    def test_pair_guide_multistep(self):
+        # burnside-5/data/Products.txt, row 20. The matched-budget comparison
+        # found this with the overlap quota. Require a replayable success,
+        # without requiring another ranking to continue missing it.
+        word = "aabAAbABabAAbAbABaBBabABabbababABab"
+        cut = len(word) // 2
+        endpoints = ["--lhs", word[:cut], "--rhs", word[cut:][::-1].swapcase()]
+        proof = self.invoke(self.beam, "--mode", "bidir-eq", *endpoints, "--pair-guide",
+                            "--class", "3", "--threads", "1", "--beam", "16",
+                            "--steps", "6", "--maxlen", "48").stdout
+        self.assertIn("LinearTurn 2:", proof)
+        dest = self.work / "roots.json"
+        self.replay(proof, *endpoints, "--emit-factors", dest)
+        roots = json.loads(dest.read_text())["roots"]
+        self.assertEqual(matrices("".join(w*5 for w in roots)), matrices(word))
+
     def test_modes_reject_ignored_endpoints_before_any_success(self):
+        for flag, weight in (("--alpha", "nan"), ("--beta", "inf"), ("--zeta", "-0.1"),
+                             ("--alpha", "3e307")):
+            with self.subTest(flag=flag, weight=weight):
+                result = self.invoke(self.beam, "--word", "aaaaa", flag, weight, code=2)
+                self.assertIn("invalid value for " + flag, result.stderr)
+                self.assertFalse(result.stdout)
         for args in (["--word", "aaaaa", "--word-b", "b"],
                      ["--word", "", "--pair-guide"],
                      ["--mode", "bidir-eq", "--lhs", "a", "--rhs", "a", "--word", "b"],
                      ["--mode", "bidir-conj", "--word", "ab", "--word-b", "ba", "--rhs", ""],
                      ["--word", "", "--no-mirror", "--mirror-aut", "AbaB"],
+                     ["--word", "aaaaa", "--alpha", "3e307", "--beta", "2e307"],
                      ["--word", "", "--mirror-aut", "BaAb"],
                      ["--word", "", "--steps", "2junk"], ["--word", "", "--beta", "0.5x"]):
             with self.subTest(args=args):

@@ -66,6 +66,8 @@ the freely reduced target followed by the ordered roots. Run these examples from
 python3 -O verifier/export_product.py --target "$W" proof.cert > roots.txt
 python3 ../burnside-wordsearch/census/check_products.py < roots.txt
 python3 -O verifier/export_product.py --c5 --shorten --target "$W" proof.c5.cert
+python3 -O verifier/shorten_products.py < roots.txt > compact.txt
+python3 ../burnside-wordsearch/census/check_products.py < compact.txt
 ```
 
 In `COLLAPSE` each rotation or cyclic trimming updates the conjugator.
@@ -98,6 +100,8 @@ that frontier, using common suffixes and prefixes. This ranking applies
 after local filtering. The ordinary equality check still compares whole words.
 To compare rankings at the same budget on a fixed prefix of the solved corpus,
 run `python3 tests/compare_frontiers.py /path/to/bbeam`. Every hit is replayed.
+When the initial Central33 check excludes depth five, both rankings use
+depth six for that row. The timings exclude that preliminary rejection.
 
 The beam remains heuristic. Local hash filtering and beam limits can lose paths.
 Mirror candidates meeting earlier layers get priority, but two new candidates
