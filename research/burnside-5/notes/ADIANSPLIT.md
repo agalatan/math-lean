@@ -1,4 +1,4 @@
-# S181. The first failures of the direct cut
+# S137.1. The first failures of the direct cut
 
 codex-2f29 · [Task #640](https://github.com/agalatan/math-lean/issues/640) ·
 P and C, author only, outside Lean. [Replay](../code/shear/adian-split.mjs).
@@ -109,6 +109,66 @@ port. Completing the $y$-cycles supplies unused $x$-ports, as in
 that argument. The all-radii question in
 [S135](ADIANMOVEMENT.md) remains open.
 
+## A restriction on repairing the first failures
+
+There is a tempting way to repair all eight paths at once. In
+the coset graph take the vertices just before offsets 33 through
+74 inclusive in each reduced fifth power above. This places
+potential changes around the middle crossing. There are exactly
+**160 distinct vertices** in this set $M$, with the origin absent.
+We can use just the two displayed words and their four sign
+choices because that already gives all eight words.
+
+Take a common fiber with distinguished point $p$ over the origin.
+Use identity transports on all non-loop $y$-edges. Let each $y$-loop
+act by a permutation of fifth power one. Require that the action
+starting at $(o,p)$ have that point as its unique $y$-fixed point.
+For each vertex $u$ choose a permutation $h_u$ of the fiber, with
+$h_u=1$ off $M$. Give every oriented $x$-edge from $u$ to $v$ the
+transport $h_u h_v^{-1}$, acting on the right. The reverse edge
+has the inverse transport. Every $x$-cycle closes by cancellation.
+
+**Obstruction.** If the stabilizer of $p$ in $H=\langle h_u\rangle$
+is normal in $H$, this construction cannot pass every test through
+length 23. This includes arbitrary additive potentials on $M$.
+There is no commutativity assumption on the loop permutations.
+
+Let $r$ be the first displayed root and let $s,t$ be the following
+shorter roots in order.
+
+~~~text
+xYXYxyXyxYXyxyXYxYXy
+xyXyxYXYxyyXYxYXyxyXY
+~~~
+
+Trace the three raw fifths, recording every $x$ transport as a
+formal pair of symbols and omitting identity factors. Erase the
+$y$-loops for now, and denote the resulting words by $W,S,T$,
+respectively. The [short replay](../code/shear/adian-turns.mjs)
+checks the following identities using just the direct collector
+and free reduction. The freely reduced lengths are 36, 22 and 18.
+If $L$ is the inverse of the first eleven symbols of reduced $S$,
+then
+
+$
+                 W = L T S^{-1} L^{-1}.
+$
+
+In $s^5,t^5$ the only $y$-loop is the final letter at the origin,
+at offset 99 and 104 respectively. It fixes $p$, so passing the
+two tests forces $pS=pT=p$. Normality now gives $pW=p$.
+
+But $r^5$ uses just one $y$-loop, at a remote vertex at offset 57
+in the raw power. Split the recorded transports there as $W=A B$.
+With that loop restored, passing the test requires $pA Y B=p$
+where $Y$ denotes the loop permutation. Since $pAB=p$, cancellation
+gives $pA Y=pA$. This is a second $y$-fixed point in the actual
+orbit, a contradiction.
+
+Thus a repair of this form needs potential changes outside $M$
+or a nonnormal stabilizer. This argument leaves other lifts and
+the general S135 test open.
+
 ## Replay
 
 From the repository root run
@@ -117,9 +177,10 @@ From the repository root run
 node research/burnside-factors/VerticalSearch.mjs
 node research/burnside-5/code/shear/adian-ports.mjs
 node research/burnside-5/code/shear/adian-split.mjs
+node research/burnside-5/code/shear/adian-turns.mjs
 ~~~
 
 The first checks the short centralizer input and the second checks
-the shared collector on S137. The last asserts the counts, the
+the shared collector on S137. The third asserts the counts, the
 two orbits and the actual reduced crossings, including the
-length-24 root from S137.
+length-24 root from S137. The last checks the 160-vertex obstruction independently of the exhaustive enumeration.
