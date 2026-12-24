@@ -1147,6 +1147,9 @@ class TestFinitenessAndGems(unittest.TestCase):
         self.assertEqual(w54_raw["mirror_aut"], "AbaB")
         self.assertIn("tau_a", w54_raw["mirror_desc"])
         w54_sp = by_id["fin_W54_mirror_tauA"]
+        argv = w54_sp["solver_argv_base"]
+        self.assertEqual(argv[argv.index("--mirror-aut") + 1], "AbaB")
+        self.assertEqual(w54_sp["search_sig"]["req_mirror_aut"], "AbaB")
         old_w54_state = {
             "hosts": [{
                 "host": "big",
@@ -2160,6 +2163,37 @@ class TestFinitenessAndGems(unittest.TestCase):
             with tempfile.TemporaryDirectory() as td:
                 subprocess.run([*verify, *pair, "--emit-factors", str(pathlib.Path(td) / "factors.json")],
                                input=result.stdout, capture_output=True, text=True, check=True)
+
+    def test_19_explicit_mirror_preflight(self):
+        # The unrestricted equality succeeds via baBA (test 18). An explicit
+        # collapse mirror must never silently select that equality search.
+        lhs, rhs = "AABabab" * 5, "ababABB" * 5
+        eq = dict(mode="bidir-eq", lhs=lhs, rhs=rhs)
+        conj = dict(mode="bidir-conj", word="ab", word_b="ab")
+        for job, mirror in (
+            (eq, "aBAb"), (eq, "nonsense"), (eq, "baBA"), (conj, "aBAb"),
+            (dict(mode="collapse", word="bbbbb"), "AbaB"),
+            (dict(mode="collapse", word=""), "nonsense"),
+            (dict(mode="collapse", word=""), ""),
+        ):
+            raw = dict(job, id="bad_mirror", req_mirror_aut=mirror, max_len=36)
+            with self.subTest(fleet=raw), self.assertRaisesRegex(ValueError, "req_mirror_aut"):
+                fleet.build_scheduled_job_specs({"split_finiteness_jobs": [raw], "j2_jobs": []}, self.hww)
+            args = [arg for key, value in job.items() for arg in ("--" + key.replace("_", "-"), value)]
+            with self.subTest(cli=raw):
+                result = subprocess.run(
+                    [str(self.bbeam_bin), "--class", "3", "--threads", "1", "--beam", "4", "--steps", "1",
+                     "--maxlen", "36", "--mirror-aut", mirror, *args], capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, 2, result.stdout)
+                self.assertIn("--mirror-aut", result.stderr)
+                self.assertEqual(result.stdout, "")
+        conflict = subprocess.run(
+            [str(self.bbeam_bin), "--word", "", "--no-mirror", "--mirror-aut", "aBAb"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(conflict.returncode, 2)
+        self.assertIn("--no-mirror", conflict.stderr)
 
 
 if __name__ == "__main__":

@@ -379,10 +379,13 @@ function esc(v) {
     .replace(/'/g, '&#39;');
 }
 
+function retainedPeak(t) {
+  return Number.isInteger(t.beam_peak) ? `, longest retained ${t.beam_peak}` : '';
+}
+
 function retainedLengths(t) {
-  const peak = Number.isInteger(t.beam_peak) ? `, longest retained ${t.beam_peak}` : '';
   const goal = Number.isInteger(t.goal_len) ? `, target now ${t.goal_len}` : '';
-  return peak + goal;
+  return retainedPeak(t) + goal;
 }
 
 function fmtDur(sec) {
@@ -624,7 +627,7 @@ async function refresh() {
         wordHtml = t
           ? (isGapJob
               ? `started at pair gap ${t.start_len ?? meta.default_start_len}; smallest sampled leader gap ${t.min_len} (${(t.visited||0).toLocaleString()} visited)${invLine}`
-              : `started at ${t.start_len ?? meta.default_start_len} letters; shortest reached ${t.min_len} (${(t.visited||0).toLocaleString()} visited)${invLine}`)
+              : `started at ${t.start_len ?? meta.default_start_len} letters; shortest reached ${t.min_len}${retainedPeak(t)} (${(t.visited||0).toLocaleString()} visited)${invLine}`)
           : `completed current search configuration without proof${invLine}`;
       } else if (status === 'FAILED' || status === 'UNVERIFIED') {
         // Failed/rejected verification or raw solver SOLVED without claim-matched verified_cert -> retryable warning!

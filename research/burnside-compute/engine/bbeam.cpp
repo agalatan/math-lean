@@ -40,6 +40,7 @@
 #include <fstream>
 #include <iostream>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <thread>
@@ -1063,7 +1064,7 @@ int main(int argc, char **argv) {
   bool light_only = false;
   bool no_mirror = false;
   bool excursion = false;
-  string req_mirror_aut = "";
+  optional<string> req_mirror_aut;
 
   const string J2_ascii = "aabABABaBBabAbABababABBABaBabAABabbabAbbAB";
   const string Y1_ascii = "AABAAbaaBaabb";
@@ -1125,6 +1126,10 @@ int main(int argc, char **argv) {
   }
   if (excursion && (mode != "collapse" || max_steps < 2)) {
     cerr << "ERROR: --excursion requires collapse mode and at least two steps\n";
+    return 2;
+  }
+  if (req_mirror_aut && (mode != "collapse" || no_mirror)) {
+    cerr << "ERROR: --mirror-aut is only allowed in collapse mode without --no-mirror\n";
     return 2;
   }
   CyclicScoreWeights cyc_weights{alpha, beta_per, gamma_syl, zeta_cent, eta_rep};
@@ -1440,6 +1445,21 @@ int main(int argc, char **argv) {
     }
   }
 
+  // Validate an explicit collapse mirror even for a zero-turn proof.
+  vector<pair<string, LetterMap>> active_mirrors;
+  if (!no_mirror && !bidir_conj) {
+    const string inv_c = canon_rot(inv_word(true_start_A));
+    for (const auto &pr : get_wb2_auts()) {
+      if (req_mirror_aut && pr.first != *req_mirror_aut) continue;
+      if (canon_rot(apply_wb2_enc(pr.second, true_start_A)) == inv_c) active_mirrors.push_back(pr);
+    }
+    if (req_mirror_aut && active_mirrors.empty()) {
+      cerr << "ERROR: requested --mirror-aut " << *req_mirror_aut
+           << " is invalid or does not map target to target^-1 cyclically!\n";
+      return 2;
+    }
+  }
+
   // Instant 0-turn proof on freely trivial input (including explicit `--word ''` or identical `bidir-conj` endpoints)
   if (!bidir_conj && true_start_A.empty()) {
     log_telemetry(0, "SOLVED", 0, 0, 0, 0, 1, 0.0, 0);
@@ -1477,42 +1497,11 @@ int main(int argc, char **argv) {
 
   // Automatic <theta> 2x deduplication when theta fixes true_start_A cyclically (and single-target mode)
   bool use_theta = (!bidir_conj && canon_rot(theta_word(true_start_A)) == true_start_A);
-  // Verified two-path mirror test across ALL matching W(B_2) signed generator automorphisms (or explicit --mirror-aut)!
-  vector<pair<string, array<uint8_t, 4>>> active_mirrors;
   string solved_mirror_ascii = "aBAb";
   array<uint8_t, 4> solved_mirror_enc = {0, 3, 2, 1};
-  if (!req_mirror_aut.empty() && (no_mirror || bidir_conj)) {
-    cerr << "ERROR: --mirror-aut is only allowed in collapse mode without --no-mirror\n";
-    return 2;
-  }
-  if (!no_mirror && !bidir_conj) {
-    const auto &wb2_auts = get_wb2_auts();
-    string inv_c = canon_rot(inv_word(true_start_A));
-    if (!req_mirror_aut.empty()) {
-      bool ok = false;
-      for (const auto &pr : wb2_auts) {
-        if (pr.first == req_mirror_aut && canon_rot(apply_wb2_enc(pr.second, true_start_A)) == inv_c) {
-          active_mirrors.push_back(pr);
-          ok = true;
-          break;
-        }
-      }
-      if (!ok) {
-        cerr << "ERROR: requested --mirror-aut " << req_mirror_aut
-             << " is invalid or does not map target to target^-1 cyclically!\n";
-        return 2;
-      }
-    } else {
-      for (const auto &pr : wb2_auts) {
-        if (canon_rot(apply_wb2_enc(pr.second, true_start_A)) == inv_c) {
-          active_mirrors.push_back(pr);
-        }
-      }
-    }
-    // <theta> unfolding is specific to tau_b (aBAb); disable use_theta whenever any non-tau_b mirror is active
-    for (const auto &pr : active_mirrors) {
-      if (pr.first != "aBAb") use_theta = false;
-    }
+  // <theta> unfolding is specific to tau_b (aBAb).
+  for (const auto &pr : active_mirrors) {
+    if (pr.first != "aBAb") use_theta = false;
   }
 
   auto canon_key = [&](const string &cyc, uint8_t &theta_flag) -> string {

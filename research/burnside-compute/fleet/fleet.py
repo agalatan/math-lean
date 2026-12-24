@@ -46,6 +46,7 @@ ROOT_DIR = HERE.parent
 sys.path.insert(0, str(ROOT_DIR / "finiteness"))
 
 import target_net  # noqa: E402
+from gems import SIGNED_PERMS_WB2, detect_all_mirror_auts  # noqa: E402
 
 REMOTE_DIR = "gemini-a631-burnside-compute"
 ENGINE_SEARCH_VERSION = "bbeam-v8"
@@ -698,7 +699,6 @@ def _reduce_f5_vec(basis: dict, vec: tuple) -> tuple:
 
 def _linear_reflections(lhs: str, rhs: str) -> tuple:
     """The same signed involutions exchanging the seeds as bbeam LinearJoins."""
-    from gems import SIGNED_PERMS_WB2
     matches = []
     for image in ["abAB", *(m for m, _ in SIGNED_PERMS_WB2)]:
         tr = str.maketrans("abAB", image)
@@ -820,8 +820,9 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             solver_cmd += ["--max-trie-p", str(cfg_trie_p)]
         if cfg_light_only:
             solver_cmd.append("--light-only")
-        if raw.get("req_mirror_aut"):
-            solver_cmd += ["--mirror-aut", str(raw["req_mirror_aut"])]
+        req_mirror = raw.get("req_mirror_aut", "")
+        if "req_mirror_aut" in raw and (mode != "collapse" or not isinstance(req_mirror, str) or not req_mirror):
+            raise ValueError(f"Preflight failed for {jid}: req_mirror_aut requires a nonempty name in collapse mode")
 
         claim = {"mode": mode, "max_root_len": max_root_len}
 
@@ -864,6 +865,10 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
                 raise ValueError(f"Preflight failed for {jid}: target word is NOT trivial in R(2,5)!")
             if len(cw) >= max_len:
                 raise ValueError(f"Preflight failed for {jid}: cyclic length {len(cw)} >= max_len ({max_len})!")
+            if req_mirror:
+                if not any(name == req_mirror for name, _ in detect_all_mirror_auts(cw)):
+                    raise ValueError(f"Preflight failed for {jid}: invalid req_mirror_aut {req_mirror!r} for target")
+                solver_cmd += ["--mirror-aut", req_mirror]
             if cfg_light_only and not _in_static_brick_central33_span(hww, cfg_trie_p, True, cw):
                 raise ValueError(f"Preflight failed for {jid}: Central33 span obstruction under --light-only!")
             solver_cmd += ["--word", w]
@@ -892,7 +897,7 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             "max_len": max_len,
             "max_trie_p": cfg_trie_p,
             "light_only": bool(raw.get("light_only", False)),
-            "req_mirror_aut": str(raw.get("req_mirror_aut", "")),
+            "req_mirror_aut": req_mirror,
         }
 
         if excursion:

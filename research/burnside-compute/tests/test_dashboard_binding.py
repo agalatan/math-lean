@@ -132,6 +132,32 @@ class DashboardBindingTest(unittest.TestCase):
                 self.assertIn("longest retained 210, target now 105", nodes[section]["innerHTML"])
 
     @unittest.skipUnless(shutil.which("node"), "optional browser-script smoke test needs Node")
+    def test_finished_search_retains_measured_peak_only(self):
+        from unittest.mock import patch
+        claim = {"mode": "collapse", "target": "aaaaa"}
+        sig = dict(SIG, claim=claim, excursion=True, zeta=0, max_len=210)
+        with patch.dict(globals(), JOB="j2_excursion_210", CLAIM=claim, SIG=sig):
+            h = host(phase="FINISHED_NO_HIT")
+            t = h["telemetry"][0]
+            t.update(mode="collapse", status="FINISHED_NO_HIT", step=90, max_steps=90,
+                     max_len=210, beam_peak=206, goal_len=0, min_len=42, cur_len=46)
+            queue = self.refresh_nodes(snapshot(h))["all-searches-tbody"]["innerHTML"]
+            self.assertIn("finished, no proof", queue)
+            self.assertIn("longest retained 206", queue)
+            self.assertNotIn("target now", queue)
+            del t["beam_peak"]
+            queue = self.refresh_nodes(snapshot(h))["all-searches-tbody"]["innerHTML"]
+            self.assertNotIn("longest retained", queue)
+            self.assertNotIn("target now", queue)
+
+        h = host(phase="FINISHED_NO_HIT")
+        h["telemetry"][0].update(status="FINISHED_NO_HIT", beam_peak=206, goal_len=0)
+        queue = self.refresh_nodes(snapshot(h))["all-searches-tbody"]["innerHTML"]
+        self.assertIn("smallest sampled leader gap 7", queue)
+        self.assertNotIn("longest retained", queue)
+        self.assertNotIn("target now", queue)
+
+    @unittest.skipUnless(shutil.which("node"), "optional browser-script smoke test needs Node")
     def test_real_refresh_function_uses_bound_status_and_counts(self):
         old = host("big", "RUNNING", claim={"mode": "collapse", "target": "bbbbb"})
         old.update(proof_scan_complete=False, proof_scan_error="budget expired")

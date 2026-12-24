@@ -60,8 +60,9 @@ states without a hit. The full width-2,048 job is a separate experiment.
 
 In collapse telemetry, `beam_peak` is the maximum length on any retained
 frontier so far, including the seed. It excludes discarded candidates.
-`goal_len` is the current ranking target on excursion runs. Use the
-verifier's peak for the path in a successful certificate.
+`goal_len` is the current ranking target on excursion runs. After a
+no-hit run the web queue still shows the recorded peak when available.
+Use the verifier's peak for the path in a successful certificate.
 
 ## Which research changed the engines?
 
@@ -90,6 +91,8 @@ verifier's peak for the path in a successful certificate.
   is $T(Y)|T(X)$ and the new root is $T(r)$. The 21-letter split of
   $E_+$ uses reversal with $a$ inverted. The preflights include reflected
   special roots. `--no-mirror` disables the extra signed meetings.
+  Explicit `--mirror-aut` (fleet `req_mirror_aut`) is reserved for
+  collapse searches and must map the target to a rotation of its inverse.
 * Linear equality also indexes balanced $C_5*C_5$ words without dropping
   their distinct free spellings. Replacing three copies of a letter by
   two inverse letters costs one explicit turn. Only endpoints that can
