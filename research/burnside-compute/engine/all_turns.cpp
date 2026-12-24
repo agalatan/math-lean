@@ -19,7 +19,7 @@ using namespace std;
 namespace {
 struct Options {
   string word;
-  bool linear = false, trace = false, short_first = false;
+  bool parents = false, linear = false, trace = false, short_first = false;
   size_t percent = 250, cap = 0, states = 0;
 };
 
@@ -63,6 +63,7 @@ Options options(int argc, char **argv) {
     string arg = argv[i];
     if (!seen.insert(arg).second) throw invalid_argument("duplicate " + arg);
     if (arg == "--linear") { o.linear = true; continue; }
+    if (arg == "--parents") { o.parents = true; continue; }
     if (arg == "--trace") { o.trace = true; continue; }
     if (arg == "--shortest-first") { o.short_first = true; continue; }
     if (++i == argc) throw invalid_argument("missing value for " + arg);
@@ -82,6 +83,8 @@ Options options(int argc, char **argv) {
     else throw invalid_argument("bad option or value for " + arg);
   }
   if (!seen.count("--word")) throw invalid_argument("missing --word");
+  if (o.parents && (o.linear || o.trace))
+    throw invalid_argument("--parents expects cyclic mode without --trace");
   o.word = normal(o.word, o.linear);
   if (!seen.count("--maxlen")) o.cap = o.word.size();
   if (o.word.size() > o.cap) throw invalid_argument("normalized start exceeds --maxlen");
@@ -175,6 +178,8 @@ struct Search {
             shortest = min(shortest,child.size());
             it = ids.emplace(std::move(child),q.size()).first;
             q.push_back({&it->first,parent,i,p});
+            if (o.parents) clog << "NODE " << parent << ' ' << i << ' ' << p << ' '
+                                << (it->first.empty() ? "-" : it->first) << '\n';
             if (o.short_first) pending.emplace(it->first.size(),it->second);
           }
           next = &it->first;
@@ -188,6 +193,7 @@ struct Search {
   }
 
   int run() {
+    if (o.parents) clog << "PARENTS " << (o.word.empty() ? "-" : o.word) << '\n';
     size_t expanded = 0;
     while (expanded < q.size()) {
       size_t parent = expanded;
@@ -198,6 +204,7 @@ struct Search {
       if (!expand(parent)) break;
       ++expanded;
     }
+    if (o.parents && !clog.flush()) throw runtime_error("cannot write parent stream");
     bool complete = expanded == q.size();
     auto hit = ids.find("");
     bool solved = hit != ids.end();
@@ -215,6 +222,7 @@ int main(int argc, char **argv) {
   try {
     static_assert(sizeof(size_t) >= 8, "64-bit length arithmetic required");
     auto o = options(argc,argv);
+    if (o.parents) ios::sync_with_stdio(false);
     return Search(o).run();
   } catch (const invalid_argument &e) {
     cerr << "ERROR " << e.what() << '\n';

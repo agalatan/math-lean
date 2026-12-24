@@ -1,5 +1,6 @@
 """Literal all-turn graphs and independent certificate replay for #890 (codex-1e9f)."""
 from functools import cache
+import io
 import itertools
 import os
 from pathlib import Path
@@ -10,6 +11,9 @@ import unittest
 
 HERE = Path(__file__).resolve().parents[1]
 ALPHABET = "abAB"
+sys.path.insert(0, str(HERE / "engine"))
+import inverse_joins as joins
+import verify_cert as vc
 
 
 def normal(word, linear):
@@ -192,6 +196,72 @@ class TestAllTurns(unittest.TestCase):
             result = self.invoke("--word", j2, "--min-percent", 175, "--maxlen", 48, *order, code=1)
             for field in ("states=1752", "expanded=1752", "edges=20702", "shortest=42"):
                 self.assertIn(field, result.stderr.split())
+
+    def join(self, word, tree, code=0):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "tree"
+            path.write_text(tree)
+            result = subprocess.run([sys.executable, "-BO", HERE / "engine/inverse_joins.py",
+                                     "--word", word, path], capture_output=True,
+                                    text=True, timeout=30)
+        self.assertEqual(result.returncode, code, result.stderr)
+        if code:
+            self.assertFalse(result.stdout)
+        else:
+            self.replay(result.stdout, word, True)
+        return result
+
+    def test_inverse_join(self):
+        j1 = "aabAABaBBabAbbABababABABaBabAbABabbabABBAB"
+        r = self.invoke("--word", j1, "--min-percent", 200, "--maxlen", 50,
+                        "--parents", "--max-states", 35000, code=3)
+        self.assertFalse(r.stdout)
+        proof = self.join(j1, r.stderr)
+        self.assertIn("states=35000 classes=1227", proof.stderr)
+        self.assertIn("negative=(34420, 'ab', 'B', False)", proof.stderr)
+        self.assertIn("positive=(34420, 'a', 'b', False)", proof.stderr)
+        self.assertEqual(proof.stdout.count("LinearTurn "), 86)
+        # Replay different histories too, once with inversion before the
+        # substitution and once with a nontrivial substitution on BOTH arms.
+        nodes, _ = joins.read_tree(io.StringIO(r.stderr), j1)
+        for pair in [((34420, "aBB", "b", True), (32575, "a", "b", False)),
+                     ((29331, "aB", "B", False), (34420, "aBB", "b", False))]:
+            roots = joins.lift(j1, nodes, pair)
+            self.replay(joins.certificate(j1, roots) + "\n", j1, True)
+
+    def test_parent_stream(self):
+        for word in ("aA", "baaaaaB", "abababababAAAAA"):
+            with self.subTest(word=word):
+                r = self.invoke("--word", word, "--parents", "--max-states", 1,
+                                code=0 if word == "aA" else 3)
+                self.join(word, r.stderr)
+        j2 = "aabABABaBBabAbABababABBABaBabAABabbabAbbAB"
+        tree = self.invoke("--word", j2, "--parents", "--min-percent", 175,
+                           "--maxlen", 48, code=1).stderr
+        miss = self.join(j2, tree, 1)
+        self.assertIn("input=EXHAUSTED states=1752 classes=25", miss.stderr)
+        self.assertIn("NO_JOIN", miss.stderr)
+        self.join("b", tree, 2)
+        self.join(j2, tree.split("EXHAUSTED")[0], 2)
+        self.join(j2, tree.replace("NODE 0 ", "NODE 1 ", 1), 2)
+        # A made-up empty endpoint must never issue a proof.
+        self.join("a", "PARENTS a\nNODE 0 0 1 -\nSOLVED states=2\n", 2)
+        for flag in ("--linear", "--trace"):
+            self.invoke("--word", "a", "--parents", flag, code=2)
+
+    def test_collected_representatives(self):
+        for n in range(1, 7):
+            for letters in itertools.product(ALPHABET, repeat=n):
+                w = "".join(letters)
+                h, c = joins.normal(w)
+                # Recollect by syllables using the verifier. Check both the
+                # rotation key and the conjugating word before any cyclic step.
+                v = "".join(joins.power("ab"[g], e) for g, e in vc.c5_parse_word(w))
+                self.assertEqual(c, min((v[k:] + v[:k] for k in range(len(v))), default=""), w)
+                stack = []
+                for a in w + h + c[::-1].swapcase() + h[::-1].swapcase():
+                    vc.c5_lin_push(stack, "ab".index(a.lower()), 1 if a.islower() else -1)
+                self.assertEqual(stack, [], w)
 
     def test_bad_arguments(self):
         for args in (("--min-percent", 99), ("--min-percent", 251), ("--min-percent", "150x"),

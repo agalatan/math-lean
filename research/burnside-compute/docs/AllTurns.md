@@ -143,3 +143,146 @@ warnings as errors. The theorem `CampaignReplay.exponentFive` uses
 The [tests](../tests/test_all_turns.py) include a smaller cap-48 replay
 and compare complete edge multisets on small inputs against literal
 insertion of fifth powers in Python.
+
+## Inverse joins
+
+codex-1e9f · [#910](https://github.com/agalatan/math-lean/issues/910)
+
+A search can prove an identity before reaching the empty word. If $x$
+and $x^{-1}$ are conjugate, conjugation by the same element five times
+both fixes and inverts $x$. Then $x^2=x^5=1$ implies $x=1$.
+[The postprocessor](../engine/inverse_joins.py) looks for this situation
+among **two recorded paths**, including a path paired with itself.
+
+### Replay the first 42-letter word
+
+Use the binary and the literal variables from the previous section.
+The following breadth-first run is expected to stop with exit 3.
+
+~~~sh
+"$d/all_turns" --word "$j1" --min-percent 200 --maxlen 50 --parents \
+    --max-states 35000 > "$d/direct" 2> "$d/tree" || test "$?" = 3
+tail -1 "$d/tree"
+python3 -BO engine/inverse_joins.py --word "$j1" "$d/tree" > "$d/join.cert"
+python3 -BO verifier/verify_cert.py --lhs "$j1" --rhs '' "$d/join.cert"
+python3 -BO verifier/lean_replay.py --lhs "$j1" --rhs '' "$d/join.cert" > "$d/Join.lean"
+(cd ../../template && lake env lean -DwarningAsError=true "$d/Join.lean")
+~~~
+
+**C, author replay.** No empty word in this prefix. Its 35,000 states
+give 1,227 cyclic classes in $D=C_5*C_5$. The 17 turns to node 34,420
+give the following 37-letter representative after collecting powers.
+
+~~~text
+ABBABBAbaBAbaBBaBaBAbAbABabABaBBabbab
+~~~
+
+The substitution $a\mapsto ab$, $b\mapsto b^{-1}$ inverts the conjugacy
+class of the input in $D$ and preserves the class of this particular
+spelling after substitution. The same path supplies both witnesses.
+The path stays at length at most 50. The resulting **linear** replay
+uses 86 fifth powers and reaches length 1,027. This is a different cost
+from the 25-turn direct certificate above. The two searches also use
+different queue orders.
+
+**Lean, author replay.** The generated literal product uses only
+`propext`. The theorem `CampaignReplay.exponentFive` for the specified
+word uses `propext` and `Quot.sound`. Lean checks the positive certificate,
+independently of the search and of the graph counts.
+
+### What gets compared
+
+* `--parents` uses cyclic mode without `--trace`. Standard error starts
+  with `PARENTS seed`, then one `NODE parent cut period word` per discovery,
+  then the usual summary. The seed has index zero. Subsequent indices are
+  assigned in stream order. The empty spelling is `-`. Existing state
+  limits, order, edge tests and standard output are unchanged.
+* Only after generating the graph, collect runs in $D$ modulo five,
+  including the cyclic seam, and take the least ASCII rotation of the
+  balanced spelling. Keep the first path per key. A different spelling
+  of the same element may expose different turns, so this key never
+  prunes the graph.
+* Try the 32 permutations and nonzero powers of the two factors, and
+  the 32 signed substitutions $a\mapsto a^{\pm1}b^k$, $b\mapsto b^{\pm1}$
+  or their generator-swapped versions, with $k=\pm1,\pm2$. Keep those
+  sending the seed to a conjugate of itself or its inverse in $D$.
+  Substitute on the actual seed and on the chosen endpoint spelling.
+  A shear need not be a homomorphism of $D$. It acts on free words,
+  including the roots of the fifths used to collect an endpoint.
+* Try inversion before substitution too. Store the sign of the resulting
+  seed separately. Look for an equal collected endpoint with opposite
+  signs, or an endpoint that is already an empty word or a literal fifth.
+  This checks one substitution per arm on these representatives. It
+  does not test all possible changes of generators or spellings.
+
+### Why the certificate is literal
+
+Replay a path as $x=R u e u^{-1}$ in the free group, where capital
+letters such as $R$ stand for ordered products of fifth powers.
+The reverse orientation uses
+$x^{-1}=R^{-1}(xu)e^{-1}(xu)^{-1}$. Record the generator fifths for
+every collection in $D$ using [c5_product.py](../verifier/c5_product.py).
+If the transformed word is both $A f c f^{-1}$ and $P h x^s h^{-1}$,
+use $h^{-1}P^{-1}Ah$ to obtain the arm starting at $x^s$.
+Here $s=1$ or $-1$.
+
+For a match write $x=S v c v^{-1}$ and $x^{-1}=R u c u^{-1}$.
+With $y=vu^{-1}$ one gets $Z=xyxy^{-1}=S y R^{-1} y^{-1}$, an explicit
+product of fifths. Since $(xy)^2=Zy^2$, the free identity
+$x=(xy)^5(y^{-2}Z^{-1})^2 y^{-1}$ expresses $x$ using the factors
+$y^{-2}Z^{-1}y^2$, $y^{-5}$ and $y Z^{-1}y^{-1}$ after $(xy)^5$.
+
+The tree only suggests candidates. The program rebuilds the winning
+paths and freely reduces the entire product against the original input
+before printing a `BIDIR_EQ` certificate. It exits 0 for a proof, 1 for
+`NO_JOIN`, and 2 for input or reconstruction errors. Always replay the
+certificate separately. Regenerate the tree for counts. Unused edges
+and search completeness are outside the certificate.
+
+### Bounded misses
+
+**C, author replay.** Each row below exhausted its specified graph
+and returned `NO_JOIN`. Set **`--max-states 250000`** for all seven rows.
+The default of 200,000 stops early on $J_2$ at cap 55. Each graph must
+exit 1 with `EXHAUSTED`, and the postprocessor must exit 1 with
+`NO_JOIN`. Exit 3 means the graph is incomplete. Use the binary from
+the first example and run the following from `research/burnside-compute`.
+
+~~~sh
+j1=aabAABaBBabAbbABababABABaBabAbABabbabABBAB
+j2=aabABABaBBabAbABababABBABaBabAABabbabAbbAB
+l52=AABAbaBabABAbaaBabABAbABabaaBAbABabaBAbAABabaBAbaBab
+w60=AABAbaaBabABAbABabaBAbABabaBAbaBabAABAbaaBabABAbaBabABAbaBab
+lw62=AABAbaBabABAbaaBabAABAbaBabABAbaaBabABAbaBabAABAbaaBabABAbaBab
+
+check_miss() {
+    graph_exit=0
+    "$d/all_turns" --word "$1" --min-percent "$2" --maxlen "$3" --parents \
+        --max-states 250000 > "$d/direct" 2> "$d/tree" || graph_exit=$?
+    tail -1 "$d/tree"
+    test "$graph_exit" = 1 || return 1
+    join_exit=0
+    python3 -BO engine/inverse_joins.py --word "$1" "$d/tree" > "$d/test.cert" || join_exit=$?
+    test "$join_exit" = 1
+}
+check_miss "$j1" 100 49 &&
+check_miss "$j2" 175 48 &&
+check_miss "$j2" 175 54 &&
+check_miss "$j2" 175 55 &&
+check_miss "$l52" 175 61 &&
+check_miss "$w60" 175 68 &&
+check_miss "$lw62" 175 70
+~~~
+
+| Input | Percent | Cap | States | Classes |
+|---|---:|---:|---:|---:|
+| $J_1$ | 100 | 49 | 17,403 | 400 |
+| $J_2$ | 175 | 48 | 1,752 | 25 |
+| $J_2$ | 175 | 54 | 128,445 | 90 |
+| $J_2$ | 175 | 55 | 232,326 | 109 |
+| `fin_SOS_L52` | 175 | 61 | 302 | 3 |
+| `fin_SOS_W60` | 175 | 68 | 22,200 | 262 |
+| `fin_SOS_LW62` | 175 | 70 | 66 | 3 |
+
+The first row misses a known identity. A miss, even on a complete
+bounded graph, does not imply nonidentity.
