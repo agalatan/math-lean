@@ -20,7 +20,9 @@ Why this exists:
 """
 import argparse
 import json
+import os
 import pathlib
+import sys
 import time
 
 from macro_laws import (
@@ -100,13 +102,12 @@ def free_red_gens(word) -> tuple:
     """Free reduction of a signed HWW generator word (entries in {-34..-1, 1..34})."""
     st = []
     for g in word:
-        gi = int(g)
-        if gi == 0 or abs(gi) > 34:
-            raise ValueError(f"Invalid HWW generator index {gi}")
-        if st and st[-1] == -gi:
+        if type(g) is not int or g == 0 or abs(g) > 34:
+            raise ValueError(f"Invalid HWW generator index {g!r}")
+        if st and st[-1] == -g:
             st.pop()
         else:
-            st.append(gi)
+            st.append(g)
     return tuple(st)
 
 
@@ -488,6 +489,8 @@ def main():
                     help="Run compressed DAG macro-prover demo on J_1(g_3, g_4) and emit cert")
     ap.add_argument("--emit-cert", default="", help="Write unfolded F_2 BIDIR_EQ certificate from --macro-demo")
     args = ap.parse_args()
+    if args.emit_cert and not args.macro_demo:
+        sys.exit("ERROR: --emit-cert requires --macro-demo")
     validate_cli_io_paths(
         [],
         [("--telemetry", args.telemetry), ("--out", args.out), ("--emit-cert", args.emit_cert)],
@@ -511,7 +514,10 @@ def main():
             "num_flat_fifths": res["num_flat_fifths"],
         }
         if args.emit_cert:
-            pathlib.Path(args.emit_cert).write_text(res["cert_text"], encoding="utf-8")
+            dest = pathlib.Path(args.emit_cert)
+            tmp_c = dest.parent / f".{dest.name}.tmp.{os.getpid()}"
+            tmp_c.write_text(res["cert_text"], encoding="utf-8")
+            os.replace(tmp_c, dest)
         print(f"DAG macro-prover demo solved J_1(g_3, g_4) (dag_len={len(j1_dag)}) in "
               f"{res['dag_steps']} DAG step -> {res['num_flat_fifths']} exact flat F_2 fifth powers!")
 

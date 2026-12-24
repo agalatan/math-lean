@@ -912,7 +912,7 @@ struct HeavyTailReachTable {
 
   inline int lb_dist(uint32_t diff_code) const {
     uint8_t v = dist[diff_code];
-    if (v <= uint8_t(complete_radius)) return int(v);
+    if (v != 0xFF && int(v) <= complete_radius) return int(v);
     return complete_radius + 1;
   }
 
@@ -961,7 +961,7 @@ int main(int argc, char **argv) {
   for (int i = 1; i < argc; ++i) {
     string arg = argv[i];
     static const set<string> kUniqueFlags = {"--word", "--word-b", "--lhs", "--rhs", "--mode", "--mirror-aut",
-                                             "--max-trie-p", "--brick-profile", "--telemetry", "--name"};
+                                             "--max-trie-p", "--brick-profile", "--tail-prune", "--telemetry", "--name"};
     static set<string> seen_flags;
     if (kUniqueFlags.count(arg)) {
       if (!seen_flags.insert(arg).second) {
@@ -1011,6 +1011,10 @@ int main(int argc, char **argv) {
   }
   if (brick_profile == "compact33" && (light_only || max_trie_p != 5)) {
     cerr << "ERROR: --brick-profile compact33 requires default --max-trie-p 5 and cannot combine with --light-only\n";
+    return 2;
+  }
+  if (tail_prune && mode != "bidir-eq") {
+    cerr << "ERROR: --tail-prune is only valid in --mode bidir-eq\n";
     return 2;
   }
 

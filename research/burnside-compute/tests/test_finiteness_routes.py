@@ -103,13 +103,27 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
         with self.assertRaises(ValueError):
             sos_pincer.certify_sos_sdp_json(odata)
 
-        # (c) CLI hygiene: duplicate flags & --equalities/--out inode alias exit 2
+        # (c) CLI hygiene: duplicate flags, bad numbers, symlink --out (without --equalities),
+        #     trailing garbage / mixed alphabet in --equalities, and --equalities/--out inode alias exit 2
         dup_r = subprocess.run(
             [str(self.sos_bin), "--basis", "v1", "--basis", "v1"],
             capture_output=True,
             text=True,
         )
         self.assertEqual(dup_r.returncode, 2)
+        for bad_num in (["--iters", "-1"], ["--iters", "abc"], ["--denom", "5"], ["--rho", "nan"]):
+            bn = subprocess.run([str(self.sos_bin), "--basis", "v1", *bad_num], capture_output=True, text=True)
+            self.assertEqual(bn.returncode, 2, f"Expected exit 2 for {bad_num}")
+        sym_out = self.tmp / "sos_symlink_out.json"
+        sym_target = self.tmp / "sos_real_target.json"
+        sym_target.write_text("{}", encoding="utf-8")
+        sym_out.symlink_to(sym_target)
+        sym_r = subprocess.run(
+            [str(self.sos_bin), "--basis", "v1", "--iters", "10", "--out", str(sym_out)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(sym_r.returncode, 2)
         eq_p = self.tmp / "eq_alias.json"
         eq_p.write_text("[]", encoding="utf-8")
         alias_r = subprocess.run(
@@ -118,6 +132,24 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
             text=True,
         )
         self.assertEqual(alias_r.returncode, 2)
+        for bad_eq_txt in ("[] garbage", '[["ax", "ax", []]]'):
+            be = self.tmp / "bad_eq.json"
+            be.write_text(bad_eq_txt, encoding="utf-8")
+            ber = subprocess.run(
+                [str(self.sos_bin), "--basis", "v1", "--equalities", str(be)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(ber.returncode, 2)
+
+        # Fail-closed type checks in sos_pincer.certify_sos_sdp_json
+        v1_obj = json.loads(v1_json.read_text(encoding="utf-8"))
+        missing_flag = dict(v1_obj)
+        del missing_flag["oracle_r25_diagnostic"]
+        with self.assertRaises(ValueError):
+            sos_pincer.certify_sos_sdp_json(missing_flag)
+        with self.assertRaises(ValueError):
+            sos_pincer.certify_sos_sdp_json(dict(v1_obj, denom=True))
 
     def test_02_route1_twelve_lower_pincer_hankel_optimizer(self):
         # J = 168 reproduces TWELVE.md's exact 5.061238 threshold; J = 0 proves exact 6-moment ceiling > 5.08899
@@ -132,8 +164,15 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
         self.assertGreater(r0["certified_shift_float"], 5.08899)
         self.assertLess(r0["remaining_gap_to_16_3"], 0.24435)
 
-        with self.assertRaises(ValueError):
-            sos_pincer.optimize_twelve_lower_pincer(-1)
+        for bad_j in (-1, True):
+            with self.assertRaises(ValueError):
+                sos_pincer.optimize_twelve_lower_pincer(bad_j)
+        neg_cli = subprocess.run(
+            [sys.executable, "-O", str(ROOT / "finiteness" / "sos_pincer.py"), "--optimize-lower-J", "-1"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(neg_cli.returncode, 0)
 
     # ------------------------------------------------------------------
     # Route 2: S_1 / V target scanner & Central33 zero-cover synthesizer
@@ -214,6 +253,18 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
         self.assertEqual(v_res.returncode, 0, v_res.stderr)
         self.assertTrue(v_res.stdout.strip().startswith("ACCEPTED [BIDIR_EQ]"))
 
+        # Fail-closed Route 3 guards: bool generator index, empty root in cert, --emit-cert without --macro-demo
+        with self.assertRaises(ValueError):
+            hww_dag.free_red_gens((True,))
+        with self.assertRaises(ValueError):
+            macro_laws.roots_to_bidir_eq_cert("a", "a", [""])
+        bad_dag_cli = subprocess.run(
+            [sys.executable, "-O", str(ROOT / "finiteness" / "hww_dag.py"), "--emit-cert", str(self.tmp / "x.cert")],
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(bad_dag_cli.returncode, 0)
+
     # ------------------------------------------------------------------
     # Route 4: bbeam-v8 compact33, bidir-eq Central33, sound --tail-prune
     # ------------------------------------------------------------------
@@ -222,11 +273,12 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
         self.assertEqual(bv.stdout.strip(), "bbeam-v8")
         self.assertEqual(fleet.ENGINE_SEARCH_VERSION, "bbeam-v8")
 
-        # Invalid flag combinations with --brick-profile compact33 must exit 2
+        # Invalid flag combinations with --brick-profile compact33 and --tail-prune must exit 2
         for bad_args in (
             ["--brick-profile", "bogus", "--word", "aA"],
             ["--brick-profile", "compact33", "--light-only", "--word", "aA"],
             ["--brick-profile", "compact33", "--max-trie-p", "6", "--word", "aA"],
+            ["--mode", "collapse", "--tail-prune", "--word", "aA"],
         ):
             rb = subprocess.run([str(self.bbeam_bin)] + bad_args, capture_output=True, text=True)
             self.assertEqual(rb.returncode, 2, f"Expected exit 2 for {bad_args}, got {rb.returncode}")
@@ -305,8 +357,8 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
         self.assertIn("--brick-profile", specs[0]["solver_argv_base"])
         self.assertIn("--tail-prune", specs[0]["solver_argv_base"])
 
-        bad_manifest = {
-            "split_finiteness_jobs": [{
+        for bad_job in (
+            {
                 "id": "pos34_bad_c33",
                 "mode": "bidir-eq",
                 "lhs": target_net.U_POS34,
@@ -314,11 +366,19 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
                 "max_len": 84,
                 "max_trie_p": 6,
                 "brick_profile": "compact33",
-            }],
-            "j2_jobs": [],
-        }
-        with self.assertRaises(ValueError):
-            fleet.build_scheduled_job_specs(manifest=bad_manifest, hww=hww)
+            },
+            {
+                "id": "col_bad_tp",
+                "mode": "collapse",
+                "word": "aaaaa",
+                "max_len": 30,
+                "tail_prune": True,
+            },
+        ):
+            with self.assertRaises(ValueError):
+                fleet.build_scheduled_job_specs(
+                    manifest={"split_finiteness_jobs": [bad_job], "j2_jobs": []}, hww=hww
+                )
 
 
 if __name__ == "__main__":

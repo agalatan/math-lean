@@ -25,6 +25,7 @@
 #include <cerrno>
 #include <cmath>
 #include <cstdint>
+#include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -45,17 +46,20 @@ namespace sos_sdp {
 static inline int inv_let(int c) { return c ^ 2; }
 
 static string encode_word(const string &s) {
+  if (s.empty()) return "";
+  const bool all_ab = (s.find_first_not_of("abAB") == string::npos);
+  const bool all_xy = (s.find_first_not_of("xyXY") == string::npos);
+  if (!all_ab && !all_xy) {
+    cerr << "ERROR: word must use a single alphabet ('abAB' or 'xyXY'), got: " << s << "\n";
+    std::exit(2);
+  }
   string out;
   out.reserve(s.size());
   for (char ch : s) {
     if (ch == 'a' || ch == 'x') out.push_back(char(0));
     else if (ch == 'b' || ch == 'y') out.push_back(char(1));
     else if (ch == 'A' || ch == 'X') out.push_back(char(2));
-    else if (ch == 'B' || ch == 'Y') out.push_back(char(3));
-    else {
-      cerr << "ERROR: invalid character in word: " << ch << "\n";
-      std::exit(2);
-    }
+    else out.push_back(char(3));
   }
   return out;
 }
@@ -139,10 +143,7 @@ struct JsonCursor {
     ++pos;
     out.clear();
     while (pos < s.size() && s[pos] != '"') {
-      if (s[pos] == '\\') {
-        ++pos;
-        if (pos >= s.size()) return false;
-      }
+      if (s[pos] == '\\') return false; // word strings contain no escape sequences
       out.push_back(s[pos++]);
     }
     if (pos >= s.size() || s[pos] != '"') return false;
@@ -162,7 +163,8 @@ static bool load_equalities_json(const string &path, vector<VerifiedEquality> &o
   cur.skip_ws();
   if (cur.pos < content.size() && content[cur.pos] == ']') {
     ++cur.pos;
-    return true;
+    cur.skip_ws();
+    return cur.pos == content.size();
   }
   while (true) {
     if (!cur.expect('[')) return false;
@@ -205,7 +207,8 @@ static bool load_equalities_json(const string &path, vector<VerifiedEquality> &o
     if (!cur.expect(']')) return false;
     break;
   }
-  return true;
+  cur.skip_ws();
+  return cur.pos == content.size();
 }
 
 // Exact Jacobi cyclic eigendecomposition for symmetric m x m matrix A (stored row-major).
@@ -729,6 +732,31 @@ int main(int argc, char **argv) {
   bool oracle_r25_diagnostic = false;
   set<string> seen_flags;
 
+  auto parse_strict_int = [](const char *s, int &out) -> bool {
+    try {
+      size_t idx = 0;
+      string str(s);
+      long long v = stoll(str, &idx);
+      if (idx != str.size() || v < -2147483647LL || v > 2147483647LL) return false;
+      out = int(v);
+      return true;
+    } catch (...) {
+      return false;
+    }
+  };
+  auto parse_strict_double = [](const char *s, double &out) -> bool {
+    try {
+      size_t idx = 0;
+      string str(s);
+      double v = stod(str, &idx);
+      if (idx != str.size() || !std::isfinite(v)) return false;
+      out = v;
+      return true;
+    } catch (...) {
+      return false;
+    }
+  };
+
   for (int i = 1; i < argc; ++i) {
     string arg = argv[i];
     if (!seen_flags.insert(arg).second) {
@@ -741,10 +769,22 @@ int main(int argc, char **argv) {
     } else if (arg == "--basis" && i + 1 < argc) basis_mode = argv[++i];
     else if (arg == "--equalities" && i + 1 < argc) eq_path = argv[++i];
     else if (arg == "--out" && i + 1 < argc) out_json = argv[++i];
-    else if (arg == "--iters" && i + 1 < argc) max_iters = max(1, stoi(argv[++i]));
-    else if (arg == "--denom" && i + 1 < argc) denom = max(10, stoi(argv[++i]));
-    else if (arg == "--rho" && i + 1 < argc) admm_rho = max(0.1, stod(argv[++i]));
-    else if (arg == "--no-auto-c5-d5") auto_c5_d5 = false;
+    else if (arg == "--iters" && i + 1 < argc) {
+      if (!parse_strict_int(argv[++i], max_iters) || max_iters < 1) {
+        cerr << "ERROR: --iters must be a positive integer\n";
+        return 2;
+      }
+    } else if (arg == "--denom" && i + 1 < argc) {
+      if (!parse_strict_int(argv[++i], denom) || denom < 10) {
+        cerr << "ERROR: --denom must be an integer >= 10\n";
+        return 2;
+      }
+    } else if (arg == "--rho" && i + 1 < argc) {
+      if (!parse_strict_double(argv[++i], admm_rho) || admm_rho < 0.1) {
+        cerr << "ERROR: --rho must be a finite number >= 0.1\n";
+        return 2;
+      }
+    } else if (arg == "--no-auto-c5-d5") auto_c5_d5 = false;
     else if (arg == "--auto-cd-fifths") auto_cd_fifths = true;
     else if (arg == "--oracle-r25-diagnostic") oracle_r25_diagnostic = true;
     else {
@@ -753,23 +793,43 @@ int main(int argc, char **argv) {
     }
   }
 
+  namespace fs = std::filesystem;
+  if (!out_json.empty()) {
+    fs::path fp(out_json);
+    fs::path parent = fp.has_parent_path() ? fp.parent_path() : fs::path(".");
+    if (parent.empty()) parent = fs::path(".");
+    std::error_code ec_p;
+    if (!fs::is_directory(parent, ec_p) || ec_p) {
+      cerr << "ERROR: missing parent directory for --out: " << out_json << "\n";
+      return 2;
+    }
+    struct stat st_out{};
+    if (lstat(out_json.c_str(), &st_out) == 0) {
+      if (!S_ISREG(st_out.st_mode)) {
+        cerr << "ERROR: --out must be a regular file (not directory/symlink/special): " << out_json << "\n";
+        return 2;
+      }
+    } else if (errno != ENOENT) {
+      cerr << "ERROR: cannot inspect --out path " << out_json << "\n";
+      return 2;
+    }
+  }
   if (!eq_path.empty() && !out_json.empty()) {
     struct stat st_in{}, st_out{};
     if (stat(eq_path.c_str(), &st_in) != 0) {
       cerr << "ERROR: cannot stat --equalities file " << eq_path << "\n";
       return 2;
     }
-    if (lstat(out_json.c_str(), &st_out) == 0) {
-      if (!S_ISREG(st_out.st_mode)) {
-        cerr << "ERROR: --out must be a regular file (not directory/symlink/special): " << out_json << "\n";
-        return 2;
-      }
-      if (st_in.st_dev == st_out.st_dev && st_in.st_ino == st_out.st_ino) {
-        cerr << "ERROR: --out must not alias --equalities input file\n";
-        return 2;
-      }
-    } else if (errno != ENOENT) {
-      cerr << "ERROR: cannot inspect --out path " << out_json << "\n";
+    std::error_code ec1, ec2;
+    fs::path p_in = fs::weakly_canonical(fs::path(eq_path), ec1);
+    fs::path p_out = fs::weakly_canonical(fs::path(out_json), ec2);
+    if (!ec1 && !ec2 && p_in == p_out) {
+      cerr << "ERROR: --out must not alias --equalities input file\n";
+      return 2;
+    }
+    if (lstat(out_json.c_str(), &st_out) == 0 &&
+        st_in.st_dev == st_out.st_dev && st_in.st_ino == st_out.st_ino) {
+      cerr << "ERROR: --out must not alias --equalities input file\n";
       return 2;
     }
   }
@@ -846,6 +906,11 @@ int main(int argc, char **argv) {
       return 2;
     }
     ofs << js.str();
+    ofs.flush();
+    if (!ofs.good()) {
+      cerr << "ERROR: failed flushing output file " << out_json << "\n";
+      return 2;
+    }
   } else {
     cout << js.str();
   }

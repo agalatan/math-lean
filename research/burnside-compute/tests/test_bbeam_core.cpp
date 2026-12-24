@@ -501,6 +501,14 @@ int main() {
       uint32_t pos_tail = pack_heavy_tail(z_pos34);
       assert(tbl.lb_dist(pos_tail) >= 3);
       assert(!tbl.can_bridge_in(pos_tail, {0U}, 2));
+
+      // Regression: empty heavy delta set (light_only) with complete_radius=1000000 must not truncate in uint8_t!
+      auto bks_lo = build_root_bricks(hww, c33, 5, true, "stock");
+      HeavyTailReachTable tbl_lo;
+      tbl_lo.build(bks_lo, 3, 250000);
+      assert(tbl_lo.lb_dist(0U) == 0);
+      assert(tbl_lo.lb_dist(pos_tail) > 1000000);
+      assert(!tbl_lo.can_bridge_in(pos_tail, {0U}, 100));
     }
 
     // Nonclosed DFA walk Fox L1 score: `abAbbbbb` (canon_rot = `abAbbbbb`) -> remove b^5 -> `b` with Fox=1!

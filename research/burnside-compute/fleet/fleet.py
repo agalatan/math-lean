@@ -801,10 +801,14 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
         if max_root_len < 0:
             raise ValueError(f"Preflight failed for {jid}: max_root_len must be nonnegative")
         cfg_light_only = bool(raw.get("light_only", False))
-        cfg_brick_profile = str(raw.get("brick_profile", "stock") or "stock")
-        cfg_tail_prune = bool(raw.get("tail_prune", False))
-        if cfg_brick_profile not in ("stock", "compact33"):
+        cfg_brick_profile = raw.get("brick_profile", "stock")
+        cfg_tail_prune = raw.get("tail_prune", False)
+        if type(cfg_brick_profile) is not str or cfg_brick_profile not in ("stock", "compact33"):
             raise ValueError(f"Preflight failed for {jid}: unsupported brick_profile={cfg_brick_profile!r}")
+        if type(cfg_tail_prune) is not bool:
+            raise ValueError(f"Preflight failed for {jid}: tail_prune must be a bool, got {cfg_tail_prune!r}")
+        if cfg_tail_prune and mode != "bidir-eq":
+            raise ValueError(f"Preflight failed for {jid}: tail_prune is only valid in bidir-eq mode")
         if cfg_brick_profile == "compact33" and (cfg_light_only or cfg_trie_p != 5):
             raise ValueError(
                 f"Preflight failed for {jid}: brick_profile='compact33' requires max_trie_p=5 and light_only=False"

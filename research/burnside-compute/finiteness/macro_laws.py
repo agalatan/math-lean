@@ -157,6 +157,8 @@ def roots_to_bidir_eq_cert(lhs: str, rhs: str, conj_roots: list) -> str:
     ]
     for step_i, rt in enumerate(conj_roots, 1):
         r_norm = free_red(normalize_ab_word(rt))
+        if not r_norm:
+            raise ValueError(f"roots_to_bidir_eq_cert: empty fifth-power root at step {step_i}")
         cur = free_red(inv_w(r_norm) * 5 + cur)
         lines.append(f"  LinearTurn {step_i}: pos=0, insert ({r_norm})^-5 -> len {len(cur)}")
     if cur != rhs_r:

@@ -1175,7 +1175,7 @@ def main():
     ap.add_argument("--open-list", help="Optional newline-delimited open word list to Aut(B(2,5))-compress")
     ap.add_argument("--out", default="", help="Write JSON manifest to file")
     ap.add_argument("--no-tc-scan", action="store_true", help="Skip V = <q, q^a> Todd-Coxeter scan")
-    ap.add_argument("--s1-scan", action="store_true", help="Run forced Todd-Coxeter scan on S_1 = <p, p^a>")
+    ap.add_argument("--s1-scan", action="store_true", help="Run certified finiteness scan on S_1=<g_3,g_4> and V=<q,q^a>")
     ap.add_argument("--synthesize-zero-cover", action="store_true",
                     help="Synthesize exact Central33-heavy-free (z[23..32]=0) equivalents for all split finiteness targets")
     args = ap.parse_args()
@@ -1205,7 +1205,7 @@ def main():
           f"{len(manifest['split_finiteness_jobs'])} split finiteness jobs, "
           f"{len(manifest['j2_jobs'])} J2 jobs, "
           f"{len(manifest['v_todd_coxeter_certified_targets'])} Todd-Coxeter-certified V=<q,q^a> finiteness targets"
-          + (f", {len(manifest.get('s1_todd_coxeter_certified_targets', []))} S_1=<p,p^a> targets" if args.s1_scan else "")
+          + (f", {len(manifest.get('s1_todd_coxeter_certified_targets', []))} S_1/V targets" if args.s1_scan else "")
           + (f", {len(manifest.get('zero_heavy_cover_targets', []))} zero-heavy-cover equivalents" if args.synthesize_zero_cover else "")
           + (f", {len(manifest['aut_compressed_clusters'])} compressed open orbits" if args.open_list else ""))
 

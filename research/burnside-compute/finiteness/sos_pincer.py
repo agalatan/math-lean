@@ -49,13 +49,17 @@ def exact_rational_ldl_factors(gram_int: list, denom: int, basis: list) -> dict:
     rational weight `w_t > 0`, adding the minimal exact diagonal shift `delta / denom * I` if needed
     so every pivot of exact `Fraction` LDL^T is strictly positive (zero floating-point trust!).
     """
-    if not isinstance(denom, int) or denom <= 0:
+    if type(denom) is not int or denom <= 0:
         raise ValueError(f"denom must be a positive integer, got {denom!r}")
     m = len(basis)
-    if len(gram_int) != m or any(len(row) != m for row in gram_int):
-        raise ValueError("gram_int dimensions must match len(basis)")
+    if m == 0 or len(gram_int) != m or any(not isinstance(row, list) or len(row) != m for row in gram_int):
+        raise ValueError("gram_int dimensions must match non-empty len(basis)")
+    for row in gram_int:
+        for v in row:
+            if type(v) is not int:
+                raise ValueError(f"gram_int entries must be exact ints, got {v!r}")
     # Symmetrize exact integer matrix (multiply by 2 if odd off-diagonals differ)
-    M0 = [[Fraction(int(gram_int[i][j]) + int(gram_int[j][i]), 2 * denom) for j in range(m)] for i in range(m)]
+    M0 = [[Fraction(gram_int[i][j] + gram_int[j][i], 2 * denom) for j in range(m)] for i in range(m)]
 
     def try_ldl(shift_f: Fraction):
         A = [row[:] for row in M0]
@@ -127,7 +131,7 @@ def verify_exact_sos_certificate(
     """100% exact `fractions.Fraction` verifier of an SOS certificate `L + lambda*1 = sum w_r xi_r^* xi_r + E`
     modulo verified fifth-power equalities in F_2 (ZERO floating-point arithmetic, ZERO assert statements!).
     """
-    if oracle_r25_diagnostic:
+    if oracle_r25_diagnostic is not False:
         raise ValueError("Refusing to certify an oracle_r25_diagnostic run as an unconditional B(2,5) proof")
 
     # 1. Verify every fifth-power equality u * v^-1 == prod_j r_j^5 in exact F_2 and build Union-Find
@@ -213,11 +217,15 @@ def verify_exact_sos_certificate(
 
 def certify_sos_sdp_json(sdp_data: dict) -> dict:
     """Round an `engine/sos_sdp` JSON output via exact `Fraction` LDL^T and independently certify it."""
-    if sdp_data.get("oracle_r25_diagnostic"):
-        raise ValueError("Cannot certify oracle_r25_diagnostic SDP output as an unconditional proof")
+    if not isinstance(sdp_data, dict):
+        raise ValueError("sdp_data must be a JSON object")
+    if sdp_data.get("oracle_r25_diagnostic") is not False:
+        raise ValueError("Cannot certify oracle_r25_diagnostic (or missing flag) SDP output as an unconditional proof")
     basis = sdp_data["basis"]
     gram_int = sdp_data["gram_int"]
-    denom = int(sdp_data["denom"])
+    denom = sdp_data["denom"]
+    if type(denom) is not int or denom <= 0:
+        raise ValueError(f"SDP JSON denom must be a positive integer, got {denom!r}")
     equalities = sdp_data.get("equalities", [])
     ldl = exact_rational_ldl_factors(gram_int, denom, basis)
     cert_res = verify_exact_sos_certificate(basis, ldl["factors"], equalities, oracle_r25_diagnostic=False)
@@ -233,7 +241,7 @@ def optimize_twelve_lower_pincer(J_bound: int, precision_bits: int = 24) -> dict
     has a negative quadratic form, extracts an exact integer witness polynomial f(X) = c2 X^2 + c1 X + c0,
     and certifies tau(H_rho(X) * f(X)^2) < 0 in 100% exact `fractions.Fraction` arithmetic!
     """
-    if not isinstance(J_bound, int) or J_bound < 0:
+    if type(J_bound) is not int or J_bound < 0:
         raise ValueError(f"J_bound must be a non-negative integer, got {J_bound!r}")
     moms = list(TWELVE_BASE_MOMENTS) + [929805 + 5 * J_bound]
 
@@ -264,10 +272,10 @@ def optimize_twelve_lower_pincer(J_bound: int, precision_bits: int = 24) -> dict
         return d3 > 0
 
     # Binary search largest rational rho with NOT is_pd_3x3(hankel_matrix(rho))
-    lo = Fraction(4, 1)
+    lo = Fraction(0, 1)
     hi = Fraction(16, 3)
     if is_pd_3x3(hankel_matrix(lo)):
-        raise RuntimeError(f"Expected lower pincer >= 4 at J={J_bound}")
+        raise RuntimeError(f"Expected lower pincer >= 0 at J={J_bound}")
     for _ in range(precision_bits):
         mid = (lo + hi) / 2
         if not is_pd_3x3(hankel_matrix(mid)):
@@ -307,7 +315,7 @@ def optimize_twelve_lower_pincer(J_bound: int, precision_bits: int = 24) -> dict
 
     rho_cert = Fraction(int(lo * 1000000), 1000000)
     val_cert = eval_quad(rho_cert, coeffs)
-    while val_cert >= 0:
+    while val_cert >= 0 and rho_cert > 0:
         rho_cert -= Fraction(1, 1000000)
         val_cert = eval_quad(rho_cert, coeffs)
 
@@ -502,7 +510,7 @@ def main():
     ap.add_argument("--telemetry", default="", help="Append JSONL status line")
     ap.add_argument("--out", default="", help="Write JSON report")
     ap.add_argument("--certify-sdp", default="", help="Certify an engine/sos_sdp JSON output via exact Fraction LDL^T")
-    ap.add_argument("--optimize-lower-J", type=int, default=-1, help="Compute exact TWELVE.md lower-pincer shift for given J >= 0")
+    ap.add_argument("--optimize-lower-J", type=int, default=None, help="Compute exact TWELVE.md lower-pincer shift for given J >= 0")
     args = ap.parse_args()
     in_paths = [("--certify-sdp", args.certify_sdp)] if args.certify_sdp else []
     validate_cli_io_paths(in_paths, [("--telemetry", args.telemetry), ("--out", args.out)])
@@ -517,7 +525,9 @@ def main():
               f"equalities={rep['verified_equalities']}, proves_finite={rep['proves_finite']}")
         return
 
-    if args.optimize_lower_J >= 0:
+    if args.optimize_lower_J is not None:
+        if args.optimize_lower_J < 0:
+            sys.exit("ERROR: --optimize-lower-J must be a non-negative integer")
         rep = optimize_twelve_lower_pincer(args.optimize_lower_J)
         if args.out:
             write_json_atomic(args.out, rep)
