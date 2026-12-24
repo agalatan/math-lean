@@ -15,9 +15,10 @@
 // Verified exact results at degree 15:
 //   1. |Q_15(G_5)| = 5^56 = |Q_14(G_5)| (D_15(G_5) = D_16(G_5)).
 //      In Q_15(G_5):
-//        - W52_mirror (~ [[c,d], c*d] = Tc*Td) lies in D_13 \ D_14;
-//        - W58_zero   (~ [[c,d], c^-1*d] = Tc^-1*Td) vanishes mod D_14 and lies in D_14 \ D_15!
-//          Hence W58_zero is obstructed in G_5 (--light-only) despite having Central33 = (0,0).
+//        - W52_mirror is conjugate to Tc*Td (a * W52_mirror * a^-1 = Tc*Td, with literal value
+//          W52_mirror = Tc*Td * (Tc*Td^-1)^2 == Tc*Td mod D_14) and lies in D_13 \ D_14;
+//        - W58_zero equals Tc^-1*Td literally in Q_15(G_5), vanishes mod D_14, and lies in
+//          D_14 \ D_15! Hence W58_zero is obstructed in G_5 (--light-only) despite Central33=(0,0).
 //   2. Adding ANY single one of the 20 degree-8 length-6 roots r (in particular r = "AABBab",
 //      included in bbeam --brick-profile compact33) yields:
 //        |Q_15(G_5 + r^5)| = 5^46 = |Q_14(G_5 + r^5)| (D_15 = D_16),
@@ -191,13 +192,20 @@ int main() {
   const E eW58 = spell("aBAbABabABAbaaBabABAbABabaBAbABabaBAbaBabAABAbaBabaBAbABab");
   const E eJ2 = spell("aabABABaBBabAbABababABBABaBabAABabbabAbbAB");
 
-  // Exact degree stratification in Q_15(G_5):
-  //   W52_mirror in D_13 \ D_14; W58_zero in D_14 \ D_15 (obstructed in G_5 despite Central33=(0,0)!)
+  // Exact degree stratification and Tc, Td identifications in Q_15(G_5):
+  //   a * W52_mirror * a^-1 = Tc*Td and W52_mirror = Tc*Td * (Tc*Td^-1)^2 (so W52_mirror != Tc*Td
+  //   literally in Q_14 / Q_15, while W52_mirror == Tc*Td mod D_14 and lies in D_13 \ D_14);
+  //   W58_zero = Tc^-1*Td literally in Q_15(G_5) and lies in D_14 \ D_15 (obstructed in G_5!).
   assert(!q5_deg12.independent(project(logarithm15(eW52)), false));
   assert(q5_deg13.independent(project(logarithm15(eW52)), false));
+  assert(q5_deg14.independent(project(logarithm15(eW52 * inv(eTc * eTd))), false));
+  assert(q5.independent(project(logarithm15(eW52 * inv(eTc * eTd))), false));
+  assert(!q5.independent(project(logarithm15(ad(A, eW52) * inv(eTc * eTd))), false));
+  assert(!q5.independent(project(logarithm15(eW52 * inv(eTc * eTd * pw(eTc * inv(eTd), 2)))), false));
   assert(!q5_deg13.independent(project(logarithm15(eW58)), false));
   assert(q5_deg14.independent(project(logarithm15(eW58)), false));
   assert(q5.independent(project(logarithm15(eW58)), false));
+  assert(!q5.independent(project(logarithm15(eW58 * inv(inv(eTc) * eTd))), false));
 
   // 2. Degree-15 stabilization across all 66 cyclically reduced length-6 roots
   vector<string> len6;

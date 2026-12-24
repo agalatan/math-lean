@@ -6,8 +6,10 @@ import Burnside5.Tools.J1Ten
 namespace Burnside5
 
 /-! Single-word finiteness criteria of lengths 52 and 58 on the adjacent Engel-2 subgroup
-`⟨q, q^x⟩` (`q = [[y, x], x]`), avoiding the mirror, `Central33` heavy-cover, and `G_4`
-projected-area obstructions of the 50-letter commutator in `Burnside5.Core.Short`. -/
+`⟨q, q^x⟩` (`q = [[y, x], x]`). Both avoid the `Central33` heavy-cover and `G_4` projected-area
+obstructions of the 50-letter commutator in `Burnside5.Core.Short`; the 52-letter word
+additionally admits an exact `W(B₂)` inverse mirror symmetry (`τ_x : x ↦ x⁻¹`), while the
+58-letter word vanishes across all 33 central fifth-power cover coordinates. -/
 namespace Burnside.HeisenbergCriteria
 open Subgroup Residual Engel
 

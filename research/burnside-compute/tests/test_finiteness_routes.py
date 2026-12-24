@@ -507,18 +507,47 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
             [sp["id"] for sp in specs],
             ["fin_V52_mirror_stock", "fin_V52_mirror_c33", "fin_V58_zero_stock", "fin_V58_zero_c33"],
         )
+        expected_specs = {
+            "fin_V52_mirror_stock": (w52, "stock", 6, "AbaB", 96),
+            "fin_V52_mirror_c33": (w52, "compact33", 5, "AbaB", 96),
+            "fin_V58_zero_stock": (w58, "stock", 6, "", 104),
+            "fin_V58_zero_c33": (w58, "compact33", 5, "", 104),
+        }
+        for sp in specs:
+            exp_word, exp_prof, exp_tp, exp_mir, exp_mlen = expected_specs[sp["id"]]
+            self.assertEqual(sp["claim"], {"mode": "collapse", "max_root_len": 0, "target": exp_word})
+            sig = sp["search_sig"]
+            self.assertEqual(sig["brick_profile"], exp_prof)
+            self.assertEqual(sig["max_trie_p"], exp_tp)
+            self.assertEqual(sig["req_mirror_aut"], exp_mir)
+            self.assertFalse(sig["light_only"])
+            self.assertEqual((sig["max_len"], sig["beam"], sig["steps"]), (exp_mlen, 50000, 80))
+            argv = sp["solver_argv_base"]
+            self.assertIn(exp_word, argv)
+            if exp_mir:
+                self.assertIn("--mirror-aut", argv)
+                self.assertIn(exp_mir, argv)
+            else:
+                self.assertNotIn("--mirror-aut", argv)
 
-        # Smoke-test 1-step execution of bbeam on both targets under their configured flags
-        for args in (
-            ["--mode", "collapse", "--mirror-aut", "AbaB", "--brick-profile", "compact33", "--word", w52, "--maxlen", "96"],
-            ["--mode", "collapse", "--brick-profile", "compact33", "--word", w58, "--maxlen", "104"],
-        ):
-            r = subprocess.run(
-                [str(self.bbeam_bin), "--class", "3", "--beam", "32", "--steps", "1", "--threads", "1", *args],
-                capture_output=True,
-                text=True,
-            )
-            self.assertIn(r.returncode, (0, 1), r.stderr)
+            # Smoke-test 1-step execution of bbeam from each generated solver_argv_base
+            smoke_argv = [str(self.bbeam_bin)]
+            i = 1
+            while i < len(argv):
+                if argv[i] == "--beam":
+                    smoke_argv += ["--beam", "32"]
+                    i += 2
+                elif argv[i] == "--steps":
+                    smoke_argv += ["--steps", "1"]
+                    i += 2
+                elif argv[i] == "--telemetry":
+                    i += 2
+                else:
+                    smoke_argv.append(argv[i])
+                    i += 1
+            smoke_argv += ["--class", "3", "--threads", "1"]
+            r = subprocess.run(smoke_argv, capture_output=True, text=True)
+            self.assertIn(r.returncode, (0, 1), f"{sp['id']} failed: {r.stderr}")
 
 
 if __name__ == "__main__":
