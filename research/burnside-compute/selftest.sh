@@ -42,6 +42,7 @@ python3 -O "$HERE/finiteness/sos_pincer.py" --certify-sdp "$TMP/sos_v1.json" >/d
 BURNSIDE_TEST_BIN="$TMP" python3 "$HERE/tests/test_search_replay.py" -v
 BURNSIDE_TEST_BIN="$TMP" python3 "$HERE/tests/test_resume.py" -v
 BURNSIDE_TEST_BIN="$TMP" python3 "$HERE/tests/test_c5_resume.py" -v
+BURNSIDE_TEST_BIN="$TMP" python3 "$HERE/tests/test_fold_conj.py" -v
 
 J1="aabAABaBBabAbbABababABABaBabAbABabbabABBAB"
 # Deterministic 1-thread 2-path zero-drop MIRROR proof and direct COLLAPSE proof on J_1
