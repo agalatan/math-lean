@@ -342,7 +342,19 @@ def migrate_legacy_proof_records(base_dir: pathlib.Path, jid: str) -> bool:
         return False
     proof_p = certs_d / f"{jid}.{run_id}.proof.json"
     if proof_p.exists():
-        return False
+        # A damaged record can leave the accepted pointer plus active metadata as the
+        # last usable binding. Preserve that binding before replacing either of them.
+        try:
+            stored = json.loads(proof_p.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            stored = None
+        if (validate_proof_record(stored, jid, expected_claim=acc.get("claim"))
+                and all(stored.get(k) == acc.get(k) for k in ("cert_file", "cert_sha256", "accepted_line", "run_id"))):
+            return False
+        # Do not edit the existing record. The probe checks the recovery copy independently.
+        proof_p = certs_d / f"{jid}.{run_id}.recovery.json"
+        if proof_p.exists():
+            return False
     candidates = []
     for mp in (certs_d / f"{jid}.verified_meta.json", base_p / "jobs" / f"{jid}.meta.json"):
         try:
@@ -383,7 +395,7 @@ def acquire_lock_with_deadline(lock_file, timeout_s: float, poll_s: float = 0.05
 
 
 def _has_run_artifact(base: pathlib.Path, jid: str, run_id: str) -> bool:
-    return any((base / "certs" / f"{jid}.{run_id}.{ext}").exists() for ext in ("cert", "proof.json"))
+    return any((base / "certs" / f"{jid}.{run_id}.{ext}").exists() for ext in ("cert", "proof.json", "recovery.json"))
 
 
 def _publish_once(tmp: pathlib.Path, dest: pathlib.Path) -> None:
@@ -820,6 +832,11 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
     return specs
 
 
+def _has_job_writer(h: dict, jid: str) -> bool:
+    """A pinned solver can outlive the Python process recorded in the job metadata."""
+    return any(p.get("ours") and f" {jid} " in f" {p.get('cmd', '')} " for p in h.get("processes", []))
+
+
 def evaluate_host_job_status(sp: dict, h: dict) -> dict:
     """Bind a single `(host, job)` record strictly to its own `run_id`, `claim`, and `search_sig`."""
     jid = sp["id"]
@@ -829,12 +846,7 @@ def evaluate_host_job_status(sp: dict, h: dict) -> dict:
     metas = h.get("job_metas") or {}
     m = metas.get(jid)
 
-    host_live = False
-    for p in h.get("processes", []):
-        if p.get("ours") and f" {jid} " in f" {p.get('cmd', '')} ":
-            host_live = True
-    if isinstance(m, dict) and m.get("live"):
-        host_live = True
+    host_live = _has_job_writer(h, jid) or bool(isinstance(m, dict) and m.get("live"))
 
     host_cert = None
     for vc in h.get("verified_certs", []):
@@ -1694,7 +1706,7 @@ def _scan_proof_history(base: pathlib.Path, manifest_claims: dict, timeout_s: fl
             for entry in entries:
                 remaining()
                 name = entry.name
-                if name.startswith(".") or name in first or not name.endswith((".proof.json", ".accepted.json")):
+                if name.startswith(".") or name in first or not name.endswith((".proof.json", ".recovery.json", ".accepted.json")):
                     continue
                 if prefixes is None or name.startswith(prefixes):
                     yield name
@@ -1730,7 +1742,7 @@ def _scan_proof_history(base: pathlib.Path, manifest_claims: dict, timeout_s: fl
                 continue
             if manifest_claims is not None and (jid not in manifest_claims or c.get("claim") != manifest_claims[jid]):
                 continue
-            if name == f"{jid}.{rid}.proof.json":
+            if name in (f"{jid}.{rid}.proof.json", f"{jid}.{rid}.recovery.json"):
                 metas = [(c.get("meta"), True)]
             elif name == f"{jid}.accepted.json":
                 # Fall back to cert-v2 pointers published before immutable proof records.
@@ -2671,6 +2683,12 @@ def reconcile_launch_outcome(host: str, jname: str, run_id: str, probe_fn=None, 
     if not h.get("reachable"):
         return "UNREACHABLE"
     m = (h.get("job_metas") or {}).get(jname)
+    if _has_job_writer(h, jname) and not (
+        isinstance(m, dict) and m.get("run_id") == run_id and m.get("state") == "RUNNING" and m.get("live") is True
+    ):
+        # Never clear the dispatch while a matching writer is still visible. A later
+        # invocation might omit this host, even if this invocation skips the live job.
+        return "PENDING"
     if not isinstance(m, dict) or m.get("run_id") != run_id or m.get("job", jname) != jname:
         return "UNKNOWN"
     if claim is not None and m.get("claim") != claim:

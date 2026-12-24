@@ -81,7 +81,8 @@ see it. The launch deadline assumes synchronized controller and host clocks.
 
 * If the result is unknown, check `status`, restore connectivity and repeat
   `launch` with the original host included. Pending attempts remain excluded from
-  reassignment, even with `--rerun-finished`. If a request never reserved a worker,
+  reassignment, even with `--rerun-finished`. This includes a solver that is still
+  writing after its Python worker exited. If a request never reserved a worker,
   the controller checks under the host lock and reserves that unused spec filename
   against a late launch before making the job eligible again.
 * `STARTING` records reserve capacity. They do not confirm a live worker.
@@ -98,7 +99,10 @@ The dashboard separates the active attempt from a previously verified proof of
 the same claim. Solver output marked `SOLVED` is provisional. The checker must
 accept the proof for its exact claim before the dashboard credits it.
 Keep both the raw `certs/<job>.<run_id>.cert` and its matching `.proof.json`
-record. The `.accepted.json` file is a convenience pointer.
+record. The `.accepted.json` file is a convenience pointer. If the per-run record
+is damaged but the pointer still matches verified metadata and the raw bytes, a
+retry preserves that binding in a separate `.recovery.json` file. Keep this file
+too. The probe checks its certificate with the same verifier.
 
 Resource discovery runs separately from proof replay. A bounded scan prioritizes
 active records and checks each digest and claim. Identical proof bytes for the same

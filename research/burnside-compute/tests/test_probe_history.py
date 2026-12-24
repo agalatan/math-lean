@@ -66,6 +66,22 @@ class ProbeHistoryTests(unittest.TestCase):
         self.assertEqual({c["run_id"] for c in host["verified_certs"]}, {"r3", "r4"})
         self.assertEqual((self.base / "calls.txt").read_text(), "xxxx")
 
+    def test_recover_valid_pointer_without_overwriting_damaged_proof(self):
+        spec = self.publish("light", "r1")
+        bad = self.base / "certs/light.r1.proof.json"
+        bad.write_text("{}")
+        failed = dict(spec, solver_argv_base=[sys.executable, "-c", "raise SystemExit(2)"])
+        self.assertEqual(fleet.run_verified_job_lifecycle(self.base, failed, "r2", 1), 2)
+        self.assertEqual(bad.read_text(), "{}")
+        # Even a new proof of a different claim can now replace the active pointer safely.
+        self.publish("light", "r3", "b")
+        snapshot = fleet.probe_fleet(["local"], manifest_claims={"light": spec["claim"]})
+        proofs = snapshot["hosts"][0]["verified_certs"]
+        self.assertEqual([(v["run_id"], v["file"]) for v in proofs], [("r1", "light.r1.recovery.json")])
+        self.assertEqual(fleet.select_jobs_for_launch([spec], snapshot, 1), [])
+        (self.base / "certs/light.r1.cert").write_bytes(b"")
+        self.assertFalse(fleet.probe_host("local", manifest_claims={"light": spec["claim"]})["verified_certs"])
+
     def test_partial_replay_keeps_resource_snapshot_and_previous_result(self):
         a = self.publish("a", "r1")
         b = self.publish("b", "r2", "b")

@@ -133,6 +133,36 @@ class LaunchRecovery(unittest.TestCase):
             self.assertEqual([x[0] for x in calls], ["h1", "h2"])
             self.assertNotEqual(calls[0][1], calls[1][1])
 
+    def test_orphan_solver_prevents_reassignment_across_retries(self):
+        h = host("h1")
+        h["job_metas"]["light"] = dict(job="light", run_id="r", claim=SPEC["claim"], live=False, state="RUNNING")
+        h["processes"] = [dict(ours=True, cmd="jobs/.pin.light.r.1/bbeam --mode collapse --name light --beam 100")]
+        journal = Path.home() / ".local" / "state" / fleet.REMOTE_DIR / "launches.json"
+        journal.parent.mkdir(parents=True)
+        journal.write_text(json.dumps({"light": dict(host="h1", run_id="r", claim=SPEC["claim"])}))
+        h["bins_ready"] = False  # only h2 can accept a new job
+        hosts = ["h1", "h2"]
+
+        def snapshot(names, **kw):
+            return {"hosts": [h if h["reachable"] else dict(host="h1", reachable=False), host("h2")]}
+
+        with patch.object(fleet, "probe_fleet", snapshot), \
+                patch.object(fleet, "build_scheduled_job_specs", lambda: [SPEC]), \
+                patch.object(fleet, "run_ssh", return_value=(0, "", "")) as send:
+            for state in ("RUNNING", "STOPPED"):
+                h["job_metas"]["light"]["state"] = state
+                self.assertTrue(fleet.evaluate_host_job_status(SPEC, h)["live"])
+                self.assertFalse(fleet.launch_safe_shards(hosts))
+                h["reachable"] = False
+                self.assertFalse(fleet.launch_safe_shards(hosts))
+                self.assertEqual(json.loads(journal.read_text())["light"]["run_id"], "r")
+                send.assert_not_called()
+                h["reachable"] = True
+            h["processes"].clear()
+            self.assertTrue(fleet.launch_safe_shards(hosts))
+            self.assertEqual(send.call_count, 1)
+            self.assertEqual(json.loads(journal.read_text())["light"]["host"], "h2")
+
     def test_partial_install_stop(self):
         self.meta.write_text(json.dumps(dict(job="light", state="RUNNING")))
         pending = self.jobs / "queued.meta.json"
