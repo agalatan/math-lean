@@ -189,7 +189,7 @@ class Memory(unittest.TestCase):
     def test_failed_search_returns_to_the_host_of_its_journal(self):
         slots = lambda: [("big", [dict(cores=7, core_range="0-6", mem_gb=3, host_mem_gb=80)]),
                          ("mega", [dict(cores=7, core_range="0-6", mem_gb=3, host_mem_gb=200)])]
-        job = dict(id="x", mem_gb_need=20)
+        job = dict(id="x", mem_gb_need=10)
         self.assertEqual(fleet.assign_slots([job], slots())[0][0][0], "big")
         self.assertEqual(fleet.assign_slots([job], slots(), prefer={"x": "mega"})[0][0][0], "mega")
         # Not at the price of waiting: if it does not fit there it runs elsewhere, from step 0.
@@ -243,6 +243,49 @@ class Memory(unittest.TestCase):
         crash = src.split('"error": f"verifier gave no verdict', 1)[1].split("return 2", 1)[0]
         self.assertIn("**verified_bin_meta", crash)
 
+    def test_heavy_searches_go_where_the_memory_is(self):
+        slots = lambda: [("big", [dict(cores=7, core_range=f"{7*i}-{7*i+6}", mem_gb=3, host_mem_gb=85) for i in range(6)]),
+                         ("mega", [dict(cores=7, core_range=f"{7*i}-{7*i+6}", mem_gb=3, host_mem_gb=226) for i in range(4)])]
+        heavy = [dict(id=f"r{i}", mem_gb_need=26) for i in range(4)]
+        light = [dict(id=f"l{i}", mem_gb_need=5) for i in range(6)]
+        got, waiting = fleet.assign_slots(heavy + light, slots())
+        self.assertEqual(waiting, [])
+        self.assertEqual({sp["id"]: h for h, _, _, sp in got},
+                         dict({f"r{i}": "mega" for i in range(4)}, **{f"l{i}": "big" for i in range(6)}))
+
+    def test_leftover_alone_and_whole_search_in_a_piece(self):
+        # 5 cores of budget, slots of 7: the 5 are offered, not refused.
+        metas = {f"j{i}": dict(job=f"j{i}", state="RUNNING", live=True, run_id="r",
+                               core_range=f"{4 + 6 * i}-{9 + 6 * i}", mem_gb=20) for i in range(4)}
+        procs = [dict(ours=True, affinity=f"{4 + 6 * i}-{9 + 6 * i}", cpu_pct=600.0, mem_pct=2.0) for i in range(4)]
+        h = host(nproc=32, free=8, mem_gb=252, processes=procs, job_metas=metas)
+        ok, why, slots = fleet.compute_host_slot_budget(h, max_share=0.9, slot_cores=7)
+        self.assertTrue(ok, why)
+        self.assertEqual([sl["cores"] for sl in slots], [4])
+        # A search without `cores` takes a piece of at least 4 cores when that is all there is,
+        # unless a journal of its own waits for a whole slot.
+        whole = dict(id="w", mem_gb_need=5)
+        self.assertEqual(fleet.assign_slots([whole], [("h", slots)])[0][0][2]["cores"], 4)
+        self.assertEqual(fleet.assign_slots([whole], [("h", slots)], prefer={"w": "h"})[0], [])
+        three = [dict(slots[0], cores=3, core_range="0-2")]
+        self.assertEqual(fleet.assign_slots([whole], [("h", three)])[0], [])
+
+    def test_noise_is_not_foreign_load(self):
+        # The probe's own ps and ssh add about 1.5 cores to the host total.
+        metas = {f"j{i}": dict(job=f"j{i}", state="RUNNING", live=True, run_id="r",
+                               core_range=f"{7 * i}-{7 * i + 6}", mem_gb=10) for i in range(4)}
+        procs = [dict(ours=True, affinity=f"{7 * i}-{7 * i + 6}", cpu_pct=460.0, mem_pct=1.0) for i in range(4)]
+        quiet = host(free=28, processes=procs, job_metas=metas, total_cpu_pct=1840.0)
+        noisy = dict(quiet, total_cpu_pct=1994.0)
+        a = fleet.compute_host_unsplit_capacity(quiet, max_share=0.9)[2]["budget_cores"]
+        b = fleet.compute_host_unsplit_capacity(noisy, max_share=0.9)[2]["budget_cores"]
+        self.assertEqual(a, b)
+
+    def test_linear_equality_searches_reserve_half(self):
+        self.assertLess(fleet.estimate_mem_gb(240000, 80, "bidir-eq"), 0.6 * fleet.estimate_mem_gb(240000, 80, "collapse"))
+        self.assertGreaterEqual(fleet.estimate_mem_gb(240000, 80, "bidir-eq"), 5.7 * 1.3)  # measured peak 5.7G
+        self.assertGreaterEqual(fleet.estimate_mem_gb(60000, 60, "bidir-eq"), 2.32 * 1.2)
+
     def test_no_rung_jobs(self):
         got = fleet.expand_campaign([dict(id="a"), dict(id="hww_1")],
                                     dict(rungs=[dict(name="r2", beam_mul=2)], no_rung_jobs=["hww_*"]))
@@ -261,7 +304,7 @@ class Memory(unittest.TestCase):
         got, waiting = fleet.assign_slots([large, small, huge, dict(small, id="s2"), dict(large, id="l2")],
                                           [("big", slots(3, 80)), ("mega", slots(2, 200))])
         self.assertEqual([(h, sp["id"], sl["mem_gb"]) for h, _, sl, sp in got],
-                         [("big", "large", 60), ("big", "small", 5), ("big", "s2", 5), ("mega", "l2", 60)])
+                         [("mega", "large", 60), ("big", "small", 5), ("big", "s2", 5), ("mega", "l2", 60)])
         self.assertEqual([sp["id"] for sp in waiting], ["huge"])
         self.assertEqual(len({(h, sl["core_range"]) for h, _, sl, _ in got}), 4)
         # Without --slot-cores the two equal slots keep their own memory.
@@ -296,7 +339,9 @@ class Capacity(unittest.TestCase):
         ok2, why, more = fleet.compute_host_slot_budget(busy, max_share=0.9, slot_cores=8)
         self.assertTrue(ok2, why)
         self.assertEqual([(s["cores"], s["host_mem_gb"]) for s in more], [(8, int(96 * 0.9) - 64), (3, int(96 * 0.9) - 64)])
-        self.assertFalse(fleet.compute_host_slot_budget(host(nproc=8, free=8), slot_cores=8)[0])
+        # Below one whole slot the budget is still offered, as one smaller slot.
+        self.assertEqual([sl["cores"] for sl in fleet.compute_host_slot_budget(host(nproc=8, free=8), slot_cores=8)[2]], [4])
+        self.assertFalse(fleet.compute_host_slot_budget(host(nproc=2, free=2), slot_cores=8)[0])
         with self.assertRaises(ValueError):
             fleet.compute_host_slot_budget(host(), slot_cores=1)
         with self.assertRaises(ValueError):

@@ -603,6 +603,8 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
         float(hinfo.get("total_cpu_pct", 0.0)) / 100.0 - our_busy_cpu_cores,
         0.0,
     )
+    if foreign_cpu < FOREIGN_CPU_NOISE_CORES:
+        foreign_cpu = 0.0  # measurement noise, not someone else's work
     non_our_free = min(non_our_free, max(0.0, float(nproc) - foreign_cpu))
     cum_core_allowance = max(0, int(math.floor(non_our_free * max_share)) - existing_our_cores)
 
@@ -675,7 +677,7 @@ def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5, slot_cores: in
         # Core slots only. Memory is not split here: the launch gives each search what its
         # limits need (`estimate_mem_gb`) out of `host_mem_gb`, the host's remaining allowance.
         n_slots = min(budget_cores // slot_cores, mem_cap_gb // MIN_SLOT_MEM_GB)
-        if n_slots < 1:
+        if n_slots < 1 and (budget_cores < MIN_SLOT_CORES or mem_cap_gb < MIN_SLOT_MEM_GB):
             return False, f"budget ({budget_cores} cores, {mem_cap_gb}G) is below one slot of {slot_cores} cores", []
         slot_c = slot_cores
         slot_m = MIN_SLOT_MEM_GB
@@ -683,6 +685,8 @@ def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5, slot_cores: in
         # for few cores (`cores` in its manifest entry): nothing of the budget stays idle.
         rest = budget_cores - n_slots * slot_c
         rest_cores = chosen_cores[: rest] if rest >= MIN_SLOT_CORES and mem_cap_gb // MIN_SLOT_MEM_GB > n_slots else []
+        if n_slots < 1 and not rest_cores:
+            return False, f"budget ({budget_cores} cores, {mem_cap_gb}G) is below one slot of {slot_cores} cores", []
         chosen_cores = chosen_cores[rest:]
     else:
         n_slots = 2 if (budget_cores >= 2 * MIN_SLOT_CORES and mem_cap_gb >= 2 * MIN_SLOT_MEM_GB) else 1
@@ -695,9 +699,10 @@ def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5, slot_cores: in
         slots.append({"cores": len(sc), "core_range": core_spec, "mem_gb": slot_m})
         if slot_cores:
             slots[-1]["host_mem_gb"] = mem_cap_gb
+            slots[-1]["slot_cores"] = slot_cores
     if slot_cores and rest_cores:
         slots.append({"cores": len(rest_cores), "core_range": _core_spec(rest_cores), "mem_gb": slot_m,
-                      "host_mem_gb": mem_cap_gb})
+                      "host_mem_gb": mem_cap_gb, "slot_cores": slot_cores})
     return True, "ok", slots
 
 
@@ -862,13 +867,22 @@ MEM_BYTES_PER_VISITED = 625
 VISITED_PER_BEAM_STEP = 1.9
 MEM_BYTES_PER_BEAM_ENTRY = 10000
 MEM_FIXED_GB = 0.3
+BIDIR_EQ_MEM_FACTOR = 0.5
+FOREIGN_CPU_NOISE_CORES = 2.0  # the probe's own `ps` and ssh show up as up to about 1.5 cores
+SMALL_SLOT_CORES = 4
+HEAVY_MEM_GB = 16  # from here on a search is placed where most memory is left
 MAX_FAILED_TRIES = 3
 
 
-def estimate_mem_gb(beam: int, steps: int) -> int:
+def estimate_mem_gb(beam: int, steps: int, mode: str = "") -> int:
     """Memory limit for a beam search with these limits: an upper estimate, never a promise."""
     need = ((MEM_BYTES_PER_VISITED * VISITED_PER_BEAM_STEP * int(steps) + MEM_BYTES_PER_BEAM_ENTRY)
             * int(beam) / 1e9 + MEM_FIXED_GB)
+    if mode == "bidir-eq":
+        # Linear equality searches visit less and store shorter words: 5.7 GB at the end of a
+        # 240,000-wide rung of 80 steps, 2.3 GB for a base search. Collapse and conjugacy
+        # searches keep the full estimate (three of them were OOM-killed under smaller limits).
+        need *= BIDIR_EQ_MEM_FACTOR
     return max(MIN_SLOT_MEM_GB, int(math.ceil(need)))
 
 
@@ -881,7 +895,10 @@ def assign_slots(queued: list, host_slots: list, prefer=None) -> tuple:
     free = {h: list(enumerate(slots)) for h, slots in host_slots}
     mem = {h: int(slots[0].get("host_mem_gb", sum(s["mem_gb"] for s in slots))) for h, slots in host_slots if slots}
     fixed = {h: "host_mem_gb" not in slots[0] for h, slots in host_slots if slots}
-    full = {h: max(s["cores"] for s in slots) for h, slots in host_slots if slots}
+    # A whole slot is `slot_cores` wide; on a host that offers only a leftover piece the piece
+    # is all there is, and a search without `cores` may take it when it has at least 4 cores
+    # (idle cores cost more than a narrower search; a search with a journal waits for its slot).
+    full = {h: max(s.get("slot_cores", s["cores"]) for s in slots) for h, slots in host_slots if slots}
     out, unplaced = [], []
     for sp in queued:
         need = int(sp.get("mem_gb_need", MIN_SLOT_MEM_GB))
@@ -897,13 +914,18 @@ def assign_slots(queued: list, host_slots: list, prefer=None) -> tuple:
         fits = [h for h in free if free[h]
                 and (free[h][0][1]["mem_gb"] if fixed[h] else mem[h]) >= need
                 and free[h][0][1]["cores"] >= max(want, 1)
-                and (want or fixed[h] or free[h][0][1]["cores"] >= full[h])]
+                and (want or fixed[h] or free[h][0][1]["cores"] >= full[h]
+                     or (free[h][0][1]["cores"] >= SMALL_SLOT_CORES and sp.get("id") not in (prefer or {})))]
         if not fits:
             unplaced.append(sp)
             continue
         # A search whose last attempt failed goes back to the host that holds its journal
         # (`prefer`), when it fits there: elsewhere it would start again from its first step.
-        h = min(fits, key=lambda x: (x != (prefer or {}).get(sp.get("id")), mem[x], x))
+        # A memory-heavy search goes to the host with most memory left, a light one to the host
+        # with least: otherwise the small host fills its memory with a few wide searches and its
+        # cores stay idle (big, 24 December: 13 cores free, 0G left, 103G unused on mega).
+        heavy = need >= HEAVY_MEM_GB and not fixed[fits[0]]
+        h = min(fits, key=lambda x: (x != (prefer or {}).get(sp.get("id")), -mem[x] if heavy else mem[x], x))
         idx, sl = free[h].pop(0)
         if not fixed[h]:
             ids = sorted(parse_core_list(sl["core_range"], 1 << 16))
@@ -917,6 +939,11 @@ def assign_slots(queued: list, host_slots: list, prefer=None) -> tuple:
                 ids = ids[:want]
             sl = dict(cores=len(ids), core_range=_core_spec(ids), mem_gb=need)
             mem[h] -= need
+        elif want:
+            # A slot of fixed size (no --slot-cores): the search still gets exactly the cores it
+            # asks for; the slot keeps its memory and the other cores are not offered again.
+            ids = sorted(parse_core_list(sl["core_range"], 1 << 16))[:want]
+            sl = dict(sl, cores=len(ids), core_range=_core_spec(ids))
         out.append((h, idx, sl, sp))
     return out, unplaced
 
@@ -1161,7 +1188,7 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict = 
             mem_own = raw.get("mem_gb")
             if mem_own is not None and (type(mem_own) is not int or mem_own < MIN_SLOT_MEM_GB):
                 raise ValueError(f"Preflight failed for {jid}: mem_gb must be an integer >= {MIN_SLOT_MEM_GB}")
-            specs[-1]["mem_gb_need"] = mem_own or estimate_mem_gb(beam, steps)
+            specs[-1]["mem_gb_need"] = mem_own or estimate_mem_gb(beam, steps, mode)
         after = raw.get("after")
         if after is not None:
             if after not in seen_ids or after == jid:
