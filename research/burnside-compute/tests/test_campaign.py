@@ -1,5 +1,6 @@
 """[claude-7c94] Campaign controls of the fleet: rungs, extra jobs, slots, share, stop by name.
 Never contacts a host or signals a process."""
+import pathlib
 import json
 import os
 from pathlib import Path
@@ -273,13 +274,10 @@ class Memory(unittest.TestCase):
         ok, why, slots = fleet.compute_host_slot_budget(h, max_share=0.9, slot_cores=7)
         self.assertTrue(ok, why)
         self.assertEqual([sl["cores"] for sl in slots], [4])
-        # A search without `cores` takes a piece of at least 4 cores when that is all there is,
-        # unless a journal of its own waits for a whole slot.
-        whole = dict(id="w", mem_gb_need=5)
-        self.assertEqual(fleet.assign_slots([whole], [("h", slots)])[0][0][2]["cores"], 4)
-        self.assertEqual(fleet.assign_slots([whole], [("h", slots)], prefer={"w": "h"})[0], [])
-        three = [dict(slots[0], cores=3, core_range="0-2")]
-        self.assertEqual(fleet.assign_slots([whole], [("h", three)])[0], [])
+        # A search without `cores` waits for a whole slot (its journal is tied to the thread
+        # count); one that declares its cores takes the piece.
+        self.assertEqual(fleet.assign_slots([dict(id="w", mem_gb_need=5)], [("h", slots)])[0], [])
+        self.assertEqual(fleet.assign_slots([dict(id="c", cores=4, mem_gb_need=5)], [("h", slots)])[0][0][2]["cores"], 4)
 
     def test_noise_is_not_foreign_load(self):
         # The probe's own ps and ssh add about 1.5 cores to the host total.
@@ -291,19 +289,38 @@ class Memory(unittest.TestCase):
         a = fleet.compute_host_unsplit_capacity(quiet, max_share=0.9)[2]["budget_cores"]
         b = fleet.compute_host_unsplit_capacity(noisy, max_share=0.9)[2]["budget_cores"]
         self.assertEqual(a, b)
+        # A named process of someone else always counts, however small (review of #900):
+        # 8 cores, 7 free, an idle reservation of ours on 0-2, a foreign process using one core.
+        h = host(nproc=8, free=7, mem_gb=32, total_cpu_pct=100.0,
+                 job_metas={"j": dict(job="j", state="RUNNING", live=True, run_id="r", core_range="0-2", mem_gb=4)},
+                 processes=[dict(ours=True, affinity="0-2", cpu_pct=0.0, mem_pct=1.0),
+                            dict(ours=False, affinity="7", cpu_pct=100.0, mem_pct=1.0)])
+        self.assertEqual(fleet.compute_host_unsplit_capacity(h, max_share=0.9)[2]["budget_cores"], 3)
 
-    def test_owner_mode_counts_limits_at_a_fraction_but_twice_the_use(self):
-        metas = {f"j{i}": dict(job=f"j{i}", state="RUNNING", live=True, run_id="r",
-                               core_range=f"{7 * i}-{7 * i + 6}", mem_gb=17) for i in range(4)}
-        def cap(mem_pct, share):
-            procs = [dict(ours=True, affinity=f"{7 * i}-{7 * i + 6}", cpu_pct=690.0, mem_pct=mem_pct) for i in range(4)]
-            got = fleet.compute_host_unsplit_capacity(host(free=20, mem_gb=94, processes=procs, job_metas=metas),
-                                                      max_share=share)[2]
-            return (got or {}).get("mem_cap_gb", 0)  # a refusal carries no budget
-        light, heavy, shared = cap(2.0, 0.9), cap(12.0, 0.9), cap(2.0, 0.5)
-        self.assertGreater(light, heavy)          # high real use shrinks the allowance
-        self.assertGreaterEqual(light, int(94 * 0.9) - 48 - 1)   # 0.7 * 68 = 47.6 counted, not 68
-        self.assertEqual(shared, 0)               # the shared mode keeps the full limits: 68G of 47G
+    def test_cache_key_covers_every_input(self):
+        import tempfile, shutil
+        files = {str(f) for f in fleet._spec_input_files()}
+        root = pathlib.Path(fleet.__file__).resolve().parent.parent
+        for need in (root / "engine" / "hww34.hpp", root / "engine" / "central33.hpp",
+                     root / "finiteness" / "target_net.py", root / "fleet" / "campaign.json"):
+            self.assertIn(str(need), files)
+        for c in fleet.target_net.HWW_JSON_CANDIDATES:
+            self.assertIn(str(pathlib.Path(c).resolve()), files)   # present or not
+        # The key changes with the content of an input, with its absence, and is stable otherwise.
+        with tempfile.TemporaryDirectory() as d:
+            a, b = pathlib.Path(d) / "a.json", pathlib.Path(d) / "b.hpp"
+            a.write_text("{}"); b.write_text("2 1: 3")
+            old = fleet._spec_input_files
+            try:
+                fleet._spec_input_files = lambda: [a, b]
+                k0 = fleet._spec_inputs_digest()
+                self.assertEqual(k0, fleet._spec_inputs_digest())
+                b.write_text("2 1: 4"); k1 = fleet._spec_inputs_digest()
+                a.write_text("{"); k2 = fleet._spec_inputs_digest()
+                a.unlink(); k3 = fleet._spec_inputs_digest()
+                self.assertEqual(len({k0, k1, k2, k3}), 4)
+            finally:
+                fleet._spec_input_files = old
 
     def test_linear_equality_searches_reserve_half(self):
         self.assertLess(fleet.estimate_mem_gb(240000, 80, "bidir-eq"), 0.7 * fleet.estimate_mem_gb(240000, 80, "collapse"))
@@ -362,7 +379,7 @@ class Capacity(unittest.TestCase):
                                   cmd=f"bbeam --name j{i} ") for i in range(4)]
         ok2, why, more = fleet.compute_host_slot_budget(busy, max_share=0.9, slot_cores=8)
         self.assertTrue(ok2, why)
-        self.assertEqual([(s["cores"], s["host_mem_gb"]) for s in more], [(8, int(96 * 0.9) - 45), (3, int(96 * 0.9) - 45)])  # 64G of limits count as 0.7 * 64
+        self.assertEqual([(s["cores"], s["host_mem_gb"]) for s in more], [(8, int(96 * 0.9) - 64), (3, int(96 * 0.9) - 64)])
         # Below one whole slot the budget is still offered, as one smaller slot.
         self.assertEqual([sl["cores"] for sl in fleet.compute_host_slot_budget(host(nproc=8, free=8), slot_cores=8)[2]], [4])
         self.assertFalse(fleet.compute_host_slot_budget(host(nproc=2, free=2), slot_cores=8)[0])

@@ -598,24 +598,17 @@ def compute_host_unsplit_capacity(hinfo: dict, max_share: float = 0.5, require_b
     # Never more than the host minus what others are measured to use: the free-core probe
     # already counts idle reserved cores as free, so a full credit could otherwise hide
     # unrelated load (48 cores, 24 used by someone else: at most 24 are ours to share).
-    foreign_cpu = max(
-        sum(float(p.get("cpu_pct", 0.0)) for p in hinfo.get("processes", []) if not p.get("ours")) / 100.0,
-        float(hinfo.get("total_cpu_pct", 0.0)) / 100.0 - our_busy_cpu_cores,
-        0.0,
-    )
-    if foreign_cpu < FOREIGN_CPU_NOISE_CORES:
-        foreign_cpu = 0.0  # measurement noise, not someone else's work
+    named_foreign = sum(float(p.get("cpu_pct", 0.0)) for p in hinfo.get("processes", []) if not p.get("ours")) / 100.0
+    unexplained = float(hinfo.get("total_cpu_pct", 0.0)) / 100.0 - our_busy_cpu_cores
+    if unexplained - named_foreign < FOREIGN_CPU_NOISE_CORES:
+        # What no listed process accounts for, below two cores, is the probe itself (its own
+        # `ps` and ssh measured about 1.5 cores). A named foreign process always counts.
+        unexplained = named_foreign
+    foreign_cpu = max(named_foreign, unexplained, 0.0)
     non_our_free = min(non_our_free, max(0.0, float(nproc) - foreign_cpu))
     cum_core_allowance = max(0, int(math.floor(non_our_free * max_share)) - existing_our_cores)
 
     existing_our_mem_gb = max(our_proc_mem_gb, our_meta_mem_gb)
-    if max_share > MAX_SHARED_SHARE:
-        # On a host rented for the campaign the limits of the running searches are counted
-        # at OWNER_MEM_COMMIT of their sum, and never below twice what they use now: measured
-        # use is 25 to 70% of the limits and the peaks do not coincide. Each search keeps its
-        # own cgroup limit; if the host fills all the same the kernel ends one search, which
-        # is reported FAILED_SOLVER with its journal kept.
-        existing_our_mem_gb = max(2.0 * our_proc_mem_gb, OWNER_MEM_COMMIT * our_meta_mem_gb)
     non_our_avail_mem = min(total_mem, avail_mem + our_proc_mem_gb)
     cum_mem_allowance = max(
         0, int(math.floor(non_our_avail_mem * max_share)) - int(math.ceil(existing_our_mem_gb))
@@ -875,9 +868,7 @@ VISITED_PER_BEAM_STEP = 1.9
 MEM_BYTES_PER_BEAM_ENTRY = 10000
 MEM_FIXED_GB = 0.3
 BIDIR_EQ_MEM_FACTOR = 0.65
-OWNER_MEM_COMMIT = 0.7
 FOREIGN_CPU_NOISE_CORES = 2.0  # the probe's own `ps` and ssh show up as up to about 1.5 cores
-SMALL_SLOT_CORES = 4
 HEAVY_MEM_GB = 16  # from here on a search is placed where most memory is left
 MAX_FAILED_TRIES = 3
 
@@ -904,9 +895,9 @@ def assign_slots(queued: list, host_slots: list, prefer=None) -> tuple:
     free = {h: list(enumerate(slots)) for h, slots in host_slots}
     mem = {h: int(slots[0].get("host_mem_gb", sum(s["mem_gb"] for s in slots))) for h, slots in host_slots if slots}
     fixed = {h: "host_mem_gb" not in slots[0] for h, slots in host_slots if slots}
-    # A whole slot is `slot_cores` wide; on a host that offers only a leftover piece the piece
-    # is all there is, and a search without `cores` may take it when it has at least 4 cores
-    # (idle cores cost more than a narrower search; a search with a journal waits for its slot).
+    # A whole slot is `slot_cores` wide, also on a host that now offers only a leftover piece:
+    # a search without `cores` waits for a whole slot, so that a retry finds the thread count
+    # its journal was written under.
     full = {h: max(s.get("slot_cores", s["cores"]) for s in slots) for h, slots in host_slots if slots}
     out, unplaced = [], []
     for sp in queued:
@@ -923,8 +914,7 @@ def assign_slots(queued: list, host_slots: list, prefer=None) -> tuple:
         fits = [h for h in free if free[h]
                 and (free[h][0][1]["mem_gb"] if fixed[h] else mem[h]) >= need
                 and free[h][0][1]["cores"] >= max(want, 1)
-                and (want or fixed[h] or free[h][0][1]["cores"] >= full[h]
-                     or (free[h][0][1]["cores"] >= SMALL_SLOT_CORES and sp.get("id") not in (prefer or {})))]
+                and (want or fixed[h] or free[h][0][1]["cores"] >= full[h])]
         if not fits:
             unplaced.append(sp)
             continue
@@ -1011,14 +1001,26 @@ def load_campaign(path=None) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def _spec_inputs_digest() -> str:
-    """Hash of every file the committed queue is computed from: this folder and finiteness/."""
+def _spec_input_files() -> list:
+    """Every file the preflight can read: the code and data of fleet/ and finiteness/, the
+    engine's tables (the fallbacks of the HWW collector and Central33), and the HWW table
+    candidates wherever they are. A missing candidate is part of the key too."""
     root = pathlib.Path(__file__).resolve().parent.parent
+    files = set()
+    for d in ("fleet", "finiteness", "engine"):
+        files.update(f for f in (root / d).rglob("*") if f.is_file() and "__pycache__" not in f.parts)
+    files.update(pathlib.Path(c).resolve() for c in getattr(target_net, "HWW_JSON_CANDIDATES", ()))
+    return sorted(files)
+
+
+def _spec_inputs_digest() -> str:
     h = hashlib.sha256()
-    for d in ("fleet", "finiteness"):
-        for f in sorted((root / d).glob("*")):
-            if f.suffix in (".py", ".json") and f.is_file():
-                h.update(f.name.encode() + b"\0" + f.read_bytes() + b"\0")
+    for f in _spec_input_files():
+        try:
+            data = f.read_bytes()
+            h.update(b"F" + str(f).encode() + b"\0" + str(len(data)).encode() + b"\0" + data)
+        except OSError:
+            h.update(b"M" + str(f).encode() + b"\0")
     return h.hexdigest()
 
 
