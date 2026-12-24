@@ -242,15 +242,36 @@ and search completeness are outside the certificate.
 ### Bounded misses
 
 **C, author replay.** Each row below exhausted its specified graph
-and returned `NO_JOIN`. To reproduce, replace the word, percentage and
-cap in the preceding commands, omit `--max-states` and expect exit 1
-from each search. The three SOS pilot inputs used here follow
-in table order.
+and returned `NO_JOIN`. Set **`--max-states 250000`** for all seven rows.
+The default of 200,000 stops early on $J_2$ at cap 55. Each graph must
+exit 1 with `EXHAUSTED`, and the postprocessor must exit 1 with
+`NO_JOIN`. Exit 3 means the graph is incomplete. Use the binary from
+the first example and run the following from `research/burnside-compute`.
 
-~~~text
-AABAbaBabABAbaaBabABAbABabaaBAbABabaBAbAABabaBAbaBab
-AABAbaaBabABAbABabaBAbABabaBAbaBabAABAbaaBabABAbaBabABAbaBab
-AABAbaBabABAbaaBabAABAbaBabABAbaaBabABAbaBabAABAbaaBabABAbaBab
+~~~sh
+j1=aabAABaBBabAbbABababABABaBabAbABabbabABBAB
+j2=aabABABaBBabAbABababABBABaBabAABabbabAbbAB
+l52=AABAbaBabABAbaaBabABAbABabaaBAbABabaBAbAABabaBAbaBab
+w60=AABAbaaBabABAbABabaBAbABabaBAbaBabAABAbaaBabABAbaBabABAbaBab
+lw62=AABAbaBabABAbaaBabAABAbaBabABAbaaBabABAbaBabAABAbaaBabABAbaBab
+
+check_miss() {
+    graph_exit=0
+    "$d/all_turns" --word "$1" --min-percent "$2" --maxlen "$3" --parents \
+        --max-states 250000 > "$d/direct" 2> "$d/tree" || graph_exit=$?
+    tail -1 "$d/tree"
+    test "$graph_exit" = 1 || return 1
+    join_exit=0
+    python3 -BO engine/inverse_joins.py --word "$1" "$d/tree" > "$d/test.cert" || join_exit=$?
+    test "$join_exit" = 1
+}
+check_miss "$j1" 100 49 &&
+check_miss "$j2" 175 48 &&
+check_miss "$j2" 175 54 &&
+check_miss "$j2" 175 55 &&
+check_miss "$l52" 175 61 &&
+check_miss "$w60" 175 68 &&
+check_miss "$lw62" 175 70
 ~~~
 
 | Input | Percent | Cap | States | Classes |
