@@ -69,8 +69,9 @@ class Rungs(unittest.TestCase):
             self.assertEqual(sp["claim"], before["claim"])
             self.assertGreaterEqual(sp["search_sig"]["beam"], before["search_sig"]["beam"])
             self.assertNotEqual(sp["search_sig"], before["search_sig"])
+        extra = {j["id"] for j in fleet.load_campaign()["extra_jobs"]}
         self.assertEqual(fleet.build_scheduled_job_specs(campaign={}),
-                         [sp for sp in specs if "after" not in sp and not sp["id"].startswith("ctl_")])
+                         [sp for sp in specs if "after" not in sp and sp["id"] not in extra])
 
     def test_rung_waits_for_a_finished_search_with_no_hit(self):
         specs = [BASE, R2, R3, OTHER]
