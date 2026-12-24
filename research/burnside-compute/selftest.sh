@@ -26,6 +26,10 @@ echo "[1/5] Compiling & running C++ unit tests (test_bbeam_core & test_c5bfs_cor
 "$CXX" -O3 -std=c++17 -Wall -Wextra -Werror "$HERE/engine/balanced.cpp" -o "$TMP/balanced"
 BURNSIDE_TEST_BIN="$TMP" python3 -O "$HERE/tests/test_balanced.py" -v
 
+# Exact letter reductions and literal insertion oracle, including equal-length cycles.
+"$CXX" -O3 -std=c++17 -Wall -Wextra -Werror "$HERE/engine/all_turns.cpp" -o "$TMP/all_turns"
+BURNSIDE_TEST_BIN="$TMP" python3 -BO "$HERE/tests/test_all_turns.py" -v
+
 echo "[2/5] Running Python verifier unit & regression tests (under python3 -O) ..."
 python3 -O -m unittest discover -s "$HERE/tests" -p "test_verifier.py" -v
 
