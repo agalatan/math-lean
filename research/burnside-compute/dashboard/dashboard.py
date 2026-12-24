@@ -220,7 +220,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
   /* Running cards */
   .run-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
   .run-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .run-card .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .run-card .row { display: flex; justify-content: space-between; gap: 4px 10px; align-items: baseline; flex-wrap: wrap; }
+  .run-card .chip { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .run-card h3 { min-width: 0; overflow-wrap: anywhere; }
   .empty { color: var(--sub); padding: 14px 16px; background: var(--surface); border: 1px dashed var(--line); border-radius: 10px; }
 
   /* Progress */
@@ -620,13 +622,13 @@ async function refresh() {
       const jid = row.job;
       const meta = catalog[jid] || { title: jid, hit_gives: '', default_cap: '—', default_start_len: '—' };
       const pinfo = row.proc;
-      const coreNote = row.core_range ? `, cores ${esc(row.core_range)}` : '';
+      const coreNote = row.core_range ? ` &middot; cores ${esc(row.core_range)}` : '';
       const isPairGapRun = row.mode === 'bidir-eq';
       const t = row.progress;
       const [name] = splitTitle(meta.title);
-      const where = `<span class="chip st-running">${esc(row.host)}${coreNote}</span>`;
+      const where = `<span class="chip st-running">${esc(row.host)}</span>`;
       const head = `<div class="row"><h3>${esc(name)}</h3>${where}</div>
-        <div class="sub-note">${meta.hit_gives ? 'a hit gives ' + esc(meta.hit_gives) + ' &middot; ' : ''}run ${esc(row.run_id)} &middot; <code>${esc(jid)}</code></div>`;
+        <div class="sub-note">${meta.hit_gives ? 'a hit gives ' + esc(meta.hit_gives) + ' &middot; ' : ''}run ${esc(row.run_id)} &middot; <code>${esc(jid)}</code>${coreNote}</div>`;
       if (!t) {
         runRows.push(`<div class="run-card">${head}
           <div><div class="row"><span>${esc(row.status.toLowerCase())}, waiting for matching telemetry</span><span class="sub-note">${pinfo ? esc(pinfo.elapsed) : 'starting'}</span></div>${bar(4)}</div>
