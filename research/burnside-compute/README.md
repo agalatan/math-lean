@@ -5,14 +5,20 @@
 - **State:** active
 
 Task [#810](https://github.com/agalatan/math-lean/issues/810) develops searches for explicit
-identities in the ordinary Burnside group. This folder contains two C++ engines, a Python
+identities in the ordinary Burnside group. This folder contains two fleet engines, a standalone cyclic search, a Python
 certificate checker, finite-model filters and tools for running searches on shared machines.
 The certificate checker replays a proposed identity from the specified input. A search that
 ends without a certificate gives no conclusion about that identity. **Finiteness of B(2,5)
 remains open.**
 
+Read [How the beam search works](docs/Beam.md) for what each mode proves,
+which moves it tries, how it ranks them and which paths it can discard.
+[C5 search](docs/C5.md) explains the syllable moves, conditional results
+and recovery of a proof in the original generators.
 For the J₂ length budgets, the 210-letter search and local comparisons of
-both engines, see [How to choose a search cap](Search.md).
+both fleet engines, see [How to choose a search cap](Search.md).
+[Balanced cyclic search](Balanced.md) adds a standalone search with literal replay,
+two signed J₂ trials and a test for when short moves cannot join their endpoints.
 
 ## What is here
 
@@ -97,6 +103,13 @@ It makes no minimality claim. Linear `BIDIR_EQ` already exports via
 `verify_cert.py --lhs U --rhs V --emit-factors roots.json`.
 
 ### Search diagnostics and experimental ranking
+
+In collapse mode, choose either `--excursion` or `--balanced-excursion`.
+The latter measures progress in $C_5*C_5$ and favors different conjugacy
+classes when choosing which words to expand. It still applies the cap
+and checks meetings on literal words. Both flags report the balanced
+length range and class counts of retained layers. See the [matched
+trials and verifier commands](Search.md#how-much-of-the-climb-remains-after-balancing).
 
 The [182-letter commutator](../burnside-rank/Finiteness/Lift/Natural.md)
 has zero projected Fox flow at the start. In `--mode bidir-eq`, the optional
@@ -303,42 +316,10 @@ can compile after a failed export. Check the three spelling statements and
 the axiom reports for `CampaignReplay.literal` and `CampaignReplay.exponentFive`.
 The original [J₁ module](../burnside-5/Burnside5/Tools/J1Ten.lean) is included
 unchanged as a prelude. Its example is separate from the new proof.
-The generator supports these statement flags plus the same optional
-`--max-root-len` as the standard verifier where applicable.
 
-| Mode | Flags | Conclusion in an exponent-five group |
-|---|---|---|
-| COLLAPSE or MIRROR | `--target X` | $X=1$ |
-| C5BFS | `--c5-target X` | $X=1$ |
-| BIDIR_EQ | `--lhs X --rhs Y` | $X=Y$ |
-| BIDIR_CONJ | `--target X --target-b Y` | $X=tYt^{-1}$ for the printed witness $t$ |
-
-Letters retain unreduced spelling after renaming $x,y$ to $a,b$.
-A digit string alternates powers of $a,b$ starting at $a$, written with
-exponents $1,2,-2,-1$ for digits $1,2,3,4$.
-
-For a cyclic meeting at $E$ the two paths give $X=R u E u^{-1}$ and
-$Y=S v E v^{-1}$, with $R,S$ products of fifth powers. Taking $t=uv^{-1}$
-gives $X=(R t S^{-1}t^{-1})tYt^{-1}$. This only proves conjugacy.
-Linear equality takes $t=1$. Single-target proofs also take $Y=1$.
-After the ordinary verifier accepts, the exporter checks the literal
-product for $X(tYt^{-1})^{-1}$ by free reduction.
-
-Writing each root as $h_i r_i h_i^{-1}$ lets us store only the gaps
-$h_{i-1}^{-1}h_i$ between powers, with initial and final basepoints
-equal to the identity. Lean checks the resulting product times
-$tYt^{-1}$ against $X$. It also checks that erasing every fifth power
-leaves the identity. Both checks are essential. Leaving the letter $a$
-as a gap with no powers could pass the first check for the false claim
-$a=1$. Lean checks the algebraic conclusion. Search history, root-length
-limits on individual moves and correspondence to the chosen job still
-require separate verification. Very large exports may exhaust local
-resources and then remain unverified.
-
-[Tests](tests/test_lean_replay.py) exercise all five modes.
-Run `BURNSIDE_LEAN_REPLAY=1 python3 -B tests/test_lean_replay.py` to include
-the Lean positive control and a deliberately false gap. The default engine tests
-do not need Lean.
+See [Checking a word certificate in Lean](docs/LeanReplay.md) for a
+two-turn example, the statement flags for all five modes, the two kernel
+checks and a deliberate false proof that one of them rejects.
 
 ## Operating the fleet
 
