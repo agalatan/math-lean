@@ -578,6 +578,14 @@ static SdpResult solve_sos_sdp(
   // For each universe word w and each root r in fifth_roots, check if w * r^{+-5} or r^{+-5} * w (or
   // prefix-conjugated h r^{+-5} h^-1 w for short prefixes h of w) lands in `word_to_id`!
   set<pair<int, int>> recorded_pairs;
+  // Supplied proofs can connect two coefficient words via an arbitrary
+  // intermediate word. Keep those vertices for transitivity only. Automatic
+  // probes, the diagnostic and the Gram rows use the original universe.
+  const int n_univ = int(id_to_word.size());
+  for (const auto &eq : extra_eqs) {
+    get_wid(eq.u);
+    get_wid(eq.v);
+  }
   UnionFind uf(int(id_to_word.size()));
 
   auto register_eq = [&](const VerifiedEquality &eq) {
@@ -589,6 +597,7 @@ static SdpResult solve_sos_sdp(
     auto it2 = word_to_id.find(eq.v);
     if (it1 == word_to_id.end() || it2 == word_to_id.end()) return;
     int id1 = it1->second, id2 = it2->second;
+    if (id1 >= n_univ || id2 >= n_univ) return;
     if (uf.find(id1) == uf.find(id2)) return;
     int lo = min(id1, id2), hi = max(id1, id2);
     if (!recorded_pairs.insert({lo, hi}).second) return;
@@ -596,13 +605,9 @@ static SdpResult solve_sos_sdp(
     all_eqs.push_back(eq);
   };
 
-  // Use directly supplied pairs whose endpoints are both in the universe.
+  // load_equalities_json has checked the exact fifth-power products.
   for (const auto &eq : extra_eqs) {
-    auto it1 = word_to_id.find(eq.u);
-    auto it2 = word_to_id.find(eq.v);
-    if (it1 != word_to_id.end() && it2 != word_to_id.end()) {
-      uf.unite(it1->second, it2->second);
-    }
+    uf.unite(word_to_id.at(eq.u), word_to_id.at(eq.v));
   }
   // Apply exact verified syllable-balancing c^5 = d^5 = 1 equalities across supp(target) U B^-1*B
   for (const auto &eq : syl_balance_eqs) {
@@ -620,7 +625,6 @@ static SdpResult solve_sos_sdp(
     signed_roots.push_back({r, pow_w(r, 5)});
     signed_roots.push_back({ri, pow_w(ri, 5)});
   }
-  const int n_univ = int(id_to_word.size());
   for (int vid = 0; vid < n_univ; ++vid) {
     const string &v = id_to_word[vid];
     for (const auto &[rt, rt5] : signed_roots) {

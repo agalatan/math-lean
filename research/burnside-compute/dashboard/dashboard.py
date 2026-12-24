@@ -702,6 +702,8 @@ async function refresh() {
         `&rho; = ${sos.current_certified_rho.toFixed(6)}, needs &le; ${sos.target_threshold_twelve.toFixed(6)}`,
         [['now', `exact ${esc(sos.baseline_lambda_exact)}, &Vert;E&Vert;<sub>1</sub> = 0`],
          ['gap', `<strong>${sos.remaining_gap.toFixed(6)}</strong> to the cutoff of TWELVE.md, on V (&vert;V<sub>R</sub>&vert; = 125)`],
+         ...(Number.isFinite(sos.conditional_geodesic_gap_L) ?
+           [['conditional', `Geodesic walk bounds give L &le; ${sos.conditional_geodesic_L} (gap ${sos.conditional_geodesic_gap_L.toFixed(6)}) and W &le; ${sos.conditional_geodesic_W} as sufficient costs`]] : []),
          ['size', `supp(L) = ${sos.support_L} words, ${sos.distinct_V_R_images_in_supp_L} states of V<sub>R</sub>`]]),
       route('Coset enumeration', 'finiteness/target_net.py',
         `${st.math.tnet.s1_count} certified Heisenberg pair, 25 cosets`,
