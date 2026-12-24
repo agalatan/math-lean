@@ -14,6 +14,7 @@
 //        Bidirectional linear equality search U == V (mod F_2^5) for split finiteness targets
 //        (E_+ = L_21 * R_21, U_34 = V_29, Shlepkin S_1, [E_+,b]E_+ = E_+[E_+,b]).
 //
+// codex-2f29, #836: bit-parallel ranking, long cyclic overlaps and reflected linear meetings.
 // Key upgrades over #808 beam.cpp:
 //   - Strict separation of priority_out vs valid max-heap local_out (eliminates std::is_heap UB).
 //   - 4-way static Trie over all 348 light roots + optional heavy bricks, skipping
@@ -32,6 +33,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bitset>
 #include <cassert>
 #include <chrono>
 #include <cmath>
@@ -40,6 +42,7 @@
 #include <fstream>
 #include <iostream>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <thread>
@@ -216,7 +219,8 @@ static string canon_rot(const string &w) {
   const int n = int(w.size());
   int i = 0, j = 1, k = 0;
   while (i < n && j < n && k < n) {
-    char ci = w[(i + k) % n], cj = w[(j + k) % n];
+    char ci = w[i + k < n ? i + k : i + k - n];
+    char cj = w[j + k < n ? j + k : j + k - n];
     if (ci == cj) {
       ++k;
     } else if (uint8_t(ci) > uint8_t(cj)) {
@@ -230,7 +234,10 @@ static string canon_rot(const string &w) {
     }
   }
   int best = min(i, j);
-  return w.substr(best) + w.substr(0, best);
+  string out;
+  out.reserve(n);
+  out.append(w, best).append(w, 0, best);
+  return out;
 }
 
 static inline uint64_t wyhash_str(const string &s) {
@@ -321,6 +328,72 @@ static int periodic_bonus(const string &w, bool cyclic = true) {
     }
   }
   return best;
+}
+
+// Two bit planes as in burnside-infinity/j2/search/Saturate.cpp. Bit i of
+// the lag-p mask says w[i] == w[i+p]. Intersecting with its one-place
+// shift once per round leaves exactly the starts of longer matching runs.
+// The same masks count adjacent equal blocks and score the longest run.
+struct RepeatScores {
+  int periodic = 0;
+  int repeats = 0;
+};
+
+template<class Bits> static int count_ones(Bits x) {
+  int count = 0;
+  while (x) { x &= x - 1; ++count; }
+  return count;
+}
+
+template<size_t N> static int count_ones(const bitset<N> &x) { return int(x.count()); }
+
+template<class Bits, bool Cyclic, int Width = sizeof(Bits) * 8>
+static RepeatScores packed_scores(const string &w) {
+  const int n = int(w.size());
+  // Called for 4 <= n <= width. Every shift below is strictly less than width.
+  const Bits mask = ~Bits(0) >> (Width - n);
+  Bits lo = 0, hi = 0;
+  for (int i = n - 1; i >= 0; --i) {
+    lo = (lo << 1) | Bits(w[i] & 1);
+    hi = (hi << 1) | Bits(w[i] >> 1);
+  }
+  auto shift = [&](Bits x, int p) -> Bits {
+    if constexpr (Cyclic) return (x >> p) | ((x << (n - p)) & mask);
+    return x >> p;
+  };
+  RepeatScores result;
+  const int end = min(13, max(3, n / 2));
+  for (int p = 1; p <= end; ++p) {
+    const Bits valid = Cyclic ? mask : mask >> p;
+    Bits starts = valid & ~((lo ^ shift(lo, p)) | (hi ^ shift(hi, p)));
+    if (Cyclic && p == 3) result.repeats += count_ones(starts);
+    if (2 * p > n) continue;  // lag 3 still counts on words of length 4 or 5
+    int run = 0;
+    if (starts == valid) {
+      run = n - p;
+      if (Cyclic && p >= 2 && p <= 6) result.repeats += 2 * p * n;
+    } else {
+      while (starts != Bits(0) && run < n - p) {
+        ++run;
+        if (Cyclic && run == p && p >= 2 && p <= 6)
+          result.repeats += 2 * p * count_ones(starts);
+        starts &= shift(starts, 1);
+      }
+    }
+    if (run >= p) result.periodic = max(result.periodic, run * (p >= 6 ? 2 : 1));
+  }
+  return result;
+}
+
+template<bool Cyclic>
+static RepeatScores repeat_scores(const string &w) {
+  if (w.size() < 4) return {};
+  if (w.size() <= 64) return packed_scores<uint64_t, Cyclic>(w);
+#if defined(__SIZEOF_INT128__)
+  if (w.size() <= 128) return packed_scores<unsigned __int128, Cyclic>(w);
+#endif
+  if (w.size() <= 256) return packed_scores<bitset<256>, Cyclic, 256>(w);
+  return {periodic_bonus(w, Cyclic), Cyclic ? lag3_and_repeat_bonus(w) : 0};
 }
 
 // Faithful Magnus DFA for R_c = F_2 / (F_2^5 * gamma_{c+1}(F_2)), c in {3, 4}
@@ -515,35 +588,40 @@ struct IncrementalFoxWorkspace {
   }
 };
 
+// In the central cover a rotation conjugates the fifth power without
+// changing its coordinates. Inverting the root negates all coordinates.
+// The cache stores s -> coordinates of s^(-5); all words are encoded.
+using DeltaCache = unordered_map<string, central33::ZVec>;
+static central33::ZVec fifth_delta(DeltaCache &cache, const hww34::Collector &hww,
+                                  const central33::CentralCollector &c33,
+                                  const string &s, const string &s5_inv, bool with_theta = false) {
+  string key = canon_rot(s);
+  auto it = cache.find(key);
+  if (it != cache.end()) return it->second;
+  if (cache.size() >= 65536) cache.clear();
+  auto z = c33.coords_encoded(hww, s5_inv);
+  cache.emplace(std::move(key), z);
+  auto neg = z;
+  for (auto &v : neg) v = (5 - v) % 5;
+  cache.emplace(canon_rot(inv_word(s)), neg);
+  if (with_theta) {
+    // Static families include theta(s). The signed coordinate action
+    // also gives its inverse without recollating either fifth power.
+    const string th = theta_word(s);
+    auto zth = c33.step_z({}, z, true);
+    cache.emplace(canon_rot(th), zth);
+    for (auto &v : zth) v = (5 - v) % 5;
+    cache.emplace(canon_rot(inv_word(th)), zth);
+  }
+  return z;
+}
+
 struct RootBrick {
   string s;       // root s (move multiplies on left by s^-5)
   string s5_inv;  // s^-5 (length 5p)
   int p;
   int min_match;
   central33::ZVec z_delta; // exact shift in F_5^33 central cover F_2 / ([N, F_2] N^5)
-};
-
-// Conjugates of a fifth power have the same Central33 coordinates.
-// Collect the first spelling in each rotation/inversion/theta orbit,
-// retaining the original enumeration and scoring order of the bricks.
-struct FifthDeltas {
-  unordered_map<string, central33::ZVec> memo;
-
-  central33::ZVec get(const hww34::Collector &hww, const central33::CentralCollector &c33,
-                      const string &s, const string &s5_inv) {
-    const string key = canon_rot(s);
-    auto it = memo.find(key);
-    if (it != memo.end()) return it->second;
-    const auto z = c33.coords_encoded(hww, s5_inv);
-    auto save = [&](const string &root, central33::ZVec val) {
-      memo.emplace(canon_rot(root), val);
-      for (auto &x : val) x = (5 - x) % 5;
-      memo.emplace(canon_rot(inv_word(root)), val);
-    };
-    save(s, z);
-    save(theta_word(s), c33.step_z({}, z, true));
-    return z;
-  }
 };
 
 // 4-way static Trie over s^5 prefixes for simultaneous O(25) matching of all 348 light + special bricks
@@ -667,6 +745,19 @@ struct CyclicScoreWeights {
   double gamma_syl = 0.25;
   double zeta_cent = 0.60;
   double eta_rep = 0.18;
+  int goal = -1;
+
+  double score(int fn, int len, int syl, int zcost, int period, int repeats) const {
+    // When climbing and descending, keep a long run of one letter from
+    // earning an unbounded reward (the raw repeat count can reach 41*len).
+    double cost = fn + alpha * len + gamma_syl * syl + zeta_cent * zcost;
+    if (goal >= 0) {
+      cost += 4.0 * abs(len - goal);
+      period = min(period, 26);  // two copies of the largest scored period
+      repeats = min(repeats, 2 * len);
+    }
+    return cost - beta_per * period - eta_rep * repeats;
+  }
 };
 
 // Keep meetings with earlier layers out of the bounded score heap. Include
@@ -717,12 +808,10 @@ static void expand_cyclic_parent_production(
     return c1;
   };
 
-  auto push_cand = [&](CyclicCand &&c) {
-    uint64_t h = wyhash_str(c.next_canon);
-    if (!local_seen.insert(h) || own_map.count(c.next_canon)) return;
+  auto push_cand = [&](uint64_t hash, CyclicCand &&c) {
     // Priority records go into separate `prio` vector — NEVER breaks `loc` max-heap invariant!
     if (c.next_canon.empty() || int(c.next_canon.size()) < global_min_len ||
-        (bidir_conj && opp_map.count(c.next_canon)) || (mirrors && mirrors->keys.count(h))) {
+        (bidir_conj && opp_map.count(c.next_canon)) || (mirrors && mirrors->keys.count(hash))) {
       prio.push_back(std::move(c));
       return;
     }
@@ -764,36 +853,41 @@ static void expand_cyclic_parent_production(
         raw.reserve(max(0, 5 * p - k) + max(0, n - k));
         if (5 * p > k) raw.append(rb.s5_inv, 0, 5 * p - k);
         if (n > k) raw.append(ww, i + k, n - k);
-        string cyc = cyc_reduce(raw);
+        // Maximal contact and the left-extension check protect both seams
+        // unless the entire word or the entire fifth was consumed.
+        string cyc = (k == n || k == 5 * p) ? cyc_reduce(raw) : std::move(raw);
         const int clen = int(cyc.size());
         if (clen > max_len) continue;
 
         uint8_t tfl = 0;
         string ck = canon_key(cyc, tfl);
+        const uint64_t hash = wyhash_str(ck);
+        if (!local_seen.insert(hash) || own_map.count(ck)) continue;
         int fn = (pref_st[n] == 0) ? fws.eval_delta(dfa, hi, rb.s5_inv) : fws.eval_word_fresh(dfa, ck);
         int syl = c5_syllable_count(cyc, true);
-        int pbon = periodic_bonus(cyc, true);
-        int rbon = lag3_and_repeat_bonus(cyc);
+        auto [pbon, rbon] = repeat_scores<true>(cyc);
         central33::ZVec zn = use_c33 ? c33.step_z(parent_z, rb.z_delta, tfl != 0) : central33::ZVec{};
         int zcost = use_c33 ? central33::CentralCollector::lee_cost(zn, 3) : 0;
-        double sc = double(fn) + wt.alpha * double(clen) + wt.gamma_syl * double(syl) +
-                    wt.zeta_cent * double(zcost) - wt.beta_per * double(pbon) - wt.eta_rep * double(rbon);
-        push_cand(CyclicCand{sc, fn, syl, pbon, h_idx, i, tfl, zn, rb.s, std::move(ck)});
+        double sc = wt.score(fn, clen, syl, zcost, pbon, rbon);
+        push_cand(hash, CyclicCand{sc, fn, syl, pbon, h_idx, i, tfl, zn, rb.s, std::move(ck)});
       }
     }
 
-    // (2) Dynamic periodic detector for arbitrary heavy roots 6 <= p <= 18 with k >= ceil(1.75*p)
+    // (2) Fox contacts for p <= 18. For longer periods, use Saturate's
+    // two copies plus one letter. Test their first letters before extending.
     if (!light_only) {
-      for (int p = 6; p <= 18; ++p) {
-        int need_k = (7 * p + 3) / 4; // 1.75 periods (Fox.cpp gem!)
+      for (int p = 6; ; ++p) {
+        const int need_k = p <= 18 ? (7 * p + 3) / 4 : 2 * p + 1;
         if (need_k > n) break;
+        if (p > 18 && (ww[i + p] != ww[i] || ww[i + 2 * p] != ww[i])) continue;
         if (inv_let(uint8_t(ww[i])) == int(uint8_t(ww[i + p - 1]))) continue;
         int k = p;
-        while (k < n && k < 5 * p && ww[i + k] == ww[i + (k % p)]) ++k;
+        while (k < n && k < 5 * p && ww[i + k] == ww[i + k - p]) ++k;
         if (k < need_k) continue;
         // Skip left-extendible interior contact ONLY when match is neither full word nor full 5th power!
         if (k < n && k < 5 * p && prev_char == ww[i + p - 1]) continue;
 
+        if (k < n && k < 5 * p && n + 5 * p - 2 * k > max_len) continue;
         string s = ww.substr(i, p);
         string s_inv = inv_word(s);
         string s5_inv;
@@ -803,32 +897,352 @@ static void expand_cyclic_parent_production(
         string raw;
         if (5 * p > k) raw.append(s5_inv, 0, 5 * p - k);
         if (n > k) raw.append(ww, i + k, n - k);
-        string cyc = cyc_reduce(raw);
+        // Maximal contact and the left-extension check protect both seams
+        // unless the entire word or the entire fifth was consumed.
+        string cyc = (k == n || k == 5 * p) ? cyc_reduce(raw) : std::move(raw);
         if (int(cyc.size()) > max_len) continue;
 
         uint8_t tfl = 0;
         string ck = canon_key(cyc, tfl);
+        const uint64_t hash = wyhash_str(ck);
+        if (!local_seen.insert(hash) || own_map.count(ck)) continue;
         int fn = (pref_st[n] == 0) ? fws.eval_delta(dfa, hi, s5_inv) : fws.eval_word_fresh(dfa, ck);
         int syl = c5_syllable_count(cyc, true);
-        int pbon = periodic_bonus(cyc, true);
-        int rbon = lag3_and_repeat_bonus(cyc);
+        auto [pbon, rbon] = repeat_scores<true>(cyc);
         central33::ZVec zn{};
         int zcost = 0;
         if (use_c33) {
-          // Any rotation of s conjugates s^-5, which is central in F_2 / ([N, F_2] N^5)!
-          if (dyn_z_cache.size() >= 65536) dyn_z_cache.clear();
-          auto [it_z, fresh] = dyn_z_cache.try_emplace(canon_rot(s));
-          if (fresh) it_z->second = c33.coords_encoded(hww, s5_inv);
-          zn = c33.step_z(parent_z, it_z->second, tfl != 0);
+          const auto dz = fifth_delta(dyn_z_cache, hww, c33, s, s5_inv);
+          zn = c33.step_z(parent_z, dz, tfl != 0);
           zcost = central33::CentralCollector::lee_cost(zn, 3);
         }
-        double sc = double(fn) + wt.alpha * double(cyc.size()) + wt.gamma_syl * double(syl) +
-                    wt.zeta_cent * double(zcost) - wt.beta_per * double(pbon) - wt.eta_rep * double(rbon);
-        push_cand(CyclicCand{sc, fn, syl, pbon, h_idx, i, tfl, zn, std::move(s), std::move(ck)});
+        double sc = wt.score(fn, int(cyc.size()), syl, zcost, pbon, rbon);
+        push_cand(hash, CyclicCand{sc, fn, syl, pbon, h_idx, i, tfl, zn, std::move(s), std::move(ck)});
       }
     }
   }
 }
+
+// Linear certificates can also meet in C5*C5. If the balanced prefix ends
+// with cc and the next letter is c, insert (c)^-5 before the triple, leaving
+// two inverse letters. The same stack handles cancellation into the suffix.
+// We only materialize the corresponding literal turns on a hit.
+struct LinearTurn {
+  int pos;
+  string root;
+  int length;
+};
+
+struct BalancedWord {
+  string word;
+  int turns = 0;
+};
+
+static BalancedWord balance_linear(const string &w, vector<LinearTurn> *proof = nullptr) {
+  BalancedWord result;
+  string &s = result.word;
+  s.reserve(w.size());
+  for (size_t i = 0; i < w.size(); ++i) {
+    char c = w[i], inverse = char(inv_let(c));
+    if (!s.empty() && s.back() == inverse) {
+      s.pop_back();
+    } else if (s.size() >= 2 && s.back() == c && s[s.size() - 2] == c) {
+      ++result.turns;
+      s.back() = s[s.size() - 2] = inverse;
+      if (proof) {
+        // At this cut the next letter agrees with the prefix. The unscanned
+        // suffix is freely reduced, so only this new seam can cancel.
+        size_t k = 0, rest = w.size() - i - 1;
+        while (k < s.size() && k < rest && inv_let(s[s.size() - 1 - k]) == w[i + 1 + k]) ++k;
+        proof->push_back({int(s.size()) - 2, string(1, c), int(s.size() + rest - 2 * k)});
+      }
+    } else {
+      s.push_back(c);
+    }
+  }
+  return result;
+}
+
+// A signed reversal T exchanging the two seeds sends a path on either side
+// to one on the other side. The cut X|Y becomes T(Y)|T(X). No rotation
+// is permitted for linear equality, and each transformed root keeps its length.
+using LetterMap = array<uint8_t, 4>;
+static string reflect_linear(const LetterMap &map, const string &word) {
+  string result = apply_wb2_enc(map, word);
+  reverse(result.begin(), result.end());
+  return result;
+}
+
+struct LinearJoins {
+  using Index = unordered_map<string, int>;
+  // Only index extra, nonliteral endpoints. They do not consume beam slots
+  // or prune literal words, which may have quite different subsequent moves.
+  Index extra[2];
+  vector<LetterMap> mirrors;
+  int leaves[2] = {-1, -1};
+  int reflected = -1;
+  LetterMap mirror{};
+  bool balance = false;
+
+  LinearJoins(const string &left, const string &right) {
+    auto add = [&](const LetterMap &m) {
+      for (int i = 0; i < 4; ++i) if (m[m[i]] != i) return;
+      if (reflect_linear(m, left) == right && reflect_linear(m, right) == left) mirrors.push_back(m);
+    };
+    add({0, 1, 2, 3});
+    for (const auto &entry : get_wb2_auts()) add(entry.second);
+  }
+
+  bool offer(const string &w, int id, int side, int remaining, int cap,
+             const Index &own, const Index &opposite) {
+    auto match = [&](const string &key, bool normalized) {
+      const auto find = [&](int which, const string &needle) {
+        const Index &literal = which == side ? own : opposite;
+        auto it = literal.find(needle);
+        if (it != literal.end()) return it->second;
+        if (normalized) {
+          auto alt = extra[which].find(needle);
+          if (alt != extra[which].end()) return alt->second;
+        }
+        return -1;
+      };
+      int other = find(1 - side, key);
+      if (other < 0) {
+        for (const auto &m : mirrors) {
+          other = find(side, reflect_linear(m, key));
+          if (other >= 0) {
+            reflected = 1 - side;
+            mirror = m;
+            break;
+          }
+        }
+      }
+      if (other < 0) return false;
+      leaves[side] = id;
+      leaves[1 - side] = other;
+      balance = normalized;
+      return true;
+    };
+    if (match(w, false)) return true;
+    if (int(w.size()) > cap) return false;
+    auto b = balance_linear(w);
+    if (b.turns > remaining) return false;
+    if (b.turns) extra[side].try_emplace(b.word, id);
+    return match(b.word, true);
+  }
+
+  // Return the deeper path length and the common endpoint length for telemetry.
+  pair<int, int> emit(ostream &out, const vector<HistoryNode> &history) const {
+    int depth = 0;
+    string meet;
+    out << "MODE: BIDIR_EQ\n";
+    for (int side : {0, 1}) {
+      vector<LinearTurn> path;
+      int seed = leaves[side];
+      while (history[seed].parent_idx != -1) {
+        const auto &nd = history[seed];
+        path.push_back({nd.rot_or_pos, nd.s_root, int(nd.word.size())});
+        seed = nd.parent_idx;
+      }
+      reverse(path.begin(), path.end());
+      string endpoint = history[leaves[side]].word;
+      if (balance) endpoint = balance_linear(endpoint, &path).word;
+      string start = history[seed].word;
+      if (side == reflected) {
+        start = reflect_linear(mirror, start);
+        endpoint = reflect_linear(mirror, endpoint);
+      }
+      if (start != history[side].word || (side && meet != endpoint)) std::abort();
+      meet = endpoint;
+      out << (side ? "[PATH RHS]\n" : "[PATH LHS]\n")
+          << "Start (len " << start.size() << "): " << decode_str(start) << "\n";
+      int n = int(start.size()), step = 0;
+      for (auto &turn : path) {
+        if (side == reflected) {
+          turn.pos = n - turn.pos;
+          turn.root = reflect_linear(mirror, turn.root);
+        }
+        out << "  LinearTurn " << ++step << ": pos=" << turn.pos << ", insert ("
+            << decode_str(turn.root) << ")^-5 -> len " << turn.length << "\n";
+        n = turn.length;
+      }
+      depth = max(depth, step);
+    }
+    return {depth, int(meet.size())};
+  }
+};
+
+
+static vector<RootBrick> build_root_bricks(const hww34::Collector &hww,
+                                           const central33::CentralCollector &c33,
+                                           int max_trie_p, bool light_only,
+                                           const string &brick_profile = "stock") {
+  vector<RootBrick> bricks;
+  set<string> seen_brick_roots;
+  DeltaCache static_deltas;
+  auto add_root_family = [&](const string &prim, int min_m) {
+    set<string> rots;
+    string th = theta_word(prim);
+    for (const string &u : {prim, inv_word(prim), th, inv_word(th)}) {
+      int p = int(u.size());
+      string uu = u + u;
+      for (int j = 0; j < p; ++j) rots.insert(uu.substr(j, p));
+    }
+    for (const string &s : rots) {
+      if (!seen_brick_roots.insert(s).second) continue;
+      string s_inv = inv_word(s);
+      string s5_inv;
+      s5_inv.reserve(5 * s.size());
+      for (int k = 0; k < 5; ++k) s5_inv += s_inv;
+      central33::ZVec zd = fifth_delta(static_deltas, hww, c33, s, s5_inv, true);
+      bricks.push_back(RootBrick{s, s5_inv, int(s.size()), min_m, zd});
+    }
+  };
+  int eff_trie_p = light_only ? min(max_trie_p, 5) : max_trie_p;
+  for (const string &pr : enumerate_primitive_cyc_roots(eff_trie_p)) {
+    int p = int(pr.size());
+    int min_m = (p <= 2) ? 1 : (p <= 5 ? 2 : 3);
+    add_root_family(pr, min_m);
+  }
+  if (!light_only) {
+    for (const string &ha : {string("AABAAbaaBaabb"), string("AABAAbbaaBaab"),
+                             string("AABabab"), string("AAbABAbAbb"),
+                             string("AABaBab"), string("AABAbABABB"),
+                             string("AABAbaBaaB"), string("ABaBBaBBBab")}) {
+      string enc = encode_str(ha);
+      add_root_family(enc, max(4, int(enc.size()) - 3));
+    }
+    if (brick_profile == "compact33") {
+      // codex-8e3d's 6 rank-completing heavy families (theta-closed -> compact rank-33 static move set)
+      for (const string &ha : {string("AABabb"), string("ABABab"), string("AABBab"),
+                               string("AAbbab"), string("ABAbaBB"), string("AABabAB")}) {
+        string enc = encode_str(ha);
+        add_root_family(enc, max(3, int(enc.size()) - 3));
+      }
+    }
+  }
+  return bricks;
+}
+
+// Base-5 packing and sound admissible BFS lower-bound table for the 10-coord heavy tail z[23..32] in F_5^10.
+static inline uint32_t pack_heavy_tail(const central33::ZVec &z) {
+  uint32_t code = 0;
+  for (int q = 32; q >= 23; --q) code = code * 5U + uint32_t(z[q] % 5);
+  return code;
+}
+static inline uint32_t add_heavy_tail(uint32_t a, uint32_t b) {
+  uint32_t out = 0, mult = 1;
+  for (int i = 0; i < 10; ++i) {
+    uint32_t da = a % 5U, db = b % 5U;
+    a /= 5U; b /= 5U;
+    uint32_t s = da + db;
+    if (s >= 5U) s -= 5U;
+    out += s * mult;
+    mult *= 5U;
+  }
+  return out;
+}
+static inline uint32_t sub_heavy_tail(uint32_t a, uint32_t b) {
+  uint32_t out = 0, mult = 1;
+  for (int i = 0; i < 10; ++i) {
+    uint32_t da = a % 5U, db = b % 5U;
+    a /= 5U; b /= 5U;
+    uint32_t d = (da >= db) ? (da - db) : (da + 5U - db);
+    out += d * mult;
+    mult *= 5U;
+  }
+  return out;
+}
+
+// T exchanges L and R. In coordinates relative to R, the reflected
+// endpoint has tail t(L R^-1) + T_*(t(w R^-1)). The first 23 basis
+// fifth powers have roots of length at most five, so their images
+// contribute no heavy tail. Check this when building the ten columns.
+struct TailReflection {
+  uint32_t offset;
+  array<uint32_t, 10> columns{};
+
+  TailReflection(const LetterMap &m, uint32_t t0, const hww34::Collector &hww,
+                 const central33::CentralCollector &c33) : offset(t0) {
+    for (int q = 0; q < 33; ++q) {
+      string r = reflect_linear(m, encode_str(central33::basis_roots_ascii()[q]));
+      uint32_t t = pack_heavy_tail(c33.coords_encoded(hww, r + r + r + r + r));
+      if (q >= 23) columns[q - 23] = t;
+      else if (t != 0) std::abort();
+    }
+  }
+
+  uint32_t operator()(uint32_t t) const {
+    uint32_t out = offset;
+    for (uint32_t col : columns) {
+      for (uint32_t n = t % 5; n; --n) out = add_heavy_tail(out, col);
+      t /= 5;
+    }
+    return out;
+  }
+};
+
+struct HeavyTailReachTable {
+  static constexpr uint32_t kNumTails = 9765625U; // 5^10
+  vector<uint8_t> dist;
+  int complete_radius = 0;
+
+  void build(const vector<central33::ZVec> &moves, int max_depth = 3, size_t max_states = 250000) {
+    dist.assign(kNumTails, uint8_t(0xFF));
+    complete_radius = 0;
+    vector<uint32_t> deltas;
+    {
+      unordered_set<uint32_t> uniq;
+      for (const auto &move : moves) {
+        uint32_t t = pack_heavy_tail(move);
+        if (t != 0U && uniq.insert(t).second) deltas.push_back(t);
+      }
+    }
+    dist[0U] = 0;
+    size_t visited_cnt = 1;
+    if (deltas.empty()) {
+      complete_radius = 1000000;
+      return;
+    }
+    vector<uint32_t> frontier = {0U};
+    for (int d = 1; d <= max_depth && !frontier.empty(); ++d) {
+      vector<uint32_t> nxt;
+      bool overflow = false;
+      for (uint32_t cur : frontier) {
+        for (uint32_t del : deltas) {
+          uint32_t nb = add_heavy_tail(cur, del);
+          if (dist[nb] == 0xFF) {
+            if (visited_cnt >= max_states) {
+              overflow = true;
+              break;
+            }
+            dist[nb] = uint8_t(d);
+            ++visited_cnt;
+            nxt.push_back(nb);
+          }
+        }
+        if (overflow) break;
+      }
+      if (overflow) break;
+      complete_radius = d;
+      frontier = std::move(nxt);
+    }
+  }
+
+  inline int lb_dist(uint32_t diff_code) const {
+    uint8_t v = dist[diff_code];
+    if (v != 0xFF && int(v) <= complete_radius) return int(v);
+    return complete_radius + 1;
+  }
+
+  inline bool can_bridge_in(uint32_t t_next, const vector<uint32_t> &opp_tails, int rem_steps) const {
+    if (rem_steps > complete_radius || opp_tails.size() > 4096) return true;
+    for (uint32_t to : opp_tails) {
+      if (lb_dist(sub_heavy_tail(t_next, to)) <= rem_steps) return true;
+    }
+    return false;
+  }
+};
 
 #ifndef BBEAM_LIBRARY_ONLY
 int main(int argc, char **argv) {
@@ -857,11 +1271,13 @@ int main(int argc, char **argv) {
   bool light_only = false;
   bool no_mirror = false;
   bool pair_guide = false;
-  string req_mirror_aut = "";
+  bool tail_prune = false;
+  bool excursion = false;
+  optional<string> req_mirror_aut;
+  string brick_profile = "stock";
 
   const string J2_ascii = "aabABABaBBabAbABababABBABaBabAABabbabAbbAB";
   const string Y1_ascii = "AABAAbaaBaabb";
-  const string Y2_ascii = "AABAAbbaaBaab";
 
   set<string> seen_flags;
   for (int i = 1; i < argc; ++i) {
@@ -871,7 +1287,7 @@ int main(int argc, char **argv) {
       return 2;
     }
     if (arg == "--version") {
-      printf("bbeam-v9\n");
+      printf("bbeam-v10\n");
       return 0;
     } else if (arg == "--class" && i + 1 < argc) nilp_c = solver_cli::positive_int(arg, argv[++i]);
     else if (arg == "--beam" && i + 1 < argc) beam_width = solver_cli::positive_int(arg, argv[++i]);
@@ -888,8 +1304,11 @@ int main(int argc, char **argv) {
     else if (arg == "--telemetry" && i + 1 < argc) telemetry_path = argv[++i];
     else if (arg == "--name" && i + 1 < argc) job_name = argv[++i];
     else if (arg == "--light-only") light_only = true;
+    else if (arg == "--excursion") excursion = true;
     else if (arg == "--no-mirror") no_mirror = true;
     else if (arg == "--pair-guide") pair_guide = true;
+    else if (arg == "--tail-prune") tail_prune = true;
+    else if (arg == "--brick-profile" && i + 1 < argc) brick_profile = argv[++i];
     else if (arg == "--mirror-aut" && i + 1 < argc) req_mirror_aut = argv[++i];
     else if (arg == "--max-trie-p" && i + 1 < argc) {
       const string p = argv[++i];
@@ -905,6 +1324,19 @@ int main(int argc, char **argv) {
     }
   }
 
+  if (brick_profile != "stock" && brick_profile != "compact33") {
+    cerr << "ERROR: --brick-profile must be 'stock' or 'compact33', got: " << brick_profile << "\n";
+    return 2;
+  }
+  if (brick_profile == "compact33" && (light_only || max_trie_p != 5)) {
+    cerr << "ERROR: --brick-profile compact33 requires default --max-trie-p 5 and cannot combine with --light-only\n";
+    return 2;
+  }
+  if (tail_prune && mode != "bidir-eq") {
+    cerr << "ERROR: --tail-prune is only valid in --mode bidir-eq\n";
+    return 2;
+  }
+
   if ((nilp_c != 3 && nilp_c != 4) || beam_width < 1 || max_steps < 1 || max_len < 1 ||
       (mode != "collapse" && mode != "bidir-conj" && mode != "bidir-eq") ||
       !std::isfinite(alpha) || !std::isfinite(beta_per) || !std::isfinite(zeta_cent) ||
@@ -913,20 +1345,20 @@ int main(int argc, char **argv) {
     cerr << "ERROR: invalid CLI numeric/mode arguments (weights must be finite and >= 0)\n";
     return 2;
   }
+  if (excursion && (mode != "collapse" || max_steps < 2)) {
+    cerr << "ERROR: --excursion requires collapse mode and at least two steps\n";
+    return 2;
+  }
+  if (req_mirror_aut && (mode != "collapse" || no_mirror)) {
+    cerr << "ERROR: --mirror-aut is only allowed in collapse mode without --no-mirror\n";
+    return 2;
+  }
   if ((mode == "bidir-eq" && (!has_lhs || !has_rhs || has_word_a || has_word_b)) ||
       (mode != "bidir-eq" && (has_lhs || has_rhs || pair_guide)) || (mode == "collapse" && has_word_b)) {
     cerr << "ERROR: endpoint flags incompatible with --mode " << mode << "\n";
     return 2;
   }
-  if (seen_flags.count("--mirror-aut")) {
-    const auto &auts = get_wb2_auts();
-    if (mode != "collapse" || no_mirror ||
-        none_of(auts.begin(), auts.end(), [&](const auto &a) { return a.first == req_mirror_aut; })) {
-      cerr << "ERROR: invalid or incompatible --mirror-aut\n";
-      return 2;
-    }
-  }
-  const CyclicScoreWeights cyc_weights{alpha, beta_per, gamma_syl, zeta_cent, eta_rep};
+  CyclicScoreWeights cyc_weights{alpha, beta_per, gamma_syl, zeta_cent, eta_rep};
 
   auto t_boot = chrono::steady_clock::now();
   BurnsideQuotientDFA dfa;
@@ -938,41 +1370,7 @@ int main(int argc, char **argv) {
   c33.init(hww);
 
   // Build RootBricks and 4-way Trie (automatically closed under <rot, inv, theta> without duplicate bricks!)
-  vector<RootBrick> bricks;
-  FifthDeltas deltas;
-  set<string> seen_brick_roots;
-  auto add_root_family = [&](const string &prim, int min_m) {
-    set<string> rots;
-    string th = theta_word(prim);
-    for (const string &u : {prim, inv_word(prim), th, inv_word(th)}) {
-      int p = int(u.size());
-      string uu = u + u;
-      for (int j = 0; j < p; ++j) rots.insert(uu.substr(j, p));
-    }
-    for (const string &s : rots) {
-      if (!seen_brick_roots.insert(s).second) continue;
-      string s_inv = inv_word(s);
-      string s5_inv;
-      s5_inv.reserve(5 * s.size());
-      for (int k = 0; k < 5; ++k) s5_inv += s_inv;
-      central33::ZVec zd = deltas.get(hww, c33, s, s5_inv);
-      bricks.push_back(RootBrick{s, s5_inv, int(s.size()), min_m, zd});
-    }
-  };
-  int eff_trie_p = light_only ? min(max_trie_p, 5) : max_trie_p;
-  for (const string &pr : enumerate_primitive_cyc_roots(eff_trie_p)) {
-    int p = int(pr.size());
-    int min_m = (p <= 2) ? 1 : (p <= 5 ? 2 : 3);
-    add_root_family(pr, min_m);
-  }
-  if (!light_only) {
-    for (const string &ha : {Y1_ascii, Y2_ascii, string("AABabab"), string("AAbABAbAbb"),
-                             string("AABaBab"), string("AABAbABABB"), string("AABAbaBaaB"),
-                             string("ABaBBaBBBab")}) {
-      string enc = encode_str(ha);
-      add_root_family(enc, max(4, int(enc.size()) - 3));
-    }
-  }
+  vector<RootBrick> bricks = build_root_bricks(hww, c33, max_trie_p, light_only, brick_profile);
 
   vector<BrickTrieNode> trie(1);
   for (int bid = 0; bid < int(bricks.size()); ++bid) {
@@ -989,6 +1387,7 @@ int main(int argc, char **argv) {
     trie[cur].brick_ids.push_back(bid);
   }
 
+  int beam_peak = 0;
   auto log_telemetry = [&](int step, const string &status, int start_len, int min_len, int cur_len,
                            int min_fox, size_t visited_sz, double dt_s, int meet_len = -1) {
     if (telemetry_path.empty()) return;
@@ -1001,6 +1400,10 @@ int main(int argc, char **argv) {
        << ",\"min_len\":" << min_len << ",\"cur_len\":" << cur_len << ",\"max_len\":" << max_len
        << ",\"min_fox\":" << min_fox << ",\"visited\":" << visited_sz << ",\"step_s\":" << dt_s
        << ",\"elapsed_s\":" << elapsed;
+    if (mode == "collapse") {
+      tf << ",\"beam_peak\":" << beam_peak;
+      if (excursion) tf << ",\"goal_len\":" << max(0, cyc_weights.goal);
+    }
     if (meet_len >= 0) tf << ",\"meet_len\":" << meet_len;
     tf << "}\n" << flush;
     if (!tf) {
@@ -1024,33 +1427,60 @@ int main(int argc, char **argv) {
     vector<central33::ZVec> brick_deltas;
     brick_deltas.reserve(bricks.size());
     for (const auto &rb : bricks) brick_deltas.push_back(rb.z_delta);
-    if (!in_central33_brick_span(brick_deltas, c33.coords_encoded(hww, diff_LR))) {
-      cerr << "ERROR: Central33 span obstruction: lhs * rhs^-1 lies outside F_5^33 span of static root bricks "
-              "(use --max-trie-p 6)!\n";
+    LinearJoins joins(start_L, start_R);
+    if (no_mirror) joins.mirrors.clear();
+    // Signed reversals preserve the complete light families. A reflected
+    // special root need not itself occur in the static trie.
+    DeltaCache reflected_deltas;
+    const int eff_trie_p = light_only ? min(max_trie_p, 5) : max_trie_p;
+    for (const auto &m : joins.mirrors) {
+      for (const auto &rb : bricks) {
+        if (rb.p <= eff_trie_p) continue;
+        brick_deltas.push_back(fifth_delta(reflected_deltas, hww, c33,
+                                           reflect_linear(m, rb.s), reflect_linear(m, rb.s5_inv)));
+      }
+    }
+    const central33::ZVec z_diff_0 = c33.coords_encoded(hww, diff_LR);
+    if (!in_central33_brick_span(brick_deltas, z_diff_0)) {
+      cerr << "ERROR: Central33 span obstruction: lhs * rhs^-1 lies outside F_5^33 span of available root bricks "
+              "(use --brick-profile compact33 or --max-trie-p 6)!\n";
       return 2;
+    }
+
+    HeavyTailReachTable tail_tbl;
+    vector<TailReflection> reflections;
+    if (tail_prune) {
+      tail_tbl.build(brick_deltas, 3, 250000);
+      for (const auto &m : joins.mirrors)
+        reflections.emplace_back(m, pack_heavy_tail(z_diff_0), hww, c33);
     }
 
     vector<HistoryNode> history;
     unordered_map<string, int> reached_L, reached_R;
+    unordered_set<uint32_t> tails_L, tails_R;
     IncrementalFoxWorkspace ws0(dfa.num_states);
     vector<uint32_t> tmp_pref;
 
     const int start_fox = ws0.seed_parent(dfa, diff_LR, tmp_pref);
-    history.push_back({-1, 0, "", start_L, start_fox, c5_syllable_count(start_L, false), {}, 0, 0, 0});
+    const central33::ZVec z_zero{};
+    history.push_back({-1, 0, "", start_L, start_fox, c5_syllable_count(start_L, false), z_diff_0, 0, 0, 0});
     reached_L[start_L] = 0;
+    tails_L.insert(pack_heavy_tail(z_diff_0));
 
-    history.push_back({-1, 0, "", start_R, start_fox, c5_syllable_count(start_R, false), {}, 1, 0, 0});
+    history.push_back({-1, 0, "", start_R, start_fox, c5_syllable_count(start_R, false), z_zero, 1, 0, 0});
     reached_R[start_R] = 1;
+    tails_R.insert(0U);
 
-    if (start_L == start_R) {
-      log_telemetry(0, "SOLVED", 0, 0, 0, 0, 2, 0.0, int(start_L.size()));
-      cout << "MODE: BIDIR_EQ\n[PATH LHS]\nStart (len " << start_L.size() << "): " << decode_str(start_L)
-           << "\n[PATH RHS]\nStart (len " << start_R.size() << "): " << decode_str(start_R) << "\n";
+    const int start_gap = int(diff_LR.size());
+    auto finish = [&](double dt) {
+      auto [depth, meet_len] = joins.emit(cout, history);
+      log_telemetry(depth, "SOLVED", start_gap, 0, 0, 0, reached_L.size() + reached_R.size(), dt, meet_len);
       return 0;
-    }
+    };
+    if (joins.offer(start_L, 0, 0, max_steps, max_len, reached_L, reached_R) ||
+        joins.offer(start_R, 1, 1, max_steps, max_len, reached_R, reached_L)) return finish(0.0);
 
     vector<int> beam_L = {0}, beam_R = {1};
-    const int start_gap = int(diff_LR.size());
     int min_gap = start_gap;
     int last_cur_gap = start_gap;
     int min_fox_eq = start_fox;
@@ -1060,13 +1490,29 @@ int main(int argc, char **argv) {
     for (int step = 1; step <= max_steps && (!beam_L.empty() || !beam_R.empty()); ++step) {
       auto ts = chrono::steady_clock::now();
       steps_done = step;
-      int hit_L = -1, hit_R = -1;
+      bool met = false;
 
-      for (int side = 0; side < 2 && hit_L < 0; ++side) {
+      for (int side = 0; side < 2 && !met; ++side) {
         vector<int> &cur_beam = (side == 0) ? beam_L : beam_R;
         auto &own_map = (side == 0) ? reached_L : reached_R;
         auto &opp_map = (side == 0) ? reached_R : reached_L;
+        auto &own_tails = (side == 0) ? tails_L : tails_R;
+        const auto &opp_tails_set = (side == 0) ? tails_R : tails_L;
         if (cur_beam.empty()) continue;
+
+        const central33::ZVec opp_z_ref = history[(side == 0) ? rep_R : rep_L].z_cent;
+        // A reflected mate may come from this same layer on either side.
+        // Its parent has already been reached, and it has one more turn
+        // than this candidate. Balancing changes only the light digits.
+        const int64_t rem_steps = 2LL * (max_steps - step) + (side == 0 || !reflections.empty());
+        vector<uint32_t> opp_tails_vec;
+        const bool prune_active = tail_prune && rem_steps <= tail_tbl.complete_radius &&
+            opp_tails_set.size() + reflections.size() * own_tails.size() <= 4096;
+        if (prune_active) {
+          opp_tails_vec.assign(opp_tails_set.begin(), opp_tails_set.end());
+          for (const auto &reflect : reflections)
+            for (auto t : own_tails) opp_tails_vec.push_back(reflect(t));
+        }
 
         struct LinCand {
           double score;
@@ -1074,6 +1520,7 @@ int main(int argc, char **argv) {
           int syl_n;
           int parent_idx;
           int pos;
+          central33::ZVec z_next;
           string s_root;
           string next_w;
           bool operator<(const LinCand &o) const {
@@ -1097,8 +1544,6 @@ int main(int argc, char **argv) {
             vector<uint32_t> pref;
 
             auto push_c = [&](LinCand &&c) {
-              uint64_t h = wyhash_str(c.next_w);
-              if (!seen.insert(h) || own_map.count(c.next_w)) return;
               if (opp_map.count(c.next_w)) {
                 prio.push_back(std::move(c));
                 return;
@@ -1118,6 +1563,7 @@ int main(int argc, char **argv) {
               if (bi >= int(cur_beam.size())) break;
               int h_idx = cur_beam[bi];
               const string &w = history[h_idx].word;
+              const central33::ZVec &parent_z = history[h_idx].z_cent;
               const int n = int(w.size());
               const string &opp_ref = (side == 0) ? start_R : start_L;
               fws.seed_parent(dfa, w, pref, &opp_ref);
@@ -1137,16 +1583,31 @@ int main(int argc, char **argv) {
                     int k = d + 1;
                     while (pos + k < n && k < 5 * rb.p && w[pos + k] == rb.s[k % rb.p]) ++k;
                     int est = n + 5 * rb.p - 2 * k;
-                    // The length identity is exact only when neither the whole fifth power nor the word suffix
-                    // was consumed; otherwise outer cancellation can shrink the result further, so never pre-prune.
-                    if (k < 5 * rb.p && pos + k < n && est > max_len + 4LL) continue;
+                    if (k < 5 * rb.p && est > max_len) continue;
+                    central33::ZVec zn = c33.step_z(parent_z, rb.z_delta, false);
+                    if (prune_active && !tail_tbl.can_bridge_in(pack_heavy_tail(zn), opp_tails_vec, rem_steps)) {
+                      continue;
+                    }
+                    string nw;
+                    nw.reserve(est);
+                    nw.append(w, 0, pos).append(rb.s5_inv, 0, 5 * rb.p - k).append(w, pos + k);
+                    // The preceding letter cannot cancel a remaining brick (left-extension
+                    // check above). Only deleting a full brick can expose a new free seam.
+                    if (k == 5 * rb.p) nw = free_reduce(nw);
+                    if (int(nw.size()) > max_len || !seen.insert(wyhash_str(nw)) || own_map.count(nw)) continue;
                     int fn = fws.eval_delta(dfa, hi, rb.s5_inv);
-                    string nw = free_reduce(w.substr(0, pos) + rb.s5_inv.substr(0, 5 * rb.p - k) + w.substr(pos + k));
-                    if (int(nw.size()) > max_len) continue;
                     int syl = c5_syllable_count(nw, false);
-                    int pbon = periodic_bonus(nw, false);
-                    double sc = double(fn) + alpha * double(nw.size()) + gamma_syl * double(syl) - beta_per * double(pbon);
-                    push_c(LinCand{sc, fn, syl, h_idx, pos, rb.s, std::move(nw)});
+                    int pbon = repeat_scores<false>(nw).periodic;
+                    central33::ZVec z_gap{};
+                    for (int q = 0; q < 33; ++q) {
+                      int dq = int(zn[q]) - int(opp_z_ref[q]);
+                      if (dq < 0) dq += 5;
+                      z_gap[q] = uint8_t(dq);
+                    }
+                    int zcost = central33::CentralCollector::lee_cost(z_gap, 3);
+                    double sc = double(fn) + alpha * double(nw.size()) + gamma_syl * double(syl) +
+                                zeta_cent * double(zcost) - beta_per * double(pbon);
+                    push_c(LinCand{sc, fn, syl, h_idx, pos, zn, rb.s, std::move(nw)});
                   }
                 }
               }
@@ -1167,12 +1628,11 @@ int main(int argc, char **argv) {
         for (auto &c : merged) {
           if (own_map.count(c.next_w)) continue;
           int nid = int(history.size());
-          history.push_back({c.parent_idx, c.pos, c.s_root, c.next_w, c.fox_n, c.syl_n, {}, uint8_t(side), 0, 0});
+          history.push_back({c.parent_idx, c.pos, c.s_root, c.next_w, c.fox_n, c.syl_n, c.z_next, uint8_t(side), 0, 0});
           own_map[c.next_w] = nid;
-          auto it = opp_map.find(c.next_w);
-          if (it != opp_map.end()) {
-            hit_L = (side == 0) ? nid : it->second;
-            hit_R = (side == 0) ? it->second : nid;
+          own_tails.insert(pack_heavy_tail(c.z_next));
+          if (joins.offer(c.next_w, nid, side, max_steps - step, max_len, own_map, opp_map)) {
+            met = true;
             break;
           }
           if (int(nxt_beam.size()) < half_beam) nxt_beam.push_back(nid);
@@ -1181,7 +1641,7 @@ int main(int argc, char **argv) {
         // actual word overlap with the opposite frontier. This can still
         // distinguish order when the initial Fox difference vanishes.
         // No history growth while the two trees hold views into it.
-        if (pair_guide && hit_L < 0 && half_beam >= 2 && int(nxt_beam.size()) == half_beam) {
+        if (pair_guide && !met && half_beam >= 2 && int(nxt_beam.size()) == half_beam) {
           const auto &opposite = side == 0 ? beam_R : beam_L;
           const auto &seed = side == 0 ? start_R : start_L;
           FrontierDistance prefix(false, seed), suffix(true, seed);
@@ -1197,6 +1657,7 @@ int main(int argc, char **argv) {
             const auto &w = history[id].word;
             ranked.emplace_back(min(prefix.distance(w), suffix.distance(w)), id);
           }
+          assert(ranked.size() >= size_t(quota));
           partial_sort(ranked.begin(), ranked.begin() + quota, ranked.end());
           for (int i = 0; i < quota; ++i) nxt_beam.push_back(ranked[i].second);
         }
@@ -1204,6 +1665,7 @@ int main(int argc, char **argv) {
       }
 
       double dt = chrono::duration<double>(chrono::steady_clock::now() - ts).count();
+      if (met) return finish(dt);
       // Track the best surviving word on EACH side against the opposite side's retained representative (its last
       // non-empty best, initially its seed), so metrics still move when one side's beam dies out.
       if (!beam_L.empty()) rep_L = beam_L[0];
@@ -1214,29 +1676,8 @@ int main(int argc, char **argv) {
       // Candidate scores use the opposite seed. Measure the actual retained pair here.
       min_fox_eq = min(min_fox_eq, ws0.seed_parent(dfa, diff, tmp_pref));
       last_cur_gap = cur_gap;
-      const int meet_len = (hit_L >= 0) ? int(history[hit_L].word.size()) : -1;
-      log_telemetry(step, hit_L >= 0 ? "SOLVED" : "RUNNING", start_gap, hit_L >= 0 ? 0 : min_gap,
-                    hit_L >= 0 ? 0 : cur_gap, hit_L >= 0 ? 0 : min_fox_eq,
-                    reached_L.size() + reached_R.size(), dt, meet_len);
-
-      if (hit_L >= 0) {
-        auto print_lin = [&](const char *hdr, int leaf) {
-          vector<int> p;
-          for (int x = leaf; x != -1; x = history[x].parent_idx) p.push_back(x);
-          reverse(p.begin(), p.end());
-          cout << "[" << hdr << "]\n";
-          cout << "Start (len " << history[p[0]].word.size() << "): " << decode_str(history[p[0]].word) << "\n";
-          for (size_t i = 1; i < p.size(); ++i) {
-            const auto &nd = history[p[i]];
-            cout << "  LinearTurn " << i << ": pos=" << nd.rot_or_pos << ", insert ("
-                 << decode_str(nd.s_root) << ")^-5 -> len " << nd.word.size() << "\n";
-          }
-        };
-        cout << "MODE: BIDIR_EQ\n";
-        print_lin("PATH LHS", hit_L);
-        print_lin("PATH RHS", hit_R);
-        return 0;
-      }
+      log_telemetry(step, "RUNNING", start_gap, min_gap, cur_gap, min_fox_eq,
+                    reached_L.size() + reached_R.size(), dt);
     }
     log_telemetry(steps_done, "FINISHED_NO_HIT", start_gap, min_gap, last_cur_gap, min_fox_eq,
                   reached_L.size() + reached_R.size(), 0.0);
@@ -1263,6 +1704,21 @@ int main(int argc, char **argv) {
       true_start_B = canon_rot(cyc_reduce(y1_5));
     } else {
       true_start_B = canon_rot(cyc_reduce(encode_str(word_b)));
+    }
+  }
+
+  // Validate an explicit collapse mirror even for a zero-turn proof.
+  vector<pair<string, LetterMap>> active_mirrors;
+  if (!no_mirror && !bidir_conj) {
+    const string inv_c = canon_rot(inv_word(true_start_A));
+    for (const auto &pr : get_wb2_auts()) {
+      if (req_mirror_aut && pr.first != *req_mirror_aut) continue;
+      if (canon_rot(apply_wb2_enc(pr.second, true_start_A)) == inv_c) active_mirrors.push_back(pr);
+    }
+    if (req_mirror_aut && active_mirrors.empty()) {
+      cerr << "ERROR: requested --mirror-aut " << *req_mirror_aut
+           << " is invalid or does not map target to target^-1 cyclically!\n";
+      return 2;
     }
   }
 
@@ -1303,38 +1759,11 @@ int main(int argc, char **argv) {
 
   // Automatic <theta> 2x deduplication when theta fixes true_start_A cyclically (and single-target mode)
   bool use_theta = (!bidir_conj && canon_rot(theta_word(true_start_A)) == true_start_A);
-  // Verified two-path mirror test across ALL matching W(B_2) signed generator automorphisms (or explicit --mirror-aut)!
-  vector<pair<string, array<uint8_t, 4>>> active_mirrors;
   string solved_mirror_ascii = "aBAb";
   array<uint8_t, 4> solved_mirror_enc = {0, 3, 2, 1};
-  if (!no_mirror && !bidir_conj) {
-    const auto &wb2_auts = get_wb2_auts();
-    string inv_c = canon_rot(inv_word(true_start_A));
-    if (!req_mirror_aut.empty()) {
-      bool ok = false;
-      for (const auto &pr : wb2_auts) {
-        if (pr.first == req_mirror_aut && canon_rot(apply_wb2_enc(pr.second, true_start_A)) == inv_c) {
-          active_mirrors.push_back(pr);
-          ok = true;
-          break;
-        }
-      }
-      if (!ok) {
-        cerr << "ERROR: requested --mirror-aut " << req_mirror_aut
-             << " is invalid or does not map target to target^-1 cyclically!\n";
-        return 2;
-      }
-    } else {
-      for (const auto &pr : wb2_auts) {
-        if (canon_rot(apply_wb2_enc(pr.second, true_start_A)) == inv_c) {
-          active_mirrors.push_back(pr);
-        }
-      }
-    }
-    // <theta> unfolding is specific to tau_b (aBAb); disable use_theta whenever any non-tau_b mirror is active
-    for (const auto &pr : active_mirrors) {
-      if (pr.first != "aBAb") use_theta = false;
-    }
+  // <theta> unfolding is specific to tau_b (aBAb).
+  for (const auto &pr : active_mirrors) {
+    if (pr.first != "aBAb") use_theta = false;
   }
 
   auto canon_key = [&](const string &cyc, uint8_t &theta_flag) -> string {
@@ -1383,12 +1812,26 @@ int main(int argc, char **argv) {
 
   int global_min_len = int(true_start_A.size());
   int last_cur_len = global_min_len;
+  beam_peak = global_min_len;
   int global_min_fox = fn0;
   int steps_completed = 0;
+  // Central coordinates affect the ranking only. Retain all preflights
+  // above even when their weight is zero. Each worker owns its cache.
+  const bool rank_c33 = use_c33 && zeta_cent > 0;
+  vector<DeltaCache> worker_deltas(n_threads);
 
   for (int step = 1; step <= max_steps && (!beam_A.empty() || !beam_B.empty()); ++step) {
     auto ts = chrono::steady_clock::now();
     steps_completed = step;
+    if (excursion) {
+      // Spend the first third climbing, then give the descent twice as
+      // many steps. Only the ranking changes, never the admissible moves.
+      const int peak_step = max(1, max_steps / 3);
+      const int start = int(true_start_A.size());
+      cyc_weights.goal = step <= peak_step
+          ? start + int(int64_t(max_len - start) * step / peak_step)
+          : int(int64_t(max_len) * (max_steps - step) / (max_steps - peak_step));
+    }
     int solved_A = -1, solved_B = -1;
     bool is_mirror_solve = false;
 
@@ -1412,8 +1855,7 @@ int main(int argc, char **argv) {
           FlatSeenFilter local_seen;
           IncrementalFoxWorkspace fws(dfa.num_states);
           vector<uint32_t> pref_st;
-          unordered_map<string, central33::ZVec> dyn_z_cache;
-          dyn_z_cache.reserve(4096);
+          auto &dyn_z_cache = worker_deltas[tid];
 
           while (true) {
             int bi = next_bi.fetch_add(1, memory_order_relaxed);
@@ -1421,7 +1863,7 @@ int main(int argc, char **argv) {
             int h_idx = cur_beam[bi];
             expand_cyclic_parent_production(
                 h_idx, history[h_idx].word, history[h_idx].z_cent, dfa, hww, c33, bricks, trie,
-                use_c33, use_theta, light_only, bidir_conj, max_len, global_min_len, local_cap,
+                rank_c33, use_theta, light_only, bidir_conj, max_len, global_min_len, local_cap,
                 cyc_weights, own_map, opp_map, local_seen, fws, pref_st, dyn_z_cache, loc, prio,
                 active_mirrors.empty() ? nullptr : &mirrors);
           }
@@ -1534,7 +1976,11 @@ int main(int argc, char **argv) {
     // Keep the most recent nonempty A frontier even if it dies before B.
     if (!beam_A.empty()) {
       last_cur_len = int(history[beam_A[0]].word.size());
-      for (int id : beam_A) last_cur_len = min(last_cur_len, int(history[id].word.size()));
+      for (int id : beam_A) {
+        const int len = int(history[id].word.size());
+        last_cur_len = min(last_cur_len, len);
+        beam_peak = max(beam_peak, len);
+      }
     }
     if (solved_A >= 0) {
       // Report the actual meeting word (non-empty for BIDIR_CONJ / MIRROR) separately from the success flag.

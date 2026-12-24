@@ -118,12 +118,63 @@ class DashboardBindingTest(unittest.TestCase):
         self.assertIn("min_sampled_gap=7", text)
 
     @unittest.skipUnless(shutil.which("node"), "optional browser-script smoke test needs Node")
+    def test_excursion_progress(self):
+        from unittest.mock import patch
+        claim = {"mode": "collapse", "target": "aaaaa"}
+        sig = dict(SIG, claim=claim, excursion=True, zeta=0)
+        with patch.dict(globals(), JOB="j2_excursion_210", CLAIM=claim, SIG=sig):
+            h = host(phase="RUNNING")
+            h["telemetry"][0].update(mode="collapse", beam_peak=210, goal_len=105)
+            st = snapshot(h)
+            self.assertIn("beam_peak=210 goal=105", dashboard.render_terminal_snapshot(st))
+            nodes = self.refresh_nodes(st)
+            for section in ("running-tbody", "all-searches-tbody"):
+                self.assertIn("longest retained 210, target now 105", nodes[section]["innerHTML"])
+
+    @unittest.skipUnless(shutil.which("node"), "optional browser-script smoke test needs Node")
+    def test_finished_search_retains_measured_peak_only(self):
+        from unittest.mock import patch
+        claim = {"mode": "collapse", "target": "aaaaa"}
+        sig = dict(SIG, claim=claim, excursion=True, zeta=0, max_len=210)
+        with patch.dict(globals(), JOB="j2_excursion_210", CLAIM=claim, SIG=sig):
+            h = host(phase="FINISHED_NO_HIT")
+            t = h["telemetry"][0]
+            t.update(mode="collapse", status="FINISHED_NO_HIT", step=90, max_steps=90,
+                     max_len=210, beam_peak=206, goal_len=0, min_len=42, cur_len=46)
+            queue = self.refresh_nodes(snapshot(h))["all-searches-tbody"]["innerHTML"]
+            self.assertIn("finished, no proof", queue)
+            self.assertIn("longest retained 206", queue)
+            self.assertNotIn("target now", queue)
+            del t["beam_peak"]
+            queue = self.refresh_nodes(snapshot(h))["all-searches-tbody"]["innerHTML"]
+            self.assertNotIn("longest retained", queue)
+            self.assertNotIn("target now", queue)
+
+        h = host(phase="FINISHED_NO_HIT")
+        h["telemetry"][0].update(status="FINISHED_NO_HIT", beam_peak=206, goal_len=0)
+        queue = self.refresh_nodes(snapshot(h))["all-searches-tbody"]["innerHTML"]
+        self.assertIn("smallest sampled leader gap 7", queue)
+        self.assertNotIn("longest retained", queue)
+        self.assertNotIn("target now", queue)
+
+    @unittest.skipUnless(shutil.which("node"), "optional browser-script smoke test needs Node")
     def test_real_refresh_function_uses_bound_status_and_counts(self):
         old = host("big", "RUNNING", claim={"mode": "collapse", "target": "bbbbb"})
         old.update(proof_scan_complete=False, proof_scan_error="budget expired")
         current = host("mega")
         current["verified_certs"] = [proof("r1")]
         st = snapshot(old, current)
+        nodes = self.refresh_nodes(st)
+        self.assertIn("0 current search workers", nodes["answers-box"]["innerHTML"])
+        self.assertIn("budget expired", nodes["machines-cards"]["innerHTML"])
+        self.assertNotIn("step 29", nodes["running-tbody"]["innerHTML"])
+        queue = nodes["all-searches-tbody"]["innerHTML"]
+        self.assertIn("retained proof", queue)
+        self.assertIn("run r1", queue)
+        self.assertIn("run r2: UNVERIFIED", queue)
+        self.assertNotIn("smallest sampled leader gap", queue)
+
+    def refresh_nodes(self, st):
         js = dashboard.HTML_PAGE.split("<script>", 1)[1].split("\nrefresh();", 1)[0]
         harness = """
 const st = JSON.parse(require("fs").readFileSync(0, "utf8"));
@@ -136,15 +187,7 @@ refresh().then(() => console.log(JSON.stringify(nodes)));
         result = subprocess.run(["node", "-e", js + harness], text=True, input=json.dumps(st),
                                 capture_output=True, timeout=10)
         self.assertEqual(result.returncode, 0, result.stderr)
-        nodes = json.loads(result.stdout)
-        self.assertIn("0 current search workers", nodes["answers-box"]["innerHTML"])
-        self.assertIn("budget expired", nodes["machines-cards"]["innerHTML"])
-        self.assertNotIn("step 29", nodes["running-tbody"]["innerHTML"])
-        queue = nodes["all-searches-tbody"]["innerHTML"]
-        self.assertIn("retained proof", queue)
-        self.assertIn("run r1", queue)
-        self.assertIn("run r2: UNVERIFIED", queue)
-        self.assertNotIn("smallest sampled leader gap", queue)
+        return json.loads(result.stdout)
 
 
 if __name__ == "__main__":

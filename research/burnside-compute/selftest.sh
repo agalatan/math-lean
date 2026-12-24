@@ -26,14 +26,18 @@ echo "[2/5] Running Python verifier unit & regression tests (under python3 -O) .
 python3 -O -m unittest discover -s "$HERE/tests" -p "test_verifier.py" -v
 
 echo "[3/5] Running Python finiteness, research-gems & §5a fleet lifecycle tests ..."
-for suite in test_dashboard_binding.py test_launch_recovery.py test_probe_history.py test_math_oracles.py test_products.py test_finiteness_and_gems.py; do
+for suite in test_dashboard_binding.py test_launch_recovery.py test_probe_history.py test_math_oracles.py test_products.py test_finiteness_and_gems.py \
+             test_finiteness_routes.py test_sos_review.py test_macro_review.py; do
     test -f "$HERE/tests/$suite"
     python3 -m unittest discover -s "$HERE/tests" -p "$suite" -v
 done
 
-echo "[4/5] Compiling production bbeam & c5bfs (-O3 -Wall -Wextra -Werror) and running deterministic (--threads 1) proofs ..."
+echo "[4/5] Compiling production bbeam, c5bfs & sos_sdp (-O3 -Wall -Wextra -Werror) and running deterministic (--threads 1) proofs ..."
 "$CXX" -O3 -std=c++17 -Wall -Wextra -Werror -pthread "$HERE/engine/bbeam.cpp" -o "$TMP/bbeam"
 "$CXX" -O3 -std=c++17 -Wall -Wextra -Werror -pthread "$HERE/engine/c5bfs.cpp" -o "$TMP/c5bfs"
+"$CXX" -O3 -std=c++17 -Wall -Wextra -Werror -pthread "$HERE/engine/sos_sdp.cpp" -o "$TMP/sos_sdp"
+"$TMP/sos_sdp" --basis v1 --iters 50 --denom 10000 --out "$TMP/sos_v1.json" >/dev/null
+python3 -O "$HERE/finiteness/sos_pincer.py" --certify-sdp "$TMP/sos_v1.json" >/dev/null
 
 BURNSIDE_TEST_BIN="$TMP" python3 "$HERE/tests/test_search_replay.py" -v
 

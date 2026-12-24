@@ -86,6 +86,48 @@ static int scratch_fox_l1(const BurnsideQuotientDFA &dfa, const string &w) {
   return ws.seed_parent(dfa, w, pref);
 }
 
+// Compare with scalar scores and replay each balancing turn in the free group.
+static void check_word(const string &w) {
+  auto cyclic = repeat_scores<true>(w);
+  assert(cyclic.periodic == periodic_bonus(w, true));
+  assert(cyclic.repeats == lag3_and_repeat_bonus(w));
+  assert(repeat_scores<false>(w).periodic == periodic_bonus(w, false));
+
+  string literal = free_reduce(w);
+  vector<LinearTurn> path;
+  auto balanced = balance_linear(literal, &path);
+  assert(balanced.turns == int(path.size()));
+  for (const auto &turn : path) {
+    assert(turn.root.size() == 1 && turn.pos >= 0 && turn.pos <= int(literal.size()));
+    literal.insert(turn.pos, 5, inv_word(turn.root)[0]);
+    literal = free_reduce(literal);
+    assert(int(literal.size()) == turn.length);
+  }
+  assert(literal == balanced.word);
+  assert(balance_linear(literal).turns == 0);
+  assert(int(literal.size()) <= 2 * c5_syllable_count(literal, false));
+}
+
+static void test_scores_and_turns() {
+  for (int n = 0; n <= 7; ++n) {
+    for (int bits = 0; bits < (1 << (2 * n)); ++bits) {
+      string w;
+      for (int j = 0; j < n; ++j) w.push_back(char((bits >> (2 * j)) & 3));
+      check_word(w);
+    }
+  }
+  mt19937 gen(836);
+  for (int n : {8, 24, 42, 63, 64, 65, 95, 127, 128, 129, 182, 255, 256, 257}) {
+    for (int p = 1; p <= n; ++p) {
+      string w;
+      for (int j = 0; j < n; ++j) w.push_back(j < p ? char(gen() & 3) : w[j - p]);
+      check_word(w);
+      w[gen() % n] ^= 2;  // Break a run, including runs crossing the cyclic cut.
+      check_word(w);
+    }
+  }
+}
+
 int main() {
   // Compare both overlap indexes against literal free reduction. Include
   // interior edge splits, duplicated words, empty words and shared stems.
@@ -114,6 +156,7 @@ int main() {
       }
     }
   }
+  test_scores_and_turns();
   cout << "[test_bbeam_core] 1. Testing hww34::Collector fast vs slow multiplication & kernel benchmarks ...\n";
   hww34::Collector hww;
   hww.init(4);
@@ -205,6 +248,7 @@ int main() {
   vector<string> p6_prims = enumerate_primitive_cyc_roots(6);
   assert(p6_prims.size() == 99); // 41 (p<=5) + 58 (p=6: (732 - 4 - 8 - 24)/12 = 58)
 
+  DeltaCache deltas;
   for (int trial = 0; trial < 40; ++trial) {
     string kw = (trial % 2 == 0) ? J2 : Eplus;
     // Conjugate kw by random 12-letter stem g: g * kw * g^-1
@@ -222,6 +266,13 @@ int main() {
 
     auto z_kw = c33.coords_encoded(hww, kw);
     auto z_delta = c33.coords_encoded(hww, s5_inv);
+    assert(fifth_delta(deltas, hww, c33, s, s5_inv) == z_delta);
+    auto count = deltas.size();
+    string rot = s.substr(1) + s.front(), rot5;
+    for (int i = 0; i < 5; ++i) rot5 += rot;
+    assert(fifth_delta(deltas, hww, c33, rot, inv_word(rot5)) == z_delta);
+    assert(fifth_delta(deltas, hww, c33, inv_word(rot), rot5) == c33.coords_encoded(hww, rot5));
+    assert(deltas.size() == count);
     assert(c33.step_z(z_kw, z_delta, false) == c33.coords_encoded(hww, child));
     assert(c33.step_z(z_kw, z_delta, true) == c33.coords_encoded(hww, theta_word(child)));
   }
@@ -437,7 +488,7 @@ int main() {
   {
     auto build_stock_bricks = [&](int max_p, bool l_only) {
       vector<RootBrick> bks;
-      FifthDeltas deltas;
+      DeltaCache deltas;
       set<string> seen_roots;
       auto add_fam = [&](const string &prim, int min_m) {
         set<string> rots;
@@ -452,7 +503,7 @@ int main() {
           string si = inv_word(s), s5_inv;
           for (int k = 0; k < 5; ++k) s5_inv += si;
           auto delta = c33.coords_encoded(hww, s5_inv);
-          assert(deltas.get(hww, c33, s, s5_inv) == delta);
+          assert(fifth_delta(deltas, hww, c33, s, s5_inv, true) == delta);
           bks.push_back(RootBrick{s, s5_inv, int(s.size()), min_m, delta});
         }
       };
@@ -559,6 +610,54 @@ int main() {
       auto quot_d2 = expand_layer(rep_p);
       assert(full_d2.size() == 92782 && quot_d2.size() == 92782);
       assert(full_d2 == quot_d2);
+    }
+
+    // Route 4 (Task #835): compact33 brick profile (full F_5^33 rank in far fewer bricks than max_trie_p=6)
+    // and sound admissible HeavyTailReachTable lower bounds!
+    {
+      auto bks_c33 = build_root_bricks(hww, c33, 5, false, "compact33");
+      assert(bks_c33.size() < bks6.size());
+      vector<central33::ZVec> del_c33;
+      del_c33.reserve(bks_c33.size());
+      for (const auto &rb : bks_c33) del_c33.push_back(rb.z_delta);
+      // Must span ALL 33 standard unit basis vectors e_0..e_32 in F_5^33!
+      for (int q = 0; q < 33; ++q) {
+        central33::ZVec eq{};
+        eq[q] = 1;
+        assert(in_central33_brick_span(del_c33, eq));
+      }
+      assert(in_central33_brick_span(del_c33, z_pos34));
+      assert(in_central33_brick_span(del_c33, z_s1));
+
+      HeavyTailReachTable tbl;
+      tbl.build(del_c33, 3, 250000);
+      assert(tbl.complete_radius >= 2);
+      assert(tbl.lb_dist(0U) == 0);
+      // Every single heavy brick's nonzero tail has exact distance 1, and add/sub round-trips cleanly.
+      uint32_t sample_t = 0U;
+      for (const auto &rb : bks_c33) {
+        uint32_t t = pack_heavy_tail(rb.z_delta);
+        if (t != 0U) {
+          assert(tbl.lb_dist(t) == 1);
+          assert(sub_heavy_tail(add_heavy_tail(t, t), t) == t);
+          sample_t = t;
+        }
+      }
+      assert(sample_t != 0U);
+      // Positive34 requires >= 3 heavy turns under compact33 (actually 4!), so cannot bridge in <= 2 turns.
+      uint32_t pos_tail = pack_heavy_tail(z_pos34);
+      assert(tbl.lb_dist(pos_tail) >= 3);
+      assert(!tbl.can_bridge_in(pos_tail, {0U}, 2));
+
+      // Regression: empty heavy delta set (light_only) with complete_radius=1000000 must not truncate in uint8_t!
+      auto bks_lo = build_root_bricks(hww, c33, 5, true, "stock");
+      HeavyTailReachTable tbl_lo;
+      vector<central33::ZVec> del_lo;
+      for (const auto &rb : bks_lo) del_lo.push_back(rb.z_delta);
+      tbl_lo.build(del_lo, 3, 250000);
+      assert(tbl_lo.lb_dist(0U) == 0);
+      assert(tbl_lo.lb_dist(pos_tail) > 1000000);
+      assert(!tbl_lo.can_bridge_in(pos_tail, {0U}, 100));
     }
 
     // Nonclosed DFA walk Fox L1 score: `abAbbbbb` (canon_rot = `abAbbbbb`) -> remove b^5 -> `b` with Fox=1!

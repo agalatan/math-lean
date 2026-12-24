@@ -27,7 +27,7 @@ import pathlib
 import sys
 import time
 
-from gems import BF37AffineG4, Central33Collector, detect_mirror_aut, normalize_ab_word
+from gems import BASIS_ROOTS_33, BF37AffineG4, Central33Collector, detect_mirror_aut, normalize_ab_word
 
 HERE = pathlib.Path(__file__).resolve().parent
 HWW_JSON_CANDIDATES = [
@@ -554,6 +554,220 @@ def scan_s1_closing_targets(hww: HWWCollector, max_uv_len: int = 8, tc_cap: int 
     return found
 
 
+def scan_s1_subgroup_targets(
+    hww: HWWCollector, c33: Central33Collector = None, tc_cap: int = 3500, max_found: int = 12
+) -> list:
+    """Test the S_1 reversal and six named single-relator candidates in V.
+
+    For S_1 = <g_3, g_4> use the criterion in Reversal.lean. For V = <q, q^a>
+    with q = g_4, report candidates passing both the R identity check and
+    forced Todd-Coxeter closure within the given coset budget.
+    """
+    if c33 is None:
+        c33 = Central33Collector(hww.rel)
+    g3 = comm_w("b", "a")   # BAba (4 letters)
+    g4 = comm_w(g3, "a")    # [[b, a], a] (10 letters)
+    q = g4
+    qa = conj_w(q, "a")     # 12 letters
+
+    def _inv_seq(seq):
+        return [g ^ 2 for g in reversed(seq)]
+
+    def _comm_seq(s1, s2):
+        return _inv_seq(s1) + _inv_seq(s2) + list(s1) + list(s2)
+
+    def _red_seq(seq):
+        red = []
+        for g in seq:
+            if red and (red[-1] ^ 2) == g:
+                red.pop()
+            else:
+                red.append(g)
+        while len(red) >= 2 and (red[0] ^ 2) == red[-1]:
+            red.pop(0)
+            red.pop()
+        return red
+
+    found = []
+    seen_keys = set()
+
+    def _record(name, rung, ab_word, uv_len, tc_ok, tc_cos, basis_note):
+        ck = canon_c5(to_syl(ab_word))
+        if ck in seen_keys:
+            return
+        seen_keys.add(ck)
+        prof = c33.profile(ab_word)
+        maut, mdesc = detect_mirror_aut(ab_word)
+        found.append({
+            "name": name,
+            "rung": rung,
+            "certification": basis_note,
+            "uv_len": uv_len,
+            "ab_len": len(ab_word),
+            "syl_len": len(ck),
+            "tc_closed": tc_ok,
+            "tc_cosets": tc_cos,
+            "central33_light_lee": prof["light_lee"],
+            "central33_heavy_lee": prof["heavy_lee"],
+            "scalar_Q6": prof["scalar_Q6"],
+            "bf37_g4_identity": BF37AffineG4.is_identity(ab_word),
+            "mirror_aut": maut,
+            "mirror_desc": mdesc,
+            "word": ab_word,
+        })
+
+    # 1) S_1 = <g_3, g_4> Reversal.lean criterion (certified finiteness-forcing by Reversal.lean: finite_of_rev)
+    uv_s1 = {0: g3, 1: g4, 2: inv_w(g3), 3: inv_w(g4)}
+    rev_s1 = _red_seq([0, 1, 0, 0, 1, 1] + _inv_seq([1, 1, 0, 0, 1, 0]))
+    rev_w = cyc_red("".join(uv_s1[g] for g in rev_s1))
+    if hww.is_trivial(rev_w):
+        _record("Reversal_S1_g3_g4", "S_1=<g_3,g_4>", rev_w, len(rev_s1), False, 0, "Reversal.lean finite_of_rev")
+
+    # 2) V = <q, q^a> (|V|_R = 125) forced Todd-Coxeter certified closing targets:
+    uv_v = {0: q, 1: qa, 2: inv_w(q), 3: inv_w(qa)}
+    # Try each commutator, reversal and alternating candidate separately.
+    c_uv = _comm_seq([0], [1])
+    v_candidates = [
+        ("V_Heisenberg_comm_u", _red_seq(_comm_seq(c_uv, [0]))),
+        ("V_Heisenberg_comm_v", _red_seq(_comm_seq(c_uv, [1]))),
+        ("V_Reversal_q_qa", _red_seq([0, 1, 0, 0, 1, 1] + _inv_seq([1, 1, 0, 0, 1, 0]))),
+        ("V_Reversal_q_qa_inv", _red_seq([0, 3, 0, 0, 3, 3] + _inv_seq([3, 3, 0, 0, 3, 0]))),
+        ("V_Alternating_12_a", _red_seq([0, 1, 0, 1, 2, 3, 2, 1, 0, 3, 2, 3])),
+        ("V_Alternating_12_b", _red_seq([0, 1, 0, 3, 2, 1, 2, 3, 0, 1, 2, 3])),
+    ]
+    for name, seq in v_candidates:
+        if len(found) >= max_found or not seq:
+            continue
+        ab_word = cyc_red("".join(uv_v[g] for g in seq))
+        if not ab_word or not hww.is_trivial(ab_word):
+            continue
+        # Use the single relator alone, without adding a swapped copy.
+        ok, n_cos = forced_todd_coxeter_closes([seq], max_cosets=tc_cap)
+        if ok:
+            _record(name, "V=<q,q^a>", ab_word, len(seq), True, n_cos, f"forced_TC({n_cos} cosets)")
+
+    found.sort(key=lambda d: (d["central33_heavy_lee"], d["ab_len"], d["tc_cosets"]))
+    return found
+
+
+def synthesize_zero_cover_target(w: str, hww: HWWCollector, c33: Central33Collector = None) -> dict:
+    """Given any finiteness-forcing word `w` trivial in R(2,5), synthesize an EXACTLY EQUIVALENT word
+    `w_star` in B(2,5) (i.e. `w_star * w^-1 = prod_j (h_j * r_j^5 * h_j^-1)` in F_2) whose heavy Central33
+    coordinates `z[23..32]` ALL VANISH!
+    Uses greedy minimum-Lee-weight cancellation over compact heavy roots (codex-8e3d's 6 rank-33 length-6/7
+    families + special heavy roots + BASIS_ROOTS_33[23..32]) before finishing any remaining coordinates on
+    BASIS_ROOTS_33[23..32], placing each fifth power at its maximum-cancellation insertion offset in F_2.
+    Because multiplying by fifth powers preserves triviality in B(2,5), `w_star = 1 <=> w = 1 <=> Finite B(2,5)`,
+    yet `w_star` has ZERO heavy Central33 obstruction and passes `--light-only` (G_5, max_root_len=5) preflight!
+    """
+    if c33 is None:
+        c33 = Central33Collector(hww.rel)
+    w_norm = free_red(normalize_ab_word(w))
+    r0, z0 = c33.collect(w_norm)
+    if any(r0):
+        raise ValueError("Input word to synthesize_zero_cover_target is NOT trivial in R(2,5)")
+
+    def _lee10(vec10):
+        return sum(min(x % 5, (5 - x) % 5) for x in vec10)
+
+    # Compact pool of short heavy roots (lengths 6-7) + dual basis BASIS_ROOTS_33[23..32]
+    compact_pool = list(BASIS_ROOTS_33[23:]) + [
+        "AABabb", "ABABab", "AABBab", "AAbbab", "ABAbaBB", "AABabAB",
+        "AABabab", "AABaBab",
+    ]
+    # Precompute heavy 10-vectors for signed roots in compact_pool (deduped by nonzero delta)
+    pool_deltas = []
+    seen_d = set()
+    for rt in compact_pool:
+        _, zv = c33.collect(rt * 5)
+        tail = tuple(zv[23:])
+        if not any(tail):
+            continue
+        if tail not in seen_d:
+            seen_d.add(tail)
+            pool_deltas.append((rt, tail))
+        neg_t = tuple((-x) % 5 for x in tail)
+        if neg_t not in seen_d:
+            seen_d.add(neg_t)
+            pool_deltas.append((inv_w(rt), neg_t))
+
+    def best_insert_fifth(word: str, root: str) -> tuple:
+        best = None
+        p = len(root)
+        rr = root + root
+        rots = {rr[i : i + p] for i in range(p)}
+        for rot in sorted(rots):
+            rot5 = rot * 5
+            for pos in range(len(word) + 1):
+                cand = free_red(word[:pos] + rot5 + word[pos:])
+                key = (len(cand), cand)
+                if best is None or key < best[0]:
+                    best = (key, cand, free_red(word[:pos] + rot + inv_w(word[:pos])))
+        return best[1], best[2]
+
+    # Phase 1: Greedy Lee-weight reduction on z[23..32] using compact pool (only accept steps reducing Lee by >= 2!)
+    cur_z = list(z0[23:])
+    chosen_roots = []
+    while _lee10(cur_z) >= 2:
+        cur_l = _lee10(cur_z)
+        best_step = None
+        for rt, dt in pool_deltas:
+            nxt = [(cur_z[i] + dt[i]) % 5 for i in range(10)]
+            nl = _lee10(nxt)
+            gain = cur_l - nl
+            if gain >= 2:
+                key = (-gain, len(rt), nl, rt)
+                if best_step is None or key < best_step[0]:
+                    best_step = (key, rt, nxt)
+        if best_step is None:
+            break
+        _, rt_best, nxt_z = best_step
+        chosen_roots.append(rt_best)
+        cur_z = nxt_z
+
+    # Phase 2: Finish every remaining nonzero coordinate directly with its exact dual root BASIS_ROOTS_33[23 + q]
+    for q in range(10):
+        val = cur_z[q] % 5
+        if val == 0:
+            continue
+        need = (-val) % 5
+        if need <= 2:
+            s_root, reps = BASIS_ROOTS_33[23 + q], need
+        else:
+            s_root, reps = inv_w(BASIS_ROOTS_33[23 + q]), 5 - need
+        for _ in range(reps):
+            chosen_roots.append(s_root)
+            cur_z[q] = 0
+
+    cur = w_norm
+    applied_conj_roots = []
+    for s_root in chosen_roots:
+        cur, conj_r = best_insert_fifth(cur, s_root)
+        applied_conj_roots.insert(0, conj_r)
+
+    # Independent exact verification of F_2 equivalence, R(2,5) triviality, and zero heavy Central33 tail!
+    prod_f2 = ""
+    for cr in applied_conj_roots:
+        prod_f2 = free_red(prod_f2 + cr * 5)
+    if prod_f2 != free_red(cur + inv_w(w_norm)):
+        raise RuntimeError("Internal error: synthesized w_star failed exact F_2 fifth-power equivalence check!")
+    r_fin, z_fin = c33.collect(cur)
+    if any(r_fin) or any(z_fin[23:]):
+        raise RuntimeError(f"Internal error: synthesized w_star did not cancel heavy Central33 tail: {z_fin[23:]}")
+
+    return {
+        "orig_len": len(w_norm),
+        "orig_heavy_lee": _lee10(z0[23:]),
+        "num_heavy_fifths_added": len(applied_conj_roots),
+        "w_star": cur,
+        "w_star_len": len(cur),
+        "w_star_cyc_len": len(cyc_red(cur)),
+        "w_star_heavy_z": "".join(str(x) for x in z_fin[23:]),
+        "w_star_light_lee": sum(min(x, (5 - x) % 5) for x in z_fin[:23]),
+        "conj_roots_f2": applied_conj_roots,
+    }
+
+
 def build_manifest(hww: HWWCollector, open80_path=None, tc_scan: bool = True) -> dict:
     t0 = time.time()
     c33 = Central33Collector(hww.rel)
@@ -768,6 +982,21 @@ def build_manifest(hww: HWWCollector, open80_path=None, tc_scan: bool = True) ->
             "beam": 80000,
             "steps": 60,
         },
+        # Complement the short, wide search. With much longer words use
+        # a narrower beam and reserve two thirds of the steps for descent.
+        {
+            "id": "j2_excursion_210",
+            "route": "J2-Excursion",
+            "would_prove": "J_2 = 1 in B(2,5)",
+            "engine": "bbeam",
+            "mode": "collapse",
+            "word": J2_WORD,
+            "len": len(J2_WORD),
+            "max_len": 5 * len(J2_WORD),
+            "beam": 2048,
+            "steps": 90,
+            "excursion": True,
+        },
     ]
 
     # 3. Certify Engel-adjacent rung V = <q, q^a> (q = [[b,a],a], |V|_R = 125, 25 cosets over <q>) via Todd-Coxeter
@@ -971,6 +1200,9 @@ def main():
     ap.add_argument("--open-list", help="Optional newline-delimited open word list to Aut(B(2,5))-compress")
     ap.add_argument("--out", default="", help="Write JSON manifest to file")
     ap.add_argument("--no-tc-scan", action="store_true", help="Skip V = <q, q^a> Todd-Coxeter scan")
+    ap.add_argument("--s1-scan", action="store_true", help="Run certified finiteness scan on S_1=<g_3,g_4> and V=<q,q^a>")
+    ap.add_argument("--synthesize-zero-cover", action="store_true",
+                    help="Synthesize exact Central33-heavy-free (z[23..32]=0) equivalents for all split finiteness targets")
     args = ap.parse_args()
 
     validate_cli_io_paths([("--open-list", args.open_list or "")], [("--out", args.out)])
@@ -981,12 +1213,25 @@ def main():
     if any(not j["verified_in_R"] for j in manifest["split_finiteness_jobs"]):
         sys.exit("FATAL: split finiteness target failed R(2,5) HWW check!")
 
+    if args.s1_scan:
+        manifest["s1_todd_coxeter_certified_targets"] = scan_s1_subgroup_targets(hww)
+    if args.synthesize_zero_cover:
+        c33 = Central33Collector(hww.rel)
+        synth = []
+        for j in manifest["split_finiteness_jobs"]:
+            rel_w = free_red(j["lhs"] + inv_w(j["rhs"])) if j["mode"] == "bidir-eq" else (j["word"] if "word" in j else j["lhs"])
+            res_s = synthesize_zero_cover_target(rel_w, hww, c33=c33)
+            synth.append({"id": j["id"], **res_s})
+        manifest["zero_heavy_cover_targets"] = synth
+
     if args.out:
         write_json_atomic(args.out, manifest)
     print(f"Target-Net ready in {manifest['elapsed_s']}s: "
           f"{len(manifest['split_finiteness_jobs'])} split finiteness jobs, "
           f"{len(manifest['j2_jobs'])} J2 jobs, "
           f"{len(manifest['v_todd_coxeter_certified_targets'])} Todd-Coxeter-certified V=<q,q^a> finiteness targets"
+          + (f", {len(manifest.get('s1_todd_coxeter_certified_targets', []))} S_1/V targets" if args.s1_scan else "")
+          + (f", {len(manifest.get('zero_heavy_cover_targets', []))} zero-heavy-cover equivalents" if args.synthesize_zero_cover else "")
           + (f", {len(manifest['aut_compressed_clusters'])} compressed open orbits" if args.open_list else ""))
 
 
