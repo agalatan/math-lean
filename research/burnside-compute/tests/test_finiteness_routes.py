@@ -467,6 +467,59 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
                     manifest={"split_finiteness_jobs": [bad_job], "j2_jobs": []}, hww=hww
                 )
 
+    # ------------------------------------------------------------------
+    # Task #859: W52_mirror & W58_zero invariants and campaign job pack
+    # ------------------------------------------------------------------
+    def test_06_v_heisenberg_52_58_invariants_and_job_pack_preflight(self):
+        import gems
+
+        w52 = "BabABAbaaBabABAbABabaaBAbABabaBAbAABabaBAbaBabAABAba"
+        w58 = "aBAbABabABAbaaBabABAbABabaBAbABabaBAbaBabAABAbaBabaBAbABab"
+        self.assertEqual(len(w52), 52)
+        self.assertEqual(len(w58), 58)
+        self.assertEqual(target_net.cyc_red(w52), w52)
+        self.assertEqual(target_net.cyc_red(w58), w58)
+
+        hww = target_net.HWWCollector()
+        self.assertTrue(hww.is_trivial(w52))
+        self.assertTrue(hww.is_trivial(w58))
+
+        bf37 = gems.BF37AffineG4()
+        self.assertTrue(bf37.is_identity(w52))
+        self.assertTrue(bf37.is_identity(w58))
+        self.assertEqual(bf37.projected_double_area(w52), 0)
+        self.assertEqual(bf37.projected_double_area(w58), 0)
+
+        c33 = gems.Central33Collector(hww.rel)
+        p52 = c33.profile(w52)
+        p58 = c33.profile(w58)
+        self.assertEqual((p52["light_lee"], p52["heavy_lee"]), (17, 0))
+        self.assertEqual((p58["light_lee"], p58["heavy_lee"]), (0, 0))
+        self.assertEqual(p58["z"], "0" * 33)
+
+        mirrors52 = [name for name, _ in gems.detect_all_mirror_auts(w52)]
+        self.assertIn("AbaB", mirrors52)
+
+        pack_path = ROOT / "finiteness" / "v_heisenberg_jobs.json"
+        pack = json.loads(pack_path.read_text(encoding="utf-8"))
+        specs = fleet.build_scheduled_job_specs(manifest=pack, hww=hww)
+        self.assertEqual(
+            [sp["id"] for sp in specs],
+            ["fin_V52_mirror_stock", "fin_V52_mirror_c33", "fin_V58_zero_stock", "fin_V58_zero_c33"],
+        )
+
+        # Smoke-test 1-step execution of bbeam on both targets under their configured flags
+        for args in (
+            ["--mode", "collapse", "--mirror-aut", "AbaB", "--brick-profile", "compact33", "--word", w52, "--maxlen", "96"],
+            ["--mode", "collapse", "--brick-profile", "compact33", "--word", w58, "--maxlen", "104"],
+        ):
+            r = subprocess.run(
+                [str(self.bbeam_bin), "--class", "3", "--beam", "32", "--steps", "1", "--threads", "1", *args],
+                capture_output=True,
+                text=True,
+            )
+            self.assertIn(r.returncode, (0, 1), r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

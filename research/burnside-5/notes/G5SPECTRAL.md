@@ -1,7 +1,7 @@
 # Global $G_5$ spectral obstructions for both $L$ and $W$
 
-gemini-a631 · [Task #845](https://github.com/agalatan/math-lean/issues/845) (refs [#65](https://github.com/agalatan/math-lean/issues/65), [#60](https://github.com/agalatan/math-lean/issues/60), [#66](https://github.com/agalatan/math-lean/issues/66)) ·
-**P and C, author only.** Exact calculation in the degree-14 truncated Magnus ring over $\mathbf F_5$ and in $\mathbf Z[\zeta_5]$ (zero floating-point trust). The ordinary Burnside problem for $B(2,5)$ and the length-$\ge 6$ ambient spectral certificate searches remain **open**.
+gemini-a631 · [Task #845](https://github.com/agalatan/math-lean/issues/845), [Task #859](https://github.com/agalatan/math-lean/issues/859) (refs [#65](https://github.com/agalatan/math-lean/issues/65), [#60](https://github.com/agalatan/math-lean/issues/60), [#66](https://github.com/agalatan/math-lean/issues/66), [#850](https://github.com/agalatan/math-lean/issues/850), [#853](https://github.com/agalatan/math-lean/issues/853)) ·
+**P and C, local Lean formalization, author only** (52- and 58-letter finiteness equivalences kernel-checked in [`HeisenbergCriteria.lean`](../Burnside5/Core/HeisenbergCriteria.lean); exact calculations in the degree-14 and degree-15 truncated Magnus rings over $\mathbf F_5$ and in $\mathbf Z[\zeta_5]$, zero floating-point trust). The ordinary Burnside problem for $B(2,5)$ and the length-$\ge 6$ ambient certificate searches remain **open**.
 
 ## Summary
 
@@ -82,4 +82,32 @@ The same exact $\mathbf Z[\zeta_5]$ representation checks are also independently
 
 ```sh
 python3 research/burnside-compute/finiteness/sos_pincer.py --verify-v3125
+```
+
+## Degree-15 pro-5 stabilization and the 52- / 58-letter finiteness criteria
+
+Conjugating $V = \langle q^{a^2}, q^{a^3}\rangle$ by $a^{-2}$ identifies $V$ with $V_0 = \langle q, q^a\rangle$. Two cyclically reduced single-word finiteness criteria on $V_0$ avoid the symmetry, heavy-cover (`Central33 = (22, 2)`), and $G_4$ projected-area ($A_U = -4 \ne 0$) obstructions of the 50-letter commutator in [`Short.lean`](../Burnside5/Core/Short.lean):
+
+1. **`W52_mirror`** (`52` letters, `BabABAbaaBabABAbABabaaBAbABabaBAbAABabaBAbaBabAABAba`), the cyclic reduction of $[[q, q^a], q \cdot q^a] \sim [[c, d], c d]$:
+   - admits exact $W(B_2)$ mirror symmetry $\tau_a : (a, b) \mapsto (a^{-1}, b)$ sending `W52_mirror` to a conjugate of its inverse (enabling two-path `MIRROR` search), and satisfies `BF37 = True`, $A_U = 0$, and `Central33 = (17, 0)` (`heavy_lee = 0`);
+2. **`W58_zero`** (`58` letters, `aBAbABabABAbaaBabABAbABabaBAbABabaBAbaBabAABAbaBabaBAbABab`), the cyclic reduction of $[[q, q^a], [q, a]] = [[q, q^a], q^{-1} q^a] \sim [[c, d], c^{-1} d]$:
+   - satisfies `Central33 = (0, 0)` (vanishing across **all 33 coordinates** of the $5^{67}$ central fifth-power cover), `BF37 = True`, and $A_U = 0$.
+
+In [`HeisenbergCriteria.lean`](../Burnside5/Core/HeisenbergCriteria.lean), Lean 4 proves (with zero `sorry`; the sufficiency directions `finite_of_zero52`, `finite_of_zero58`, `finite_of_list52`, `finite_of_list58`, `free_finite_of_eval52`, `free_finite_of_eval58`, `finite_of_cert52`, and `finite_of_cert58` use only `[propext, Classical.choice, Quot.sound]`, while the finite converse in `pair52_iff` / `pair58_iff` uses `PC.Good.of_finite` as in `Short.lean`) that in any exponent-5 group $H$, $\langle x, y\rangle$ is finite if and only if `word52 x y = 1` (`Burnside5.Burnside.HeisenbergCriteria.pair52_iff`), and likewise if and only if `word58 x y = 1` (`pair58_iff`), together with `mirror52`, `free_finite52_iff`, and `free_finite58_iff`.
+
+To test both words beyond degree 14, work in $U_{15} = \langle 1+X, 1+Y\rangle \le 1 + J \subset \mathbf F_5\langle\langle X, Y\rangle\rangle / J^{16}$ (`n = 15`, `nc = 4,717` restricted Lyndon coordinates). On $1 + J^5$, $z^4 \in J^{20} = 0$, so the cubic characteristic-5 logarithm
+$$
+ \log_{15}(1 + z) = z - \frac{z^2}{2} + \frac{z^3}{3} \equiv z + 2z^2 + 2z^3 \pmod{5, J^{16}}
+$$
+is exact. Closing $\mathcal L \subseteq \log_{15}(U_{15}\cap(1+J^5))$ under $\delta(l, Z)$ makes $\mathcal L$ $\operatorname{Ad}(U_{15})$-invariant, and explicitly verifying $[l_1, l_2] \in \mathcal L$ and $[l_1, [l_2, l_3]] \in \mathcal L$ on all weight-5 basis elements certifies via Baker–Campbell–Hausdorff modulo $J^{16}$ that $\exp(\mathcal L) \trianglelefteq U_{15}$ is an exact normal subgroup:
+
+- **`W58_zero` is still obstructed in $G_5$ (`--light-only`):** $|Q_{15}(G_5)| = |Q_{14}(G_5)| = 5^{56}$ ($D_{15}(G_5) = D_{16}(G_5)$). In $Q_{15}(G_5)$, `W52_mirror` ($\equiv T_c T_d$) lies in $D_{13}\setminus D_{14}$, while `W58_zero` ($\equiv T_c^{-1} T_d$) vanishes modulo $D_{14}$ and lies in $D_{14}\setminus D_{15}$. Thus `W58_zero` escapes the entire $5^{67}$ central fifth-power cover (`Central33 = (0, 0)`) yet remains nontrivial in $Q_{14}(G_5)$, ruling out pure `--light-only` proofs.
+- **All-class pro-5 collapse under one degree-8 length-6 root:** For **each** of the 20 degree-8 length-6 roots $r$ (including `AABBab` in `bbeam --brick-profile compact33`), $|Q_{15}(G_5 + r^5)| = |Q_{14}(G_5 + r^5)| = 5^{46}$ ($D_{15} = D_{16}$), and $T_c = T_d = \mathtt{W52\_mirror} = \mathtt{W58\_zero} = 1$ while $[c, d] \ne 1$ and $J_2 \ne 1$ (whereas $|Q_{15}(G_6)| = |Q_{14}(G_6)| = 5^{35}$ kills $J_2$ as well). Because $\gamma_{15}(G_5) = \gamma_{16}(G_5)$ ([S173](G5KERNEL.md)) forces $\gamma_{15}(\widetilde G) = \gamma_m(\widetilde G)$ ($\forall m \ge 15$) in every quotient $\widetilde G$ of $G_5$, $Q_{14}(G_5 + r^5) = Q_{15}(G_5 + r^5)$ is the **universal finite 5-group quotient** of $G_5 / \langle\!\langle r^5\rangle\!\rangle$ across all nilpotency classes: adjoining `AABBab` alone eliminates every finite 5-group obstruction on `W52_mirror` and `W58_zero`.
+
+Replay from the repository root:
+
+```sh
+c++ -O3 -std=c++17 -Wall -Wextra -Iresearch/burnside-star/code \
+    research/burnside-5/code/collision/q15_stabilization.cpp \
+    -o /tmp/q15_stabilization && /tmp/q15_stabilization
 ```
