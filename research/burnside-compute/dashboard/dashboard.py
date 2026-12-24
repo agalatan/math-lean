@@ -521,9 +521,16 @@ async function refresh() {
         state = 'proof';
         stateHtml = `<span class="chip st-done">${retained ? 'retained proof' : 'verified proof!'}</span>`;
         progHtml = `<div>verified (${esc(vc.host)}, run ${esc(vc.run_id)})</div>${bar(100, 'good')}`;
-        if (retained && row) {
+        if (retained && row && status !== 'RUNNING' && status !== 'STARTING') {
           progHtml += `<div class="sub-note">Separate attempt on ${esc(row.host)}, run ${esc(row.run_id)}: ${esc(status)}</div>`;
-          if (liveJobs.has(jid)) stateHtml += ` <span class="chip st-running">new attempt ${esc(status.toLowerCase())} (${esc(row.host)})</span>`;
+        }
+        // Live attempts come from the worker rows of every host: the projection above ranks a
+        // verified run first, so a retry on another machine is not in `row`. The certificate
+        // stays bound to its own host and run.
+        for (const lr of liveRunRows.filter(r => r.job === jid)) {
+          stateHtml += ` <span class="chip st-running">new attempt ${esc(lr.status.toLowerCase())} (${esc(lr.host)})</span>`;
+          const lt = lr.progress;
+          progHtml += `<div class="sub-note">Live attempt on ${esc(lr.host)}, run ${esc(lr.run_id)}: ${lt ? `step ${lt.step || 0} of ${lt.max_steps || 60}` : 'awaiting matching telemetry'}</div>`;
         }
         wordHtml = `<div><code>${esc(vc.summary)}</code></div>${invLine}`;
       } else if (status === 'RUNNING' || status === 'STARTING') {
@@ -589,7 +596,7 @@ async function refresh() {
     for (const k of Object.keys(counts)) {
       if (counts[k] === 0) allRows.push(`<tr class="nomatch nm-${k}"><td colspan="4" class="sub-note">No search is in this state.</td></tr>`);
     }
-    document.getElementById('all-searches-tbody').innerHTML = allRows.length
+    document.getElementById('all-searches-tbody').innerHTML = manifestJobs.length
       ? allRows.join('')
       : `<tr><td colspan="4" class="sub-note">The manifest lists no search.</td></tr>`;
 

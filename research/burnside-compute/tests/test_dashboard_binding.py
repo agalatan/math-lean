@@ -207,6 +207,31 @@ refresh().then(() => console.log(JSON.stringify(nodes)));
         self.assertIn('<div class="n">1</div><div class="l">with a proof</div>', nodes["answers-box"]["innerHTML"])
         self.assertIn("1 current search workers", nodes["answers-box"]["innerHTML"])
 
+    @unittest.skipUnless(shutil.which("node"), "optional browser-script smoke test needs Node")
+    def test_proof_row_shows_live_retry_on_another_host(self):
+        # [claude-7c94, #843] r1 is verified on mega while r2 runs on big. The proof row keeps the
+        # certificate bound to mega/r1 and also names the live attempt, in either host order.
+        for order in (0, 1):
+            live = host("big", phase="RUNNING")
+            done = host("mega", phase="VERIFIED", run_id="r1")
+            done["telemetry"][0]["run_id"] = "r1"
+            done["verified_certs"] = [proof("r1")]
+            hosts = (live, done) if order == 0 else (done, live)
+            nodes = self.refresh_nodes(snapshot(*hosts))
+            queue = nodes["all-searches-tbody"]["innerHTML"]
+            self.assertIn("verified (mega, run r1)", queue)
+            self.assertIn("new attempt running (big)", queue)
+            self.assertIn("Live attempt on big, run r2: step 29 of 60", queue)
+            self.assertIn('data-state="proof" data-live="1"', queue)
+
+    @unittest.skipUnless(shutil.which("node"), "optional browser-script smoke test needs Node")
+    def test_empty_manifest_says_so(self):
+        st = snapshot(host())
+        st["manifest_jobs"] = []
+        queue = self.refresh_nodes(st)["all-searches-tbody"]["innerHTML"]
+        self.assertIn("The manifest lists no search.", queue)
+        self.assertNotIn("nomatch", queue)
+
 
 if __name__ == "__main__":
     unittest.main()
