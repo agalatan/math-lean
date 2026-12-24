@@ -137,7 +137,12 @@ Run from this directory. The single-thread timings use Apple clang 17,
 arm64, C++17 and `-O3`. They are observations on one machine under
 varying load. For the beam runs, the first number is the final telemetry
 elapsed time, including setup, and the number in parentheses is the sum
-of step times. The comparison checkout is `b1fd7a3`.
+of step times. The timing columns compare `b1fd7a3` with `c33a911`.
+Neither version used central coordinates to rank linear equality moves.
+For the same comparison on `bbeam-v9`, the equality command below sets
+`--zeta 0`. The current default weight gives a different search. At step
+3 the default pair gap is 92 and the minimum Fox score is 42, versus
+72 and 30 with the original ranking.
 
 | Input | Width / steps / cap | Before, seconds | After, seconds | Visited in each |
 |---|---|---:|---:|---:|
@@ -167,7 +172,7 @@ run_beam_trial() {
 run_beam_trial j1 --beam 512 --steps 32 --maxlen 56 --word "$j1"
 python3 -O verifier/verify_cert.py --target "$j1" "$out/j1.cert"
 run_beam_trial j2 --beam 256 --steps 16 --maxlen 64 --word "$j2"
-run_beam_trial eq --beam 256 --steps 14 --maxlen 64 --mode bidir-eq \
+run_beam_trial eq --zeta 0 --beam 256 --steps 14 --maxlen 64 --mode bidir-eq \
   --lhs BAbABaabAABaabABAbaBa --rhs ABAbaBabAABaabAABabaB
 run_beam_trial adj --beam 16 --steps 4 --maxlen 210 --no-mirror --word "$adj"
 
