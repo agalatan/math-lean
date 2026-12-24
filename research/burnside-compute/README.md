@@ -54,6 +54,64 @@ The runner covers the solver cores, optimized certificate checker, finiteness te
 and [dashboard attribution](tests/test_dashboard_binding.py). It replays both mirror and
 direct certificates for the first target and an unconditional free-product certificate.
 
+### Recover literal products of fifth powers
+
+The [product exporter](verifier/export_product.py) by codex-8e3d (#837) first asks
+the independent verifier to check a single-target proof. It then tracks conjugators
+and multiplies out every fifth power by free cancellation. Each output line contains
+the freely reduced target followed by the ordered roots. Run these examples from
+`research/burnside-compute` with the original target in `W` and the indicated proof file.
+
+```sh
+python3 -O verifier/export_product.py --target "$W" proof.cert > roots.txt
+python3 ../burnside-wordsearch/census/check_products.py < roots.txt
+python3 -O verifier/export_product.py --c5 --shorten --target "$W" proof.c5.cert
+```
+
+In `COLLAPSE` each rotation or cyclic trimming updates the conjugator.
+In `MIRROR` the two paths give a product $Z=xyxy^{-1}$ for target $x$ and
+an explicit conjugator $y$. Since $(xy)^2=Zy^2$, use
+
+$$x=(xy)^5(y^{-2}Z^{-1}y^2)y^{-5}(yZ^{-1}y^{-1}).$$
+
+This takes at most twice the total turn count plus two fifth powers. Their roots
+can be much longer than the roots displayed in the original turns.
+For unconditional `C5BFS`, [the lift](verifier/c5_product.py) reverses the path,
+undoes normalization and shears, and accounts for every residual generator
+fifth power. Supply the original letter word for a proof about that spelling.
+Digit inputs use balanced exponents $1,2,-2,-1$ on alternating $a,b$.
+Long substitution chains can cause exponential growth in the explicit product.
+The optional `--shorten` applies length-decreasing factor slides inspired by
+[the pentagon control](../burnside-infinity/j2/control/reconstruct.py).
+It makes no minimality claim. Linear `BIDIR_EQ` already exports via
+`verify_cert.py --lhs U --rhs V --emit-factors roots.json`.
+
+### Search diagnostics and experimental ranking
+
+The [182-letter commutator](../burnside-rank/Finiteness/Lift/Natural.md)
+has zero projected Fox flow at the start. In `--mode bidir-eq`, the optional
+`--pair-guide` keeps the leading score positions and reserves a quarter of
+each full half-beam (at least one slot for width two or more) for candidates
+near the opposite frontier and its starting word. The [two radix trees](engine/frontier.hpp)
+compute the smallest freely reduced length of $uv^{-1}$ or $u^{-1}v$ over
+that frontier, using common suffixes and prefixes. This ranking applies
+after local filtering. The ordinary equality check still compares whole words.
+To compare rankings at the same budget on a fixed prefix of the solved corpus,
+run `python3 tests/compare_frontiers.py /path/to/bbeam`. Every hit is replayed.
+
+The beam remains heuristic. Local hash filtering and beam limits can lose paths.
+Mirror candidates meeting earlier layers get priority, but two new candidates
+in the same layer can still be pruned before their meeting is detected.
+Conditional `T` moves now allow input windows longer than 17 when both sides
+together use at most 34 syllables. Their validity still depends on the short-law
+hypothesis. Exhaustion refers only to the generated graph with its selected bounds.
+
+The [product tests](tests/test_products.py) replay both stored product corpora
+in a full checkout. [Search regressions](tests/test_search_replay.py) exercise
+both solvers, reordered grids, malformed proofs and terminal progress.
+[Arithmetic tests](tests/test_math_oracles.py) cover the quotient filters,
+the exact square and late identifications in coset enumeration.
+
 ## Operating the fleet
 
 Use one controller and one local account for a fleet. Supply the same full host list

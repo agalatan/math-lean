@@ -26,6 +26,7 @@
 //      both table lookup and MITM, packs 4-bit word length into table entries to skip useless DRAM scans,
 //      updates HWW vectors incrementally, and uses early-aborted O(n) canon(w) (~15x faster).
 
+#include "cli.hpp"
 #include "hww34.hpp"
 
 #include <algorithm>
@@ -746,13 +747,18 @@ static void expand_state(const string &st, const ExpandConfig &cfg, vector<Succ>
     for (int i = 0; i < n; ++i) {
       V v = {};
       W u;
-      u.reserve(17);
-      for (int L = 1; L <= min(17, n - 1); ++L) {
+      // The short-law hypothesis bounds the SUM, so the input window
+      // can exceed 17 when the replacement is shorter (even empty).
+      u.reserve(34);
+      for (int L = 1; L <= min(34, n - 1); ++L) {
         int c = w[(i + L - 1) % n];
         mulSyl(*cfg.col, v, c);
         u.push_back(uint8_t(c));
 
-        // Maximum replacement length |u'| allowed by BOTH |u| + |u'| <= 34 AND output <= cap (at most 2 boundary merges)
+        // A full boundary cancellation is covered by moving that syllable
+        // from the replacement to the input window, preserving the sum and
+        // HWW equality. At n > 34 we cannot run out of input. Once no
+        // endpoint cancels fully, at most two partial merges remain.
         int max_up = min(34 - L, L + slack + 2);
         if (max_up < 0) continue;
 
@@ -794,14 +800,19 @@ int main(int argc, char **argv) {
   string emit_cert_path = "";
   bool exact_p = false;
 
+  unordered_set<string> seen_flags;
   for (int i = 1; i < argc; ++i) {
     string arg = argv[i];
+    if (!seen_flags.insert(arg).second) {
+      cerr << "input error: duplicate CLI option " << arg << "\n";
+      return 2;
+    }
     if (arg == "--version") {
-      printf("c5bfs-v2\n");
+      printf("c5bfs-v3\n");
       return 0;
     } else if (arg == "--mode" && i + 1 < argc) mode = argv[++i];
-    else if (arg == "--m" && i + 1 < argc) m = stoi(argv[++i]);
-    else if (arg == "--threads" && i + 1 < argc) threads = max(1, stoi(argv[++i]));
+    else if (arg == "--m" && i + 1 < argc) m = solver_cli::positive_int(arg, argv[++i]);
+    else if (arg == "--threads" && i + 1 < argc) threads = solver_cli::positive_int(arg, argv[++i]);
     else if (arg == "--jobs" && i + 1 < argc) jobs_path = argv[++i];
     else if (arg == "--table" && i + 1 < argc) table_path = argv[++i];
     else if (arg == "--telemetry" && i + 1 < argc) telemetry_path = argv[++i];
@@ -1041,10 +1052,25 @@ int main(int argc, char **argv) {
     const long maxStates = job.maxStates;
     const string &word = job.word;
     auto t0 = chrono::steady_clock::now();
+    auto report = [&](const string &state, int front, size_t count, long expanded) {
+      if (telemetry_path.empty()) return;
+      ofstream tf(telemetry_path, ios::app);
+      const double dt = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
+      tf << "{\"job\":" << solver_cli::json_string(name) << ",\"engine\":\"c5bfs\",\"mode\":\"" << mode
+         << "\",\"front_len\":" << front << ",\"cap\":" << cap << ",\"states\":" << count
+         << ",\"expanded\":" << expanded << ",\"status\":\"" << state
+         << "\",\"elapsed_s\":" << dt << "}\n";
+      tf.close();
+      if (!tf) {
+        cerr << "output error: cannot write --telemetry " << telemetry_path << "\n";
+        std::exit(2);
+      }
+    };
     W w0 = parseWord(word);
     V v0 = {};
     for (int c : w0) mulSyl(col, v0, c);
     if (v0 != V{}) {
+      report("NOT-IN-K", int(w0.size()), 0, 0);
       printf("RESULT %s mode=%s NOT-IN-K\n", name.c_str(), mode.c_str());
       fflush(stdout);
       continue;
@@ -1053,6 +1079,7 @@ int main(int argc, char **argv) {
     string s0 = canon(w0);
     int n0 = int(s0.size());
     if (n0 > cap) {
+      report("START-ABOVE-CAP", n0, 1, 0);
       printf("RESULT %s mode=%s canon=%s start=%d cap=%d START-ABOVE-CAP states=1 expanded=0 time=0.0s\n",
              name.c_str(), mode.c_str(), s0.c_str(), n0, cap);
       fflush(stdout);
@@ -1090,6 +1117,7 @@ int main(int argc, char **argv) {
     }
 
     long expanded = 0;
+    int last_front = n0;
     ExpandConfig cfg{allow_T, exact_p, cap, &col, allow_T ? &tab : nullptr};
 
     while (found < 0) {
@@ -1103,7 +1131,9 @@ int main(int argc, char **argv) {
       }
 
       vector<uint32_t> batch;
-      size_t batch_lim = size_t(8 * threads);
+      last_front = L;
+      const long before_batch = expanded;
+      size_t batch_lim = 8 * size_t(threads);
       while (!bucket[L].empty() && batch.size() < batch_lim) {
         batch.push_back(bucket[L].front());
         bucket[L].pop_front();
@@ -1194,14 +1224,8 @@ int main(int argc, char **argv) {
         break;
       }
 
-      if (!telemetry_path.empty() && (expanded % 256 == 0 || found >= 0)) {
-        ofstream tf(telemetry_path, ios::app);
-        double dt = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
-        tf << "{\"job\":\"" << name << "\",\"engine\":\"c5bfs\",\"mode\":\"" << mode
-           << "\",\"front_len\":" << L << ",\"cap\":" << cap << ",\"states\":" << nodes.size()
-           << ",\"expanded\":" << expanded << ",\"status\":\"" << (found >= 0 ? status : "RUNNING")
-           << "\",\"elapsed_s\":" << dt << "}\n";
-      }
+      if (found < 0 && expanded / 256 > before_batch / 256)
+        report("RUNNING", L, nodes.size(), expanded);
     }
 
     double elapsed = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
@@ -1261,6 +1285,7 @@ int main(int argc, char **argv) {
         }
       }
     }
+    report(status, last_front, nodes.size(), expanded);
     fflush(stdout);
   }
   return 0;

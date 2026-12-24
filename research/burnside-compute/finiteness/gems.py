@@ -380,7 +380,8 @@ class SyllableCascade:
                 un = len(u)
                 for i in range(un):
                     rot = u[i:] + u[:i]
-                    for m in range(2, min(16, un) + 1, 2):
+                    # A neutral or shortening contact needs 5m/2 - 1 <= k <= un.
+                    for m in range(2, 2 * (un + 1) // 5 + 1, 2):
                         k = m
                         while k < un and k < 5 * m and rot[k] == rot[k % m]:
                             k += 1

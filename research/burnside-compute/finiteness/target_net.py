@@ -338,6 +338,8 @@ def forced_todd_coxeter_closes(relators_2gen: list, max_cosets: int = 12000) -> 
     Returns (closed: bool, live_cosets: int). Only returns True when a complete, inverse-consistent,
     relator-verified finite coset table is obtained (proving [G : <u>] <= live_cosets => |G| <= 5 * live_cosets).
     """
+    if type(max_cosets) is not int or max_cosets < 1:
+        raise ValueError("max_cosets must be a positive integer")
     all_rels = []
     # Base exponent-5 laws on <u, v>: u^5, v^5, (u^i v^j)^5 for i in {1,2}, j in {1..4}
     all_rels.append([0] * 5)
@@ -347,7 +349,10 @@ def forced_todd_coxeter_closes(relators_2gen: list, max_cosets: int = 12000) -> 
             rt = ([0] * i if i <= 2 else [2] * (5 - i)) + ([1] * j if j <= 2 else [3] * (5 - j))
             all_rels.append(rt * 5)
     for r in relators_2gen:
-        all_rels.append(r)
+        rel = list(r)
+        if any(type(g) is not int or not 0 <= g < 4 for g in rel):
+            raise ValueError("relators must use generator indices 0, 1, 2, 3")
+        all_rels.append(rel)
 
     parent = [0]
     # tab[c][g] = target coset or -1
@@ -432,7 +437,7 @@ def forced_todd_coxeter_closes(relators_2gen: list, max_cosets: int = 12000) -> 
                         break
                     if tab[cur_scan][g] == -1:
                         if len(parent) >= max_cosets:
-                            return False, len(parent)
+                            return False, sum(c == p for c, p in enumerate(parent))
                         nid = len(parent)
                         parent.append(nid)
                         tab.append([-1, -1, -1, -1])
@@ -443,6 +448,14 @@ def forced_todd_coxeter_closes(relators_2gen: list, max_cosets: int = 12000) -> 
                                 break
                             scan_rel(cur_scan, rel)
         cur_scan += 1
+
+    # Late edge definitions can complete relator paths at earlier cosets.
+    # On a total table one final sweep suffices. Forced identifications preserve
+    # closed paths, and no new names are introduced here.
+    for c in range(len(parent)):
+        if parent[c] == c:
+            for rel in all_rels:
+                scan_rel(c, rel)
 
     # Independent verification of completed table: totality, inverse consistency, and every relator on every live coset!
     live = [c for c in range(len(parent)) if parent[c] == c]
