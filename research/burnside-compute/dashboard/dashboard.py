@@ -51,7 +51,7 @@ JOB_CATALOG = {
         "default_cap": 68,
     },
     "fin_Shlepkin_D44_collapse": {
-        "title": "The 44-letter universal pair word D_44 (Catalogue.md) with p <= 6 (1,020-brick) Trie: 1 in B(2,5) => B(2,5) is finite",
+        "title": "The 44-letter universal pair word D_44 (Catalogue.md) with p <= 6 (1,256-brick θ-closed) Trie: 1 in B(2,5) => B(2,5) is finite",
         "hit_gives": "proof that B(2,5) is finite",
         "section": "finiteness",
         "default_start_len": 44,
@@ -312,7 +312,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <section>
     <h2>A. Is B(2,5) finite? Full finiteness &amp; J&#8322; search queue</h2>
     <div class="meta-line" style="margin-bottom:12px;">
-      Every target below is pre-verified trivial in R(2,5) (order 5<sup>34</sup>). Any single finiteness hit certifies that B(2,5) is finite via [verify_cert.py]; any J&#8322; hit writes the 42-letter second pentagon as an explicit product of fifth powers in F&#8322;.
+      Every target below is pre-verified trivial in R(2,5) (order 5<sup>34</sup>). Any single finiteness hit certifies that B(2,5) is finite via [verify_cert.py]; any J&#8322; hit returns a verified chain of fifth-power steps for the 42-letter second pentagon (BIDIR_EQ jobs can additionally export the explicit F&#8322; factor list via <code>verify_cert.py --emit-factors</code>).
     </div>
     <table>
       <thead>
@@ -487,8 +487,10 @@ async function refresh() {
         }
 
         // Order-independent aggregation across hosts: verified (5) > live (4) > current finished_no_hit (3) > current failed (2) > stale (1)
+        // The winning host is ranked even when it has no telemetry (metrics then fall back to lifecycle-only text),
+        // so an obsolete record on another host can never supply the displayed progress.
         const prio = isHostVerified ? 5 : (isHostAlive ? 4 : (isHostNoHit ? 3 : (isHostFailed ? 2 : 1)));
-        if (t || isHostAlive) {
+        if (t || isHostAlive || prio >= 2) {
           const candRow = {
             job: jid,
             host: h.host,
@@ -519,7 +521,7 @@ async function refresh() {
     document.getElementById('answers-box').innerHTML = `
       <p><strong>${certs.length ? 'VERIFIED PROOF FOUND — SEE BANNER ABOVE!' : 'No proof of B(2,5) finiteness or J\u2082 = 1 yet.'}</strong></p>
       <p>${runningCount} optimal C++17 searches running live across <code>big</code> and <code>mega</code> (every output piped through <code>verify_cert.py</code>).</p>
-      <p class="dim">Spectral SOS finiteness gap on V (&vert;V<sub>R</sub>&vert; = 125): certified &rho; = 16/3 (5.333333) vs TWELVE.md cutoff 5.061238 (remaining gap 0.272095). Control pentagon J&#8321; = 1 verified in both 21+21 zero-drop &tau;<sub>b</sub>-mirror and direct collapse modes.</p>
+      <p class="dim">Spectral SOS finiteness gap on V (&vert;V<sub>R</sub>&vert; = 125): certified &rho; = 16/3 (5.333333) vs TWELVE.md cutoff 5.061238 (remaining gap 0.272095). Control pentagon J&#8321; = 1 verified in both 23+23 zero-drop &tau;<sub>b</sub>-mirror and direct collapse modes.</p>
     `;
 
     // Running now table (ONLY live per-host running/initializing workers — never unverified raw SOLVED telemetry!)
@@ -634,7 +636,9 @@ async function refresh() {
     for (const mj of manifestJobs) {
       const jid = mj.id;
       const meta = catalog[jid] || { title: jid, default_start_len: mj.lhs_len || mj.len || 42, default_cap: 72 };
-      const t = telByJob[jid];
+      const tRow = telByJob[jid];
+      // Only use metrics that belong to the winning host's row (a metrics-less winner falls back to lifecycle text).
+      const t = (tRow && tRow.step !== undefined) ? tRow : null;
       const p = procByJob[jid];
       let stateHtml = `<span class="st-queued">queued</span>`;
       let progHtml = '';
@@ -915,16 +919,25 @@ def render_terminal_snapshot(st: dict) -> str:
                 mh = jmetas.get(jid) if isinstance(jmetas.get(jid), dict) else {}
                 is_live = bool(mh.get("live")) or any(f" {jid} " in cmd for cmd in live_our_cmds)
                 raw_st = t.get("status", "?")
-                if jid in host_verified_jobs:
-                    disp_st = "VERIFIED"
-                elif is_live:
+                act_st = mh.get("state")
+                # Bind the telemetry label to the ACTIVE run; an older verified proof is reported separately.
+                if is_live:
                     disp_st = "RUNNING"
-                elif mh.get("state") in ("REJECTED_CERT", "FAILED_SOLVER") or raw_st == "SOLVED":
+                elif act_st == "VERIFIED" and jid in host_verified_jobs:
+                    disp_st = "VERIFIED"
+                elif act_st in ("REJECTED_CERT", "FAILED_SOLVER") or raw_st == "SOLVED":
                     disp_st = "UNVERIFIED"
+                elif act_st == "FINISHED_NO_HIT":
+                    disp_st = "NO_HIT"
                 elif raw_st == "RUNNING":
                     disp_st = "STOPPED"
+                elif jid in host_verified_jobs and not act_st:
+                    disp_st = "VERIFIED"
                 else:
                     disp_st = raw_st
+                prior_note = (
+                    " [prior verified proof kept]" if (jid in host_verified_jobs and disp_st != "VERIFIED") else ""
+                )
                 is_gap = (t.get("mode") == "bidir-eq" or t.get("metric") == "pair_gap")
                 len_lbl = (
                     f"start_gap={t.get('start_len','-')} min_gap={t.get('min_len','-')} gap_now={t.get('cur_len','-')}"
@@ -935,7 +948,7 @@ def render_terminal_snapshot(st: dict) -> str:
                     f"   [SEARCH {jid:26s}] {disp_st:10s} "
                     f"step {t.get('step',0):2d}/{t.get('max_steps',0):<2d} | "
                     f"{len_lbl} Fox={t.get('min_fox','-')} | "
-                    f"visited={t.get('visited',0):,}"
+                    f"visited={t.get('visited',0):,}{prior_note}"
                 )
         for p in h.get("processes", []):
             tag = "OURS" if p["ours"] else "EXT "

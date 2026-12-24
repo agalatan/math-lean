@@ -816,8 +816,17 @@ int main(int argc, char **argv) {
 
   for (int i = 1; i < argc; ++i) {
     string arg = argv[i];
+    static const set<string> kUniqueFlags = {"--word", "--word-b", "--lhs", "--rhs", "--mode", "--mirror-aut",
+                                             "--max-trie-p", "--telemetry", "--name"};
+    static set<string> seen_flags;
+    if (kUniqueFlags.count(arg)) {
+      if (!seen_flags.insert(arg).second) {
+        cerr << "ERROR: duplicate CLI option " << arg << " is not allowed\n";
+        return 2;
+      }
+    }
     if (arg == "--version") {
-      printf("bbeam-v5\n");
+      printf("bbeam-v6\n");
       return 0;
     } else if (arg == "--class" && i + 1 < argc) nilp_c = stoi(argv[++i]);
     else if (arg == "--beam" && i + 1 < argc) beam_width = stoi(argv[++i]);
@@ -915,7 +924,7 @@ int main(int argc, char **argv) {
   }
 
   auto log_telemetry = [&](int step, const string &status, int start_len, int min_len, int cur_len,
-                           int min_fox, size_t visited_sz, double dt_s) {
+                           int min_fox, size_t visited_sz, double dt_s, int meet_len = -1) {
     if (telemetry_path.empty()) return;
     ofstream tf(telemetry_path, ios::app);
     double elapsed = chrono::duration<double>(chrono::steady_clock::now() - t_boot).count();
@@ -925,7 +934,9 @@ int main(int argc, char **argv) {
        << ",\"threads\":" << n_threads << ",\"status\":\"" << status << "\",\"start_len\":" << start_len
        << ",\"min_len\":" << min_len << ",\"cur_len\":" << cur_len << ",\"max_len\":" << max_len
        << ",\"min_fox\":" << min_fox << ",\"visited\":" << visited_sz << ",\"step_s\":" << dt_s
-       << ",\"elapsed_s\":" << elapsed << "}\n";
+       << ",\"elapsed_s\":" << elapsed;
+    if (meet_len >= 0) tf << ",\"meet_len\":" << meet_len;
+    tf << "}\n";
   };
 
   // ============================================================================
@@ -978,6 +989,7 @@ int main(int argc, char **argv) {
     int last_cur_gap = start_gap;
     int min_fox_eq = fn_L;
     int steps_done = 0;
+    int rep_L = 0, rep_R = 1;
 
     for (int step = 1; step <= max_steps && (!beam_L.empty() || !beam_R.empty()); ++step) {
       auto ts = chrono::steady_clock::now();
@@ -1059,7 +1071,9 @@ int main(int argc, char **argv) {
                     int k = d + 1;
                     while (pos + k < n && k < 5 * rb.p && w[pos + k] == rb.s[k % rb.p]) ++k;
                     int est = n + 5 * rb.p - 2 * k;
-                    if (est > max_len + 4) continue;
+                    // The length identity is exact only when neither the whole fifth power nor the word suffix
+                    // was consumed; otherwise outer cancellation can shrink the result further, so never pre-prune.
+                    if (k < 5 * rb.p && pos + k < n && est > max_len + 4) continue;
                     int fn = fws.eval_delta(dfa, hi, rb.s5_inv);
                     string nw = free_reduce(w.substr(0, pos) + rb.s5_inv.substr(0, 5 * rb.p - k) + w.substr(pos + k));
                     if (int(nw.size()) > max_len) continue;
@@ -1101,16 +1115,18 @@ int main(int argc, char **argv) {
       }
 
       double dt = chrono::duration<double>(chrono::steady_clock::now() - ts).count();
-      int cur_gap = min_gap;
-      if (!beam_L.empty() && !beam_R.empty()) {
-        cur_gap = int(free_reduce(history[beam_L[0]].word + inv_word(history[beam_R[0]].word)).size());
-        if (cur_gap < min_gap) min_gap = cur_gap;
-        min_fox_eq = min({min_fox_eq, history[beam_L[0]].fox_norm, history[beam_R[0]].fox_norm});
-      }
+      // Track the best surviving word on EACH side against the opposite side's retained representative (its last
+      // non-empty best, initially its seed), so metrics still move when one side's beam dies out.
+      if (!beam_L.empty()) rep_L = beam_L[0];
+      if (!beam_R.empty()) rep_R = beam_R[0];
+      int cur_gap = int(free_reduce(history[rep_L].word + inv_word(history[rep_R].word)).size());
+      if (cur_gap < min_gap) min_gap = cur_gap;
+      min_fox_eq = min({min_fox_eq, history[rep_L].fox_norm, history[rep_R].fox_norm});
       last_cur_gap = cur_gap;
+      const int meet_len = (hit_L >= 0) ? int(history[hit_L].word.size()) : -1;
       log_telemetry(step, hit_L >= 0 ? "SOLVED" : "RUNNING", start_gap, hit_L >= 0 ? 0 : min_gap,
                     hit_L >= 0 ? 0 : cur_gap, hit_L >= 0 ? 0 : min_fox_eq,
-                    reached_L.size() + reached_R.size(), dt);
+                    reached_L.size() + reached_R.size(), dt, meet_len);
 
       if (hit_L >= 0) {
         auto print_lin = [&](const char *hdr, int leaf) {
@@ -1427,9 +1443,16 @@ int main(int argc, char **argv) {
     size_t vis_tot = reached_A.size() + reached_B.size();
     int cur_best_len = beam_A.empty() ? global_min_len : int(history[beam_A[0]].word.size());
     for (int id : beam_A) cur_best_len = min(cur_best_len, int(history[id].word.size()));
-    log_telemetry(step, solved_A >= 0 ? "SOLVED" : "RUNNING", int(true_start_A.size()),
-                  solved_A >= 0 ? 0 : global_min_len, solved_A >= 0 ? 0 : cur_best_len,
-                  solved_A >= 0 ? 0 : global_min_fox, vis_tot, dt);
+    if (solved_A >= 0) {
+      // Report the actual meeting word (non-empty for BIDIR_CONJ / MIRROR) separately from the success flag.
+      const auto &meet_nd = history[solved_A];
+      const int meet_len = int(meet_nd.word.size());
+      log_telemetry(step, "SOLVED", int(true_start_A.size()), min(global_min_len, meet_len), meet_len,
+                    min(global_min_fox, meet_nd.fox_norm), vis_tot, dt, meet_len);
+    } else {
+      log_telemetry(step, "RUNNING", int(true_start_A.size()), global_min_len, cur_best_len, global_min_fox,
+                    vis_tot, dt);
+    }
 
     if (solved_A >= 0) {
       if (!bidir_conj && !is_mirror_solve) {

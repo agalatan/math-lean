@@ -12,7 +12,7 @@ Why this exists:
   1. By PC34.tail_finite (Lift/PC.md), |B(2,5)| <= 5^34 follows from JUST the 33 non-defining
      generator-action memberships [g_j, a], [g_j, b] in <g_{j+1}..g_34>_B.
   2. For Reversal.lean / FortyTwo.lean, finiteness of B(2,5) already follows from the 6-dimensional
-     class-4 sub-tower S_1 = <g_3, g_4> (order 15,625 in R(2,5), weight-4 center g_29 g_34^+-2), specifically:
+     class-4 sub-tower S_1 = <g_3, g_4> (order 15,625 in R(2,5), weight-4 element g_29 g_34^2 (inverse g_29^4 g_34^3)), specifically:
          g_3 * g_4 * g_3^2 * g_4^2 == g_4^2 * g_3^2 * g_4 * g_3   in B(2,5).
   3. Universal 2-variable exponent-5 macro laws M(X, Y) = prod_k u_k(X, Y)^5 proved in F(X, Y)
      can be instantiated on ANY pair (g_i, g_j), executing 15-30 fifth powers across huge {a, b}

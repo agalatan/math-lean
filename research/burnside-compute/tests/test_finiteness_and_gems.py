@@ -1296,32 +1296,25 @@ class TestFinitenessAndGems(unittest.TestCase):
             )
 
             # Case D (codex-8e3d #75 §2): Failed rerun (either `locked_reserve_and_spawn(..., rerun_finished=True)`
-            # spawn failure OR failed worker solver rerun) MUST preserve the prior validated proof (`accepted.json` +
-            # `verified_meta.json`), keeping the job VERIFIED with queue size 0!
-            vmeta_p = base / "certs" / "unit_test_job.verified_meta.json"
-            self.assertTrue(vmeta_p.is_file())
+            # spawn failure OR failed worker solver rerun) MUST preserve the prior validated proof (immutable
+            # `certs/<jid>.<run_id>.proof.json`), keeping the job VERIFIED with queue size 0!
+            proof_c_p = base / "certs" / "unit_test_job.run-C.proof.json"
+            self.assertTrue(proof_c_p.is_file())
 
             write_solver_script("import sys\nsys.exit(1)\n")
             rc_d = fleet.run_verified_job_lifecycle(base, spec, "run-D", threads=1)
             self.assertNotEqual(rc_d, 0)
             self.assertTrue(acc_p.is_file())
-            self.assertTrue(vmeta_p.is_file())
+            self.assertTrue(proof_c_p.is_file())
             self.assertEqual(json.loads(meta_p.read_text(encoding="utf-8"))["state"], "FINISHED_NO_HIT")
+            proof_c = json.loads(proof_c_p.read_text(encoding="utf-8"))
             self.assertTrue(
-                fleet.validate_accepted_cert_record(
-                    json.loads(acc_p.read_text(encoding="utf-8")),
-                    json.loads(vmeta_p.read_text(encoding="utf-8")),
-                    "unit_test_job",
-                    expected_claim=spec["claim"],
-                    base_dir=base,
-                )
+                fleet.validate_proof_record(proof_c, "unit_test_job", expected_claim=spec["claim"], base_dir=base)
             )
             # Mismatched claim (`target="b"`) STILL fails closed against the preserved `target="aaaaa"` proof!
             self.assertFalse(
-                fleet.validate_accepted_cert_record(
-                    json.loads(acc_p.read_text(encoding="utf-8")),
-                    json.loads(vmeta_p.read_text(encoding="utf-8")),
-                    "unit_test_job",
+                fleet.validate_proof_record(
+                    proof_c, "unit_test_job",
                     expected_claim={"mode": "collapse", "max_root_len": 0, "target": "b"},
                     base_dir=base,
                 )
@@ -1830,6 +1823,231 @@ class TestFinitenessAndGems(unittest.TestCase):
                 [sys.executable, "-O", str(ver_py), "--target", "aaaaabbbbb", "--max-root-len", "5"],
                 input=r_beam1.stdout, text=True, capture_output=True, check=True,
             )
+
+    def test_16_round6_proof_store_locks_stop_stage_manifest_queue_dashboard_and_solver(self):
+        from unittest.mock import patch
+
+        def light_spec(x, jid="light"):
+            w = x * 5
+            out = f"MODE: COLLAPSE\nStart (len 5): {w}\n  Turn 1: rot=0, mult by ({x})^-5 -> len 0\n"
+            return dict(
+                id=jid,
+                claim=dict(mode="collapse", target=w, max_root_len=5),
+                solver_argv_base=[sys.executable, "-c", f"print({out!r})"],
+            )
+
+        def fresh_home(h):
+            b = pathlib.Path(h) / fleet.REMOTE_DIR
+            for d in ("fleet", "finiteness", "verifier"):
+                shutil.copytree(ROOT / d, b / d, ignore=shutil.ignore_patterns("__pycache__"))
+            return b
+
+        def query(b, sp):
+            fs = fleet.probe_fleet(["local"], manifest_claims={sp["id"]: sp["claim"]})
+            return (
+                len([c for c in fs["hosts"][0]["verified_certs"] if c["claim"] == sp["claim"]]),
+                [s["id"] for s in fleet.select_jobs_for_launch([sp], fs, 1)],
+            )
+
+        run = fleet.run_verified_job_lifecycle
+        # 1) codex-2f29 / codex-8e3d proof-preservation reproductions: interrupt, claim change, legacy upgrade.
+        for case in ("interrupt", "change", "upgrade_solver", "upgrade_spawn", "stale_pointer"):
+            with tempfile.TemporaryDirectory() as h, patch.dict(os.environ, {"HOME": h}):
+                b = fresh_home(h)
+                c = b / "certs"
+                p = light_spec("a")
+                self.assertEqual(run(b, p, "r1", 1), 0)
+                if case == "interrupt":
+                    real_replace = os.replace
+
+                    def inject(src, dst):
+                        if pathlib.Path(dst).name == "light.accepted.json":
+                            raise OSError("interrupted publication")
+                        return real_replace(src, dst)
+
+                    with patch.object(fleet.os, "replace", inject):
+                        with self.assertRaises(OSError):
+                            run(b, p, "r2", 1)
+                elif case == "change":
+                    self.assertEqual(run(b, light_spec("b"), "r2", 1), 0)
+                    self.assertEqual(query(b, light_spec("b")), (1, []))
+                elif case in ("upgrade_solver", "upgrade_spawn"):
+                    # Reproduce the d35b34f cert-v2 layout: accepted.json + jobs meta only.
+                    (c / "light.r1.proof.json").unlink()
+                    if case == "upgrade_solver":
+                        failed = dict(p, solver_argv_base=[sys.executable, "-c", "raise SystemExit(2)"])
+                        self.assertEqual(run(b, failed, "r2", 1), 2)
+                    else:
+                        hinfo = {
+                            "host": "local", "reachable": True, "nproc": 16, "load1": 0.5, "free_cores_est": 15,
+                            "mem_total_kib": 32 * 1048576, "mem_avail_kib": 24 * 1048576,
+                            "disk_avail_kib": 50 * 1048576, "ci_runner_active": False, "staged": True,
+                            "bins_ready": True, "all_pinned_cores": [], "total_cpu_pct": 0.0, "processes": [],
+                            "telemetry": [], "job_metas": {}, "verified_certs": [],
+                        }
+                        rc_sp, _ = fleet.locked_reserve_and_spawn(
+                            b, p, "r2", "unit-r2", {"cores": 2, "core_range": "14-15", "mem_gb": 3},
+                            spawn_fn=lambda _rel: 1, rerun_finished=True, probe_fn=lambda _h: hinfo,
+                        )
+                        self.assertEqual(rc_sp, 1)
+                    self.assertTrue((c / "light.r1.proof.json").is_file())
+                else:
+                    # A stale pointer copied from a different job must never cause deletion of that job's proof.
+                    p2 = light_spec("b", jid="second")
+                    self.assertEqual(run(b, p2, "r3", 1), 0)
+                    shutil.copy2(c / "second.accepted.json", c / "light.accepted.json")
+                    self.assertEqual(run(b, p, "r4", 1), 0)
+                    self.assertTrue((c / "second.r3.cert").is_file())
+                    self.assertEqual(query(b, p2), (1, []))
+                self.assertTrue((c / "light.r1.cert").is_file(), case)
+                n_ok, queue_ok = query(b, p)
+                # Interrupt and stale-pointer cases legitimately keep BOTH valid proofs of the same claim discoverable.
+                self.assertEqual(n_ok, 2 if case in ("interrupt", "stale_pointer") else 1, case)
+                self.assertEqual(queue_ok, [], case)
+
+        # 2) Launch lock deadline: a held stage lock makes launch return 4 without reserving or spawning.
+        with tempfile.TemporaryDirectory() as td:
+            b = pathlib.Path(td)
+            (b / "jobs").mkdir()
+            spawned = []
+            with open(b / "jobs" / ".host_launch.lock", "w") as held:
+                import fcntl as _fcntl
+                _fcntl.flock(held.fileno(), _fcntl.LOCK_EX)
+                fake_t = [0.0]
+
+                def fake_clock():
+                    return fake_t[0]
+
+                def fake_sleep(dt):
+                    fake_t[0] += 26.0  # simulate a long stage build holding the lock
+
+                rc_l, msg_l = fleet.locked_reserve_and_spawn(
+                    b, light_spec("a"), "rL", "unit-L", {"cores": 2, "core_range": "0-1", "mem_gb": 3},
+                    spawn_fn=lambda rel: spawned.append(rel) or 0, lock_timeout_s=8.0,
+                    clock_fn=fake_clock, sleep_fn=fake_sleep, probe_fn=lambda _h: {},
+                )
+                self.assertEqual(rc_l, 4, msg_l)
+                self.assertEqual(spawned, [])
+                self.assertFalse((b / "jobs" / "light.meta.json").exists())
+
+                # 3) stop under a busy lock is INDETERMINATE and reported as failure
+                (b / "jobs" / "x.meta.json").write_text(json.dumps({"job": "x", "state": "RUNNING"}), encoding="utf-8")
+                msgs = fleet.stop_host_jobs_local(b, lock_timeout_s=0.1)
+                self.assertTrue(msgs[0].startswith("INDETERMINATE"))
+                self.assertTrue(fleet.stop_failed(msgs))
+        self.assertTrue(fleet.stop_failed(["x: REFUSED_OWNERSHIP_MISMATCH (will NOT signal unverified PID/PGID)"]))
+        self.assertFalse(fleet.stop_failed(["x: already exited", "y: skipped terminal state 'VERIFIED'"]))
+        with patch.object(fleet, "run_ssh", lambda h, cmd, timeout=25: (255, "", "ssh: timeout")):
+            self.assertFalse(fleet.stop_our_jobs(["big"]))
+        with patch.object(fleet, "run_ssh", lambda h, cmd, timeout=25: (0, "x: already exited\n", "")):
+            self.assertTrue(fleet.stop_our_jobs(["big"]))
+
+        # 4) stage honors --max-share in both guards (8 free cores, 16 GiB: 0.1 must refuse, 0.5 must pass)
+        h_stage = {
+            "host": "ci8", "reachable": True, "nproc": 8, "load1": 0.0, "free_cores_est": 8,
+            "mem_total_kib": 16 * 1048576, "mem_avail_kib": 16 * 1048576, "disk_avail_kib": 50 * 1048576,
+            "ci_runner_active": False, "staged": False, "bins_ready": False, "all_pinned_cores": [],
+            "total_cpu_pct": 0.0, "processes": [], "telemetry": [], "job_metas": {}, "verified_certs": [],
+        }
+        self.assertFalse(fleet.check_stage_host_guard(h_stage, max_share=0.1)[0])
+        self.assertTrue(fleet.check_stage_host_guard(h_stage, max_share=0.5)[0])
+        with patch.object(fleet, "probe_fleet", lambda hosts, manifest_claims=None: {"hosts": [h_stage]}):
+            with self.assertRaises(RuntimeError) as ctx_st:
+                fleet.stage_hosts(["ci8"], max_share=0.1)
+            self.assertIn("Refusing to stage", str(ctx_st.exception))
+        with tempfile.TemporaryDirectory() as td:
+            stg = pathlib.Path(td) / ".staging.x"
+            stg.mkdir()
+            rc_stage = fleet.run_locked_stage_session(
+                pathlib.Path(td), stg, "unit-stage", "true", max_share=0.1,
+                probe_fn=lambda _h: h_stage, runner_fn=lambda caps: 0,
+            )
+            self.assertEqual(rc_stage, 3)
+
+        # 5) Manifest: missing collapse word and an unsupported proof bound are rejected before scheduling
+        with self.assertRaises(ValueError):
+            fleet.build_scheduled_job_specs(
+                manifest={"split_finiteness_jobs": [], "j2_jobs": [{"id": "missing", "mode": "collapse", "target": "a"}]},
+                hww=self.hww,
+            )
+        with self.assertRaises(ValueError) as ctx_b:
+            fleet.build_scheduled_job_specs(
+                manifest={"split_finiteness_jobs": [{"id": "bound", "mode": "bidir-eq", "lhs": "AABAbb" * 5, "rhs": "",
+                                                     "max_trie_p": 6, "max_root_len": 5, "max_len": 64}], "j2_jobs": []},
+                hww=self.hww,
+            )
+        self.assertIn("max_root_len", str(ctx_b.exception))
+        stock = fleet.build_scheduled_job_specs(hww=self.hww)
+        self.assertEqual(len(stock), len({s["id"] for s in stock}))
+
+        # 6) Queue fairness: expired / confirmed-dead attempts rotate behind untouched jobs
+        s_exp, s_dead, s_new = stock[0], stock[1], stock[2]
+        q_state = {"hosts": [{
+            "processes": [], "verified_certs": [], "telemetry": [],
+            "job_metas": {
+                s_exp["id"]: {"job": s_exp["id"], "state": "LAUNCH_EXPIRED_REVOKED", "claim": s_exp["claim"], "live": False},
+                s_dead["id"]: {"job": s_dead["id"], "state": "RUNNING", "claim": s_dead["claim"], "live": False},
+            },
+        }]}
+        self.assertEqual([x["id"] for x in fleet.select_jobs_for_launch([s_exp, s_dead, s_new], q_state, 1)], [s_new["id"]])
+        self.assertEqual(
+            [x["id"] for x in fleet.select_jobs_for_launch([s_exp, s_dead, s_new], q_state, 3)],
+            [s_new["id"], s_exp["id"], s_dead["id"]],
+        )
+
+        # 7) Terminal dashboard binds telemetry to the ACTIVE run: rejected retry is not shown as VERIFIED
+        sp_a = light_spec("a")
+        h_rej = {
+            "host": "big", "reachable": True, "nproc": 16, "load1": 0.5, "free_cores_est": 15,
+            "mem_total_gb": 32.0, "mem_avail_gb": 24.0, "disk_avail_gb": 50.0, "staged": True, "bins_ready": True,
+            "ci_runner_active": False, "processes": [], "display_name": "big", "hourly_usd": 1.68,
+            "verified_certs": [{"job": "light", "run_id": "r1", "claim": sp_a["claim"], "file": "light.r1.proof.json",
+                                "summary": "ACCEPTED [COLLAPSE]", "proof_meta_bound": True}],
+            "job_metas": {"light": {"job": "light", "run_id": "r2", "state": "REJECTED_CERT", "claim": sp_a["claim"], "live": False}},
+            "telemetry": [{"job": "light", "mode": "collapse", "status": "SOLVED", "step": 29, "max_steps": 60,
+                           "start_len": 5, "min_len": 0, "cur_len": 0, "visited": 9}],
+        }
+        fl_r = {"timestamp": "now", "total_hourly_usd": 1.68, "total_monthly_usd": 1128, "total_cost_so_far_usd": 1.0, "hosts": [h_rej]}
+        snap_r = dashboard.render_terminal_snapshot({
+            "fleet": fl_r,
+            "job_eval": {"light": fleet.evaluate_job_fleet_status(sp_a, fl_r)},
+            "host_job_eval": {"big": {"light": fleet.evaluate_host_job_status(sp_a, h_rej)}},
+            "manifest_claims": {"light": sp_a["claim"]},
+            "math": {
+                "sos": {"current_certified_rho": 16 / 3, "baseline_lambda_exact": "16/3", "target_threshold_twelve": 5.061238, "remaining_gap": 0.272095},
+                "tnet": {"s1_count": 1, "split_count": 8, "j2_count": 3},
+                "dag": {"num_pc_actor_memberships": 33},
+            },
+        })
+        ln_r = [ln for ln in snap_r.splitlines() if "[SEARCH light" in ln][0]
+        self.assertIn("UNVERIFIED", ln_r)
+        self.assertIn("prior verified proof kept", ln_r)
+        self.assertIn("VERIFIED CERTIFICATE", snap_r)
+
+        # 8) bbeam CLI: duplicate statement flags, one-side-dead gap metrics, cap edge case, meeting length
+        bb = str(self.bbeam_bin)
+        ver_py = ROOT / "verifier" / "verify_cert.py"
+        r_dup = subprocess.run([bb, "--word", "a", "--word", "", "--threads", "1", "--class", "3"], capture_output=True, text=True)
+        self.assertEqual(r_dup.returncode, 2)
+        self.assertIn("duplicate CLI option", r_dup.stderr)
+        with tempfile.TemporaryDirectory() as td:
+            gap_p = pathlib.Path(td) / "gap.jsonl"
+            subprocess.run([bb, "--mode", "bidir-eq", "--lhs", "", "--rhs", "a" * 10, "--class", "3", "--threads", "1",
+                            "--beam", "4", "--steps", "1", "--telemetry", str(gap_p)], capture_output=True, text=True)
+            last_g = json.loads(gap_p.read_text(encoding="utf-8").splitlines()[-1])
+            self.assertEqual(last_g["min_len"], 5)
+            self.assertEqual(last_g["min_fox"], 5)
+            r_cap = subprocess.run([bb, "--mode", "bidir-eq", "--lhs", "bbbaaaaaBBB", "--rhs", "", "--maxlen", "1", "--light-only",
+                                    "--steps", "1", "--threads", "1", "--beam", "4", "--class", "3"],
+                                   capture_output=True, text=True, check=True)
+            subprocess.run([sys.executable, "-O", str(ver_py), "--lhs", "bbbaaaaaBBB", "--rhs", ""],
+                           input=r_cap.stdout, text=True, capture_output=True, check=True)
+            meet_p = pathlib.Path(td) / "meet.jsonl"
+            subprocess.run([bb, "--mode", "bidir-conj", "--word", "abAbbbbb", "--word-b", "b", "--light-only", "--class", "3",
+                            "--beam", "4", "--steps", "1", "--maxlen", "8", "--threads", "1", "--telemetry", str(meet_p)],
+                           capture_output=True, text=True, check=True)
+            last_m = json.loads(meet_p.read_text(encoding="utf-8").splitlines()[-1])
+            self.assertEqual((last_m["status"], last_m["meet_len"], last_m["cur_len"], last_m["min_fox"]), ("SOLVED", 1, 1, 1))
 
 
 if __name__ == "__main__":
