@@ -818,6 +818,12 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
         if max_root_len < 0:
             raise ValueError(f"Preflight failed for {jid}: max_root_len must be nonnegative")
         cfg_light_only = bool(raw.get("light_only", False))
+        light_meet = raw.get("light_meet")
+        if "light_meet" in raw and not (
+                mode == "bidir-conj" and raw.get("light_only") is True and cfg_trie_p == 5
+                and isinstance(light_meet, str) and len(light_meet) in (10, 23)
+                and re.fullmatch(r"[0-4]+", light_meet)):
+            raise ValueError(f"Preflight failed for {jid}: invalid light_meet setting")
         cfg_brick_profile = raw.get("brick_profile", "stock")
         cfg_tail_prune = raw.get("tail_prune", False)
         if type(cfg_brick_profile) is not str or cfg_brick_profile not in ("stock", "compact33"):
@@ -913,6 +919,10 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             wa, wb = _normalize_f2_pair_raw(raw["word"], "word", raw["word_b"], "word_b", jid)
             cwa = target_net.cyc_red(wa)
             cwb = target_net.cyc_red(wb)
+            if light_meet is not None:
+                if not (hww.is_trivial(cwa) and hww.is_trivial(cwb)):
+                    raise ValueError(f"Preflight failed for {jid}: light_meet requires both words trivial in R")
+                solver_cmd += ["--light-meet", light_meet]
             if fold_conj:
                 flip_a = str.maketrans("aA", "Aa")
                 if any(w[::-1].translate(flip_a) not in w + w for w in (cwa, cwb)):
@@ -947,6 +957,8 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None) -> list:
             search_sig.update(excursion=True, zeta=0)
         if fold_conj:
             search_sig.update(fold_conj=True)
+        if light_meet is not None:
+            search_sig.update(light_meet=light_meet)
 
         specs.append({
             "id": jid,
