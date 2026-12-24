@@ -11,6 +11,8 @@ The certificate checker replays a proposed identity from the specified input. A 
 ends without a certificate gives no conclusion about that identity. **Finiteness of B(2,5)
 remains open.**
 
+Read [How the beam search works](docs/Beam.md) for what each mode proves,
+which moves it tries, how it ranks them and which paths it can discard.
 For the J₂ length budgets, the 210-letter search and local comparisons of
 both engines, see [How to choose a search cap](Search.md).
 
