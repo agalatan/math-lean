@@ -1002,7 +1002,46 @@ def load_campaign(path=None) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+def _spec_inputs_digest() -> str:
+    """Hash of every file the committed queue is computed from: this folder and finiteness/."""
+    root = pathlib.Path(__file__).resolve().parent.parent
+    h = hashlib.sha256()
+    for d in ("fleet", "finiteness"):
+        for f in sorted((root / d).glob("*")):
+            if f.suffix in (".py", ".json") and f.is_file():
+                h.update(f.name.encode() + b"\0" + f.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
 def build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict = None) -> list:
+    """The preflighted queue. For the committed manifest and campaign the result is kept on the
+    controller, keyed by a hash of every input file: the preflight (an exact collection of each
+    word in R(2,5), 45 to 60 s with the long words) then runs once per change, not once per
+    launch round. Only a result that survives a JSON round trip unchanged is kept."""
+    if manifest is not None or hww is not None or campaign is not None:
+        return _build_scheduled_job_specs(manifest, hww, campaign)
+    try:
+        cache = _held_path().with_name(f"specs.{_spec_inputs_digest()[:32]}.json")
+        if cache.exists():
+            got = json.loads(cache.read_text(encoding="utf-8"))
+            if isinstance(got, list) and got:
+                return got
+    except Exception:
+        cache = None
+    specs = _build_scheduled_job_specs(None, None, None)
+    try:
+        if cache is not None and json.loads(json.dumps(specs)) == specs:
+            for old in cache.parent.glob("specs.*.json"):
+                old.unlink()
+            tmp = cache.with_name(f".{cache.name}.{os.getpid()}.tmp")
+            tmp.write_text(json.dumps(specs), encoding="utf-8")
+            os.replace(tmp, cache)
+    except Exception:
+        pass
+    return specs
+
+
+def _build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict = None) -> list:
     """Single source of truth generating preflighted solver + verifier argv pairs from target_net.py."""
     if hww is None:
         hww = target_net.HWWCollector()
