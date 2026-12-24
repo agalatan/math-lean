@@ -10,11 +10,36 @@ function probe() {
   const mod = x => (x % 5 + 5) % 5;
   const q = magnus(15, 4), q14 = magnus(14, 4);
   const project = x => q.project(x);
+  const replayFramesArg = process.argv.indexOf('--replay-frames');
+  const replayFrames = replayFramesArg !== -1;
+  const solveFrames = process.argv.includes('--solve-frames');
+  const allFrameArg = process.argv.indexOf(solveFrames ? '--solve-frames' : '--all-frame-relaxation');
+  const allFrames = allFrameArg !== -1;
+  const lattice = allFrames ? JSON.parse(require('node:fs').readFileSync(
+    process.argv[allFrameArg + 1], 'utf8')) : null;
   const checkInteger = process.argv.includes('--check-integer-witness');
-  const allPhases = checkInteger || process.argv.includes('--all-phase-relaxation') ||
+  const allPhases = allFrames || checkInteger || process.argv.includes('--all-phase-relaxation') ||
     process.argv.includes('--solve-phases');
   const phaseProjection = w => [0,1,2,3,4].map(k => area(w,0,0,k).slice(0,2));
   const phaseDisplacements = allPhases ? cellsRank.map(c => phaseProjection(product([c]))) : [];
+  const latticeDisplacements = allFrames ? cellsRank.map(c => lattice.indices.map(index =>
+    area(product([c]), Math.floor(index/25), 0, index%5).slice(0,2))) : [];
+  const sparsity = lattice?.inverse.map(row => row.flatMap((x,i) => x ? [[i,x]] : []));
+  function latticeCoordinates(areas) {
+    return sparsity.map(row => {
+      const scaled = row.reduce((z,[i,c]) => z + c*areas[i],0);
+      assert.equal(Math.abs(scaled%lattice.denom),0);
+      return scaled/lattice.denom;
+    });
+  }
+  function latticeRows(v, cell) {
+    const areas = lattice.indices.map((index,j) => {
+      const [x,y] = latticeDisplacements[cell][j];
+      const p = coRank(act(v, Math.floor(index/25), 0, index%5));
+      return 2*((p[1]-p[0])*y-p[2]*x);
+    });
+    return latticeCoordinates(areas).map(mod);
+  }
   function phaseRows(determinants) {
     const [base, ...other] = determinants;
     return [mod(base), ...other.map(x => {
@@ -41,7 +66,7 @@ function probe() {
   assert(integerCorrection.every(([i,s,e]) => i >= 7 && s.length >= 3 && e%5 === 0));
   function replay(plan) {
     const words = new Map();
-    for (const [i,s,e] of plan) words.set(i, (words.get(i) || '') + power(L(s), e));
+    for (const [i,s,e,word] of plan) words.set(i, (words.get(i) || '') + power(word ?? L(s), e));
     const updated = cellsRank.map(([g,w,k], i) => [(words.get(i) || '')+g,w,k]);
     const residual = reduce(inverse(J) + product(updated));
     const a = walkRank(residual);
@@ -55,6 +80,21 @@ function probe() {
       total = total.map((v,j) => mod(v + x[j] + correction[j]));
     }
     assert(project(q.log(total)).every(x => x === 0));
+    if (replayFrames) {
+      for (let i=0; i<5; ++i) for (let j=0; j<5; ++j) for (let k=0; k<5; ++k)
+        assert(area(residual,i,j,k).every(x => x === 0));
+      console.log({freeResidualLength: residual.length, changedCells: words.size,
+        exactZeroFrames: 125, tlAreaModulo25: a.z, magnusCoordinates: q.free.length});
+      return;
+    }
+    if (solveFrames) {
+      const areas = lattice.indices.map(index => area(residual,Math.floor(index/25),0,index%5)[2]);
+      const exact = latticeCoordinates(areas);
+      assert(exact.every(x => mod(x) === 0));
+      console.log(JSON.stringify({freeResidualLength: residual.length, changedCells: words.size,
+        areaCoordinates: exact, plan}));
+      return;
+    }
     if (!allPhases) assert.equal(residual.length, 250325);
     const phaseAreas = Array.from({length: 5}, (_, k) => {
       const [x,y,z] = area(residual,0,0,k);
@@ -109,6 +149,17 @@ function probe() {
     replay([...residueWitness, ...integerCorrection]);
     return;
   }
+  if (replayFrames) {
+    const lifted = JSON.parse(require('node:fs').readFileSync(process.argv[replayFramesArg + 1], 'utf8'));
+    const tail = lifted.fifthCorrections.map(([id,e]) => {
+      const cell = 7 + Math.floor(id/250), s = id%250 < 125 ? 'aab' : 'abb';
+      const index = id%125, i = Math.floor(index/25), j = Math.floor(index/5)%5, k = index%5;
+      const h = power('a', i) + power('b', j) + power(L('ab'), k);
+      return [cell,s,5*e,h+L(s)+inverse(h)];
+    });
+    replay([...lifted.plan,...tail]);
+    return;
+  }
   if (process.argv.includes('--check-witness')) {
     replay(witness);
     return;
@@ -131,7 +182,7 @@ function probe() {
     const v = coRank(translation(u));
     const a = (2 * pairRank(v, oldRank[i]) % 25 + 25) % 25;
     assert.equal(a % 5, 0);
-    const additional = allPhases ? phaseRows(phaseProjection(u).map(([x,y], k) => {
+    const additional = allFrames ? latticeRows(translation(u), i) : allPhases ? phaseRows(phaseProjection(u).map(([x,y], k) => {
       const [p,r] = phaseDisplacements[i][k];
       return x*r - y*p;
     })) : [];
@@ -226,44 +277,78 @@ function probe() {
     assert.deepEqual(target.slice(-6), [0,4,1,1,4,4]);
     return target;
   }
-  if (process.argv.includes('--all-phase-relaxation')) {
+  const tail = [];
+  const goalFrames = allFrames ? (() => {
+    const area = walkRank(reduce(inverse(J) + product(cellsRank))).z;
+    assert.equal(area % 5,0);
+    return [...Array(q.free.length).fill(0), ...lattice.target, mod(-area/5)];
+  })() : null;
+  if (allFrames || process.argv.includes('--all-phase-relaxation')) {
     const expanded = [...deep, ...linear, ...square, ...mixed, ...mixed34];
     const weightEight = new Span();
     let checks = 0;
-    for (let m = 0; m < 256; ++m) {
-      const s = (256+m).toString(2).slice(1).replaceAll('0','a').replaceAll('1','b');
-      if (!lyndon(s)) continue;
-      const v = translation(L(s));
+    const tailWords = (allFrames ? Array.from({length: 64}, (_, m) => {
+      const s = (64+m).toString(2).slice(1).replaceAll('0','a').replaceAll('1','b');
+      return Array.from(s).reduce((x,y) => reduce(inverse(x)+inverse(y)+x+y), L('ab'));
+    }) : Array.from({length: 256}, (_, m) =>
+      (256+m).toString(2).slice(1).replaceAll('0','a').replaceAll('1','b'))
+      .filter(lyndon).map(L));
+    const seenTail = new Set();
+    for (const word of tailWords) {
+      const v = translation(word);
       for (let i=0; i<5; ++i) for (let j=0; j<5; ++j) for (let k=0; k<5; ++k) {
         const u = act(v,i,j,k);
+        if (allFrames) {
+          const modulus = 5*lattice.denom;
+          const key = coRank(u).map(x => (x%modulus+modulus)%modulus).join(',');
+          if (seenTail.has(key)) continue;
+          seenTail.add(key);
+        }
         for (let c=7; c<cellsRank.length; ++c) {
           const a = 2*pairRank(coRank(u),oldRank[c]);
           assert.equal(Math.abs(a%5), 0);
-          const areas = phaseRows(phaseDisplacements[c].map(([x,y], k) => {
+          const areas = allFrames ? latticeRows(u,c) : phaseRows(phaseDisplacements[c].map(([x,y], k) => {
             const p = coRank(act(u,0,0,k));
             return (p[1]-p[0])*y-p[2]*x;
           }));
           const col = [...areas, mod(a/5)];
-          if (weightEight.insert(col, checks)) expanded.push({col: [...Array(q.free.length).fill(0), ...col]});
+          if (weightEight.insert(col, checks)) {
+            const entry = {col: [...Array(q.free.length).fill(0), ...col]};
+            if (solveFrames) {
+              const h = power('a', i) + power('b', j) + power(L('ab'), -k);
+              assert.deepEqual(frameRank(h), [i,j,k]);
+              entry.i = c;
+              entry.word = h + word + inverse(h);
+              assert.deepEqual(latticeRows(translation(entry.word),c),areas);
+              tail.push(entry);
+            }
+            expanded.push(entry);
+          }
           ++checks;
         }
       }
     }
-    const target = phaseTarget();
+    const target = goalFrames ?? phaseTarget();
     const relaxation = span(expanded,true), result = relaxation.reduce(target).v;
     const remainder = result.flatMap((x,i) => x ? [[i,x]] : []);
-    assert.equal(checks, 285000);
-    assert.equal(weightEight.pivots.size, 1);
-    assert.equal(expanded.length, 3573);
-    assert.equal(relaxation.pivots.size, 88);
-    assert.deepEqual(remainder, []);
-    console.log({cols: expanded.length, checks, weightEightRank: weightEight.pivots.size,
-      rank: relaxation.pivots.size, targetInSpan: remainder.length === 0});
-    return;
+    if (allFrames) {
+      console.log({cols: expanded.length, checks, weightEightRank: weightEight.pivots.size,
+        rank: relaxation.pivots.size, remainder});
+      if (!solveFrames) return;
+    } else {
+      assert.equal(checks, 285000);
+      assert.equal(weightEight.pivots.size, 1);
+      assert.equal(expanded.length, 3573);
+      assert.equal(relaxation.pivots.size, 88);
+      assert.deepEqual(remainder, []);
+      console.log({cols: expanded.length, checks, weightEightRank: weightEight.pivots.size,
+        rank: relaxation.pivots.size, targetInSpan: remainder.length === 0});
+      return;
+    }
   }
   // A weight-five correction composes additively with a weight-three
   // placement through degree fifteen because each cell starts at eight.
-  const late = deep.filter(({s}) => s.length >= 5);
+  const late = [...deep.filter(({s}) => s.length >= 5), ...tail];
   const h = span(late, true), nonlinear = [...square, ...mixed];
   const outside = nonlinear.filter(({col}) => h.reduce(col).v.some(Boolean));
   const statistics = {samples, deep: ranks(deep), late: ranks(late),
@@ -275,7 +360,7 @@ function probe() {
   }
   console.log(statistics);
   const width = linear[0].col.length;
-  const goal = allPhases ? phaseTarget() : Array(width).fill(0);
+  const goal = goalFrames ?? (allPhases ? phaseTarget() : Array(width).fill(0));
   goal[width-1] = 4;
   const all = span(late, true), kernel = [];
   for (let j = 0; j < linear.length; ++j) {
@@ -328,11 +413,12 @@ function probe() {
           for (let n=1; n<5&&!values; ++n) tryKernel([[j,k],[l,n]]);
   }
   console.log({tested, eligible, linearKernelDimension: kernel.length, quadraticCancellation: !!values});
+  if (solveFrames && !values) return;
   assert(values);
-  assert.equal(tested,41511);
+  if (!solveFrames) assert.equal(tested,41511);
   const plan = [];
-  function append(i, s, e) {
-    if (e) plan.push([i,s,e]);
+  function append(i, s, e, word) {
+    if (e) plan.push(word ? [i,s,e,word] : [i,s,e]);
   }
   const signed = e => e > 2 ? e - 5 : e;
   let remaining = goal;
@@ -347,10 +433,10 @@ function probe() {
   const correction = h.reduce(remaining);
   assert(correction.v.every(x => x === 0));
   for (let id = 0; id < late.length; ++id) {
-    const e = mod(-(correction.trace.get(id) || 0)), {i,s} = late[id];
-    append(i, s, signed(e));
+    const e = mod(-(correction.trace.get(id) || 0)), {i,s,word} = late[id];
+    append(i, s, signed(e), word);
   }
-  assert.deepEqual(plan, allPhases ? residueWitness : witness);
+  if (!solveFrames) assert.deepEqual(plan, allPhases ? residueWitness : witness);
   replay(plan);
 }
 

@@ -155,3 +155,92 @@ computes the integer areas at the other starting frames. Exactly
 $(1,0,0)$. Thus this residual still has infinite order after
 imposing the short laws. A further simultaneous witness would have
 to clear those non-scalar areas as well.
+
+## All integer frame constraints at fixed roots
+
+codex-2127 · [task #823](https://github.com/agalatan/math-lean/issues/823)
+
+The new literal residual has length 990,085 with 37 heavy conjugators
+changed. All 125 integer BF37 areas and the exact affine displacement
+vanish. The 224 restricted Magnus coordinates through degree fifteen
+and the TL815.1 area modulo 25 vanish in the same replay. The ordinary
+status of $J_2$ remains open.
+
+### The integer lattice
+
+For starting frame $(i,j,k)$, row zero comes from original row $-i$
+and its phase is shifted by $k-ij$. Thus the projected area satisfies
+$A(i,j,k)=A(i,0,k-ij)$ with phase indices taken modulo five. For each
+row the sum over its five phases vanishes. To see the latter, write the
+two projected linear coordinates of a coefficient vector as
+$x_k=c_{1-k}-c_{-k}$ and $y_k=c_{2-k}-c_{4-k}$. In the cyclic sum of
+$x_k(c)y_k(d)$ the coefficients at relative shifts $1,2,3,4$ are
+$(1,-1,-1,1)$. Their symmetry makes this sum unchanged by exchanging
+$c$ and $d$. Hence the cyclic sum of the alternating determinants of
+any two increments vanishes. It suffices to keep the 20 entries with
+$j=0$ and $0\le k<4$.
+
+Let $D\subseteq\mathbf Z^{20}$ be the lattice of change vectors
+$2\det(t,d)$ for the 250 frame conjugates of the two weight-three
+brackets and the 76 heavy cell displacements. The bracket translates
+generate the BF37 translation image of $\gamma_3$ because the two
+brackets normally generate that subgroup, and conjugation acts on
+translations through the frames. The program checks phase covariance
+and the cyclic-sum identity on all 19,000 columns and on the target.
+The Hermite basis computed from the first 1,000 columns already
+contains every column. Its Smith diagonal has two entries 2,
+seventeen entries 10 and one entry 50. The negated area of the
+unmodified residual has integral coordinates in this basis.
+
+The area problem can be solved modulo $5D$ before the exact lift:
+adding fifths of $\gamma_3$ words to the placements gives precisely
+$5D$. These fifths act trivially on the restricted Magnus change
+through degree fifteen. To check the TL815.1 row, writing the
+integral pairing as $B$, the 19,000 values of $2B(t,d)$ are divisible
+by five. Fifth-power changes therefore give zero modulo 25.
+
+### Simultaneous solution and literal replay
+
+Adjoin the 20 area coefficients in $D/5D$ to the Magnus rows and
+the TL815.1 score. The linear relaxation has 3,579 columns, rank 95
+and contains the target. For the weight-eight tail use the 64
+left-normed weight-eight brackets starting with $[a,b]$, conjugated
+through the 125 frames at each heavy placement. Their 608,000 tests
+contribute rank seven in the area and TL rows. They contribute no
+Magnus changes, which start at degree sixteen.
+
+Allow only the quadratic terms from the two weight-three directions
+and linear corrections in weights five through seven and the
+weight-eight tail. The search has one eligible quadratic residue
+and succeeds at its 399th test. The literal residual before the
+integer lift has length 251,377 and its area belongs to $5D$.
+The integer lift uses a reduced lattice basis to express the
+correction in 54 of the original columns, each scaled by five.
+Direct replay uses the resulting words and the original order in
+the free group before rechecking the quotient tests.
+
+The stored witness needs only Node.js. From the repository root run
+
+```sh
+rank=research/burnside-star/rank
+node "$rank/PlacementQuadratic.cjs" --replay-frames "$rank/PlacementFrameWitness.json"
+```
+
+To regenerate the witness, use Python with SymPy as well.
+
+```sh
+rank=research/burnside-star/rank
+scratch=$(mktemp -d)
+node "$rank/PlacementFrameAreas.cjs" --integer-matrix > "$scratch/areas.json"
+python3 "$rank/PlacementFrameBasis.py" < "$scratch/areas.json" > "$scratch/basis.json"
+node "$rank/PlacementQuadratic.cjs" --solve-frames "$scratch/basis.json" > "$scratch/solve.log"
+python3 "$rank/PlacementFrameLift.py" "$scratch/areas.json" "$scratch/basis.json" "$scratch/solve.log" > "$scratch/witness.json"
+node "$rank/PlacementQuadratic.cjs" --replay-frames "$scratch/witness.json"
+```
+
+The fifth-correction index is $250(c-7)+125s+25i+5j+k$, where $c$ is
+the cell, $s=0,1$ selects the weight-three bracket and $(i,j,k)$
+uses the representative $a^i b^j[a,b]^k$. The listed exponent is
+multiplied by five for the literal replay. The full exterior-square
+area modulo the normal closure of the short-law areas is a remaining
+test for the new residual.
