@@ -22,6 +22,10 @@ two signed J₂ trials and a test for when short moves cannot join their endpoin
 
 ## What is here
 
+[From a search run to a word identity](docs/ProofAudit.md) explains what
+to archive, how to check the original target, how mirror proofs yield
+literal products, and how to count work after a beam restart.
+
 | Path | What it is |
 |---|---|
 | [`verifier/verify_cert.py`](verifier/verify_cert.py) | Independent free-group and $C_5*C_5$ proof checker (zero shared code with C++, zero `assert` statements so `python3 -O` cannot strip checks, strict CLI statement-to-mode binding, optional `--max-root-len` ceiling). Replays five exact proof formats: `COLLAPSE` ($w \leadsto \varepsilon$), two-path `MIRROR` across all 7 inversion-verified $W(B_2)$ signed generator automorphisms ($w \sim w^{-1} \implies w = 1$ in exponent 5), `BIDIR_CONJ` ($w_A \sim w_B \bmod F_2^5$), linear `BIDIR_EQ` ($U \equiv V \bmod F_2^5$, reconstructing and verifying the explicit product of fifth powers), and `C5BFS` (`P + A` chains in $C_5*C_5$, where each `A`-move applies $(x,y)\mapsto((x y^b)^c, y)$ or $(x, (y x^b)^c)$ with $c\in\{1..4\}$, an automorphism of relatively free $B(2,5)$ preserving triviality). |
@@ -119,6 +123,8 @@ near the opposite frontier and its starting word. The [two radix trees](engine/f
 compute the smallest freely reduced length of $uv^{-1}$ or $u^{-1}v$ over
 that frontier, using common suffixes and prefixes. This ranking applies
 after local filtering. The ordinary equality check still compares whole words.
+The [forward symmetry option](docs/Linear.md) also tests order-preserving
+maps between the endpoints, including the 21-letter halves of J₂.
 To compare rankings at the same budget on a fixed prefix of the solved corpus,
 run `python3 tests/compare_frontiers.py /path/to/bbeam`. Every hit is replayed.
 Both rankings use `--zeta 0` to isolate the overlap change from the linear
@@ -316,42 +322,10 @@ can compile after a failed export. Check the three spelling statements and
 the axiom reports for `CampaignReplay.literal` and `CampaignReplay.exponentFive`.
 The original [J₁ module](../burnside-5/Burnside5/Tools/J1Ten.lean) is included
 unchanged as a prelude. Its example is separate from the new proof.
-The generator supports these statement flags plus the same optional
-`--max-root-len` as the standard verifier where applicable.
 
-| Mode | Flags | Conclusion in an exponent-five group |
-|---|---|---|
-| COLLAPSE or MIRROR | `--target X` | $X=1$ |
-| C5BFS | `--c5-target X` | $X=1$ |
-| BIDIR_EQ | `--lhs X --rhs Y` | $X=Y$ |
-| BIDIR_CONJ | `--target X --target-b Y` | $X=tYt^{-1}$ for the printed witness $t$ |
-
-Letters retain unreduced spelling after renaming $x,y$ to $a,b$.
-A digit string alternates powers of $a,b$ starting at $a$, written with
-exponents $1,2,-2,-1$ for digits $1,2,3,4$.
-
-For a cyclic meeting at $E$ the two paths give $X=R u E u^{-1}$ and
-$Y=S v E v^{-1}$, with $R,S$ products of fifth powers. Taking $t=uv^{-1}$
-gives $X=(R t S^{-1}t^{-1})tYt^{-1}$. This only proves conjugacy.
-Linear equality takes $t=1$. Single-target proofs also take $Y=1$.
-After the ordinary verifier accepts, the exporter checks the literal
-product for $X(tYt^{-1})^{-1}$ by free reduction.
-
-Writing each root as $h_i r_i h_i^{-1}$ lets us store only the gaps
-$h_{i-1}^{-1}h_i$ between powers, with initial and final basepoints
-equal to the identity. Lean checks the resulting product times
-$tYt^{-1}$ against $X$. It also checks that erasing every fifth power
-leaves the identity. Both checks are essential. Leaving the letter $a$
-as a gap with no powers could pass the first check for the false claim
-$a=1$. Lean checks the algebraic conclusion. Search history, root-length
-limits on individual moves and correspondence to the chosen job still
-require separate verification. Very large exports may exhaust local
-resources and then remain unverified.
-
-[Tests](tests/test_lean_replay.py) exercise all five modes.
-Run `BURNSIDE_LEAN_REPLAY=1 python3 -B tests/test_lean_replay.py` to include
-the Lean positive control and a deliberately false gap. The default engine tests
-do not need Lean.
+See [Checking a word certificate in Lean](docs/LeanReplay.md) for a
+two-turn example, the statement flags for all five modes, the two kernel
+checks and a deliberate false proof that one of them rejects.
 
 ## Operating the fleet
 

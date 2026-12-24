@@ -128,6 +128,92 @@ static void test_scores_and_turns() {
   }
 }
 
+// Compare the transported cut with an independent literal insertion,
+// including cases in which either anchor cancels across the cut.
+static void test_forward_mirror(const hww34::Collector &hww,
+                                const central33::CentralCollector &c33) {
+  const string left = encode_str("AbbABaabABABaBBabAbAB");
+  const string right = encode_str("BABBAbaaBAbAbabbaBABA");
+  const string B = encode_str("B");
+  const LinearMirror f{{0, 3, 2, 1}, false, B, B};
+  assert(f(left) == right && f(right) == left);
+  assert(LinearJoins(left, right, false).mirrors.empty());
+  auto joins = LinearJoins(left, right, true);
+  assert(any_of(joins.mirrors.begin(), joins.mirrors.end(), [&](const auto &m) {
+    return !m.backwards && m.map == f.map && m.left == B && m.right == B;
+  }));
+  auto insert = [](string w, int cut, const string &root) {
+    for (int i = 0; i < 5; ++i) w.insert(cut, inv_word(root));
+    return free_reduce(w);
+  };
+  vector<string> words;
+  for (int len = 0; len <= 4; ++len) {
+    for (int mask = 0; mask < (1 << (2 * len)); ++mask) {
+      string w;
+      for (int j = 0; j < len; ++j) w.push_back(char((mask >> (2 * j)) & 3));
+      if (free_reduce(w) == w) words.push_back(w);
+    }
+  }
+  int count = 0, shorter = 0, longer = 0;
+  for (const string &w : words) for (int cut = 0; cut <= int(w.size()); ++cut) {
+    for (const string &root : words) {
+      if (root.empty() || root.size() > 3) continue;
+      const string target = insert(w, cut, root);
+      auto t = f.transport(w, {cut, root, int(target.size())});
+      assert(t.pos >= 0 && t.pos <= int(f(w).size()));
+      assert(t.length == int(f(target).size()));
+      assert(insert(f(w), t.pos, t.root) == f(target));
+      assert(cyc_reduce(t.root).size() == cyc_reduce(root).size());
+      shorter += t.root.size() < root.size();
+      longer += t.root.size() > root.size();
+      ++count;
+    }
+  }
+  assert(count == 37908 && shorter == 156 && longer == 2184);
+
+  // Both ends fit cap 5, but f(a^5) = B a^5 B needs cap 7.
+  vector<HistoryNode> history(3);
+  history[0].parent_idx = -1;
+  for (int i : {1, 2}) {
+    history[i].parent_idx = i - 1;
+    history[i].s_root = encode_str(i == 1 ? "A" : "a");
+  }
+  history[1].word = encode_str("aaaaa");
+  assert(!LinearTrace(history, 2, false).transform(f, 5));
+  assert(LinearTrace(history, 2, false).transform(f, 7));
+
+  // F(w) = A phi(w) exchanges a^7 and A^8. A new literal A^3 at
+  // depth two meets the old balanced aa, with no turn left to balance A^3.
+  {
+    vector<HistoryNode> h(4);
+    h[0].word = encode_str("aaaaaaa");
+    h[1].word = encode_str("AAAAAAAA");
+    h[0].parent_idx = h[1].parent_idx = -1;
+    h[2].word = encode_str("aa");
+    h[3].word = encode_str("AAA");
+    h[2].parent_idx = 0;
+    h[3].parent_idx = 2;
+    h[2].s_root = h[3].s_root = encode_str("a");
+    LinearJoins mixed(h[0].word, h[1].word, true);
+    LinearJoins::Index own{{h[0].word, 0}, {h[3].word, 3}};
+    // Isolate the older balanced index entry from any literal aa hit.
+    mixed.extra[0].emplace(h[2].word, 0);
+    assert(mixed.offer(h[3].word, 3, 0, 0, 8, own, {}, h));
+    assert(mixed.proof[0]->end == mixed.proof[1]->end);
+    assert(mixed.proof[0]->path.size() == 2 && mixed.proof[1]->path.size() == 1);
+  }
+
+  // Compare the offset used in tail pruning with direct recollection.
+  auto tail = [&](const string &w) {
+    return pack_heavy_tail(c33.coords_encoded(hww, w + inv_word(right)));
+  };
+  TailReflection affine(f, tail(left), hww, c33);
+  for (const auto &r : central33::basis_roots_ascii()) {
+    string w = insert(left, 4, encode_str(r));
+    assert(affine(tail(w)) == tail(f(w)));
+  }
+}
+
 int main() {
   // Compare both overlap indexes against literal free reduction. Include
   // interior edge splits, duplicated words, empty words and shared stems.
@@ -190,6 +276,7 @@ int main() {
   cout << "[test_bbeam_core] 2. Testing central33::CentralCollector (5^67 cover, O(33) step, and <theta> matrix) ...\n";
   central33::CentralCollector c33;
   c33.init(hww); // internally verifies all 33 basis fifth powers r_q^5 -> e_q!
+  test_forward_mirror(hww, c33);
 
   // Verify Q_6 scalar obstruction vanishes on J1, J2, Eplus, Eminus, W54, S76
   for (const string &kw : {J1, J2, Eplus, Eminus, W54, S76}) {
