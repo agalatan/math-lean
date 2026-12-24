@@ -270,7 +270,10 @@ definitions) to these 33 non-defining actor memberships and the numerical bound
 $|B(2, 5)| \le 5^{34}$ are paper and exact-script deductions (`**P and C, author only**`).
 Notice that `hww_row_25_1` has `scalar_Q6 = 1 != 0`, so any collapse of
 $[g_{25}, a]$ must use at least one fifth power of cyclic length $\ge 7$. More
-generally, in $Q_{15}(G_5 + \mathrm{stock8})$ ($5^{40}$), `hww_row_23_1`,
+generally, in $Q_{15}(G_5 + \mathrm{stock8})$ ($5^{40}$, verified directly on
+all ten manifest and HWW targets in
+[`q15_finiteness_partners.cpp`](../../burnside-5/code/collision/q15_finiteness_partners.cpp)
+and [`G5PARTNERS.md`](../../burnside-5/notes/G5PARTNERS.md) §1), `hww_row_23_1`,
 `hww_row_28_2`, `hww_row_31_2`, and `hww_row_29_1` evaluate to $1$, whereas
 `hww_row_25_1`, `hww_row_26_1`, and `hww_row_11_1` are nonzero in the static
 `stock` span (though dynamic $\ge 7p/4$ cyclic contacts remain enabled when

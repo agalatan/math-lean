@@ -33,7 +33,8 @@ theorem eval_certTarget42 {G : Type*} [Group G] (x y : G) :
     eval x y certTarget42 = FortyTwo.word x y := rfl
 
 /-- Palindromic 60-letter 2-factor length-6 fifth-power partner `(AABBab)^5 * (baBBAA)^5`
-matching `a B^2 * FortyTwo.word * b^2 A` in `Q₁₅(G₅)` (`m_min = 2`). -/
+matching `a B^2 * FortyTwo.word * b^2 A` in `Q₁₅(G₅)` (`m_min = 2` for `6 ≤ |u|_cyc ≤ 11`;
+single-root `p_min^(1) ≥ 12`). -/
 def abPartner60_W42 : String :=
   "AABBabAABBabAABBabAABBabAABBabbaBBAAbaBBAAbaBBAAbaBBAAbaBBAA"
 
@@ -53,7 +54,8 @@ def roots60_W42 : List Word :=
 theorem partner60_W42_checked : reduce roots60_W42 [] = partner60_W42 := by decide +kernel
 
 /-- 78-letter 2-factor length-7 fifth-power partner `(BAbabaB)^5 * (AbABBabbABAbaBa)^5`
-matching `A b^2 a^2 * word52 * A^2 B^2 a` in `Q₁₅(G₅)` (`m_min = 2` for `|u|_cyc ≤ 8`). -/
+matching `a b^2 a^2 * word52 * A^2 B^2 A` (`abbaa · word52 · AABBA`) in `Q₁₅(G₅)`
+(`m_min = 2` for `6 ≤ |u|_cyc ≤ 8`). -/
 def abPartner78_W52 : String :=
   "BAbabaBBAbabaBBAbabaBBAbabaBBAbabaBAbABBabbABABabbABABabbABABabbABABabbABAbaBa"
 
@@ -74,7 +76,7 @@ def roots78_W52 : List Word :=
 theorem partner78_W52_checked : reduce roots78_W52 [] = partner78_W52 := by decide +kernel
 
 /-- 82-letter single-commutator length-7 fifth-power partner `[(AAbbABB)^(-5), ABBAbab]`
-matching central `word58` directly (`g = 1`) in `Q₁₅(G₅)` (`m_min = 2` for `|u|_cyc ≤ 8`). -/
+matching central `word58` directly (`g = 1`) in `Q₁₅(G₅)` (`m_min = 2` for `6 ≤ |u|_cyc ≤ 8`). -/
 def abPartner82_W58 : String :=
   "AAbbABBAAbbABBAAbbABBAAbbABBAAbbABBBABabbabbaBBaabbaBBaabbaBBaabbaBBaabbaBBaBBAbab"
 

@@ -7,14 +7,18 @@
 //
 // Verifies in the exact degree-15 truncated Magnus algebra over F_5 (zero floating-point trust):
 //   1. Static-brick pro-5 quotients:
-//        |Q_15(G_5)| = 5^56, |Q_15(G_5 + stock8)| = 5^40,
-//        |Q_15(G_5 + compact33)| = |Q_15(G_6 + stock8)| = 5^34 = |R(2,5)|,
-//      and survival of the manifest targets inside Q_15(G_5 + stock8).
+//        |Q_15(G_5)| = 5^56, |Q_15(G_5 + stock8)| = 5^40, |Q_15(G_6)| = 5^35,
+//        |Q_15(G_6 + AABabab^5)| = |Q_15(G_6 + stock8)| = |Q_15(G_5 + compact33)| = 5^34 = |R(2,5)|,
+//      and the exact survival/vanishing partition of all 10 named manifest and HWW actor-row
+//      targets inside Q_15(G_5 + stock8) (linear and theta-closed) vs Q_15(G_5 + compact33).
 //   2. Elementary abelian module K_15 = ker(Q_15(G_5) ->> R(2,5)) ~= F_5^22 (since K_15 <= D_8,
-//      [D_8, D_8] <= D_16 = 1, D_8^5 = 1), exact Q_15(G_5)-conjugacy orbit sizes, exhaustive
-//      single-root thresholds (p_min^(1)(Adjacent76) = 9 via (AAbaBAbAB)^5; p_min^(1)(J1) = 10;
-//      no single-root hit at L <= 10 [or L <= 11 with --full] for W42, D44, W52, W54, W58, J2),
-//      and exact minimum-factor heavy fifth-power partners P_60, P_78, P_82, and (BAAbaa)^10.
+//      [D_8, D_8] <= D_16 = 1, D_8^5 = 1), exact single-family normal-closure thresholds in
+//      N_8 = <<AABBab^5>>_{Q_15} ~= F_5^10 (m_min^{N_8}(W42) = 6, m_min^{N_8}(W52) = 6,
+//      m_min^{N_8}(W58) = 5), exact Q_15(G_5)-conjugacy orbit sizes, exhaustive single-root
+//      thresholds through L <= 10 (or L <= 11 with --full: p_min^(1)(Adjacent76) = 9 via
+//      (AAbaBAbAB)^5; p_min^(1)(J1) = 10; no L <= 11 hit for W42, D44, W52, W54, W58, J2),
+//      and exact 2-factor thresholds through L <= 7 (or L <= 8 with --full) for P_60, P_78, P_82,
+//      and (BAAbaa)^10.
 
 constexpr int n = 15;
 #include <Magnus.hpp>
@@ -63,6 +67,27 @@ string theta_word(const string &s) {
     else if (c == 'B') c = 'b';
   }
   return r;
+}
+
+string free_red_word(const string &s) {
+  string out;
+  out.reserve(s.size());
+  for (char c : s) {
+    if (!out.empty() && (out.back() ^ 32) == c) out.pop_back();
+    else out.push_back(c);
+  }
+  return out;
+}
+
+string cyc_red_word(const string &s) {
+  string r = free_red_word(s);
+  size_t i = 0, j = r.size();
+  while (i + 1 < j && (r[i] ^ 32) == r[j - 1]) { ++i; --j; }
+  return r.substr(i, j - i);
+}
+
+string comm_word(const string &u, const string &v) {
+  return free_red_word(inv_word(u) + inv_word(v) + u + v);
 }
 
 E logarithm15(E z) {
@@ -223,12 +248,67 @@ int main(int argc, char **argv) {
     for (const string &s : reps6) impose(q6_only, logarithm15(pw(spell(s), 5)));
   }
   require(logOrder15(q6_only) == 35, "|Q_15(G_6)| == 5^35 (Q_6)");
+  Basis q6_aab = q6_only;
+  impose(q6_aab, logarithm15(pw(spell("AABabab"), 5)));
+  require(logOrder15(q6_aab) == 34, "|Q_15(G_6 + AABabab^5)| == 5^34");
   Basis q6_stock = q6_only;
   for (const string &r : stock8) impose(q6_stock, logarithm15(pw(spell(r), 5)));
   require(logOrder15(q6_stock) == 34, "|Q_15(G_6 + stock8)| == 5^34");
 
-  cout << "[1/4] Verified pro-5 static-brick orders: Q_15(G_5)=5^56, Q_15(G_6)=5^35, "
-       << "Q_15(G_5+stock8)=5^40, Q_15(G_5+compact33)=Q_15(G_6+stock8)=5^34.\n";
+  Basis q5_aabbab = q5;
+  impose(q5_aabbab, logarithm15(pw(spell("AABBab"), 5)));
+  require(logOrder15(q5_aabbab) == 46, "|Q_15(G_5 + AABBab^5)| == 5^46 (dim N_8 == 10)");
+
+  // Reconstruct the 34 HWW DAG words from the 32 singleton commutator definitions and verify
+  // the exact survival/vanishing partition of all 10 named manifest and HWW actor-row targets.
+  array<string, 35> hww_g;
+  hww_g[1] = "a";
+  hww_g[2] = "b";
+  const array<pair<int, int>, 32> singleton_defs = {{
+      {2, 1},  {3, 1},  {3, 2},  {4, 1},  {5, 1},  {5, 2},  {7, 1},  {8, 1},
+      {9, 1},  {9, 2},  {10, 1}, {10, 2}, {12, 1}, {13, 1}, {13, 2}, {14, 1},
+      {15, 1}, {17, 1}, {18, 1}, {18, 2}, {19, 1}, {20, 1}, {21, 1}, {21, 2},
+      {22, 1}, {22, 2}, {24, 1}, {27, 1}, {28, 1}, {30, 1}, {31, 1}, {33, 1}
+  }};
+  for (int k = 3; k <= 34; ++k) {
+    auto [j, i] = singleton_defs[k - 3];
+    hww_g[k] = comm_word(hww_g[j], hww_g[i]);
+  }
+  auto build_hww_actor = [&](int rj, int ri, initializer_list<int> tail, size_t exp_len) {
+    string lhs = comm_word(hww_g[rj], hww_g[ri]);
+    string rhs;
+    for (int t : tail) rhs = free_red_word(rhs + hww_g[t]);
+    string rel = cyc_red_word(lhs + inv_word(rhs));
+    require(rel.size() == exp_len, "exact HWW actor-row cyclic length");
+    return rel;
+  };
+  struct PartitionCheck {
+    string name;
+    string word;
+    bool survives_stock8;
+  };
+  const vector<PartitionCheck> manifest_partition = {
+      {"fin_Positive_U34_V29", "bbbaabbbababbbaabbbababbaaabbababbAABBBABABBBAABBBABABBAAABBABA", true},
+      {"fin_Shlepkin_S1_30x30", "abbabaababbaabababbaababbabaabABABABBAABBAABABABBAABBAABABAB", true},
+      {"fin_OneShift_uz_eq_w", "aaBAAbabABBaBAbabAbaBABBabAbaBabABBAbbaBBAbabABabABBabbAbbabbAbaBABaBABB", true},
+      {"hww_row_23_1", build_hww_actor(23, 1, {}, 1104), false},
+      {"hww_row_25_1", build_hww_actor(25, 1, {}, 1184), true},
+      {"hww_row_28_2", build_hww_actor(28, 2, {}, 1184), false},
+      {"hww_row_31_2", build_hww_actor(31, 2, {}, 2378), false},
+      {"hww_row_29_1", build_hww_actor(29, 1, {}, 2512), false},
+      {"hww_row_26_1", build_hww_actor(26, 1, {33, 33, 34}, 3576), true},
+      {"hww_row_11_1", build_hww_actor(11, 1, {29, 32}, 3752), true},
+  };
+  for (const auto &pc : manifest_partition) {
+    Row rw = project(logarithm15(spell(pc.word)));
+    require(q5_stock_lin.independent(rw, false) == pc.survives_stock8, "stock8_lin survival partition");
+    require(q5_stock_th.independent(rw, false) == pc.survives_stock8, "stock8_theta survival partition");
+    require(!q5_c33.independent(rw, false), "compact33 kills all 10 manifest/HWW targets");
+  }
+
+  cout << "[1/5] Verified pro-5 static-brick orders & 10-word manifest survival partition: "
+       << "Q_15(G_5)=5^56, Q_15(G_6)=5^35, Q_15(G_6+AABabab^5)=5^34, "
+       << "Q_15(G_5+stock8)=5^40, Q_15(G_5+compact33)=5^34.\n";
 
   // 2. Verify explicit Q_15(G_5) heavy-partner identities used in PartnerCriteria.lean!
   const string W42 = "BAbABaabAABaabABAbaBabABAbaaBAAbaaBAbABaba";
@@ -257,7 +337,10 @@ int main(int argc, char **argv) {
   require(eq_in_q15(W58, P82_W58), "W58 == P82_W58 in Q_15(G_5)");
   require(eq_in_q15(Adj76, P45_Adj), "Adj76 == (AAbaBAbAB)^5 in Q_15(G_5)");
   require(eq_in_q15(Adj76, P60_Adj), "Adj76 == (BAAbaa)^10 in Q_15(G_5)");
-  cout << "[2/4] Verified exact Q_15(G_5) equality of W42^bbA==P60, W52^AABBA==P78, W58==P82, Adj76==(AAbaBAbAB)^5==(BAAbaa)^10.\n";
+  string Y1_5;
+  for (int i = 0; i < 5; ++i) Y1_5 += "AABAAbaaBaabb";
+  require(eq_in_q15("aba" + J2 + "ABA", Y1_5), "aba * J2 * ABA == Y1^5 in Q_15(G_5)");
+  cout << "[2/5] Verified exact Q_15(G_5) equality of W42^bbA==P60, W52^AABBA==P78, W58==P82, Adj76==(AAbaBAbAB)^5==(BAAbaa)^10.\n";
 
   // 3. Build 22-dimensional GL_22(F_5) module K_15 = ker(Q_15(G_5) ->> R(2,5))
   const array<pair<char, E>, 4> gens = {{{'a', A}, {'b', B}, {'A', inv(A)}, {'B', inv(B)}}};
@@ -424,13 +507,11 @@ int main(int argc, char **argv) {
   if (!full_mode) require(orb_pair.size() == 900004, "|O_1(L<=7)| == 900004");
   else require(orb_pair.size() == 2637614, "|O_1(L<=8)| == 2637614");
 
+  // Since orb6 and orb_pair are conjugation-invariant, testing a single representative of tk.orbit suffices.
   auto has_two_factor = [&](const TargetSpec &tk, const unordered_map<uint64_t, int> &mp, const vector<Vec22> &vs) {
-    for (const auto &[tid, gs] : tk.orbit) {
-      (void)gs;
-      Vec22 tv = decode22(tid);
-      for (const Vec22 &v1 : vs) {
-        if (mp.count(encode22(sub22(tv, v1)))) return true;
-      }
+    Vec22 tv = decode22(tk.orbit.begin()->first);
+    for (const Vec22 &v1 : vs) {
+      if (mp.count(encode22(sub22(tv, v1)))) return true;
     }
     return false;
   };
@@ -448,8 +529,154 @@ int main(int argc, char **argv) {
     else require(tk.min_single_L == -1 && !hit6 && !hitP, "D44/W54/J2 thresholds");
   }
 
-  cout << "[3/4] Verified exact single-root (L<=" << max_single_L << ") and 2-factor (L<=" << max_pair_L
+  cout << "[3/5] Verified exact single-root (L<=" << max_single_L << ") and 2-factor (L<=" << max_pair_L
        << ") thresholds in K_15 ~= F_5^22.\n";
-  cout << "[4/4] ALL CHECKS PASSED.\n";
+
+  // 4. Exact minimum-factor thresholds in N_8 = <<AABBab^5>>_{Q_15(G_5)} ~= F_5^10 (|N_8| = 5^10)
+  unordered_map<uint64_t, int> orb_aabbab;
+  vector<Vec22> vecs_aabbab;
+  {
+    Row rr = reduceModQ5(q5, project(logarithm15(pw(spell("AABBab"), 5))));
+    Vec22 vpos{};
+    require(rowToVec22(rr, vpos), "AABBab^5 in K_15");
+    expand_orbit(vpos, orb_aabbab, vecs_aabbab);
+    expand_orbit(sub22(Vec22{}, vpos), orb_aabbab, vecs_aabbab);
+  }
+  vector<Vec22> n8_rref;
+  vector<int> n8_pivs;
+  for (Vec22 r : vecs_aabbab) {
+    for (size_t k = 0; k < n8_rref.size(); ++k) {
+      int p = n8_pivs[k];
+      if (r[p]) {
+        int mult = (5 - r[p]) % 5;
+        for (int j = 0; j < 22; ++j) r[j] = uint8_t((r[j] + mult * n8_rref[k][j]) % 5);
+      }
+    }
+    int piv = -1;
+    for (int j = 0; j < 22; ++j)
+      if (r[j]) { piv = j; break; }
+    if (piv >= 0) {
+      int ip = inv5(r[piv]);
+      for (int j = 0; j < 22; ++j) r[j] = uint8_t((r[j] * ip) % 5);
+      for (size_t k = 0; k < n8_rref.size(); ++k) {
+        if (n8_rref[k][piv]) {
+          int mult = (5 - n8_rref[k][piv]) % 5;
+          for (int j = 0; j < 22; ++j) n8_rref[k][j] = uint8_t((n8_rref[k][j] + mult * r[j]) % 5);
+        }
+      }
+      n8_rref.push_back(r);
+      n8_pivs.push_back(piv);
+      if (n8_rref.size() == 10) break;
+    }
+  }
+  require(n8_rref.size() == 10, "dim_F5(N_8) == 10");
+
+  using Vec10 = array<uint8_t, 10>;
+  using Mat10 = array<array<uint8_t, 10>, 10>;
+  auto toVec10 = [&](const Vec22 &v, Vec10 &out) -> bool {
+    for (int k = 0; k < 10; ++k) out[k] = v[n8_pivs[k]];
+    for (int j = 0; j < 22; ++j) {
+      int s = 0;
+      for (int k = 0; k < 10; ++k) s += out[k] * n8_rref[k][j];
+      if (s % 5 != v[j]) return false;
+    }
+    return true;
+  };
+  array<Mat10, 4> M10_gen{};
+  for (int gi = 0; gi < 4; ++gi) {
+    for (int k = 0; k < 10; ++k) {
+      Vec22 img = applyMat22(M_gen[gi], n8_rref[k]);
+      Vec10 col{};
+      require(toVec10(img, col), "N_8 is conjugation-invariant");
+      for (int i = 0; i < 10; ++i) M10_gen[gi][i][k] = col[i];
+    }
+  }
+  auto applyMat10 = [](const Mat10 &M, const Vec10 &v) -> Vec10 {
+    Vec10 out{};
+    for (int i = 0; i < 10; ++i) {
+      int s = 0;
+      for (int j = 0; j < 10; ++j) s += M[i][j] * v[j];
+      out[i] = uint8_t(s % 5);
+    }
+    return out;
+  };
+  auto enc10 = [](const Vec10 &v) -> uint32_t {
+    uint32_t id = 0;
+    for (int k = 0; k < 10; ++k) id = id * 5U + v[k];
+    return id;
+  };
+  auto add10 = [](const Vec10 &a, const Vec10 &b) -> Vec10 {
+    Vec10 c{};
+    for (int k = 0; k < 10; ++k) c[k] = uint8_t((a[k] + b[k]) % 5);
+    return c;
+  };
+  auto sub10 = [](const Vec10 &a, const Vec10 &b) -> Vec10 {
+    Vec10 c{};
+    for (int k = 0; k < 10; ++k) c[k] = uint8_t((a[k] + 5 - b[k]) % 5);
+    return c;
+  };
+
+  constexpr uint32_t N8_SIZE = 9765625U;
+  vector<uint8_t> dist10(N8_SIZE, 255);
+  Vec10 v0_pos{}, v0_neg{};
+  {
+    Row rr = reduceModQ5(q5, project(logarithm15(pw(spell("AABBab"), 5))));
+    Vec22 vp{};
+    require(rowToVec22(rr, vp) && toVec10(vp, v0_pos), "v0_pos in N_8");
+    v0_neg = sub10(Vec10{}, v0_pos);
+  }
+  dist10[0] = 0;
+  vector<Vec10> layer = {Vec10{}};
+  for (uint8_t d = 1; !layer.empty(); ++d) {
+    vector<Vec10> next_layer;
+    queue<Vec10> qd;
+    for (const Vec10 &seed : {v0_pos, v0_neg}) {
+      for (const Vec10 &y : layer) {
+        Vec10 z = add10(seed, y);
+        uint32_t id = enc10(z);
+        if (dist10[id] == 255) {
+          dist10[id] = d;
+          next_layer.push_back(z);
+          qd.push(z);
+        }
+      }
+    }
+    while (!qd.empty()) {
+      Vec10 cv = qd.front();
+      qd.pop();
+      for (int gi = 0; gi < 4; ++gi) {
+        Vec10 nv = applyMat10(M10_gen[gi], cv);
+        uint32_t nid = enc10(nv);
+        if (dist10[nid] == 255) {
+          dist10[nid] = d;
+          next_layer.push_back(nv);
+          qd.push(nv);
+        }
+      }
+    }
+    layer.swap(next_layer);
+  }
+
+  auto min_factors_in_N8 = [&](const TargetSpec &tk) -> int {
+    int best = 255;
+    for (const auto &[tid, gs] : tk.orbit) {
+      (void)gs;
+      Vec10 t{};
+      require(toVec10(decode22(tid), t), "target orbit lies in N_8");
+      best = min(best, int(dist10[enc10(t)]));
+    }
+    return best;
+  };
+
+  int m_n8_w42 = min_factors_in_N8(targets[0]);
+  int m_n8_w52 = min_factors_in_N8(targets[2]);
+  int m_n8_w58 = min_factors_in_N8(targets[4]);
+  cout << "  N_8 = <<AABBab^5>> (dim 10): m_min^{N_8}(W42)=" << m_n8_w42
+       << ", m_min^{N_8}(W52)=" << m_n8_w52 << ", m_min^{N_8}(W58)=" << m_n8_w58 << "\n";
+  require(m_n8_w42 == 6 && m_n8_w52 == 6 && m_n8_w58 == 5, "exact N_8 factor bounds");
+
+  cout << "[4/5] Verified exact N_8 = <<AABBab^5>> ~= F_5^10 factor bounds: "
+       << "m_min^{N_8}(W42)=6, m_min^{N_8}(W52)=6, m_min^{N_8}(W58)=5.\n";
+  cout << "[5/5] ALL CHECKS PASSED.\n";
   return 0;
 }
