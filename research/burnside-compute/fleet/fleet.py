@@ -670,7 +670,11 @@ def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5, slot_cores: in
             return False, f"budget ({budget_cores} cores, {mem_cap_gb}G) is below one slot of {slot_cores} cores", []
         slot_c = slot_cores
         slot_m = MIN_SLOT_MEM_GB
-        chosen_cores = chosen_cores[-n_slots * slot_c:]
+        # Cores left over after the whole slots make one smaller slot, for a search that asks
+        # for few cores (`cores` in its manifest entry): nothing of the budget stays idle.
+        rest = budget_cores - n_slots * slot_c
+        rest_cores = chosen_cores[: rest] if rest >= MIN_SLOT_CORES and mem_cap_gb // MIN_SLOT_MEM_GB > n_slots else []
+        chosen_cores = chosen_cores[rest:]
     else:
         n_slots = 2 if (budget_cores >= 2 * MIN_SLOT_CORES and mem_cap_gb >= 2 * MIN_SLOT_MEM_GB) else 1
         slot_c = budget_cores // n_slots
@@ -682,7 +686,15 @@ def compute_host_slot_budget(hinfo: dict, max_share: float = 0.5, slot_cores: in
         slots.append({"cores": len(sc), "core_range": core_spec, "mem_gb": slot_m})
         if slot_cores:
             slots[-1]["host_mem_gb"] = mem_cap_gb
+    if slot_cores and rest_cores:
+        slots.append({"cores": len(rest_cores), "core_range": _core_spec(rest_cores), "mem_gb": slot_m,
+                      "host_mem_gb": mem_cap_gb})
     return True, "ok", slots
+
+
+def _core_spec(sc: list) -> str:
+    sc = sorted(sc)
+    return f"{sc[0]}-{sc[-1]}" if sc == list(range(sc[0], sc[-1] + 1)) else ",".join(str(x) for x in sc)
 
 
 _STATIC_BRICK_BASIS_CACHE = {}
@@ -860,11 +872,23 @@ def assign_slots(queued: list, host_slots: list, prefer=None) -> tuple:
     free = {h: list(enumerate(slots)) for h, slots in host_slots}
     mem = {h: int(slots[0].get("host_mem_gb", sum(s["mem_gb"] for s in slots))) for h, slots in host_slots if slots}
     fixed = {h: "host_mem_gb" not in slots[0] for h, slots in host_slots if slots}
+    full = {h: max(s["cores"] for s in slots) for h, slots in host_slots if slots}
     out, unplaced = [], []
     for sp in queued:
         need = int(sp.get("mem_gb_need", MIN_SLOT_MEM_GB))
+        want = int(sp.get("cores") or 0)
+        if want:
+            # A search that asks for few cores takes the smallest free slot that holds them.
+            for h in free:
+                free[h].sort(key=lambda e: (e[1]["cores"] < want, e[1]["cores"], e[0]))
+        else:
+            # Any other search takes a whole slot: the largest free one.
+            for h in free:
+                free[h].sort(key=lambda e: (-e[1]["cores"], e[0]))
         fits = [h for h in free if free[h]
-                and (free[h][0][1]["mem_gb"] if fixed[h] else mem[h]) >= need]
+                and (free[h][0][1]["mem_gb"] if fixed[h] else mem[h]) >= need
+                and free[h][0][1]["cores"] >= max(want, 1)
+                and (want or fixed[h] or free[h][0][1]["cores"] >= full[h])]
         if not fits:
             unplaced.append(sp)
             continue
@@ -873,7 +897,13 @@ def assign_slots(queued: list, host_slots: list, prefer=None) -> tuple:
         h = min(fits, key=lambda x: (x != (prefer or {}).get(sp.get("id")), mem[x], x))
         idx, sl = free[h].pop(0)
         if not fixed[h]:
-            sl = dict(cores=sl["cores"], core_range=sl["core_range"], mem_gb=need)
+            ids = sorted(parse_core_list(sl["core_range"], 1 << 16))
+            if want and len(ids) - want >= MIN_SLOT_CORES:
+                # Split: the search gets its cores, the rest stays free as a smaller slot.
+                free[h].append((idx + 1000 * (1 + len(out)), dict(sl, cores=len(ids) - want,
+                                                                  core_range=_core_spec(ids[want:]))))
+                ids = ids[:want]
+            sl = dict(cores=len(ids), core_range=_core_spec(ids), mem_gb=need)
             mem[h] -= need
         out.append((h, idx, sl, sp))
     return out, unplaced
@@ -1111,6 +1141,11 @@ def build_scheduled_job_specs(manifest: dict = None, hww=None, campaign: dict = 
             specs[-1]["journal"] = True  # resume a killed attempt from its last finished layer
             # The estimate is for words of some tens of letters. A job on a long word states
             # its own need (`mem_gb`); a rung scales it with beam and steps.
+            cores_own = raw.get("cores")
+            if cores_own is not None:
+                if type(cores_own) is not int or cores_own < MIN_SLOT_CORES:
+                    raise ValueError(f"Preflight failed for {jid}: cores must be an integer >= {MIN_SLOT_CORES}")
+                specs[-1]["cores"] = cores_own
             mem_own = raw.get("mem_gb")
             if mem_own is not None and (type(mem_own) is not int or mem_own < MIN_SLOT_MEM_GB):
                 raise ValueError(f"Preflight failed for {jid}: mem_gb must be an integer >= {MIN_SLOT_MEM_GB}")

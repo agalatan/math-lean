@@ -25,7 +25,8 @@
       "len": 42,
       "max_len": 56,
       "beam": 4096,
-      "steps": 40
+      "steps": 40,
+      "cores": 3
     },
     {
       "id": "hww_row_23_1",
@@ -39,7 +40,8 @@
       "max_len": 1164,
       "beam": 32,
       "steps": 700,
-      "mem_gb": 12
+      "mem_gb": 12,
+      "cores": 4
     },
     {
       "id": "hww_row_25_1",
@@ -53,7 +55,8 @@
       "max_len": 1244,
       "beam": 32,
       "steps": 700,
-      "mem_gb": 13
+      "mem_gb": 13,
+      "cores": 4
     },
     {
       "id": "hww_row_28_2",
@@ -67,7 +70,8 @@
       "max_len": 1244,
       "beam": 32,
       "steps": 700,
-      "mem_gb": 13
+      "mem_gb": 13,
+      "cores": 4
     },
     {
       "id": "hww_row_31_2",
@@ -81,7 +85,8 @@
       "max_len": 2438,
       "beam": 32,
       "steps": 700,
-      "mem_gb": 23
+      "mem_gb": 23,
+      "cores": 4
     },
     {
       "id": "hww_row_29_1",
@@ -95,7 +100,8 @@
       "max_len": 2572,
       "beam": 32,
       "steps": 700,
-      "mem_gb": 25
+      "mem_gb": 25,
+      "cores": 4
     },
     {
       "id": "hww_row_26_1",
@@ -109,7 +115,8 @@
       "max_len": 3636,
       "beam": 32,
       "steps": 700,
-      "mem_gb": 34
+      "mem_gb": 34,
+      "cores": 4
     },
     {
       "id": "hww_row_11_1",
@@ -123,7 +130,8 @@
       "max_len": 3812,
       "beam": 32,
       "steps": 700,
-      "mem_gb": 35
+      "mem_gb": 35,
+      "cores": 4
     },
     {
       "id": "exp_Positive_U34_V29_tailprune",

@@ -196,6 +196,28 @@ class Memory(unittest.TestCase):
         self.assertEqual(fleet.assign_slots([dict(id="x", mem_gb_need=90)], slots(), prefer={"x": "big"})[0][0][0],
                          "mega")
 
+    def test_small_searches_share_a_slot_and_leftover_cores_are_offered(self):
+        # 27 cores of budget at 7 a slot: three whole slots and one of 6.
+        ok, _, slots = fleet.compute_host_slot_budget(host(nproc=32, free=31, mem_gb=252), max_share=0.9, slot_cores=7)
+        self.assertEqual(sorted(sl["cores"] for sl in slots), [6, 7, 7, 7])
+        self.assertEqual(len(set().union(*[fleet.parse_core_list(sl["core_range"], 32) for sl in slots])), 27)
+        small = [dict(id=f"s{i}", cores=4, mem_gb_need=5) for i in range(3)]
+        whole = [dict(id=f"w{i}", mem_gb_need=5) for i in range(4)]
+        got, waiting = fleet.assign_slots(small + whole, [("h", slots)])
+        used = [fleet.parse_core_list(sl["core_range"], 32) for _, _, sl, _ in got]
+        self.assertEqual(sum(len(u) for u in used), len(set().union(*used)))  # no core twice
+        by = {sp["id"]: sl["cores"] for _, _, sl, sp in got}
+        # s0 takes 4 of the 6-core slot (2 left over), s1 takes 4 of a 7 (3 left), s2 waits for 4:
+        # the 2 and the 3 are too small, and so does a whole search once two 7s are gone.
+        self.assertEqual([by.get(f"s{i}") for i in range(3)], [4, 4, 4])
+        self.assertEqual(sorted(v for k, v in by.items() if k.startswith("w")), [7])
+        self.assertEqual([sp["id"] for sp in waiting], ["w1", "w2", "w3"])
+        # A whole search never takes a leftover piece.
+        got, waiting = fleet.assign_slots([dict(id="w", mem_gb_need=5)],
+                                          [("h", [dict(cores=6, core_range="0-5", mem_gb=3, host_mem_gb=50),
+                                                  dict(cores=7, core_range="6-12", mem_gb=3, host_mem_gb=50)])])
+        self.assertEqual(got[0][2]["core_range"], "6-12")
+
     def test_no_rung_jobs(self):
         got = fleet.expand_campaign([dict(id="a"), dict(id="hww_1")],
                                     dict(rungs=[dict(name="r2", beam_mul=2)], no_rung_jobs=["hww_*"]))
@@ -235,9 +257,9 @@ class Capacity(unittest.TestCase):
     def test_owner_share_and_slot_cores(self):
         ok, _, slots = fleet.compute_host_slot_budget(host(), max_share=0.9, slot_cores=8)
         self.assertTrue(ok)
-        self.assertEqual([s["cores"] for s in slots], [8] * 5)
+        self.assertEqual([s["cores"] for s in slots], [8] * 5 + [3])  # 43 cores: the last 3 as a small slot
         cores = [c for s in slots for c in fleet.parse_core_list(s["core_range"], 48)]
-        self.assertEqual(len(set(cores)), 40)
+        self.assertEqual((len(cores), len(set(cores))), (43, 43))
         self.assertLessEqual(sum(s["mem_gb"] for s in slots), int(96 * 0.9))
         self.assertEqual({s["host_mem_gb"] for s in slots}, {int(96 * 0.9)})
         # A second round on the cores still idle finds memory left for them.
@@ -248,7 +270,7 @@ class Capacity(unittest.TestCase):
                                   cmd=f"bbeam --name j{i} ") for i in range(4)]
         ok2, why, more = fleet.compute_host_slot_budget(busy, max_share=0.9, slot_cores=8)
         self.assertTrue(ok2, why)
-        self.assertEqual([(s["cores"], s["host_mem_gb"]) for s in more], [(8, int(96 * 0.9) - 64)])
+        self.assertEqual([(s["cores"], s["host_mem_gb"]) for s in more], [(8, int(96 * 0.9) - 64), (3, int(96 * 0.9) - 64)])
         self.assertFalse(fleet.compute_host_slot_budget(host(nproc=8, free=8), slot_cores=8)[0])
         with self.assertRaises(ValueError):
             fleet.compute_host_slot_budget(host(), slot_cores=1)
