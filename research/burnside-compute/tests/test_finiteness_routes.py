@@ -5,7 +5,7 @@
   - Route 2: S_1 / V subgroup finiteness target scanner & Central33 zero-cover synthesizer (`finiteness/target_net.py`).
   - Route 3: Universal 2-variable macro-law library (`finiteness/macro_laws.py`), exact HWW actor-tail collector,
              and compressed 34-generator DAG macro-prover (`finiteness/hww_dag.py`) + `verify_cert.py` replay.
-  - Route 4: `bbeam-v10` (`--brick-profile compact33`, O(33) `bidir-eq` Central33 guidance, sound `--tail-prune`)
+  - Route 4: `bbeam-v11` (`--brick-profile compact33`, O(33) `bidir-eq` Central33 guidance, sound `--tail-prune`)
              and `fleet.py` scheduling/preflight support.
 """
 import json
@@ -353,12 +353,12 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
         self.assertNotEqual(bad_dag_cli.returncode, 0)
 
     # ------------------------------------------------------------------
-    # Route 4: bbeam-v10 compact33, bidir-eq Central33, sound --tail-prune
+    # Route 4: bbeam-v11 compact33, bidir-eq Central33, sound --tail-prune
     # ------------------------------------------------------------------
-    def test_05_route4_bbeam_v10_compact33_tail_prune_and_fleet(self):
+    def test_05_route4_bbeam_v11_compact33_tail_prune_and_fleet(self):
         bv = subprocess.run([str(self.bbeam_bin), "--version"], capture_output=True, text=True, check=True)
-        self.assertEqual(bv.stdout.strip(), "bbeam-v10")
-        self.assertEqual(fleet.ENGINE_SEARCH_VERSION, "bbeam-v10")
+        self.assertEqual(bv.stdout.strip(), "bbeam-v11")
+        self.assertEqual(fleet.ENGINE_SEARCH_VERSION, "bbeam-v11")
 
         # Invalid flag combinations with --brick-profile compact33 and --tail-prune must exit 2
         for bad_args in (
