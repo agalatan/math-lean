@@ -19,6 +19,11 @@ For the J₂ length budgets, the 210-letter search and local comparisons of
 both fleet engines, see [How to choose a search cap](Search.md).
 [Balanced cyclic search](Balanced.md) adds a standalone search with literal replay,
 two signed J₂ trials and a test for when short moves cannot join their endpoints.
+For the SOS spectral pincer, Todd–Coxeter target synthesis, 34-generator HWW DAG,
+universal macro laws, and quotient invariants, see
+[Auxiliary routes and quotient invariants](docs/AuxiliaryRoutes.md).
+For every manifest and Heisenberg job's exact invariants and what a verified hit
+proves, see [Manifest target words and what a hit proves](docs/ManifestTargets.md).
 
 ## What is here
 
