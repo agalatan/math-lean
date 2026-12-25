@@ -309,4 +309,27 @@ python3 research/burnside-compute/finiteness/sos_pincer.py --verify-v3125
 python3 research/burnside-compute/finiteness/sos_pincer.py --optimize-lower-J 168
 python3 research/burnside-compute/finiteness/target_net.py --s1-scan --synthesize-zero-cover
 python3 research/burnside-compute/finiteness/hww_dag.py --macro-demo
+python3 -O research/burnside-compute/finiteness/shear_cocycle.py --demo-j1
+python3 -O research/burnside-compute/finiteness/shear_cocycle.py --scan-short-targets
 ```
+
+---
+
+## 5. Automated semidirect shear-cocycle compiler (`finiteness/shear_cocycle.py`)
+
+Given an elementary Whitehead shear $\tau \in \mathrm{Aut}(F_2)$ whose fifth
+iterate differs from $\mathrm{id}_{F_2}$ only by actor fifth powers
+$a^{\pm 5}$ or $b^{\pm 5}$, an orbit seed $g = (w, k) \in F_2 \rtimes_\tau \mathbb{Z}$
+($k \in \{1, 2, 3, 4\}$), and a degree-$1$ cocycle $c = (u, 1)$,
+[`finiteness/shear_cocycle.py`](../finiteness/shear_cocycle.py) (**C**) factors
+$N_\tau(u) = (c^5)_0$ and $\mu_1 = (g c^{-1} g^{-1} c)_0$ over $|r|_{\mathrm{cyc}} \le 4$
+fifth powers and compiles the exact free-semidirect telescoping product for
+$W_{\mathrm{raw}} = (g^5)_0$ in $F_2$ into a `MODE: BIDIR_EQ` certificate verified
+by [`verifier/verify_cert.py`](../verifier/verify_cert.py) (with zero pre-baked
+root lists). From the 42-letter string $J_1$ alone, `--demo-j1` automatically
+discovers $(w = \mathtt{aabAAB}, k = 2, u = \mathtt{ABa})$ under $\tau(a) = a b^{-1}$
+and emits an accepted 73-factor $F_2$ certificate; `--scan-short-targets`
+verifies that while $J_1$ and $J_2$ each admit $80$ exact 5-piece elementary
+Whitehead shear-orbit seeds ($J_2$ having no $|u| \le 6$ commuting cocycle),
+`W42`, `Bridge50`, `Test54`, `Bridge60_zero`, and `Pos31_diff62` admit $0$ such
+single-shear 5-piece representations.

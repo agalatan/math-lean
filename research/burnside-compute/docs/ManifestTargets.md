@@ -214,6 +214,30 @@ steps, and $+12$ and $+24$ length cap.
    commutator identity $[U, w] = 1$ from any conjugacy witness connecting
    `Adjacent76` to $P_{45}$ (whose converse to `Finite B(2,5)` uses `Positions`,
    Item 2 above).
+11. **Direct pure-$G_5$ (`Q_{15}(G_5)`-trivial) `Bridge60_zero` and short `[StdLean]` criteria ([`short_finiteness_targets.json`](../finiteness/short_finiteness_targets.json), [`ShortCriteria.lean`](../../burnside-5/Burnside5/Core/ShortCriteria.lean), [`q15_short_criteria.cpp`](../../burnside-5/code/collision/q15_short_criteria.cpp)):**
+   - `fin_Bridge60_eq30_light` (`30 = 30` `bidir-eq` $t \cdot t^w = t^w \cdot t$) and
+     `fin_Bridge60_zero_light` (`60`-letter `collapse` $[t, t^w] = 1$,
+     $h = [a^{-1}, b^{-1}] = \mathtt{abAB}$, $w = h(h^b)^{-1}$, $t = w(w^h)^{-1}$):
+     $F_2$ Magnus weight $13$, `Central33 = (0, 0)` across all $33$ slots,
+     `BF37 = True` ($A_U = 0$), $\tau_a$ (`AbaB`) inverse mirror, and **identically $1$
+     in $Q_{15}(G_5) \cong \widehat{G_5}^{(5)}$ ($|Q_{15}(G_5)| = 5^{56}$)**, allowing
+     direct `--light-only` (`--max-root-len 5`) search with **no** heavy partner;
+     `ShortCriteria.free_finite_of_bridge60` and `free_finite_of_bridge60_eq` prove
+     `Finite Free.B` using `[propext, Classical.choice, Quot.sound]` only.
+   - `fin_Bridge50_eq25` (`25 = 25` midpoint `bidir-eq` of 50-letter $[t, t^h] = 1$,
+     `Central33 = (29, 8)`, `BF37 = True`, $\tau_a$ mirror, $1$ in $Q_{15}(G_6)$),
+     `fin_Test54_eq26_28` (`26 = 28` Adian row-bridge `bidir-eq` $t_0 \cdot \mathrm{bridge}(t_0, s_0) = \mathrm{bridge}(t_0, s_0) \cdot t_0$,
+     `Central33 = (6, 0)`, $\tau_b$ mirror, $1$ in $Q_{15}(G_6)$), and
+     `fin_Triple125_L_eq44` / `fin_Triple125_M_eq44` (`44 = 44` first- and
+     mixed-family edge commutations $b \cdot b^L = b^L \cdot b$ and
+     $b \cdot b^M = b^M \cdot b$, $\tau_b$ mirror, $1$ in $Q_{15}(G_6)$): all
+     proved sufficient for `Finite Free.B` in [`ShortCriteria.lean`](../../burnside-5/Burnside5/Core/ShortCriteria.lean)
+     using `[propext, Classical.choice, Quot.sound]` only.
+   - `fin_Pos31_mirror_eq31` (`31 = 31` positive literal-reversal equality
+     $P_{31} = P_{31}^{\mathrm{rev}}$, `Central33 = (23, 16)`, `Q6 = 3`,
+     `compact33` + `--tail-prune`): `ShortCriteria.free_finite_of_pos31_eq`
+     proves `Finite Free.B` via `SecondFortyTwo.expansion` and `Axis.finite`
+     (`Axis.passA`/`Axis.passB`, zero `PC.rank_test` HWW table dependence).
 
 ### B. Second-pentagon ($J_2$) searches
 

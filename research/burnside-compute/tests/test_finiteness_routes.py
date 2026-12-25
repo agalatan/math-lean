@@ -613,6 +613,199 @@ class TestFinitenessRoutes1To4(unittest.TestCase):
             r = subprocess.run(smoke_argv, capture_output=True, text=True)
             self.assertIn(r.returncode, (0, 1), f"{jid} failed: {r.stderr}")
 
+    def test_08_short_finiteness_targets_invariants_lean_bindings_and_preflight(self):
+        import gems
+
+        hww = target_net.HWWCollector()
+        c33 = gems.Central33Collector(hww.rel)
+        bf37 = gems.BF37AffineG4()
+
+        pack_path = ROOT / "finiteness" / "short_finiteness_targets.json"
+        pack = json.loads(pack_path.read_text(encoding="utf-8"))
+        specs = fleet.build_scheduled_job_specs(manifest=pack, hww=hww)
+        expected_ids = [
+            "fin_Bridge60_eq30_light",
+            "fin_Bridge60_zero_light",
+            "fin_Test54_eq26_28",
+            "fin_Bridge50_eq25",
+            "fin_Pos31_mirror_eq31",
+            "fin_Triple125_L_eq44",
+            "fin_Triple125_M_eq44",
+        ]
+        self.assertEqual([sp["id"] for sp in specs], expected_ids)
+
+        # Cross-check exact literal spellings against Burnside5/Core/ShortCriteria.lean
+        lean_path = ROOT.parent / "burnside-5" / "Burnside5" / "Core" / "ShortCriteria.lean"
+        lean_text = lean_path.read_text(encoding="utf-8")
+        expected_claims = {
+            "fin_Bridge60_eq30_light": (
+                "bidir-eq",
+                5,
+                "abABaBAbbaBABabAbaBABabbABaBAb",
+                "baBABabbABaBAbabABaBAbbaBABabA",
+                (0, 0),
+                True,
+            ),
+            "fin_Bridge60_zero_light": (
+                "collapse",
+                5,
+                "aBAbabABBabAbaBABabAbaBBAbabABabABaBAbbaBABabAbaBABabbABaBAb",
+                "",
+                (0, 0),
+                True,
+            ),
+            "fin_Test54_eq26_28": (
+                "bidir-eq",
+                0,
+                "aBaabaaBabABAAbAABAbaBaaba",
+                "BabaaBabABAAbAABAbaBaabaaBab",
+                (6, 0),
+                False,
+            ),
+            "fin_Bridge50_eq25": (
+                "bidir-eq",
+                0,
+                "aBAbabABBabAbaBAbaBBAbabA",
+                "baBBAbabABabABBabAbaBBAbb",
+                (29, 8),
+                True,
+            ),
+            "fin_Pos31_mirror_eq31": (
+                "bidir-eq",
+                0,
+                "aabbbababbbaabbbababbaaabbababb",
+                "bbababbaaabbababbbaabbbababbbaa",
+                (23, 16),
+                False,
+            ),
+            "fin_Triple125_L_eq44": (
+                "bidir-eq",
+                0,
+                "bAbaBAbbaBABaBAbbaBAbabABabABBabAbabABBabABa",
+                "AbaBAbbaBABaBAbbaBAbabABabABBabAbabABBabABab",
+                (22, 13),
+                False,
+            ),
+            "fin_Triple125_M_eq44": (
+                "bidir-eq",
+                0,
+                "bAbbaBAbabABabAbaBAbbabABBabABaBAbaBABabABBa",
+                "AbbaBAbabABabAbaBAbbabABBabABaBAbaBABabABBab",
+                (25, 8),
+                False,
+            ),
+        }
+
+        for sp in specs:
+            jid = sp["id"]
+            exp_mode, exp_mrl, exp_a, exp_b, exp_c33, exp_bf37 = expected_claims[jid]
+            claim = sp["claim"]
+            self.assertEqual(claim["mode"], exp_mode)
+            self.assertEqual(claim["max_root_len"], exp_mrl)
+            if exp_mode == "bidir-eq":
+                self.assertEqual((claim["lhs"], claim["rhs"]), (exp_a, exp_b))
+                self.assertIn(f'"{exp_a}"', lean_text)
+                self.assertIn(f'"{exp_b}"', lean_text)
+                rel_w = target_net.free_red(exp_a + target_net.inv_w(exp_b))
+                if jid == "fin_Pos31_mirror_eq31":
+                    self.assertEqual(exp_b, exp_a[::-1])
+            else:
+                self.assertEqual(claim["target"], exp_a)
+                self.assertIn(f'"{exp_a}"', lean_text)
+                rel_w = exp_a
+
+            self.assertTrue(hww.is_trivial(rel_w))
+            prof = c33.profile(rel_w)
+            self.assertEqual((prof["light_lee"], prof["heavy_lee"]), exp_c33)
+            self.assertEqual(bf37.is_identity(rel_w), exp_bf37)
+            if exp_bf37:
+                self.assertEqual(bf37.projected_double_area(rel_w), 0)
+
+            argv = sp["solver_argv_base"]
+            smoke_argv = [str(self.bbeam_bin)]
+            i = 1
+            while i < len(argv):
+                if argv[i] == "--beam":
+                    smoke_argv += ["--beam", "32"]
+                    i += 2
+                elif argv[i] == "--steps":
+                    smoke_argv += ["--steps", "1"]
+                    i += 2
+                elif argv[i] == "--telemetry":
+                    i += 2
+                else:
+                    smoke_argv.append(argv[i])
+                    i += 1
+            smoke_argv += ["--class", "3", "--threads", "1"]
+            r = subprocess.run(smoke_argv, capture_output=True, text=True)
+            self.assertIn(r.returncode, (0, 1), f"{jid} failed: {r.stderr}")
+
+    def test_09_shear_cocycle_j1_discovery_replay_and_fail_closed(self):
+        import shear_cocycle
+
+        # (a) Blind end-to-end discovery & F_2 certificate compilation on J_1
+        res_auto = shear_cocycle.solve_via_shear_cocycle(target_net.J1_WORD, max_cocycle_len=3)
+        self.assertTrue(res_auto["found"])
+        self.assertEqual(res_auto["target"], target_net.J1_WORD)
+        self.assertGreater(res_auto["seeds_found"], 0)
+        self.assertEqual(shear_cocycle.prod_fifths(res_auto["roots"]), target_net.J1_WORD)
+
+        cert_auto = self.tmp / "j1_shear_auto.cert"
+        cert_auto.write_text(res_auto["cert_text"], encoding="utf-8")
+        v_auto = subprocess.run(
+            [sys.executable, "-O", str(VERIFIER), "--lhs", target_net.J1_WORD, "--rhs", "", str(cert_auto)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(v_auto.returncode, 0, v_auto.stderr)
+        self.assertTrue(v_auto.stdout.strip().startswith("ACCEPTED [BIDIR_EQ]"))
+
+        # (b) Explicit Burnside-Pentagon.tex §1 parameters (w = abAABaBB, k = 2, u = AABaaB, outer_conj = a)
+        res_bp = shear_cocycle.compile_shear_cocycle_certificate(
+            shear_name="a->aB",
+            w="abAABaBB",
+            k=2,
+            u="AABaaB",
+            outer_conj="a",
+            expected_target=target_net.J1_WORD,
+            shorten_roots=False,
+        )
+        self.assertEqual(res_bp["target"], target_net.J1_WORD)
+        self.assertEqual(shear_cocycle.prod_fifths(res_bp["roots"]), target_net.J1_WORD)
+
+        # (c) Target shear-orbit audit separates J_1/J_2 (80 seeds) from W42/Bridge50/Test54/Bridge60 (0 seeds)
+        prof_rows = {r["name"]: r for r in shear_cocycle.scan_targets_shear_profile()}
+        self.assertEqual(prof_rows["J1_control"]["exact_5piece_shear_seeds"], 80)
+        self.assertEqual(prof_rows["J2_pentagon"]["exact_5piece_shear_seeds"], 80)
+        self.assertEqual(prof_rows["W42_FortyTwo"]["exact_5piece_shear_seeds"], 0)
+        self.assertEqual(prof_rows["Bridge60_zero"]["exact_5piece_shear_seeds"], 0)
+
+        # (d) Fail-closed CLI and API validation
+        with self.assertRaises(ValueError):
+            shear_cocycle.compile_shear_cocycle_certificate("bogus", "ab", 1, "a")
+        with self.assertRaises(ValueError):
+            shear_cocycle.compile_shear_cocycle_certificate("a->aB", "ab", True, "a")
+        with self.assertRaises(ValueError):
+            shear_cocycle.apply_shear("a->aB", "abX", 1)
+
+        sym_cert = self.tmp / "sym_shear.cert"
+        real_cert = self.tmp / "real_shear.cert"
+        real_cert.write_text("", encoding="utf-8")
+        sym_cert.symlink_to(real_cert)
+        for bad_cli in (
+            [],
+            ["--demo-j1", "--scan-short-targets"],
+            ["--scan-short-targets", "--emit-cert", str(real_cert)],
+            ["--demo-j1", "--emit-cert", str(sym_cert)],
+            ["--solve", "invalidXYZ"],
+        ):
+            rc = subprocess.run(
+                [sys.executable, "-O", str(ROOT / "finiteness" / "shear_cocycle.py"), *bad_cli],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(rc.returncode, 2, f"Expected exit 2 for {bad_cli}, got {rc.returncode}")
+
 
 if __name__ == "__main__":
     unittest.main()
