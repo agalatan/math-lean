@@ -75,8 +75,11 @@ a computation.
 
 6. **Analytic invariants.** The first $\ell^2$-Betti number of a group of bounded exponent vanishes
    ([group-betti](../../group-betti/README.md)), so it cannot be the witness. The sum-of-squares route proves
-   finiteness or nothing: its best certificate costs $16/3$ against the threshold $5.061238$. The obstructions
-   known are specific to a model or to a set of relations, not to finite models in general. In the image
+   finiteness at a sufficient cost. The exact square for $L$ costs $16/3$. The
+   [fourteen-turn argument](../burnside-positions/Shift/Fourteen.md) gives a conditional
+   threshold of $5.116336$ for $L$ and
+   $70.88$ for $W$ against a square costing $9409/48$.
+   The known obstructions apply to particular models and placement tables. In the image
    $V_R$ in $R$ the spectrum of $\Delta$ lies in $\{0,5-\sqrt5,5,5+\sqrt5,10\}$, so $L\ge0$ there
    ([collision](../burnside-collision/STATUS.md), row S1). The auxiliary group
    $W=\mathbb F_5[z]/(z^4)\rtimes\langle1+z\rangle$ of exponent five gives $L$ the value
